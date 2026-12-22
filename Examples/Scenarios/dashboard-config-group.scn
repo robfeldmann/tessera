@@ -1,0 +1,33 @@
+# The deploy dashboard's Config page with the Environments group open, at 80x24 and at
+# 120x24, the sizes whose rows the page fills: the nav lies in a `ZStack` over the page, as
+# the menubar does, so the group's menu is drawn over the rows under it and the dock's rule
+# and legend stay on the last two rows. A sub-item picks its section, the pill of its group
+# stays active, and the menu closes.
+app deploy-dashboard
+size 80x24
+term colors=true theme=dark
+
+key ]
+key ]
+key ]
+click role=navPill label=Environments
+expect text 22 "────────────────────────────────────────────────────────────────────────────────"
+expect text 23 " ↑↓  move   esc  close   ⏎  choose"
+expect text "│  Preview    │"
+shot group-open-80
+check
+click role=navItem label=Staging
+expect text 7 " ◉ General ▐Environments ˅▌ Hooks  Secrets 2  Access"
+expect text "Staging"
+expect text 23 " [/]  view   1/2/3/4/5  section   F10  menus   q  quit"
+shot staging-80
+
+resize 120x24
+click role=navPill label=Environments
+expect text 22 "────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────"
+expect text "│  Preview    │"
+check
+shot group-open-120
+click role=navItem label=Preview
+expect text "Preview"
+shot preview-120

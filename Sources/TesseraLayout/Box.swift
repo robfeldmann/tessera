@@ -194,21 +194,31 @@ private struct _BoxLayout: Equatable, Layout {
 /// edge at its whole width, in the surrounding style, and is dropped when the leading title
 /// and it do not both fit with a rule cell between them. A box with several children stacks
 /// them top to bottom.
-public struct Box<Title: View, Content: View>: View {
+///
+/// A scroll view in the box set to `scrollIndicatorPlacement(.border)` draws the thumb of
+/// its vertical indicator on the box's right edge, on the rows beside its viewport between
+/// the corners, while its content overflows.
+public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost {
   private let border: BorderStyle
   private let content: Content
+  package var edgeRide: (() -> _ScrollEdgeRide?)?
   private var isFocused = false
   private var padding = 1
   private var ringStyle = Style()
   private var trailingTitle = AnyView(EmptyView())
   private let title: Title
 
+  package var edgeInset: Int {
+    1 + padding
+  }
+
   public var body: some View {
     let layout = _BoxLayout(padding: padding)
     // Each slot is one subview whatever it holds: a title that is empty or a list would
     // otherwise give the layout none or several. One view keeps the slot's whole region.
     return layout {
-      _BorderRing(style: border, lineStyle: ringStyle, isFocused: isFocused)
+      _BorderRing(
+        style: border, lineStyle: ringStyle, isFocused: isFocused, edge: edgeRide)
       _BoxGap()
       _Stacked {
         content

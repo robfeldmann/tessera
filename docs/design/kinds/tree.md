@@ -1,12 +1,12 @@
 ---
 kind: view
-status: wireframed
+status: implemented
 wire: tree
 swift: Tree
 page: Data
 group: data
 milestone: 2
-cells: fallback
+cells: drawn
 described: true
 props:
 - nodes
@@ -14,549 +14,502 @@ props:
 
 # Tree
 
-> The kind is `tree` (`Tree`). The body below still calls the component `Outline`; its wireframes and tables were drawn for that widget, and the props are the reference's (`elements/data.md#tree`), so both are checked against the reference before this page is `ready`.
+A hierarchy of items, one row each, indented by depth, with a chevron on every item that has children. A reader opens and closes parents; the tree has no selection, only a cursor that the keys act on, which the program can own and hear of.
 
-`Outline` is Tessera's focusable, virtualized hierarchy: a vertical run of rows where branches expand and collapse. Each row can carry an expander, a status column, a lead icon, and a label. It is the 1.0 home for omp2's `Tree` and for the path mode of its `Files` view. It is controlled in the same sense as [List](list.md): the app supplies the nodes and binds selection as `Binding<ID?>`, like List, and expansion as `Binding<Set<ID>>`. Outline owns only an ephemeral scroll offset (owner decision, 2026-10-10). Like List and Table, it takes an optional `onActivate:` closure that Enter and a double-click call with the selected node (key C8), and it builds only the rows on screen (key G11).
-
-Outline scrolls itself, like [List](list.md) and [Table](table.md). When its rows are taller than the space it has, it reserves its last column and mounts the shared [ScrollIndicator](../primitives/scroll-indicator.md), using the [ScrollView](scroll.md) styles the app chose. The app does not wrap an Outline in a `ScrollView`. Owner decision, omp2 review, 2026-10.
-
-## Prior art
-
-- omp2 `Tree`, [tree.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tree.rs#L61-L120) (builders), [L369-L515](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tree.rs#L369-L515) (paint), [L516-L609](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tree.rs#L516-L609) (keys), [L610-L664](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tree.rs#L610-L664) (mouse), and [L990-L1026](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tree.rs#L990-L1026) (virtualization test). Copy the virtualized rows, the guide families, the selection rail, and the open and closed expanders. Reject the single lead slot: owner decision, omp2 review, 2026-10, is that a status column and an icon both show. Reject the missing scroll position indicator. Decorated rows, annotations and action chips are post-1.0 (owner decision, 2026-10-10).
-- omp2 `Files`, [files.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/files.rs#L72-L143) (rebuild), [L158-L228](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/files.rs#L158-L228) (paint), and [L230-L298](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/files.rs#L230-L298) (split and flatten). Copy path folding (single-child directory chains become one row joined by `/`) and bold directories. Reject the root heading as drawn (accent and bold, no icon): owner decision, omp2 review, 2026-10, puts a folder icon before the `/`.
-- omp2 glyph families and expanders, [context.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L132-L156). Glyphs are resolved through the [Label](../primitives/label.md) icon catalog where a name exists. `folder-open`, `folder` and `file` are owner-agreed catalog additions (owner decision, 2026-10-10).
-- Lazygit's working-tree view is the owner's comparison for the file-tree states: a folder icon before the root, and a status column shown before the file icon rather than replacing it.
-- Translation, per the [translation key](../translation-key.md): nodes are the app's data drawn by Outline, not parent-owned records (key A7), and the selection and open set are bindings (key D1). The selection is the cursor; there is no separate one (key D3). `TreeActivated` is the `onActivate:` closure (key C8), `TreeToggled` a write to the expansion binding (key C9), and the row action chip is post-1.0 (key C10). `scroll_top` is NodeState (key D4), and only visible rows are built (key G11). The `max-rows` footer has no counterpart, because an overflowing Outline scrolls (key B8). Expanders are the `disclosure.*` marks (key K3), guides draw in `border` (key K6), and icons come from Label's catalog (key K2). The `h` `j` `k` `l` `g` `G` aliases are app keybindings (key E5), focus entry on the last row from Shift-Tab is rejected (key D9), and row hover is open (key F4; see [Open questions](#open-questions)).
+TSP reference: `elements/data.md#tree`.
 
 ## Anatomy
 
-A changed-files tree at 40 columns, Unicode charset: the root row, two open folders, one closed folder, and files with two-letter git status letters in a status column. Rows read left to right: expander, status column, label; Nerd Font and ASCII add a lead icon before the label (see [Icon charsets](#icon-charsets)). The status column is a fixed two cells wide (owner decision, omp2 review, 2026-10). The owner's grid shows the selected row with its status colours; the styled grid follows the callouts.
+Each row, left to right: the gutter, two cells per level of depth, the chevron and a blank, the icon slot, and the label.
 
-Under Unicode, folder and file names draw no icon ([icon catalog](../tokens.md#icon-catalog)), so the Unicode grid below has no lead icons.
+- **Chevron.** `▾` on an open parent and `▸` on a closed one, in `secondary`. A leaf keeps the chevron's two cells blank, so labels at one depth line up. An item is a parent only when it has at least one child; an open item with no children is a leaf.
+- **Cursor.** The row the keys act on. It carries the `selection.bar` `▌` in the gutter and the selection fill after it: `selection.fill` while the tree is focused, `selection.inactive` otherwise. The reference defines no event for a row cursor, so the cursor is either the tree's own or the program's.
+  - A tree whose program does not call `cursor` keeps the cursor itself: it starts on the first row, a move changes it and sends nothing, and `onCursor` is never called. When the cursor's row folds away under a closing parent, the cursor goes to the nearest parent that still shows; when the program's `nodes` change and the cursor's item is gone, it goes to the first row, and so it does for a tree emptied and filled again.
+  - A tree whose program calls `cursor` with an id, or `nil`, is owned by the program, as a table's `selected` row is: the program states the row, the tree never writes it, and a key or a click that asks for another row sends `cursor` with that row's `id` to `onCursor`, once and only when the program does not already state that row. The bar moves when the program states that row; a program that does not, keeps the bar where it was. A program that removes the cursor's row, or folds it away, states the next row in the same update, so the frame after it already names a row that is there; the tree sends nothing when its `nodes` change. A program that draws anything from the cursor, such as the detail of the row beside the tree, owns it.
+  - A cursor the program states as `nil`, or as an item the tree does not have, draws no bar. When the tree gains focus so, with `onCursor` set and focus coming any way but a press on a row, it sends `cursor` for the first row, so the focused tree shows where it stands; a program that does not state that row keeps the tree with no bar, and the first move comes to the first row (`↓`, `j`, `Home`, `g`) or the last (`↑`, `k`, `End`, `G`). A cursor that names an item under a closed parent draws the bar on the nearest parent that shows and writes and sends nothing; opening that parent moves the bar to the item, or to the nearest parent of it that now shows, a move before that is from the parent, and a click on the parent or a move that lands on it asks for the parent.
+- **Activation.** A leaf activates: the tree sends `activate` with the leaf's `id` to `onActivate`, from Enter on the cursor's leaf or from a press on its label, which the view's [`rowActivates(on:)`](../guide.md#activating-a-row) value decides: the second press of a double press by default, the release of the first press under `.firstPress`. The cursor comes to the leaf first, so an owned cursor hears `cursor`, then `activate`. A parent never activates: the same press on its label opens or closes it. A described `activate` naming a parent, a row a closed parent hides, or an id the tree does not have is refused. Enter on a leaf is declared only while `onActivate` is set, so without it a program's own Enter keeps working.
+- **Guides.** Under an open parent, `│` in `border` stands in its chevron column beside every row it holds.
+- **Gutter.** Two cells: the bar and a blank on the cursor row, blank elsewhere.
+- **Icon slot.** The node's icon in `accent`, or in the role of its `tone`, then blanks to fill the slot. The slot is two cells in the Unicode charset and four in ASCII, whose icon forms such as `[D]` are three cells wide, so labels at one depth line up in either. An icon with no glyph in the active charset, or a name the catalogue does not know, leaves the slot blank.
+- **Label.** The node's text or spans, in `primary` unless a span says otherwise, or in the role of the node's `tone` when the node has a tone and its slot draws no icon, except a span that names a role of its own. A label wider than the room left truncates at its end with `…`; rows never wrap.
 
-```wireframe 40x9
-▾ /
-  ▾ .agents/plans
-    ?? 014-collections-and-tables.md
-   M .codespellrc
-  ▸ Examples/TesseraDemos
-  ▾ design
-     M README.md
-    AM component-index.md
-    ▸ screenshots
-```
+Items start closed unless `open`. The tree keeps open state itself: `open` sets where an item starts, a reader's toggles hold from then on, and a changed `open` overrides them, as the reference says.
 
-```text
-Callouts (40x9, 0-based):
-0. r0 c0        Expander -- `disclosure.expanded` `▾` (ASCII `-`), secondary; the root is open;
-                chrome, one row
-1. r0 c2        Label -- root `/`, bold primary; content, one row (wrap exception)
-2. r2 c4-c5     Status column -- two-cell slot; `??` in `error` (untracked), before the label
-                (and before the lead icon in Nerd Font and ASCII); chrome, one row
-3. r2 c7-c35    Label -- file name, primary; content, one row (wrap exception), tail truncates
-4. r3 c3        Status column -- `M` in `warning` (modified), right-aligned in its slot
-5. r4 c2        Expander -- `▸` collapsed folder, secondary (ASCII `+`)
-6. r4 c4-c24    Label -- folder name, bold primary; content, one row (wrap exception)
-7. r7 c4-c5     Status column -- `A` in `success` (added) and `M` in `warning` (modified) on the
-                selected row; each keeps its tone on `selection.fill`
-8. r7 c0-c38    Selection row -- `selection.fill` across the row: faint accent when derived,
-                reverse video in slots, indexed256 and NO_COLOR
-9. r0-r8 c0-c39 Row -- any cell of a row; the mouse region `Row`
-```
+### Sizing
 
-> Wrap exception (rule 1): rows stay single-line and the label tail-truncates. The expander, status, and icon columns and the tree guides need one row per node. (owner decision, 2026-10-18)
+The tree is as tall as its visible rows, and takes the height it is offered when that is less: in a frame, or in a stack that offers less than all its rows, it shows the rows that fit. A `Col` gives each view at least its content's height, so a tree in a `Col` is capped with `max`, as a list is. A tree whose rows fit its frame draws every row and no mark, as it would with no offset.
 
-Outline pins `lineLimit(1)` on each label, so an app's inherited `lineLimit` never adds rows; the label's `truncationMode` still comes from the environment (default tail).
+### Scrolling
 
-```text
-── chars ──
-▾ /
-  ▾ .agents/plans
-    ?? 014-collections-and-tables.md
-   M .codespellrc
-  ▸ Examples/TesseraDemos
-  ▾ design
-     M README.md
-    AM component-index.md
-    ▸ screenshots
-── style ──
-E.D
-..E.DDDDDDDDDDDDD
-....RR.NNNNNNNNNNNNNNNNNNNNNNNNNNNNN
-...W.NNNNNNNNNNNN
-..E.DDDDDDDDDDDDDDDDDDDDD
-..E.DDDDDD
-.....W.NNNNNNNNN
-LLLLswLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-....E.DDDDDDDDDDD
-── legend ──
-.  default
-E  fg=secondary
-N  fg=primary
-D  fg=primary bold
-R  fg=error
-W  fg=warning
-L  fg=primary bg=selection.fill
-s  fg=success bg=selection.fill
-w  fg=warning bg=selection.fill
-```
+The tree keeps a row offset, the first row in view, and draws the rows from it.
+
+- **Scroll mark.** While the rows are more than the frame holds, the last column beside the rows in view is a [ScrollIndicator](../primitives/scroll-indicator.md), as a capped list draws one: `█` in `accent` for the thumb and `│` in `border` for the track; the rows and the cursor's fill end one cell before it.
+- **Wheel.** The wheel scrolls the rows three a notch, as the list and the table do, and leaves the cursor where it is: the cursor can scroll out of view, and nothing marks where it went. A turn at the first or the last row, or at a tree whose rows fit, goes on to the view behind it.
+- **Keys.** A key that moves the cursor, or folds or unfolds a row, scrolls the rows the least distance that shows the cursor, so the cursor is never out of sight after a key, and the first key after the wheel brings the rows back to it.
+- **Pages.** PgDn and PgUp move the cursor one view of rows less one and scroll the rows as many, so the cursor keeps its line on screen and one row of the last view stays in sight; at the last or the first row, a page key scrolls the rows back to a cursor the wheel left out of view and stops at the tree, and goes on to the views around the tree (a scroll view scrolls, the program hears it) only when the cursor already shows. A tree with every row on screen declares no page keys; one that an outer scroll view cuts off declares them, since some of its rows are off screen.
+- **Clicks.** A click lands on the row drawn under it and leaves the rows where they are.
+- **Resizes.** When the frame shrinks, or rows fold or unfold above the window, the rows scroll the least distance that shows the cursor, unless the wheel moved them last and left the cursor out of view: a resize never hides the cursor, and never brings back one the reader scrolled away.
+- **The program's cursor.** When the program moves `cursor`, the rows scroll at the next layout to show the new cursor.
+
+### Left out
+
+- **Hover.** The `hover` fill behind a row is not drawn: a move over a row changes nothing.
 
 ## States
 
-### Scrolled
+The catalogue's states, drawn at 80 and at 40 columns at their natural height, the `bounded` state in a frame six lines high. Icons draw their Unicode glyphs from the [icon catalog](../tokens.md#icon-catalog). The default state draws a focused tree, the preview and the tone state unfocused ones.
 
-Rows taller than the viewport scroll to keep the selection visible, and the last column shows where the viewport sits. Twelve rows with four visible, scrolled down seven, gives a one-cell thumb on the third row: the thumb length is `max(1, floor(4 × 4 / 12)) = 1`, and its row is `floor(7 × (4 − 1) / (12 − 4)) = 2`. The selection highlight stops at column 38, one column before the indicator.
+### default
 
-```wireframe 40x4
-  │  └─ lib.rs                         │
-  ├─ ▾ vocab                           │
-  │  └─ lib.rs                         █
-▌ └─ ▾ tessera                         │
+An open folder holding two files and a closed folder, an open folder with no children, and a file at the top level.
+
+```wireframe 80x6 id=default-80
+▌ ▾   src
+  │   ▯ main.rs
+  │   ▯ lib.rs
+  │ ▸   kinds
+      docs
+      Cargo.toml
+```
+
+```text
+── chars ──
+▌ ▾   src
+  │   ▯ main.rs
+  │   ▯ lib.rs
+  │ ▸   kinds
+      docs
+      Cargo.toml
+── style ──
+abcbbbdddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+..e...a.fffffff
+..e...a.gggggg
+..e.g...fffff
+......ffff
+......ffffffffff
+── legend ──
+a  fg=accent -- `selection.bar` while focused, icons
+b  bg=selection.fill -- the cursor row: the fill starts after the bar
+c  fg=secondary bg=selection.fill -- the chevron on the cursor row
+d  fg=primary bg=selection.fill -- the label on the cursor row
+e  fg=border -- guides
+f  fg=primary -- labels
+g  fg=secondary -- chevrons, muted text
+```
+
+```text
+Callouts (80x6, 0-based):
+1. r0 c0            Cursor -- `selection.bar` (`▌`) in `accent`, the tree focused; the fill starts after it
+2. r0 c2            Open parent -- `▾` in `secondary`; a click closes it
+3. r0 c4-c5         Empty icon slot -- `folder` has no Unicode glyph, so its two cells stay blank and the labels still line up
+4. r1-r3 c2         Guide -- `│` in `border` under the open parent, beside each of its descendants
+5. r1 c6            Icon -- `file-code` (`▯`) in `accent`, one blank, then the label
+6. r2 c8-c13        Styled label -- a `muted` span draws in `secondary`
+7. r3 c4            Closed parent -- `▸`; its child `data.rs` is not drawn
+8. r4 c6-c9         Leaf -- `docs` is open but has no children, so it is a leaf: no chevron, its two cells kept
+9. r5 c6-c15        Leaf -- `file` has no Unicode glyph either
+```
+
+```wireframe 40x6 id=default-40
+▌ ▾   src
+  │   ▯ main.rs
+  │   ▯ lib.rs
+  │ ▸   kinds
+      docs
+      Cargo.toml
+```
+
+```text
+Callouts (40x6, 0-based):
+1. r0-r5            Narrow -- the same rows; a label wider than the tree truncates at its end with `…`
+```
+
+```wireframe 40x6 id=default-ascii-40
+> - [D] src
+  |       main.rs
+  |       lib.rs
+  | + [D] kinds
+    [D] docs
+    [F] Cargo.toml
+```
+
+```text
+Callouts (40x6, 0-based):
+1. r0 c0            ASCII cursor -- `>`; without colour the fill is reverse video, the bar cell excepted
+2. r0 c2            ASCII chevrons -- `-` open, `+` closed
+3. r0 c4-c7         Four-cell icon slot -- `folder` draws `[D]` and a blank
+4. r1 c6-c9         Blank slot -- `file-code` has no ASCII form; `main.rs` lines up with `kinds`
+5. r1-r3 c2         ASCII guide -- `|`
+```
+
+### preview
+
+The preview: an open folder with a file and a closed folder, and a file.
+
+```wireframe 80x4 id=preview-80
+▌ ▾   src
+  │   ▯ main.rs
+  │ ▸   kinds
+      Cargo.toml
+```
+
+```text
+── chars ──
+▌ ▾   src
+  │   ▯ main.rs
+  │ ▸   kinds
+      Cargo.toml
+── style ──
+abcbbbdddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+..e...f.ggggggg
+..e.a...ggggg
+......gggggggggg
+── legend ──
+a  fg=secondary -- chevrons, the unfocused `selection.bar`
+b  bg=selection.inactive -- the cursor row while the tree is not focused
+c  fg=secondary bg=selection.inactive
+d  fg=primary bg=selection.inactive
+e  fg=border -- guides
+f  fg=accent -- icons
+g  fg=primary -- labels
+```
+
+```text
+Callouts (80x4, 0-based):
+1. r0 c0            Cursor, unfocused -- `selection.bar` in `secondary`, then the `selection.inactive` fill
+2. r0 c2            Open parent
+3. r2 c4            Closed parent, one level in
+```
+
+```wireframe 40x4 id=preview-40
+▌ ▾   src
+  │   ▯ main.rs
+  │ ▸   kinds
+      Cargo.toml
 ```
 
 ```text
 Callouts (40x4, 0-based):
-0. r0-r3 c0-c38  Viewport -- the Outline's rows, clipped to 39 columns; the scroll track
-                 begins at c39
-1. r0-r3 c39     Scroll track -- ScrollIndicator, `border` `│` track (`standard` preset)
-2. r2 c39        Scroll thumb -- `accent` `█`, one cell at row 2 (see the formulas above)
-3. r3 c0         Selection bar -- `▌` (`selection.bar`) in `accent` when focused, `secondary`
-                 unfocused; the bar cell takes the fill when derived; where
-                 `selection.fill` is reverse video the bar draws on the terminal background
-                 and the fill starts at the next cell ([selection](../tokens.md#selection))
-4. r3 c0-c38     Selection highlight -- `selection.fill` (faint accent when derived; reverse
-                 video in slots, indexed256 and NO_COLOR); stops one column before the
-                 indicator
-5. r0-r3 c2-c3 and r0, r2 c5-c6  Tree guides -- `border` `│`, `└─` / `├─`, depth lines;
-                 the child elbows sit under the parent `▾` at c5
+1. r0-r3            Narrow -- the same rows
+```
+
+### tone
+
+A leaf for each tone, its icon in the tone's role and its label in `primary`, after one with no tone, whose icon stays `accent`, and a leaf with a tone and no icon, whose label takes the colour. The tree draws unfocused.
+
+```wireframe 80x11 id=tone-80
+▌   ⇑ untoned
+    ⇑ success
+    ⚠ warning
+    ⊗ error
+    ℹ info
+    ◷ pending
+    ⏸ muted
+    ⌗ neutral
+    ϟ accent
+    ◯ user
+      no icon
+```
+
+```text
+Callouts (80x11, 0-based):
+1. r0 c0            Cursor, unfocused -- `selection.bar` in `secondary`, then the `selection.inactive` fill
+2. r0 c4          Untoned icon -- `accent`, as before, here over the cursor row's fill
+3. r1-r9 c4       Toned icons -- each in its tone's role; the label stays `primary`
+4. r6 c4          `muted` -- the icon draws in `secondary`, the role of the `muted` tone
+5. r7 c4          `neutral` -- the icon draws in `primary`, the role of the `neutral` tone
+6. r10 c6-c12      A tone and no icon -- the slot stays blank and the label takes the tone's role, `error`
 ```
 
 ```text
 ── chars ──
-  │  └─ lib.rs                         │
-  ├─ ▾ vocab                           │
-  │  └─ lib.rs                         █
-▌ └─ ▾ tessera                         │
+▌   ⇑ untoned
+    ⇑ success
+    ⚠ warning
+    ⊗ error
+    ℹ info
+    ◷ pending
+    ⏸ muted
+    ⌗ neutral
+    ϟ accent
+    ◯ user
+      no icon
 ── style ──
-..B..BB.CCCCCC.........................T
-..BB.S.CCCCC...........................T
-..B..BB.CCCCCC.........................U
-DGEEGHGFFFFFFFGGGGGGGGGGGGGGGGGGGGGGGGGT
+ABBBCBDDDDDDDBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+....E.FFFFFFF
+....G.FFFFFFF
+....H.FFFFF
+....I.FFFF
+....J.FFFFFFF
+....A.FFFFF
+....F.FFFFFFF
+....K.FFFFFF
+....L.FFFF
+......HHHHHHH
 ── legend ──
 .  default
-B  fg=border
-C  fg=primary
-S  fg=secondary
-T  fg=border
-U  fg=accent
-D  fg=accent bg=selection.fill
-E  fg=border bg=selection.fill
-F  fg=primary bg=selection.fill
-G  bg=selection.fill
-H  fg=secondary bg=selection.fill
+A  fg=secondary -- the unfocused `selection.bar`; the `muted` icon, whose role is `secondary`
+B  bg=selection.inactive -- the cursor row while the tree is not focused
+C  fg=accent bg=selection.inactive -- the untoned icon on the cursor row, `accent` over the fill
+D  fg=primary bg=selection.inactive -- the label of the cursor row
+E  fg=success -- the `success` icon
+F  fg=primary -- labels, and the `neutral` icon, whose role is `primary`
+G  fg=warning -- the `warning` icon
+H  fg=error -- the `error` icon; the `no icon` label, which has a tone and no icon
+I  fg=info -- the `info` icon
+J  fg=pending -- the `pending` icon
+K  fg=accent -- the `accent` icon
+L  fg=user -- the `user` icon
 ```
 
-### Mobile
+```wireframe 40x11 id=tone-40
+▌   ⇑ untoned
+    ⇑ success
+    ⚠ warning
+    ⊗ error
+    ℹ info
+    ◷ pending
+    ⏸ muted
+    ⌗ neutral
+    ϟ accent
+    ◯ user
+      no icon
+```
 
-The 40-column tree from omp2's `Tree` at its default settings: two open branches, one closed branch, and a leaf, with plain indentation and no tree guides. The selected row is the root, with a `selection.fill`. The six rows fit the viewport with no scroll indicator.
+```text
+Callouts (40x11, 0-based):
+1. r0-r10           Narrow -- the same rows
+```
 
-```wireframe 40x6
-▌ ▾ services
-   ▾ api
-      auth
-      billing
-   ▸ workers
-     edge
+```text
+── chars ──
+▌   ⇑ untoned
+    ⇑ success
+    ⚠ warning
+    ⊗ error
+    ℹ info
+    ◷ pending
+    ⏸ muted
+    ⌗ neutral
+    ϟ accent
+    ◯ user
+      no icon
+── style ──
+ABBBCBDDDDDDDBBBBBBBBBBBBBBBBBBBBBBBBBBB
+....E.FFFFFFF
+....G.FFFFFFF
+....H.FFFFF
+....I.FFFF
+....J.FFFFFFF
+....A.FFFFF
+....F.FFFFFFF
+....K.FFFFFF
+....L.FFFF
+......HHHHHHH
+── legend ──
+.  default
+A  fg=secondary -- the unfocused `selection.bar`; the `muted` icon, whose role is `secondary`
+B  bg=selection.inactive -- the cursor row while the tree is not focused
+C  fg=accent bg=selection.inactive -- the untoned icon on the cursor row, `accent` over the fill
+D  fg=primary bg=selection.inactive -- the label of the cursor row
+E  fg=success -- the `success` icon
+F  fg=primary -- labels, and the `neutral` icon, whose role is `primary`
+G  fg=warning -- the `warning` icon
+H  fg=error -- the `error` icon; the `no icon` label, which has a tone and no icon
+I  fg=info -- the `info` icon
+J  fg=pending -- the `pending` icon
+K  fg=accent -- the `accent` icon
+L  fg=user -- the `user` icon
+```
+
+```wireframe 40x11 id=tone-ascii-40
+>   ^   untoned
+    ^   success
+    [!] warning
+    x   error
+    (i) info
+    [*] pending
+    =   muted
+    #   neutral
+    !   accent
+    @   user
+        no icon
+```
+
+```text
+Callouts (40x11, 0-based):
+1. r0 c0            ASCII cursor -- `>`
+2. r1-r9 c4-c6      Toned icons -- each in its tone's role, in its ASCII form
+3. r10 c8-c14      A tone and no icon -- the label takes the tone's role, `error`
+```
+
+```text
+── chars ──
+>   ^   untoned
+    ^   success
+    [!] warning
+    x   error
+    (i) info
+    [*] pending
+    =   muted
+    #   neutral
+    !   accent
+    @   user
+        no icon
+── style ──
+ABBBCBBBDDDDDDDBBBBBBBBBBBBBBBBBBBBBBBBB
+....E...FFFFFFF
+....GGG.FFFFFFF
+....H...FFFFF
+....III.FFFF
+....JJJ.FFFFFFF
+....A...FFFFF
+....F...FFFFFFF
+....K...FFFFFF
+....L...FFFF
+........HHHHHHH
+── legend ──
+.  default
+A  fg=secondary -- the unfocused `selection.bar`; the `muted` icon, whose role is `secondary`
+B  bg=selection.inactive -- the cursor row while the tree is not focused
+C  fg=accent bg=selection.inactive -- the untoned icon on the cursor row, `accent` over the fill
+D  fg=primary bg=selection.inactive -- the label of the cursor row
+E  fg=success -- the `success` icon
+F  fg=primary -- labels, and the `neutral` icon, whose role is `primary`
+G  fg=warning -- the `warning` icon
+H  fg=error -- the `error` icon; the `no icon` label, which has a tone and no icon
+I  fg=info -- the `info` icon
+J  fg=pending -- the `pending` icon
+K  fg=accent -- the `accent` icon
+L  fg=user -- the `user` icon
+```
+
+### bounded
+
+A tree of thirteen rows in a frame six lines high: the rows from the top draw beside the scroll mark, which stands in the last column, then after a turn of the wheel, the cursor scrolled out of view. The wheel moves the rows and leaves the cursor on `src`; the next key that moves it brings the rows back to it.
+
+```wireframe 80x6 id=bounded-80
+▌ ▾   src                                                                      █
+  │   ▯ main.rs                                                                █
+  │   ▯ lib.rs                                                                 │
+  │ ▾   kinds                                                                  │
+  │ │   ▯ data.rs                                                              │
+  │ │   ▯ table.rs                                                             │
+```
+
+```text
+Callouts (80x6, 0-based):
+1. r0-r5 c79        Scroll mark -- a 2-row `█` thumb in `accent` at the top of a 6-row `│` track in `border`: six of thirteen rows in view, from the first
+2. r0 c0            Cursor -- on the first row, its fill running through to the cell before the mark
+```
+
+```wireframe 40x6 id=bounded-40
+▌ ▾   src                              █
+  │   ▯ main.rs                        █
+  │   ▯ lib.rs                         │
+  │ ▾   kinds                          │
+  │ │   ▯ data.rs                      │
+  │ │   ▯ table.rs                     │
 ```
 
 ```text
 Callouts (40x6, 0-based):
-0. r0 c0         Selection bar -- `▌` (`selection.bar`) in `accent`; the selected root row has a
-                 `selection.fill` across c0-c39; the bar cell takes the fill when derived;
-                 where `selection.fill` is reverse video the bar draws on the terminal
-                 background and the fill starts at the next cell
-                 ([selection](../tokens.md#selection))
-1. r0 c2         Expander -- `▾` open root branch, secondary
-2. r0 c4-c10     Label -- `services`, primary on `selection.fill`
-3. r1 c3         Expander -- `▾` open branch `api`, secondary
-4. r2 c6-c9      Leaf -- `auth`; two cells of plain indentation per depth, no expander
-5. r4 c3         Expander -- `▸` collapsed branch `workers`, secondary
-6. r5 c5-c8      Leaf -- `edge`
+1. r0-r5 c39        Scroll mark -- the same thumb and track at 40 columns
+```
+
+```wireframe 80x6 id=bounded-wheeled-80
+  │ ▾   kinds                                                                  │
+  │ │   ▯ data.rs                                                              █
+  │ │   ▯ table.rs                                                             █
+  │ │   ▯ tree.rs                                                              │
+  ▸   tests                                                                    │
+  ▾   docs                                                                     │
 ```
 
 ```text
-── chars ──
-▌ ▾ services
-   ▾ api
-      auth
-      billing
-   ▸ workers
-     edge
-── style ──
-ADBDCCCCCCCCDDDDDDDDDDDDDDDDDDDDDDDDDDDD
-EE.FFGGG
-EE..FFGGGG
-EE..FFGGGGGGG
-EE.FFGGGGGGG
-EE.FFGGGG
-── legend ──
-.  default
-A  fg=accent bg=selection.fill
-B  fg=secondary bg=selection.fill
-C  fg=primary bg=selection.fill
-D  bg=selection.fill
-E  fg=accent
-F  fg=secondary
-G  fg=primary
+Callouts (80x6, 0-based):
+1. r0-r5            Rows -- `kinds` to `docs`, the rows from the fourth: one turn of the wheel moved them three rows
+2. r1-r2 c79        Scroll mark -- the thumb moved down the track to the second and third rows, six of thirteen rows in view from the fourth; the cursor on `src` is above them, out of view, and nothing marks it
 ```
 
-### Declared minimum
-
-The owner accepted this floor of 12 columns by 3 rows (owner decision, 2026-10-10). No owner grid exists at this size, so it is derived with the scrolled rule. The content is 12 rows and the viewport 3: the thumb length is `max(1, floor(3 × 3 / 12)) = 1`, and at scroll offset 5 its row is `floor(5 × (3 − 1) / (12 − 3)) = 1`, the position the mock draws. Labels truncate with `…` before the indicator column, as the wrap exception requires. Below the floor, labels truncate at the tail (see [Sizing](#sizing)); rows never wrap, so the floor is not re-derived from whole words.
-
-```wireframe 12x3
-▌ ▾ vocab  │
-  ├─ tesse…█
-  └─ ben…  │
-```
-
-```text
-Callouts (12x3, 0-based):
-0. r0 c0-c10   Viewport -- three rows, labels truncated with `…`
-1. r0-r2 c11   Scroll track and thumb -- ScrollIndicator; `border` `│` track, `accent` `█`
-               thumb at r1
-2. r0 c0       Selection bar -- `▌` in `accent` on the selected row
-```
-
-### Path mode
-
-The `Files` path mode: four input paths become one hierarchy. Directories with a single child folder fold into one row (`coding-agent/src/tools`, `tui/README.md`), so a deep chain reads as one path. Directory rows are bold and guides are `border`. Path mode uses the tree's keys and mouse, and its overflow follows the tree: Outline scrolls itself, and the indicator uses the ScrollView styles the app chose (owner decision, 2026-10-10).
-
-```wireframe 40x6
-└─ packages
-  ├─ coding-agent/src/tools
-  │ ├─ read.ts
-  │ ├─ write.ts
-  │ └─ bash.ts
-  └─ tui/README.md
+```wireframe 40x6 id=bounded-wheeled-40
+  │ ▾   kinds                          │
+  │ │   ▯ data.rs                      █
+  │ │   ▯ table.rs                     █
+  │ │   ▯ tree.rs                      │
+  ▸   tests                            │
+  ▾   docs                             │
 ```
 
 ```text
 Callouts (40x6, 0-based):
-0. r0 c0-c2     Root guide -- `└─` border
-1. r0 c3-c10    Root label -- `packages`, bold; a relative path, no leading `/`
-2. r1 c2-c4     Branch guide -- `├─` border
-3. r1 c5-c26    Folded directory -- `coding-agent/src/tools`, bold; single-child folders
-                joined with `/` into one row
-4. r2-r4 c2     Continuation -- `│` border under the branch
-5. r5 c2-c4     Last branch guide -- `└─` border
-6. r5 c5-c17    File -- `tui/README.md`, default style; a path with `/` stays one row
+1. r0-r5 c39        Scroll mark -- the same rows, thumb and track at 40 columns
 ```
-
-```text
-── chars ──
-└─ packages
-  ├─ coding-agent/src/tools
-  │ ├─ read.ts
-  │ ├─ write.ts
-  │ └─ bash.ts
-  └─ tui/README.md
-── style ──
-AAABBBBBBBB
-AAAAABBBBBBBBBBBBBBBBBBBBBB
-AAAAAAA.......
-AAAAAAA........
-AAAAAAA.......
-AAAAA.............
-── legend ──
-.  default
-A  fg=border
-B  bold
-```
-
-### Icon charsets
-
-The Nerd Font and ASCII charsets draw the lead-icon slot; the Unicode charset draws none. Nerd Font icons take two cells: the glyph and a real U+0020 (the icon-title gap). ASCII bracket forms take three cells plus their space. Status letters and styles are the same as [Anatomy](#anatomy); expanders are `-` and `+` in ASCII (owner decision, 2026-10-19), and icons use the catalog's text forms `[O]` (open folder), `[D]` (closed folder), and `[F]` (file).
-
-#### Nerd Font
-
-```wireframe 40x9
-▾  /
-  ▾  .agents/plans
-    ??  014-collections-and-tables.md
-   M  .codespellrc
-  ▸  Examples/TesseraDemos
-  ▾  design
-     M  README.md
-    AM  component-index.md
-    ▸  screenshots
-```
-
-```text
-Callouts (40x9, 0-based):
-0. r0 c2-c3     Lead icon -- open folder U+F07C, accent; two cells: the glyph and a real space (icon-title gap)
-1. r2 c7-c8     Lead icon -- file U+F15B, accent; two cells: the glyph and a real space
-2. r4 c4-c5     Lead icon -- closed folder U+F07B, accent; two cells: the glyph and a real space
-3. r2 c4-c5     Status column -- `??` in `error`; the same slot as Anatomy callout 3
-```
-
-```text
-── chars ──
-▾  /
-  ▾  .agents/plans
-    ??  014-collections-and-tables.md
-   M  .codespellrc
-  ▸  Examples/TesseraDemos
-  ▾  design
-     M  README.md
-    AM  component-index.md
-    ▸  screenshots
-── style ──
-EEIID
-..EEIIDDDDDDDDDDDDD
-....RRNIINNNNNNNNNNNNNNNNNNNNNNNNNNNNN
-..NWNIINNNNNNNNNNNN
-..EEIIDDDDDDDDDDDDDDDDDDDDD
-..EEIIDDDDDD
-....NWNIINNNNNNNNN
-LLLLswLlLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-....EEIIDDDDDDDDDDD
-── legend ──
-.  default
-E  fg=secondary
-I  fg=accent
-N  fg=primary
-D  fg=primary bold
-R  fg=error
-W  fg=warning
-L  fg=primary bg=selection.fill
-l  fg=accent bg=selection.fill
-s  fg=success bg=selection.fill
-w  fg=warning bg=selection.fill
-```
-
-#### ASCII
-
-```wireframe 40x9
-- [O] /
-  - [O] .agents/plans
-    ?? [F] 014-collections-and-tables.md
-   M [F] .codespellrc
-  + [D] Examples/TesseraDemos
-  - [O] design
-     M [F] README.md
-    AM [F] component-index.md
-    + [D] screenshots
-```
-
-```text
-Callouts (40x9, 0-based):
-0. r0 c0        Expander -- `-` open, the ASCII form of `disclosure.expanded`
-1. r0 c2-c4     Lead icon -- `[O]` open folder, accent
-2. r2 c4-c5     Status column -- `??` in `error`, unchanged from Unicode
-3. r2 c7-c9     Lead icon -- `[F]` file, accent
-4. r4 c2        Expander -- `+` collapsed, the ASCII form of `disclosure.collapsed`
-5. r4 c4-c6     Lead icon -- `[D]` closed folder, accent
-```
-
-```text
-── chars ──
-- [O] /
-  - [O] .agents/plans
-    ?? [F] 014-collections-and-tables.md
-   M [F] .codespellrc
-  + [D] Examples/TesseraDemos
-  - [O] design
-     M [F] README.md
-    AM [F] component-index.md
-    + [D] screenshots
-── style ──
-EEIIIID
-..EEIIIIDDDDDDDDDDDDD
-....RRNIIIINNNNNNNNNNNNNNNNNNNNNNNNNNNNN
-..NWNIIIINNNNNNNNNNNN
-..EEIIIIDDDDDDDDDDDDDDDDDDDDD
-..EEIIIIDDDDDD
-....NWNIIIINNNNNNNNN
-LLLLswLlllLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-....EEIIIIDDDDDDDDDDD
-── legend ──
-.  default
-E  fg=secondary
-I  fg=accent
-N  fg=primary
-D  fg=primary bold
-R  fg=error
-W  fg=warning
-L  fg=primary bg=selection.fill
-l  fg=accent bg=selection.fill
-s  fg=success bg=selection.fill
-w  fg=warning bg=selection.fill
-```
-
-## State model
-
-Schema: [README](../../design.md#state-model-table).
-
-| State          | Owner       | Type                                                       | Reset or clamp rule                                                                                                                                                                                                                                                                                              |
-| -------------- | ----------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| selection      | Binding     | `Binding<ID?>`                                             | app-owned; Outline writes it on the keys and clicks below; single selection, like List; a selection that names no node counts as not set; one hidden in a collapsed branch draws no selected row and stays the traversal anchor, as in List; Outline never writes the binding to repair either                   |
-| expansion      | Binding     | `Binding<Set<ID>>`                                         | app-owned; Outline writes it on →, ←, Space, or an expander click (key C9); an ID that names no branch is ignored and never removed                                                                                                                                                                              |
-| visible rows   | derived     | node, depth, and open state per row                        | flattened from the nodes and the expansion binding on every update; only the rows on screen are built (keys D10, G11); never stored                                                                                                                                                                              |
-| scroll offset  | NodeState   | `Int` (rows above the viewport)                            | clamps to content bounds on every update; keeps the selection visible after ↓, ↑, Home, or End; PgDn and PgUp move it by V rows and the selection by the same rows (owner decision, 2026-10-23); wheel input moves it without touching the selection (keys D4, F7); rows are single-line, so one row is one node |
-| is focused     | Environment | `Bool`                                                     | injected below the explicit `.focusable` modifier from the FocusManager's live identity (key E1); the selection bar is `accent` while focused and `secondary` otherwise (key E2)                                                                                                                                 |
-| guides         | Environment | border set (`light`, `rounded`, `heavy`, `double`) or none | read on every render; none by default, which draws plain indentation like omp2's `Tree` without `guides`; path mode draws `light` like omp2's `Files`; guides draw in `border` (key K6); the modifier is unnamed (see Open questions)                                                                            |
-| row line limit | Environment | `Int?` pinned to 1                                         | Outline pins `lineLimit(1)` on each label (Wrap exception); an inherited app `lineLimit` never changes the row count                                                                                                                                                                                             |
-
-Selection and expansion are app-owned bindings (owner decision, 2026-10-10), so they appear in the table as `Binding` rows. The scroll offset is Outline's own.
 
 ## Key table
 
-The omp2 `Tree` key handling ([tree.rs L516-L609](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tree.rs#L516-L609)) is the baseline the owner agreed (owner decision, 2026-10-10). Path mode uses the same keys.
+The keys reach the tree while it has focus; it takes focus as a single stop. One view has focus whenever any view on screen takes it, so a tree that is the first view to take focus, or that `prefersDefaultFocus()` marks, has focus from launch ([focus and key routing](../../spec/phase-4/slice-04-focus-and-key-routing.md)). The key legend lists ↑ and ↓ as `move`, and → and ← as one `open` entry on a parent, where → shows its children or steps into them and ← folds it; ← alone, which moves the cursor to the parent from a leaf or from a closed parent below the top level, is its own `out` entry; Home, End, `j`, `k`, `g`, `G`, Enter and Space are not listed, since `move` and `open` stand for them. The letters move as the arrows and Home and End do, and a program's key of the same letter does not run while the tree has focus and its moves are declared. A move comes to a row: on a tree that keeps its cursor the cursor goes there and nothing is sent; on a tree whose cursor the program owns, `cursor` is sent with the row's id when the program does not already state that row, and nothing else changes. Opening or closing a parent sends the reference's `toggle` with the item's id as `key` and `collapsed`. The keys that open and close a parent are declared whether or not the program reads `cursor`; the moves are declared on a tree that keeps its cursor, and on an owned one only while `onCursor` is set, as a table's moves need `onSelect`; a move with no handler goes on to the program. The keys below act on the row that carries the bar, except where no row does.
 
-| Key   | Precondition               | Effect                                                                                                                                                                                                 | Consumed                        |
-| ----- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------- |
-| ↓     | focused, selection is set  | moves selection to the next visible row via the selection binding                                                                                                                                      | yes                             |
-| ↑     | focused, selection is set  | moves selection to the previous visible row via the selection binding                                                                                                                                  | yes                             |
-| ↓     | focused, selection not set | sets selection to the first visible row via the selection binding                                                                                                                                      | yes                             |
-| PgDn  | focused, selection is set  | moves scroll offset in NodeState down V rows, clamped to the maximum, and moves selection down the same rows (rest of the way to the last visible row when the offset stops) via the selection binding | yes                             |
-| PgUp  | focused, selection is set  | moves scroll offset in NodeState up V rows, clamped to 0, and moves selection up the same rows (rest of the way to the first visible row when the offset stops) via the selection binding              | yes                             |
-| PgDn  | focused, selection not set | increments the scroll offset in NodeState by V rows, clamped to the maximum                                                                                                                            | yes                             |
-| PgUp  | focused, selection not set | decrements the scroll offset in NodeState by V rows, clamped to 0                                                                                                                                      | yes                             |
-| Home  | focused                    | moves selection to the first visible row via the selection binding                                                                                                                                     | yes                             |
-| End   | focused                    | moves selection to the last visible row via the selection binding                                                                                                                                      | yes                             |
-| →     | focused, selection is set  | on a collapsed branch, expands it via the expansion binding; on an expanded branch, moves selection to its first child                                                                                 | conditional (not on a leaf)     |
-| ←     | focused, selection is set  | on an expanded branch, collapses it via the expansion binding; otherwise moves selection to the parent                                                                                                 | conditional (not on a root row) |
-| Space | focused, selection is set  | toggles expansion of the selected branch via the expansion binding                                                                                                                                     | conditional (not on a leaf)     |
-| Enter | focused, selection is set  | calls `onActivate` with the selected node                                                                                                                                                              | yes                             |
-
-↓ and ↑ saturate at the last and first visible row and stay consumed, as in List and Table; omp2 lets them bubble. ↓, ↑, Home, and End reveal the new row through the scroll offset by the fewest rows. PgDn and PgUp page instead (owner decision, 2026-10-23; [ScrollView](scroll.md#rows-and-variable-height-content)): the offset moves by `V` rows and the selection by the same rows, so the selection keeps its screen row. Rows are single-line, so the target is the row `V` rows below or above the selected row. Near the end the offset stops at its maximum and the selection moves the rest of the way, landing on the last visible row; PgUp mirrors this at the top. Page keys saturate and stay consumed. With nothing selected they page the offset only and never invent a selection. Enter and Space split as they do in omp2's `Tree`: Enter activates (key C8) and Space toggles a branch (key C9). omp2's Space on a leaf emits a toggle with no expansion, which has no counterpart, so Space on a leaf bubbles. → on a leaf bubbles too, because only Enter and a double-click call `onActivate` (key C8).
+| Key                                 | Precondition                                                                         | Effect                                                                                          | Consumed |
+| ----------------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- | -------- |
+| ↓, ↑, `j`, `k`                      | a row after or before the cursor                                                     | comes to the next or the previous row                                                           | yes      |
+| ↓, ↑, `j`, `k`, Home, End, `g`, `G` | no row further that way, or the cursor already on the row asked for, and in view     | none; the key goes on to the views around the tree: a scroll view scrolls, the program hears it | no       |
+| ↓, ↑, `j`, `k`, Home, End, `g`, `G` | no row further that way, or the cursor already on the row asked for, and out of view | the rows scroll back to the cursor                                                              | yes      |
+| ↓, ↑, `j`, `k`                      | no row carries the bar                                                               | comes to the first row (↓) or the last (↑)                                                      | yes      |
+| Home, End, `g`, `G`                 | a row other than the cursor's                                                        | comes to the first or the last row                                                              | yes      |
+| →                                   | the cursor on a closed parent                                                        | sends `toggle` with `collapsed = false`; the parent opens                                       | yes      |
+| →                                   | the cursor on an open parent                                                         | comes to its first child                                                                        | yes      |
+| →                                   | the cursor on a leaf                                                                 | none                                                                                            | no       |
+| ←                                   | the cursor on an open parent                                                         | sends `toggle` with `collapsed = true`; the parent closes                                       | yes      |
+| ←                                   | the cursor on a closed parent or a leaf, below the top level                         | comes to the item's parent                                                                      | yes      |
+| ←                                   | the cursor on a closed parent or a leaf at the top level                             | none                                                                                            | no       |
+| Enter, Space                        | the cursor on a parent                                                               | sends `toggle` with the new `collapsed`; the parent opens or closes                             | yes      |
+| Enter                               | the cursor on a leaf, `onActivate` set                                               | sends `activate` for the leaf                                                                   | yes      |
+| Enter                               | the cursor on a leaf, no `onActivate`                                                | none                                                                                            | no       |
+| Space                               | the cursor on a leaf                                                                 | none                                                                                            | no       |
+| PgDn, PgUp                          | some row is off screen, a row a page further that way                                | the cursor comes to the row one view less one further; the rows scroll as many                  | yes      |
+| PgDn, PgUp                          | some row is off screen, fewer rows than a page that way                              | the cursor comes to the last or the first row; the rows scroll to show it                       | yes      |
+| PgDn, PgUp                          | some row is off screen, the cursor at the last or the first row and out of view      | the rows scroll back to the cursor                                                              | yes      |
+| PgDn, PgUp                          | every row is on screen, or the cursor at the last or the first row and in view       | none; the key goes on to the views around the tree: a scroll view scrolls, the program hears it | no       |
+| Tab, Shift-Tab                      | always                                                                               | none; focus moves to the next or the previous stop                                              | no       |
 
 ## Mouse table
 
-The omp2 `Tree` mouse handling ([tree.rs L610-L664](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tree.rs#L610-L664)) is the baseline the owner agreed (owner decision, 2026-10-10). Regions are named in the Anatomy callouts.
+| Event                | Region  | Precondition                                            | Effect                                                                                                                                                                             | Consumed |
+| -------------------- | ------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| click                | Chevron | a parent                                                | focuses the tree, comes to the row, then sends `toggle` with the new `collapsed`; on an owned cursor, `cursor` goes first, when the row does not carry the bar                     | yes      |
+| click                | Label   | always                                                  | focuses the tree and comes to the row; under [`.firstPress`](../guide.md#activating-a-row), its release on the same row then sends `activate` for a leaf, or `toggle` for a parent | yes      |
+| double-click         | Label   | always                                                  | under `.secondPress`, sends `activate` for a leaf, or `toggle` for a parent; under `.firstPress`, nothing more; a third click or later does nothing                                | yes      |
+| move                 | Row     | always                                                  | the `hover` fill behind the row; sends nothing                                                                                                                                     | no       |
+| wheel-down, wheel-up | Rows    | the rows overflow the frame, a row further that way     | the rows scroll three rows that way, clamped; the cursor stays                                                                                                                     | yes      |
+| wheel-down, wheel-up | Rows    | the rows fit the frame, or the rows already at that end | none; the wheel goes on to the view behind the tree                                                                                                                                | no       |
 
-| Event        | Region   | Precondition     | Effect                                                                                   | Consumed |
-| ------------ | -------- | ---------------- | ---------------------------------------------------------------------------------------- | -------- |
-| click        | Row      | always           | sets the selection to the clicked row via the selection binding                          | yes      |
-| double-click | Row      | always           | sets the selection to the clicked row via the selection binding, then calls `onActivate` | yes      |
-| click        | Expander | always           | toggles the row's expansion via the expansion binding                                    | yes      |
-| wheel-up     | Row      | offset above 0   | decrements the scroll offset in NodeState; selection unchanged                           | yes      |
-| wheel-down   | Row      | offset below max | increments the scroll offset in NodeState; selection unchanged                           | yes      |
+The `move` row is specified and not yet built (see Left out): a tree draws no hover and asks for no pointer motion, so a move over a row changes nothing.
 
-The expander is part of its row, and its click wins over the row click, as Table's mark gutter does. A row click only selects: omp2 toggles a branch or activates a leaf on a click, while Outline toggles on the expander and activates on a double-click, as List and Table do (keys C8, F6). A wheel row applies only off the boundary, so a wheel event at the top or bottom is not consumed and reaches an enclosing viewport (key F7).
+## Colour
 
-## Sizing
-
-Owner decisions, 2026-10-10: a `nil x nil` proposal sizes to the widest row by the row count, 39x9 for the Anatomy tree. Under the [declared minimum](#declared-minimum), labels truncate at the tail, because rows are single-line (see the wrap exception in [Anatomy](#anatomy)). The tight-fit row is that ideal proposed back; the over-maximum row fills the proposal as List and Table do, since Outline scrolls itself like them.
-
-| Proposal  | Result | Rule                                                                                                                               |
-| --------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| nil x nil | 39x9   | widest row by the row count                                                                                                        |
-| 39 x 9    | 39x9   | tight fit: the proposal equals the ideal, so every row fits and no indicator column is reserved                                    |
-| 10 x 2    | 10x2   | under the declared minimum, labels truncate at the tail                                                                            |
-| 80 x 20   | 80x20  | over the maximum: fills the proposal like List and Table; rows keep their one-row height and the rows below the content stay blank |
-
-## Environment
-
-Tokens consumed, each defined in [tokens.md](../tokens.md) unless marked.
-
-- `primary` -- labels, root and folder names with `bold`.
-- `accent` -- open and closed folder icons and file icons (Nerd Font and ASCII only), the selection bar when focused, and the scroll thumb.
-- `selection.bar` (`▌`; `accent` focused, `secondary` unfocused; the bar cell takes the fill when derived) and `selection.fill` (faint accent when derived; reverse video in slots, indexed256 and NO_COLOR), as in [List](list.md): the selected row. Status letters keep their tone on the fill ([selection](../tokens.md#selection)).
-- `secondary` -- expanders (`disclosure.expanded`, `disclosure.collapsed`). `border` -- tree guides and the scroll track ([roles](../tokens.md#roles); [scroll indicators](../tokens.md#scroll-indicators)).
-- `error`, `warning`, `success` (status letters) -- tones in [roles](../tokens.md#roles) (owner decision, 2026-10-19); on the selected row each keeps its tone on `selection.fill`.
-- ScrollIndicator preset `standard` (the default: `█` over `│`) ([scroll indicators](../tokens.md#scroll-indicators)).
-- scroll track `border`, thumb `accent`; the preset is the app's ScrollView style ([scroll indicators](../tokens.md#scroll-indicators)).
-
-## Primitive dependencies
-
-- [ScrollIndicator](../primitives/scroll-indicator.md) (`ready`): the trailing indicator when rows overflow; the default look is `█` over `│` (owner decision, 2026-10-10).
-- [Label](../primitives/label.md) (`ready`): icon names. The [icon catalog](../tokens.md#icon-catalog) defines `folder-open` (`[O]`), `folder` (`[D]`) and `file` (`[F]`); `folder` and `file` draw no icon under Unicode.
-- [Badge](../primitives/badge.md) (`ready`): not used for the status column, which is a plain two-cell letter slot, not a capsule. Badge stays for capsule counts, as in List.
-- [Text](../primitives/text.md#row-budget) (`ready`): `lineLimit(1)` and [truncation](../primitives/text.md#truncation) on each label. Wrapping and truncation land in plan 032 step 9.2, before Outline's step 14.3.
-
-## Requirements
-
-Schema: [README](../../design.md#requirements-list). Traced to the states and tables above.
-
-- `reserves the last column for the vertical indicator when rows overflow` (Scrolled)
-- `stops the selection highlight one column before the indicator` (Scrolled)
-- `draws the selected row with selection.bar and selection.fill` (Scrolled)
-- `draws the selection bar cell with the selection fill when derived and on the terminal background where selection.fill is reverse video` (Scrolled: callouts 3-4)
-- `shows a folder icon before the root slash in Nerd Font and ASCII; Unicode draws no folder icon` (Anatomy; Icon charsets)
-- `shows the status column before the label, and before the lead icon where the charset draws one` (Anatomy)
-- `keeps status columns two cells wide so icons align with expanders` (Anatomy)
-- `colours each status letter by its git status` (Anatomy)
-- `draws folders bold; open and closed folder icons appear in Nerd Font and ASCII only` (Anatomy)
-- `draws no folder or file icon under the Unicode charset` (Anatomy; Icon charsets)
-- `keeps a status letter's tone on the selected row` (Anatomy: callouts 7-8)
-- `draws plain indentation without tree guides` (Mobile; state model: guides)
-- `draws guides in border from the chosen border set` (Scrolled; Path mode; state model: guides)
-- `builds only the visible rows` (state model: visible rows)
-- `shows one cell of thumb in a three-row viewport at the declared minimum` (Declared minimum)
-- `folds single-child directory chains into one row` (Path mode)
-- `renders expanders as - and + and icons as [O], [D] and [F] in ASCII` (ASCII)
-- `draws ASCII guides as +- and |` (Degradation: ASCII)
-- `binds selection as Binding<ID?> and expansion as Binding<Set<ID>>, both app-owned` (State model)
-- `draws no selected row for a selection hidden in a collapsed branch and leaves the binding unchanged` (state model: selection)
-- `ignores an expansion ID that names no branch` (state model: expansion)
-- `sizes a nil x nil proposal to the widest row by the row count` (Sizing)
-- `truncates labels at the tail below the declared minimum` (Sizing)
-- `keeps rows single-line under an inherited line limit` (Anatomy: wrap exception)
-- `sizes a tight-fit proposal to the ideal with no indicator column` (Sizing: 39 x 9)
-- `fills an over-maximum proposal and leaves rows below the content blank` (Sizing: 80 x 20)
-- `draws git status letters as plain text under NO_COLOR with nothing added` (Degradation: NO_COLOR)
-
-### Focus
-
-- `moves selection with the up and down arrows` (Key table)
-- `saturates up and down at the last and first row and keeps them consumed` (Key table: ↓, ↑)
-- `selects the first visible row on down when nothing is selected` (Key table: ↓, selection not set)
-- `expands, collapses and moves selection with the left and right arrows` (Key table)
-- `toggles a branch on Space and lets Space on a leaf bubble` (Key table: Space)
-- `calls onActivate with the selected node on Enter` (Key table: Enter)
-- `outline joins focus only through an explicit focusable id` (State model; Key table)
-- `outline selection bar is accent while focused and secondary otherwise` (State model: is focused; Anatomy)
-- `right on a leaf and left on a root row bubble` (Key table: Right, Left)
-
-### Pointer
-
-- `uses the tree keys and mouse in path mode` (Path mode)
-- `selects a row on click and toggles a branch on expander click` (Mouse table)
-- `selects the row and calls onActivate on double-click` (Mouse table: double-click)
-
-### Scroll
-
-- `scrolls itself without a ScrollView wrapper` (Scrolled)
-- `thumb length and row follow the scrolled formulas` (Scrolled)
-- `moves selection with Home and End` (Key table: Home, End)
-- `page down moves the offset and the selection one page down so the selection keeps its screen row` (Key table: PgDn; State model: scroll offset)
-- `page up moves the offset and the selection one page up so the selection keeps its screen row` (Key table: PgUp; State model: scroll offset)
-- `page down near the end stops the offset at its maximum and moves the selection to the last visible row` (Key table: PgDn; State model: scroll offset)
-- `page keys without a selection scroll the offset one page and invent no selection` (Key table: PgDn, PgUp, selection not set)
-- `scrolls the rows on wheel-up and wheel-down without moving the selection` (Mouse table)
-- `leaves a wheel event at the scroll boundary unconsumed` (Mouse table: wheel-up, wheel-down)
-- `outline scroll offset clamps to the content bounds on every update` (State model: scroll offset)
-- `selection-moving keys reveal the new row by the fewest rows` (State model: scroll offset; Key table)
+| Part                    | Role                                                                                      |
+| ----------------------- | ----------------------------------------------------------------------------------------- |
+| chevron                 | `secondary`                                                                               |
+| cursor row, focused     | `selection.bar` in `accent`, then `selection.fill`                                        |
+| cursor row, not focused | `selection.bar` in `secondary`, then `selection.inactive`                                 |
+| guides                  | `border`                                                                                  |
+| hover                   | `hover` fill behind the row                                                               |
+| scroll thumb, track     | `accent`, `border`                                                                        |
+| icon                    | `accent`, or the role of its `tone`                                                       |
+| label                   | `primary`, or its spans' roles; the role of the node's `tone` when its slot draws no icon |
 
 ## Degradation
 
-Reference the [degradation ladder](../tokens.md#degradation-ladder).
-
-- ASCII: the scroll indicator uses `scrollIndicator.ascii` (`|` track, `#` thumb), expanders become `-` and `+`, icons become `[O]`, `[D]` and `[F]`, and the status letters keep their text (owner grid). Guides take the `ascii` border set (key K4): `+-` for a branch and for the last child and `|` for a continuation, since every ASCII corner and junction is `+`, as in Table's ASCII grid and SplitView's ASCII junctions.
-- Unicode: folder and file names draw no icon; the lead-icon slot is absent.
-- `NO_COLOR`: the git status letters are the cue. They stay plain text in their two-cell slot and nothing is added: no marker, glyph, or word (owner decision, 2026-10-18).
-- Below the floor: labels truncate at the tail (see [Sizing](#sizing)).
-
-Reviewed against the [Phase 4 theses](../../spec/phase-4.md): nodes, selection, and expansion are app data and bindings, the scroll offset is the only NodeState, focus stays with the graph, and rows are deterministic integer-cell output built only for the viewport.
+- ASCII: the chevrons are `-` (open) and `+` (closed), the guide `|`, the bar `>`, the truncation mark `~`, the scroll indicator's ASCII glyphs, `#` for the thumb on a `|` track; icons take their ASCII forms from the [icon catalog](../tokens.md#icon-catalog) in a four-cell slot, so `folder` draws `[D]` and `file` `[F]`, and `file-code`, which has none, leaves its slot blank.
+- `NO_COLOR`: guides, chevrons and icons lose their hue and keep their shapes; the cursor row's fill is reverse video, the bar cell excepted.
 
 ## Open questions
 
-- **Row hover (key F4).** omp2's `Tree` tints the row under the pointer, and List and Table take a default row hover (owner decision, 2026-10-19; [Slice 5](../../spec/phase-4/slice-05-mouse-and-hit-testing.md)), but Picker's radio group and TabView draw none (owner decisions, 2026-10-10). Outline draws none and requests no pointer motion. The owner decides whether Outline rows take `hover` as List's do; deferred to plan 032 step 14.3, which builds Outline.
-- **Guides modifier (key K6).** The guides state reads a border set from the environment, set by a modifier the way `.tableStyle(_:)` is set on a Table (key B1), but the modifier has no name yet. omp2 spells it as the `guides` attribute, whose bare flag means the square set. The owner names it; deferred to plan 032 step 14.3.
-- **Path mode spelling.** The doc draws path mode but names no API that turns it on or feeds it paths. The owner names it; deferred to plan 032 step 14.3.
-
-## Inspiration
-
-Triage destination for inbox entries about this component.
+- **Blank folders.** In the Unicode charset `folder`, `folder-open` and `file` have no glyph, so a tree of folders and files draws blank icon slots until a Nerd Font is in use; folders still read by their chevrons, but an empty folder reads as a file (owner to weigh).
+- **A parent's label under `.firstPress`.** One press on a parent's label opens or closes it, as Enter does there, since a two-cell chevron is hard to hit on a phone (owner to weigh). The alternative keeps a press on the label to moving the cursor under both values.
+- **Keys beyond the reference.** The reference's tree is pointer-only, toggled by its chevrons; in a terminal it must be reachable by keyboard, so the tree has a cursor the keys act on and sends `toggle` from Enter, Space, ← and →.
+- **Cursor event.** The reference's tree sends nothing for a row cursor, since it has none; a tree whose program owns the cursor (`cursor`) sends `cursor` with the row's `id` when a key or a click asks for another row, so a program can show the row's detail beside it (owner decision). That the program then states the row, as a table's `selected` row, so that the bar and the detail cannot disagree after the program removes or folds away the row, is the lead's reading of the decision (owner to weigh); the alternative is a cursor the tree keeps and reports from its own update, which names a removed row for one frame.
+- **Tone beyond the reference.** The reference's tree node has no `tone`. A node's `tone` is an addition for a status mark whose colour the program picks, by the status segment's rule (owner decision): the icon takes the tone's role, or the label does when the slot draws no icon. A label already draws in `primary`, which is what the segment lifts its text to beside a toned icon, so the label beside a toned icon keeps its role. This tone differs from a [table](table.md#cells) cell's, which colours the icon and the text together. The cursor row's fill sits under the tone, so a toned mark keeps its colour on the cursor row, whether the tree keeps the cursor or the program owns it, and on the parent that stands in for a cursor its closed fold hides.
+- **ASCII icons of four cells.** The ASCII slot is four cells, and `check` and `x` draw `[ok]` and `[!!]`, four cells wide, so no blank follows them and the label abuts the icon; icons of three cells or fewer line up (owner to weigh).
+- **Kept slot.** The [Icon](icon.md) page closes a row up around an icon with no glyph; the tree keeps the two cells, as the reference keeps an empty slot for an unknown name, so labels at one depth line up (owner to weigh).

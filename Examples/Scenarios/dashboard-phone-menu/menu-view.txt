@@ -1,0 +1,14 @@
+ Service  Deploy ▐View▌ Help
+────────────────────────────────────────
+acme › checko╭─────────────────────────╮
+▐canary runni│▌ ✔ Deploys              │
+ Deploys 48  │    Pods                 │
+━━━━━━━━━━━━─│    Activity             │
+╭─ ▐‹ Back▌  │    Config               │
+│ Cache cart ├─────────────────────────┤
+│ commit  a1b│    Scroll card down  ⇧j │
+│ author  Ada│    Scroll card up    ⇧k │
+│ pods    3 o╰─────────────────────────╯
+│ next    50% at 14:32                 │
+│                                      │
+╰──────────────────────────────────────╯

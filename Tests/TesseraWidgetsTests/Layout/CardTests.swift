@@ -157,6 +157,37 @@ struct `Card kind` {
   }
 
   @Test
+  func `the end slot does not take the title's bold`() async throws {
+    let screen = try await screen(
+      of: {
+        Card("Build", meta: "3 steps") {
+          TesseraCore.Text("body")
+        } end: {
+          TesseraCore.Text("end")
+        }
+      }, columns: 30, rows: 3, profile: probe)
+    assertInlineSnapshot(of: try screen.styledGridText(), as: .lines) {
+      """
+      ── chars ──
+      ╭─ Build  3 steps ───── end ─╮
+      │ body                       │
+      ╰────────────────────────────╯
+      ── style ──
+      AA.BBBBB..CCCCCCCDAAAAADDDD.AA
+      A............................A
+      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      ── legend ──
+      .  default
+      A  fg=border
+      B  fg=primary bold
+      C  fg=secondary
+      D  fg=primary
+
+      """
+    }
+  }
+
+  @Test
   func `a head given as a view, no head, and the bare look`() async throws {
     let screen = try await screen(
       of: {

@@ -1,19 +1,26 @@
-# The elements app opens on the Lists page, steps through its states, and pages away and back.
+# The elements app opens on the Lists page and shows the page's states under their names;
+# the page holds lists no program reads, and the tall terminal shows the states instead of
+# scrolling to them. The states are inert, so Tab focuses none of them and ArrowDown steps the
+# page's states again. The page keys `]` and `[` still turn the page.
 app elements/lists
-size desktop
+size 100x60
 
 expect text 0 "elements · Lists · page 4 of 9"
 expect text 1 "Layout Text Data [Lists] Motion Input Chrome Work El"
 expect text 3 "list/default"
+expect text 11 "list/default-step-1"
+expect text 17 "list/virtual"
 check no-dirty-after-pass measured-within-proposal siblings-disjoint requirements-aggregate
 shot lists
 
+# The keys that step the page's states are the page's own.
 key j
 expect text 3 "list/default-step-1"
+
+key Tab
+expect focused none
 key ArrowDown
 expect text 3 "list/virtual"
-key k
-expect text 3 "list/default-step-1"
 shot lists-second-state
 
 key ]
@@ -22,5 +29,26 @@ expect text 1 "Layout Text Data Lists [Motion] Input Chrome Work El"
 key [
 expect text 0 "elements · Lists · page 4 of 9"
 expect text 3 "list/default"
-key Home
+
+# A nav the page shows with a group open is a picture: once its state is in view, the page's
+# keys still step its states and turn the page.
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+expect text "nav/pills"
+expect text 3 "menubar/pill"
+key j
+expect text 3 "menubar/pill-step-1"
+key ]
+expect text 0 "elements · Motion · page 5 of 9"
 key q

@@ -687,21 +687,199 @@ struct ChecksTests {
     #expect(Checker.run([], on: crafted).isEmpty)
   }
 
+  // MARK: unique-collection-ids
+
   @Test
-  func `the rule ids are the five the catalog names, in the order bare check runs them`()
+  func `one id in each of two collections passes and a repeat inside one fails`() {
+    func found(_ children: [String]) -> [Violation] {
+      run(
+        .uniqueCollectionIds,
+        projection([
+          node(
+            "root", children: ["root/id(a)", "root/id(b)"], type: "VStack",
+            frame: (0, 0, 4, 2)),
+          node(
+            "root/id(a)", parent: "root", children: ["root/id(a)/id(x)"], type: "ForEach",
+            list: true, frame: (0, 0, 4, 1)),
+          node(
+            "root/id(b)", parent: "root", children: children, type: "ForEach", list: true,
+            frame: (0, 1, 4, 1)),
+          node("root/id(a)/id(x)", parent: "root/id(a)", frame: (0, 0, 4, 1)),
+          node("root/id(b)/id(x)", parent: "root/id(b)", frame: (0, 1, 4, 1)),
+        ]))
+    }
+
+    #expect(found(["root/id(b)/id(x)"]).isEmpty)
+    assertInlineSnapshot(
+      of: found(["root/id(b)/id(x)", "root/id(b)/id(x)"]), as: .customDump
+    ) {
+      """
+      [
+        [0]: Violation(
+          rule: "unique-collection-ids",
+          severity: "error",
+          node: "root/id(b)",
+          detail: "2 children of ForEach carry the id x (root/id(b)/id(x)), so no event, focus, or state can tell them apart"
+        )
+      ]
+      """
+    }
+  }
+
+  // MARK: presses-have-keys
+
+  /// A tab strip at `root/tabs` whose first two tabs a press selects and whose third takes
+  /// a press and changes nothing, a button at `root/button` a press clicks, and the keys
+  /// `declared` declares, with `focusOrder` as the focus order.
+  private func pressable(
+    declared: [Projection.Declaration], focusOrder: [String] = []
+  ) -> Projection {
+    var tabs = node(
+      "root/tabs", parent: "root", type: "Tabs", module: "TesseraWidgets",
+      frame: (0, 0, 15, 1))
+    tabs.role = "tabs"
+    var button = node(
+      "root/button", parent: "root", type: "Button", module: "TesseraWidgets",
+      frame: (0, 1, 15, 1))
+    button.role = "button"
+    button.label = "Deploy"
+    button.pressEvent = "click"
+    func tab(_ index: Int, _ label: String, event: String) -> Projection.Node {
+      var part = node("root/tabs#tab(\(index))", type: "tab", frame: (index * 5, 0, 5, 1))
+      part.role = "tab"
+      part.label = label
+      part.owner = "root/tabs"
+      part.pressEvent = event
+      return part
+    }
+    let nodes = [
+      node(
+        "root", children: ["root/tabs", "root/button"], type: "VStack",
+        frame: (0, 0, 15, 2)),
+      tabs, button,
+    ]
+    var crafted = projection(nodes)
+    crafted.parts = [
+      tab(0, "Pods", event: "select"), tab(1, "Events", event: "select"),
+      tab(2, "Logs", event: "consume"),
+    ]
+    crafted.focus = Projection.Focus(order: focusOrder)
+    crafted.declarations = declared
+    return crafted
+  }
+
+  /// A declaration of `key` on `node` sending `event`, which routing hands to `handler`,
+  /// the declaring view unless given.
+  private func declaration(
+    _ key: String, on node: String, sends event: String, stage: String = "declared",
+    handler: String? = nil
+  ) -> Projection.Declaration {
+    Projection.Declaration(
+      key: key, label: event, node: node, event: event, stage: stage,
+      handler: handler ?? node)
+  }
+
+  @Test
+  func `a press no key reaches is a warning that names the keys the program declares`() {
+    let found = run(
+      .pressesHaveKeys,
+      pressable(declared: [
+        declaration("ArrowRight", on: "root/tabs", sends: "move"),
+        declaration("1", on: "root", sends: "keyBinding", stage: "program"),
+        declaration("2", on: "root", sends: "keyBinding", stage: "program"),
+      ]))
+
+    assertInlineSnapshot(of: found, as: .customDump) {
+      """
+      [
+        [0]: Violation(
+          rule: "presses-have-keys",
+          severity: "warning",
+          node: "root/tabs",
+          detail: #"2 tab parts, such as "Pods": a click sends `select`; the view takes no focus, and no key routing hands to it or a view inside it sends `select`; the program declares 1/2 (keyBinding) on or around it, whose code the rule cannot see into"#
+        ),
+        [1]: Violation(
+          rule: "presses-have-keys",
+          severity: "warning",
+          node: "root/button",
+          detail: #"button "Deploy": a click sends `click`; the view takes no focus, and no key routing hands to it or a view inside it sends `click`; the program declares 1/2 (keyBinding) on or around it, whose code the rule cannot see into"#
+        )
+      ]
+      """
+    }
+  }
+
+  @Test
+  func `a key the view or a view inside it declares reaches a press, one around it not`()
+  {
+    let onTheView = declaration("]", on: "root/tabs", sends: "select")
+    let inside = declaration("d", on: "root/button/keys", sends: "click")
+    let around = declaration("d", on: "root", sends: "click")
+
+    #expect(run(.pressesHaveKeys, pressable(declared: [onTheView, inside])).isEmpty)
+    #expect(
+      run(.pressesHaveKeys, pressable(declared: [around])).map(\.node)
+        == ["root/tabs", "root/button"])
+  }
+
+  @Test
+  func `a key routing hands to another view does not reach a press`() {
+    let shadowed = declaration(
+      "d", on: "root/button/keys", sends: "click", handler: "root/tabs")
+    let answeredAround = [
+      declaration("d", on: "root/button/keys", sends: "click", handler: "root"),
+      declaration("d", on: "root", sends: "click"),
+    ]
+
+    #expect(
+      run(.pressesHaveKeys, pressable(declared: [shadowed])).map(\.node)
+        == ["root/tabs", "root/button"])
+    #expect(
+      run(.pressesHaveKeys, pressable(declared: answeredAround)).map(\.node)
+        == ["root/tabs"])
+  }
+
+  @Test
+  func `while a view captures input, only presses on or inside it are judged`() {
+    let capturing = declaration(
+      "Escape", on: "root/tabs", sends: "close", stage: "inputCapture")
+
+    #expect(
+      run(.pressesHaveKeys, pressable(declared: [capturing])).map(\.node) == ["root/tabs"]
+    )
+  }
+
+  @Test
+  func `a focus stop reaches every press its view takes`() {
+    let found = run(
+      .pressesHaveKeys, pressable(declared: [], focusOrder: ["root/tabs", "root/button"]))
+
+    #expect(found.isEmpty)
+  }
+
+  @Test
+  func
+    `the rule ids are the fourteen the catalog names, in the order bare check runs them`()
   {
     expectNoDifference(
       CheckRule.allCases.map(\.rawValue),
       [
         "no-dirty-after-pass", "frame-inside-clip", "measured-within-proposal",
-        "siblings-disjoint", "requirements-aggregate",
+        "siblings-disjoint", "requirements-aggregate", "scroll-offset-within-content",
+        "exactly-one-focus", "focus-resolves", "focused-visible", "selection-visible",
+        "tab-cycle-terminates", "legend-keys-handled", "unique-collection-ids",
+        "presses-have-keys",
       ]
     )
     #expect(
       CheckRule.accepted
         == "no-dirty-after-pass, frame-inside-clip, measured-within-proposal, "
-        + "siblings-disjoint, requirements-aggregate")
+        + "siblings-disjoint, requirements-aggregate, scroll-offset-within-content, "
+        + "exactly-one-focus, focus-resolves, focused-visible, selection-visible, "
+        + "tab-cycle-terminates, legend-keys-handled, unique-collection-ids, "
+        + "presses-have-keys")
     expectNoDifference(
-      CheckRule.allCases.filter { $0.severity == .warning }, [.frameInsideClip])
+      CheckRule.allCases.filter { $0.severity == .warning },
+      [.frameInsideClip, .focusedVisible, .selectionVisible, .pressesHaveKeys])
   }
 }

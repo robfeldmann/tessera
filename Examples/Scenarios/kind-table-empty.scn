@@ -1,0 +1,12 @@
+# The table kind's `empty` state: no rows, so the empty text shows: cell for cell the wireframes of docs/design/kinds/table.md
+# at 80 and at 40 columns.
+app kinds/table/empty
+size 80x3
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/table.md empty-80
+check
+
+resize 40x3
+expect wireframe docs/design/kinds/table.md empty-40
+check

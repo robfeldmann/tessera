@@ -33,7 +33,9 @@ The strip fits its segments to its width by dropping whole segments, by the same
 3. If the survivors' natural widths still exceed the row, the segments with `min` truncate down to it with `…`, in their text; the last segment standing always stays and truncates.
 4. What is left over goes to the gap between the groups, the one part of the row that grows.
 
-Children that are not segments never drop or shrink.
+Children that are not segments never drop or shrink. A child that fits itself to the width it is given, as a [KeyLegend](../widgets/key-legend.md) does by dropping entries, is measured at the width of the row, so it takes no more than the row; every other child, a `Text` among them, is measured at its natural width and clipped to the row.
+
+The strip stays visible whatever it drops, so it declares the key of every enabled [Button](button.md) its segments hold, as a [Buttons](buttons.md) group does for its dropped children: the key of a button in a segment that dropped is not drawn, the [key legend](../widgets/key-legend.md) lists it unless the button is busy, and pressing it sends that button's `click`. A key a drawn button shows itself is not listed twice. The strip finds a button through the modifiers and stacks around it and inside a [Buttons](buttons.md), [Row](row.md), [Col](col.md) or [Card](card.md); a button inside any other kind, such as a `Section`, `Scroll` or `Split`, or inside a view of the program's own with a body, is not found, so its key is not declared by the strip.
 
 ## States
 
@@ -274,4 +276,4 @@ D  fg=primary -- text behind or above the strip, and the lifted text of the tone
 
 ## Drawing
 
-The strip is a `VStack` of a divider and an `HStack`: the left group, a `Spacer`, then the right group, so `Flex` gives the leftover cells to the spacer. Dropping whole segments by priority is not something stacks or `Flex` do: the strip needs the priority-fitting row layout, which also serves the table's columns and the key legend. Truncating a segment down to its `min` is that layout's second pass.
+The strip is one layout of two children: a rule in `border`, one row high, over the segment row, which sits on the row below it. The segment row is the priority-fitting row layout, which also serves the table's columns and the key legend: it places the left group, the gap and the right group in one pass, the gap being the fit's one growing spacer. Dropping whole segments by priority is not something stacks or `Flex` do, which is why the row is not an `HStack` with a `Spacer`. Truncating a segment down to its `min` is that layout's second pass. The segment row is offered the strip's width and its natural height, so a segment that grows with the height it is offered does not make the strip taller than two rows; where the strip is offered fewer rows than that, the row is offered the rows it is left, so a wrapping segment is cut with its ellipsis. When a stacking strip's segments do not fit side by side, it gives each a row of its own and takes the rule's row for them.

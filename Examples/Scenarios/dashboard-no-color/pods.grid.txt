@@ -1,0 +1,58 @@
+── chars ──
+ Service  Deploy  View  Help
+────────────────────────────────────────────────────────────────────────────────
+acme › checkout-api › production  eu-west-1     ▐canary running▌  [↻ Refresh  r]
+
+ Deploys 48  Pods 12  Activity  Config
+────────────━━━━━━━━━───────────────────────────────────────────────────────────
+
+  ▾   eu-west-1a                              ╭─ checkout-7d9f-8mzp ───────────╮
+  │ ▾   node-a1                               │ image     v2.14.0              │
+  │ │   ● checkout-7d9f-2kq4                  │ status    ● ready              │
+▌ │ │   ● checkout-7d9f-8mzp                  │ node      node-a1              │
+  │ │   ● checkout-6c1e-r5tw                  │ zone      eu-west-1a           │
+  │ ▸   node-a2                               │ age       26m                  │
+  ▾   eu-west-1b                              │ restarts  0                    │
+  │ ▾   node-b1                               │ cpu       310m of 1            │
+  │ │   ● checkout-7d9f-q2lx                  │ memory    612 MiB of 1 GiB     │
+  │ │   ● checkout-6c1e-h8vd                  │                                │
+  │ ▸   node-b2                               │ [↻ Restart  ⇧ s]               │
+  ▸   eu-west-1c                              ╰────────────────────────────────╯
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+↑↓ move · ← out · [/] view · F10 menus · q quit
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAABBBBBBBBBB..AAAAAAAAA......CCCCCCCCCCCCCC....B........AAA
+
+.AAAAAAAAAA..BBBBAAA..AAAAAAAA..AAAAAA
+AAAAAAAAAAAABBBBBBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+..A...........................................AA.BBBBBBBBBBBBBBBBBB.AAAAAAAAAAAA
+..A.A.........................................A.AAAAA..........................A
+..A.A.........................................A.AAAAAA.........................A
+BDEDEDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD..A.AAAA...........................A
+..A.A.........................................A.AAAA...........................A
+..A.A.........................................A.AAA............................A
+..A...........................................A.AAAAAAAA.......................A
+..A.A.........................................A.AAA............................A
+..A.A.........................................A.AAAAAA.........................A
+..A.A.........................................A................................A
+..A.A.........................................A..B........AAAAA................A
+..A...........................................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+FFAAAAAAAAFAAAAAAAFFFAAAAAAAAFFFAAAAAAAAAFAAAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  bold reverse
+D  reverse
+E  dim reverse
+F  bold dim

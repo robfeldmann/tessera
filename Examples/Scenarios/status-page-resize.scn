@@ -1,0 +1,33 @@
+# The status page at 80x24 whose terminal grows until the whole page fits and shrinks again.
+# The dock's `more` and its scroll keys are the program's answer to what the scroll view
+# reports: at the end the dock drops `more`, and when the page fits it drops the scroll keys
+# as well, in the picture of the step that resized. The program holds its offset to the page
+# the reader reports, so when the page fits the offset is zero, and the page is back at its
+# top, with `more`, when the terminal shrinks again.
+app status-page
+size desktop
+term colors=true theme=dark
+
+expect text "↓ more"
+expect text "scroll"
+check
+
+key End
+expect text "▾ Incidents"
+expect text "scroll"
+check
+shot end
+
+resize 80x60
+expect text 0 "▤ checkout-api  production, eu-west-1           ▐canary running▌  AL GH  on call"
+expect text "▾ Incidents"
+check
+shot fits
+
+resize 80x24
+expect text 0 "▤ checkout-api  production, eu-west-1           ▐canary running▌  AL GH  on call"
+expect text "↓ more"
+check
+shot shrunk
+
+key q

@@ -557,8 +557,6 @@ class RoleTableTests(unittest.TestCase):
             "hover",
             "selection.fill",
             "selection.inactive",
-            "disabled.fill",
-            "disabled.label",
             "contrast",
             "syntax.plain",
             "syntax.keyword",
@@ -574,7 +572,7 @@ class RoleTableTests(unittest.TestCase):
     def test_faint_takes_a_role(self) -> None:
         roles = checker.load_roles()
         self.assertTrue(checker.is_role("faint(accent)", roles))
-        self.assertTrue(checker.is_role("faint(disabled.fill)", roles))
+        self.assertTrue(checker.is_role("faint(disabled)", roles))
         self.assertFalse(checker.is_role("faint(R)", roles))
         self.assertFalse(checker.is_role("faint(faint(accent))", roles))
 

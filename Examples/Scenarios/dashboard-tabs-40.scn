@@ -1,0 +1,18 @@
+# Each tab of the deploy dashboard at 40x30 in a dark terminal: the table and the pod tree,
+# each taking the tab alone, its card a screen of its own, the feed and the config page.
+app deploy-dashboard
+size 40x30
+term colors=true theme=dark
+
+expect text 4 " Deploys 48  Pods 12  Activity  Config"
+check
+shot deploys
+key ]
+check
+shot pods
+key ]
+check
+shot activity
+key ]
+check
+shot config

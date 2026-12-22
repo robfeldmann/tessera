@@ -1,0 +1,72 @@
+── chars ──
+▐Service▌ Deploy  View  Help
+────────────────────────────────────────────────────────────────────────────────
+╭────────────────────╮production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌
+│▌ Switch service... │
+│  Open in browser   │Activity  Config
+╰────────────────────╯──────────────────────────────────────────────────────────
+
+  Version  Change        State        When    ╭─ v2.14.0 ───── ▐⇑ Promote  p▌ ─╮
+────────────────────────────────────────────  │ Cache cart totals              │
+▌ v2.14.0  Cache cart t  ● canary    14:02 █  │ commit  a1b9f3e                │
+  v2.13.2  Fix tax roun  ● live      11:40 █  │ author  Ada Lovelace           │
+  v2.13.1  Retry paymen  ● reverted  09:15 █  │ pods    3 of 12 at 25%         │
+  v2.13.0  Split the ca  ● replaced    Mon │  │ next    50% at 14:32           │
+  v2.12.9  Bump TLS lib  ● replaced    Mon │  │                                │
+  v2.12.8  Add Apple Pa  ● replaced    Fri │  │   ✔ Smoke tests        passed  │
+  v2.12.7  Log slow que  ● replaced    Fri │  │   ✔ Contract tests     passed  │
+  v2.12.6  Trim cart pa  ● reverted    Thu │  │   ✔ Migrations         passed  │
+  v2.12.5  New Postgres  ● replaced    Thu │  │   ◷ Soak, 30 min      running  │
+  v2.12.4  Rename tax s  ● replaced    Wed │  │                                │
+  v2.12.3  Index the or  ● replaced    Wed │  │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌   │
+  v2.12.2  Drop the old  ● replaced    Wed │  ╰────────────────────────────────╯
+
+────────────────────────────────────────────────────────────────────────────────
+ ←  previous   →  next   ↑↓  move   esc  close   ⏎  choose
+── style ──
+ABBBBBBBA
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCCCCCCCCDDDDDDDDDD..EEEEEEEEE.....FGGGGGGGGGGGGGGF..AHIIIIIIIIJJJA
+CKLLLLLLLLLLLLLLLLLLLC
+C....................CEEEEEEEE..EEEEEE
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+
+..EEEEEEE..EEEEEE........EEEEE........EEEE....CC.DDDDDDD.CCCCC.FMMGGGGGGGMMMF.CC
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC..C................................C
+ENNNNNNNNNNNNNNNNNNNNNNNNONNNNNNNNNNNNNNNNNF..C.EEEEEE.........................C
+.........................P.................F..C.EEEEEE.........................C
+.........................Q.................F..C.EEEE...........................C
+.........................E.................C..C.EEEE...........................C
+.........................E.................C..C................................C
+.........................E.................C..C...P....................EEEEEE..C
+.........................E.................C..C...P....................EEEEEE..C
+.........................Q.................C..C...P....................EEEEEE..C
+.........................E.................C..C...R...................EEEEEEE..C
+.........................E.................C..C................................C
+.........................E.................C..C.ASSSSSSSSSSSSSSSSTTTIIIIJJJA...C
+.........................E.................C..CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+IIIEEEEEEEEE..IIIEEEEE..IIIIEEEEE..IIIIIEEEEEE..IIIEEEEEEE
+── legend ──
+.  default
+A  fg=#2d2d2d
+B  bg=#2d2d2d bold
+C  fg=#707070
+D  bold
+E  fg=#8b8b8b
+F  fg=indexed(14)
+G  fg=#1e1e1e bg=indexed(14) bold
+H  fg=indexed(14) bg=#2d2d2d
+I  bg=#2d2d2d
+J  fg=#8b8b8b bg=#2d2d2d
+K  fg=indexed(14) bg=#194242
+L  bg=#194242
+M  fg=#1e1e1e bg=indexed(14)
+N  bg=#3b3b3b
+O  fg=indexed(14) bg=#3b3b3b
+P  fg=indexed(10)
+Q  fg=#ff8080
+R  fg=#9d9dff
+S  fg=#ff8080 bg=#422e2e
+T  fg=#707070 bg=#2d2d2d

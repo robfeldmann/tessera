@@ -1,0 +1,34 @@
+# A confirm strip takes every key, F10 too: under a strip the menus do not open and the
+# dock keeps the question until Esc or `y` answers it. A click on a menu title under a strip
+# is a press outside it, which cancels the strip and opens no menu. Once the strip is
+# answered, F10 opens the menus again.
+app deploy-dashboard
+size 80x24
+term colors=true theme=dark
+
+key p
+expect text "⚠ Promote v2.14.0 to 50%?"
+key F10
+expect text 0 " Service  Deploy  View  Help"
+expect text 23 " ⚠ Promote v2.14.0 to 50%?  ❯ ▐Promote  y▌   Cancel  esc"
+shot f10-under-confirm
+key Escape
+expect text 23 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
+
+key p
+click role=menuTitle label=Deploy
+expect text 0 " Service  Deploy  View  Help"
+expect text 2 "acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
+expect text 23 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
+shot click-on-title
+
+key R
+key F10
+key y
+expect text "▐rolled back▌"
+key F10
+expect text 0 "▐Service▌ Deploy  View  Help"
+expect text 23 " ←  previous   →  next   ↑↓  move   esc  close   ⏎  choose"
+key Escape
+expect text 0 " Service  Deploy  View  Help"
+check

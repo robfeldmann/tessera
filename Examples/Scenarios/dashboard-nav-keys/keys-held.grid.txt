@@ -1,0 +1,63 @@
+── chars ──
+ Service  Deploy  View  Help
+────────────────────────────────────────────────────────────────────────────────
+acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌
+
+ Deploys 48  Pods 12  Activity  Config
+───────────────────────────────━━━━━━━━─────────────────────────────────────────
+
+ ◉ General ▐Environments ˄▌ Hooks  Secrets 2  Access
+           ╭─────────────╮
+Staging    │  Production │
+           │▌ Staging    │
+  region   │  Preview    │
+  replicas ╰─────────────╯
+  canary     off
+  soak       none
+  approvers  none
+  rollback   never
+
+  ▐✎ Edit  e▌
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ ↑↓  move   esc  close   ⏎  choose
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC..BBBBBBBBB.....DEEEEEEEEEEEEEED..FGHHHHHHHHIIIF
+
+.BBBBBBBBBB..BBBBBBB..BBBBBBBB..CCCCCC
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+HGHHHHHHHHHDEEEEEEEEEEEEEEDHHHHHHHHHHHHHHHHIHHHHHHHHH
+...........AAAAAAAAAAAAAAA
+CCCCCCC....A.............A
+...........AJKKKKKKKKKKKKA
+..BBBBBB...A.............A
+..BBBBBBBB.AAAAAAAAAAAAAAA
+..BBBBBB
+..BBBB
+..BBBBBBBBB
+..BBBBBBBB
+
+..FGHHHHHIIIF
+
+
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+HHHHBBBBB..HHHHHBBBBBB..HHHBBBBBBB
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  bold
+D  fg=indexed(14)
+E  fg=#1e1e1e bg=indexed(14) bold
+F  fg=#2d2d2d
+G  fg=indexed(14) bg=#2d2d2d
+H  bg=#2d2d2d
+I  fg=#8b8b8b bg=#2d2d2d
+J  fg=indexed(14) bg=#194242
+K  bg=#194242

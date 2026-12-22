@@ -1,6 +1,19 @@
 ── chars ──
-┌╌ table ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+  Service                                                                      State         p95  Latency
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ● api-gateway                                                                ▐live▌     182 ms  ▃▆▁█▃
+▌ ● billing                                                                    ▐waiting▌   96 ms  ▁▂▄█      ▐Promote  p▌
+  ● worker                                                                     ▐down▌
 ── style ──
+..AAAAAAA......................................................................AAAAA.........AAA..AAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+................................................................................BBBB
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCCCAAAAAAAAAAADDDDAAAAAAAEEEEEEEEEEA
+..A.AAAAAA.....................................................................AAAAAA
 ── legend ──
 .  default
+A  dim
+B  bold reverse
+C  bold dim reverse
+D  bold dim
+E  dim reverse

@@ -292,3 +292,298 @@ struct `KV kind` {
     }
   }
 }
+
+/// Facts whose values carry a toned icon, one of each tone, after a plain one.
+private let tonedPairs = [
+  KVItem("plain", "none", icon: .fileCode),
+  KVItem("ok", "success", icon: .fileCode, tone: .success),
+  KVItem("warn", "warning", icon: .fileCode, tone: .warning),
+  KVItem("bad", "error", icon: .fileCode, tone: .error),
+  KVItem("note", "info", icon: .fileCode, tone: .info),
+  KVItem("wait", "pending", icon: .fileCode, tone: .pending),
+  KVItem("quiet", "muted", icon: .fileCode, tone: .muted),
+  KVItem("flat", "neutral", icon: .fileCode, tone: .neutral),
+]
+
+@MainActor
+@Suite
+struct `KV tone` {
+  @Test
+  func `colours the icon in the tone's role and leaves the key and the value`()
+    async throws
+  {
+    let picture = try await toneFacts(
+      KV(tonedPairs), columns: 30, rows: 8, glyphs: .unicode)
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
+      """
+      ── chars ──
+      plain  ▯ none
+      ok     ▯ success
+      warn   ▯ warning
+      bad    ▯ error
+      note   ▯ info
+      wait   ▯ pending
+      quiet  ▯ muted
+      flat   ▯ neutral
+      ── style ──
+      AAAAA..BBCCCC
+      AA.....DDCCCCCCC
+      AAAA...EECCCCCCC
+      AAA....FFCCCCC
+      AAAA...GGCCCC
+      AAAA...HHCCCCCCC
+      AAAAA..AACCCCC
+      AAAA...CCCCCCCCC
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  fg=accent
+      C  fg=primary
+      D  fg=success
+      E  fg=warning
+      F  fg=error
+      G  fg=info
+      H  fg=pending
+
+      """
+    }
+  }
+
+  @Test
+  func
+    `colours the value when a fact has a tone and no icon, keeping a span's own colour`()
+    async throws
+  {
+    let items = [
+      KVItem("plain", "none"),
+      KVItem("ok", "success", tone: .success),
+      KVItem("bad", "error", tone: .error),
+      KVItem("span", [TextSpan("muted span", tokens: [.muted])], tone: .warning),
+      KVItem(
+        "mixed", [TextSpan("bold", tokens: [.strong]), TextSpan(" part")], tone: .info),
+    ]
+    let picture = try await toneFacts(KV(items), columns: 30, rows: 5, glyphs: .unicode)
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
+      """
+      ── chars ──
+      plain  none
+      ok     success
+      bad    error
+      span   muted span
+      mixed  bold part
+      ── style ──
+      AAAAA..BBBB
+      AA.....CCCCCCC
+      AAA....DDDDD
+      AAAA...AAAAAAAAAA
+      AAAAA..EEEEFFFFF
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  fg=primary
+      C  fg=success
+      D  fg=error
+      E  fg=primary bold
+      F  fg=info
+
+      """
+    }
+  }
+
+  @Test
+  func `aligns the values of a mixed list in the grid, the icon inside the value column`()
+    async throws
+  {
+    let items = [
+      KVItem("name", "tessera"),
+      KVItem("build", "passing", icon: .fileCode, tone: .success),
+      KVItem("tests", "4 failing", icon: .fileCode, tone: .error),
+      KVItem("owner", "rob"),
+    ]
+    for columns in [80, 40] {
+      let picture = try await toneFacts(
+        KV(items), columns: columns, rows: 4, glyphs: .unicode)
+      assertInlineSnapshot(of: picture.text, as: .lines) {
+        """
+        name   tessera
+        build  ▯ passing
+        tests  ▯ 4 failing
+        owner  rob
+        """
+      }
+    }
+  }
+
+  @Test
+  func `draws the icon before the value of an inline pair, one blank after it`()
+    async throws
+  {
+    let items = [
+      KVItem("branch", "main"),
+      KVItem("build", "passing", icon: .fileCode, tone: .success),
+      KVItem("tests", "failing", tone: .error),
+    ]
+    let picture = try await toneFacts(
+      KV(items, layout: .inline), columns: 60, rows: 1, glyphs: .unicode)
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
+      """
+      ── chars ──
+      branch main · build ▯ passing · tests failing
+      ── style ──
+      AAAAAA.BBBB.C.AAAAA.DDBBBBBBB.C.AAAAA.EEEEEEE
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  fg=primary
+      C  fg=border
+      D  fg=success
+      E  fg=error
+
+      """
+    }
+  }
+
+  @Test
+  func `measures the value column and wraps a value with its icon`() async throws {
+    let items = [
+      KVItem("namespace", "default"),
+      KVItem("note", "a value that has to wrap", icon: .fileCode, tone: .info),
+      KVItem("pods", "9"),
+    ]
+    let picture = try await toneFacts(KV(items), columns: 24, rows: 5, glyphs: .unicode)
+    assertInlineSnapshot(of: picture.text, as: .lines) {
+      """
+      namespace  default
+      note       ▯ a value
+                 that has to
+                 wrap
+      pods       9
+      """
+    }
+    let stacked = try await toneFacts(KV(items), columns: 12, rows: 8, glyphs: .unicode)
+    assertInlineSnapshot(of: stacked.text, as: .lines) {
+      """
+      namespace
+      default
+      note
+      ▯ a value
+      that has to
+      wrap
+      pods
+      9
+      """
+    }
+  }
+
+  @Test
+  func `draws a listed icon in ASCII and the label's tone where the charset has none`()
+    async throws
+  {
+    // `rocket` has an ASCII form; `fileCode` has none.
+    let items = [
+      KVItem("plain", "none"),
+      KVItem("rocket", "success", icon: .rocket, tone: .success),
+      KVItem("file", "success", icon: .fileCode, tone: .success),
+    ]
+    let picture = try await toneFacts(KV(items), columns: 30, rows: 3, glyphs: .ascii)
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
+      """
+      ── chars ──
+      plain   none
+      rocket  ^ success
+      file    success
+      ── style ──
+      AAAAA...BBBB
+      AAAAAA..CCBBBBBBB
+      AAAA....CCCCCCC
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  fg=primary
+      C  fg=success
+
+      """
+    }
+  }
+
+  @Test
+  func `draws a toned icon in the Nerd Font charset, the legacy dot included`()
+    async throws
+  {
+    let items = [
+      KVItem("plain", "none", icon: .fileCode),
+      KVItem("ok", "success", icon: .fileCode, tone: .success),
+      KVItem("dot", "enabled", icon: .enabled, tone: .error),
+    ]
+    let picture = try await toneFacts(KV(items), columns: 30, rows: 3, glyphs: .nerdFont)
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
+      """
+      ── chars ──
+      plain  ▯ none
+      ok     ▯ success
+      dot     enabled
+      ── style ──
+      AAAAA..BBCCCC
+      AA.....DDCCCCCCC
+      AAA....EECCCCCCC
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  fg=accent
+      C  fg=primary
+      D  fg=success
+      E  fg=error
+
+      """
+    }
+  }
+
+  @Test
+  func `draws a fact with no tone as it always drew, the icon in accent`() async throws {
+    let picture = try await toneFacts(
+      KV([KVItem("ok", "success", icon: .fileCode)]), columns: 30, rows: 1,
+      glyphs: .unicode)
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
+      """
+      ── chars ──
+      ok  ▯ success
+      ── style ──
+      AA..BBCCCCCCC
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  fg=accent
+      C  fg=primary
+
+      """
+    }
+  }
+
+  @Test
+  func `puts a tone and an icon in the item's description`() {
+    let item = KVItem("k", "v", icon: .file, tone: .warning)
+
+    #expect(
+      item.descriptionValue
+        == .record([
+          "key": .spans(["k"]), "value": .spans(["v"]),
+          "icon": IconName.file.descriptionValue, "tone": Tone.warning.descriptionValue,
+        ]))
+    #expect(
+      KVItem("k", "v").descriptionValue
+        == .record(["key": .spans(["k"]), "value": .spans(["v"])]))
+    #expect(KVItem.fields == ["icon", "key", "tone", "value"])
+  }
+}
+
+/// `content` drawn with the probe palette, which names each colour by its role, in the
+/// `glyphs` charset.
+@MainActor
+private func toneFacts<Content: View>(
+  _ content: Content, columns: Int, rows: Int, glyphs: TerminalGlyphs
+) async throws -> DrawnPicture {
+  let grid = try await screen(
+    of: { content }, columns: columns, rows: rows,
+    profile: TerminalProfile(colors: .truecolor, glyphs: glyphs, theme: .probe))
+  return DrawnPicture(rows: grid.textRows, styles: try grid.styledGridText())
+}

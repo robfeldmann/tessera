@@ -1,0 +1,14 @@
+ Service  Deploy  View  Help
+────────────────────────────────────────
+acme › checkout-api › production
+▐canary running▌          ▐↻ Refresh  r▌
+ Deploys 48  Pods 12  Activity  Config
+━━━━━━━━━━━━────────────────────────────
+╭─ ▐‹ Back▌  v2.14.0 ─ ▐⇑ Promote  p▌ ─╮
+│   ✔ Smoke tests              passed  │
+│   ✔ Contract tests           passed  │
+│   ✔ Migrations               passed  │
+│ ▌ ◷ Soak, 30 min            running  █
+│                                      █
+│ ▐↺ Roll back  ⇧ r ┊ Logs  l▌         █
+╰──────────────────────────────────────╯

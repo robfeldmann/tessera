@@ -1,0 +1,32 @@
+# The deploy dashboard's View menu at 40x14, where the legend has given way, on a deploy's
+# card shown as a screen of its own: it lists the card's scroll keys, J and K, enabled
+# while the card is cut, and choosing one scrolls the card. Help > Keys says where the keys
+# are listed in words that fit 40 columns: the menus, since no legend shows. At 80x16 the
+# card stands beside the table with the checks keeping the focus they took on the card's
+# screen, and the legend reads J and K as one entry.
+app deploy-dashboard
+size 40x14
+term colors=true theme=dark
+
+key Enter
+key F10
+key ArrowRight
+key ArrowRight
+expect text "Scroll card down"
+expect text "Scroll card up"
+check
+shot menu-view
+click role=menuRow label="Scroll card down"
+expect text 8 "│ ▌ ✔ Smoke tests              passed  │"
+
+key F10
+key ArrowLeft
+expect text "Keys"
+click role=menuRow label="Keys"
+expect text 13 " ℹ Each menu lists its keys: F10"
+shot keys-notice
+
+resize 80x16
+key j
+expect focused role=list
+expect text 15 " ↑↓  move   ⏎  open   [/]  view   F10  menus   q  quit   J/K  scroll   ⇟  scroll"

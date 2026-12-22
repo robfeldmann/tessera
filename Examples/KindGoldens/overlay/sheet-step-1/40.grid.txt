@@ -3,8 +3,7 @@ Deployments: api-gateway, billing,
 search
 ┌╌ overlay · Services ╌┐
 ╎end:                  ╎
-╎┌╌ button ╌┐          ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘          ╎
+╎✘                     ╎
 ╎api-gateway  4        ╎
 ╎billing  2            ╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
@@ -13,8 +12,7 @@ search
 
 
 .AAAA
-
-
+.B
 .BBBBBBBBBBB
 ── legend ──
 .  default

@@ -1,0 +1,8 @@
+── chars ──
+[| Save]
+── style ──
+ABBBBBBA
+── legend ──
+.  default
+A  bold
+B  bold reverse

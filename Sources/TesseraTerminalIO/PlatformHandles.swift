@@ -1,4 +1,8 @@
 #if os(macOS) || os(Linux)
+  // `PlatformCleanupState` stores a `termios`, which Swift 6.4 on Linux attributes to this
+  // module (its header includes `<termios.h>`) and wants imported by the storing file.
+  import CTesseraTerminalPlatform
+
   /// POSIX terminal handles for standard input and output.
   ///
   /// The descriptors are borrowed from the process for its whole lifetime and are never

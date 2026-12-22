@@ -1,0 +1,77 @@
+── chars ──
+ Service  Deploy  View  Help
+────────────────────────────────────────
+acme › checkout-api › production
+▐canary at 50%▌           ▐↻ Refresh  r▌
+ Deploys 48  Pods 12  Activity  Config
+━━━━━━━━━━━━────────────────────────────
+  Version  Change           State
+────────────────────────────────────────
+▌ v2.14.0  Cache cart tota  ● canary   █
+  v2.13.2  Fix tax roundin  ● live     █
+  v2.13.1  Retry payment w  ● reverted █
+  v2.13.0  Split the cart   ● replaced █
+  v2.12.9  Bump TLS librar  ● replaced █
+  v2.12.8  Add Apple Pay    ● replaced █
+  v2.12.7  Log slow querie  ● replaced █
+  v2.12.6  Trim cart paylo  ● reverted █
+  v2.12.5  New Postgres dr  ● replaced │
+  v2.12.4  Rename tax serv  ● replaced │
+  v2.12.3  Index the order  ● replaced │
+  v2.12.2  Drop the old co  ● replaced │
+  v2.12.1  Fix a currency   ● replaced │
+  v2.12.0  Batch inventory  ● replaced │
+  v2.11.9  Upgrade the HTT  ● reverted │
+  v2.11.8  Mask card numbe  ● replaced │
+  v2.11.7  Move sessions t  ● replaced │
+  v2.11.6  Speed up the se  ● replaced │
+  v2.11.5  Fix the empty c  ● replaced │
+  v2.11.4  Add order notes  ● replaced │
+────────────────────────────────────────
+ ↑↓  move   [/]  view   q  quit
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC
+DEEEEEEEEEEEEED...........FGHHHHHHHHIIIF
+.CCCCCCCBBB..BBBBBBB..BBBBBBBB..BBBBBB
+DDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..BBBBBBB..BBBBBB...........BBBBB
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+DJJJJJJJJJJJJJJJJJJJJJJJJJJJKJJJJJJJJJJD
+............................L..........D
+............................M..........D
+............................B..........D
+............................B..........D
+............................B..........D
+............................B..........D
+............................M..........D
+............................B..........A
+............................B..........A
+............................B..........A
+............................B..........A
+............................B..........A
+............................B..........A
+............................M..........A
+............................B..........A
+............................B..........A
+............................B..........A
+............................B..........A
+............................B..........A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+HHHHBBBBB..HHHHHBBBBB..HHHBBBBB
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  bold
+D  fg=indexed(14)
+E  fg=#1e1e1e bg=indexed(14) bold
+F  fg=#2d2d2d
+G  fg=indexed(14) bg=#2d2d2d
+H  bg=#2d2d2d
+I  fg=#8b8b8b bg=#2d2d2d
+J  bg=#194242
+K  fg=indexed(14) bg=#194242
+L  fg=indexed(10)
+M  fg=#ff8080

@@ -16,8 +16,11 @@ import Foundation
 /// }
 /// ```
 ///
-/// Each scenario starts a fresh application and a fresh virtual terminal, so scenarios do not
-/// share state. A `shot` statement is checked against its golden file, which lives in a
+/// Each scenario starts a fresh application and a fresh virtual terminal. State an
+/// application keeps outside them, such as a static property, outlives its scenario and
+/// reaches the scenarios after it; `tessera run --repeat 2` catches a scenario that such
+/// state changes, because its second run comes after every other scenario's first.
+/// A `shot` statement is checked against its golden file, which lives in a
 /// directory named like the scenario file, and a golden that differs or is missing fails the
 /// statement unless the runner records.
 public struct ScenarioRunner {
@@ -31,10 +34,32 @@ public struct ScenarioRunner {
     }
   }
 
+  /// A scenario's place in a run: its report already, or the runs it has played so far.
+  private enum Slot {
+    case done(ScenarioReport)
+    case playing(Plays)
+  }
+
+  /// A parsed scenario and what its runs produced.
+  @MainActor
+  private final class Plays {
+    let path: String
+    let scenario: Scenario
+    var reports: [ScenarioReport] = []
+    var seconds: [Double] = []
+    let pictures = PictureBox()
+
+    init(path: String, scenario: Scenario) {
+      self.path = path
+      self.scenario = scenario
+    }
+  }
+
   private let registry: ApplicationRegistry
   private let record: Bool
 
-  /// How many times each scenario runs; a run that differs from the first is a failure.
+  /// How many passes a run makes over its scenarios; a scenario whose run in a later pass
+  /// differs from its first fails.
   package var repetitions = 1
 
   /// Whether each report carries the wall-clock time of its runs.
@@ -120,67 +145,89 @@ public struct ScenarioRunner {
       registryFailure = error.description
     }
 
-    var reports: [ScenarioReport] = []
+    var slots: [Slot] = []
     for item in ScenarioFiles.discover(paths) {
       switch item {
       case .report(let report):
-        reports.append(report)
+        slots.append(.done(report))
       case .scenario(let path):
         if let registryFailure {
-          reports.append(
-            .failure(scenario: path, verb: "harness", message: registryFailure))
+          slots.append(
+            .done(.failure(scenario: path, verb: "harness", message: registryFailure)))
         } else {
-          reports.append(await runFile(at: path, knownApps: known))
+          slots.append(slot(forScenarioAt: path, knownApps: known))
         }
       }
     }
-    return reports
+    // Each repetition is a pass over every scenario, so state one scenario leaves behind
+    // changes a later pass of an earlier scenario, and the comparison with its first run
+    // fails.
+    for run in 0..<max(1, repetitions) {
+      for case .playing(let plays) in slots {
+        await play(plays, run: run)
+      }
+    }
+    return slots.map { slot in
+      switch slot {
+      case .done(let report): report
+      case .playing(let plays): finish(plays)
+      }
+    }
   }
 
+  /// Reads and parses the scenario at `path`, or reports why it cannot run.
   @MainActor
-  private func runFile(at path: String, knownApps: [String]) async -> ScenarioReport {
+  private func slot(forScenarioAt path: String, knownApps: [String]) -> Slot {
     guard let data = FileManager.default.contents(atPath: path) else {
-      return .failure(scenario: path, verb: "harness", message: "cannot read the file")
+      return .done(
+        .failure(scenario: path, verb: "harness", message: "cannot read the file"))
     }
     guard var source = String(validating: data, as: UTF8.self) else {
-      return .failure(
-        scenario: path, verb: "usage", message: "the file is not UTF-8 text")
+      return .done(
+        .failure(scenario: path, verb: "usage", message: "the file is not UTF-8 text"))
     }
     if source.unicodeScalars.first == "\u{FEFF}" {
       source.unicodeScalars.removeFirst()
     }
-    let scenario: Scenario
     do {
-      scenario = try ScenarioParser.parse(source, file: path, knownApps: knownApps)
+      let scenario = try ScenarioParser.parse(source, file: path, knownApps: knownApps)
+      return .playing(Plays(path: path, scenario: scenario))
     } catch let error as ScenarioParseError {
-      return .parseFailure(error)
+      return .done(.parseFailure(error))
     } catch {
-      return .failure(scenario: path, verb: "harness", message: "\(error)")
+      return .done(.failure(scenario: path, verb: "harness", message: "\(error)"))
     }
+  }
 
-    var reports: [ScenarioReport] = []
-    var seconds: [Double] = []
-    let pictures = PictureBox()
+  /// Plays one run of a scenario; `run` counts from 0.
+  @MainActor
+  private func play(_ plays: Plays, run: Int) async {
+    // Only the first run records. Later runs compare against what it wrote, so a scenario
+    // whose output varies fails on the run that differs.
+    let goldens = GoldenStore(scenarioPath: plays.path, record: record && run == 0)
     let clock = ContinuousClock()
-    for run in 0..<max(1, repetitions) {
-      // Only the first run records. Later runs compare against what it wrote, so a scenario
-      // whose output varies fails on the run that differs.
-      let goldens = GoldenStore(scenarioPath: path, record: record && run == 0)
-      let started = clock.now
-      var sink: (@MainActor (ShotPicture) -> Void)?
-      if svgDirectory != nil, run == 0 {
-        sink = { picture in pictures.add(picture) }
-      }
-      let report = await ScenarioPlayer.run(
-        scenario, name: path, registry: registry, goldens: goldens,
-        onPicture: sink)
-      seconds.append(Self.seconds(started.duration(to: clock.now)))
-      reports.append(report)
+    let started = clock.now
+    var sink: (@MainActor (ShotPicture) -> Void)?
+    if svgDirectory != nil, run == 0 {
+      let pictures = plays.pictures
+      sink = { picture in pictures.add(picture) }
     }
+    let report = await ScenarioPlayer.run(
+      plays.scenario, name: plays.path, registry: registry, goldens: goldens,
+      onPicture: sink)
+    plays.seconds.append(Self.seconds(started.duration(to: clock.now)))
+    plays.reports.append(report)
+  }
+
+  /// Writes a scenario's trace and pictures and combines its runs into one report.
+  @MainActor
+  private func finish(_ plays: Plays) -> ScenarioReport {
+    let path = plays.path
     var traceFailure: ScenarioFailure?
     if let traceDirectory {
       do {
-        try TraceFile.write(reports[0].trace, forScenario: path, into: traceDirectory)
+        try TraceFile.write(
+          plays.reports[0].trace, forScenario: path, into: traceDirectory)
       } catch {
         traceFailure = ScenarioFailure(
           line: 0, statement: "", verb: "harness",
@@ -190,7 +237,7 @@ public struct ScenarioRunner {
     }
     if let svgDirectory {
       do {
-        try SVGFiles.write(pictures.all, forScenario: path, into: svgDirectory)
+        try SVGFiles.write(plays.pictures.all, forScenario: path, into: svgDirectory)
       } catch {
         traceFailure =
           traceFailure
@@ -200,7 +247,7 @@ public struct ScenarioRunner {
               "cannot write the pictures of `\(path)` into `\(svgDirectory)`: \(error)")
       }
     }
-    return combined(reports, seconds: seconds, traceFailure: traceFailure)
+    return combined(plays.reports, seconds: plays.seconds, traceFailure: traceFailure)
   }
 
   /// The first run's report, with a `repeat` failure for each later run that differs.

@@ -878,7 +878,7 @@ struct `Layout kinds` {
 
   @Test
   func `a fallback box in a few columns keeps its corners and as much heading as fits`() {
-    let boxes = (1...6).map { drawnText(Item("Save"), columns: $0, rows: 2) }
+    let boxes = (1...6).map { drawnText(Overlay("Save") {}, columns: $0, rows: 2) }
     assertInlineSnapshot(of: boxes.joined(separator: "\n--\n"), as: .lines) {
       """
       ┌
@@ -905,18 +905,18 @@ struct `Layout kinds` {
   @Test
   func `fallback boxes too many for their holder keep two rows each until the cut`() {
     let field = Field("Name") {
-      ForEach(1...20, id: \.self) { Item("r\($0)") }
+      ForEach(1...20, id: \.self) { Overlay("r\($0)") {} }
     }
     assertInlineSnapshot(of: drawnText(field, columns: 30, rows: 8), as: .lines) {
       """
-      ┌╌ field · Name ╌┐
-      ╎┌╌ item · r1 ╌┐ ╎
-      ╎└╌╌╌╌╌╌╌╌╌╌╌╌╌┘ ╎
-      ╎┌╌ item · r2 ╌┐ ╎
-      ╎└╌╌╌╌╌╌╌╌╌╌╌╌╌┘ ╎
-      ╎┌╌ item · r3 ╌┐ ╎
-      ╎…               ╎
-      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+      ┌╌ field · Name ╌╌╌╌┐
+      ╎┌╌ overlay · r1 ╌┐ ╎
+      ╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘ ╎
+      ╎┌╌ overlay · r2 ╌┐ ╎
+      ╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘ ╎
+      ╎┌╌ overlay · r3 ╌┐ ╎
+      ╎…                  ╎
+      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
       """
     }
   }

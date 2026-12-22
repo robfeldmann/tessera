@@ -1,5 +1,5 @@
 ── chars ──
-+- Serv~ - +- button -+  +- button -+ -+
++- Services ------ [Refresh  r]  More -+
 | queue, mailer, cache and 15 more     |
 +--------------------------------------+
 
@@ -32,7 +32,7 @@
 | No head: nothing above the body.     |
 +--------------------------------------+
 ── style ──
-AA.BBBBB.A..BBBBBBBBB.....BBBBBBBBB...AA
+AA.BBBBBBBB.AAAAAA.........AAA........AA
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 

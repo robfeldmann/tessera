@@ -1,0 +1,20 @@
+ Service  Deploy  View  Help
+────────────────────────────────────────
+acme › checkout-api › production
+▐canary at 50%▌           ▐↻ Refresh  r▌
+ Deploys 48  Pods 12  Activity  Config
+━━━━━━━━━━━━────────────────────────────
+╭─ ▐‹ Back▌  v2.14.0 ─ ▐⇑ Promote  p▌ ─╮
+│ Cache cart totals                    │
+│ commit  a1b9f3e                      │
+│ author  Ada Lovelace                 │
+│ pods    6 of 12 at 50%               │
+│ next    100% at 15:02                │
+│                                      │
+│ ▌ ✔ Smoke tests              passed  │
+│   ✔ Contract tests           passed  │
+│   ✔ Migrations               passed  │
+│   ◷ Soak, 30 min            running  │
+│                                      │
+│ ▐↺ Roll back  ⇧ r ┊ Logs  l▌         │
+╰──────────────────────────────────────╯

@@ -1,0 +1,8 @@
+# The menubar kind's `strip` state in ASCII: the strip with a menu open, cell for cell
+# with the wireframe of docs/design/kinds/menubar.md at 40 columns.
+app kinds/menubar/strip
+size 40x10
+term colors=true glyphs=ascii theme=probe
+
+expect wireframe docs/design/kinds/menubar.md strip-ascii-40
+check

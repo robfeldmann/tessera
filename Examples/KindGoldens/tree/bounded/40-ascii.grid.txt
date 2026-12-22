@@ -1,0 +1,21 @@
+── chars ──
+> - [D] src                            #
+  |       main.rs                      #
+  |       lib.rs                       |
+  | - [D] kinds                        |
+  | |       data.rs                    |
+  | |       table.rs                   |
+── style ──
+ABCBDDDBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
+..E....................................A
+..E....................................E
+..E.E.AAA..............................E
+..E.E..................................E
+..E.E..................................E
+── legend ──
+.  default
+A  bold
+B  reverse
+C  dim reverse
+D  bold reverse
+E  dim

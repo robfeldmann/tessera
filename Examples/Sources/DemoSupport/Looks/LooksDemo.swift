@@ -15,9 +15,12 @@ import TesseraHarness
 /// `a` and `b` pick and turn to the next page, whose bottom block says which question got
 /// which pick until the next key; `u` clears the pick; space, Enter, `n` or right turn to
 /// the next page, `p` or left to the previous; `c` cycles colour, no colour and ASCII on a
-/// page the drawing mode matters to; `j` and `k` or down and up scroll a page taller than the
-/// screen; `q` quits. A capital letter works as its lower-case key, except for quitting. Every
-/// pick is saved at once to the file ``LooksPicks`` names.
+/// page the drawing mode matters to; `j` and `k`, the arrow keys, Page Up and Page Down,
+/// Home and End, or the mouse wheel when the terminal reports it, scroll a page taller than
+/// the screen, all but `j` and `k` by the scroll view itself; `q` quits. A capital letter
+/// works as its lower-case key, except for quitting. The samples are inert, so they take no
+/// focus, key or click and every key but the scroll view's reaches the program. Every pick
+/// is saved at once to the file ``LooksPicks`` names.
 @MainActor
 final class LooksDemo: @MainActor Demo {
   static let name = "looks"
@@ -72,7 +75,10 @@ final class LooksDemo: @MainActor Demo {
 
   private let pages: [LooksPage]
   private let picks: LooksPicks
-  private let extent = ScrollExtent()
+  private var lastOffset = 0
+  /// Whether the scroll keys take the last row of the area, which the content decides with
+  /// the rows the area has, so the program keeps what the last layout answered.
+  private var showsScrollKeys = false
   private var index = 0
   private var modes: [String: KindLooksDrawing] = [:]
   /// The pick just made, in the bottom block of the page it turned to until the next key.
@@ -100,24 +106,31 @@ final class LooksDemo: @MainActor Demo {
   }
 
   var body: some View {
-    let frame = ScrollFrame(extent: extent, scroll: scroll)
-    let contentProbe = ContentProbe(extent: extent)
-    return VStack(alignment: .leading, spacing: 0) {
+    VStack(alignment: .leading, spacing: 0) {
       head
-      frame {
-        ScrollView(offset: Binding(get: { self.offset }, set: { _ in })) {
-          contentProbe {
-            if isEmpty {
-              Text("Every kind draws the one look its design page draws.")
-            } else if isSummary {
-              summary
-            } else {
-              page(pages[index])
-            }
-          }
+      ScrollView(offset: Binding(get: { self.offset }, set: { self.scroll = $0.row })) {
+        if isEmpty {
+          Text("Every kind draws the one look its design page draws.")
+        } else if isSummary {
+          summary
+        } else {
+          page(pages[index])
         }
+      }
+      .id("page")
+      .scrollIndicators(.hidden)
+      .onScrollGeometryChange(for: Int.self) { geometry in
+        geometry.maximumOffset.row
+      } action: { _, lastOffset in
+        self.lastOffset = lastOffset
+        // The area is the viewport and the row the keys take while they show, and the keys
+        // show when the content is taller than it: by more than that row while they show.
+        self.showsScrollKeys = lastOffset > (self.showsScrollKeys ? 1 : 0)
+        // A resize or a mode can have made the page shorter than the offset asked for.
+        self.scroll = min(self.scroll, lastOffset)
+      }
+      if showsScrollKeys {
         scrollKeys
-        moreBelow
       }
       footer
     }
@@ -140,8 +153,6 @@ final class LooksDemo: @MainActor Demo {
     guard case .key(let key) = event, key.kind != .release else {
       return
     }
-    // A resize or a mode since the last key can have made the page shorter.
-    scroll = min(scroll, extent.lastOffset)
     lastPick = nil
     if isQuitKey(key) {
       quitRequested = true
@@ -161,8 +172,8 @@ final class LooksDemo: @MainActor Demo {
     case .character("c") where !isSummary && pages[index].showsModes: cycleDrawing()
     case .right, .enter, .character("n"), .character(" "): turn(to: index + 1)
     case .left, .character("p"): turn(to: index - 1)
-    case .down, .character("j"): scrollBy(1)
-    case .up, .character("k"): scrollBy(-1)
+    case .character("j"): scrollBy(1)
+    case .character("k"): scrollBy(-1)
     default: break
     }
   }
@@ -184,7 +195,7 @@ final class LooksDemo: @MainActor Demo {
   }
 
   private func scrollBy(_ rows: Int) {
-    scroll = min(max(scroll + rows, 0), extent.lastOffset)
+    scroll = min(max(scroll + rows, 0), lastOffset)
   }
 
   private func cycleDrawing() {
@@ -271,14 +282,11 @@ extension LooksDemo {
     }
   }
 
-  /// The scroll keys, with a mark where more rows lie above; the frame puts them on the
-  /// last row of the viewport when the content is taller than it.
+  /// The scroll keys, with a mark where more rows lie above and where more lie below.
   private var scrollKeys: some View {
-    keys([("j k", "scroll")] + (scroll > 0 ? [("↑", "more")] : []))
-  }
-
-  private var moreBelow: some View {
-    keys([("↓", "more")])
+    keys(
+      [("j k", "scroll")] + (scroll > 0 ? [("↑", "more")] : [])
+        + (scroll < lastOffset ? [("↓", "more")] : []))
   }
 
   /// Each question with its pick first, in a column of its own, so a pick sits next to its
@@ -349,7 +357,7 @@ extension LooksDemo {
       } else {
         Text(label, style: Self.bold)
       }
-      page.sample(side, in: mode)
+      page.sample(side, in: mode).inert()
     }
   }
 
@@ -369,67 +377,5 @@ extension LooksDemo {
 
   private func verdict(for page: LooksPage) -> String {
     picks.pick(for: page.id)?.uppercased() ?? "–"
-  }
-}
-
-// MARK: - Scroll extent
-
-/// What the last layout measured: the rows of the page's content and the rows of the
-/// viewport that shows it, so scrolling stops at the end of the content.
-private final class ScrollExtent {
-  var contentRows = 0
-  var viewportRows = 0
-
-  /// The greatest offset that still fills the viewport.
-  var lastOffset: Int {
-    max(contentRows - viewportRows, 0)
-  }
-}
-
-/// The page's scroll view and, on its last row when the content is taller than the area,
-/// the scroll keys, with `↑ more` and `↓ more` where rows lie beyond the viewport. The
-/// content's height comes from the same pass, so the keys show on the first frame.
-private struct ScrollFrame: Layout {
-  let extent: ScrollExtent
-  let scroll: Int
-
-  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
-    subviews[0].sizeThatFits(proposal)
-  }
-
-  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
-    let scrolls = extent.contentRows > bounds.size.rows
-    let rows = scrolls ? bounds.size.rows - 1 : bounds.size.rows
-    extent.viewportRows = rows
-    subviews[0].place(
-      at: bounds.origin,
-      proposal: ProposedSize(width: bounds.size.columns, height: rows))
-    guard scrolls else {
-      return
-    }
-    let origin = TerminalPosition(
-      column: bounds.origin.column, row: bounds.origin.row + rows)
-    let keys = subviews[1].sizeThatFits(ProposedSize(width: nil, height: 1))
-    subviews[1].place(at: origin, proposal: ProposedSize(width: keys.columns, height: 1))
-    if scroll < extent.contentRows - rows {
-      subviews[2].place(
-        at: TerminalPosition(column: origin.column + keys.columns + 2, row: origin.row),
-        proposal: ProposedSize(width: nil, height: 1))
-    }
-  }
-}
-
-/// Records the rows its child measures, offered the width and any height.
-private struct ContentProbe: Layout {
-  let extent: ScrollExtent
-
-  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
-    let size = subviews[0].sizeThatFits(proposal)
-    extent.contentRows = size.rows
-    return size
-  }
-
-  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
-    subviews[0].place(at: bounds.origin, proposal: proposal)
   }
 }

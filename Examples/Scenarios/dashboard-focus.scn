@@ -1,0 +1,87 @@
+# The deploy dashboard's key legend with focus on each focusable view in turn, at 80 columns,
+# at 120 and at 40: `check` runs every rule, among them `legend-keys-handled`, which finds a
+# key the legend lists that the view it names never sees, and `shot` pictures the dock. No
+# button on a tab binds a key that a focusable view on the same tab declares, so the legend
+# is true wherever focus is. The table on Deploys has focus from launch and Tab walks on to
+# the checks; `]` moves on to Pods, where the tree has focus (on a leaf, where the cursor
+# starts, then on a parent), and to Activity, where the feed has it, and Config has nothing
+# to focus. At 40 columns the card is a screen of its own, so Enter, not Tab, brings the
+# checks, whose legend lists Esc going back. At 80x16 Tab from the table onto the checks of a
+# deploy with none chosen chooses the first, so the bar shows where the focus is.
+app deploy-dashboard
+size 80x24
+term colors=true theme=dark
+
+expect focused role=table
+check
+shot table
+key Tab
+expect focused role=list
+check
+shot checks
+key Tab
+expect focused role=table
+key ]
+expect focused role=tree
+check
+shot tree-leaf
+key ArrowLeft
+check
+shot tree-parent
+key ]
+expect focused role=list
+check
+shot feed
+key ]
+expect focused none
+check
+
+resize 120x30
+key [
+key [
+key [
+expect focused role=table
+check
+key Tab
+expect focused role=list
+check
+key ]
+expect focused role=tree
+check
+key ]
+expect focused role=list
+check
+
+resize 40x30
+key [
+key [
+expect focused role=table
+check
+shot table-40
+key Enter
+expect focused role=list
+check
+shot checks-40
+key Escape
+key ]
+expect focused role=tree
+check
+shot tree-leaf-40
+key ArrowLeft
+check
+shot tree-parent-40
+key ]
+expect focused role=list
+check
+shot feed-40
+
+resize 80x16
+key [
+key [
+expect focused role=table
+key ArrowDown
+key Tab
+expect focused role=list
+expect text "▌ ✔ Smoke tests"
+check
+shot checks-16

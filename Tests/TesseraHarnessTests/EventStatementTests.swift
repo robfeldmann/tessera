@@ -170,6 +170,19 @@ private struct Casing: DescribedView {
   }
 }
 
+/// A layout that puts every child on the same cells.
+private struct Pile: Layout {
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    subviews.map { $0.sizeThatFits(proposal) }.first ?? TerminalSize(columns: 0, rows: 0)
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    for subview in subviews {
+      subview.place(at: bounds.origin, proposal: proposal)
+    }
+  }
+}
+
 /// A layout that places its first child and drops every other one.
 private struct KeepsFirst: Layout {
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
@@ -206,7 +219,7 @@ private final class HandlerApp<Content: View>: Application {
 }
 
 private let handlerApps = [
-  "switch", "click", "layered", "cased", "dropped", "duplicate", "saved",
+  "switch", "click", "layered", "piled", "cased", "dropped", "duplicate", "saved",
 ]
 
 @MainActor
@@ -223,6 +236,9 @@ private func registry(_ model: Model) -> ApplicationRegistry {
   }
   registry.register("layered", viewports: [.desktop]) {
     HandlerApp(model) { model in ZStack { clicker(model) } }
+  }
+  registry.register("piled", viewports: [.desktop]) {
+    HandlerApp(model) { model in Pile { clicker(model) } }
   }
   registry.register("cased", viewports: [.desktop]) {
     HandlerApp(model) { model in Casing { model.clicks += 1 } }
@@ -340,11 +356,11 @@ struct EventStatementParserTests {
     ) {
       """
       [
-        [0]: "event needs a locator (type, layout, role, label, id, text, nth); usage: event SEL NAME [VALUE] (e.g. event role=list select b)",
+        [0]: "event needs a locator (type, layout, role, label, id, text, focused, focusable, nth); usage: event SEL NAME [VALUE] (e.g. event role=list select b)",
         [1]: "usage: event SEL NAME [VALUE] (e.g. event role=list select b)",
         [2]: "usage: event SEL NAME [VALUE] (e.g. event role=list select b)",
         [3]: "usage: event SEL NAME [VALUE] (e.g. event role=list select b)",
-        [4]: "unknown locator key `colour`; accepted: type, layout, role, label, id, text, nth"
+        [4]: "unknown locator key `colour`; accepted: type, layout, role, label, id, text, focused, focusable, nth"
       ]
       """
     }
@@ -386,7 +402,7 @@ struct EventStatementPlayerTests {
     }
     assertInlineSnapshot(of: report.trace[1].line, as: .lines) {
       #"""
-      {"cost":{"bodies":1,"bytes":31,"measures":26,"placements":14,"renders":5},"drew":true,"event":{"name":"select","node":"root/index(0)/index(0)","type":"event","value":"\"c\""},"nodes":{"added":[],"changed":[],"removed":[]},"reasons":["layoutViewChanged","renderRequested","renderViewChanged","updateRequested"],"rows":[0,2,4],"seq":1,"version":2}
+      {"cost":{"bodies":1,"bytes":31,"measures":20,"placements":14,"renders":5},"drew":true,"event":{"name":"select","node":"root/index(0)/index(0)","type":"event","value":"\"c\""},"nodes":{"added":[],"changed":[],"removed":[]},"reasons":["layoutViewChanged","renderRequested","renderViewChanged","updateRequested"],"rows":[0,2,4],"seq":1,"version":5}
       """#
     }
   }
@@ -503,12 +519,27 @@ struct EventStatementPlayerTests {
   }
 
   @Test
+  func `a kind under a ZStack or a layout of the app's own takes the event`() async throws
+  {
+    let model = Model()
+    for app in ["layered", "piled"] {
+      let report = await ScenarioPlayer.run(
+        try parse("app \(app)\nevent role=clicker click\nevent label=Go click"),
+        name: "t.scn", registry: registry(model))
+      expectNoDifference(report.failures, [])
+    }
+
+    #expect(model.clicks == 4)
+    #expect(model.applied == 0)
+  }
+
+  @Test
   func `a kind drawn as cells fails the step with the reason and nothing happens`()
     async throws
   {
     let model = Model()
     var failures: [String] = []
-    for app in ["layered", "cased", "dropped"] {
+    for app in ["cased", "dropped"] {
       let report = await ScenarioPlayer.run(
         try parse("app \(app)\nevent role=clicker click"),
         name: "t.scn", registry: registry(model))
@@ -517,7 +548,6 @@ struct EventStatementPlayerTests {
 
     assertInlineSnapshot(of: failures.joined(separator: "\n"), as: .lines) {
       """
-      2 event: event `click` was not delivered: `root/index(0)/index(0)/index(0)/index(0)` is drawn as cells inside `ZStack`, an opaque layout, and takes no events
       2 event: event `click` was not delivered: `root/index(0)/index(0)/index(0)/body/index(0)` is part of the cells `Casing` draws for itself, and takes no events
       2 event: event `click` was not delivered: `root/index(0)/index(0)/index(0)/index(1)` is not placed by the last layout, so it draws nothing and takes no events
       """

@@ -1,0 +1,43 @@
+── chars ──
+Key rotation       running · 1 of 4 done
+    ▐Verify  v▌                        │
+                                       │
+Recent rotations 9                     │
+▌ signing-2026-q4              Ada █   │
+  signing-2026-q3            Grace │   │
+  signing-2026-q2        Katherine │   █
+  signing-2026-q1         Margaret │   █
+                                       █
+Audit trail 24 lines                   │
+09:00  #1  window announced        █   │
+09:01  #2  deploys frozen          │   │
+────────────────────────────────────────
+q quit
+── style ──
+AAAAAAAAAAAA.......BBBBBBBBBBBBBBBBBBBBB
+....CDDDDDDEEEC........................F
+.......................................F
+AAAAAAAAAAAAAAAA.B.....................F
+GHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHIIIHJ...F
+.............................GGGGG.F...F
+.........................GGGGGGGGG.F...J
+..........................GGGGGGGG.F...J
+.......................................J
+AAAAAAAAAAA.BBBBBBBB...................F
+...................................J...F
+...................................F...F
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+KGGGGG
+── legend ──
+.  default
+A  bold
+B  dim
+C  fg=#2d2d2d
+D  bg=#2d2d2d
+E  fg=#8b8b8b bg=#2d2d2d
+F  fg=#707070
+G  fg=#8b8b8b
+H  bg=#3b3b3b
+I  fg=#8b8b8b bg=#3b3b3b
+J  fg=indexed(14)
+K  fg=#8b8b8b bold

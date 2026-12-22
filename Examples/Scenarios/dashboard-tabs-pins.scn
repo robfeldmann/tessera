@@ -1,0 +1,69 @@
+# The deploy dashboard's tab strip and Config page, the behaviours the try-it script claims
+# that no other scenario pins. `[` on the first tab goes round to the last and `]` on the last
+# goes round to the first, while the table holds focus on Deploys and while nothing does on
+# Config, whose views take none. On Config `1`, `4` and `5` pick General, Secrets and Access at
+# 80x24. At 40x30 the nav has room for two pills and `More 3 ˅`, and `4` and `5` still act:
+# the active pill takes the place of Environments, which goes into `More` with the rest,
+# and the legend leaves out the section keys.
+app deploy-dashboard
+size 80x24
+term colors=true theme=dark
+
+expect focused role=table
+expect text 5 "━━━━━━━━━━━━────────────────────────────────────────────────────────────────────"
+key [
+expect text 5 "───────────────────────────────━━━━━━━━─────────────────────────────────────────"
+expect text 7 " ◉ General ▐Environments ˅▌ Hooks  Secrets 2  Access"
+expect text 9 "Production"
+expect focused none
+check
+shot wrap-to-config
+key ]
+expect text 5 "━━━━━━━━━━━━────────────────────────────────────────────────────────────────────"
+expect text "▌ v2.14.0"
+expect focused role=table
+key [
+key 4
+expect text 7 " ◉ General  Environments ˅  Hooks ▐Secrets 2▌ Access"
+expect text 9 "Secrets"
+expect text 11 "  PAYMENT_KEY   set 12 days ago"
+check
+shot secrets-80
+key 5
+expect text 7 " ◉ General  Environments ˅  Hooks  Secrets 2 ▐Access▌"
+expect text 9 "Access"
+expect text 10 ""
+expect text 11 "  deployers  Payments, Platform"
+check
+shot access-80
+key 1
+expect text 7 "▐◉ General▌ Environments ˅  Hooks  Secrets 2  Access"
+expect text 9 "General"
+expect text 11 "  name        checkout-api"
+check
+shot general-80
+
+resize 40x30
+expect text 6 "▐◉ General▌ Environments ˅  More 3 ˅"
+expect text 29 " [/]  view   0  more   q  quit"
+check
+shot general-40
+key 4
+expect text 6 " ◉ General ▐Secrets 2▌ More 3 ˅"
+expect text 8 "Secrets"
+expect text 10 "  PAYMENT_KEY   set 12 days ago"
+check
+shot secrets-40
+key 5
+expect text 6 " ◉ General ▐Access▌ More 3 ˅"
+expect text 8 "Access"
+expect text 10 "  deployers  Payments, Platform"
+expect text 29 " [/]  view   0  more   q  quit"
+check
+shot access-40
+key e
+expect text 29 " [/]  view   0  more   esc  cancel"
+key Escape
+key 1
+expect text 6 "▐◉ General▌ Environments ˅  More 3 ˅"
+expect text 8 "General"

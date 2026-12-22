@@ -52,7 +52,11 @@ extension KindView {
       }
       switch prop.value(self) {
       case .string(let text): return text
-      case .spans(let spans): return spans.map(\.content).joined()
+      case .spans(let spans):
+        if let label = spans.labelText {
+          return label
+        }
+        continue
       default: continue
       }
     }
@@ -100,10 +104,15 @@ package struct KindProp<Kind> {
   package let kinds: PropKinds
 
   /// The names the prop's description can be, or hold as list elements.
-  package let names: Set<String>
+  ///
+  /// Built when read, since a kind lists its props on every question about its state, and
+  /// only the checks of its descriptions ask for the names and fields.
+  package var names: Set<String> { vocabulary().names }
 
   /// The fields the prop's description can hold, or hold in its list elements.
-  package let fields: Set<String>
+  package var fields: Set<String> { vocabulary().fields }
+
+  private let vocabulary: () -> (names: Set<String>, fields: Set<String>)
 
   /// Whether the records the prop's description holds are keyed by the data's own keys.
   package let isKeyed: Bool
@@ -118,8 +127,7 @@ package struct KindProp<Kind> {
   package init<Value: PropValue>(_ name: String, _ keyPath: KeyPath<Kind, Value>) {
     self.name = name
     kinds = Value.propKinds
-    names = Value.names
-    fields = Value.fields
+    vocabulary = { (Value.names, Value.fields) }
     isKeyed = Value.isKeyed
     value = { $0[keyPath: keyPath].descriptionValue }
     swiftValue = { $0[keyPath: keyPath] }
@@ -129,8 +137,7 @@ package struct KindProp<Kind> {
   package init<Value: PropValue>(_ name: String, _ keyPath: KeyPath<Kind, Value?>) {
     self.name = name
     kinds = Value.propKinds
-    names = Value.names
-    fields = Value.fields
+    vocabulary = { (Value.names, Value.fields) }
     isKeyed = Value.isKeyed
     value = { $0[keyPath: keyPath]?.descriptionValue }
     swiftValue = { $0[keyPath: keyPath] as Any }
@@ -140,8 +147,7 @@ package struct KindProp<Kind> {
   package init(_ name: String, _ keyPath: KeyPath<Kind, Bool>) {
     self.name = name
     kinds = .bool
-    names = []
-    fields = []
+    vocabulary = { ([], []) }
     isKeyed = false
     value = { $0[keyPath: keyPath] ? .bool(true) : nil }
     swiftValue = { $0[keyPath: keyPath] }
@@ -151,8 +157,7 @@ package struct KindProp<Kind> {
   package init<Element: PropValue>(_ name: String, _ keyPath: KeyPath<Kind, [Element]>) {
     self.name = name
     kinds = .list
-    names = Element.names
-    fields = Element.fields
+    vocabulary = { (Element.names, Element.fields) }
     isKeyed = Element.isKeyed
     value = { kind in
       let elements = kind[keyPath: keyPath]
@@ -169,8 +174,7 @@ package struct KindProp<Kind> {
   ) {
     self.name = name
     kinds = .record
-    names = []
-    fields = []
+    vocabulary = { ([], []) }
     isKeyed = true
     value = { kind in
       let table = kind[keyPath: keyPath]

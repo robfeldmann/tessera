@@ -1,5 +1,5 @@
 ── chars ──
-╭─ ▤ Services  18 · 3 slow ─────────────────────── ┌╌ button ╌┐  ┌╌ button ╌┐ ─╮
+╭─ ▤ Services  18 · 3 slow ───────────────────────────── ▐↻ Refresh  r▌  More ─╮
 │ queue, mailer, cache and 15 more                                             │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -30,11 +30,11 @@
 │ No head: nothing above the body.                                             │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 ── style ──
-AA...BBBBBBBB..CCCCCCCCCCC.AAAAAAAAAAAAAAAAAAAAAAA..BBBBBBBBB.....BBBBBBBBB...AA
+AA...BBBBBBBB..CCCCCCCCCCC.AAAAAAAAAAAAAAAAAAAAAAAAAAAAA.DEFFFFFFFFGGGD.......AA
 A..............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-AA.BBBBBDDDDDDD..CCCCCCCCCCCCCCCCC.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.BBBBBHHHHHHH..CCCCCCCCCCCCCCCCC.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A..............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
@@ -46,15 +46,15 @@ AA.BBBBBBBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A..............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-EE.BBBBBBBB.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
-E..............................................................................E
-EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+II.BBBBBBBB.IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII
+I..............................................................................I
+IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII
 
 AA.BBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A..............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-CCBBBBBBBBBBBBBBBB........................................................FFFFFF
+CCBBBBBBBBBBBBBBBB........................................................JJJJJJ
 
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -65,6 +65,10 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A  fg=#707070
 B  bold
 C  fg=#8b8b8b
-D  fg=#8b8b8b bold
-E  fg=indexed(14)
-F  fg=indexed(10)
+D  fg=#2d2d2d
+E  fg=indexed(14) bg=#2d2d2d
+F  bg=#2d2d2d
+G  fg=#8b8b8b bg=#2d2d2d
+H  fg=#8b8b8b bold
+I  fg=indexed(14)
+J  fg=indexed(10)

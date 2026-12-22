@@ -1,0 +1,28 @@
+── chars ──
+  Service                                                             State      Version     p95  Latency
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ● api-gateway                                                       ▐live▌     1.4.2    182 ms  ▅▇▇█▇
+▌ ● billing                                                           ▐waiting▌  2.0.0     96 ms  ▁▁▅▁█     ▐Promote  p▌
+  ● ☐ legacy                                                          ▐waiting▌  0.9.8    340 ms  ▅▅▅▅▅        ▐Promote▌
+  ● worker                                                            ▐down▌     1.4.2         -  ▁▁▁▁▁
+── style ──
+..AAAAAAA.............................................................AAAAA......AAAAAAA.....AAA..AAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..C...................................................................CDDDDC......................EEEEE
+EFGFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFGHHHHHHHGFFFFFFFFFFFFFFFFFFFGGGGGFFFFFIJJJJJJJJJJI
+..A.E.................................................................KHHHHHHHK...................AAAAA........LIIIIIIIL
+..B.BBBBBB............................................................BBBBBB.....BBBBB.........B..BBBBB
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=#707070
+C  fg=indexed(10)
+D  fg=#1e1e1e bg=indexed(10) bold
+E  fg=indexed(14)
+F  bg=#194242
+G  fg=#ff66ff bg=#194242
+H  fg=#1e1e1e bg=#ff66ff bold
+I  fg=indexed(14) bg=#194242
+J  fg=#1e1e1e bg=indexed(14) bold
+K  fg=#ff66ff
+L  fg=#194242

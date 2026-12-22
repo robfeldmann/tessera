@@ -1,6 +1,9 @@
 ── chars ──
-┌╌ nav ╌┐
-└╌╌╌╌╌╌╌┘
+ ◉ Overview ▐Usage new▌ More 2 ˅
 ── style ──
+.A...........BBBBBBBBB.......C
 ── legend ──
 .  default
+A  bold
+B  bold reverse
+C  dim

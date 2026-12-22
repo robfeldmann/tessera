@@ -5,10 +5,14 @@
     @PageImage(purpose: card, source: "widgets-card", alt: "Module card.")
 }
 
-The kind library: one Tessera view for each kind of the Tern Surface Protocol (TSP) reference, under `@_spi(Kinds)`, with the scroll and split views.
+The kind library: one Tessera view for each kind of the Tern Surface Protocol (TSP) reference, under `@_spi(Kinds)`, with the scroll and split views, the scroll indicator, and the key legend.
 
 ## Overview
 
-A kind is an ordinary Tessera view with two outputs. Its `body` draws it in cells, from Tessera's own primitives, so it runs in any terminal. Its description, a neutral role and props, says what the view is rather than how it looks; `TesseraTern` reads the descriptions and sends them to a terminal that draws the kinds itself. The kinds are SPI, which `@_spi(Kinds) import TesseraWidgets` brings in. ``ScrollView`` and ``SplitView`` are public views.
+A kind is an ordinary Tessera view with two outputs. Its `body` draws it in cells, from Tessera's own primitives, so it runs in any terminal. Its description, a neutral role and props, says what the view is rather than how it looks; `TesseraTern` reads the descriptions and sends them to a terminal that draws the kinds itself. The kinds are SPI, which `@_spi(Kinds) import TesseraWidgets` brings in. ``ScrollView``, ``SplitView``, ``KeyLegend`` and ``ScrollIndicator`` are public views.
 
 A kind takes the names swift-tern-sdk gives its builder, and its props and slots from the reference.
+
+A scroll view draws a ``ScrollIndicator`` along each axis its content overflows and keeps the whole frame for content that fits; `scrollIndicators(_:)` with ``ScrollIndicatorVisibility/hidden`` turns the indicators off.
+
+A program reads what a ``ScrollView`` holds, the size of its content and of its container and the offset it draws at, as a ``ScrollGeometry`` through `onScrollGeometryChange(for:of:action:)` on any view that holds the scroll view, so it can page by its own keys and show whether there is anything to scroll. The action runs only when the value the program makes from the geometry changes.

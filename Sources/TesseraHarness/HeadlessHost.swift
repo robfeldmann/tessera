@@ -44,8 +44,19 @@ package protocol ScenarioHost: AnyObject {
   /// The view graph's current diagnostics.
   var diagnostics: GraphDiagnostics { get }
 
-  /// The graph's diagnostics and the screen, joined as of the last completed step.
+  /// The graph's diagnostics and the screen, joined as of the last completed step, without
+  /// press events.
   var projection: Projection { get }
+
+  /// The projection with each press's event and every declared key as well, read by asking
+  /// the view of every part and of every node that takes presses what a click would send,
+  /// which can draw a view again per part, and routing where each key goes; the
+  /// `presses-have-keys` check, a `dump`, and a one-off command's picture read it.
+  var projectionWithPressEvents: Projection { get }
+
+  /// The keys the visible views declare, in document order, each with the stage routing
+  /// offers it at.
+  var keyDeclarations: [DeclaredKey] { get }
 
   /// The record of the last step, which is the first frame until an event has been sent.
   var lastRecord: TraceRecord? { get }
@@ -53,13 +64,36 @@ package protocol ScenarioHost: AnyObject {
   /// The record of every step so far, the first frame first.
   var records: [TraceRecord] { get }
 
+  /// The pointer reporting the host last asked the terminal for.
+  var pointerTracking: PointerTracking { get }
+
   /// Every byte the session has written to the terminal so far, the frames' escape
   /// sequences included.
   func writtenBytes() async -> [UInt8]
 
+  /// The nodes a press at `position` reaches, innermost first; empty when it reaches none.
+  func hitPath(at position: TerminalPosition) -> [NodeIdentity]
+
+  /// The view a primary press at `position` presses from the blank row beside it when no
+  /// other view takes the press, or `nil` when there is none.
+  func nearPress(at position: TerminalPosition) -> NodeIdentity?
+
+  /// The described event a primary click at `position` would send to the view `identity`
+  /// names, its release's where the view acts on the release and otherwise its press's, or
+  /// `nil` when it would send none.
+  func pressEvent(at position: TerminalPosition, to identity: NodeIdentity)
+    -> DescribedEvent?
+
   /// Delivers `event`, then each event of `queued` as though it had been waiting behind
   /// it, and returns once the one frame drawn for them is committed.
-  func send(_ event: InputEvent, queued: [InputEvent]) async throws
+  ///
+  /// With `time` and `times` the events arrive at those times on the host's input clock,
+  /// which the graph counts double clicks by; with none, every press is a single click.
+  /// `times` is empty or holds one time for each queued event.
+  func send(
+    _ event: InputEvent, at time: Duration?, queued: [InputEvent],
+    queuedAt times: [Duration]
+  ) async throws
 
   /// Delivers a described event to the node `identity` names and returns once the resulting
   /// frame is committed, with whether the node's view took the event.
@@ -69,12 +103,31 @@ package protocol ScenarioHost: AnyObject {
   @discardableResult
   func deliver(_ event: DescribedEvent, to identity: NodeIdentity) async throws
     -> EventDisposition
+
+  /// Gives focus to the focusable view `identity` names and returns once the resulting frame
+  /// is committed, with whether the view took it. A view outside the focus order does not
+  /// take focus: nothing happens, and no step is recorded.
+  func focus(_ identity: NodeIdentity) async throws -> Bool
 }
 
 extension ScenarioHost {
+  /// Delivers `event` and then `queued` with no times, and returns once the resulting frame
+  /// is committed.
+  package func send(_ event: InputEvent, queued: [InputEvent]) async throws {
+    try await send(event, at: nil, queued: queued, queuedAt: [])
+  }
+
   /// Delivers one event and returns once the resulting frame is committed.
   func send(_ event: InputEvent) async throws {
     try await send(event, queued: [])
+  }
+
+  /// The violations of `rules` in the host's projection, which carries press events when
+  /// the rules include `presses-have-keys`.
+  func violations(of rules: [CheckRule]) -> [Violation] {
+    Checker.run(
+      rules,
+      on: rules.contains(.pressesHaveKeys) ? projectionWithPressEvents : projection)
   }
 }
 
@@ -107,6 +160,14 @@ final class HeadlessHost<App: Application>: ScenarioHost {
   private let palette: ProbePalette?
   private let drawsNoColor: Bool
 
+  /// The projections taken since the last step, without press events and with them, kept
+  /// only when the graph had nothing left to lay out or draw: taking one then changes
+  /// nothing, so the next read until a step would build the same value again.
+  private var projections: [Bool: Projection] = [:]
+
+  /// The names of every reflected type a projection has named.
+  private var knownTypeNames: [String: TypeName.Names] = [:]
+
   var size: TerminalSize {
     driver.size
   }
@@ -128,9 +189,15 @@ final class HeadlessHost<App: Application>: ScenarioHost {
   }
 
   var projection: Projection {
-    Projection(
-      diagnostics: driver.graph.diagnostics, screen: screen,
-      pass: driver.lastRecord?.seq ?? 0)
+    projection(pressesParts: false)
+  }
+
+  var projectionWithPressEvents: Projection {
+    projection(pressesParts: true)
+  }
+
+  var keyDeclarations: [DeclaredKey] {
+    driver.graph.keyDeclarations()
   }
 
   var lastRecord: TraceRecord? {
@@ -139,6 +206,10 @@ final class HeadlessHost<App: Application>: ScenarioHost {
 
   var records: [TraceRecord] {
     log.records
+  }
+
+  var pointerTracking: PointerTracking {
+    driver.requestedTracking
   }
 
   private init(
@@ -230,17 +301,78 @@ final class HeadlessHost<App: Application>: ScenarioHost {
     await device.bytes
   }
 
-  func send(_ event: InputEvent, queued: [InputEvent]) async throws {
+  func hitPath(at position: TerminalPosition) -> [NodeIdentity] {
+    driver.graph.hitPath(at: position)
+  }
+
+  func nearPress(at position: TerminalPosition) -> NodeIdentity? {
+    driver.graph.nearPress(at: position)
+  }
+
+  func pressEvent(at position: TerminalPosition, to identity: NodeIdentity)
+    -> DescribedEvent?
+  {
+    driver.graph.pressEvent(at: position, to: identity)
+  }
+
+  func send(
+    _ event: InputEvent, at time: Duration?, queued: [InputEvent],
+    queuedAt times: [Duration]
+  ) async throws {
+    defer { projections.removeAll() }
     for case .resize(let newSize) in [event] + queued {
       await device.resize(to: newSize)
       try terminal.resize(newSize)
     }
-    try await driver.step(event, queued: queued)
+    try await driver.step(event, at: time, queued: queued, queuedAt: times)
   }
 
   func deliver(_ event: DescribedEvent, to identity: NodeIdentity) async throws
     -> EventDisposition
   {
-    try await driver.deliver(event, to: identity)
+    defer { projections.removeAll() }
+    return try await driver.deliver(event, to: identity)
+  }
+
+  func focus(_ identity: NodeIdentity) async throws -> Bool {
+    defer { projections.removeAll() }
+    return try await driver.focus(identity)
+  }
+
+  /// The projection, with each press's event and every declared key when `pressesParts`.
+  ///
+  /// Building one lays the graph out when layout is pending, which a later projection would
+  /// show, so one is kept for the next read only when no node was left to lay out or draw.
+  private func projection(pressesParts: Bool) -> Projection {
+    if let kept = projections[pressesParts] {
+      return kept
+    }
+    let projection = buildProjection(pressesParts: pressesParts)
+    if projection.nodes.allSatisfy({ !$0.needsLayout && !$0.needsRender }) {
+      projections[pressesParts] = projection
+    }
+    return projection
+  }
+
+  private func buildProjection(pressesParts: Bool) -> Projection {
+    let graph = driver.graph
+    return Projection(
+      diagnostics: graph.diagnostics, screen: screen,
+      pass: driver.lastRecord?.seq ?? 0, focus: Projection.Focus(graph),
+      legend: Projection.LegendKey.listed(by: graph),
+      declarations: pressesParts ? Projection.Declaration.declared(by: graph) : [],
+      describedParts: graph.describedParts(),
+      pressEvent: pressesParts ? { graph.pressEvent(at: $0, to: $1) } : nil,
+      typeNames: typeNames(of:))
+  }
+
+  /// The names of a reflected type, which the same node reports on every step.
+  private func typeNames(of reflected: String) -> TypeName.Names {
+    if let known = knownTypeNames[reflected] {
+      return known
+    }
+    let names = TypeName.Names(reflected)
+    knownTypeNames[reflected] = names
+    return names
   }
 }

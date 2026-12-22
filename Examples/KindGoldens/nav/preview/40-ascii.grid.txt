@@ -1,0 +1,15 @@
+── chars ──
+ o Overview [Usage new] More 2 v
+
+ o Overview  Deploys v  More 2 v
+------------===========-----------------
+── style ──
+.A...........BBBBBBBBB.......C
+
+.A...........AAAAAAAAC.......C.C
+CCCCCCCCCCCCAAAAAAAAAAACCCCCCCCCCCCCCCCC
+── legend ──
+.  default
+A  bold
+B  bold reverse
+C  dim

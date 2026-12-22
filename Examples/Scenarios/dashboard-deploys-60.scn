@@ -1,0 +1,16 @@
+# The deploy dashboard at 80x60, where the deploys table has room for all 48 deploys: the
+# rows fit, so the table draws no scroll mark, takes no wheel and gives the Change column
+# the cells the mark would take.
+app deploy-dashboard
+size 80x60
+term colors=true theme=dark
+
+expect focused role=table
+expect text 9 "▌ v2.14.0  Cache cart tot  ● canary    14:02  │ commit  a1b9f3e                │"
+wheel down role=table
+expect state role=table scroll 0
+key End
+expect state role=table cursor "v2.8.6"
+expect state role=table scroll 0
+check
+shot deploys

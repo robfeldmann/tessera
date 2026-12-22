@@ -1,0 +1,175 @@
+# The deploy dashboard at 80x24 in a dark terminal, driven by keys alone. The table has
+# focus at launch and its current row fills the card; Shift+Tab goes round to the card's
+# checks and back. Page down and page up move the table's selection a view of rows, the rows
+# scrolling as far; Tab reaches the card's checks, Enter opens a check's log in their place, which gives focus back
+# to the table, and `l` swaps the checks and the deploy's logs. `p`, `R`, `S` and `r` work
+# from anywhere: Promote and Roll back ask in the dock first (`y` confirms, Esc cancels) and
+# change the badge, the row and the feed; Refresh runs until the next thing that happens.
+# `[` and `]` switch tabs: the pod tree opens and closes with the arrows and restarts a pod,
+# the feed opens a deploy on the Deploys tab with Enter, and the config tab takes `1` to `5`
+# and `e`. `q` quits.
+app deploy-dashboard
+size desktop
+term colors=true theme=dark
+
+expect focused role=table
+expect text 2 "acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
+expect state role=table scroll 0
+check
+shot deploys
+
+key Shift+Tab
+expect focused role=list
+key Shift+Tab
+expect focused role=table
+expect state role=table cursor "v2.14.0"
+key ArrowDown
+expect state role=table cursor "v2.13.2"
+expect text "╭─ v2.13.2"
+expect text "author  Grace Hopper"
+key Home
+expect text "╭─ v2.14.0"
+key End
+expect state role=table cursor "v2.8.6"
+expect text "╭─ v2.8.6"
+key Home
+key PageDown
+expect state role=table cursor "v2.12.1"
+expect state role=table scroll 12
+expect text "▌ v2.12.1"
+key PageDown
+expect state role=table cursor "v2.10.9"
+expect state role=table scroll 24
+key PageUp
+key PageUp
+expect state role=table cursor "v2.14.0"
+expect state role=table scroll 0
+
+key Tab
+expect focused role=list
+key Enter
+expect text "Smoke tests: started 14:02"
+expect focused role=table
+key l
+expect text "◷ Soak, 30 min"
+key l
+expect text "now canary"
+key l
+expect text "◷ Soak, 30 min"
+check
+shot checks
+
+key p
+expect text "⚠ Promote v2.14.0 to 50%?"
+check
+shot promote-ask
+key Escape
+expect text 23 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
+key p
+key y
+expect text 2 "acme › checkout-api › production  eu-west-1      ▐canary at 50%▌  ▐↻ Refresh  r▌"
+expect text "pods    6 of 12 at 50%"
+key p
+key y
+expect text 2 "acme › checkout-api › production  eu-west-1       ▐v2.14.0 live▌  ▐↻ Refresh  r▌"
+expect text "● live"
+key R
+expect text "⚠ Roll back v2.14.0?"
+key y
+expect text 2 "acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻ Refresh  r▌"
+expect text "v2.13.2  Fix tax roun  ● live"
+check
+shot rolled-back
+
+key r
+expect text 2 "acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐⠋ Refresh  r▌"
+key ArrowDown
+expect text 2 "acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻ Refresh  r▌"
+
+key ]
+expect text 5 "────────────━━━━━━━━━───────────────────────────────────────────────────────────"
+expect focused role=tree
+expect state role=tree cursor "checkout-7d9f-8mzp"
+expect text "╭─ checkout-7d9f-8mzp"
+key ArrowDown
+expect state role=tree cursor "checkout-6c1e-r5tw"
+expect text "╭─ checkout-6c1e-r5tw"
+expect text "restarts  2"
+key ArrowLeft
+expect state role=tree cursor "node-a1"
+expect text "╭─ node-a1"
+expect text "Move to a pod to read it."
+key ArrowLeft
+expect state role=tree open ["node-b1", "zone-a", "zone-b"]
+expect text "│ ▸   node-a1"
+shot group-card
+key S
+expect text 22 "────────────────────────────────────────────────────────────────────────────────"
+key ArrowRight
+key ArrowRight
+expect state role=tree cursor "checkout-7d9f-2kq4"
+expect text "│ │   ● checkout-7d9f-2kq4"
+expect text "╭─ checkout-7d9f-2kq4"
+key S
+expect text "⚠ Restart checkout-7d9f-2kq4?"
+key y
+expect state role=tree cursor "checkout-7d9f-4nvx"
+expect text "╭─ checkout-7d9f-4nvx"
+expect text "just now"
+expect text "restarts  0"
+check
+shot pod-replaced
+key End
+expect state role=tree cursor "zone-c"
+expect text "╭─ eu-west-1c"
+key S
+expect text 22 "────────────────────────────────────────────────────────────────────────────────"
+check
+shot pods
+
+key ]
+expect focused role=list
+expect text "▌ ▶ Deploy started  v2.14.0"
+key PageDown
+expect text "▌ ⚠ Error rate over SLO  v2.12.9"
+key PageUp
+expect text 7 "▌ ▶ Deploy started  v2.14.0, Ada Lovelace                           14:02   ⏎  █"
+check
+shot activity
+key End
+expect text "▌ ✔ Smoke tests passed  v2.9.6, Margaret Hamilton"
+key Home
+expect text "▌ ↻ Pod restarted"
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key Enter
+expect state role=table scroll 0
+expect text "╭─ v2.14.0"
+
+key ]
+key ]
+key ]
+expect text 5 "───────────────────────────────━━━━━━━━─────────────────────────────────────────"
+key 3
+expect text "pre-deploy"
+check
+shot config
+key e
+expect text "Done  e"
+expect text 23 " [/]  view   1/2/3/4/5  section   F10  menus   esc  cancel"
+shot editing
+key Escape
+expect text 23 " [/]  view   1/2/3/4/5  section   F10  menus   q  quit"
+key 2
+expect text "Production"
+key e
+key e
+key [
+key [
+key [
+expect text 5 "━━━━━━━━━━━━────────────────────────────────────────────────────────────────────"
+key q

@@ -1,0 +1,3 @@
+# Read by the `sort-declarations` step in hk.pkl: the one rule that step may apply, sorting
+# between `// swiftformat:sort:begin` and `:end`. swift-format owns the layout.
+--rules sortDeclarations

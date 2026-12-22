@@ -1,0 +1,10 @@
+── chars ──
+ Files  Commits 12  Checks
+=======-----------------------------------------------------------------------------------------------------------------
+── style ──
+.AAAAA..BBBBBBBBBB..BBBBBB
+AAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim

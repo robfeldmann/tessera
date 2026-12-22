@@ -644,6 +644,67 @@ struct ProjectionTests {
     #expect(projection.screen.rows.first == "東京 map")
   }
 
+  // MARK: Presses and keys
+
+  @Test
+  func
+    `a press's event and each key with the view routing hands it to are projected on request`()
+    async throws
+  {
+    final class Box {
+      var plain: Projection?
+      var pressed: Projection?
+    }
+    let box = Box()
+    var registry = ApplicationRegistry()
+    registry.register("group", viewports: [.desktop]) { KeyedGroupApp() }
+    try await registry.withHeadlessHost(
+      "group", at: .custom(TerminalSize(columns: 40, rows: 12))
+    ) { host in
+      box.plain = host.projection
+      box.pressed = host.projectionWithPressEvents
+    }
+    let plain = try #require(box.plain)
+    let pressed = try #require(box.pressed)
+
+    assertInlineSnapshot(
+      of: (pressed.nodes + pressed.parts).compactMap { node in
+        node.pressEvent.map { "\(node.path) \(node.label ?? "-"): \($0)" }
+      },
+      as: .customDump
+    ) {
+      """
+      [
+        [0]: "root/index(0)/body/index(0)/index(1)/index(0) Deploy: click",
+        [1]: "root/index(0)/body/index(0)/index(1)/index(1) Cancel: click"
+      ]
+      """
+    }
+    assertInlineSnapshot(of: pressed.declarations, as: .customDump) {
+      """
+      [
+        [0]: Projection.Declaration(
+          key: "d",
+          label: "deploy",
+          node: "root/index(0)",
+          event: "click",
+          stage: "declared",
+          handler: "root/index(0)"
+        ),
+        [1]: Projection.Declaration(
+          key: "d",
+          label: "deploy",
+          node: "root/index(0)/body/index(0)/index(1)/index(0)/body/index(0)/index(0)/index(0)",
+          event: "click",
+          stage: "declared",
+          handler: "root/index(0)"
+        )
+      ]
+      """
+    }
+    #expect((plain.nodes + plain.parts).allSatisfy { $0.pressEvent == nil })
+  }
+
   // MARK: Screen and statistics
 
   @Test
@@ -714,7 +775,8 @@ struct ProjectionTests {
         nodesUpdated: 8,
         placements: 13,
         renderedNodes: 5,
-        terminalRequirementChanges: 0
+        terminalRequirementChanges: 0,
+        unreportedScrollGeometries: nil
       )
       """
     }
@@ -747,15 +809,17 @@ struct ProjectionTests {
 
     #expect(try encoder.encode(first) == encoder.encode(second))
     #expect(first.version == Projection.currentVersion)
-    #expect(json.contains(#""version":1"#))
-    // Sorted at every level: the top-level keys follow the node list, in order.
-    #expect(json.hasPrefix(#"{"nodes":[{"#))
+    #expect(json.contains(#""version":5"#))
+    // Sorted at every level: the top-level keys follow the declarations, the focus, the
+    // legend, and the node list, in order.
+    #expect(
+      json.hasPrefix(#"{"declarations":[],"focus":{"order":[]},"legend":[],"nodes":[{"#))
     let tail = try #require(json.range(of: #"],"pass":0,"requirements":{"#))
     let rest = json[tail.upperBound...]
     let screen = try #require(rest.range(of: #""screen":{"#))
     let statistics = try #require(rest.range(of: #""statistics":{"#))
     #expect(screen.lowerBound < statistics.lowerBound)
-    #expect(json.hasSuffix(#""version":1}"#))
+    #expect(json.hasSuffix(#""version":5}"#))
     #expect(!json.contains("TesseraCore."))
     #expect(!json.contains("unknown context"))
   }
@@ -771,7 +835,7 @@ struct ProjectionTests {
 
     assertInlineSnapshot(of: json, as: .lines) {
       #"""
-      {"children":["root\/index(0)"],"clip":{"column":0,"columns":40,"row":0,"rows":12},"depth":0,"environmentOverrides":[],"frame":{"column":0,"columns":40,"row":0,"rows":12},"handlerKinds":[],"isList":true,"measured":{"columns":6,"rows":6},"module":"TesseraCore","needsLayout":false,"needsRender":false,"paintOrder":0,"path":"root","proposal":{"height":12,"width":40},"requirements":[],"type":"TupleView"}
+      {"children":["root\/index(0)"],"clip":{"column":0,"columns":40,"row":0,"rows":12},"depth":0,"environmentOverrides":[],"focusable":false,"focused":false,"frame":{"column":0,"columns":40,"row":0,"rows":12},"handlerKinds":[],"isList":true,"measured":{"columns":6,"rows":6},"module":"TesseraCore","needsLayout":false,"needsRender":false,"paintOrder":0,"path":"root","proposal":{"height":12,"width":40},"requirements":[],"type":"TupleView"}
       """#
     }
   }

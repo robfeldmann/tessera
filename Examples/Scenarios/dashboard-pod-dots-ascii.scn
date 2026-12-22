@@ -1,0 +1,17 @@
+# The deploy dashboard's Pods tab on a terminal that draws ASCII glyphs, under the probe
+# theme: the status dot is the icon's ASCII form, `[x]`, in `success` on a pod row and in
+# the card, so the tone survives the glyphs.
+app deploy-dashboard
+size 80x24
+term colors=true theme=probe glyphs=ascii
+
+key ]
+expect text 10 "> | |   [x] checkout-7d9f-8mzp                | node      node-a1              |"
+expect cell 9,8 fg=success
+expect cell 9,10 fg=success
+expect cell 10,9 fg=success bg=selection.fill
+expect cell 9,59 fg=success
+expect cell 9,60 fg=success
+expect cell 9,61 fg=success
+check
+shot dots-ascii

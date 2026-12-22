@@ -1,8 +1,5 @@
-┌╌ button ╌┐  ┌╌ button ╌┐  ┌╌ button ╌┐  ┌╌ button ╌┐  ┌╌ button ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘
+▐Deploy  ⌘ ⏎▌  [↻ Refresh  r]  ▐Follow▌  [Delete]  [Cancel]
 
-┌╌ button ╌┐  ┌╌ button ╌┐  ┌╌ button ╌┐  ┌╌ button ╌┐  ┌╌ button╌┐  ┌╌ button╌┐
-└╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌┘
+[Approve]  [↻ Retry]  [⠋ Saving]  [Publish]  [⋯]  ▐Filter▌
 
-┌╌ button ╌┐  ┌╌ button ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘
+▐⠋ Deploying▌  [↻ Rerun]

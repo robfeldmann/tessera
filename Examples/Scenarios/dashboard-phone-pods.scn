@@ -1,0 +1,73 @@
+# The deploy dashboard's Pods tab on a phone with its keyboard up, 40x14, and at 40x20. The
+# pod tree takes the tab alone and scrolls in its eight rows, with its scroll mark in the
+# last column: the cursor moving past the last row scrolls the tree to keep it in sight,
+# and the wheel over the tree scrolls it three rows a turn. Enter on a pod shows its card
+# as a screen of its own, Back before the title: `J` scrolls it to Restart, `S` asks in the
+# dock and `y` restarts the pod, the card naming the new one. Esc goes back to the tree on
+# the new pod. Enter on a group folds it, as the arrows do. At 40x20 the tree shows whole,
+# the legend still away, and declares no page keys; cut off again at 40x14, some rows are
+# off screen and it takes them.
+app deploy-dashboard
+size 40x14
+term colors=true theme=dark
+
+key ]
+expect focused role=tree
+expect text 6 "  ▾   eu-west-1a                       █"
+expect text 9 "▌ │ │   ● checkout-7d9f-8mzp           █"
+expect text 13 "  │ ▾   node-b1                        │"
+check
+shot launch
+
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+expect state role=tree cursor "checkout-7d9f-q2lx"
+expect text 13 "▌ │ │   ● checkout-7d9f-q2lx           │"
+wheel down 1 role=tree
+expect text 10 "▌ │ │   ● checkout-7d9f-q2lx           █"
+check
+shot tree-scrolled
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+expect state role=tree cursor "checkout-7d9f-8mzp"
+
+key Enter
+expect text 6 "╭─ ▐‹ Back▌  checkout-7d9f-8mzp ───────╮"
+expect text 8 "│ status    ● ready                    █"
+check
+shot card
+key J
+key J
+expect text 12 "│ ▐↻ Restart  ⇧ s▌                     █"
+key S
+expect text 12 " ⚠ Restart checkout-7d9f-8mzp?"
+expect text 13 " ❯ ▐Restart  y▌   Cancel  esc"
+check
+shot confirm
+key y
+expect text 6 "╭─ ▐‹ Back▌  checkout-7d9f-4nvx ───────╮"
+key Escape
+expect state role=tree cursor "checkout-7d9f-4nvx"
+expect text 6 "▌ │ │   ● checkout-7d9f-4nvx           │"
+
+key ArrowLeft
+key Enter
+expect state role=tree cursor "node-a1"
+expect text "▌ │ ▸   node-a1"
+
+resize 40x20
+expect state role=tree scroll 0
+check
+shot pods-20
+key PageDown
+expect state role=tree cursor "node-a1"
+resize 40x14
+key PageDown
+expect state role=tree cursor "zone-c"
+expect text "▌ ▸   eu-west-1c                       █"

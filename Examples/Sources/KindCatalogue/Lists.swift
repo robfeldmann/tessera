@@ -8,12 +8,21 @@ extension ListsPage {
   /// The states of the Lists page's kinds.
   public static var states: [KindState] {
     [
-      KindState("list", "default") { fileList(selection: "f2", empty: true) },
-      KindState("list", "default-step-1") { fileList(selection: "f5", empty: false) },
-      KindState("list", "virtual") { buildLog(selection: "l3") },
-      KindState("list", "virtual-step-1") { buildLog(selection: "l7") },
+      KindState("list", "default", contentCharacters: "↑“”") {
+        fileList(selection: "f2", empty: true)
+      },
+      KindState("list", "default-step-1", contentCharacters: "↑") {
+        fileList(selection: "f5", empty: false)
+      },
+      KindState("list", "virtual", contentCharacters: "·") { buildLog(selection: "l3") },
+      KindState("list", "virtual-step-1", contentCharacters: "·") {
+        buildLog(selection: "l7")
+      },
+      KindState("list", "virtual-step-1-unfocused", contentCharacters: "·") {
+        buildLog(selection: "l7").inert()
+      },
 
-      KindState("item", "tones") { itemTones() },
+      KindState("item", "tones", contentCharacters: "↓") { itemTones() },
 
       KindState("menu", "more") { moreMenu(open: false) },
       KindState("menu", "more-step-1") { moreMenu(open: true) },
@@ -22,12 +31,14 @@ extension ListsPage {
       KindState("menu", "preview") { menuPreview() },
 
       KindState("menubar", "strip") { stripMenubar(open: "view", active: "zoom-out") },
-      KindState("menubar", "strip-step-1") { stripMenubar(open: "file", active: "open") },
+      KindState("menubar", "strip-step-1", contentCharacters: "…") {
+        stripMenubar(open: "file", active: "open")
+      },
       KindState("menubar", "pill") { pillMenubar(open: nil, active: nil) },
-      KindState("menubar", "pill-step-1") {
+      KindState("menubar", "pill-step-1", contentCharacters: "…") {
         pillMenubar(open: "services", active: "degraded")
       },
-      KindState("menubar", "dock") { dockMenubar() },
+      KindState("menubar", "dock", contentCharacters: "…") { dockMenubar() },
       KindState("menubar", "preview") { menubarPreview() },
 
       KindState("tabs", "default") { underlineTabs(selection: "files") },
@@ -48,6 +59,7 @@ extension ListsPage {
       KindState("pager", "range") { rangePagers() },
       KindState("pager", "pages") { pagePagers() },
       KindState("pager", "more") { morePagers() },
+      KindState("pager", "more-ascii") { moreASCIIPagers() },
       KindState("pager", "more-load") { loadingPager(page: 1, loading: false) },
       KindState("pager", "more-load-step-1") { loadingPager(page: 2, loading: true) },
       KindState("pager", "more-load-step-2") { loadingPager(page: 2, loading: false) },
@@ -94,9 +106,33 @@ extension ListsPage {
 extension ListsPage {
   /// The section `list`: files with a filter, a line cap, a disabled row, a hinted row, and
   /// an empty list that says why, which only the first frame holds.
+  ///
+  /// The program owns the selection, so each frame is the list after the program has set
+  /// `selection` to what the keys or events below sent. From `f2`, `tab` focuses the list,
+  /// then `down`, `down` send `select` for `f4` (the disabled `f3` is skipped) and `f5`:
+  /// the `default-step-1` frame. Each key sends the event a click on the row sends:
+  /// `down` and `j` (`select` next), `up` and `k` (`select` previous), `home` and `g`,
+  /// `end` and `G` (`select` first and last), `pagedown` and `pageup` (`select` a view further), and
+  /// `enter` (`activate` the selected row), with the value the row's id, as `select f4`.
+  /// A double click on a row sends `activate`; a click on the disabled row sends nothing.
   @ViewBuilder
-  private static func fileList(selection: String, empty: Bool) -> some View {
-    List(selection: selection) {
+  private static func fileList(
+    selection: String, empty: Bool, onSelect: ((String) -> Void)? = nil
+  ) -> some View {
+    Col(spacing: .sm) {
+      fileRows(selection: selection, onSelect: onSelect)
+      if empty {
+        List {}
+          .empty([span("No results for “zzz”", .muted)])
+      }
+    }
+  }
+
+  @ViewBuilder
+  private static func fileRows(
+    selection: String, onSelect: ((String) -> Void)?
+  ) -> some View {
+    let list = List(selection: selection) {
       Item("session-log")
         .detail("logs/session.log")
         .value("2.1k")
@@ -125,14 +161,20 @@ extension ListsPage {
     }
     .filter("log")
     .max(.lines(4))
-    if empty {
-      List {}
-        .empty([span("No results for “zzz”", .muted)])
+    if let onSelect {
+      list.onSelect(onSelect)
+    } else {
+      list
     }
   }
 
   /// The section `list virtual`: a log drawn only for the rows in view, capped at half the
   /// window.
+  ///
+  /// From `l3`, with the list focused, four `down` keys send `select` for `l4`, `l5`, `l6`
+  /// and `l7`, the `virtual-step-1` frame; the same `select l7` events reach the same
+  /// frame. All eight rows are in view, so nothing scrolls. `virtual-step-1-unfocused` is
+  /// that frame inert, so the list never has focus.
   @ViewBuilder
   private static func buildLog(selection: String) -> some View {
     List(selection: selection) {
@@ -151,35 +193,38 @@ extension ListsPage {
   }
 
   /// The section `item tones`: a row in every tone, a row of styled spans, and three rows
-  /// outside a list.
+  /// outside a list. An item takes no focus and no key; a click on an enabled item outside
+  /// a list reports `select` to its `onSelect`, and a click on a disabled one reaches no one.
   @ViewBuilder
   private static func itemTones() -> some View {
-    List {
-      Item("neutral").icon(.file).tone(.neutral)
-      Item("accent").icon(.file).tone(.accent)
-      Item("info").icon(.file).tone(.info)
-      Item("success").icon(.file).tone(.success)
-      Item("warning").icon(.file).tone(.warning)
-      Item("error").icon(.file).tone(.error)
-      Item("pending").icon(.file).tone(.pending)
-      Item("muted").icon(.file).tone(.muted)
-      Item("user").icon(.file).tone(.user)
-      Item([span("deploy "), span("staging", .strong)])
-        .detail([span("3 hosts", .muted)])
-        .value([span("↓5", .warning)])
+    Col(spacing: .sm) {
+      List {
+        Item("neutral").icon(.file).tone(.neutral)
+        Item("accent").icon(.file).tone(.accent)
+        Item("info").icon(.file).tone(.info)
+        Item("success").icon(.file).tone(.success)
+        Item("warning").icon(.file).tone(.warning)
+        Item("error").icon(.file).tone(.error)
+        Item("pending").icon(.file).tone(.pending)
+        Item("muted").icon(.file).tone(.muted)
+        Item("user").icon(.file).tone(.user)
+        Item([span("deploy "), span("staging", .strong)])
+          .detail([span("3 hosts", .muted)])
+          .value([span("↓5", .warning)])
+      }
+      Item("Deploy")
+        .detail("production")
+        .icon(.run)
+        .hint("cmd", "enter")
+        .tone(.accent)
+      Item("Stop")
+        .icon(.trash)
+        .hint("cmd", ".")
+        .disabled()
+      Item("Roll back")
+        .value([span("v2.2.0", .muted)])
+        .hint("cmd", "shift", "R")
     }
-    Item("Deploy")
-      .detail("production")
-      .icon(.run)
-      .hint("cmd", "enter")
-      .tone(.accent)
-    Item("Stop")
-      .icon(.trash)
-      .hint("cmd", ".")
-      .disabled()
-    Item("Roll back")
-      .value([span("v2.2.0", .muted)])
-      .hint("cmd", "shift", "R")
   }
 }
 
@@ -191,7 +236,7 @@ extension ListsPage {
   private static var moreMenuItems: [MenuItem] {
     [
       .header("Deployment"),
-      MenuItem("logs", label: "Open logs", icon: .list).keyboardShortcut("cmd", "L"),
+      MenuItem("logs", label: "Open logs", icon: .list).keyboardShortcut("cmd", "l"),
       MenuItem("follow", label: "Tail output", icon: .history).checked(),
       "-",
       MenuItem("copy", label: "Copy URL", icon: .file)
@@ -231,7 +276,7 @@ extension ListsPage {
       items: [
         .header("Sort by"),
         MenuItem("name", label: "Name").radio("sort").checked(),
-        MenuItem("deploy", label: "Last run").radio("sort").keyboardShortcut("D"),
+        MenuItem("deploy", label: "Last run").radio("sort").keyboardShortcut("d"),
         MenuItem("size", label: "Size").radio("sort"),
         "-",
         .header("Show"),
@@ -344,10 +389,10 @@ extension ListsPage {
       MenubarMenu(
         "File", id: "file",
         items: [
-          MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "N"),
-          MenuItem("open", label: "Open…").keyboardShortcut("cmd", "O"),
+          MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "n"),
+          MenuItem("open", label: "Open…").keyboardShortcut("cmd", "o"),
           "-",
-          MenuItem("close", label: "Close").keyboardShortcut("cmd", "W"),
+          MenuItem("close", label: "Close").keyboardShortcut("cmd", "w"),
         ]),
       MenubarMenu(
         "View", id: "view",
@@ -369,15 +414,15 @@ extension ListsPage {
       MenubarMenu(
         "File", id: "file",
         items: [
-          MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "N"),
-          MenuItem("open", label: "Open…").keyboardShortcut("cmd", "O"),
+          MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "n"),
+          MenuItem("open", label: "Open…").keyboardShortcut("cmd", "o"),
           "-",
-          MenuItem("close", label: "Close").keyboardShortcut("cmd", "W"),
+          MenuItem("close", label: "Close").keyboardShortcut("cmd", "w"),
         ]),
       MenubarMenu(
         "Edit", id: "edit",
         items: [
-          MenuItem("undo", label: "Undo").keyboardShortcut("cmd", "Z"),
+          MenuItem("undo", label: "Undo").keyboardShortcut("cmd", "z"),
           "-",
           "copy",
           MenuItem("paste", label: "Paste").disabled(reason: "Clipboard is empty"),
@@ -409,15 +454,26 @@ extension ListsPage {
   }
 
   /// The section `menubar strip`: the strip with one menu open and a row highlighted.
+  ///
+  /// The strip is a picture and takes no input, so a menu drawn open does not hold the
+  /// keys of the catalogue; `kinds/menubar/driven` takes them. Keys, from the closed strip
+  /// to a chosen row: `F10` opens the first menu, `→` the next, `↓` the next row, `Enter`
+  /// chooses it. The described events are `toggle {key: "file", open: true}`,
+  /// `toggle {key: "edit", open: true}`, `move next`, and `select "<row>"`.
   @ViewBuilder
   private static func stripMenubar(open: String, active: String) -> some View {
     Menubar(stripMenus)
       .variant(.strip)
       .open(open)
       .active(active)
+      .inert()
   }
 
   /// The section `menubar pill`: the floating pill, closed and then with a menu open.
+  ///
+  /// A picture, like the strip. The keys and described events are those of the strip; a
+  /// click on a title is `toggle`, a click on a row is `select`, and a pointer over a row
+  /// is `point`.
   @ViewBuilder
   private static func pillMenubar(open: String?, active: String?) -> some View {
     Menubar([
@@ -425,7 +481,7 @@ extension ListsPage {
         "Deploys", id: "deploys",
         items: [
           MenuItem("deploy-prod", label: "Deploy to production", icon: .rocket)
-            .keyboardShortcut("cmd", "D"),
+            .keyboardShortcut("cmd", "d"),
           MenuItem("deploy-staging", label: "Deploy to staging", icon: .rocket),
           "-",
           MenuItem("rollback", label: "Roll back", icon: .undo)
@@ -438,7 +494,7 @@ extension ListsPage {
           MenuItem("degraded", label: "Degraded", icon: .warn),
           MenuItem("paused", label: "Paused", icon: .history),
           "-",
-          MenuItem("new", label: "New host…").keyboardShortcut("N"),
+          MenuItem("new", label: "New host…").keyboardShortcut("n"),
         ]),
       MenubarMenu(
         "Logs", id: "logs",
@@ -451,6 +507,7 @@ extension ListsPage {
     .icon(.bolt)
     .open(open)
     .active(active)
+    .inert()
   }
 
   /// The section `menubar dock`: a strip with two menus, the first open, as the reference
@@ -461,27 +518,32 @@ extension ListsPage {
       MenubarMenu(
         "File", id: "file",
         items: [
-          MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "N"),
-          MenuItem("open", label: "Open…").keyboardShortcut("cmd", "O"),
+          MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "n"),
+          MenuItem("open", label: "Open…").keyboardShortcut("cmd", "o"),
           "-",
-          MenuItem("close", label: "Close").keyboardShortcut("cmd", "W"),
+          MenuItem("close", label: "Close").keyboardShortcut("cmd", "w"),
         ]),
       MenubarMenu(
         "Help", id: "help",
         items: [MenuItem("docs", label: "Documentation", icon: .file)]),
     ])
-    .variant(.strip)
+    .docked()
     .open("file")
     .active("open")
+    .inert()
   }
 
   /// The preview `menubar`: a quiet strip and a floating pill with the app's mark.
   @ViewBuilder
   private static func menubarPreview() -> some View {
-    Menubar(previewMenus)
-    Menubar(previewMenus)
-      .variant(.pill)
-      .icon(.bolt)
+    VStack(alignment: .leading, spacing: 1) {
+      Menubar(previewMenus)
+        .inert()
+      Menubar(previewMenus)
+        .variant(.pill)
+        .icon(.bolt)
+        .inert()
+    }
   }
 }
 
@@ -498,13 +560,27 @@ extension ListsPage {
   }
 
   /// The section `tabs`: underlined tabs with a muted count, one active.
+  ///
+  /// The program owns the active tab, so each frame is the strip after the program has set
+  /// `selection` to what a key or a click sent. From `files`, `]` sends `select` for
+  /// `commits` (the `default-step-1` frame), another `]` sends `checks`, and one more wraps
+  /// to `files`; `[` goes the other way. A strip takes no focus, so the keys reach it
+  /// whatever is focused. A click on a tab sends the same `select` with that tab's id, the
+  /// active tab included; a click on the hairline sends nothing.
   @ViewBuilder
-  private static func underlineTabs(selection: String) -> some View {
-    Tabs(underlineTabItems, selection: selection)
-      .variant(.underline)
+  private static func underlineTabs(
+    selection: String, onSelect: ((String) -> Void)? = nil
+  ) -> some View {
+    let tabs = Tabs(underlineTabItems, selection: selection).variant(.underline)
+    if let onSelect {
+      tabs.onSelect(onSelect)
+    } else {
+      tabs
+    }
   }
 
-  /// The section `tabs segmented`: a segmented filter.
+  /// The section `tabs segmented`: a segmented filter. It declares no key; a click on a
+  /// segment sends `select` with its id.
   @ViewBuilder
   private static func segmentedTabs() -> some View {
     Tabs(
@@ -521,8 +597,10 @@ extension ListsPage {
   /// The preview `tabs`: an underlined strip with a muted count, and a segmented filter.
   @ViewBuilder
   private static func tabsPreview() -> some View {
-    Tabs(underlineTabItems, selection: "files")
-    segmentedTabs()
+    Col(spacing: .sm) {
+      Tabs(underlineTabItems, selection: "files")
+      segmentedTabs()
+    }
   }
 }
 
@@ -547,6 +625,13 @@ extension ListsPage {
     ]
   }
 
+  /// The sections of the preview with the icon the links form shows on `Issues`.
+  private static var previewLinkItems: [NavItem] {
+    previewNavItems.map { item in
+      item.id == "issues" ? NavItem("Issues", id: "issues").icon(.warn).count(3) : item
+    }
+  }
+
   /// The deploys group of the nav sections, with its four sub-items.
   private static var deploysItem: NavItem {
     NavItem("Deploys", id: "deploys")
@@ -566,24 +651,41 @@ extension ListsPage {
       ])
   }
 
+  /// The items of `nav pills`.
+  fileprivate static var pillsNavItems: [NavItem] {
+    [
+      NavItem("Overview", id: "overview").icon(.eye),
+      deploysItem,
+      NavItem("Usage", id: "usage").count("new"),
+      NavItem("Issues", id: "issues").count(3),
+    ]
+  }
+
   /// The section `nav pills`: items in a well, with a group open on its sub-items, then a
   /// different item active with the menu closed.
+  ///
+  /// The nav is a picture and takes no input, so a group drawn open does not hold the keys
+  /// of the catalogue. The live nav, `kinds/nav/driven`, takes no focus. While no group is
+  /// open it declares the digits of its first nine items: an item's digit sends
+  /// `select "<id>"`, the active group's digit
+  /// `toggle {key: "deploys", open: true}`, and the active item's, when it is no group,
+  /// `consume`. While a group is open it takes every key: ↑ and ↓ send `move previous` and
+  /// `move next`, Enter `select "<row>"`, and Esc and the group's digit
+  /// `toggle {key: "deploys", open: false}`. A click on a group sends
+  /// `toggle {key: "deploys", open: true}` and a second click or a click outside
+  /// `toggle {key: "deploys", open: false}`; `point "<row>"` for a pointer over a row;
+  /// `select "<id>"` for a click on an item or on a row of the open menu.
   @ViewBuilder
   private static func pillsNav(active: String, open: String?) -> some View {
-    Nav(
-      [
-        NavItem("Overview", id: "overview").icon(.eye),
-        deploysItem,
-        NavItem("Usage", id: "usage").count("new"),
-        NavItem("Issues", id: "issues").count(3),
-      ],
-      active: active
-    )
-    .variant(.pills)
-    .open(open)
+    Nav(pillsNavItems, active: active)
+      .variant(.pills)
+      .open(open)
+      .inert()
   }
 
   /// The section `nav links`: text links over a hairline, with a group open.
+  ///
+  /// A picture, like `nav pills`. The keys and described events are those of `nav pills`.
   @ViewBuilder
   private static func linksNav() -> some View {
     Nav(
@@ -598,14 +700,17 @@ extension ListsPage {
     )
     .variant(.links)
     .open("deploys")
+    .inert()
   }
 
   /// The preview `nav`: pills and links.
   @ViewBuilder
   private static func navPreview() -> some View {
-    Nav(previewNavItems, active: "usage")
-    Nav(previewNavItems, active: "production")
-      .variant(.links)
+    VStack(alignment: .leading, spacing: 1) {
+      Nav(previewNavItems, active: "usage")
+      Nav(previewLinkItems, active: "production")
+        .variant(.links)
+    }
   }
 }
 
@@ -628,37 +733,49 @@ extension ListsPage {
   /// mono path.
   @ViewBuilder
   private static func chevronBreadcrumbs() -> some View {
-    Breadcrumb([
-      BreadcrumbItem("acme", id: "acme", icon: .folder),
-      BreadcrumbItem("infra", id: "infra", icon: .folder),
-      BreadcrumbItem("k8s", id: "k8s", icon: .folder),
-      BreadcrumbItem("clusters", id: "clusters"),
-      BreadcrumbItem(
-        "prod-eu", id: "prod-eu", href: "https://console.acme.dev/clusters/prod-eu"),
-    ])
-    .variant(.chevron)
-    .active("clusters")
-    Breadcrumb([
-      BreadcrumbItem("work", id: "work"),
-      BreadcrumbItem("src", id: "src"),
-      BreadcrumbItem("main.ts", id: 2),
-    ])
-    .variant(.path)
+    VStack(alignment: .leading, spacing: 1) {
+      Breadcrumb([
+        BreadcrumbItem("acme", id: "acme", icon: .folder),
+        BreadcrumbItem("infra", id: "infra", icon: .folder),
+        BreadcrumbItem("k8s", id: "k8s", icon: .folder),
+        BreadcrumbItem("clusters", id: "clusters"),
+        BreadcrumbItem(
+          "prod-eu", id: "prod-eu", href: "https://console.acme.dev/clusters/prod-eu"),
+      ])
+      .variant(.chevron)
+      .active("clusters")
+      Breadcrumb([
+        BreadcrumbItem("work", id: "work"),
+        BreadcrumbItem("src", id: "src"),
+        BreadcrumbItem("main.ts", id: 2),
+      ])
+      .variant(.path)
+    }
   }
 
   /// The section `breadcrumb fold`: a path folded to two crumbs, and a chevron trail folded
   /// to three with its menu open.
+  ///
+  /// The breadcrumb takes no focus and declares keys only while a fold is open: `↓` and `↑`
+  /// move the cursor, `Esc` closes the fold, `Enter` chooses the crumb under the cursor. The
+  /// described events are `toggle {open: true}` for a click on the chip and
+  /// `toggle {open: false}` for a second click, a click outside and `Esc`; `move next` and
+  /// `move previous` for the arrows; `point "<id>"` for a pointer over a row; `select "<id>"`
+  /// for `Enter`, a click on a row of the menu and a click on a parent crumb. The fold of a
+  /// path opens nothing.
   @ViewBuilder
   private static func foldedBreadcrumbs() -> some View {
-    Breadcrumb(clusterCrumbs(icons: false))
-      .variant(.path)
-      .max(2)
-      .active("k8s")
-    Breadcrumb(clusterCrumbs(icons: true))
-      .variant(.chevron)
-      .max(3)
-      .open()
-      .active("infra")
+    VStack(alignment: .leading, spacing: 1) {
+      Breadcrumb(clusterCrumbs(icons: false))
+        .variant(.path)
+        .max(2)
+        .active("k8s")
+      Breadcrumb(clusterCrumbs(icons: true))
+        .variant(.chevron)
+        .max(3)
+        .open()
+        .active("infra")
+    }
   }
 
   /// The section `breadcrumb long`: crumbs longer than the width.
@@ -675,16 +792,18 @@ extension ListsPage {
   /// `max`.
   @ViewBuilder
   private static func breadcrumbPreview() -> some View {
-    Breadcrumb(clusterCrumbs(icons: true))
-      .active("clusters")
-    Breadcrumb([
-      BreadcrumbItem("work", id: "work"),
-      BreadcrumbItem("src", id: "src"),
-      BreadcrumbItem("main.ts", id: "main"),
-    ])
-    .variant(.path)
-    Breadcrumb(clusterCrumbs(icons: true))
-      .max(3)
+    VStack(alignment: .leading, spacing: 1) {
+      Breadcrumb(clusterCrumbs(icons: true))
+        .active("clusters")
+      Breadcrumb([
+        BreadcrumbItem("work", id: "work"),
+        BreadcrumbItem("src", id: "src"),
+        BreadcrumbItem("main.ts", id: "main"),
+      ])
+      .variant(.path)
+      Breadcrumb(clusterCrumbs(icons: true))
+        .max(3)
+    }
   }
 }
 
@@ -693,6 +812,11 @@ extension ListsPage {
 extension ListsPage {
   /// The section `pager range`: a table's foot at its first, middle and last page, with a
   /// short list, a huge one, a count of pages alone, a loading one, and an empty one.
+  ///
+  /// A pager takes no focus and declares no key, so the program binds the keys that page.
+  /// The program owns `page`, so each pager is what it draws once the program has set `page`
+  /// to what a click sent. A click on `‹` sends `change` with the page before and a click on
+  /// `›` the page after; an arrow at a bound sends nothing.
   @ViewBuilder
   private static func rangePagers() -> some View {
     Pager(page: 2, total: 312, size: 12, label: "rows")
@@ -710,6 +834,9 @@ extension ListsPage {
 
   /// The section `pager pages`: page pills at the ends and the middle, a short run, a
   /// single page, a huge count, and a busy one.
+  ///
+  /// A click on a page that is not the current one sends `change` with its number, and a
+  /// click on an arrow the page before or after; the current page and the gaps send nothing.
   @ViewBuilder
   private static func pagePagers() -> some View {
     Pager(page: 1, pages: 26).variant(.pages)
@@ -723,19 +850,36 @@ extension ListsPage {
   }
 
   /// The section `pager more`: the row that asks for the next page, at the first page, the
-  /// last, and past it, counted by pages, with no count, and with a huge one.
-  @ViewBuilder
+  /// last, and past it, counted by pages, with no count, and with a huge one, a row apart.
+  ///
+  /// A click on a chip sends `action` with `more`; the line that follows the last page has
+  /// no chip and sends nothing.
   private static func morePagers() -> some View {
-    Pager(page: 1, total: 312, size: 50, label: "commits").variant(.more)
-    Pager(page: 6, total: 312, size: 50, label: "commits").variant(.more)
-    Pager(page: 7, total: 312, size: 50, label: "commits").variant(.more)
-    Pager(page: 2, pages: 5).variant(.more)
-    Pager(size: 100, label: "events").variant(.more)
-    Pager(page: 9_000, total: 1_048_576, size: 50, label: "rows").variant(.more)
+    Col(spacing: .sm) {
+      Pager(page: 1, total: 312, size: 50, label: "commits").variant(.more)
+      Pager(page: 6, total: 312, size: 50, label: "commits").variant(.more)
+      Pager(page: 7, total: 312, size: 50, label: "commits").variant(.more)
+      Pager(page: 2, pages: 5).variant(.more)
+      Pager(size: 100, label: "events").variant(.more)
+      Pager(page: 9_000, total: 1_048_576, size: 50, label: "rows").variant(.more)
+    }
+  }
+
+  /// The section `pager more ascii`: the first page and the line after the last, the
+  /// rows the page draws in ASCII at 40 columns.
+  private static func moreASCIIPagers() -> some View {
+    Col(spacing: .sm) {
+      Pager(page: 1, total: 312, size: 50, label: "commits").variant(.more)
+      Pager(page: 7, total: 312, size: 50, label: "commits").variant(.more)
+    }
   }
 
   /// The section `pager more load`: the row, then asking for the next page, then having
   /// it.
+  ///
+  /// A click on the chip sends `action` with `more`, and the program sets `loading` and
+  /// asks for page 2 (`more-load-step-1`); while it loads, a click sends nothing. When page
+  /// 2 has come the program sets `page` to 2 and clears `loading` (`more-load-step-2`).
   @ViewBuilder
   private static func loadingPager(page: Int, loading: Bool) -> some View {
     Pager(page: page, total: 312, size: 50, label: "commits")
@@ -744,11 +888,12 @@ extension ListsPage {
   }
 
   /// The preview `pager`: its three looks.
-  @ViewBuilder
   private static func pagerPreview() -> some View {
-    Pager(page: 2, total: 312, size: 12, label: "rows")
-    Pager(page: 3, total: 312, size: 12).variant(.pages)
-    Pager(page: 1, total: 312, size: 50, label: "commits").variant(.more)
+    Col(spacing: .sm) {
+      Pager(page: 2, total: 312, size: 12, label: "rows")
+      Pager(page: 3, total: 312, size: 12).variant(.pages)
+      Pager(page: 1, total: 312, size: 50, label: "commits").variant(.more)
+    }
   }
 }
 
@@ -1425,5 +1570,132 @@ extension ListsPage {
         "claude-3-haiku", "claude-instant-1-2", "@default", "@smol",
       ])
       .current(["claude-opus-5-5"])
+  }
+}
+
+// MARK: - Driven by a program
+
+extension ListsPage {
+  /// The `default` state with the program owning the selection, which starts at `f2`: `tab`
+  /// focuses the list, then `down`, `down` select `f4` and `f5`, and the frame is the
+  /// `default-step-1` state's. The empty list under the rows draws only while the selection
+  /// is where it started.
+  @MainActor
+  package final class DrivenFileList: Application {
+    private var selection = "f2"
+
+    package var body: some View {
+      ListsPage.fileList(
+        selection: selection, empty: selection == "f2"
+      ) { self.selection = $0 }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+  }
+
+  /// The `tabs default` state with the program owning the active tab, which starts at
+  /// `files`: `]` sends `select` for `commits`, the `default-step-1` state's frame.
+  @MainActor
+  package final class DrivenTabs: Application {
+    private var selection = "files"
+
+    package var body: some View {
+      ListsPage.underlineTabs(
+        selection: selection
+      ) { self.selection = $0 }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+  }
+
+  /// The `pager pages` and `pager more` looks with the program owning the page: a press on
+  /// an arrow or a page slot of the first pager moves it to that page, and the line under
+  /// it tells the page, and a press on the chip of the second pager shows the next fifty
+  /// commits and tells how many it shows.
+  @MainActor
+  package final class DrivenPager: Application {
+    private var page = 3
+    private var commits = 50
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        Pager(page: page, pages: 26)
+          .variant(.pages)
+          .onChange { self.page = $0 }
+        Text("page: \(page)")
+        Pager(page: commits / 50, total: 312, size: 50, label: "commits")
+          .variant(.more)
+          .onMore { self.commits += 50 }
+        Text("commits: \(commits)")
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+  }
+
+  /// The `nav pills` state with the program owning the active item and the open group,
+  /// which start at `production` with `deploys` open, the `pills` state's frame: Esc or a
+  /// press outside closes the group, a digit or a click selects an item or a row, and a
+  /// selection makes it active and closes the group.
+  @MainActor
+  package final class DrivenNav: Application {
+    private var active = "production"
+    private var open: String? = "deploys"
+
+    package var body: some View {
+      Nav(ListsPage.pillsNavItems, active: active)
+        .variant(.pills)
+        .open(open)
+        .onSelect { id in
+          self.active = id
+          self.open = nil
+        }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+  }
+
+  /// The `strip` menubar with the program owning the open menu, and a line under it that
+  /// tells the row last chosen: `F10` opens the first menu, `down` moves to the next row,
+  /// `enter` chooses it and closes the menu. While a menu is open the menubar takes every
+  /// key, so `tab` and a letter change nothing, and `escape` closes the menu. A line under
+  /// that tells the last character key the app itself received, which a menu open over it
+  /// never changes, since the menubar keeps every key from the app.
+  @MainActor
+  package final class DrivenMenubar: Application {
+    private var open: String?
+    private var chosen = "nothing"
+    private var lastKey = "none"
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        Menubar(ListsPage.stripMenus)
+          .variant(.strip)
+          .open(open)
+          .onToggle { id, isOpen in self.open = isOpen ? id : nil }
+          .onAction { id in
+            self.chosen = id
+            self.open = nil
+          }
+        Text("chosen: \(chosen)")
+        Text("app key: \(lastKey)")
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {
+      if case .key(let key) = event, case .character(let character) = key.code {
+        lastKey = String(character)
+      }
+    }
   }
 }

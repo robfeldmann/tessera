@@ -1,0 +1,105 @@
+# The scroll demo at 40x14, where nothing is focused at launch: the page takes the arrows,
+# Page Up and Page Down, Home and End. At its end the audit trail, which the keys reach once
+# the page cannot move, takes them, and hands the ones it cannot use back to the page. The
+# list the page scrolls into sight takes no focus until Tab gives it, and then its keys come
+# first.
+app scroll
+size 40x14
+term colors=true theme=dark
+
+expect focused none
+expect text 13 "q quit"
+expect state id=page scroll 0
+
+# The legend drops entries together when they do not fit: at 40 columns it keeps only the
+# quit key. A screen wide enough for every entry lists the page's keys as `scroll`.
+resize 130x14
+expect text 13 "v verify · p pause · u resume · x export · e escrow · t report · o revoke · a archive · R roll back · q quit · ⇟ scroll"
+resize 40x14
+expect text 13 "q quit"
+
+key ArrowDown
+key ArrowDown
+expect state id=page scroll 2
+key PageUp
+expect state id=page scroll 0
+key ArrowUp
+expect state id=page scroll 0
+
+# One jump to the end lays the page out once, so the list is not in sight and takes no focus.
+key End
+expect state id=page scroll 21
+expect focused none
+expect state id=trail scroll 0
+shot page-end
+
+# The page is at its end, so the trail takes the keys, to each of its ends.
+key ArrowDown
+expect state id=trail scroll 1
+expect state id=page scroll 21
+key PageDown
+expect state id=trail scroll 5
+key End
+expect state id=trail scroll 19
+key ArrowDown
+expect state id=trail scroll 19
+expect state id=page scroll 21
+key ArrowUp
+expect state id=trail scroll 18
+key Home
+expect state id=trail scroll 0
+shot trail-top
+check
+
+# At the top of the trail Arrow Up is no use to it, so the page takes it. The list comes into
+# sight and takes no focus: the user scrolled it there, and default focus does not land on a
+# view the user's scroll brought into sight. The page keeps the arrows, a line a key.
+key ArrowUp
+expect state id=page scroll 20
+expect state id=trail scroll 0
+expect focused none
+key ArrowUp
+expect state id=page scroll 19
+key ArrowUp
+expect state id=page scroll 18
+expect focused none
+
+# Tab focuses the list, whose head is above the page's top, and the page moves the least that
+# shows it whole.
+key Tab
+expect focused role=list
+expect state id=page scroll 17
+expect state role=list selectedRow 0
+check
+
+# Arrow Down in the middle of the list moves its row and does not scroll the page. Home goes
+# to the first row; the next Home is no use to the list, so it goes on and the page scrolls
+# to its top, where the list is out of sight and keeps focus.
+key ArrowDown
+expect state role=list selectedRow 1
+expect state id=page scroll 17
+key Home
+expect state role=list selectedRow 0
+expect state id=page scroll 17
+key Home
+expect state role=list selectedRow 0
+expect state id=page scroll 0
+expect focused role=list
+
+# Arrow Down moves the hidden list's row, and the page brings the row into sight.
+key ArrowDown
+expect state role=list selectedRow 1
+expect state id=page scroll 8
+check
+
+# End goes to the list's last row, which the page brings into sight. The next End, which the
+# list cannot use, scrolls the page to its end: a scroll key moves nothing else, so the list
+# keeps focus out of sight until a key moves its row. The `check` passes with no warning:
+# `focused-visible` does not judge a view under a port the user moved last.
+key End
+expect state role=list selectedRow 8
+expect state id=page scroll 10
+key End
+expect state role=list selectedRow 8
+expect state id=page scroll 21
+check

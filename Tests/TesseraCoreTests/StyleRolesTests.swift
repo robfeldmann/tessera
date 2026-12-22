@@ -82,8 +82,6 @@ struct StyleRolesTests {
       border            derived    fg=#707070
       destructive       derived    fg=#ff8080
       disabled          derived    fg=#707070
-      disabledFill      derived    bg=#2d2d2d
-      disabledLabel     derived    fg=#707070
       error             derived    fg=#ff8080
       focus             derived    bold
       hover             derived    bg=#343434
@@ -126,8 +124,6 @@ struct StyleRolesTests {
       border            derived    fg=#8f8f8f
       destructive       derived    fg=#c30000
       disabled          derived    fg=#8f8f8f
-      disabledFill      derived    bg=#ededed
-      disabledLabel     derived    fg=#8f8f8f
       error             derived    fg=#c30000
       focus             derived    bold
       hover             derived    bg=#e4e4e4
@@ -163,8 +159,6 @@ struct StyleRolesTests {
       border            slots      dim
       destructive       slots      fg=brightRed
       disabled          slots      dim
-      disabledFill      slots      bg=brightBlack
-      disabledLabel     slots      fg=white
       error             slots      fg=brightRed
       focus             slots      bold
       hover             slots      underline=single
@@ -201,8 +195,6 @@ struct StyleRolesTests {
       border            slots      dim
       destructive       slots      fg=red
       disabled          slots      dim
-      disabledFill      slots      plain
-      disabledLabel     slots      dim
       error             slots      fg=red
       focus             slots      bold
       hover             slots      underline=single
@@ -244,8 +236,6 @@ struct StyleRolesTests {
       border            monochrome dim
       destructive       monochrome plain
       disabled          monochrome dim
-      disabledFill      monochrome plain
-      disabledLabel     monochrome dim
       error             monochrome plain
       focus             monochrome bold
       hover             monochrome underline=single

@@ -1,6 +1,24 @@
 ── chars ──
-┌╌ table ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+   Service ↓                                                                                       Status        Updated
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+▌● billing                                                                                         ● live         4m 12s
+ ● web                                                                                             ● degraded        18m
+   api                                                                                             ● live          1h 2m
+   worker                                                                                          ● down             3d
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+2 selected ·  space  picks,  ⌘A  all  ▐↻ Restart▌  ▐Delete▌  Hold                                            Clear  esc
 ── style ──
+...AAAAAAA.A.......................................................................................BBBBBB........BBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+ACDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+.CDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+
+...BBBBBB..........................................................................................B.BBBB.............BB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+A.AAAAAAAA.B.........BBBBBB......BBB...DDDDDDDDD....DDDDDD...BBBB
 ── legend ──
 .  default
+A  bold
+B  dim
+C  bold reverse
+D  reverse

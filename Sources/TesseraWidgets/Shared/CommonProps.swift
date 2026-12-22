@@ -136,6 +136,13 @@ extension _CommonPropsLink {
 }
 
 extension View {
+  /// The props the run of modifiers that is this view sets for the view it holds, none
+  /// when it is not one: what a parent reads of a child's own modifiers, where the child's
+  /// environment is not built yet.
+  package var modifierProps: CommonProps {
+    chainedProps.props
+  }
+
   /// The props the run of modifiers that is this view sets, none when it is not one.
   fileprivate var chainedProps: _ChainedProps {
     chainedProps(over: nil)
@@ -244,7 +251,7 @@ private struct _CommonPropsModifier<Content: View, Value: Hashable>:
 
   func _hasSameEnvironmentOverride(as other: any _EquatableEnvironmentModifier) -> Bool {
     keyPath == other.environmentOverrideKeyPath
-      && other._isEnvironmentOverrideValueEqual(to: value)
+      && other._isEnvironmentOverrideValueEqual(to: value as Any)
   }
 
   func _isEnvironmentOverrideValueEqual(to other: Any) -> Bool {

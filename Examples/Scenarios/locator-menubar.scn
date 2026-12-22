@@ -1,0 +1,20 @@
+# The titles of a menubar and the rows of its open menu are parts with their own roles,
+# `menuTitle` and `menuRow`, labelled with the text the strip shows. A click on a title opens
+# its menu, and a click on a row chooses it and closes the menu; the labels are exact, so the
+# row `Open…` keeps its ellipsis. A row that is disabled is a part too, but a click on it chooses nothing.
+app kinds/menubar/driven
+size 80x10
+term colors=true theme=probe
+
+click role=menuTitle label=File
+expect text 0 "▐File▌ Edit  View  Go  Help"
+expect node role=menuRow label=Open… frame 1,4,19x1
+click role=menuRow label=Open…
+expect text 0 " File  Edit  View  Go  Help"
+expect text 2 "chosen: open"
+click role=menuTitle label=Edit
+expect text 0 " File ▐Edit▌ View  Go  Help"
+expect text 5 "      │  Copy      │"
+click role=menuRow label=Copy
+expect text 2 "chosen: copy"
+check

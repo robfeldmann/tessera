@@ -85,6 +85,9 @@ jobs:
       !contains(github.event.pull_request.labels.*.name, 'skip-ci')
     runs-on: macos-26
     timeout-minutes: 15
+    env:
+      # A Swift warning in the project's own code fails the job (CONTRIBUTING.md).
+      TESSERA_WARNINGS_AS_ERRORS: "1"
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -121,8 +124,14 @@ jobs:
     # The xcode-27 label is a public preview image (actions/runner-images#14404); its leg
     # reports but cannot fail the run until the image is generally available.
     continue-on-error: ${{ matrix.required == false }}
-    # Windows builds from scratch: it keeps no SwiftPM cache (see the step that removes it).
-    timeout-minutes: ${{ matrix.os == 'windows-latest' && 30 || 20 }}
+    # Each leg's limit is about one and a half times its expected run. Windows builds from
+    # scratch (it keeps no SwiftPM cache; see the step that removes it) and runs tests about
+    # five times slower than a Mac laptop, a macOS runner about four, and Linux about three,
+    # though a slow Linux runner takes half as long again (15 to 21 minutes were seen).
+    timeout-minutes: ${{ matrix.timeout-minutes }}
+    env:
+      # A Swift warning in the project's own code fails the job (CONTRIBUTING.md).
+      TESSERA_WARNINGS_AS_ERRORS: "1"
     strategy:
       # Cancel sibling OS jobs on first failure to save hosted minutes.
       fail-fast: true
@@ -135,6 +144,7 @@ jobs:
             os: macos-26
             xcode: "26.6"
             required: true
+            timeout-minutes: 40
           # The Linux legs on the swift.org 6.3.3 toolchain run on ubuntu-24.04, the image
           # that toolchain targets: ubuntu-latest is Ubuntu 26.04 since November 2026,
           # which has no libxml2.so.2 for it (actions/runner-images#14748). The `name`
@@ -144,19 +154,23 @@ jobs:
             os: ubuntu-latest
             runner: ubuntu-24.04
             required: true
+            timeout-minutes: 35
           - name: windows-latest
             os: windows-latest
             required: true
+            timeout-minutes: 55
           # Swift 6.4 lane: swift.org 6.4.1 on Linux, Xcode 27.2 on the xcode-27 preview
           # image. No Windows 6.4 leg yet (owner decision pending).
           - name: ubuntu-latest / swift-6.4.1
             os: ubuntu-latest
             swift-version: "6.4.1"
             required: true
+            timeout-minutes: 35
           - name: xcode-27
             os: xcode-27
             xcode: "27.2"
             required: false
+            timeout-minutes: 40
     steps:
       - name: Skip full platform tests for trust-only change
         if: needs.ci-gate.outputs.vouch-only == 'true'
@@ -183,9 +197,9 @@ jobs:
         with:
           path: .build
           # prettier-ignore
-          key: swiftpm-v3-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.toolchain }}-${{ hashFiles('Package.resolved') }}
+          key: swiftpm-v4-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.toolchain }}-${{ hashFiles('Package.resolved') }}
           restore-keys: |
-            swiftpm-v3-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.toolchain }}-
+            swiftpm-v4-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.toolchain }}-
 
       - name: Remove restored Windows build tree
         if: needs.ci-gate.outputs.vouch-only != 'true' && runner.os == 'Windows'
@@ -222,7 +236,7 @@ jobs:
         with:
           path: .build
           # prettier-ignore
-          key: swiftpm-v3-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.toolchain }}-${{ hashFiles('Package.resolved') }}
+          key: swiftpm-v4-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.toolchain }}-${{ hashFiles('Package.resolved') }}
 
       - name: Test
         if: needs.ci-gate.outputs.vouch-only != 'true'
@@ -235,14 +249,15 @@ jobs:
           Examples
 
       # The behaviour corpus (docs/architecture/developer-tooling.md): every leg, Windows
-      # included, runs the scenarios in Examples/Scenarios against their committed goldens,
-      # which are checked out with LF (.gitattributes). A drifted golden or a failed
-      # expectation fails the leg.
+      # included, runs the scenarios in Examples/Scenarios twice against their committed
+      # goldens, which are checked out with LF (.gitattributes). A drifted golden, a failed
+      # expectation, or a second run whose failures, observations, or trace differ from the
+      # first fails the leg.
       - name: Run the scenario corpus
         if: needs.ci-gate.outputs.vouch-only != 'true'
         run:
           swift run --only-use-versions-from-resolved-file --package-path Examples tessera
-          run --pretty Examples/Scenarios
+          run --repeat 2 --pretty Examples/Scenarios
 
       - name: Check the resolved files are unchanged
         if: needs.ci-gate.outputs.vouch-only != 'true'
@@ -259,7 +274,12 @@ jobs:
     # Non-required: it guards the parallel-safety rule in CONTRIBUTING.md (plan 034 Step
     # 9.8) and reports without blocking a merge.
     continue-on-error: true
-    timeout-minutes: 20
+    # The job takes 6 to 9 minutes even when the cache key matches exactly: the cache is
+    # saved before the test targets build, so every run compiles for 3 to 5 minutes.
+    timeout-minutes: 15
+    env:
+      # A Swift warning in the project's own code fails the job (CONTRIBUTING.md).
+      TESSERA_WARNINGS_AS_ERRORS: "1"
     steps:
       - name: Skip for trust-only change
         if: needs.ci-gate.outputs.vouch-only == 'true'
@@ -282,13 +302,19 @@ jobs:
         with:
           path: .build
           # prettier-ignore
-          key: swiftpm-v3-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.toolchain }}-${{ hashFiles('Package.resolved') }}
+          key: swiftpm-v4-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.toolchain }}-${{ hashFiles('Package.resolved') }}
           restore-keys: |
-            swiftpm-v3-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.toolchain }}-
+            swiftpm-v4-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.toolchain }}-
 
+      # Unbounded, swift-testing starts every test at once and the main actor runs them
+      # one by one, so a test's one-minute time limit ran out while it waited for the main
+      # actor behind the rest of the suite. Running as many tests at a time as the runner
+      # has cores keeps tests concurrent and the limits measuring the tests themselves.
       - name: Test in parallel
         if: needs.ci-gate.outputs.vouch-only != 'true'
-        run: swift test --only-use-versions-from-resolved-file --parallel
+        run: |
+          SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH="$(nproc)" \
+            swift test --only-use-versions-from-resolved-file --parallel
 
   version-consumer:
     name: version consumer (${{ matrix.os }})
@@ -380,6 +406,9 @@ jobs:
       # from Xcode on a Mac (`mise run linux:build` locally needs swiftly's toolchain).
       - name: Build the library targets for x86_64 and aarch64 musl
         if: needs.ci-gate.outputs.vouch-only != 'true'
+        env:
+          # A Swift warning in the library targets fails the build (CONTRIBUTING.md).
+          TESSERA_WARNINGS_AS_ERRORS: "1"
         run: scripts/build-static-linux.sh
 
       # The bundle's musl variants: link the version consumer statically and run it.

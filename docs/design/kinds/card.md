@@ -41,7 +41,7 @@ The tone colours the ring and the status colours the chip; the [Colour](#colour)
 
 A head with an icon, meta and end buttons; styled heads; the common props; a head given as a view; the selected, inset and bare looks; and no head. The cards are `md` apart, on the [spacing scale](../tokens.md#spacing-scale).
 
-```wireframe 80x30 id=default-80 waits=button
+```wireframe 80x30 id=default-80
 ╭─ ▤ Services  18 · 3 slow ───────────────────────────── ▐↻ Refresh  r▌  More ─╮
 │ queue, mailer, cache and 15 more                                             │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -87,7 +87,7 @@ Callouts (80x30, 0-based):
 9. r27-r29           No head -- an empty head slot leaves a plain top edge
 ```
 
-```wireframe 40x32 id=default-40 waits=button
+```wireframe 40x32 id=default-40
 ╭─ ▤ Services ── ▐↻ Refresh  r▌  More ─╮
 │ queue, mailer, cache and 15 more     │
 ╰──────────────────────────────────────╯
@@ -427,7 +427,7 @@ Callouts (40x15, 0-based):
 
 ## Colour
 
-The card's tone sets its ring, its status sets its chip, and a selected card's ring is a heavy ring in `accent`. The head's title is `primary` and bold; its meta and the disclosure are `secondary`.
+The card's tone sets its ring, its status sets its chip, and a selected card's ring is a heavy ring in `accent`. The head's title is `primary` and bold; its meta and the disclosure are `secondary`; the `end` slot is not bold, so a button there draws as it does anywhere else.
 
 | Tone                                             | Ring role                                                    |
 | ------------------------------------------------ | ------------------------------------------------------------ |

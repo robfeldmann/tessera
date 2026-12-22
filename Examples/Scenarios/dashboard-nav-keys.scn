@@ -1,0 +1,56 @@
+# The deploy dashboard's Config page at 80x24 in a dark terminal, its nav driven from the
+# keyboard: the nav declares the digits of its first nine pills. `1` selects General; `2`
+# selects Environments, and the program shows Production, the group's first section; `2`
+# again opens the group with the cursor on Production; Down and Enter pick Staging and
+# close it; `2` opens it on Staging and `2` closes it. While the group is open it takes
+# every key: `3` does not switch the section under it, and `q` does not quit, which the
+# statements after `key q` show by running.
+app deploy-dashboard
+size 80x24
+term colors=true theme=dark
+
+key ]
+key ]
+key ]
+key 1
+expect text 7 "▐◉ General▌ Environments ˅  Hooks  Secrets 2  Access"
+expect text 23 " [/]  view   1/2/3/4/5  section   F10  menus   q  quit"
+key 2
+expect text 7 " ◉ General ▐Environments ˅▌ Hooks  Secrets 2  Access"
+expect text 9 "Production"
+check
+shot selected
+key 2
+expect text 7 " ◉ General ▐Environments ˄▌ Hooks  Secrets 2  Access"
+expect text 9 "Production │▌ Production │"
+expect text 23 " ↑↓  move   esc  close   ⏎  choose"
+check
+shot group-open
+key ArrowDown
+key Enter
+expect text 7 " ◉ General ▐Environments ˅▌ Hooks  Secrets 2  Access"
+expect text 9 "Staging"
+check
+key 2
+expect text 7 " ◉ General ▐Environments ˄▌ Hooks  Secrets 2  Access"
+expect text 9 "Staging    │  Production │"
+expect text 10 "           │▌ Staging    │"
+check
+shot group-open-on-staging
+key 2
+expect text 7 " ◉ General ▐Environments ˅▌ Hooks  Secrets 2  Access"
+expect text 9 "Staging"
+
+key 2
+key 3
+key q
+expect text 7 " ◉ General ▐Environments ˄▌ Hooks  Secrets 2  Access"
+expect text 10 "           │▌ Staging    │"
+check
+shot keys-held
+key Escape
+expect text 9 "Staging"
+key 3
+expect text 7 " ◉ General  Environments ˅ ▐Hooks▌ Secrets 2  Access"
+expect text 9 "Hooks"
+check

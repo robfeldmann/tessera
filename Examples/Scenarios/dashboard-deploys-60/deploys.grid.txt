@@ -1,0 +1,138 @@
+── chars ──
+ Service  Deploy  View  Help
+────────────────────────────────────────────────────────────────────────────────
+acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌
+
+ Deploys 48  Pods 12  Activity  Config
+━━━━━━━━━━━━────────────────────────────────────────────────────────────────────
+
+  Version  Change          State        When  ╭─ v2.8.6 ────── [⇑ Promote  p] ─╮
+────────────────────────────────────────────  │ Drop the old coupon API        │
+  v2.14.0  Cache cart tot  ● canary    14:02  │ commit  2770d5e                │
+  v2.13.2  Fix tax roundi  ● live      11:40  │ author  Grace Hopper           │
+  v2.13.1  Retry payment   ● reverted  09:15  │ pods    0 of 12                │
+  v2.13.0  Split the cart  ● replaced    Mon  │ ended   Sun                    │
+  v2.12.9  Bump TLS libra  ● replaced    Mon  │                                │
+  v2.12.8  Add Apple Pay   ● replaced    Fri  │   ✔ Smoke tests        passed  │
+  v2.12.7  Log slow queri  ● replaced    Fri  │   ✔ Contract tests     passed  │
+  v2.12.6  Trim cart payl  ● reverted    Thu  │   ✔ Migrations         passed  │
+  v2.12.5  New Postgres d  ● replaced    Thu  │   ✔ Soak, 30 min       passed  │
+  v2.12.4  Rename tax ser  ● replaced    Wed  │                                │
+  v2.12.3  Index the orde  ● replaced    Wed  │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌   │
+  v2.12.2  Drop the old c  ● replaced    Wed  ╰────────────────────────────────╯
+  v2.12.1  Fix a currency  ● replaced    Tue
+  v2.12.0  Batch inventor  ● replaced    Tue
+  v2.11.9  Upgrade the HT  ● reverted    Tue
+  v2.11.8  Mask card numb  ● replaced    Tue
+  v2.11.7  Move sessions   ● replaced    Mon
+  v2.11.6  Speed up the s  ● replaced    Mon
+  v2.11.5  Fix the empty   ● replaced    Sun
+  v2.11.4  Add order note  ● replaced    Sun
+  v2.11.3  Retire the v1   ● replaced    Sat
+  v2.11.2  Tune the conne  ● reverted    Sat
+  v2.11.1  Index the orde  ● replaced    Fri
+  v2.11.0  Drop the old c  ● replaced    Fri
+  v2.10.9  Fix a currency  ● replaced    Wed
+  v2.10.8  Batch inventor  ● replaced    Wed
+  v2.10.7  Upgrade the HT  ● replaced    Tue
+  v2.10.6  Mask card numb  ● replaced    Tue
+  v2.10.5  Move sessions   ● reverted    Tue
+  v2.10.4  Speed up the s  ● replaced    Tue
+  v2.10.3  Fix the empty   ● replaced    Mon
+  v2.10.2  Add order note  ● replaced    Mon
+  v2.10.1  Retire the v1   ● replaced    Sun
+  v2.10.0  Tune the conne  ● replaced    Sun
+  v2.9.9   Index the orde  ● replaced    Sat
+  v2.9.8   Drop the old c  ● reverted    Sat
+  v2.9.7   Fix a currency  ● replaced    Fri
+  v2.9.6   Batch inventor  ● replaced    Fri
+  v2.9.5   Upgrade the HT  ● replaced    Wed
+  v2.9.4   Mask card numb  ● replaced    Wed
+  v2.9.3   Move sessions   ● replaced    Tue
+  v2.9.2   Speed up the s  ● replaced    Tue
+  v2.9.1   Fix the empty   ● reverted    Tue
+  v2.9.0   Add order note  ● replaced    Tue
+  v2.8.9   Retire the v1   ● replaced    Mon
+  v2.8.8   Tune the conne  ● replaced    Mon
+  v2.8.7   Index the orde  ● replaced    Sun
+▌ v2.8.6   Drop the old c  ● replaced    Sun
+
+────────────────────────────────────────────────────────────────────────────────
+ ↑↓  move   ⇞  page   [/]  view   F10  menus   q  quit
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC..BBBBBBBBB.....DEEEEEEEEEEEEEED..FGHHHHHHHHIIIF
+
+.CCCCCCCBBB..BBBBBBB..BBBBBBBB..BBBBBB
+DDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+..BBBBBBB..BBBBBB..........BBBBB........BBBB..AA.CCCCCC.AAAAAA.AAAAAAAAAAAAAA.AA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..A................................A
+...........................D..................A.BBBBBB.........................A
+...........................J..................A.BBBBBB.........................A
+...........................K..................A.BBBB...........................A
+...........................B..................A.BBBBB..........................A
+...........................B..................A................................A
+...........................B..................A...J....................BBBBBB..A
+...........................B..................A...J....................BBBBBB..A
+...........................K..................A...J....................BBBBBB..A
+...........................B..................A...J....................BBBBBB..A
+...........................B..................A................................A
+...........................B..................A.FLLLLLLLLLLLLLLLLLLLHHHHIIIF...A
+...........................B..................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+...........................B
+...........................B
+...........................K
+...........................B
+...........................B
+...........................B
+...........................B
+...........................B
+...........................B
+...........................K
+...........................B
+...........................B
+...........................B
+...........................B
+...........................B
+...........................B
+...........................K
+...........................B
+...........................B
+...........................B
+...........................B
+...........................B
+...........................B
+...........................K
+...........................B
+...........................B
+...........................B
+...........................B
+...........................B
+...........................B
+...........................K
+...........................B
+...........................B
+...........................B
+...........................B
+DMMMMMMMMMMMMMMMMMMMMMMMMMMNMMMMMMMMMMMMMMMM
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+HHHHBBBBB..HHHBBBBB..HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  bold
+D  fg=indexed(14)
+E  fg=#1e1e1e bg=indexed(14) bold
+F  fg=#2d2d2d
+G  fg=indexed(14) bg=#2d2d2d
+H  bg=#2d2d2d
+I  fg=#8b8b8b bg=#2d2d2d
+J  fg=indexed(10)
+K  fg=#ff8080
+L  fg=#707070 bg=#2d2d2d
+M  bg=#194242
+N  fg=#8b8b8b bg=#194242

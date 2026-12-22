@@ -1,0 +1,6 @@
+  session-log  logs/session.log                                                                                   2.1k █
+▌ ⎇ fix-login  origin/fix-login                                                                                     ↑2 █
+  catalog  no remote                                                                                                   █
+  ↺ release-log  tags/v2.3.1                                                                                    ⌘   ⏎  │
+
+  No results for “zzz”

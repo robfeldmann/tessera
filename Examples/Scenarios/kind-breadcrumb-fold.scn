@@ -1,0 +1,13 @@
+# The breadcrumb kind's `fold` state: a path folded to two crumbs, and a chevron trail
+# folded to three with its menu open, cell for cell with the wireframe of
+# docs/design/kinds/breadcrumb.md at 80 columns and 40 columns.
+app kinds/breadcrumb/fold
+size 80x7
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/breadcrumb.md fold-80
+check
+
+resize 40x7
+expect wireframe docs/design/kinds/breadcrumb.md fold-40
+check

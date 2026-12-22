@@ -1,0 +1,12 @@
+# The list kind's `virtual-step-1` state without focus keeps its selection in the quiet
+# roles, at 80 and at 40 columns. The state is inert, so the list never takes focus.
+app kinds/list/virtual-step-1-unfocused
+size 80x8
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/list.md virtual-step-1-unfocused-80
+check
+
+resize 40x8
+expect wireframe docs/design/kinds/list.md virtual-step-1-unfocused-40
+check

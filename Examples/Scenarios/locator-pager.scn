@@ -1,0 +1,22 @@
+# The arrows and page slots of a pager are parts, `pagerArrow` labelled `previous` or `next` and
+# `pageSlot` labelled with the page number, and a more row's chip is `moreChip`. The app keeps
+# the page the first pager shows and the count the second one has loaded, and a click on a part
+# asks for what the part stands for.
+app kinds/pager/driven
+size 40x6
+term colors=true theme=probe
+
+expect node role=pagerArrow label=previous nth=0 frame 0,0,1x1
+expect node role=pageSlot label=3 frame 10,0,4x1
+expect node role=pagerArrow label=next nth=0 frame 31,0,1x1
+expect node role=moreChip nth=0 frame 2,3,24x1
+click role=pageSlot label=4
+expect text 0 "‹   1   2   3 ▐ 4▌  5   …  26  ›"
+expect text 1 "page: 4"
+click role=pagerArrow label=next nth=0
+expect text 0 "‹   1   …   4 ▐ 5▌  6   …  26  ›"
+expect text 1 "page: 5"
+click role=moreChip
+expect text 3 "  ▐Show 50 more commits ˅▌ · 212 left"
+expect text 4 "commits: 100"
+check

@@ -1,32 +1,18 @@
 ── chars ──
-                                                    ┌╌ buttons ╌╌┐
-                           ┌╌ buttons · Dates ╌┐    ╎┌╌ button ╌┐╎
-┌╌ buttons · History ╌┐    ╎┌╌ button ╌┐       ╎    ╎└╌╌╌╌╌╌╌╌╌╌┘╎
-╎┌╌ button ╌┐         ╎    ╎└╌╌╌╌╌╌╌╌╌╌┘       ╎    ╎┌╌ button ╌┐╎
-╎└╌╌╌╌╌╌╌╌╌╌┘         ╎    ╎┌╌ button ╌┐       ╎    ╎└╌╌╌╌╌╌╌╌╌╌┘╎
-╎┌╌ button ╌┐         ╎    ╎└╌╌╌╌╌╌╌╌╌╌┘       ╎    ╎┌╌ button ╌┐╎
-╎└╌╌╌╌╌╌╌╌╌╌┘         ╎    ╎┌╌ button ╌┐       ╎    ╎└╌╌╌╌╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘    ╎└╌╌╌╌╌╌╌╌╌╌┘       ╎    ╎┌╌ button ╌┐╎
-                           └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘    ╎└╌╌╌╌╌╌╌╌╌╌┘╎
-                                                    └╌╌╌╌╌╌╌╌╌╌╌╌┘
+[↶ Undo ┊ ↷ Redo]    [← ┊ Today ┊ →]    [Keep ┊ Discard ┊ Commit ┊ ⠋ Saving]
 
-┌╌ buttons ╌╌┐    ┌╌ buttons ╌╌┐
-╎┌╌ button ╌┐╎    ╎┌╌ button ╌┐╎
-╎└╌╌╌╌╌╌╌╌╌╌┘╎    ╎└╌╌╌╌╌╌╌╌╌╌┘╎
-╎┌╌ button ╌┐╎    ╎┌╌ button ╌┐╎
-╎└╌╌╌╌╌╌╌╌╌╌┘╎    ╎└╌╌╌╌╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌╌┘
+▐⇑ Deploy ┊ ˅▌    [▶ Run ┊ ˅]
 
-┌╌ buttons · View ╌┐
-╎┌╌ button ╌┐      ╎    ┌╌ buttons · Format ╌┐
-╎└╌╌╌╌╌╌╌╌╌╌┘      ╎    ╎┌╌ button ╌┐        ╎
-╎┌╌ button ╌┐      ╎    ╎└╌╌╌╌╌╌╌╌╌╌┘        ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘      ╎    ╎┌╌ button ╌┐        ╎
-╎┌╌ button ╌┐      ╎    ╎└╌╌╌╌╌╌╌╌╌╌┘        ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘      ╎    ╎┌╌ button ╌┐        ╎
-╎┌╌ button ╌┐      ╎    ╎└╌╌╌╌╌╌╌╌╌╌┘        ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘      ╎    └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+[ Find  ◉  ⋯  ⌫ ]    [B Bold ┊ I Italic ┊ ⟨ Mono]
 ── style ──
+.A.....BBBA...........ABBB.....BBBA..........BBB.......BBBBBBBBBBBBA
+
+.CCCCCCCCCCCC......A....BBBA
+
+.......DDDBBB.A.......DDDDDDBBBA.......BBBA
 ── legend ──
 .  default
+A  bold
+B  dim
+C  bold reverse
+D  reverse

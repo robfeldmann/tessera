@@ -1,0 +1,39 @@
+# The deploy dashboard's card checks at 40x14, on the card's own screen, scrolled. A tap
+# chooses a check (the wheel brings the checks into sight but not the focus, so Tab gives
+# it them), and scrolling the card never moves the choice or the focus: `K`
+# scrolling the chosen check out of sight leaves the focus in the checks and no check in
+# sight selected. The card is built of the same views at every width, so at 80x24, the card
+# beside the table, the checks keep the focus and Soak, and back at 40x14 on the card's
+# screen too.
+app deploy-dashboard
+size 40x14
+term colors=true theme=dark
+
+key Enter
+wheel down 8 13,12
+expect text 9 "│   ✔ Migrations               passed  │"
+expect text 10 "│   ◷ Soak, 30 min            running  █"
+key Tab
+expect focused role=list
+click 10,10
+expect text 10 "│ ▌ ◷ Soak, 30 min            running  █"
+check
+shot tapped
+
+key K
+expect focused role=list
+expect text 6 "╭─ ▐‹ Back▌  v2.14.0 ─ ▐⇑ Promote  p▌ ─╮"
+expect text 12 "│   ✔ Smoke tests              passed  │"
+shot after-k
+
+resize 80x24
+expect focused role=list
+expect text "│ ▌ ◷ Soak, 30 min      running  │"
+resize 40x14
+expect focused role=list
+expect text 6 "╭─ ▐‹ Back▌  v2.14.0 ─ ▐⇑ Promote  p▌ ─╮"
+# `check` warns `selection-visible` here, and that warning is expected: the list keeps the
+# focus and Soak, which the card's scroll draws outside the list's clip. It waits on the
+# owner's decision on how a list draws its chosen row scrolled out of sight, as in
+# dashboard-phone-check-out-of-sight.
+check

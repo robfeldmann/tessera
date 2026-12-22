@@ -8,17 +8,17 @@ pods       9 running
 region     eu-west-1
 branch main · ahead 2 · dirty yes
 
-stats/default
-Services        │  Failure rate       │  Response time   │  Deploys this week
-24              │  ⚠ 0.42%            │  182 ms          │  7
-2 lagging       │  last quarter hour  │                  │  1 reverted
-Open alerts     │  Queue
-✘ 3             │  ✔ 0
-1 paging        │
-
-stats/preview
-Services        │  Error rate      │  p95 latency     │  Deploys today
-24              │  ⚠ 0.42%         │  182 ms          │  7
-2 degraded      │  last 15 min     │                  │  1 rolled back
+kv/tone
+success  ✔ passing
+warning  ⚠ 2 flaky
+error    ✘ 1 failing
+info     ℹ 3 notes
+pending  ◷ queued
+muted    ⏸ paused
+neutral  ⌗ v1.2
+accent   ϟ fast
+user     ◯ rob
+no icon  failing
+no tone  ✔ passing
 ────────────────────────────────────────────────────────────────────────────────
 [ ] page  ↑↓ jk state  Home top  q quit

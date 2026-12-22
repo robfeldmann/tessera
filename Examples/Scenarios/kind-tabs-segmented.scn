@@ -1,0 +1,11 @@
+# The tabs kind's `segmented` state: one row, the selected segment between its caps.
+app kinds/tabs/segmented
+size 80x1
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/tabs.md segmented-80
+check
+
+resize 40x1
+expect wireframe docs/design/kinds/tabs.md segmented-40
+check

@@ -1,0 +1,24 @@
+Key rotation                                               running · 0 of 4 done
+                                                                               │
+[ ] 4 Verify the signatures                                                    │
+    Check one build against it.                                                │
+    ▐Verify  v▌                                                                │
+                                                                               │
+Recent rotations 9                                                             │
+▌ signing-2026-q4              Ada █                                           │
+  signing-2026-q3            Grace │                                           │
+  signing-2026-q2        Katherine │                                           █
+  signing-2026-q1         Margaret │                                           █
+                                                                               █
+Audit trail 24 lines                                                           █
+09:00  #1  window announced        █                                           █
+09:01  #2  deploys frozen          │                                           █
+09:02  #3  key issued              │                                           █
+09:03  #4  key published           │                                           █
+09:04  #5  signature checked       │                                           █
+                                                                               █
+Actions 8                                                                      █
+ke  o▌ ▐Archive  a▌ ▐Roll back  ⇧ r▌                                           █
+────────────────────────━━━━━━━━━━━━                                           █
+────────────────────────────────────────────────────────────────────────────────
+↑↓ move · ⇞/⇟ page · q quit

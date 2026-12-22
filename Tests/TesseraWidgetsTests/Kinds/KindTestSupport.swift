@@ -61,11 +61,11 @@ struct TableProp: Sendable {
 
 /// One kind of a reference page as its page lists it: its name, its props, its named
 /// slots, and the common props its table repeats.
-struct KindTableRow: CustomTestStringConvertible {
+struct KindTableRow: CustomTestStringConvertible, Sendable {
   /// The kind's name in the reference.
   let reference: String
   /// The kind's view.
-  let kind: any KindView.Type
+  let kind: any (KindView & SendableMetatype).Type
   /// The kind's own props, in the order the reference lists them.
   let props: [TableProp]
   /// The kind's named slots, each reference name beside the kind's, such as `head` beside
@@ -79,7 +79,7 @@ struct KindTableRow: CustomTestStringConvertible {
 
   init(
     _ reference: String,
-    _ kind: any KindView.Type,
+    _ kind: any (KindView & SendableMetatype).Type,
     props: [TableProp] = [],
     slots: [String: String] = [:],
     common: Set<String> = []
@@ -502,10 +502,15 @@ struct DrawnPicture {
   }
 }
 
-/// How a picture is drawn: with the probe palette, which names each colour by its role, or
-/// with no colour, and in the Unicode or the ASCII glyphs.
+/// How a picture is drawn: with the probe palette, which names each colour by its role, in a
+/// dark or a light terminal's own colours at 16 colours or in true colour, or with no
+/// colour, and in the Unicode or the ASCII glyphs.
 enum PictureProfile {
   case ascii
+  case dark
+  case dark16
+  case light
+  case light16
   case noColor
   case roles
   case unicode
@@ -513,6 +518,10 @@ enum PictureProfile {
   fileprivate var terminal: TerminalProfile {
     switch self {
     case .ascii: TerminalProfile(colors: .truecolor, glyphs: .ascii, theme: .probe)
+    case .dark: TerminalProfile(colors: .truecolor, theme: .dark)
+    case .dark16: TerminalProfile(colors: .ansi16, theme: .dark)
+    case .light: TerminalProfile(colors: .truecolor, theme: .light)
+    case .light16: TerminalProfile(colors: .ansi16, theme: .light)
     case .noColor: TerminalProfile(colors: .none)
     case .roles, .unicode: TerminalProfile(colors: .truecolor, theme: .probe)
     }
@@ -629,7 +638,7 @@ func violations<Root: View>(
   try await registry.withHeadlessHost(
     "view", at: .custom(TerminalSize(columns: columns, rows: rows))
   ) { host in
-    found.violations = Checker.run(CheckRule.allCases, on: host.projection)
+    found.violations = host.violations(of: CheckRule.allCases)
   }
   return found.violations
 }

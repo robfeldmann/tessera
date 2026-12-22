@@ -1,0 +1,12 @@
+# The table kind's `preview-multi` state: a table to pick several rows of, sorted by name descending: cell for cell the wireframes of docs/design/kinds/table.md
+# at 80 and at 40 columns.
+app kinds/table/preview-multi
+size 80x7
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/table.md preview-multi-80
+check
+
+resize 40x8
+expect wireframe docs/design/kinds/table.md preview-multi-40
+check

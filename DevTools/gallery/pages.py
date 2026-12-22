@@ -310,8 +310,7 @@ def component_page(slug: str, theme: Theme) -> str | None:
 ROLE_ROWS = (
     ("Text", ("primary", "secondary", "border", "disabled", "focus", "user")),
     ("Hues", ("accent", "info", "success", "warning", "error", "destructive", "pending")),
-    ("Fills", ("surface", "hover", "selection.fill", "selection.inactive", "disabled.fill",
-               "disabled.label")),
+    ("Fills", ("surface", "hover", "selection.fill", "selection.inactive")),
     ("Solid fills", ("solid(primary)", "solid(focus)", "solid(accent)", "solid(info)",
                      "solid(success)", "solid(warning)", "solid(error)", "solid(secondary)")),
     ("Tinted fills", ("faint(accent)", "faint(focus)", "faint(error)", "faint(secondary)")),
@@ -350,8 +349,6 @@ def swatch_spec(role: str) -> tuple[str, str]:
         return f"fg=contrast bg={role[6:-1]} bold", "Label"
     if role.startswith("faint("):
         return f"fg={role[6:-1]} bg={role}", "Label"
-    if role == "disabled.label":
-        return "fg=disabled.label bg=disabled.fill", "Label"
     if role in colors.FILL_ROLES:
         return f"fg=primary bg={role}", "Row text"
     return f"fg={role}", "Sample text"
@@ -376,7 +373,7 @@ def swatch_note(theme: Theme, role: str, tier: str, style: colors.Style) -> str:
             return f"{note} · default fg, bold"
         if role in ("secondary", "syntax.comment", "syntax.punctuation"):
             return f"{note} · p={theme.ink2_p} · {contrast(color, theme.bg):.1f}:1"
-        if role in ("border", "disabled", "disabled.label"):
+        if role in ("border", "disabled"):
             return f"{note} · p={theme.ink3_p} · {contrast(color, theme.bg):.1f}:1"
         return note
     parts = []

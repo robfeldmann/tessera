@@ -1,0 +1,93 @@
+# The deploy dashboard's Deploys tab on a phone with its keyboard up, 40x14. The table takes
+# the tab alone, the key legend giving way first, and the arrows move through its rows
+# without showing a card. Enter shows the chosen deploy's card as a screen of its own: its
+# head, with Back before the title, stays in sight while its rows scroll under it, `J` a
+# view less one row down, bringing the checks into sight, where they take the focus and
+# choose their first, and `K` back, and the wheel a row a turn. Esc goes back to the
+# table on the row chosen before, and so does a press on Back. The wheel over the table
+# moves the table's rows, not its cursor. On the card's screen `p` asks in the dock as it
+# does beside the table, and `y` promotes. At 40x20 the card's checks are in sight and take
+# the focus, choosing their first, and a check chosen there stays chosen, and focused, when
+# the card goes back beside the table at 80x16.
+app deploy-dashboard
+size 40x14
+term colors=true theme=dark
+
+expect text 6 "  Version  Change           State"
+expect text 8 "▌ v2.14.0  Cache cart tota  ● canary   █"
+expect text 13 "  v2.12.8  Add Apple Pay    ● replaced │"
+check
+shot launch
+
+key ArrowDown
+expect text "▌ v2.13.2  Fix tax"
+expect text 6 "  Version  Change           State"
+key ArrowUp
+key Enter
+expect text 6 "╭─ ▐‹ Back▌  v2.14.0 ─ ▐⇑ Promote  p▌ ─╮"
+expect text 7 "│ Cache cart totals                    █"
+expect text 13 "╰──────────────────────────────────────╯"
+check
+shot card
+
+key J
+expect text 6 "╭─ ▐‹ Back▌  v2.14.0 ─ ▐⇑ Promote  p▌ ─╮"
+expect text 8 "│ ▌ ✔ Smoke tests              passed  │"
+key K
+expect text 7 "│ Cache cart totals                    █"
+wheel down 20 13,10
+expect text 12 "│ ▐↺ Roll back  ⇧ r ┊ Logs  l▌         █"
+check
+shot card-end
+wheel up 20 13,10
+expect text 7 "│ Cache cart totals                    █"
+
+key Escape
+expect text 8 "▌ v2.14.0  Cache cart tota  ● canary   █"
+expect focused role=table
+wheel down 3 role=table
+expect state role=table scroll 9
+expect state role=table cursor "v2.14.0"
+wheel up 3 role=table
+expect state role=table scroll 0
+
+# Pinned, not chosen: with the wheel's rows hiding the cursor, Enter and Esc come back with
+# the cursor revealed, at offset 2, not at the wheel's 6, as the table's focus reveals its
+# cursor on its return.
+key ArrowDown
+key ArrowDown
+wheel down 2 role=table
+expect state role=table scroll 6
+key Enter
+key Escape
+expect state role=table scroll 2
+expect state role=table cursor "v2.13.1"
+key Home
+expect state role=table cursor "v2.14.0"
+
+key Enter
+click 6,6
+expect text 6 "  Version  Change           State"
+expect text 8 "▌ v2.14.0  Cache cart tota  ● canary   █"
+
+key Enter
+key p
+expect text 12 " ⚠ Promote v2.14.0 to 50%?"
+expect text 13 " ❯ ▐Promote  y▌   Cancel  esc"
+check
+shot confirm
+key y
+expect text "▐canary at 50%▌"
+expect text 6 "╭─ ▐‹ Back▌  v2.14.0 ─ ▐⇑ Promote  p▌ ─╮"
+
+resize 40x20
+expect focused role=list
+expect text "│ ▌ ✔ Smoke tests              passed  │"
+check
+shot deploys-20
+
+resize 80x16
+expect focused role=list
+expect text "│ ▌ ✔ Smoke tests        passed  │"
+check
+shot wide-16

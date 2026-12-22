@@ -1,0 +1,12 @@
+── chars ──
+ Fil More 2 ˅
+━━━━──────────
+── style ──
+.AAA.BBBBBBBB
+CCCCDDDDDDDDDD
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=secondary
+C  fg=accent
+D  fg=border

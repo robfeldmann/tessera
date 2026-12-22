@@ -203,7 +203,7 @@ package struct AvatarTile: View {
     let faceRole: StyleRole = isOverflow ? .secondary : .primary
     let isBold = variant == .circle && content.isInitials
     let text = isBold ? Self.uppercased(content.text) : content.text
-    let cells = text.reduce(0) { $0 + terminalCellWidth(of: String($1)) }
+    let cells = cellWidth(of: text)
 
     var rows: [[TextSpan]]
     if caps.inFill {
@@ -261,9 +261,7 @@ package struct AvatarTile: View {
     return rows.map { spans in
       (
         spans,
-        spans.reduce(0) {
-          $0 + $1.content.reduce(0) { $0 + terminalCellWidth(of: String($1)) }
-        }
+        spans.reduce(0) { $0 + cellWidth(of: $1.content) }
       )
     }
   }

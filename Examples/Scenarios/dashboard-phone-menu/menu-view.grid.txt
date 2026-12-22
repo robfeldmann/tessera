@@ -1,0 +1,43 @@
+── chars ──
+ Service  Deploy ▐View▌ Help
+────────────────────────────────────────
+acme › checko╭─────────────────────────╮
+▐canary runni│▌ ✔ Deploys              │
+ Deploys 48  │    Pods                 │
+━━━━━━━━━━━━─│    Activity             │
+╭─ ▐‹ Back▌  │    Config               │
+│ Cache cart ├─────────────────────────┤
+│ commit  a1b│    Scroll card down  ⇧j │
+│ author  Ada│    Scroll card up    ⇧k │
+│ pods    3 o╰─────────────────────────╯
+│ next    50% at 14:32                 │
+│                                      │
+╰──────────────────────────────────────╯
+── style ──
+.................ABBBBA
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+DDDDDDDDDDDDDCCCCCCCCCCCCCCCCCCCCCCCCCCC
+EFFFFFFFFFFFFCGHGHHHHHHHHHHHHHHHHHHHHHHC
+.IIIIIIIDDD..C.........................C
+EEEEEEEEEEEECC.........................C
+CC.JKBBBBBJ..C.........................C
+C............CCCCCCCCCCCCCCCCCCCCCCCCCCC
+C.DDDDDD.....C......................DD.C
+C.DDDDDD.....C......................DD.C
+C.DDDD.......CCCCCCCCCCCCCCCCCCCCCCCCCCC
+C.DDDD.................................C
+C......................................C
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+── legend ──
+.  default
+A  fg=#2d2d2d
+B  bg=#2d2d2d bold
+C  fg=#707070
+D  fg=#8b8b8b
+E  fg=indexed(14)
+F  fg=#1e1e1e bg=indexed(14) bold
+G  fg=indexed(14) bg=#194242
+H  bg=#194242
+I  bold
+J  fg=#2d2d2d bold
+K  fg=indexed(14) bg=#2d2d2d bold

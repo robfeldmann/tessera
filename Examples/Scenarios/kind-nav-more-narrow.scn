@@ -1,0 +1,16 @@
+# The nav kind's `More` held open while the nav narrows under it: at 20 columns the strip
+# keeps the items `More` opened on and its menu stays within the nav's frame, and at 12,
+# narrower than `More` and the active item together, `More` keeps the last cells whole.
+app kinds/nav/driven
+size 40x8
+term colors=true theme=probe
+
+key Escape
+click role=navPill label=More
+resize 20x8
+check
+shot open-20
+key Escape
+resize 12x8
+check
+shot closed-12

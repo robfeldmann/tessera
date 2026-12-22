@@ -1,0 +1,9 @@
+# The breadcrumb kind's `fold` state in ASCII: a path folded to two crumbs, and a chevron
+# trail folded to three with its menu open, cell for cell with the wireframe of
+# docs/design/kinds/breadcrumb.md at 40 columns.
+app kinds/breadcrumb/fold
+size 40x7
+term colors=true glyphs=ascii theme=probe
+
+expect wireframe docs/design/kinds/breadcrumb.md fold-ascii-40
+check

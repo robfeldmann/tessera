@@ -14,6 +14,8 @@ pipx.uvx = true
 # Windows, both reading .swift-version. swift-format comes from the selected Xcode
 # toolchain on macOS (scripts/swift-format.sh), so formatting matches the baseline.
 swiftlint = "0.65.1"
+# Runs only its sortDeclarations rule (hk.pkl); swift-format owns the layout.
+"github:nicklockwood/SwiftFormat" = "0.64.8"
 rumdl = "0.3.0"
 hk = "2.8.0"
 "pipx:codespell" = "2.4.3"

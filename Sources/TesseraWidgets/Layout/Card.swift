@@ -70,7 +70,7 @@ import TesseraTerminalCore
   @ViewBuilder
   private var headTitle: some View {
     if let title {
-      TesseraCore.Text(title.runs).lineLimit(1).truncationMode(.tail)
+      DrawnText(title.runs).lineLimit(1).truncationMode(.tail)
     } else {
       Slot("header", head)
     }
@@ -122,7 +122,7 @@ import TesseraTerminalCore
     let head = _CardHead(
       prefix: prefixSpans(icon: headIcon, in: charset),
       title: titled(headTitle, bare: isBare, in: roles),
-      meta: mutedSpans(meta),
+      meta: mutedSpans(meta, in: charset),
       end: end,
       chip: chip,
       filler: isBare ? nil : border,
@@ -191,9 +191,10 @@ import TesseraTerminalCore
     return spans
   }
 
-  /// `spans` in `secondary` where they name no role of their own.
-  private func mutedSpans(_ spans: Spans?) -> [TextSpan] {
-    (spans?.runs ?? []).map { span in
+  /// `spans` as a text draws them in `charset`, in `secondary` where they name no role of
+  /// their own.
+  private func mutedSpans(_ spans: Spans?, in charset: Charset) -> [TextSpan] {
+    (spans?.runs ?? []).drawnAsText(in: charset).map { span in
       var span = span
       span.look = span.look ?? .role(.secondary)
       return span
@@ -233,6 +234,16 @@ import TesseraTerminalCore
   /// This card's look.
   public func variant(_ variant: CardVariant) -> Self {
     setting(\.variant, variant)
+  }
+}
+
+extension Card: ButtonHosting {
+  func _visitHostedChildren(_ visit: (any View) -> Void) {
+    visitHosted(head, visit)
+    visitHosted(end, visit)
+    if !(isCollapsible && isCollapsed && preview == nil) {
+      visitHosted(content, visit)
+    }
   }
 }
 
@@ -359,7 +370,7 @@ private struct _CardHead<Title: View, End: View>: View {
       _Clamped { TesseraCore.Text(prefix).lineLimit(1).bold(false) }
       _Clamped { title }
       _Clamped { TesseraCore.Text(meta).lineLimit(1).truncationMode(.tail).bold(false) }
-      _Clamped { Slot("end", end) }
+      _Clamped { Slot("end", end).bold(false) }
       _Clamped { TesseraCore.Text(chip.full).lineLimit(1).bold(false) }
       _Clamped { TesseraCore.Text(chip.short).lineLimit(1).bold(false) }
       _CardFiller(border: filler, ring: ring)

@@ -79,7 +79,7 @@ PAIR = {
 SYNTAX_HUES = ("syntax.keyword", "syntax.string", "syntax.constant", "syntax.type",
                "syntax.function")
 NEUTRAL_SOLID = ("secondary", "disabled", "border")
-FILL_ROLES = ("surface", "hover", "selection.fill", "selection.inactive", "disabled.fill")
+FILL_ROLES = ("surface", "hover", "selection.fill", "selection.inactive")
 BAR_GLYPHS = "▌>"  # selection.bar in Unicode and Nerd Font, and in ASCII
 
 
@@ -162,11 +162,11 @@ class Theme:
             return self.fg
         if role in ("secondary", "syntax.comment", "syntax.punctuation"):
             return self.ink2
-        if role in ("border", "disabled", "disabled.label"):
+        if role in ("border", "disabled"):
             return self.ink3
         if role in PAIR:
             return self.hue(PAIR[role]).color
-        if role in ("surface", "disabled.fill"):
+        if role == "surface":
             return self.fill8
         if role == "hover":
             return self.fill12
@@ -200,7 +200,7 @@ ATTRIBUTES = {"bold", "dim", "italic", "underline", "strikethrough", "reverse"}
 # The roles of tokens.md "Roles" that a legend may name (`faint(R)` of any of them too);
 # scripts/test_check_wireframes.py keeps this set equal to the tables of tokens.md.
 ROLES = frozenset(
-    {"primary", "secondary", "border", "disabled", "focus", "contrast", "disabled.label",
+    {"primary", "secondary", "border", "disabled", "focus", "contrast",
      "syntax.plain", "syntax.comment", "syntax.punctuation", "user", *PAIR, *FILL_ROLES}
 )
 DESCRIPTION = re.compile(r"(?:^| )--(?: |$)")  # ` -- ` opens the free-text description
@@ -381,7 +381,7 @@ def _slots(t: Theme, spec: Spec, glyph: str, run_start: bool) -> Style:
         else:
             style.reverse = True
         return style
-    if bg is not None and (faint_of(bg) is not None or bg in ("surface", "disabled.fill")):
+    if bg is not None and (faint_of(bg) is not None or bg == "surface"):
         if dark:
             style.bg, style.bg_slot = t.slots[8], 8
     elif bg == "hover":
@@ -396,11 +396,6 @@ def _slots(t: Theme, spec: Spec, glyph: str, run_start: bool) -> Style:
     elif role in ("secondary", "border", "disabled", "syntax.punctuation", "syntax.comment",
                   "selection.inactive"):
         style.dim = True
-    elif role == "disabled.label":
-        if dark:
-            ansi(7)
-        else:
-            style.dim = True
     elif role in PAIR:
         ansi(PAIR[role] + pair_offset)
     elif role is not None and (role in FILL_ROLES or faint_of(role) is not None):
@@ -426,7 +421,7 @@ def _nocolor(spec: Spec, glyph: str, run_start: bool) -> Style:
     elif bg == "hover":
         style.underline = True
     role = spec.fg
-    if role in ("secondary", "border", "disabled", "disabled.label", "selection.inactive",
+    if role in ("secondary", "border", "disabled", "selection.inactive",
                 "syntax.punctuation", "syntax.comment"):
         style.dim = True
     elif role in ("focus", "accent"):

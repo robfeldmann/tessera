@@ -2,7 +2,9 @@ import InlineSnapshotTesting
 import TesseraCore
 import TesseraHarness
 import TesseraLayout
+import TesseraRuntime
 import TesseraTerminalCore
+import TesseraTerminalInput
 import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
@@ -60,6 +62,55 @@ private func row(
 ) async throws -> String {
   let picture = try await drawnPicture(view, columns: columns, rows: 2, profile: profile)
   return picture.rows[1]
+}
+
+/// Stands for the keys a program binds: it declares `keys` and draws a cell.
+private struct DeclaredKeys: InteractiveKind {
+  static var role: String { "declared-keys" }
+  static var cells: KindCells { .drawn }
+  static var props: [KindProp<Self>] { [] }
+
+  let keys: [KeyDeclaration]
+
+  var keyBindings: [KeyDeclaration] { keys }
+  var takesFocus: Bool { false }
+
+  var body: some View {
+    Spacer().frame(width: 1, height: 1)
+  }
+
+  func receive(_: DescribedEvent) -> EventDisposition {
+    .handled
+  }
+}
+
+@MainActor
+private final class StripApp<Root: View>: @MainActor Application {
+  private let root: @MainActor () -> Root
+
+  var body: some View { root() }
+
+  init(_ root: @escaping @MainActor () -> Root) {
+    self.root = root
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// The strip's segment row for `root` at `columns`.
+@MainActor
+private func strip(
+  columns: Int, _ root: @escaping @MainActor () -> some View
+) async throws -> String {
+  var registry = ApplicationRegistry()
+  registry.register("strip", viewports: [.desktop]) { StripApp(root) }
+  var row = ""
+  try await registry.withHeadlessHost(
+    "strip", at: .custom(TerminalSize(columns: columns, rows: 3))
+  ) { host in
+    row = host.screenRows[2]
+  }
+  return row
 }
 
 @MainActor
@@ -487,6 +538,47 @@ struct `Status kind` {
     #expect(try await row(of: strip, columns: 5) == "note")
   }
 
+  @Test
+  func `keeps a segment beside a key legend that is wider than the row`() async throws {
+    let keys = ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "golf"]
+    let declared = keys.enumerated().map { index, name in
+      KeyDeclaration(
+        KeyPattern(.character(Character("\(index)"))), label: name,
+        event: DescribedEvent(name: name), priority: Double(keys.count - index))
+    }
+
+    // The legend is counted at the row, not at the 50 cells all its entries take, so the
+    // segment is not dropped to make room for it.
+    for columns in [24, 26, 34] {
+      let row = try await strip(columns: columns) {
+        VStack(alignment: .leading, spacing: 0) {
+          DeclaredKeys(keys: declared)
+          Status {
+            Seg("main", priority: 9)
+            KeyLegend(look: .plain)
+          }
+        }
+      }
+      #expect(row.hasPrefix(" m"), "\(columns) columns: \(row)")
+      #expect(row.contains("0 alpha"), "\(columns) columns: \(row)")
+    }
+  }
+
+  @Test
+  func `clips a text longer than the row to one row and keeps the strip two rows`()
+    async throws
+  {
+    let strip = Status {
+      TesseraCore.Text("Deploying checkout-api to production now")
+      Seg("12:00", side: .right)
+    }
+    for (columns, text) in [(20, "Deploying checkout-a"), (12, "Deploying ch")] {
+      let picture = try await drawnPicture(strip, columns: columns, rows: 5)
+
+      #expect(picture.rows == [String(repeating: "─", count: columns), text, "", "", ""])
+    }
+  }
+
   // MARK: Fill
 
   @Test
@@ -553,6 +645,59 @@ struct `Status kind` {
       """
     }
   }
+
+  @Test(arguments: [2, 4])
+  func `a strip measures its segment row at its natural height whatever it is offered`(
+    height: Int
+  ) {
+    let strip = Status {
+      Seg("left")
+      Seg {
+        HStack(spacing: 1) {
+          TesseraCore.Text("a")
+          Divider()
+          TesseraCore.Text("b")
+        }
+      }
+    }
+
+    let size = measuredSize(strip, ProposedSize(width: 40, height: height))
+
+    #expect(size == TerminalSize(columns: 40, rows: 2))
+  }
+
+  @Test
+  func `a wrapping segment is cut with its ellipsis in a strip offered two rows`()
+    async throws
+  {
+    let strip = Status {
+      Seg { Text("alpha beta gamma delta").wrap(.word) }
+      Seg("right", side: .right)
+    }
+
+    let size = measuredSize(strip, ProposedSize(width: 14, height: 2))
+    let picture = try await drawnPicture(strip, columns: 14, rows: 2)
+
+    #expect(size == TerminalSize(columns: 14, rows: 2))
+    #expect(picture.rows[1].hasPrefix(" alpha beta…"))
+  }
+
+  @Test
+  func `a strip in a horizontal stack draws as it does alone`() async throws {
+    let strip = Status {
+      Seg("left")
+      Divider()
+      Seg("right", side: .right)
+    }
+
+    let alone = try await drawnPicture(strip, columns: 40, rows: 4)
+    let inRow = try await drawnPicture(HStack(spacing: 0) { strip }, columns: 40, rows: 4)
+
+    #expect(inRow.rows == alone.rows)
+    #expect(
+      measuredSize(HStack(spacing: 0) { strip }, ProposedSize(width: 40, height: 4)).rows
+        == 2)
+  }
 }
 
 /// The strip of the status page's over-text drawing, in a `ZStack` over three lines of text:
@@ -592,4 +737,183 @@ private func expectDrawing(
   #expect(
     difference == nil, "\(difference.map { "\($0)" } ?? "")",
     sourceLocation: sourceLocation)
+}
+
+// MARK: - Keys
+
+/// What holds the button inside the second segment of the confirm strip.
+enum ConfirmHolder: CaseIterable {
+  case bare, buttons, card, column, foldedCard, previewedCard, row, stack
+
+  /// The holders whose button is shown or pressable: a folded card with no preview
+  /// shows no body.
+  static let pressable = allCases.filter { $0 != .foldedCard }
+
+  /// The rows the graph gives the strip: a card takes three at the least, as its head, a
+  /// body row and its bottom edge, and is clipped to fewer.
+  var rows: Int {
+    switch self {
+    case .card, .foldedCard, .previewedCard: 6
+    default: 2
+    }
+  }
+}
+
+/// An app with a strip of a long question and a `Seg` holding an `OK` button (key `y`),
+/// which share one priority, so the second is the one that drops when the row is short.
+@MainActor
+private final class ConfirmApp: @MainActor Application {
+  var confirms = 0
+  private(set) var applied: [InputEvent] = []
+  let holder: ConfirmHolder
+
+  var body: some View {
+    Status {
+      Seg("Deploy the whole fleet to production now?", priority: 9)
+      Seg(priority: 9) {
+        switch holder {
+        case .bare: ok
+        case .buttons: Buttons { ok }
+        case .card: Card("Confirm") { ok }
+        case .column: Col { ok }
+        case .foldedCard: Card("Confirm") { ok }.collapsible().collapsed()
+        case .previewedCard:
+          Card("Confirm") { ok }.collapsible().collapsed().preview(.lines(1))
+        case .row: Row { ok }
+        case .stack: HStack { ok }
+        }
+      }
+    }
+  }
+
+  private var ok: some View {
+    Button("OK") { self.confirms += 1 }.keyboardShortcut("y")
+  }
+
+  init(holder: ConfirmHolder = .bare) {
+    self.holder = holder
+  }
+
+  func apply(_ event: InputEvent) {
+    applied.append(event)
+  }
+}
+
+@MainActor
+private func makeGraph(for app: ConfirmApp, columns: Int) -> ViewGraph {
+  let graph = ViewGraph(
+    root: { app.body }, size: TerminalSize(columns: columns, rows: app.holder.rows))
+  graph.layoutIfNeeded()
+  return graph
+}
+
+@MainActor
+private func press(_ character: Character, on app: ConfirmApp, in graph: ViewGraph)
+  -> EventDisposition
+{
+  Step.run(
+    app, graph: graph, event: .key(Key(code: .character(character))),
+    isolation: MainActor.shared)
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct `Status keys` {
+  @Test
+  func `a segment the strip dropped keeps the key of its button and the legend lists it`()
+    async throws
+  {
+    let app = ConfirmApp()
+    let graph = makeGraph(for: app, columns: 44)
+    let picture = try await drawnPicture(app.body, columns: 44, rows: 2)
+
+    let sent = press("y", on: app, in: graph)
+    let entries = KeyLegendEntry.entries(from: graph.keyDeclarations())
+
+    #expect(!picture.rows[1].contains("OK"))
+    #expect(sent == .handled)
+    #expect(app.confirms == 1)
+    #expect(app.applied.isEmpty)
+    #expect(entries.map(\.label) == ["ok"])
+  }
+
+  @Test
+  func `a button the strip draws is pressed once and its key is not listed`() async throws
+  {
+    let app = ConfirmApp()
+    let graph = makeGraph(for: app, columns: 80)
+    let picture = try await drawnPicture(app.body, columns: 80, rows: 2)
+
+    let sent = press("y", on: app, in: graph)
+    let entries = KeyLegendEntry.entries(from: graph.keyDeclarations())
+
+    #expect(picture.rows[1].contains("OK"))
+    #expect(sent == .handled)
+    #expect(app.confirms == 1)
+    #expect(entries.isEmpty)
+  }
+
+  @Test(arguments: ConfirmHolder.pressable)
+  func `a holder in a dropped segment is pressed once and its keys listed once`(
+    holder: ConfirmHolder
+  ) {
+    let app = ConfirmApp(holder: holder)
+    let graph = makeGraph(for: app, columns: 44)
+
+    let sent = press("y", on: app, in: graph)
+    let entries = KeyLegendEntry.entries(from: graph.keyDeclarations())
+
+    #expect(sent == .handled, "\(holder)")
+    #expect(app.confirms == 1, "\(holder)")
+    #expect(entries.map(\.label) == ["ok"], "\(holder)")
+  }
+
+  @Test
+  func `a folded card with no preview in a segment declares no key for its body`() {
+    let app = ConfirmApp(holder: .foldedCard)
+    let graph = makeGraph(for: app, columns: 44)
+
+    let sent = press("y", on: app, in: graph)
+    let entries = KeyLegendEntry.entries(from: graph.keyDeclarations())
+
+    #expect(sent == .ignored)
+    #expect(app.confirms == 0)
+    #expect(entries.isEmpty)
+  }
+
+  @Test(arguments: ConfirmHolder.pressable)
+  func `a holder the strip draws is pressed once and its keys are not listed`(
+    holder: ConfirmHolder
+  ) {
+    let app = ConfirmApp(holder: holder)
+    let graph = makeGraph(for: app, columns: 80)
+
+    let sent = press("y", on: app, in: graph)
+    let entries = KeyLegendEntry.entries(from: graph.keyDeclarations())
+
+    #expect(sent == .handled, "\(holder)")
+    #expect(app.confirms == 1, "\(holder)")
+    #expect(entries.isEmpty, "\(holder)")
+  }
+
+  @Test
+  func `a disabled button in a dropped segment declares no key`() {
+    let app = ConfirmApp()
+    let graph = ViewGraph(
+      root: {
+        Status {
+          Seg("Deploy the whole fleet to production now?", priority: 9)
+          Seg(priority: 9) {
+            Button("OK") { app.confirms += 1 }.keyboardShortcut("y").disabled()
+          }
+        }
+      }, size: TerminalSize(columns: 44, rows: 2))
+    graph.layoutIfNeeded()
+
+    let sent = press("y", on: app, in: graph)
+
+    #expect(sent == .ignored)
+    #expect(app.confirms == 0)
+    #expect(graph.keyDeclarations().isEmpty)
+  }
 }

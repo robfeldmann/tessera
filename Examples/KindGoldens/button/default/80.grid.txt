@@ -1,12 +1,18 @@
 ── chars ──
-┌╌ button ╌┐  ┌╌ button ╌┐  ┌╌ button ╌┐  ┌╌ button ╌┐  ┌╌ button ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘
+▐Deploy  ⌘ ⏎▌  [↻ Refresh  r]  ▐Follow▌  [Delete]  [Cancel]
 
-┌╌ button ╌┐  ┌╌ button ╌┐  ┌╌ button ╌┐  ┌╌ button ╌┐  ┌╌ button╌┐  ┌╌ button╌┐
-└╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌┘
+[Approve]  [↻ Retry]  [⠋ Saving]  [Publish]  [⋯]  ▐Filter▌
 
-┌╌ button ╌┐  ┌╌ button ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘
+▐⠋ Deploying▌  [↻ Rerun]
 ── style ──
+.AAAAAAAAAAA....B........CCC....DDDDDD.............CCCCCCCC
+
+............B..........B..........CCCCCCCCC...B....DDDDDD
+
+.AAAAAAAAAAA....B
 ── legend ──
 .  default
+A  bold reverse
+B  bold
+C  dim
+D  reverse

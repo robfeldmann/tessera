@@ -676,13 +676,13 @@ struct CommonPropsTests {
         "fallback box",
         AnyView(
           Row {
-            Button("xyz").frame(maxWidth: .characters(2))
-            Button("xyz").frame(maxWidth: .characters(2))
-            Button("xyz").frame(maxWidth: .characters(2))
+            Attachment("xyz", size: 10).frame(maxWidth: .characters(2))
+            Attachment("xyz", size: 10).frame(maxWidth: .characters(2))
+            Attachment("xyz", size: 10).frame(maxWidth: .characters(2))
           }),
         AnyView(
           Row {
-            ForEach(0..<3, id: \.self) { _ in Button("xyz") }.frame(
+            ForEach(0..<3, id: \.self) { _ in Attachment("xyz", size: 10) }.frame(
               maxWidth: .characters(2))
           })
       ),
@@ -722,19 +722,19 @@ struct CommonPropsTests {
         cells hidden=bool(false)
         cells
       nearest frame described:
-      ┌╌ item · a ╌┐┌╌ item · b╌┐┌╌ item · c╌┐
-      └╌╌╌╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌╌╌┘
+        a   b   c
+
       row
         item minWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
         item minWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
         item minWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
       fallback box:
-      ┌╌ button ╌┐┌╌ button ╌┐┌╌ button ╌┐
-      └╌╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌╌┘
+      ┌╌ attachme…╌┐┌╌ attachm…╌┐┌╌ attachm…╌┐
+      └╌╌╌╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌╌╌┘
       row
-        button maxWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
-        button maxWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
-        button maxWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
+        attachment maxWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
+        attachment maxWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
+        attachment maxWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
       """
     }
   }

@@ -1,10 +1,19 @@
 ── chars ──
-┌╌ pager ╌┐
-└╌╌╌╌╌╌╌╌╌┘
-┌╌ pager ╌┐
-└╌╌╌╌╌╌╌╌╌┘
-┌╌ pager ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+13–24 of 312 rows                                                            ‹ ›
+
+‹   1   2 ▐ 3▌  4   5   …  26  ›
+
+────────────────────────────────────────────────────────────────────────────────
+                       Show 50 more commits ˅  · 262 left
 ── style ──
+AAAAABBBBAAABBBBB
+
+....B...B..CC...B...B...B..BB
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..............................................BBBBBBBBBBB
 ── legend ──
 .  default
+A  bold
+B  dim
+C  bold reverse

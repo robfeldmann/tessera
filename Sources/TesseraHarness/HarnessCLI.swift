@@ -14,9 +14,12 @@ import TesseraTerminal
 ///
 /// The commands are `apps` (list the registry), `launch NAME` (run one application in this
 /// terminal), `run PATH...` (run scenario files, with `--record`, `--repeat N`, `--timing`,
-/// and `--trace DIR`), `shot NAME [SIZE]`, `tree NAME [SIZE]`, and `check NAME [SIZE]` (print
-/// one application's screen or node tree, or check it against the invariant rules),
-/// `replay FILE --app NAME` (run a recorded trace again), and `help [COMMAND]`.
+/// and `--trace DIR`), `shot NAME [SIZE]`, `tree NAME [SIZE]`, `hit NAME X,Y [SIZE]`, and
+/// `check NAME [SIZE]` (print one application's screen or node tree, the view a press at one
+/// cell reaches, or check it against the invariant rules), `coverage NAME [SIZE]` (find the
+/// key route to each focusable view), `replay FILE --app NAME` (run a recorded trace again),
+/// `conform PATH...` (list which wireframe fences of design pages a scenario or test pins),
+/// and `help [COMMAND]`.
 ///
 /// Exit codes are 0 for success, 1 when an expectation failed, 2 for a usage or parse error,
 /// and 3 for a harness error. When standard output is not a terminal, each command writes one
@@ -91,7 +94,9 @@ extension HarnessCLI {
 
   static let commands: [any HarnessCommand.Type] = [
     AppsCommand.self, LaunchCommand.self, RunCommand.self, ShotCommand.self,
-    TreeCommand.self, CheckCommand.self, ReplayCommand.self, ConformCommand.self,
+    TreeCommand.self, HitCommand.self, CheckCommand.self, CoverageCommand.self,
+    ReplayCommand.self,
+    ConformCommand.self,
   ]
 
   /// The words that name a command: the commands, then ArgumentParser's `help`.

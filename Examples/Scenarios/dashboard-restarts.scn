@@ -1,0 +1,34 @@
+# The deploy dashboard's Pods tab at 80x24 after many restarts: a restart replaces the pod by
+# one whose name no earlier pod had, so every row of the tree stays one row, the bar is on
+# one row, and Up from the replacement reaches the pod above it. Eight restarts of the same
+# slot is more than the names the demo keeps in a list.
+app deploy-dashboard
+size desktop
+term colors=true theme=dark
+
+key ]
+key S
+key y
+key S
+key y
+key S
+key y
+key S
+key y
+key S
+key y
+key S
+key y
+key S
+key y
+key S
+key y
+expect state role=tree cursor "checkout-7d9f-r007"
+expect text "╭─ checkout-7d9f-r007"
+expect text "│ │   ● checkout-7d9f-r007"
+check
+shot eight-restarts
+key ArrowUp
+expect state role=tree cursor "checkout-7d9f-2kq4"
+expect text "╭─ checkout-7d9f-2kq4"
+shot up-from-replacement

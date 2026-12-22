@@ -1,0 +1,15 @@
+# The tabs kind's `More` held open while the strip narrows under it: at 14 columns the
+# strip keeps the tabs `More` opened on and its menu stays within the strip's frame, and
+# once it closes, `More` keeps the last cells whole and the active tab is cut before it.
+app kinds/tabs/driven
+size 40x8
+term colors=true theme=probe
+
+resize 24x8
+click role=tab label=More
+resize 14x8
+check
+shot open-14
+key Escape
+check
+shot closed-14

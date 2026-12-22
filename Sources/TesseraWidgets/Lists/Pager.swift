@@ -1,11 +1,38 @@
 import TesseraCore
+import TesseraLayout
+import TesseraTerminalBuffer
+import TesseraTerminalCore
 
-/// A pager (`pager`): page pills, the foot of a table, or a row closing a list that grows
-/// on demand. Changing the page sends its number.
-@_spi(Kinds) public struct Pager: KindView {
+/// How a ``Pager`` marks the current page of a page strip.
+@_spi(Looks) public enum PagerCurrentLook: KindLook {
+  /// A solid accent fill between caps, the look of a selected segment, as the design page
+  /// draws.
+  case solid
+  /// The accent tint, quieter beside a table's selection.
+  case tint
+}
+
+/// A pager (`pager`): the item range and two arrows at the foot of a table, page pills, or a
+/// row closing a list that grows on demand. Asking for another page names it; the program
+/// sets `page`.
+///
+/// The `range` variant, the default, is one row: the range and the total, `13–24 of 312
+/// rows`, at the left, `‹` and `›` at the right edge; with pages and no total it reads
+/// `Page 3 of 26`. The `pages` variant is the arrows round slots as wide as the widest page
+/// number, the current page between caps, seven slots at most with `…` for the pages left
+/// out. The `more` variant is two rows: a hairline, then, centred, a chip that asks for the
+/// next page and what is left after it, or once every item is shown, a line saying so. While
+/// `loading`, a spinner follows the range, takes the current page's number, or takes the
+/// chip's chevron.
+///
+/// A pager takes no focus and declares no keys. A click on an arrow or a page that is not the
+/// current one reports `change` with the page it asks for to the action of
+/// ``onChange(_:)``; a click on the chip, while nothing loads, reports `action` with `more`
+/// to the action of ``onMore(_:)``. A click on an arrow at a bound reports nothing.
+@_spi(Kinds) public struct Pager: InteractiveKind {
   package static var role: String { "pager" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -31,14 +58,27 @@ import TesseraCore
   public var size: Int?
   /// Whether the next page is on its way.
   public var isLoading = false
-  /// The text of a row that asks for the next page.
+  /// What the items are called: the word after a range, and after the count a chip asks for.
   public var label: String?
 
-  public var body: some View {
-    FallbackBox(Self.role) {}
+  private var changeAction: ((Int) -> Void)?
+  private var moreAction: (() -> Void)?
+
+  package var figures: PagerFigures {
+    PagerFigures(
+      variant: variant ?? .range, page: page, pages: pages, total: total, size: size,
+      label: label, isLoading: isLoading)
   }
 
-  /// A pager at `page` of `pages` over `total` items, `size` a page, its row asking with
+  package var pointerEvents: PointerInterest {
+    .presses
+  }
+
+  public var body: some View {
+    PagerLeaf(figures: figures)
+  }
+
+  /// A pager at `page` of `pages` over `total` items, `size` a page, its items called
   /// `label`.
   public init(
     page: Int? = nil,
@@ -62,5 +102,510 @@ import TesseraCore
   /// This pager showing that the next page is on its way, when `loading` is true.
   public func loading(_ loading: Bool = true) -> Self {
     setting(\.isLoading, loading)
+  }
+
+  /// This pager doing `action` with the page a click on an arrow or a page asks for.
+  public func onChange(_ action: @escaping (Int) -> Void) -> Self {
+    var pager = self
+    pager.changeAction = action
+    return pager
+  }
+
+  /// This pager doing `action` when a click on its chip asks for the next page.
+  public func onMore(_ action: @escaping () -> Void) -> Self {
+    var pager = self
+    pager.moreAction = action
+    return pager
+  }
+}
+
+extension Pager {
+  package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
+  {
+    figures.parts(within: size.columns, charset: charset)
+  }
+
+  package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    guard pointer.kind == .press(.left) else {
+      return nil
+    }
+    return figures.click(
+      at: pointer.position, within: pointer.size.columns)
+  }
+
+  package func receive(_ event: DescribedEvent) -> EventDisposition {
+    switch (event.name, event.value) {
+    case ("change", .integer(let page)?):
+      guard figures.accepts(page: page) else {
+        return .ignored
+      }
+      changeAction?(page)
+      return .handled
+    case ("action", .string("more")?):
+      guard figures.variant == .more, !isLoading else {
+        return .ignored
+      }
+      moreAction?()
+      return .handled
+    default:
+      return .ignored
+    }
+  }
+}
+
+// MARK: - Figures
+
+/// What a pager says, worked out from the numbers it holds: the range, the slots of a strip,
+/// the line of a more row, and where a click lands.
+package struct PagerFigures: Equatable {
+  /// A slot of a page strip.
+  package enum Slot: Equatable {
+    /// The page with this number.
+    case page(Int)
+    /// The pages left out.
+    case gap
+  }
+
+  /// The text of a more row.
+  package enum MoreRow: Equatable {
+    /// The chip that asks for the next page: its words, and what is left after it.
+    case chip(words: String, left: String?)
+    /// What is left to say once every item is shown.
+    case done(String)
+  }
+
+  package var variant: PagerVariant
+  package var page: Int?
+  package var pages: Int?
+  package var total: Int?
+  package var size: Int?
+  package var label: String?
+  package var isLoading: Bool
+
+  /// The pages in all: the number given, or the total over the page size.
+  package var pageCount: Int? {
+    if let pages {
+      return pages
+    }
+    guard let total, let size, size > 0 else {
+      return nil
+    }
+    return (total + size - 1) / size
+  }
+
+  /// The current page, the first when none is given.
+  package var current: Int {
+    page ?? 1
+  }
+
+  /// Whether a page comes before the current one.
+  package var canGoBack: Bool {
+    current > 1 && pageCount != 0
+  }
+
+  /// Whether a page comes after the current one; with no count, one may.
+  package var canGoForward: Bool {
+    pageCount.map { current < $0 } ?? true
+  }
+
+  /// The width of a slot: the widest page number and a blank cell on each side.
+  package var slotWidth: Int {
+    String(max(pageCount ?? current, current)).count + 2
+  }
+
+  /// The slots of a strip: every page for seven or fewer, else seven slots.
+  package var slots: [Slot] {
+    let count = max(pageCount ?? current, 0)
+    guard count > 7 else {
+      return (0..<count).map { .page($0 + 1) }
+    }
+    let at = min(max(current, 1), count)
+    if at <= 4 {
+      return (1...5).map { .page($0) } + [.gap, .page(count)]
+    }
+    if at >= count - 3 {
+      return [.page(1), .gap] + ((count - 4)...count).map { .page($0) }
+    }
+    return [.page(1), .gap, .page(at - 1), .page(at), .page(at + 1), .gap, .page(count)]
+  }
+
+  /// The column of the arrow after the slots.
+  package var forwardArrowColumn: Int {
+    2 + slots.count * slotWidth + 1
+  }
+
+  /// The pages that remain after the current one, when the pager counts pages.
+  private var pagesLeft: Int? {
+    pageCount.map { $0 - current }
+  }
+
+  /// The items that remain after those the pages so far hold.
+  private var itemsLeft: Int? {
+    guard let total, let size else {
+      return nil
+    }
+    return total - current * size
+  }
+
+  /// The first column of the more row's line and the columns of its chip, in a row `columns`
+  /// wide, given the cells the chip and what follows it take.
+  package static func moreColumns(
+    chip: Int, rest: Int, within columns: Int
+  ) -> (start: Int, chipEnd: Int) {
+    let start = max((columns - chip - rest) / 2, 0)
+    return (start, start + chip)
+  }
+
+  /// `number` with a comma between every three digits.
+  package static func grouped(_ number: Int) -> String {
+    let digits = String(abs(number))
+    var grouped = ""
+    for (offset, digit) in digits.enumerated() {
+      if offset > 0, (digits.count - offset).isMultiple(of: 3) {
+        grouped.append(",")
+      }
+      grouped.append(digit)
+    }
+    return number < 0 ? "-" + grouped : grouped
+  }
+
+  /// What the chip says while the next rows load.
+  package static func loadingWords(in charset: Charset) -> String {
+    charset == .ascii ? "Loading..." : "Loading…"
+  }
+
+  /// Whether `page` is a page the pager can ask for.
+  package func accepts(page: Int) -> Bool {
+    page >= 1 && page <= (pageCount ?? .max)
+  }
+
+  // MARK: Range
+
+  /// The words of a range row, each with whether it is a count.
+  package func rangeRuns(in charset: Charset) -> [(text: String, isCount: Bool)] {
+    let dash = charset == .ascii ? "-" : "–"
+    let noun = label.map { " \($0)" } ?? ""
+    if let total, let size {
+      guard total > 0 else {
+        return [("0", true), (" of ", false), ("0", true), (noun, false)]
+      }
+      let first = min((current - 1) * size + 1, total)
+      let last = min(current * size, total)
+      return [
+        ("\(Self.grouped(first))\(dash)\(Self.grouped(last))", true), (" of ", false),
+        (Self.grouped(total), true), (noun, false),
+      ]
+    }
+    guard let count = pageCount else {
+      return [("Page ", false), (Self.grouped(current), true)]
+    }
+    return [
+      ("Page ", false), (Self.grouped(current), true), (" of ", false),
+      (Self.grouped(count), true),
+    ]
+  }
+
+  /// The columns of the two arrows of a range row `columns` wide.
+  package func rangeArrows(within columns: Int) -> (back: Int, forward: Int) {
+    (columns - 3, columns - 1)
+  }
+
+  // MARK: More row
+
+  /// What the more row says.
+  package func moreRow() -> MoreRow {
+    let noun = label.map { " \($0)" } ?? ""
+    if let total, itemsLeft.map({ $0 <= 0 }) == true {
+      return .done("All \(Self.grouped(total))\(noun) shown")
+    }
+    if total == nil, let pagesLeft, pagesLeft <= 0 {
+      return .done("All \(Self.grouped(pageCount ?? 0)) pages shown")
+    }
+    let ask: String
+    let left: String?
+    if let itemsLeft, let size {
+      ask = "Show \(Self.grouped(min(size, itemsLeft))) more\(noun)"
+      left = "\(Self.grouped(itemsLeft)) left"
+    } else if let pagesLeft {
+      ask = "Show\(size.map { " \(Self.grouped($0))" } ?? "") more\(noun)"
+      left = "\(pagesLeft) \(pagesLeft == 1 ? "page" : "pages") left"
+    } else {
+      ask = "Show\(size.map { " \(Self.grouped($0))" } ?? "") more\(noun)"
+      left = nil
+    }
+    return .chip(words: ask, left: left)
+  }
+
+  // MARK: Pointer
+
+  /// The event a press at `position` in a pager `columns` wide asks for, or `nil`.
+  package func click(at position: TerminalPosition, within columns: Int)
+    -> DescribedEvent?
+  {
+    switch variant {
+    case .range:
+      guard position.row == 0 else {
+        return nil
+      }
+      let arrows = rangeArrows(within: columns)
+      if position.column == arrows.back {
+        return canGoBack ? change(to: current - 1) : nil
+      }
+      if position.column == arrows.forward {
+        return canGoForward ? change(to: current + 1) : nil
+      }
+      return nil
+    case .pages:
+      guard position.row == 0 else {
+        return nil
+      }
+      if position.column == 0 {
+        return canGoBack ? change(to: current - 1) : nil
+      }
+      if position.column == forwardArrowColumn {
+        return canGoForward ? change(to: current + 1) : nil
+      }
+      let index = (position.column - 2) / slotWidth
+      guard position.column >= 2, index < slots.count,
+        case .page(let number) = slots[index],
+        number != current
+      else {
+        return nil
+      }
+      return change(to: number)
+    case .more:
+      guard position.row == 1, !isLoading,
+        case .chip(let words, let left) = moreRow()
+      else {
+        return nil
+      }
+      let chip = cellWidth(of: words) + 4
+      let rest = left.map { cellWidth(of: $0) + 3 } ?? 0
+      let span = Self.moreColumns(chip: chip, rest: rest, within: columns)
+      guard (span.start..<span.chipEnd).contains(position.column) else {
+        return nil
+      }
+      return DescribedEvent(name: "action", value: .string("more"))
+    }
+  }
+
+  /// The arrows, the page slots, and the more chip of a pager `columns` wide, where a press
+  /// on each lands.
+  package func parts(within columns: Int, charset: Charset) -> [DescribedPart] {
+    func arrow(_ label: String, column: Int, isEnabled: Bool) -> DescribedPart {
+      DescribedPart(
+        role: "pagerArrow", label: label,
+        rect: Rect(column: column, row: 0, columns: 1, rows: 1),
+        props: ["disabled": .bool(!isEnabled)])
+    }
+    switch variant {
+    case .range:
+      let arrows = rangeArrows(within: columns)
+      return [
+        arrow("previous", column: arrows.back, isEnabled: canGoBack),
+        arrow("next", column: arrows.forward, isEnabled: canGoForward),
+      ]
+    case .pages:
+      var parts = [arrow("previous", column: 0, isEnabled: canGoBack)]
+      for (index, slot) in slots.enumerated() {
+        guard case .page(let number) = slot else {
+          continue
+        }
+        parts.append(
+          DescribedPart(
+            role: "pageSlot", label: String(number),
+            rect: Rect(
+              column: 2 + index * slotWidth, row: 0, columns: slotWidth, rows: 1),
+            props: ["current": .bool(number == current)]))
+      }
+      parts.append(arrow("next", column: forwardArrowColumn, isEnabled: canGoForward))
+      return parts
+    case .more:
+      guard case .chip(let ask, let left) = moreRow() else {
+        return []
+      }
+      let words = isLoading ? Self.loadingWords(in: charset) : ask
+      let chip = cellWidth(of: words) + 4
+      let rest = left.map { cellWidth(of: $0) + 3 } ?? 0
+      let span = Self.moreColumns(chip: chip, rest: rest, within: columns)
+      return [
+        DescribedPart(
+          role: "moreChip", label: words,
+          rect: Rect(
+            column: span.start, row: 1, columns: span.chipEnd - span.start, rows: 1),
+          props: ["disabled": .bool(isLoading)])
+      ]
+    }
+  }
+
+  private func change(to page: Int) -> DescribedEvent {
+    DescribedEvent(name: "change", value: .integer(page))
+  }
+
+}
+
+// MARK: - The leaf
+
+/// The row or rows drawn by ``Pager``.
+private struct PagerLeaf: Equatable, LeafView {
+  var figures: PagerFigures
+
+  func sizeThatFits(
+    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+  ) -> TerminalSize {
+    switch figures.variant {
+    case .range:
+      let natural =
+        figures.rangeRuns(in: environment.charset).reduce(0) {
+          $0 + cellWidth(of: $1.text)
+        }
+        + 4
+      return TerminalSize(columns: proposal.width ?? natural, rows: 1)
+    case .pages:
+      let natural = figures.forwardArrowColumn + 1
+      return TerminalSize(columns: min(natural, proposal.width ?? natural), rows: 1)
+    case .more:
+      return TerminalSize(columns: proposal.width ?? 40, rows: 2)
+    }
+  }
+
+  func render(
+    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+  ) {
+    switch figures.variant {
+    case .range: drawRange(in: &region, environment: environment)
+    case .pages: drawPages(in: &region, environment: environment)
+    case .more: drawMore(in: &region, environment: environment)
+    }
+  }
+
+  /// The frame a pager draws for a spinner: `⠋`, or `-` of the line set in ASCII.
+  private func spinner(in charset: Charset) -> String {
+    SpinnerFrames.braille.frame(charset == .ascii ? 2 : 0, in: charset).text
+  }
+
+  private func arrow(
+    _ glyph: String, isOn: Bool, at column: Int, roles: StyleRoles,
+    in region: inout RenderRegion
+  ) {
+    region.write(
+      glyph, at: TerminalPosition(column: column, row: 0),
+      style: isOn ? roles[.primary] : roles[.disabled])
+  }
+
+  private func drawRange(in region: inout RenderRegion, environment: EnvironmentValues) {
+    let roles = environment.styleRoles
+    let charset = environment.charset
+    let columns = region.bounds.size.columns
+    let count = roles[.primary].merging(Style(attributes: .bold))
+    var column = 0
+    for run in figures.rangeRuns(in: charset) {
+      region.write(
+        run.text, at: TerminalPosition(column: column, row: 0),
+        style: run.isCount ? count : roles[.secondary])
+      column += cellWidth(of: run.text)
+    }
+    if figures.isLoading {
+      region.write(
+        spinner(in: charset), at: TerminalPosition(column: column + 1, row: 0),
+        style: roles[.accent])
+    }
+    let arrows = figures.rangeArrows(within: columns)
+    let glyphs = charset == .ascii ? ("<", ">") : ("‹", "›")
+    arrow(glyphs.0, isOn: figures.canGoBack, at: arrows.back, roles: roles, in: &region)
+    arrow(
+      glyphs.1, isOn: figures.canGoForward, at: arrows.forward, roles: roles, in: &region)
+  }
+
+  private func drawPages(in region: inout RenderRegion, environment: EnvironmentValues) {
+    let roles = environment.styleRoles
+    let charset = environment.charset
+    let caps = CapShape.squared.caps(in: charset)
+    let isTint = environment.kindLooks.pagerCurrent == .tint
+    let fill = isTint ? RoleFill.faint(.accent) : RoleFill.solid(.accent)
+    let solid = fill.style(in: roles)
+    var quiet = solid
+    quiet.attributes.remove(.bold)
+    let capStyle = caps.inFill ? solid.chipCaps : roles[.accent]
+    let width = figures.slotWidth
+    let digits = width - 2
+    let glyphs = charset == .ascii ? ("<", ">") : ("‹", "›")
+    arrow(glyphs.0, isOn: figures.canGoBack, at: 0, roles: roles, in: &region)
+    arrow(
+      glyphs.1, isOn: figures.canGoForward, at: figures.forwardArrowColumn, roles: roles,
+      in: &region)
+    for (index, slot) in figures.slots.enumerated() {
+      let start = 2 + index * width
+      switch slot {
+      case .gap:
+        region.write(
+          charset == .ascii ? "~" : "…",
+          at: TerminalPosition(column: start + digits, row: 0), style: roles[.secondary])
+      case .page(let number):
+        let text = String(number)
+        let column = start + 1 + digits - text.count
+        guard number == figures.current else {
+          region.write(
+            text, at: TerminalPosition(column: column, row: 0), style: roles[.secondary])
+          continue
+        }
+        region.write(
+          String(repeating: " ", count: width),
+          at: TerminalPosition(column: start, row: 0), style: solid)
+        region.write(
+          capText(caps.leading, style: capStyle).content,
+          at: TerminalPosition(column: start, row: 0), style: capStyle ?? solid)
+        region.write(
+          capText(caps.trailing, style: capStyle).content,
+          at: TerminalPosition(column: start + width - 1, row: 0),
+          style: capStyle ?? solid)
+        if figures.isLoading {
+          region.write(
+            spinner(in: charset),
+            at: TerminalPosition(column: start + digits, row: 0), style: quiet)
+        } else {
+          region.write(
+            text, at: TerminalPosition(column: column, row: 0), style: solid)
+        }
+      }
+    }
+  }
+
+  private func drawMore(in region: inout RenderRegion, environment: EnvironmentValues) {
+    let roles = environment.styleRoles
+    let charset = environment.charset
+    let columns = region.bounds.size.columns
+    region.write(
+      String(repeating: charset == .ascii ? "-" : "─", count: columns),
+      at: TerminalPosition(column: 0, row: 0), style: roles[.border])
+    switch figures.moreRow() {
+    case .done(let line):
+      region.write(
+        line,
+        at: TerminalPosition(column: max((columns - cellWidth(of: line)) / 2, 0), row: 1),
+        style: roles[.secondary])
+    case .chip(let ask, let left):
+      let caps = CapShape.squared.caps(in: charset)
+      let chip = roles[.primary].merging(roles[.surface])
+      let capStyle = caps.inFill ? chip.chipCaps : (chip.chipCaps ?? chip)
+      let separator = charset == .ascii ? "|" : "·"
+      let words = figures.isLoading ? PagerFigures.loadingWords(in: charset) : ask
+      let glyph =
+        figures.isLoading ? spinner(in: charset) : (charset == .ascii ? "v" : "˅")
+      let rest = left.map { " \(separator) \($0)" } ?? ""
+      let chipWidth = cellWidth(of: words) + 4
+      let span = PagerFigures.moreColumns(
+        chip: chipWidth, rest: cellWidth(of: rest), within: columns)
+      var column = span.start
+      func put(_ text: String, _ style: Style) {
+        region.write(text, at: TerminalPosition(column: column, row: 1), style: style)
+        column += cellWidth(of: text)
+      }
+      put(capText(caps.leading, style: capStyle).content, capStyle ?? chip)
+      put("\(words) ", chip)
+      put(glyph, figures.isLoading ? roles[.accent].merging(roles[.surface]) : chip)
+      put(capText(caps.trailing, style: capStyle).content, capStyle ?? chip)
+      put(rest, roles[.secondary])
+    }
   }
 }

@@ -1,0 +1,22 @@
+── chars ──
+acme / ... / prod-eu
+
+[D] acme > [...] > clusters > prod-eu
+           +------------+
+           |> [D] infra |
+           |  [D] k8s   |
+           +------------+
+── style ──
+AAAAAAAAAAAAABBBBBBB
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBB
+...........AAAAAAAAAAAAAA
+...........ABCDDDCCCCCCCA
+...........A..BBB.......A
+...........AAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  reverse
+D  bold reverse

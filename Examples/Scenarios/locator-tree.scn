@@ -1,0 +1,15 @@
+# A tree row is a part, `treeRow`, labelled with the item's text, and the chevron of a row that
+# folds is `treeFold`. A click on a row moves the cursor to it, and a click on the chevron folds
+# or unfolds the row.
+app kinds/tree/default
+size 80x8
+term colors=true theme=probe
+
+click role=treeRow label=main.rs
+expect state role=tree cursor "src/main.rs"
+click role=treeFold label=src
+expect text 0 "▌ ▸   src"
+expect text 1 "      docs"
+click role=treeFold label=src
+expect text 0 "▌ ▾   src"
+check

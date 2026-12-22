@@ -1,0 +1,15 @@
+── chars ──
+------------------------------------------------------------------------------------------------------------------------
+                                          [Show 50 more commits v] | 262 left
+
+------------------------------------------------------------------------------------------------------------------------
+                                                 All 312 commits shown
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..................................................................AAAAAAAAAAA
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.................................................AAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim

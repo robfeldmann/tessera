@@ -1,6 +1,18 @@
 ── chars ──
-┌╌ table ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+Service                             State             Action  Latency   Usage
+────────────────────────────────────────────────────────────────────────────────
+● api                               ▐live▌    ▐↻ Restart  r▌  ▄▅▃▅▄     ━━━━▒▒──
+▣ worker                          ▐degraded▌         Promote  █▃▆▁▃     ━━━━━━──
+scheduler                           ▐down▌          ▐Delete▌  flat      ╌╌╌╌╌╌╌╌
 ── style ──
+AAAAAAA.............................AAAAA.............AAAAAA..AAAAAAA...AAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.....................................BBBB......BBBBBBBBBBBB...................AA
+A.AAAAAA..........................AAAAAAAAAA.........AAAAAAA..AAAAA.....AAAAAAAA
+CCCCCCCCC............................BBBB............DDDDDD.............AAAAAAAA
 ── legend ──
 .  default
+A  dim
+B  bold reverse
+C  bold
+D  reverse

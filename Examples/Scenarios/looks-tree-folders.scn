@@ -1,0 +1,21 @@
+# The tree's open look: folders drawn with a blank icon slot, and the same tree with a
+# trailing slash on every folder, an empty one included. The samples take no key, so a pick
+# only turns the page.
+app looks/tree-folders
+size 80x24
+term colors=256 theme=dark
+
+expect text 0 "tree · Folders without a font"
+expect text "A · as drawn"
+expect text "B · alternative"
+expect text "▾   src"
+expect text "▾   src/"
+expect text "    docs/"
+check
+shot folders
+
+key a
+expect text 0 "table · A button in a cell"
+key p
+expect text 0 "tree · Folders without a font"
+key q

@@ -22,6 +22,13 @@ enum ScenarioPlayer {
     }
   }
 
+  /// What `focus` and `expect focused` read from a locator: the focusable node it selects, or
+  /// why none is.
+  private enum FocusTarget {
+    case failure(message: String, actual: String)
+    case node(Projection.Node)
+  }
+
   /// What a one-off command reads from an application: its screen, its node tree, and the
   /// projection both come from.
   struct Picture {
@@ -29,8 +36,16 @@ enum ScenarioPlayer {
     var rows: [String]
     var tree: [String]
     var projection: Projection
-    var svg: String
+
+    /// What a press at the cell `picture(of:at:hitting:registry:)` was asked about
+    /// reaches; `nil` when it was asked about none.
+    var hit: HitReading?
   }
+
+  /// The terminal `shot --svg` draws its picture in: true colour, reporting the dark
+  /// theme's colours, so the picture shows the colours an application draws in a dark
+  /// terminal.
+  static let pictureTerminal = TerminalProfile(colors: .truecolor, theme: .dark)
 
   /// Plays `scenario` and reports it under `name`.
   ///
@@ -87,6 +102,7 @@ enum ScenarioPlayer {
   static func picture(
     of name: String,
     at viewport: Viewport,
+    hitting position: TerminalPosition? = nil,
     registry: ApplicationRegistry
   ) async throws -> Picture {
     final class Box {
@@ -94,18 +110,40 @@ enum ScenarioPlayer {
     }
     let box = Box()
     try await registry.entry(named: name).headless(viewport, TerminalProfile()) { host in
-      let projection = host.projection
+      let projection = host.projectionWithPressEvents
       box.picture = Picture(
         size: host.size,
         rows: host.screenRows.dropTrailingEmptyRows(),
-        tree: treeLines(projection.nodes),
+        tree: treeLines(projection),
         projection: projection,
-        svg: ScreenSVG.text(of: host.screen, theme: .dark))
+        hit: position.map { HitReading.read(at: $0, in: host) })
     }
     guard let picture = box.picture else {
       throw HostError(verb: "harness", message: "the application never started")
     }
     return picture
+  }
+
+  /// The screen of the app registered as `name`, at `viewport`, with no input, drawn as SVG
+  /// in ``pictureTerminal``.
+  ///
+  /// The application runs afresh in that terminal, so the picture can differ from the
+  /// text ``picture(of:at:hitting:registry:)`` reads, which comes from a terminal with no
+  /// colour: an application may draw other glyphs when it has no colour to draw with.
+  static func svg(
+    of name: String, at viewport: Viewport, registry: ApplicationRegistry
+  ) async throws -> String {
+    final class Box {
+      var svg: String?
+    }
+    let box = Box()
+    try await registry.entry(named: name).headless(viewport, pictureTerminal) { host in
+      box.svg = ScreenSVG.text(of: host.screen, theme: pictureTerminal.theme ?? .dark)
+    }
+    guard let svg = box.svg else {
+      throw HostError(verb: "harness", message: "the application never started")
+    }
+    return svg
   }
 
   /// Plays every statement against `host`, stopping early when the host fails or the app
@@ -227,6 +265,58 @@ enum ScenarioPlayer {
               actual: "(ignored)"))
         }
 
+      case .focus(let locator):
+        let projection = host.projection
+        switch focusableNode(locator, in: projection) {
+        case .failure(let message, let actual):
+          outcome.failures.append(failure(message, actual: actual))
+        case .node(let node):
+          guard
+            let identity = host.diagnostics.nodes.first(where: {
+              $0.identity.description == node.path
+            })?.identity
+          else {
+            outcome.failures.append(
+              failure("`\(node.path)` is no longer in the graph", actual: node.path))
+            continue
+          }
+          do {
+            if try await !host.focus(identity) {
+              outcome.failures.append(
+                failure(
+                  "`\(node.path)` is not in the focus order, so no key reaches it: "
+                    + "it is not visible",
+                  actual:
+                    "focus order [\(projection.focus.order.joined(separator: ", "))]"
+                ))
+            }
+          } catch {
+            outcome.failures.append(
+              failure("the host could not deliver the event: \(error)", verb: "harness"))
+            return
+          }
+        }
+
+      case .click, .clickTwice, .wheel, .drag:
+        switch pointerPlan(for: line.statement, host: host) {
+        case .failure(let message, let actual):
+          outcome.failures.append(failure(message, actual: actual))
+        case .step(let step):
+          do {
+            try await host.send(
+              step.events[0], at: step.times.first,
+              queued: Array(step.events.dropFirst()),
+              queuedAt: Array(step.times.dropFirst()))
+          } catch {
+            outcome.failures.append(
+              failure("the host could not deliver the event: \(error)", verb: "harness"))
+            return
+          }
+          if host.isFinished {
+            finisher = line
+          }
+        }
+
       case .bytes(let bytes):
         var parser = InputParser()
         let events = parser.feed(contentsOf: bytes) + parser.flush()
@@ -264,17 +354,17 @@ enum ScenarioPlayer {
         outcome.observations.append(
           ScenarioObservation(
             line: line.number, verb: "tree", name: nil,
-            lines: treeLines(host.projection.nodes)))
+            lines: treeLines(host.projection)))
 
       case .dump:
         outcome.observations.append(
           ScenarioObservation(
             line: line.number, verb: "dump", name: nil, lines: [],
-            projection: host.projection))
+            projection: host.projectionWithPressEvents))
 
       case .check(let rules):
         let ran = rules.isEmpty ? CheckRule.allCases : rules
-        let violations = Checker.run(ran, on: host.projection)
+        let violations = host.violations(of: ran)
         // A named rule is asked to hold, so a warning of it fails; a bare `check` reports
         // warnings and fails only on errors.
         let named = !rules.isEmpty
@@ -315,6 +405,49 @@ enum ScenarioPlayer {
           outcome.failures.append(
             failure(
               difference.message, expected: frame.description, actual: difference.actual))
+        }
+
+      case .expectNodeShown(let locator, let shown):
+        if let difference = shownDifference(locator, shown, projection: host.projection) {
+          outcome.failures.append(
+            failure(
+              difference.message, expected: "\(shown.rawValue)", actual: difference.actual
+            ))
+        }
+
+      case .expectFocused(let locator):
+        if let difference = focusDifference(locator, projection: host.projection) {
+          outcome.failures.append(
+            failure(
+              difference.message, expected: locator?.description ?? "none",
+              actual: difference.actual))
+        }
+
+      case .expectState(let locator, let key, let value):
+        if let difference = stateDifference(
+          locator, key: key, value: value, projection: host.projection)
+        {
+          outcome.failures.append(
+            failure(
+              difference.message, expected: "\(key)=\(value)", actual: difference.actual))
+        }
+
+      case .expectHit(let column, let row, let locator):
+        if let difference = hitDifference(
+          column: column, row: row, locator: locator, host: host)
+        {
+          outcome.failures.append(
+            failure(
+              difference.message, expected: locator.description, actual: difference.actual
+            ))
+        }
+
+      case .expectMouseTracking(let expected):
+        if let actual = trackingDifference(expected, host: host) {
+          outcome.failures.append(
+            failure(
+              "the application asks the terminal for \(actual) pointer tracking",
+              expected: "\(expected)", actual: actual))
         }
 
       case .expectCell(let row, let column, let words):
@@ -375,13 +508,16 @@ enum ScenarioPlayer {
     fail: (_ message: String, _ actual: String) -> Void
   ) -> (path: String, role: String, identity: NodeIdentity)? {
     let projection = host.projection
-    switch locator.resolve(in: projection) { $0.props != nil } {
+    func isDescribed(_ node: Projection.Node) -> Bool {
+      node.props != nil && node.owner == nil
+    }
+    switch locator.resolve(in: projection, where: isDescribed) {
     case .none:
       if let nth = locator.nth {
         var unnumbered = locator
         unnumbered.nth = nil
         let described: [Projection.Node]
-        switch unnumbered.resolve(in: projection) { $0.props != nil } {
+        switch unnumbered.resolve(in: projection, where: isDescribed) {
         case .none: described = []
         case .node(let node): described = [node]
         case .ambiguous(let matches): described = matches
@@ -396,12 +532,26 @@ enum ScenarioPlayer {
       }
       switch locator.resolve(in: projection) {
       case .node(let node):
+        if let owner = node.owner {
+          fail(
+            "`\(node.path)` is a part of `\(owner)`, not a view that takes events; send "
+              + "the event `\(event)` to the owner `\(owner)`",
+            node.path)
+          return nil
+        }
         fail(
           "`\(node.path)` (\(node.type)) is drawn as cells, not as a described view, and "
             + "takes no events, so the event `\(event)` has no receiver",
           node.path)
         return nil
       case .ambiguous(let matches):
+        if matches.allSatisfy({ $0.owner != nil }) {
+          fail(
+            "locator `\(locator.description)` matches \(matches.count) parts of views, "
+              + "which take no events; send the event `\(event)` to the owner",
+            matches.map(\.path).joined(separator: ", "))
+          return nil
+        }
         fail(
           "locator `\(locator.description)` matches \(matches.count) nodes, all drawn as "
             + "cells, and none a described view that takes the event `\(event)`",
@@ -433,6 +583,130 @@ enum ScenarioPlayer {
       }
       return (node.path, role, identity)
     }
+  }
+
+  // MARK: Focus
+
+  /// The focusable node `locator` selects. Only focusable nodes are candidates, so the label
+  /// a kind shows in its own cells does not make the kind and its text ambiguous, and `nth`
+  /// counts focusable nodes. A locator that matches no focusable node but matches another
+  /// fails saying that node takes no focus. A node that asks for focus and is not visible
+  /// is not in the focus order, and is refused too, unless it is `admitted`: the focused
+  /// node, which keeps focus while it is out of sight.
+  private static func focusableNode(
+    _ locator: Locator, in projection: Projection, admitting admitted: String? = nil
+  ) -> FocusTarget {
+    switch locator.resolve(in: projection, where: \.focusable) {
+    case .node(let node):
+      guard node.path == admitted || projection.focus.order.contains(node.path) else {
+        return .failure(
+          message:
+            "`\(node.path)` asks for focus and is not visible, so it is not in the focus "
+            + "order",
+          actual: "focus order [\(projection.focus.order.joined(separator: ", "))]")
+      }
+      return .node(node)
+    case .ambiguous(let matches):
+      return .failure(
+        message:
+          "locator `\(locator.description)` matches \(matches.count) focusable nodes; add nth=",
+        actual: matches.map(\.path).joined(separator: ", "))
+    case .none:
+      switch locator.resolve(in: projection) {
+      case .node(let node):
+        let reason = node.inert == true ? "is inert" : "is not focusable"
+        return .failure(
+          message:
+            "`\(node.path)` (\(node.type)) \(reason): it takes no focus and Tab does not "
+            + "reach it",
+          actual: node.path)
+      case .ambiguous(let matches):
+        return .failure(
+          message:
+            "locator `\(locator.description)` matches \(matches.count) nodes and none is "
+            + "focusable",
+          actual: matches.map(\.path).joined(separator: ", "))
+      case .none:
+        return .failure(
+          message: "locator `\(locator.description)` matches no node",
+          actual: "(no node; types: \(distinctTypes(projection.nodes))"
+            + "\(layoutsSuffix(projection.nodes)); focus order "
+            + "[\(projection.focus.order.joined(separator: ", "))])")
+      }
+    }
+  }
+
+  /// Why the node the graph focuses is not what `expect focused` says, or `nil` when it is:
+  /// the node `locator` selects, or with `nil` no node at all. The focused node passes
+  /// while it is out of sight, where it keeps focus outside the focus order.
+  private static func focusDifference(_ locator: Locator?, projection: Projection)
+    -> (message: String, actual: String)?
+  {
+    let focused = projection.focus.focused
+    guard let locator else {
+      return focused.map { ("a view holds focus", $0) }
+    }
+    switch focusableNode(locator, in: projection, admitting: focused) {
+    case .failure(let message, let actual):
+      return (message, actual)
+    case .node(let node):
+      return node.path == focused
+        ? nil : ("`\(node.path)` does not hold focus", focused ?? "none")
+    }
+  }
+
+  // MARK: State
+
+  /// Why the state `key` of the node `locator` selects is not `value`, or `nil` when it is.
+  /// Only nodes that hold state are candidates, so `nth` counts among them; a locator that
+  /// matches only nodes with none fails saying so.
+  private static func stateDifference(
+    _ locator: Locator, key: String, value: String, projection: Projection
+  ) -> (message: String, actual: String)? {
+    let node: Projection.Node
+    let holders = locator.resolve(in: projection) { $0.state != nil }
+    switch holders {
+    case .node(let found):
+      node = found
+    case .ambiguous(let matches):
+      return (
+        "locator `\(locator.description)` matches \(matches.count) nodes that hold state; "
+          + "add nth=",
+        matches.map(\.path).joined(separator: ", ")
+      )
+    case .none:
+      switch locator.resolve(in: projection) {
+      case .node(let found):
+        return (
+          "`\(found.path)` (\(found.type)) holds no state: its view names none",
+          "(no state)"
+        )
+      case .ambiguous(let matches):
+        return (
+          "locator `\(locator.description)` matches \(matches.count) nodes and none holds "
+            + "state",
+          matches.map(\.path).joined(separator: ", ")
+        )
+      case .none:
+        return (
+          "locator `\(locator.description)` matches no node",
+          "(no node; types: \(distinctTypes(projection.nodes))"
+            + "\(layoutsSuffix(projection.nodes)))"
+        )
+      }
+    }
+    let state = node.state ?? [:]
+    guard let actual = state[key] else {
+      return ("`\(node.path)` holds no state `\(key)`", stateText(state))
+    }
+    return actual == value
+      ? nil : ("state `\(key)` of `\(node.path)` is \(actual)", actual)
+  }
+
+  /// `{cursor=2, open=[a, b]}`: the entries of `state` by key.
+  private static func stateText(_ state: [String: String]) -> String {
+    let entries = state.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }
+    return "{\(entries.joined(separator: ", "))}"
   }
 
   // MARK: Expectations
@@ -489,6 +763,38 @@ enum ScenarioPlayer {
         columns: node.frame.columns, rows: node.frame.rows)
       return actual == frame
         ? nil : ("frame of `\(locator.description)` differs", actual.description)
+    case .none:
+      return (
+        "locator `\(locator.description)` matches no node",
+        "(no node; types: \(distinctTypes(projection.nodes))"
+          + "\(layoutsSuffix(projection.nodes)))"
+      )
+    case .ambiguous(let matches):
+      return (
+        "locator `\(locator.description)` matches \(matches.count) nodes; add nth=",
+        matches.map(\.path).joined(separator: ", ")
+      )
+    }
+  }
+
+  /// Why the node `locator` selects is not `shown`, or `nil` when it is: it shows a cell,
+  /// or its clip cuts its frame.
+  private static func shownDifference(
+    _ locator: Locator, _ shown: NodeShown, projection: Projection
+  ) -> (message: String, actual: String)? {
+    switch locator.resolve(in: projection) {
+    case .node(let node):
+      let frame = node.frame.rect
+      let cells = frame.intersection(node.clip.rect)
+      let actual = "frame \(node.frame.text), clip \(node.clip.text)"
+      switch shown {
+      case .visible:
+        return cells?.isEmpty == false
+          ? nil : ("`\(locator.description)` shows no cell", actual)
+      case .clipped:
+        return !frame.isEmpty && cells != frame
+          ? nil : ("the clip of `\(locator.description)` does not cut its frame", actual)
+      }
     case .none:
       return (
         "locator `\(locator.description)` matches no node",
@@ -595,7 +901,7 @@ enum ScenarioPlayer {
 
   /// `; layouts: …` when some node has a layout algorithm, so a `layout=` locator that
   /// matched nothing shows what it could have named.
-  private static func layoutsSuffix(_ nodes: [Projection.Node]) -> String {
+  static func layoutsSuffix(_ nodes: [Projection.Node]) -> String {
     var seen: [String] = []
     for layout in nodes.compactMap(\.layout) where !seen.contains(layout) {
       seen.append(layout)
@@ -604,17 +910,38 @@ enum ScenarioPlayer {
   }
 
   /// One line per node: indentation by depth, identity, type (with the layout algorithm of a
-  /// container that has one), frame, and clip if it differs from the frame.
-  static func treeLines(_ nodes: [Projection.Node]) -> [String] {
-    nodes.map { node in
-      let type = node.layout.map { "\(node.type)(\($0))" } ?? node.type
-      var line =
-        String(repeating: "  ", count: node.depth)
-        + "\(node.path) \(type) frame=\(node.frame.text)"
-      if node.clip != node.frame {
-        line += " clip=\(node.clip.text)"
-      }
-      return line
+  /// container that has one), frame, clip if it differs from the frame, whether it takes or
+  /// holds focus, and the state its view holds for itself.
+  static func treeLines(_ projection: Projection) -> [String] {
+    var lines = projection.inTreeOrder.map(treeLine)
+    if !projection.focus.order.isEmpty || projection.focus.focused != nil {
+      lines.append(
+        "focus order=[\(projection.focus.order.joined(separator: ", "))] "
+          + "focused=\(projection.focus.focused ?? "none")")
     }
+    return lines
+  }
+
+  private static func treeLine(_ node: Projection.Node) -> String {
+    let type = node.layout.map { "\(node.type)(\($0))" } ?? node.type
+    var line =
+      String(repeating: "  ", count: node.depth)
+      + "\(node.path) \(type) frame=\(node.frame.text)"
+    if node.owner != nil, let label = node.label {
+      line += " label=\"\(label)\""
+    }
+    if node.clip != node.frame {
+      line += " clip=\(node.clip.text)"
+    }
+    if node.focusable {
+      line += " focusable"
+    }
+    if node.focused {
+      line += " focused"
+    }
+    if let state = node.state {
+      line += " state=\(stateText(state))"
+    }
+    return line
   }
 }

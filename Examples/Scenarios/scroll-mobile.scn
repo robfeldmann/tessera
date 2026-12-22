@@ -1,0 +1,15 @@
+# The scroll demo at 40x14: the page shows 11 of its 32 rows, and a step's key marks the
+# step done before the page scrolls past it.
+app scroll
+size 40x14
+term colors=true theme=dark
+
+expect text 0 "Key rotation       running · 0 of 4 done"
+expect state id=page content 32
+expect state id=page viewport 11
+shot mobile
+key r
+wheel down 14 38,5
+expect text 0 "Key rotation       running · 1 of 4 done"
+check
+shot mobile-keyed

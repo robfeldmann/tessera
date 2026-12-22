@@ -1,0 +1,21 @@
+# A confirm strip cancelled with the pointer leaves the model as it was: the badge, the
+# deploy's state and the feed are unchanged, a `y` pressed after the cancel finds no strip,
+# and the same question asked again is answered by the strip's own button.
+app deploy-dashboard
+size 80x24
+term colors=true theme=dark
+
+click role=button label="Roll back"
+expect text "⚠ Roll back v2.14.0?"
+shot asking
+click role=button label=Cancel
+expect text 2 "acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
+shot cancelled
+key y
+expect text 2 "acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
+click role=tab label=Activity
+expect text 7 "  ⇑ Canary at 25%  v2.14.0, Ada Lovelace                                 14:20 █"
+click role=tab label="Deploys 48"
+click role=button label=Promote
+click role=button label=Promote nth=1
+expect text 2 "acme › checkout-api › production  eu-west-1      ▐canary at 50%▌  ▐↻ Refresh  r▌"

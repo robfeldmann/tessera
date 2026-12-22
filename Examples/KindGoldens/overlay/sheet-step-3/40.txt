@@ -3,6 +3,5 @@ search
 ┌╌ overlay · Inset sheet ╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
 ╎floats 8 px off the edges             ╎
 ╎foot:                                 ╎
-╎                          ┌╌ button ╌┐╎
-╎                          └╌╌╌╌╌╌╌╌╌╌┘╎
+╎                               ▐Apply▌╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘

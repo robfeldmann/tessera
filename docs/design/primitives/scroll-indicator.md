@@ -62,7 +62,7 @@ For valid overflowing metrics (`C > V`) at `O == 0`, `S == 0`; at `O == M`, `S =
 
 This natural vertical strip is allocated `1x10`, with `C = 40`, `V = 10`, and `O = 15`. The geometry is `L = floor(10 * 10 / 40) = 2` and `S = floor(15 * (10 - 2) / (40 - 10)) = 4`.
 
-```wireframe 1x10
+```wireframe 1x10 id=natural-middle
 │
 │
 │
@@ -88,7 +88,7 @@ These are three independent horizontal `12x1` snapshots stacked for comparison. 
 
 The fixtures use the `standard` preset: a `🬋` thumb on a `─` track. A full block is twice as tall as it is wide, so horizontal strips use a centred one-third bar instead of `█` (owner decisions, 2026-10-10 and 2026-10-11).
 
-```wireframe 12x3
+```wireframe 12x3 id=horizontal-ends
 🬋🬋🬋─────────
 ────🬋🬋🬋─────
 ─────────🬋🬋🬋
@@ -109,7 +109,7 @@ Callouts (12x3, 0-based):
 
 At the catalog `mobile` viewport (`40x16`), a vertical parent reserves trailing `c39` and proposes this `1x16` strip. With `C = 64`, `V = 16`, and `O = 24`, its four-cell thumb starts at `r6`. A horizontal parent instead reserves bottom `r15` and proposes a `40x1` strip; its `C = 120`, `V = 40`, `O = 40` thumb is thirteen cells beginning at `c13`. These are allocation examples, not chrome owned by this primitive.
 
-```wireframe 1x16
+```wireframe 1x16 id=mobile-vertical
 │
 │
 │
@@ -135,7 +135,7 @@ Callouts (1x16, 0-based):
 2. r10-r15  Trailing track -- vertical mobile allocation after the thumb
 ```
 
-```wireframe 40x1
+```wireframe 40x1 id=mobile-horizontal
 ─────────────🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋──────────────
 ```
 
@@ -150,7 +150,7 @@ Callouts (40x1, 0-based):
 
 A one-cell track has no smaller useful renderable geometry. With `T = 1`, `C = 100`, `V = 10`, and `O = 90 = M`, floor rounding still produces `L = 1` and `S = 0`.
 
-```wireframe 1x1
+```wireframe 1x1 id=declared-minimum
 █
 ```
 
@@ -315,7 +315,7 @@ A parent follows this order for each enabled axis:
 3. If the axis has no overflow (`contentExtent <= viewportExtent`), if content is zero, or if the assigned track length is zero, omit the primitive and reserve no cell for it.
 4. If both axes overflow, the parent owns the one-cell intersection and paints no child content there unless its own component design explicitly assigns it a role.
 
-The numbered order above is the `reserved` placement. In `.border` placement the parent instead rides the nearest [Box](box.md)'s ring: it reserves no extra cell, the ring line is the track, and only the thumb paints, on the ring's edge cells at the resolved thumb rows or columns. Box paints those cells after its descendants, because the ring lies outside the parent's region and key G4 lets no view write outside its own (see [Open questions](#open-questions)). This is the deliberate exception to "reserve exactly one trailing column or bottom row"; the thumb math is unchanged, and because the ring owns the track glyph, the preset's track does not apply. The parent still omits the indicator when the axis has no overflow.
+The numbered order above is the `reserved` placement. In `.border` placement the parent instead rides the nearest [Box](box.md)'s ring: it reserves no extra cell, the ring's right edge is the track, and only the thumb paints, on the edge cells at the resolved thumb rows. The track is the edge rows beside the parent's viewport, between the corners; when the parent fills the bordered Box, that is the whole edge between the corners, and otherwise the edge rows beside a header, a footer, a horizontal indicator, or space below the viewport stay ring. Box paints the thumb with its ring: the ring lies outside the parent's region, and key G4 lets no view write outside its own, so no descendant draws over it. The geometry reaches the box through the graph: while the axis overflows, the scroll view lays out a mark of no columns over its viewport's rows in place of its vertical strip, each layout gives the nearest box above that mark the first such mark below it, and the box draws its edge through the mark, which reads the scroll view's port as the frame is drawn. A move that changes only the offset therefore moves the thumb with no new measurement. Only a scroll view whose right side is the right side of the box's content rides the edge; one short of it, beside another view or another scroll view to its right, keeps the `reserved` placement, so the thumb is never drawn beside rows of another view. A box gives its edge to one overflowing scroll view; a second one that overflows under the same box finds the edge taken during the same layout and keeps the `reserved` placement, as one with no ring to ride does. A box sized to its content is measured with each scroll view's column as the layout gives the edge, so it keeps its width when the edge moves to another scroll view. A bare `.border()` between the scroll view and the box is a ring of its own that is not the box's, so the scroll view keeps the `reserved` placement. A scroll view inside another scroll view's content rides no box beyond that scroll view and keeps the `reserved` placement. The horizontal axis keeps the `reserved` placement under `.border`. This is the deliberate exception to "reserve exactly one trailing column or bottom row"; the thumb math is unchanged, and because the ring owns the track glyph, the preset's track does not apply. The parent still omits the indicator when the axis has no overflow.
 
 This primitive does not own idle, loading, error, or empty business states. Those are parent/app content states: a loading or error viewport may still show an indicator when its actual measured content overflows; empty or no-overflow content causes the parent omission above. No click, wheel, key, drag, or hit-test region is installed by the primitive: a click or drag on an indicator falls through to the parent, which returns it `.ignored` (key F2; [ScrollView](../kinds/scroll.md#mouse-table)).
 
@@ -397,7 +397,7 @@ This primitive is the single resolution of the shared ScrollView/List/Table indi
 - Unicode `heavy` preset: horizontal track `─` under its `━` thumb, because a `━` track would break the rule that no thumb shares its track's glyph (owner decision, 2026-10-19, [scroll indicators](../tokens.md#scroll-indicators)). The Nerd Font track stays `━`.
 - ASCII-only: collapse every preset's thumb to `#`; replace every track with `|` (vertical) or `-` (horizontal), except `thumbOnly`, whose track stays blank. The `40x1` mobile allocation below is the exact degraded horizontal fixture for `C = 120`, `V = 40`, `O = 40`.
 
-```wireframe 40x1
+```wireframe 40x1 id=mobile-horizontal-ascii
 -------------#############--------------
 ```
 
@@ -430,7 +430,7 @@ Owner decision, 2026-10-10: a custom presentation surface beyond the curated pre
 
 ## Open questions
 
-- Deferred to plan 032 step 9.4: how a parent's resolved `.border` indicator geometry reaches the Box that paints the thumb. The ring lies outside the parent's region, and key G4 lets no view write outside its own, so Box paints the thumb cells after its descendants, as it paints delegated focus. The graph has no channel yet that carries child metrics up to an ancestor; step 9.4 adds one to the [`ScrollIndicator`](../../spec/phase-4/slice-03-styling-and-decoration.md#scrollindicator) contract without giving the indicator any input.
+- None. How a parent's `.border` geometry reaches the Box that paints the thumb is settled under [Parent contract and absence states](#parent-contract-and-absence-states).
 
 ## Inspiration
 

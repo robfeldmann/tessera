@@ -1,0 +1,13 @@
+# The table kind's `bar` state: rows to pick with the bar variant and a selection bar with a key and a tooltip: cell for cell the wireframes of docs/design/kinds/table.md
+# at 80 and at 40 columns.
+app kinds/table/bar
+size 80x9
+term colors=true theme=probe
+
+key Tab
+expect wireframe docs/design/kinds/table.md bar-80
+check
+
+resize 40x10
+expect wireframe docs/design/kinds/table.md bar-40
+check

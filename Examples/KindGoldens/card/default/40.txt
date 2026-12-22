@@ -1,4 +1,4 @@
-╭─ ▤ Se… ─ ┌╌ button ╌┐  ┌╌ button ╌┐ ─╮
+╭─ ▤ Services ── [↻ Refresh  r]  More ─╮
 │ queue, mailer, cache and 15 more     │
 ╰──────────────────────────────────────╯
 

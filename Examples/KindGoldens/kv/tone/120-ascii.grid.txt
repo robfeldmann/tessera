@@ -1,0 +1,30 @@
+── chars ──
+success  [ok] passing
+warning  [!] 2 flaky
+error    [!!] 1 failing
+info     (i) 3 notes
+pending  [*] queued
+muted    = paused
+neutral  # v1.2
+accent   ! fast
+user     @ rob
+no icon  failing
+no tone  [ok] passing
+build [ok] passing | tests [!!] 1 failing | docs stale
+── style ──
+AAAAAAA
+AAAAAAA
+AAAAA
+AAAA
+AAAAAAA
+AAAAA....AA
+AAAAAAA
+AAAAAA...BB
+AAAA
+AAAAAAA
+AAAAAAA..BBBBB
+AAAAA..............A.AAAAA................A.AAAA
+── legend ──
+.  default
+A  dim
+B  bold

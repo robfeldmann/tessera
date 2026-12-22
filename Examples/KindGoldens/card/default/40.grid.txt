@@ -1,5 +1,5 @@
 ── chars ──
-╭─ ▤ Se… ─ ┌╌ button ╌┐  ┌╌ button ╌┐ ─╮
+╭─ ▤ Services ── [↻ Refresh  r]  More ─╮
 │ queue, mailer, cache and 15 more     │
 ╰──────────────────────────────────────╯
 
@@ -32,7 +32,7 @@
 │ No head: nothing above the body.     │
 ╰──────────────────────────────────────╯
 ── style ──
-AA...BBB.A..BBBBBBBBB.....BBBBBBBBB...AA
+AA...BBBBBBBB.AA..B........AAA........AA
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 

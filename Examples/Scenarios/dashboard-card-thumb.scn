@@ -1,0 +1,24 @@
+# The deploy dashboard at 80x16, where the chosen deploy's card has more rows than its
+# frame. The card draws its scroll thumb on its right border, which is the track, and gives
+# its rows the column a thumb of their own would take. `J` scrolls the card a view less one
+# row down and the thumb follows to the end of the border; `K` brings both back.
+app deploy-dashboard
+size 80x16
+term colors=true theme=dark
+
+expect text 6 "────────────────────────────────────────────  │ Cache cart totals              █"
+expect text 9 "  v2.13.1  Retry paymen  ● reverted  09:15 │  │ pods    3 of 12 at 25%         █"
+expect text 10 "  v2.13.0  Split the ca  ● replaced    Mon │  │ next    50% at 14:32           │"
+check
+shot top
+
+key J
+expect text 6 "────────────────────────────────────────────  │                                │"
+expect text 9 "  v2.13.1  Retry paymen  ● reverted  09:15 │  │   ✔ Migrations         passed  █"
+expect text 12 "  v2.12.8  Add Apple Pa  ● replaced    Fri │  │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌   █"
+check
+shot end
+
+key K
+expect text 6 "────────────────────────────────────────────  │ Cache cart totals              █"
+expect text 10 "  v2.13.0  Split the ca  ● replaced    Mon │  │ next    50% at 14:32           │"

@@ -1,0 +1,25 @@
+# The table's open look: a button in a cell as the table's own chip, and drawn with a button's
+# palette, in colour and, after `c`, without colour.
+app looks/table-button
+size 80x24
+term colors=true theme=probe
+
+expect text 0 "table · A button in a cell"
+expect text "A · as drawn"
+expect text "B · alternative"
+expect text "c mode: colour"
+expect text "▐Deploy▌"
+check
+shot colour
+
+key c
+expect text "c mode: no colour"
+check
+shot no-colour
+
+key c
+expect text "c mode: ASCII"
+check
+shot ascii
+
+key q

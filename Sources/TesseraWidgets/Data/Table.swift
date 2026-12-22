@@ -1,14 +1,45 @@
 import TesseraCore
+import TesseraTerminalBuffer
+import TesseraTerminalCore
+import TesseraTerminalInput
+
+/// How a ``Table`` draws a button in a cell.
+@_spi(Looks) public enum TableButtonLook: KindLook {
+  /// The table's own chip: a faint fill in the variant's colour between squared caps, bare
+  /// when quiet, dim when disabled.
+  case chip
+  /// The same cells drawn with a button's palette: a standard button's surface chip, a
+  /// primary one solid, a danger one tinted only with colour, a disabled one dim.
+  case palette
+}
 
 /// Rows of cells under column headers: rows that can be picked, sorted and acted on
 /// (`table`).
 ///
-/// The table keeps no selection, picks or sort of its own: the program states them
-/// (`selected`, `picked`, `sort`).
-@_spi(Kinds) public struct Table: KindView {
+/// The table never selects, picks, sorts or orders rows itself: the program states the
+/// rows in order and the selection, the picks and the sort (`selected`, `picked`, `sort`),
+/// and hears what a reader asks for in ``onSelect(_:)``, ``onActivate(_:)``,
+/// ``onChange(_:)``, ``onAction(_:)`` and ``onSort(_:)``. A table that is picked from and
+/// not selectable keeps a cursor of its own that the keys move; a sorted header a reader
+/// clicks turns its arrow at once, and holds until the program states another sort.
+///
+/// A table takes the height it is offered, down to its header, a row and its selection bar.
+/// Rows that do not fit scroll under the fixed header, with a scroll mark in the table's
+/// last column beside them. The wheel scrolls them three rows a notch and leaves the
+/// selection where it is; a key or a click on a row scrolls the rows to show the row it
+/// acts on, and the rows scroll to show the selection when the program moves it.
+///
+/// A table that is selectable or picked from takes focus. `↓`, `↑`, `Home` and `End` move
+/// to the next, previous, first and last enabled row, `PgDn` and `PgUp` move a view of rows
+/// further and scroll the rows as far, so the cursor keeps its line, `Enter` activates the
+/// cursor row, `Space` picks or unpicks it, and the keys of a button in the cursor row, or
+/// of a button in the selection bar while rows are picked, press that button. A view is the
+/// rows of the table in view and on screen, and a button cell's key is bound while its
+/// column shows at the table's width.
+@_spi(Kinds) public struct Table: InteractiveKind, SizeAwareView {
   package static var role: String { "table" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -49,8 +80,79 @@ import TesseraCore
   /// The muted text after the count in the selection bar.
   public var hint: Spans?
 
+  /// What the table keeps for itself between events: its cursor, the row picked last, the
+  /// sort a reader asked for and how far its rows are scrolled. The graph holds it for the
+  /// node and writes it before anything reads the table.
+  package var viewState = TableState()
+
+  /// Where the graph last laid the table out: its size and the part of it on screen.
+  package var laidOut: LaidOutGeometry?
+
+  private var handlers = TableHandlers()
+
+  package var takesFocus: Bool {
+    isSelectable || isMulti
+  }
+
+  package var keyBindings: [KeyDeclaration] {
+    TableKeys(
+      table: self, state: viewState, geometry: laidOut,
+      reads: TableReads(
+        activation: handlers.activation != nil, change: handlers.change != nil,
+        action: handlers.action != nil, selection: handlers.selection != nil)
+    ).declarations
+  }
+
+  package var pointerEvents: PointerInterest {
+    [.presses, .wheel]
+  }
+
+  /// The choice of the first row that can be chosen, sent as focus arrives while the
+  /// program reads the selection of a selectable table and no row is selected, so the
+  /// focused table shows where it stands; the first Down sends the same. A table that is
+  /// only picked from keeps a cursor of its own on a row, and sends nothing.
+  package var focusEvent: DescribedEvent? {
+    guard isSelectable, handlers.selection != nil, viewState.cursor == nil,
+      let first = start(of: .next, from: nil)
+    else {
+      return nil
+    }
+    return TableEvent.select(first).described
+  }
+
+  package var stateDescription: [String: DescriptionValue] {
+    var description: [String: DescriptionValue] = [:]
+    if let cursor = viewState.cursor {
+      description["cursor"] = .string(cursor)
+    }
+    if let sort = viewState.sort {
+      description["sort"] = .string("\(sort.column) \(sort.direction)")
+    }
+    // The offset the rows show at in the last layout, which can differ from the one kept
+    // when the layout scrolled them to the cursor: a view writes no state after layout.
+    let drawing = TableDrawing(self, state: viewState, isFocused: true)
+    let window = window(viewState)
+    description["scroll"] = .integer(window?.first ?? viewState.scroll.offset)
+    if let window {
+      description["content"] = .integer(rows.count)
+      description["viewport"] = .integer(window.count)
+      // The line of the table's frame its first visible row is drawn on: under the header.
+      description["viewportLine"] = .integer(drawing.headLines)
+    }
+    if let cursor = viewState.cursor,
+      let index = rows.firstIndex(where: { $0.id == cursor })
+    {
+      description["selectedRow"] = .integer(index)
+    }
+    description["wheeled"] = .bool(viewState.wheeled)
+    return description
+  }
+
   public var body: some View {
-    FallbackBox(Self.role) {}
+    EnvironmentReader { environment in
+      TableLeaf(
+        drawing: TableDrawing(self, state: viewState, isFocused: environment.isFocused))
+    }
   }
 
   /// A table of `rows`, top to bottom, under `columns`, left to right. The header row
@@ -58,6 +160,83 @@ import TesseraCore
   public init(columns: [TableColumn], rows: [TableRow]) {
     self.columns = columns
     self.rows = rows
+  }
+
+  /// The part of each of `lines`, given the targets of the rows in `hits`.
+  ///
+  /// A press selects the row only where no other target of the row takes it, so a row names
+  /// the free cell nearest the middle, or none when buttons cover the row. `hits` is read
+  /// once, whatever the number of rows.
+  static func rowParts(
+    lines: [TableRowLine], hits: some Sequence<TableHit>, width: Int
+  ) -> [DescribedPart] {
+    var othersByRow: [Int: [TableHit]] = [:]
+    for hit in hits {
+      if case .row = hit.target {
+        continue
+      }
+      othersByRow[hit.row, default: []].append(hit)
+    }
+    let middle = width / 2
+    return lines.map { line in
+      let others = othersByRow[line.row] ?? []
+      let free = (0..<width).filter { column in
+        !others.contains { $0.columns.contains(column) }
+      }
+      let press: DescribedPart.Press =
+        free.min { abs($0 - middle) < abs($1 - middle) }.map {
+          .cell(TerminalPosition(column: $0, row: line.row))
+        } ?? .nowhere
+      return DescribedPart(
+        role: "tableRow", label: line.id,
+        rect: Rect(column: 0, row: line.row, columns: width, rows: 1),
+        props: ["id": .string(line.id), "disabled": .bool(line.isDisabled)],
+        press: press)
+    }
+  }
+
+  /// This table calling `action` with the id of the row a reader selects, by a click or a
+  /// move, when it is not the row already selected.
+  public func onSelect(_ action: @escaping (_ id: String) -> Void) -> Self {
+    var copy = self
+    copy.handlers.selection = action
+    return copy
+  }
+
+  /// This table calling `action` with the id of the row a reader activates, by `Enter` or
+  /// the pointer: the second press of a double press, or, on a selectable table that is
+  /// not ``multi(_:)``, the release of a single press under ``RowActivation/firstPress``
+  /// (`rowActivates(on:)`). A row that is not selected is selected first, so
+  /// ``onSelect(_:)`` hears it before `action` does.
+  public func onActivate(_ action: @escaping (_ id: String) -> Void) -> Self {
+    var copy = self
+    copy.handlers.activation = action
+    return copy
+  }
+
+  /// This table calling `action` with the ids of the rows that should now be picked, in row
+  /// order, when a reader picks or unpicks one, picks a range, or clears the picks.
+  public func onChange(_ action: @escaping (_ picked: [String]) -> Void) -> Self {
+    var copy = self
+    copy.handlers.change = action
+    return copy
+  }
+
+  /// This table calling `action` with the act of a button a reader presses and the ids of
+  /// the rows it is for: the row of a button cell, or the picked rows of a bar button.
+  public func onAction(_ action: @escaping (_ act: Act, _ rows: [String]) -> Void) -> Self
+  {
+    var copy = self
+    copy.handlers.action = action
+    return copy
+  }
+
+  /// This table calling `action` with the sort a reader asks for by clicking a sortable
+  /// header: the other direction when the column is sorted, else ascending.
+  public func onSort(_ action: @escaping (_ sort: TableSort) -> Void) -> Self {
+    var copy = self
+    copy.handlers.sorting = action
+    return copy
   }
 
   /// This table whose rows take clicks when `selectable` is true.
@@ -104,4 +283,240 @@ import TesseraCore
   public func hint(_ hint: some SpansConvertible) -> Self {
     setting(\.hint, hint.spans)
   }
+
+  package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
+  {
+    var environment = EnvironmentValues()
+    environment.charset = charset
+    let frame = TableDrawing(self, state: viewState, isFocused: true)
+      .frame(width: size.columns, height: size.rows, in: environment)
+    var parts: [DescribedPart] = []
+    for head in frame.heads {
+      guard case .head(let id) = head.target,
+        let column = columns.first(where: { $0.id == id })
+      else {
+        continue
+      }
+      parts.append(
+        DescribedPart(
+          role: "headerCell", label: column.head?.labelText ?? id,
+          rect: Rect(
+            column: head.columns.lowerBound, row: head.row, columns: head.columns.count,
+            rows: 1),
+          props: ["id": .string(id), "sortable": .bool(column.sortable)]))
+    }
+    parts += Self.rowParts(lines: frame.rowLines, hits: frame.hits, width: size.columns)
+    return parts
+  }
+
+  package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    let state = viewState
+    var environment = EnvironmentValues()
+    environment.charset = pointer.charset
+    let drawing = TableDrawing(self, state: state, isFocused: true)
+    switch pointer.kind {
+    case .press(.left), .release(.left), .release(nil):
+      break
+    case .scroll(let direction):
+      guard
+        drawing.window(
+          width: pointer.size.columns, height: pointer.size.rows, in: environment
+        ).overflows
+      else {
+        return nil
+      }
+      switch direction {
+      case .down: return TableEvent.scroll(ListScroll.wheelRows).described
+      case .up: return TableEvent.scroll(-ListScroll.wheelRows).described
+      default: return nil
+      }
+    default:
+      return nil
+    }
+    let frame = drawing.frame(
+      width: pointer.size.columns, height: pointer.size.rows, in: environment)
+    // The target at a cell: a button, a head or the bar before the row it lies on.
+    func target(at position: TerminalPosition) -> TableTarget? {
+      let hits = frame.hits.filter {
+        $0.row == position.row && $0.columns.contains(position.column)
+      }
+      let specific = hits.first { hit in
+        if case .row = hit.target {
+          return false
+        }
+        return true
+      }
+      return (specific ?? hits.first)?.target
+    }
+    guard let hit = target(at: pointer.position) else {
+      return nil
+    }
+    if case .release = pointer.kind {
+      return TableEvent.released(on: hit, pointer: pointer, table: self, state: state)?
+        .described
+    }
+    return TableEvent.pressed(hit, pointer: pointer, table: self, state: state)?.described
+  }
+
+  /// Activating a row acts for the app; choosing, picking, sorting and the buttons do
+  /// not, as a ``Button`` does not.
+  package func activates(by event: DescribedEvent) -> Bool {
+    if case .activate? = TableEvent(event) {
+      return true
+    }
+    return false
+  }
+
+  package func reconcile(_ state: inout TableState, isFocused: Bool) {
+    state = settled(state)
+  }
+
+  /// The rows in view in `state` at the last layout; `nil` before the first.
+  private func window(_ state: TableState) -> RowWindow? {
+    laidOut.map { geometry in
+      var environment = EnvironmentValues()
+      environment.charset = geometry.charset
+      return TableDrawing(self, state: state, isFocused: true)
+        .window(width: geometry.size.columns, height: geometry.size.rows, in: environment)
+    }
+  }
+
+  /// `state` reconciled with this table and, once it is laid out, holding the offset its
+  /// rows show at, the cursor shown.
+  private func settled(_ state: TableState) -> TableState {
+    var state = state.reconciled(with: self)
+    if state.cursor != state.shown {
+      state.wheeled = false
+    }
+    if let window = window(state) {
+      state.scroll = ListScroll(offset: window.first)
+      state.shown = state.cursor
+    }
+    return state
+  }
+
+  package func receive(_ event: DescribedEvent, state: inout TableState)
+    -> EventDisposition
+  {
+    guard let event = TableEvent(event) else {
+      return .ignored
+    }
+    let settled = settled(state)
+    let window = window(settled)
+    if case .scroll(let rows) = event {
+      guard let window, window.overflows else {
+        return .ignored
+      }
+      let scroll = settled.scroll.scrolled(
+        by: rows, count: self.rows.count, visible: window.count)
+      // A turn that moves no row is left to the scroll view that holds the table.
+      guard scroll != settled.scroll else {
+        return .ignored
+      }
+      state = settled
+      state.scroll = scroll
+      // Only a turn that leaves the cursor out of view keeps a resize from showing it.
+      let first = state.scroll.offset
+      state.wheeled =
+        TableDrawing(self, state: state, isFocused: true).cursorIndex.map {
+          !(first..<(first + window.count)).contains($0)
+        } ?? false
+      return .handled
+    }
+    let outcome = settled.applying(event, to: self)
+    guard outcome.isHandled else {
+      return .ignored
+    }
+    var next = outcome.state
+    if let window, window.overflows {
+      next.scroll = scrolled(
+        settled.scroll, by: event, from: settled.cursor, to: next.cursor, in: window)
+      next.shown = next.cursor
+    }
+    // A key that moves nothing, and shows no cursor the wheel scrolled out of view, is
+    // left to the views around the table: a scroll view scrolls, the program hears it.
+    if event == .stay, next.scroll == settled.scroll {
+      return .ignored
+    }
+    if event.row != nil || event == .stay {
+      next.wheeled = false
+    }
+    state = next
+    for report in outcome.reports {
+      switch report {
+      case .action(let act, let rows): handlers.action?(act, rows)
+      case .activate(let id): handlers.activation?(id)
+      case .change(let ids): handlers.change?(ids)
+      case .select(let id): handlers.selection?(id)
+      case .sort(let sort): handlers.sorting?(sort)
+      }
+    }
+    return .handled
+  }
+}
+
+extension Table {
+  /// The cursor's row, the width of the table, while it is in view at the last layout; the
+  /// whole table before the first layout, while no row has the cursor, or while the wheel
+  /// moved it out of view.
+  package var revealRect: Rect? {
+    guard let geometry = laidOut, let cursor = viewState.cursor,
+      let index = rows.firstIndex(where: { $0.id == cursor })
+    else {
+      return nil
+    }
+    let drawing = TableDrawing(self, state: viewState, isFocused: true)
+    var environment = EnvironmentValues()
+    environment.charset = geometry.charset
+    let window = drawing.window(
+      width: geometry.size.columns, height: geometry.size.rows, in: environment)
+    guard (window.first..<window.first + window.count).contains(index) else {
+      return nil
+    }
+    return Rect(
+      column: 0, row: drawing.headLines + index - window.first, columns: Int.max, rows: 1)
+  }
+}
+
+extension Table {
+  /// `scroll` after `event` moves the cursor from `previous` to `cursor`, with `window` in
+  /// view: a page scrolled as many rows as it moves the cursor when the cursor was in view,
+  /// then moved the least distance that shows the row the event acts on, or the cursor for
+  /// a key that moves nothing.
+  fileprivate func scrolled(
+    _ scroll: ListScroll, by event: TableEvent, from previous: String?,
+    to cursor: String?,
+    in window: RowWindow
+  ) -> ListScroll {
+    var scroll = scroll
+    func index(_ id: String?) -> Int? {
+      id.flatMap { id in rows.firstIndex { $0.id == id } }
+    }
+    if case .page(_, let rows) = event, let place = index(previous),
+      (window.first..<(window.first + window.count)).contains(place)
+    {
+      scroll = scroll.scrolled(by: rows, count: self.rows.count, visible: window.count)
+    }
+    if let row = index(event.row ?? (event == .stay ? cursor : nil)) {
+      scroll = scroll.revealing(row, count: rows.count, visible: window.count)
+    }
+    return scroll
+  }
+}
+
+/// Which of a table's events the program reads: a key whose event nobody reads does
+/// nothing, so the table does not declare it.
+struct TableReads {
+  var activation: Bool
+  var change: Bool
+  var action: Bool
+  var selection: Bool
+}
+
+private struct TableHandlers {
+  var activation: ((String) -> Void)?
+  var action: ((Act, [String]) -> Void)?
+  var change: (([String]) -> Void)?
+  var selection: ((String) -> Void)?
+  var sorting: ((TableSort) -> Void)?
 }

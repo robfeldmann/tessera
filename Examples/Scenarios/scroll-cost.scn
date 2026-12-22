@@ -1,0 +1,31 @@
+# One notch of the wheel over the scroll demo with 1,000 audit lines at 80x24, on the page and
+# on the audit trail inside it. A notch is one layout of 1,034 bodies, 17 measures, and 4,249
+# placements: a scroll view whose offset alone changed places its content again and measures
+# none of it, so the measures are the scroll view and the views above it. The notch that
+# changes which buttons are in sight, one leaving or one entering, changes how the key legend
+# reads: a button out of sight is listed and one in sight is not. The legend's text stays the
+# same, because those entries drop out of the row together, and the page is placed a second
+# time, at twice the placements, while the second pass measures only the legend and the views
+# above it. The notches are measured at
+#
+#   page to 3, buttons change    1,035 bodies  100 measures  8,498 placements  26 renders  1,313 bytes
+#   page to 4                    1,034 bodies   17 measures  4,249 placements  27 renders  1,219 bytes
+#   trail to 1                   1,034 bodies   29 measures  4,249 placements  27 renders     68 bytes
+#
+# and each measures bound below is a quarter above the measure.
+app scroll/1000-rows
+size 80x24
+term colors=true theme=dark
+
+wheel down 2 38,5
+wheel down 1 38,5
+expect state id=page scroll 3
+expect node label=Notify clipped
+expect cost bodies<=1300 bytes<=1650 measures<=125 placements<=10650 renders<=33
+wheel down 1 38,5
+expect state id=page scroll 4
+expect cost bodies<=1300 bytes<=1530 measures<=22 placements<=5350 renders<=34
+wheel down 1 id=trail
+expect state id=trail scroll 1
+expect cost bodies<=1300 bytes<=90 measures<=37 placements<=5350 renders<=34
+check

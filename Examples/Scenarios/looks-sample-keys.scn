@@ -1,0 +1,22 @@
+# `looks` at 40x12 on a page whose samples are trees: `j` and Down scroll the page past the
+# first sample's tree to the second, since a sample is inert and takes no key.
+app looks/tree-folders
+size 40x12
+term colors=256 theme=dark
+
+expect text 6 "A · as drawn"
+key j
+key j
+key j
+key j
+key j
+key j
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+expect text "B · alternative"
+expect focused none
+check

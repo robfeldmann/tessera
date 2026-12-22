@@ -9,18 +9,18 @@ pods       9 running
 region     eu-west-1
 branch main · ahead 2 · dirty yes
 
-stats/default
-Services        │  Failure rate       │  Response time   │  Deploys this week
-24              │  ⚠ 0.42%            │  182 ms          │  7
-2 lagging       │  last quarter hour  │                  │  1 reverted
-Open alerts     │  Queue
-✘ 3             │  ✔ 0
-1 paging        │
-
-stats/preview
-Services        │  Error rate      │  p95 latency     │  Deploys today
-24              │  ⚠ 0.42%         │  182 ms          │  7
-2 degraded      │  last 15 min     │                  │  1 rolled back
+kv/tone
+success  ✔ passing
+warning  ⚠ 2 flaky
+error    ✘ 1 failing
+info     ℹ 3 notes
+pending  ◷ queued
+muted    ⏸ paused
+neutral  ⌗ v1.2
+accent   ϟ fast
+user     ◯ rob
+no icon  failing
+no tone  ✔ passing
 ────────────────────────────────────────────────────────────────────────────────
 [ ] page  ↑↓ jk state  Home top  q quit
 ── style ──
@@ -34,18 +34,18 @@ BBBB
 BBBBBB
 BBBBBB......B.BBBBB...B.BBBBB
 
-AAAAAAAAAAAAA
-BBBBBBBB........B..BBBBBBBBBBBB.......B..BBBBBBBBBBBBB...B..BBBBBBBBBBBBBBBBB
-AA..............B..AAAAAAA............B..AAAAAA..........B..A
-BBBBBBBBB.......B..BBBBBBBBBBBBBBBBB..B..................B..BBBBBBBBBB
-BBBBBBBBBBB.....B..BBBBB
-AAA.............B..AAA
-BBBBBBBB........B
-
-AAAAAAAAAAAAA
-BBBBBBBB........B..BBBBBBBBBB......B..BBBBBBBBBBB.....B..BBBBBBBBBBBBB
-AA..............B..AAAAAAA.........B..AAAAAA..........B..A
-BBBBBBBBBB......B..BBBBBBBBBBB.....B..................B..BBBBBBBBBBBBB
+AAAAAAA
+BBBBBBB
+BBBBBBB
+BBBBB
+BBBB
+BBBBBBB
+BBBBB....BB
+BBBBBBB
+BBBBBB...AA
+BBBB
+BBBBBBB
+BBBBBBB..AA
 
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ── legend ──

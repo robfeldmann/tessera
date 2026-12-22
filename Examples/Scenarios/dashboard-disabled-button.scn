@@ -1,0 +1,28 @@
+# A disabled button on the deploy dashboard in a dark true-colour terminal draws no fill: its
+# caps give way to brackets, and the brackets and the label are one dim ink, at the width of
+# the enabled button, so nothing stands out as a stray bar. On the Pods tab the bar on a node, not a pod, leaves the card's
+# Restart disabled; on the Deploys tab the bar on a deploy that is not the canary leaves
+# Promote disabled in the card's top edge. Neither press does anything.
+app deploy-dashboard
+size 80x24
+term colors=true theme=dark
+
+key ]
+key ArrowLeft
+expect state role=tree cursor "node-a1"
+expect text "╭─ node-a1"
+expect text "Move to a pod to read it."
+expect text "│ [↻ Restart  ⇧ s]"
+key S
+expect text "Move to a pod to read it."
+check
+shot restart-disabled
+
+key [
+key ArrowDown
+expect state role=table cursor "v2.13.2"
+expect text "[⇑ Promote  p]"
+key p
+expect state role=table cursor "v2.13.2"
+check
+shot promote-disabled

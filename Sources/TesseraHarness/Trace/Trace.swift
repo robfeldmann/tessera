@@ -51,18 +51,43 @@ package struct StepCost: Codable, Equatable, Sendable {
 /// window has no scenario statement, but a live session receives it, so it is recorded as
 /// `focusGained` or `focusLost` and replays like the others. A described event, which a
 /// scenario's `event` statement sends to one node, is recorded as `event` with the node that
-/// received it; it is not input, so `replay` refuses it by name. An event neither the grammar
-/// nor replay can deliver (a mouse event, a terminal reply) is
-/// recorded as `other`, so the trace stays complete and `replay` can refuse it by name.
+/// received it; it is not input, so `replay` refuses it by name. A mouse event is recorded
+/// as `mouse` with its kind, button or wheel direction, cell, modifiers, and the time it
+/// arrived on the host's input clock, which is what the graph counts double clicks by, so
+/// it replays as it happened. An event neither the grammar nor replay can deliver (a terminal
+/// reply, a mouse event with a modifier that has no name) is
+/// recorded as `other`, so the trace stays complete and `replay` can refuse it by name. A
+/// scenario's `focus` statement moves focus to one node without input, so it is recorded as
+/// `focus` with the node that took it, and `replay` refuses it by name too.
 package struct TraceEvent: Codable, Equatable, Sendable {
-  /// `key`, `paste`, `resize`, `focusGained`, `focusLost`, `event`, or `other`.
+  /// `key`, `paste`, `resize`, `focusGained`, `focusLost`, `mouse`, `event`, `focus`, or
+  /// `other`.
   package var type: String
 
   /// For a key, its name as a `key` statement spells it.
   package var key: String?
 
-  /// For a key that was not a plain press, `repeat` or `release`.
+  /// For a key that was not a plain press, `repeat` or `release`; for a mouse event,
+  /// `press`, `release`, `drag`, `move`, or `scroll`.
   package var kind: String?
+
+  /// For a mouse press, drag, or release, the button, `left`, `middle`, or `right`; a
+  /// release that reports no button leaves it out.
+  package var button: String?
+
+  /// For a mouse scroll, the direction of the wheel, `up`, `down`, `left`, or `right`.
+  package var direction: String?
+
+  /// For a mouse event, the cell as `COLUMN,ROW`.
+  package var position: String?
+
+  /// For a mouse event with modifiers held, their names joined with `+`, as `Ctrl+Shift`.
+  package var modifiers: String?
+
+  /// For an event that arrived with a time, the time in whole nanoseconds on the host's
+  /// input clock, which the graph counts double clicks by; absent when the host gave none,
+  /// and every press then counts as a single click.
+  package var at: Int?
 
   /// For a paste, the pasted text.
   package var text: String?
@@ -73,7 +98,7 @@ package struct TraceEvent: Codable, Equatable, Sendable {
   /// For `other`, what the event was.
   package var detail: String?
 
-  /// For an `event`, the identity path of the node that received it.
+  /// For an `event` or a `focus`, the identity path of the node that received it.
   package var node: String?
 
   /// For an `event`, its name.
@@ -107,23 +132,71 @@ package struct TraceEvent: Codable, Equatable, Sendable {
       return .focusGained
     case "focusLost":
       return .focusLost
+    case "mouse":
+      return mouseEvent.map(InputEvent.mouse)
     default:
       return nil
     }
   }
 
+  /// The mouse event a `mouse` record spells, or `nil` when a field is missing or unknown.
+  private var mouseEvent: MouseEvent? {
+    guard let position = position.flatMap(PointerName.cell) else {
+      return nil
+    }
+    let held: Modifiers
+    if let modifiers {
+      guard let parsed = PointerName.parseModifiers(modifiers) else {
+        return nil
+      }
+      held = parsed
+    } else {
+      held = []
+    }
+    let pressed = button.flatMap { PointerName.buttons[$0] }
+    let eventKind: MouseEventKind
+    switch (kind, pressed) {
+    case ("press", let pressed?): eventKind = .press(pressed)
+    case ("drag", let pressed?): eventKind = .drag(pressed)
+    case ("release", _): eventKind = .release(pressed)
+    case ("move", _): eventKind = .move
+    case ("scroll", _):
+      guard let wheel = direction.flatMap({ PointerName.directions[$0] }) else {
+        return nil
+      }
+      eventKind = .scroll(wheel)
+    default: return nil
+    }
+    return MouseEvent(kind: eventKind, position: position, modifiers: held)
+  }
+
+  /// ` @ 1500ms` for an event that has a time, and nothing for one that has none.
+  private var timeSuffix: String {
+    at.map { " @ \(PointerName.text(nanoseconds: $0))" } ?? ""
+  }
+
   /// The event as a statement reads, for a failure that names the step.
   package var summary: String {
     switch type {
-    case "key": "key \(key ?? "?")\(kind.map { " (\($0))" } ?? "")"
-    case "paste": "paste \(text.map { "\"\($0)\"" } ?? "")"
-    case "resize": "resize \(size ?? "?")"
-    case "focusGained": "focus gained"
-    case "focusLost": "focus lost"
+    case "key": "key \(key ?? "?")\(kind.map { " (\($0))" } ?? "")\(timeSuffix)"
+    case "paste": "paste \(text.map { "\"\($0)\"" } ?? "")\(timeSuffix)"
+    case "resize": "resize \(size ?? "?")\(timeSuffix)"
+    case "focusGained": "focus gained\(timeSuffix)"
+    case "focusLost": "focus lost\(timeSuffix)"
+    case "mouse":
+      "mouse \([kind, button ?? direction].compactMap(\.self).joined(separator: " ")) "
+        + "\(position ?? "?")\(modifiers.map { " held \($0)" } ?? "")\(timeSuffix)"
     case "event":
       "event \(name ?? "?") on \(node ?? "?")\(value.map { " \($0)" } ?? "") (not replayable)"
+    case "focus": "focus on \(node ?? "?") (not replayable)"
     default: "\(detail ?? "other") (not replayable)"
     }
+  }
+
+  /// The record of focus moved to the node at `node` by a `focus` statement.
+  package init(focus node: NodeIdentity) {
+    type = "focus"
+    self.node = node.description
   }
 
   /// The record of described event `event` delivered to the node at `node`.
@@ -134,8 +207,12 @@ package struct TraceEvent: Codable, Equatable, Sendable {
     value = event.value.map(DescriptionText.text)
   }
 
-  package init(_ event: InputEvent) {
+  /// The record of `event`, which arrived at `time` on the host's input clock when the host
+  /// keeps one. Every event keeps its time, so a queue that mixes keys and mouse events
+  /// replays with each event at the time it had.
+  package init(_ event: InputEvent, at time: Duration? = nil) {
     type = "other"
+    at = time.map(PointerName.nanoseconds)
     switch event {
     case .key(let key):
       if let name = KeyName.name(of: key) {
@@ -159,8 +236,33 @@ package struct TraceEvent: Codable, Equatable, Sendable {
       type = "focusGained"
     case .focusLost:
       type = "focusLost"
-    case .mouse:
-      detail = "mouse"
+    case .mouse(let mouse):
+      let held = PointerName.modifiers(mouse.modifiers)
+      if mouse.modifiers.isEmpty
+        || held.flatMap(PointerName.parseModifiers) == mouse.modifiers
+      {
+        type = "mouse"
+        modifiers = held
+        position = "\(mouse.position.column),\(mouse.position.row)"
+        switch mouse.kind {
+        case .drag(let pressed):
+          kind = "drag"
+          button = PointerName.name(of: pressed)
+        case .move:
+          kind = "move"
+        case .press(let pressed):
+          kind = "press"
+          button = PointerName.name(of: pressed)
+        case .release(let released):
+          kind = "release"
+          button = released.map(PointerName.name)
+        case .scroll(let wheel):
+          kind = "scroll"
+          direction = PointerName.name(of: wheel)
+        }
+      } else {
+        detail = "mouse with a modifier that has no name"
+      }
     case .colorReport, .colorSchemeChanged, .kittyGraphicsResponse,
       .kittyKeyboardEnhancementFlags, .primaryDeviceAttributes, .privateModeStatus:
       detail = "terminalReply"
@@ -177,6 +279,63 @@ package struct TraceEvent: Codable, Equatable, Sendable {
 /// read from `reasons`: the library's invalidation reasons for the pass, which are value-free
 /// and bounded. The record carries a `version` and is not part of the 1.0 promise.
 package struct TraceRecord: Codable, Equatable, Sendable {
+  /// What the graph did with one input event it routed to its views: who was offered it, and
+  /// who took it.
+  package struct Dispatch: Codable, Equatable, Sendable {
+    /// The input event, as ``TraceEvent/summary`` says it.
+    package var event: String
+
+    /// `handled`, or `ignored` when the event went on to the application.
+    package var disposition: String
+
+    /// The identity path of the view that took the event; absent when none did and when the
+    /// graph itself moved focus.
+    package var handledBy: String?
+
+    /// Where in the routing the event was taken: for a key `inputCapture`, `focused`,
+    /// `ancestor`, `declared`, or `program` (a key the program declares); for a paste
+    /// `inputCapture`, `focused`, or `ancestor`; for a mouse event `hit`, `ancestor`,
+    /// `captured`, `outside`, or `near` (a button the press landed one row beside);
+    /// `focusMove` for Tab or Shift-Tab, or a press, that the graph
+    /// took by moving focus; absent when it was ignored.
+    package var stage: String?
+
+    /// The described event the view received, as `name` or `name value`; absent when no view
+    /// took the event.
+    package var described: String?
+
+    /// The identity paths of every view offered the event, in the order offered.
+    package var path: [String]
+  }
+
+  /// One change of focus the step made.
+  package struct FocusMove: Codable, Equatable, Sendable {
+    /// The identity path of the view that held focus; absent when none did.
+    package var from: String?
+
+    /// The identity path of the view that holds focus now; absent when none does.
+    package var to: String?
+
+    /// `click`, `default`, `programmatic`, `removed`, or `tab`.
+    package var cause: String
+  }
+
+  /// One change of the state a view holds for itself, as the projection's node `state`
+  /// writes it.
+  package struct StateChange: Codable, Equatable, Sendable {
+    /// The identity path of the node whose view holds the state.
+    package var node: String
+
+    /// The name of the state, such as `cursor`.
+    package var key: String
+
+    /// The value before the step; absent when the view named no such state.
+    package var from: String?
+
+    /// The value after the step; absent when the view names no such state now.
+    package var to: String?
+  }
+
   /// The nodes a step changed, by identity path.
   package struct NodeChanges: Codable, Equatable, Sendable {
     /// Nodes that did not exist before the step.
@@ -191,8 +350,10 @@ package struct TraceRecord: Codable, Equatable, Sendable {
 
   /// The schema version the record carries. A version 1 record has no ``queued``, so a
   /// version 1 reader would take a step's first event for all of its events; it refuses
-  /// this version instead.
-  package static let currentVersion = 2
+  /// this version instead. A version 2 record has no ``dispatch`` and no ``focus``. A
+  /// version 3 record keeps a mouse event as `other`, with no cell, button, or time, so it
+  /// cannot be replayed. A version 4 record has no ``state``.
+  package static let currentVersion = 5
 
   /// The schema versions a trace file is read in: a version 1 trace reads as one in which
   /// no step delivered queued events.
@@ -211,6 +372,21 @@ package struct TraceRecord: Codable, Equatable, Sendable {
   /// it, in order, before drawing its one frame; `nil` when there were none, so the line of
   /// a step that delivered one event leaves the key out.
   package var queued: [TraceEvent]?
+
+  /// What the graph did with each key, paste, or mouse event of the step, in the order
+  /// they were delivered: ``event`` first, then ``queued``. Absent when the step routed
+  /// none, so the line of a resize or a described event leaves the key out.
+  package var dispatch: [Dispatch]?
+
+  /// The focus changes the step made, oldest first, including focus given by default and
+  /// focus moving on because the update removed, hid, disabled, or made inert the focused
+  /// view; absent when there were none.
+  package var focus: [FocusMove]?
+
+  /// The changes of the state views hold for themselves that the step made, in tree order
+  /// and by key, for the nodes that existed before and after it; absent when there were
+  /// none. A node the step added or removed is in ``nodes`` and not here.
+  package var state: [StateChange]?
   // swiftlint:enable discouraged_optional_collection
 
   /// Whether the step drew a frame; a step that leaves the graph clean draws none.
@@ -245,6 +421,65 @@ package struct TraceRecord: Codable, Equatable, Sendable {
     self.nodes = nodes
     self.rows = rows
     self.cost = cost
+  }
+}
+
+extension TraceRecord.Dispatch {
+  /// The dispatch of `input` that `record` describes.
+  init(_ record: DispatchRecord) {
+    event = TraceEvent(record.event).summary
+    disposition =
+      switch record.disposition {
+      case .handled: "handled"
+      case .ignored: "ignored"
+      }
+    handledBy = record.handler?.description
+    stage = record.stage?.name
+    described = record.describedEvent.map { event in
+      event.value.map { "\(event.name) \(DescriptionText.text($0))" } ?? event.name
+    }
+    path = record.path.map(\.description)
+  }
+}
+
+extension TraceRecord.FocusMove {
+  init(_ change: FocusChange) {
+    from = change.from?.description
+    to = change.to?.description
+    cause =
+      switch change.cause {
+      case .click: "click"
+      case .defaultFocus: "default"
+      case .programmatic: "programmatic"
+      case .removed: "removed"
+      case .tab: "tab"
+      }
+  }
+}
+
+extension TraceRecord.StateChange {
+  /// The state changes between two node lists, for the nodes that are in both.
+  static func changes(from before: [NodeDiagnostics], to after: [NodeDiagnostics])
+    -> [Self]
+  {
+    let old = Dictionary(
+      before.map { ($0.identity.description, $0.viewState) }
+    ) { first, _ in first }
+    var changes: [Self] = []
+    for node in after {
+      let path = node.identity.description
+      guard let previous = old[path], previous != node.viewState else {
+        continue
+      }
+      for key in Set(previous.keys).union(node.viewState.keys).sorted() {
+        let from = previous[key].map(DescriptionText.text)
+        let to = node.viewState[key].map(DescriptionText.text)
+        if from != to {
+          changes.append(Self(node: path, key: key, from: from, to: to))
+        }
+      }
+    }
+    return changes
   }
 }
 
@@ -291,7 +526,10 @@ extension TraceRecord {
     bytes: Int,
     nodes: TraceRecord.NodeChanges,
     rowsBefore: [String],
-    rowsAfter: [String]
+    rowsAfter: [String],
+    dispatch: [Dispatch] = [],
+    focus: [FocusMove] = [],
+    state: [StateChange] = []
   ) {
     let count = max(rowsBefore.count, rowsAfter.count)
     // A row that does not exist reads as an empty one, so the rows a first frame leaves blank
@@ -311,5 +549,26 @@ extension TraceRecord {
         bodies: statistics.bodyEvaluations, bytes: bytes,
         measures: statistics.measurements,
         placements: statistics.placements, renders: statistics.renderedNodes))
+    self.dispatch = dispatch.isEmpty ? nil : dispatch
+    self.focus = focus.isEmpty ? nil : focus
+    self.state = state.isEmpty ? nil : state
+  }
+}
+
+extension DispatchStage {
+  /// The name the trace and the projection write for the stage.
+  var name: String {
+    switch self {
+    case .ancestor: "ancestor"
+    case .captured: "captured"
+    case .declared: "declared"
+    case .focused: "focused"
+    case .focusMove: "focusMove"
+    case .hit: "hit"
+    case .inputCapture: "inputCapture"
+    case .near: "near"
+    case .outside: "outside"
+    case .program: "program"
+    }
   }
 }

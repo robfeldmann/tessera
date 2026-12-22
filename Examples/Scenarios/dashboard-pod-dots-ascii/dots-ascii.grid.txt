@@ -1,0 +1,64 @@
+── chars ──
+ Service  Deploy  View  Help
+--------------------------------------------------------------------------------
+acme > checkout-api > production  eu-west-1       [canary running]  [Refresh  r]
+
+ Deploys 48  Pods 12  Activity  Config
+------------=========-----------------------------------------------------------
+
+  -     eu-west-1a                            +- checkout-7d9f-8mzp -----------+
+  | -     node-a1                             | image     v2.14.0              |
+  | |   [x] checkout-7d9f-2kq4                | status    [x] ready            |
+> | |   [x] checkout-7d9f-8mzp                | node      node-a1              |
+  | |   [x] checkout-6c1e-r5tw                | zone      eu-west-1a           |
+  | +     node-a2                             | age       26m                  |
+  -     eu-west-1b                            | restarts  0                    |
+  | -     node-b1                             | cpu       310m of 1            |
+  | |   [x] checkout-7d9f-q2lx                | memory    612 MiB of 1 GiB     |
+  | |   [x] checkout-6c1e-h8vd                |                                |
+  | +     node-b2                             | [Restart  shift-s]             |
+  +     eu-west-1c                            +--------------------------------+
+
+
+
+--------------------------------------------------------------------------------
+ up/down  move   left  out   [/]  view   F10  menus   q  quit
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+CCCCCCCCCCCCCCCCCCCCCCDDDDDDDDDD..CCCCCCCCC.......EEEEEEEEEEEEEEEE..FFFFFFFFGGGF
+
+.CCCCCCCCCC..DDDDCCC..CCCCCCCC..CCCCCC
+BBBBBBBBBBBBEEEEEEEEEBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+..C.....AAAAAAAAAA............................BB.DDDDDDDDDDDDDDDDDD.BBBBBBBBBBBB
+..B.C.....AAAAAAA.............................B.CCCCC.....AAAAAAA..............B
+..B.B...HHH.AAAAAAAAAAAAAAAAAA................B.CCCCCC....HHHHAAAAA............B
+EIJIJIIIKKKILLLLLLLLLLLLLLLLLLIIIIIIIIIIIIII..B.CCCC......AAAAAAA..............B
+..B.B...HHH.AAAAAAAAAAAAAAAAAA................B.CCCC......AAAAAAAAAA...........B
+..B.C.....AAAAAAA.............................B.CCC.......AAA..................B
+..C.....AAAAAAAAAA............................B.CCCCCCCC..A....................B
+..B.C.....AAAAAAA.............................B.CCC.......AAAAAAAAA............B
+..B.B...HHH.AAAAAAAAAAAAAAAAAA................B.CCCCCC....AAAAAAAAAAAAAAAA.....B
+..B.B...HHH.AAAAAAAAAAAAAAAAAA................B................................B
+..B.C.....AAAAAAA.............................B.FFFFFFFFGGGGGGGGGF.............B
+..C.....AAAAAAAAAA............................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+FFFFFFFFFCCCCC..FFFFFFCCCC..FFFFFCCCCC..FFFFFCCCCCC..FFFCCCCC
+── legend ──
+.  default
+A  fg=primary
+B  fg=border
+C  fg=secondary
+D  fg=primary bold
+E  fg=accent
+F  fg=primary bg=surface
+G  fg=secondary bg=surface
+H  fg=success
+I  bg=selection.fill
+J  fg=border bg=selection.fill
+K  fg=success bg=selection.fill
+L  fg=primary bg=selection.fill

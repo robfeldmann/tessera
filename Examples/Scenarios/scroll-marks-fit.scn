@@ -1,0 +1,23 @@
+# The scroll demo with an audit trail of five lines, which fit the trail's five rows: it
+# draws no mark and keeps its last column, at 80x24 and at 40x14. The page and the action
+# bar still overflow and draw theirs.
+app scroll/5-rows
+size 80x24
+term colors=true theme=dark
+
+wheel down 11 38,5
+expect state id=page scroll 11
+expect state id=trail content 5
+expect state id=trail viewport 5
+expect text 12 "Audit trail 5 lines                                                            █"
+expect text 13 "09:00  #1  window announced                                                    █"
+expect text 21 "━━━━━━━━━━━━────────────────────────                                           █"
+shot fits-80
+
+resize 40x14
+wheel down 10 38,5
+expect state id=page scroll 21
+expect text 3 "09:00  #1  window announced            │"
+expect text 11 "━━━━━━━━━━━━────────────────────────   █"
+shot fits-40
+check

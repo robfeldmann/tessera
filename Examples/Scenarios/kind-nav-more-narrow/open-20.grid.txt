@@ -1,0 +1,22 @@
+── chars ──
+ ◉ Overvie More 2 ˄
+    ╭──────────────╮
+    │▌ Usage   new │
+    │  Issues    3 │
+    ╰──────────────╯
+── style ──
+ABAAAAAAAAAAAAAACAAA
+....DDDDDDDDDDDDDDDD
+....DEFFFFFFFFFGGGFD
+....D............H.D
+....DDDDDDDDDDDDDDDD
+── legend ──
+.  default
+A  fg=primary bg=surface
+B  fg=accent bg=surface
+C  fg=secondary bg=surface
+D  fg=border
+E  fg=accent bg=selection.fill
+F  bg=selection.fill
+G  fg=secondary bg=selection.fill
+H  fg=secondary

@@ -1,0 +1,4 @@
+[< Undo | > Redo]
+[Keep | Discard | Commit | | Saving]
+[^ Deploy | v]
+[ [/]  o  ... ]

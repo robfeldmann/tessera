@@ -1,0 +1,21 @@
+── chars ──
+  [F] session-log  logs/session~  2.1k #
+> git: fix-login  origin/fix-login  ↑2 #
+  [D] catalog  no remote               #
+  release-log  tags/v2~   cmd   enter  |
+
+  No results for “zzz”
+── style ──
+..AAA.........AAA..BBBBBBBBBBBBB..BBBB.A
+ACCCCCCCCCCDDDCCCCEEEEEEEEEEEEEEEECCEECA
+..BBB.BBBBBBB..BBBBBBBBB...............A
+..........AAA..BBBBBBBB................B
+
+..BBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  reverse
+D  bold reverse
+E  dim reverse

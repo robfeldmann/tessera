@@ -15,12 +15,17 @@ import TesseraTerminalCore
 ///   takes its share of it, by its `grow` against its siblings'. When the children do not
 ///   fit, those whose `shrink` is not 0 and whose `basis` is not `content` give up room
 ///   in proportion to their `shrink` times their size, none below a row's child's least
-///   width and a column's child's size alone; the others keep theirs, and the
-///   cells rounding leaves go to the largest fractions. A column's children keep at least
-///   their content's height, as the reference's column items are as tall as their
-///   content; only a child whose `basis` makes it taller gives rows back. The stack takes
-///   at most the length it is offered, and what still does not fit is cut at each child's
-///   edge.
+///   width and a column's child's size alone; the others keep theirs, and the cells
+///   rounding leaves go to the largest fractions. A child cut below the size it takes
+///   alone that draws less than the share it is given, as a group does that drops its last
+///   children to fit, keeps what it draws and leaves no hole: the next child starts after
+///   it and its gap, and the cells it frees go to the children that still give up room,
+///   by the same rule. A row's child of more than one line, which may be a text that
+///   wraps, keeps its share, as the reference's flex item keeps its box around the lines
+///   it wraps. A column's children keep at least their content's height, as the
+///   reference's column items are as tall as their content; only a child whose `basis`
+///   makes it taller gives rows back. The stack takes at most the length it is offered,
+///   and what still does not fit is cut at each child's edge.
 /// - A child that shows nothing when offered nothing, or the stack's length when its
 ///   `frame` bound is a fraction, and does not grow, such as an empty `Row {}`,
 ///   justified or not, takes no room and no gap.
@@ -532,14 +537,53 @@ private struct _LineLayout: Equatable, Layout {
     if let room, used <= max(room - gaps, 0) {
       grow(&allocations, in: subviews.indices, by: room - gaps - used, children.flexes)
     } else if let offered, used > max(offered - gaps, 0) {
-      shrink(
-        &allocations,
-        to: max(offered - gaps, 0),
-        factors: subviews.indices.map {
-          shown[$0] && children.flexes[$0].shrinks ? children.flexes[$0].shrink : 0
-        },
-        minimums: minimums()
-      )
+      // A child cut below its ideal may draw less than its share (a group that drops its
+      // last children to fit). It then keeps what it draws, so it leaves no hole before its
+      // sibling, and the others share the cells it frees as they share the missing room;
+      // those that draw less in turn keep what they draw, until every child draws its
+      // share. A child whose `basis` gives it more than it draws keeps its box, and so does
+      // a row's child of more than one line, which may be a text that wraps, as the
+      // reference's flex item keeps its box around the lines it wraps.
+      func keepsItsBox(at size: TerminalSize) -> Bool {
+        axis == .horizontal && crossOf(size) > 1
+      }
+      var factors = subviews.indices.map {
+        shown[$0] && children.flexes[$0].shrinks ? children.flexes[$0].shrink : 0
+      }
+      var starts = allocations
+      let minimums = minimums()
+      while true {
+        allocations = starts
+        shrink(
+          &allocations,
+          to: max(offered - gaps, 0),
+          factors: factors,
+          minimums: minimums
+        )
+        var settled = true
+        for index in subviews.indices
+        where factors[index] > 0 && allocations[index] < children.ideals[index] {
+          let size = subviews[index].sizeThatFits(
+            sized(
+              main: offer(
+                allocations[index],
+                ideal: children.ideals[index],
+                fraction: children.fractions[index],
+                offered: offered
+              ),
+              cross: cross
+            ))
+          let drawn = mainOf(size)
+          if drawn < allocations[index], !keepsItsBox(at: size) {
+            starts[index] = drawn
+            factors[index] = 0
+            settled = false
+          }
+        }
+        if settled {
+          break
+        }
+      }
     }
     let total = allocations.reduce(0, +) + gaps
     let grows = subviews.indices.contains { shown[$0] && children.flexes[$0].grow > 0 }
@@ -685,7 +729,8 @@ private struct _LineLayout: Equatable, Layout {
   /// Cuts the children of `allocations` whose entry in `factors` is not 0 to fit
   /// `available`, as the reference's flex shrink does: each gives up the missing room in
   /// proportion to its factor times its own size, and none below its entry in `minimums`.
-  /// A child that would pass its minimum keeps it, and the others share what that leaves.
+  /// A child that would pass its minimum keeps it, and the others share what that leaves;
+  /// when the sizes the others keep leave room to spare, they keep their own.
   /// The cells that rounding leaves go to the largest fractions, the first on a tie, so the
   /// allocations fit `available` where the minimums allow.
   private func shrink(
@@ -698,6 +743,7 @@ private struct _LineLayout: Equatable, Layout {
     let floors = starts.indices.map { min(minimums[$0], starts[$0]) }
     var fixed = starts.indices.map { factors[$0] > 0 ? nil : Double(starts[$0]) }
     var targets = starts.map(Double.init)
+    var roomToSpare = false
     while true {
       let loose = starts.indices.filter { fixed[$0] == nil }
       let kept = starts.indices.reduce(0.0) { $0 + (fixed[$1] ?? 0) }
@@ -706,6 +752,14 @@ private struct _LineLayout: Equatable, Layout {
         break
       }
       let free = Double(available) - kept - loose.reduce(0.0) { $0 + Double(starts[$1]) }
+      // Room to spare: the children keep their own sizes, and no cell is handed out.
+      guard free < 0 else {
+        for index in loose {
+          targets[index] = Double(starts[index])
+        }
+        roomToSpare = true
+        break
+      }
       for index in loose {
         targets[index] =
           Double(starts[index]) + free * factors[index] * Double(starts[index]) / weight
@@ -720,7 +774,7 @@ private struct _LineLayout: Equatable, Layout {
     }
     let sizes = starts.indices.map { fixed[$0] ?? targets[$0] }
     var whole = sizes.map { Int($0.rounded(.down)) }
-    var left = max(available - whole.reduce(0, +), 0)
+    var left = roomToSpare ? 0 : max(available - whole.reduce(0, +), 0)
     let loose = starts.indices.filter { fixed[$0] == nil }
     let fractions = sizes.indices.map { sizes[$0] - Double(whole[$0]) }
     for index in loose.sorted(by: { (fractions[$0], $1) > (fractions[$1], $0) }) {

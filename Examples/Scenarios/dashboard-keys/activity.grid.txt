@@ -1,0 +1,68 @@
+── chars ──
+ Service  Deploy  View  Help
+────────────────────────────────────────────────────────────────────────────────
+acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻ Refresh  r▌
+
+ Deploys 48  Pods 12  Activity  Config
+─────────────────────━━━━━━━━━━─────────────────────────────────────────────────
+
+▌ ▶ Deploy started  v2.14.0, Ada Lovelace                           14:02   ⏎  █
+  ℹ Grace Hopper went on call  until Fri 09:00                           12:00 │
+  ✔ Deploy finished  v2.13.2, Grace Hopper                               11:52 │
+  ▶ Deploy started  v2.13.2, Grace Hopper                                11:40 │
+  ↺ Rolled back  v2.13.1, error rate 2.1%                                09:31 │
+  ⚠ Error rate over SLO  2.1% against 0.50%                              09:24 │
+  ▶ Deploy started  v2.13.1, Ada Lovelace                                09:15 │
+  ℹ Config changed  canary steps 25, 50, 100                             08:50 │
+  ✔ Deploy finished  v2.13.0, Katherine J.                                 Mon │
+  ▶ Deploy started  v2.12.9, Grace Hopper                                  Mon │
+  ✔ Smoke tests passed  v2.12.9, Grace Hopper                              Mon │
+  ✔ Contract tests passed  v2.12.9, Grace Hopper                           Mon │
+  ✔ Deploy finished  v2.12.9, Grace Hopper                                 Mon │
+  ℹ Config changed  soak 30 min per step                                   Mon │
+
+────────────────────────────────────────────────────────────────────────────────
+ ↑↓  move   ⇞/⇟  page   ⏎  open   [/]  view   F10  menus   q  quit
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC..BBBBBBBBB........DEEEEEEEEEEED..FGHHHHHHHHIIIF
+
+.BBBBBBBBBB..BBBBBBB..CCCCCCCC..BBBBBB
+AAAAAAAAAAAAAAAAAAAAAJJJJJJJJJJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+JKLKKKKKKKKKKKKKKKKKMMMMMMMMMMMMMMMMMMMMMKKKKKKKKKKKKKKKKKKKKKKKKKKKMMMMMKKHHHKJ
+..N............................BBBBBBBBBBBBBBB...........................BBBBB.A
+..O..................BBBBBBBBBBBBBBBBBBBBB...............................BBBBB.A
+..J.................BBBBBBBBBBBBBBBBBBBBB................................BBBBB.A
+..D..............BBBBBBBBBBBBBBBBBBBBBBBB................................BBBBB.A
+..P......................BBBBBBBBBBBBBBBBBB..............................BBBBB.A
+..J.................BBBBBBBBBBBBBBBBBBBBB................................BBBBB.A
+..N.................BBBBBBBBBBBBBBBBBBBBBBBB.............................BBBBB.A
+..O..................BBBBBBBBBBBBBBBBBBBBB.................................BBB.A
+..J.................BBBBBBBBBBBBBBBBBBBBB..................................BBB.A
+..O.....................BBBBBBBBBBBBBBBBBBBBB..............................BBB.A
+..O........................BBBBBBBBBBBBBBBBBBBBB...........................BBB.A
+..O..................BBBBBBBBBBBBBBBBBBBBB.................................BBB.A
+..N.................BBBBBBBBBBBBBBBBBBBB...................................BBB.A
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+HHHHBBBBB..HHHHHBBBBB..HHHBBBBB..HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  bold
+D  fg=#ff8080
+E  fg=#1e1e1e bg=#ff8080 bold
+F  fg=#2d2d2d
+G  fg=indexed(14) bg=#2d2d2d
+H  bg=#2d2d2d
+I  fg=#8b8b8b bg=#2d2d2d
+J  fg=indexed(14)
+K  bg=#194242
+L  fg=indexed(14) bg=#194242
+M  fg=#8b8b8b bg=#194242
+N  fg=#9d9dff
+O  fg=indexed(10)
+P  fg=indexed(11)

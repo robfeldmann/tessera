@@ -28,12 +28,24 @@ class PackageBoundaryTests(unittest.TestCase):
         return self.package(
             {
                 "TesseraCore": [
+                    "TesseraTerminalANSI",
                     "TesseraTerminalBuffer",
                     "TesseraTerminalCore",
                     "TesseraTerminalInput",
                 ],
-                "TesseraLayout": ["TesseraCore"],
-                "TesseraWidgets": ["TesseraCore", "TesseraLayout"],
+                "TesseraLayout": [
+                    "TesseraCore",
+                    "TesseraTerminalBuffer",
+                    "TesseraTerminalCore",
+                ],
+                "TesseraWidgets": [
+                    "TesseraCore",
+                    "TesseraLayout",
+                    "TesseraTerminalANSI",
+                    "TesseraTerminalBuffer",
+                    "TesseraTerminalCore",
+                    "TesseraTerminalInput",
+                ],
                 "TesseraRuntime": ["TesseraCore", "TesseraTerminalInput"],
                 "Tessera": [
                     "TesseraCore",
@@ -77,6 +89,33 @@ class PackageBoundaryTests(unittest.TestCase):
 
     def test_accepts_the_intended_acyclic_view_graph(self) -> None:
         self.assertEqual(checker.check_package_boundaries(self.valid_package()), [])
+
+    def test_a_listed_layering_breach_passes_and_an_unlisted_edge_fails(self) -> None:
+        package = self.valid_package()
+        targets = package["targets"]
+        assert isinstance(targets, list)
+        by_name = {target["name"]: target for target in targets}
+        by_name["TesseraLayout"]["target_dependencies"].append("TesseraTerminalInput")
+
+        self.assertEqual(
+            checker.check_package_boundaries(package),
+            ["TesseraLayout -> TesseraTerminalInput"],
+        )
+
+    def test_a_listed_breach_the_manifest_no_longer_has_fails(self) -> None:
+        package = self.valid_package()
+        targets = package["targets"]
+        assert isinstance(targets, list)
+        by_name = {target["name"]: target for target in targets}
+        by_name["TesseraCore"]["target_dependencies"].remove("TesseraTerminalANSI")
+
+        self.assertEqual(
+            checker.check_package_boundaries(package),
+            [
+                "TesseraCore -> TesseraTerminalANSI is in KNOWN_LAYERING_BREACHES "
+                "but not in the manifest"
+            ],
+        )
 
     def test_reports_each_forbidden_direct_edge_in_order(self) -> None:
         package = self.valid_package()
@@ -312,6 +351,8 @@ class PackageBoundaryTests(unittest.TestCase):
             stderr.getvalue(),
             "Forbidden package dependency edges:\n"
             "TesseraCore -> TesseraTerminalIO\n"
+            "TesseraCore -> TesseraTerminalANSI is in KNOWN_LAYERING_BREACHES "
+            "but not in the manifest\n"
             "Missing required view-layer target: TesseraLayout\n"
             "Missing required view-layer target: TesseraWidgets\n"
             "Missing required view-layer target: TesseraRuntime\n"

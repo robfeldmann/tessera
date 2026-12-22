@@ -42,6 +42,21 @@ local swiftFormat = new Step {
     fix = "scripts/swift-format.sh format --configuration .swift-format --in-place {{files}}"
 }
 
+local requireSwiftFormat = "command -v swiftformat >/dev/null || { echo \"Missing SwiftFormat. Run 'mise install' first.\" >&2; exit 1; }"
+
+// nicklockwood's SwiftFormat, a second tool beside swift-format, sorts the declarations
+// between `// swiftformat:sort:begin` and `:end` and does nothing else. Naming its
+// configuration with `--config` makes it read no `.swiftformat` in this folder, below it,
+// or above it, and `.swiftformat` enables the `sortDeclarations` rule alone.
+local swiftformat = "swiftformat --config .swiftformat --cache ignore --quiet"
+
+local sortDeclarations = new Step {
+    glob = swiftFiles
+    depends = "swift-format"
+    check = "\(requireSwiftFormat) && \(swiftformat) --lint {{files}}"
+    fix = "\(requireSwiftFormat) && \(swiftformat) {{files}}"
+}
+
 local requirePrettier = "test -x node_modules/.bin/prettier || { echo \"Missing local markup tools. Run 'npm ci' first.\" >&2; exit 1; }"
 
 // Prettier formats what `.prettierignore` leaves it: YAML and JSON, plus the few script
@@ -92,11 +107,12 @@ local iwe = new Step {
 
 // Every text file: codespell skips binaries itself, and `.codespellrc` carries the
 // ignored words and the wireframe pattern. package-lock.json holds integrity hashes, and
-// the catalogue goldens are cut by machine, mid-word. `.codespellrc` skips them too, for
-// a run that walks the tree; a file named on the command line is checked whatever it says.
+// the catalogue goldens and the scenario goldens are cut by machine, mid-word. `.codespellrc`
+// skips them too, for a run that walks the tree; a file named on the command line is checked
+// whatever it says.
 local codespell = new Step {
     glob = List("**/*")
-    exclude = List("package-lock.json", "Examples/KindGoldens/**")
+    exclude = List("package-lock.json", "Examples/KindGoldens/**", "*/Scenarios/*/*.txt")
     check = "codespell --config .codespellrc {{files}}"
     fix = "codespell --config .codespellrc --write-changes {{files}}"
 }
@@ -112,11 +128,20 @@ local docc = new Step {
     check = "env -u SDKROOT mise run docs:lint"
 }
 
+// Every target declares the package modules its sources import (`scripts/check-target-imports.py`).
+// One run for the whole package whatever files matched, as for iwe; it reads the manifests
+// through SwiftPM, so it drops SDKROOT as the docc step does.
+local targetImports = new Step {
+    glob = swiftFiles
+    check = "env -u SDKROOT python3 scripts/check-target-imports.py"
+}
+
 // `hk fix` runs a step that has no `fix` as a check, so the fix hook leaves DocC out:
 // formatting never builds the documentation.
 local formatSteps = new Mapping<String, Step | Group> {
     ["swiftlint"] = swiftlint
     ["swift-format"] = swiftFormat
+    ["sort-declarations"] = sortDeclarations
     ["prettier"] = prettier
     ["rumdl"] = rumdl
     ["iwe"] = iwe
@@ -126,6 +151,7 @@ local formatSteps = new Mapping<String, Step | Group> {
 local repositorySteps = new Mapping<String, Step | Group> {
     ...formatSteps
     ["docc"] = docc
+    ["target-imports"] = targetImports
 }
 
 hooks {

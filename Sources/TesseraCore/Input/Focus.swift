@@ -1,0 +1,374 @@
+import TesseraTerminalInput
+
+/// Which way focus moves through the focus order.
+package enum FocusDirection: Equatable, Sendable {
+  /// To the focusable view before the focused one, from the first to the last.
+  case backward
+  /// To the focusable view after the focused one, from the last to the first.
+  case forward
+}
+
+/// One change of the graph's focus: the view that held it, the view that holds it now, and
+/// why it moved.
+package struct FocusChange: Equatable, Sendable {
+  /// Why focus moved.
+  package enum Cause: Equatable, Sendable {
+    /// A click on a focusable view.
+    case click
+    /// No view had focus and a view that takes focus is on screen, as at launch, so the
+    /// graph gave focus to the view that has it by default: the first view in the focus
+    /// order that prefers default focus, or else the first view in the focus order. A view
+    /// held by a scroll view the user moved last is passed over, so a view the user scrolls
+    /// into sight takes focus only from Tab or a click.
+    case defaultFocus
+    /// A call to ``ViewGraph/focus(_:)`` or ``ViewGraph/advanceFocus(_:)``.
+    case programmatic
+    /// The focused view stopped taking focus: it was removed, hidden, disabled, made inert,
+    /// or given no room. Focus went to the view that has it by default, as for
+    /// ``defaultFocus``, or to none when no such view is on screen. A focused view scrolled
+    /// out of sight keeps focus.
+    case removed
+    /// Tab or Shift-Tab.
+    case tab
+  }
+
+  /// The view that held focus, or `nil` when none did.
+  package var from: NodeIdentity?
+
+  /// The view that holds focus now, or `nil` when none does.
+  package var to: NodeIdentity?
+
+  /// Why focus moved.
+  package var cause: Cause
+
+  /// A change from `from` to `to` because of `cause`.
+  package init(from: NodeIdentity?, to: NodeIdentity?, cause: Cause) {
+    self.from = from
+    self.to = to
+    self.cause = cause
+  }
+}
+
+/// The step of routing at which a view takes an event, or would.
+package enum DispatchStage: Equatable, Sendable {
+  /// For a key, an ancestor of the focused view; for a pointer event, a view that holds
+  /// the first view under the pointer that was offered it.
+  case ancestor
+  /// The view that took the press a drag or a release follows.
+  case captured
+  /// A view off the focus chain that declares the key: a visible view, or a button a scroll
+  /// view alone has scrolled out of sight, which comes after every visible view and takes
+  /// no key a scroll view that holds it declares.
+  case declared
+  /// The focused view.
+  case focused
+  /// The graph itself, which moved focus for Tab or Shift-Tab, or for a press on a
+  /// focusable view that no view took.
+  case focusMove
+  /// The innermost view under the pointer that asks for the event.
+  case hit
+  /// For a key or a paste, the visible view that captures input, which takes every one.
+  case inputCapture
+  /// A view on the row directly below or above a primary press on blank cells that no view
+  /// took, which takes presses on the rows beside it: see
+  /// ``DescribedView/takesNearPresses(in:)``.
+  case near
+  /// A view that asks for presses outside it, offered a press elsewhere before the views
+  /// under the pointer.
+  case outside
+  /// A key a view declares as the program's, which no view of the kinds took: a key the
+  /// program declares with `keyBinding`, or a scroll view's key, which comes after all the
+  /// others. Offered after the focused view, the views that hold it, and every visible view
+  /// that declares the key.
+  case program
+}
+
+/// What ``ViewGraph/dispatch(_:)`` did with one input event.
+package struct DispatchRecord: Equatable, Sendable {
+  /// The event dispatched.
+  package var event: InputEvent
+
+  /// What the graph answered: ``EventDisposition/ignored`` sends the event on to the
+  /// application.
+  package var disposition: EventDisposition
+
+  /// The view that took the event; `nil` when the event was ignored or the graph moved
+  /// focus.
+  package var handler: NodeIdentity?
+
+  /// The step at which the event was taken; `nil` when it was ignored.
+  package var stage: DispatchStage?
+
+  /// The described event the handler received; `nil` when no view took the event.
+  package var describedEvent: DescribedEvent?
+
+  /// Every view offered the event, in the order offered, the handler last.
+  package var path: [NodeIdentity]
+
+  /// For a pointer event, the node under the pointer and every node that holds it,
+  /// innermost first; empty for any other event or when the pointer is on no node.
+  package var hitPath: [NodeIdentity]
+
+  /// A record of `event` and what became of it.
+  package init(
+    event: InputEvent,
+    disposition: EventDisposition,
+    handler: NodeIdentity? = nil,
+    stage: DispatchStage? = nil,
+    describedEvent: DescribedEvent? = nil,
+    path: [NodeIdentity] = [],
+    hitPath: [NodeIdentity] = []
+  ) {
+    self.event = event
+    self.disposition = disposition
+    self.handler = handler
+    self.stage = stage
+    self.describedEvent = describedEvent
+    self.path = path
+    self.hitPath = hitPath
+  }
+}
+
+/// A key a visible view, or a button a scroll view alone has scrolled out of sight,
+/// declares, with where routing would offer it to that view.
+package struct DeclaredKey: Equatable, Sendable {
+  /// The view that declares the key.
+  package var node: NodeIdentity
+
+  /// The declaration.
+  package var declaration: KeyDeclaration
+
+  /// Where the view stands in routing: ``DispatchStage/inputCapture`` for a view that
+  /// captures input, ``DispatchStage/focused``, ``DispatchStage/ancestor`` for a view on
+  /// the focus chain, ``DispatchStage/program`` for a key the program declares, and
+  /// otherwise ``DispatchStage/declared``.
+  package var stage: DispatchStage
+
+  /// Whether routing offers the key to the declaring view only while it is focused or
+  /// holds the focused view, which is so for a view that takes focus.
+  package var requiresFocus: Bool
+
+  /// The key `declaration` of the view `node`, offered at `stage`.
+  package init(
+    node: NodeIdentity, declaration: KeyDeclaration, stage: DispatchStage,
+    requiresFocus: Bool
+  ) {
+    self.node = node
+    self.declaration = declaration
+    self.stage = stage
+    self.requiresFocus = requiresFocus
+  }
+}
+
+/// A view that holds the program's own keys or a library fallback's, which routing offers
+/// after every other view has passed on them.
+///
+/// The keys are not ``DescribedView/declaredKeys``: those are offered to a view by where it
+/// stands in focus, and a program's key never beats a key a kind or a button declares, so
+/// routing visits these views in a step of their own, ``DispatchStage/program``. Such a view
+/// is no described view: it holds no kind, so it is no node of the described tree and no
+/// link of the focus chain. A view that only declares keys is structural, and layout,
+/// drawing and the described tree look through it; a view that is also a layout view, as a
+/// scroll view is, is not looked through.
+package protocol _ProgramKeyView: View {
+  /// The keys the program declares on this view, each with the event it sends to
+  /// ``receive(_:)``.
+  var programKeys: [KeyDeclaration] { get }
+
+  /// Whether the keys are offered only while the focused view is this view or below it, and
+  /// not whenever the view is visible.
+  var isFocusScoped: Bool { get }
+
+  /// Whether a focus-scoped view's keys are also offered while the graph has no focused
+  /// view. `false` unless the view says otherwise; a view that is not focus-scoped is
+  /// offered whatever has focus.
+  var offeredWithoutFocus: Bool { get }
+
+  /// Whether the keys are the library's fallback rather than the program's.
+  ///
+  /// Routing offers a fallback's keys after every key the program declares. While no view
+  /// has focus, it offers them only for the first such view that declares a key, in the
+  /// order the walk finishes the views, innermost first, and for the views that hold it,
+  /// so a key never passes between sibling views. `false` unless the view says otherwise.
+  var keysAreFallback: Bool { get }
+
+  /// Takes the event a key of ``programKeys`` sends.
+  func receive(_ event: DescribedEvent) -> EventDisposition
+}
+
+extension _ProgramKeyView {
+  package var offeredWithoutFocus: Bool { false }
+
+  package var keysAreFallback: Bool { false }
+}
+
+extension DeclaredKey {
+  /// The keys the key legend lists for `declared`, in the order it lists them.
+  ///
+  /// While a view captures input, only its keys are listed, as routing offers nothing else.
+  /// Otherwise only the keys of the focused view, of the views that hold it, and of the views
+  /// that routing offers a key whatever has focus are listed, as routing offers them: the
+  /// focused view first, then the views that hold it innermost first, then the rest in
+  /// document order, the buttons a scroll view alone has scrolled out of sight after every
+  /// visible view, without a key a scroll view that holds them declares. A key a visible
+  /// view draws on screen, and that routing offers the key to, is left out unless the
+  /// focused view or a view that holds it declares the same key, which routing reaches
+  /// first and which the drawn one does not do. A key two declarations share is listed
+  /// once, at its first. The keys a program declares come after all of these, in the order
+  /// routing offers them. A key that is not listed, because another entry stands for it, is
+  /// left out, and still holds its key against a declaration of the same key further out,
+  /// which routing never reaches.
+  package static func legendKeys(from declared: [Self]) -> [Self] {
+    let captured = declared.filter { $0.stage == .inputCapture }
+    guard captured.isEmpty else {
+      var seen: [KeyPattern] = []
+      return captured.filter { key in
+        guard !seen.contains(key.declaration.key) else {
+          return false
+        }
+        seen.append(key.declaration.key)
+        return key.declaration.isListed
+      }
+    }
+    let routedFirst = declared.filter { $0.stage != .declared && $0.stage != .program }
+      .map(\.declaration.key)
+    let drawn = declared.filter {
+      $0.declaration.isDrawn && !$0.requiresFocus
+        && !routedFirst.contains($0.declaration.key)
+    }.map(\.declaration.key)
+    let focused = declared.filter { $0.stage == .focused }
+    var held: [[Self]] = []
+    for key in declared where key.stage == .ancestor {
+      if held.last?.first?.node == key.node {
+        held[held.count - 1].append(key)
+      } else {
+        held.append([key])
+      }
+    }
+    let others = declared.filter { $0.stage == .declared && !$0.requiresFocus }
+    let program = declared.filter { $0.stage == .program }
+
+    var seen: [KeyPattern] = []
+    var listed: [Self] = []
+    for key in focused + held.reversed().flatMap(\.self) + others + program {
+      guard !drawn.contains(key.declaration.key), !seen.contains(key.declaration.key)
+      else {
+        continue
+      }
+      seen.append(key.declaration.key)
+      if key.declaration.isListed {
+        listed.append(key)
+      }
+    }
+    return listed
+  }
+}
+
+/// A view routing offers a key to, or the graph's own answer to it.
+package struct KeyOffer: Equatable, Sendable {
+  /// The view offered the key; `nil` for ``DispatchStage/focusMove``, which the graph
+  /// answers itself.
+  package var node: NodeIdentity?
+
+  /// Where in routing the key is offered.
+  package var stage: DispatchStage
+
+  package init(node: NodeIdentity?, stage: DispatchStage) {
+    self.node = node
+    self.stage = stage
+  }
+}
+
+package enum _DeclaredKeysKey: EnvironmentKey {
+  package static var defaultValue: [DeclaredKey] { [] }
+}
+
+extension EnvironmentValues {
+  /// The keys the visible views declare, and the buttons a scroll view alone has scrolled
+  /// out of sight after them, as ``ViewGraph/keyDeclarations()`` lists them, for a
+  /// ``DeclaredKeysReader``.
+  ///
+  /// The graph sets it for the content of a reader only, from the layout and focus it
+  /// last settled; it reads `[]` anywhere else.
+  package var declaredKeys: [DeclaredKey] {
+    get { self[_DeclaredKeysKey.self] }
+    set { self[_DeclaredKeysKey.self] = newValue }
+  }
+}
+
+/// A view whose content is built from what it reads of the keys the visible views declare.
+package protocol _DeclaredKeysReading: View {
+  /// What the view reads of `keys`: the graph builds its content again when this changes.
+  func _reading(of keys: [DeclaredKey]) -> any Equatable
+}
+
+/// Builds its content from what it reads of the keys the visible views declare, and builds
+/// it again when that changes.
+///
+/// Which keys are declared depends on what the layout places and on where focus is, which a
+/// body cannot know while it is evaluated. The graph therefore settles the reader after
+/// layout and after an update: when `reading` gives a value that differs from the one the
+/// content was built from, it evaluates the reader's content again, and nothing else, and
+/// lays out again, at most three passes in all. A reader that reads only part of a key, or
+/// only the entries a key makes, is built again for no other change: the declared event of
+/// a key, say, changes whenever a list moves, and a legend that does not show it costs
+/// nothing. The content takes no part in the keys: a reader's own views are visible views
+/// like any other, and may declare keys themselves.
+package struct DeclaredKeysReader<Reading: Equatable, Content: View>: View,
+  _DeclaredKeysReading, _StructuralView
+{
+  package typealias Body = Never
+
+  private let reading: ([DeclaredKey]) -> Reading
+  private let content: (Reading) -> Content
+
+  /// A reader whose content is `content` applied to `reading` of the declared keys.
+  package init(
+    reading: @escaping ([DeclaredKey]) -> Reading,
+    @ViewBuilder content: @escaping (Reading) -> Content
+  ) {
+    self.reading = reading
+    self.content = content
+  }
+
+  package func _reading(of keys: [DeclaredKey]) -> any Equatable {
+    reading(keys)
+  }
+
+  package func _visitChildren(
+    in environment: EnvironmentValues,
+    environmentOverrides: [EnvironmentOverride],
+    _ visit: (_ViewChild) -> Void
+  ) {
+    var inner = environment
+    inner.declaredKeys = []
+    visit(
+      _ViewChild(
+        slot: .index(0),
+        view: content(reading(environment.declaredKeys)),
+        environment: inner,
+        environmentOverrides: environmentOverrides
+      )
+    )
+  }
+}
+
+package enum _IsFocusedKey: EnvironmentKey {
+  package static var defaultValue: Bool { false }
+}
+
+extension EnvironmentValues {
+  /// Whether the nearest focusable view that holds this place, the view itself included,
+  /// has focus.
+  ///
+  /// The graph sets it for what a focusable view's body holds, so a kind reads it with an
+  /// ``EnvironmentReader`` in its body to draw its focused form. A view that is not
+  /// focusable passes on the value it was given, so content inside a focused pane reads
+  /// `true`, and a focusable view nested in it reads its own focus. While another view
+  /// captures input, the focused view reads `false`: it keeps focus, and reads `true` again
+  /// when the capture ends.
+  package var isFocused: Bool {
+    get { self[_IsFocusedKey.self] }
+    set { self[_IsFocusedKey.self] = newValue }
+  }
+}

@@ -4,7 +4,7 @@
 ╎                                      ╎
 ╎            No config yet             ╎
 ╎      Drop a .toml file here, or      ╎
-╎             ┌╌ button ╌┐             ╎
-╎             └╌╌╌╌╌╌╌╌╌╌┘             ╎
+╎             ▐Create  n▌              ╎
+╎                                      ╎
 ╎                                      ╎
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌

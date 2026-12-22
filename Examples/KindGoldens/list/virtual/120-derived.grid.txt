@@ -1,0 +1,18 @@
+── chars ──
+  step 1 · checkout
+  step 2 · install
+▌ step 3 · tests failed
+  step 4 · retry tests
+  step 5 · lint
+  step 6 · package
+  step 7 · upload
+  step 8 · notify
+── style ──
+
+
+ABBBBBBBBBBBBBBBBCCCCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  fg=indexed(14)
+B  bg=#194242
+C  fg=indexed(14) bg=#194242 bold

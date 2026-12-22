@@ -1,6 +1,13 @@
 ── chars ──
-┌╌ tree ╌┐
-└╌╌╌╌╌╌╌╌┘
+▌ ▾   src
+  │   ▯ main.rs
+  │ ▸   kinds
+      Cargo.toml
 ── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..A...B
+..A.A
 ── legend ──
 .  default
+A  dim
+B  bold

@@ -1,6 +1,9 @@
 ── chars ──
-┌╌ pager ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+                                           Show 50 more commits ˅  · 262 left
 ── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..................................................................AAAAAAAAAAA
 ── legend ──
 .  default
+A  dim

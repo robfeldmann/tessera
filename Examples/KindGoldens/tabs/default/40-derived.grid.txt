@@ -1,0 +1,12 @@
+── chars ──
+ Files  Commits 12  Checks
+━━━━━━━─────────────────────────────────
+── style ──
+.AAAAA..BBBBBBBBBB..BBBBBB
+CCCCCCCDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=indexed(14)
+D  fg=#707070

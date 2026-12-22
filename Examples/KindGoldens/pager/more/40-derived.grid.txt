@@ -1,0 +1,42 @@
+── chars ──
+────────────────────────────────────────
+  ▐Show 50 more commits ˅▌ · 262 left
+
+────────────────────────────────────────
+   ▐Show 12 more commits ˅▌ · 12 left
+
+────────────────────────────────────────
+         All 312 commits shown
+
+────────────────────────────────────────
+      ▐Show more ˅▌ · 3 pages left
+
+────────────────────────────────────────
+        ▐Show 100 more events ˅▌
+
+────────────────────────────────────────
+  ▐Show 50 more rows ˅▌ · 598,576 left
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..BCCCCCCCCCCCCCCCCCCCCCCBDDDDDDDDDDD
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+...BCCCCCCCCCCCCCCCCCCCCCCBDDDDDDDDDD
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.........DDDDDDDDDDDDDDDDDDDDD
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+......BCCCCCCCCCCCBDDDDDDDDDDDDDDD
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+........BCCCCCCCCCCCCCCCCCCCCCCB
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..BCCCCCCCCCCCCCCCCCCCBDDDDDDDDDDDDDDD
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#2d2d2d
+C  bg=#2d2d2d
+D  fg=#8b8b8b

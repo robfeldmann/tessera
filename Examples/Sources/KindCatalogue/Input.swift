@@ -850,6 +850,10 @@ extension InputPage {
 extension InputPage {
   /// The section `button`: every variant, the compact size, a pressed button, a busy one,
   /// and a disabled one.
+  ///
+  /// Keys: `⌘ ⏎` and `r` press `Deploy` and `Refresh` wherever focus is, each sending the
+  /// described event `click`, the same event a left click on the button sends; a busy or
+  /// disabled button sends nothing, and `Tab` moves no focus onto a button.
   @ViewBuilder
   private static func button() -> some View {
     Col(spacing: .md) {
@@ -879,6 +883,9 @@ extension InputPage {
   }
 
   /// The section `button busy`: a button, working, and finished.
+  ///
+  /// The app sets `busy` when `click` arrives and `disabled` when the work is done; the
+  /// button sends nothing in either state, and flips neither prop itself.
   @ViewBuilder
   private static func buttonBusy(step: Int) -> some View {
     switch step {
@@ -896,6 +903,11 @@ extension InputPage {
 
 extension InputPage {
   /// The section `buttons`: joined groups, split buttons, a toolbar, and a plain group.
+  ///
+  /// Keys: none; a group takes no focus, and no button here declares a key. A left click on
+  /// a button sends the described event `click` to it, the event `click` with the button's
+  /// index sends to the group; a busy or disabled button sends nothing, and a click on a
+  /// divider is the button's after it, and a click on a cap is no button's.
   @ViewBuilder
   private static func buttons() -> some View {
     Col(spacing: .md) {
@@ -953,6 +965,10 @@ extension InputPage {
 
   /// The preview `buttons`: a joined group, a decision group, a split button, and a
   /// toolbar.
+  ///
+  /// Keys: none; the clicks and described events of the section `buttons`. The groups drop
+  /// children from the right as the width shrinks, and a dropped child still takes the key
+  /// it declares and shows it in the key legend.
   @ViewBuilder
   private static func buttonsPreview() -> some View {
     Buttons(label: "History") {

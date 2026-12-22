@@ -1,0 +1,9 @@
+# The button kind's `default` state without colour is the wireframe of
+# docs/design/kinds/button.md: a button with no fill ends in square brackets, and reverse video
+# keeps the half-block caps.
+app kinds/button/default
+size 80x5
+term colors=none glyphs=unicode
+
+expect wireframe docs/design/kinds/button.md default-no-color-80
+check

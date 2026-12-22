@@ -1,0 +1,13 @@
+# The tabs kind's `default` state: the strip takes no focus, and `]` and `[` reach it
+# whatever has focus. A click on the strip and a `select` event reach it by role; the
+# state's program keeps its active tab, so the frame stays the wireframe's.
+app kinds/tabs/default
+size 80x4
+term colors=true theme=probe
+
+key ]
+key [
+click role=tabs
+event role=tabs select commits
+expect wireframe docs/design/kinds/tabs.md default-80
+check

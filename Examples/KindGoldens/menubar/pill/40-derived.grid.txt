@@ -1,0 +1,12 @@
+── chars ──
+╭─────────────────────────────────────╮
+│ ϟ Deploys  Services  Logs  Settings │
+╰─────────────────────────────────────╯
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.B...................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  fg=indexed(14)

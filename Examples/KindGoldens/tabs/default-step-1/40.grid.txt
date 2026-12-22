@@ -1,6 +1,10 @@
 ── chars ──
-┌╌ tabs ╌┐
-└╌╌╌╌╌╌╌╌┘
+ Files  Commits 12  Checks
+───────━━━━━━━━━━━━─────────────────────
 ── style ──
+.AAAAA..BBBBBBBBAA..AAAAAA
+AAAAAAABBBBBBBBBBBBAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim
+B  bold

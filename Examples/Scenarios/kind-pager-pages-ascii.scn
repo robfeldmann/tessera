@@ -1,0 +1,7 @@
+# The pager kind's `pages` state in ASCII at 40 columns: `<` `>`, caps `[` `]`, the gap `~`.
+app kinds/pager/pages
+size 40x8
+term colors=true theme=probe glyphs=ascii
+
+expect wireframe docs/design/kinds/pager.md pages-ascii-40
+check

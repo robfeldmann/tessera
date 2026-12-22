@@ -93,7 +93,7 @@ struct StatusPageDemoTests {
 
       try await host.send(key("g"))
       #expect(host.screenRows == top)
-      for _ in 0..<20 {
+      for _ in 0..<100 {
         try await host.send(wheel(.down))
       }
       #expect(host.screenRows == end)

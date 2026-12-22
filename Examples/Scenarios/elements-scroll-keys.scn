@@ -1,0 +1,8 @@
+# The elements app is a clip, not a scroller: End leaves the page where it is, so turning
+# the page with `]` shows the next page from its first state.
+app elements
+size 80x24
+
+key End
+key ]
+expect text 3 "text/default"

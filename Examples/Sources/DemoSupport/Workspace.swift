@@ -6,8 +6,11 @@ import TesseraHarness
 ///
 /// Typed characters, the last key, and `Enter` presses show in the inspector; `Tab` and
 /// `Shift+Tab` move a pane marker in the status line, `ArrowDown`, `ArrowUp`, `PageDown`, and
-/// `PageUp` scroll the catalog, and `Ctrl+C` marks the status line `quit`. Below 60 columns
-/// the catalog pane collapses and the inspector takes the width.
+/// `PageUp`, declared with `keyBinding`, scroll the catalog by a row or by ten rows, as does
+/// the mouse wheel, a row a notch, when the terminal reports it; `Home` and `End`, declared
+/// the same way, only show in the inspector, so the catalog's own scroll view never takes
+/// them. `Ctrl+C` marks the status line `quit`. Below 60 columns the catalog pane collapses
+/// and the inspector takes the width.
 final class Workspace: Demo {
   static let name = "workspace"
   static let minimum = TerminalSize(columns: 40, rows: 10)
@@ -44,6 +47,12 @@ final class Workspace: Demo {
     let visiblePanes = visiblePanes
     return VStack(spacing: 0) {
       Text("Workspace \(size.columns)x\(size.rows)")
+        .keyBinding("down", label: "scroll") { self.scrollKey(.down, by: 1) }
+        .keyBinding("up", label: "scroll") { self.scrollKey(.up, by: -1) }
+        .keyBinding("pagedown", label: "scroll") { self.scrollKey(.pageDown, by: 10) }
+        .keyBinding("pageup", label: "scroll") { self.scrollKey(.pageUp, by: -10) }
+        .keyBinding("home", label: "key") { self.scrollKey(.home, by: 0) }
+        .keyBinding("end", label: "key") { self.scrollKey(.end, by: 0) }
       Divider()
       SplitView(
         panes: Binding(get: { visiblePanes }, set: { _ in })
@@ -56,6 +65,7 @@ final class Workspace: Demo {
         ) {
           Text(Self.catalogText)
         }
+        .scrollIndicators(.hidden)
         VStack(spacing: 0) {
           Text("Typed: \(typed)")
           Text("Key: \(lastKey)")
@@ -129,17 +139,15 @@ final class Workspace: Demo {
     case .tab:
       let step = key.modifiers.contains(.shift) ? paneNames.count - 1 : 1
       focusedPane = (focusedPane + step) % paneNames.count
-    case .down:
-      scroll(by: 1)
-    case .up:
-      scroll(by: -1)
-    case .pageDown:
-      scroll(by: 10)
-    case .pageUp:
-      scroll(by: -10)
     default:
       break
     }
+  }
+
+  /// The catalog's keys, declared on the header so that the nodes below keep their places.
+  private func scrollKey(_ code: KeyCode, by delta: Int) {
+    lastKey = Self.describe(Key(code: code))
+    scroll(by: delta)
   }
 
   private func scroll(by delta: Int) {

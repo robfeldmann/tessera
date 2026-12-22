@@ -1,0 +1,16 @@
+# The list of picks with more questions than the screen holds at 80x24: the rows in the
+# screen show a cell, and a row below its bottom edge is clipped away.
+
+app looks/test-list
+size 80x24
+term colors=256 theme=dark
+
+key b
+key a
+type "nnnnnnnnnnnnnnnnnnnnn"
+key a
+expect node id=listSample1 visible
+expect node id=listSample16 visible
+expect node id=listSample1 frame 0,3,15x1
+expect node id=listSample20 clipped
+key q

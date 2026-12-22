@@ -1,22 +1,23 @@
 ── chars ──
 +--------------------------------------+
 :                                      :
-:            No config yet             :
-:    Let go to import +- button -+     :
-:                     +----------+     :
+:                  +                   :
 :                                      :
+:            No config yet             :
+:     Let go to import [Create  n]     :
 :                                      :
 +--------------------------------------+
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A......................................A
+A..................B...................A
+A......................................A
 A............AAAAAAAAAAAAA.............A
-A....BBBBBBBBBBBBBBBB..................A
-A......................................A
-A......................................A
+A.....BBBBBBBBBBBBBBBB.ACCCCCCCCCA.....A
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
 A  bold
 B  dim
+C  bold reverse

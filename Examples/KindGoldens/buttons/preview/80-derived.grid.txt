@@ -1,0 +1,21 @@
+── chars ──
+▐↶ Undo ┊ ↷ Redo▌
+▐Keep ┊ Discard ┊ Commit ┊ ⠋ Saving▌
+▐⇑ Deploy ┊ ˅▌
+▐ Find  ◉  ⋯ ▌
+── style ──
+ABCCCCCDDDBCCCCCA
+ACCCCDDDEEEEEEEDDDDDDDDDDDDBCCCCCCCA
+FGGHHHHHHGGGGF
+ACCCCCCIIICBCA
+── legend ──
+.  default
+A  fg=#2d2d2d
+B  fg=indexed(14) bg=#2d2d2d
+C  bg=#2d2d2d
+D  fg=#707070 bg=#2d2d2d
+E  fg=#ff8080 bg=#422e2e
+F  fg=indexed(14)
+G  fg=#1e1e1e bg=indexed(14)
+H  fg=#1e1e1e bg=indexed(14) bold
+I  fg=indexed(14) bg=#194242

@@ -1,0 +1,66 @@
+── chars ──
+│ author   Ada Lovelace                 ✔ Contract tests              ▐passed▌ │
+│ started  14:02 UTC                    ✔ Migrations                  ▐passed▌ │
+│ next     50% at 14:32                 ◷ Soak, 30 min               ▐running▌ │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+▾ Recent deploys
+│ ─────────────────────────────────── Today ────────────────────────────────────
+│ GH Fix tax rounding on refunds                           ▐live▌ v2.13.2  11:40
+│ AL Retry payment webhooks                            ▐reverted▌ v2.13.1  09:15
+│ ───────────────────────────────── Yesterday ──────────────────────────────────
+│ KJ Split the cart service                            ▐replaced▌ v2.13.0  16:20
+│ GH Bump the TLS library                              ▐replaced▌ v2.12.9  10:05
+│
+│ Older deploys are in the deploy log.
+
+▾ Resources
+│ ████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░ CPU 62% of 24 cores
+│ █████████████████████████████████████████████░░░░░░░░░░ ⚠ Memory 81% of 48 GiB
+│ ████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ Disk 34% of 600 GiB
+
+▾ Incidents
+│ ✔ No open incidents  Last one closed 6 days ago.
+────────────────────────────────────────────────────────────────────────────────
+ ⎇ main  ◷ updated 14:08              J   K  scroll   C  mode: colour   Q  quit
+── style ──
+A.BBBBBB..............................................................CDDDDDDC.A
+A.BBBBBBB.............................................................CDDDDDDC.A
+A.BBBB...............................................................EFFFFFFFE.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+B
+A.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.GG.......................................................CDDDDC..........BBBBB
+A.GG...................................................HIIIIIIIIH..........BBBBB
+A.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.GG....................................................JJJJJJJJ...........BBBBB
+A.GG....................................................JJJJJJJJ...........BBBBB
+A
+A.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+B
+A.KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKAAAAAAAAAAAAAAAAAAAAAA.BBB.BBBBBBBBBBBBBBB
+A.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLAAAAAAAAAA.L.BBBBBB.BBBBBBBBBBBBB
+A.KKKKKKKKKKKKKKKKKKKKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBB.BBBBBBBBBBBBBB
+
+B
+A.CCMMMMMMMMMMMMMMMMM..BBBBBBBBBBBBBBBBBBBBBBBBBBB
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.B.BBBB..B.BBBBBBBBBBBBB.............NNN.NNN.BBBBBB..NNN.BBBBBBBBBBBB..NNN.BBBB
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  fg=indexed(10)
+D  fg=#1e1e1e bg=indexed(10) bold
+E  fg=#9d9dff
+F  fg=#1e1e1e bg=#9d9dff bold
+G  bg=#2f2f2f bold
+H  fg=#ff8080
+I  fg=#1e1e1e bg=#ff8080 bold
+J  bold reverse
+K  fg=indexed(14)
+L  fg=indexed(11)
+M  bold
+N  bg=#2d2d2d

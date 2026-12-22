@@ -1,0 +1,41 @@
+── chars ──
+ Service  Deploy  View  Help
+────────────────────────────────────────
+acme › checkout-api › production
+▐canary running▌          ▐↻ Refresh  r▌
+ Deploys 48  Pods 12  Activity  Config
+───────────────────────────────━━━━━━━━─
+ ◉ General ▐Environments ˅▌ More 3 ˅
+Production                   ▐✎ Edit  e▌
+  region     eu-west-1
+  replicas   12, 3 per zone
+  canary     25%, 50%, 100%
+  soak       30 min per step
+  approvers  Ada Lovelace, Grace Hopper
+  rollback   error rate over 0.50% for 5
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC
+DEEEEEEEEEEEEEED..........FGHHHHHHHHIIIF
+.BBBBBBBBBB..BBBBBBB..BBBBBBBB..CCCCCC
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADDDDDDDDA
+HGHHHHHHHHHDEEEEEEEEEEEEEEDHHHHHHIHHH
+CCCCCCCCCC...................FGHHHHHIIIF
+..BBBBBB
+..BBBBBBBB
+..BBBBBB
+..BBBB
+..BBBBBBBBB
+..BBBBBBBB
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  bold
+D  fg=indexed(14)
+E  fg=#1e1e1e bg=indexed(14) bold
+F  fg=#2d2d2d
+G  fg=indexed(14) bg=#2d2d2d
+H  bg=#2d2d2d
+I  fg=#8b8b8b bg=#2d2d2d

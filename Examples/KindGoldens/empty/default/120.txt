@@ -3,14 +3,13 @@
                                                     No releases yet
                                              Push to main or run make ship.
 
-                                                      ┌╌ button ╌┐
-                                                      └╌╌╌╌╌╌╌╌╌╌┘
+                                                    ▐⇑ New release▌
 
 ╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ Nothing matches “acme”                                                                                  ┌╌ button ╌┐ │
+│ Nothing matches “acme”                                                                                    Clear  esc │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
-⚠ Offline  Could not reach acme-api                                                                         ┌╌ button ╌┐
+⚠ Offline  Could not reach acme-api                                                                            [↻ Retry]
 
                                                            ⚠
 

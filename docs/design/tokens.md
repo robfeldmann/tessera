@@ -136,11 +136,11 @@ Three background shades and two foreground inks, all blends of `bg` toward `fg`:
 
 | Level    | Rule                                                                     | Roles that use it                                                      |
 | -------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| `fill8`  | `mix(bg, fg, 8)`                                                         | `surface` (table stripes, keycaps, inline code), `disabled.fill`       |
+| `fill8`  | `mix(bg, fg, 8)`                                                         | `surface` (table stripes, keycaps, inline code)                        |
 | `fill12` | `mix(bg, fg, 12)`                                                        | `hover`                                                                |
 | `fill16` | `mix(bg, fg, 16)`                                                        | `selection.inactive`, `faint(focus)`; the hue guard's second reference |
 | `ink2`   | first `p` in 60, 65, ..., 100 with `contrast(mix(bg, fg, p), bg) >= 4.5` | `secondary`, `syntax.comment`, `syntax.punctuation`                    |
-| `ink3`   | first `p` in 45, 50, ..., 100 with `contrast(mix(bg, fg, p), bg) >= 3.0` | `border`, `disabled`, `disabled.label`                                 |
+| `ink3`   | first `p` in 45, 50, ..., 100 with `contrast(mix(bg, fg, p), bg) >= 3.0` | `border`, `disabled`                                                   |
 
 The three fill levels are owner decisions of 2026-10-19: a hovered row stands out from a keycap, and the unfocused selection stands out from both. The starting ink percentages give the hierarchy on high-contrast themes; the contrast floors take over on low-contrast ones. 4.5:1 is WCAG AA for text; 3:1 is WCAG 1.4.11 for component boundaries such as a text field's frame. If `fg` itself misses a floor, the level is `fg` (`p` = 100). `secondary`, `border` and `disabled` share the two inks (owner decision, 2026-10-19).
 
@@ -244,7 +244,7 @@ Columns: **Derived** uses the [neutral ladder](#neutral-ladder) and the [hue gua
 | `primary`   | Ordinary content: labels, values, body text, titles                                                                                                                                                                                                                         | every component                                                                                                                                                                                                                              | `.default`       | `.default`       | `.default`       | none       |
 | `secondary` | Receding text: descriptions, captions, prompts, LabeledContent labels, KeyLegend keys (bold) and descriptions, percent and value labels, line numbers, unchecked marks, disclosure glyphs, in-range arrows, `false`, quoted text, the `pending`, `image` and `secret` icons | badge, box, button (cancel intent), code-view, content-unavailable-view, form, image, key-legend, label, labeled-content, markdown, multi-picker, outline, picker, progress-view, section, split-view, stepper, tab-view, text-field, toggle | `ink2`           | dim              | dim              | dim        |
 | `border`    | Structural lines: frames, rules, separators, junctions, scroll and progress tracks, outline guides, quote rails, fence rows, Image's placeholder fill                                                                                                                       | border, box, code-view, content-unavailable-view, divider, form, image, key-legend, leading-rail, markdown, outline, progress-view, scroll-indicator, scroll-view, split-view, table, tab-view                                               | `ink3`           | dim              | dim              | dim        |
-| `disabled`  | Disabled labels and glyphs, Stepper arrows at a limit, unfilled glyphs of a disabled Button, a non-resizable split handle                                                                                                                                                   | button, split-view, stepper, text-field, toggle                                                                                                                                                                                              | `ink3`           | dim              | dim              | dim        |
+| `disabled`  | Disabled labels and glyphs, Stepper arrows at a limit, the brackets, icon, label and key of a disabled Button, a non-resizable split handle                                                                                                                                 | button, split-view, stepper, text-field, toggle                                                                                                                                                                                              | `ink3`           | dim              | dim              | dim        |
 | `focus`     | The focus owner: the terminal's default foreground in bold, foreground only, never a background ([Focus](#focus))                                                                                                                                                           | border, box, button, form, picker, split-view, stepper, tab-view, table, text-field, toggle                                                                                                                                                  | `.default`, bold | `.default`, bold | `.default`, bold | bold       |
 | `user`      | The person's own content: what they typed or wrote                                                                                                                                                                                                                          | kinds with `tone=user`                                                                                                                                                                                                                       | `.default`       | `.default`       | `.default`       | none       |
 
@@ -272,8 +272,6 @@ The tones `info` (blue 4/12), `success` (green 2/10), `warning` (yellow 3/11) an
 | `hover`              | Background of the pointer-hovered row                                                                             | form, list, table                   | bg `fill12`                                 | underline on the row label | underline on the row label | underline on the row label |
 | `selection.fill`     | Selected rows of a focused List, Table, Outline or SplitView pane; cell text keeps its own role                   | list, outline, split-view, table    | bg `faint(accent)`; reverse at `indexed256` | reverse                    | reverse                    | reverse                    |
 | `selection.inactive` | Selected rows of an unfocused widget, and Table's header-mode row                                                 | list, table                         | bg `fill16`                                 | dim                        | dim                        | dim                        |
-| `disabled.fill`      | Fill and caps of a disabled filled or tinted Button                                                               | button                              | bg `fill8`                                  | bg ansi 8                  | none                       | none                       |
-| `disabled.label`     | Label on `disabled.fill`                                                                                          | button                              | `ink3`                                      | ansi 7                     | dim                        | dim                        |
 
 Stripes use `surface` (owner decision, 2026-10-10) and are dropped wherever `surface` has no fill. Markdown inline code sits on `surface` (owner decision, 2026-10-19).
 
@@ -294,7 +292,7 @@ In `slots`, `fg R` plus reverse paints the cell in `R` with the terminal's own b
 Composite uses in the catalog:
 
 - **Badge tones:** `neutral` and an untoned badge are `solid(primary)`; `accent`, `info`, `success`, `warning` and `error` are `solid` of the same-named role; `pending`, `muted` and `user` are `faint` of their roles ([Tone marks](#tone-marks), [badge](kinds/badge.md)).
-- **Button:** the intent colour `C` is `accent` (normal and default action), `secondary` (cancel) or `destructive`. `.filled` is `solid(C)`, `.tinted` is `faint(C)`, `.plain` draws its label in `primary` (normal) or `C`. Focused, `C` becomes `focus`: filled is `solid(focus)`, a chip in the default foreground (owner decision, 2026-10-19); tinted is `faint(focus)` with a bold label; plain underlines its label in `focus`. Disabled: `disabled.fill` and `disabled.label`, unfilled glyphs in `disabled`. Hovered: underline only. `destructive` never underlines.
+- **Button:** the intent colour `C` is `accent` (normal and default action), `secondary` (cancel) or `destructive`. `.filled` is `solid(C)`, `.tinted` is `faint(C)`, `.plain` draws its label in `primary` (normal) or `C`. A button takes no focus, so it has no focused look. Disabled: a button with caps of its own (filled, tinted, the default chip, or any pressed button) has no fill and draws its label, icon and key between `[` and `]` in `disabled`; an unpressed `.plain` button has no caps and draws in `disabled`; a member of a joined group draws `disabled` on the group's fill. Hovered: underline only. `destructive` never underlines. A default button, with no style given, is a neutral chip, `primary` on `surface` between caps; pressed, it is `faint(accent)`. A button whose fill is absent (`NO_COLOR`, the light `slots` tier's `surface`) ends in `[` and `]` in place of its caps, as the ASCII look draws them. Whether a hovered destructive button underlines is open: [Button](kinds/button.md) underlines every enabled button under the pointer, which this rule forbids for `destructive`.
 - **Callout:** rail, icon and body in the kind's role; the header badge is `solid(kind)`; without a kind the rail is `info` and the body `primary`.
 - **KeyLegend keycaps:** `primary` on `surface`, padded one cell each side. Where `surface` has no fill (`NO_COLOR`, slots light) the legend falls back to the plain look (owner decisions, 2026-10-10 for `NO_COLOR` and 2026-10-19 for slots light).
 - **Picker radio group:** the selected chip is `solid(accent)` between pill caps, and underlines while the group is focused.
@@ -333,20 +331,20 @@ The look follows the six rules in [Focus border](primitives/border.md#focus-bord
 | 5. Tables               | a bordered table takes rule 1 or 2 on its outer ring                                   | as rules 1 and 2      | as rules 1 and 2              |
 | 6. Heavy, double, ASCII | heavy and double rings keep their set and change from `border` to `focus`              | bold                  | bold                          |
 
-Borderless controls take the `focus` role on their own content. Controls may add a cue of their own: a standalone Toggle and a plain Button underline the label, `NO_COLOR` Button focus is an underline, and a segmented control brightens its unselected labels.
+Borderless controls take the `focus` role on their own content. Controls may add a cue of their own: a standalone Toggle underlines the label, and a segmented control brightens its unselected labels.
 
 ### Selection
 
-| Token                | Value                                                                                                                                    | Used by                         |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| `selection.bar`      | `▌` in the leading gutter, in `accent` while the widget is focused and `secondary` when inactive (owner decision, 2026-10-19); ASCII `>` | List, Table, Outline            |
-| `selection.fill`     | the [fill role](#fill-roles): `faint(accent)` when derived, reverse video at `indexed256` and in every other tier                        | List, Table, Outline, SplitView |
-| `selection.inactive` | the fill role: `fill16` when derived, dim otherwise                                                                                      | List, Table                     |
-| `selection.member`   | `●` before each member of a multi-selection; ASCII `*`                                                                                   | Table                           |
+| Token                | Value                                                                                                             | Used by                                              |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `selection.bar`      | `▌` in the leading gutter, in `accent` while the widget is focused and `secondary` when inactive; ASCII `>`       | List, Table, Outline, Tree, Menubar, Breadcrumb, Nav |
+| `selection.fill`     | the [fill role](#fill-roles): `faint(accent)` when derived, reverse video at `indexed256` and in every other tier | List, Table, Outline, SplitView                      |
+| `selection.inactive` | the fill role: `fill16` when derived, dim otherwise                                                               | List, Table                                          |
+| `selection.member`   | `●` before each member of a multi-selection; ASCII `*`                                                            | Table                                                |
 
 The bar's cell never takes a reverse-video fill (owner decision, 2026-10-19). Wherever `selection.fill` is reverse video (`slots`, `indexed256`, `NO_COLOR`), the bar draws on the terminal background and the fill starts at the next cell: a bar inside a reverse cell would sit on its own colour (1.0:1 for cyan on Miniwinter Dark's foreground). In `derived` the faint fill covers the bar cell too.
 
-Multi-select paints `selection.fill` on every member row and `selection.bar` on the cursor row only. A table whose left border occupies the gutter draws no bar.
+One look marks the current row wherever a row can be current: List, Table, Tree, and the open menu of Menubar, Breadcrumb and Nav. The current row carries `selection.bar` and `selection.fill` while its view has focus, and `selection.bar` in `secondary` with `selection.inactive` while it has not. A menu opened from a kind that takes no focus (the Menubar, a Breadcrumb's fold, a Nav group) draws the focused form while it is open, because the open menu holds the keyboard, and the view that has focus draws the unfocused form until it closes, as it does while a confirm asks; never a raw colour, and never bold alone. A row picked in a multi-selection carries `selection.member` and no bar; only the current row has the bar. In these kinds `❯`, `✔` and check boxes are neither cursor nor pick marks. A table whose left border occupies the gutter draws no bar. A List, Table or Tree whose program owns the selection and that has no row current as focus arrives, however it comes but by a press, sends the event that chooses its first enabled row, as the first ↓ does, so the bar comes with the focus; a press sends only what it presses. The view never draws a bar the program has not chosen.
 
 ## Spacing
 
@@ -604,15 +602,15 @@ The icon-to-label gap is one cell in every kind: the blank cell after a Nerd Fon
 
 ### Marks
 
-| Token                                | Nerd Font | Unicode   | ASCII     | Used by                                  |
-| ------------------------------------ | --------- | --------- | --------- | ---------------------------------------- |
-| `cursor`                             | U+F054    | `❯`       | `>`       | Form, Stepper host, Picker, TabView rows |
-| `selection.bar`                      | `▌`       | `▌`       | `>`       | List, Table, Outline                     |
-| `selection.member`                   | `●`       | `●`       | `*`       | Table                                    |
-| `disclosure.expanded` / `.collapsed` | `▾` / `▸` | `▾` / `▸` | `-` / `+` | Section, Outline                         |
-| `dropdown`                           | `▾`       | `▾`       | `v`       | Form, Picker, MultiPicker                |
-| `sort.ascending` / `.descending`     | `↑` / `↓` | `↑` / `↓` | `^` / `v` | Table                                    |
-| `truncation.mark`                    | `…`       | `…`       | `~`       | every truncating text                    |
+| Token                                | Nerd Font | Unicode   | ASCII     | Used by                                              |
+| ------------------------------------ | --------- | --------- | --------- | ---------------------------------------------------- |
+| `cursor`                             | U+F054    | `❯`       | `>`       | Form, Stepper host, Picker, TabView rows             |
+| `selection.bar`                      | `▌`       | `▌`       | `>`       | List, Table, Outline, Tree, Menubar, Breadcrumb, Nav |
+| `selection.member`                   | `●`       | `●`       | `*`       | Table                                                |
+| `disclosure.expanded` / `.collapsed` | `▾` / `▸` | `▾` / `▸` | `-` / `+` | Section, Outline                                     |
+| `dropdown`                           | `▾`       | `▾`       | `v`       | Form, Picker, MultiPicker                            |
+| `sort.ascending` / `.descending`     | `↑` / `↓` | `↑` / `↓` | `^` / `v` | Table                                                |
+| `truncation.mark`                    | `…`       | `…`       | `~`       | every truncating text                                |
 
 `dropdown` is the open marker after a collapsed value in a host row. It is a separate token from `disclosure.*`: it marks a value that opens a menu, not a section that expands, so its ASCII is `v` and it draws in `secondary`.
 
@@ -679,7 +677,7 @@ A focused heavy line takes its own set's junctions where it meets a light line, 
 | `dotted` | ┈          | ┊        |
 | `ascii`  | -          | \|       |
 
-`dotted` joins the table because the `dotted` scroll preset already draws it. Leading rails use `light`, `heavy` and `ascii` verticals. Callouts cite a row as `divider.<style>`, for example `divider.light`.
+`dotted` joins the table because the `dotted` scroll preset already draws it. A [Buttons](kinds/buttons.md) group divides its buttons with the `dotted` vertical, `┊`. Leading rails use `light`, `heavy` and `ascii` verticals. Callouts cite a row as `divider.<style>`, for example `divider.light`.
 
 ### Scroll indicators
 
@@ -744,24 +742,34 @@ The spinner glyph is `accent`. Frames derive from the injected clock; a spinner 
 
 Kind pages name the policies `end`, `start` and `middle`: `end` is `tail`, `start` is `head`, and `middle` is `middle`.
 
+### Keys
+
+A key shown on screen, on a button, a menu row, a tab, a pager or a [Kbd](kinds/kbd.md) keycap, and a key a kind handles, follow these rules.
+
+- **Handling.** A kind translates a key into the event the reference describes for it, with its value, and receives that event itself; it never changes a value the program owns, such as `selected`, `active`, `open` or `page`, without sending that event. Where the reference describes no event for a movement, such as the current row of an open menu, the kind keeps a cursor of its own, draws it as the current row ([Selection](#selection)), and writes no prop of the program's. A key table names, on every row, the event it sends and its value, or says it moves the kind's own cursor and sends no event. A kind that declares no keys consumes none.
+- **Binding.** A key drawn on a button is bound by the button. A key drawn as an item's hint or as the keycap beside a selection bar's action (a table's `Clear`) is shown only; the program binds it. A key drawn on a menu row is bound by the menubar while its menu is open and the row is enabled; a disabled row's key does nothing then, since the open menu takes every key, and while no menu is open the program binds it. A page that draws a key says which it is.
+- **Spelling.** Key tables name keys as the [key table schema](../design.md#key-table) writes them. Drawings show keys as [Kbd](kinds/kbd.md) keycaps, by the case and gap rules below; an ASCII drawing spells a chord with Kbd's ASCII words, lower case and joined by a hyphen: `cmd-enter`, `cmd-a`. A sample key a terminal cannot deliver, such as `⌘`, appears only where the catalogue's own data has it, with a note.
+- **Case.** A one-letter key draws lower case, as typed: `n`, not `N`, since a capital reads as Shift held. Shift draws as `⇧`. A capital letter written without Shift in a chord is the Shift it reads as, and `["shift", "r"]` is the same key: a button draws `⇧ r`, a menu row `⇧r`, and the capital is the key bound, by the button, by the menubar while that row's menu is open, and by the program otherwise (see Binding). Kbd upper-cases one-letter keys; which rule holds is open.
+- **Gap.** A key after its label stands two cells clear of it: `Clear  esc`. A menu row puts its keys at the right edge, at least two cells clear. [Empty](kinds/empty.md) draws one cell, `Clear esc`; which gap holds is open.
+
 ## Degradation ladder
 
 What each family becomes as capabilities shrink, decided once here. Capability detection is advisory ([Slice 6](../spec/phase-3/slice-06-terminal-capability-detection.md)); the ladder is what "reduce feature use, do not break" looks like. Colour and charset are separate axes.
 
 Colour:
 
-| Family                                              | `derived`                                                   | `slots`, dark                            | `slots`, light                           | `monochrome` (`NO_COLOR`)                       |
-| --------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------- | ---------------------------------------- | ----------------------------------------------- |
-| text roles                                          | `ink2`, `ink3`                                              | dim                                      | dim                                      | dim                                             |
-| focus                                               | default foreground, bold                                    | default foreground, bold                 | default foreground, bold                 | bold                                            |
-| hue roles                                           | measured slot, guarded                                      | measured slot, else bright               | measured slot, else normal               | `accent` bold; tones none                       |
-| neutral fills (surface, stripes, keycaps, disabled) | `fill8`                                                     | bg ansi 8                                | none                                     | none                                            |
-| hover                                               | `fill12`                                                    | underline on the row label               | underline on the row label               | underline on the row label                      |
-| selection                                           | `faint(accent)`, reverse at `indexed256`; inactive `fill16` | reverse, bar cell unfilled; inactive dim | reverse, bar cell unfilled; inactive dim | reverse, bar cell unfilled; inactive dim        |
-| solid fills                                         | `R` with `on(R)`, bold; `primary` reverse                   | reverse, bold                            | reverse, bold                            | reverse, bold                                   |
-| tinted fills                                        | `faint(R)`                                                  | bg ansi 8                                | none                                     | reverse                                         |
-| syntax                                              | guarded hues                                                | slots; below 3:1 plain                   | slots; below 3:1 plain                   | comments dim italic, punctuation dim; rest none |
-| Image                                               | pixel colours                                               | nearest slot                             | nearest slot                             | density ramp, inverted on light                 |
+| Family                                    | `derived`                                                   | `slots`, dark                            | `slots`, light                           | `monochrome` (`NO_COLOR`)                       |
+| ----------------------------------------- | ----------------------------------------------------------- | ---------------------------------------- | ---------------------------------------- | ----------------------------------------------- |
+| text roles                                | `ink2`, `ink3`                                              | dim                                      | dim                                      | dim                                             |
+| focus                                     | default foreground, bold                                    | default foreground, bold                 | default foreground, bold                 | bold                                            |
+| hue roles                                 | measured slot, guarded                                      | measured slot, else bright               | measured slot, else normal               | `accent` bold; tones none                       |
+| neutral fills (surface, stripes, keycaps) | `fill8`                                                     | bg ansi 8                                | none                                     | none                                            |
+| hover                                     | `fill12`                                                    | underline on the row label               | underline on the row label               | underline on the row label                      |
+| selection                                 | `faint(accent)`, reverse at `indexed256`; inactive `fill16` | reverse, bar cell unfilled; inactive dim | reverse, bar cell unfilled; inactive dim | reverse, bar cell unfilled; inactive dim        |
+| solid fills                               | `R` with `on(R)`, bold; `primary` reverse                   | reverse, bold                            | reverse, bold                            | reverse, bold                                   |
+| tinted fills                              | `faint(R)`                                                  | bg ansi 8                                | none                                     | reverse                                         |
+| syntax                                    | guarded hues                                                | slots; below 3:1 plain                   | slots; below 3:1 plain                   | comments dim italic, punctuation dim; rest none |
+| Image                                     | pixel colours                                               | nearest slot                             | nearest slot                             | density ramp, inverted on light                 |
 
 Charset:
 
@@ -842,7 +850,7 @@ ASCII substitutes only these shared glyph families; layout geometry never change
 - `scroll indicator preset resolves one glyph pair per axis and charset` (scroll indicators: presets)
 - `heavy preset draws a light horizontal track under unicode` (scroll indicators: `heavy`)
 - `legacy computing thumbs draw only in the nerd font charset` (scroll indicators)
-- `on-border placement reserves no cell and rides the edge` (scroll indicators: placement)
+- `on-border placement rides the edge and reserves no cell` (scroll indicators: placement)
 - `image density ramp inverts on a light scheme` (bars and ramps)
 - `spinner label starts two cells in for every frame set` (spinners; nerd font cells)
 - `nerd font spinner sets fall back to orbit at its own interval` (spinners)
@@ -864,7 +872,7 @@ Old catalog names and their replacements, for docs to cite when they drop a "tok
 | `semantic.focus`, `focus`                                                | `focus`                                                                                                                                                                                                                      | now the bold default foreground; `fg=focus bold` stays valid, and `bg=focus` reads as `solid(focus)`                            |
 | `contrast`, `contrast*`                                                  | `contrast`                                                                                                                                                                                                                   | `on(R)` inside `solid(R)`                                                                                                       |
 | `faint-focus`, `focus-faint`                                             | `faint(focus)`                                                                                                                                                                                                               |                                                                                                                                 |
-| `disabled-fill`, `disabled-label`                                        | `disabled.fill`, `disabled.label`                                                                                                                                                                                            |                                                                                                                                 |
+| `disabled-fill`, `disabled-label`                                        | `disabled`                                                                                                                                                                                                                   | A disabled button has no fill; its brackets, icon, label and key are `disabled`.                                                |
 | `selection`                                                              | `selection.fill`                                                                                                                                                                                                             | table and split-view legends write `bg=selection`; outline.md's "(reverse video)" gloss becomes "faint accent"                  |
 | `hover` (Markdown inline code)                                           | `surface`                                                                                                                                                                                                                    | Form's and Table's row `hover` stays `hover`                                                                                    |
 | `blue` (explicit)                                                        | `info`                                                                                                                                                                                                                       | label.md's override example; `.labelIconRole(.blue)` becomes `.labelIconRole(.info)`                                            |

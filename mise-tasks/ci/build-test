@@ -2,8 +2,10 @@
 #MISE description="Build and test the package, build the Examples, test them, and run the scenario corpus"
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
+# As in CI, a Swift warning in the package or the Examples fails the run (CONTRIBUTING.md).
+export TESSERA_WARNINGS_AS_ERRORS=1
 swift build --only-use-versions-from-resolved-file
 swift build --only-use-versions-from-resolved-file --package-path Examples
 swift test --only-use-versions-from-resolved-file --no-parallel
 swift test --only-use-versions-from-resolved-file --no-parallel --package-path Examples
-swift run --only-use-versions-from-resolved-file --package-path Examples tessera run --pretty Examples/Scenarios
+swift run --only-use-versions-from-resolved-file --package-path Examples tessera run --repeat 2 --pretty Examples/Scenarios

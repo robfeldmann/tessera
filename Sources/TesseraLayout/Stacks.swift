@@ -649,6 +649,8 @@ public struct Spacer: Equatable, LeafView, _LayoutValueProvider {
   }
 }
 
+extension Spacer: _BlankLeafView {}
+
 extension HStack: DescribedView {
   /// A `row` with its `alignment` and its `spacing` in cells.
   package var viewDescription: ViewDescription {

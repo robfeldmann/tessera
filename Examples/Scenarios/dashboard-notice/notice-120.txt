@@ -1,0 +1,30 @@
+ Service  Deploy  View  Help
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+acme › checkout-api › production  eu-west-1                                             ▐canary running▌  ▐↻ Refresh  r▌
+
+ Deploys 48  Pods 12  Activity  Config
+━━━━━━━━━━━━────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Version  Change                                          State        When    ╭─ v2.14.0 ─────────── ▐⇑ Promote  p▌ ─╮
+──────────────────────────────────────────────────────────────────────────────  │ Cache cart totals                    │
+▌ v2.14.0  Cache cart totals                               ● canary    14:02 █  │ commit  a1b9f3e                      │
+  v2.13.2  Fix tax rounding                                ● live      11:40 █  │ author  Ada Lovelace                 │
+  v2.13.1  Retry payment webhooks                          ● reverted  09:15 █  │ pods    3 of 12 at 25%               │
+  v2.13.0  Split the cart                                  ● replaced    Mon █  │ next    50% at 14:32                 │
+  v2.12.9  Bump TLS library                                ● replaced    Mon █  │                                      │
+  v2.12.8  Add Apple Pay                                   ● replaced    Fri █  │   ✔ Smoke tests              passed  │
+  v2.12.7  Log slow queries                                ● replaced    Fri │  │   ✔ Contract tests           passed  │
+  v2.12.6  Trim cart payloads                              ● reverted    Thu │  │   ✔ Migrations               passed  │
+  v2.12.5  New Postgres driver                             ● replaced    Thu │  │   ◷ Soak, 30 min            running  │
+  v2.12.4  Rename tax service                              ● replaced    Wed │  │                                      │
+  v2.12.3  Index the orders table                          ● replaced    Wed │  │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌         │
+  v2.12.2  Drop the old coupon API                         ● replaced    Wed │  ╰──────────────────────────────────────╯
+  v2.12.1  Fix a currency typo                             ● replaced    Tue │
+  v2.12.0  Batch inventory reads                           ● replaced    Tue │
+  v2.11.9  Upgrade the HTTP client                         ● reverted    Tue │
+  v2.11.8  Mask card numbers in logs                       ● replaced    Tue │
+  v2.11.7  Move sessions to Redis                          ● replaced    Mon │
+  v2.11.6  Speed up the search box                         ● replaced    Mon │
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ℹ The services list is not part of this demo  ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit

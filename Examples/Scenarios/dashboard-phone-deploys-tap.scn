@@ -1,0 +1,30 @@
+# The deploy dashboard's Deploys tab at 40x14 under a thumb, where the table's rows
+# activate on the first press. A drag from one row to another chooses the row it started
+# on and shows no card; a tap on a row shows its card; a tap on Back goes back to the table
+# on the row chosen. A double tap on a row shows its card once, and its second press, which
+# lands on the card, presses nothing there.
+app deploy-dashboard
+size 40x14
+term colors=true theme=dark
+
+drag 3,9 to 3,10
+expect state role=table cursor "v2.13.2"
+expect text "▌ v2.13.2  Fix tax"
+check
+shot chosen
+click 3,10
+expect text 6 "╭─ ▐‹ Back▌  v2.13.1 ─ [⇑ Promote  p] ─╮"
+key Escape
+click 3,9
+expect text 6 "╭─ ▐‹ Back▌  v2.13.2 ─ [⇑ Promote  p] ─╮"
+check
+shot tapped
+click role=button label=Back
+expect state role=table cursor "v2.13.2"
+expect focused role=table
+
+double-click 3,10
+expect text 6 "╭─ ▐‹ Back▌  v2.13.1 ─ [⇑ Promote  p] ─╮"
+shot double-tapped
+key Escape
+expect state role=table cursor "v2.13.1"

@@ -1,0 +1,12 @@
+# The table kind's `pods` state: a sorted table with a meter per row, cell for cell the
+# wireframes of docs/design/kinds/table.md at 80 and at 40 columns.
+app kinds/table/pods
+size 80x5
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/table.md pods-80
+check
+
+resize 40x5
+expect wireframe docs/design/kinds/table.md pods-40
+check

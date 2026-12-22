@@ -1,0 +1,12 @@
+# The buttons kind's `preview` state is the wireframe of docs/design/kinds/buttons.md at 80 and at
+# 40 columns: the groups the status page draws.
+app kinds/buttons/preview
+size 80x4
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/buttons.md preview-80
+check
+
+resize 40x4
+expect wireframe docs/design/kinds/buttons.md preview-40
+check

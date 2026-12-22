@@ -1,0 +1,21 @@
+# The elements app on the Data page steps with `j` past `table/pick`, whose table takes
+# Down and `j` when it can: the states are inert, so every key reaches the app.
+app elements/data
+size desktop
+
+key j
+key j
+key j
+key j
+key j
+key j
+expect text 3 "table/pick"
+key j
+expect text 3 "table/empty"
+key ArrowDown
+expect text 3 "table/bulk"
+key k
+expect text 3 "table/empty"
+expect focused none
+check
+key q

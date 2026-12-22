@@ -1,0 +1,69 @@
+── chars ──
+ Service  Deploy  View  Help
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+acme › checkout-api › production  eu-west-1                                              ▐canary at 50%▌  ▐↻ Refresh  r▌
+
+ Deploys 48  Pods 12  Activity  Config
+━━━━━━━━━━━━────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Version  Change                                          State        When    ╭─ v2.14.0 ─────────── ▐⇑ Promote  p▌ ─╮
+──────────────────────────────────────────────────────────────────────────────  │ Cache cart totals                    │
+▌ v2.14.0  Cache cart totals                               ● canary    14:02 █  │ commit  a1b9f3e                      │
+  v2.13.2  Fix tax rounding                                ● live      11:40 █  │ author  Ada Lovelace                 │
+  v2.13.1  Retry payment webhooks                          ● reverted  09:15 █  │ pods    6 of 12 at 50%               │
+  v2.13.0  Split the cart                                  ● replaced    Mon │  │ next    100% at 15:02                │
+  v2.12.9  Bump TLS library                                ● replaced    Mon │  │                                      │
+  v2.12.8  Add Apple Pay                                   ● replaced    Fri │  │   ✔ Smoke tests              passed  │
+  v2.12.7  Log slow queries                                ● replaced    Fri │  │   ✔ Contract tests           passed  │
+  v2.12.6  Trim cart payloads                              ● reverted    Thu │  │   ✔ Migrations               passed  │
+  v2.12.5  New Postgres driver                             ● replaced    Thu │  │   ◷ Soak, 30 min            running  │
+  v2.12.4  Rename tax service                              ● replaced    Wed │  │                                      │
+  v2.12.3  Index the orders table                          ● replaced    Wed │  │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌         │
+  v2.12.2  Drop the old coupon API                         ● replaced    Wed │  ╰──────────────────────────────────────╯
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC..BBBBBBBBB..............................................DEEEEEEEEEEEEED..FGHHHHHHHHIIIF
+
+.CCCCCCCBBB..BBBBBBB..BBBBBBBB..BBBBBB
+DDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+..BBBBBBB..BBBBBB..........................................BBBBB........BBBB....AA.CCCCCCC.AAAAAAAAAAA.DJJEEEEEEEJJJD.AA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..A......................................A
+DKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKLKKKKKKKKKKKKKKKKKD..A.BBBBBB...............................A
+...........................................................M.................D..A.BBBBBB...............................A
+...........................................................N.................D..A.BBBB.................................A
+...........................................................B.................A..A.BBBB.................................A
+...........................................................B.................A..A......................................A
+...........................................................B.................A..A...M..........................BBBBBB..A
+...........................................................B.................A..A...M..........................BBBBBB..A
+...........................................................N.................A..A...M..........................BBBBBB..A
+...........................................................B.................A..A...O.........................BBBBBBB..A
+...........................................................B.................A..A......................................A
+...........................................................B.................A..A.FPPPPPPPPPPPPPPPPQQQHHHHIIIF.........A
+...........................................................B.................A..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+HHHHBBBBB..HHHBBBBB..HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  bold
+D  fg=indexed(14)
+E  fg=#1e1e1e bg=indexed(14) bold
+F  fg=#2d2d2d
+G  fg=indexed(14) bg=#2d2d2d
+H  bg=#2d2d2d
+I  fg=#8b8b8b bg=#2d2d2d
+J  fg=#1e1e1e bg=indexed(14)
+K  bg=#194242
+L  fg=indexed(14) bg=#194242
+M  fg=indexed(10)
+N  fg=#ff8080
+O  fg=#9d9dff
+P  fg=#ff8080 bg=#422e2e
+Q  fg=#707070 bg=#2d2d2d

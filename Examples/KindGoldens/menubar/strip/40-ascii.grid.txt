@@ -1,0 +1,29 @@
+── chars ──
+ File  Edit [View] Go  Help
+----------------------------------------
+            +----------------------+
+            |    Zoom in     cmd-+ |
+            |>   Zoom out    cmd-- |
+            |    Reset zoom  cmd-0 |
+            +----------------------+
+            |  x Sidebar           |
+            |  x Footer            |
+            +----------------------+
+── style ──
+.............AAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+............BBBBBBBBBBBBBBBBBBBBBBBB
+............B................BBBBB.B
+............BCDDDDDDDDDDDDDDDEEEEEDB
+............B................BBBBB.B
+............BBBBBBBBBBBBBBBBBBBBBBBB
+............B..C...................B
+............B..C...................B
+............BBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  bold reverse
+B  dim
+C  bold
+D  reverse
+E  dim reverse

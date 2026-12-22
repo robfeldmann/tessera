@@ -1,0 +1,37 @@
+# The deploy dashboard at 40x14 with a check chosen and then scrolled out of sight by `K`
+# alone, no wheel. On the card's own screen `J` scrolls the card to its checks, a tap
+# chooses Soak, and `K` twice scrolls the checks away. The chosen check stays Soak and
+# nothing in sight shows selected. Then, back on the card from its top, Tab gives the checks
+# the focus, End chooses Soak and `K` scrolls the card so only Smoke tests is in sight.
+app deploy-dashboard
+size 40x14
+term colors=true theme=dark
+
+key Enter
+key J
+key J
+click 10,10
+expect text 10 "│ ▌ ◷ Soak, 30 min            running  █"
+key K
+key K
+expect text 7 "│ Cache cart totals                    █"
+# `check` warns `focused-visible` here, and the warning is expected: the checks keep the
+# focus while the chosen check is out of sight and nothing in sight is chosen, until the
+# owner decides how a list draws its chosen row scrolled out of sight.
+check
+
+key Escape
+key Enter
+key J
+key J
+key Tab
+key End
+key K
+expect focused role=list
+expect text 12 "│   ✔ Smoke tests              passed  │"
+expect text 13 "╰──────────────────────────────────────╯"
+# `check` warns `selection-visible` here, and that warning is expected too. It differs
+# from the one above: the list is partly in sight, its Smoke tests row, and the row chosen,
+# Soak, is drawn outside the list's clip, where above the whole list is out of sight and
+# the focus with it. Both wait on the same decision by the owner.
+check

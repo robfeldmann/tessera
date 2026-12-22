@@ -1,0 +1,42 @@
+# The deploy dashboard's feed and the lists at 80x24, driven by keys: Home and End move to the
+# first and last row of the card's checks and of the feed, which is one list of every event,
+# so End reaches the oldest. Page Down moves the feed a page at a time through that list.
+# Enter on an event with no deploy does nothing and its row carries no `⏎` hint; Enter on
+# an event with a deploy opens that deploy on the Deploys tab with the deploy selected, the
+# rows scrolled to show it.
+app deploy-dashboard
+size 80x24
+term colors=true theme=dark
+
+key Tab
+expect focused role=list
+key End
+expect text "▌ ◷ Soak"
+shot checks-end
+key Home
+expect text "▌ ✔ Smoke tests"
+
+key ]
+key ]
+expect focused role=list
+key ArrowDown
+expect text "▌ ℹ Grace Hopper"
+key Enter
+expect focused role=list
+expect text "▌ ℹ Grace Hopper"
+shot enter-no-deploy
+key End
+expect text "▌ ✔ Smoke tests passed  v2.9.6, Margaret Hamilton"
+key Home
+expect text "▌ ⇑ Canary at 25%"
+key PageDown
+key PageDown
+key PageDown
+key PageDown
+expect text "▌ ✔ Contract tests passed  v2.12.2, Grace Hopper"
+shot page-five
+key Enter
+expect state role=table cursor "v2.12.2"
+expect text "▌ v2.12.2"
+expect text "╭─ v2.12.2"
+shot opened

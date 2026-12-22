@@ -1,0 +1,9 @@
+ Service  Deploy  View  Help
+────────────────────────────────────────
+acme › checkout-api › production
+▐canary running▌          ▐↻ Refresh  r▌
+ Deploys 48  Pods 12  Activity  Config
+────────────━━━━━━━━━───────────────────
+  ▸   eu-west-1a
+▌ ▸   eu-west-1b
+  ▸   eu-west-1c

@@ -1,0 +1,7 @@
+acme / ... / prod-eu
+
+[D] acme > [...] > clusters > prod-eu
+           +------------+
+           |> [D] infra |
+           |  [D] k8s   |
+           +------------+

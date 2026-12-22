@@ -1,0 +1,23 @@
+── chars ──
+13–24 of 312 rows                                                            ‹ ›
+
+‹   1   2 ▐ 3▌  4   5   …  26  ›
+
+────────────────────────────────────────────────────────────────────────────────
+                      ▐Show 50 more commits ˅▌ · 262 left
+── style ──
+AAAAABBBBAAABBBBB
+
+....B...B.CDDC..B...B...B..BB
+
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+......................FGGGGGGGGGGGGGGGGGGGGGGFBBBBBBBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=indexed(14)
+D  fg=#1e1e1e bg=indexed(14) bold
+E  fg=#707070
+F  fg=#2d2d2d
+G  bg=#2d2d2d

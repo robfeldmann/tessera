@@ -1,0 +1,42 @@
+# The deploy dashboard's confirm strip, driven by keys alone. Promote asks with the
+# highlight on Promote; Right, Left and Tab move the highlight between the buttons, and Enter
+# presses the highlighted one, so Enter on Cancel closes the strip and changes nothing.
+# Every other key is taken while the strip shows: `q` does not quit and the arrows do not
+# move the table's bar. Roll back destroys, so its strip asks with the highlight on Cancel
+# and Enter cancels until the highlight moves; `y` answers wherever the highlight is.
+app deploy-dashboard
+size 80x24
+term colors=true theme=dark
+
+key p
+expect text 23 " ⚠ Promote v2.14.0 to 50%?  ❯ ▐Promote  y▌   Cancel  esc"
+key ArrowRight
+expect text 23 " ⚠ Promote v2.14.0 to 50%?    ▐Promote  y▌ ❯ Cancel  esc"
+key ArrowLeft
+expect text 23 " ⚠ Promote v2.14.0 to 50%?  ❯ ▐Promote  y▌   Cancel  esc"
+key Tab
+expect text 23 " ⚠ Promote v2.14.0 to 50%?    ▐Promote  y▌ ❯ Cancel  esc"
+key q
+key ArrowDown
+expect state role=table cursor "v2.14.0"
+expect text 23 " ⚠ Promote v2.14.0 to 50%?    ▐Promote  y▌ ❯ Cancel  esc"
+check
+shot cancel-highlighted
+key Enter
+expect text 2 "acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
+expect text 23 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
+
+key p
+key Enter
+expect text 2 "acme › checkout-api › production  eu-west-1      ▐canary at 50%▌  ▐↻ Refresh  r▌"
+
+key R
+expect text 23 " ⚠ Roll back v2.14.0?    ▐Roll back  y▌ ❯ Cancel  esc"
+key Enter
+expect text 2 "acme › checkout-api › production  eu-west-1      ▐canary at 50%▌  ▐↻ Refresh  r▌"
+key R
+key ArrowLeft
+expect text 23 " ⚠ Roll back v2.14.0?  ❯ ▐Roll back  y▌   Cancel  esc"
+key ArrowRight
+key y
+expect text "▐rolled back▌"

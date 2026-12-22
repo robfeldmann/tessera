@@ -69,11 +69,14 @@ enum KeyName {
     throw Failure(message: "unknown key `\(token)`; accepted: \(accepted)")
   }
 
-  /// A stable, human-readable rendering used by the demo's status line.
+  /// A stable, human-readable rendering of any key, used by the demo's status line and to
+  /// name keys no scenario can spell.
   static func describe(_ key: Key) -> String {
     var parts: [String] = []
     for (name, flag) in [
       ("Ctrl", Modifiers.control), ("Alt", .alt), ("Meta", .meta), ("Shift", .shift),
+      ("Super", .super), ("Hyper", .hyper), ("CapsLock", .capsLock),
+      ("NumLock", .numLock),
     ] where key.modifiers.contains(flag) {
       parts.append(name)
     }
@@ -93,10 +96,25 @@ enum KeyName {
     case .end: parts.append("End")
     case .pageUp: parts.append("PageUp")
     case .pageDown: parts.append("PageDown")
+    case .insert: parts.append("Insert")
+    case .menu: parts.append("Menu")
+    case .pause: parts.append("Pause")
+    case .printScreen: parts.append("PrintScreen")
+    case .scrollLock: parts.append("ScrollLock")
+    case .capsLock: parts.append("CapsLock")
+    case .numLock: parts.append("NumLock")
     case .function(let number): parts.append("F\(number)")
-    default: parts.append("?")
+    case .keypad(let keypad): parts.append("Keypad\(capitalized("\(keypad)"))")
+    case .media(let media): parts.append("Media\(capitalized("\(media)"))")
+    case .modifier(let modifier): parts.append(capitalized("\(modifier)"))
+    case .unidentified(let code): parts.append("Unidentified(\(code))")
+    @unknown default: parts.append("?")
     }
     return parts.joined(separator: "+")
+  }
+
+  private static func capitalized(_ word: String) -> String {
+    word.prefix(1).uppercased() + word.dropFirst()
   }
 
   /// The name a scenario's `key` statement spells `key` with, or `nil` when the grammar cannot

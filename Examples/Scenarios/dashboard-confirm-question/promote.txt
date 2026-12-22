@@ -1,0 +1,14 @@
+ Service  Deploy  View  Help
+────────────────────────────────────────
+acme › checkout-api › production
+▐canary running▌          ▐↻ Refresh  r▌
+ Deploys 48  Pods 12  Activity  Config
+━━━━━━━━━━━━────────────────────────────
+  Version  Change           State
+────────────────────────────────────────
+▌ v2.14.0  Cache cart tota  ● canary   █
+  v2.13.2  Fix tax roundin  ● live     │
+  v2.13.1  Retry payment w  ● reverted │
+  v2.13.0  Split the cart   ● replaced │
+ ⚠ Promote v2.14.0 to 50%?
+ ❯ ▐Promote  y▌   Cancel  esc

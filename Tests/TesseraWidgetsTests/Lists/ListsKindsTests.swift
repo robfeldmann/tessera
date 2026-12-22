@@ -281,7 +281,7 @@ private var samples: [any View] {
       items: [
         "new", "-", .header("Recent"),
         MenuItem("open", label: "Open", icon: .folder)
-          .keyboardShortcut("cmd", "O")
+          .keyboardShortcut("cmd", "o")
           .detail("a file")
           .checked()
           .radio("group")
@@ -406,7 +406,7 @@ struct `Lists kinds` {
 
   @Test
   func `the Lists page's fallback count is the kinds that do not draw`() {
-    #expect(fallbackCount(ListsKinds.kinds) == 9)
+    #expect(fallbackCount(ListsKinds.kinds) == 2)
   }
 
   @Test

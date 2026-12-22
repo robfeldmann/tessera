@@ -1,0 +1,31 @@
+# The scroll demo at 80x24, where the list is focused at launch: a button below the page's
+# fold keeps its key while the list takes its own, and a key the list declares reaches the
+# list, never a button.
+app scroll
+size 80x24
+term colors=true theme=dark
+
+# The action bar is below the fold at the page's top, and `p` pauses without scrolling the
+# page to the bar, with the list focused.
+expect focused role=list
+expect state id=page scroll 0
+expect node label=Pause clipped
+key p
+expect text 0 "Key rotation                                                paused · 0 of 4 done"
+expect state id=page scroll 0
+expect focused role=list
+shot pause-below-fold
+key u
+expect text 0 "Key rotation                                               running · 0 of 4 done"
+
+# A button in sight keeps its key as well.
+key v
+expect text 0 "Key rotation                                               running · 1 of 4 done"
+
+# The keys of the list move its selection and press no button: the head reads the same.
+key j
+expect state role=list selectedRow 1
+key k
+expect state role=list selectedRow 0
+expect text 0 "Key rotation                                               running · 1 of 4 done"
+check

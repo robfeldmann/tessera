@@ -1,0 +1,26 @@
+# The Pods tab at 40x14, a pod's card on its own screen, then widened to 80x24, where the
+# card stands beside the tree. The arrows there move the cursor to a group, whose card is
+# the hint. Narrowed back to 40x14 the hint is never a screen of its own: the tree shows,
+# on the group, and `S` asks nothing.
+app deploy-dashboard
+size 40x14
+term colors=true theme=dark
+
+key ]
+key Enter
+expect text 6 "╭─ ▐‹ Back▌  checkout-7d9f-8mzp ───────╮"
+resize 80x24
+key ArrowLeft
+key ArrowLeft
+expect state role=tree cursor "node-a1"
+expect text "Move to a pod to read it."
+shot wide-group
+resize 40x14
+expect focused role=tree
+expect text 6 "  ▾   eu-west-1a                       █"
+expect text 7 "▌ │ ▸   node-a1                        █"
+key S
+expect state role=tree cursor "node-a1"
+expect text 13 "  │ ▸   node-b2                        │"
+check
+shot narrow-group

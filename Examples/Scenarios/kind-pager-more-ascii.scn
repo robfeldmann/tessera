@@ -1,0 +1,7 @@
+# The pager kind's `more` state in ASCII at 40 columns: caps `[` `]`, the chevron `v`, the separator `|`, the hairline `-`.
+app kinds/pager/more-ascii
+size 40x5
+term colors=true theme=probe glyphs=ascii
+
+expect wireframe docs/design/kinds/pager.md more-ascii-40
+check

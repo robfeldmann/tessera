@@ -1,0 +1,30 @@
+ Service  Deploy  View  Help
+────────────────────────────────────────
+acme › checkout-api › production
+▐canary running▌          ▐↻ Refresh  r▌
+ Deploys 48  Pods 12  Activity  Config
+────────────━━━━━━━━━───────────────────
+  ▾   eu-west-1a
+  │ ▾   node-a1
+  │ │   ● checkout-7d9f-2kq4
+▌ │ │   ● checkout-7d9f-4nvx
+  │ │   ● checkout-6c1e-r5tw
+  │ ▸   node-a2
+  ▾   eu-west-1b
+  │ ▾   node-b1
+  │ │   ● checkout-7d9f-q2lx
+  │ │   ● checkout-6c1e-h8vd
+  │ ▸   node-b2
+  ▸   eu-west-1c
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────
+ ↑↓  move   [/]  view   q  quit

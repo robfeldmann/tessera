@@ -1,0 +1,42 @@
+# The deploy dashboard at 80x24 in a dark terminal under the mouse wheel. The terminal is
+# asked for mouse events. The list and the table take the wheel, three rows a notch and only
+# when they have more rows than their frame: the deploys table scrolls its rows, and as many
+# notches back bring them to where they were, the bar on the same deploy. Every list on the
+# dashboard fits its frame, since the feed turns pages instead, so the wheel over the card's
+# checks, the pod tree and the feed moves no bar and no row.
+app deploy-dashboard
+size 80x24
+term colors=true theme=dark
+
+expect mouse-tracking buttons
+wheel down 3 role=tableRow label=v2.13.1
+expect state role=table scroll 9
+wheel up 3 role=table
+expect state role=table scroll 0
+expect state role=table cursor "v2.14.0"
+expect text 9 "▌ v2.14.0  Cache cart t  ● canary    14:02 █  │ commit  a1b9f3e                │"
+expect text 20 "  v2.12.2  Drop the old  ● replaced    Wed │  ╰────────────────────────────────╯"
+wheel down 3 role=list
+wheel up 3 role=list
+expect text 14 "  v2.12.8  Add Apple Pa  ● replaced    Fri │  │   ✔ Smoke tests        passed  │"
+expect text 17 "  v2.12.5  New Postgres  ● replaced    Thu │  │   ◷ Soak, 30 min      running  │"
+expect state role=table scroll 0
+check
+shot deploys
+
+key ]
+wheel down 5 role=treeRow label=checkout-7d9f-2kq4
+wheel up 5 role=treeRow label=checkout-7d9f-2kq4
+expect state role=tree cursor "checkout-7d9f-8mzp"
+expect text 10 "▌ │ │   ● checkout-7d9f-8mzp                  │ node      node-a1              │"
+expect text 18 "  ▸   eu-west-1c                              ╰────────────────────────────────╯"
+check
+shot pods
+
+key ]
+wheel down 5 role=list
+wheel up 5 role=list
+expect text 7 "  ⇑ Canary at 25%  v2.14.0, Ada Lovelace                                 14:20 █"
+expect text 18 "  ✔ Deploy finished  v2.13.0, Katherine J.                                 Mon │"
+check
+shot activity

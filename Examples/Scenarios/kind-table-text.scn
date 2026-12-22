@@ -1,0 +1,13 @@
+# The table kind's `text` state: every kind of cell, a disabled row and a row with a menu: cell for cell the wireframes of docs/design/kinds/table.md
+# at 80 and at 40 columns.
+app kinds/table/text
+size 80x5
+term colors=true theme=probe
+
+key Tab
+expect wireframe docs/design/kinds/table.md text-80
+check
+
+resize 40x5
+expect wireframe docs/design/kinds/table.md text-40
+check

@@ -1,0 +1,18 @@
+── chars ──
+ File  View  Help
+--------------------------------------------------------------------------------
+
++--------------------+
+| ! File  View  Help |
++--------------------+
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AAAAAAAAAAAAAAAAAAAAAA
+A.B..................A
+AAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold

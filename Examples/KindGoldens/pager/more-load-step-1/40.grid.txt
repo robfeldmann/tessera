@@ -1,6 +1,10 @@
 ── chars ──
-┌╌ pager ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+────────────────────────────────────────
+         Loading… ⠋  · 212 left
 ── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..................B.AAAAAAAAAAA
 ── legend ──
 .  default
+A  dim
+B  bold

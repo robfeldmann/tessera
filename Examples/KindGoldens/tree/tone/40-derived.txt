@@ -1,0 +1,11 @@
+▌   ⇑ untoned
+    ⇑ success
+    ⚠ warning
+    ⊗ error
+    ℹ info
+    ◷ pending
+    ⏸ muted
+    ⌗ neutral
+    ϟ accent
+    ◯ user
+      no icon

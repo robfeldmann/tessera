@@ -147,17 +147,33 @@ public enum BorderStyle: Equatable, Sendable {
 ///
 /// A region narrower or shorter than two cells has no room for a ring: it draws only the
 /// top-leading corner, and nothing at all when it is empty.
+///
+/// A ring with an `edge` draws the thumb of the scroll view riding it on its right edge,
+/// over the rows beside the scroll view's viewport between the corners. The ring's cells
+/// lie outside the region of everything inside it, so drawing the thumb with the ring is
+/// drawing it over the box's content.
 package struct _BorderRing: Equatable, LeafView {
   package typealias Body = Never
 
+  /// Reads the scroll view riding the ring's right edge, as the last layout placed it.
+  package let edge: (() -> _ScrollEdgeRide?)?
   package let isFocused: Bool
   package let lineStyle: Style
   package let style: BorderStyle
 
-  package init(style: BorderStyle, lineStyle: Style = Style(), isFocused: Bool = false) {
+  package init(
+    style: BorderStyle, lineStyle: Style = Style(), isFocused: Bool = false,
+    edge: (() -> _ScrollEdgeRide?)? = nil
+  ) {
+    self.edge = edge
     self.isFocused = isFocused
     self.lineStyle = lineStyle
     self.style = style
+  }
+
+  package static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs.isFocused == rhs.isFocused && lhs.lineStyle == rhs.lineStyle
+      && lhs.style == rhs.style
   }
 
   package func sizeThatFits(
@@ -209,12 +225,42 @@ package struct _BorderRing: Equatable, LeafView {
         style: paint
       )
     }
+    guard let ride = edge?() else {
+      return
+    }
+    let track = ride.rows.clamped(to: 1..<(rows - 1))
+    if !track.isEmpty {
+      ride.rider.drawEdge(
+        in: &region, column: columns - 1, track: track, environment: environment)
+    }
   }
+}
+
+extension _BorderRing: _HollowLeafView {
+  /// The ring draws its edges, or, with no room for a ring, only its top-leading corner.
+  package func isBlank(at position: TerminalPosition, in size: TerminalSize) -> Bool {
+    guard size.columns >= 2, size.rows >= 2 else {
+      return position != TerminalPosition(column: 0, row: 0)
+    }
+    return (1..<(size.columns - 1)).contains(position.column)
+      && (1..<(size.rows - 1)).contains(position.row)
+  }
+}
+
+/// A layout that draws a ring of its own around its content, so a scroll view inside rides
+/// no ``_ScrollEdgeHost`` beyond it.
+package protocol _ScrollEdgeBarrierLayout: Layout {}
+
+extension _LayoutContainer: _ScrollEdgeBarrier
+where Algorithm: _ScrollEdgeBarrierLayout {}
+
+extension _ScrollEdgeTakenKey: LayoutValueKey {
+  package static let defaultValue = false
 }
 
 /// Lays the ring, its first subview, over the whole bounds and the rest, the content, in the
 /// interior by ``_StackedLayout``.
-private struct _BorderLayout: Equatable, Layout {
+private struct _BorderLayout: Equatable, _ScrollEdgeBarrierLayout {
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     let child = _StackedLayout().sizeThatFits(
       ProposedSize(

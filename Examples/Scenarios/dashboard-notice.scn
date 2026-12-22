@@ -1,0 +1,20 @@
+# The deploy dashboard's dock while a notice shows, at 120, 80 and 40 columns: the notice
+# keeps its icon and words and the legend follows it, so the keys that act under the notice
+# are listed and `legend-keys-handled` holds; at 40 columns the notice gives up its words
+# before the legend gives up its keys.
+app deploy-dashboard
+size 120x30
+term colors=true theme=dark
+
+click role=crumb label=acme
+expect text 29 " ℹ The services list is not part of this demo  ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
+check
+shot notice-120
+resize 80x24
+expect text 23 " ℹ The services list is…   ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
+check
+shot notice-80
+resize 40x30
+expect text 29 " ℹ The…   ↑↓  move   [/]  view   q  quit"
+check
+shot notice-40

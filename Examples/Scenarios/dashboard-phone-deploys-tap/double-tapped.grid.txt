@@ -1,0 +1,44 @@
+── chars ──
+ Service  Deploy  View  Help
+────────────────────────────────────────
+acme › checkout-api › production
+▐canary running▌          ▐↻ Refresh  r▌
+ Deploys 48  Pods 12  Activity  Config
+━━━━━━━━━━━━────────────────────────────
+╭─ ▐‹ Back▌  v2.13.1 ─ [⇑ Promote  p] ─╮
+│ Retry payment webhooks               █
+│ commit  9e41b08                      █
+│ author  Ada Lovelace                 █
+│ pods    0 of 12                      │
+│ reason  error rate over SLO          │
+│                                      │
+╰──────────────────────────────────────╯
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC
+DEEEEEEEEEEEEEED..........FGHHHHHHHHIIIF
+.CCCCCCCBBB..BBBBBBB..BBBBBBBB..BBBBBB
+DDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.JKLLLLLJ..CCCCCCC.A.AAAAAAAAAAAAAA.AA
+A......................................D
+A.BBBBBB...............................D
+A.BBBBBB...............................D
+A.BBBB.................................A
+A.BBBBBB...............................A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  bold
+D  fg=indexed(14)
+E  fg=#1e1e1e bg=indexed(14) bold
+F  fg=#2d2d2d
+G  fg=indexed(14) bg=#2d2d2d
+H  bg=#2d2d2d
+I  fg=#8b8b8b bg=#2d2d2d
+J  fg=#2d2d2d bold
+K  fg=indexed(14) bg=#2d2d2d bold
+L  bg=#2d2d2d bold

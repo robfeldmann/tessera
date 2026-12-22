@@ -140,7 +140,7 @@ func `size propagates unavailable size errors`() async {
           )
         )
 
-        try await io.size()
+        _ = try await io.size()
       }
     }
   }

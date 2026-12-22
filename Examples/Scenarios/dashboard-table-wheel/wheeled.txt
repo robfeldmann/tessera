@@ -1,0 +1,24 @@
+ Service  Deploy  View  Help
+────────────────────────────────────────────────────────────────────────────────
+acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌
+
+ Deploys 48  Pods 12  Activity  Config
+━━━━━━━━━━━━────────────────────────────────────────────────────────────────────
+
+  Version  Change        State        When    ╭─ v2.14.0 ───── ▐⇑ Promote  p▌ ─╮
+────────────────────────────────────────────  │ Cache cart totals              │
+  v2.12.7  Log slow que  ● replaced    Fri │  │ commit  a1b9f3e                │
+  v2.12.6  Trim cart pa  ● reverted    Thu █  │ author  Ada Lovelace           │
+  v2.12.5  New Postgres  ● replaced    Thu █  │ pods    3 of 12 at 25%         │
+  v2.12.4  Rename tax s  ● replaced    Wed █  │ next    50% at 14:32           │
+  v2.12.3  Index the or  ● replaced    Wed │  │                                │
+  v2.12.2  Drop the old  ● replaced    Wed │  │   ✔ Smoke tests        passed  │
+  v2.12.1  Fix a curren  ● replaced    Tue │  │   ✔ Contract tests     passed  │
+  v2.12.0  Batch invent  ● replaced    Tue │  │   ✔ Migrations         passed  │
+  v2.11.9  Upgrade the   ● reverted    Tue │  │   ◷ Soak, 30 min      running  │
+  v2.11.8  Mask card nu  ● replaced    Tue │  │                                │
+  v2.11.7  Move session  ● replaced    Mon │  │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌   │
+  v2.11.6  Speed up the  ● replaced    Mon │  ╰────────────────────────────────╯
+
+────────────────────────────────────────────────────────────────────────────────
+ ↑↓  move   ⇞/⇟  page   [/]  view   F10  menus   q  quit

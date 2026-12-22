@@ -1,0 +1,9 @@
+── chars ──
+----------------------------------------
+  [Show 50 more commits v] | 262 left
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..........................AAAAAAAAAAA
+── legend ──
+.  default
+A  dim

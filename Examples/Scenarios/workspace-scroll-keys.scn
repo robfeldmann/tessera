@@ -1,0 +1,13 @@
+# The catalog's scroll keys are the program's own: the inspector names the key, and a page is
+# ten rows of the program's offset, which the viewport clamps when it draws.
+app workspace
+size 80x24
+
+key ArrowDown
+expect text 3 "Item 2                          │Key: ArrowDown"
+key PageDown
+expect text 23 "focus=catalog scroll=11"
+expect text 3 "Item 11                         │Key: PageDown"
+key End
+expect text 3 "Item 11                         │Key: End"
+expect text 23 "focus=catalog scroll=11"

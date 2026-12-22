@@ -1,0 +1,142 @@
+import TesseraCore
+
+/// When the keys a program declares on a view are on offer.
+public enum KeyBindingScope: Equatable, Sendable {
+  /// Whenever the view is on screen, whatever has focus.
+  ///
+  /// ```swift
+  /// Report()
+  ///   .keyBinding("q", label: "quit", priority: 4, when: .always) { running = false }
+  /// ```
+  case always
+
+  /// Only while the view holds the focused view, or is it.
+  ///
+  /// A view with nothing focusable in it never has the key on offer.
+  ///
+  /// ```swift
+  /// LogPane()
+  ///   .keyBinding("c", label: "clear", when: .focused) { log.removeAll() }
+  /// ```
+  case focused
+}
+
+extension View {
+  /// This view declaring a key of the program's own: while it is on offer, the key runs
+  /// `action`, and the ``KeyLegend`` lists it as `label`.
+  ///
+  /// A program writes the keys it handles itself, such as `q` to quit, on a view, usually
+  /// the root, the way a kind declares its own: they join the keys the legend reads, so the
+  /// legend shows what the key does, the `legend-keys-handled` check holds them to it, and
+  /// they drop with the rest as the row narrows. The key and `action` are one declaration,
+  /// so the legend lists a program's key only when `action` takes it.
+  ///
+  /// Every other view is offered a key first. A kind's or a button's key beats a program's
+  /// key of the same key, whether or not that view has focus, and the legend then does not
+  /// list the program's; a button's key, a busy button's included, never runs `action`.
+  /// Tab and Shift-Tab move focus while any view takes it, and a key the focused view or a
+  /// view that holds it takes as typed text, such as a character typed into a field, goes to
+  /// that view: neither is ever a program's key, and the legend does not list one. An open
+  /// menu or any view that captures input takes every key but Ctrl-C, which stays the
+  /// terminal's, so `action` does not run while one is open and the legend does not list
+  /// it.
+  ///
+  /// The keys the focused view holds are offered first, the innermost view first, then the
+  /// rest, each view's keys before those of the views around it and views side by side in
+  /// document order; a key two views declare is offered to the first and listed once. A
+  /// view with no room on screen offers no key. A key with the same label as one a kind
+  /// declares on the same view joins the kind's entry, at the kind's priority.
+  ///
+  /// The legend can leave a key out but never list one that does nothing: a focused view
+  /// that takes a key as an event and ignores it in its handler hides the program's key
+  /// from the legend, though the key still runs `action`.
+  ///
+  /// `first` and `more` name one key or a chord, as the `keyboardShortcut` of a button does:
+  /// a single character such as `"q"`, a key's name such as `"enter"`, `"esc"` or `"f10"`,
+  /// with the modifiers first in a chord, as in `"cmd", "s"`. A key the terminal has no
+  /// name for, or an empty name, is never on offer.
+  ///
+  /// ```swift
+  /// VStack {
+  ///   Report()
+  ///   KeyLegend()
+  /// }
+  /// .keyBinding("q", label: "quit", priority: 4) { running = false }
+  /// .keyBinding("r", label: "refresh", priority: 1, when: .focused) { reload() }
+  /// ```
+  ///
+  /// - Parameters:
+  ///   - first: The key, or the first key of a chord.
+  ///   - more: The rest of a chord.
+  ///   - label: What the key does, as the legend shows it: `quit`, `refresh`.
+  ///   - priority: How long the legend keeps the key as its row narrows: the larger value
+  ///     is kept longer and keys of equal priority drop together. A key that ranks among the
+  ///     kinds' own uses their small numbers; 0, the default, drops first.
+  ///   - scope: When the key is on offer: ``KeyBindingScope/always`` by default.
+  ///   - isEnabled: Whether the key is on offer at all. A key that is not is not listed and
+  ///     goes on to the program's own handling of input as any key no view takes does.
+  ///   - action: What the key does. It runs once for each press of the key that is taken.
+  public func keyBinding(
+    _ first: String, _ more: String..., label: String, priority: Double = 0,
+    when scope: KeyBindingScope = .always, isEnabled: Bool = true,
+    action: @escaping () -> Void
+  ) -> some View {
+    KeyBindingView(
+      content: self, chord: [first] + more, label: label, priority: priority,
+      scope: scope,
+      isEnabled: isEnabled, action: action)
+  }
+}
+
+/// The view that declares a program's key around the view it was written on.
+///
+/// It is a structural view with one child, so layout, drawing and the described tree look
+/// through it as they do through an identity modifier; only routing and the key legend see
+/// its key.
+struct KeyBindingView<Content: View>: _ProgramKeyView, _StructuralView {
+  typealias Body = Never
+
+  /// The event the key sends to ``receive(_:)``: the key's label is its value, so a trace
+  /// tells the keys of one view apart.
+  var press: DescribedEvent {
+    DescribedEvent(name: "keyBinding", value: .string(label))
+  }
+
+  var content: Content
+  var chord: [String]
+  var label: String
+  var priority: Double
+  var scope: KeyBindingScope
+  var isEnabled: Bool
+  var action: () -> Void
+
+  var isFocusScoped: Bool {
+    scope == .focused
+  }
+
+  var programKeys: [KeyDeclaration] {
+    guard isEnabled, let pattern = KeyPattern(chord: chord) else {
+      return []
+    }
+    return [KeyDeclaration(pattern, label: label, event: press, priority: priority)]
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    guard event == press else {
+      return .ignored
+    }
+    action()
+    return .handled
+  }
+
+  func _visitChildren(
+    in environment: EnvironmentValues,
+    environmentOverrides: [EnvironmentOverride],
+    _ visit: (_ViewChild) -> Void
+  ) {
+    visit(
+      _ViewChild(
+        slot: .body, view: content, environment: environment,
+        environmentOverrides: environmentOverrides))
+  }
+}

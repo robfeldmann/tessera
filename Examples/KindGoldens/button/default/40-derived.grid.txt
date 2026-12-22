@@ -1,0 +1,24 @@
+── chars ──
+▐Deploy  ⌘ ⏎▌  ▐↻ Refresh  r▌  ▐Follow▌
+
+▐Approve▌  ▐↻ Retry▌  ▐⠋ Saving▌  [Publi
+
+▐⠋ Deploying▌  ▐↻ Rerun▌
+── style ──
+ABBBBBBCCCCCA..DEFFFFFFFFGGGD..HIIIIIIH
+
+DFFFFFFFD..DEFFFFFFD..DEFFFFFFFD..JJJJJJ
+
+ACCBBBBBBBBBA..DEFFFFFFD
+── legend ──
+.  default
+A  fg=indexed(14)
+B  fg=#1e1e1e bg=indexed(14) bold
+C  fg=#1e1e1e bg=indexed(14)
+D  fg=#2d2d2d
+E  fg=indexed(14) bg=#2d2d2d
+F  bg=#2d2d2d
+G  fg=#8b8b8b bg=#2d2d2d
+H  fg=#194242
+I  fg=indexed(14) bg=#194242
+J  fg=#707070

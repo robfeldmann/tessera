@@ -8,6 +8,7 @@ term colors=256 theme=dark
 expect text 0 "test · A tall sample"
 expect text 1 "A stand-in with values in one column, or"
 expect text "j k scroll  ↓ more"
+expect state id=page scroll 0
 expect text "Page 1 of 3 · 0 of 2 picked"
 shot top
 
@@ -15,6 +16,7 @@ type "jjjjjjjjjjjjjjjjjjjjjjjj"
 expect text 0 "test · A tall sample"
 expect text "region eu-west-1"
 expect text "j k scroll  ↑ more"
+expect state id=page scroll 8
 expect text "Page 1 of 3 · 0 of 2 picked"
 shot bottom
 

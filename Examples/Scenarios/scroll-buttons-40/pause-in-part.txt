@@ -1,0 +1,14 @@
+Key rotation        paused · 1 of 4 done
+  signing-2026-q1         Margaret │   │
+                                       │
+Audit trail 24 lines                   │
+09:00  #1  window announced        █   │
+09:01  #2  deploys frozen          │   │
+09:02  #3  key issued              │   │
+09:03  #4  key published           │   │
+09:04  #5  signature checked       │   █
+                                       █
+Actions 8                              █
+e  p▌ ▐Resume  u▌ ▐Export  x▌ ▐Escro   │
+────────────────────────────────────────
+q quit

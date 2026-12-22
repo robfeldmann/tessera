@@ -109,7 +109,7 @@ import TesseraTerminalCore
           Icon(icon).tone(tone).layoutPriority(1).priorityFitBound(holds: true)
         }
         if let label {
-          TesseraCore.Text(label.runs).lineLimit(1).secondary().layoutPriority(2)
+          DrawnText(label.runs).lineLimit(1).secondary().layoutPriority(2)
             .priorityFitBound(least: 8, holds: true)
         }
         if let time {
@@ -142,7 +142,7 @@ import TesseraTerminalCore
       Icon(icon).tone(tone).shrink(0)
     }
     if let label {
-      TesseraCore.Text(label.runs).lineLimit(1).secondary()
+      DrawnText(label.runs).lineLimit(1).secondary()
     }
     if label != nil || icon != nil, time != nil {
       _RuleDot().shrink(0)
@@ -199,7 +199,7 @@ import TesseraTerminalCore
       Icon(icon).tone(tone).shrink(0)
     }
     if let label {
-      TesseraCore.Text(label.runs).lineLimit(1).secondary()
+      DrawnText(label.runs).lineLimit(1).secondary()
     }
   }
 
@@ -219,7 +219,7 @@ import TesseraTerminalCore
   private func pinParts(tone: Tone?) -> some View {
     KindStack(
       .horizontal,
-      spacing: .none,
+      spacing: Spacing.none,
       alignment: nil,
       justification: nil,
       wraps: false,

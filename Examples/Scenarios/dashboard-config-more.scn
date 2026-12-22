@@ -1,0 +1,21 @@
+# The deploy dashboard's Config nav on a phone, 40x14: General, Environments, active, and
+# `More 3 ˅` fit, the rest wait in More. A click on More opens its menu of Hooks,
+# Secrets 2 and Access in their order; a click on Access picks it, closes the menu, and
+# the strip shows Access in the place of Environments, which More now holds.
+app deploy-dashboard
+size 40x14
+term colors=true theme=dark
+
+key [
+expect text 6 " ◉ General ▐Environments ˅▌ More 3 ˅"
+check
+shot rest
+click role=navPill label=More
+expect text 8 "  region     eu-west-1   │▌ Hooks      │"
+check
+shot open
+click role=navItem label=Access
+expect text 6 " ◉ General ▐Access▌ More 3 ˅"
+expect text 8 "Access                       ▐✎ Edit  e▌"
+check
+shot access

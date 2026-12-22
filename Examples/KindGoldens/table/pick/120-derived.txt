@@ -1,0 +1,6 @@
+  Service                                                             State      Version     p95  Latency
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ● api-gateway                                                       ▐live▌     1.4.2    182 ms  ▅▇▇█▇
+▌ ● billing                                                           ▐waiting▌  2.0.0     96 ms  ▁▁▅▁█     ▐Promote  p▌
+  ● ☐ legacy                                                          ▐waiting▌  0.9.8    340 ms  ▅▅▅▅▅        ▐Promote▌
+  ● worker                                                            ▐down▌     1.4.2         -  ▁▁▁▁▁

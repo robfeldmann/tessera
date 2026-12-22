@@ -9,6 +9,8 @@ check no-dirty-after-pass measured-within-proposal siblings-disjoint requirement
 shot data
 
 key j
+expect text 3 "kv/tone"
+key j
 expect text 3 "stats/default"
 key ArrowDown
 expect text 3 "stats/preview"

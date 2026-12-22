@@ -1,0 +1,39 @@
+# The deploy dashboard at 39x30, on a phone: a button acts when the finger is let go on it, so
+# a press on the card's Logs that slides off before it is let go shows no log, and a click
+# shows it. The blank row beside the button counts as the button for the press and for the
+# release; Roll back beside it in the group does not, and neither does the card around it.
+app deploy-dashboard
+size 39x30
+
+key Enter
+expect text 18 "│ [↺ Roll back  ⇧ r ┊ Logs  l]        │"
+expect hit 27,17 role=button label=Logs
+drag 27,18 to 27,12
+expect text 18 "│ [↺ Roll back  ⇧ r ┊ Logs  l]        │"
+drag 27,18 to 5,18
+expect text 18 "│ [↺ Roll back  ⇧ r ┊ Logs  l]        │"
+expect text 29 "↑↓ move · [/] view · esc back · q quit"
+click 27,18
+expect text 18 "│ [↺ Roll back  ⇧ r ┊ Checks  l]      │"
+
+# From the row above the button to the button, from the button to the row below it, and from
+# the row above to one two rows off.
+drag 27,17 to 27,18
+expect text 18 "│ [↺ Roll back  ⇧ r ┊ Logs  l]        │"
+drag 27,18 to 27,19
+expect text 18 "│ [↺ Roll back  ⇧ r ┊ Checks  l]      │"
+drag 27,17 to 27,20
+expect text 18 "│ [↺ Roll back  ⇧ r ┊ Checks  l]      │"
+
+# A question's buttons are taken back the same way: letting go off Roll back asks on.
+key l
+click 5,18
+expect text "⚠ Roll back v2.14.0?"
+drag role=button label="Roll back" nth=1 to 27,12
+expect text "⚠ Roll back v2.14.0?"
+drag role=button label="Cancel" to role=button label="Roll back" nth=1
+expect text "⚠ Roll back v2.14.0?"
+click role=button label="Cancel"
+expect text 18 "│ [↺ Roll back  ⇧ r ┊ Logs  l]        │"
+expect text 29 "↑↓ move · [/] view · esc back · q quit"
+check

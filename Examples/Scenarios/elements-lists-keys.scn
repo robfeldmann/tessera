@@ -1,0 +1,170 @@
+# The elements app on the Lists page at 100x60, stepped with `j` to its last state and back
+# with `k`. The states are inert, so none takes a key: with tabs in view `]` and `[` still
+# turn the page, and with the fold of `breadcrumb/fold` drawn open `k` and Home still step
+# the page. Nothing takes focus.
+app elements/lists
+size 100x60
+
+expect text 3 "list/default"
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+expect text 3 "tabs/default"
+key ]
+expect text 0 "elements · Motion · page 5 of 9"
+key [
+expect text 0 "elements · Lists · page 4 of 9"
+expect text 3 "list/default"
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+expect text 3 "breadcrumb/fold"
+key k
+expect text 3 "breadcrumb/chevron"
+key Home
+expect text 3 "list/default"
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+expect text 3 "picker/preview-crowded-chips"
+key j
+expect text 3 "picker/preview-crowded-chips"
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+key k
+expect text 3 "list/default"
+expect focused none
+key q

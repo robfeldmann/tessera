@@ -39,14 +39,14 @@ import Testing
   }
 
   @Test
-  func `standard platform handles use standard console handles`() async throws {
+  func `standard platform handles use standard console handles`() throws {
     let system = WindowsConsoleSystem.stub(
       standardInputHandle: { 0x10 },
       standardOutputHandle: { 0x20 },
       getConsoleMode: { _ in 0x0001 }
     )
 
-    try await WindowsConsoleSystem.$override.withValue(system) {
+    try WindowsConsoleSystem.$override.withValue(system) {
       let handles = try PlatformHandles.standard()
 
       expectNoDifference(handles.inputHandle, 0x10)
@@ -55,30 +55,30 @@ import Testing
   }
 
   @Test
-  func `standard platform handles reject missing standard handles`() async {
+  func `standard platform handles reject missing standard handles`() {
     let system = WindowsConsoleSystem.stub(
       standardInputHandle: { nil },
       standardOutputHandle: { 0x20 },
       getConsoleMode: { _ in 0x0001 }
     )
 
-    await #expect(throws: PlatformIOError.unsupportedTerminalEnvironment) {
-      try await WindowsConsoleSystem.$override.withValue(system) {
+    #expect(throws: PlatformIOError.unsupportedTerminalEnvironment) {
+      try WindowsConsoleSystem.$override.withValue(system) {
         try PlatformHandles.standard()
       }
     }
   }
 
   @Test
-  func `standard platform handles reject redirected input or output`() async {
+  func `standard platform handles reject redirected input or output`() {
     let system = WindowsConsoleSystem.stub(
       standardInputHandle: { 0x10 },
       standardOutputHandle: { 0x20 },
       getConsoleMode: { handle in handle == 0x10 ? nil : 0x0001 }
     )
 
-    await #expect(throws: PlatformIOError.unsupportedTerminalEnvironment) {
-      try await WindowsConsoleSystem.$override.withValue(system) {
+    #expect(throws: PlatformIOError.unsupportedTerminalEnvironment) {
+      try WindowsConsoleSystem.$override.withValue(system) {
         try PlatformHandles.standard()
       }
     }

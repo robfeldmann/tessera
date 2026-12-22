@@ -1,0 +1,36 @@
+# The deploy dashboard's Activity tab on a phone with its keyboard up, 40x14, and at 40x20.
+# The feed is one list of every event, with no pager: it keeps all eight rows the tab has,
+# the wheel scrolls it three rows a turn without moving its cursor, Page Down moves the
+# cursor a view of rows and End reaches the oldest event. At 40x20 the list takes the
+# rows the legend would; the legend is away.
+app deploy-dashboard
+size 40x14
+term colors=true theme=dark
+
+key ]
+key ]
+expect focused role=list
+expect text 6 "  ⇑ Canary at 25%  v2.14.0, Ad…  14:20 █"
+expect text 9 "▌ ▶ Deploy started  v2.14…  14:02   ⏎  │"
+expect text 12 "  ▶ Deploy started  v2.13.2, G…  11:40 │"
+check
+shot launch
+
+wheel down 2 role=list
+expect text 6 "  ▶ Deploy started  v2.13.2, G…  11:40 █"
+check
+shot wheeled
+wheel up 2 role=list
+expect text 6 "  ⇑ Canary at 25%  v2.14.0, Ad…  14:20 █"
+
+key PageDown
+expect text 13 "▌ ✔ Deploy finished  v2.13.…  Mon   ⏎  │"
+key End
+expect text 13 "▌ ✔ Smoke tests passed  v2.…  Fri   ⏎  █"
+key Home
+expect text 6 "▌ ⇑ Canary at 25%  v2.14.…  14:20   ⏎  █"
+
+resize 40x20
+expect text 19 "  ✔ Smoke tests passed  v2.12.9,…  Mon │"
+check
+shot activity-20

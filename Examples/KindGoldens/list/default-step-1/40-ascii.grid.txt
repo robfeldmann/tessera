@@ -1,0 +1,17 @@
+── chars ──
+  git: fix-login  origin/fix-login  ↑2 |
+  [D] catalog  no remote               #
+  release-log  tags/v2~   cmd   enter  #
+> [F] deploy-notes  docs/deploy.md     #
+── style ──
+...........AAA....BBBBBBBBBBBBBBBB..BB.B
+..BBB.BBBBBBB..BBBBBBBBB...............A
+..........AAA..BBBBBBBB................A
+ACDDDCCCCCCCCCCCCCCCEEEEEEEEEEEEEECCCCCA
+── legend ──
+.  default
+A  bold
+B  dim
+C  reverse
+D  bold reverse
+E  dim reverse

@@ -1,0 +1,15 @@
+── chars ──
+Key        Action
+────────────────────────────────────────────────────────────────────────────────
+ ⌥←   ⌥→   Move by word
+ ⏎         Send message
+── style ──
+AAA........AAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+CCCCBCCCC
+CCC
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=#707070
+C  bg=#2d2d2d

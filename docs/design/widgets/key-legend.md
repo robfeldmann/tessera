@@ -37,7 +37,24 @@ enum LegendPriority {
 }
 ```
 
-The named values use UIKit's autolayout scale. The numbers are derived from UIKit; omp2's footers have no priorities.
+The named values use UIKit's autolayout scale. The numbers are derived from UIKit; omp2's footers have no priorities. `legendPriority(_:)` and `LegendPriority` are designed and not built; the `priority` argument of `keyBinding`, below, is the built form.
+
+A program puts its own keys on the legend with `keyBinding` on a view, usually the root. The key and its action are one declaration, so the legend cannot list a key that does nothing. `priority` is a number: the larger value is kept longer, and equal values drop as a unit. The kinds' own entries use the small tiers under the state model, so a program key that ranks among them uses those numbers (`quit` is 4). `when` is `.always` unless the program scopes the key to focus.
+
+```swift
+extension View {
+    func keyBinding(
+        _ first: String, _ more: String..., label: String, priority: Double = 0,
+        when scope: KeyBindingScope = .always, isEnabled: Bool = true,
+        action: @escaping () -> Void
+    ) -> some View
+}
+
+enum KeyBindingScope {
+    case always
+    case focused
+}
+```
 
 ## Anatomy
 
@@ -214,7 +231,7 @@ S  fg=border
 
 ## Key table
 
-None. The legend takes no focus and consumes no keys. It reads the bindings the focused responders already declare, per [declared key bindings](../../spec/phase-4/slice-04-focus-and-key-routing.md#focus-appearance-focus-scopes-and-declared-key-bindings).
+None. The legend takes no focus and consumes no keys; a program's key is taken by the view that declares it, not by the legend. It reads the bindings the focused responders and the visible kinds that take no focus, such as a Button or a Tabs strip, already declare, and those of each button a scroll view alone has scrolled out of sight, after every visible view's, per [declared key bindings](../../spec/phase-4/slice-04-focus-and-key-routing.md#focus-appearance-focus-scopes-and-declared-key-bindings).
 
 ## Mouse table
 
@@ -224,23 +241,32 @@ None. The legend takes no pointer input.
 
 Schema: [README](../../design.md#state-model-table). Focus is graph-owned, so both rows are `derived` and nothing is mirrored into `NodeState` (key ownership rule 4; key E8).
 
-| State    | Owner   | Type                                                                 | Reset or clamp rule                                                                            |
-| -------- | ------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| bindings | derived | key, description, and priority from the focused chain's declarations | recomputed on every focus change and render; never stored                                      |
-| entries  | derived | the bindings that fit, in declared order                             | drop whole entries, lowest priority first, until the row fits; equal priorities drop as a unit |
+| State    | Owner   | Type                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Reset or clamp rule                                                                            |
+| -------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| bindings | derived | key, description, and priority from the focused chain's declarations, the declared keys of the visible kinds that take no focus, the keys a visible button group or `Status` declares for the buttons it dropped, then those of each button or button group a scroll view alone has scrolled out of sight, but for a key a scroll view that holds it declares, the keys the program declares on its views, and the entry of a scroll view whose content overflows | recomputed on every focus change and render; never stored                                      |
+| entries  | derived | the bindings that fit, in declared order                                                                                                                                                                                                                                                                                                                                                                                                                          | drop whole entries, lowest priority first, until the row fits; equal priorities drop as a unit |
+
+The legend shows each key once, whatever declares it: a key declared by more than one source is one entry, the first in declared order. Keys that share a label merge into one entry only within one declaring view: one view's `↑` and `↓` declared as `move` read `↑↓ move`, while two views that each declare `delete` give two entries. A key already drawn on screen, on a visible button, as an item's hint, or beside a selection bar's action, is left out, unless the focused view or a view that holds it declares that key: the key reaches that view first, so the legend shows it. When a button is dropped or clipped, so that its key is no longer on screen, the legend takes its key back, unless the button is busy; a button group or a `Status` that drops a child declares the child's key, so the legend lists it.
+
+A kind can leave a key out of the legend when another entry stands for it: `j` and `k` under `↑↓ move`, Home, End, `g` and `G` under `move`, and Enter and Space under a tree's `open`. Such a key still routes as declared; the legend only does not list it. A busy button's key is left out too, whether or not it is drawn: the button takes the key and does nothing, so the legend does not list a key that does nothing.
+
+A program declares keys of its own, such as `q` to quit, on a view with `keyBinding`, usually the root, each with its label, its priority and the action it runs. They join the declared keys: the legend lists them, `legend-keys-handled` holds them to being handled, and they drop with the rest as the row narrows. A declared key and its action are one thing, so a key the legend lists is a key the program's action takes, with the exceptions below, which the legend leaves out instead of listing. A scroll view whose content overflows declares its own keys as the library's fallback, listed as one `scroll` entry; they come after every key the program declares with `keyBinding`, so a program's key of the same key hides the entry. Routing offers a program's key after every other view has passed on it: the focused view, the views that hold it, and every visible view that declares the key come first, so a kind's or a button's key beats a program's key of the same key, whether the view that declares it has focus or not, and a key a button takes, a busy button included, runs nothing of the program's. The legend does not list a program's key that a kind's key beats; one that a button draws on screen is the button's entry. Two keys are never a program's: Tab and Shift-Tab, which move focus while any view takes it, and a key the focused view or a view that holds it takes as typed text, such as a character typed into a field; the legend does not list a program's key of either. A focused view that takes a key as an event but ignores it in its handler also leaves the program's key out of the legend while the key still runs the program's action: the legend can omit a key, never list one that does nothing. While a view captures input, as an open menu does, the program's keys are not offered and not listed; Ctrl-C stays the terminal's. A program's keys are listed after the kinds', in one order: the keys of the views that hold the focused view first, the innermost view first, then the rest, each view's keys before those of the views around it and views side by side in document order, and the keys of one view in the order its modifiers are written. A key two views declare is offered to the first and listed once. A program's key that has the same label as a key a kind declares on the same view merges into the kind's entry, which keeps the kind's priority: the program adds an alias, such as `x` beside `j` under `move`, and `x` does not change where `move` drops. A program's key is offered whenever its view is visible, or, when the program asks, only while the view holds the focused view, so a pane carries keys that show only while it has focus; while no view has focus, a key scoped to focus is not offered, except a scroll view's, which is on offer then too. A view with no room on screen offers no key, and a key of a spelling no key has is never on offer.
+
+Each view declares its keys in the order they read, so a pair reads `↑↓`, `→←` and `[/]`, the lower or earlier key first. The kinds give their entries a priority from one small scale, a tier per label (owner to weigh): `move` is 5, `view` is 4, `page` and `menus` are 3, `open`, `out` and `pick` are 2, and the rest are 1. A button's key, labelled by its title, declares none (0), except in a table, where the keys of the buttons in the cursor row and in the selection bar are 2. An open menu's and an open breadcrumb fold's keys are the only ones listed, ordered `choose` 4, `close` 3, `move` 2, `next` and `previous` 1. A program's own keys are declared with `keyBinding` on the same scale: `quit` at 4, `pane` at 3. At 80 columns every entry of the dashboard's four tabs fits, save the keys of the buttons a card cut to its height hides, such as Deploys' `R` and `l` at 16 rows, which the Deploy menu lists; as the row narrows the 1s go first, then the 2s, then the 3s as a unit, so `move` stays longest, alone on a row that fits nothing else, and `view` and `quit` after it.
 
 ## Sizing
 
 Schema: [README](../../design.md#sizing-table). Mandatory rows: nil x nil, tight, under-minimum, over-maximum.
 
-| Proposal                 | Result | Rule                                                                                                                                    |
-| ------------------------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| nil x nil                | 54x1   | Plain look at its ideal width; every entry fits (derived). Keycaps are 60x1 and ASCII 65x1 (derived).                                   |
-| 54 x nil (tight)         | 54x1   | The proposal equals the ideal width; all entries fit, and the ideal width is the tight width.                                           |
-| 40 x nil                 | 33x1   | Drop whole entries, lowest priority first, until the row fits: search (0) and move (`low`) drop; leading-aligned (Mobile (40 columns)). |
-| 20 x nil                 | 20x1   | The floor: only the `required` entries fit, `⏎ change · esc close`, leading-aligned (Min). Entries never wrap or cut.                   |
-| 19 x nil (under-minimum) | 0x0    | Below the 20-cell floor the legend draws nothing (owner decision, 2026-10-10).                                                          |
-| 80x1 (over-maximum)      | 54x1   | The legend keeps its ideal width and is leading-aligned; it does not stretch (owner decision, 2026-10-10).                              |
+| Proposal                 | Result | Rule                                                                                                                                                                                                                                                                               |
+| ------------------------ | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| nil x nil                | 54x1   | Plain look at its ideal width; every entry fits (derived). Keycaps are 60x1 and ASCII 65x1 (derived).                                                                                                                                                                              |
+| 54 x nil (tight)         | 54x1   | The proposal equals the ideal width; all entries fit, and the ideal width is the tight width.                                                                                                                                                                                      |
+| 40 x nil                 | 33x1   | Drop whole entries, lowest priority first, until the row fits: search (0) and move (`low`) drop; leading-aligned (Mobile (40 columns)).                                                                                                                                            |
+| 20 x nil                 | 20x1   | The floor: only the `required` entries fit, `⏎ change · esc close`, leading-aligned (Min). Entries never wrap or cut.                                                                                                                                                              |
+| 40 x nil, no entries     | 20x1   | From 20 cells the legend always takes its one row and at least the floor's 20 cells, drawn blank when no declared key remains or not even the `required` entries fit. Its height never depends on the declared keys, so the legend appearing or changing never moves another view. |
+| 19 x nil (under-minimum) | 0x0    | Below the 20-cell floor the legend takes no row and draws nothing, whatever keys are declared (owner decision, 2026-10-10).                                                                                                                                                        |
+| 80x1 (over-maximum)      | 54x1   | The legend keeps its ideal width and is leading-aligned; it does not stretch (owner decision, 2026-10-10).                                                                                                                                                                         |
 
 ## Environment
 
@@ -281,6 +307,28 @@ Schema: [README](../../design.md#sizing-table). Mandatory rows: nil x nil, tight
 - `legend with no focused responder bindings is empty and adds no overlay` (state model: bindings; API)
 - `legend bindings are recomputed on every focus change and stored nowhere` (state model: bindings)
 - `declaring a key binding installs no behaviour and keys route as before` (state model: bindings)
+- `the legend lists a program's keys after the views' keys, each at its priority` (state model: bindings; API: keyBinding)
+- `the legend drops a program's keys with the others, lowest priority first` (state model: entries; API: keyBinding)
+- `a view's own key is offered first and the program's key of it is not listed` (state model: bindings)
+- `a key scoped to focus is on offer only while the view holds the focused view` (state model: bindings; API: keyBinding)
+- `a program's key runs its action once and the program's own handler never sees it` (API: keyBinding)
+- `a view that captures input takes the key and the legend lists its keys alone` (state model: bindings)
+- `a key a view outside the focus path takes does not run the program's action` (state model: bindings; API: keyBinding)
+- `a key a button takes runs the button and not the program's action` (state model: bindings)
+- `a key a busy button takes does nothing and does not run the program's action` (state model: bindings)
+- `a program's key is listed beside a visible button of the same key only as the button` (state model: bindings)
+- `a key drawn by a view that is not offered it does not hide the program's key` (state model: bindings)
+- `a program key that the graph answers by moving focus is neither listed nor flagged` (state model: bindings)
+- `a program key a focused view takes as typed text is not listed and does not run` (state model: bindings)
+- `views with the same key are offered it on the focus path first, innermost out` (state model: bindings)
+- `views off the focus path are listed after those on it in innermost first order` (state model: bindings)
+- `a view with no room neither lists nor runs its program key` (state model: bindings)
+- `a key's label and action are the ones the model has now` (API: keyBinding)
+- `a button's key beside a view that holds a program key runs the button alone` (state model: bindings)
+- `a program key beside a button that draws another key is listed and the drawn one is not` (state model: bindings)
+- `a program key on a collection names a node of the described tree` (state model: bindings)
+- `a program key with a kind's label on the same view joins the kind's entry` (state model: entries)
+- `two keys on one view send events that tell them apart` (API: keyBinding)
 
 ### Pointer
 
@@ -292,12 +340,14 @@ Schema: [README](../../design.md#sizing-table). Mandatory rows: nil x nil, tight
 - 16-colour: roles take their slots columns ([roles](../tokens.md#roles)). On a dark scheme `surface` is the ANSI 8 background (owner decision, 2026-10-10); on a light scheme `surface` has no fill, so keycaps fall back to the plain look, as under `NO_COLOR` (owner decision, 2026-10-19; [composite styles](../tokens.md#composite-styles)). Geometry is unchanged.
 - ASCII: keys are spelled out (`up/down`, `enter`, `tab`), and entries are separated by `|` (owner decision, 2026-10-10).
 - Below the floor (20 columns): entries drop whole, lowest priority first. Below 20 cells the legend draws nothing (owner decision, 2026-10-10).
+- The floor is a property of the legend's measurement, not of the room it was first offered: a legend that takes a row reports at least 20 cells, so offered the width it reported it reports that width again and draws the same entries. A container that places it at the width it measured (a row, a card, padding, a stack) therefore never offers it less than 20 cells, and the rule holds in any room: one row at 20 cells and wider, nothing below 20.
 
 This design was reviewed against the [Phase 4 theses](../../spec/phase-4.md): the legend is a value description that derives its entries from graph-owned focus and the responders' declarations at render, stores nothing, and takes no input; a declaration installs no behaviour, so the graph still routes without interpreting keys; and the row is deterministic integer-cell output.
 
 ## Open questions
 
-- **Key glyphs (deferred to plan 032 step 10.3).** The legend draws `⏎`, `⇥`, `↑↓`, `/` and `esc`, and ASCII spells `enter`, `tab` and `up/down`. No table yet gives the glyph and the ASCII spelling of the other keys in the README's [key notation](../../design.md#key-table) (`Home`, `End`, `PgUp`, `PgDn`, `Backspace`, `Delete`, `Space`, and modifier chords), or says whether `↑↓` is one declaration or two merged entries. Step 10.3 settles them with the declaration's Swift spelling.
+- **Keys a button shows.** The legend leaves out a key that is drawn on screen and takes back the key of a dropped or clipped button. The alternative lists every declared key, which repeats a button's key but keeps the legend the same whatever fits.
+- **Key glyphs (deferred to plan 032 step 10.3).** The legend draws `⏎`, `⇥`, `↑↓`, `/` and `esc`, and ASCII spells `enter`, `tab` and `up/down`. No table yet gives the glyph and the ASCII spelling of the other keys in the README's [key notation](../../design.md#key-table) (`Home`, `End`, `PgUp`, `PgDn`, `Backspace`, `Delete`, `Space`, and modifier chords). Step 10.3 settles them with the declaration's Swift spelling.
 
 ## Inspiration
 

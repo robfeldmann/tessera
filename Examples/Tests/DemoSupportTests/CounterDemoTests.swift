@@ -129,10 +129,13 @@ struct CounterDemoTests {
     expectNoDifference(
       names,
       [
-        "counter", "counter-high", "elements", "elements/chrome", "elements/data",
-        "elements/el", "elements/input", "elements/layout", "elements/lists",
+        "counter", "counter-high", "deploy-dashboard", "elements", "elements/chrome",
+        "elements/data", "elements/el", "elements/input", "elements/layout",
+        "elements/lists",
         "elements/motion", "elements/text", "elements/work", "flex", "foreach",
-        "frame-padding", "looks", "stacks", "status-page", "text",
+        "frame-padding", "looks", "scroll", "scroll/1000-rows", "scroll/5-rows",
+        "stacks", "status-page",
+        "text",
         "text-truncation", "view-that-fits",
         "workspace", "zstack",
       ]

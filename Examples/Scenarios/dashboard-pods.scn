@@ -1,0 +1,55 @@
+# The deploy dashboard's Pods tab at 80x24: the program owns the tree's cursor, so the card
+# is always the row the bar is on. A click on a row under a question the card's Restart had
+# asked closes the question and does nothing else; a click on a row with no question open
+# moves the bar and the card with it. A click on the chevron of the cursor's
+# node folds it and the cursor is the node, a group, whose card is a hint with Restart
+# disabled; Restart on a pod replaces the pod and the frame after it already names the new
+# one.
+app deploy-dashboard
+size desktop
+term colors=true theme=dark
+
+key ]
+expect state role=tree cursor "checkout-7d9f-8mzp"
+expect text "╭─ checkout-7d9f-8mzp"
+shot start
+key S
+expect text "⚠ Restart checkout-7d9f-8mzp?"
+click role=treeRow label="checkout-6c1e-r5tw"
+expect text 23 " ↑↓  move   ←  out   [/]  view   F10  menus   q  quit"
+expect state role=tree cursor "checkout-7d9f-8mzp"
+click role=treeRow label="checkout-6c1e-r5tw"
+expect state role=tree cursor "checkout-6c1e-r5tw"
+expect text "╭─ checkout-6c1e-r5tw"
+expect text "restarts  2"
+expect text 22 "────────────────────────────────────────────────────────────────────────────────"
+check
+shot clicked-row
+
+click role=treeFold label="node-a1"
+expect state role=tree open ["node-b1", "zone-a", "zone-b"]
+expect state role=tree cursor "node-a1"
+expect text "╭─ node-a1"
+expect text "Move to a pod to read it."
+click role=button label=Restart
+expect text 22 "────────────────────────────────────────────────────────────────────────────────"
+check
+shot node-folded
+
+click role=treeFold label="node-a1"
+expect state role=tree cursor "node-a1"
+expect text "╭─ node-a1"
+click role=treeRow label="checkout-7d9f-2kq4"
+click role=button label=Restart
+expect text "⚠ Restart checkout-7d9f-2kq4?"
+click role=button label=Restart nth=1
+expect state role=tree cursor "checkout-7d9f-4nvx"
+expect text "╭─ checkout-7d9f-4nvx"
+expect text "│ │   ● checkout-7d9f-4nvx"
+check
+shot restarted
+
+click role=treeRow label="eu-west-1b"
+expect text "╭─ eu-west-1b"
+check
+shot zone-card

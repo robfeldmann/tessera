@@ -1,0 +1,22 @@
+# The list kind's `default` state driven the way a person drives it: the list has focus
+# from launch and the keys and clicks reach it and its rows by role and label. The state's
+# program keeps its selection, so the frame stays the wireframe's after each input.
+app kinds/list/default
+size 80x6
+term colors=true theme=probe
+
+expect focused role=list nth=0
+expect wireframe docs/design/kinds/list.md default-80
+key ArrowDown
+key j
+key End
+key PageUp
+key Enter
+expect hit 3,1 role=item label=fix-login
+click role=item label=fix-login
+double-click role=item label=fix-login
+expect hit 3,2 role=item label=catalog
+click role=item label=catalog
+event role=list nth=0 select f4
+expect wireframe docs/design/kinds/list.md default-80
+check

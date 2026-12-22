@@ -1,0 +1,31 @@
+# A confirm strip at 40x30, the demo's narrowest width: the question takes a row above the
+# buttons, in place of the rule, and `y` confirms on the keys alone, whichever of Promote,
+# Roll back and Restart asked, from the table or the tree that takes the tab alone; the
+# buttons are also clicked where they are drawn, and a click on Cancel closes the strip and
+# changes nothing.
+app deploy-dashboard
+size 40x30
+term colors=true theme=dark
+
+key R
+expect text "⚠ Roll back v2.14.0?"
+expect text "Roll back  y"
+shot roll-back
+key y
+expect text "▐rolled back▌"
+
+key ]
+key S
+expect text "Restart  y"
+key y
+expect text "checkout-7d9f-4nvx"
+expect state role=tree cursor "checkout-7d9f-4nvx"
+
+key S
+click role=button label=Cancel
+expect text "checkout-7d9f-4nvx"
+shot cancelled
+key S
+click role=button label=Restart nth=1
+expect text "checkout-7d9f-9hrc"
+check

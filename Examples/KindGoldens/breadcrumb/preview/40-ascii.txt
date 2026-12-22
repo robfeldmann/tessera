@@ -1,0 +1,5 @@
+[D] acme > [...] > clusters > prod-eu
+
+work / src / main.ts
+
+[D] acme > [...] > clusters > prod-eu

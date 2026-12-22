@@ -1,6 +1,7 @@
 ── chars ──
-┌╌ button ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+[Save]
 ── style ──
+AAAAAA
 ── legend ──
 .  default
+A  dim

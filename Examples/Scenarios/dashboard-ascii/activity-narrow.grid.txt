@@ -1,0 +1,70 @@
+── chars ──
+ Service  Deploy  View  Help
+----------------------------------------
+acme > checkout-api > production
+[canary at 50%]             [Refresh  r]
+ Deploys 48  Pods 12  Activity  Config
+---------------------==========---------
+  [ok] Refreshed  checkout-api~  14:22 #
+  ^ Canary at 50%  v2.14.0       14:21 #
+  ^ Canary at 25%  v2.14.0, Ad~  14:20 |
+  [ok] Contract tests passed     14:12 |
+  [ok] Smoke tests passed  v2.~  14:06 |
+> > Deploy started      14:02   enter  |
+  (i) Grace Hopper went on call  12:00 |
+  [ok] Deploy finished  v2.13.~  11:52 |
+  > Deploy started  v2.13.2, G~  11:40 |
+  Rolled back  v2.13.1, error ~  09:31 |
+  [!] Error rate over SLO  2.1~  09:24 |
+  > Deploy started  v2.13.1, A~  09:15 |
+  (i) Config changed  canary s~  08:50 |
+  [ok] Deploy finished  v2.13.0,~  Mon |
+  > Deploy started  v2.12.9, Gra~  Mon |
+  [ok] Smoke tests passed  v2.12~  Mon |
+  [ok] Contract tests passed       Mon |
+  [ok] Deploy finished  v2.12.9,~  Mon |
+  (i) Config changed  soak 30 mi~  Mon |
+  [!] Error rate over SLO  v2.12~  Mon |
+  > Deploy started  v2.12.8, Mar~  Fri |
+  [ok] Smoke tests passed  v2.12~  Fri |
+----------------------------------------
+up/down move | [/] view | q quit
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAABBBBBBBBBB
+BBBBBBBBBBBBBBB.....................AAA
+.AAAAAAAAAA..AAAAAAA..BBBBBBBB..AAAAAA
+AAAAAAAAAAAAAAAAAAAAABBBBBBBBBBAAAAAAAAA
+..................AAAAAAAAAAAAA..AAAAA.B
+..B................AAAAAAA.......AAAAA.B
+..B................AAAAAAAAAAAA..AAAAA.A
+.................................AAAAA.A
+...........................AAAA..AAAAA.A
+BCDCCCCCCCCCCCCCCCCCCCCCEEEEECCCCCCCCCCA
+.................................AAAAA.A
+........................AAAAAAA..AAAAA.A
+..B.................AAAAAAAAAAA..AAAAA.A
+...............AAAAAAAAAAAAAAAA..AAAAA.A
+...........................AAAA..AAAAA.A
+..B.................AAAAAAAAAAA..AAAAA.A
+......................AAAAAAAAA..AAAAA.A
+........................AAAAAAAAA..AAA.A
+..B.................AAAAAAAAAAAAA..AAA.A
+...........................AAAAAA..AAA.A
+...................................AAA.A
+........................AAAAAAAAA..AAA.A
+......................AAAAAAAAAAA..AAA.A
+...........................AAAAAA..AAA.A
+..B.................AAAAAAAAAAAAA..AAA.A
+...........................AAAAAA..AAA.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+FFFFFFFAAAAAAAAFFFAAAAAAAAFAAAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  reverse
+D  bold reverse
+E  dim reverse
+F  bold dim

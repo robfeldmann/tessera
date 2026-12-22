@@ -1,0 +1,15 @@
+# A list row needs no part: it is a node of its own, with the role `item` and its text as the
+# label, so the selector reaches it as it is. The click moves the list's selection, which the
+# program owns, and the frame follows it.
+app kinds/list/driven
+size 80x4
+term colors=true theme=probe
+
+expect node role=item label=release-log frame 0,3,79x1
+click role=item label=release-log
+expect text 1 "  ⎇ fix-login  origin/fix-login                                             ↑2 █"
+expect text 3 "▌ ↺ release-log  tags/v2.3.1                                            ⌘   ⏎  │"
+click role=item label=session-log
+expect text 0 "▌ session-log  logs/session.log                                           2.1k █"
+expect text 3 "  ↺ release-log  tags/v2.3.1                                            ⌘   ⏎  │"
+check

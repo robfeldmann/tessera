@@ -1,0 +1,78 @@
+── chars ──
+ Service  Deploy  View  Help
+────────────────────────────────────────
+acme › checkout-api › production
+▐canary running▌          ▐↻ Refresh  r▌
+ Deploys 48  Pods 12  Activity  Config
+────────────━━━━━━━━━───────────────────
+╭─ ▐‹ Back▌  checkout-7d9f-8mzp ───────╮
+│ image     v2.14.0                    │
+│ status    ● ready                    │
+│ node      node-a1                    │
+│ zone      eu-west-1a                 │
+│ age       26m                        │
+│ restarts  0                          │
+│ cpu       310m of 1                  │
+│ memory    612 MiB of 1 GiB           │
+│                                      │
+│ ▐↻ Restart  ⇧ s▌                     │
+╰──────────────────────────────────────╯
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────
+ [/]  view   esc  back   q  quit
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+CCCCCCCCCCCCCCCCCCCCCCDDDDDDDDDD
+EFFFFFFFFFFFFFFE..........GHIIIIIIIIJJJG
+.CCCCCCCCCC..DDDDCCC..CCCCCCCC..CCCCCC
+BBBBBBBBBBBBEEEEEEEEEBBBBBBBBBBBBBBBBBBB
+BB.KLMMMMMK..DDDDDDDDDDDDDDDDDD.BBBBBBBB
+B.CCCCC.....AAAAAAA....................B
+B.CCCCCC....NNAAAAA....................B
+B.CCCC......AAAAAAA....................B
+B.CCCC......AAAAAAAAAA.................B
+B.CCC.......AAA........................B
+B.CCCCCCCC..A..........................B
+B.CCC.......AAAAAAAAA..................B
+B.CCCCCC....AAAAAAAAAAAAAAAA...........B
+B......................................B
+B.GHIIIIIIIIJJJJJG.....................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+
+
+
+
+
+
+
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+IIIIICCCCC..IIIIICCCCC..IIICCCCC
+── legend ──
+.  default
+A  fg=primary
+B  fg=border
+C  fg=secondary
+D  fg=primary bold
+E  fg=accent
+F  fg=contrast bg=accent bold
+G  fg=surface
+H  fg=accent bg=surface
+I  fg=primary bg=surface
+J  fg=secondary bg=surface
+K  fg=surface bold
+L  fg=accent bg=surface bold
+M  fg=primary bg=surface bold
+N  fg=success

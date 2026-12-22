@@ -1,0 +1,84 @@
+── chars ──
+ Service  Deploy  View  Help
+────────────────────────────────────────
+acme › checkout-api › production
+▐canary running▌          ▐↻ Refresh  r▌
+ Deploys 48  Pods 12  Activity  Config
+━━━━━━━━━━━━────────────────────────────
+╭─ ▐‹ Back▌  v2.14.0 ─ ▐⇑ Promote  p▌ ─╮
+│ Cache cart totals                    │
+│ commit  a1b9f3e                      │
+│ author  Ada Lovelace                 │
+│ pods    3 of 12 at 25%               │
+│ next    50% at 14:32                 │
+│                                      │
+│ ▌ ✔ Smoke tests              passed  │
+│   ✔ Contract tests           passed  │
+│   ✔ Migrations               passed  │
+│   ◷ Soak, 30 min            running  │
+│                                      │
+│ ▐↺ Roll back  ⇧ r ┊ Logs  l▌         │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+╰──────────────────────────────────────╯
+────────────────────────────────────────
+ ↑↓  move   esc  back
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC
+DEEEEEEEEEEEEEED..........FGHHHHHHHHIIIF
+.CCCCCCCBBB..BBBBBBB..BBBBBBBB..BBBBBB
+DDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.JKLLLLLJ..CCCCCCC.A.DMMEEEEEEEMMMD.AA
+A......................................A
+A.BBBBBB...............................A
+A.BBBBBB...............................A
+A.BBBB.................................A
+A.BBBB.................................A
+A......................................A
+A.DNONNNNNNNNNNNNNNNNNNNNNNNNNNPPPPPPN.A
+A...Q..........................BBBBBB..A
+A...Q..........................BBBBBB..A
+A...R.........................BBBBBBB..A
+A......................................A
+A.FSSSSSSSSSSSSSSSSTTTHHHHIIIF.........A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+HHHHBBBBB..HHHHHBBBBB
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  bold
+D  fg=indexed(14)
+E  fg=#1e1e1e bg=indexed(14) bold
+F  fg=#2d2d2d
+G  fg=indexed(14) bg=#2d2d2d
+H  bg=#2d2d2d
+I  fg=#8b8b8b bg=#2d2d2d
+J  fg=#2d2d2d bold
+K  fg=indexed(14) bg=#2d2d2d bold
+L  bg=#2d2d2d bold
+M  fg=#1e1e1e bg=indexed(14)
+N  bg=#194242
+O  fg=indexed(10) bg=#194242
+P  fg=#8b8b8b bg=#194242
+Q  fg=indexed(10)
+R  fg=#9d9dff
+S  fg=#ff8080 bg=#422e2e
+T  fg=#707070 bg=#2d2d2d

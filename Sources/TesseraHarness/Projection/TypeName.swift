@@ -7,6 +7,32 @@
 /// and, for a `_LayoutContainer`, the short `layout` of its algorithm (`_FrameLayout`,
 /// `_PaddingLayout`, or the name of an app's own `Layout`), and never the reflected name.
 enum TypeName {
+  /// Every name a node reports for one reflected type, from one pass over its generic
+  /// arguments, which in a reflected view type nest every view below it.
+  struct Names {
+    /// `VStack` for `TesseraLayout.VStack<TesseraCore.TupleView<…>>`.
+    var short: String
+    /// The module that declares the type.
+    var module: String
+    /// The short name of the algorithm of a `_LayoutContainer<Algorithm, Content>`, or `nil`
+    /// for any other type.
+    var layout: String?
+    /// Whether the type is one of the library's view lists, which layout looks through.
+    ///
+    /// The module-qualified name decides, before it is shortened: a view of an app's own
+    /// that happens to be called `ForEach` or `TupleView` is a composite with one child, not
+    /// a list.
+    var isViewList: Bool
+
+    init(_ reflected: String) {
+      let free = TypeName.genericFree(reflected)
+      short = TypeName.lastComponent(of: free)
+      module = TypeName.module(reflected, genericFree: free)
+      layout = short == "_LayoutContainer" ? TypeName.algorithm(of: reflected) : nil
+      isViewList = TypeName.viewLists.contains(free)
+    }
+  }
+
   /// The generic-free, module-qualified names of the view lists: the structural views that
   /// `_ViewList` marks in `TesseraCore`, and the `Optional` an `if` without an `else` builds.
   private static let viewLists: Set<String> = [
@@ -21,21 +47,14 @@ enum TypeName {
 
   /// The module that declares the type: `TesseraLayout` for `TesseraLayout.VStack<…>`, and
   /// `App` for a type `App` nests in an extension of another module's type, which reflects
-  /// as `(extension in App):Lib.Outer.ZStack`.
-  static func module(_ reflected: String) -> String {
+  /// as `(extension in App):Lib.Outer.ZStack`. `free` is the reflected name without its
+  /// generic arguments.
+  private static func module(_ reflected: String, genericFree free: String) -> String {
     let extensionPrefix = "(extension in "
     if reflected.hasPrefix(extensionPrefix) {
       return String(reflected.dropFirst(extensionPrefix.count).prefix { $0 != ")" })
     }
-    return String(genericFree(reflected).prefix { $0 != "." })
-  }
-
-  /// Whether the reflected type is one of the library's view lists, which layout looks through.
-  ///
-  /// The module-qualified name decides, before it is shortened: a view of an app's own that
-  /// happens to be called `ForEach` or `TupleView` is a composite with one child, not a list.
-  static func isViewList(_ reflected: String) -> Bool {
-    viewLists.contains(genericFree(reflected))
+    return String(free.prefix { $0 != "." })
   }
 
   /// Whether the reflected type is the library's `Text`, whose label is the text it shows.
@@ -43,32 +62,33 @@ enum TypeName {
     reflected == "TesseraCore.Text"
   }
 
-  /// The short name of the algorithm of a `_LayoutContainer<Algorithm, Content>`, or `nil`
-  /// for any other type.
-  static func layout(of reflected: String) -> String? {
-    guard short(reflected) == "_LayoutContainer", let open = reflected.firstIndex(of: "<")
-    else {
+  /// The short name of a generic type's first argument. The brackets, parentheses, and
+  /// commas it looks for are ASCII, so it reads UTF-8 bytes and never splits a character.
+  private static func algorithm(of reflected: String) -> String? {
+    let bytes = reflected.utf8
+    guard let open = bytes.firstIndex(of: UInt8(ascii: "<")) else {
       return nil
     }
     var depth = 0
-    var argument = ""
-    for character in reflected[reflected.index(after: open)...] {
-      switch character {
-      case "<", "(":
+    var end = bytes.endIndex
+    scan: for index in bytes.indices[bytes.index(after: open)...] {
+      switch bytes[index] {
+      case UInt8(ascii: "<"), UInt8(ascii: "("):
         depth += 1
-      case ">", ")":
+      case UInt8(ascii: ">"), UInt8(ascii: ")"):
         if depth == 0 {
-          return finish(argument)
+          end = index
+          break scan
         }
         depth -= 1
-      case "," where depth == 0:
-        return finish(argument)
+      case UInt8(ascii: ",") where depth == 0:
+        end = index
+        break scan
       default:
         break
       }
-      argument.append(character)
     }
-    return finish(argument)
+    return finish(String(reflected[bytes.index(after: open)..<end]))
   }
 
   private static func finish(_ argument: String) -> String? {
@@ -78,27 +98,33 @@ enum TypeName {
 
   /// The name without its generic argument lists, so `A.B<C>.D<E>` is `A.B.D`. Angle brackets
   /// inside a parenthesised context stay with it.
+  ///
+  /// It reads Unicode scalars rather than characters, which keeps it cheap on a reflected
+  /// view type, whose arguments nest every view below it.
   private static func genericFree(_ name: String) -> String {
-    var result = ""
+    var result = String.UnicodeScalarView()
     var parentheses = 0
     var angles = 0
-    for character in name {
-      if character == "(" {
+    for scalar in name.unicodeScalars {
+      switch scalar {
+      case "(":
         parentheses += 1
-      } else if character == ")" {
+      case ")":
         parentheses -= 1
-      } else if character == "<", parentheses == 0 {
+      case "<" where parentheses == 0:
         angles += 1
         continue
-      } else if character == ">", parentheses == 0, angles > 0 {
+      case ">" where parentheses == 0 && angles > 0:
         angles -= 1
         continue
+      default:
+        break
       }
       if angles == 0 {
-        result.append(character)
+        result.append(scalar)
       }
     }
-    return result
+    return String(result)
   }
 
   /// The last `.`-separated component, where a parenthesised context such as

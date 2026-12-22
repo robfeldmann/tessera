@@ -1,0 +1,16 @@
+# The nav kind's `More` item: at 40 columns the items that do not fit go into `More 2 ˅`,
+# a click opens its menu, cell for cell with the wireframe of docs/design/kinds/nav.md,
+# and choosing a row makes that item active in the strip, in the last place before `More`.
+app kinds/nav/driven
+size 40x5
+term colors=true theme=probe
+
+key Escape
+click role=navPill label=More
+expect wireframe docs/design/kinds/nav.md more-open-40
+check
+
+click role=navItem label=Usage
+expect text 0 " ◉ Overview ▐Usage new▌ More 2 ˅"
+expect text 1 ""
+check

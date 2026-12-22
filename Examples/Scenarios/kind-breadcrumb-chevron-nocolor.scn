@@ -1,0 +1,9 @@
+# The breadcrumb kind's `chevron` state without colour: a chevron trail with icons, an
+# active crumb and a link, and the mono path, cell for cell with the wireframe of
+# docs/design/kinds/breadcrumb.md at 40 columns.
+app kinds/breadcrumb/chevron
+size 40x3
+term colors=none
+
+expect wireframe docs/design/kinds/breadcrumb.md chevron-nocolor-40
+check

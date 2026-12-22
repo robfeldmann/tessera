@@ -1,0 +1,27 @@
+# The deploy dashboard's Config editor at 80x24: `esc  cancel` and the editor's own key
+# belong to the Config tab, so another tab does not list a key that closes an editor nobody
+# sees, and Esc there does nothing; the editor is still open when Config shows again. `q`
+# does not quit out of an open editor, as it does not while a confirm shows: it would lose
+# the edit.
+app deploy-dashboard
+size 80x24
+term colors=true theme=dark
+
+key ]
+key ]
+key ]
+key e
+expect text "Done  e"
+expect text 23 " [/]  view   1/2/3/4/5  section   F10  menus   esc  cancel"
+key [
+expect text 23 " ↑↓  move   ⇞/⇟  page   ⏎  open   [/]  view   F10  menus   q  quit"
+shot activity-over-editor
+key Escape
+key ]
+expect text "Done  e"
+shot editor-survives
+key q
+expect text "Done  e"
+key Escape
+expect text 23 " [/]  view   1/2/3/4/5  section   F10  menus   q  quit"
+key q

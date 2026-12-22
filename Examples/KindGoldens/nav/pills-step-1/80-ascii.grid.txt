@@ -1,0 +1,9 @@
+── chars ──
+ o Overview  Deploys v [Usage new] Issues 3
+── style ──
+.A......................BBBBBBBBB.........C
+── legend ──
+.  default
+A  bold
+B  bold reverse
+C  dim

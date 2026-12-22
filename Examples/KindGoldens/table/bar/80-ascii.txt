@@ -1,0 +1,9 @@
+   Branch                                                  Status      v Updated
+--------------------------------------------------------------------------------
+   main                                                    protected          2d
+   feature/cache-warmup-for-large-monorepos                * ahead 3         12m
+   fix/login-redirect                                      * merged           1h
+>* chore/bump-deps                                         * behind 1         3h
+--------------------------------------------------------------------------------
+1 selected | enter opens the chosen row
+[Merge]  [Delete  del]  Rebase                                        Clear  esc

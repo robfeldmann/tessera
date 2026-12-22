@@ -1,0 +1,24 @@
+Key rotation                                               running · 0 of 4 done
+[ ] 1 Announce the window                                                      █
+    Tell on-call before keys move.                                             █
+    ▐Notify  n▌                                                                █
+                                                                               █
+[ ] 2 Freeze deploys                                                           █
+    Nothing ships while keys move.                                             █
+    ▐Freeze  f▌                                                                █
+                                                                               █
+[ ] 3 Rotate the keys                                                          █
+    Issue signing-2027-q1.                                                     █
+    ▐Rotate  r▌                                                                █
+                                                                               █
+[ ] 4 Verify the signatures                                                    █
+    Check one build against it.                                                │
+    ▐Verify  v▌                                                                │
+                                                                               │
+Recent rotations 9                                                             │
+▌ signing-2026-q4              Ada █                                           │
+  signing-2026-q3            Grace │                                           │
+  signing-2026-q2        Katherine │                                           │
+  signing-2026-q1         Margaret │                                           │
+────────────────────────────────────────────────────────────────────────────────
+↑↓ move · ⇞/⇟ page · q quit

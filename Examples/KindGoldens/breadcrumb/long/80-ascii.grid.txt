@@ -1,0 +1,8 @@
+── chars ──
+observability-platform > ingest > observability-ingest-pipeline-eu-west
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  dim
+B  bold

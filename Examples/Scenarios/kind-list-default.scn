@@ -1,0 +1,14 @@
+# The list kind's `default` state, focused from launch, is the wireframe of
+# docs/design/kinds/list.md at 80 and at 40 columns: the selected row's bar, the cap, and
+# the empty list below.
+app kinds/list/default
+size 80x6
+term colors=true theme=probe
+expect focused role=list nth=0
+
+expect wireframe docs/design/kinds/list.md default-80
+check
+
+resize 40x6
+expect wireframe docs/design/kinds/list.md default-40
+check

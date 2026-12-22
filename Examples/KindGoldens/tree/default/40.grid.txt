@@ -1,6 +1,18 @@
 ── chars ──
-┌╌ tree ╌┐
-└╌╌╌╌╌╌╌╌┘
+▌ ▾   src
+  │   ▯ main.rs
+  │   ▯ lib.rs
+  │ ▸   kinds
+      docs
+      Cargo.toml
 ── style ──
+ABCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..D...A
+..D...A.DDDDDD
+..D.D
 ── legend ──
 .  default
+A  bold
+B  reverse
+C  dim reverse
+D  dim

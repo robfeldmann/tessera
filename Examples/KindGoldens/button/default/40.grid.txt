@@ -1,12 +1,18 @@
 ── chars ──
-┌╌ b…╌┐  ┌╌ b…╌┐  ┌╌ …╌┐  ┌╌ …╌┐  ┌╌ …╌┐
-└╌╌╌╌╌┘  └╌╌╌╌╌┘  └╌╌╌╌┘  └╌╌╌╌┘  └╌╌╌╌┘
+▐Deploy  ⌘ ⏎▌  [↻ Refresh  r]  ▐Follow▌
 
-┌╌…╌┐  ┌╌…╌┐  ┌╌…╌┐  ┌╌…╌┐  ┌╌…╌┐  ┌╌…╌┐
-└╌╌╌┘  └╌╌╌┘  └╌╌╌┘  └╌╌╌┘  └╌╌╌┘  └╌╌╌┘
+[Approve]  [↻ Retry]  [⠋ Saving]  [Publi
 
-┌╌ button ╌┐  ┌╌ button ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘
+▐⠋ Deploying▌  [↻ Rerun]
 ── style ──
+.AAAAAAAAAAA....B........CCC....DDDDDD
+
+............B..........B..........CCCCCC
+
+.AAAAAAAAAAA....B
 ── legend ──
 .  default
+A  bold reverse
+B  bold
+C  dim
+D  reverse

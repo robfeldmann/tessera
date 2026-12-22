@@ -1,0 +1,66 @@
+── chars ──
+ Service  Deploy  View  Help
+────────────────────────────────────────────────────────────────────────────────
+acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌
+
+ Deploys 48  Pods 12  Activity  Config
+━━━━━━━━━━━━────────────────────────────────────────────────────────────────────
+
+  Version  Change        State        When    ╭─ v2.8.6 ────── [⇑ Promote  p] ─╮
+────────────────────────────────────────────  │ Drop the old coupon API        │
+  v2.9.7   Fix a curren  ● replaced    Fri │  │ commit  2770d5e                │
+  v2.9.6   Batch invent  ● replaced    Fri │  │ author  Grace Hopper           │
+  v2.9.5   Upgrade the   ● replaced    Wed │  │ pods    0 of 12                │
+  v2.9.4   Mask card nu  ● replaced    Wed │  │ ended   Sun                    │
+  v2.9.3   Move session  ● replaced    Tue │  │                                │
+  v2.9.2   Speed up the  ● replaced    Tue │  │   ✔ Smoke tests        passed  │
+  v2.9.1   Fix the empt  ● reverted    Tue │  │   ✔ Contract tests     passed  │
+  v2.9.0   Add order no  ● replaced    Tue │  │   ✔ Migrations         passed  │
+  v2.8.9   Retire the v  ● replaced    Mon │  │   ✔ Soak, 30 min       passed  │
+  v2.8.8   Tune the con  ● replaced    Mon █  │                                │
+  v2.8.7   Index the or  ● replaced    Sun █  │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌   │
+▌ v2.8.6   Drop the old  ● replaced    Sun █  ╰────────────────────────────────╯
+
+────────────────────────────────────────────────────────────────────────────────
+ ↑↓  move   ⇞  page   [/]  view   F10  menus   q  quit
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC..BBBBBBBBB.....DEEEEEEEEEEEEEED..FGHHHHHHHHIIIF
+
+.CCCCCCCBBB..BBBBBBB..BBBBBBBB..BBBBBB
+DDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+..BBBBBBB..BBBBBB........BBBBB........BBBB....AA.CCCCCC.AAAAAA.AAAAAAAAAAAAAA.AA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..A................................A
+.........................B.................A..A.BBBBBB.........................A
+.........................B.................A..A.BBBBBB.........................A
+.........................B.................A..A.BBBB...........................A
+.........................B.................A..A.BBBBB..........................A
+.........................B.................A..A................................A
+.........................B.................A..A...J....................BBBBBB..A
+.........................K.................A..A...J....................BBBBBB..A
+.........................B.................A..A...J....................BBBBBB..A
+.........................B.................A..A...J....................BBBBBB..A
+.........................B.................D..A................................A
+.........................B.................D..A.FLLLLLLLLLLLLLLLLLLLHHHHIIIF...A
+DMMMMMMMMMMMMMMMMMMMMMMMMNMMMMMMMMMMMMMMMMMD..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+HHHHBBBBB..HHHBBBBB..HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  bold
+D  fg=indexed(14)
+E  fg=#1e1e1e bg=indexed(14) bold
+F  fg=#2d2d2d
+G  fg=indexed(14) bg=#2d2d2d
+H  bg=#2d2d2d
+I  fg=#8b8b8b bg=#2d2d2d
+J  fg=indexed(10)
+K  fg=#ff8080
+L  fg=#707070 bg=#2d2d2d
+M  bg=#194242
+N  fg=#8b8b8b bg=#194242

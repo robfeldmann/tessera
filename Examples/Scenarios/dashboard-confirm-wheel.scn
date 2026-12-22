@@ -1,0 +1,18 @@
+# The deploy dashboard at 80x24 with a confirm strip open: the strip takes every key and the
+# wheel outside it is swallowed, so a turn over the deploys table scrolls no row and leaves
+# the strip asking. Once Esc closes the strip, the same turn scrolls the rows.
+app deploy-dashboard
+size 80x24
+term colors=true theme=dark
+
+key R
+expect text "⚠ Roll back v2.14.0?"
+wheel down 2 role=table
+expect state role=table scroll 0
+expect state role=table cursor "v2.14.0"
+expect text 23 " ⚠ Roll back v2.14.0?    ▐Roll back  y▌ ❯ Cancel  esc"
+check
+shot wheel-under-confirm
+key Escape
+wheel down 2 role=table
+expect state role=table scroll 6

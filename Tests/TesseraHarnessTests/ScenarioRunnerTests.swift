@@ -31,6 +31,28 @@ private final class TickApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// A flag an app raises when it is built and another app shows, so a scenario of the first
+/// leaks into every later scenario of the second.
+@MainActor
+private enum Flag {
+  static var raised = false
+}
+
+/// Shows whether ``Flag`` is raised.
+private final class FlagApp: Application {
+  private let raised: Bool
+
+  var body: some View {
+    Text("Raised: \(raised)")
+  }
+
+  init(raised: Bool) {
+    self.raised = raised
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 private let stackScenario = """
   app stack
   size 40x10
@@ -46,6 +68,11 @@ struct ScenarioRunnerFileTests {
     registry.register("tick", viewports: [.desktop]) {
       Builds.count += 1
       return TickApp(run: Builds.count)
+    }
+    registry.register("flag", viewports: [.desktop]) { FlagApp(raised: Flag.raised) }
+    registry.register("raise", viewports: [.desktop]) {
+      Flag.raised = true
+      return FlagApp(raised: true)
     }
     return registry
   }
@@ -175,12 +202,17 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
                 key: nil,
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: "40x10",
                 detail: nil,
@@ -189,6 +221,9 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: nil,
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -356,7 +391,7 @@ struct ScenarioRunnerFileTests {
               line: 3,
               statement: "blink 3",
               verb: "parse",
-              message: "unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe",
+              message: "unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, wheel, drag, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe, expect hit, expect state, expect mouse-tracking",
               expected: nil,
               actual: nil,
               screen: nil,
@@ -377,12 +412,17 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
                 key: nil,
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: "40x10",
                 detail: nil,
@@ -391,6 +431,9 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: nil,
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -441,12 +484,12 @@ struct ScenarioRunnerFileTests {
     assertInlineSnapshot(of: scratch.redacted(reports[0].description), as: .lines) {
       """
       FAIL <scratch>/a-bad.scn
-      <scratch>/a-bad.scn:3: error: unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe
+      <scratch>/a-bad.scn:3: error: unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, wheel, drag, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe, expect hit, expect state, expect mouse-tracking
       """
     }
     assertInlineSnapshot(of: scratch.redacted(reports[0].json), as: .lines) {
       """
-      {"failures":[{"line":3,"message":"unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe","statement":"blink 3","verb":"parse"}],"observations":[],"passed":false,"scenario":"<scratch>/a-bad.scn"}
+      {"failures":[{"line":3,"message":"unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, wheel, drag, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe, expect hit, expect state, expect mouse-tracking","statement":"blink 3","verb":"parse"}],"observations":[],"passed":false,"scenario":"<scratch>/a-bad.scn"}
       """
     }
   }
@@ -551,12 +594,17 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
                 key: nil,
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: "40x10",
                 detail: nil,
@@ -565,6 +613,9 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: nil,
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -608,12 +659,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [1]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 1,
               event: TraceEvent(
                 type: "key",
                 key: "R",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -622,6 +678,18 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: [
+                [0]: TraceRecord.Dispatch(
+                  event: "key R",
+                  disposition: "ignored",
+                  handledBy: nil,
+                  stage: nil,
+                  described: nil,
+                  path: []
+                )
+              ],
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -640,18 +708,23 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 17,
-                measures: 77,
+                measures: 17,
                 placements: 13,
                 renders: 8
               )
             ),
             [2]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 2,
               event: TraceEvent(
                 type: "key",
                 key: "o",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -660,6 +733,18 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: [
+                [0]: TraceRecord.Dispatch(
+                  event: "key o",
+                  disposition: "ignored",
+                  handledBy: nil,
+                  stage: nil,
+                  described: nil,
+                  path: []
+                )
+              ],
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -681,18 +766,23 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 77,
+                measures: 20,
                 placements: 13,
                 renders: 8
               )
             ),
             [3]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 3,
               event: TraceEvent(
                 type: "key",
                 key: "b",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -701,6 +791,18 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: [
+                [0]: TraceRecord.Dispatch(
+                  event: "key b",
+                  disposition: "ignored",
+                  handledBy: nil,
+                  stage: nil,
+                  described: nil,
+                  path: []
+                )
+              ],
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -722,7 +824,7 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 77,
+                measures: 20,
                 placements: 13,
                 renders: 8
               )
@@ -779,12 +881,17 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
                 key: nil,
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: "40x10",
                 detail: nil,
@@ -793,6 +900,9 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: nil,
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -836,12 +946,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [1]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 1,
               event: TraceEvent(
                 type: "key",
                 key: "R",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -850,6 +965,18 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: [
+                [0]: TraceRecord.Dispatch(
+                  event: "key R",
+                  disposition: "ignored",
+                  handledBy: nil,
+                  stage: nil,
+                  described: nil,
+                  path: []
+                )
+              ],
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -868,18 +995,23 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 17,
-                measures: 77,
+                measures: 17,
                 placements: 13,
                 renders: 8
               )
             ),
             [2]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 2,
               event: TraceEvent(
                 type: "key",
                 key: "o",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -888,6 +1020,18 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: [
+                [0]: TraceRecord.Dispatch(
+                  event: "key o",
+                  disposition: "ignored",
+                  handledBy: nil,
+                  stage: nil,
+                  described: nil,
+                  path: []
+                )
+              ],
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -909,18 +1053,23 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 77,
+                measures: 20,
                 placements: 13,
                 renders: 8
               )
             ),
             [3]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 3,
               event: TraceEvent(
                 type: "key",
                 key: "b",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -929,6 +1078,18 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: [
+                [0]: TraceRecord.Dispatch(
+                  event: "key b",
+                  disposition: "ignored",
+                  handledBy: nil,
+                  stage: nil,
+                  described: nil,
+                  path: []
+                )
+              ],
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -950,7 +1111,7 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 77,
+                measures: 20,
                 placements: 13,
                 renders: 8
               )
@@ -986,12 +1147,17 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
                 key: nil,
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: "40x10",
                 detail: nil,
@@ -1000,6 +1166,9 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: nil,
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1043,12 +1212,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [1]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 1,
               event: TraceEvent(
                 type: "key",
                 key: "R",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -1057,6 +1231,18 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: [
+                [0]: TraceRecord.Dispatch(
+                  event: "key R",
+                  disposition: "ignored",
+                  handledBy: nil,
+                  stage: nil,
+                  described: nil,
+                  path: []
+                )
+              ],
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1075,18 +1261,23 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 17,
-                measures: 77,
+                measures: 17,
                 placements: 13,
                 renders: 8
               )
             ),
             [2]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 2,
               event: TraceEvent(
                 type: "key",
                 key: "o",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -1095,6 +1286,18 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: [
+                [0]: TraceRecord.Dispatch(
+                  event: "key o",
+                  disposition: "ignored",
+                  handledBy: nil,
+                  stage: nil,
+                  described: nil,
+                  path: []
+                )
+              ],
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1116,18 +1319,23 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 77,
+                measures: 20,
                 placements: 13,
                 renders: 8
               )
             ),
             [3]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 3,
               event: TraceEvent(
                 type: "key",
                 key: "b",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -1136,6 +1344,18 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: [
+                [0]: TraceRecord.Dispatch(
+                  event: "key b",
+                  disposition: "ignored",
+                  handledBy: nil,
+                  stage: nil,
+                  described: nil,
+                  path: []
+                )
+              ],
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1157,7 +1377,7 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 77,
+                measures: 20,
                 placements: 13,
                 renders: 8
               )
@@ -1254,12 +1474,17 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
                 key: nil,
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: "40x10",
                 detail: nil,
@@ -1268,6 +1493,9 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: nil,
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1311,12 +1539,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [1]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 1,
               event: TraceEvent(
                 type: "key",
                 key: "R",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -1325,6 +1558,18 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: [
+                [0]: TraceRecord.Dispatch(
+                  event: "key R",
+                  disposition: "ignored",
+                  handledBy: nil,
+                  stage: nil,
+                  described: nil,
+                  path: []
+                )
+              ],
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1343,18 +1588,23 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 17,
-                measures: 77,
+                measures: 17,
                 placements: 13,
                 renders: 8
               )
             ),
             [2]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 2,
               event: TraceEvent(
                 type: "key",
                 key: "o",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -1363,6 +1613,18 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: [
+                [0]: TraceRecord.Dispatch(
+                  event: "key o",
+                  disposition: "ignored",
+                  handledBy: nil,
+                  stage: nil,
+                  described: nil,
+                  path: []
+                )
+              ],
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1384,18 +1646,23 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 77,
+                measures: 20,
                 placements: 13,
                 renders: 8
               )
             ),
             [3]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 3,
               event: TraceEvent(
                 type: "key",
                 key: "b",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -1404,6 +1671,18 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: [
+                [0]: TraceRecord.Dispatch(
+                  event: "key b",
+                  disposition: "ignored",
+                  handledBy: nil,
+                  stage: nil,
+                  described: nil,
+                  path: []
+                )
+              ],
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1425,7 +1704,7 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 77,
+                measures: 20,
                 placements: 13,
                 renders: 8
               )
@@ -1481,12 +1760,17 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
                 key: nil,
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: "40x10",
                 detail: nil,
@@ -1495,6 +1779,9 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: nil,
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1538,12 +1825,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [1]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 1,
               event: TraceEvent(
                 type: "key",
                 key: "R",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -1552,6 +1844,18 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: [
+                [0]: TraceRecord.Dispatch(
+                  event: "key R",
+                  disposition: "ignored",
+                  handledBy: nil,
+                  stage: nil,
+                  described: nil,
+                  path: []
+                )
+              ],
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1570,18 +1874,23 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 17,
-                measures: 77,
+                measures: 17,
                 placements: 13,
                 renders: 8
               )
             ),
             [2]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 2,
               event: TraceEvent(
                 type: "key",
                 key: "o",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -1590,6 +1899,18 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: [
+                [0]: TraceRecord.Dispatch(
+                  event: "key o",
+                  disposition: "ignored",
+                  handledBy: nil,
+                  stage: nil,
+                  described: nil,
+                  path: []
+                )
+              ],
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1611,18 +1932,23 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 77,
+                measures: 20,
                 placements: 13,
                 renders: 8
               )
             ),
             [3]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 3,
               event: TraceEvent(
                 type: "key",
                 key: "b",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -1631,6 +1957,18 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: [
+                [0]: TraceRecord.Dispatch(
+                  event: "key b",
+                  disposition: "ignored",
+                  handledBy: nil,
+                  stage: nil,
+                  described: nil,
+                  path: []
+                )
+              ],
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1652,7 +1990,7 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 77,
+                measures: 20,
                 placements: 13,
                 renders: 8
               )
@@ -1733,12 +2071,17 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
                 key: nil,
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: "40x10",
                 detail: nil,
@@ -1747,6 +2090,9 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: nil,
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1790,12 +2136,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [1]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 1,
               event: TraceEvent(
                 type: "key",
                 key: "R",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -1804,6 +2155,18 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: [
+                [0]: TraceRecord.Dispatch(
+                  event: "key R",
+                  disposition: "ignored",
+                  handledBy: nil,
+                  stage: nil,
+                  described: nil,
+                  path: []
+                )
+              ],
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1822,18 +2185,23 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 17,
-                measures: 77,
+                measures: 17,
                 placements: 13,
                 renders: 8
               )
             ),
             [2]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 2,
               event: TraceEvent(
                 type: "key",
                 key: "o",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -1842,6 +2210,18 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: [
+                [0]: TraceRecord.Dispatch(
+                  event: "key o",
+                  disposition: "ignored",
+                  handledBy: nil,
+                  stage: nil,
+                  described: nil,
+                  path: []
+                )
+              ],
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1863,18 +2243,23 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 77,
+                measures: 20,
                 placements: 13,
                 renders: 8
               )
             ),
             [3]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 3,
               event: TraceEvent(
                 type: "key",
                 key: "b",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -1883,6 +2268,18 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: [
+                [0]: TraceRecord.Dispatch(
+                  event: "key b",
+                  disposition: "ignored",
+                  handledBy: nil,
+                  stage: nil,
+                  described: nil,
+                  path: []
+                )
+              ],
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1904,7 +2301,7 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 77,
+                measures: 20,
                 placements: 13,
                 renders: 8
               )
@@ -1966,12 +2363,17 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
                 key: nil,
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: "40x10",
                 detail: nil,
@@ -1980,6 +2382,9 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: nil,
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -2023,12 +2428,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [1]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 1,
               event: TraceEvent(
                 type: "key",
                 key: "R",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -2037,6 +2447,18 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: [
+                [0]: TraceRecord.Dispatch(
+                  event: "key R",
+                  disposition: "ignored",
+                  handledBy: nil,
+                  stage: nil,
+                  described: nil,
+                  path: []
+                )
+              ],
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -2055,18 +2477,23 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 17,
-                measures: 77,
+                measures: 17,
                 placements: 13,
                 renders: 8
               )
             ),
             [2]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 2,
               event: TraceEvent(
                 type: "key",
                 key: "o",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -2075,6 +2502,18 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: [
+                [0]: TraceRecord.Dispatch(
+                  event: "key o",
+                  disposition: "ignored",
+                  handledBy: nil,
+                  stage: nil,
+                  described: nil,
+                  path: []
+                )
+              ],
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -2096,18 +2535,23 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 77,
+                measures: 20,
                 placements: 13,
                 renders: 8
               )
             ),
             [3]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 3,
               event: TraceEvent(
                 type: "key",
                 key: "b",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -2116,6 +2560,18 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: [
+                [0]: TraceRecord.Dispatch(
+                  event: "key b",
+                  disposition: "ignored",
+                  handledBy: nil,
+                  stage: nil,
+                  described: nil,
+                  path: []
+                )
+              ],
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -2137,7 +2593,7 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 77,
+                measures: 20,
                 placements: 13,
                 renders: 8
               )
@@ -2258,12 +2714,17 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
                 key: nil,
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: "40x10",
                 detail: nil,
@@ -2272,6 +2733,9 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: nil,
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -2315,12 +2779,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [1]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 1,
               event: TraceEvent(
                 type: "key",
                 key: "R",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -2329,6 +2798,18 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: [
+                [0]: TraceRecord.Dispatch(
+                  event: "key R",
+                  disposition: "ignored",
+                  handledBy: nil,
+                  stage: nil,
+                  described: nil,
+                  path: []
+                )
+              ],
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -2347,18 +2828,23 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 17,
-                measures: 77,
+                measures: 17,
                 placements: 13,
                 renders: 8
               )
             ),
             [2]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 2,
               event: TraceEvent(
                 type: "key",
                 key: "o",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -2367,6 +2853,18 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: [
+                [0]: TraceRecord.Dispatch(
+                  event: "key o",
+                  disposition: "ignored",
+                  handledBy: nil,
+                  stage: nil,
+                  described: nil,
+                  path: []
+                )
+              ],
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -2388,18 +2886,23 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 77,
+                measures: 20,
                 placements: 13,
                 renders: 8
               )
             ),
             [3]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 3,
               event: TraceEvent(
                 type: "key",
                 key: "b",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -2408,6 +2911,18 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: [
+                [0]: TraceRecord.Dispatch(
+                  event: "key b",
+                  disposition: "ignored",
+                  handledBy: nil,
+                  stage: nil,
+                  described: nil,
+                  path: []
+                )
+              ],
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -2429,7 +2944,7 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 77,
+                measures: 20,
                 placements: 13,
                 renders: 8
               )
@@ -2495,12 +3010,17 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
                 key: nil,
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: "40x10",
                 detail: nil,
@@ -2509,6 +3029,9 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: nil,
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -2552,12 +3075,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [1]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 1,
               event: TraceEvent(
                 type: "key",
                 key: "R",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -2566,6 +3094,18 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: [
+                [0]: TraceRecord.Dispatch(
+                  event: "key R",
+                  disposition: "ignored",
+                  handledBy: nil,
+                  stage: nil,
+                  described: nil,
+                  path: []
+                )
+              ],
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -2584,18 +3124,23 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 17,
-                measures: 77,
+                measures: 17,
                 placements: 13,
                 renders: 8
               )
             ),
             [2]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 2,
               event: TraceEvent(
                 type: "key",
                 key: "o",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -2604,6 +3149,18 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: [
+                [0]: TraceRecord.Dispatch(
+                  event: "key o",
+                  disposition: "ignored",
+                  handledBy: nil,
+                  stage: nil,
+                  described: nil,
+                  path: []
+                )
+              ],
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -2625,18 +3182,23 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 77,
+                measures: 20,
                 placements: 13,
                 renders: 8
               )
             ),
             [3]: TraceRecord(
-              version: 2,
+              version: 5,
               seq: 3,
               event: TraceEvent(
                 type: "key",
                 key: "b",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -2645,6 +3207,18 @@ struct ScenarioRunnerFileTests {
                 value: nil
               ),
               queued: nil,
+              dispatch: [
+                [0]: TraceRecord.Dispatch(
+                  event: "key b",
+                  disposition: "ignored",
+                  handledBy: nil,
+                  stage: nil,
+                  described: nil,
+                  path: []
+                )
+              ],
+              focus: nil,
+              state: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -2666,7 +3240,7 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 77,
+                measures: 20,
                 placements: 13,
                 renders: 8
               )
@@ -2766,6 +3340,28 @@ struct ScenarioRunnerFileTests {
       ]
       """
     }
+  }
+
+  @Test
+  func `repeat runs every scenario before any runs again, so a leak between them fails`()
+    async throws
+  {
+    let scratch = try ScratchDirectory()
+    try scratch.write("a.scn", "app flag\nsize 20x2\nexpect text 0 \"Raised: false\"")
+    try scratch.write("b.scn", "app raise\nsize 20x2")
+    Flag.raised = false
+    var repeating = runner()
+    repeating.repetitions = 2
+
+    let reports = await repeating.run(scratch.path)
+
+    #expect(
+      reports.map(\.scenario) == [scratch.appending("a.scn"), scratch.appending("b.scn")])
+    #expect(
+      reports[0].failures.map(\.message) == [
+        "run 2 of 2 differs from run 1: it has 1 failures where run 1 has 0"
+      ])
+    #expect(reports[1].passed)
   }
 
   @Test

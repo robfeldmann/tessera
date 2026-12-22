@@ -234,15 +234,15 @@ How the graph's passes treat the candidates:
 | terminal requirements | contributes                          | contributes: the union covers every live node, so a switch never toggles a terminal mode |
 | `dump()`              | proposal, size, and frame            | a zero-size frame at the container's origin                                              |
 
-Focus follows the [focus model](../../spec/phase-4/slice-04-focus-and-key-routing.md#focus-model). Focus is held as a `FocusID`, and the focus order is the depth-first order of `.focusable` nodes after layout. When the focused node leaves that order, focus clears to nil, the graph records it in `statistics`, and no neighbour is guessed. A switch is checked after every layout pass, a resize included, not only after an update.
+Focus follows the [focus model](../../spec/phase-4/slice-04-focus-and-key-routing.md#focus-model). Focus is held as a `FocusID`, and the focus order is the depth-first order of `.focusable` nodes after layout. When the focused node is no longer placed, as an unchosen candidate's is not, focus moves to the view that has it by default (the first view in the focus order that prefers default focus, or else the first view in the focus order), the graph records it in `statistics`, and no neighbour is guessed. A switch is checked after every layout pass, a resize included, not only after an update.
 
-| Arrangement change                                                     | Focus before | Focus after                           | Rule                                                                                                    |
-| ---------------------------------------------------------------------- | ------------ | ------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| none: the same candidate stays chosen                                  | `id`         | `id`                                  | Nothing moves.                                                                                          |
-| the newly chosen candidate also holds a focusable with the same `id`   | `id`         | `id`, now on the new candidate's node | The focus manager holds a `FocusID`, not a node. That node's `NodeState` is its own, not the old one's. |
-| the newly chosen candidate holds no focusable with `id`                | `id`         | nil, recorded in `statistics`         | The focused node left the focus order; no neighbour is guessed.                                         |
-| the focusable sits outside the `ViewThatFits`, around the whole choice | `id`         | `id`                                  | The recommended shape for widgets: a switch never touches focus.                                        |
-| focus traversal while a candidate is unchosen                          | any          | skips the unchosen candidates         | Unplaced nodes are not in `focusableIDs`.                                                               |
+| Arrangement change                                                     | Focus before | Focus after                                | Rule                                                                                                    |
+| ---------------------------------------------------------------------- | ------------ | ------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| none: the same candidate stays chosen                                  | `id`         | `id`                                       | Nothing moves.                                                                                          |
+| the newly chosen candidate also holds a focusable with the same `id`   | `id`         | `id`, now on the new candidate's node      | The focus manager holds a `FocusID`, not a node. That node's `NodeState` is its own, not the old one's. |
+| the newly chosen candidate holds no focusable with `id`                | `id`         | the default view, recorded in `statistics` | The focused node is no longer placed; focus goes to the view that has it by default, not a neighbour.   |
+| the focusable sits outside the `ViewThatFits`, around the whole choice | `id`         | `id`                                       | The recommended shape for widgets: a switch never touches focus.                                        |
+| focus traversal while a candidate is unchosen                          | any          | skips the unchosen candidates              | Unplaced nodes are not in `focusableIDs`.                                                               |
 
 An app that puts the same focusable in two candidates gives it the same `FocusID` in each. Only the chosen one is in the focus order, so the ID is never listed twice.
 
@@ -284,7 +284,7 @@ Each arrangement choice below is a `ViewThatFits`. The consumer's doc owns its c
 - [Picker title](../kinds/picker.md#title), for the inline row, the segmented control and the radio group, and the same in [MultiPicker](../widgets/multi-picker.md): `ViewThatFits(in: .horizontal) { HStack(spacing: 1) { title; control }; VStack { title; control } }`. The beside candidate's ideal is the title's unwrapped width, one gap cell, and the control's natural width (for the radio group, all chips on one line of a [wrapped Flex](flex.md#wrapping)). The stacked candidate is last, and its title wraps at the full width.
 - [Picker descriptions](../kinds/picker.md#menu-with-descriptions), and MultiPicker's, one choice per menu: `ViewThatFits(in: .horizontal) { alignedColumn; ownRows }`. The aligned candidate's ideal is the four prefix cells, the widest label, two cells and the widest description, unwrapped: `4 + 8 + 2 + 23 = 37` for the fixture, which fits 40. The choice belongs inside the menu's scrolling content, so the scroll offset sits above it and survives a switch; Picker's cursor is the Picker's own `NodeState` and is untouched.
 - [LabeledContent](../kinds/kv.md) chooses inline or stacked through `ViewThatFits` too. Its widest-word criterion is the open question below.
-- [TabView](../kinds/tabs.md#api-direction): `ViewThatFits(in: .horizontal) { fullBar; collapsedBar }`, each bar a [wrapped Flex](flex.md#wrapping) of chips two cells apart. The full bar's ideal width is its one-line Flex, so it stays while every label fits one line; otherwise inactive chips collapse to icons ([Minimum: icon collapse](../kinds/tabs.md#minimum-icon-collapse-24x5)). The collapsed bar is last, so it is also the under-minimum arrangement, and its Flex wraps only when even it overflows.
+- [Tabs](../kinds/tabs.md#anatomy) uses no `ViewThatFits`: a strip too narrow for its tabs moves whole tabs from the end into a `More N ˅` tab that opens a menu of them, never the active one.
 
 ## Requirements
 
@@ -314,9 +314,9 @@ Schema: [README](../../design.md#requirements-list).
 - `an unchosen candidate keeps its node state until it is chosen again` (state model: candidate state)
 - `unchosen candidates are left out of the focus order` (focus table: traversal row; state model: focus membership; untested: the runtime has no focus model)
 - `focus stays on a focus id that the newly chosen candidate also holds` (focus table: same `id` row; untested: the runtime has no focus model)
-- `focus clears when the newly chosen candidate lacks the focused id` (focus table: no focusable with `id` row; untested: the runtime has no focus model)
+- `focus goes to the default view when the newly chosen candidate lacks the focused id` (focus table: no focusable with `id` row; untested: the runtime has no focus model)
 - `unchosen candidates still contribute terminal requirements` (passes table: terminal requirements; untested: no view declares terminal requirements, so every node reports the default)
-- `a switch that drops the focused id clears focus without guessing a neighbour and records it in statistics` (Identity, state, and focus: focus table, no focusable with id row; untested: the runtime has no focus model)
+- `a switch that drops the focused id gives focus to the default view and records it in statistics` (Identity, state, and focus: focus table, no focusable with id row; untested: the runtime has no focus model)
 - `a focusable around the whole choice keeps focus across a switch` (Identity, state, and focus: focus table; untested: the runtime has no focus model)
 - `a focus id held by two candidates is listed once for the chosen one` (Identity, state, and focus: focus table; state model: focus membership; untested: the runtime has no focus model)
 
