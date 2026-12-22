@@ -28,6 +28,8 @@ final class DateApp: @MainActor Application {
   var log: [String] = []
   /// The keys no view took.
   var unhandled: [KeyCode] = []
+  /// Whether the program disables the views around its fields.
+  var isLocked = false
 
   var body: some View {
     Col(spacing: .none) {
@@ -42,6 +44,7 @@ final class DateApp: @MainActor Application {
         }
       }
     }
+    .disabledContent(isLocked)
   }
 
   init(
@@ -101,8 +104,7 @@ private func october(_ day: Int) -> (column: Int, row: Int) {
 }
 
 /// The page's states of a field, a blank row between them: at rest, with the focus, with an
-/// error, with an error and the focus, and read-only. A disabled field waits for the
-/// forms' `isEnabled`, so its row is blank.
+/// error, with an error and the focus, disabled and read-only.
 @MainActor
 private final class DateStatesApp: @MainActor Application {
   var body: some View {
@@ -115,7 +117,7 @@ private final class DateStatesApp: @MainActor Application {
       Text(" ")
       field(.day("2026-10-30")).environment(\.isFieldInvalid, true)
       Text(" ")
-      Text(" ")
+      field(.day("2026-10-30")).disabled()
       Text(" ")
       DateView(.day("2026-10-30"))
     }
@@ -123,6 +125,25 @@ private final class DateStatesApp: @MainActor Application {
 
   private func field(_ value: CalendarValue?) -> DateView {
     DateView(value).today("2026-10-12").onChange { _ in }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// A date field on a page taller than the window.
+@MainActor
+private final class ScrolledDateApp: @MainActor Application {
+  var log: [String] = []
+
+  var body: some View {
+    ScrollView {
+      Col(spacing: .none) {
+        DateView(.day("2026-10-30"))
+          .onChange { _ in }
+          .onToggle { self.log.append("toggle \($0)") }
+        ForEach(0..<30, id: \.self) { _ in Text(" ") }
+      }
+    }
   }
 
   func apply(_ event: InputEvent) {}
@@ -352,7 +373,7 @@ struct `Date kind` {
     let tab = listKey(.tab)
     // Focus is on the second field, then on the fourth.
     var differences: [Wireframe.Difference] = []
-    for (keys, rows) in [([tab], [0, 2, 4, 10]), ([tab, tab, tab], [6])] {
+    for (keys, rows) in [([tab], [0, 2, 4, 8, 10]), ([tab, tab, tab], [6])] {
       let screen = try await listScreen(
         of: { DateStatesApp() }, columns: columns, rows: wireframe.rowCount,
         keys: keys)
@@ -814,6 +835,63 @@ struct `Date kind` {
 
     #expect(shown.map(\.showsCalendar) == [true, false])
     #expect(app.log.isEmpty)
+  }
+
+  @Test(arguments: [false, true])
+  func `a field disabled with its calendar up closes it for good`(around: Bool)
+    async throws
+  {
+    let app = DateApp()
+
+    let shown = try await screens(
+      of: app, after: [[enter], [listKey("x")], [listKey("x")]]
+    ) { step in
+      guard step > 0 else {
+        return
+      }
+      if around {
+        app.isLocked = step == 1
+      } else {
+        app.fields[0].shape = { $0.disabled(step == 1) }
+      }
+    }
+
+    #expect(shown.map(\.showsCalendar) == [true, false, false])
+    #expect(app.log == ["toggle false"])
+  }
+
+  @Test(arguments: [false, true])
+  func `a disabled field shows no calendar the program opens`(around: Bool)
+    async throws
+  {
+    let app = DateApp([
+      DateField(value: .day("2026-10-30")) {
+        around ? $0.open() : $0.open().disabled()
+      }
+    ])
+    app.isLocked = around
+
+    let shown = try await rows(of: app, after: [enter])
+
+    #expect(!shown.showsCalendar)
+    #expect(shown[0].hasPrefix("["))
+    #expect(app.log.isEmpty)
+  }
+
+  @Test
+  func `Enter on a field the wheel scrolled away opens a calendar that closes unseen`()
+    async throws
+  {
+    let app = ScrolledDateApp()
+    let down = InputEvent.mouse(
+      MouseEvent(
+        kind: .scroll(.down), position: TerminalPosition(column: 0, row: 1)))
+
+    let shown = try await listScreen(
+      of: { app }, columns: 40, rows: 14, keys: [listKey(.tab), down, down, enter])
+
+    #expect(!shown.textRows.showsCalendar)
+    #expect(app.log == ["toggle false", "toggle true"])
   }
 
   @Test(arguments: [

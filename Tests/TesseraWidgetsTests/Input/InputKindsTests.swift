@@ -157,6 +157,7 @@ let inputTable: [KindTableRow] = [
       marks,
       TableProp("cursor", "cursor", .string),
       TableProp("note", "note", .string),
+      disabled,
     ]
   ),
   KindTableRow(
@@ -392,6 +393,7 @@ private var samples: [any View] {
       .cursor("2026-10-20")
       .note("3 days"),
     DateView(.day("2026-10-30"))
+      .disabled(reason: "locked")
       .open()
       .placeholder("Pick a day")
       .range()

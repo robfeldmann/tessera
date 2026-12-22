@@ -113,11 +113,13 @@ private final class Held: @MainActor Application {
 private enum HeldControl: CaseIterable {
   case button
   case calendar
+  case date
   case toggle
 
   var cell: (column: Int, row: Int) {
     switch self {
     case .button: (1, 0)
+    case .date: (2, 0)
     case .toggle: (0, 0)
     case .calendar: (2, 3)
     }
@@ -131,6 +133,11 @@ private enum HeldControl: CaseIterable {
     case .calendar:
       AnyView(
         CalendarView(.day("2026-03-14")).onChange { app.asked.append("\($0)") })
+    case .date:
+      AnyView(
+        DateView(.day("2026-03-14"))
+          .onChange { app.asked.append("\($0)") }
+          .onToggle { app.asked.append("toggle:\($0)") })
     case .toggle:
       AnyView(Switch(isOn: false).onChange { app.asked.append("switch:\($0)") })
     }
@@ -213,6 +220,16 @@ struct `Disabled content` {
         .disabled()
     }
     #expect(editor.rows == ownEditor.rows)
+
+    let date = try await screen {
+      DateView(.day("2026-03-14")).onChange { _ in }.disabledContent()
+    }
+    let ownDate = try await screen {
+      DateView(.day("2026-03-14")).onChange { _ in }.disabled()
+    }
+    let openDate = try await screen { DateView(.day("2026-03-14")).onChange { _ in } }
+    #expect(date.rows == ownDate.rows)
+    #expect(date.rows != openDate.rows)
 
     // Unlocked content is as though nothing were around it.
     let enabled = try await screen { Switch("Wrap text", isOn: true) }

@@ -6,14 +6,15 @@ import TesseraTerminalInput
 ///
 /// The field shows the value. Enter, Space, the down arrow and a click open the month of a
 /// ``CalendarView`` in a layer beside it, which closes on the pick, on Escape and on a press
-/// outside. A field with no ``onChange(_:)`` is read-only.
+/// outside. A field with no ``onChange(_:)`` is read-only, and a disabled one is dimmed and
+/// inert.
 ///
 /// ```swift
 /// DateView(expires)
 ///   .today("2026-10-21")
 ///   .onChange { expires = $0 }
 /// ```
-@_spi(Kinds) public struct DateView: InteractiveKind, StatefulView {
+@_spi(Kinds) public struct DateView: Disablable, InteractiveKind, SizeAwareView {
   package static var role: String { "dateView" }
 
   package static var cells: KindCells { .drawn }
@@ -32,6 +33,7 @@ import TesseraTerminalInput
       KindProp("marks", \.marks),
       KindProp("cursor", \.cursor),
       KindProp("note", \.note),
+      KindProp("disabled", \.disabled),
     ]
   }
 
@@ -60,11 +62,15 @@ import TesseraTerminalInput
   /// A muted line under the days.
   public var note: String?
 
+  /// Whether the field is dimmed and inert, and why.
+  public var disabled: Disabling?
+
   private var changeAction: ((CalendarValue) -> Void)?
   private var toggleAction: ((Bool) -> Void)?
   private var monthAction: ((String) -> Void)?
 
   package var viewState = DateState()
+  package var laidOut: LaidOutGeometry?
 
   package var takesFocus: Bool {
     changeAction != nil
@@ -75,23 +81,28 @@ import TesseraTerminalInput
   }
 
   public var body: some View {
-    DateFieldLeaf(
-      shown: shown, held: isHalfPicked ? value : nil, isReadOnly: changeAction == nil,
-      isDisabled: false
-    )
-    .layer(
-      isOpen: viewState.isOpen, policy: .exclusive, placement: .besideOwner(.below),
-      coversAnchorWhenShort: true, closeEvent: { _ in DescribedEvent(name: "close") },
-      content: {
-        EnvironmentReader { environment in
-          DatePopover(
-            calendar: calendar(viewState.calendar),
-            tallWeeks: environment.kindLooks.calendarWeek == .twoRows
-          )
-          // The field holds the keys its calendar takes, so the cursor shows.
-          .environment(\.isFocused, true)
-        }
-      })
+    EnvironmentReader { environment in
+      let isDisabled = disabled(in: environment).disabled != nil
+      DateFieldLeaf(
+        shown: shown, held: isHalfPicked ? value : nil, isReadOnly: changeAction == nil,
+        isDisabled: isDisabled
+      )
+      .layer(
+        // Before its first layout `reconcile` cannot tell that the views around disable it.
+        isOpen: viewState.isOpen && !isDisabled, policy: .exclusive,
+        placement: .besideOwner(.below), coversAnchorWhenShort: true,
+        closeEvent: { _ in DescribedEvent(name: "close") },
+        content: {
+          EnvironmentReader { environment in
+            DatePopover(
+              calendar: calendar(viewState.calendar),
+              tallWeeks: environment.kindLooks.calendarWeek == .twoRows
+            )
+            // The field holds the keys its calendar takes, so the cursor shows.
+            .environment(\.isFocused, true)
+          }
+        })
+    }
   }
 
   /// A date field whose selection is `selection`.
@@ -149,6 +160,17 @@ import TesseraTerminalInput
   /// This date field with a dot on each of `marks`.
   public func marks(_ marks: [CalendarMark]) -> Self {
     setting(\.marks, marks)
+  }
+
+  /// This date field dimmed and inert when `disabled` is true. A calendar it had open
+  /// closes.
+  public func disabled(_ disabled: Bool = true) -> Self {
+    setting(\.disabled, disabled ? .yes : nil)
+  }
+
+  /// This date field dimmed and inert, with `reason` as its reason.
+  public func disabled(reason: String) -> Self {
+    setting(\.disabled, .reason(reason))
   }
 
   /// This date field with `cursor` as the day its keys are on, drawn with a focus ring.
@@ -300,7 +322,8 @@ extension DateView {
       state.openProp = isOpen
       state.isOpen = isOpen
     }
-    if changeAction == nil {
+    let environment = laidOut?.environment ?? EnvironmentValues()
+    if changeAction == nil || disabled(in: environment).disabled != nil {
       state.isOpen = false
     }
     if state.isOpen {

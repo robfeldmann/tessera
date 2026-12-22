@@ -1304,14 +1304,14 @@ When focus comes to a control in a [Scroll](scroll.md), the whole field is broug
 
 | Event      | Region                     | Precondition                 | Effect                                                                                               | Consumed      |
 | ---------- | -------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------- | ------------- |
-| click      | Label, Required mark, Note | enabled                      | the first control acts as if pressed: an input takes focus, a switch flips, a select or a date opens | yes           |
+| click      | Label, Required mark, Note | enabled                      | the first control acts as if pressed: an input or a date takes focus, a switch flips, a select opens | yes           |
 | click      | Label, Required mark, Note | disabled or no control       | none                                                                                                 | no            |
 | click      | Control                    | always                       | the control's own                                                                                    | the control's |
 | click      | Hairline, blank cells      | always                       | none                                                                                                 | no            |
 | wheel-up   | Field                      | the control does not take it | none; the view around it scrolls                                                                     | no            |
 | wheel-down | Field                      | the control does not take it | none; the view around it scrolls                                                                     | no            |
 
-On a phone this makes a stacked field two or three rows tall under a finger where its control alone is one. A control where the place pressed says something, such as a text input, a one-time code, a slider or a calendar, takes the focus and changes nothing. A control the press acts on answers as on its own cells, so a switch flips when the finger lets go. A press on text of the label or the note never selects it; [text selection](../primitives/text-selection.md) is the terminal's. In a layer, what a press on the label asks and the control does not take goes no further: unlike a press on the control's own cells, it does not reach the layer's owner.
+On a phone this makes a stacked field two or three rows tall under a finger where its control alone is one. A control where the place pressed says something, such as a text input, a one-time code, a slider, a calendar or a date, takes the focus and changes nothing. A control the press acts on answers as on its own cells, so a switch flips when the finger lets go. A press on text of the label or the note never selects it; [text selection](../primitives/text-selection.md) is the terminal's. In a layer, what a press on the label asks and the control does not take goes no further: unlike a press on the control's own cells, it does not reach the layer's owner.
 
 `disabledContent()` disables a field, a form or one control, and everything in it. A scroll view inside it is inert too and does not scroll; `ScrollView { form.disabledContent() }` does.
 

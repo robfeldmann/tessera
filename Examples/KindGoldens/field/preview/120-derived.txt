@@ -24,5 +24,4 @@ Telemetry                                                                       
     Replicas  │3                                                                                                       │
               ✘ Quota allows 2 replicas
 
-         Due  ┌╌ dateView ╌┐
-              └╌╌╌╌╌╌╌╌╌╌╌╌┘
+         Due   Oct 30, 2026         ▾

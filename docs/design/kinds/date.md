@@ -44,7 +44,7 @@ Closed it is one row of a form. Its calendar is the month of [CalendarView](cale
 - **Dates.** The month is cut to three letters. A range names a month and a year once when both ends share it: `Oct 28 – Nov 3, 2026`, `Dec 28, 2026 – Jan 3, 2027`. A range with one end is `Oct 19, 2026 – …`.
 - **Focused.** Both edges are `┃` in `focus` and the fill goes. The value stays `primary`.
 - **Invalid.** Both edges are `│` in `error` and the fill stays; focused, they are `┃` in `error` with no fill. A [`Field`](field.md) around it draws the message and its mark.
-- **Disabled.** The edges are `[` and `]`, and all of it is `disabled`.
+- **Disabled.** The edges are `[` and `]`, and all of it is `disabled`. It opens nothing and takes no focus.
 - **Hover.** The field has no hover look; the days and steps of its calendar have those of [CalendarView](calendar.md). (owner to weigh)
 - **Read-only.** A date with no `change` handler draws its value in `primary` with no fill, edges or chevron. It opens nothing and takes no focus.
 - **No typing.** The field is not a text field, so it brings up no keyboard on a phone.
@@ -56,7 +56,7 @@ The calendar opens in a layer above the page, as an [`Overlay`](overlay.md) does
 1. **Where.** On the row after the field, left edges in line, moved left until its right edge is in the window. Without room below it opens above, its last row on the row before the field.
 2. **In a short window**, with room neither below nor above, it lies over its field: it starts under the field and moves up until its last row is in the window. It is never cut shorter, so every week can be reached with a finger. In a window of fewer rows than the layer the note goes first, then the ring; under eight rows the weeks scroll with the cursor, and a finger held on the last week in sight brings up the next.
 3. **Keys.** While it is up it has every key but Ctrl-C, and Tab does nothing. The field keeps the edges of focus.
-4. **Closing.** Picking a day closes it, and so does the last day of a range. Escape and a press outside close it with nothing picked, and that press goes no further. Focus is on the field again.
+4. **Closing.** Picking a day closes it, and so does the last day of a range. Escape and a press outside close it with nothing picked, and that press goes no further. Focus is on the field again. A field disabled while it is up, or left with no `change` handler, closes it for good and sends no `toggle`; an `open` the program sends such a field shows nothing.
 5. **One at a time.** A second calendar that the program opens lies over the first and has the keys.
 
 ## State model
@@ -1446,7 +1446,7 @@ t  underline -- today
 | -------------------- | ---------------------------------- | --------------------------------- | ---------------------------------------------------- | -------- |
 | click                | field, its whole width             | enabled, with a month to open on  | moves focus and shows the calendar; sends `toggle`   | yes      |
 | click                | field                              | enabled, with no month to open on | moves focus; opens nothing and sends no `toggle`     | yes      |
-| click                | the label of the `Field` around it | enabled                           | the same as on the field                             | yes      |
+| click                | the label of the `Field` around it | enabled                           | moves focus; opens nothing and sends no `toggle`     | yes      |
 | click                | field                              | disabled or read-only             | none; the press falls through to the views behind    | no       |
 | press, drag, release | a day                              | calendar up                       | the cursor follows; the release picks, as Enter does | yes      |
 | press                | a step, four cells                 | calendar up                       | turns the page, the cursor with it; sends `action`   | yes      |

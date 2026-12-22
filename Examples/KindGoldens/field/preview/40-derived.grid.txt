@@ -25,8 +25,7 @@ Telemetry                          false
     Replicas  │3                       │
               ✘ Quota allows 2 replicas
 
-         Due  ┌╌ dateView ╌┐
-              └╌╌╌╌╌╌╌╌╌╌╌╌┘
+         Due   Oct 30, 2026         ▾
 ── style ──
 AAAAAAAAAAAABB
 A......................................A
@@ -53,6 +52,8 @@ BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
 ....BBBBBBBB..DEEEEEEEEEEEEEEEEEEEEEEEED
 ..............BBBBBBBBBBBBBBBBBBBBBBBBB
+
+..............EEEEEEEEEEEEEEEEEEEEEEHE
 ── legend ──
 .  default
 A  bold
@@ -62,3 +63,4 @@ D  fg=#ff8080 bg=#2d2d2d
 E  bg=#2d2d2d
 F  fg=indexed(11)
 G  fg=indexed(10)
+H  fg=#8b8b8b bg=#2d2d2d

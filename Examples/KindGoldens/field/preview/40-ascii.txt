@@ -24,5 +24,3 @@ Telemetry                          false
     Replicas  |3                       |
               [!!] Quota allows 2
                    replicas
-
-         Due  +- dateView -+

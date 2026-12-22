@@ -420,6 +420,7 @@ private enum LabelledControlCase: CaseIterable {
   case button
   case calendar
   case code
+  case date
   case list
   case secretInput
   case slider
@@ -447,6 +448,11 @@ private enum LabelledControlCase: CaseIterable {
         Otp("12", length: 4)
           .onChange(ask)
           .onAction { act, cell in ask("\(act) \(cell)") })
+    case .date:
+      AnyView(
+        DateView(.day("2026-03-14"))
+          .onChange { ask("\($0)") }
+          .onToggle { ask("toggle \($0)") })
     case .list:
       AnyView(
         List(selection: "1") {
