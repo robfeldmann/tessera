@@ -61,15 +61,17 @@ The calendar opens in a layer above the page, as an [`Overlay`](overlay.md) does
 
 ## State model
 
-| State                    | Owner   | Type                                                                          | Reset or clamp rule                                                                     |
-| ------------------------ | ------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| value                    | program | a day, or a range whose ends may be absent                                    | moves only when the program answers `change`                                            |
-| calendar shown           | view    | `Bool`                                                                        | takes the program's `open` whenever that changes; else a key, a press or a pick sets it |
-| month, cursor, first end | view    | as in [CalendarView](calendar.md#state-model), the cursor following the month | start afresh each time the calendar opens                                               |
-| invalid                  | program | through the `Field` around it                                                 | read on every draw                                                                      |
-| focused                  | library | `Bool`                                                                        | a disabled or read-only field takes none                                                |
+| State                    | Owner   | Type                                                                          | Reset or clamp rule                                                                                                       |
+| ------------------------ | ------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| value                    | program | a day, or a range whose ends may be absent                                    | moves only when the program answers `change`                                                                              |
+| calendar shown           | view    | `Bool`                                                                        | takes the program's `open` whenever that changes, once there is a month to open on; else a key, a press or a pick sets it |
+| month, cursor, first end | view    | as in [CalendarView](calendar.md#state-model), the cursor following the month | start afresh each time the calendar opens; a late answer to `change` moves none of them                                   |
+| invalid                  | program | through the `Field` around it                                                 | read on every draw                                                                                                        |
+| focused                  | library | `Bool`                                                                        | a disabled or read-only field takes none                                                                                  |
 
 A range that holds only its first day opens with that day picked, so one more pick completes it.
+
+**The month it opens on** is `month`, else the value's, else the `cursor`'s, else today's, else that of `min`, else of `max`. With none of them there is nothing to show, so the field does not open: it sends no `toggle`, takes no Enter, Space, `↓` or press, and holds an `open` from the program until there is a month. What today is belongs to the program, so a field that can be empty and has no `month`, `min` or `max` needs `today`. (owner to weigh) The alternative opens on the machine's date.
 
 ## States
 
@@ -1429,29 +1431,29 @@ t  underline -- today
 
 ## Key table
 
-| Key                                 | Precondition         | Effect                                                                                   | Consumed |
-| ----------------------------------- | -------------------- | ---------------------------------------------------------------------------------------- | -------- |
-| Enter, Space, ↓                     | focused, closed      | shows the calendar; sends `toggle`                                                       | yes      |
-| Tab, Shift-Tab                      | closed               | none; focus moves to the next or previous view                                           | no       |
-| any other key                       | closed               | none                                                                                     | no       |
-| Enter, Space                        | calendar up, a day   | sends `change`, then `toggle`; the calendar closes                                       | yes      |
-| Enter, Space                        | calendar up, a range | the first press sets the first day; the second sends `change`, then `toggle`, and closes | yes      |
-| arrows, Home, End, PageUp, PageDown | calendar up          | as in [CalendarView](calendar.md#key-table)                                              | yes      |
-| Escape                              | calendar up          | closes it and forgets a first day; sends `toggle`                                        | yes      |
-| any other key                       | calendar up          | none; it stays up                                                                        | yes      |
+| Key                                 | Precondition                             | Effect                                                                                   | Consumed |
+| ----------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------- | -------- |
+| Enter, Space, ↓                     | focused, closed, with a month to open on | shows the calendar; sends `toggle`                                                       | yes      |
+| Tab, Shift-Tab                      | closed                                   | none; focus moves to the next or previous view                                           | no       |
+| any other key                       | closed                                   | none                                                                                     | no       |
+| Enter, Space                        | calendar up, a day                       | sends `change`, then `toggle`; the calendar closes                                       | yes      |
+| Enter, Space                        | calendar up, a range                     | the first press sets the first day; the second sends `change`, then `toggle`, and closes | yes      |
+| arrows, Home, End, PageUp, PageDown | calendar up                              | as in [CalendarView](calendar.md#key-table)                                              | yes      |
+| Escape                              | calendar up                              | closes it and forgets a first day; sends `toggle`                                        | yes      |
+| any other key                       | calendar up                              | none; it stays up                                                                        | yes      |
 
 ## Mouse table
 
-| Event                | Region                             | Precondition          | Effect                                               | Consumed |
-| -------------------- | ---------------------------------- | --------------------- | ---------------------------------------------------- | -------- |
-| click                | field, its whole width             | enabled               | moves focus and shows the calendar; sends `toggle`   | yes      |
-| click                | the label of the `Field` around it | enabled               | the same as on the field                             | yes      |
-| click                | field                              | disabled or read-only | none; the press falls through to the views behind    | no       |
-| press, drag, release | a day                              | calendar up           | the cursor follows; the release picks, as Enter does | yes      |
-| press                | a step, four cells                 | calendar up           | turns the page, the cursor with it; sends `action`   | yes      |
-| press                | elsewhere in the layer             | calendar up           | none; it stays up                                    | yes      |
-| press                | outside, the field included        | calendar up           | closes it; sends `toggle`; the press goes no further | yes      |
-| wheel                | anywhere                           | calendar up           | none                                                 | yes      |
+| Event                | Region                             | Precondition                     | Effect                                               | Consumed |
+| -------------------- | ---------------------------------- | -------------------------------- | ---------------------------------------------------- | -------- |
+| click                | field, its whole width             | enabled, with a month to open on | moves focus and shows the calendar; sends `toggle`   | yes      |
+| click                | the label of the `Field` around it | enabled                          | the same as on the field                             | yes      |
+| click                | field                              | disabled or read-only            | none; the press falls through to the views behind    | no       |
+| press, drag, release | a day                              | calendar up                      | the cursor follows; the release picks, as Enter does | yes      |
+| press                | a step, four cells                 | calendar up                      | turns the page, the cursor with it; sends `action`   | yes      |
+| press                | elsewhere in the layer             | calendar up                      | none; it stays up                                    | yes      |
+| press                | outside, the field included        | calendar up                      | closes it; sends `toggle`; the press goes no further | yes      |
+| wheel                | anywhere                           | calendar up                      | none                                                 | yes      |
 
 **Touch.** The field is a target 24 cells wide and one row tall. In the calendar a finger lands, slides to the right day and lifts; lifting off the weeks picks nothing. At 34 columns the layer leaves four columns of the page beside it and rows of it above the layer, so there is always somewhere to tap to close it.
 
@@ -1467,13 +1469,13 @@ The kind shows and closes its calendar itself, so a program that ignores `toggle
 
 ## Sizing
 
-| Proposal                                | Result | Rule                                                     |
-| --------------------------------------- | ------ | -------------------------------------------------------- |
-| nil x nil                               | 24x1   | the same width empty or filled, so picking moves nothing |
-| 80 x nil                                | 24x1   | never stretches                                          |
-| nil x nil, `Dec 28, 2026 – Jan 3, 2027` | 30x1   | a longer range widens it                                 |
-| 22 x nil                                | 22x1   | the value keeps its place; the blank before `▾` shrinks  |
-| 16 x nil                                | 16x1   | the floor: a day is whole, a range is cut with `…`       |
+| Proposal                                | Result | Rule                                                                        |
+| --------------------------------------- | ------ | --------------------------------------------------------------------------- |
+| nil x nil                               | 24x1   | the same width empty or filled, so picking moves nothing                    |
+| 80 x nil                                | 24x1   | never stretches                                                             |
+| nil x nil, `Dec 28, 2026 – Jan 3, 2027` | 30x1   | a longer range widens it, and keeps it wide while a new first day is picked |
+| 22 x nil                                | 22x1   | the value keeps its place; the blank before `▾` shrinks                     |
+| 16 x nil                                | 16x1   | the floor: a day is whole, a range is cut with `…`                          |
 
 The layer takes no part in the layout. It is 30 by 10, or 11 with a note, and needs a window at least 30 wide and 8 tall to show every week.
 
@@ -1485,7 +1487,7 @@ The layer takes no part in the layout. It is 30 by 10, or 11 with a note, and ne
 | Edges                | blank       | `┃` in `focus`, bold | `│` in `error`; `┃` bold when focused | `[` `]` in `disabled` | `│`; `┃` bold; `[` `]` dim |
 | Value                | `primary`   | `primary`            | `primary`                             | `disabled`            | plain; dim when disabled   |
 | Placeholder, chevron | `secondary` | `secondary`          | `secondary`                           | `disabled`            | dim                        |
-| Ring of the layer    | `border`    |                      |                                       |                       | plain                      |
+| Ring of the layer    | `border`    |                      |                                       |                       | dim                        |
 
 The month in the layer takes the roles of [CalendarView](calendar.md#colour).
 

@@ -76,7 +76,8 @@ import TesseraTerminalInput
 
   public var body: some View {
     DateFieldLeaf(
-      shown: shown, isReadOnly: changeAction == nil, isDisabled: false
+      shown: shown, held: isHalfPicked ? value : nil, isReadOnly: changeAction == nil,
+      isDisabled: false
     )
     .layer(
       isOpen: viewState.isOpen, policy: .exclusive, placement: .besideOwner(.below),
@@ -120,6 +121,12 @@ import TesseraTerminalInput
   }
 
   /// This date field ringing `day` as today.
+  ///
+  /// The calendar opens on ``month``, else on the month of the value, of the cursor, of
+  /// today, of ``earliest`` or of ``latest``, in that order. A field with none of them has
+  /// no month to show: it does not open, and takes no Enter, Space, down arrow or press. A
+  /// field that can be empty, with no month or limit of its own, needs today, which the
+  /// program owns.
   public func today(_ day: String) -> Self {
     setting(\.today, day)
   }
@@ -192,11 +199,21 @@ package struct DateState: Equatable, Sendable {
 // MARK: The calendar
 
 extension DateView {
+  /// Whether the calendar holds the first day of a range, which the field shows.
+  private var isHalfPicked: Bool {
+    viewState.isOpen && viewState.calendar.firstEnd != nil
+  }
+
   /// What the field's one row shows.
   private var shown: DateFieldLeaf.Shown {
     if viewState.isOpen, let first = viewState.calendar.firstEnd {
       return .range(first, nil)
     }
+    return value
+  }
+
+  /// The program's value as the field words it.
+  private var value: DateFieldLeaf.Shown {
     switch selection {
     case .day(let text):
       if let day = CalendarDay(text) {
@@ -213,6 +230,11 @@ extension DateView {
       break
     }
     return .placeholder(placeholder ?? (isRange ? "Pick dates" : "Pick a date"))
+  }
+
+  /// Whether there is a month to open on.
+  private var canOpen: Bool {
+    calendar(CalendarState()).hasMonth
   }
 
   /// The calendar the field opens, holding `state`.
@@ -252,6 +274,9 @@ extension DateView {
     }
     let close = DescribedEvent(name: "close")
     guard viewState.isOpen else {
+      guard canOpen else {
+        return []
+      }
       let open = DescribedEvent(name: "open")
       return [
         KeyDeclaration(KeyPattern(.enter), label: "open", event: open, priority: 5),
@@ -270,7 +295,8 @@ extension DateView {
   }
 
   package func reconcile(_ state: inout DateState, isFocused: Bool) {
-    if state.openProp != isOpen {
+    // An `open` that there is no month for yet waits for one.
+    if state.openProp != isOpen, !isOpen || canOpen {
       state.openProp = isOpen
       state.isOpen = isOpen
     }
@@ -279,15 +305,15 @@ extension DateView {
     }
     if state.isOpen {
       calendar(state.calendar).reconcile(&state.calendar, isFocused: isFocused)
-    } else {
-      state.calendar = CalendarState()
+    } else if state.calendar.seen != nil {
+      calendar(state.calendar).settle(&state.calendar)
     }
   }
 
   /// A click opens the calendar. While it is up the field takes no press, so a press on the
   /// field closes it as one anywhere outside does.
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
-    guard !viewState.isOpen else {
+    guard !viewState.isOpen, canOpen else {
       return nil
     }
     switch pointer.kind {
@@ -312,8 +338,10 @@ extension DateView {
       return .handled
     case "open":
       if !state.isOpen {
+        guard canOpen else {
+          return .ignored
+        }
         state.isOpen = true
-        state.calendar = CalendarState()
         calendar(state.calendar).reconcile(&state.calendar, isFocused: true)
         toggleAction?(false)
       }
@@ -347,7 +375,7 @@ extension DateView {
 
   private func close(_ state: inout DateState) {
     state.isOpen = false
-    state.calendar = CalendarState()
+    calendar(state.calendar).settle(&state.calendar)
     toggleAction?(true)
   }
 }

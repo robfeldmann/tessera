@@ -903,7 +903,7 @@ extension InputPage {
           .weekStart(.sun)
           .cursor("2026-10-07"))
       changeable(DateView(.range("2026-10-19", "2026-10-30")).range())
-      changeable(DateView().range().placeholder("Choose days"))
+      changeable(DateView().range().placeholder("Choose days").today("2026-10-12"))
     }
   }
 
@@ -936,7 +936,7 @@ extension InputPage {
     Col(spacing: .md) {
       changeable(DateView(.day("2026-10-30")))
       changeable(DateView(.range("2026-10-19", "2026-10-30")).range())
-      changeable(DateView().placeholder("Start date"))
+      changeable(DateView().placeholder("Start date").today("2026-10-12"))
       changeable(
         DateView(.day("2026-10-30")).open().today("2026-10-12").month("2026-10"))
     }

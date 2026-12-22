@@ -280,6 +280,24 @@ extension CalendarView {
     return values
   }
 
+  /// The day and the month the calendar opens on. The day is that of its cursor, else of its
+  /// value, else of today, moved inside the limits. The month is ``month``, else the
+  /// value's, else that day's, else that of the first limit, else of the last.
+  private var opening: (day: CalendarDay?, month: CalendarMonth?) {
+    let last = valueDays.last.map(clamped)
+    let day = CalendarDay(cursor).map(clamped) ?? last ?? CalendarDay(today).map(clamped)
+    return (
+      day,
+      CalendarMonth(month) ?? last?.month ?? day?.month
+        ?? CalendarDay(earliest)?.month ?? CalendarDay(latest)?.month
+    )
+  }
+
+  /// Whether the props give a month to open on.
+  var hasMonth: Bool {
+    opening.month != nil
+  }
+
   package func reconcile(_ state: inout CalendarState, isFocused: Bool) {
     let seen = CalendarState.Seen(month: month, cursor: cursor, value: selection)
     if state.month == nil {
@@ -307,16 +325,25 @@ extension CalendarView {
     state.isFocused = isFocused
   }
 
-  /// Chooses the month and the day the calendar opens on: those of its cursor, else of its
-  /// value, else of today, moved inside the limits. With nothing to choose by, it waits for
-  /// a prop that gives one.
+  /// Opens on ``opening``. With nothing to choose by, the calendar waits for a prop that
+  /// gives it a month.
   private func open(_ state: inout CalendarState) {
-    let last = valueDays.last.map(clamped)
-    let day = CalendarDay(cursor).map(clamped) ?? last ?? CalendarDay(today).map(clamped)
-    state.cursor = day
-    state.month =
-      CalendarMonth(month) ?? last?.month ?? day?.month
-      ?? CalendarDay(earliest)?.month ?? CalendarDay(latest)?.month
+    (state.cursor, state.month) = opening
+  }
+
+  /// Makes `state` that of a calendar out of sight, which starts afresh the next time it
+  /// shows. It keeps only what the program has yet to answer, so that an answer that comes
+  /// back later is not taken for a value of the program's own.
+  func settle(_ state: inout CalendarState) {
+    var settled = CalendarState()
+    if let seen = state.seen, !state.unanswered.values.isEmpty {
+      settled.unanswered = state.unanswered
+      if seen.value != selection {
+        _ = settled.unanswered.answers(selection)
+      }
+      settled.seen = CalendarState.Seen(month: month, cursor: cursor, value: selection)
+    }
+    state = settled
   }
 
   /// The day inside the limits nearest to `day`.

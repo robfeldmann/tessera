@@ -1,11 +1,11 @@
 import TesseraCore
-import TesseraHarness
 import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
+@testable import TesseraHarness
 @_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
 
 /// A date field of a test screen.
@@ -26,6 +26,8 @@ final class DateApp: @MainActor Application {
   let isReadOnly: Bool
   /// What the fields told the program, in order.
   var log: [String] = []
+  /// The keys no view took.
+  var unhandled: [KeyCode] = []
 
   var body: some View {
     Col(spacing: .none) {
@@ -74,7 +76,11 @@ final class DateApp: @MainActor Application {
       .onMonth { self.log.append("month \($0)") }
   }
 
-  func apply(_ event: InputEvent) {}
+  func apply(_ event: InputEvent) {
+    if case .key(let key) = event {
+      unhandled.append(key.code)
+    }
+  }
 }
 
 private let enter = listKey(.enter)
@@ -94,11 +100,41 @@ private func october(_ day: Int) -> (column: Int, row: Int) {
   ((day + 2) % 7 * 4 + 2, 4 + (day + 2) / 7)
 }
 
-/// The rows of `app`'s screen after each of `steps`, taken in turn by one running app.
+/// The page's states of a field, a blank row between them: at rest, with the focus, with an
+/// error, with an error and the focus, and read-only. A disabled field waits for the
+/// forms' `isEnabled`, so its row is blank.
 @MainActor
-private func screens(of app: DateApp, after steps: [[InputEvent]]) async throws
-  -> [[String]]
-{
+private final class DateStatesApp: @MainActor Application {
+  var body: some View {
+    Col(spacing: .none) {
+      field(.day("2026-10-30"))
+      Text(" ")
+      field(.day("2026-10-30"))
+      Text(" ")
+      field(nil).environment(\.isFieldInvalid, true)
+      Text(" ")
+      field(.day("2026-10-30")).environment(\.isFieldInvalid, true)
+      Text(" ")
+      Text(" ")
+      Text(" ")
+      DateView(.day("2026-10-30"))
+    }
+  }
+
+  private func field(_ value: CalendarValue?) -> DateView {
+    DateView(value).today("2026-10-12").onChange { _ in }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// The rows of `app`'s screen after each of `steps`, taken in turn by one running app.
+/// `change` changes the program before the step of its index is sent.
+@MainActor
+private func screens(
+  of app: DateApp, after steps: [[InputEvent]],
+  change: @escaping @MainActor (Int) -> Void = { _ in }
+) async throws -> [[String]] {
   var registry = ApplicationRegistry()
   registry.register("date", viewports: [.desktop]) { app }
   let taken = Taken()
@@ -106,7 +142,8 @@ private func screens(of app: DateApp, after steps: [[InputEvent]]) async throws
     "date", at: .custom(TerminalSize(columns: 40, rows: 14)),
     terminal: TerminalProfile(colors: .truecolor, theme: .probe)
   ) { host in
-    for step in steps {
+    for (index, step) in steps.enumerated() {
+      change(index)
       for event in step {
         try await host.send(event, queued: [])
       }
@@ -126,6 +163,22 @@ private func rows(
   of app: DateApp, after events: [InputEvent] = [], columns: Int = 40, rows: Int = 14
 ) async throws -> [String] {
   try await listScreen(of: { app }, columns: columns, rows: rows, keys: events).textRows
+}
+
+private func mouse(
+  _ kind: MouseEventKind, column: Int, row: Int
+) -> InputEvent {
+  .mouse(MouseEvent(kind: kind, position: TerminalPosition(column: column, row: row)))
+}
+
+/// Where the digits of `day` stand first in `rows`.
+private func cell(of day: String, in rows: [String]) throws -> (column: Int, row: Int) {
+  for (row, text) in rows.enumerated() {
+    if let range = text.range(of: day) {
+      return (text.distance(from: text.startIndex, to: range.lowerBound), row)
+    }
+  }
+  return try #require(nil)
 }
 
 extension [String] {
@@ -250,6 +303,27 @@ struct `Date kind` {
     }
 
     #expect(difference == nil)
+  }
+
+  @Test(arguments: [("states-80", 80), ("states-40", 40)])
+  func `the states of a field are the page's wireframe`(id: String, columns: Int)
+    async throws
+  {
+    let wireframe = try Wireframe.fence("docs/design/kinds/date.md", id)
+    let tab = listKey(.tab)
+    // Focus is on the second field, then on the fourth.
+    var differences: [Wireframe.Difference] = []
+    for (keys, rows) in [([tab], [0, 2, 4, 10]), ([tab, tab, tab], [6])] {
+      let screen = try await listScreen(
+        of: { DateStatesApp() }, columns: columns, rows: wireframe.rowCount,
+        keys: keys)
+      differences += rows.compactMap { row in
+        crop(wireframe, rows: row..<(row + 1), columns: 0..<columns)
+          .difference(from: screen, column: 0, row: row, isWholeScreen: false)
+      }
+    }
+
+    #expect(differences.isEmpty)
   }
 
   @Test
@@ -393,6 +467,63 @@ struct `Date kind` {
     #expect(shown[0].trimmingCharacters(in: .whitespaces) == "Oct 30, 2026")
   }
 
+  // MARK: A month to open on
+
+  @Test(arguments: [
+    DateField(value: nil),
+    DateField(value: .day("2026-02-30")) { $0.today("tomorrow") },
+    DateField(value: nil) { $0.range() },
+    DateField(value: .range("2026-13-01", nil)) { $0.range().month("October") },
+  ])
+  func `a field with no month to show takes no key and no press`(field: DateField)
+    async throws
+  {
+    let app = DateApp([field])
+
+    let shown = try await rows(
+      of: app,
+      after: [enter, listKey(" "), listKey(.down)] + click(column: 3, row: 0))
+
+    #expect(!shown.showsCalendar)
+    #expect(app.unhandled == [.enter, .character(" "), .down])
+    #expect(app.log.isEmpty)
+  }
+
+  @Test(arguments: [
+    (DateField(value: nil) { $0.month("2027-01").today("2026-10-12") }, "January 2027"),
+    (DateField(value: .day("2026-10-30")) { $0.today("2026-12-01") }, "October 2026"),
+    (
+      DateField(value: nil) { $0.today("2026-10-12").earliest("2026-11-01") },
+      "November 2026"
+    ),
+    (
+      DateField(value: nil) { $0.earliest("2026-09-06").latest("2026-12-27") },
+      "September 2026"
+    ),
+    (DateField(value: nil) { $0.latest("2026-12-27") }, "December 2026"),
+  ])
+  func `any one of a month, a value, today and a limit gives a month to open on`(
+    field: DateField, title: String
+  ) async throws {
+    let shown = try await rows(of: DateApp([field]), after: [enter])
+
+    #expect(shown.contains { $0.contains(title) })
+  }
+
+  @Test
+  func `a calendar the program opens waits for a month to show`() async throws {
+    let app = DateApp([DateField(value: nil) { $0.open() }])
+
+    let shown = try await screens(of: app, after: [[], [listKey("x")]]) { step in
+      if step == 1 {
+        app.fields[0].shape = { $0.open().today("2026-10-12") }
+      }
+    }
+
+    #expect(shown.map(\.showsCalendar) == [false, true])
+    #expect(app.log.isEmpty)
+  }
+
   // MARK: Picking
 
   @Test
@@ -482,6 +613,281 @@ struct `Date kind` {
 
     #expect(shown[0].showsCalendar)
     #expect(app.log == ["toggle false", "change 2026-10-21", "toggle true"])
+  }
+
+  @Test
+  func `a range that holds only its first day is completed by one pick`() async throws {
+    let app = DateApp([DateField(value: .range("2026-10-19", nil)) { $0.range() }])
+
+    _ = try await rows(of: app, after: [enter, listKey(.down), enter])
+
+    #expect(
+      app.log == ["toggle false", "change 2026-10-19 2026-10-26", "toggle true"])
+  }
+
+  @Test
+  func `a range whose ends are the wrong way round shows the earlier first`()
+    async throws
+  {
+    let app = DateApp([
+      DateField(value: .range("2026-10-30", "2026-10-19")) { $0.range() }
+    ])
+
+    let shown = try await rows(of: app)
+
+    #expect(shown[0].contains("Oct 19 – 30, 2026"))
+  }
+
+  @Test
+  func `a late answer to a range keeps the first day picked since`() async throws {
+    let app = DateApp(
+      [DateField(value: nil) { $0.range().month("2026-10") }], answers: false)
+    func press(_ day: Int) -> [InputEvent] {
+      click(column: october(day).column, row: october(day).row)
+    }
+
+    _ = try await screens(
+      of: app,
+      after: [
+        [enter] + press(28) + press(29),
+        [enter] + press(23),
+        [listKey("x")],
+        press(20),
+      ]
+    ) { step in
+      if step == 2 {
+        app.fields[0].value = .range("2026-10-28", "2026-10-29")
+      }
+    }
+
+    #expect(
+      app.log.dropFirst(3) == [
+        "toggle false", "change 2026-10-20 2026-10-23", "toggle true",
+      ])
+  }
+
+  @Test
+  func `a late answer to a day leaves the cursor where it has gone since`() async throws {
+    let app = DateApp(answers: false)
+
+    _ = try await screens(
+      of: app,
+      after: [
+        [enter, listKey(.left), enter],
+        [enter, listKey(.left), listKey(.left)],
+        [listKey("x")],
+        [enter],
+      ]
+    ) { step in
+      if step == 2 {
+        app.fields[0].value = .day("2026-10-29")
+      }
+    }
+
+    #expect(
+      app.log.dropFirst(3) == [
+        "toggle false", "change 2026-10-28", "toggle true",
+      ])
+  }
+
+  @Test
+  func `the field is as wide with a first day picked as without`() async throws {
+    let app = DateApp([
+      DateField(value: .range("2026-12-28", "2027-01-03")) {
+        $0.range().month("2026-12")
+      }
+    ])
+
+    let shown = try await screens(of: app, after: [[], [enter, enter]])
+
+    #expect(shown[0][0].contains("Dec 28, 2026 – Jan 3, 2027"))
+    #expect(shown[1][0].contains("Dec 3, 2026 – …"))
+    #expect(
+      Array(shown[1][0]).firstIndex(of: "▾") == Array(shown[0][0]).firstIndex(of: "▾"))
+  }
+
+  @Test
+  func `a field with little room still shows a whole day`() async throws {
+    let shown = try await rows(of: DateApp(), columns: 14)
+
+    #expect(shown[0].contains("Oct 30, 2026"))
+  }
+
+  // MARK: The calendar
+
+  @Test
+  func `the program closes the calendar it opened`() async throws {
+    let app = DateApp([DateField(value: .day("2026-10-30")) { $0.open() }])
+
+    let shown = try await screens(of: app, after: [[], [listKey("x")]]) { step in
+      if step == 1 {
+        app.fields[0].shape = { $0.open(false) }
+      }
+    }
+
+    #expect(shown.map(\.showsCalendar) == [true, false])
+    #expect(app.log.isEmpty)
+  }
+
+  @Test(arguments: [
+    [listClick(column: 3, row: 0), mouse(.release(.left), column: 35, row: 0)],
+    [
+      listClick(.right, column: 3, row: 0),
+      mouse(.release(.right), column: 3, row: 0),
+    ],
+  ])
+  func `a press that slides off the field, or another button's, opens nothing`(
+    events: [InputEvent]
+  ) async throws {
+    let app = DateApp()
+
+    let shown = try await rows(of: app, after: events)
+
+    #expect(!shown.showsCalendar)
+    #expect(app.log.isEmpty)
+  }
+
+  @Test
+  func `the weeks start on the day the program names`() async throws {
+    let app = DateApp([
+      DateField(value: .day("2026-10-30")) { $0.weekStart(.sun) }
+    ])
+
+    let shown = try await rows(of: app, after: [enter])
+
+    #expect(shown.contains { $0.contains("Su  Mo  Tu") })
+  }
+
+  @Test
+  func `in a shrinking window the note goes first, then the ring`() async throws {
+    var parts: [[Bool]] = []
+    for height in [11, 10, 9] {
+      let shown = try await rows(of: DateApp([limited]), after: [enter], rows: height)
+      parts.append([
+        shown.contains { $0.contains("Due on Friday") },
+        shown.contains { $0.contains("╭") },
+      ])
+    }
+
+    #expect(parts == [[true, true], [false, true], [false, false]])
+  }
+
+  @Test
+  func `under eight rows the weeks scroll with the cursor`() async throws {
+    let app = DateApp()
+    let up = listKey(.up)
+
+    let shown = try await screens(of: app, after: [[enter], [up, up, up, up]])
+    let short = try await screens(
+      of: DateApp(), after: [[.resize(TerminalSize(columns: 40, rows: 6)), enter]])
+    let scrolled = try await screens(
+      of: DateApp(),
+      after: [[.resize(TerminalSize(columns: 40, rows: 6)), enter, up, up, up, up]])
+
+    // Every week shows in a tall window.
+    #expect(shown[0].contains { $0.contains("3   4") })
+    #expect(short[0].contains { $0.contains("26  27  28  29") })
+    #expect(!short[0].contains { $0.contains("3   4") })
+    #expect(scrolled[0].contains { $0.contains("3   4") })
+    #expect(!scrolled[0].contains { $0.contains("26  27  28  29") })
+  }
+
+  @Test
+  func `a drag held on the last week in sight brings up the next`() async throws {
+    let app = DateApp([DateField(value: .day("2026-10-05"))])
+    let open: [InputEvent] = [.resize(TerminalSize(columns: 40, rows: 6)), enter]
+    let before = try await screens(of: app, after: [open])
+    let start = try cell(of: "12", in: before[0])
+    let last = try cell(of: "19", in: before[0])
+    #expect(!before[0].contains { $0.contains("26") && $0.contains("27") })
+
+    let after = try await screens(
+      of: DateApp([DateField(value: .day("2026-10-05"))]),
+      after: [
+        open
+          + [
+            listClick(column: start.column, row: start.row),
+            mouse(.drag(.left), column: last.column, row: last.row),
+          ]
+      ])
+
+    #expect(after[0].contains { $0.contains("26") && $0.contains("27") })
+  }
+
+  @Test
+  func `a day lights under the pointer`() async throws {
+    var registry = ApplicationRegistry()
+    registry.register("date", viewports: [.desktop]) { DateApp() }
+    let taken = Taken()
+    let day = october(14)
+    try await registry.withHeadlessHost(
+      "date", at: .custom(TerminalSize(columns: 40, rows: 14)),
+      terminal: TerminalProfile(colors: .truecolor, theme: .probe)
+    ) { host in
+      try await host.send(enter, queued: [])
+      taken.screens.append([try host.screen.styledGridText()])
+      try await host.send(
+        mouse(.move, column: day.column, row: day.row), queued: [])
+      taken.screens.append([try host.screen.styledGridText()])
+    }
+
+    #expect(taken.screens[0] != taken.screens[1])
+  }
+
+  @Test
+  func `a day's part lies over its digits`() async throws {
+    var registry = ApplicationRegistry()
+    registry.register("date", viewports: [.desktop]) { DateApp() }
+    let taken = Taken()
+    try await registry.withHeadlessHost(
+      "date", at: .custom(TerminalSize(columns: 40, rows: 14))
+    ) { host in
+      try await host.send(enter, queued: [])
+      let part = try #require(
+        host.projection.parts.first {
+          $0.role == "calendarDay" && $0.label == "2026-10-14"
+        })
+      let frame = part.frame
+      taken.screens.append([
+        String(
+          host.screen.textRows[frame.row].dropFirst(frame.column).prefix(frame.columns))
+      ])
+    }
+
+    #expect(taken.screens[0][0] == " 14 ")
+  }
+
+  @Test(arguments: [false, true])
+  func `a field that leaves the window closes its calendar for good`(programs: Bool)
+    async throws
+  {
+    let app = DateApp(
+      [DateField(value: .day("2026-10-30")) { programs ? $0.open() : $0 }], row: 6)
+    let size = { (rows: Int) in
+      InputEvent.resize(TerminalSize(columns: 40, rows: rows))
+    }
+
+    let shown = try await screens(
+      of: app, after: [programs ? [] : [enter], [size(4)], [size(14)]])
+
+    #expect(shown.map(\.showsCalendar) == [true, false, false])
+    #expect(app.log == (programs ? [] : ["toggle false"]) + ["toggle true"])
+  }
+
+  @Test
+  func `of two calendars the program opens, the later has the keys first`() async throws {
+    let app = DateApp([
+      DateField(value: .day("2026-10-30")) { $0.open() },
+      DateField(value: .day("2026-10-06")) { $0.open() },
+    ])
+
+    _ = try await rows(
+      of: app, after: [listKey(.left), enter, listKey(.left), enter])
+
+    #expect(
+      app.log == [
+        "change 2026-10-05", "toggle true", "change 2026-10-29", "toggle true",
+      ])
   }
 
   @Test

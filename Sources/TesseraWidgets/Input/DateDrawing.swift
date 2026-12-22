@@ -20,14 +20,20 @@ struct DateFieldLeaf: Equatable, LeafView {
   private static let fewestColumns = 16
 
   var shown: Shown
+  /// The program's value while a range's first day stands in its place, so that picking it
+  /// does not narrow the field.
+  var held: Shown?
   var isReadOnly: Bool
   var isDisabled: Bool
 
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
   ) -> TerminalSize {
-    let natural = max(
-      Self.columns, cellWidth(of: text(ascii: environment.charset == .ascii)) + 4)
+    let ascii = environment.charset == .ascii
+    var natural = max(Self.columns, cellWidth(of: text(of: shown, ascii: ascii)) + 4)
+    if let held {
+      natural = max(natural, cellWidth(of: text(of: held, ascii: ascii)) + 4)
+    }
     let columns = proposal.width.map { max(min($0, natural), Self.fewestColumns) }
     return TerminalSize(columns: columns ?? natural, rows: 1)
   }
@@ -81,8 +87,8 @@ struct DateFieldLeaf: Equatable, LeafView {
       }
     // The value stands one cell in, and leaves a blank, the chevron and the edge after it.
     let room = columns - (isReadOnly ? 2 : 4)
-    let value = cut(
-      text(ascii: charset == .ascii), to: room, mark: charset.truncationMark)
+    let value = CellText.cut(
+      text(of: shown, ascii: charset == .ascii), to: room, mark: charset.truncationMark)
     let start = TerminalPosition(column: 1, row: 0)
     // A fill takes the text's colour between its words too; with none, those cells keep
     // what is behind them.
@@ -99,7 +105,7 @@ struct DateFieldLeaf: Equatable, LeafView {
     }
   }
 
-  private func text(ascii: Bool) -> String {
+  private func text(of shown: Shown, ascii: Bool) -> String {
     let dash = ascii ? " - " : " – "
     let ellipsis = ascii ? "..." : "…"
     func written(_ day: CalendarDay) -> String {
@@ -117,22 +123,6 @@ struct DateFieldLeaf: Equatable, LeafView {
       let title = CalendarText.title(of: from...to, ascii: ascii)
       return from.month.year == to.month.year ? "\(title), \(to.month.year)" : title
     }
-  }
-
-  private func cut(_ text: String, to width: Int, mark: String) -> String {
-    guard cellWidth(of: text) > width else {
-      return text
-    }
-    var kept = ""
-    var used = cellWidth(of: mark)
-    for character in text {
-      used += cellWidth(of: String(character))
-      guard used <= width else {
-        break
-      }
-      kept.append(character)
-    }
-    return kept + mark
   }
 }
 
