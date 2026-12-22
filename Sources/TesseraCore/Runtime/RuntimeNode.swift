@@ -39,8 +39,9 @@ package final class RuntimeNode {
   /// Whether the enclosing layout did not place this node, so it and everything under it has
   /// a zero-size frame and draws nothing.
   package var isHidden = false
-  /// Whether focus moved to or from this node or a node below it since the last update, so
-  /// the next update reconciles the node even when its view and environment are unchanged.
+  /// Whether focus moved to or from this node or a node below it, or the pointer to or from
+  /// a part of this node, since the last update, so the next update reconciles the node
+  /// even when its view and environment are unchanged.
   package var needsFocusUpdate = false
   /// Whether an event changed the state of the node's ``StatefulView`` since the graph
   /// last brought the node up to date, so the graph reconciles it even when its view is

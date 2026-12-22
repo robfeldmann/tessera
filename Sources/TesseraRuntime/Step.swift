@@ -22,6 +22,10 @@ package enum Step {
   ///    is a resize.
   /// 4. The graph updates, so the next render reflects whatever the application changed.
   ///
+  /// A move of the pointer that no view took and that the terminal reports only so views
+  /// can draw what is under it stops at the graph: the application neither hears of it nor
+  /// evaluates its body again, and only the views the pointer came to or left are drawn.
+  ///
   /// A graph that routes no input, as a described surface's host sets it, answers every
   /// event `.ignored`, so each reaches the application.
   ///
@@ -54,6 +58,10 @@ package enum Step {
       graph.resize(to: size)
     }
     let disposition = graph.dispatch(event, at: time)
+    if graph.lastDispatch?.stage == .hover {
+      graph.updateHover()
+      return disposition
+    }
     if disposition == .ignored || isResize {
       app.apply(event)
     }

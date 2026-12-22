@@ -53,6 +53,14 @@ private struct PressRecord {
   var activated: Bool
 }
 
+/// The part of a view the pointer rests on, which the view draws otherwise.
+private struct HoveredPart {
+  /// The node of the view.
+  let node: RuntimeNode
+  /// The part, as the view's ``DescribedView/hoverPart(at:)`` names it.
+  let part: Int
+}
+
 /// The click count a press gives each view offered it: one more than the press it
 /// continues to the view that took that press, and 1 to every other view.
 private struct ClickCount {
@@ -69,11 +77,13 @@ private struct ClickCount {
   }
 }
 
-/// Holds the press being held and the pointer input the views ask for, and routes mouse
-/// events by them and by the hit targets the last layout left on the nodes.
+/// Holds the press being held, the pointer input the views ask for and the part of a view
+/// the pointer rests on, and routes mouse events by them and by the hit targets the last
+/// layout left on the nodes.
 ///
 /// It reads the tree from the root it is handed, which it never keeps. Hit testing writes
-/// nothing to the tree; a turn of the wheel moves the scroll view that takes it.
+/// nothing to the tree; what the pointer rests on marks the nodes whose drawing it changes,
+/// and a turn of the wheel moves the scroll view that takes it.
 final class PointerRouter {
   /// What one walk over the current frames collects for the pointer.
   struct Targets {
@@ -93,6 +103,16 @@ final class PointerRouter {
       }
     }
 
+    /// Collects `node`, which a scroll view or a frame clips away entirely: a view that
+    /// draws what is under the pointer asks for its movements wherever it is.
+    mutating func collectUnseen(_ node: RuntimeNode) {
+      if node.isDescribed, let view = node.view as? any DescribedView,
+        view.pointerInterest.contains(.hover)
+      {
+        interest.insert(.hover)
+      }
+    }
+
     /// Collects a scroll view that a turn of the wheel can move.
     mutating func noteWheel() {
       interest.insert(.wheel)
@@ -107,14 +127,30 @@ final class PointerRouter {
   /// The press being held and the view that took it, or `nil` when no press is held.
   private var capture: PointerCapture?
   private let focus: FocusRouter
-  /// The pointer input the visible views ask for together, as of the last collection.
+  /// The part of a view the pointer rests on, or `nil` when it rests on none.
+  private var hovered: HoveredPart?
+  /// The pointer input the views ask for together, as of the last collection: the visible
+  /// ones, and for ``PointerInterest/hover`` those scrolled out of sight too.
   private(set) var interest: PointerInterest = []
   /// The last press, which the next one continues as a double or triple click.
   private var lastPress: PressRecord?
   /// The visible views that ask for presses or the wheel outside them, in document order,
   /// as of the last collection.
   private var outside: [RuntimeNode] = []
+  /// Where the pointer last was, from the first move on while a view asks for
+  /// ``PointerInterest/hover``; `nil` before that, and once it is known to have left.
+  ///
+  /// A press alone does not set it: a terminal that reports no movement would leave what
+  /// was last pressed drawn as under the pointer for good.
+  private var pointer: TerminalPosition?
+  /// Whether the program asked its host for every movement of the pointer itself, so a move
+  /// no view takes goes on to it; otherwise such a move reached the graph only because a
+  /// view asks for ``PointerInterest/hover``, and the graph keeps it.
+  var programReadsMoves = false
   private let scrolling: ScrollSettler
+  /// The nodes the pointer came to or left since they were last taken, which draw
+  /// otherwise now.
+  private var settlingNodes: [RuntimeNode] = []
   /// The nodes the hit test has entered.
   private(set) var walkVisits = 0
   // swiftformat:sort:end
@@ -122,6 +158,11 @@ final class PointerRouter {
   /// The view that took the press being held, or `nil` when no press is held.
   var captureIdentity: NodeIdentity? {
     capture?.node.identity
+  }
+
+  /// Whether ``takeSettlingNodes()`` has a node to give.
+  var hasSettlingNodes: Bool {
+    !settlingNodes.isEmpty
   }
 
   /// Whether a held press keeps the focused view from being brought into sight.
@@ -138,14 +179,21 @@ final class PointerRouter {
 }
 
 extension PointerRouter {
-  /// Takes `targets`, what a walk over the input targets collected.
-  func adopt(_ targets: Targets) {
+  /// Takes `targets`, what a walk over the input targets at and below `root` collected, and
+  /// finds again what the pointer rests on, since the layout may have moved another view
+  /// under it.
+  func adopt(_ targets: Targets, root: RuntimeNode) {
     interest = targets.interest
     outside = targets.outside
     if targets.interest.isEmpty {
       // The host stops the terminal reporting the pointer, so the release never comes.
       capture = nil
     }
+    if !targets.interest.contains(.hover) {
+      // The terminal may report no movement from now on, so where the pointer is grows old.
+      pointer = nil
+    }
+    settleHover(root: root)
   }
 
   /// Ends the held press's hold on the reveal of the focused view; the press stays held.
@@ -153,11 +201,141 @@ extension PointerRouter {
     capture?.holdsReveal = false
   }
 
-  /// Lets go of a press `node`, which leaves the graph, holds.
+  /// Lets go of a press `node`, which leaves the graph, holds, and of the pointer's rest
+  /// on it.
   func forget(_ node: RuntimeNode) {
     if node === capture?.node {
       capture = nil
     }
+    if node === hovered?.node {
+      hovered = nil
+    }
+    if !settlingNodes.isEmpty {
+      settlingNodes.removeAll { $0 === node }
+    }
+  }
+}
+
+// MARK: - Hover
+
+extension PointerRouter {
+  /// Whether the pointer rests on a part of some view.
+  var isHovering: Bool {
+    hovered != nil
+  }
+
+  /// The part of `node`'s view the pointer rests on, or `nil` when it rests on none.
+  func hoveredPart(of node: RuntimeNode) -> Int? {
+    hovered.flatMap { $0.node === node ? $0.part : nil }
+  }
+
+  /// The nodes to bring up to date in place so they draw whether the pointer rests on
+  /// them, in no order, which are then no longer kept.
+  func takeSettlingNodes() -> [RuntimeNode] {
+    var nodes: [RuntimeNode] = []
+    swap(&nodes, &settlingNodes)
+    return nodes
+  }
+
+  /// Forgets where the pointer is, as when the terminal loses focus and reports it no more.
+  func pointerLeft() {
+    pointer = nil
+    hover(nil)
+  }
+
+  /// Notes where `mouse` puts the pointer, and finds what it rests on now along `chain`,
+  /// the hit chain there.
+  ///
+  /// A turn of the wheel moves no pointer: what it scrolls is found again after the layout.
+  private func follow(_ mouse: MouseEvent, along chain: [RuntimeNode]) {
+    guard interest.contains(.hover) else {
+      return
+    }
+    switch mouse.kind {
+    case .move:
+      pointer = mouse.position
+    case .drag, .press, .release:
+      guard pointer != nil else {
+        return
+      }
+      pointer = mouse.position
+    case .scroll:
+      return
+    }
+    hover(hoverTarget(at: mouse.position, along: chain))
+  }
+
+  /// Finds what the pointer rests on again, among the views at and below `root`.
+  private func settleHover(root: RuntimeNode) {
+    guard let pointer else {
+      hover(nil)
+      return
+    }
+    hover(hoverTarget(at: pointer, along: hitChain(at: pointer, root: root)))
+  }
+
+  /// Takes `target` as what the pointer rests on, and marks the views it came to and left
+  /// to be brought up to date when that changed.
+  private func hover(_ target: HoveredPart?) {
+    let previous = hovered
+    guard previous?.node !== target?.node || previous?.part != target?.part else {
+      return
+    }
+    hovered = target
+    markSettling(previous?.node)
+    if previous?.node !== target?.node {
+      markSettling(target?.node)
+    }
+  }
+
+  private func markSettling(_ node: RuntimeNode?) {
+    guard let node else {
+      return
+    }
+    node.needsFocusUpdate = true
+    settlingNodes.append(node)
+  }
+
+  /// The part of a view that a pointer resting at `position` is over, where `chain` is the
+  /// hit chain: what the view that a press there goes to names, so what draws as under the
+  /// pointer is what a press would act on.
+  ///
+  /// The innermost view that asks for presses or for hover settles it, so a card draws
+  /// nothing while the pointer is on a button or a field in it. While a view that is not
+  /// under the pointer asks for the presses outside it, as an open menu does, a press only
+  /// closes that view, so nothing is hovered. While a press is held, everything the pointer
+  /// does goes to the view that took it, so only that view can be hovered: a button keeps
+  /// its look while the pointer is on it and loses it when the pointer leaves, which is when
+  /// a release would do nothing.
+  private func hoverTarget(
+    at position: TerminalPosition, along chain: [RuntimeNode]
+  ) -> HoveredPart? {
+    let isHeldOff = outside.contains { node in
+      (node.view as? any DescribedView)?.pointerInterest.contains(.outsidePresses) == true
+        && !chain.contains { $0 === node }
+    }
+    guard !isHeldOff else {
+      return nil
+    }
+    for node in chain where node.isDescribed {
+      guard let view = node.view as? any DescribedView else {
+        continue
+      }
+      let interest = view.pointerInterest
+      if interest.contains(.hover),
+        let part = view.hoverPart(
+          at: Self.pointerEvent(MouseEvent(kind: .move, position: position), at: node))
+      {
+        guard capture == nil || capture?.node === node else {
+          return nil
+        }
+        return HoveredPart(node: node, part: part)
+      }
+      if interest.contains(.presses) {
+        return nil
+      }
+    }
+    return nil
   }
 }
 
@@ -183,6 +361,8 @@ extension PointerRouter {
   ) -> DispatchRecord {
     let isWheel = if case .scroll = mouse.kind { true } else { false }
     let chain = hitChain(at: mouse.position, root: root, wheel: isWheel)
+    // After the event, which can begin or end a held press.
+    defer { follow(mouse, along: chain) }
     var record = DispatchRecord(
       event: event, disposition: .ignored, hitPath: chain.map(\.identity))
     switch mouse.kind {
@@ -248,6 +428,10 @@ extension PointerRouter {
       }
     case .move:
       offer(mouse, along: chain, asking: .motion, to: &record, receive: receive)
+      if record.disposition == .ignored, interest.contains(.hover), !programReadsMoves {
+        record.disposition = .handled
+        record.stage = .hover
+      }
     case .scroll:
       let outside = offerOutside(
         mouse, clicks: .single, skipping: chain, asking: .outsideWheel, to: &record,

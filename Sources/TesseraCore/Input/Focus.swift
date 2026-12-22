@@ -67,6 +67,9 @@ package enum DispatchStage: Equatable, Sendable {
   case focusMove
   /// The innermost view under the pointer that asks for the event.
   case hit
+  /// The graph itself, for a move of the pointer that no view took and that the terminal
+  /// reports only so views can draw what is under it.
+  case hover
   /// For a key or a paste, the visible view that captures input, which takes every one.
   case inputCapture
   /// A view on the row directly below or above a primary press on blank cells that no view
@@ -370,5 +373,24 @@ extension EnvironmentValues {
   package var isFocused: Bool {
     get { self[_IsFocusedKey.self] }
     set { self[_IsFocusedKey.self] = newValue }
+  }
+}
+
+package enum _HoveredPartKey: EnvironmentKey {
+  package static var defaultValue: Int? { nil }
+}
+
+extension EnvironmentValues {
+  /// The part of the nearest view that takes the pointer and holds this place, the view
+  /// itself included, that the pointer rests on, as the view's
+  /// ``DescribedView/hoverPart(at:)`` names it; `nil` when it rests on none.
+  ///
+  /// The graph sets it for what the body of a view that asks for
+  /// ``PointerInterest/hover`` holds, so a kind reads it with an ``EnvironmentReader`` in
+  /// its body to draw what is under the pointer. What another view that asks for presses
+  /// holds reads `nil`, so a list inside a hovered card does not read the card's.
+  package var hoveredPart: Int? {
+    get { self[_HoveredPartKey.self] }
+    set { self[_HoveredPartKey.self] = newValue }
   }
 }

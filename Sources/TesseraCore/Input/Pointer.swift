@@ -28,6 +28,15 @@ package struct PointerInterest: OptionSet, Equatable, Hashable, Sendable {
   /// under it.
   package static let outsideWheel = Self(rawValue: 1 << 4)
 
+  /// The pointer resting on the view, for a view that draws the part under it otherwise, as
+  /// its ``DescribedView/hoverPart(at:)`` names it. It asks the terminal to report every
+  /// movement, as ``motion`` does, but sends the view no event: the graph follows the
+  /// pointer itself and gives the view's body ``EnvironmentValues/hoveredPart``.
+  ///
+  /// Unlike the others it counts while the view is scrolled out of sight too, so a page
+  /// asks the terminal for the same reports wherever it is scrolled.
+  package static let hover = Self(rawValue: 1 << 5)
+
   package var rawValue: UInt8
 
   package init(rawValue: UInt8) {
@@ -46,7 +55,7 @@ package enum PointerTracking: Equatable, Sendable {
 
   /// The tracking that delivers what `interest` asks for.
   package init(_ interest: PointerInterest) {
-    if interest.contains(.motion) {
+    if !interest.isDisjoint(with: [.hover, .motion]) {
       self = .motion
     } else if interest.isEmpty {
       self = .none

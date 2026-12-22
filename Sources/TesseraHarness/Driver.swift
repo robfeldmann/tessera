@@ -157,6 +157,7 @@ final class Driver<App: Application> {
   func start() async throws {
     let event = InputEvent.resize(size)
     trackingFloor = await session.mouseTracking
+    graph.programReadsMoves = trackingFloor == .anyEvent
     tracking = trackingFloor
     await refreshColors()
     Step.run(app, graph: graph, event: event, isolation: MainActor.shared)

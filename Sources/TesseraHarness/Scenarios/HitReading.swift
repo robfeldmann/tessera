@@ -84,6 +84,7 @@ struct HitReading: Encodable, Equatable, Sendable {
       let names: [(PointerInterest, String)] = [
         (.presses, "presses"), (.motion, "motion"), (.wheel, "wheel"),
         (.outsidePresses, "outside-presses"), (.outsideWheel, "outside-wheel"),
+        (.hover, "hover"),
       ]
       return Entry(
         path: path, type: node?.type ?? "?", role: node?.role, label: node?.label,

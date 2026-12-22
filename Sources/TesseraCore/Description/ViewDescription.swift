@@ -244,6 +244,16 @@ package protocol DescribedView: View {
   /// the view gives no event.
   func describedEvent(for pointer: PointerEvent) -> DescribedEvent?
 
+  /// Which part of the view the pointer, resting at `pointer`, is over, or `nil` when the
+  /// view draws nothing otherwise there: a row, a title, a button's whole face.
+  ///
+  /// The number is the view's own: it reads the part back from its body's
+  /// ``EnvironmentValues/hoveredPart`` to draw it. The graph asks only a view that asks for
+  /// ``PointerInterest/hover``, after each movement and each layout, and brings the view up
+  /// to date only when the answer changes, so a move inside one part costs nothing. What
+  /// hover draws must not change the size of anything. By default the view has no part.
+  func hoverPart(at pointer: PointerEvent) -> Int?
+
   /// Whether `event`, which a press or its release sent this view, acts for the app, as a
   /// row's activation or a chosen menu item does, rather than choosing, moving or folding
   /// something in the view. A button's click does not: a button that replaces itself on
@@ -319,6 +329,11 @@ extension DescribedView {
 
   /// A view that takes no pointer event.
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    nil
+  }
+
+  /// A view that draws the same under the pointer.
+  package func hoverPart(at pointer: PointerEvent) -> Int? {
     nil
   }
 

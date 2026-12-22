@@ -32,6 +32,8 @@ public final class ViewGraph {
 
   // swiftformat:sort:begin
   private var baseEnvironment: EnvironmentValues
+  /// Whether the environment the root reads was replaced since the last update.
+  private var baseEnvironmentIsStale = false
   /// The printed name of each key path an environment override has named, kept because
   /// printing a key path symbolicates its accessors.
   private var environmentOverrideNames: [AnyKeyPath: String] = [:]
@@ -103,6 +105,15 @@ public final class ViewGraph {
   package private(set) var subviewSpreadVisits = 0
   // swiftformat:sort:end
 
+  /// Whether the program asked its host for every movement of the pointer itself, so
+  /// ``dispatch(_:)`` leaves a move no view takes to it. Otherwise the terminal reports
+  /// movements only for the views, and while one of them draws what is under the pointer
+  /// the graph takes each move no view takes, at ``DispatchStage/hover``.
+  package var programReadsMoves: Bool {
+    get { pointerRouter.programReadsMoves }
+    set { pointerRouter.programReadsMoves = newValue }
+  }
+
   /// The nodes the walks for routing input have entered since the graph was made: the hit
   /// test, the collection of the focus order and the pointer targets, and the walks over
   /// the visible described views. A test reads it to keep the cost of a pointer event, and
@@ -170,6 +181,7 @@ extension ViewGraph {
   /// whose environment changed with it.
   package func setEnvironment(_ environment: EnvironmentValues) {
     baseEnvironment = environment
+    baseEnvironmentIsStale = true
   }
 
   /// Re-evaluates the root and reconciles it with the persistent runtime tree.
@@ -186,6 +198,7 @@ extension ViewGraph {
       statistics.record(.renderViewportChanged)
     }
     let start = now()
+    baseEnvironmentIsStale = false
     rootNode = reconcile(
       node: rootNode,
       view: makeRoot(),
@@ -193,7 +206,26 @@ extension ViewGraph {
       environmentOverrides: []
     )
     reconcileChangedViewStates()
+    settleHover()
     settleWithoutLayout()
+    statistics.updateDuration = start.duration(to: now())
+  }
+
+  /// Brings the graph up to date after a move of the pointer that no view and no program
+  /// took, which can have changed only what the pointer rests on.
+  ///
+  /// The root is not evaluated: only the views the pointer came to or left are brought up
+  /// to date, in place, so a move that stays on one part evaluates no body. It is a whole
+  /// ``update()`` when the root's environment was replaced since the last.
+  package func updateHover() {
+    guard !baseEnvironmentIsStale else {
+      update()
+      return
+    }
+    statistics = GraphStatistics()
+    statistics.unreportedScrollGeometries = scrollSettler.unreportedPortCount
+    let start = now()
+    settleHover()
     statistics.updateDuration = start.duration(to: now())
   }
 
@@ -205,6 +237,7 @@ extension ViewGraph {
     if inputTargetsAreStale, !rootNode.needsLayout {
       refreshInputTargets()
       _ = settleFocusMove()
+      settleHover()
     }
     // Only a reveal a held press put off runs here, from the frames of the last layout: a
     // change of focus changes the environment of the views it moves between and a moved
@@ -270,7 +303,9 @@ extension ViewGraph {
   /// last pass laid out is reported when something next lays the view out, and until then
   /// ``GraphStatistics/unreportedScrollGeometries`` counts it. When focus has arrived at
   /// a view, settling can send that view the event it sends as focus arrives, which runs
-  /// the program, and evaluate the root again.
+  /// the program, and evaluate the root again. Last, when the layout moved another view
+  /// under the pointer, the views it came to and left are brought up to date and laid out
+  /// once more, so the frame draws what is under the pointer in it.
   public func layoutIfNeeded() {
     if !stateChangedNodes.isEmpty {
       reconcileChangedViewStates()
@@ -285,14 +320,7 @@ extension ViewGraph {
     var settlingPasses = 0
     var deferredPassesLeft = 2
     while true {
-      layoutPass += 1
-      subviewSpreads.removeAll(keepingCapacity: true)
-      subviewSpreadVisits = 0
-      let proposal = ProposedSize(width: size.columns, height: size.rows)
-      _ = measure(rootNode, proposal: proposal)
-      let rootFrame = Rect(column: 0, row: 0, columns: size.columns, rows: size.rows)
-      place(rootNode, in: rootFrame, clip: rootFrame, requestedClip: nil)
-      clearLayoutFlags(rootNode)
+      measureAndPlace()
       let ridersMoved = !movedScrollEdgeRiders.isEmpty
       for rider in movedScrollEdgeRiders {
         rider.markNeedsLayout()
@@ -319,8 +347,27 @@ extension ViewGraph {
         break
       }
     }
+    // Hover changes how a view looks and never its size, so one pass settles it, and what
+    // the passes above settled stands.
+    settleHover()
+    if rootNode.needsLayout {
+      measureAndPlace()
+      refreshInputTargets()
+    }
     statistics.unreportedScrollGeometries = scrollSettler.unreportedPortCount
     statistics.layoutDuration = start.duration(to: now())
+  }
+
+  /// Measures and places the nodes marked for layout, from the root at the viewport's size.
+  private func measureAndPlace() {
+    layoutPass += 1
+    subviewSpreads.removeAll(keepingCapacity: true)
+    subviewSpreadVisits = 0
+    let proposal = ProposedSize(width: size.columns, height: size.rows)
+    _ = measure(rootNode, proposal: proposal)
+    let rootFrame = Rect(column: 0, row: 0, columns: size.columns, rows: size.rows)
+    place(rootNode, in: rootFrame, clip: rootFrame, requestedClip: nil)
+    clearLayoutFlags(rootNode)
   }
 
   /// Renders through the borrowed frame capability, laying out first when required.
@@ -393,6 +440,10 @@ extension ViewGraph {
   /// that takes a press receives the drags, the release, and other buttons' presses that
   /// follow it, even outside its frame, until that button's release; with no press held,
   /// drags and releases are `.ignored`.
+  ///
+  /// Where the pointer rests is followed through all of this, so a view that draws the row
+  /// or title under it draws the one a press would go to. A move no view takes is then the
+  /// graph's own and answers `.handled` when only that following asked the terminal for it.
   ///
   /// A graph whose `routesInput` is off routes nothing and answers every event `.ignored`.
   ///
@@ -991,6 +1042,7 @@ extension ViewGraph {
 
   private func destroy(_ node: RuntimeNode) {
     focusRouter.forget(node)
+    node.needsFocusUpdate = false
     node.needsStateUpdate = false
     pointerRouter.forget(node)
     if node.view is any _DeclaredKeysReading {
@@ -2075,6 +2127,9 @@ extension ViewGraph {
       layoutIfNeeded()
       return pointerRouter.route(
         event, mouse, at: time, root: rootNode, receive: receive(_:at:view:))
+    case .focusLost:
+      pointerRouter.pointerLeft()
+      return DispatchRecord(event: event, disposition: .ignored)
     default:
       return DispatchRecord(event: event, disposition: .ignored)
     }
@@ -2089,15 +2144,16 @@ extension ViewGraph {
   /// Collects, in one walk over the current frames, the focus order, the view that captures
   /// input, the pointer input the visible views ask for, the views that ask for presses or
   /// the wheel outside them, and each node's hit target and hit bounds, and hands the
-  /// routing its share, which moves focus on when the focused view has left the order. The
-  /// same walk tells each ``SizeAwareView`` where it was laid out, before anything is read
-  /// of it, and notes each scroll view whose port the graph is to report after it.
+  /// routing its share, which moves focus on when the focused view has left the order and
+  /// finds again what the pointer rests on. The same walk tells each ``SizeAwareView``
+  /// where it was laid out, before anything is read of it, and notes each scroll view whose
+  /// port the graph is to report after it.
   private func refreshInputTargets() {
     var targets = InputTargets()
     scrollSettler.beginCollection()
     collectInputTargets(rootNode, into: &targets)
     inputTargetsAreStale = false
-    pointerRouter.adopt(targets.pointer)
+    pointerRouter.adopt(targets.pointer, root: rootNode)
     // A graph that routes no input moves no focus: the terminal owns it.
     if focusRouter.adopt(targets.focus, placingDefault: routesInput) {
       statistics.focusChanges += 1
@@ -2113,18 +2169,33 @@ extension ViewGraph {
     guard focusRouter.hasSettlingNodes else {
       return false
     }
-    let nodes = focusRouter.takeSettlingNodes()
-      .map { (depth(of: $0), $0) }.sorted { $0.0 < $1.0 }
+    reconcileInPlace(focusRouter.takeSettlingNodes())
+    return rootNode.needsLayout
+  }
+
+  /// Brings up to date, in place, the views the pointer came to or left that are still in
+  /// the tree, so each draws the part under it, which leaves layout pending when a view
+  /// drew anything otherwise.
+  private func settleHover() {
+    if pointerRouter.hasSettlingNodes {
+      reconcileInPlace(pointerRouter.takeSettlingNodes())
+    }
+  }
+
+  /// Evaluates the bodies of those of `nodes` still marked, and nothing above them, an
+  /// ancestor before a view it holds.
+  private func reconcileInPlace(_ nodes: [RuntimeNode]) {
+    let nodes = nodes.map { (depth(of: $0), $0) }.sorted { $0.0 < $1.0 }
     for (_, node) in nodes where node.needsFocusUpdate {
       _ = reconcile(
         node: node, view: node.view, environment: node.environment,
         environmentOverrides: node.environmentOverrides)
     }
-    return rootNode.needsLayout
   }
 
   /// The environment `view`'s `node` gives what it holds: for a focusable view,
-  /// `environment` saying whether the view draws its focus.
+  /// `environment` saying whether the view draws its focus, and for a view that takes the
+  /// pointer, which part of it the pointer rests on.
   private func childEnvironment(
     of view: any View, at node: RuntimeNode, _ environment: EnvironmentValues
   ) -> EnvironmentValues {
@@ -2140,16 +2211,25 @@ extension ViewGraph {
       inner.declaredKeys = declaredKeySnapshot
       return inner
     }
-    guard let described = view as? any DescribedView, described.isFocusable else {
+    guard let described = view as? any DescribedView else {
       return environment
     }
-    let isFocused = focusRouter.drawsFocus(node)
-    guard environment.isFocused != isFocused else {
-      return environment
+    if described.isFocusable {
+      let isFocused = focusRouter.drawsFocus(node)
+      if environment.isFocused != isFocused {
+        environment.isFocused = isFocused
+      }
     }
-    var inner = environment
-    inner.isFocused = isFocused
-    return inner
+    let inheritedPart = environment.hoveredPart
+    if pointerRouter.isHovering || inheritedPart != nil {
+      let part = pointerRouter.hoveredPart(of: node)
+      if part != inheritedPart,
+        !described.pointerInterest.isDisjoint(with: [.hover, .presses])
+      {
+        environment.hoveredPart = part
+      }
+    }
+    return environment
   }
 }
 
@@ -2169,9 +2249,9 @@ extension ViewGraph {
   /// The pointer input the visible views ask for, together.
   ///
   /// The graph lays out first when layout is pending. A view is visible as for
-  /// ``focusOrder``, so a view scrolled out of sight asks for nothing. The value is
-  /// collected with the focus order, so reading it walks no tree. A graph that routes no
-  /// input asks for none.
+  /// ``focusOrder``, so a view scrolled out of sight asks for nothing but
+  /// ``PointerInterest/hover``. The value is collected with the focus order, so reading it
+  /// walks no tree. A graph that routes no input asks for none.
   package var pointerInterest: PointerInterest {
     guard routesInput else {
       return []
@@ -2181,8 +2261,9 @@ extension ViewGraph {
   }
 
   /// The pointer reporting the graph asks the terminal for: none while no visible view
-  /// asks for pointer input, every movement while one asks for motion, and otherwise
-  /// presses, releases, drags, and the wheel.
+  /// asks for pointer input, every movement while one asks for motion or a view, scrolled
+  /// into sight or not, draws what is under the pointer, and otherwise presses, releases,
+  /// drags, and the wheel.
   ///
   /// A host reads it after each step and changes the terminal's mouse tracking when it
   /// changed. The graph lays out first when layout is pending.
@@ -2255,6 +2336,7 @@ extension ViewGraph {
       }
     } else if !inert {
       focusRouter.collectUnseen(node, into: &targets.focus)
+      targets.pointer.collectUnseen(node)
     }
     node.isHitTarget = isTarget
     var bounds = isTarget || (!inert && node.takesWheel) ? node.clip : nil
