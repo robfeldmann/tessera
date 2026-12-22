@@ -104,6 +104,18 @@ struct Well: KindView, Equatable {
   }
 }
 
+/// A control that says itself whether it takes focus and presses, as a text entry does.
+private struct Entry: InteractiveKind, Equatable {
+  static var role: String { "entry" }
+  static var cells: KindCells { .drawn }
+  static var props: [KindProp<Self>] { [KindProp("disabled", \.isOff)] }
+
+  var isOff = false
+  var isFocusable: Bool { !isOff }
+  var pointerInterest: PointerInterest { isOff ? [] : .presses }
+  var body: some View { TesseraCore.Text("entry") }
+}
+
 private struct WellLeaf: Equatable, LeafView {
   var well: Well
   var isFocused: Bool
@@ -734,6 +746,23 @@ struct `Field kind` {
     #expect(app.asked == ["0:true"])
     app.click(column: 0, row: 2, graph)
     #expect(app.asked == ["0:true", "0:false"])
+  }
+
+  @Test(arguments: [false, true])
+  func `a press on the label stays with a first control that states its own input`(
+    isOff: Bool
+  ) {
+    let app = FieldApp { app in
+      Field("Sync") {
+        Entry(isOff: isOff)
+        app.toggle(0)
+      }
+    }
+    let graph = app.makeGraph()
+
+    app.click(column: 0, row: 0, graph)
+
+    #expect(app.asked.isEmpty)
   }
 
   @Test
