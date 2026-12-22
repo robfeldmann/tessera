@@ -88,20 +88,6 @@ extension KindLook {
   /// Where an editor's mode chip stands.
   @_spi(Looks) public var editorMode = EditorModeLook.drawn
 
-  /// Whether an input or an editor is a well or a ring when it does not say.
-  @_spi(Looks) public var inputFrame = InputFrameLook.drawn
-  /// The mark of a focused input.
-  @_spi(Looks) public var inputFocus = InputFocusLook.drawn
-  /// How a disabled input reads.
-  @_spi(Looks) public var inputDisabled = InputDisabledLook.drawn
-  /// What shows and hides a secret.
-  @_spi(Looks) public var inputReveal = InputRevealLook.drawn
-  /// The end of a value too long for an input at rest.
-  @_spi(Looks) public var inputLongValue = InputLongValueLook.drawn
-
-  /// Whether a code's cell is a ring or a well.
-  @_spi(Looks) public var otpCell = OtpCellLook.drawn
-
   /// How many columns a menu gives its icons and checks.
   public var menuMarks = MenuMarksLook.drawn
   /// Where a dense menu draws a row's detail.

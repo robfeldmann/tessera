@@ -66,8 +66,6 @@ private struct OtpPainter {
   private let character: Style
   /// The dashes.
   private let dash: Style
-  /// The fill of a well.
-  private let well: Style
 
   init(model: OtpModel, plan: OtpPlan, environment: EnvironmentValues) {
     let roles = environment.styleRoles
@@ -95,7 +93,6 @@ private struct OtpPainter {
     }
     self.character = character
     dash = ink(.secondary)
-    well = roles[.surface]
   }
 
   mutating func draw(in region: inout RenderRegion) {
@@ -105,7 +102,6 @@ private struct OtpPainter {
       case .line: drawLine(cell, in: &region)
       case .rings: drawRing(cell, in: &region)
       case .underline: drawUnderline(cell, in: &region)
-      case .wells: drawWell(cell, in: &region)
       }
     }
     for group in 0..<plan.groups {
@@ -177,23 +173,6 @@ private struct OtpPainter {
     let rule = String(repeating: glyphs(isActive: isActive).horizontal, count: 3)
     write(rule, column, 1, isActive ? active : ring, in: &region)
     drawCharacter(cell, column + 1, 0, in: &region)
-  }
-
-  /// A well of three columns on the surface; the active one has heavy edges. Where the
-  /// theme has no surface an empty well draws `_`, so that it can still be seen.
-  private func drawWell(_ cell: Int, in region: inout RenderRegion) {
-    let column = plan.start(ofCell: cell)
-    write("   ", column, 0, well, in: &region)
-    if model.active == cell {
-      let edge = String(glyphs(isActive: true).vertical)
-      write(edge, column, 0, well.merging(active), in: &region)
-      write(edge, column + 2, 0, well.merging(active), in: &region)
-    }
-    if let shown = model.cells[cell] {
-      write(String(shown), column + 1, 0, well.merging(character), in: &region)
-    } else if well.background == .default {
-      write("_", column + 1, 0, model.active == cell ? active : ring, in: &region)
-    }
   }
 
   private func drawLine(_ cell: Int, in region: inout RenderRegion) {

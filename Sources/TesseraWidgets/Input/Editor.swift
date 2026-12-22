@@ -115,6 +115,7 @@ import TesseraTerminalInput
           drawn.button(at: index)
         }
       }
+      .reasoned(drawn.disabled)
     }
   }
 
@@ -154,7 +155,7 @@ import TesseraTerminalInput
     setting(\.disabled, disabled ? .yes : nil)
   }
 
-  /// This editor dimmed and inert, with `reason` as its reason.
+  /// This editor dimmed and inert, with `reason` in italic under it.
   public func disabled(reason: String) -> Self {
     setting(\.disabled, .reason(reason))
   }
@@ -516,8 +517,7 @@ extension Editor {
     status.isInvalid = environment.isFieldInvalid
     status.isDisabled = disabled != nil
     status.isReadonly = isReadonly
-    status.isRinged =
-      variant.map { $0 == .field } ?? (environment.kindLooks.inputFrame == .ring)
+    status.isRinged = variant == .field
     // A ghost takes its cells wherever the caret is and with or without focus, so neither
     // reflows the text. Whether it draws in them is the drawing's to say.
     let surface = EditorSurface(

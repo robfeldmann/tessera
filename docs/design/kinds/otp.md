@@ -44,7 +44,8 @@ The cells show how much is left to type. For text of any length use an [`Input`]
 - **State.** `error` draws the rings and the hint in `error` with `✘` before the hint, `success` in `success` with `✔`. The mark and the hint's words carry the state without colour, so give either state a hint.
 - **In a field.** While the [`Field`](field.md) around it has an error, a code draws as `error` does, whatever its own state. The field draws the message, so the code needs no hint.
 - **One-cell form.** Where the look does not fit, every look draws `4 8 1 – _ _ _`: a character or `_` to a cell, one blank between them, 13 wide for six.
-- **Disabled.** Every cell is in `disabled` and none is active; the reason is a tooltip.
+- **Disabled.** Every cell keeps its frame and is in `disabled`, and none is active.
+- **A reason.** `.disabled(reason:)` draws the reason in italic under the cells, in the hint's place, wrapping as the hint does. In a [`Field`](field.md) the reason stands under the cells, and the field's hint or error under the reason.
 
 A code never stretches: it is as wide as its cells, and the rest of the row is blank.
 
@@ -55,6 +56,7 @@ A code never stretches: it is as wide as its cells, and the rest of the row is b
 | text        | program | `String`, bound          | written through the binding as an [`Input`](input.md)'s is; characters past `length` are not drawn                                                      |
 | active cell | view    | `Int`, 0 to `length` − 1 | the first empty cell, or the last one of a full code; a `cursor` the program sets wins when it changes; clamped to the first empty cell and to the last |
 | state, hint | program | optional                 | read on every draw; typing does not clear them                                                                                                          |
+| reason      | derived | `String?`                | the reason `.disabled(reason:)` gave, or nil; it draws in the hint's place while the code is disabled                                                   |
 | focused     | library | `Bool`                   | a disabled code takes no focus                                                                                                                          |
 
 ## States
@@ -925,6 +927,34 @@ P  fg=primary bold -- a character
 x  fg=disabled -- a disabled code
 ```
 
+### Disabled with a reason
+
+The reason takes the hint's place, so the code is as tall as it was with the hint.
+
+```wireframe 40x4 id=reason-40
+╭─╮╭─╮╭─╮   ╭─╮╭─╮╭─╮
+│4││8││1│ – │ ││ ││ │
+╰─╯╰─╯╰─╯   ╰─╯╰─╯╰─╯
+Too many attempts. Try again later.
+```
+
+```text
+Callouts (40x4, 0-based):
+1. r0-r2 c0-c20  Cells -- all in `disabled`
+2. r3 c0-c34  Reason -- `disabled`, italic
+```
+
+```wireframe 20x3 id=reason-20
+4 8 1 – _ _ _
+Too many attempts.
+Try again later.
+```
+
+```text
+Callouts (20x3, 0-based):
+1. r1-r2  Reason -- wrapped under the one-cell form
+```
+
 ### narrow
 
 At 20 columns six cells no longer fit, so the one-cell form draws.
@@ -1178,6 +1208,8 @@ A masked code is a secret: its description says a dot for each character, and no
 | Character        | `primary` bold | the same       | the same                | the same          | `disabled` | bold                        |
 | Mask, dash, hint | `secondary`    | `secondary`    | hint in `error`         | hint in `success` | `disabled` | dim; the state's mark stays |
 
+The reason of a disabled code is `disabled` and italic.
+
 ## Degradation
 
 - **`NO_COLOR`.** A wrong code and a right one differ by the mark and words of the hint. Without a hint they look alike.
@@ -1185,15 +1217,6 @@ A masked code is a secret: its description says a dot for each character, and no
 - **Narrow.** The one-cell form, then without its dash.
 
 ## Open questions
-
-- **How a cell is drawn.** Proposed: rings, 21 by 3. They are the clearest target and match the reference, and they are the only control in a form three rows tall. The alternative draws each cell as a one-row well on `surface`, the height of an [`Input`](input.md); the active one is marked by heavy edges. (owner to weigh)
-
-```text
-rings     ╭─╮╭─╮╭─╮   ┏━┓╭─╮╭─╮
-          │4││8││1│ – ┃ ┃│ ││ │
-          ╰─╯╰─╯╰─╯   ┗━┛╰─╯╰─╯
-wells      4  8  1  – ┃ ┃
-```
 
 - **What Backspace leaves.** Proposed: the characters after the deleted one close up, so the text never has a hole. The alternative leaves the cell empty for the next key, which the text the program holds cannot say. (owner to weigh)
 - **Letters.** Proposed: a code takes letters and digits, as typed. The alternative takes digits alone unless the program asks for letters, which stops a mistyped letter in the common case and needs a prop the kind does not have. (owner to weigh)

@@ -232,6 +232,17 @@ struct `Otp in the wireframes of its page` {
   }
 
   @Test
+  func `disabled with a reason`() async throws {
+    let locked = Otp("481").disabled(reason: "Too many attempts. Try again later.")
+    for wireframe in try [
+      Wireframe.fence("docs/design/kinds/otp.md", "reason-40"),
+      Wireframe.fence("docs/design/kinds/otp.md", "reason-20"),
+    ] {
+      try await pin(wireframe, [Drawn(locked, rows: wireframe.rowCount)])
+    }
+  }
+
+  @Test
   func `a narrow code on one row`() async throws {
     try await pin(
       Wireframe.fence("docs/design/kinds/otp.md", "narrow-20"),

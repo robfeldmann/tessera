@@ -1,0 +1,500 @@
+import InlineSnapshotTesting
+import TesseraCore
+import TesseraLayout
+import TesseraRuntime
+import TesseraTerminalCore
+import TesseraTerminalInput
+import Testing
+
+@testable import TesseraHarness
+@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
+
+@MainActor
+private final class StateApp<Content: View>: @MainActor Application {
+  private let content: Content
+  private let isFocused: Bool
+
+  var body: some View {
+    content.inert(!isFocused)
+  }
+
+  init(_ content: Content, isFocused: Bool) {
+    self.content = content
+    self.isFocused = isFocused
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+@MainActor
+private final class SampleApp: @MainActor Application {
+  var body: some View {
+    Input("api-gateway").kindLooksFocused().inert()
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+@MainActor
+@Suite
+struct `Input states` {
+  private func grid<Content: View>(
+    _ content: Content, isFocused: Bool = false, columns: Int = 40, rows: Int = 1,
+    glyphs: TerminalGlyphs = .unicode, colors: TerminalColors = .truecolor,
+    pointerAt column: Int? = nil
+  ) async throws -> String {
+    let make: @MainActor () -> StateApp<Content> = {
+      StateApp(content, isFocused: isFocused)
+    }
+    var grid = ""
+    try await HeadlessHost<StateApp<Content>>.run(
+      name: "state", viewport: .custom(TerminalSize(columns: columns, rows: rows)),
+      profile: colors == .none
+        ? TerminalProfile(colors: .none, glyphs: glyphs)
+        : TerminalProfile(colors: colors, glyphs: glyphs, theme: .probe),
+      make: make
+    ) { host in
+      if let column {
+        let position = TerminalPosition(column: column, row: 0)
+        try await host.send(
+          .mouse(MouseEvent(kind: .move, position: position)), queued: [])
+      }
+      grid = try host.screen.styledGridText()
+    }
+    return grid
+  }
+
+  @Test
+  func
+    `an input that names no variant is one filled row, and the field variant rings it`()
+    async throws
+  {
+    let well = try await grid(Input("api-gateway"), rows: 3)
+    let ring = try await grid(Input("api-gateway").variant(.field), rows: 3)
+
+    assertInlineSnapshot(of: well, as: .lines) {
+      """
+      ── chars ──
+       api-gateway
+      ── style ──
+      ABBBBBBBBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      ── legend ──
+      .  default
+      A  bg=surface
+      B  fg=primary bg=surface
+
+      """
+    }
+    assertInlineSnapshot(of: ring, as: .lines) {
+      """
+      ── chars ──
+      ╭──────────────────────────────────────╮
+      │api-gateway                           │
+      ╰──────────────────────────────────────╯
+      ── style ──
+      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      ABBBBBBBBBBB...........................A
+      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      ── legend ──
+      .  default
+      A  fg=border
+      B  fg=primary
+
+      """
+    }
+  }
+
+  @Test
+  func `a focused input has a heavy line at both ends and no fill`() async throws {
+    let focused = try await grid(Input("api-gateway"), isFocused: true)
+    let ascii = try await grid(Input("api-gateway"), isFocused: true, glyphs: .ascii)
+
+    assertInlineSnapshot(of: focused, as: .lines) {
+      """
+      ── chars ──
+      ┃api-gateway                           ┃
+      ── style ──
+      ABBBBBBBBBBB...........................A
+      ── legend ──
+      .  default
+      A  fg=focus bold
+      B  fg=primary
+
+      """
+    }
+    assertInlineSnapshot(of: ascii, as: .lines) {
+      """
+      ── chars ──
+      |api-gateway                           |
+      ── style ──
+      ABBBBBBBBBBB...........................A
+      ── legend ──
+      .  default
+      A  fg=focus bold
+      B  fg=primary
+
+      """
+    }
+  }
+
+  @Test
+  func `a disabled input keeps its fill and greys its text, with no brackets`()
+    async throws
+  {
+    let disabled = try await grid(Input("api-gateway").disabled())
+
+    assertInlineSnapshot(of: disabled, as: .lines) {
+      """
+      ── chars ──
+       api-gateway
+      ── style ──
+      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      ── legend ──
+      .  default
+      A  fg=disabled bg=surface
+
+      """
+    }
+  }
+
+  @Test
+  func `in ASCII and with no color a disabled input stands between brackets`()
+    async throws
+  {
+    let ascii = try await grid(Input("api-gateway").disabled(), glyphs: .ascii)
+    let colorless = try await grid(Input("api-gateway").disabled(), colors: .none)
+
+    assertInlineSnapshot(of: ascii, as: .lines) {
+      """
+      ── chars ──
+      [api-gateway                           ]
+      ── style ──
+      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      ── legend ──
+      .  default
+      A  fg=disabled bg=surface
+
+      """
+    }
+    assertInlineSnapshot(of: colorless, as: .lines) {
+      """
+      ── chars ──
+      [api-gateway                           ]
+      ── style ──
+      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      ── legend ──
+      .  default
+      A  dim
+
+      """
+    }
+  }
+
+  @Test
+  func `a secret shows the word Show while hidden and Hide while shown`() async throws {
+    let hidden = try await grid(Input("sk-live").secret(), columns: 20)
+    let shown = try await grid(
+      Input("sk-live").secret().reveal(), columns: 20, glyphs: .ascii)
+
+    #expect(hidden.contains("\n •••••••     │ Show\n"), "\(hidden)")
+    #expect(shown.contains("\n sk-live     | Hide\n"), "\(shown)")
+  }
+
+  @Test
+  func `a value too long for an input at rest ends in the mark of a cut`() async throws {
+    let long = try await grid(Input("0123456789abcdef"), columns: 12)
+    let ascii = try await grid(Input("0123456789abcdef"), columns: 12, glyphs: .ascii)
+
+    #expect(long.contains("\n 012345678…\n"), "\(long)")
+    #expect(ascii.contains("\n 012345678~\n"), "\(ascii)")
+  }
+
+  @Test
+  func `a disabled input draws its reason in italic on a row under it`() async throws {
+    let input = Input("api-gateway").disabled(reason: "Locked while deploying")
+    let colored = try await grid(input, rows: 2)
+    let colorless = try await grid(input, rows: 2, colors: .none)
+    let ascii = try await grid(input, rows: 2, glyphs: .ascii)
+
+    assertInlineSnapshot(of: colored, as: .lines) {
+      """
+      ── chars ──
+       api-gateway
+      Locked while deploying
+      ── style ──
+      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      BBBBBBBBBBBBBBBBBBBBBB
+      ── legend ──
+      .  default
+      A  fg=disabled bg=surface
+      B  fg=disabled italic
+
+      """
+    }
+    assertInlineSnapshot(of: colorless, as: .lines) {
+      """
+      ── chars ──
+      [api-gateway                           ]
+      Locked while deploying
+      ── style ──
+      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      BBBBBBBBBBBBBBBBBBBBBB
+      ── legend ──
+      .  default
+      A  dim
+      B  dim italic
+
+      """
+    }
+    assertInlineSnapshot(of: ascii, as: .lines) {
+      """
+      ── chars ──
+      [api-gateway                           ]
+      Locked while deploying
+      ── style ──
+      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      BBBBBBBBBBBBBBBBBBBBBB
+      ── legend ──
+      .  default
+      A  fg=disabled bg=surface
+      B  fg=disabled italic
+
+      """
+    }
+  }
+
+  @Test
+  func `a reason wider than the input wraps under it`() async throws {
+    let narrow = try await grid(
+      Input("api").disabled(reason: "Locked while deploying"), columns: 14, rows: 3)
+
+    assertInlineSnapshot(of: narrow, as: .lines) {
+      """
+      ── chars ──
+       api
+      Locked while
+      deploying
+      ── style ──
+      AAAAAAAAAAAAAA
+      BBBBBBBBBBBB
+      BBBBBBBBB
+      ── legend ──
+      .  default
+      A  fg=disabled bg=surface
+      B  fg=disabled italic
+
+      """
+    }
+  }
+
+  @Test
+  func `a disabled input with no reason, or an empty one, is one row`() async throws {
+    let plain = try await grid(Input("api").disabled(), rows: 2)
+    let empty = try await grid(Input("api").disabled(reason: ""), rows: 2)
+
+    #expect(empty == plain)
+    #expect(!plain.contains("italic"))
+  }
+
+  @Test
+  func `a disabled field's note stands under the reason of its input`() async throws {
+    let field = Field("Name") {
+      Input("api-gateway").disabled(reason: "Locked while deploying")
+    }
+    .hint("Lowercase letters")
+    .disabledContent()
+
+    let stacked = try await grid(field, rows: 4)
+
+    assertInlineSnapshot(of: stacked, as: .lines) {
+      """
+      ── chars ──
+      Name
+       api-gateway
+      Locked while deploying
+      Lowercase letters
+      ── style ──
+      AAAA
+      BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+      CCCCCCCCCCCCCCCCCCCCCC
+      AAAAAAAAAAAAAAAAA
+      ── legend ──
+      .  default
+      A  fg=disabled
+      B  fg=disabled bg=surface
+      C  fg=disabled italic
+
+      """
+    }
+  }
+
+  @Test
+  func `a disabled editor keeps its fill and draws its reason under it`() async throws {
+    let editor = Editor("one\ntwo").disabled(reason: "Nothing running")
+    let colored = try await grid(editor, columns: 20, rows: 3)
+    let colorless = try await grid(editor, columns: 20, rows: 3, colors: .none)
+
+    assertInlineSnapshot(of: colored, as: .lines) {
+      """
+      ── chars ──
+       one
+       two
+      Nothing running
+      ── style ──
+      AAAAAAAAAAAAAAAAAAAA
+      AAAAAAAAAAAAAAAAAAAA
+      BBBBBBBBBBBBBBB
+      ── legend ──
+      .  default
+      A  fg=disabled bg=surface
+      B  fg=disabled italic
+
+      """
+    }
+    assertInlineSnapshot(of: colorless, as: .lines) {
+      """
+      ── chars ──
+      [one               ]
+      [two               ]
+      Nothing running
+      ── style ──
+      AAAAAAAAAAAAAAAAAAAA
+      AAAAAAAAAAAAAAAAAAAA
+      BBBBBBBBBBBBBBB
+      ── legend ──
+      .  default
+      A  dim
+      B  dim italic
+
+      """
+    }
+  }
+
+  @Test
+  func `a disabled code draws its reason in italic in the hint's place`() async throws {
+    let code = Otp("48", length: 2).hint("Resend in 0:24").disabled(reason: "Too soon")
+
+    let drawn = try await grid(code, columns: 20, rows: 5)
+
+    assertInlineSnapshot(of: drawn, as: .lines) {
+      """
+      ── chars ──
+      ╭─╮╭─╮
+      │4││8│
+      ╰─╯╰─╯
+      Too soon
+      ── style ──
+      AAAAAA
+      AAAAAA
+      AAAAAA
+      BBBBBBBB
+      ── legend ──
+      .  default
+      A  fg=disabled
+      B  fg=disabled italic
+
+      """
+    }
+  }
+
+  @Test
+  func `a sample that takes no focus draws as if it had it`() async throws {
+    let focused = try await grid(Input("api-gateway"), isFocused: true)
+    var shown = ""
+    let make: @MainActor () -> SampleApp = { SampleApp() }
+    try await HeadlessHost<SampleApp>.run(
+      name: "sample", viewport: .custom(TerminalSize(columns: 40, rows: 1)),
+      profile: TerminalProfile(colors: .truecolor, theme: .probe), make: make
+    ) { host in
+      shown = try host.screen.styledGridText()
+    }
+
+    #expect(shown == focused)
+  }
+
+  @Test
+  func `a disabled input draws no decoration`() async throws {
+    let decorated = Input("api-gateway").decor([EditorDecor(from: 0, to: 3, .strong)])
+
+    let plain = try await grid(Input("api-gateway").disabled())
+    let disabled = try await grid(decorated.disabled())
+    let enabled = try await grid(decorated)
+
+    #expect(disabled == plain)
+    #expect(enabled.contains("bold"))
+  }
+
+  @Test
+  func `a read-only input draws no clear mark and lights no half of its stepper`()
+    async throws
+  {
+    let input = Input("4").stepper().clear().onAction { _ in }
+    let editable = try await grid(input, isFocused: true)
+    let rest = try await grid(input.readonly(), isFocused: true)
+
+    #expect(editable.contains("⊗"))
+    #expect(!rest.contains("⊗"))
+    #expect(rest.contains("˄"))
+    for column in [34, 38] {
+      let hovered = try await grid(
+        input.readonly(), isFocused: true, pointerAt: column
+      )
+      #expect(hovered == rest, "column \(column)")
+    }
+  }
+
+  @Test
+  func `the mark under the pointer is underlined, and nothing else is`() async throws {
+    let input = Input("4").stepper().clear().onAction { _ in }
+    let rest = try await grid(input, isFocused: true)
+    let overText = try await grid(input, isFocused: true, pointerAt: 1)
+    let overClear = try await grid(input, isFocused: true, pointerAt: 30)
+    let overUp = try await grid(input, isFocused: true, pointerAt: 34)
+    let disabled = try await grid(input.disabled(), isFocused: true, pointerAt: 34)
+
+    #expect(!rest.contains("underline"))
+    #expect(overText == rest)
+    #expect(!disabled.contains("underline"))
+    assertInlineSnapshot(of: overClear, as: .lines) {
+      """
+      ── chars ──
+      ┃4                            ⊗ │ ˄ │ ˅┃
+      ── style ──
+      AB...........................CD.EBBBEBBA
+      ── legend ──
+      .  default
+      A  fg=focus bold
+      B  fg=primary
+      C  fg=secondary
+      D  fg=secondary underline
+      E  fg=border
+
+      """
+    }
+    assertInlineSnapshot(of: overUp, as: .lines) {
+      """
+      ── chars ──
+      ┃4                            ⊗ │ ˄ │ ˅┃
+      ── style ──
+      AB...........................CC.DBEBDBBA
+      ── legend ──
+      .  default
+      A  fg=focus bold
+      B  fg=primary
+      C  fg=secondary
+      D  fg=border
+      E  fg=primary underline
+
+      """
+    }
+  }
+
+  @Test
+  func `a text hidden whole shows the placeholder and the clear mark`() async throws {
+    let hidden = try await grid(
+      Input("!").placeholder("Ask").clear().decor([EditorDecor(from: 0, to: 1, .hide)])
+    )
+
+    #expect(hidden.contains("\n Ask                                  ⊗\n"), "\(hidden)")
+  }
+}

@@ -6,7 +6,8 @@ import TesseraTerminalInput
 /// a secret.
 ///
 /// It takes an editor's text, caret, decoration and editing props, and addons: an icon, a
-/// key hint, a clear button, a prefix, a suffix, a unit, a stepper, an eye and buttons.
+/// key hint, a clear button, a prefix, a suffix, a unit, a stepper, the word `Show` or
+/// `Hide` of a secret, and buttons.
 ///
 /// The text is the program's. An edit writes it through the binding the input was made
 /// with, or calls `onChange(_:)`, and the input draws whatever text the program gives it
@@ -125,6 +126,7 @@ import TesseraTerminalInput
           drawn.button(at: index)
         }
       }
+      .reasoned(drawn.disabled)
     }
   }
 
@@ -165,7 +167,7 @@ import TesseraTerminalInput
     setting(\.disabled, disabled ? .yes : nil)
   }
 
-  /// This input dimmed and inert, with `reason` as its reason.
+  /// This input dimmed and inert, with `reason` in italic under it.
   public func disabled(reason: String) -> Self {
     setting(\.disabled, .reason(reason))
   }
@@ -223,7 +225,8 @@ import TesseraTerminalInput
     setting(\.hasStepper, stepper)
   }
 
-  /// This input drawing a dot per UTF-16 unit of its text, with an eye that reveals it.
+  /// This input drawing a dot per UTF-16 unit of its text, with the word `Show` that
+  /// reveals it.
   public func secret(_ secret: Bool = true) -> Self {
     setting(\.isSecret, secret)
   }
@@ -565,8 +568,7 @@ extension Input {
     status.isInvalid = environment.isFieldInvalid
     status.isDisabled = disabled != nil
     status.isReadonly = isReadonly
-    status.isRinged =
-      variant.map { $0 == .field } ?? (environment.kindLooks.inputFrame == .ring)
+    status.isRinged = variant == .field
     var model = InputModel(
       entry: entry, state: state, status: status,
       placeholder: (placeholder?.runs ?? []).drawnAsText(in: charset),
@@ -594,11 +596,7 @@ extension Input {
       model.clearMark = IconName.xCircle.glyph(in: charset).text
     }
     if isSecret {
-      let isShown = !entry.isMasked(state)
-      let eye = isShown ? IconName.eyeOff : .eye
-      let mark =
-        environment.kindLooks.inputReveal == .eye ? eye.glyph(in: charset) : .none
-      model.revealWord = mark.isNone ? (isShown ? "Hide" : "Show") : mark.text
+      model.revealWord = entry.isMasked(state) ? "Show" : "Hide"
     }
     if hasStepper {
       model.steps = charset == .ascii ? ("^", "v") : ("˄", "˅")

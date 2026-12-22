@@ -71,7 +71,10 @@ import TesseraTerminalInput
         in: environment, isFocused: environment.isFocused || environment.drawsAsFocused)
       VStack(alignment: .leading, spacing: 0) {
         OtpCells(model: model)
-        if let hint, !hint.isEmpty {
+        // A reason takes the hint's place: what the code waits for is what matters now.
+        if let note = ControlNote(reason: drawn.disabled) {
+          ControlNoteLine(note: note)
+        } else if let hint, !hint.isEmpty {
           TesseraCore.Text(
             words(
               of: marked(hint, verdict: model.verdict, charset: environment.charset),
@@ -149,7 +152,8 @@ import TesseraTerminalInput
     setting(\.disabled, disabled ? .yes : nil)
   }
 
-  /// This code dimmed and inert, with `reason` as its reason.
+  /// This code dimmed and inert, with `reason` in italic under its cells, in the hint's
+  /// place.
   public func disabled(reason: String) -> Self {
     setting(\.disabled, .reason(reason))
   }
@@ -263,7 +267,7 @@ extension Otp {
     guard disabled == nil, case .press(.left) = pointer.kind else {
       return nil
     }
-    let plan = plan(width: pointer.size.columns, in: pointer.environment)
+    let plan = plan(width: pointer.size.columns)
     let filled = min((text ?? "").count, cellCount)
     let cell = min(plan.cell(at: pointer.position) ?? filled, filled, cellCount - 1)
     return DescribedEvent(
@@ -304,10 +308,7 @@ extension Otp {
     guard disabled == nil else {
       return []
     }
-    // The look, and so the height of a cell, is in the environment the code is drawn in.
-    var environment = laidOut?.environment ?? EnvironmentValues()
-    environment.charset = charset
-    let plan = plan(width: size.columns, in: environment)
+    let plan = plan(width: size.columns)
     return (0..<plan.length).map { cell in
       let columns = plan.columns(ofCell: cell)
       return DescribedPart(
@@ -322,17 +323,16 @@ extension Otp {
 // MARK: - Drawing
 
 extension Otp {
-  private func look(in environment: EnvironmentValues) -> OtpPlan.Form {
+  private var look: OtpPlan.Form {
     switch variant ?? .cells {
-    case .cells: environment.kindLooks.otpCell == .wells ? .wells : .rings
+    case .cells: .rings
     case .joined: .joined
     case .underline: .underline
     }
   }
 
-  private func plan(width: Int?, in environment: EnvironmentValues) -> OtpPlan {
-    OtpPlan(
-      length: cellCount, group: groupSize, look: look(in: environment), width: width)
+  private func plan(width: Int?) -> OtpPlan {
+    OtpPlan(length: cellCount, group: groupSize, look: look, width: width)
   }
 
   /// What the cells draw in `environment`.
@@ -350,7 +350,7 @@ extension Otp {
         return mark
           ?? (cellWidth(of: String(characters[cell])) == 1 ? characters[cell] : "?")
       },
-      group: groupSize, look: look(in: environment), isMasked: mark != nil,
+      group: groupSize, look: look, isMasked: mark != nil,
       active: isFocused && disabled == nil ? activeCell(state) : nil,
       verdict: environment.isFieldInvalid ? .error : self.state,
       isDisabled: disabled != nil)

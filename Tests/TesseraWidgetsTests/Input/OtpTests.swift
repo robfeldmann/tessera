@@ -9,7 +9,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
+@_spi(Kinds) @testable import TesseraWidgets
 
 /// A code over a button on `q`, with a field to move focus to.
 @MainActor
@@ -22,7 +22,6 @@ private final class CodeApp: @MainActor Application {
   var presses = 0
   var verdict: OtpState?
   var cursor: Int?
-  var looks = KindLooks()
   /// What the program makes of an edited text; `nil` refuses the edit.
   var answer: (String) -> String? = \.self
   /// The code with the props a test gives it.
@@ -49,7 +48,7 @@ private final class CodeApp: @MainActor Application {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      code.environment(\.kindLooks, looks)
+      code
       Button("Quit") { self.presses += 1 }.keyboardShortcut("q")
       Input("other")
     }
@@ -652,24 +651,6 @@ struct `Otp and its program` {
   }
 
   @Test
-  func `the parts of a code in wells are one row high and a press on one takes its cell`()
-    throws
-  {
-    let app = CodeApp("481927") { $0.hint("Resend in 0:24") }
-    app.looks.otpCell = .wells
-    let session = Session(app)
-
-    let parts = try session.parts()
-    #expect(parts.map(\.rect.size.rows) == Array(repeating: 1, count: 6))
-    let third = try #require(parts.first { $0.label == "cell 3" }).rect
-    session.click(
-      column: third.origin.column + third.size.columns / 2,
-      row: third.origin.row + third.size.rows / 2)
-
-    #expect(session.cursor == .integer(2))
-  }
-
-  @Test
   func `the parts of a code are its cells`() throws {
     let session = Session(CodeApp())
 
@@ -861,37 +842,6 @@ struct `Otp drawing` {
     #expect(grids[0] == grids[1])
     #expect(grids[0].contains("✘ Try again"))
   }
-
-  @Test
-  func `the wells look draws each cell as a well of one row`() async throws {
-    var registry = ApplicationRegistry()
-    registry.register("wells", viewports: [.desktop]) {
-      LoneApp(Otp("481"), wells: true)
-    }
-    var grid = ""
-    try await registry.withHeadlessHost(
-      "wells", at: .custom(TerminalSize(columns: 21, rows: 1)),
-      terminal: TerminalProfile(colors: .truecolor, theme: .probe)
-    ) { host in
-      grid = try host.screen.styledGridText()
-    }
-
-    assertInlineSnapshot(of: grid, as: .lines) {
-      """
-      ── chars ──
-       4  8  1  – ┃ ┃
-      ── style ──
-      ABAABAABA.C.DADAAAAAA
-      ── legend ──
-      .  default
-      A  bg=surface
-      B  fg=primary bg=surface bold
-      C  fg=secondary
-      D  fg=focus bg=surface bold
-
-      """
-    }
-  }
 }
 
 /// A code alone.
@@ -899,18 +849,14 @@ struct `Otp drawing` {
 private final class LoneApp: @MainActor Application {
   private let code: Otp
   private let isInvalid: Bool
-  private let looks: KindLooks
 
   var body: some View {
-    code.environment(\.isFieldInvalid, isInvalid).environment(\.kindLooks, looks)
+    code.environment(\.isFieldInvalid, isInvalid)
   }
 
-  init(_ code: Otp, isInvalid: Bool = false, wells: Bool = false) {
+  init(_ code: Otp, isInvalid: Bool = false) {
     self.code = code
     self.isInvalid = isInvalid
-    var looks = KindLooks()
-    looks.otpCell = wells ? .wells : .rings
-    self.looks = looks
   }
 
   func apply(_ event: InputEvent) {}

@@ -368,6 +368,18 @@ struct `Editor in the wireframes of its page` {
   }
 
   @Test
+  func `disabled with a reason`() async throws {
+    let locked = Editor("Page the on-call only when a deploy to production fails twice.")
+      .disabled(reason: "Locked while a deploy runs")
+    for wireframe in try [
+      Wireframe.fence("docs/design/kinds/editor.md", "reason-80"),
+      Wireframe.fence("docs/design/kinds/editor.md", "reason-40"),
+    ] {
+      try await pin(wireframe, locked, isFocused: false)
+    }
+  }
+
+  @Test
   func `the previews of a shell draft and of vim`() async throws {
     try await preview(
       Wireframe.fence("docs/design/kinds/editor.md", "preview-shell-draft-80"),

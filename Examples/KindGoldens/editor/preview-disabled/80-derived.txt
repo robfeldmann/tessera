@@ -1,2 +1,2 @@
-[Rename greet to welcome                                                       ]
+ Rename greet to welcome
                                                                               ⏎

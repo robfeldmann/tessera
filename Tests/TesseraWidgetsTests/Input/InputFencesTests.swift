@@ -303,6 +303,18 @@ struct `Input in the wireframes of its page` {
   }
 
   @Test
+  func `disabled with a reason`() async throws {
+    let locked = Input("api-gateway").disabled(reason: "Locked while a deploy runs")
+    for wireframe in try [
+      Wireframe.fence("docs/design/kinds/input.md", "reason-80"),
+      Wireframe.fence("docs/design/kinds/input.md", "reason-40"),
+      Wireframe.fence("docs/design/kinds/input.md", "reason-16"),
+    ] {
+      try await pin(wireframe, height: wireframe.rowCount, [Drawn(locked)])
+    }
+  }
+
+  @Test
   func `a long value`() async throws {
     let url =
       "https://ci.example.com/hooks/deploy/acme-api/production?retry=3&notify=oncall-primary"

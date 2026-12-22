@@ -18,6 +18,7 @@ Code sent to •••• 17
 ╭─╮╭─╮╭─╮   ╭─╮╭─╮╭─╮
 │ ││ ││ │ – │ ││ ││ │
 ╰─╯╰─╯╰─╯   ╰─╯╰─╯╰─╯
+Sign in first
 ── style ──
 ............AAA
 .A..A..A..B.A.A
@@ -38,7 +39,9 @@ BBBB.BBBB.BB.BBBB.BB
 BBBBBBBBB...BBBBBBBBB
 B.BB.BB.B.B.B.BB.BB.B
 BBBBBBBBB...BBBBBBBBB
+CCCCCCCCCCCCC
 ── legend ──
 .  default
 A  bold
 B  dim
+C  dim italic

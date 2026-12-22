@@ -42,6 +42,7 @@ Resend in 0:24
 +-++-++-+   +-++-++-+
 | || || | - | || || |
 +-++-++-+   +-++-++-+
+Sign in first
 ── style ──
 
 
@@ -86,7 +87,9 @@ BBBBBBBBB...BBBBBBBBB
 BBBBBBBBB...BBBBBBBBB
 B.BB.BB.B.B.B.BB.BB.B
 BBBBBBBBB...BBBBBBBBB
+CCCCCCCCCCCCC
 ── legend ──
 .  default
 A  bold
 B  dim
+C  dim italic

@@ -1,10 +1,10 @@
 ── chars ──
-[Rename greet to welcome                                                       ]
+ Rename greet to welcome
                                                                               ⏎
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 .............................................................................BBB
 ── legend ──
 .  default
-A  fg=#707070
+A  fg=#707070 bg=#2d2d2d
 B  bg=#2d2d2d

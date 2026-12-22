@@ -132,9 +132,7 @@ struct InputCells: Equatable, LeafView {
         range: $0.range, style: TextSpan("", tokens: $0.tokens).resolvedStyle(in: roles))
     }
     let runs = drawing.runs(
-      row: 0, styles: look.text,
-      cutMark: environment.kindLooks.inputLongValue == .marked
-        ? environment.charset.cutMark : "",
+      row: 0, styles: look.text, cutMark: environment.charset.cutMark,
       placeholder: model.placeholder.map { resolved($0, roles) }, decorations: decorations
     )
     for run in runs {

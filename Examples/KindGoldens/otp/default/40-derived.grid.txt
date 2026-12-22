@@ -42,6 +42,7 @@ Resend in 0:24
 ╭─╮╭─╮╭─╮   ╭─╮╭─╮╭─╮
 │ ││ ││ │ – │ ││ ││ │
 ╰─╯╰─╯╰─╯   ╰─╯╰─╯╰─╯
+Sign in first
 ── style ──
 
 
@@ -86,6 +87,7 @@ AAAAAAAAA...AAAAAAAAA
 AAAAAAAAA...AAAAAAAAA
 A.AA.AA.A.A.A.AA.AA.A
 AAAAAAAAA...AAAAAAAAA
+FFFFFFFFFFFFF
 ── legend ──
 .  default
 A  fg=#707070
@@ -93,3 +95,4 @@ B  bold
 C  fg=#8b8b8b
 D  fg=#ff8080
 E  fg=indexed(10)
+F  fg=#707070 italic

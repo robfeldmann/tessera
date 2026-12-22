@@ -1012,39 +1012,39 @@ Callouts (40x2, 0-based):
 At 80 columns:
 
 ```wireframe 80x2 id=preview-disabled-80
-[Rename greet to welcome                                                       ]
+ Rename greet to welcome
                                                                               ⏎
 ```
 
 ```text
 Callouts (80x2, 0-based):
-1. r0 Well -- `[` `]` and the draft in `disabled`, no fill
+1. r0 Well -- the fill stays and the draft is `disabled`
 2. r1 c78 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
 ```
 
 ```text
 ── chars ──
-[Rename greet to welcome                                                       ]
+ Rename greet to welcome
                                                                               ⏎
 ── style ──
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
 .............................................................................ppp
 ── legend ──
 .  default
 p  fg=primary bg=surface -- the value
-x  fg=disabled -- everything in a disabled control
+y  fg=disabled bg=surface -- a disabled editor, on its fill
 ```
 
 At 40 columns:
 
 ```wireframe 40x2 id=preview-disabled-40
-[Rename greet to welcome               ]
+ Rename greet to welcome
                                       ⏎
 ```
 
 ```text
 Callouts (40x2, 0-based):
-1. r0 Well -- `[` `]` and the draft in `disabled`, no fill
+1. r0 Well -- the fill stays and the draft is `disabled`
 2. r1 c38 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
 ```
 
@@ -1172,7 +1172,7 @@ At 80 columns:
 
 ┃Page                                                                          ┃
 
-[Page the on-call only when a deploy to production fails twice.                ]
+ Page the on-call only when a deploy to production fails twice.
 
  Page the on-call only when a deploy to production fails twice.
 ```
@@ -1184,7 +1184,7 @@ Callouts (80x13, 0-based):
 3. r4 Focused -- `┃` in `focus` at both ends of every row, no fill
 4. r6 Invalid -- `│` in `error`, the fill kept
 5. r8 Focused and invalid -- `┃` in `error`, no fill
-6. r10 Disabled -- `[` `]` on every row, all in `disabled`, no fill
+6. r10 Disabled -- the fill stays on every row, all in `disabled`
 7. r12 Read-only -- no fill and no edges
 ```
 
@@ -1200,7 +1200,7 @@ Callouts (80x13, 0-based):
 
 ┃Page                                                                          ┃
 
-[Page the on-call only when a deploy to production fails twice.                ]
+ Page the on-call only when a deploy to production fails twice.
 
  Page the on-call only when a deploy to production fails twice.
 ── style ──
@@ -1214,7 +1214,7 @@ EppppssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssE
 
 G....X.........................................................................G
 
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
 
 
 ── legend ──
@@ -1226,7 +1226,7 @@ F  fg=focus bold -- the focused edge
 E  fg=error bg=surface -- the invalid edge
 G  fg=error bold -- focused and invalid
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
-x  fg=disabled -- everything in a disabled control
+y  fg=disabled bg=surface -- a disabled editor, on its fill
 ```
 
 At 40 columns:
@@ -1244,8 +1244,8 @@ At 40 columns:
 
 ┃Page                                  ┃
 
-[Page the on-call only when a deploy   ]
-[to production fails twice.            ]
+ Page the on-call only when a deploy
+ to production fails twice.
 
  Page the on-call only when a deploy
  to production fails twice.
@@ -1258,7 +1258,7 @@ Callouts (40x17, 0-based):
 3. r5-r6 Focused -- `┃` in `focus` at both ends of every row, no fill
 4. r8 Invalid -- `│` in `error`, the fill kept
 5. r10 Focused and invalid -- `┃` in `error`, no fill
-6. r12-r13 Disabled -- `[` `]` on every row, all in `disabled`, no fill
+6. r12-r13 Disabled -- the fill stays on every row, all in `disabled`
 7. r15-r16 Read-only -- no fill and no edges
 ```
 
@@ -1276,8 +1276,8 @@ Callouts (40x17, 0-based):
 
 ┃Page                                  ┃
 
-[Page the on-call only when a deploy   ]
-[to production fails twice.            ]
+ Page the on-call only when a deploy
+ to production fails twice.
 
  Page the on-call only when a deploy
  to production fails twice.
@@ -1294,8 +1294,8 @@ EppppssssssssssssssssssssssssssssssssssE
 
 G....X.................................G
 
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
 
 
 
@@ -1308,7 +1308,7 @@ F  fg=focus bold -- the focused edge
 E  fg=error bg=surface -- the invalid edge
 G  fg=error bold -- focused and invalid
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
-x  fg=disabled -- everything in a disabled control
+y  fg=disabled bg=surface -- a disabled editor, on its fill
 ```
 
 ```wireframe 16x9 id=looks-16
@@ -1328,6 +1328,36 @@ Callouts (16x9, 0-based):
 1. r0 At rest -- as tall as the text
 2. r2 Text -- the address fills its row and breaks between characters
 3. r6-r8 c14 Scroll indicator -- `maxLines = 3`; the cursor's row is the last
+```
+
+### Disabled with a reason
+
+The reason stands in italic under the well and over the rows below it, and wraps at the editor's width, as under an [Input](input.md#disabled-with-a-reason).
+
+At 80 columns:
+
+```wireframe 80x2 id=reason-80
+ Page the on-call only when a deploy to production fails twice.
+Locked while a deploy runs
+```
+
+```text
+Callouts (80x2, 0-based):
+1. r0 Well -- the fill stays and the draft is `disabled`
+2. r1 c0-c25 Reason -- `disabled`, italic, outside the well
+```
+
+At 40 columns:
+
+```wireframe 40x3 id=reason-40
+ Page the on-call only when a deploy
+ to production fails twice.
+Locked while a deploy runs
+```
+
+```text
+Callouts (40x3, 0-based):
+1. r2 c0-c25 Reason -- under the last row of the well
 ```
 
 ## Key table
@@ -1390,7 +1420,7 @@ The [Input's table](input.md#colour) holds for the well, the edges, the text, th
 | scroll indicator | thumb `accent`, track `border`                   |
 | mode chip        | `secondary` for `INSERT`, `accent` for any other |
 
-In a disabled editor all of these are `disabled`.
+In a disabled editor all of these are `disabled`, and the well keeps its `surface`. In ASCII and without colour `[` and `]` stand at both ends of every row, as around a disabled [Input](input.md#colour). A reason given with `.disabled(reason:)` draws under the well in `disabled` italic.
 
 ## Degradation
 

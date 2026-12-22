@@ -25,8 +25,9 @@ package struct TextEntryStatus: Equatable, Sendable {
 ///
 /// At rest a field is a well on `surface` with blank edges. Focused it has no fill, so the
 /// caret and the selection sit on the terminal's own background, and its edges are heavy
-/// bars. A terminal with no `surface` draws the edges at rest as bars, so the field keeps its
-/// extent.
+/// bars. Disabled it keeps the fill and greys its text, and in ASCII or with no color, where
+/// the grey alone does not tell it from a field at rest, it stands between brackets. A
+/// terminal with no `surface` draws the edges at rest as bars, so the field keeps its extent.
 package struct TextEntryLook {
   /// The well's fill, which paints nothing where the field has none.
   package private(set) var fill = Style()
@@ -58,11 +59,9 @@ package struct TextEntryLook {
     )
   }
 
-  /// The look of a field in `status`, with the roles, glyphs and open looks of
-  /// `environment`.
+  /// The look of a field in `status`, with the roles and glyphs of `environment`.
   package init(_ status: TextEntryStatus, in environment: EnvironmentValues) {
     let roles = environment.styleRoles
-    let looks = environment.kindLooks
     let isAscii = environment.charset == .ascii
     func ink(_ role: StyleRole) -> Style {
       roles[status.isDisabled ? .disabled : role]
@@ -84,26 +83,23 @@ package struct TextEntryLook {
       return
     }
 
-    let marksStart = looks.inputFocus == .start
     let hasSurface = roles[.surface].background != .default
     let restEdges: (leading: String, trailing: String) = isAscii ? ("|", "|") : ("│", "│")
-    if status.isDisabled ? looks.inputDisabled == .filled : !isActive || marksStart {
+    if !isActive {
       fill = roles[.surface]
     }
     if status.isDisabled {
       edge = roles[.disabled]
-      if looks.inputDisabled == .bracketed {
+      if isAscii || roles.inputs.tier == .monochrome {
         edges = ("[", "]")
       } else if !hasSurface {
         edges = restEdges
       }
     } else if isActive {
-      edge = roles[status.isInvalid ? .error : marksStart ? .accent : .focus]
-      if isAscii || !marksStart {
-        edge.attributes.insert(.bold)
-      }
-      let bar = isAscii ? "|" : marksStart ? "▌" : "┃"
-      edges = (bar, !marksStart ? bar : hasSurface ? " " : restEdges.trailing)
+      edge = roles[status.isInvalid ? .error : .focus]
+      edge.attributes.insert(.bold)
+      let bar = isAscii ? "|" : "┃"
+      edges = (bar, bar)
     } else if status.isInvalid {
       edges = restEdges
       edge = roles[.error]

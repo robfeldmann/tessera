@@ -100,6 +100,8 @@ Around the text line, from the start: `prefix`, `icon`, `prompt`; from its end: 
 - **Wide characters** are never cut: where half of one would show at an end of the line, a blank cell shows.
 - **Too narrow.** The text line keeps at least eight cells. Buttons go first, to rows of their own under the well, right-aligned, wrapping between whole buttons. Then parts drop in this order: `keys`, `icon`, `suffix`, `prefix`, `unit`, the stepper, the reveal word. Each dropped part still has its key. The least width an input is useful at is 12 cells.
 - **Ring.** `variant = "field"` frames the line in a rounded ring of three rows and no fill, and focus turns the ring heavy. The default and `well` are the one-row well. An addon does not bring the ring with it.
+- **Disabled.** The input keeps its fill, and everything in it is `disabled`. It draws no clear mark and no decoration, and a secret is dots. In ASCII and without colour, where the fill cannot tell it from an input at rest, it stands between `[` and `]`.
+- **A reason.** `.disabled(reason:)` draws the reason in italic on a row under the input, as wide as the input and wrapping. In a [Field](field.md) the reason stands directly under the input, and the field's hint or error under the reason.
 - **Copying** an input writes its text; a hidden secret writes its dots, and a `copy` button writes the text itself.
 - `decor` and `mode` draw as they do in an [Editor](editor.md). A range `decor` hides is not on the line: the cursor steps over it, and an edit that leaves something on the line keeps it. What is typed over a selection goes where the first selected character on the line stood. A hidden secret and a disabled input draw no decoration. `lang` draws nothing, as it does in [Code](code.md). `mono` changes nothing in a terminal. `sendable` and `typeahead` draw nothing.
 - **A line that shows nothing holds nothing** once a person deletes on it. A deletion that takes all that shows writes the empty text, whatever `decor` hides, and so does Backspace or Delete where nothing shows. Typing or pasting over a selection of all that shows replaces the hidden text too, so it gives what deleting first gives. With `[label](https://internal)` shown as `label`, Backspace over the whole of it writes nothing, not an address nobody sees; with `!l` shown as `l`, Backspace takes the `!` too. (owner to weigh) The alternative keeps a mark such as that `!` until one more Backspace. A program that puts the hidden text back is accepted.
@@ -114,6 +116,8 @@ Around the text line, from the start: `prefix`, `icon`, `prompt`; from its end: 
 | 80x24     | 80x1   | one row whatever the height; `variant = "field"` is three       |
 | 12x1      | 12x1   | the least useful width; the text line has ten cells             |
 
+A disabled input with a reason is taller by the reason's rows.
+
 ## State model
 
 | State           | Owner       | Type               | Reset or clamp rule                                                                                             |
@@ -126,6 +130,7 @@ Around the text line, from the start: `prefix`, `icon`, `prompt`; from its end: 
 | selection       | derived     | `Range<Int>?`      | between the anchor and the cursor, recomputed on every update                                                   |
 | focused         | Environment | `Bool`             | read from the graph; without focus there is no cursor and the line reads from its start                         |
 | enabled         | Environment | `Bool`             | false draws the disabled look and takes the input out of the focus order                                        |
+| disabled reason | derived     | `String?`          | the reason `.disabled(reason:)` gave, or nil; it draws under the input while the input is disabled              |
 | invalid         | Environment | `Bool`             | set by the [Field](field.md) around it while it has an error; an input has no error of its own                  |
 | character limit | Environment | `Int?`             | read on every render from `.characterLimit(_:)`; nil draws no counter                                           |
 | count           | derived     | `Int`, characters  | the text's length in user-perceived characters, recomputed on every render                                      |
@@ -573,7 +578,7 @@ At 80 columns:
 
 ┃api gateway                                                                   ┃
 
-[api-gateway                                                                   ]
+ api-gateway
 
  api-gateway
 ```
@@ -586,7 +591,7 @@ Callouts (80x15, 0-based):
 4. r6 Focused and empty -- the cursor sits on the placeholder's first cell and hides none of it
 5. r8 Invalid -- `│` in `error` at both ends, the fill kept
 6. r10 Focused and invalid -- `┃` in `error`, no fill; the cursor is on the space at c4
-7. r12 Disabled -- `[` `]` and the value in `disabled`, no fill
+7. r12 Disabled -- the fill stays and the value is `disabled`
 8. r14 Read-only -- the value in `primary` with no fill and no edges
 ```
 
@@ -604,7 +609,7 @@ Callouts (80x15, 0-based):
 
 ┃api gateway                                                                   ┃
 
-[api-gateway                                                                   ]
+ api-gateway
 
  api-gateway
 ── style ──
@@ -620,7 +625,7 @@ EpppppppppppsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssE
 
 G...X..........................................................................G
 
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
 
 
 ── legend ──
@@ -632,7 +637,7 @@ F  fg=focus bold -- the focused edge
 E  fg=error bg=surface -- the invalid edge
 G  fg=error bold -- focused and invalid
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
-x  fg=disabled -- everything in a disabled control
+y  fg=disabled bg=surface -- a disabled input, on its fill
 h  fg=secondary -- secondary text off the well
 ```
 
@@ -651,7 +656,7 @@ At 40 columns:
 
 ┃api gateway                           ┃
 
-[api-gateway                           ]
+ api-gateway
 
  api-gateway
 ```
@@ -664,7 +669,7 @@ Callouts (40x15, 0-based):
 4. r6 Focused and empty -- the cursor sits on the placeholder's first cell and hides none of it
 5. r8 Invalid -- `│` in `error` at both ends, the fill kept
 6. r10 Focused and invalid -- `┃` in `error`, no fill; the cursor is on the space at c4
-7. r12 Disabled -- `[` `]` and the value in `disabled`, no fill
+7. r12 Disabled -- the fill stays and the value is `disabled`
 8. r14 Read-only -- the value in `primary` with no fill and no edges
 ```
 
@@ -682,7 +687,7 @@ Callouts (40x15, 0-based):
 
 ┃api gateway                           ┃
 
-[api-gateway                           ]
+ api-gateway
 
  api-gateway
 ── style ──
@@ -698,7 +703,7 @@ EpppppppppppsssssssssssssssssssssssssssE
 
 G...X..................................G
 
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
 
 
 ── legend ──
@@ -710,7 +715,7 @@ F  fg=focus bold -- the focused edge
 E  fg=error bg=surface -- the invalid edge
 G  fg=error bold -- focused and invalid
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
-x  fg=disabled -- everything in a disabled control
+y  fg=disabled bg=surface -- a disabled input, on its fill
 h  fg=secondary -- secondary text off the well
 ```
 
@@ -727,7 +732,7 @@ h  fg=secondary -- secondary text off the well
 
 ┃api gatewa┃
 
-[api-gatew…]
+ api-gatew…
 
  api-gatew…
 ```
@@ -736,6 +741,59 @@ h  fg=secondary -- secondary text off the well
 Callouts (12x15, 0-based):
 1. r2 c1-c10 Placeholder -- ends in `…`, focused or not, since it is not being edited
 2. r12 c0-c11 Disabled -- the value ends in `…`
+```
+
+### Disabled with a reason
+
+The reason stands in italic under the input it is about, and wraps at the input's width.
+
+At 80 columns:
+
+```wireframe 80x2 id=reason-80
+ api-gateway
+Locked while a deploy runs
+```
+
+```text
+Callouts (80x2, 0-based):
+1. r0 Well -- the fill stays and the value is `disabled`
+2. r1 c0-c25 Reason -- `disabled`, italic, outside the well
+```
+
+```text
+── chars ──
+ api-gateway
+Locked while a deploy runs
+── style ──
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+rrrrrrrrrrrrrrrrrrrrrrrrrr
+── legend ──
+.  default
+y  fg=disabled bg=surface -- a disabled input, on its fill
+r  fg=disabled italic -- the reason
+```
+
+At 40 columns:
+
+```wireframe 40x2 id=reason-40
+ api-gateway
+Locked while a deploy runs
+```
+
+```text
+Callouts (40x2, 0-based):
+1. r1 c0-c25 Reason -- under the well, wrapping at the input's width
+```
+
+```wireframe 16x3 id=reason-16
+ api-gateway
+Locked while a
+deploy runs
+```
+
+```text
+Callouts (16x3, 0-based):
+1. r1-r2 Reason -- wrapped
 ```
 
 ### A long value
@@ -886,7 +944,7 @@ At 80 columns:
 
 ┃sk-live-4f9a2c                                                          │ Hide┃
 
-[••••••••••••••                                                          │ Show]
+ ••••••••••••••                                                          │ Show
 ```
 
 ```text
@@ -895,7 +953,7 @@ Callouts (80x7, 0-based):
 2. r2 c1-c14 Secret -- a hidden value being edited
 3. r2 c73-c78 Reveal -- press it, or Ctrl-r
 4. r4 c73-c78 Reveal -- the value is shown until it is pressed again
-5. r6 Disabled -- the dots and the word in `disabled`; it cannot be shown
+5. r6 Disabled -- the dots and the word in `disabled`, on the fill; it cannot be shown
 ```
 
 ```text
@@ -906,7 +964,7 @@ Callouts (80x7, 0-based):
 
 ┃sk-live-4f9a2c                                                          │ Hide┃
 
-[••••••••••••••                                                          │ Show]
+ ••••••••••••••                                                          │ Show
 ── style ──
 sddddddddssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssbppppps
 
@@ -914,7 +972,7 @@ F..............X.........................................................l.....F
 
 F..............X.........................................................l.....F
 
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
 ── legend ──
 .  default
 s  bg=surface -- the well
@@ -923,7 +981,7 @@ d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
 b  fg=border bg=surface -- a divider in the well
 F  fg=focus bold -- the focused edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
-x  fg=disabled -- everything in a disabled control
+y  fg=disabled bg=surface -- a disabled input, on its fill
 l  fg=border -- a hairline or divider
 ```
 
@@ -936,7 +994,7 @@ At 40 columns:
 
 ┃sk-live-4f9a2c                  │ Hide┃
 
-[••••••••••••••                  │ Show]
+ ••••••••••••••                  │ Show
 ```
 
 ```text
@@ -945,7 +1003,7 @@ Callouts (40x7, 0-based):
 2. r2 c1-c14 Secret -- a hidden value being edited
 3. r2 c33-c38 Reveal -- press it, or Ctrl-r
 4. r4 c33-c38 Reveal -- the value is shown until it is pressed again
-5. r6 Disabled -- the dots and the word in `disabled`; it cannot be shown
+5. r6 Disabled -- the dots and the word in `disabled`, on the fill; it cannot be shown
 ```
 
 ```wireframe 12x7 id=secret-12
@@ -955,7 +1013,7 @@ Callouts (40x7, 0-based):
 
 ┃ve-4f9a2c ┃
 
-[•••••••••…]
+ •••••••••…
 ```
 
 ```text
@@ -1163,15 +1221,17 @@ On a phone a tap is a click. The whole row takes it, so a finger that lands on a
 
 ## Colour
 
-| Part                                     | At rest                    | Focused                    | Invalid                        | Disabled           |
-| ---------------------------------------- | -------------------------- | -------------------------- | ------------------------------ | ------------------ |
-| well                                     | `surface`                  | no fill                    | `surface`; none while focused  | no fill            |
-| edges                                    | blank                      | `┃` `focus`, bold          | `│` `error`; focused, `┃` bold | `[` `]` `disabled` |
-| value                                    | `primary`                  | `primary`                  | `primary`                      | `disabled`         |
-| placeholder, prompt, affixes, unit, hint | `secondary`                | `secondary`                | `secondary`                    | `disabled`         |
-| dividers                                 | `border`                   | `border`                   | `border`                       | `disabled`         |
-| selection                                | not drawn                  | `selection.fill`           | `selection.fill` while focused | not drawn          |
-| counter                                  | `secondary`; past, `error` | `secondary`; past, `error` | `secondary`; past, `error`     | `disabled`         |
+| Part                                     | At rest                    | Focused                    | Invalid                        | Disabled   |
+| ---------------------------------------- | -------------------------- | -------------------------- | ------------------------------ | ---------- |
+| well                                     | `surface`                  | no fill                    | `surface`; none while focused  | `surface`  |
+| edges                                    | blank                      | `┃` `focus`, bold          | `│` `error`; focused, `┃` bold | blank      |
+| value                                    | `primary`                  | `primary`                  | `primary`                      | `disabled` |
+| placeholder, prompt, affixes, unit, hint | `secondary`                | `secondary`                | `secondary`                    | `disabled` |
+| dividers                                 | `border`                   | `border`                   | `border`                       | `disabled` |
+| selection                                | not drawn                  | `selection.fill`           | `selection.fill` while focused | not drawn  |
+| counter                                  | `secondary`; past, `error` | `secondary`; past, `error` | `secondary`; past, `error`     | `disabled` |
+
+In ASCII and without colour a disabled input's edges are `[` and `]`, in `disabled`. The reason under a disabled input is `disabled` and italic.
 
 The well loses its fill while focused so the cursor and the selection sit on the terminal's own background, which the person chose them against. The value never turns `error`: it is the person's text, and the edges and the [Field's](field.md) message say what is wrong with it.
 
@@ -1257,7 +1317,7 @@ Callouts (40x15, 0-based):
 Callouts (40x15, 0-based):
 1. r4 Focused -- `|` in `focus`, bold
 2. r8 Invalid -- `|` in `error`
-3. r12 Disabled -- `[` `]`
+3. r12 Disabled -- `[` `]`, which the fill alone would not tell from rest
 ```
 
 - **ASCII without colour.** Every edge is `|`; focus shows by the bold edges and the terminal's cursor.
@@ -1274,71 +1334,6 @@ Callouts (40x15, 0-based):
 
 ## Open questions
 
-- **Well or ring.** Proposed: the one-row well for every input, and the ring only when `variant = "field"` asks for it. The reference frames an input as soon as it has an addon; in cells that is two more rows for each field of a form. (owner to weigh) The alternative, the ring by default:
-
-```text standalone
-── chars ──
-╭──────────────────────────────────────╮
-│api-gateway                           │
-╰──────────────────────────────────────╯
-╭──────────────────────────────────────╮
-│••••••••••••••                  │ Show│
-╰──────────────────────────────────────╯
-── style ──
-llllllllllllllllllllllllllllllllllllllll
-l......................................l
-llllllllllllllllllllllllllllllllllllllll
-llllllllllllllllllllllllllllllllllllllll
-l................................l.....l
-llllllllllllllllllllllllllllllllllllllll
-── legend ──
-.  default
-l  fg=border -- a hairline or divider
-```
-
-- **Focus mark.** Proposed: `┃` at both ends and no fill, which reads without colour and matches the heavy ring. (owner to weigh) The alternative keeps the fill and marks the start alone, quieter and closer to a list's selection bar:
-
-```text standalone
-── chars ──
-▌api-gateway
-── style ──
-apppppppppppXsssssssssssssssssssssssssss
-── legend ──
-.  default
-s  bg=surface -- the well
-p  fg=primary bg=surface -- the value
-a  fg=accent bg=surface -- an icon or an `accent` range
-X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
-```
-
-- **Disabled.** Proposed: brackets and no fill, as a disabled [Button](button.md) has. (owner to weigh) The alternative keeps the fill and dims the value, which without colour looks like an input at rest:
-
-```text standalone
-── chars ──
- api-gateway
-── style ──
-syyyyyyyyyyyssssssssssssssssssssssssssss
-── legend ──
-.  default
-s  bg=surface -- the well
-y  fg=disabled bg=surface -- the value of a disabled input, on the well
-```
-
-- **The reveal word.** Proposed: `Show` and `Hide`, which say what a press does. (owner to weigh) The alternative is the eye icon, four cells shorter, which says nothing about its state in ASCII, where only one of the two icons has a form:
-
-```text standalone
-── chars ──
- ••••••••••••••                     │ ◉
-── style ──
-pppppppppppppppsssssssssssssssssssssbppp
-── legend ──
-.  default
-s  bg=surface -- the well
-p  fg=primary bg=surface -- the value
-b  fg=border bg=surface -- a divider in the well
-```
-
-- **The end of a long value.** Proposed: `…` at rest, none while editing. (owner to weigh) The alternative draws no mark at rest either, as the reference does; a cut URL then looks complete.
 - **Ctrl chords.** Proposed: Ctrl-a, Ctrl-e, Ctrl-u, Ctrl-k and Ctrl-w edit, as every shell does, so a program cannot use them while an input has focus. (owner to weigh) The alternative takes only Ctrl-u and Ctrl-w, which [Picker's](picker.md) draft line uses.
 - **Ctrl-r for a secret.** Proposed, since the reveal word is otherwise the pointer's alone. (owner to weigh) The alternative makes the word a focus stop after the input, one more Tab in every form with a secret.
 - **Esc clears.** Proposed: while `clear` is set and there is text, the first Esc clears and the next closes the screen. (owner to weigh) The alternative leaves Esc to the screen and clears with Ctrl-u.

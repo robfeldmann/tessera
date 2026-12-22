@@ -14,14 +14,12 @@ struct OtpPlan: Equatable {
     case rings
     /// Each character over a rule.
     case underline
-    /// A one-row well for each cell.
-    case wells
 
     /// The columns from the start of one cell of a group to the start of the next.
     fileprivate var stride: Int {
       switch self {
       case .joined, .line: 2
-      case .rings, .wells: 3
+      case .rings: 3
       case .underline: 4
       }
     }
@@ -36,7 +34,7 @@ struct OtpPlan: Equatable {
       switch self {
       case .joined, .rings: 3
       case .underline: 2
-      case .line, .wells: 1
+      case .line: 1
       }
     }
 
@@ -48,7 +46,7 @@ struct OtpPlan: Equatable {
       switch self {
       case .joined: stride * count + 1
       case .line, .underline: stride * count - 1
-      case .rings, .wells: stride * count
+      case .rings: stride * count
       }
     }
   }
@@ -117,7 +115,7 @@ struct OtpPlan: Equatable {
   func column(ofCell cell: Int) -> Int {
     switch form {
     case .line: start(ofCell: cell)
-    case .joined, .rings, .underline, .wells: start(ofCell: cell) + 1
+    case .joined, .rings, .underline: start(ofCell: cell) + 1
     }
   }
 
@@ -130,7 +128,7 @@ struct OtpPlan: Equatable {
       switch form {
       case .joined: closes ? 3 : 2
       case .line: 1
-      case .rings, .underline, .wells: 3
+      case .rings, .underline: 3
       }
     return start..<start + width
   }
