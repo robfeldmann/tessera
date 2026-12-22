@@ -1,0 +1,13 @@
+── chars ──
+Temperature                                                                  0.7
++=======+=======+=======+=======+=======+======+=======*-------+-------+-------+
+0                                                                              1
+── style ──
+AAAAAAAAAAA..................................................................BBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBC
+B..............................................................................B
+── legend ──
+.  default
+A  bold underline
+B  dim
+C  bold

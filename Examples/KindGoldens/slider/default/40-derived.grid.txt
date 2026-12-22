@@ -1,0 +1,42 @@
+── chars ──
+Opacity       ━━━━━━━━━━━━●────      72%
+
+Font size     ━━━━●────────────    13 px
+
+Row spacing   ╋━━━╋━━●┼───┼───┼     1.45
+
+Steps         ╋━━━╋━━━●───┼───┼      0.5
+
+Ticks         ━━━━━●───────────        3
+
+Volume        ━━━━━━●──────────       40
+
+Locked        ━━━●─────────────       20
+
+Top P         ━━━━━━━━━━━━━━●──      90%
+
+Latency                   200 ms – 1.2 s
+────●━━━━━━━━━━━━━━━━━━●────────────────
+── style ──
+..............AAAAAAAAAAAA.BBBB......AAA
+
+..............AAAA.BBBBBBBBBBBB....AA.AA
+
+..............AAAAAAA.BBBBBBBBB.....AAAA
+
+..............AAAAAAAA.BBBBBBBB......AAA
+
+..............AAAAA.BBBBBBBBBBB........A
+
+BBBBBB........BBBBBBBBBBBBBBBBB.......BB
+
+BBBBBB........BBBBBBBBBBBBBBBBB.......BB
+
+..............AAAAAAAAAAAAAA.BB......AAA
+
+..........................AAA.AA.A.AAA.A
+BBBB.AAAAAAAAAAAAAAAAAA.BBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=#707070

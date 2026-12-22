@@ -1,0 +1,12 @@
+# The slider kind's `preview` state is the wireframe of docs/design/kinds/slider.md at 80 and
+# at 40 columns: both looks, a range, and a disabled slider.
+app kinds/slider/preview
+size 80x9
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/slider.md preview-80
+check
+
+resize 40x10
+expect wireframe docs/design/kinds/slider.md preview-40
+check

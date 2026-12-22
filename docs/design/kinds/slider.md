@@ -1,12 +1,12 @@
 ---
 kind: view
-status: wireframed
+status: implemented
 wire: slider
 swift: Slider
 page: Input
 group: choices
 milestone: 3
-cells: fallback
+cells: drawn
 described: true
 props:
 - disabled

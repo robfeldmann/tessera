@@ -1,6 +1,13 @@
 ── chars ──
-┌╌ slider · Temperature ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Temperature                          0.7
+╋━━━╋━━━╋━━━╋━━━╋━━━╋━━╋━━━●───┼───┼───┼
+0                                      1
 ── style ──
+AAAAAAAAAAA..........................BBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBC
+B......................................B
 ── legend ──
 .  default
+A  bold underline
+B  dim
+C  bold

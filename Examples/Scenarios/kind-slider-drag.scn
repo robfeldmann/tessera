@@ -1,0 +1,44 @@
+# The same program and value as `kind-slider-keys.scn`, by the mouse: a press on the thumb,
+# a drag to 0.7 that the program does not hear yet (`drag-step-1`), and a release at 0.8
+# (`drag-step-2`), after which the program holds 0.8 as after the keys. At 40 columns a
+# whole drag and a tap on the track do the same, and Esc puts a held thumb back.
+app kinds/slider/driven
+size 80x4
+term colors=true theme=probe
+
+# Press on the thumb, cell 47 of the track, then drag to cell 56, a row below the track.
+bytes "\x1b[<0;48;2M"
+bytes "\x1b[<32;57;3M"
+expect text 3 "temperature: 0.6"
+expect wireframe docs/design/kinds/slider.md drag-step-1-80 at role=slider
+bytes "\x1b[<0;64;3m"
+expect text 3 "temperature: 0.8"
+expect wireframe docs/design/kinds/slider.md drag-step-2-80 at role=slider
+check
+
+resize 40x4
+expect wireframe docs/design/kinds/slider.md drag-step-2-40 at role=slider
+
+# At 40 columns a press on the thumb and a drag to 0.7 holds it there (`drag-step-1`),
+# and Esc puts it back.
+bytes "\x1b[<0;32;2M"
+bytes "\x1b[<32;28;3M"
+expect wireframe docs/design/kinds/slider.md drag-step-1-40 at role=slider
+key Escape
+bytes "\x1b[<0;28;3m"
+expect text 3 "temperature: 0.8"
+
+# A tap on the track takes the value back to 0.6, and a drag sets 0.8 again.
+click 23,1
+expect text 3 "temperature: 0.6"
+drag 23,1 to 31,2
+expect text 3 "temperature: 0.8"
+expect wireframe docs/design/kinds/slider.md drag-step-2-40 at role=slider
+check
+
+# A held thumb that Esc lets go goes back, and its release asks for nothing.
+bytes "\x1b[<0;32;2M"
+bytes "\x1b[<32;1;2M"
+key Escape
+bytes "\x1b[<0;1;2m"
+expect text 3 "temperature: 0.8"

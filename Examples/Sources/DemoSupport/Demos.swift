@@ -55,6 +55,9 @@ public enum Demos {
     registry.register("kinds/switch/driven", viewports: [.mobile]) {
       InputPage.DrivenSwitch()
     }
+    registry.register("kinds/slider/driven", viewports: [.mobile]) {
+      InputPage.DrivenSlider()
+    }
     ReplayApp.registerFromEnvironment(
       ProcessInfo.processInfo.environment, into: &registry)
     return registry

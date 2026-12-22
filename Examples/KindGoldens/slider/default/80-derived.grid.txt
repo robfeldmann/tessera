@@ -1,0 +1,40 @@
+── chars ──
+Opacity       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●────────────────      72%
+
+Font size     ━━━━━━━━━━━━━━━●─────────────────────────────────────────    13 px
+
+Row spacing   ╋━━━━━━━━━━━━━╋━━━━━━━━━━●──┼─────────────┼─────────────┼     1.45
+
+Steps         ╋━━━━━━━━━━━━━╋━━━━━━━━━━━━━●─────────────┼─────────────┼      0.5
+
+Ticks         ╋━━━━━╋━━━━╋━━━━━●────┼─────┼─────┼────┼─────┼────┼─────┼        3
+
+Volume        ━━━━━━━━━━━━━━━━━━━━━━●──────────────────────────────────       40
+
+Locked        ━━━━━━━━━━━●─────────────────────────────────────────────       20
+
+Top P         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●──────      90%
+
+Latency       ─────●━━━━━━━━━━━━━━━━━━━━━━━●───────────────────   200 ms – 1.2 s
+── style ──
+..............AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBBBBBBBBBBBB......AAA
+
+..............AAAAAAAAAAAAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB....AA.AA
+
+..............AAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.....AAAA
+
+..............AAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBBB......AAA
+
+..............AAAAAAAAAAAAAAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB........A
+
+BBBBBB........BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.......BB
+
+BBBBBB........BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.......BB
+
+..............AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBB......AAA
+
+..............BBBBB.AAAAAAAAAAAAAAAAAAAAAAA.BBBBBBBBBBBBBBBBBBB...AAA.AA.A.AAA.A
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=#707070

@@ -95,12 +95,12 @@ extension InputPage {
       KindState("date", "open-step-1") { dateOpen(step: 1) },
       KindState("date", "preview") { datePreview() },
 
-      KindState("slider", "default") { slider() },
-      KindState("slider", "accent") { sliderAccent() },
-      KindState("slider", "drag") { sliderDrag(0.6) },
+      KindState("slider", "default") { slider().inert() },
+      KindState("slider", "accent") { sliderAccent().inert() },
+      KindState("slider", "drag") { sliderDrag(0.6).inert() },
       KindState("slider", "drag-step-1") { sliderDrag(0.7) },
       KindState("slider", "drag-step-2") { sliderDrag(0.8) },
-      KindState("slider", "preview") { sliderPreview() },
+      KindState("slider", "preview") { sliderPreview().inert() },
 
       KindState("switch", "default") { switches() },
       KindState("switch", "flip") { switchFlip(isOn: false) },
@@ -814,6 +814,9 @@ extension InputPage {
 // MARK: - Slider
 
 extension InputPage {
+  // The samples of `slider`, `slider accent`, and the preview are inert, so they draw
+  // unfocused and no key reaches them.
+
   /// The section `slider`: units, formats, every tick setting, disabled sliders, and a
   /// range.
   @ViewBuilder
@@ -870,10 +873,37 @@ extension InputPage {
   /// The preview `slider`: both looks, a range, and a disabled slider.
   @ViewBuilder
   private static func sliderPreview() -> some View {
-    Slider("Opacity", value: 72, step: 1).unit("%")
-    Slider("Latency", values: 200...1_200, in: 0...2_000, step: 50).format(.duration)
-    Slider("Temperature", value: 0.6, in: 0...1, step: 0.1).variant(.accent)
-    Slider("Volume", value: 40).disabled(reason: "Muted by your admin")
+    Col(spacing: .sm) {
+      Slider("Opacity", value: 72, step: 1).unit("%")
+      Slider("Latency", values: 200...1_200, in: 0...2_000, step: 50).format(.duration)
+      Slider("Temperature", value: 0.6, in: 0...1, step: 0.1).variant(.accent)
+      Slider("Volume", value: 40).disabled(reason: "Muted by your admin")
+    }
+  }
+}
+
+// MARK: - Slider, driven
+
+extension InputPage {
+  /// The `slider drag` slider with the program owning the temperature, which starts at 0.6:
+  /// the arrows or a drag along the track set another, and the line under it tells it.
+  @MainActor
+  package final class DrivenSlider: Application {
+    private var temperature = 0.6
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        Slider("Temperature", value: temperature, in: 0...1, step: 0.1)
+          .variant(.accent)
+          .ticks(.everyStep)
+          .onChange { if case .single(let value) = $0 { self.temperature = value } }
+        Text("temperature: \(temperature)")
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
   }
 }
 

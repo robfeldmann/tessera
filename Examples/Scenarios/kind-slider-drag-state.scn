@@ -1,0 +1,12 @@
+# The slider kind's `drag` state is the wireframe of docs/design/kinds/slider.md at 80 and at
+# 40 columns: the temperature before anything holds it.
+app kinds/slider/drag
+size 80x3
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/slider.md drag-80
+check
+
+resize 40x3
+expect wireframe docs/design/kinds/slider.md drag-40
+check

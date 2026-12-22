@@ -1,0 +1,23 @@
+── chars ──
+Opacity       =====================================================================*---------------------------      72%
+
+Latency       ---------*===========================================*-----------------------------------   200 ms - 1.2 s
+
+Temperature                                                                                                          0.6
++===========+===========+===========+===========+===========+==========*-----------+-----------+-----------+-----------+
+0                                                                                                                      1
+
+Volume        ======================================*----------------------------------------------------------       40
+── style ──
+..............AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..................................AAA
+
+........................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.......................................AAA.AA.A.AAA.A
+
+.....................................................................................................................AAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A......................................................................................................................A
+
+AAAAAA........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.......AA
+── legend ──
+.  default
+A  dim

@@ -454,7 +454,7 @@ public struct SelectOption: ExpressibleByStringLiteral, Hashable, PropValue,
 @_spi(Kinds) public enum SliderFormat: NamedOption {
   /// Milliseconds as `0`, `200 ms`, `1.2 s`, `1 min 30 s`.
   case duration
-  /// The value with the step's decimals, then the unit.
+  /// The value with no more decimals than the step has, then the unit.
   case number
   /// A fraction as a percentage: `0.9` reads `90%`.
   case percent
