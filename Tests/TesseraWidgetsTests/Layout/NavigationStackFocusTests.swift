@@ -525,6 +525,20 @@ struct `Navigation stack focus` {
   }
 
   @Test
+  func `back gives the view a screen last had, though focus had left the stack`() {
+    let model = Model()
+    let graph = laidOut { Pages(model: model) }
+    send(tab, tab, tab, to: graph)
+    #expect(focused(graph, model) == "menu")
+
+    step(graph) { model.path = [.dns] }
+    #expect(focused(graph, model) == "server")
+    step(graph) { model.path = [] }
+
+    #expect(focused(graph, model) == "network")
+  }
+
+  @Test
   func `of two stacks that change at once, the one with focus moves it`() {
     let model = Model()
     let other = Model()
