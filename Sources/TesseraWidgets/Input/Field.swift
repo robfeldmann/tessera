@@ -875,7 +875,7 @@ private struct FieldText: Equatable, LeafView, _PressLabelView {
     at cell: TerminalPosition, size: TerminalSize, environment: EnvironmentValues
   ) -> Bool {
     let rows = paragraphs.flatMap { Self.rows($0, width: size.columns) }
-    guard environment.isEnabled, rows.indices.contains(cell.row) else {
+    guard rows.indices.contains(cell.row) else {
       return false
     }
     let row = rows[cell.row]

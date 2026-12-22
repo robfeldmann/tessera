@@ -39,7 +39,7 @@ import TesseraTerminalInput
 /// other thumb of a range. A press on the track brings the nearest thumb there, which then
 /// follows the pointer whatever row it is on; Esc puts it back. Where the label and the
 /// value leave a track too few cells beside them, the track takes a row of its own.
-@_spi(Kinds) public struct Slider: InteractiveKind, StatefulView {
+@_spi(Kinds) public struct Slider: Disablable, InteractiveKind, StatefulView {
   package static var role: String { "slider" }
 
   package static var cells: KindCells { .drawn }
@@ -87,7 +87,8 @@ import TesseraTerminalInput
 
   public var body: some View {
     EnvironmentReader { environment in
-      SliderCells(drawing: drawing(isFocused: environment.isFocused))
+      let drawn = disabled(in: environment)
+      SliderCells(drawing: drawn.drawing(isFocused: environment.isFocused))
     }
   }
 
@@ -352,7 +353,8 @@ extension Slider {
   /// What the slider draws: the held value while a thumb is held, else the program's.
   private func drawing(isFocused: Bool) -> SliderDrawing {
     let scale = scale
-    let held = viewState.held
+    // Nothing releases a thumb held as the slider is disabled.
+    let held = disabled == nil ? viewState.held : nil
     return SliderDrawing(
       label: label,
       value: held?.value ?? scale.normalized(value),

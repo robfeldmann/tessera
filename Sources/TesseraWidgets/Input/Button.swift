@@ -17,7 +17,7 @@ import TesseraTerminalInput
 /// The button that is let go on is the one at the same place in the view tree, whatever its
 /// label or action has become since the press, and the action it has then is the one that
 /// runs.
-@_spi(Kinds) public struct Button: InteractiveKind {
+@_spi(Kinds) public struct Button: Disablable, InteractiveKind {
   package static var role: String { "button" }
 
   package static var cells: KindCells { .drawn }
@@ -63,10 +63,11 @@ import TesseraTerminalInput
 
   public var body: some View {
     EnvironmentReader { environment in
+      let drawn = disabled(in: environment)
       ButtonKeys(
-        button: self, help: environment.commonProps.help, charset: environment.charset
+        button: drawn, help: environment.commonProps.help, charset: environment.charset
       ) {
-        cells(in: environment)
+        drawn.cells(in: environment)
       }
     }
   }

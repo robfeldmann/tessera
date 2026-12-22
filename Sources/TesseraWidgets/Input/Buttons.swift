@@ -169,7 +169,8 @@ struct ButtonGroupCap: View {
   /// The cap in `environment`. On a fill that reverse video paints, a reversed group draws
   /// without it, as its buttons do, between brackets.
   private func cells(in environment: EnvironmentValues) -> ButtonCells {
-    let look: ButtonLook = context.isPrimary ? .primary : .standard
+    let look: ButtonLook =
+      !environment.isEnabled ? .disabled : context.isPrimary ? .primary : .standard
     var palette = ButtonPalette.make(look, group: context, roles: environment.styleRoles)
     let unreverses = palette.unreverses(look, in: environment)
     if unreverses {

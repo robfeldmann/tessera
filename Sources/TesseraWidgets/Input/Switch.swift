@@ -47,7 +47,7 @@ import TesseraTerminalCore
 /// ``onChange(_:)``, and asking for the state the switch already draws asks nothing: the
 /// switch draws what the program sets, so the program answers by setting `isOn`. A
 /// disabled switch takes no focus, key or press.
-@_spi(Kinds) public struct Switch: InteractiveKind {
+@_spi(Kinds) public struct Switch: Disablable, InteractiveKind {
   package static var role: String { "switch" }
 
   package static var cells: KindCells { .drawn }
@@ -112,8 +112,9 @@ import TesseraTerminalCore
     EnvironmentReader { environment in
       // A view that takes no focus passes on the focus around it, so a disabled switch in
       // a focused pane reads `true`.
+      let drawn = disabled(in: environment)
       SwitchLeaf(
-        face: face, isFocused: environment.isFocused && disabled == nil)
+        face: drawn.face, isFocused: environment.isFocused && drawn.disabled == nil)
     }
   }
 

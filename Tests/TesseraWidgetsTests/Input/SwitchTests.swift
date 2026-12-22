@@ -192,7 +192,7 @@ private func fieldSample() -> some View {
     Field("Auto-update", variant: .grid) { Switch(isOn: true) }
     Field("Clock", variant: .grid) { Switch(isOn: false) }
     Field("Offline mode", variant: .grid) { Switch(isOn: false).disabled(true) }
-      .environment(\.isEnabled, false)
+      .disabledContent()
   }
 }
 
