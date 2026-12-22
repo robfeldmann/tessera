@@ -134,6 +134,8 @@ final class FocusRouter {
     fileprivate var scopes: [DeclaredScope] = []
     /// The screens of each screen stack met, the top one last.
     fileprivate var screenStacks: [NodeIdentity: [StackScreen]] = [:]
+    /// The screens that the stacks met had at the last walk and have no more.
+    fileprivate var poppedScreens: [NodeIdentity] = []
     /// The visible view that captures input, the last in document order when several do,
     /// so one drawn over another wins; `nil` when none does.
     fileprivate var capturer: RuntimeNode?
@@ -233,8 +235,6 @@ final class FocusRouter {
   private var changesSinceUpdate = 0
   /// The identity of the view that holds focus, or `nil` when none does.
   private(set) var identity: NodeIdentity?
-  /// The screen stacks too narrow at their last layout to show screens side by side.
-  private var narrowStacks: Set<ObjectIdentifier> = []
   /// The node that holds focus, or `nil` when none does or the update just destroyed it,
   /// until the next layout finds the node that now has the focused identity.
   private(set) var node: RuntimeNode?
@@ -340,25 +340,21 @@ extension FocusRouter {
     if !regionFocus.isEmpty {
       regionFocus[node.identity] = nil
     }
-    if !narrowStacks.isEmpty {
-      narrowStacks.remove(ObjectIdentifier(node))
-    }
-  }
-
-  /// Whether the screen stack at `node` was too narrow at its last layout to show screens
-  /// side by side.
-  func isNarrow(_ node: RuntimeNode) -> Bool {
-    narrowStacks.contains(ObjectIdentifier(node))
   }
 
   /// Remembers which view in `region` has focus, for when the region is shown again.
   ///
   /// While a layer has focus, that is the view in the region that focus goes back to when
-  /// the layer closes. A region that is destroyed is forgotten.
+  /// the layer closes; a layer that goes back to no view leaves what was remembered. A
+  /// region that is destroyed is forgotten.
   func remember(in region: NodeIdentity) {
-    let view = remaining(of: identity, below: scopes.count, among: scopes) { scope in
+    let (view, isOther) = remaining(of: identity, below: scopes.count, among: scopes) {
+      scope in
       scope.root.identity.isPrefix(of: region)
-    }.view
+    }
+    guard view != nil || !isOther else {
+      return
+    }
     regionFocus[region] = view.flatMap { region.isPrefix(of: $0) ? $0 : nil }
   }
 
@@ -391,9 +387,16 @@ extension FocusRouter {
     func isShown(_ screen: StackScreen, in screens: [StackScreen]) -> Bool {
       screens.contains { $0.node === screen.node && !$0.isCovered }
     }
-    // The view that has focus, or gets it back when the open layers close.
+    targets.poppedScreens += former.filter { screen in
+      !screens.contains { $0.node === screen.node }
+    }.map(\.identity)
+    // The view that has focus, or gets it back when the open layers close: a screen
+    // still waiting to be given focus stands for its view.
+    let waiting = restoring?.region
     let focused =
-      scopes.lazy.compactMap(\.returnTo).first(where: node.identity.isPrefix) ?? identity
+      waiting.flatMap { node.identity.isPrefix(of: $0) ? $0 : nil }
+      ?? scopes.lazy.compactMap(\.returnTo).first(where: node.identity.isPrefix)
+      ?? identity
     let focusedScreen = focused.flatMap { focused in
       former.first { $0.identity.isPrefix(of: focused) }
     }
@@ -423,14 +426,10 @@ extension FocusRouter {
       return
     }
     let isNarrow = stack._isNarrow(columns: node.frame.size.columns)
-    guard isNarrow != self.isNarrow(node) else {
+    guard isNarrow != node.isNarrowStack else {
       return
     }
-    if isNarrow {
-      narrowStacks.insert(ObjectIdentifier(node))
-    } else {
-      narrowStacks.remove(ObjectIdentifier(node))
-    }
+    node.isNarrowStack = isNarrow
     node.needsFocusUpdate = true
     settlingNodes.append(node)
   }
@@ -707,6 +706,7 @@ extension FocusRouter {
     slot = nil
 
     let scopeChange = adoptScopes(targets.scopes)
+    dropReturns(into: targets.poppedScreens)
     if placingDefault, let restored = takeRestored(from: targets) {
       return settle(on: restored.view, cause: restored.cause, in: targets)
     }
@@ -847,6 +847,20 @@ extension FocusRouter {
       return .opened
     }
     return focused.isOther ? .closed(returnTo: focused.view) : nil
+  }
+
+  /// Leaves no layer to give focus back to a view of `screens`, which have gone.
+  private func dropReturns(into screens: [NodeIdentity]) {
+    guard !screens.isEmpty else {
+      return
+    }
+    for index in scopes.indices {
+      if let view = scopes[index].returnTo,
+        screens.contains(where: { $0.isPrefix(of: view) })
+      {
+        scopes[index].returnTo = nil
+      }
+    }
   }
 
   /// The view that stands for `view`, which had focus above the first `count` of `former`,

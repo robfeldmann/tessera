@@ -71,6 +71,13 @@ private struct Layer {
   /// Whether an inert view held the opener at the last walk over the input targets: the
   /// layer is then drawn and takes no part in input.
   var isInert = false
+  /// Whether the opener was on a covered screen at that walk: the layer then takes no
+  /// part in input.
+  var isCovered = false
+  /// Whether the layer takes no part in input, as the owner it has is inert or covered.
+  var takesNoInput: Bool {
+    isInert || isCovered
+  }
   var loss = Loss.none
   /// Whether the layer left the bottom edge for the top one, to stay clear of the focused
   /// view. It stays there until it closes.
@@ -78,10 +85,9 @@ private struct Layer {
   /// What is wrong with the name the layer opens beside, as of the last layout.
   var problem: LayerAnchorProblem?
 
-  /// Whether the layer takes focus and keys from everything below it. One whose owner is
-  /// hidden, as on a screen under another, takes nothing while it waits to be closed.
+  /// Whether the layer takes focus and keys from everything below it.
   var isExclusive: Bool {
-    options.policy == .exclusive && !isInert && !opener.isHidden
+    options.policy == .exclusive && !takesNoInput
   }
 
   /// Whether the layer is drawn above every layer of another policy, however late that one
@@ -433,9 +439,20 @@ extension ViewGraph {
 
   /// Whether an inert view holds `node`, or the opener of a layer that holds it.
   private func isInert(_ node: RuntimeNode) -> Bool {
+    isHeld(node) { ($0 as? any _InertView)?.isInert == true }
+  }
+
+  /// Whether a covered screen holds `node`, or the opener of a layer that holds it.
+  private func isOnCoveredScreen(_ node: RuntimeNode) -> Bool {
+    isHeld(node) { ($0 as? any _ScreenView)?.isCovered == true }
+  }
+
+  /// Whether `matches` is true of the view of `node` or of a node around it, those around
+  /// the opener of a layer that holds it included.
+  private func isHeld(_ node: RuntimeNode, by matches: (any View) -> Bool) -> Bool {
     var ancestor: RuntimeNode? = node
     while let next = ancestor {
-      if (next.view as? any _InertView)?.isInert == true {
+      if matches(next.view) {
         return true
       }
       ancestor = parentAcrossLayers(of: next)
@@ -2564,7 +2581,7 @@ extension ViewGraph {
       reach.closing = closing(layers[holder])
       reach.others.append(bottomRoot)
     }
-    for index in ((bottom ?? -1) + 1)..<layers.count where !layers[index].isInert {
+    for index in ((bottom ?? -1) + 1)..<layers.count where !layers[index].takesNoInput {
       switch layers[index].policy {
       case .companion where index > holder ?? -1 && layers[index].frame != nil:
         reach.companion = (layers[index].root, closing(layers[index]))
@@ -2594,6 +2611,7 @@ extension ViewGraph {
       OpenLayer(
         root: layer.root.identity, owner: owner(of: layer).identity, policy: layer.policy,
         frame: layer.frame?.rect, holdsKeys: index == holder, isInert: layer.isInert,
+        isCovered: layer.isCovered,
         returnTo: focusRouter.returnTarget(ofLayer: layer.root))
     }
   }
@@ -3112,13 +3130,14 @@ extension ViewGraph {
     scrollSettler.beginCollection()
     for index in layers.indices {
       layers[index].isInert = isInert(layers[index].opener)
+      layers[index].isCovered = isOnCoveredScreen(layers[index].opener)
     }
     let top = exclusiveLayerIndex
     collectInputTargets(rootNode, into: &targets, reach: top == nil ? .full : .covered)
     for (index, layer) in layers.enumerated() {
       let isUnder = top.map { index < $0 } ?? false
       let reach: InputReach
-      if layer.isInert {
+      if layer.takesNoInput {
         reach = .inert
       } else {
         switch layer.policy {
@@ -3205,7 +3224,7 @@ extension ViewGraph {
       environment.hasScrollEdgeHost = false
     }
     if view is any _ScreenStackView {
-      let isNarrow = focusRouter.isNarrow(node)
+      let isNarrow = node.isNarrowStack
       if environment.isScreenStackNarrow != isNarrow {
         environment.isScreenStackNarrow = isNarrow
       }

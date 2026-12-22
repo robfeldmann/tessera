@@ -1142,6 +1142,38 @@ struct LayerTests {
     #expect(told.lines == ["menu: close anchorHidden", "menu: close anchorHidden"])
   }
 
+  @Test
+  func
+    `a layer in one whose control goes out of sight keeps the keys and is asked to close`()
+  {
+    let told = Told()
+    told.stubborn = ["menu", "sub"]
+    let stage = Stage(columns: 12, rows: 4) {
+      ScrollView(offset: .constant(TerminalPosition(column: 0, row: told.scrollRow))) {
+        VStack(alignment: .leading, spacing: 0) {
+          Host(name: "menu", told: told, placement: .besideOwner(.below)) {
+            Text("owner")
+          } layered: {
+            Host(name: "sub", told: told) {
+              Pad(name: "cut", told: told, width: 3)
+            } layered: {
+              Pad(name: "deep", told: told)
+            }
+          }
+          ForEach(1..<12, id: \.self) { Text("row \($0)") }
+        }
+      }
+    }
+    stage.change { told.open = ["menu"] }
+    stage.change { told.open.insert("sub") }
+
+    stage.change { told.scrollRow = 3 }
+
+    #expect(stage.graph.openLayers.map(\.holdsKeys) == [false, true])
+    #expect(
+      told.lines.sorted() == ["menu: close anchorHidden", "sub: close anchorHidden"])
+  }
+
   @Test(arguments: [LayerPlacement.besideOwner(.below), .screen(.center)])
   func `a hidden owner is asked to close its layer, which is not drawn`(
     placement: LayerPlacement

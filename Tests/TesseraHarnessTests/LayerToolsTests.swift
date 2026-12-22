@@ -125,6 +125,40 @@ private struct Trigger<Content: View>: DescribedView {
   }
 }
 
+/// The owner of a layer that stays open when it is asked to close it.
+private struct Stubborn: DescribedView {
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "trigger", label: "delete")
+  }
+
+  var body: some View {
+    Text("delete")
+      .layer(
+        isOpen: true,
+        policy: .exclusive,
+        placement: .screen(.center),
+        closeEvent: { _ in DescribedEvent(name: "close") },
+        content: { Text("sure?") })
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    .handled
+  }
+}
+
+/// A stack whose root, which holds an open layer, is under another screen.
+private final class CoveredApp: Application {
+  var body: some View {
+    NavigationStack(path: .constant([1])) {
+      Stubborn()
+    } destination: { _ in
+      Text("top")
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 /// One blank cell that asks for the terminal's cursor whenever it is drawn.
 private struct CaretMark: LeafView {
   func sizeThatFits(
@@ -386,6 +420,26 @@ struct LayerToolsTests {
         name: "editor", takesFocus: true, keys: [KeyPattern(.escape)], captures: true)
     } _: { host in
       expectNoDifference(host.violations(of: [.layerHasWayOut]), [])
+    }
+  }
+
+  @Test
+  func `a layer on a covered screen is listed as covered and needs no way out`()
+    async throws
+  {
+    var registry = ApplicationRegistry()
+    registry.register("app", viewports: [.desktop]) { CoveredApp() }
+    try await registry.withHeadlessHost("app", at: .custom(size)) { host in
+      let projection = host.projection
+      let layer = try #require(projection.layers.first)
+
+      expectNoDifference(layer.covered, true)
+      expectNoDifference(layer.keyHolder, nil)
+      expectNoDifference(host.violations(of: [.layerHasWayOut]), [])
+      #expect(
+        ScenarioPlayer.treeLines(projection).last
+          == "layer 1 exclusive covered owner=\(layer.owner) root=\(layer.root) "
+          + "frame=not drawn")
     }
   }
 

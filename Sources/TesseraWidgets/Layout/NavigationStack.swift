@@ -26,7 +26,8 @@ import TesseraTerminalCore
 /// with focus stays in sight, as beside the top one, focus stays where it is.
 ///
 /// A covered screen stays in the tree with its state, draws nothing, takes no room and
-/// gets no events. A screen that leaves the path is removed with its state. Screens are
+/// gets no events; a layer it leaves open, such as a dialog, waits with it and comes back
+/// at its own default focus. A screen that leaves the path is removed with its state. Screens are
 /// matched by their place in the path and their element, so an element that stands twice
 /// has two screens, and changing the last element makes a new screen and leaves those
 /// under it as they were.

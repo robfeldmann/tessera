@@ -53,14 +53,18 @@ package struct OpenLayer: Equatable, Sendable {
   /// whatever its policy.
   package var isInert: Bool
 
-  /// The view focus goes back to when it closes; `nil` when it takes no keys or no view
-  /// had focus when it opened.
+  /// Whether a covered screen holds its owner: it then takes no part in input, whatever
+  /// its policy, until the screen is shown.
+  package var isCovered: Bool
+
+  /// The view focus goes back to when it closes; `nil` when it takes no keys, no view had
+  /// focus when it opened, or that view's screen has since been popped.
   package var returnTo: NodeIdentity?
 
   /// The layer with these facts.
   package init(
     root: NodeIdentity, owner: NodeIdentity, policy: LayerPolicy, frame: Rect?,
-    holdsKeys: Bool, isInert: Bool, returnTo: NodeIdentity?
+    holdsKeys: Bool, isInert: Bool, isCovered: Bool, returnTo: NodeIdentity?
   ) {
     self.root = root
     self.owner = owner
@@ -68,6 +72,7 @@ package struct OpenLayer: Equatable, Sendable {
     self.frame = frame
     self.holdsKeys = holdsKeys
     self.isInert = isInert
+    self.isCovered = isCovered
     self.returnTo = returnTo
   }
 }
@@ -157,7 +162,7 @@ extension View {
   /// free row beside it, no view has the name it opens beside, or the layout hides this
   /// view. A layer the owner leaves open keeps the keys all the same, unless the layout hides
   /// this view, as on a screen under another: it then takes no input until this view is
-  /// shown.
+  /// shown, and starts at its default focus again.
   ///
   /// A `passive` layer on the bottom edge stays above the window's dock, and one that stays
   /// clear of the focused view goes to the second row and stays there.

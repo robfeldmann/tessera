@@ -190,6 +190,10 @@ package struct Projection: Encodable, Equatable, Sendable {
     /// absent for every other layer.
     var inert: Bool?  // swiftlint:disable:this discouraged_optional_boolean
 
+    /// `true` for a layer whose owner is on a screen under another, which takes no part in
+    /// input until the screen is shown; absent for every other layer.
+    var covered: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+
     /// Where the layer is drawn; absent when it is not drawn.
     var frame: Box?
 
@@ -204,18 +208,19 @@ package struct Projection: Encodable, Equatable, Sendable {
     /// Whether the layer takes focus and keys from everything below it, as a shared one
     /// that has the keys does not.
     var takesKeys: Bool {
-      policy == "exclusive" && inert != true
+      policy == "exclusive" && inert != true && covered != true
     }
 
     init(
       root: String, owner: String, policy: String, isInert: Bool = false,
-      frame: Box? = nil,
+      isCovered: Bool = false, frame: Box? = nil,
       keyHolder: String? = nil, returnTo: String? = nil
     ) {
       self.root = root
       self.owner = owner
       self.policy = policy
       inert = isInert ? true : nil
+      covered = isCovered ? true : nil
       self.frame = frame
       self.keyHolder = keyHolder
       self.returnTo = returnTo
@@ -233,7 +238,8 @@ package struct Projection: Encodable, Equatable, Sendable {
           }
         return Self(
           root: layer.root.description, owner: layer.owner.description, policy: policy,
-          isInert: layer.isInert, frame: layer.frame.map(Box.init),
+          isInert: layer.isInert, isCovered: layer.isCovered,
+          frame: layer.frame.map(Box.init),
           keyHolder: layer.holdsKeys ? graph.focusedIdentity?.description : nil,
           returnTo: layer.returnTo?.description)
       }

@@ -932,7 +932,8 @@ enum ScenarioPlayer {
 
   private static func layerLine(_ layer: Projection.Layer, number: Int) -> String {
     var line =
-      "layer \(number) \(layer.policy)\(layer.inert == true ? " inert" : "") "
+      "layer \(number) \(layer.policy)\(layer.inert == true ? " inert" : "")"
+      + "\(layer.covered == true ? " covered" : "") "
       + "owner=\(layer.owner) root=\(layer.root) "
       + "frame=\(layer.frame?.text ?? "not drawn")"
     if let keyHolder = layer.keyHolder {

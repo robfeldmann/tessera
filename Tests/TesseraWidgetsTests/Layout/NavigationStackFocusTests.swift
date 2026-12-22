@@ -105,7 +105,7 @@ private struct Opener: DescribedView {
         closeEvent: { reason in
           DescribedEvent(name: "close", value: .string("\(reason)"))
         },
-        content: { Field(name: "\(name) dialog", model: model) })
+        content: { Dialog(name: name, model: model) })
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
@@ -116,6 +116,75 @@ private struct Opener: DescribedView {
       model.openLayers.remove(name)
     }
     return .handled
+  }
+}
+
+/// The field in a screen's layer, which opens a menu of its own.
+private struct Dialog: View {
+  let name: String
+  let model: Model
+
+  var body: some View {
+    Field(name: "\(name) dialog", model: model)
+      .layer(
+        isOpen: model.openLayers.contains("\(name) menu"),
+        policy: .exclusive,
+        placement: .screen(.center),
+        closeEvent: { _ in DescribedEvent(name: "close") },
+        content: { Field(name: "\(name) menu", model: model) })
+  }
+}
+
+/// A control that opens a list of choices and takes no focus, so that it holds the keys
+/// while the list is open.
+private struct Choices: DescribedView {
+  let model: Model
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "choices")
+  }
+
+  var body: some View {
+    TesseraCore.Text("choose")
+      .layer(
+        isOpen: model.openLayers.contains("choices"),
+        policy: .exclusive,
+        placement: .screen(.center),
+        closeEvent: { _ in DescribedEvent(name: "close") },
+        content: { TesseraCore.Text("one") })
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    model.openLayers = []
+    return .handled
+  }
+}
+
+/// A stack under a layer of two views, the second of which opens a layer of its own.
+private struct Framed: DescribedView {
+  let model: Model
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "framed")
+  }
+
+  var body: some View {
+    NavigationStack(path: Binding(get: { model.path }, set: { model.path = $0 })) {
+      Field(name: "general", model: model)
+    } destination: { _ in
+      Field(name: "address", model: model)
+    }
+    .layer(
+      isOpen: model.opensLayer,
+      policy: .exclusive,
+      placement: .screen(.center),
+      closeEvent: { _ in DescribedEvent(name: "close") },
+      content: {
+        VStack(spacing: 0) {
+          Field(name: "first", model: model)
+          Opener(name: "second", model: model)
+        }
+      })
   }
 }
 
@@ -723,5 +792,133 @@ struct `Navigation stack focus` {
     step(graph) { model.path = [] }
 
     #expect(focused(graph, model) == "network")
+  }
+
+  @Test
+  func `back to a screen never gives focus to a view of a layer it opened`() {
+    let model = Model()
+    model.besideWidth = 12
+    let graph = laidOut { Screens(model: model) }
+    send(tab, enter, tab, to: graph)
+    #expect(focused(graph, model) == "address")
+    step(graph) { model.openLayers = ["network"] }
+    step(graph) { model.openLayers = ["network", "network menu"] }
+    #expect(focused(graph, model) == "network menu")
+
+    step(graph) { model.besideWidth = nil }
+    send(escape, to: graph)
+
+    #expect(model.path.isEmpty)
+    #expect(focused(graph, model) == "network")
+  }
+
+  @Test
+  func `popping a screen under its open layer gives the screen below its opener`() {
+    let model = Model()
+    model.besideWidth = 12
+    let graph = laidOut { Screens(model: model) }
+    send(tab, enter, to: graph)
+    step(graph) { model.path = [.network, .dns] }
+    #expect(focused(graph, model) == "server")
+    step(graph) { model.openLayers = ["address"] }
+
+    step(graph) { model.path = [.network] }
+    #expect(graph.openLayers.map(\.returnTo) == [nil])
+    step(graph) { model.path = [] }
+
+    #expect(focused(graph, model) == "network")
+  }
+
+  @Test
+  func `popping twice under a layer above the stack gives the root its opener`() {
+    let model = Model()
+    model.besideWidth = 12
+    let graph = laidOut { Pages(model: model, hasMenu: false) }
+    send(tab, enter, to: graph)
+    step(graph) { model.path = [.network, .dns] }
+    #expect(focused(graph, model) == "server")
+    step(graph) { model.opensLayer = true }
+
+    step(graph) { model.path = [.network] }
+    step(graph) { model.path = [] }
+    step(graph) { model.opensLayer = false }
+
+    #expect(focused(graph, model) == "network")
+  }
+
+  @Test
+  func
+    `a layer that opens as its opener's screen pops leaves no way back to that screen`()
+  {
+    let model = Model()
+    let graph = laidOut { Pages(model: model, hasMenu: false) }
+    send(tab, enter, to: graph)
+    #expect(focused(graph, model) == "address")
+
+    step(graph) {
+      model.path = []
+      model.opensLayer = true
+    }
+
+    #expect(focused(graph, model) == "dialog")
+    #expect(graph.openLayers.map(\.returnTo) == [nil])
+
+    step(graph) { model.opensLayer = false }
+
+    #expect(focused(graph, model) == "network")
+  }
+
+  @Test
+  func `a layer opened above a stack keeps its way back while the stack changes below`() {
+    let model = Model()
+    let graph = laidOut { Framed(model: model) }
+    step(graph) { model.path = [.network] }
+    step(graph) { model.opensLayer = true }
+    send(tab, to: graph)
+    step(graph) { model.path = [] }
+    #expect(focused(graph, model) == "second")
+
+    step(graph) { model.openLayers = ["second"] }
+    step(graph) { model.openLayers = [] }
+
+    #expect(focused(graph, model) == "second")
+  }
+
+  @Test
+  func `back past a list of choices gives the screen the view it had focus on`() {
+    let model = Model()
+    let graph = laidOut {
+      NavigationStack(path: Binding(get: { model.path }, set: { model.path = $0 })) {
+        Field(name: "general", model: model)
+        Field(name: "network", model: model)
+        Choices(model: model)
+      } destination: { _ in
+        Field(name: "address", model: model)
+      }
+    }
+    send(tab, to: graph)
+    step(graph) { model.openLayers = ["choices"] }
+
+    step(graph) { model.path = [.network] }
+    step(graph) { model.path = [] }
+
+    #expect(focused(graph, model) == "network")
+  }
+
+  @Test
+  func `a pushed screen gives focus to the view it prefers`() {
+    let model = Model()
+    let graph = laidOut {
+      NavigationStack(path: Binding(get: { model.path }, set: { model.path = $0 })) {
+        Field(name: "general", model: model)
+      } destination: { _ in
+        Field(name: "address", model: model)
+        Field(name: "proxy", model: model).prefersDefaultFocus()
+      }
+    }
+
+    step(graph) { model.path = [.network] }
+
+    #expect(focused(graph, model) == "proxy")
   }
 }
