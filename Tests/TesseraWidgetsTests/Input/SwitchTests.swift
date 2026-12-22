@@ -210,6 +210,9 @@ private func fieldLineSample() -> some View {
   }
 }
 
+private let switchProbeMono = TerminalProfile(
+  colors: .none, theme: .probe, environment: ["NO_COLOR": "1"])
+
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
 struct `Switch kind` {
@@ -391,7 +394,7 @@ struct `Switch kind` {
       of: { ListViewApp { Switch(isOn: true).variant(.segment) } }, columns: 9, rows: 1)
     let eight = try await listScreen(
       of: {
-        ListViewApp { Switch("Ok", isOn: true).variant(.segment).hint("Not drawn") }
+        ListViewApp { Switch("Ok", isOn: true).variant(.segment) }
       }, columns: 8, rows: 2)
 
     #expect(nine.textRows == [" Off ▐On▌"])
@@ -419,12 +422,19 @@ struct `Switch kind` {
     #expect(screen.textRows.dropFirst().first == (columns < 5 ? "▐ ▌" : ""))
   }
 
-  @Test(arguments: [(1, listProbe, "✓"), (2, listProbe, "✓"), (2, listProbeASCII, "x")])
+  @Test(arguments: [
+    (true, 1, listProbe, "✓"),
+    (true, 2, listProbe, "✓"),
+    (true, 2, listProbeASCII, "x"),
+    (false, 1, switchProbeMono, "○"),
+    (false, 2, switchProbeMono, "○"),
+    (false, 2, listProbeASCII, "o"),
+  ])
   func `under three columns the box is its middle cell`(
-    columns: Int, profile: TerminalProfile, row: String
+    isOn: Bool, columns: Int, profile: TerminalProfile, row: String
   ) async throws {
     let screen = try await listScreen(
-      of: { ListViewApp { Switch("Wrap text", isOn: true) } }, columns: columns, rows: 1,
+      of: { ListViewApp { Switch("Wrap text", isOn: isOn) } }, columns: columns, rows: 1,
       profile: profile)
 
     #expect(screen.textRows == [row])
@@ -576,6 +586,132 @@ struct `Switch kind` {
 
     #expect(
       try switchNode(in: graph).measuredSize == TerminalSize(columns: 3, rows: 1))
+  }
+
+  @Test(arguments: [
+    (
+      String?.some("Mode"), Disabling?.some(.reason("Managed by IT")), 40,
+      ["Mode                           ▐Off▌ On", "Managed by IT"]
+    ),
+    ("Mode", .reason("Managed by IT"), 20, ["Mode       ▐Off▌ On", "Managed", "by IT"]),
+    (
+      "Mode", .reason("Managed by IT"), 8,
+      ["Mod  ▐ ▌", "e", "Man", "age", "d", "by", "IT"]
+    ),
+    (String?.none, .reason("Managed by IT"), 40, ["▐Off▌ On", "Managed by IT"]),
+    ("Telemetry", nil, 14, ["Telemetry", "     ▐Off▌ On", "Sends counts", "only"]),
+  ])
+  func `a segment draws its line under its label or under its sides`(
+    label: String?, disabled: Disabling?, columns: Int, lines: [String]
+  ) async throws {
+    let screen = try await listScreen(
+      of: {
+        ListViewApp {
+          var control = Switch(label, isOn: false).variant(.segment).hint(
+            "Sends counts only")
+          if case .reason(let reason)? = disabled {
+            control = control.disabled(reason: reason)
+          }
+          return control
+        }
+      }, columns: columns, rows: lines.count + 1)
+
+    #expect(screen.textRows == lines + [""])
+  }
+
+  @Test
+  func `a reason under a box with no label wraps, and takes the rows it wraps to`()
+    async throws
+  {
+    let screen = try await listScreen(
+      of: {
+        ListViewApp {
+          Col {
+            Switch(isOn: false).disabled(reason: "Managed by your team")
+            TesseraCore.Text("below")
+          }
+        }
+      }, columns: 10, rows: 4)
+
+    #expect(screen.textRows == ["▐ ▌", "Managed by", "your team", "below"])
+  }
+
+  @Test
+  func `an empty reason leaves the hint in its place`() async throws {
+    let screen = try await listScreen(
+      of: { ListViewApp { Switch(isOn: false).hint("Fold").disabled(reason: "") } },
+      columns: 10, rows: 2)
+
+    #expect(screen.textRows == ["▐ ▌", "Fold"])
+  }
+
+  @Test(arguments: [
+    // The line under a label, under a box, and under sides.
+    (String?.some("Wrap text"), SwitchVariant?.some(.default), 0, 1),
+    ("Wrap text", .compact, 4, 1),
+    ("Theme", .segment, 2, 1),
+    (nil, nil, 0, 1),
+    (nil, .segment, 2, 1),
+    // The cells beside a box, sides and a compact label that the line outgrows.
+    (nil, nil, 5, 0),
+    (nil, .segment, 12, 0),
+    ("Wrap", .compact, 12, 0),
+  ])
+  func `a press on the hint, or beside what it outgrows, asks nothing`(
+    label: String?, variant: SwitchVariant?, column: Int, row: Int
+  ) {
+    let app = SwitchApp(label, variant: variant, hint: "Fold long lines")
+    let graph = makeGraph(for: app)
+
+    click(column: column, row: row, app, graph)
+
+    #expect(app.asked.isEmpty)
+  }
+
+  @Test
+  func `a press on a switch released on its hint asks nothing`() {
+    let app = SwitchApp("Wrap text", variant: .default, hint: "Fold long lines")
+    let graph = makeGraph(for: app)
+
+    send(mouse(.press(.left), column: 3, row: 0), to: app, graph)
+    send(mouse(.release(.left), column: 3, row: 1), to: app, graph)
+
+    #expect(app.asked.isEmpty)
+  }
+
+  @Test
+  func `a press on a switch's hint leaves the focus where it was`() {
+    let graph = ViewGraph(
+      root: {
+        Col {
+          Switch("First", isOn: false)
+          Switch("Second", isOn: false).hint("Plain words")
+        }
+      }, size: TerminalSize(columns: 20, rows: 3))
+    graph.layoutIfNeeded()
+    let app = SwitchApp()
+    let focused = graph.focusedIdentity
+
+    send(mouse(.press(.left), column: 3, row: 2), to: app, graph)
+
+    #expect(focused != nil)
+    #expect(graph.focusedIdentity == focused)
+  }
+
+  @Test(arguments: [
+    // A box with no label, and a compact label, above the line.
+    (String?.none, SwitchVariant?.none, 1, 0),
+    ("Wrap", .compact, 7, 0),
+  ])
+  func `a switch with a hint still takes a press on its label and control`(
+    label: String?, variant: SwitchVariant?, column: Int, row: Int
+  ) {
+    let app = SwitchApp(label, variant: variant, hint: "Fold long lines")
+    let graph = makeGraph(for: app)
+
+    click(column: column, row: row, app, graph)
+
+    #expect(app.asked == [true])
   }
 
   // MARK: A side alone
@@ -768,8 +904,8 @@ struct `Switch kind` {
 
   // MARK: Pointer
 
-  @Test(arguments: [(0, 0), (20, 0), (39, 0), (5, 1), (30, 1)])
-  func `a click anywhere on a switch asks for the other state and focuses it`(
+  @Test(arguments: [(0, 0), (20, 0), (39, 0)])
+  func `a click on a switch's row asks for the other state and focuses it`(
     column: Int, row: Int
   ) throws {
     let app = SwitchApp(hint: "Fold lines")

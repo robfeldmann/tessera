@@ -34,15 +34,15 @@ A switch draws the state the program gives it (`on`) and asks for the other one.
 | `segment`    | `Telemetry      ▐Off▌ On`  | fills its row | two sides that need names                 |
 | in a `Field` | `true`, `false`            | the word      | a value column beside other values        |
 
-- **Box.** Three cells: a cap, a cell, a cap, made like a [button](button.md)'s. While on, the fill is `solid(accent)` and the cell holds the tick `✓`; while off, the fill is `faint(primary)`, a plain grey, and the cell is blank. The tick says the state, so it never rests on colour. Every charset draws three cells, so nothing shifts between them; the Nerd Font charset draws the same box.
+- **Box.** Three cells: a cap, a cell, a cap, made like a [button](button.md)'s. While on, the fill is `solid(accent)` and the cell holds the tick `✓`; while off, the fill is `faint(primary)`, a plain grey, the cell is blank, and nothing but the fill marks the box (owner to weigh). The tick says the state, so it never rests on colour. Every charset draws three cells, so nothing shifts between them; the Nerd Font charset draws the same box.
 - **Brackets.** Without colour, in ASCII, and where the fill paints nothing (the grey fills on a light terminal of 16 colours), the box stands between brackets instead of caps: `[✓]` or `[ ]`, the tick `x` in ASCII.
 - **Label.** `primary`. It wraps, and the box stays on its first row; in `compact`, wrapped rows start under the label's first column.
-- **Hint.** Under the label in `secondary`, wrapped the same way. `segment` draws none, since the names of its sides say what they do.
+- **Hint.** Under the label in `secondary`, wrapped the same way. On a `segment` whose sides stand under its label, it draws under the sides.
 - **Sides.** `segment` is the [segmented control](../tokens.md#text-roles): each side has one blank on each side of its word, and the chosen one is `solid(accent)` between caps, so the width never changes. A row that does not hold both sides draws the chosen one alone ([Degradation](#degradation)). `labels` names the sides, off first; `Off` and `On` stand in when it is absent. The other looks ignore it.
 - **In a field.** With no label of its own inside a [`Field`](field.md), and in a bool row of a [form](../widgets/form.md), a switch draws the word `true` in `success` or `false` in `secondary`: the label is drawn beside it, and the value column holds words. A `variant` set on the switch wins over the word. The switch's own hint or reason draws on the row under the word, so it stands between the word and the field's hint, error or warning.
-- **Without a label** the box or the sides stand alone, as wide as their content. While focused the box is filled in `focus`, on or off, and the tick tells the state; the word is in `focus`, bold, and a side standing alone underlines its name. A hint or a reason draws under the box or the word, from its first column, and wraps; the switch is then as wide as the longer of the two, within the width it is given. In a place one row high the box or the word stands alone. `segment` draws neither.
+- **Without a label** the box or the sides stand alone, as wide as their content. While focused the box is filled in `focus`, on or off, and the tick tells the state; the word is in `focus`, bold, and a side standing alone underlines its name. A hint or a reason draws under the box, the word or the sides, from their first column, and wraps; the switch is then as wide as the longer of the two, within the width it is given. In a place one row high the box or the word stands alone.
 - **Hover.** A switch has no hover look. (owner to weigh)
-- **Disabled.** Every cell is in `disabled`; the box keeps a fainter grey fill, `surface`, and its tick still says which state holds. A reason draws in italic in the hint's place, under the label, or under the box or the word of a switch with none, and wraps as a hint does. `segment` draws none.
+- **Disabled.** Every cell is in `disabled`; the box keeps a grey fill, `surface`, one grey for on and off (owner to weigh), and its tick still says which state holds. A reason draws in italic where the hint would, and wraps as a hint does.
 - **Invalid.** A switch has no invalid look: either state is a value. A message about it belongs to the [field](field.md) that holds it.
 
 ## State model
@@ -91,7 +91,7 @@ Callouts (80x22, 0-based):
 3. r0 c77-c79  Box, on -- the tick on `solid(accent)`, between caps
 4. r3 c77-c79  Box, off -- blank on `faint(primary)`
 5. r1 c0-c25  Hint -- `secondary`, under the label
-6. r5-r8 c0-c79  Disabled -- label and box in `disabled` on a fainter fill; the tick still says which state holds
+6. r5-r8 c0-c79  Disabled -- label and box in `disabled` on the `surface` fill; the tick still says which state holds
 7. r6 c0-c19  Reason -- `disabled` in italic, where a hint would stand
 8. r10 c0-c14  Compact -- the box, one blank, the label; as wide as its content
 9. r14-r15 c0-c17  Disabled compact -- the reason starts under the label
@@ -195,7 +195,7 @@ Callouts (40x22, 0-based):
 3. r0 c37-c39  Box, on -- the tick on `solid(accent)`, between caps
 4. r3 c37-c39  Box, off -- blank on `faint(primary)`
 5. r1 c0-c25  Hint -- `secondary`, under the label
-6. r5-r8 c0-c39  Disabled -- label and box in `disabled` on a fainter fill; the tick still says which state holds
+6. r5-r8 c0-c39  Disabled -- label and box in `disabled` on the `surface` fill; the tick still says which state holds
 7. r6 c0-c19  Reason -- `disabled` in italic, where a hint would stand
 8. r10 c0-c14  Compact -- the box, one blank, the label; as wide as its content
 9. r14-r15 c0-c17  Disabled compact -- the reason starts under the label
@@ -980,11 +980,12 @@ A disabled switch takes no focus, so no key reaches it. The left and right arrow
 | click | a side                             | enabled      | moves focus; sends `change` with that side, nothing when it is chosen | yes      |
 | click | the label of the `Field` around it | enabled      | the same as on the switch                                             | yes      |
 | click | Switch                             | disabled     | none; the click falls through to the views behind                     | no       |
+| click | its hint or reason                 | enabled      | none, and no focus; the click falls through to the views behind       | no       |
 | drag  | Switch                             | pressed      | off the switch and let go there: sends nothing                        | yes      |
 
 - A click is a press and its release on the same switch, as on a [button](../guide.md#letting-go-on-a-button), so a drag off it takes the press back.
 - **A side alone.** Where the row draws one side, a click on it is a click on the switch: it asks for the other side.
-- **Touch.** The box is three cells wide and never the target: every cell of the switch answers, the blank cells between label and box and the hint's row included. A `compact` switch is as wide as its label, so give it a label where a finger is to reach it. On `segment` a press on the label or the blank cells flips it, so a side a few cells wide need not be hit.
+- **Touch.** The box is three cells wide and never the target: on a switch with a label, the whole of the label's rows across to the control answers, the blank cells between them included. A hint or a reason does nothing, and neither do the blank cells a line wider than the box or the label adds beside it. A `compact` switch is as wide as its label, so give it a label where a finger is to reach it. On `segment` a press on the label or the blank cells beside it flips it, so a side a few cells wide need not be hit.
 - Two switches one row apart leave a blank row between them that answers to neither.
 
 ## Events
@@ -1008,7 +1009,7 @@ The program sets `on` in answer, or leaves it to refuse. Nothing is sent when th
 | nil x nil, no label, `Fold long lines` | 15x2   | box or word, its line under it                                              |
 | nil x 1, no label, `Fold long lines`   | 3x1    | one row: the box or the word alone                                          |
 | 40 x nil, `segment`, two long names    | 40x1   | the row does not hold both: the chosen side alone, cut where too wide       |
-| 1 x 1, no label                        | 1x1    | under three columns, the box's middle cell alone: the tick or a blank       |
+| 1 x 1, no label                        | 1x1    | under three columns, the box's middle cell: the tick or blank; `○` unfilled |
 
 ## Colour
 

@@ -10,9 +10,9 @@ struct ControlNote: Equatable {
   private let isReason: Bool
 
   /// The line of a control with `hint` and `disabled`; `nil` when it has neither a hint nor
-  /// a reason.
+  /// a reason. An empty reason counts as none.
   init?(hint: String?, disabled: Disabling?) {
-    if case .reason(let reason)? = disabled {
+    if case .reason(let reason)? = disabled, !reason.isEmpty {
       text = reason
       isReason = true
     } else if let hint {

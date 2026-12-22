@@ -16,9 +16,10 @@ import TesseraTerminalCore
 /// the box, a blank cell and the label, as wide as its content. While the switch is
 /// disabled with a reason, the reason draws in italic in the hint's place. The `segment`
 /// look draws both sides, ``labels(off:on:)`` or `Off` and `On`, the chosen one solid
-/// between caps; the sides take the row under a label they do not fit beside. A width that
-/// does not hold both sides draws the chosen one alone, its name cut where it is too wide,
-/// and a width below nine cells draws the box. The look draws no hint and no reason.
+/// between caps; the sides take the row under a label they do not fit beside, and the hint
+/// or the reason then draws under them. A width that does not hold both sides draws the
+/// chosen one alone, its name cut where it is too wide, and a width below nine cells draws
+/// the box.
 /// Without a label the box or the sides stand alone. Inside a field, a switch with no label
 /// and no variant of its own draws the word `true` or `false`. A box or a word with no
 /// label draws the hint or the reason under it, from its first column, where a second row is
@@ -26,8 +27,9 @@ import TesseraTerminalCore
 ///
 /// A switch takes focus, which its label shows, or its box or word when it has no label.
 /// Space and Enter ask for the other state, and in the `segment` look Left and Right ask
-/// for the side they point to. A click, a press and its release on the switch, asks for the
-/// other state, or, on a side, for that side. Asking goes to the action of
+/// for the side they point to. A click, a press and its release on the label or the box,
+/// word or sides, asks for the other state, or, on a side, for that side; the hint or the
+/// reason is plain text, which no click acts on. Asking goes to the action of
 /// ``onChange(_:)``, and asking for the state the switch already draws asks nothing: the
 /// switch draws what the program sets, so the program answers by setting `isOn`. A
 /// disabled switch takes no focus, key or press.
@@ -133,7 +135,8 @@ import TesseraTerminalCore
     setting(\.disabled, disabled ? .yes : nil)
   }
 
-  /// This switch dimmed and inert, with `reason` in italic under its label.
+  /// This switch dimmed and inert, with `reason` in italic under its label, or under the
+  /// box, the word or the sides of a switch with none.
   public func disabled(reason: String) -> Self {
     setting(\.disabled, .reason(reason))
   }
@@ -161,12 +164,17 @@ extension Switch {
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
     switch pointer.kind {
     case .press(.left):
-      return Self.press
+      return plan(under: pointer).isPlain(pointer.position, in: pointer.size)
+        ? nil : Self.press
     case .release(.left), .release(nil):
       guard pointer.pressEvent == Self.press, pointer.isOnPressedView else {
         return nil
       }
-      return sideChange(under: pointer) ?? Self.change(!isOn)
+      let plan = plan(under: pointer)
+      guard !plan.isPlain(pointer.position, in: pointer.size) else {
+        return nil
+      }
+      return sideChange(under: pointer, in: plan) ?? Self.change(!isOn)
     default:
       return nil
     }
@@ -188,10 +196,14 @@ extension Switch {
     return .handled
   }
 
+  private func plan(under pointer: PointerEvent) -> SwitchPlan {
+    SwitchPlan(face, width: pointer.size.columns, environment: pointer.environment)
+  }
+
   /// The change that asks for the side of a segment under the pointer; `nil` off the sides.
-  private func sideChange(under pointer: PointerEvent) -> DescribedEvent? {
-    let plan = SwitchPlan(
-      face, width: pointer.size.columns, environment: pointer.environment)
+  private func sideChange(under pointer: PointerEvent, in plan: SwitchPlan)
+    -> DescribedEvent?
+  {
     guard case .sides(let off, let on) = plan.control,
       pointer.position.row == plan.controlRow
     else {
@@ -269,6 +281,8 @@ private struct SwitchPlan {
   /// none.
   private(set) var noteRow = 0
   private(set) var noteRows = 0
+  /// The columns a press acts on, in the rows above the line.
+  private(set) var pressColumns = Int.max
   private(set) var size = TerminalSize(columns: 0, rows: 1)
 
   /// The plan of `face` in `width` cells, or in its natural width when `width` is `nil`.
@@ -278,12 +292,11 @@ private struct SwitchPlan {
   ) {
     control = Self.control(for: face, width: width, environment: environment)
     let controlWidth = control.columns
-    // A segment draws no line, with its sides or with the box that stands in for them.
-    let line =
-      face.variant == .segment
-      ? nil : ControlNote(hint: face.hint, disabled: face.disabled)
+    let line = ControlNote(hint: face.hint, disabled: face.disabled)
     guard let label = face.label else {
-      // The box or the word, and the line under it from its first column.
+      // The box, the word or the sides, and the line under them from their first column.
+      // Only the control's own cells act on a press.
+      pressColumns = controlWidth
       let under = (height ?? 2) > 1 ? line : nil
       var natural = controlWidth
       if let under {
@@ -302,6 +315,7 @@ private struct SwitchPlan {
       return
     }
     let naturalLabel = Self.size(of: label, width: nil, environment: environment)
+    note = line
     switch control {
     case .chosenSide, .sides:
       placeSides(
@@ -311,7 +325,6 @@ private struct SwitchPlan {
     case .box, .word:
       break
     }
-    note = line
     var naturalText = naturalLabel.columns
     if let note {
       naturalText = max(
@@ -336,6 +349,10 @@ private struct SwitchPlan {
       controlColumn = 0
       size = TerminalSize(columns: columns, rows: 1)
       return
+    }
+    if face.variant == .compact {
+      // A longer line widens the switch past its label, and those cells are plain.
+      pressColumns = textColumn + min(naturalLabel.columns, textWidth)
     }
     labelRows = Self.rows(of: label, width: textWidth, environment: environment)
     noteRow = labelRows
@@ -386,6 +403,18 @@ private struct SwitchPlan {
     return size(of: text, width: width, environment: environment).rows
   }
 
+  /// Whether `position`, in a switch of `frame`, is on the line or on the blank cells
+  /// beside a control or a label that the line outgrows: cells no press acts on. A position
+  /// outside the frame is that of a press handed to the switch.
+  func isPlain(_ position: TerminalPosition, in frame: TerminalSize) -> Bool {
+    guard noteRows > 0, (0..<frame.columns).contains(position.column),
+      (0..<frame.rows).contains(position.row)
+    else {
+      return false
+    }
+    return position.row >= noteRow || position.column >= pressColumns
+  }
+
   /// `rows` rows of the text column from `row` down.
   func textRect(row: Int, rows: Int) -> Rect {
     Rect(
@@ -394,19 +423,30 @@ private struct SwitchPlan {
   }
 
   /// The label beside the sides where the row holds both and two blank cells, and else the
-  /// sides at the right edge of the row under the label.
+  /// sides at the right edge of the row under the label. The line draws under a label
+  /// beside the sides, and under the sides that stand below their label.
   private mutating func placeSides(
     beside label: String, naturalColumns: Int, width: Int?,
     environment: EnvironmentValues
   ) {
     let sidesWidth = control.columns
-    let columns = width ?? naturalColumns + Self.gap + sidesWidth
+    var naturalText = naturalColumns
+    if let note {
+      naturalText = max(
+        naturalText,
+        Self.size(of: note.text, width: nil, environment: environment).columns)
+    }
+    let columns = width ?? naturalText + Self.gap + sidesWidth
     let isStacked = naturalColumns + Self.gap + sidesWidth > columns
     textWidth = isStacked ? columns : columns - Self.gap - sidesWidth
     labelRows = Self.rows(of: label, width: textWidth, environment: environment)
     controlColumn = max(columns - sidesWidth, 0)
     controlRow = isStacked ? labelRows : 0
-    size = TerminalSize(columns: columns, rows: max(controlRow + 1, labelRows))
+    noteRow = isStacked ? controlRow + 1 : labelRows
+    if let note, textWidth > 0 {
+      noteRows = Self.rows(of: note.text, width: textWidth, environment: environment)
+    }
+    size = TerminalSize(columns: columns, rows: max(controlRow + 1, noteRow + noteRows))
   }
 }
 
@@ -514,7 +554,7 @@ private struct SwitchLeaf: Equatable, LeafView {
 
   /// The box: the tick's cell on its fill between caps, or, without colour, in ASCII, and
   /// where the fill paints nothing, between brackets. A row under three cells from
-  /// `position` draws the middle cell alone.
+  /// `position` draws the middle cell alone, a hollow dot for an off box with no fill.
   private func drawBox(
     carriesFocus: Bool, at position: TerminalPosition, in region: inout RenderRegion,
     environment: EnvironmentValues
@@ -548,8 +588,10 @@ private struct SwitchLeaf: Equatable, LeafView {
         mark = roles[.focus]
         mark.underlineStyle = .single
       }
+      // One or two cells hold no brackets, so an off box takes a mark of its own.
+      let narrow = face.isOn ? tick : GlyphMark.dotHollow.glyph(in: charset).text
       write(
-        isWhole ? "[\(tick)]" : tick, style: mark, in: row, region: &region,
+        isWhole ? "[\(tick)]" : narrow, style: mark, in: row, region: &region,
         environment: environment)
       return
     }
