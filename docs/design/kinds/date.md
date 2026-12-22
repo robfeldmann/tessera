@@ -71,7 +71,7 @@ The calendar opens in a layer above the page, as an [`Overlay`](overlay.md) does
 
 A range that holds only its first day opens with that day picked, so one more pick completes it.
 
-**The month it opens on** is `month`, else the value's, else the `cursor`'s, else today's, else that of `min`, else of `max`. With none of them there is nothing to show, so the field does not open: it sends no `toggle`, takes no Enter, Space, `↓` or press, and holds an `open` from the program until there is a month. What today is belongs to the program, so a field that can be empty and has no `month`, `min` or `max` needs `today`. (owner to weigh) The alternative opens on the machine's date.
+**The month it opens on** is `month`, else the value's, else the `cursor`'s, else today's, else that of `min`, else of `max`. With none of them there is nothing to show, so the field does not open: it sends no `toggle`, takes no Enter, Space or `↓` (a press focuses it and opens nothing), and holds an `open` from the program until there is a month. What today is belongs to the program, so a field that can be empty and has no `month`, `min` or `max` needs `today`. (owner to weigh) The alternative opens on the machine's date.
 
 ## States
 
@@ -1442,16 +1442,17 @@ t  underline -- today
 
 ## Mouse table
 
-| Event                | Region                             | Precondition                     | Effect                                               | Consumed |
-| -------------------- | ---------------------------------- | -------------------------------- | ---------------------------------------------------- | -------- |
-| click                | field, its whole width             | enabled, with a month to open on | moves focus and shows the calendar; sends `toggle`   | yes      |
-| click                | the label of the `Field` around it | enabled                          | the same as on the field                             | yes      |
-| click                | field                              | disabled or read-only            | none; the press falls through to the views behind    | no       |
-| press, drag, release | a day                              | calendar up                      | the cursor follows; the release picks, as Enter does | yes      |
-| press                | a step, four cells                 | calendar up                      | turns the page, the cursor with it; sends `action`   | yes      |
-| press                | elsewhere in the layer             | calendar up                      | none; it stays up                                    | yes      |
-| press                | outside, the field included        | calendar up                      | closes it; sends `toggle`; the press goes no further | yes      |
-| wheel                | anywhere                           | calendar up                      | none                                                 | yes      |
+| Event                | Region                             | Precondition                      | Effect                                               | Consumed |
+| -------------------- | ---------------------------------- | --------------------------------- | ---------------------------------------------------- | -------- |
+| click                | field, its whole width             | enabled, with a month to open on  | moves focus and shows the calendar; sends `toggle`   | yes      |
+| click                | field                              | enabled, with no month to open on | moves focus; opens nothing and sends no `toggle`     | yes      |
+| click                | the label of the `Field` around it | enabled                           | the same as on the field                             | yes      |
+| click                | field                              | disabled or read-only             | none; the press falls through to the views behind    | no       |
+| press, drag, release | a day                              | calendar up                       | the cursor follows; the release picks, as Enter does | yes      |
+| press                | a step, four cells                 | calendar up                       | turns the page, the cursor with it; sends `action`   | yes      |
+| press                | elsewhere in the layer             | calendar up                       | none; it stays up                                    | yes      |
+| press                | outside, the field included        | calendar up                       | closes it; sends `toggle`; the press goes no further | yes      |
+| wheel                | anywhere                           | calendar up                       | none                                                 | yes      |
 
 **Touch.** The field is a target 24 cells wide and one row tall. In the calendar a finger lands, slides to the right day and lifts; lifting off the weeks picks nothing. At 34 columns the layer leaves four columns of the page beside it and rows of it above the layer, so there is always somewhere to tap to close it.
 

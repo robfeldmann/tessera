@@ -514,7 +514,9 @@ struct `Date kind` {
     DateField(value: nil) { $0.range() },
     DateField(value: .range("2026-13-01", nil)) { $0.range().month("October") },
   ])
-  func `a field with no month to show takes no key and no press`(field: DateField)
+  func `a field with no month to show takes no key and a press opens nothing`(
+    field: DateField
+  )
     async throws
   {
     let app = DateApp([field])
@@ -526,6 +528,31 @@ struct `Date kind` {
     #expect(!shown.showsCalendar)
     #expect(app.unhandled == [.enter, .character(" "), .down])
     #expect(app.log.isEmpty)
+  }
+
+  @Test
+  func `a press focuses a field that cannot open`() async throws {
+    let app = DateApp([DateField(value: .day("2026-10-30")), DateField(value: nil)])
+
+    let shown = try await rows(of: app, after: click(column: 3, row: 2) + [enter])
+
+    #expect(shown[2].hasPrefix("┃"))
+    #expect(!shown.showsCalendar)
+    #expect(app.log.isEmpty)
+    #expect(app.unhandled == [.enter])
+  }
+
+  @Test
+  func `the value's month shows before the cursor's, on the cursor's day`() async throws {
+    let app = DateApp([
+      DateField(value: .day("2026-10-30")) { $0.cursor("2026-11-05") }
+    ])
+
+    let shown = try await rows(of: app, after: [enter])
+    _ = try await rows(of: app, after: [enter, enter])
+
+    #expect(shown.contains { $0.contains("October 2026") })
+    #expect(app.log.contains("change 2026-10-05"))
   }
 
   @Test(arguments: [
@@ -730,6 +757,27 @@ struct `Date kind` {
   }
 
   @Test
+  func `an answer that arrives while the calendar is closed is taken`() async throws {
+    let app = DateApp(answers: false)
+    let left = listKey(.left)
+
+    // Two picks, the 29th and then the 28th, and the program answers with the later one
+    // while the calendar is closed. The 29th, set afterwards, is then its own.
+    _ = try await screens(
+      of: app,
+      after: [
+        [enter, left, enter], [enter, left, left, enter], [listKey("x")], [enter],
+        [listKey("x")], [enter],
+      ]
+    ) { step in
+      if step == 2 { app.fields[0].value = .day("2026-10-28") }
+      if step == 4 { app.fields[0].value = .day("2026-10-29") }
+    }
+
+    #expect(app.log.suffix(2) == ["change 2026-10-29", "toggle true"])
+  }
+
+  @Test
   func `the field is as wide with a first day picked as without`() async throws {
     let app = DateApp([
       DateField(value: .range("2026-12-28", "2027-01-03")) {
@@ -787,6 +835,22 @@ struct `Date kind` {
   }
 
   @Test
+  func `another button's press opens nothing when the release names no button`()
+    async throws
+  {
+    let app = DateApp()
+
+    let shown = try await rows(
+      of: app,
+      after: [
+        listClick(.right, column: 3, row: 0), mouse(.release(nil), column: 3, row: 0),
+      ])
+
+    #expect(!shown.showsCalendar)
+    #expect(app.log.isEmpty)
+  }
+
+  @Test
   func `the weeks start on the day the program names`() async throws {
     let app = DateApp([
       DateField(value: .day("2026-10-30")) { $0.weekStart(.sun) }
@@ -805,10 +869,12 @@ struct `Date kind` {
       parts.append([
         shown.contains { $0.contains("Due on Friday") },
         shown.contains { $0.contains("╭") },
+        shown.contains { $0.contains("╰") },
       ])
     }
 
-    #expect(parts == [[true, true], [false, true], [false, false]])
+    #expect(
+      parts == [[true, true, true], [false, true, true], [false, false, false]])
   }
 
   @Test
@@ -851,6 +917,27 @@ struct `Date kind` {
       ])
 
     #expect(after[0].contains { $0.contains("26") && $0.contains("27") })
+  }
+
+  @Test
+  func `a drag held on the first week in sight brings up the one before`() async throws {
+    let open: [InputEvent] = [.resize(TerminalSize(columns: 40, rows: 4)), enter]
+    let before = try await screens(of: DateApp(), after: [open])
+    let start = try cell(of: "27", in: before[0])
+    let first = try cell(of: "21", in: before[0])
+    #expect(!before[0].contains { $0.contains("12  13") })
+
+    let after = try await screens(
+      of: DateApp(),
+      after: [
+        open
+          + [
+            listClick(column: start.column, row: start.row),
+            mouse(.drag(.left), column: first.column, row: first.row),
+          ]
+      ])
+
+    #expect(after[0].contains { $0.contains("12  13") })
   }
 
   @Test

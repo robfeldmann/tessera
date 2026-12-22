@@ -124,9 +124,9 @@ import TesseraTerminalInput
   ///
   /// The calendar opens on ``month``, else on the month of the value, of the cursor, of
   /// today, of ``earliest`` or of ``latest``, in that order. A field with none of them has
-  /// no month to show: it does not open, and takes no Enter, Space, down arrow or press. A
-  /// field that can be empty, with no month or limit of its own, needs today, which the
-  /// program owns.
+  /// no month to show: it does not open, and takes no Enter, Space or down arrow; a press
+  /// only focuses it. A field that can be empty, with no month or limit of its own, needs
+  /// today, which the program owns.
   public func today(_ day: String) -> Self {
     setting(\.today, day)
   }
@@ -311,9 +311,10 @@ extension DateView {
   }
 
   /// A click opens the calendar. While it is up the field takes no press, so a press on the
-  /// field closes it as one anywhere outside does.
+  /// field closes it as one anywhere outside does. With no month to open on, a press only
+  /// focuses the field.
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
-    guard !viewState.isOpen, canOpen else {
+    guard !viewState.isOpen else {
       return nil
     }
     switch pointer.kind {

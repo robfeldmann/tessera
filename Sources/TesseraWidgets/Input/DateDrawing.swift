@@ -139,7 +139,6 @@ struct DatePopoverFit: Equatable {
   static let monthColumns = CalendarLayout.weekColumns
 
   let hasRing: Bool
-  let hasNote: Bool
 
   /// The weeks in sight.
   let weeks: Int
@@ -163,19 +162,17 @@ struct DatePopoverFit: Equatable {
     let month = 2 + (allWeeks - 1) * stride + 1
     let whole = month + 2 + noteRows
     guard let room, room < whole else {
-      (hasRing, hasNote, weeks, rows) = (true, true, allWeeks, whole)
+      (hasRing, weeks, rows) = (true, allWeeks, whole)
       return
     }
     if room >= month + 2 {
-      (hasRing, hasNote, weeks, rows) = (true, false, allWeeks, month + 2)
+      (hasRing, weeks, rows) = (true, allWeeks, month + 2)
     } else if room >= month {
-      (hasRing, hasNote, weeks, rows) = (false, false, allWeeks, month)
+      (hasRing, weeks, rows) = (false, allWeeks, month)
     } else {
       // Every week that starts in the rows under the names.
       let fitting = max((room - 2 + stride - 1) / stride, 1)
-      (hasRing, hasNote, weeks, rows) = (
-        false, false, fitting, 2 + (fitting - 1) * stride + 1
-      )
+      (hasRing, weeks, rows) = (false, fitting, 2 + (fitting - 1) * stride + 1)
     }
   }
 
@@ -290,9 +287,6 @@ struct DatePopover: DescribedView, StatefulView, SizeAwareView {
     var shown = calendar
     shown.window = CalendarWindow(
       weeks: shownWeeks(in: fit, after: viewState), tallWeeks: tallWeeks)
-    if !fit.hasNote {
-      shown.note = nil
-    }
     return shown
   }
 
@@ -372,9 +366,6 @@ struct DatePopoverLeaf: Equatable, LeafView {
     }
     var month = calendar
     month.weeks = fit.shownWeeks(after: firstWeek, cursor: cursorWeek, of: weekCount)
-    if !fit.hasNote {
-      month.note = nil
-    }
     region.with(
       Rect(
         column: fit.inset, row: fit.inset,
