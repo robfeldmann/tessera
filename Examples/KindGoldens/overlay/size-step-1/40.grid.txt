@@ -1,8 +1,24 @@
 ── chars ──
 The overlay size changes in turn.
-┌╌ overlay · Medium ╌┐
-╎480 px wide         ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+
+
+
+
+╭─ Medium ─────────────────────────────╮
+│ 480 px wide                          │
+╰──────────────────────────────────────╯
 ── style ──
+
+
+
+
+
+
+AA.BBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim
+B  bold

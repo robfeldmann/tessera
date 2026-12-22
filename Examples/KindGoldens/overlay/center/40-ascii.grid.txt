@@ -1,0 +1,26 @@
+── chars ──
+Notes: 3 selected
+
+
+
+
++- Remove 3 notes? ------------- [!!] -+
+| This can't be undone.                |
++--------------------------------------+
+|         Cancel  esc  [Delete  enter] |
++--------------------------------------+
+── style ──
+AAAAAAAAAAAAAAAAA
+
+
+
+
+AA.BBBBBBBBBBBBBBB.AAAAAAAAAAAAA.BBBB.AA
+A.AAAAAAAAAAAAAAAAAAAAA................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A...............AAAAA.........AAAAAAA..A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold

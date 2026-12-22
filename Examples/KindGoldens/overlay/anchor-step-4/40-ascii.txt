@@ -1,0 +1,15 @@
+Anchors place the card in turn.
+Target
+
+
+
+
+
+
+
++--------------------------------------+
+|> /review  check the working tree     |
+|  /revert  discard the last change    |
+|  /rename  retitle the session        |
++--------------------------------------+
+|/re                                   |

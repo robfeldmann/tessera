@@ -1,0 +1,37 @@
+── chars ──
+Anchors place the card in turn.
+╭─ Top ────────────────────────────────╮
+│ 24 px from the top                   │
+╰──────────────────────────────────────╯
+
+
+
+
+
+
+
+
+
+
+ /re
+── style ──
+
+AA.BBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+
+
+
+
+
+
+
+
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+── legend ──
+.  default
+A  fg=#707070
+B  bold
+C  bg=#2d2d2d

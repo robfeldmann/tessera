@@ -1,0 +1,24 @@
+── chars ──
+The overlay size changes in turn.
+
+
+
+
+
+                                        ╭─ Small ──────────────────────────────╮
+                                        │ 320 px wide                          │
+                                        ╰──────────────────────────────────────╯
+── style ──
+
+
+
+
+
+
+........................................AA.BBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+........................................A......................................A
+........................................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  bold

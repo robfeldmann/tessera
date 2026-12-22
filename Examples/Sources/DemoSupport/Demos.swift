@@ -43,6 +43,9 @@ public enum Demos {
     registry.register("kinds/tabs/driven", viewports: [.mobile]) {
       ListsPage.DrivenTabs()
     }
+    registry.register("kinds/overlay/driven", viewports: [.mobile]) {
+      ChromePage.DrivenOverlay()
+    }
     registry.register("kinds/pager/driven", viewports: [.mobile]) {
       ListsPage.DrivenPager()
     }

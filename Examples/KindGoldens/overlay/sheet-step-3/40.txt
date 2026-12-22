@@ -1,7 +1,15 @@
-Deployments: api-gateway, billing,
-search
-┌╌ overlay · Inset sheet ╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎floats 8 px off the edges             ╎
-╎foot:                                 ╎
-╎                               ▐Apply▌╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ Inset sheet ────────────────────────╮
+│ floats 8 px off the edges            │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+├──────────────────────────────────────┤
+│                              ▐Apply▌ │
+╰──────────────────────────────────────╯

@@ -1,12 +1,12 @@
 ---
 kind: view
-status: wireframed
+status: implemented
 wire: overlay
 swift: Overlay
 page: Chrome
 group: chrome
 milestone: 3
-cells: fallback
+cells: drawn
 described: true
 props:
 - anchor
@@ -146,7 +146,7 @@ DDDDDDDD..DDDDDDDD
 ........DDDD...DDDDDDDD
 
 ......DDDDDD...DDDDDDDDD......................................................D
-....................LL.k.bbbbbb.b.bbbbbb..dd.dddddddd.L.d.LL
+....................LL.k.bbbbbb.b.bbbbbb..dd.dddddddd.L.k.LL
 .......DDDDD...DDDDDL.dddd.ddddd.dd.ddddddd................L
 ....................LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 .....DDDDDDD...DD.D.L.....................ddd..jJJJJJJJJJj.L
@@ -208,7 +208,7 @@ DDDDDDDD..DDDDDDDD
 ........DDDD...DDDDDDDD
 
 ......DDDDDD...DDDDDDDDD..............D
-LL.k.bbbbbb.b.bbbbbb..dd.dddddddd.L.d.LL
+LL.k.bbbbbb.b.bbbbbb..dd.dddddddd.L.k.LL
 L.dddd.ddddd.dd.ddddddd................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 L.....................ddd..jJJJJJJJJJj.L
@@ -382,6 +382,8 @@ On the top and bottom anchors the card keeps one row clear of that edge or of th
 
 #### top
 
+In these four the card takes focus as it opens ([rule 1](#the-layer-rule)), so the editor shows no cursor.
+
 ```wireframe 80x15 id=anchor-top-80
 Settings  acme-api
                     ╭─ Top ────────────────────────────────╮
@@ -397,7 +399,7 @@ Settings  acme-api
 
    Log level   info                                                           ▾
 ────────────────────────────────────────────────────────────────────────────────
-> /re▏
+> /re
 ```
 
 ```wireframe 40x15 id=anchor-top-40
@@ -415,7 +417,7 @@ Settings  acme-api
 
    Log level   info                   ▾
 ────────────────────────────────────────
-> /re▏
+> /re
 ```
 
 #### bottom
@@ -435,7 +437,7 @@ Settings  acme-api
           ╰──────────────────────────────────────────────────────────╯
    Log level   info                                                           ▾
 ────────────────────────────────────────────────────────────────────────────────
-> /re▏
+> /re
 ```
 
 ```wireframe 40x15 id=anchor-bottom-40
@@ -453,7 +455,7 @@ Settings  acme-api
 ╰──────────────────────────────────────╯
    Log level   info                   ▾
 ────────────────────────────────────────
-> /re▏
+> /re
 ```
 
 #### above a node
@@ -475,7 +477,7 @@ Settings  acme-api
 
    Log level   info                                                           ▾
 ────────────────────────────────────────────────────────────────────────────────
-> /re▏
+> /re
 ```
 
 ```wireframe 40x15 id=anchor-above-40
@@ -493,7 +495,7 @@ Settings  acme-api
 
    Log level   info                   ▾
 ────────────────────────────────────────
-> /re▏
+> /re
 ```
 
 #### below a node
@@ -513,7 +515,7 @@ Settings  acme-api
               ╰──────────────────────────────────────╯
    Log level   info                                                           ▾
 ────────────────────────────────────────────────────────────────────────────────
-> /re▏
+> /re
 ```
 
 ```wireframe 40x15 id=anchor-below-40
@@ -531,12 +533,12 @@ Settings  acme-api
 ╰──────────────────────────────────────╯
    Log level   info                   ▾
 ────────────────────────────────────────
-> /re▏
+> /re
 ```
 
 #### at a caret
 
-The editor is on the last row, so the card opens above it. Its rows are a [List](list.md); their text starts under the typed text where there is room. The caret stays in the editor.
+The editor is on the last row, so the card opens above it. Its rows are a [List](list.md); their text starts under the typed text where there is room. The caret stays in the editor, so the list does not hold focus and its current row is on `selection.inactive`, as [List](list.md) draws it unfocused.
 
 ```wireframe 80x15 id=anchor-caret-80
 Settings  acme-api
@@ -548,11 +550,11 @@ Settings  acme-api
        Owner   platform
 
      Timeout   30 s
-╭──────────────────────────────────────╮
-│▌ /review  check the working tree     │                                      ▾
-│  /revert  discard the last change    │
-│  /rename  retitle the session        │                                      ▾
-╰──────────────────────────────────────╯────────────────────────────────────────
+     ╭──────────────────────────────────────╮
+     │▌ /review  check the working tree     │                                 ▾
+     │  /revert  discard the last change    │
+   Lo│  /rename  retitle the session        │                                 ▾
+─────╰──────────────────────────────────────╯───────────────────────────────────
 > /re▏
 ```
 
@@ -567,11 +569,11 @@ Settings  acme-api
        Owner   platform
 
      Timeout   30 s
-╭──────────────────────────────────────╮
-│▌ /review  check the working tree     │                                      ▾
-│  /revert  discard the last change    │
-│  /rename  retitle the session        │                                      ▾
-╰──────────────────────────────────────╯────────────────────────────────────────
+     ╭──────────────────────────────────────╮
+     │▌ /review  check the working tree     │                                 ▾
+     │  /revert  discard the last change    │
+   Lo│  /rename  retitle the session        │                                 ▾
+─────╰──────────────────────────────────────╯───────────────────────────────────
 > /re▏
 ── style ──
 bbbbbbbb..dddddddd
@@ -583,10 +585,10 @@ bbbbbbbb..dddddddd
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
-LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-LBSSSSSSSSSSTTTTTTTTTTTTTTTTTTTTTTSSSSSLuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
-L...........ddddddd.ddd.dddd.dddddd....L
-L...........ddddddd.ddd.ddddddd........Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
+.....LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+.....LdiiiiiiiiiiIIIIIIIIIIIIIIIIIIIIIIiiiiiLuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
+.....L...........ddddddd.ddd.dddd.dddddd....L
+.....L...........ddddddd.ddd.ddddddd........Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 k....C
 ── legend ──
@@ -595,9 +597,8 @@ L  fg=border -- rings and rules
 k  fg=accent -- icons, checks and scroll thumbs
 d  fg=secondary -- keys, details, headers and captions
 b  fg=primary bold -- a title
-B  fg=accent bg=selection.fill -- the selection bar, and an icon or mark on the current row
-S  bg=selection.fill -- the current row: the fill runs to the ring
-T  fg=secondary bg=selection.fill -- keys and details on the current row
+i  bg=selection.inactive -- the current row while another part has focus: the fill runs to the ring
+I  fg=secondary bg=selection.inactive -- its bar and details
 u  fg=primary bg=surface -- a field at rest, or the label of a raised control
 v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
 C  fg=focus -- the caret, a stand-in for the terminal's own cursor
@@ -663,7 +664,7 @@ Settings  │ Inspector                                                         
           ├─────────────────────────────────────────────────────────────────────
 ▐Save  ⌃s▌│                                             Cancel  esc  ▐Apply  ⏎▌
 ── style ──
-DDDDDDDD..L.bbbbbbbbb.........................................................d
+DDDDDDDD..L.bbbbbbbbb.........................................................A
 ..........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ........DDL.ddddddd
 ..........L.dddddddd
@@ -747,7 +748,7 @@ D  fg=disabled -- the page behind a modal layer
                                        │
                                        │
 ── style ──
-.k.bbbbbbbb..........................d.L
+.k.bbbbbbbb..........................k.L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 .bbbbbbbbbbb..d........................Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 .......................................L
@@ -837,7 +838,7 @@ bbbbbbbb..dddddddd
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
-LL.bbbb..ddddddddddd.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.d.LL
+LL.bbbb..ddddddddddd.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.k.LL
 .ddd.ddddddd..ggg
 .ddd.ddddddd..eee
 
@@ -848,6 +849,7 @@ LL.bbbb..ddddddddddd.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.d.LL
 ── legend ──
 .  default
 L  fg=border -- rings and rules
+k  fg=accent -- icons, checks and scroll thumbs
 d  fg=secondary -- keys, details, headers and captions
 b  fg=primary bold -- a title
 u  fg=primary bg=surface -- a field at rest, or the label of a raised control
@@ -1144,9 +1146,9 @@ Only the topmost layer is alive: the card under it goes to `disabled` with the p
 
 ```wireframe 80x15 id=nested-80
 Settings  acme-api
-
-        Na╭─ Edit service ─────────────────────────────────────── ✘ ─╮
-          │         Name   api-gateway                               │
+          ╭─ Edit service ─────────────────────────────────────── ✘ ─╮
+        Na│         Name   api-gateway                               │
+          │                                                          │
       Regi│                                                          │        ▾
           │       Re╭─ Discard changes? ───────────────────╮         │
        Own│         │ 2 fields changed.                    │         │
@@ -1163,9 +1165,9 @@ Settings  acme-api
 ```text
 ── chars ──
 Settings  acme-api
-
-        Na╭─ Edit service ─────────────────────────────────────── ✘ ─╮
-          │         Name   api-gateway                               │
+          ╭─ Edit service ─────────────────────────────────────── ✘ ─╮
+        Na│         Name   api-gateway                               │
+          │                                                          │
       Regi│                                                          │        ▾
           │       Re╭─ Discard changes? ───────────────────╮         │
        Own│         │ 2 fields changed.                    │         │
@@ -1179,9 +1181,9 @@ Settings  acme-api
 ▐Save  ⌃s▌   Discard
 ── style ──
 DDDDDDDD..DDDDDDDD
-
-........DDDD.DDDD.DDDDDDD.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.D.DD
-..........D.........DDDD...DDDDDDDDDDD...............................D
+..........DD.DDDD.DDDDDDD.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.D.DD
+........DDD.........DDDD...DDDDDDDDDDD...............................D
+..........D..........................................................D
 ......DDDDD..........................................................D........D
 ..........D.......DDLL.bbbbbbb.bbbbbbbb.LLLLLLLLLLLLLLLLLLLL.........D
 .......DDDD.........L......................................L.........D
@@ -1248,10 +1250,10 @@ DDDDDDDD..DDDDDDDD
 ........DDDD...DDDDDDDD
 
 ......DDDDDD...DDDDDDDDD......................................................D
-....................LL.bbbbbb.b.bbbbbb..dd.dddddddd.LLL.d.LL
+....................LL.bbbbbb.b.bbbbbb..dd.dddddddd.LLL...LL
 .......DDDDD...DDDDDL.dddd.ddddd.dd.ddddddd................L
 ....................LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-.....DDDDDDD...DD.D.L.................ddd..jJJJJJJJJJJJJJj.L
+.....DDDDDDD...DD.D.L.................ddd..JJJJJJJJJJJJJJJ.L
 ....................LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ......DDDDDD...DDDDDDDD.......................................................D
 
@@ -1263,7 +1265,6 @@ DDDDD..DDDDDDD...DDDDDDD
 L  fg=border -- rings and rules
 d  fg=secondary -- keys, details, headers and captions
 b  fg=primary bold -- a title
-j  fg=faint(destructive) -- the caps of a danger button
 J  fg=destructive bg=faint(destructive) -- a danger button
 D  fg=disabled -- the page behind a modal layer
 ```
@@ -1299,7 +1300,7 @@ Settings  acme-api
                     ╭─ ⌫ Remove 3 notes?  in acme-api ─ ✘ ─╮
        Owner  │platf│ This can't be undone.                │                   │
                     ├──────────────────────────────────────┤
-     Timeout  │30 s │             Cancel  esc  ▐Delete  ⏎▌ │                   │
+     Timeout  │30 s │             Cancel  esc  [Delete  ⏎] │                   │
                     ╰──────────────────────────────────────╯
       Notify  │#deploys                                                       ▾│
 
@@ -1318,7 +1319,7 @@ Settings  acme-api
                     ╭─ ⌫ Remove 3 notes?  in acme-api ─ ✘ ─╮
        Owner  │platf│ This can't be undone.                │                   │
                     ├──────────────────────────────────────┤
-     Timeout  │30 s │             Cancel  esc  ▐Delete  ⏎▌ │                   │
+     Timeout  │30 s │             Cancel  esc  [Delete  ⏎] │                   │
                     ╰──────────────────────────────────────╯
       Notify  │#deploys                                                       ▾│
 
@@ -1331,11 +1332,11 @@ qqqqqqqq..qqqqqqqq
 ........qqqq..qqqqqqqqq........................................................q
 
 ......qqqqqq..qqqqqqqqqq......................................................qq
-.........................KKKKKK.K.KKKKKK
-.......qqqqq..qqqqqq...........................................................q
-
-.....qqqqqqq..qqq.q.............................ZZZZZZZZZ......................q
-
+....................qq.K.KKKKKK.K.KKKKKK..qq.qqqqqqqq.q.K.qq
+.......qqqqq..qqqqqqq.qqqq.qqqqq.qq.qqqqqqq................q...................q
+....................qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
+.....qqqqqqq..qqq.q.q.....................qqq...........q..q...................q
+....................qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
 ......qqqqqq..qqqqqqqqq.......................................................qq
 
 ...qqq.qqqqq..qqqqq...........................................................qq
@@ -1345,7 +1346,6 @@ qqqqq..qqq...qqqqqqq
 .  default
 K  bold -- the title, a match, or a focused field: its edges and its label
 q  dim -- a page behind a modal layer, or a disabled row
-Z  reverse -- the current row after its bar, or a raised button
 ```
 
 ## Key table
@@ -1426,5 +1426,26 @@ One event of its own: `action` with the id `close`, sent once when Escape or a p
 ## Open questions
 
 - **The page behind a modal layer.** Proposed: it turns `disabled`. (owner to weigh) The alternative is to leave it as it was, so only the ring and the missing focus say that it is off.
+
 - **A press outside a modal dialog.** Proposed: it closes the dialog, one rule for every layer. (owner to weigh) The alternative is the reference's: the press does nothing, and a dialog closes by Escape or its buttons only.
-- **Shadow.** Proposed: none. (owner to weigh) The alternative is a `surface` shadow one cell right and below.
+
+- **Shadow.** A floating card over the page, drawn here as the `looks` program's page `looks/overlay-shadow` draws it. Proposed: none. (owner to weigh)
+
+  ```text
+  ╭─ Remove 3 notes? ────────────────────╮
+  │ This can't be undone.                │
+  ├──────────────────────────────────────┤
+  │             Cancel  esc  ▐Delete  ⏎▌ │
+  ╰──────────────────────────────────────╯
+  ```
+
+  The alternative is a `surface` shadow one cell right of the card and below it, shown here as `░`; a sheet or a drawer casts none.
+
+  ```text
+  ╭─ Remove 3 notes? ────────────────────╮
+  │ This can't be undone.                │░
+  ├──────────────────────────────────────┤░
+  │             Cancel  esc  ▐Delete  ⏎▌ │░
+  ╰──────────────────────────────────────╯░
+   ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+  ```

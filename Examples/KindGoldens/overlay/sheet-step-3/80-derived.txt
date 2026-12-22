@@ -1,0 +1,14 @@
+Deployments: api-gateway, billing, search
+                                               ╭─ Inset sheet ────────────────╮
+                                               │ floats 8 px off the edges    │
+                                               │                              │
+                                               │                              │
+                                               │                              │
+                                               │                              │
+                                               │                              │
+                                               │                              │
+                                               │                              │
+                                               │                              │
+                                               ├──────────────────────────────┤
+                                               │                      ▐Apply▌ │
+                                               ╰──────────────────────────────╯

@@ -1,0 +1,39 @@
+── chars ──
+Anchors place the card in turn.
+Target
+
+
+
+
+
+
+
+╭──────────────────────────────────────╮
+│▌ /review  check the working tree     │
+│  /revert  discard the last change    │
+│  /rename  retitle the session        │
+╰──────────────────────────────────────╯
+┃/re                                   ┃
+── style ──
+
+
+
+
+
+
+
+
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+ABCCCCCCCCCCDDDDDDDDDDDDDDDDDDDDDDCCCCCA
+A...........BBBBBBBBBBBBBBBBBBBBBBB....A
+A...........BBBBBBBBBBBBBBBBBBB........A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+E......................................E
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  bg=#3b3b3b
+D  fg=#8b8b8b bg=#3b3b3b
+E  bold

@@ -681,6 +681,7 @@ package.targets.append(contentsOf: [
     name: "KindCatalogueStates",
     dependencies: [
       Tessera,
+      TesseraCore,
       TesseraWidgets,
     ],
     path: "Examples/Sources/KindCatalogue"

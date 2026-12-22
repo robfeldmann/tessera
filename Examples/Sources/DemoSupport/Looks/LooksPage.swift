@@ -163,5 +163,5 @@ enum LooksPages {
   static let all: [LooksPage] =
     listPages + pagerPages + fieldPages + switchPages + tabsPages + buttonPages
     + editorPages + inputPages + calendarPages + menuPages + menubarPages + navPages
-    + treePages + tablePages + sliderPages
+    + overlayPages + treePages + tablePages + sliderPages
 }

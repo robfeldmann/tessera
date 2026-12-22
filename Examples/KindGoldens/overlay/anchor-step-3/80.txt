@@ -1,6 +1,15 @@
 Anchors place the card in turn.
 Target
-┃/re                                                                           ┃
-┌╌ overlay · Below ╌┐
-╎below the target   ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ Below ──────────────────────────────╮
+│ below the target                     │
+╰──────────────────────────────────────╯
+
+
+
+
+
+
+
+
+
+│/re                                                                           │

@@ -1,24 +1,35 @@
 ── chars ──
-Deployments: api-gateway, billing,
-search
-┌╌ overlay · Inspector ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎end:                                  ╎
-╎✘                                     ╎
-╎service: api-gateway                  ╎
-╎replicas: 3                           ╎
-╎foot:                                 ╎
-╎               Cancel  esc  ▐Apply  ⏎▌╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+│ Inspector                           ✘
+├───────────────────────────────────────
+│ service: api-gateway
+│ replicas: 3
+│
+│
+│
+│
+│
+│
+│
+│
+│
+├───────────────────────────────────────
+│               Cancel  esc  ▐Apply  ⏎▌
 ── style ──
-
-
-
-.AAAA
-.B
-
-
-.AAAAA
-......................AAAAA...CCCCCCCC
+A.BBBBBBBBB...........................B
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A
+A
+A
+A
+A
+A
+A
+A
+A
+A
+A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.....................AAAAA...CCCCCCCC
 ── legend ──
 .  default
 A  dim

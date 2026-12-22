@@ -1,8 +1,15 @@
-Deployments: api-gateway, billing,
-search
-┌╌ overlay · Services ╌┐
-╎end:                  ╎
-╎✘                     ╎
-╎api-gateway  4        ╎
-╎billing  2            ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+ ≡ Services                          ✘ │
+───────────────────────────────────────┤
+ api-gateway  4                        │
+ billing  2                            │
+                                       │
+                                       │
+                                       │
+                                       │
+                                       │
+                                       │
+                                       │
+                                       │
+                                       │
+                                       │
+                                       │

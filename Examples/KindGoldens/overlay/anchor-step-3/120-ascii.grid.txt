@@ -1,0 +1,36 @@
+── chars ──
+Anchors place the card in turn.
+Target
++- Below ------------------------------+
+| below the target                     |
++--------------------------------------+
+
+
+
+
+
+
+
+
+
+|/re                                                                                                                   |
+── style ──
+
+
+AA.BBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+
+
+
+
+
+
+
+A......................................................................................................................A
+── legend ──
+.  default
+A  dim
+B  bold

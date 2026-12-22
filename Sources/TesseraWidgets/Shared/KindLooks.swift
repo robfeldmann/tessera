@@ -35,6 +35,14 @@ extension KindLook {
   case twoRows
 }
 
+/// Whether a floating overlay casts a shadow.
+@_spi(Looks) public enum OverlayShadowLook: KindLook {
+  /// None, as the design page draws.
+  case flat
+  /// A `surface` shadow one cell right of the card and below it.
+  case cast
+}
+
 /// The kinds' open looks, one property for each: every kind with an open look reads its
 /// property and draws the one look or the other, so the `looks` program can draw both side
 /// by side on the same data. A look is added here when a design page leaves it undecided
@@ -104,6 +112,9 @@ extension KindLook {
 
   /// How a nav draws its active pill.
   public var navActivePill = NavActivePill.drawn
+
+  /// Whether an overlay's card casts a shadow.
+  public var overlayShadow = OverlayShadowLook.drawn
 
   /// How a tree tells a folder from a file where the icon has no glyph.
   public var treeFolders = TreeFoldersLook.drawn
