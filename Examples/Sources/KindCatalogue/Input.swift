@@ -943,6 +943,75 @@ extension InputPage {
   }
 }
 
+// MARK: - Select, driven
+
+extension InputPage {
+  /// Selects whose values the program holds: a model out of more than the menu shows, a
+  /// searched region with wide names, a branch in a scroll view and a theme on the last row.
+  ///
+  /// Two rows say what the program holds, how often a select told it of an opening or a
+  /// close, and the last query. A query holding `!` disables the region while its menu is
+  /// open.
+  @MainActor
+  package final class DrivenSelect: Application {
+    private static let models = (1...14).map {
+      SelectOption("m\($0)", label: "Model \($0)")
+    }
+    private static let regions = [
+      SelectOption("tokyo", label: "東京 Tokyo"),
+      SelectOption("osaka", label: "大阪 Osaka"),
+      SelectOption("zurich", label: "Zürich"),
+    ]
+
+    private var model = "m2"
+    private var region: String?
+    private var branch = "main"
+    private var theme = "dark"
+    private var query = ""
+    private var toggles = 0
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        Text("\(model) \(region ?? "-") \(branch) \(theme)")
+        Text("toggles: \(toggles) query: \(query)")
+        Select(Self.models, selection: model)
+          .label("Model")
+          .onToggle { _ in self.toggles += 1 }
+          .onChange { self.model = $0 }
+        Select(Self.regions, selection: region)
+          .label("Region")
+          .search()
+          .disabled(query.contains("!"))
+          .onToggle { _ in self.toggles += 1 }
+          .onEdit { text, _ in self.query = text }
+          .onChange { self.region = $0 }
+        ScrollView {
+          VStack(alignment: .leading, spacing: 0) {
+            Text("log 1")
+            Text("log 2")
+            Select(["main", "dev"], selection: branch)
+              .label("Branch")
+              .onToggle { _ in self.toggles += 1 }
+              .onChange { self.branch = $0 }
+            Text("log 3")
+            Text("log 4")
+          }
+        }
+        .frame(maxHeight: .lines(3))
+        Spacer()
+        Select(["light", "dark", "system"], selection: theme)
+          .label("Theme")
+          .onToggle { _ in self.toggles += 1 }
+          .onChange { self.theme = $0 }
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+  }
+}
+
 // MARK: - Date, driven
 
 extension InputPage {

@@ -1,0 +1,52 @@
+# The select kind driven by pointer: a press on a trigger opens its menu and a second one
+# closes it, a press on an option chooses it, the wheel scrolls the options of an open menu
+# and the page over a closed trigger, the cursor follows the pointer, and a press outside
+# closes. A select scrolled with its page opens where it now is, one on the last row opens
+# above, and a disabled one takes no press.
+app kinds/select/driven
+size 40x20
+term colors=true theme=probe
+
+click 5,2
+expect state role=select nth=0 open true
+wheel down 3 5,8
+expect state role=select nth=0 active "m2"
+expect text 4 "│    Model 5                           │"
+click 5,5
+expect state role=select nth=0 open false
+expect text 0 "m6 - main dark"
+
+click 5,2
+click 5,2
+expect state role=select nth=0 open false
+click 5,2
+move 10,6
+expect state role=select nth=0 active "m4"
+click 39,17
+expect state role=select nth=0 open false
+expect text 0 "m6 - main dark"
+expect text 1 "toggles: 6 query:"
+
+click 5,3
+expect state role=select nth=1 open true
+type "大"
+click 5,5
+expect text 0 "m6 osaka main dark"
+click 5,3
+type "a!"
+expect state role=select nth=1 open false
+click 5,3
+expect state role=select nth=1 open false
+
+wheel down 5,6
+expect text 5 " Branch  main                        ▾ █"
+click 5,5
+expect state role=select nth=2 open true
+click 5,8
+expect text 0 "m6 osaka dev dark"
+
+click 5,19
+expect state role=select nth=3 open true
+click 6,15
+expect text 0 "m6 osaka dev light"
+check
