@@ -773,6 +773,32 @@ extension FocusRouter {
 // MARK: - Key routing
 
 extension FocusRouter {
+  /// Adds `node` to `path` and hands `view`, its view, the event it has for `event`;
+  /// answers the record of it when the view takes it.
+  private static func offer(
+    _ sent: DescribedEvent?, of event: InputEvent, to node: RuntimeNode, _ view: any View,
+    at stage: DispatchStage, path: inout [NodeIdentity], receive: EventReceiver
+  ) -> DispatchRecord? {
+    path.append(node.identity)
+    guard let sent else {
+      return nil
+    }
+    let disposition: EventDisposition
+    if stage == .program, let program = view as? any _ProgramKeyView {
+      disposition = program.receive(sent)
+    } else if let described = view as? any DescribedView {
+      disposition = receive(sent, node, described)
+    } else {
+      disposition = .ignored
+    }
+    guard disposition == .handled else {
+      return nil
+    }
+    return DispatchRecord(
+      event: event, disposition: .handled, handler: node.identity, stage: stage,
+      describedEvent: sent, path: path)
+  }
+
   /// Offers `event`, a key, which is then `key` too, or a paste, to the views of `reach`,
   /// handing it to each with `receive`, and records what became of it.
   ///
@@ -799,45 +825,32 @@ extension FocusRouter {
         stage: .inputCapture, describedEvent: sent, path: [capturer.identity])
     }
 
+    // Both closures are written out: a function they shared would put what it captures on
+    // the heap for every key.
     var path: [NodeIdentity] = []
     var taken: DispatchRecord?
-    func offer(
-      _ node: RuntimeNode, _ view: any View, _ sent: DescribedEvent?,
-      _ stage: DispatchStage
-    ) -> Bool {
-      path.append(node.identity)
-      guard let sent else {
-        return true
+    if let key, let companion = reach.companion {
+      _ = forEachCompanionCandidate(of: key, in: companion) { node, view, sent, stage in
+        taken = Self.offer(
+          sent, of: event, to: node, view, at: stage, path: &path, receive: receive)
+        return taken == nil
       }
-      let disposition: EventDisposition
-      if stage == .program, let program = view as? any _ProgramKeyView {
-        disposition = program.receive(sent)
-      } else if let described = view as? any DescribedView {
-        disposition = receive(sent, node, described)
-      } else {
-        disposition = .ignored
+      if let taken {
+        return taken
       }
-      guard disposition == .handled else {
-        return true
-      }
-      taken = DispatchRecord(
-        event: event, disposition: .handled, handler: node.identity, stage: stage,
-        describedEvent: sent, path: path)
-      return false
     }
-    if let key, let companion = reach.companion,
-      !forEachCompanionCandidate(of: key, in: companion, offer), let taken
-    {
-      return taken
-    }
-
     if let key, !order.isEmpty, let direction = Self.focusDirection(of: key) {
       advance(direction, cause: .tab)
       return DispatchRecord(
         event: event, disposition: .handled, stage: .focusMove, path: path)
     }
-
-    forEachRouteCandidate(of: event, key: key, chain: focusChain(), in: reach, offer)
+    forEachRouteCandidate(
+      of: event, key: key, chain: focusChain(), in: reach
+    ) { node, view, sent, stage in
+      taken = Self.offer(
+        sent, of: event, to: node, view, at: stage, path: &path, receive: receive)
+      return taken == nil
+    }
     return taken ?? DispatchRecord(event: event, disposition: .ignored, path: path)
   }
 
