@@ -1,0 +1,216 @@
+import InlineSnapshotTesting
+import TesseraCore
+import TesseraHarness
+import TesseraRuntime
+import TesseraTerminalCore
+import TesseraTerminalInput
+import Testing
+
+@_spi(Kinds) @testable import TesseraWidgets
+
+/// The kinds whose rows show hover until a program turns it off.
+enum RowKind: String, CaseIterable, CustomTestStringConvertible {
+  case list
+  case table
+  case tree
+
+  var testDescription: String { rawValue }
+
+  /// Rows that take the screen's first lines, `beta` on the one with index 1.
+  @MainActor
+  @ViewBuilder
+  var view: some View {
+    switch self {
+    case .list:
+      List(selection: "alpha") {
+        Item("alpha").id("alpha")
+        Item("beta").id("beta")
+      }
+      .onSelect { _ in }
+    case .table:
+      Table(
+        columns: [TableColumn("name", grow: 1)],
+        rows: [
+          TableRow("alpha", cells: ["name": "alpha"]),
+          TableRow("beta", cells: ["name": "beta"]),
+        ])
+    case .tree:
+      Tree([
+        TreeNode("alpha", id: "alpha"), TreeNode("beta", id: "beta"),
+        TreeNode("gamma", id: "gamma"),
+      ])
+    }
+  }
+}
+
+/// `content`, told by any key to switch `isOn`.
+private final class SwitchApp<Content: View>: Application {
+  private var isOn: Bool
+  private let content: (Bool) -> Content
+
+  var body: some View { content(isOn) }
+
+  init(isOn: Bool = true, @ViewBuilder _ content: @escaping (Bool) -> Content) {
+    self.isOn = isOn
+    self.content = content
+  }
+
+  func apply(_ event: InputEvent) {
+    if case .key = event {
+      isOn.toggle()
+    }
+  }
+}
+
+/// A screen's cells and what its program asks of the pointer.
+private struct Screen: Equatable {
+  var grid: String
+  var tracking: PointerTracking
+}
+
+private final class Screens {
+  var taken: [Screen] = []
+}
+
+/// The screen of `app` at 24 by 6, at first and after each of `events`.
+@MainActor
+private func screens<Content: View>(
+  _ app: @escaping @MainActor () -> SwitchApp<Content>, after events: InputEvent...
+) async throws -> [Screen] {
+  var registry = ApplicationRegistry()
+  registry.register("rows", viewports: [.desktop]) { app() }
+  let screens = Screens()
+  try await registry.withHeadlessHost(
+    "rows", at: .custom(TerminalSize(columns: 24, rows: 6)),
+    terminal: TerminalProfile(colors: .truecolor, theme: .probe)
+  ) { host in
+    screens.taken.append(
+      Screen(grid: try host.screen.styledGridText(), tracking: host.pointerTracking))
+    for event in events {
+      try await host.send(event, queued: [])
+      screens.taken.append(
+        Screen(grid: try host.screen.styledGridText(), tracking: host.pointerTracking))
+    }
+  }
+  return screens.taken
+}
+
+private func move(_ column: Int, _ row: Int) -> InputEvent {
+  .mouse(
+    MouseEvent(kind: .move, position: TerminalPosition(column: column, row: row)))
+}
+
+/// A key no kind here declares.
+private let flip = InputEvent.key(Key(code: .character("z")))
+
+@MainActor
+@Suite
+struct RowHoverTests {
+  @Test(arguments: RowKind.allCases)
+  func `rows show the pointer until rowHover turns it off, and the request goes with it`(
+    kind: RowKind
+  ) async throws {
+    let on = try await screens({ SwitchApp { _ in kind.view } }, after: move(2, 1))
+    let off = try await screens(
+      { SwitchApp { _ in kind.view.rowHover(false) } }, after: move(2, 1))
+
+    #expect(on.map(\.tracking) == [.motion, .motion])
+    #expect(on[1].grid.contains("bg=hover"))
+    #expect(off.map(\.tracking) == [.buttons, .buttons])
+    #expect(off[1].grid == off[0].grid)
+    #expect(off[0].grid == on[0].grid)
+  }
+
+  @Test
+  func `turning rowHover off ends the look under a still pointer, and on brings it back`()
+    async throws
+  {
+    let taken = try await screens(
+      { SwitchApp { isOn in RowKind.list.view.rowHover(isOn) } }, after: move(2, 1),
+      flip, flip, move(2, 1))
+
+    #expect(taken.map(\.tracking) == [.motion, .motion, .buttons, .motion, .motion])
+    #expect(taken[2].grid == taken[0].grid)
+    #expect(taken[4].grid == taken[1].grid)
+  }
+
+  @Test
+  func `the nearest rowHover decides, and a button does not read it`() async throws {
+    let inner = try await screens(
+      { SwitchApp { _ in RowKind.list.view.rowHover(true).rowHover(false) } },
+      after: move(2, 1))
+    let button = try await screens(
+      { SwitchApp { _ in Button("Save") {}.rowHover(false) } }, after: move(2, 0))
+
+    #expect(inner[1].grid.contains("bg=hover"))
+    #expect(button[1].grid.contains("underline"))
+  }
+
+  @Test
+  func `the title of an open menu keeps its look under the pointer`() async throws {
+    let taken = try await screens(
+      {
+        SwitchApp { _ in
+          Menubar([
+            MenubarMenu("File", id: "file", items: ["new"]),
+            MenubarMenu("Edit", id: "edit", items: ["cut"]),
+          ])
+        }
+      },
+      after: .mouse(
+        MouseEvent(kind: .press(.left), position: TerminalPosition(column: 2, row: 0))),
+      .mouse(
+        MouseEvent(
+          kind: .release(.left), position: TerminalPosition(column: 2, row: 0))),
+      move(1, 0))
+
+    #expect(taken[0].grid != taken[2].grid)
+    #expect(taken[3].grid == taken[2].grid)
+  }
+
+  @Test
+  func `a text link under the pointer takes the fill, the active one too`() async throws {
+    let taken = try await screens(
+      {
+        SwitchApp { _ in
+          Nav([NavItem("One", id: "one"), NavItem("Two", id: "two")], active: "one")
+            .variant(.links)
+        }
+      }, after: move(1, 0), move(7, 0))
+
+    assertInlineSnapshot(of: taken[1].grid, as: .lines) {
+      """
+      ── chars ──
+       One  Two
+      ━━━━━───────────────────
+      ── style ──
+      ABBBA
+      CCCCCDDDDDDDDDDDDDDDDDDD
+      ── legend ──
+      .  default
+      A  bg=hover
+      B  fg=primary bg=hover bold
+      C  fg=accent
+      D  fg=border
+
+      """
+    }
+    assertInlineSnapshot(of: taken[2].grid, as: .lines) {
+      """
+      ── chars ──
+       One  Two
+      ━━━━━───────────────────
+      ── style ──
+      .AAA.BBBBB
+      CCCCCDDDDDDDDDDDDDDDDDDD
+      ── legend ──
+      .  default
+      A  fg=primary bold
+      B  bg=hover
+      C  fg=accent
+      D  fg=border
+
+      """
+    }
+  }
+}
