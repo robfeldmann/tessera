@@ -13,9 +13,11 @@ shot at-80
 move 9,5
 expect cell 5,9 reverse bold
 expect cell 5,5 default
+shot chosen-day
 
 move 9,6
 expect cell 6,9 dim
+shot off-limits
 
 move 22,0
 expect cell 0,22 dim
