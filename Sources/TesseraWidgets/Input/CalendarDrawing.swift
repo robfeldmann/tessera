@@ -124,6 +124,12 @@ struct CalendarLayout: Equatable {
       columns: columns, rows: isStacked ? titleRow + block : max(presetCount, block))
   }
 
+  /// The hovered part of the preset `row` rows down: the parts before these are the days,
+  /// by their index on the grid.
+  static func part(ofPreset row: Int) -> Int {
+    CalendarMonth.gridWeeks * 7 + row
+  }
+
   /// The first cell of the day at `index` of the grid.
   func position(ofDay index: Int) -> TerminalPosition {
     TerminalPosition(
@@ -286,10 +292,13 @@ struct CalendarLeaf: Equatable, LeafView {
         style: roles[.secondary])
     }
 
+    // A read-only calendar asks for no movements, so what an outer view hovers is not its.
+    let hovered = isReadOnly ? nil : environment.hoveredPart
     for (index, day) in days.grid.enumerated() {
       if let day {
         draw(
-          day, at: layout.position(ofDay: index), environment: environment, in: &region)
+          day, at: layout.position(ofDay: index), isUnderPointer: index == hovered,
+          environment: environment, in: &region)
       }
     }
 
@@ -329,8 +338,19 @@ struct CalendarLeaf: Equatable, LeafView {
           style: fill.attributes.contains(.reverse) ? bar : fill.merging(bar))
       }
       let label = item.label ?? item.id
-      let style = fill.merging(roles[.primary])
-      if item.id == preset {
+      var style = fill.merging(roles[.primary])
+      let isHovered =
+        !isReadOnly && item.id != preset
+        && environment.hoveredPart == CalendarLayout.part(ofPreset: row)
+      if isHovered {
+        style = roles.hovered(style, isLabel: true)
+        if roles[.hover].background != .default {
+          region.write(
+            String(repeating: " ", count: layout.presetColumns - 1),
+            at: TerminalPosition(column: 1, row: row), style: roles.hovered(Style()))
+        }
+      }
+      if item.id == preset || isHovered {
         region.write(label, at: TerminalPosition(column: 1, row: row), style: style)
       } else {
         writeWords(
@@ -369,8 +389,8 @@ struct CalendarLeaf: Equatable, LeafView {
 
   /// The four cells of `day`, from `position`.
   private func draw(
-    _ day: CalendarDay, at position: TerminalPosition, environment: EnvironmentValues,
-    in region: inout RenderRegion
+    _ day: CalendarDay, at position: TerminalPosition, isUnderPointer: Bool,
+    environment: EnvironmentValues, in region: inout RenderRegion
   ) {
     let roles = environment.styleRoles
     let charset = environment.charset
@@ -398,10 +418,15 @@ struct CalendarLeaf: Equatable, LeafView {
     let hasTrailCap = isChosen && (isBracketed || day == days.span?.upperBound)
     let hasParens = isToday && !isChosen && !isBracketed
 
+    // A chosen day and a day inside the range keep their own fill under the pointer.
+    let isHovered = isUnderPointer && !isChosen && !bandsLead && !bandsTrail
     func write(_ text: String, _ offset: Int, _ style: Style) {
       region.write(
         text, at: TerminalPosition(column: position.column + offset, row: position.row),
-        style: style)
+        style: isHovered ? roles.hovered(style) : style)
+    }
+    if isHovered, roles[.hover].background != .default {
+      write("    ", 0, Style())
     }
     func blank(_ offset: Int, inBand: Bool) {
       if inBand {
@@ -455,6 +480,9 @@ struct CalendarLeaf: Equatable, LeafView {
     }
     if isToday {
       style = style.merging(Style(underlineStyle: .single))
+    }
+    if isHovered {
+      style = roles.hovered(style, isLabel: true)
     }
     let digits = String(day.day)
     if digits.count == 1, let fill {

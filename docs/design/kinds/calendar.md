@@ -65,7 +65,8 @@ What a day is shows in its lead and trail as well as in its colour:
 - **Steps.** A step is `disabled` when `min` and `max` leave no day to pick anywhere that way, in the month it leads to or past it.
 - **Turning the page moves the cursor** to the same day of the new month, or to its last day when it has no such day: from October 31 to November 30. The limits then clamp it. It does so for a step, a key and a month the program sets, so the cursor is always in the month shown.
 - **The cursor follows the value.** When the program changes `value`, the cursor stays if it is on one of its ends, else goes to the last end in the month shown. A value with no end there turns the page to its last one, unless the program sets `month`. A value the calendar sent, coming back, moves neither the cursor, the page nor a first end.
-- **Hover.** The day under the pointer, and a preset's row, take the `hover` fill; without colour the day's digits or the preset's label are underlined. A chosen day, a day inside a range and the active preset keep their own fill, and a day outside the limits has no hover look. The steps follow a [Button](button.md). (owner to weigh)
+- **Hover.** The day under the pointer, and a preset's row, take the `hover` fill; without colour the day's digits or the preset's label are underlined. A chosen day, a day inside a range and the active preset keep their own fill and take no hover look, as a selected row takes none, and nor does a day outside the limits. A step is only a glyph, so it looks the same under the pointer, as such a [Button](button.md) does. While a press is held, nothing outside the calendar that holds it is hovered. A read-only calendar lights nothing and asks the terminal for no movements. (owner to weigh)
+- **A week with no day.** A week given only a `month` or limits stays blank until a day arrives.
 - **Off.** The kind has no disabled form: `min` and `max` close days one by one, and a calendar with no `change` handler is read-only and takes no focus. A read-only calendar draws the ring only where the program passes `cursor`, and draws it without focus.
 
 ## State model
@@ -1048,6 +1049,7 @@ An arrow at a limit stops there and is still consumed. In the week form ← and 
 | press   | a step, four cells                                        | the step is enabled | turns the page, the cursor with it, as PageUp and PageDown do; sends `action` | yes      |
 | press   | a preset's row                                            | always              | moves focus; sends `select`                                                   | yes      |
 | press   | title, weekdays, note, the label of the `Field` around it | any                 | moves focus                                                                   | yes      |
+| move    | a day inside the limits, a preset's row                   | not read-only       | the hover look                                                                | no       |
 
 The wheel is left to the page the calendar stands on.
 

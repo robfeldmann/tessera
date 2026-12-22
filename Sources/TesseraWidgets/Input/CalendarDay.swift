@@ -92,8 +92,12 @@ package struct CalendarDay: Comparable, Hashable, Sendable {
     Self(unchecked: month, day: min(day, month.length))
   }
 
-  /// The day inside `earliest...latest` nearest to this one; a `nil` end is open.
+  /// The day inside `earliest...latest` nearest to this one; a `nil` end is open. With
+  /// `earliest` after `latest` no day is inside, and this one stays.
   package func clamped(earliest: Self?, latest: Self?) -> Self {
+    if let earliest, let latest, earliest > latest {
+      return self
+    }
     if let earliest, self < earliest {
       return earliest
     }

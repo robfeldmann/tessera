@@ -66,7 +66,7 @@ import TesseraTerminalInput
   }
 
   package var pointerEvents: PointerInterest {
-    changeAction == nil ? [] : .presses
+    changeAction == nil ? [] : [.presses, .hover]
   }
 
   public var body: some View {
@@ -533,14 +533,10 @@ extension CalendarView {
   /// picks, so a finger a row off can slide before it picks. A press on a step or a preset
   /// acts at once.
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
-    let layout = CalendarLayout(
-      variant: variant, presets: presets, note: note,
-      tallWeeks: pointer.environment.kindLooks.calendarWeek == .twoRows,
-      width: pointer.size.columns)
+    let layout = layout(for: pointer)
     let days = days(viewState)
-    let day = layout.day(at: pointer.position)
-      .flatMap { days.grid.indices.contains($0) ? days.grid[$0] : nil }
-      .flatMap { days.isAllowed($0) ? $0 : nil }
+    let day = openDay(at: pointer.position, of: days, in: layout)
+      .flatMap { days.grid[$0] }
     let isOnDay = pointer.pressEvent?.name == "cursor"
     switch pointer.kind {
     case .press(.left):
@@ -568,6 +564,33 @@ extension CalendarView {
       return DescribedEvent(name: "pick", value: .string(day.text))
     default:
       return nil
+    }
+  }
+
+  /// What a press under the pointer would act on: a day that can be picked, or a preset's
+  /// row. A step draws nothing under the pointer, as a button that is only a glyph does.
+  package func hoverPart(at pointer: PointerEvent) -> Int? {
+    let layout = layout(for: pointer)
+    if let row = layout.preset(at: pointer.position) {
+      return CalendarLayout.part(ofPreset: row)
+    }
+    return openDay(at: pointer.position, of: days(viewState), in: layout)
+  }
+
+  private func layout(for pointer: PointerEvent) -> CalendarLayout {
+    CalendarLayout(
+      variant: variant, presets: presets, note: note,
+      tallWeeks: pointer.environment.kindLooks.calendarWeek == .twoRows,
+      width: pointer.size.columns)
+  }
+
+  /// The index on the grid of the day at `position` that can be picked.
+  private func openDay(
+    at position: TerminalPosition, of days: CalendarDays, in layout: CalendarLayout
+  ) -> Int? {
+    layout.day(at: position).flatMap { index in
+      days.grid.indices.contains(index) && days.grid[index].map(days.isAllowed) == true
+        ? index : nil
     }
   }
 

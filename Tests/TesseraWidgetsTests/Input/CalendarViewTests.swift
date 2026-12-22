@@ -291,6 +291,10 @@ private struct Driven {
     send(pointer(.drag(.left), column: column, row: row))
   }
 
+  func move(column: Int, row: Int) {
+    send(pointer(.move, column: column, row: row))
+  }
+
   func release(column: Int, row: Int) {
     send(pointer(.release(.left), column: column, row: row))
   }
@@ -318,6 +322,42 @@ private struct Driven {
   }
 }
 
+private func mouse(_ kind: MouseEventKind, _ cell: (column: Int, row: Int)) -> InputEvent
+{
+  .mouse(
+    MouseEvent(
+      kind: kind, position: TerminalPosition(column: cell.column, row: cell.row)))
+}
+
+private func hover(_ cell: (column: Int, row: Int)) -> InputEvent {
+  mouse(.move, cell)
+}
+
+private final class HoverScreens {
+  var taken: [String] = []
+}
+
+/// The styled cells of `app`, alone on the screen, at first and after each of `events`.
+@MainActor
+private func hoverScreens(
+  _ app: @escaping @MainActor () -> CalendarApp, after events: [InputEvent]
+) async throws -> [String] {
+  var registry = ApplicationRegistry()
+  registry.register("calendar", viewports: [.desktop]) { app() }
+  let screens = HoverScreens()
+  try await registry.withHeadlessHost(
+    "calendar", at: .custom(TerminalSize(columns: 44, rows: 12)),
+    terminal: TerminalProfile(colors: .truecolor, theme: .probe)
+  ) { host in
+    screens.taken.append(try host.screen.styledGridText())
+    for event in events {
+      try await host.send(event, queued: [])
+      screens.taken.append(try host.screen.styledGridText())
+    }
+  }
+  return screens.taken
+}
+
 /// The cell of the two digits of the `index`th cell of a month grid's weeks, counting blanks.
 private func cell(_ index: Int) -> (column: Int, row: Int) {
   (index % 7 * 4 + 1, 2 + index / 7)
@@ -332,6 +372,75 @@ private func october(_ day: Int) -> (column: Int, row: Int) {
 @Suite(.timeLimit(.minutes(1)))
 struct `Calendar kind` {
   // MARK: The page's wireframes
+
+  @Test
+  func `limits the wrong way round leave a day where it is`() throws {
+    let day = try #require(CalendarDay("2026-10-15"))
+    let clamped = day.clamped(
+      earliest: CalendarDay("2026-10-20"), latest: CalendarDay("2026-10-10"))
+
+    #expect(clamped == day)
+  }
+
+  // MARK: Hover
+
+  @Test(arguments: [false, true])
+  func `only a calendar that takes a press asks for the pointer's movements`(
+    isReadOnly: Bool
+  ) {
+    let driven = Driven(CalendarApp(isReadOnly: isReadOnly))
+
+    #expect((driven.graph.pointerTracking == .motion) != isReadOnly)
+  }
+
+  @Test
+  func `a move from one day to the next evaluates the calendar's body and no other`() {
+    let driven = Driven(CalendarApp())
+    let first = october(20)
+
+    driven.move(column: first.column, row: first.row)
+    driven.move(column: october(21).column, row: october(21).row)
+    #expect(driven.graph.statistics.bodyEvaluations == 1)
+
+    driven.move(column: october(21).column + 1, row: october(21).row)
+    #expect(driven.graph.statistics.bodyEvaluations == 0)
+  }
+
+  @Test
+  func `a day outside the limits, a blank cell and a step light nothing`() async throws {
+    let taken = try await hoverScreens(
+      { CalendarApp(month: "2026-10") { $0.earliest("2026-10-06") } },
+      after: [
+        hover(october(5)), hover(cell(0)), hover((22, 0)), hover((26, 0)), hover((3, 1)),
+        hover(october(20)),
+      ])
+
+    #expect(taken.dropFirst().dropLast().allSatisfy { $0 == taken[0] })
+    #expect(taken.last != taken[0])
+  }
+
+  @Test
+  func `a chosen day, a day inside the range and the active preset draw no hover`()
+    async throws
+  {
+    let month = try await hoverScreens(
+      { CalendarApp() }, after: [hover(october(12)), hover(october(14))])
+    let week = try await hoverScreens(
+      { CalendarApp(preset: "7d", shape: weekCalendar) },
+      after: [hover((3, 2)), hover((3, 0))])
+
+    #expect(month.allSatisfy { $0 == month[0] })
+    #expect(week[1] == week[0])
+    #expect(week[2] != week[0])
+  }
+
+  @Test
+  func `a read-only calendar lights nothing under the pointer`() async throws {
+    let taken = try await hoverScreens(
+      { CalendarApp(isReadOnly: true) }, after: [hover(october(20))])
+
+    #expect(taken[1] == taken[0])
+  }
 
   @Test(arguments: [("default-80", 80), ("default-40", 40)])
   func `the default state is the page's wireframe`(id: String, columns: Int) async throws

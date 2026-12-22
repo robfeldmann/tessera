@@ -709,6 +709,41 @@ extension InputPage {
 
     package func apply(_ event: InputEvent) {}
   }
+
+  /// A month with limits above a week with presets, with the program owning what each
+  /// holds.
+  @MainActor
+  package final class DrivenCalendars: Application {
+    private var day = CalendarValue.day("2026-10-21")
+    private var week = CalendarValue.range("2026-10-24", "2026-10-30")
+    private var preset = "7d"
+
+    package var body: some View {
+      Col(spacing: .md) {
+        CalendarView(day)
+          .earliest("2026-09-07")
+          .latest("2026-10-27")
+          .month("2026-10")
+          .onChange { self.day = $0 }
+        CalendarView(week)
+          .variant(.week)
+          .range()
+          .today("2026-10-30")
+          .preset(preset)
+          .presets([
+            CalendarPreset("today", label: "Today"),
+            CalendarPreset("7d", label: "Last 7 days"),
+            CalendarPreset("30d", label: "Last 30 days"),
+          ])
+          .onChange { self.week = $0 }
+          .onSelect { self.preset = $0 }
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+  }
 }
 
 // MARK: - Date

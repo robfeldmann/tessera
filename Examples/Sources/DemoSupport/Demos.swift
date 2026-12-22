@@ -31,6 +31,9 @@ public enum Demos {
     registry.register("kinds/calendar/driven", viewports: [.mobile]) {
       InputPage.DrivenCalendar()
     }
+    registry.register("kinds/calendar/pair", viewports: [.mobile]) {
+      InputPage.DrivenCalendars()
+    }
     registry.register("kinds/list/driven", viewports: [.mobile]) {
       ListsPage.DrivenFileList()
     }
