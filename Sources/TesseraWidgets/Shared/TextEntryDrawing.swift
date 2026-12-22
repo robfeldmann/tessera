@@ -45,13 +45,17 @@ package struct TextEntryDrawing {
   private let ghost: String?
 
   /// `entry` in `size` cells, as its node's `state` has it.
+  ///
+  /// A kind that keeps the `layout` of its text from one drawing to the next gives it, so
+  /// the text is not laid out again; it must be the layout of the entry's text.
   package init(
-    _ entry: TextEntry, state: TextEntryState, size: TerminalSize, mask: Character = "•"
+    _ entry: TextEntry, state: TextEntryState, size: TerminalSize, mask: Character = "•",
+    layout: TextEditLayout? = nil
   ) {
     let isFocused = state.isFocused
     var state = state
     entry.reconcile(&state, isFocused: isFocused)
-    let layout = entry.layout(state, mask: mask)
+    let layout = layout ?? entry.layout(state, mask: mask)
     if isFocused {
       state.edit.revealCaret(in: layout, size: size)
     }

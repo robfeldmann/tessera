@@ -96,9 +96,23 @@ package struct TextEditState: Equatable, Sendable {
 
   /// Puts the caret at `cursor` and the other end of the selection at `anchor`, each moved to
   /// the end of the character of `text` it falls inside and into the text's bounds.
-  package mutating func select(anchor: Int, cursor: Int, in text: String) {
-    place(at: text.boundary(atOrAfter: cursor))
+  ///
+  /// `holdsRowEnd` keeps a caret between two wrapped rows at the end of the first.
+  package mutating func select(
+    anchor: Int, cursor: Int, in text: String, holdsRowEnd: Bool = false
+  ) {
+    place(at: text.boundary(atOrAfter: cursor), holdsRowEnd: holdsRowEnd)
     self.anchor = text.boundary(atOrAfter: anchor)
+  }
+
+  /// This state with the caret and the other end of the selection where `position` puts
+  /// them, and everything else as it is: the state of the same field over a text that
+  /// differs from its own by what it leaves out or adds.
+  package func mapping(_ position: (Int) -> Int) -> Self {
+    var mapped = self
+    mapped.cursor = position(cursor)
+    mapped.anchor = position(anchor)
+    return mapped
   }
 
   // MARK: Commands

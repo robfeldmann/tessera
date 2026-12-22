@@ -218,6 +218,9 @@ package struct TextEditLayout: Equatable, Sendable {
   private let mask: Character?
   private var sourceLines: [TextEditLine]
 
+  /// The number of source lines, at least one.
+  package var lineCount: Int { sourceLines.count }
+
   /// Lays out all of `text`.
   package init(_ text: String, lines: TextEditLines) {
     self.init(text, lines: lines, mask: nil)
@@ -264,10 +267,13 @@ package struct TextEditLayout: Equatable, Sendable {
   ///
   /// The two texts are compared byte by byte and the untouched lines are kept, so an edit
   /// costs its own line, and a comparison of memory for the rest.
-  package mutating func update(to text: String) {
+  ///
+  /// Returns the number of source lines it laid out.
+  @discardableResult
+  package mutating func update(to text: String) -> Int {
     let change = TextEditChange(from: self.text, to: text)
     guard !change.isEmpty else {
-      return
+      return 0
     }
 
     var first = 0
@@ -297,6 +303,23 @@ package struct TextEditLayout: Equatable, Sendable {
     sourceLines.replaceSubrange(first...last, with: laidOut)
     self.text = text
     measure()
+    return laidOut.count
+  }
+
+  /// The source line that `row` shows, or the last one for a row past the end: its place
+  /// among the lines, its first row, the rows it takes, and the cells its last row fills.
+  package func line(
+    atRow row: Int
+  ) -> (index: Int, firstRow: Int, rowCount: Int, endColumn: Int) {
+    var index = 0
+    var firstRow = 0
+    while row >= firstRow + sourceLines[index].rowCount, index < sourceLines.count - 1 {
+      firstRow += sourceLines[index].rowCount
+      index += 1
+    }
+    let line = sourceLines[index]
+    let endColumn = line.column(of: line.end, row: line.rowCount - 1)
+    return (index, firstRow, line.rowCount, endColumn)
   }
 
   private mutating func measure() {
