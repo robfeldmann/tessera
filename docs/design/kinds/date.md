@@ -1509,10 +1509,10 @@ beside the field                          at the bottom
           │  5   6   7   8   9  10  11 │  │      October 2026         ◂   ▸      │
 ```
 
-- **In a short window.** Proposed: it lies over its field with every week in sight, since its title and chosen day say what the field says. The alternative keeps the field in sight and cuts the layer to the room beside it, as other layers are; its weeks then scroll. (owner to weigh)
+- **In a short window.** Proposed: it lies over its field with every week in sight, since its title and chosen day say what the field says. The alternative keeps the field in sight and cuts the layer to the room beside it, as other layers are: in a window of 14 rows three weeks show and the others scroll. (owner to weigh)
 
 ```text
-over the field, every week                under it, two weeks at a time
+over the field, every week                under it, three weeks at a time
 Settings  acme-api                        Settings  acme-api
 
         Name   acme-api                           Name   acme-api
@@ -1523,10 +1523,10 @@ Settings  acme-api                        Settings  acme-api
           │              1   2   3   4 │            ╭────────────────────────────╮
        Own│  5   6   7   8   9  10  11 │         Own│ October 2026         ◂   ▸ │
           │(12) 13  14  15  16  17  18 │            │ Mo  Tu  We  Th  Fr  Sa  Su │
-     Timeo│ 19  20  21  22  23  24  25 │       Timeo│ 19  20  21  22  23  24  25 │
-          │ 26  27  28  29 ❯30▌ 31     │            │ 26  27  28  29 ❯30▌ 31     │
-      Noti│                            │            ╰────────────────────────────╯
-          ╰────────────────────────────╯
+     Timeo│ 19  20  21  22  23  24  25 │       Timeo│(12) 13  14  15  16  17  18 │
+          │ 26  27  28  29 ❯30▌ 31     │            │ 19  20  21  22  23  24  25 │
+      Noti│                            │        Noti│ 26  27  28  29 ❯30▌ 31     │
+          ╰────────────────────────────╯            ╰────────────────────────────╯
 ```
 
 - **When the calendar closes.** Proposed: as soon as the day is picked, which is one press fewer in a form. The alternative leaves it up with the new day chosen until Escape or a press outside, so a wrong day is put right without opening it again. (owner to weigh)
