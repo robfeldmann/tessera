@@ -92,7 +92,7 @@ struct NavPlan {
   /// The open group's item or `More`, among `entries`.
   var openEntry: Entry?
   /// The rows of the open menu, in order.
-  var menuRows: [StripMenuRow] = []
+  var menuRows: [NavMenuRow] = []
   /// The open menu's ring, where its top-left cell is.
   var popover: Popover?
   var popoverColumn = 0
@@ -113,22 +113,22 @@ struct NavPlan {
     let parts = nav.items.map { item in
       Self.parts(of: item, isOpen: item.id == open?.id, charset: charset)
     }
-    let fit: StripFit
+    let fit: NavFit
     if let openGroup, openGroup.isMore {
       // An open `More` keeps the items it opened on, so its menu and its keys stay what
       // the person pressed whatever the width does until it closes.
       let held = openGroup.rows.compactMap { id in nav.items.firstIndex { $0.id == id } }
-      fit = StripFit(
+      fit = NavFit(
         shown: nav.items.indices.filter { !held.contains($0) }, hidden: held)
     } else {
       // The active item and the open group show: an open group in `More` would hold the
       // keys with no menu drawn.
-      fit = StripFit.fitting(
+      fit = NavFit.fitting(
         widths: parts.map(Self.width(of:)),
         kept: nav.items.indices.filter { index in
           nav.isActive(nav.items[index]) || nav.items[index].id == open?.id
         },
-        within: proposed, moreWidth: StripMore.width(count:))
+        within: proposed, moreWidth: NavMore.width(count:))
     }
     hidden = fit.hidden
     let moreParts = Self.moreParts(
@@ -155,20 +155,20 @@ struct NavPlan {
       if isMoreOpen {
         menuRows = hidden.map { index in
           let item = nav.items[index]
-          return StripMenuRow(
+          return NavMenuRow(
             id: item.id, icon: item.icon,
-            label: [PopoverText(item.label ?? item.id, Style())],
+            label: item.label ?? item.id,
             detail: item.count?.drawnText)
         }
       } else if let open {
         menuRows = open.items.map { sub in
-          StripMenuRow(
+          NavMenuRow(
             id: sub.id, icon: sub.icon,
-            label: [PopoverText(sub.label ?? sub.id, Style())],
+            label: sub.label ?? sub.id,
             detail: sub.detail?.drawnText)
         }
       }
-      let ring = Popover.stripMenu(
+      let ring = Popover.navMenu(
         menuRows, cursor: menu.activeRow(state), limit: proposed, roles: roles,
         charset: charset)
       popover = ring
@@ -207,7 +207,7 @@ struct NavPlan {
     parts.append(Part(kind: .label, text: item.label ?? item.id))
     if !item.items.isEmpty {
       parts.append(Part(kind: .gap, text: " "))
-      let chevron = StripMore.chevron(isOpen: isOpen, charset: charset)
+      let chevron = NavMore.chevron(isOpen: isOpen, charset: charset)
       parts.append(Part(kind: .chevron, text: chevron))
     }
     if let count = item.count {
@@ -220,11 +220,11 @@ struct NavPlan {
   /// The parts of `More` holding `count` items: its label, the count, and its chevron.
   private static func moreParts(count: Int, isOpen: Bool, charset: Charset) -> [Part] {
     [
-      Part(kind: .label, text: StripMore.label),
+      Part(kind: .label, text: NavMore.label),
       Part(kind: .gap, text: " "),
       Part(kind: .count, text: String(count)),
       Part(kind: .gap, text: " "),
-      Part(kind: .chevron, text: StripMore.chevron(isOpen: isOpen, charset: charset)),
+      Part(kind: .chevron, text: NavMore.chevron(isOpen: isOpen, charset: charset)),
     ]
   }
 }

@@ -145,68 +145,68 @@ private func held(_ role: String, in graph: ViewGraph) throws -> [String:
 
 @MainActor
 @Suite
-struct `Strip More item` {
+struct `Nav More item` {
   // MARK: Fit
 
   @Test
-  func `a strip whose items fit shows them all and no More`() {
-    let fit = StripFit.fitting(
+  func `a nav whose items fit shows them all and no More`() {
+    let fit = NavFit.fitting(
       widths: [7, 12, 8], kept: [0], within: 27
     ) { _ in 10 }
 
-    #expect(fit == StripFit(shown: [0, 1, 2], hidden: []))
+    #expect(fit == NavFit(shown: [0, 1, 2], hidden: []))
   }
 
   @Test
   func `the longest run from the start that fits with More shows, the active one in it`()
   {
-    let fit = StripFit.fitting(
+    let fit = NavFit.fitting(
       widths: [10, 10, 10, 10], kept: [1], within: 35
     ) { _ in 10 }
 
-    #expect(fit == StripFit(shown: [0, 1], hidden: [2, 3]))
+    #expect(fit == NavFit(shown: [0, 1], hidden: [2, 3]))
   }
 
   @Test
   func `an active item past the run takes the run's last place and More keeps the order`()
   {
-    let fit = StripFit.fitting(
+    let fit = NavFit.fitting(
       widths: [10, 10, 10, 10, 10], kept: [4], within: 35
     ) { _ in 10 }
 
-    #expect(fit == StripFit(shown: [0, 4], hidden: [1, 2, 3]))
+    #expect(fit == NavFit(shown: [0, 4], hidden: [1, 2, 3]))
   }
 
   @Test
   func `More's width counts the items it holds`() {
     // Four items fit in 40 beside `More 1`, but the count of nine takes a cell more.
     let widths = [8, 8, 8, 8] + Array(repeating: 8, count: 9)
-    let fit = StripFit.fitting(
-      widths: widths, kept: [], within: 41, moreWidth: StripMore.width(count:))
+    let fit = NavFit.fitting(
+      widths: widths, kept: [], within: 41, moreWidth: NavMore.width(count:))
 
-    #expect(StripMore.width(count: 9) == 10)
-    #expect(StripMore.width(count: 10) == 11)
+    #expect(NavMore.width(count: 9) == 10)
+    #expect(NavMore.width(count: 10) == 11)
     #expect(fit.shown == [0, 1, 2])
     #expect(fit.hidden.count == 10)
   }
 
   @Test
-  func `a strip too narrow for the active item and More still shows both`() {
-    let kept = StripFit.fitting(
+  func `a nav too narrow for the active item and More still shows both`() {
+    let kept = NavFit.fitting(
       widths: [10, 10, 10], kept: [2], within: 5
     ) { _ in 10 }
-    let none = StripFit.fitting(
+    let none = NavFit.fitting(
       widths: [10, 10, 10], kept: [], within: 5
     ) { _ in 10 }
 
-    #expect(kept == StripFit(shown: [2], hidden: [0, 1]))
-    #expect(none == StripFit(shown: [], hidden: [0, 1, 2]))
+    #expect(kept == NavFit(shown: [2], hidden: [0, 1]))
+    #expect(none == NavFit(shown: [], hidden: [0, 1, 2]))
   }
 
   @Test
-  func `More takes the last cells of a strip too narrow for it and the active item`() {
-    let narrow = StripFit(shown: [2], hidden: [0, 1])
-    let fitting = StripFit(shown: [0, 1], hidden: [2])
+  func `More takes the last cells of a nav too narrow for it and the active item`() {
+    let narrow = NavFit(shown: [2], hidden: [0, 1])
+    let fitting = NavFit(shown: [0, 1], hidden: [2])
 
     #expect(
       narrow.columns(widths: [10, 10, 10], moreWidth: 10, within: 15) == [0..<5, 5..<15])

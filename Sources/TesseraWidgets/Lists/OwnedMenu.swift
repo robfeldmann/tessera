@@ -6,8 +6,8 @@ enum OwnedMenuEvent: Equatable, Sendable {
   /// A press that lands on the menu but on nothing it can act on, or a key that does
   /// nothing where it is pressed: taken, and nothing changes.
   case consume
-  /// The menu of a strip's `More` item opens on the items with these ids, the ones the
-  /// strip had no room for where it was pressed, or closes when `open` is false.
+  /// The menu of a nav's `More` item opens on the items with these ids, the ones the
+  /// nav had no room for where it was pressed, or closes when `open` is false.
   case more(open: Bool, rows: [String])
   /// The cursor steps.
   case move(MenuCursor.Step)
@@ -152,7 +152,7 @@ struct OwnedMenuModel: Equatable, Sendable {
   /// The ids of the items selected without a menu, by a click or a key.
   var selectable: [String]
   /// The ids of the items a `More` menu may hold: every item but the active one, which
-  /// always shows in the strip.
+  /// always shows in the nav.
   var moreable: [String] = []
   /// The id of the group the program has open.
   var open: String?

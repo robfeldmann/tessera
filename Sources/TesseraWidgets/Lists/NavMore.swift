@@ -2,17 +2,16 @@ import TesseraCore
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// Which items of a one-row strip show at a width, and which its `More` item holds: what
-/// a ``Nav`` and ``Tabs`` share when their items do not all fit.
+/// Which items of a nav show in its row at a width, and which its `More` item holds.
 ///
 /// The items that show are the longest run from the first that fits together with the
-/// `More` item. An item the strip keeps, its active one, always shows: when it is not in
+/// `More` item. An item the nav keeps, its active one, always shows: when it is not in
 /// that run it takes the last place of the run that is not kept, and the item there goes
 /// into `More`, so the hidden items stay in their order. When even the kept items and
-/// `More` do not fit, they show anyway: `More` takes the strip's last cells, whole, and
-/// the kept items are cut where it starts, so the rest stays within reach while the strip
+/// `More` do not fit, they show anyway: `More` takes the nav's last cells, whole, and
+/// the kept items are cut where it starts, so the rest stays within reach while the nav
 /// is at least as wide as `More`; narrower than that, the frame cuts `More` too.
-struct StripFit: Equatable {
+struct NavFit: Equatable {
   /// The indices of the items that show, in order.
   var shown: [Int]
   /// The indices of the items `More` holds, in order; empty when every item shows.
@@ -55,7 +54,7 @@ struct StripFit: Equatable {
   }
 }
 
-extension StripFit {
+extension NavFit {
   /// The columns of the items that show, in order, and then `More`'s when it holds any, of
   /// items `widths` cells wide in `available` cells with `More` `moreWidth` wide. They run
   /// on from the first column; when they overrun `available`, `More` takes the last
@@ -77,9 +76,9 @@ extension StripFit {
   }
 }
 
-/// The `More` item that ends a strip whose items do not all fit: `More`, the count of the
+/// The `More` item that ends a nav whose items do not all fit: `More`, the count of the
 /// items it holds, and a chevron, with one blank cell on each side.
-enum StripMore {
+enum NavMore {
   /// The item's label.
   static let label = "More"
 
@@ -88,9 +87,9 @@ enum StripMore {
     2 + cellWidth(of: label) + 1 + cellWidth(of: String(count)) + 1 + 1
   }
 
-  /// The cells of the strip's first row an item starting at `column` and `width` cells wide
-  /// shows in a strip `columns` wide, cut at its edge so that a press on the item's part
-  /// lands on a cell the strip draws; `nil` when it shows none.
+  /// The cells of the nav's first row an item starting at `column` and `width` cells wide
+  /// shows in a nav `columns` wide, cut at its edge so that a press on the item's part
+  /// lands on a cell the nav draws; `nil` when it shows none.
   static func shownRect(column: Int, width: Int, within columns: Int) -> Rect? {
     let shown = min(width, columns - column)
     return shown > 0 ? Rect(column: column, row: 0, columns: shown, rows: 1) : nil
@@ -108,23 +107,22 @@ enum StripMore {
   }
 }
 
-/// A row of a menu a strip opens: a group's sub-item, or an item `More` holds.
-struct StripMenuRow: Equatable {
+/// A row of a menu a nav opens: a group's sub-item, or an item `More` holds.
+struct NavMenuRow: Equatable {
   /// The id a choice of the row names.
   var id: String
   var icon: IconName?
-  /// The label's runs with their styles.
-  var label: [PopoverText]
+  var label: String
   /// The text at the right edge, in `secondary`.
   var detail: String?
 }
 
 extension Popover {
-  /// The ring of a strip's menu: each row's icon, its label, and its detail at the right
+  /// The ring of a nav's menu: each row's icon, its label, and its detail at the right
   /// edge in `secondary`, the details cut to what `limit` cells leave; the row whose id is
   /// `cursor` is the current row.
-  static func stripMenu(
-    _ menuRows: [StripMenuRow], cursor: String?, limit: Int?, roles: StyleRoles,
+  static func navMenu(
+    _ menuRows: [NavMenuRow], cursor: String?, limit: Int?, roles: StyleRoles,
     charset: Charset
   ) -> Popover {
     var rows: [PopoverRow] = []
@@ -141,7 +139,7 @@ extension Popover {
           }
         }
       }
-      row.left += menuRow.label
+      row.left.append(PopoverText(menuRow.label, Style()))
       if let detail = menuRow.detail {
         row.right = [PopoverText(detail, roles[.secondary])]
       }
@@ -208,7 +206,7 @@ extension OwnedMenuModel {
 }
 
 extension TextOrNumber {
-  /// The value as a strip draws it.
+  /// The value as a nav draws it.
   var drawnText: String {
     switch self {
     case .number(let number): "\(number)"

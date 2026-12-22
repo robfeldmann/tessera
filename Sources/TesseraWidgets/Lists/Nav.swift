@@ -203,7 +203,7 @@ import TesseraTerminalInput
     let plan = hitPlan(width: size.columns, state: viewState, charset: charset)
     var parts = plan.entries.compactMap { entry -> DescribedPart? in
       guard
-        let rect = StripMore.shownRect(
+        let rect = NavMore.shownRect(
           column: entry.columns.lowerBound, width: entry.columns.count,
           within: size.columns)
       else {
@@ -211,7 +211,7 @@ import TesseraTerminalInput
       }
       guard let index = entry.index else {
         return DescribedPart(
-          role: "navPill", label: StripMore.label, rect: rect,
+          role: "navPill", label: NavMore.label, rect: rect,
           props: [
             "count": .integer(plan.hidden.count), "more": .bool(true),
             "open": .bool(entry.isGroupOpen),
@@ -230,7 +230,7 @@ import TesseraTerminalInput
       where popover.rows.indices.contains(line) {
         parts.append(
           DescribedPart(
-            role: "navItem", label: row.label.map(\.text).joined(),
+            role: "navItem", label: row.label,
             rect: Rect(
               column: plan.popoverColumn + 1, row: plan.popoverRow + 1 + line,
               columns: popover.innerWidth, rows: 1),
