@@ -158,7 +158,7 @@ package struct TextEditState: Equatable, Sendable {
       return .handled
     }
     if let length = rules.codeLength {
-      let code = String(new.lazy.filter(\.isLetterOrDigit).prefix(length))
+      let code = String(new.lazy.compactMap(\.codeCharacter).prefix(length))
       guard code != text else {
         return .handled
       }

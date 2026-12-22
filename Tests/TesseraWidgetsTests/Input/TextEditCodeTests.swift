@@ -26,6 +26,14 @@ struct TextEditCodeTests {
     #expect(MarkedText(before, rules: Self.rules).performing(.insert(typed)) == after)
   }
 
+  @Test
+  func `a fullwidth letter or digit is kept plain and another wide one not at all`() {
+    let code = MarkedText("9|", rules: Self.rules)
+
+    #expect(code.performing(.insert("４Ａ好")) == "94A|")
+    #expect(code.performing(.paste("好ａ－１ア")) == "a1|")
+  }
+
   @Test(arguments: [
     ("123 456", "12345|6"),
     ("123-456\n", "12345|6"),

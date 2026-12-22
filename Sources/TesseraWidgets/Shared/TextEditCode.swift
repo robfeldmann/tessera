@@ -1,3 +1,20 @@
+extension Character {
+  /// This character as a cell of a code holds it: a fullwidth letter or digit in its plain
+  /// form, and `nil` for what is no letter or digit and for any other character wider than
+  /// a cell, which a cell could not show.
+  var codeCharacter: Character? {
+    var character = self
+    if unicodeScalars.count == 1, let scalar = unicodeScalars.first,
+      (0xFF01...0xFF5E).contains(scalar.value),
+      let plain = Unicode.Scalar(scalar.value - 0xFEE0)
+    {
+      character = Character(plain)
+    }
+    return character.isLetterOrDigit && cellWidth(of: String(character)) == 1
+      ? character : nil
+  }
+}
+
 /// A code of fixed length while a command edits it: one character to a cell, no empty cell
 /// before a full one, and one active cell.
 private struct TextEditCode {
@@ -13,7 +30,7 @@ private struct TextEditCode {
       delete(movement)
       return .handled
     case .insert(let typed):
-      for character in typed where character.isLetterOrDigit {
+      for character in typed.compactMap(\.codeCharacter) {
         if cell < characters.count {
           characters[cell] = character
         } else {
@@ -25,7 +42,7 @@ private struct TextEditCode {
     case .move(let movement, _):
       return move(movement)
     case .paste(let pasted):
-      let code = pasted.lazy.filter(\.isLetterOrDigit).prefix(length)
+      let code = pasted.lazy.compactMap(\.codeCharacter).prefix(length)
       if !code.isEmpty {
         characters = Array(code)
         cell = min(characters.count, length - 1)
