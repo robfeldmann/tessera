@@ -24,12 +24,12 @@ TSP reference: `elements/lists.md#menubar`.
 
 ## Anatomy
 
-Each title is its label with one blank cell on each side, so titles sit two cells apart. An open menu hangs under its title, its left edge on the title's first cell, moved left when it would cross the right edge; it is drawn over what is below, in a rounded ring.
+Each title is its label with one blank cell on each side, so titles sit two cells apart. An open menu hangs under its title, its left edge on the title's first cell, moved left when it would cross the right edge; it is drawn over what is below, in a rounded ring. A `strip` too narrow to show the open title keeps the menu open and hangs it under the bar.
 
 - `pill`: one row in a rounded ring as wide as its titles, led by the `mark` glyph in `accent`. The open title is `accent` on `faint(accent)` between [caps](../tokens.md#caps). A pill too narrow for its titles drops whole titles from the end, never the open one.
 - `strip` (the default): the titles, then a hairline across the full width. The open title is `primary` bold on `surface`, its padding drawn as caps.
 
-A strip pinned to the top or bottom edge of the window is a placement, not a variant: the bar takes its edge from its place in the layout. Docked at the bottom, its hairline sits above the titles and its menus open upward, their last row just above the hairline. Put the bar in a `ZStack` over the content, so an open menu is drawn over what is below and does not push it down.
+A strip pinned to the top or bottom edge of the window is a placement, not a variant: the bar takes its edge from its place in the layout. Docked at the bottom, its hairline sits above the titles and its menus open upward, their last row just above the hairline. An open menu is a [layer](overlay.md) over the page and takes no room in the layout, so the bar lies in a `VStack` above or below the content.
 
 A menu row is the bar's cell and a blank cell, a check column when any row has a check, the icon and a blank cell, the label, and the row's keys at the right edge, two cells clear of the label. Separators run the ring's width as `├─┤`; a header is `secondary`. The current row is the [current row](../tokens.md#selection) of every kind: `▌` in `accent` and `selection.fill` to the ring. A disabled row is `disabled` and the cursor skips it; a danger row is `destructive`. A `✔` shows a row's `checked` value, not the cursor. A row's keys are shown, and the program binds them while no menu is open ([key rules](../tokens.md#keys)); while one is open, a key shown on one of its enabled rows chooses that row, and the keys of a disabled row or of a row in another menu do nothing. A capital letter written without Shift reads as Shift held, so it draws `⇧r` (`shift-r` in ASCII) and the capital `R` is the key bound, by the program while no menu is open and by the menubar while that row's menu is open; `r` draws and binds the lower case one. One-letter keys draw lower case.
 
