@@ -10,6 +10,9 @@ private struct RevealRecord {
   /// showed as much of itself as its scroll ports can show: no port that holds it had to
   /// move.
   var showed: Bool
+  /// The rows the nearest ``_RevealsWhole`` view around the view has besides the view's,
+  /// none when there is no such view.
+  var beside: Int
   /// The offset each scroll port that holds the view is to draw at the next layout, by
   /// the port's node.
   var offsets: [ObjectIdentifier: TerminalPosition]
@@ -105,8 +108,10 @@ extension ScrollSettler {
   /// within the view, unless a turn of the wheel moved it, through every port when the
   /// view moved it on an event it took and else through the ports that neither the user
   /// moved last nor the program moved since; and when the rectangle showed at the last
-  /// layout and does not now, as after a resize, through those same ports. Otherwise, as
-  /// after a scroll by the user or the program, it moves nothing.
+  /// layout and does not now, as after a resize, through those same ports. When the
+  /// ``_RevealsWhole`` view grew around a rectangle that showed, as when an error appears
+  /// under a control, it also shows what grew, through the ports that have not moved
+  /// since. Otherwise, as after a scroll by the user or the program, it moves nothing.
   ///
   /// A layer's owner that holds the layer's keys, which `isLayerOwner` says, takes focus
   /// from the view under the layer only to route them. When that view has focus again, the
@@ -166,6 +171,8 @@ extension ScrollSettler {
     var moves: [PortMove] = []
     reveal(target, of: node, keeping: [], into: &moves)
     let shows = !moves.contains { $0.offset != $0.drawn }
+    let whole = Self.viewRevealedWhole(around: node)
+    let beside = whole.map { $0.frame.size.rows - frame.size.rows } ?? 0
     if let last = lastReveal, last.identity == node.identity {
       if given != last.rect {
         let tookInput = focusTookInput
@@ -185,9 +192,21 @@ extension ScrollSettler {
       } else {
         moves.removeAll()
       }
+      if let whole, beside > last.beside, last.showed, !turnedWheel {
+        let kept = Self.portsMovedSince(last, around: node)
+        // What grew under the view comes after the whole, so a port too small for both
+        // shows it rather than the whole's first row, and the view comes last.
+        let below = Rect(
+          column: frame.origin.column, row: frame.origin.row,
+          columns: frame.size.columns,
+          rows: whole.frame.maxRow - frame.origin.row)
+        reveal(whole.frame, of: whole, keeping: kept, into: &moves)
+        reveal(below, of: whole, keeping: kept, into: &moves)
+        reveal(frame, of: node, keeping: kept, into: &moves)
+        reveal(target, of: node, keeping: kept, into: &moves)
+      }
     } else {
       focusTookInput = false
-      let whole = Self.viewRevealedWhole(around: node)
       if rect != nil || whole != nil {
         moves.removeAll()
         // Each rectangle moves the ports only as far as it needs from where the one before
@@ -209,7 +228,7 @@ extension ScrollSettler {
       focusTookInput = false
     }
     lastReveal = RevealRecord(
-      identity: node.identity, rect: given, showed: shows,
+      identity: node.identity, rect: given, showed: shows, beside: beside,
       offsets: Self.portOffsets(of: node, after: moves))
     return move(moves)
   }
@@ -305,10 +324,25 @@ extension ScrollSettler {
   }
 
   /// The nodes of the scroll ports that hold `node` and that the user moved last, or that
-  /// drew another offset than the one `record` left them to draw: the user or the program
-  /// moved them since.
+  /// moved since `record`.
   private static func movedPorts(
     of node: RuntimeNode, since record: RevealRecord
+  ) -> Set<ObjectIdentifier> {
+    var moved = portsMovedSince(record, around: node)
+    var ancestor = node.parent
+    while let portNode = ancestor {
+      ancestor = portNode.parent
+      if portNode.holdsScrollPort, portNode.isScrolledByUser {
+        moved.insert(ObjectIdentifier(portNode))
+      }
+    }
+    return moved
+  }
+
+  /// The nodes of the scroll ports that hold `node` and drew another offset than the one
+  /// `record` left them to draw: the user or the program moved them since.
+  private static func portsMovedSince(
+    _ record: RevealRecord, around node: RuntimeNode
   ) -> Set<ObjectIdentifier> {
     var moved: Set<ObjectIdentifier> = []
     var ancestor = node.parent
@@ -320,9 +354,7 @@ extension ScrollSettler {
         continue
       }
       let key = ObjectIdentifier(portNode)
-      if portNode.isScrolledByUser
-        || record.offsets[key].map({ $0 != port.offset }) == true
-      {
+      if record.offsets[key].map({ $0 != port.offset }) == true {
         moved.insert(key)
       }
     }
