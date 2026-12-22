@@ -1,0 +1,301 @@
+import TesseraCore
+import TesseraTerminalBuffer
+import TesseraTerminalCore
+import Testing
+
+@testable import TesseraWidgets
+
+/// Long runs of random commands, held against a model that edits an array of characters and
+/// works everything out from the whole text each time.
+@Suite(.timeLimit(.minutes(2)))
+struct TextEditRandomTests {
+  /// SplitMix64: the same numbers from the same seed on every platform.
+  private struct Generator: RandomNumberGenerator {
+    var state: UInt64
+
+    mutating func next() -> UInt64 {
+      state &+= 0x9E37_79B9_7F4A_7C15
+      var mixed = state
+      mixed = (mixed ^ (mixed >> 30)) &* 0xBF58_476D_1CE4_E5B9
+      mixed = (mixed ^ (mixed >> 27)) &* 0x94D0_49BB_1331_11EB
+      return mixed ^ (mixed >> 31)
+    }
+  }
+
+  /// The slow, plain model: characters in an array and places counted in characters.
+  private struct Reference {
+    var characters: [Character]
+    var cursor: Int
+    var anchor: Int
+    let takesBreaks: Bool
+
+    var text: String { String(characters) }
+    var selected: Range<Int> { min(cursor, anchor)..<max(cursor, anchor) }
+
+    func bytes(before count: Int) -> Int { String(characters[..<count]).utf8.count }
+
+    /// Puts `inserted` in place of `range`, then counts the characters again, since those on
+    /// either side of an edit may have joined.
+    mutating func replace(_ range: Range<Int>, with inserted: String) {
+      let head = String(characters[..<range.lowerBound]) + inserted
+      let place = head.utf8.count
+      characters = Array(head + String(characters[range.upperBound...]))
+      cursor = characters.count
+      while cursor > 0, bytes(before: cursor - 1) >= place {
+        cursor -= 1
+      }
+      anchor = cursor
+    }
+
+    /// The bounds of every word of the whole text.
+    func words() -> [Range<Int>] {
+      let text = text
+      let bounds = text.matches(of: /\b/).map {
+        text.distance(from: text.startIndex, to: $0.range.lowerBound)
+      }
+      return zip(bounds, bounds.dropFirst()).map { $0..<$1 }.filter { range in
+        characters[range].contains {
+          !$0.isWhitespace && !$0.isPunctuation && !($0.isASCII && $0.isSymbol)
+        }
+      }
+    }
+
+    func target(of movement: TextEditMovement) -> Int {
+      let isBreak = { (character: Character) in character == "\n" || character == "\r\n" }
+      switch movement {
+      case .characterBack:
+        return max(cursor - 1, 0)
+      case .characterForward:
+        return min(cursor + 1, characters.count)
+      case .lineEnd where takesBreaks:
+        return characters[cursor...].firstIndex(where: isBreak) ?? characters.count
+      case .lineStart where takesBreaks:
+        return (characters[..<cursor].lastIndex(where: isBreak) ?? -1) + 1
+      case .textStart, .lineStart:
+        return 0
+      case .wordBack:
+        return words().last { $0.lowerBound < cursor }?.lowerBound ?? 0
+      case .wordForward:
+        return words().first { $0.upperBound > cursor }?.upperBound ?? characters.count
+      default:
+        return characters.count
+      }
+    }
+
+    mutating func perform(_ command: TextEditCommand) {
+      switch command {
+      case .delete(let movement):
+        let target = target(of: movement)
+        replace(
+          selected.isEmpty ? min(cursor, target)..<max(cursor, target) : selected,
+          with: "")
+      case .insert(let text), .paste(let text):
+        guard !text.isEmpty else {
+          return
+        }
+        replace(
+          selected,
+          with: String(
+            Array(text).map { character in
+              character == "\r" || isLineBreak(character)
+                ? (takesBreaks ? "\n" : " ") : character
+            }))
+      case .move(let movement, let extending):
+        let edge: Int? =
+          switch movement {
+          case .characterBack where !extending && !selected.isEmpty: selected.lowerBound
+          case .characterForward where !extending && !selected.isEmpty:
+            selected.upperBound
+          default: nil
+          }
+        cursor = edge ?? target(of: movement)
+        if !extending {
+          anchor = cursor
+        }
+      case .submit:
+        break
+      }
+    }
+
+    private func isLineBreak(_ character: Character) -> Bool {
+      character == "\n" || character == "\r\n"
+    }
+  }
+
+  /// Characters that join, take two cells, take none, or end a line, among plain ones.
+  private static let pieces = [
+    "a", "b", "word", " ", "  ", ".", "你", "好", "👩‍👩‍👧", "🎉", "🇺🇸", "🇺", "🇸", "e\u{301}",
+    "\u{301}",
+    "\u{200D}", "👩", "\t", "\n", "\r\n", "\r", "ﾞ", "\u{200B}", "\u{A0}", "-", "க்", "ᄀ",
+    "ᅡ",
+  ]
+  private static let movements: [TextEditMovement] = [
+    .characterBack, .characterForward, .lineEnd, .lineStart, .textEnd, .textStart,
+    .wordBack,
+    .wordForward,
+  ]
+
+  private static func text(_ count: Int, using generator: inout Generator) -> String {
+    (0..<count).map { _ in pieces.randomElement(using: &generator) ?? "" }.joined()
+  }
+
+  private static func command(using generator: inout Generator) -> TextEditCommand {
+    let movement = movements.randomElement(using: &generator) ?? .textEnd
+    switch Int.random(in: 0..<20, using: &generator) {
+    case 0..<8:
+      return .insert(text(1, using: &generator))
+    case 8:
+      return .paste(text(Int.random(in: 0...12, using: &generator), using: &generator))
+    case 9..<12:
+      return .delete(.characterBack)
+    case 12:
+      return .delete(movement)
+    default:
+      return .move(movement, extending: Int.random(in: 0..<3, using: &generator) == 0)
+    }
+  }
+
+  /// The characters of `content` that take cells.
+  private static func stored(_ content: Substring) -> String {
+    String(content.filter { isSupportedStoredGrapheme(String($0)) })
+  }
+
+  @Test(arguments: [TextEditLines.single, .multiple, .wrapped(columns: 9)], 1...12)
+  func `random edits agree with the plain model`(lines: TextEditLines, seed: UInt64) {
+    var generator = Generator(state: seed)
+    var text = ""
+    var state = TextEditState(text: text)
+    var reference = Reference(
+      characters: [], cursor: 0, anchor: 0, takesBreaks: lines != .single)
+    let rules = TextEditRules(lines: lines)
+    for step in 0..<300 {
+      let command = Self.command(using: &generator)
+      _ = state.perform(command, on: &text, rules: rules)
+      reference.perform(command)
+      let agrees =
+        Array(text.utf8) == Array(reference.text.utf8)
+        && state.cursor == reference.bytes(before: reference.cursor)
+        && state.anchor == reference.bytes(before: reference.anchor)
+      guard agrees else {
+        Issue.record("step \(step) \(command): \(text.debugDescription) \(state)")
+        return
+      }
+    }
+  }
+
+  @Test(arguments: [TextEditLines.single, .multiple, .wrapped(columns: 9)], 21...32)
+  func `the caret is always on a cell the field shows`(lines: TextEditLines, seed: UInt64)
+  {
+    var generator = Generator(state: seed)
+    var text = Self.text(20, using: &generator)
+    var state = TextEditState(text: text)
+    var layout = TextEditLayout(text, lines: lines)
+    let rules = TextEditRules(lines: lines)
+    let size = TerminalSize(columns: 9, rows: lines == .single ? 1 : 3)
+    for step in 0..<300 {
+      var command = Self.command(using: &generator)
+      let vertical = [TextEditMovement.rowUp, .rowDown, .rowEnd, .rowStart]
+      if Bool.random(using: &generator),
+        let movement = vertical.randomElement(using: &generator)
+      {
+        command = .move(movement, extending: false)
+      }
+      let before = layout.position(of: state)
+      let old = state
+      let outcome = state.perform(command, on: &text, rules: rules)
+      layout.update(to: text)
+      let previous = state.reveal
+      state.revealCaret(in: layout, size: size)
+
+      let position = layout.position(of: state)
+      let caret = state.caret(in: layout, size: size)
+      var failures: [String] = []
+      if layout != TextEditLayout(text, lines: lines) {
+        failures.append("updating the layout differs from making it")
+      }
+      if caret == nil {
+        failures.append("the caret is out of view")
+      }
+      if text.index(atUTF8: state.cursor).samePosition(in: text) == nil {
+        failures.append("the caret is inside a character")
+      }
+      if (previous.row..<(previous.row + size.rows)).contains(position.row),
+        previous.row != state.reveal.row, previous.row + size.rows <= layout.rowCount
+      {
+        failures.append("it scrolled with the caret in view")
+      }
+      if case .move(.rowDown, _) = command, outcome == .handled,
+        position.row != before.row + 1
+      {
+        failures.append("down went to row \(position.row) from \(before.row)")
+      }
+      if case .move(.rowUp, _) = command, outcome == .handled,
+        position.row != before.row - 1
+      {
+        failures.append("up went to row \(position.row) from \(before.row)")
+      }
+      if case .move(.rowEnd, _) = command, position.row != before.row {
+        failures.append("the row's end is on row \(position.row), not \(before.row)")
+      }
+      if outcome == .ignored, state.cursor != old.cursor {
+        failures.append("an ignored command moved the caret")
+      }
+      for row in 0..<size.rows where state.reveal.row + row < layout.rowCount {
+        let visible = layout.visible(
+          row: state.reveal.row + row, reveal: state.reveal.column, columns: size.columns)
+        let cells = visible.content.reduce(visible.column) { cells, character in
+          let grapheme = String(character)
+          return cells
+            + (isSupportedStoredGrapheme(grapheme) ? terminalCellWidth(of: grapheme) : 0)
+        }
+        if cells > size.columns {
+          failures.append("row \(row) draws \(cells) cells")
+        }
+      }
+      guard failures.isEmpty else {
+        Issue.record(
+          "step \(step) \(command): \(failures) \(text.debugDescription) \(state)")
+        return
+      }
+    }
+  }
+
+  @Test(arguments: 41...52)
+  func `an editor wraps text where text itself does`(seed: UInt64) {
+    var generator = Generator(state: seed)
+    for _ in 0..<40 {
+      let text = Self.text(15, using: &generator).replacing("\t", with: "")
+      let columns = Int.random(in: 3...14, using: &generator)
+      let layout = TextEditLayout(text, lines: .wrapped(columns: columns))
+      let rows = (0..<layout.rowCount).map { row in
+        Self.stored(layout.visible(row: row, reveal: 0, columns: columns).content)
+      }
+      let expected = TesseraCore.Text(text).wrappedRows(in: columns - 1).map {
+        Self.stored(text[$0])
+      }
+      #expect(rows == expected, "\(text.debugDescription) in \(columns)")
+    }
+  }
+
+  @Test(arguments: 61...72)
+  func `a caret follows any change of the text to a place between characters`(
+    seed: UInt64
+  ) {
+    var generator = Generator(state: seed)
+    for _ in 0..<200 {
+      let head = Self.text(4, using: &generator)
+      let tail = Self.text(4, using: &generator)
+      let old = head + Self.text(4, using: &generator) + tail
+      let text = head + Self.text(4, using: &generator) + tail
+      var state = TextEditState(text: old)
+      state.select(
+        anchor: Int.random(in: 0...old.utf8.count, using: &generator),
+        cursor: Int.random(in: 0...old.utf8.count, using: &generator), in: old)
+      state.follow(text, from: old)
+      for offset in [state.cursor, state.anchor] {
+        #expect((0...text.utf8.count).contains(offset))
+        #expect(text.index(atUTF8: offset).samePosition(in: text) != nil)
+      }
+    }
+  }
+}

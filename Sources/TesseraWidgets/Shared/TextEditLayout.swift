@@ -1,0 +1,455 @@
+import TesseraCore
+import TesseraTerminalBuffer
+import TesseraTerminalCore
+
+/// How the text of an editable field is divided into rows.
+package enum TextEditLines: Equatable, Sendable {
+  /// Each source line is one row, as long as it needs to be; the field scrolls sideways.
+  case multiple
+  /// The whole text is one row, and a line break in it draws as a space.
+  case single
+  /// Each source line wraps to a field this many cells wide, as `TesseraCore.Text` wraps it.
+  ///
+  /// The text wraps one cell short of the field, so a caret at the end of a full row has a
+  /// cell of its own.
+  case wrapped(columns: Int)
+}
+
+/// One source line of an editable text: what it draws, and where each of its characters and
+/// rows stands in it.
+///
+/// Every offset is a count of UTF-8 bytes from the start of the line, and every column a
+/// count of cells from the start of its row.
+package struct TextEditLine: Equatable, Sendable {
+  /// A character of the line: where it starts in the source and in the drawn string, and the
+  /// cells before it when the line is laid out as one row.
+  fileprivate struct Stop: Equatable {
+    var offset: Int
+    var drawnOffset: Int
+    var cell: Int
+  }
+
+  /// A row of the line. Its characters run to the start of the next row, so they include the
+  /// spaces dropped at the wrap; `drawn` are the ones that take cells.
+  fileprivate struct Row: Equatable {
+    var characters: Range<Int>
+    var drawn: Range<Int>
+  }
+
+  /// The cells a tab takes. The width does not depend on the column, so a tab is as wide
+  /// after a wrap as before one.
+  package static let tabWidth = 4
+
+  /// The bytes of the line in the source, its line break included.
+  fileprivate let byteCount: Int
+  /// The line as it draws: a tab as spaces, a line break of a single-row text as a space.
+  fileprivate let drawn: String
+  /// The line's characters, then its end.
+  fileprivate let stops: [Stop]
+  fileprivate let rows: [Row]
+  /// The most cells a caret may stand from the start of a row.
+  fileprivate let caretLimit: Int
+
+  /// The number of rows the line takes, at least one.
+  package var rowCount: Int { rows.count }
+
+  /// The offset of the line's end, before its line break.
+  package var end: Int { stops[stops.count - 1].offset }
+
+  /// The cells of the line's widest row.
+  fileprivate var width: Int {
+    rows.reduce(0) {
+      max($0, stops[$1.drawn.upperBound].cell - stops[$1.drawn.lowerBound].cell)
+    }
+  }
+
+  /// Lays out `source`, one source line without its line break, which takes `breakBytes`.
+  fileprivate init(_ source: Substring, breakBytes: Int, lines: TextEditLines) {
+    var drawn = ""
+    var stops: [Stop] = []
+    var offset = 0
+    var cell = 0
+    var followsSpaces = false
+    for character in source {
+      // A mark that stood apart after a tab would join the space drawn for the tab.
+      if followsSpaces, " \(character)".count == 1 {
+        drawn.append("\u{200B}")
+      }
+      stops.append(Stop(offset: offset, drawnOffset: drawn.utf8.count, cell: cell))
+      offset += character.utf8.count
+      if character == "\t" || character.isLineFeed {
+        let width = character == "\t" ? Self.tabWidth : 1
+        drawn.append(contentsOf: repeatElement(" ", count: width))
+        cell += width
+        followsSpaces = true
+        continue
+      }
+      followsSpaces = false
+      drawn.append(character)
+      let grapheme = String(character)
+      cell += isSupportedStoredGrapheme(grapheme) ? terminalCellWidth(of: grapheme) : 0
+    }
+    stops.append(Stop(offset: offset, drawnOffset: drawn.utf8.count, cell: cell))
+
+    byteCount = offset + breakBytes
+    self.drawn = drawn
+    self.stops = stops
+    let characters = 0..<(stops.count - 1)
+    guard case .wrapped(let columns) = lines else {
+      caretLimit = .max
+      rows = [Row(characters: characters, drawn: characters)]
+      return
+    }
+
+    caretLimit = max(columns - 1, 1)
+    guard cell > caretLimit else {
+      rows = [Row(characters: characters, drawn: characters)]
+      return
+    }
+    let parts = TesseraCore.Text(drawn).wrappedRows(in: caretLimit).map { range in
+      let start = drawn.utf8.distance(from: drawn.startIndex, to: range.lowerBound)
+      let end = drawn.utf8.distance(from: drawn.startIndex, to: range.upperBound)
+      return stops.partitioningIndex {
+        $0.drawnOffset >= start
+      }..<stops.partitioningIndex { $0.drawnOffset >= end }
+    }
+    rows = parts.indices.map { index in
+      let start = index == 0 ? 0 : parts[index].lowerBound
+      let end =
+        index == parts.count - 1 ? characters.upperBound : parts[index + 1].lowerBound
+      return Row(characters: start..<end, drawn: parts[index])
+    }
+  }
+
+  /// The offsets a caret can take on `row`. The upper one is the start of the next row too,
+  /// when the line has one.
+  package func offsets(ofRow row: Int) -> ClosedRange<Int> {
+    stops[rows[row].characters.lowerBound]
+      .offset...stops[rows[row].characters.upperBound].offset
+  }
+
+  /// The row a caret at `offset` stands on. An offset where one row ends and the next begins
+  /// is on the later row, unless `holdsRowEnd`.
+  package func row(of offset: Int, holdsRowEnd: Bool) -> Int {
+    let next = rows.partitioningIndex { stops[$0.characters.lowerBound].offset > offset }
+    let row = max(next - 1, 0)
+    return holdsRowEnd && row > 0
+      && stops[rows[row].characters.lowerBound].offset == offset
+      ? row - 1 : row
+  }
+
+  /// The column of a caret at `offset` on `row`.
+  ///
+  /// A caret in the spaces dropped at a wrap stands after the row's last cell, no further
+  /// than the wrap; one in leading spaces dropped before the first row stands at its start.
+  package func column(of offset: Int, row: Int) -> Int {
+    let stop = stops.partitioningIndex { $0.offset >= offset }
+    return min(
+      max(stops[stop].cell - stops[rows[row].drawn.lowerBound].cell, 0), caretLimit)
+  }
+
+  /// The offset on `row` nearest to `column`: before a character when the column is in its
+  /// first half, after it when it is in the second, and never inside it.
+  package func offset(nearest column: Int, row: Int) -> Int {
+    let row = rows[row]
+    let cell = stops[row.drawn.lowerBound].cell + max(column, 0)
+    let next = stops[row.characters].partitioningIndex { $0.cell > cell }
+    guard next > row.drawn.lowerBound else {
+      return stops[row.drawn.lowerBound].offset
+    }
+    let start = stops[next - 1]
+    let end = stops[next]
+    return (cell - start.cell) * 2 >= end.cell - start.cell ? end.offset : start.offset
+  }
+
+  /// The first column at or after `column` on `row` where a character starts or the row ends.
+  fileprivate func columnOfBoundary(atOrAfter column: Int, row: Int) -> Int {
+    let row = rows[row]
+    let origin = stops[row.drawn.lowerBound].cell
+    let cells = stops[row.drawn.lowerBound...row.drawn.upperBound]
+    let boundary = cells.partitioningIndex { $0.cell >= origin + column }
+    return stops[min(boundary, row.drawn.upperBound)].cell - origin
+  }
+
+  /// The cells of the character a caret at `offset` stands on, or one where it stands on none.
+  fileprivate func cells(under offset: Int, row: Int) -> Int {
+    let stop = stops.partitioningIndex { $0.offset >= offset }
+    guard stop < rows[row].drawn.upperBound else {
+      return 1
+    }
+    return max(stops[stop + 1].cell - stops[stop].cell, 1)
+  }
+}
+
+/// The rows of an editable text, and the places a caret can stand in them.
+///
+/// A layout is derived from the text it was made for and can be made again at any time. One
+/// that is kept and given each new text by ``update(to:)`` measures and wraps only the source
+/// lines that changed.
+package struct TextEditLayout: Equatable, Sendable {
+  /// The cells of one row that show through a viewport.
+  package struct VisibleRow: Equatable {
+    /// The cells from the viewport's leading edge to the first character shown whole: a
+    /// character the edge would cut in half is left out, and its cells stay blank.
+    package var column: Int
+    /// The characters shown, as they draw: a tab is spaces.
+    package var content: Substring
+    /// Where those characters are in the text, in UTF-8 bytes.
+    package var range: Range<Int>
+  }
+
+  /// The text the rows were made for.
+  package private(set) var text: String
+  /// How the text is divided into rows.
+  package let lines: TextEditLines
+  /// The number of rows, at least one.
+  package private(set) var rowCount = 0
+  /// The cells of the widest row.
+  package private(set) var width = 0
+  private var sourceLines: [TextEditLine]
+
+  /// Lays out all of `text`.
+  package init(_ text: String, lines: TextEditLines) {
+    self.text = text
+    self.lines = lines
+    sourceLines = Self.lay(out: text, bytes: 0..<text.utf8.count, lines: lines)
+    measure()
+  }
+
+  /// Lays out the source lines whose bytes are `bytes`, which end after a line break or at
+  /// the end of the text.
+  private static func lay(
+    out text: String, bytes: Range<Int>, lines: TextEditLines
+  ) -> [TextEditLine] {
+    var laidOut: [TextEditLine] = []
+    var start = bytes.lowerBound
+    while start < bytes.upperBound || (start == text.utf8.count && laidOut.isEmpty) {
+      let line = lines.sourceLine(at: start, in: text)
+      laidOut.append(TextEditLine(line, in: text, lines: lines))
+      guard line.next > line.end else {
+        return laidOut
+      }
+      start = line.next
+    }
+    if start == text.utf8.count {
+      laidOut.append(TextEditLine("", breakBytes: 0, lines: lines))
+    }
+    return laidOut
+  }
+
+  /// Makes the rows those of `text`, laying out only the source lines the change touches.
+  ///
+  /// The two texts are compared byte by byte and the untouched lines are kept, so an edit
+  /// costs its own line, and a comparison of memory for the rest.
+  package mutating func update(to text: String) {
+    let change = TextEditChange(from: self.text, to: text)
+    guard !change.isEmpty else {
+      return
+    }
+
+    var first = 0
+    var start = 0
+    while start + sourceLines[first].byteCount <= change.old.lowerBound,
+      first < sourceLines.count - 1
+    {
+      start += sourceLines[first].byteCount
+      first += 1
+    }
+    var end = start
+    var last = first
+    while end + sourceLines[last].byteCount <= change.old.upperBound,
+      last < sourceLines.count - 1
+    {
+      end += sourceLines[last].byteCount
+      last += 1
+    }
+    end += sourceLines[last].byteCount
+    let bytes = start..<(end + text.utf8.count - self.text.utf8.count)
+    let isLastLine = last == sourceLines.count - 1
+    var laidOut = Self.lay(out: text, bytes: bytes, lines: lines)
+    if !isLastLine, bytes.upperBound == text.utf8.count {
+      // The empty line after the text's last line break is one of the lines kept.
+      laidOut.removeLast()
+    }
+    sourceLines.replaceSubrange(first...last, with: laidOut)
+    self.text = text
+    measure()
+  }
+
+  private mutating func measure() {
+    rowCount = 0
+    width = 0
+    for line in sourceLines {
+      rowCount += line.rowCount
+      width = max(width, line.width)
+    }
+  }
+
+  /// Where the caret of `state` stands, in cells from the text's first row and column.
+  package func position(of state: TextEditState) -> TerminalPosition {
+    let place = place(of: state)
+    let line = sourceLines[place.line]
+    return TerminalPosition(
+      column: line.column(of: place.offset, row: place.row),
+      row: place.firstRow + place.row)
+  }
+
+  /// The characters of `row` that show in `columns` cells after the first `reveal` ones.
+  package func visible(row: Int, reveal: Int, columns: Int) -> VisibleRow {
+    var line = 0
+    var start = 0
+    var rest = row
+    while rest >= sourceLines[line].rowCount, line < sourceLines.count - 1 {
+      rest -= sourceLines[line].rowCount
+      start += sourceLines[line].byteCount
+      line += 1
+    }
+    let source = sourceLines[line]
+    let drawn = source.rows[min(rest, source.rowCount - 1)].drawn
+    let stops = source.stops
+    let leading = stops[drawn.lowerBound].cell + reveal
+    let trailing = leading + max(columns, 0)
+    let shown = stops[drawn.lowerBound...drawn.upperBound]
+    let first = min(shown.partitioningIndex { $0.cell >= leading }, drawn.upperBound)
+    // The last stop at or before the trailing edge ends the last character that fits whole.
+    let last = max(shown.partitioningIndex { $0.cell > trailing } - 1, first)
+    let utf8 = source.drawn.utf8
+    let from = utf8.index(utf8.startIndex, offsetBy: stops[first].drawnOffset)
+    let to = utf8.index(utf8.startIndex, offsetBy: stops[last].drawnOffset)
+    return VisibleRow(
+      column: min(max(stops[first].cell - leading, 0), max(columns, 0)),
+      content: source.drawn[from..<to],
+      range: (start + stops[first].offset)..<(start + stops[last].offset))
+  }
+
+  /// The offset in the text nearest to `position`, and whether it is the end of a row that
+  /// goes on, which is the start of the next row as well.
+  package func offset(nearest position: TerminalPosition) -> (
+    offset: Int, holdsRowEnd: Bool
+  ) {
+    var start = 0
+    var rest = max(position.row, 0)
+    for (index, line) in sourceLines.enumerated() {
+      if rest < line.rowCount || index == sourceLines.count - 1 {
+        let row = min(rest, line.rowCount - 1)
+        let offset = line.offset(nearest: position.column, row: row)
+        return (start + offset, line.row(of: offset, holdsRowEnd: false) != row)
+      }
+      rest -= line.rowCount
+      start += line.byteCount
+    }
+    return (start, false)
+  }
+
+  /// The least change of `reveal` that shows the caret of `state` in a viewport of `size`.
+  ///
+  /// The viewport never scrolls past the last row or past the cell after the widest row, and
+  /// its leading edge is always where a character of the caret's row starts. A viewport with
+  /// no cells reveals nothing and keeps `reveal`.
+  package func reveal(
+    _ reveal: TerminalPosition, showing state: TextEditState, in size: TerminalSize
+  ) -> TerminalPosition {
+    guard size.columns > 0, size.rows > 0 else {
+      return reveal
+    }
+
+    let place = place(of: state)
+    let line = sourceLines[place.line]
+    let caret = position(of: state)
+    var row = min(max(reveal.row, 0), max(rowCount - size.rows, 0))
+    row = min(max(row, caret.row - size.rows + 1), caret.row)
+    guard line.caretLimit == .max else {
+      return TerminalPosition(column: 0, row: row)
+    }
+
+    let under = min(line.cells(under: place.offset, row: place.row), size.columns)
+    var column = min(max(reveal.column, 0), max(width + 1 - size.columns, 0))
+    column = min(max(column, caret.column + under - size.columns), caret.column)
+    return TerminalPosition(
+      column: line.columnOfBoundary(atOrAfter: column, row: place.row), row: row)
+  }
+
+  private func place(
+    of state: TextEditState
+  ) -> (line: Int, firstRow: Int, row: Int, offset: Int) {
+    var line = 0
+    var firstRow = 0
+    var offset = state.cursor
+    while offset >= sourceLines[line].byteCount, line < sourceLines.count - 1 {
+      offset -= sourceLines[line].byteCount
+      firstRow += sourceLines[line].rowCount
+      line += 1
+    }
+    let row = sourceLines[line].row(of: offset, holdsRowEnd: state.holdsRowEnd)
+    return (line, firstRow, row, offset)
+  }
+}
+
+extension TextEditLines {
+  /// The source line that holds the byte at `offset`: where it starts, where it ends before
+  /// its line break, and where the next one starts, which is `end` for the last line.
+  ///
+  /// A line break is a line feed with the carriage return before it, if any; a text of one
+  /// row is one line whatever it holds.
+  package func sourceLine(
+    at offset: Int, in text: String
+  ) -> (start: Int, end: Int, next: Int) {
+    let utf8 = text.utf8
+    guard self != .single else {
+      return (0, utf8.count, utf8.count)
+    }
+
+    let lineFeed = UInt8(ascii: "\n")
+    let position = utf8.index(utf8.startIndex, offsetBy: offset)
+    let before = utf8[..<position].lastIndex(of: lineFeed)
+    let start = before.map { utf8.distance(from: utf8.startIndex, to: $0) + 1 } ?? 0
+    guard let lineBreak = utf8[position...].firstIndex(of: lineFeed) else {
+      return (start, utf8.count, utf8.count)
+    }
+    let end = utf8.distance(from: utf8.startIndex, to: lineBreak)
+    let hasReturn =
+      end > start && utf8[utf8.index(before: lineBreak)] == UInt8(ascii: "\r")
+    return (start, hasReturn ? end - 1 : end, end + 1)
+  }
+}
+
+extension TextEditLine {
+  /// Lays out the line of `text` that ``TextEditLines/sourceLine(at:in:)`` found.
+  package init(
+    _ line: (start: Int, end: Int, next: Int), in text: String, lines: TextEditLines
+  ) {
+    self.init(
+      text[text.index(atUTF8: line.start)..<text.index(atUTF8: line.end)],
+      breakBytes: line.next - line.end, lines: lines)
+  }
+}
+
+extension String {
+  /// The index `offset` UTF-8 bytes into the string, found without a walk through it.
+  func index(atUTF8 offset: Int) -> Index {
+    utf8.index(startIndex, offsetBy: offset)
+  }
+}
+
+extension Character {
+  /// Whether the character is the line break that ends a source line.
+  fileprivate var isLineFeed: Bool { self == "\n" || self == "\r\n" }
+}
+
+extension RandomAccessCollection where Index == Int {
+  /// The first index whose element satisfies `predicate`, or the end, when every element that
+  /// does comes after every one that does not.
+  fileprivate func partitioningIndex(where predicate: (Element) -> Bool) -> Int {
+    var low = startIndex
+    var high = endIndex
+    while low < high {
+      let middle = low + (high - low) / 2
+      if predicate(self[middle]) {
+        high = middle
+      } else {
+        low = middle + 1
+      }
+    }
+    return low
+  }
+}
