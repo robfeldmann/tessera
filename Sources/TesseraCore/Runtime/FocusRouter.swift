@@ -5,9 +5,11 @@ import TesseraTerminalInput
 typealias EventReceiver = (DescribedEvent, RuntimeNode, any DescribedView) ->
   EventDisposition
 
-/// Hands an event that the view of a node declined to the owner of the layer that holds the
-/// node, and answers the owner when it took it; `nil` for a node of the page.
-typealias LayerHandDown = (DescribedEvent, RuntimeNode) -> RuntimeNode?
+/// Hands the event a layer's view declined to the owner of the layer that holds the view's
+/// node, adds each owner it asks to the path, and answers the owner that took it; `nil`
+/// when none did, as for a node of the page.
+typealias LayerHandDown = (DescribedEvent, RuntimeNode, inout [NodeIdentity]) ->
+  RuntimeNode?
 
 /// An event a view declined, and the node of that view.
 private typealias Declined = (event: DescribedEvent, node: RuntimeNode)
@@ -1026,10 +1028,9 @@ extension FocusRouter {
         return true
       }
       declined = nil
-      guard let owner = handDown(pending.event, pending.node) else {
+      guard let owner = handDown(pending.event, pending.node, &path) else {
         return true
       }
-      path.append(owner.identity)
       taken = DispatchRecord(
         event: event, disposition: .handled, handler: owner.identity, stage: .layer,
         describedEvent: pending.event, path: path)

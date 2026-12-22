@@ -207,6 +207,15 @@ package protocol DescribedView: View {
   /// gives it the focus and sends it nothing.
   var actsOnLabelPress: Bool { get }
 
+  /// Whether an event of a layer this view owns, handed down to it or asking it to close
+  /// the layer, goes on to the owner of this view's own layer when this view declines it.
+  /// By default it goes no further. The Escape of a `.shared` layer is a key, sent to the
+  /// layer's owner alone and never passed on.
+  ///
+  /// A view that draws one level of a layered control, as a menu's ring draws one level of
+  /// its submenus, hands down what it declines so that the control's own owner gets it.
+  var handsDownDeclinedEvents: Bool { get }
+
   /// The described event the view sends itself when focus arrives at it, or `nil` when it
   /// sends none, as a list with no chosen row sends the choice of its first.
   ///
@@ -342,6 +351,11 @@ extension DescribedView {
 
   /// A view its label only gives the focus.
   package var actsOnLabelPress: Bool {
+    false
+  }
+
+  /// A view that hands nothing on.
+  package var handsDownDeclinedEvents: Bool {
     false
   }
 

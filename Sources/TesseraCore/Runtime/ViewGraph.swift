@@ -1420,31 +1420,42 @@ extension ViewGraph {
   }
 
   /// Hands `event`, which the view of `node` declined, to the owner of the layer that holds
-  /// the node, and answers the owner when it took it.
+  /// the node, adds each owner it asks to `path`, and answers the owner that took it.
   ///
   /// The owner alone is asked, not the views around it, so nothing a layer declines reaches
-  /// the page. A node of the page has no such owner. An owner that takes no focus, declares
-  /// no key and asks for no pointer input, as a disabled kind does, is handed nothing.
-  private func handDown(_ event: DescribedEvent, from node: RuntimeNode) -> RuntimeNode? {
-    guard !layers.isEmpty else {
-      return nil
+  /// the page. An owner that declines and ``DescribedView/handsDownDeclinedEvents`` has it
+  /// go on to the owner of its own layer, one layer at a time. A node of the page has no
+  /// such owner. An owner that takes no focus, declares no key and asks for no pointer
+  /// input, as a disabled kind does, is handed nothing.
+  private func handDown(
+    _ event: DescribedEvent, from node: RuntimeNode, path: inout [NodeIdentity]
+  ) -> RuntimeNode? {
+    var node = node
+    while !layers.isEmpty {
+      var root = node
+      while let parent = root.parent {
+        root = parent
+      }
+      guard let layer = layers.first(where: { $0.root === root }) else {
+        return nil
+      }
+      let owner = owner(of: layer)
+      guard let view = owner.view as? any DescribedView,
+        view.isFocusable || !view.declaredKeys.isEmpty
+          || !view.pointerInterest(in: owner.environment).isEmpty
+      else {
+        return nil
+      }
+      path.append(owner.identity)
+      if receive(event, at: owner, view: view) == .handled {
+        return owner
+      }
+      guard view.handsDownDeclinedEvents else {
+        return nil
+      }
+      node = owner
     }
-    var root = node
-    while let parent = root.parent {
-      root = parent
-    }
-    guard let layer = layers.first(where: { $0.root === root }) else {
-      return nil
-    }
-    let owner = owner(of: layer)
-    guard let view = owner.view as? any DescribedView,
-      view.isFocusable || !view.declaredKeys.isEmpty
-        || !view.pointerInterest(in: owner.environment).isEmpty,
-      receive(event, at: owner, view: view) == .handled
-    else {
-      return nil
-    }
-    return owner
+    return nil
   }
 
   /// Hands `event` to `view`, the view of `node`, and answers whether it took it.
@@ -2959,7 +2970,7 @@ extension ViewGraph {
     }
     let record = focusRouter.route(
       event, key: key, in: keyReach, receive: receive(_:at:view:),
-      handDown: handDown(_:from:))
+      handDown: handDown(_:from:path:))
     guard record.disposition == .ignored, let top = exclusiveLayerIndex else {
       return record
     }
@@ -3019,7 +3030,7 @@ extension ViewGraph {
     }
     let record = pointerRouter.route(
       event, mouse, at: time, on: reach.surface, receive: receive(_:at:view:),
-      handDown: handDown(_:from:))
+      handDown: handDown(_:from:path:))
     guard record.disposition == .ignored else {
       return record
     }
@@ -3114,7 +3125,9 @@ extension ViewGraph {
     return record
   }
 
-  /// Hands `owner`, which owns `layer`, the event that asks it to close the layer.
+  /// Hands `owner`, which owns `layer`, the event that asks it to close the layer. An owner
+  /// that declines and ``DescribedView/handsDownDeclinedEvents`` has it handed down as an
+  /// event of its layer would be.
   private func askToClose(
     _ layer: Layer, owner: RuntimeNode, for reason: LayerCloseReason
   ) -> (event: DescribedEvent, disposition: EventDisposition) {
@@ -3124,7 +3137,14 @@ extension ViewGraph {
       preconditionFailure("A layer has a layer view and a described owner.")
     }
     let event = opener.closeEvent(reason)
-    return (event, receive(event, at: owner, view: view))
+    var disposition = receive(event, at: owner, view: view)
+    if disposition == .ignored, view.handsDownDeclinedEvents {
+      var asked: [NodeIdentity] = []
+      if handDown(event, from: owner, path: &asked) != nil {
+        disposition = .handled
+      }
+    }
+    return (event, disposition)
   }
 
   /// Collects, in one walk over the current frames, the focus order, the view that captures

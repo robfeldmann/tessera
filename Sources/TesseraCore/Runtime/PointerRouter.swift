@@ -654,7 +654,7 @@ extension PointerRouter {
     to record: inout DispatchRecord, with handDown: LayerHandDown
   ) -> RuntimeNode? {
     guard record.disposition == .ignored, let declined,
-      let owner = handDown(declined.event, declined.node)
+      let owner = handDown(declined.event, declined.node, &record.path)
     else {
       return nil
     }
@@ -662,7 +662,6 @@ extension PointerRouter {
     record.handler = owner.identity
     record.stage = .layer
     record.describedEvent = declined.event
-    record.path.append(owner.identity)
     return declined.node
   }
 

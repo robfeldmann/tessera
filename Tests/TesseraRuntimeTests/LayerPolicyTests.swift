@@ -38,6 +38,8 @@ private struct Pad: DescribedView {
   var declares: [KeyCode] = []
   /// Whether the view declines every event but a paste, which names the focused view.
   var declines = false
+  /// Whether the view asks for motion too, and names a move and a release.
+  var takesMotion = false
 
   var viewDescription: ViewDescription {
     ViewDescription(role: "pad", label: name)
@@ -48,7 +50,10 @@ private struct Pad: DescribedView {
   }
 
   var pointerInterest: PointerInterest {
-    let inside: PointerInterest = takesPresses ? [.presses, .hover, .wheel] : []
+    var inside: PointerInterest = takesPresses ? [.presses, .hover, .wheel] : []
+    if takesMotion {
+      inside.insert(.motion)
+    }
     return asksOutside ? inside.union(.outsidePresses) : inside
   }
 
@@ -83,7 +88,9 @@ private struct Pad: DescribedView {
     switch pointer.kind {
     case .press: DescribedEvent(name: "press")
     case .scroll: DescribedEvent(name: "scroll")
-    case .drag, .move, .release: nil
+    case .move: takesMotion ? DescribedEvent(name: "move") : nil
+    case .release: takesMotion ? DescribedEvent(name: "release") : nil
+    case .drag: nil
     }
   }
 
@@ -124,6 +131,10 @@ private struct Host<Page: View, Layered: View>: DescribedView {
   /// Whether the view declines the event that asks it to close its layer, which it closes
   /// all the same.
   var declines = false
+  /// Whether what the view declines of a layer's events goes on to its own layer's owner.
+  var handsDownDeclinedEvents = false
+  /// Whether the view leaves its layer open whatever it is told.
+  var staysOpen = false
   /// The keys the view declares.
   var declares: [KeyCode] = []
   @ViewBuilder var page: Page
@@ -153,7 +164,9 @@ private struct Host<Page: View, Layered: View>: DescribedView {
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
     told.lines.append("\(name): \(event.name)")
-    told.open.remove(name)
+    if !staysOpen {
+      told.open.remove(name)
+    }
     return declines ? .ignored : .handled
   }
 }
@@ -265,6 +278,71 @@ private func mouse(_ kind: MouseEventKind, _ column: Int, _ row: Int) -> InputEv
     MouseEvent(kind: kind, position: TerminalPosition(column: column, row: row)))
 }
 
+/// What the view in the inner of two layers is sent, named as ``Pad`` names it.
+private enum Nested: String, CaseIterable, CustomStringConvertible {
+  case key = "character(\"x\")"
+  case move
+  case press
+  case scroll
+
+  var description: String {
+    rawValue
+  }
+
+  var event: InputEvent {
+    switch self {
+    case .key: x
+    case .move: mouse(.move, 1, 2)
+    case .press: mouse(.press(.left), 1, 2)
+    case .scroll: mouse(.scroll(.down), 1, 2)
+    }
+  }
+}
+
+/// What the middle of three views makes of what its layer declines.
+private enum Middle {
+  case declines
+  case handsOn
+  case takes
+}
+
+/// Two layers, one in the other: `outer` owns the first, `middle`, in it, owns the second,
+/// and `a`, in the second, declines every event.
+@MainActor
+private func nested(
+  _ told: Told, middle: Middle, policy: LayerPolicy = .shared, isInert: Bool = false
+) -> Stage<some View> {
+  told.open = ["outer", "middle"]
+  let stage = Stage(told, columns: 12) {
+    Host(
+      name: "outer", told: told, policy: .shared, staysOpen: true,
+      declares: [.character("z")]
+    ) {
+      Text("owner")
+    } layered: {
+      Host(
+        name: "middle", told: told, policy: policy, declines: middle != .takes,
+        handsDownDeclinedEvents: middle == .handsOn, staysOpen: true,
+        declares: [.character("z")]
+      ) {
+        Text("owner")
+      } layered: {
+        Pad(
+          name: "a", told: told, takes: [.character("x")], declines: true,
+          takesMotion: true)
+      }
+    }
+    .inert(isInert)
+  }
+  if !isInert, policy == .shared {
+    while stage.focused != "a" {
+      stage.send(tab)
+    }
+  }
+  _ = told.take()
+  return stage
+}
+
 /// Three fields on three rows, the second of which owns the layer `card`, below it and so
 /// over the third. The layer holds `a` and `b` side by side on its first row and a blank
 /// row.
@@ -295,6 +373,83 @@ private func cardStage(
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
 struct LayerPolicyTests {
+  // MARK: Layers in layers
+
+  @Test(arguments: Nested.allCases)
+  private func `an owner that hands on what it declines asks its own layer's owner`(
+    _ input: Nested
+  ) {
+    let told = Told()
+    let stage = nested(told, middle: .handsOn)
+
+    #expect(stage.send(input.event) == [.handled])
+
+    #expect(told.take() == ["a: \(input)", "middle: \(input)", "outer: \(input)"])
+    let record = stage.graph.lastDispatch
+    #expect(record?.stage == .layer)
+    #expect(record?.path.count == 3)
+    #expect(record?.handler == record?.path.last)
+  }
+
+  @Test(arguments: Nested.allCases)
+  private func `an owner that does not hand on what it declines is the last asked`(
+    _ input: Nested
+  ) {
+    let told = Told()
+    let stage = nested(told, middle: .declines)
+
+    _ = stage.send(input.event)
+
+    #expect(told.take() == ["a: \(input)", "middle: \(input)"])
+    #expect(stage.graph.lastDispatch?.path.count == 2)
+  }
+
+  @Test(arguments: Nested.allCases)
+  private func `an owner that takes what its layer declined keeps it`(_ input: Nested) {
+    let told = Told()
+    let stage = nested(told, middle: .takes)
+
+    #expect(stage.send(input.event) == [.handled])
+
+    #expect(told.take() == ["a: \(input)", "middle: \(input)"])
+    #expect(stage.graph.lastDispatch?.stage == .layer)
+  }
+
+  @Test
+  func `a press handed on leaves the release with the view that declined it`() {
+    let told = Told()
+    let stage = nested(told, middle: .handsOn)
+    stage.send(Nested.press.event)
+    _ = told.take()
+
+    stage.send(mouse(.release(.left), 1, 2))
+
+    #expect(told.take() == ["a: release", "middle: release", "outer: release"])
+  }
+
+  @Test(arguments: [false, true])
+  func `the close event of a layer goes on from an owner that hands it on`(
+    handsOn: Bool
+  ) {
+    let told = Told()
+    let stage = nested(told, middle: handsOn ? .handsOn : .declines, policy: .companion)
+
+    stage.send(mouse(.press(.left), 11, 5))
+
+    let asked = handsOn ? ["middle", "outer"] : ["middle"]
+    #expect(told.take() == asked.map { "\($0): close outsidePress" })
+  }
+
+  @Test(arguments: Nested.allCases)
+  private func `no owner is asked about layers in an inert view`(_ input: Nested) {
+    let told = Told()
+    let stage = nested(told, middle: .handsOn, isInert: true)
+
+    _ = stage.send(input.event)
+
+    #expect(told.take().isEmpty)
+  }
+
   // MARK: Shared
 
   @Test
