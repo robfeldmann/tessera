@@ -344,6 +344,31 @@ struct `Otp and its program` {
   }
 
   @Test
+  func `an answer that arrives before the next key moves the active cell on`() {
+    let app = CodeApp()
+    app.answer = { _ in nil }
+    let session = Session(app)
+
+    for character in "48" {
+      session.send(typed(String(character)))
+      app.text = app.changes.last ?? ""
+      session.update()
+    }
+
+    #expect(app.text == "48")
+    #expect(session.cursor == .integer(2))
+
+    // A cell before the end, written over.
+    session.send(key(.left), key(.left))
+    session.send(typed("0"))
+    app.text = app.changes.last ?? ""
+    session.update()
+
+    #expect(app.text == "08")
+    #expect(session.cursor == .integer(1))
+  }
+
+  @Test
   func `a verdict that comes late leaves the active cell where the person put it`() {
     let session = Session(CodeApp())
     session.send(.paste("481927"), key(.left), key(.left))
