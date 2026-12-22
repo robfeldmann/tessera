@@ -18,6 +18,12 @@ public struct Frame: ~Copyable, ~Escapable {
     buffer.pointee.size
   }
 
+  /// Where the cursor is to be visible after this frame is drawn, as set so far, or `nil`
+  /// while it is hidden.
+  package var visibleCursor: TerminalPosition? {
+    cursorPosition.pointee
+  }
+
   /// Creates a frame that writes into caller-owned `buffer` storage.
   ///
   /// The frame borrows `buffer` for its entire lifetime; the storage must outlive every

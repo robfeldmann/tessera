@@ -66,7 +66,15 @@ private struct Layer {
   var basis: Basis?
   /// The cells the last layout gave it, or `nil` when it is not drawn.
   var frame: LayerFrame?
+  /// Whether an inert view held the opener at the last walk over the input targets: the
+  /// layer is then drawn and takes no part in input.
+  var isInert = false
   var loss = Loss.none
+
+  /// Whether the layer takes focus and keys from everything below it.
+  var isExclusive: Bool {
+    options.policy == .exclusive && !isInert
+  }
 
   var policy: LayerPolicy {
     options.policy
@@ -306,7 +314,8 @@ extension ViewGraph {
   /// changed, when no layout is pending to settle them.
   private func settleWithoutLayout() {
     // A layout to come collects the order again; without one, only a view that became
-    // focusable or stopped being so, or changed the pointer input it asks for, changes it.
+    // focusable or inert or stopped being so, or changed the pointer input it asks for,
+    // changes it.
     if inputTargetsAreStale, !layoutIsPending {
       refreshInputTargets()
       _ = settleFocusMove()
@@ -382,6 +391,18 @@ extension ViewGraph {
   /// The parent of `node`, or, for the root of a layer, the node that opened the layer.
   private func parentAcrossLayers(of node: RuntimeNode) -> RuntimeNode? {
     node.parent ?? layers.first { $0.root === node }?.opener
+  }
+
+  /// Whether an inert view holds `node`, or the opener of a layer that holds it.
+  private func isInert(_ node: RuntimeNode) -> Bool {
+    var ancestor: RuntimeNode? = node
+    while let next = ancestor {
+      if (next.view as? any _InertView)?.isInert == true {
+        return true
+      }
+      ancestor = parentAcrossLayers(of: next)
+    }
+    return false
   }
 
   /// The view that owns `layer`: the nearest described view around its opener that is no
@@ -542,7 +563,7 @@ extension ViewGraph {
   /// The cells in sight of the control `layer` follows, or `nil` when there are none, or
   /// it follows none.
   private func anchor(of layer: Layer) -> Rect? {
-    guard case .besideOwner(let part, _) = layer.options.placement else {
+    guard case .besideOwner(let part, _, _) = layer.options.placement else {
       return nil
     }
     let owner = owner(of: layer)
@@ -567,12 +588,18 @@ extension ViewGraph {
   }
 
   /// The cells of the focused view that `layer` stays clear of, or `nil` when it covers
-  /// what it likes or holds that view itself.
+  /// what it likes or holds that view, itself or in a layer opened inside it.
   private func cellsToAvoid(for layer: Layer) -> Rect? {
-    guard layer.options.avoidsFocus, let focused = focusRouter.node, focused.isVisible,
-      surfaceRoot(of: focused) !== layer.root
+    guard layer.options.avoidsFocus, let focused = focusRouter.node, focused.isVisible
     else {
       return nil
+    }
+    var ancestor: RuntimeNode? = focused
+    while let next = ancestor {
+      if next === layer.root {
+        return nil
+      }
+      ancestor = parentAcrossLayers(of: next)
     }
     return focused.clip
   }
@@ -625,7 +652,9 @@ extension ViewGraph {
   /// The graph lays out first when layout is pending, so the event meets the views as they
   /// are drawn. While a layer that takes focus is open, only the views of the topmost one,
   /// and its owner while no view in it takes focus, are offered a key or a paste, and no
-  /// other view and not the application gets one but Ctrl-C. Then, in order:
+  /// other view and not the application gets one but Ctrl-C, which goes on to the page's
+  /// views in steps 4 and 5. A layer opened inside an inert view takes no focus. Then, in
+  /// order:
   ///
   /// 1. A visible view that captures input, such as an open menu, takes every key and paste
   ///    but Ctrl-C, which is never captured and routes on through the steps below, so the
@@ -673,7 +702,8 @@ extension ViewGraph {
   /// While a layer that takes focus is open, the pointer reaches only the views of the
   /// topmost one. A press outside its frame closes it as Escape does and reaches nothing
   /// else, but for its owner, which is offered a press on its own cells first; a turn of
-  /// the wheel there reaches nothing.
+  /// the wheel there reaches nothing. The application is handed no press and no turn of the
+  /// wheel, and none of the drags and the release that follow such a press.
   ///
   /// A graph whose `routesInput` is off routes nothing and answers every event `.ignored`.
   ///
@@ -947,6 +977,11 @@ extension ViewGraph {
         || old.pointerInterest(in: oldEnvironment)
           != (view as? any DescribedView)?.pointerInterest(in: environment)
         || old.capturesInput != (view as? any DescribedView)?.capturesInput
+    {
+      inputTargetsAreStale = true
+    }
+    if node.canBeInert,
+      (oldView as? any _InertView)?.isInert != (view as? any _InertView)?.isInert
     {
       inputTargetsAreStale = true
     }
@@ -1915,14 +1950,19 @@ extension ViewGraph {
   /// Draws each layer that has a frame over what is drawn before it, in the list's order.
   ///
   /// A layer that dims the page turns every cell drawn before it to the `disabled` role.
-  /// The caret of a view below the topmost layer that takes the keys is not shown.
+  /// The caret of a view below the topmost layer that takes the keys is shown only when
+  /// the layer's owner has the keys and the caret is on its cells. A layer drawn over a
+  /// caret hides it.
   private func renderLayers(into frame: borrowing Frame) {
     guard !layers.isEmpty else {
       return
     }
     let top = exclusiveLayerIndex
     for (index, layer) in layers.enumerated() {
-      if index == top {
+      if let caret = frame.visibleCursor,
+        layer.frame?.rect.contains(caret) == true
+          || (index == top && !hasKeys(ownerOf: layer, at: caret))
+      {
         frame.hideCursor()
       }
       if layer.frame != nil {
@@ -1933,6 +1973,12 @@ extension ViewGraph {
       }
       clearRenderFlags(layer.root)
     }
+  }
+
+  /// Whether the owner of `layer` has the layer's keys and `position` is on its cells.
+  private func hasKeys(ownerOf layer: Layer, at position: TerminalPosition) -> Bool {
+    let owner = owner(of: layer)
+    return focusRouter.node === owner && owner.clip.contains(position)
   }
 
   private func markSubtreeNeedsLayout(_ node: RuntimeNode) {
@@ -2239,7 +2285,7 @@ extension ViewGraph {
 
   /// Where in ``layers`` the topmost layer that takes focus and keys is.
   private var exclusiveLayerIndex: Int? {
-    layers.lastIndex { $0.policy == .exclusive }
+    layers.lastIndex(where: \.isExclusive)
   }
 
   /// The root of the views that are offered keys: the topmost layer that takes them, or the
@@ -2344,15 +2390,16 @@ extension ViewGraph {
   /// a key the program declares, at ``DispatchStage/program``. A view that is offered a
   /// key may still decline it from its `receive`, which this cannot know: the list names
   /// who is asked, never who answers. While a layer that takes the keys is open, only the
-  /// topmost one is asked, as ``dispatch(_:)`` says, and Escape goes last to the layer's
-  /// owner, at ``DispatchStage/layer``. Empty when no view is offered the key, or when
-  /// the graph routes no input. The graph lays out first when layout is pending.
+  /// topmost one is asked, as ``dispatch(_:)`` says, and after it the page for Ctrl-C;
+  /// Escape goes last to the layer's owner, at ``DispatchStage/layer``. Empty when no view
+  /// is offered the key, or when the graph routes no input. The graph lays out first when
+  /// layout is pending.
   package func keyOffers(for key: Key) -> [KeyOffer] {
     guard routesInput else {
       return []
     }
     layoutIfNeeded()
-    var offers = focusRouter.keyOffers(for: key, root: keyRoot)
+    var offers = focusRouter.keyOffers(for: key, root: keyRoot, page: rootNode)
     if let top = exclusiveLayerIndex, Self.closesLayer(key),
       offers.first?.stage != .inputCapture
     {
@@ -2435,13 +2482,14 @@ extension ViewGraph {
 
   /// Asks the owner of each layer that has nowhere to be drawn to close it, the topmost
   /// first and once until the layer is drawn again, and answers whether one took the
-  /// event.
+  /// event. The owner of an inert layer is asked once the layer is inert no more.
   private func sendAnchorLosses() -> Bool {
     guard !layers.isEmpty, routesInput else {
       return false
     }
     var taken = false
-    for index in layers.indices.reversed() where layers[index].loss == .owed {
+    for index in layers.indices.reversed()
+    where layers[index].loss == .owed && !layers[index].isInert {
       layers[index].loss = .told
       taken =
         askToClose(
@@ -2502,7 +2550,7 @@ extension ViewGraph {
 
   /// Offers `event` to the views, after laying out, and records what became of it; only a
   /// key, a paste, or a mouse event is offered: a key or a paste as
-  /// ``FocusRouter/route(_:key:root:receive:)`` says, and a mouse event as
+  /// ``FocusRouter/route(_:key:root:page:receive:)`` says, and a mouse event as
   /// ``PointerRouter/route(_:_:at:on:receive:)`` does. While a layer that takes the keys
   /// is open, what no view takes of them goes no further, but for Ctrl-C, and Escape
   /// closes the layer.
@@ -2534,7 +2582,7 @@ extension ViewGraph {
       pointerRouter.endRevealHold()
     }
     let record = focusRouter.route(
-      event, key: key, root: keyRoot, receive: receive(_:at:view:))
+      event, key: key, root: keyRoot, page: rootNode, receive: receive(_:at:view:))
     guard record.disposition == .ignored, let top = exclusiveLayerIndex else {
       return record
     }
@@ -2557,63 +2605,76 @@ extension ViewGraph {
   /// and asks the owner to close the layer when the owner does not take it. A turn of the
   /// wheel outside the layer reaches nothing. What follows a held press goes to the view
   /// that took it wherever the pointer is, and closes nothing. The program is not handed
-  /// a press or a turn of the wheel while such a layer is open.
+  /// a press or a turn of the wheel while such a layer is open, nor what follows a press
+  /// it was not handed, though the layer has closed since.
   private func route(
     _ event: InputEvent, _ mouse: MouseEvent, at time: Duration?
   ) -> DispatchRecord {
     let (surface, outside) = pointerSurface(at: mouse.position)
-    let isFree: Bool
+    let isKept = pointerRouter.followsKeptPress(mouse.kind)
+    var isFree = false
     switch mouse.kind {
     case .press(let button):
       isFree = pointerRouter.heldButton.map { $0 == button } ?? true
       if isFree, let outside, case .covered = surface {
         pointerRouter.dropPress()
+        pointerRouter.keepPress(of: button)
         return sendClose(
           of: layers[outside], for: .outsidePress,
           after: DispatchRecord(event: event, disposition: .ignored))
       }
     case .scroll:
-      isFree = true
       if outside != nil {
         return Self.keptByLayer(DispatchRecord(event: event, disposition: .ignored))
       }
     case .drag, .move, .release:
-      isFree = false
+      break
     }
     let record = pointerRouter.route(
       event, mouse, at: time, on: surface, receive: receive(_:at:view:))
-    guard isFree, record.disposition == .ignored, exclusiveLayerIndex != nil else {
+    guard record.disposition == .ignored else {
       return record
     }
-    if let outside {
-      pointerRouter.dropPress()
-      return sendClose(of: layers[outside], for: .outsidePress, after: record)
+    switch mouse.kind {
+    case .press(let button) where exclusiveLayerIndex != nil:
+      pointerRouter.keepPress(of: button)
+      if isFree, let outside {
+        pointerRouter.dropPress()
+        return sendClose(of: layers[outside], for: .outsidePress, after: record)
+      }
+      return Self.keptByLayer(record)
+    case .scroll where exclusiveLayerIndex != nil:
+      return Self.keptByLayer(record)
+    default:
+      return isKept ? Self.keptByLayer(record) : record
     }
-    return Self.keptByLayer(record)
   }
 
   /// The views a pointer event at `position` can reach, and where in ``layers`` the
   /// topmost layer that takes the keys is when the position is outside it.
   ///
   /// The page, or the topmost layer whose frame holds the position, is what is drawn
-  /// there. Under a layer that takes the keys its views are out of reach, but for that
-  /// layer's owner on its own cells, which count as inside the layer.
+  /// there. An inert layer keeps its cells from what is under it and takes no event there.
+  /// Under a layer that takes the keys its views are out of reach, but for that layer's
+  /// owner on its own cells, which count as inside the layer.
   private func pointerSurface(
     at position: TerminalPosition
   ) -> (surface: PointerSurface, outside: Int?) {
+    var isCovered = false
     var outside: Int?
     var root = rootNode
     for index in layers.indices.reversed() {
       if layers[index].frame?.rect.contains(position) == true {
+        isCovered = layers[index].isInert
         root = layers[index].root
         break
       }
-      if outside == nil, layers[index].policy == .exclusive {
+      if outside == nil, layers[index].isExclusive {
         outside = index
       }
     }
     guard let outside else {
-      return (.views(root), nil)
+      return (isCovered ? .covered : .views(root), nil)
     }
     let owner = owner(of: layers[outside])
     let isOnOwner =
@@ -2660,10 +2721,13 @@ extension ViewGraph {
   private func refreshInputTargets() {
     var targets = InputTargets()
     scrollSettler.beginCollection()
+    for index in layers.indices {
+      layers[index].isInert = isInert(layers[index].opener)
+    }
     let top = exclusiveLayerIndex
     collectInputTargets(rootNode, into: &targets, inert: top != nil)
     for (index, layer) in layers.enumerated() {
-      if layer.policy == .exclusive {
+      if layer.isExclusive {
         targets.focus.beginScope(layer.root, holder: owner(of: layer))
         targets.pointer.noteLayer()
       }

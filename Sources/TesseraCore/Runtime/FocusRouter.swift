@@ -574,10 +574,12 @@ extension FocusRouter {
   /// A view that captures input gets every paste, and every key but Ctrl-C, and ends the
   /// routing whether or not it takes it. Otherwise Tab and Shift-Tab move focus while
   /// the focus order holds a view. Anything else goes to the views in the order of
-  /// ``forEachRouteCandidate(of:key:chain:root:_:)``, a paste only along the focus chain,
-  /// until one takes it.
+  /// ``forEachRouteCandidate(of:key:chain:root:page:_:)``, a paste only along the focus
+  /// chain, until one takes it. `page` is the root of the page, which Ctrl-C goes on to
+  /// from a layer.
   func route(
-    _ event: InputEvent, key: Key?, root: RuntimeNode, receive: EventReceiver
+    _ event: InputEvent, key: Key?, root: RuntimeNode, page: RuntimeNode,
+    receive: EventReceiver
   ) -> DispatchRecord {
     if key.map({ !Self.isReservedFromCapture($0) }) ?? true, let capturer,
       let view = capturer.view as? any DescribedView
@@ -602,7 +604,7 @@ extension FocusRouter {
     var taken: DispatchRecord?
     let chain = focusChain()
     forEachRouteCandidate(
-      of: event, key: key, chain: chain, root: root
+      of: event, key: key, chain: chain, root: root, page: page
     ) { node, view, sent, stage in
       path.append(node.identity)
       guard let sent else {
@@ -627,9 +629,10 @@ extension FocusRouter {
     return taken ?? DispatchRecord(event: event, disposition: .ignored, path: path)
   }
 
-  /// Where routing would offer `key` among the views at and below `root`, in the order it
-  /// offers it, without offering it, as ``ViewGraph/keyOffers(for:)`` says.
-  func keyOffers(for key: Key, root: RuntimeNode) -> [KeyOffer] {
+  /// Where routing would offer `key` among the views at and below `root`, and Ctrl-C among
+  /// those of `page` after them, in the order it offers it, without offering it, as
+  /// ``ViewGraph/keyOffers(for:)`` says.
+  func keyOffers(for key: Key, root: RuntimeNode, page: RuntimeNode) -> [KeyOffer] {
     if !Self.isReservedFromCapture(key), let capturer {
       return [KeyOffer(node: capturer.identity, stage: .inputCapture)]
     }
@@ -639,7 +642,7 @@ extension FocusRouter {
     var offers: [KeyOffer] = []
     let chain = focusChain()
     forEachRouteCandidate(
-      of: .key(key), key: key, chain: chain, root: root
+      of: .key(key), key: key, chain: chain, root: root, page: page
     ) { node, _, sent, stage in
       if sent != nil {
         offers.append(KeyOffer(node: node.identity, stage: stage))
@@ -729,21 +732,18 @@ extension FocusRouter {
   /// Calls `body` with each view routing offers `event` to, in the order it offers them,
   /// until `body` answers `false`.
   ///
-  /// This is the one order ``route(_:key:root:receive:)`` and ``keyOffers(for:root:)`` both
-  /// follow: each view
-  /// on the focus chain, the focused view first, with the event it has for `event` or for
-  /// the `key` it declares, then each visible view off the chain that takes no focus and
-  /// declares `key`, in document order, then each button a scroll port has scrolled out of
-  /// sight: a view that takes focus is offered a key only while it is on the chain. A
-  /// chain view with no event for it is still visited, with `nil`, so a dispatch record's
-  /// path lists it; a declared view is visited only with its event. Last come the views
-  /// that hold the program's keys, which no kind's key gives way to; a scroll view among
-  /// them whose key `body` takes, answering `false`, is marked as moved by the user.
+  /// This is the one order ``route(_:key:root:page:receive:)`` and
+  /// ``keyOffers(for:root:page:)`` both follow: each view on the focus chain, the focused
+  /// view first, with the event it has for `event` or for the `key` it declares, then the
+  /// views at and below `root` that ``forEachCandidateOffChain(of:chain:root:_:)`` visits.
+  /// A chain view with no event is still visited, with `nil`, so a dispatch record's path
+  /// lists it. Ctrl-C goes on from a layer to the views of `page` off the chain.
   private func forEachRouteCandidate(
     of event: InputEvent,
     key: Key?,
     chain: [(node: RuntimeNode, view: any DescribedView)],
     root: RuntimeNode,
+    page: RuntimeNode,
     _ body: (RuntimeNode, any View, DescribedEvent?, DispatchStage) -> Bool
   ) {
     for (index, link) in chain.enumerated() {
@@ -755,9 +755,30 @@ extension FocusRouter {
         return
       }
     }
-    guard let key else {
+    guard let key,
+      forEachCandidateOffChain(of: key, chain: chain, root: root, body),
+      root !== page, Self.isReservedFromCapture(key)
+    else {
       return
     }
+    _ = forEachCandidateOffChain(of: key, chain: chain, root: page, body)
+  }
+
+  /// Calls `body` with each view at and below `root` and off the focus chain that routing
+  /// offers `key` to, with the event it has for it, until `body` answers `false`; answers
+  /// whether it never did.
+  ///
+  /// Each visible view that takes no focus and declares `key` comes first, in document
+  /// order, then each button a scroll port has scrolled out of sight: a view that takes
+  /// focus is offered a key only while it is on the chain. Last come the views that hold
+  /// the program's keys, which no kind's key gives way to; a scroll view among them whose
+  /// key `body` takes is marked as moved by the user.
+  private func forEachCandidateOffChain(
+    of key: Key,
+    chain: [(node: RuntimeNode, view: any DescribedView)],
+    root: RuntimeNode,
+    _ body: (RuntimeNode, any View, DescribedEvent?, DispatchStage) -> Bool
+  ) -> Bool {
     var programs: [ProgramKeyNode] = []
     var scrolledAway: [(node: RuntimeNode, view: any DescribedView)] = []
     let reached = forEachVisibleDescribedNode(
@@ -773,7 +794,7 @@ extension FocusRouter {
         return body(node, view, declared, .declared)
       })
     guard reached else {
-      return
+      return false
     }
     for (node, view) in scrolledAway {
       guard let declared = Self.declaredEvent(of: view, for: key),
@@ -782,7 +803,7 @@ extension FocusRouter {
         continue
       }
       guard body(node, view, declared, .declared) else {
-        return
+        return false
       }
     }
     for (node, view) in offered(programs) {
@@ -796,9 +817,10 @@ extension FocusRouter {
         if node.holdsScrollPort {
           noteUserScroll(of: node)
         }
-        return
+        return false
       }
     }
+    return true
   }
 
   /// Calls `body` with each visible node at and below `root`, in document order, whose view is

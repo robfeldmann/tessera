@@ -148,6 +148,9 @@ final class PointerRouter {
   /// The pointer input the views ask for together, as of the last collection: the visible
   /// ones, and for ``PointerInterest/hover`` those scrolled out of sight too.
   private(set) var interest: PointerInterest = []
+  /// The buttons whose last press an open layer kept, as ``keepPress(of:)`` says, and that
+  /// were not let go since.
+  private var keptButtons: Set<MouseButton> = []
   /// The last press, which the next one continues as a double or triple click.
   private var lastPress: PressRecord?
   /// The visible views that ask for presses or the wheel outside them, in document order,
@@ -227,6 +230,35 @@ extension PointerRouter {
   func dropPress() {
     capture = nil
     lastPress = nil
+  }
+
+  /// Notes that an open layer kept a press of `button` no view took, so that the drags and
+  /// the release that follow it are kept too, even once the layer has closed.
+  func keepPress(of button: MouseButton) {
+    keptButtons.insert(button)
+  }
+
+  /// Whether `kind` follows a press an open layer kept. A release ends what follows the
+  /// press, one that names no button that of every press, and so does another press of the
+  /// button, whose release was lost.
+  func followsKeptPress(_ kind: MouseEventKind) -> Bool {
+    guard !keptButtons.isEmpty else {
+      return false
+    }
+    switch kind {
+    case .drag(let button):
+      return keptButtons.contains(button)
+    case .press(let button):
+      keptButtons.remove(button)
+      return false
+    case .release(let button?):
+      return keptButtons.remove(button) != nil
+    case .release(nil):
+      keptButtons.removeAll()
+      return true
+    case .move, .scroll:
+      return false
+    }
   }
 
   /// Lets go of a press `node`, which leaves the graph, holds, and of the pointer's rest

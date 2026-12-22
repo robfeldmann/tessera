@@ -23,7 +23,7 @@ private final class Told {
 }
 
 /// A block of cells that takes focus and presses, and records what it is told. It draws
-/// itself with `*` while it is focused.
+/// itself with `*` while it is focused, and does not take a press of the right button.
 private struct Pad: DescribedView {
   let name: String
   let told: Told
@@ -61,9 +61,12 @@ private struct Pad: DescribedView {
   }
 
   func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    guard pointer.kind != .press(.right) else {
+      return nil
+    }
     let kind =
       switch pointer.kind {
-      case .press: "press"
+      case .press: pointer.clickCount == 1 ? "press" : "press \(pointer.clickCount)"
       case .drag: "drag"
       case .release: "release"
       case .move: "move"
@@ -93,6 +96,21 @@ private struct Pad: DescribedView {
   }
 }
 
+/// One blank cell that asks for the terminal's cursor whenever it is drawn.
+private struct CaretMark: LeafView {
+  func sizeThatFits(
+    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+  ) -> TerminalSize {
+    TerminalSize(columns: 1, rows: 1)
+  }
+
+  func render(
+    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+  ) {
+    region.requestCursor(at: TerminalPosition(column: 0, row: 0))
+  }
+}
+
 /// The owner of a layer: it draws `page` and holds `layered` in a layer while `told.open`
 /// has its name.
 private struct Host<Page: View, Layered: View>: DescribedView {
@@ -100,8 +118,10 @@ private struct Host<Page: View, Layered: View>: DescribedView {
   let told: Told
   var policy = LayerPolicy.exclusive
   var placement = LayerPlacement.screen(.center)
+  var coversAnchorWhenShort = false
   var avoidsFocus = false
   var dimsPage = false
+  var takesFocus = false
   var takesPresses = false
   /// The rect of the part named `part`, in the view's own cells.
   var part: Rect?
@@ -112,6 +132,10 @@ private struct Host<Page: View, Layered: View>: DescribedView {
     ViewDescription(role: "host", label: name)
   }
 
+  var isFocusable: Bool {
+    takesFocus
+  }
+
   var pointerInterest: PointerInterest {
     takesPresses ? .presses : []
   }
@@ -119,7 +143,8 @@ private struct Host<Page: View, Layered: View>: DescribedView {
   var body: some View {
     page.layer(
       isOpen: told.open.contains(name), policy: policy, placement: placement,
-      avoidsFocus: avoidsFocus, dimsPage: dimsPage,
+      coversAnchorWhenShort: coversAnchorWhenShort, avoidsFocus: avoidsFocus,
+      dimsPage: dimsPage,
       closeEvent: { DescribedEvent(name: "close \($0)") }, content: layered)
   }
 
@@ -201,13 +226,13 @@ private final class Stage<Page: View> {
   }
 
   @discardableResult
-  func send(_ events: InputEvent...) -> [EventDisposition] {
+  func send(_ events: InputEvent..., at time: Duration? = nil) -> [EventDisposition] {
     events.map { event in
       if case .resize(let size) = event {
         self.size = size
       }
       let disposition = Step.run(
-        app, graph: graph, event: event, isolation: MainActor.shared)
+        app, graph: graph, event: event, time: time, isolation: MainActor.shared)
       graph.layoutIfNeeded()
       return disposition
     }
@@ -222,6 +247,15 @@ private final class Stage<Page: View> {
   }
 
   func buffer() -> Buffer {
+    draw().buffer
+  }
+
+  /// Where the terminal's cursor is, or `nil` while it is hidden.
+  func cursor() -> TerminalPosition? {
+    draw().cursor
+  }
+
+  private func draw() -> (buffer: Buffer, cursor: TerminalPosition?) {
     var buffer = Buffer(size: size)
     var cursorPosition: TerminalPosition?
     withUnsafeMutablePointer(to: &buffer) { bufferStorage in
@@ -229,7 +263,7 @@ private final class Stage<Page: View> {
         graph.render(into: Frame(buffer: bufferStorage, cursorPosition: cursorStorage))
       }
     }
-    return buffer
+    return (buffer, cursorPosition)
   }
 
   /// The rows on screen, without the blank cells at their ends, up to `columns` when a
@@ -358,6 +392,66 @@ struct LayerTests {
     #expect(below() == [["open"], ["save"]])
   }
 
+  @Test
+  func `the page's caret shows only while the owner of the layer has the keys`() {
+    /// The cursor while the layer is closed, then open.
+    func cursors(
+      ownerHoldsCaret: Bool, layerTakesFocus: Bool
+    ) -> [TerminalPosition?] {
+      let told = Told()
+      let stage = Stage(columns: 12, rows: 4) {
+        VStack(alignment: .leading, spacing: 0) {
+          Host(
+            name: "menu", told: told, placement: .besideOwner(.below), takesFocus: true
+          ) {
+            if ownerHoldsCaret {
+              CaretMark()
+            } else {
+              Text("owner")
+            }
+          } layered: {
+            Pad(name: "cut", told: told, takesFocus: layerTakesFocus)
+          }
+          if !ownerHoldsCaret {
+            Text("row 1")
+            CaretMark()
+          }
+        }
+      }
+      let closed = stage.cursor()
+      stage.change { told.open = ["menu"] }
+      return [closed, stage.cursor()]
+    }
+    let owner = TerminalPosition(column: 0, row: 0)
+    let other = TerminalPosition(column: 0, row: 2)
+
+    #expect(cursors(ownerHoldsCaret: true, layerTakesFocus: false) == [owner, owner])
+    #expect(cursors(ownerHoldsCaret: true, layerTakesFocus: true) == [owner, nil])
+    #expect(cursors(ownerHoldsCaret: false, layerTakesFocus: false) == [other, nil])
+  }
+
+  @Test
+  func `a caret in a layer shows, and one a layer lies over does not`() {
+    let told = Told()
+    let stage = Stage(columns: 12, rows: 4) {
+      Host(name: "hint", told: told, policy: .passive, placement: .screen(.top)) {
+        Host(name: "dialog", told: told, placement: .screen(.bottom), takesFocus: true) {
+          CaretMark()
+        } layered: {
+          CaretMark()
+        }
+      } layered: {
+        Pad(name: "hint", told: told, width: 12, takesFocus: false)
+      }
+    }
+
+    #expect(stage.cursor() == TerminalPosition(column: 0, row: 0))
+    stage.change { told.open = ["hint"] }
+    #expect(stage.cursor() == nil)
+    stage.change { told.open = ["dialog"] }
+    #expect(stage.cursor()?.row == 3)
+  }
+
   // MARK: Keys
 
   @Test
@@ -385,6 +479,35 @@ struct LayerTests {
     #expect(told.lines == ["name: key", "name: paste"])
     #expect(stage.send(interrupt) == [.ignored])
     #expect(stage.app.applied == [key("x"), interrupt])
+  }
+
+  @Test
+  func `Ctrl-C no view in a layer takes goes on to the page`() {
+    let told = Told()
+    let stage = Stage {
+      Host(name: "dialog", told: told) {
+        Text("page")
+          .keyBinding("ctrl", "c", label: "stop") { told.lines.append("page: stop") }
+      } layered: {
+        if told.text.isEmpty {
+          Pad(name: "name", told: told)
+        } else {
+          Pad(name: "name", told: told)
+            .keyBinding("ctrl", "c", label: "stop") { told.lines.append("name: stop") }
+        }
+      }
+    }
+    stage.change { told.open = ["dialog"] }
+    #expect(stage.send(interrupt) == [.handled])
+    #expect(told.lines == ["page: stop"])
+    #expect(
+      stage.graph.keyOffers(for: Key(code: .character("c"), modifiers: .control))
+        .map(\.stage) == [.program])
+
+    stage.change { told.text = "takes it" }
+    stage.send(interrupt)
+    #expect(told.lines == ["page: stop", "name: stop"])
+    #expect(stage.app.applied.isEmpty)
   }
 
   @Test
@@ -485,8 +608,11 @@ struct LayerTests {
     #expect(told.lines == ["dialog: close outsidePress"])
     #expect(stage.graph.lastDispatch?.stage == .layer)
     #expect(stage.app.applied.isEmpty)
-    stage.send(mouse(.release(.left), 1, 1))
+    #expect(
+      stage.send(mouse(.drag(.left), 2, 1), mouse(.release(.left), 2, 1))
+        == [.handled, .handled])
     #expect(told.lines == ["dialog: close outsidePress"])
+    #expect(stage.app.applied.isEmpty)
     stage.send(mouse(.press(.left), 1, 1))
     #expect(told.lines == ["dialog: close outsidePress", "page: press"])
   }
@@ -557,6 +683,60 @@ struct LayerTests {
 
     #expect(told.lines == ["yes: press", "yes: drag outside", "yes: release outside"])
     #expect(told.open == ["dialog"])
+  }
+
+  @Test
+  func `a second button pressed outside while one is held closes nothing`() {
+    let told = Told()
+    told.open = ["dialog"]
+    let stage = dialogStage(told)
+    let sent = stage.send(
+      mouse(.press(.left), 15, 4), mouse(.press(.right), 1, 1),
+      mouse(.release(.right), 1, 1), mouse(.release(.left), 15, 4))
+
+    #expect(sent == Array(repeating: .handled, count: 4))
+    #expect(told.lines == ["yes: press", "yes: release outside", "yes: release"])
+    #expect(told.open == ["dialog"])
+    #expect(stage.app.applied.isEmpty)
+  }
+
+  @Test
+  func `a press on the owner's cells under another layer closes and is not the owner's`()
+  {
+    let told = Told()
+    let stage = Stage {
+      Host(name: "hint", told: told, policy: .passive, placement: .screen(.top)) {
+        Host(name: "dialog", told: told, takesPresses: true) {
+          Text("open the dialog")
+        } layered: {
+          Pad(name: "yes", told: told)
+        }
+      } layered: {
+        Pad(name: "hint", told: told, width: 40, takesFocus: false, interest: [])
+      }
+    }
+    stage.change { told.open = ["hint"] }
+    stage.change { told.open.insert("dialog") }
+    stage.send(mouse(.press(.left), 2, 0))
+
+    #expect(told.lines == ["dialog: close outsidePress"])
+  }
+
+  @Test
+  func `a press after the one that closed a layer starts a new click`() {
+    let told = Told()
+    let stage = dialogStage(told)
+    let press = mouse(.press(.left), 1, 1)
+    let release = mouse(.release(.left), 1, 1)
+    stage.send(press, release, at: .zero)
+    stage.change { told.open = ["dialog"] }
+    stage.send(press, release, at: .milliseconds(100))
+    stage.send(press, at: .milliseconds(200))
+
+    #expect(
+      told.lines == [
+        "page: press", "page: release", "dialog: close outsidePress", "page: press",
+      ])
   }
 
   @Test
@@ -766,6 +946,72 @@ struct LayerTests {
     #expect(stage.picture() == ["sheet...", "two", "three", "last****"])
   }
 
+  @Test
+  func `focus in a layer opened inside one that stays clear of it moves neither`() {
+    let told = Told()
+    told.open = ["sheet"]
+    let stage = Stage(columns: 8, rows: 4) {
+      Host(
+        name: "sheet", told: told, policy: .companion, placement: .screen(.bottom),
+        avoidsFocus: true
+      ) {
+        Pad(name: "top", told: told, width: 8)
+      } layered: {
+        Host(name: "menu", told: told, placement: .screen(.bottom)) {
+          Pad(name: "sheet", told: told, width: 8, takesFocus: false)
+        } layered: {
+          Pad(name: "cut", told: told, width: 4)
+        }
+      }
+    }
+    stage.change { told.open.insert("menu") }
+
+    #expect(stage.picture() == ["top.....", "", "", "shcut*.."])
+  }
+
+  @Test
+  func `a layer that covers its owner when short keeps its rows`() {
+    let told = Told()
+    told.open = ["menu"]
+    let stage = Stage(columns: 8, rows: 5) {
+      VStack(alignment: .leading, spacing: 0) {
+        Text("one\ntwo")
+        Host(
+          name: "menu", told: told, placement: .besideOwner(.below),
+          coversAnchorWhenShort: true
+        ) {
+          Text("owner")
+        } layered: {
+          Text("a\nb\nc\nd")
+        }
+      }
+    }
+
+    #expect(stage.picture() == ["one", "awo", "bwner", "c", "d"])
+  }
+
+  @Test
+  func `a layer with less room than it asks for is laid out again in that room`() {
+    let told = Told()
+    told.open = ["menu"]
+    let stage = Stage(columns: 8, rows: 4) {
+      VStack(alignment: .leading, spacing: 0) {
+        Host(name: "menu", told: told, placement: .besideOwner(.below)) {
+          Text("owner")
+        } layered: {
+          VStack(alignment: .leading, spacing: 0) {
+            ScrollView(offset: .constant(TerminalPosition(column: 0, row: 0))) {
+              Text((0..<9).map { "row \($0)" }.joined(separator: "\n"))
+            }
+            Text("foot")
+          }
+        }
+      }
+    }
+
+    #expect(stage.picture(columns: 5) == ["owner", "row 0", "row 1", "foot"])
+  }
+
   // MARK: Nowhere to be drawn
 
   /// The owner of an open menu among scrolled rows, which `told` can hide or leave out.
@@ -825,6 +1071,46 @@ struct LayerTests {
     #expect(told.lines == ["menu: close anchorHidden"])
     #expect(told.open.isEmpty)
     #expect(stage.picture(columns: 11) == ["one***", "row 2", "row 3", "row 4"])
+  }
+
+  // MARK: Inert
+
+  @Test
+  func `a layer in an inert view is drawn and takes no part in input`() {
+    let told = Told()
+    told.open = ["dialog"]
+    told.stubborn = ["dialog"]
+    told.isHidden = true
+    let stage = Stage(columns: 12, rows: 4) {
+      ScrollView(offset: .constant(TerminalPosition(column: 0, row: told.scrollRow))) {
+        VStack(alignment: .leading, spacing: 0) {
+          Host(name: "dialog", told: told, placement: .besideOwner(.below)) {
+            Text("owner")
+          } layered: {
+            Pad(name: "yes", told: told, takes: .escape)
+          }
+          .inert(told.isHidden)
+          Text("row 1")
+          Pad(name: "list", told: told, takes: .enter)
+          ForEach(3..<12, id: \.self) { Text("row \($0)") }
+        }
+      }
+    }
+    let enter = InputEvent.key(Key(code: .enter))
+    let onLayer = mouse(.press(.left), 1, 1)
+
+    #expect(stage.picture(columns: 11) == ["owner", "yes...", "list**", "row 3"])
+    #expect(stage.send(enter, escape, onLayer) == [.handled, .ignored, .ignored])
+    stage.send(mouse(.press(.left), 1, 2))
+    stage.change { told.scrollRow = 2 }
+    #expect(told.lines == ["list: key", "list: press"])
+    #expect(stage.app.applied == [escape, onLayer])
+
+    stage.change { told.scrollRow = 0 }
+    stage.change { told.isHidden = false }
+    #expect(stage.picture(columns: 11) == ["owner", "yes***", "list..", "row 3"])
+    stage.send(escape)
+    #expect(told.lines.last == "yes: key")
   }
 
   @Test

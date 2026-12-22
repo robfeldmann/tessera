@@ -34,7 +34,9 @@ extension View {
   /// never given to them by default, and none of them is offered a key, a paste or a
   /// pointer event, or captures input. A key or a click reaches the program as though they
   /// were not there. They draw unchanged: an inert list draws its selection as a list that
-  /// does not have focus does, and an inert button draws as an enabled one.
+  /// does not have focus does, and an inert button draws as an enabled one. A menu or a
+  /// dialog open in one is drawn over the page, takes neither keys nor presses, and is not
+  /// closed by them.
   ///
   /// Use it to show a live sample of a view inside a program that keeps the keys for
   /// itself, as a catalogue does that moves its page with the same keys its sample lists

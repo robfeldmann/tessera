@@ -67,6 +67,8 @@ package final class RuntimeNode {
   package let isDescribed: Bool
   /// Whether the node's view is a ``_LayerView``, which can open a layer above the page.
   package let opensLayer: Bool
+  /// Whether the node's view says whether what it holds is inert.
+  package let canBeInert: Bool
   /// For a node whose view is a ``_LayerView``, the root of its open layer; `nil` while
   /// the layer is closed, and for every other node.
   package internal(set) var layerRoot: RuntimeNode?
@@ -144,6 +146,7 @@ package final class RuntimeNode {
     barsScrollEdge = Content.self is any _ScrollEdgeBarrier.Type
     isDescribed = Content.self is any DescribedView.Type
     opensLayer = Content.self is any _LayerView.Type
+    canBeInert = Content.self is any _InertView.Type
     scrollEdgeHosting =
       Content.self is any _ScrollEdgeHost.Type ? ScrollEdgeHosting() : nil
     self.environment = environment

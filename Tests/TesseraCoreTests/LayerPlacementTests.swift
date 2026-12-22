@@ -48,6 +48,23 @@ private let besideRows: [Row] = [
     expected: below(10, 3, 10, 4)
   ),
   Row(
+    testDescription: "level with the right edge",
+    placement: .besideOwner(.below, alignment: .trailing),
+    anchor: Rect(column: 12, row: 2, columns: 6, rows: 1),
+    expected: below(8, 3, 10, 4)
+  ),
+  Row(
+    testDescription: "level with the right edge, moved right to fit",
+    placement: .besideOwner(.below, alignment: .trailing),
+    expected: below(0, 3, 10, 4)
+  ),
+  Row(
+    testDescription: "level with the right edge at the edge of the surface, above",
+    placement: .besideOwner(.above, alignment: .trailing),
+    anchor: Rect(column: 16, row: 7, columns: 8, rows: 1),
+    expected: above(10, 3, 10, 4)
+  ),
+  Row(
     testDescription: "below while it fits, though there is more room above",
     anchor: Rect(column: 4, row: 5, columns: 6, rows: 1),
     expected: below(4, 6, 10, 4)

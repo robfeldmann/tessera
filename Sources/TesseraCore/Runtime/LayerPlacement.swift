@@ -3,6 +3,9 @@ import TesseraTerminalCore
 /// The side of its anchor a layer is on.
 package enum LayerSide: Hashable, Sendable { case above, below }
 
+/// The edge of its anchor a layer above or below it is level with.
+package enum LayerAlignment: Hashable, Sendable { case leading, trailing }
+
 /// The place on the surface of a layer that follows no control.
 package enum LayerEdge: Hashable, Sendable { case bottom, center, leading, top, trailing }
 
@@ -12,8 +15,9 @@ package enum LayerPlacement: Hashable, Sendable {
   case atCaret(anchor: String, LayerSide)
   /// Beside the view of this name, trying this side first.
   case beside(anchor: String, LayerSide)
-  /// Beside the view that owns the layer, or one named part of it, trying this side first.
-  case besideOwner(part: String? = nil, LayerSide)
+  /// Beside the view that owns the layer, or one named part of it, trying this side first
+  /// and level with this edge of it.
+  case besideOwner(part: String? = nil, LayerSide, alignment: LayerAlignment = .leading)
   case screen(LayerEdge)
 }
 
@@ -87,9 +91,14 @@ extension LayerPlacement {
       return nil
     }
 
+    let alignment: LayerAlignment
     let first: LayerSide
     switch self {
-    case .atCaret(_, let side), .beside(_, let side), .besideOwner(_, let side):
+    case .atCaret(_, let side), .beside(_, let side):
+      alignment = .leading
+      first = side
+    case .besideOwner(_, let side, let edge):
+      alignment = edge
       first = side
     case .screen(let edge):
       return Self.frame(size: size, at: edge, of: surface, avoiding: avoiding)
@@ -98,11 +107,14 @@ extension LayerPlacement {
     guard let anchor = anchor?.intersection(surface) else {
       return nil
     }
-    // Level with the anchor's left edge, moved left as far as it takes to fit.
+    // Level with one edge of the anchor, moved left or right as far as it takes to fit.
+    let level =
+      switch alignment {
+      case .leading: anchor.origin.column
+      case .trailing: anchor.maxColumn - size.columns
+      }
     let column = max(
-      surface.origin.column,
-      min(anchor.origin.column, surface.maxColumn - size.columns)
-    )
+      surface.origin.column, min(level, surface.maxColumn - size.columns))
     let below = surface.maxRow - anchor.maxRow
     let above = anchor.origin.row - surface.origin.row
 
