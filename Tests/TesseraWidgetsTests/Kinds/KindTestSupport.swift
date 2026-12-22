@@ -260,6 +260,40 @@ let commonPropsElsewhere: [String: String] = [
   "key": "the node's key, from `.id(_:)`",
 ]
 
+/// A kind with no drawing of its own, so it always draws the fallback box: the sample of a
+/// test about that box, which holds whichever kinds have drawings.
+struct Fixture<Content: View, End: View>: KindView {
+  static var role: String { "fixture" }
+  static var cells: KindCells { .fallback }
+  static var props: [KindProp<Self>] {
+    [KindProp("title", \.title)]
+  }
+
+  var title: String
+  private let content: Content
+  private let end: End
+
+  var body: some View {
+    FallbackBox(Self.role, title: descriptionLabel) {
+      LabeledSlot("end", end)
+      Slot(content)
+    }
+  }
+
+  init(_ title: String, @ViewBuilder content: () -> Content, @ViewBuilder end: () -> End)
+  {
+    self.title = title
+    self.content = content()
+    self.end = end()
+  }
+}
+
+extension Fixture where End == TesseraCore.EmptyView {
+  init(_ title: String, @ViewBuilder content: () -> Content) {
+    self.init(title, content: content) {}
+  }
+}
+
 /// How many of `kinds` draw the fallback box.
 func fallbackCount(_ kinds: [any KindView.Type]) -> Int {
   kinds.count { $0.cells == .fallback }

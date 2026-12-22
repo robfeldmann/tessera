@@ -254,7 +254,7 @@ struct `Layout kinds sizing` {
 
   @Test
   func `a frame's greatest bounds wait for a kind a fallback box draws`() {
-    let card = Overlay("c") {
+    let card = Fixture("c") {
       Text("1")
       Text("2")
       Text("3")
@@ -262,7 +262,7 @@ struct `Layout kinds sizing` {
     .frame(maxHeight: .lines(2))
     assertInlineSnapshot(of: drawnText(card, columns: 12, rows: 6), as: .lines) {
       """
-      ┌╌ overla…╌┐
+      ┌╌ fixtur…╌┐
       ╎1         ╎
       ╎2         ╎
       ╎3         ╎
@@ -275,7 +275,7 @@ struct `Layout kinds sizing` {
   @Test
   func `a frame's greatest bounds cap a view around a kind a fallback box draws`() {
     let stacked = VStack {
-      Overlay("c") {
+      Fixture("c") {
         Text("1")
         Text("2")
         Text("3")
@@ -283,7 +283,7 @@ struct `Layout kinds sizing` {
     }
     .frame(maxHeight: .lines(3))
     #expect(drawnRows(stacked, columns: 12, rows: 6) == 3)
-    let padded = Overlay("c") {
+    let padded = Fixture("c") {
       Text("1")
       Text("2")
       Text("3")
@@ -296,7 +296,7 @@ struct `Layout kinds sizing` {
   @Test
   func `a frame's least bounds lay out on a kind a fallback box draws`() {
     let column = Col {
-      Overlay("c") {
+      Fixture("c") {
         Text("1")
       }
       .frame(minHeight: .lines(5))
