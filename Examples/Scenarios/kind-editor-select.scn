@@ -1,0 +1,24 @@
+# Text selected with the pointer and copied with the keys: a drag over rows the text wrapped
+# copies no line break there, a double click selects a word, a triple click a logical line,
+# and a drag after it takes whole lines.
+app kinds/editor/driven
+size 40x10
+term colors=true theme=probe
+
+paste "one two three four five six seven eight nine ten\nsecond line"
+drag 9,0 to 11,1
+key Super+c
+expect clipboard "three four five six seven eight nine"
+double-click 5,0
+key Alt+w
+expect clipboard "two"
+click 2,1 at 0s
+click 2,1 at 100ms
+click 2,1 at 200ms
+key Ctrl+Shift+c
+expect clipboard "one two three four five six seven eight nine ten"
+drag 1,0 to 4,2
+shot dragged
+key Ctrl+c
+expect clipboard "one two three four five six seven eight nine ten\nsec"
+check

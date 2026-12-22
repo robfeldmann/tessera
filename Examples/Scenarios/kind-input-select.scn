@@ -1,0 +1,30 @@
+# Text selected with the pointer and copied with the keys: a drag selects from the press to
+# the character under the pointer, wide ones whole, a double click selects a word and a
+# triple click the text, Shift with a press extends, and a cut takes the selection out. Ctrl+c copies while text is
+# selected, and with none it goes on to the app.
+app kinds/input/driven
+size 40x4
+term colors=true theme=probe
+
+paste "café 日👨‍👩‍👧 menu"
+drag 1,0 to 8,0
+key Alt+w
+expect clipboard "café 日"
+double-click 11,0
+key Ctrl+Shift+c
+expect clipboard "menu"
+click 2,0 at 0s
+click 2,0 at 100ms
+click 2,0 at 200ms
+key Super+c
+expect clipboard "café 日👨‍👩‍👧 menu"
+click Shift+left 6,0
+key Alt+w
+expect clipboard "café "
+drag 9,0 to 30,0
+key Super+x
+expect clipboard "👨‍👩‍👧 menu"
+expect state role=input cursor 6
+expect text 1 "text: café 日"
+check
+shot cut
