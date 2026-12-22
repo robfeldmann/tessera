@@ -28,9 +28,25 @@ public final class ViewGraph {
   /// settle; a pass laid out again for a change of focus or for a reveal is not counted.
   private static let maximumSettlingPasses = 3
 
+  // MARK: Graph
+
+  // swiftformat:sort:begin
+  private var baseEnvironment: EnvironmentValues
+  /// The printed name of each key path an environment override has named, kept because
+  /// printing a key path symbolicates its accessors.
+  private var environmentOverrideNames: [AnyKeyPath: String] = [:]
+  /// Whether an update changed whether a view is focusable, or the pointer input it asks
+  /// for, since the focus order, the pointer interest, and the hit targets were collected.
+  private var inputTargetsAreStale = false
+  /// The nodes the walks for routing input have entered since the graph was made: the hit
+  /// test, the collection of the focus order and the pointer targets, and the walks over
+  /// the visible described views. A test reads it to keep the cost of a pointer event, and
+  /// of reading the pointer tracking, bounded by the depth of the tree, not its size.
+  package private(set) var inputWalkVisits = 0
+  /// What the latest ``dispatch(_:)`` did with its event, or `nil` before the first.
+  package private(set) var lastDispatch: DispatchRecord?
   private let makeRoot: () -> any View
   private let now: () -> ContinuousClock.Instant
-  private var baseEnvironment: EnvironmentValues
   private lazy var rootNode = buildNode(
     view: makeRoot(),
     identity: .root,
@@ -39,107 +55,6 @@ public final class ViewGraph {
     environment: baseEnvironment,
     environmentOverrides: []
   )
-  private var size: TerminalSize
-  /// The number of the layout pass under way, or of the last one, which a node records with
-  /// each measurement it takes or reads.
-  private var layoutPass = 0
-  private var subviewSpreads: [ObjectIdentifier: _SubviewSpread] = [:]
-  /// The printed name of each key path an environment override has named, kept because
-  /// printing a key path symbolicates its accessors.
-  private var environmentOverrideNames: [AnyKeyPath: String] = [:]
-  /// How many nodes the latest layout pass counted the subviews of, each at most once.
-  package private(set) var subviewSpreadVisits = 0
-  /// Whether a resize has changed the size since the last render pass drew it, so the update
-  /// that starts the next pass still names the viewport as a cause.
-  private var viewportChangedSinceRender = false
-  /// Work recorded by the most recently completed graph passes.
-  public private(set) var statistics = GraphStatistics()
-  /// The identity of the view that holds focus, or `nil` when none does.
-  private var focusIdentity: NodeIdentity?
-  /// The node that holds focus, or `nil` when none does or the update just destroyed it,
-  /// until the next layout finds the node that now has the focused identity.
-  private var focusNode: RuntimeNode?
-  /// The focusable nodes in document order, as of the last layout pass, the first of each
-  /// identity only.
-  private var focusableNodes: [RuntimeNode] = []
-  /// Whether the user moved a scroll port since the last walk over the input targets.
-  private var userScrolledSinceWalk = false
-  /// The identities in ``focusableNodes`` when the user first moved a scroll port since
-  /// the last walk over the input targets, which tells from them what the move brought
-  /// into sight.
-  private var focusOrderBeforeUserScroll: Set<NodeIdentity> = []
-  /// The focusable views the user's moving a scroll port brought into the focus order,
-  /// for as long as they stay in it. While nothing has focus, default focus passes over
-  /// them while a port the user moved last holds them.
-  private var scrolledIntoOrder: Set<NodeIdentity> = []
-  /// Where in ``focusableNodes`` the focused view would stand while it is out of sight,
-  /// so Tab and Shift-Tab move on from it to its neighbours: the number of focusable nodes
-  /// before it. `nil` when the focused view is in the order or none is focused.
-  private var focusSlot: Int?
-  /// The nodes a walk over the input targets moved focus between, which are brought up to
-  /// date in place so they draw their focus in the frame that walk is for.
-  private var focusSettlingNodes: [RuntimeNode] = []
-  /// The identity focus arrived at since the graph last settled, whose focused node is sent
-  /// its ``DescribedView/focusEvent`` once it draws its focus, whatever view the identity
-  /// holds by then; `nil` when focus arrived nowhere or came with a press.
-  private var focusArrival: NodeIdentity?
-  /// The riders this layout answered otherwise for ``_ScrollEdgeTakenKey`` than the last
-  /// time they asked, which are laid out again, as what measured them went by that answer.
-  private var movedScrollEdgeRiders: [RuntimeNode] = []
-  /// What the reveal step found of the focused view after the last layout, which the next
-  /// compares with what it finds to tell why it brings a rectangle into sight.
-  private var lastReveal: RevealRecord?
-  /// Whether a turn of the wheel moved something since the reveal step last ran, so a
-  /// chosen row the turn moved is not brought into sight.
-  private var wheelTurnedSinceReveal = false
-  /// Whether the focused view took the last event other than a turn of the wheel, until
-  /// a reveal step finds its rectangle moved: a rectangle the view moved itself comes into
-  /// sight through every scroll port, one the program moved only through the ports that
-  /// neither the user nor the program moved last.
-  private var focusTookInput = false
-  /// Whether an update changed whether a view is focusable, or the pointer input it asks
-  /// for, since the focus order, the pointer interest, and the hit targets were collected.
-  private var inputTargetsAreStale = false
-
-  /// The last visible view, in document order, that captures input, as of the last walk
-  /// over the input targets; `nil` when none does.
-  private var inputCapturer: RuntimeNode?
-  /// The pointer input the visible views ask for together, as of the last collection.
-  private var visiblePointerInterest: PointerInterest = []
-  /// The visible views that ask for presses or the wheel outside them, in document order,
-  /// as of the last collection.
-  private var outsideNodes: [RuntimeNode] = []
-  /// The focus changes made since ``beginStep()``, oldest first.
-  private var stepFocusChanges: [FocusChange] = []
-  /// What the latest ``dispatch(_:)`` did with its event, or `nil` before the first.
-  package private(set) var lastDispatch: DispatchRecord?
-  /// Focus changes made outside a pass, which the next update counts in its statistics.
-  private var focusChangesSinceUpdate = 0
-  /// The press being held and the view that took it, or `nil` when no press is held.
-  private var pointerCapture: PointerCapture?
-  /// The last press, which the next one continues as a double or triple click.
-  private var lastPress: PressRecord?
-  /// The nodes the walks for routing input have entered since the graph was made: the hit
-  /// test, the collection of the focus order and the pointer targets, and the walks over
-  /// the visible described views. A test reads it to keep the cost of a pointer event, and
-  /// of reading the pointer tracking, bounded by the depth of the tree, not its size.
-  package private(set) var inputWalkVisits = 0
-  /// The declared keys the readers of them last read.
-  private var declaredKeySnapshot: [DeclaredKey] = []
-  /// The nodes that hold a ``DeclaredKeysReader``, oldest first. Without one, settling
-  /// costs nothing.
-  private var keyReaders: [RuntimeNode] = []
-  /// The nodes whose ``StatefulView`` state an event changed since the graph last brought
-  /// them up to date, oldest first.
-  private var stateChangedNodes: [RuntimeNode] = []
-  /// The nodes of each ``_ScrollPortObserver`` whose scroll view the last walk over the
-  /// input targets found at a port other than the one last given it, with that port, in
-  /// document order.
-  private var unreportedScrollPorts: [(observer: RuntimeNode, port: ScrollPort)] = []
-  /// The observer nodes the last walk over the input targets gave a scroll view, so a
-  /// later scroll view of the same observer is not its nearest.
-  private var observedScrollPortObservers: Set<ObjectIdentifier> = []
-
   /// Whether the graph routes input to its views. A host whose views draw on a described
   /// surface, where the terminal owns focus and sends a view its events itself, sets it to
   /// `false`: ``dispatch(_:)`` then answers every event `.ignored`, so the graph takes no
@@ -148,6 +63,118 @@ public final class ViewGraph {
   /// of the declared keys, such as the key legend, list none, and ``pointerInterest`` and
   /// ``pointerTracking`` ask the terminal for no pointer input.
   package var routesInput = true
+  private var size: TerminalSize
+  /// The nodes whose ``StatefulView`` state an event changed since the graph last brought
+  /// them up to date, oldest first.
+  private var stateChangedNodes: [RuntimeNode] = []
+  /// Work recorded by the most recently completed graph passes.
+  public private(set) var statistics = GraphStatistics()
+  /// Whether a resize has changed the size since the last render pass drew it, so the update
+  /// that starts the next pass still names the viewport as a cause.
+  private var viewportChangedSinceRender = false
+  // swiftformat:sort:end
+
+  // MARK: Focus
+
+  // swiftformat:sort:begin
+  /// The focusable nodes in document order, as of the last layout pass, the first of each
+  /// identity only.
+  private var focusableNodes: [RuntimeNode] = []
+  /// The identity focus arrived at since the graph last settled, whose focused node is sent
+  /// its ``DescribedView/focusEvent`` once it draws its focus, whatever view the identity
+  /// holds by then; `nil` when focus arrived nowhere or came with a press.
+  private var focusArrival: NodeIdentity?
+  /// Focus changes made outside a pass, which the next update counts in its statistics.
+  private var focusChangesSinceUpdate = 0
+  /// The identity of the view that holds focus, or `nil` when none does.
+  private var focusIdentity: NodeIdentity?
+  /// The node that holds focus, or `nil` when none does or the update just destroyed it,
+  /// until the next layout finds the node that now has the focused identity.
+  private var focusNode: RuntimeNode?
+  /// The identities in ``focusableNodes`` when the user first moved a scroll port since
+  /// the last walk over the input targets, which tells from them what the move brought
+  /// into sight.
+  private var focusOrderBeforeUserScroll: Set<NodeIdentity> = []
+  /// The nodes a walk over the input targets moved focus between, which are brought up to
+  /// date in place so they draw their focus in the frame that walk is for.
+  private var focusSettlingNodes: [RuntimeNode] = []
+  /// Where in ``focusableNodes`` the focused view would stand while it is out of sight,
+  /// so Tab and Shift-Tab move on from it to its neighbours: the number of focusable nodes
+  /// before it. `nil` when the focused view is in the order or none is focused.
+  private var focusSlot: Int?
+  /// The focusable views the user's moving a scroll port brought into the focus order,
+  /// for as long as they stay in it. While nothing has focus, default focus passes over
+  /// them while a port the user moved last holds them.
+  private var scrolledIntoOrder: Set<NodeIdentity> = []
+  /// The focus changes made since ``beginStep()``, oldest first.
+  private var stepFocusChanges: [FocusChange] = []
+  /// Whether the user moved a scroll port since the last walk over the input targets.
+  private var userScrolledSinceWalk = false
+  // swiftformat:sort:end
+
+  // MARK: Keys
+
+  // swiftformat:sort:begin
+  /// The declared keys the readers of them last read.
+  private var declaredKeySnapshot: [DeclaredKey] = []
+  /// The last visible view, in document order, that captures input, as of the last walk
+  /// over the input targets; `nil` when none does.
+  private var inputCapturer: RuntimeNode?
+  /// The nodes that hold a ``DeclaredKeysReader``, oldest first. Without one, settling
+  /// costs nothing.
+  private var keyReaders: [RuntimeNode] = []
+  // swiftformat:sort:end
+
+  // MARK: Layout
+
+  // swiftformat:sort:begin
+  /// The number of the layout pass under way, or of the last one, which a node records with
+  /// each measurement it takes or reads.
+  private var layoutPass = 0
+  /// The riders this layout answered otherwise for ``_ScrollEdgeTakenKey`` than the last
+  /// time they asked, which are laid out again, as what measured them went by that answer.
+  private var movedScrollEdgeRiders: [RuntimeNode] = []
+  private var subviewSpreads: [ObjectIdentifier: _SubviewSpread] = [:]
+  /// How many nodes the latest layout pass counted the subviews of, each at most once.
+  package private(set) var subviewSpreadVisits = 0
+  // swiftformat:sort:end
+
+  // MARK: Pointer
+
+  // swiftformat:sort:begin
+  /// The last press, which the next one continues as a double or triple click.
+  private var lastPress: PressRecord?
+  /// The visible views that ask for presses or the wheel outside them, in document order,
+  /// as of the last collection.
+  private var outsideNodes: [RuntimeNode] = []
+  /// The press being held and the view that took it, or `nil` when no press is held.
+  private var pointerCapture: PointerCapture?
+  /// The pointer input the visible views ask for together, as of the last collection.
+  private var visiblePointerInterest: PointerInterest = []
+  // swiftformat:sort:end
+
+  // MARK: Scrolling
+
+  // swiftformat:sort:begin
+  /// Whether the focused view took the last event other than a turn of the wheel, until
+  /// a reveal step finds its rectangle moved: a rectangle the view moved itself comes into
+  /// sight through every scroll port, one the program moved only through the ports that
+  /// neither the user nor the program moved last.
+  private var focusTookInput = false
+  /// What the reveal step found of the focused view after the last layout, which the next
+  /// compares with what it finds to tell why it brings a rectangle into sight.
+  private var lastReveal: RevealRecord?
+  /// The observer nodes the last walk over the input targets gave a scroll view, so a
+  /// later scroll view of the same observer is not its nearest.
+  private var observedScrollPortObservers: Set<ObjectIdentifier> = []
+  /// The nodes of each ``_ScrollPortObserver`` whose scroll view the last walk over the
+  /// input targets found at a port other than the one last given it, with that port, in
+  /// document order.
+  private var unreportedScrollPorts: [(observer: RuntimeNode, port: ScrollPort)] = []
+  /// Whether a turn of the wheel moved something since the reveal step last ran, so a
+  /// chosen row the turn moved is not brought into sight.
+  private var wheelTurnedSinceReveal = false
+  // swiftformat:sort:end
 
   /// Terminal features declaratively requested by the current graph.
   public var terminalRequirements: TerminalRequirements {
@@ -2221,6 +2248,15 @@ extension ViewGraph {
     return rootNode.needsLayout
   }
 
+  /// The keys ``keyDeclarations()`` lists, read from the last layout; none in a graph that
+  /// routes no input.
+  ///
+  /// While a view captures input only the keys it declares count, as no key but Ctrl-C
+  /// reaches another view. Otherwise: the keys of the visible views, and of the focused
+  /// view and the views that hold it wherever they are, in document order; then those of
+  /// the buttons scrolled out of sight, marked not drawn, less any that a scroll view
+  /// holding the button declares too; then the program's keys, less those the graph or the
+  /// focus chain answers first.
   private func collectKeyDeclarations() -> [DeclaredKey] {
     guard routesInput else {
       return []
@@ -2359,6 +2395,14 @@ extension ViewGraph {
     return chain
   }
 
+  /// Offers `event` to the views and records what became of it; only a key, a paste, or a
+  /// mouse event is offered, and a mouse event as ``routePointer(_:_:at:)`` says.
+  ///
+  /// A view that captures input gets every paste, and every key but Ctrl-C, and ends the
+  /// routing whether or not it takes it. Otherwise Tab and Shift-Tab move focus while any
+  /// view is focusable. Anything else goes to the views in the order of
+  /// ``forEachRouteCandidate(of:key:chain:_:)``, a paste only along the focus chain, until
+  /// one takes it. A held press changes none of this.
   private func route(_ event: InputEvent, at time: Duration?) -> DispatchRecord {
     guard routesInput else {
       return DispatchRecord(event: event, disposition: .ignored)
@@ -2567,6 +2611,11 @@ extension ViewGraph {
     return true
   }
 
+  /// Moves focus one place along the focus order, wrapping: forward from the last view goes
+  /// to the first, and backward from the first to the last. With nothing focused, forward
+  /// takes the first view and backward the last. From a focused view out of sight, the move
+  /// goes to the view after or before the place where it stands. With no view in the order,
+  /// focus stays as it is.
   private func advanceFocus(_ direction: FocusDirection, cause: FocusChange.Cause) {
     let order = focusableNodes
     guard !order.isEmpty else {
@@ -2821,6 +2870,8 @@ private struct ClickCount {
 
 /// What one walk over the current frames collects for routing input.
 private struct InputTargets {
+  /// The focus order: the visible focusable nodes in document order, the first of each
+  /// identity only.
   var focusable: [RuntimeNode] = []
   /// The first focusable node, in document order, that prefers default focus.
   var preferredFocus: RuntimeNode?
@@ -2834,8 +2885,15 @@ private struct InputTargets {
   /// focusable nodes before it.
   var keptFocus: (node: RuntimeNode, slot: Int)?
   var focusableIdentities: Set<NodeIdentity> = []
+  /// The pointer input the visible views ask for together, and the wheel for a scroll view
+  /// whose content overflows it. When empty, a held press is dropped, since the terminal
+  /// then reports no release.
   var interest: PointerInterest = []
+  /// The visible views that ask for presses or the wheel outside them, in document order.
+  /// Routing asks the last first, so a view drawn over another comes before it.
   var outside: [RuntimeNode] = []
+  /// The visible view that captures input, the last in document order when several do, so
+  /// one drawn over another wins; `nil` when none does.
   var capturer: RuntimeNode?
 }
 
@@ -3191,6 +3249,18 @@ extension ViewGraph {
     return chain
   }
 
+  /// Offers a mouse event to the views where the pointer is, after laying out, and records
+  /// what became of it.
+  ///
+  /// While a press is held, its drags, its release, and presses of other buttons go only to
+  /// the view that took it, wherever the pointer is; with none held, drags and releases
+  /// reach no view. The held button's release, or a release that names no button, ends the
+  /// hold, and so does another press of that button, whose release was lost, which is then
+  /// routed as a new press. A new press reaches no view when it continues a click whose
+  /// taker was under the pointer, acted, and no longer is; otherwise ``routePress`` routes
+  /// it. A move goes to the views under the pointer, innermost first, and a turn of the
+  /// wheel first to the views that ask for it outside them, then to those under the
+  /// pointer; a held press changes neither.
   private func routePointer(
     _ event: InputEvent, _ mouse: MouseEvent, at time: Duration?
   ) -> DispatchRecord {
