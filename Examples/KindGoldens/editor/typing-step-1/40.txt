@@ -1,1 +1,2 @@
-┃Post the changelog after @review and █┃
+┃Post the changelog after @review and  ┃
+┃tag it                                ┃

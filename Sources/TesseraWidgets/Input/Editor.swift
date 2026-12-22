@@ -209,7 +209,8 @@ import TesseraTerminalInput
     setting(\.decorations, decorations)
   }
 
-  /// This editor with `ghost` drawn dim right after the caret.
+  /// This editor suggesting `ghost`, drawn dim after a caret at the end of the text while
+  /// it has focus. Its rows are taken with or without focus, so focus never reflows.
   public func ghost(_ ghost: String) -> Self {
     setting(\.ghost, ghost)
   }
@@ -377,12 +378,23 @@ extension Editor {
       plan.reveal(&shown, in: model)
       return press(at: pointer.position, shown: shown, plan: plan, model: model)
     case .scroll(.down):
-      return DescribedEvent(name: Self.scroll, value: .integer(ListScroll.wheelRows))
+      return wheel(ListScroll.wheelRows, pointer: pointer)
     case .scroll(.up):
-      return DescribedEvent(name: Self.scroll, value: .integer(-ListScroll.wheelRows))
+      return wheel(-ListScroll.wheelRows, pointer: pointer)
     default:
       return nil
     }
+  }
+
+  /// The event of a turn of the wheel over the well. Over the row under it the wheel belongs
+  /// to whatever holds the editor.
+  private func wheel(_ turn: Int, pointer: PointerEvent) -> DescribedEvent? {
+    let model = model(in: pointer.environment, isFocused: viewState.entry.isFocused)
+    var rows = viewState.rows
+    guard pointer.position.row < plan(model, size: pointer.size, rows: &rows).rows else {
+      return nil
+    }
+    return DescribedEvent(name: Self.scroll, value: .integer(turn))
   }
 
   /// The event of a press at `position`: the caret goes to the character pressed, to the
@@ -504,12 +516,11 @@ extension Editor {
     status.isReadonly = isReadonly
     status.isRinged =
       variant.map { $0 == .field } ?? (environment.kindLooks.inputFrame == .ring)
-    // The ghost follows a caret at the end of the text, a selection behind it or not.
-    let showsGhost =
-      status.isFocused && state.entry.edit.cursor == entry.text.utf8.count
-      && entry.access == .edits
+    // A ghost takes its cells with or without focus, so focus never reflows the text. It
+    // follows the caret, so there is none where a caret is not at the end of the text.
+    let suggests = state.entry.isAtEnd && entry.access == .edits
     let surface = EditorSurface(
-      entry.text, decorations: decorations, ghost: showsGhost ? ghost ?? "" : "")
+      entry.text, decorations: decorations, ghost: suggests ? ghost ?? "" : "")
     var model = EditorModel(
       entry: entry, state: state.entry, surface: surface, status: status)
     model.rows = state.rows
@@ -546,7 +557,7 @@ extension Editor {
     kind.title = button.text
     kind.keys = button.keys
     kind.variant = button.variant
-    kind.disabled = button.disabled
+    kind.disabled = disabled == nil ? button.disabled : .yes
     kind.isBusy = button.isBusy
     return kind
   }

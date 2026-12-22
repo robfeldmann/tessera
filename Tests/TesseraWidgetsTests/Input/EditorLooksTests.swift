@@ -118,4 +118,14 @@ struct `Editor alternative looks` {
 
     #expect(other == drawn)
   }
+  @Test
+  func `the mode at the end of the last row stands over text that reaches it`()
+    async throws
+  {
+    let editor = Editor("abcdefghij klmnopqrst uvwxyz 0123456").mode("NORMAL")
+
+    let lastRow = try await grid(editor, rows: 1) { $0.editorMode = .lastRow }
+
+    #expect(lastRow.contains("uvwxyz 01NORMAL"))
+  }
 }

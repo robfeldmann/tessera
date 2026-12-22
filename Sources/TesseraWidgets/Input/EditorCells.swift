@@ -26,7 +26,9 @@ struct EditorCells: Equatable, LeafView {
     let size = region.bounds.size
     let plan = plan(width: size.columns, height: size.rows, rows: &state)
     state.endRound()
-    let look = TextEntryLook(model.status, in: environment)
+    var status = model.status
+    status.isRinged = plan.isRinged
+    let look = TextEntryLook(status, in: environment)
     let base = environment.defaultStyle
     func write(_ text: String, _ column: Int, _ row: Int, _ style: Style) {
       region.write(
@@ -80,13 +82,16 @@ struct EditorCells: Equatable, LeafView {
 
   /// The drawn text as a field of its own, with the node's caret and selection in it.
   private func drawing(_ edit: TextEditState, plan: EditorPlan) -> TextEntryDrawing {
-    var entry = TextEntry(model.surface.text)
+    // Without focus a ghost is blank cells, and an empty text shows its placeholder.
+    let isEmpty = !model.status.isFocused && model.surface.decorated.text.isEmpty
+    var entry = TextEntry(isEmpty ? "" : model.surface.text)
     entry.rules = model.entry.rules
     entry.access = model.entry.access
     var state = TextEntryState(entry)
     state.edit = edit
     state.isFocused = model.status.isFocused
-    return TextEntryDrawing(entry, state: state, size: plan.textSize, layout: plan.layout)
+    return TextEntryDrawing(
+      entry, state: state, size: plan.textSize, layout: isEmpty ? nil : plan.layout)
   }
 
   private func writeRing(
@@ -135,7 +140,8 @@ struct EditorCells: Equatable, LeafView {
       let end = model.surface.text.utf16.count
       decorations.append(
         TextEntryDrawing.Decoration(
-          range: end - model.surface.ghost.utf16.count..<end, style: look.secondary))
+          range: end - model.surface.ghost.utf16.count..<end, style: look.secondary,
+          isDrawn: model.status.isFocused))
     }
     let placeholder = model.placeholder.map(resolved)
     let reveal = drawing.edit.reveal

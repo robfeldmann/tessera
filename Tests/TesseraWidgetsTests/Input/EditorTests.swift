@@ -397,6 +397,163 @@ struct `Editor editing` {
   }
 
   @Test
+  func `a disabled editor's buttons take neither a press nor their key`() {
+    let session = Session(
+      EditorApp("ab") { _, editor in
+        editor.disabled().buttons([send().keyboardShortcut("ctrl", "enter")])
+      })
+
+    session.send(key(.enter, .control))
+    session.send(click(column: 36, row: 1))
+
+    #expect(session.app.acts.isEmpty)
+  }
+
+  @Test
+  func `a key of the editor's does its own work and is not listed as a button's`() {
+    let session = Session(
+      EditorApp("ab") { _, editor in
+        editor.buttons([send().keyboardShortcut("enter")])
+      })
+    let keys = Editor("ab").buttons([send().keyboardShortcut("enter")]).declaredKeys
+
+    session.send(key(.enter))
+
+    #expect(session.app.text == "ab\n")
+    #expect(session.app.acts.isEmpty)
+    #expect(!keys.isEmpty)
+    #expect(!keys.contains { $0.label == "send" })
+  }
+
+  @Test
+  func `a ghost follows the caret as it types and leaves it inside the text`()
+    async throws
+  {
+    let app = EditorApp("he") { _, editor in editor.ghost(" there") }
+    try await host(app, columns: 20, rows: 6) { host in
+      try await host.send(key(.character("y")), queued: [])
+      #expect(host.screenRows[0] == "┃hey there         ┃")
+      try await host.send(key(.left), queued: [])
+      #expect(host.screenRows[0] == "┃hey               ┃")
+    }
+  }
+
+  @Test
+  func `a selection to the end of the text shows no ghost`() async throws {
+    let app = EditorApp("hey") { _, editor in
+      editor.cursor(3).anchor(0).ghost(" there")
+    }
+    try await host(app, columns: 20, rows: 6) { host in
+      #expect(host.screenRows[0] == "┃hey               ┃")
+    }
+  }
+
+  @Test
+  func `taking focus shows the ghost in the rows it already had`() async throws {
+    let app = ViewApp {
+      VStack(spacing: 0) {
+        Input("first")
+        Editor("hello there").ghost(" and on")
+        Editor("").placeholder("Say").ghost("hi")
+        Text("below")
+      }
+    }
+    try await host(app, columns: 14, rows: 8) { host in
+      let rest = host.screenRows
+      #expect(rest[1].contains("hello there"))
+      #expect(!rest[2].contains("and on"))
+      #expect(rest[3].contains("Say"))
+      #expect(rest[4].contains("below"))
+
+      try await host.send(key(.tab), queued: [])
+      #expect(host.screenRows[2].contains("and on"))
+      #expect(host.screenRows[4] == rest[4])
+
+      try await host.send(key(.tab), queued: [])
+      #expect(host.screenRows[3].contains("hi"))
+      #expect(!host.screenRows[3].contains("Say"))
+      #expect(host.screenRows[4] == rest[4])
+    }
+  }
+
+  @Test
+  func `the wheel off the text or under the program's topline is for what holds it`() {
+    let buttons = Session(
+      EditorApp(lines(6)) { _, editor in
+        editor.maxLines(2).cursor(0).buttons([send()])
+      })
+    #expect(buttons.send(mouse(.scroll(.down), column: 2, row: 2)) == [.ignored])
+    #expect(buttons.send(mouse(.scroll(.down), column: 2, row: 1)) == [.handled])
+
+    let held = Session(
+      EditorApp(lines(6)) { _, editor in editor.maxLines(2).topline(2) })
+    #expect(held.send(mouse(.scroll(.down), column: 2)) == [.ignored])
+  }
+
+  @Test
+  func `a ring without room for its three rows leaves the text its row`() async throws {
+    let app = ViewApp { Editor("abc").variant(.field).frame(height: 1) }
+    try await host(app, columns: 10, rows: 1) { host in
+      #expect(host.screenRows == ["┃abc     ┃"])
+    }
+  }
+
+  @Test
+  func `a given height scrolls to the caret as a cap on the rows does`() async throws {
+    let app = ViewApp { Editor(lines(6)).frame(height: 2) }
+    try await host(app, columns: 12, rows: 2) { host in
+      #expect(host.screenRows[0].contains("line 5"))
+      #expect(host.screenRows[1].contains("line 6"))
+    }
+  }
+
+  @Test(arguments: [(24, "┃1 one"), (23, "┃one ")])
+  func `the gutter drops under twenty-four cells`(columns: Int, start: String)
+    async throws
+  {
+    let app = ViewApp { Editor("one").gutter(gutter(1)) }
+    try await host(app, columns: columns, rows: 2) { host in
+      #expect(host.screenRows[0].hasPrefix(start))
+    }
+  }
+
+  @Test
+  func `buttons wrap between whole buttons, and around the mode chip`() async throws {
+    let buttons = [EditorButton("a", text: "Alpha"), EditorButton("b", text: "Beta")]
+    let alone = ViewApp { Editor("x").buttons(buttons) }
+    try await host(alone, columns: 20, rows: 4) { host in
+      #expect(host.screenRows[1].contains("[Alpha] [Beta]"))
+    }
+    let chipped = ViewApp { Editor("x").mode("INSERT").buttons(buttons) }
+    try await host(chipped, columns: 20, rows: 4) { host in
+      #expect(host.screenRows[1].contains("INSERT"))
+      #expect(host.screenRows[1].contains("Alpha"))
+      #expect(host.screenRows[2].contains("[Beta]"))
+    }
+  }
+
+  @Test
+  func `virtual text follows the last row its line wraps to`() async throws {
+    let app = ViewApp { Editor("aaaa bbbb cccc").virtualText([Spans(": int")]) }
+    try await host(app, columns: 12, rows: 3) { host in
+      #expect(host.screenRows[0] == "┃aaaa bbbb ┃")
+      #expect(host.screenRows[1].hasPrefix("┃cccc: int"))
+    }
+  }
+
+  @Test
+  func `a line after hidden lines keeps its own number`() async throws {
+    let app = ViewApp {
+      Editor("one\ntwo\nthree").gutter(gutter(3))
+        .decor([EditorDecor(from: 4, to: 8, .hide)])
+    }
+    try await host(app, columns: 30, rows: 3) { host in
+      #expect(host.screenRows[0].hasPrefix("┃1 one"))
+      #expect(host.screenRows[1].hasPrefix("┃3 three"))
+    }
+  }
+
+  @Test
   func `a key in a long text lays out only the line it changes`() {
     let text = Array(
       repeating: "a line of words that wraps once in a narrow editor", count: 10_000
@@ -505,6 +662,28 @@ struct `Editor editing` {
       }
     }
   }
+}
+
+/// One view as a whole program.
+@MainActor
+private final class ViewApp<Content: View>: @MainActor Application {
+  let content: () -> Content
+
+  var body: some View { content() }
+
+  init(_ content: @escaping () -> Content) {
+    self.content = content
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+private func gutter(_ lines: Int) -> [Spans] {
+  (1...lines).map { Spans([TextSpan("\($0) ")]) }
+}
+
+private func send(_ title: String = "Send") -> EditorButton {
+  EditorButton("send", text: title)
 }
 
 /// The cells of an editor over a program's text, which note what they have laid out.

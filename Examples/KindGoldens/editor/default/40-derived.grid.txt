@@ -1,6 +1,5 @@
 ── chars ──
 ┃> Post the changelog after @review    ┃
-┃  and tag it                          ┃
 
 ╭──────────────────────────────────────╮
 │Write a reply, Enter to send          │
@@ -28,7 +27,6 @@
              ▐+▌ ❐ [✘] ▐⠋ Run▌ ▐Send  ⏎▌
 ── style ──
 ABB.........................CCCCCCC....A
-A..BBBBBBBBBB..........................A
 
 DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
 DBBBBBBBBBBBBBBBBBBBBBBBBBBBB..........D

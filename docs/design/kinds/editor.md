@@ -87,23 +87,24 @@ K  fg=contrast bg=accent -- its key
 
 ### Shape
 
-| Part             | Drawing                                                                                 | Drawn while                                |
-| ---------------- | --------------------------------------------------------------------------------------- | ------------------------------------------ |
-| prompt           | as given, `secondary`, on the first row; the others are indented                        | there is no `gutter`                       |
-| gutter           | the line's string, `secondary`; blank on a wrapped row                                  | always                                     |
-| virtual text     | `virt`, `secondary`, after the last character of its line                               | always; it is not text and takes no cursor |
-| ghost            | `secondary`, after the cursor                                                           | focused, the cursor at the end of the text |
-| `decor`          | the span's [text token](text.md#drawing) over the characters; `hide` draws none of them | always                                     |
-| scroll indicator | an `accent` `█` on a `border` `│`, in the cell before the end edge                      | the text has more rows than are shown      |
-| mode chip        | `mode` as given: `INSERT` `secondary`, any other `accent`                               | `mode`                                     |
-| buttons          | [Buttons](button.md) one cell apart, right-aligned                                      | always                                     |
+| Part             | Drawing                                                                                 | Drawn while                                                  |
+| ---------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| prompt           | as given, `secondary`, on the first row; the others are indented                        | there is no `gutter`                                         |
+| gutter           | the line's string, `secondary`; blank on a wrapped row                                  | always                                                       |
+| virtual text     | `virt`, `secondary`, after the last character of its line                               | always; it is not text and takes no cursor                   |
+| ghost            | `secondary`, after the cursor                                                           | focused, the cursor at the end of the text, nothing selected |
+| `decor`          | the span's [text token](text.md#drawing) over the characters; `hide` draws none of them | always                                                       |
+| scroll indicator | an `accent` `█` on a `border` `│`, in the cell before the end edge                      | the text has more rows than are shown                        |
+| mode chip        | `mode` as given: `INSERT` `secondary`, any other `accent`                               | `mode`                                                       |
+| buttons          | [Buttons](button.md) one cell apart, right-aligned                                      | always                                                       |
 
-- **Wrapping.** A line wraps between words, at one cell less than the row, so the cursor after a full row has a cell to be on and focus never reflows the text. The blanks at a break are not drawn. A word longer than a row starts a row of its own and breaks between characters, as [Text](text.md) wraps it. `nowrap` cuts each line at the row's end instead and scrolls all rows sideways with the cursor.
+- **Wrapping.** A line wraps between words, at one cell less than the row, so the cursor after a full row has a cell to be on and focus never reflows the text. The blanks at a break are not drawn. A word longer than a row starts a row of its own and breaks between characters, as [Text](text.md) wraps it. Spaces before such a word at the start of a line keep a row of their own, so the person typing them sees the cursor behind them. `nowrap` cuts each line at the row's end instead and scrolls all rows sideways with the cursor.
+- **A ghost's rows.** An editor whose cursor is at the end of the text, with nothing selected, is as tall as the text with its ghost, focused or not, so taking focus moves nothing below it. Without focus the ghost's cells are blank. (owner to weigh) The alternative gives the ghost its rows only while focused, which leaves no blank rows at rest and moves everything below on focus.
 - **Height.** An editor is as tall as its text and at least one row. `maxLines` caps it; it then shows the rows around the cursor, moving by the fewest rows that keep it in sight, and gives one column to the scroll indicator. A height given by a frame does the same.
 - **Whose scroll it is.** With `topline` the program says which line is first and the cursor moves nothing. With `followCursor = false` and no `topline` the rows stay where they are until the wheel moves them.
 - **The row under the well** holds the mode chip and the buttons, and is drawn only when there is one of them. Buttons wider than the row wrap between whole buttons. They stay outside the well so a default button keeps its `surface` caps apart from the fill.
-- **Ring.** `variant = "field"` frames the rows in a rounded ring with no fill, heavy while focused. The default and `well` have no ring.
-- **Code.** `lang` colours the text in the [syntax roles](../tokens.md#roles), as [Code](code.md) does, unless `highlight` is false. `decor` draws over it.
+- **Ring.** `variant = "field"` frames the rows in a rounded ring with no fill, heavy while focused. Given fewer than three rows it draws no ring, only the text. The default and `well` have no ring.
+- **Code.** `lang` names the language of the text, whose colours are [deferred](#deferred-post-10); `highlight` false keeps them off. `decor` draws over the text.
 - `hidden` draws nothing, takes no room and is no focus stop. `sendable`, `typeahead` and `actions` draw nothing.
 - **Too narrow.** Under 24 cells the gutter drops, then the prompt. The least width an editor is useful at is 16 cells.
 
@@ -137,7 +138,7 @@ Every look in one column, the first one focused, and a composer under them. A hi
 At 80 columns:
 
 ```wireframe 80x26 id=default-80
-┃> Post the changelog after @review and tag it                                 ┃
+┃> Post the changelog after @review                                            ┃
 
 ╭──────────────────────────────────────────────────────────────────────────────╮
 │Write a reply, Enter to send                                                  │
@@ -169,23 +170,22 @@ At 80 columns:
 Callouts (80x26, 0-based):
 1. r0 c1-c2 Prompt -- `secondary`; rows after the first start under the text, not under it
 2. r0 c28-c34 Selection -- `selection.fill`, over the `accent` range `decor` gives
-3. r0 c36-c45 Ghost -- `secondary`, after the cursor; it wraps as text does
-4. r2-r4 c0-c79 Ring -- `variant = "field"`, rounded, in `border`
-5. r3 c1-c13 Placeholder -- `secondary`
-6. r5 c67-c79 Buttons -- under the well, right-aligned, each drawn as a [Button](button.md)
-7. r7 c1-c4 Gutter -- `gutter`, `secondary`, before each line; `topline = 1` puts line 2 first, so line 1 and its `: integer` are out of sight
-8. r7-r8 c78 Scroll indicator -- `maxLines` caps the rows at two of three; an `accent` thumb on a `border` track
-9. r10 c23-c27 Typo -- `decor` with `typo`, underlined
-10. r12 c1-c2 Prompt -- `secondary`
-11. r15 c1-c6 Mode chip -- `mode`, under the well, `secondary`
-12. r18 c1-c6 Mode chip -- `accent`: keys are commands, not text
-13. r20 c1-c9 Text -- `readonly`: no fill and no edges
-14. r25 c59-c61 Buttons -- `Stop` is disabled, `Run` is busy
+3. r2-r4 c0-c79 Ring -- `variant = "field"`, rounded, in `border`
+4. r3 c1-c13 Placeholder -- `secondary`
+5. r5 c67-c79 Buttons -- under the well, right-aligned, each drawn as a [Button](button.md)
+6. r7 c1-c4 Gutter -- `gutter`, `secondary`, before each line; `topline = 1` puts line 2 first, so line 1 and its `: integer` are out of sight
+7. r7-r8 c78 Scroll indicator -- `maxLines` caps the rows at two of three; an `accent` thumb on a `border` track
+8. r10 c23-c27 Typo -- `decor` with `typo`, underlined
+9. r12 c1-c2 Prompt -- `secondary`
+10. r15 c1-c6 Mode chip -- `mode`, under the well, `secondary`
+11. r18 c1-c6 Mode chip -- `accent`: keys are commands, not text
+12. r20 c1-c9 Text -- `readonly`: no fill and no edges
+13. r25 c59-c61 Buttons -- `Stop` is disabled, `Run` is busy
 ```
 
 ```text
 ── chars ──
-┃> Post the changelog after @review and tag it                                 ┃
+┃> Post the changelog after @review                                            ┃
 
 ╭──────────────────────────────────────────────────────────────────────────────╮
 │Write a reply, Enter to send                                                  │
@@ -212,7 +212,7 @@ Callouts (80x26, 0-based):
 ╰──────────────────────────────────────────────────────────────────────────────╯
                                                      ▐+▌ ❐ [✘] ▐⠋ Run▌ ▐Send  ⏎▌
 ── style ──
-Fhh.........................SSSSSSSXhhhhhhhhhh.................................F
+Fhh.........................SSSSSSSX...........................................F
 
 llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
 lhhhhhhhhhhhhhhhhhhhhhhhhhhhh..................................................l
@@ -260,9 +260,8 @@ u  fg=primary bg=surface underline -- a typo
 
 At 40 columns:
 
-```wireframe 40x27 id=default-40
+```wireframe 40x26 id=default-40
 ┃> Post the changelog after @review    ┃
-┃  and tag it                          ┃
 
 ╭──────────────────────────────────────╮
 │Write a reply, Enter to send          │
@@ -291,21 +290,20 @@ At 40 columns:
 ```
 
 ```text
-Callouts (40x27, 0-based):
+Callouts (40x26, 0-based):
 1. r0 c1-c2 Prompt -- `secondary`; rows after the first start under the text, not under it
 2. r0 c28-c34 Selection -- `selection.fill`, over the `accent` range `decor` gives
-3. r1 c3-c12 Ghost -- `secondary`, after the cursor; it wraps as text does
-4. r3-r5 c0-c39 Ring -- `variant = "field"`, rounded, in `border`
-5. r4 c1-c13 Placeholder -- `secondary`
-6. r6 c27-c39 Buttons -- under the well, right-aligned, each drawn as a [Button](button.md)
-7. r8 c1-c4 Gutter -- `gutter`, `secondary`, before each line; `topline = 1` puts line 2 first, so line 1 and its `: integer` are out of sight
-8. r8-r9 c38 Scroll indicator -- `maxLines` caps the rows at two of three; an `accent` thumb on a `border` track
-9. r11 c23-c27 Typo -- `decor` with `typo`, underlined
-10. r13 c1-c2 Prompt -- `secondary`
-11. r16 c1-c6 Mode chip -- `mode`, under the well, `secondary`
-12. r19 c1-c6 Mode chip -- `accent`: keys are commands, not text
-13. r21 c1-c9 Text -- `readonly`: no fill and no edges
-14. r26 c19-c21 Buttons -- `Stop` is disabled, `Run` is busy
+3. r2-r4 c0-c39 Ring -- `variant = "field"`, rounded, in `border`
+4. r3 c1-c13 Placeholder -- `secondary`
+5. r5 c27-c39 Buttons -- under the well, right-aligned, each drawn as a [Button](button.md)
+6. r7 c1-c4 Gutter -- `gutter`, `secondary`, before each line; `topline = 1` puts line 2 first, so line 1 and its `: integer` are out of sight
+7. r7-r8 c38 Scroll indicator -- `maxLines` caps the rows at two of three; an `accent` thumb on a `border` track
+8. r10 c23-c27 Typo -- `decor` with `typo`, underlined
+9. r12 c1-c2 Prompt -- `secondary`
+10. r15 c1-c6 Mode chip -- `mode`, under the well, `secondary`
+11. r18 c1-c6 Mode chip -- `accent`: keys are commands, not text
+12. r20 c1-c9 Text -- `readonly`: no fill and no edges
+13. r25 c19-c21 Buttons -- `Stop` is disabled, `Run` is busy
 ```
 
 ### typing
@@ -1061,7 +1059,7 @@ At 80 columns:
 
 ```text
 Callouts (80x3, 0-based):
-1. r0 c1 Cursor -- on `R`; the terminal draws it as a block in this mode
+1. r0 c1 Cursor -- on `R`; the block of this mode is [deferred](#deferred-post-10)
 2. r1 c1-c6 Mode chip -- `accent`
 3. r2 c78 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
 ```
@@ -1093,7 +1091,7 @@ At 40 columns:
 
 ```text
 Callouts (40x3, 0-based):
-1. r0 c1 Cursor -- on `R`; the terminal draws it as a block in this mode
+1. r0 c1 Cursor -- on `R`; the block of this mode is [deferred](#deferred-post-10)
 2. r1 c1-c6 Mode chip -- `accent`
 3. r2 c38 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
 ```
@@ -1386,7 +1384,6 @@ The [Input's table](input.md#colour) holds for the well, the edges, the text, th
 | virtual text     | `secondary`                                      |
 | ghost            | `secondary`                                      |
 | `decor`          | the roles of its text tokens                     |
-| code             | the syntax roles                                 |
 | scroll indicator | thumb `accent`, track `border`                   |
 | mode chip        | `secondary` for `INSERT`, `accent` for any other |
 
@@ -1425,9 +1422,8 @@ Callouts (40x17, 0-based):
 
 - **ASCII.** Edges are `|`, bold while focused; the ring is `+`, `-` and `|`; the scroll indicator is `#` on `|`; the caps of the buttons are brackets and their icons take their ASCII forms or their titles.
 
-```wireframe 40x28 id=default-ascii-40
+```wireframe 40x27 id=default-ascii-40
 |> Post the changelog after @review    |
-|  and tag it                          |
 
 +--------------------------------------+
 |Write a reply, Enter to send          |
@@ -1457,13 +1453,18 @@ Callouts (40x17, 0-based):
 ```
 
 ```text
-Callouts (40x28, 0-based):
-1. r3-r5 Ring -- `+`, `-` and `|`
-2. r8-r9 c38 Scroll indicator -- `#` on `|`
-3. r26 c15-c24 Buttons -- a quiet button with no ASCII icon draws its title
+Callouts (40x27, 0-based):
+1. r2-r4 Ring -- `+`, `-` and `|`
+2. r7-r8 c38 Scroll indicator -- `#` on `|`
+3. r25 c15-c24 Buttons -- a quiet button with no ASCII icon draws its title
 ```
 
 - **No room.** Given fewer rows than its text, an editor scrolls as `maxLines` makes it. The row under the well is the last to go.
+
+## Deferred post-1.0
+
+- **Code colours.** `lang` colours nothing until [Code](code.md) has a highlighter. It will draw the text in the [syntax roles](../tokens.md#roles), unless `highlight` is false, under `decor`.
+- **Vim's block cursor.** A mode other than `INSERT` shows the terminal's cursor in the shape it already has, not as a block.
 
 ## Open questions
 

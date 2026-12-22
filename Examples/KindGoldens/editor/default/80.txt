@@ -1,4 +1,4 @@
-┃> Post the changelog after @review and tag it                                 ┃
+┃> Post the changelog after @review                                            ┃
 
 ╭──────────────────────────────────────────────────────────────────────────────╮
 │Write a reply, Enter to send                                                  │

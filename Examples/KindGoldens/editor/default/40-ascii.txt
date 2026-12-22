@@ -1,5 +1,4 @@
 |> Post the changelog after @review    |
-|  and tag it                          |
 
 +--------------------------------------+
 |Write a reply, Enter to send          |
@@ -25,3 +24,4 @@
 |> Summarize the failing test          |
 +--------------------------------------+
            [+] Copy draft [[!!]] [| Run]
+                           [Send  enter]

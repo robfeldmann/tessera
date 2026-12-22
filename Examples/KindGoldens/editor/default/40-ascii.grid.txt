@@ -1,6 +1,5 @@
 ── chars ──
 |> Post the changelog after @review    |
-|  and tag it                          |
 
 +--------------------------------------+
 |Write a reply, Enter to send          |
@@ -26,9 +25,9 @@
 |> Summarize the failing test          |
 +--------------------------------------+
            [+] Copy draft [[!!]] [| Run]
+                           [Send  enter]
 ── style ──
 ABB.........................CCCCCCC....A
-A..BBBBBBBBBB..........................A
 
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBB..........B
@@ -54,6 +53,7 @@ BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBB....................................B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ............A.............BBBBBB.ADDDDDA
+...........................ADDDDDDDDDDDA
 ── legend ──
 .  default
 A  bold

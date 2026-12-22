@@ -14,11 +14,14 @@ package struct TextEntryDrawing {
     package var range: Range<Int>
     /// The style, over the text's own.
     package var style: Style
+    /// Whether the range draws. One that does not keeps its cells blank.
+    package var isDrawn: Bool
 
     /// `range` drawn in `style`.
-    package init(range: Range<Int>, style: Style) {
+    package init(range: Range<Int>, style: Style, isDrawn: Bool = true) {
       self.range = range
       self.style = style
+      self.isDrawn = isDrawn
     }
   }
 
@@ -143,10 +146,10 @@ package struct TextEntryDrawing {
   private func textRuns(
     _ shown: TextEditLayout.VisibleRow, styles: Styles, decorations: [Decoration]
   ) -> [(column: Int, text: String, style: Style)] {
-    let decorated = decorations.compactMap { decoration -> (Range<Int>, Style)? in
+    let decorated = decorations.compactMap { decoration -> (Range<Int>, Decoration)? in
       let lower = byteOffset(ofUTF16: decoration.range.lowerBound)
       let upper = byteOffset(ofUTF16: decoration.range.upperBound)
-      return lower < upper ? (lower..<upper, decoration.style) : nil
+      return lower < upper ? (lower..<upper, decoration) : nil
     }
     let selection = isFocused ? edit.selection : 0..<0
     guard !selection.isEmpty || !decorated.isEmpty else {
@@ -160,14 +163,15 @@ package struct TextEntryDrawing {
     let bounds = cuts.sorted()
     return zip(bounds, bounds.dropFirst()).compactMap { lower, upper in
       let part = layout.drawn(lower..<upper)
-      guard !part.text.isEmpty else {
+      let drawn = !decorated.contains { !$1.isDrawn && $0.contains(lower) }
+      guard drawn, !part.text.isEmpty else {
         return nil
       }
       let style =
         selection.contains(lower)
         ? styles.selection
         : decorated.reduce(styles.value) {
-          $1.0.contains(lower) ? $0.merging($1.1) : $0
+          $1.0.contains(lower) ? $0.merging($1.1.style) : $0
         }
       return (part.column - edit.reveal.column, part.text, style)
     }

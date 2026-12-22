@@ -1,7 +1,9 @@
 ── chars ──
-|Post the changelog after @review and #|
+|Post the changelog after @review and  |
+|tag it                                |
 ── style ──
-A................................BBBB.AA
+A................................BBBB..A
+ABBBBBB................................A
 ── legend ──
 .  default
 A  bold
