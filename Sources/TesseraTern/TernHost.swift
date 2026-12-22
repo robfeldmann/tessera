@@ -46,6 +46,11 @@ package struct TernHostOutput: Equatable {
 /// focus and routes no key to a view, Tab included. A `resize` sets the surface's width.
 /// After each read the host renders the surface again, and the session sends only what
 /// changed since the last frame.
+///
+/// A graph that routes no input tells no view where it was laid out. A breadcrumb needs
+/// that to know which crumbs its width folded, so a fold the program opens shows in the
+/// described tree, which keeps the breadcrumb's `open`, and not in the cells the graph
+/// draws (owner to weigh).
 @MainActor
 package final class TernHost<App: Application> {
   /// The width a surface is drawn at when the terminal's `hello` reply names none.

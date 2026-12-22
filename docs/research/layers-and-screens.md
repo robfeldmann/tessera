@@ -151,6 +151,8 @@ The walks that go down from the page's root add the layers, each once:
 
 In the described tree a layer stays where its owner is because Tern draws these kinds itself: `menu`, `select` and `date` keep their `open` prop on the node, and a toast's node stands in its place. An overlay and a picker belong to a TSP surface's `layer` region, which `SurfaceWalk` does not fill (`Sources/TesseraTern/SurfaceWalk.swift:42-75`); that is work for the Tern host and is not needed for cells.
 
+A host that routes no input, as the Tern host does, tells no view where it was laid out. A breadcrumb needs that to know which crumbs its width folded, so a fold the program opens shows in the described tree, which keeps the breadcrumb's `open`, and not in the cells the graph draws (owner to weigh).
+
 Two other places were considered (owner to weigh). **A host view at the root** that layers move into would need content to travel up the tree, which Tessera has no way to do, and would put the layer's state far from its owner. **A child of the owner that the walks draw late** needs a condition in every walk and is still measured by the page's stacks.
 
 ### Layout and draw order
