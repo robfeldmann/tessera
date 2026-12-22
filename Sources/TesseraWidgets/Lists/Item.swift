@@ -127,11 +127,15 @@ extension Item {
     pointer.kind == .press(.left) ? DescribedEvent(name: "select") : nil
   }
 
-  /// A row draws the pointer over it where a press on it acts: in a list that shows its
-  /// rows' hover, and outside one with an action of its own. The row and not the list asks,
-  /// so a move from one row to another evaluates those two rows and no other.
+  /// A row draws the pointer over it where a press on it acts: in an enabled row of a list
+  /// that shows its rows' hover, and outside a list with an action of its own. The row and
+  /// not the list asks, so a move from one row to another evaluates those two rows and no
+  /// other.
   package func drawsHover(in environment: EnvironmentValues) -> Bool {
-    environment.listRow == nil ? selectAction != nil : environment.rowHover
+    guard let row = environment.listRow else {
+      return selectAction != nil
+    }
+    return row.isEnabled && environment.rowHover
   }
 
   /// The whole row is one part.

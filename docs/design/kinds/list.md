@@ -586,7 +586,7 @@ The keys reach the list while it has focus. One view has focus whenever any view
 | move         | Row              | the row is enabled               | the `hover` fill under the pointer; sends nothing                                                                                                                                             | no       |
 | click        | Scroll indicator | always                           | none; the indicator only shows the offset                                                                                                                                                     | no       |
 
-The selected row keeps its selection fill under the pointer. [`rowHover(false)`](../tokens.md#fill-roles) on the list or a view around it turns the look off, and with it the request for the pointer's movements.
+The selected row keeps its selection fill under the pointer. [`rowHover(false)`](../tokens.md#fill-roles) on the list or a view around it turns the look off, and with it the request for the pointer's movements. In a row the program lays out itself, each `Item` lights under the pointer and the rest of the row does not, though a press anywhere on the row selects it. A row that begins with a disabled `Item` is disabled, and no `Item` in it lights.
 
 ## Colour
 

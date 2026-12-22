@@ -151,6 +151,12 @@ private func move(_ column: Int, _ row: Int) -> InputEvent {
     MouseEvent(kind: .move, position: TerminalPosition(column: column, row: row)))
 }
 
+private func press(_ column: Int, _ row: Int) -> InputEvent {
+  .mouse(
+    MouseEvent(
+      kind: .press(.left), position: TerminalPosition(column: column, row: row)))
+}
+
 /// A key no kind here declares.
 private let flip = InputEvent.key(Key(code: .character("z")))
 
@@ -202,13 +208,31 @@ struct RowHoverTests {
     async throws
   {
     let taken = try await screens(
-      { SwitchApp { _ in RowKind.list.view } }, after: move(2, 1),
-      .mouse(
-        MouseEvent(kind: .press(.left), position: TerminalPosition(column: 2, row: 1))))
+      { SwitchApp { _ in RowKind.list.view } }, after: move(2, 1), press(2, 1))
 
     // The press gives the list focus, which the selected row draws.
     #expect(taken[1].grid.contains("bg=hover"))
     #expect(taken[2].grid.contains("bg=hover"))
+  }
+
+  @Test
+  func `no item lights in a row that begins with a disabled one`() async throws {
+    let taken = try await screens(
+      {
+        SwitchApp { _ in
+          List {
+            HStack {
+              Item("off").disabled()
+              Item("on")
+            }
+          }
+        }
+      }, after: move(14, 0), press(14, 0))
+
+    #expect(taken[0].grid.contains("  off         on"))
+    #expect(taken[0].tracking == .buttons)
+    #expect(taken[1].grid == taken[0].grid)
+    #expect(!taken[2].grid.contains("bg=hover"))
   }
 
   @Test

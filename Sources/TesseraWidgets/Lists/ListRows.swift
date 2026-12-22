@@ -5,15 +5,19 @@ import TesseraTerminalCore
 // MARK: - What a list tells its rows
 
 /// What a list tells the row it holds, as the row draws it: whether it is the selected one,
-/// and the query whose first match in its label it marks.
+/// whether it is enabled, and the query whose first match in its label it marks.
 package struct ListRowContext: Equatable, Sendable {
+  /// Whether the row can be selected, as a row that begins with a disabled item cannot.
+  package var isEnabled: Bool
+
   /// Whether the row is the list's selected row.
   package var isSelected: Bool
 
   /// The query the list marks in each label.
   package var filter: String?
 
-  package init(isSelected: Bool, filter: String?) {
+  package init(isEnabled: Bool, isSelected: Bool, filter: String?) {
+    self.isEnabled = isEnabled
     self.isSelected = isSelected
     self.filter = filter
   }
