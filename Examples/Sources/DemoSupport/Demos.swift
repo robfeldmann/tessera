@@ -61,6 +61,9 @@ public enum Demos {
     registry.register("kinds/input/driven", viewports: [.mobile]) {
       InputPage.DrivenInput()
     }
+    registry.register("kinds/otp/driven", viewports: [.mobile]) {
+      InputPage.DrivenOtp()
+    }
     ReplayApp.registerFromEnvironment(
       ProcessInfo.processInfo.environment, into: &registry)
     return registry

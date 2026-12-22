@@ -2,7 +2,7 @@ import Tessera
 @_spi(Kinds) @_spi(Looks) import TesseraWidgets
 
 extension LooksPages {
-  /// The open looks of the input kind.
+  /// The open looks of the kinds a person types in.
   static let inputPages: [LooksPage] = [
     LooksPage(
       id: "inputFrame", \.inputFrame, kind: "input", title: "Well or ring",
@@ -52,6 +52,17 @@ extension LooksPages {
     ) {
       Input("https://deploy.acme.com/releases/2026-06-03/api-gateway?region=eu-west-1")
         .frame(width: 38)
+    },
+    LooksPage(
+      id: "otpCell", \.otpCell, kind: "otp", title: "Ring or well",
+      sentence: "A cell of a one-time code is a ring of its own, three rows tall, "
+        + "or a well of one row. The second code has focus.",
+      showsModes: true
+    ) {
+      VStack(alignment: .leading) {
+        Otp("481").withoutCursor()
+        Otp("481").kindLooksFocused()
+      }
     },
   ]
 }

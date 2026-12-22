@@ -1,0 +1,21 @@
+# A whole code pasted with its dash and blanks, a cell pressed and typed over, and the code
+# cleared by the program.
+app kinds/otp/driven
+size 40x7
+term colors=true theme=probe
+
+paste "481 - 927"
+expect text 3 "✔ Verified"
+expect state role=otp cursor 5
+click label="cell 2"
+expect state role=otp cursor 1
+type "0"
+expect text 3 "✘ Incorrect code"
+expect text 4 "code: 401927"
+click 10,1
+expect state role=otp cursor 5
+check
+shot refused
+key Escape
+expect text 4 "code:"
+expect state role=otp cursor 0

@@ -1,0 +1,26 @@
+── chars ──
+╭─╮╭─╮╭─╮   ╭─╮┏━┓╭─╮
+│1││2││3│ – │4│┃ ┃│ │
+╰─╯╰─╯╰─╯   ╰─╯┗━┛╰─╯
+Code sent to •••• 17
+code: 1234
+checks: 2
+▐Quit 0  q▌
+── style ──
+AAAAAAAAA...AAABBBAAA
+ACAACAACA.D.ACAB.BA.A
+AAAAAAAAA...AAABBBAAA
+DDDD.DDDD.DD.DDDD.DD
+EEEEEEEEEE
+EEEEEEEEE
+FGGGGGGHHHF
+── legend ──
+.  default
+A  fg=border
+B  fg=focus bold
+C  fg=primary bold
+D  fg=secondary
+E  fg=primary
+F  fg=surface
+G  fg=primary bg=surface
+H  fg=secondary bg=surface

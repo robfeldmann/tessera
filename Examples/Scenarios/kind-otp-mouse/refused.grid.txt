@@ -1,0 +1,26 @@
+── chars ──
+╭─╮╭─╮╭─╮   ╭─╮╭─╮┏━┓
+│4││0││1│ – │9││2│┃7┃
+╰─╯╰─╯╰─╯   ╰─╯╰─╯┗━┛
+✘ Incorrect code
+code: 401927
+checks: 2
+▐Quit 0  q▌
+── style ──
+AAAAAAAAA...AAAAAABBB
+ACAACAACA.D.ACAACABCB
+AAAAAAAAA...AAAAAABBB
+A.AAAAAAAAA.AAAA
+EEEEEEEEEEEE
+EEEEEEEEE
+FGGGGGGHHHF
+── legend ──
+.  default
+A  fg=error
+B  fg=error bold
+C  fg=primary bold
+D  fg=secondary
+E  fg=primary
+F  fg=surface
+G  fg=primary bg=surface
+H  fg=secondary bg=surface
