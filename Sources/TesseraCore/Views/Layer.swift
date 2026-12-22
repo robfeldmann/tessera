@@ -2,16 +2,19 @@ import TesseraTerminalCore
 
 /// How a layer shares focus, keys and presses with what is below it.
 ///
-/// Only an `exclusive` layer takes focus and keys. The views in a layer of any other policy
-/// take no input.
+/// The views in a layer of every policy take presses and draw what the pointer rests on,
+/// but for those below an `exclusive` layer. A layer an inert view holds takes no input,
+/// whatever its policy.
 package enum LayerPolicy: Hashable, Sendable {
-  /// Stands beside a view that keeps focus, whose keys the layer answers first.
+  /// Stands beside a view that keeps focus: the up and down arrows, Enter, Tab and Escape
+  /// go to the layer before that view, and every other key to that view alone.
   case companion
-  /// Takes focus and every key from what is below it until it closes.
+  /// Takes focus and every key but Ctrl-C from what is below it until it closes.
   case exclusive
-  /// Takes neither focus nor keys.
+  /// Takes neither focus nor keys, and is drawn above the layers of every other policy.
   case passive
-  /// Takes focus, which Tab can move back out of it.
+  /// Takes focus, which Tab can move out of it and back, and leaves what is below it its
+  /// keys and presses. Escape closes it while it has focus.
   case shared
 }
 
@@ -23,6 +26,8 @@ package enum LayerCloseReason: Hashable, Sendable {
   case escape
   /// The person pressed outside the layer.
   case outsidePress
+  /// The person pressed on the layer, a passive one, where no view in it took the press.
+  case press
 }
 
 /// An open layer, as a reader of the graph sees it: see ``ViewGraph/openLayers``.
@@ -40,7 +45,8 @@ package struct OpenLayer: Equatable, Sendable {
   /// Where the last layout drew it; `nil` when it was not drawn.
   package var frame: Rect?
 
-  /// Whether it has the keys, as the topmost of the layers that take them does.
+  /// Whether it has the keys: it is the shared layer that has focus, or, when none has, the
+  /// topmost exclusive one.
   package var holdsKeys: Bool
 
   /// Whether an inert view holds its owner: it is then drawn and takes no part in input,
@@ -128,19 +134,31 @@ extension View {
   /// when this view does. The layer covers only the cells its content draws, so content
   /// that is to hide the page draws a fill of its own.
   ///
-  /// While an `exclusive` layer is open, focus and keys stay in it and nothing below it is
-  /// offered a key. Focus moves to the view in the layer that prefers default focus, else to
-  /// the first that takes focus, else to the owner, which then has the layer's keys though
-  /// it may take no focus itself. When the layer closes, focus goes back to the view that
-  /// had it, even one scrolled out of sight, or, when that view is gone, to the default
-  /// focus of what is below.
+  /// As an `exclusive` or a `shared` layer opens, focus moves to the view in it that prefers
+  /// default focus, else to the first that takes focus, else to the owner, which then has
+  /// the layer's keys though it may take no focus itself. When the layer closes, focus goes
+  /// back to the view that had it, even one scrolled out of sight, or, when that view is
+  /// gone, to the default focus of what is below. Focus and keys stay in an `exclusive`
+  /// layer, and nothing below it is offered a key. Tab moves on from a `shared` one, whose
+  /// views come after the control it follows. A `companion` and a `passive` layer move no
+  /// focus.
   ///
-  /// The owner is asked to close an `exclusive` layer when no view in it takes a press of
-  /// Escape, and for a press outside its frame, which reaches nothing else unless it is
-  /// on the owner's own cells and the owner takes it. The owner of any layer is asked
-  /// once when the layer has no place to be drawn: the control it follows is out of sight
-  /// or has no free row beside it, or the layout hides this view. A layer the owner
-  /// leaves open keeps the keys all the same.
+  /// The owner is asked to close the layer for:
+  ///
+  /// - a press of Escape no view in it takes, while an `exclusive` or a `shared` layer has
+  ///   the keys and while a `companion` one is open;
+  /// - a press outside an `exclusive` layer, which reaches nothing else unless it is on the
+  ///   owner's own cells and the owner takes it, and one beside a `companion` layer, which
+  ///   goes on to what is there;
+  /// - a press on a `passive` layer that no view in it takes, which goes no further.
+  ///
+  /// The owner of any layer is asked once when the layer has no place to be drawn: the
+  /// control it follows is out of sight, shows no caret for a layer to open at, or has no
+  /// free row beside it, no view has the name it opens beside, or the layout hides this
+  /// view. A layer the owner leaves open keeps the keys all the same.
+  ///
+  /// A `passive` layer on the bottom edge stays above the window's dock, and one that stays
+  /// clear of the focused view goes to the second row and stays there.
   ///
   /// - Parameters:
   ///   - isOpen: Whether the layer is open. The content of a closed layer is not built.

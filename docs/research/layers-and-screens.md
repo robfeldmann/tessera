@@ -186,18 +186,18 @@ One pure function, `LayerPlacement.frame`, takes the wanted size, the anchor, th
 - The event is sent in `settleAfterLayout`, after the reveal has answered that it moved nothing, so a control that the reveal can bring back does not close its layer. It is sent once until the layer is drawn again, beside `sendFocusArrival`, and the root is evaluated again as it is there (`ViewGraph.swift:2132-2138`).
 - **The alternative** keeps it: the layer stays open, is not drawn, gives up its keys, and is drawn again when the control returns. It can hold only for a layer with focusable views of its own. In a menu, a select or a calendar the owner holds the keys, and a focused owner keeps them out of sight (`ViewGraph.swift:3057`), so an unseen menu would still move its cursor and choose. Giving focus back when the control returns would also break the rule that a person's scroll moves no focus (`scrolledIntoOrder`, `ViewGraph.swift:3022-3026`). Taking the alternative means both rules at once: a layer with its own focus waits, and one whose owner holds the keys closes.
 
-**The dock.** A toast goes on the row above the dock. A dock is any view marked as one whose frame ends on the surface's last row; `Status` and `Confirm` mark themselves. With no dock it goes on the last row. If the focused view is under that place, it goes to the second row. The graph places it with `.screen(.bottom)` on the rows from the second to the last one above the dock. Once a toast has moved to the top, the graph keeps placing it with `.screen(.top)`, so it moves at most once.
+**The dock.** A toast goes on the row above the dock. A dock is any view marked as one whose frame ends on the surface's last row; `Status` marks itself, and `Confirm` draws itself in one. With no dock it goes on the last row. The graph places a `passive` layer that asks for `.screen(.bottom)` on the rows from the second to the last one above the dock. If the focused view is under that place, the layer goes to the second row, and the graph keeps placing it with `.screen(.top)` until it closes, so it moves at most once. A dock that covers the whole surface is none to stay clear of.
 
 Tessera has no inline host, so "the terminal's visible rows inline" has nothing to measure yet. When there is one, it gives the graph the visible rows as the surface that layers are placed in **[INFERENCE]**.
 
 ### Who has the keys
 
-| Policy      | Used by                                   | Focus                                  | Keys                                                                                              | Press outside                          |
-| ----------- | ----------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| `exclusive` | menu, select, date, picker, modal overlay | Moves into the layer                   | All but Ctrl-C                                                                                    | Closes it and goes no further          |
-| `shared`    | overlay with `modal: false`               | Moves into the layer; Tab can leave it | Normal routing; Escape closes it while it has focus, as a key the overlay declares                | Goes to the page; the layer stays open |
-| `companion` | overlay at a caret                        | Stays in the field                     | The layer's own keys (↑, ↓, Enter, Tab, Escape) come before the field; all others go to the field | Closes it and goes on                  |
-| `passive`   | toast                                     | None                                   | None                                                                                              | Goes to the page; one on it closes it  |
+| Policy      | Used by                                   | Focus                                  | Keys                                                                                               | Press outside                          |
+| ----------- | ----------------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `exclusive` | menu, select, date, picker, modal overlay | Moves into the layer                   | All but Ctrl-C                                                                                     | Closes it and goes no further          |
+| `shared`    | overlay with `modal: false`               | Moves into the layer; Tab can leave it | Normal routing; Escape closes it while it has focus                                                | Goes to the page; the layer stays open |
+| `companion` | overlay at a caret                        | Stays in the field                     | The layer's own keys (↑, ↓, Enter, Tab, Escape) come before Tab and the field; all others go to it | Closes it and goes on                  |
+| `passive`   | toast                                     | None                                   | None                                                                                               | Goes to the page; one on it closes it  |
 
 **Taking focus.** When a layer opens, its scope remembers the focused view and focus moves to the first of: the view in the layer that prefers default focus, the first focusable view in the layer, the owner. The last case is a menu, a select or a calendar whose rows are not focusable views of their own: the owner then receives the layer's keys, as the kinds do today. If the owner already had focus, no change is recorded.
 
@@ -232,7 +232,7 @@ Submenus are not nested layers. A menu and its submenus are one layer that draws
 
 The graph makes the event with the layer's `closeEvent` and sends it to the owner with `receive(_:at:view:)` (`ViewGraph.swift:881`), the one way a kind changes its own state. The kind marks itself closed, so it is gone in the next frame, and tells the program. It stays closed until the program closes it and opens it again. `OwnedMenuState` already works this way; the part that says "closed by a person until the program's value changes" becomes a small type the six kinds share.
 
-`ViewGraph` chooses which surface a mouse event belongs to, in one private function, `pointerSurface(at:)`, that `route`, `hitPath`, `pressEvent` and `nearPress` share. `PointerRouter` knows no layers and is given a `PointerSurface`: the views under a root, one owner, or none. The surface is the topmost layer whose `frame` holds the position. The frame is used and not the root's `hitBounds`, which leave out blank cells at a dialog's edge (`ViewGraph.swift:3043-3077`), so a press on its padding would close it. When no layer holds the position, a press goes down the list:
+`ViewGraph` chooses which surface a mouse event belongs to, in one private function, `pointerReach(at:isWheel:)`, that `route`, `hitPath`, `pressEvent` and `nearPress` share. `PointerRouter` knows no layers and is given a `PointerSurface`: the views under a root, those of a passive layer, one owner, or none. The surface is the topmost layer whose `frame` holds the position. The frame is used and not the root's `hitBounds`, which leave out blank cells at a dialog's edge (`ViewGraph.swift:3043-3077`), so a press on its padding would close it. A turn of the wheel goes through a `passive` layer to what is under it. When no layer holds the position, a press goes down the list:
 
 | Layer reached          | Press                                                                                                           | Wheel                    |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------ |
@@ -242,7 +242,9 @@ The graph makes the event with the layer's `closeEvent` and sends it to the owne
 | none left              | Goes to the page                                                                                                | Goes to the page         |
 
 - **The owner's own cells count as inside.** The press is offered to the owner alone, so pressing an open select's field closes it once instead of closing and opening it.
-- **A press on a blank cell of the layer** ends as handled, stage `layer`, and closes nothing.
+- **A press on a blank cell of the layer** ends as handled, stage `layer`, and closes nothing but a `passive` layer.
+- **A press that goes on past a `companion` layer** is the program's too when no view takes it. The layers beside it are asked to close first, the topmost first, so the view that gets the press may already draw without them.
+- **The views of a `companion` or a `passive` layer** take presses and draw hover, and a press on one moves no focus. A `passive` layer lies above those of every other policy, so a press on it is not one outside the dialog under it.
 - **A held press turns off the table above,** so a drag that began in a dialog and leaves it closes nothing. The view holding the press gets its drags and its release wherever the pointer is; the surface under the pointer decides only whether the release is on that view, which is what a button acts on. A second press of the button being held means that its release was lost, and follows the table. Another button pressed meanwhile closes nothing, and the program is not handed it.
 - **What follows a press made under an exclusive layer stays there.** The drags and the release go to the view that took the press. Those it does not take, and those of a press that closed the layer or that no view took, reach neither the page nor the program, though the layer has closed.
 
@@ -255,6 +257,9 @@ enum PointerSurface {
   case covered
   /// The view of this node alone, which owns the layer the pointer is outside of.
   case owner(RuntimeNode)
+  /// The views at and below this node, the root of a layer that a press on it closes when
+  /// no view under the press takes it.
+  case passive(RuntimeNode)
   /// The views at and below this node.
   case views(RuntimeNode)
 }
@@ -282,14 +287,18 @@ mutating func noteLayer()
 
 ```swift
 // In FocusRouter.Targets
-/// Declares the open layer with this root, which takes focus and keys from everything
-/// declared before it. `holder` is its owner.
-mutating func beginScope(_ root: RuntimeNode, holder: RuntimeNode)
+/// Declares the open layer with this root, which takes focus. `holder` is its owner. The
+/// views of a shared layer join the order after the last view in `anchor`, the control the
+/// layer follows, or at its end.
+mutating func beginScope(
+  _ root: RuntimeNode, holder: RuntimeNode, isShared: Bool, after anchor: RuntimeNode?)
 
 // In FocusRouter
 private struct Scope {
   let root: RuntimeNode
   let holder: RuntimeNode
+  /// Whether focus can leave the layer for what is below it, which keeps its keys.
+  var isShared: Bool
   /// The view focus goes back to.
   var returnTo: NodeIdentity?
 }
@@ -303,17 +312,18 @@ func restore(in region: NodeIdentity, cause: FocusChange.Cause)
 
 - **What `adopt` does.** Closes come first, from the lowest up, each passing on the view it remembered. Then opens: a new scope remembers the view still being passed on, one that no open layer above the closed one took, else the view that has focus now. Then one change of focus, with the cause `layerClosed` or `layerOpened`. This one rule covers a layer closed and another opened in the same pass, a layer closed in the middle, and several closed at once.
 - **Scopes are compared by their root node** with `===`. The node is held, not its `ObjectIdentifier`, because a freed node's address can be used again by the layer that opens in the same update. Their identities would not do either: a layer built again in one update has the identity of the one it replaces, and must take focus as a new layer.
-- **Views under the topmost exclusive layer** are walked with the reach `covered`, so they are in no focus order or capture and keep their hit bounds. Of the pointer they still ask for one thing, `hover`, so where the pointer is stays known until the layer closes. Views in a layer that takes no input ask for nothing, as an inert view's do.
-- **Default focus is the topmost scope's.** Every view under it is walked as inert and offers no candidate, so the three candidates that `Targets` holds are its own. A `shared` layer leaves the page live, so `beginScope` must then start a new set for each scope; that comes with the policy in step L6, as does telling `adopt` which scopes Tab can leave.
+- **Views under the topmost exclusive layer** are walked with the reach `covered`, so they are in no focus order or capture and keep their hit bounds. Of the pointer they still ask for one thing, `hover`, so where the pointer is stays known until the layer closes. Views in a `companion` or a `passive` layer are walked with the reach `pointer`: they ask for presses, the wheel and hover on their own cells and are in no focus order.
+- **Default focus is each surface's own.** `Targets` holds a set of candidates for the page and one for each scope. A layer that opens gives focus to its own default. Focus that is lost goes to the default of the surface it was on, so a view removed from a `shared` layer leaves focus in it.
 - **An owner that holds the keys keeps focus** though it is not in the layer's order. Without that rule `adopt` would move focus away as `removed` (`ViewGraph.swift:2691-2723`).
 - **A view to go back to may be scrolled out of sight.** `collectUnseen` keeps the focused view (`ViewGraph.swift:3057`), and also keeps each view that a scope remembers; else a close could not tell it from one that is gone. It keeps the view remembered in a region being restored for the same reason.
+- **Tab leaves a `shared` layer** because its views are in one order with those below it, after the control it follows, or last for a layer on the screen's edge. When it closes while focus is elsewhere, focus stays where it is.
 - **`remember` under a layer** takes the view in the region that a layer gives focus back to, since the focused view is then in the layer. **`restore` under a layer** waits until no layer covers the region. A region with no view that can take focus leaves focus to the rules for a view that is gone.
 
-**What routing reads.** `route`, `keyOffers` and `keyDeclarations` are given `root:`, which is the root of the topmost exclusive layer, or the page's when there is none. The rest is:
+**What routing reads.** `route`, `keyOffers` and `keyDeclarations` are given a `KeyReach`, which `ViewGraph` makes from its list of layers. It names the surfaces in the order they are asked: the `companion` layer above the surface with focus, the root of the surface with focus, then the page or topmost exclusive layer and the `shared` layers above it. The rest is:
 
-- **`chainEnd: RuntimeNode?`**, which `FocusRouter` works out from its scopes, is the last view the focus chain offers a key to. When the owner holds the keys it is the owner, so the page's views above it are not asked. When focus is inside a `shared` layer it is the owner too, added after the layer's root, so the overlay's own Escape is reached. The owner is not under `root`, so `keyDeclarations` puts its keys before those of the layer.
-- **`above: [RuntimeNode]`**, one more argument, is the roots over `root` that share the keys with it: `shared` layers, whose views join the focus order and the declared keys. It comes with that policy in step L6.
-- **A `companion` layer's keys** must come before the field's and before Tab. That needs a stage before Tab in `FocusRouter.route`, which text editing needs too, so the two share one.
+- **`chainEnd: RuntimeNode?`**, which `FocusRouter` works out from its scopes, is the last view the focus chain offers a key to. When the owner of an exclusive layer holds the keys it is the owner, so the page's views above it are not asked. The owner is not under the layer's root, so `keyDeclarations` puts its keys before those of the layer.
+- **A `shared` layer's Escape** is sent by the graph as that of an exclusive one is, after every view in the layer has been offered the key and before the page's views are. A Cancel button in the overlay that shows `esc` so comes first, and no overlay has to declare the key (owner to weigh).
+- **A `companion` layer's keys** are offered in a stage of their own, `DispatchStage.companion`, before Tab moves focus: first to the view in the layer that would have focus and those that hold it, or to the owner when none takes focus, then to the views that declare the key; Escape last closes the layer. A key it does not take goes on to Tab and the field.
 
 `FocusChange.Cause` (`Focus.swift:15-32`) gains `layerOpened`, `layerClosed`, `screenShown` and `screenReturned`. `DispatchStage` (`Focus.swift:54-83`) gains `layer`, for a key or press that a layer closed on or swallowed.
 
@@ -323,7 +333,7 @@ What is hovered is what a press at the pointer would reach, so hover has no rule
 
 1. The hovered view is found only through the function that finds the hit chain for a press, on the `PointerSurface` that `ViewGraph` chooses for the position. After a layout it is found again in `adopt(_:surface:)`, never from a stored root. So a layer that opens under a pointer that does not move takes the hover, and closing it gives the hover to what is then under the pointer.
 2. A covered page gives an empty chain, so nothing on it is hovered. The owner of the open layer is the exception, on its own cells, since a press there goes to it.
-3. The cells of an inert layer, or of one that does not take focus, hover nothing, neither in the layer nor under it.
+3. The cells of an inert layer hover nothing, neither in the layer nor under it. Those of a `companion` or a `passive` layer hover their own views, over an exclusive layer too.
 4. A press outside a layer reaches no view, but says where the pointer is (`follow(_:)`).
 
 The content of a layer is not told what is hovered in its owner. `PointerRouter.forget(_:)` clears the hovered view when its node is destroyed, and the views whose drawing changes are handed to the graph as focus hands its own.
@@ -331,17 +341,18 @@ The content of a layer is not told what is hovered in its owner. `PointerRouter.
 ### What the harness shows
 
 - **Projection.** The nodes are listed in draw order: the page, then each layer. This order is needed because the text of a screen is read from the last leaf that covers a cell (`Sources/TesseraHarness/Projection/Projection.swift`, `ScreenText`). A node in a layer has a `layer` number. A new `layers` list gives each layer's owner, policy, frame or "not drawn", who holds its keys, and the view focus goes back to. That view is `FocusRouter`'s to answer; the rest is in the list of layers. The version goes from 5 to 6 (`Projection.swift:336`).
-- **`tessera hit`.** The reading says which layer a cell belongs to, what a press there does ("closes `select`, reaches nothing") and, under it, the views of the page that it covers. A press outside is the case people will ask it about, so it must not report the page's button as reached (`Sources/TesseraHarness/Scenarios/HitReading.swift:8-45`).
+- **`tessera hit`.** The reading says which layer a cell belongs to, what a press there does ("closes `select`, reaches nothing") and, under it, the views of the page that it covers. A press outside is the case people will ask it about, so it must not report the page's button as reached (`Sources/TesseraHarness/Scenarios/HitReading.swift:8-45`). A press on a `passive` layer that no view takes reads as closing it. A press beside a `companion` layer names what it reaches and, apart from that, the layers it closes on the way (`closesBeside`).
 - **`siblings-disjoint`** (`Checks.swift:91`, `:661-693`) compares only nodes in the same layer. A layer over the page is not an overlap; two views that overlap inside a dialog are.
 - **`frame-inside-clip`** uses the surface as a layer's outer clip.
 - **`exactly-one-focus`, `focused-visible`, `tab-cycle-terminates`, `legend-keys-handled`, `presses-have-keys`** judge the scope that has the keys. A press on the covered page needs no key, because it only closes the layer. When the owner holds a layer's keys and takes no focus itself, as a menu's trigger, "no focused view" is correct.
 - **A new rule, `layer-has-way-out`:** while an exclusive layer is open, Escape is declared in it, by the layer or by a button. The rule fails on a dialog nobody can leave by key.
-- **The legend** lists the keys of the topmost exclusive layer, those of an owner that holds its keys included, and none of the page's. `ViewGraph` adds "close" on Escape at priority 3, the menubar's own (`Menubar.swift:82-84`), unless a view in the layer declares Escape. In a `companion` layer it lists the layer's keys and then the field's.
+- **A second rule, `layer-anchor-resolves`,** reports a name a layer opens beside that no view has, or that more than one in sight has. It is a warning, since the named view may leave in the step that closes the layer (owner to weigh). The same line ends a tree, and a dump has it under `layerAnchorProblems`, for the step the layer was laid out in.
+- **The legend** lists the keys of the topmost exclusive layer, those of an owner that holds its keys included, and none of the page's. `ViewGraph` adds "close" on Escape at priority 3, the menubar's own (`Menubar.swift:82-84`), unless a view in the layer declares Escape. With a `companion` layer open it lists the layer's keys and then the field's. A `shared` layer's keys and its "close" come before the page's while it has focus.
 - **Traces** record the focus change with its cause, the `layer` stage, and the layer's own measurements and placements in the step's cost.
 
 ### Cost with no layer open
 
-- **One `Bool` per node,** stored when the node is made, says whether its view can open a layer, as `holdsScrollPort` does for ports (`RuntimeNode.swift`). Without it every reconcile would need a cast.
+- **Two `Bool`s per node,** stored when the node is made, say whether its view can open a layer and whether it is a dock or has a name to open beside, as `holdsScrollPort` does for ports (`RuntimeNode.swift`). Without them every reconcile would need a cast. The graph lists the nodes with the second, so placing a layer walks no tree.
 - **Tests of an empty list:** in `layoutIsPending`, `destroy`, the walk, drawing and `route` for the layers, and in `adopt` for the scopes.
 - **One node** for the modifier in a kind that can open a layer, open or not. The kinds that open menus today gain it in step L5, so their node counts move there and nowhere else.
 
@@ -361,8 +372,8 @@ extension View {
 }
 ```
 
-- **`overlayAnchor`** is needed because `OverlayAnchor` already has `.node(String, side:)` and `.caret(String)` (`Sources/TesseraWidgets/Chrome/ChromeValues.swift:4-14`) and no view can be given a name for them to find. The strings are node ids of a TSP surface; the Tern host translates the name into the id it gives the node. A name nobody has closes the overlay, as a control out of sight does, and the harness's diagnostics say so. When two views in sight have the same name the first is used, with a diagnostic.
-- **`dock`** is needed for a page that keeps its own buttons at the bottom, where the toast must not cover Save. `Status` and `Confirm` need no mark.
+- **`overlayAnchor`** is needed because `OverlayAnchor` already has `.node(String, side:)` and `.caret(String)` (`Sources/TesseraWidgets/Chrome/ChromeValues.swift:4-14`) and no view can be given a name for them to find. The strings are node ids of a TSP surface; the Tern host translates the name into the id it gives the node. A name nobody has closes the overlay, as a control out of sight does, and the harness's diagnostics say so. When two views in sight have the same name the first is used, with a diagnostic. A view with no caret in it gives `.caret` no place, so the overlay closes; finding the caret draws the named view once per placement.
+- **`dock`** is needed for a page that keeps its own buttons at the bottom, where the toast must not cover Save. `Status`, and with it `Confirm`, needs no mark.
 
 ```swift
 Row { Button("Region") { self.choosing = true }.overlayAnchor("region") }
@@ -582,9 +593,9 @@ Each step is one commit series that passes its own checks. The layer's steps nee
 
 **L6. The other policies.**
 
-- Files: `Core/Runtime/FocusRouter.swift`, `Core/Runtime/ViewGraph.swift`, `Core/Views/Layer.swift`, `Core/Views/LayerAnchors.swift` (new: `overlayAnchor` and `dock`), `Widgets/Chrome/Status.swift`, `Widgets/Chrome/Confirm.swift`, `Tests/TesseraRuntimeTests/LayerPolicyTests.swift` (new).
-- Delivers: `shared` with `above:`, `companion` with the stage before Tab, `passive`, and the two modifiers.
-- Check: `swift test --filter LayerPolicyTests`: one test per row of the policy table; a toast above a marked dock, above `Status`, with no dock, and with focus under it.
+- Files: `Core/Runtime/FocusRouter.swift`, `Core/Runtime/ViewGraph.swift`, `Core/Views/Layer.swift`, `Core/Views/LayerAnchors.swift` (new: `overlayAnchor` and `dock`), `Widgets/Chrome/Status.swift`, the harness's projection, checks and `hit`, `Tests/TesseraRuntimeTests/LayerPolicyTests.swift` (new).
+- Delivers: `shared` and `companion`, each asked for keys by its place in `KeyReach`, `passive`, and the two modifiers.
+- Check: `swift test --filter 'LayerPolicyTests|LayerToolsTests|StatusTests'`: one test per row of the policy table; a toast above a marked dock, above `Status`, with no dock, and with focus under it.
 
 L5 comes before the six kinds because the menubar has goldens already, so a mistake in the layer shows as a changed grid (owner to weigh). Leaving the menus as they are is less work now and keeps two ways to open a menu, with no nesting between them. A docked menubar opens upward, which L1's `above` covers.
 

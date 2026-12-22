@@ -671,7 +671,7 @@ struct LayerFocusTests {
   }
 
   @Test
-  func `a layer takes focus only while its policy is exclusive`() {
+  func `a layer gives focus back when its policy no longer takes it`() {
     let told = Told()
     let graph = laidOut { threeLayers(told) }
     step(graph) {

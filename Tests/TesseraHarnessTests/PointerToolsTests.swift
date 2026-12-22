@@ -895,7 +895,7 @@ struct PointerHitTests {
       CommandOutput(
         exitCode: 0,
         stdout: """
-          {"app":"menu","chain":[{"asks":[],"label":"list.","path":"root/index(0)/index(1)/body/index(0)","role":"text","type":"Text"},{"asks":[],"path":"root/index(0)/index(1)/body","type":"TupleView"},{"asks":["presses","wheel"],"label":"list","path":"root/index(0)/index(1)","role":"pad","type":"Pad"},{"asks":[],"path":"root/index(0)","role":"col","type":"VStack"},{"asks":[],"path":"root","type":"TupleView"}],"command":"hit","covers":[],"exitCode":0,"offered":[{"asks":["presses","outside-presses"],"label":"menu","path":"root/index(0)/index(0)/index(0)/index(0)","role":"pad","type":"Pad"},{"asks":["presses","wheel"],"label":"list","path":"root/index(0)/index(1)","role":"pad","type":"Pad"}],"position":"1,1","reaches":{"asks":["presses","wheel"],"label":"list","path":"root/index(0)/index(1)","role":"pad","type":"Pad"},"size":"20x6"}
+          {"app":"menu","chain":[{"asks":[],"label":"list.","path":"root/index(0)/index(1)/body/index(0)","role":"text","type":"Text"},{"asks":[],"path":"root/index(0)/index(1)/body","type":"TupleView"},{"asks":["presses","wheel"],"label":"list","path":"root/index(0)/index(1)","role":"pad","type":"Pad"},{"asks":[],"path":"root/index(0)","role":"col","type":"VStack"},{"asks":[],"path":"root","type":"TupleView"}],"closesBeside":[],"command":"hit","covers":[],"exitCode":0,"offered":[{"asks":["presses","outside-presses"],"label":"menu","path":"root/index(0)/index(0)/index(0)/index(0)","role":"pad","type":"Pad"},{"asks":["presses","wheel"],"label":"list","path":"root/index(0)/index(1)","role":"pad","type":"Pad"}],"position":"1,1","reaches":{"asks":["presses","wheel"],"label":"list","path":"root/index(0)/index(1)","role":"pad","type":"Pad"},"size":"20x6"}
           
           """,
         stderr: ""
@@ -990,7 +990,7 @@ struct PointerHitTests {
     }
     assertInlineSnapshot(of: json.stdout, as: .lines) {
       """
-      {"app":"near","chain":[{"asks":[],"path":"root/index(0)/index(0)/index(0)","role":"borderRing","type":"_BorderRing"},{"asks":[],"path":"root/index(0)/index(0)","role":"borderLayout","type":"_LayoutContainer"},{"asks":[],"path":"root/index(0)","role":"col","type":"VStack"},{"asks":[],"path":"root","type":"TupleView"}],"command":"hit","covers":[],"exitCode":0,"offered":[{"asks":["presses","wheel"],"label":"save","near":true,"path":"root/index(0)/index(0)/index(1)/index(1)","role":"pad","type":"Pad"}],"position":"2,1","reaches":{"asks":["presses","wheel"],"label":"save","near":true,"path":"root/index(0)/index(0)/index(1)/index(1)","role":"pad","type":"Pad"},"size":"20x6"}
+      {"app":"near","chain":[{"asks":[],"path":"root/index(0)/index(0)/index(0)","role":"borderRing","type":"_BorderRing"},{"asks":[],"path":"root/index(0)/index(0)","role":"borderLayout","type":"_LayoutContainer"},{"asks":[],"path":"root/index(0)","role":"col","type":"VStack"},{"asks":[],"path":"root","type":"TupleView"}],"closesBeside":[],"command":"hit","covers":[],"exitCode":0,"offered":[{"asks":["presses","wheel"],"label":"save","near":true,"path":"root/index(0)/index(0)/index(1)/index(1)","role":"pad","type":"Pad"}],"position":"2,1","reaches":{"asks":["presses","wheel"],"label":"save","near":true,"path":"root/index(0)/index(0)/index(1)/index(1)","role":"pad","type":"Pad"},"size":"20x6"}
 
       """
     }

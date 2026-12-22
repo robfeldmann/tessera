@@ -565,6 +565,7 @@ extension DispatchStage {
     switch self {
     case .ancestor: "ancestor"
     case .captured: "captured"
+    case .companion: "companion"
     case .declared: "declared"
     case .focused: "focused"
     case .focusMove: "focusMove"

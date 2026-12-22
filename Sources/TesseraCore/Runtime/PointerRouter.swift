@@ -84,6 +84,10 @@ enum PointerSurface {
   case covered
   /// The view of this node alone, which owns the open layer the pointer is outside of.
   case owner(RuntimeNode)
+  /// The views at and below this node, the root of a layer that a press on it closes when
+  /// no view under the press takes it. A view that asks for presses outside it is not
+  /// offered one here.
+  case passive(RuntimeNode)
   /// The views at and below this node, the root of the page or of a layer.
   case views(RuntimeNode)
 }
@@ -309,14 +313,16 @@ extension PointerRouter {
 
   /// Notes where `mouse`, which an open layer keeps from every view, puts the pointer.
   func follow(_ mouse: MouseEvent) {
-    follow(mouse, along: [])
+    follow(mouse, along: [], on: .covered)
   }
 
   /// Notes where `mouse` puts the pointer, and finds what it rests on now along `chain`,
   /// the hit chain there.
   ///
   /// A turn of the wheel moves no pointer: what it scrolls is found again after the layout.
-  private func follow(_ mouse: MouseEvent, along chain: [RuntimeNode]) {
+  private func follow(
+    _ mouse: MouseEvent, along chain: [RuntimeNode], on surface: PointerSurface
+  ) {
     guard interest.contains(.hover) else {
       return
     }
@@ -331,7 +337,7 @@ extension PointerRouter {
     case .scroll:
       return
     }
-    hover(hoverTarget(at: mouse.position, along: chain))
+    hover(hoverTarget(at: mouse.position, along: chain, on: surface))
   }
 
   /// Finds what the pointer rests on again, among the views `surface` says are in reach.
@@ -340,7 +346,9 @@ extension PointerRouter {
       hover(nil)
       return
     }
-    hover(hoverTarget(at: pointer, along: hitChain(at: pointer, on: surface(pointer))))
+    let surface = surface(pointer)
+    hover(
+      hoverTarget(at: pointer, along: hitChain(at: pointer, on: surface), on: surface))
   }
 
   /// Takes `target` as what the pointer rests on, and marks the views it came to and left
@@ -372,18 +380,22 @@ extension PointerRouter {
   /// The innermost view that asks for presses or for hover settles it, so a card draws
   /// nothing while the pointer is on a button or a field in it. While a view that is not
   /// under the pointer asks for the presses outside it, as an open menu does, a press only
-  /// closes that view, so nothing is hovered. While a press is held, everything the pointer
-  /// does goes to the view that took it, so only that view can be hovered, or one in it
-  /// that leaves its presses to it, as a list's row does: a button keeps its look while the
-  /// pointer is on it and loses it when the pointer leaves, which is when a release would
-  /// do nothing.
+  /// closes that view, so nothing is hovered, but for the views of a passive layer, which a
+  /// press reaches first. While a press is held, everything the pointer does goes to the
+  /// view that took it, so only that view can be hovered, or one in it that leaves its
+  /// presses to it, as a list's row does: a button keeps its look while the pointer is on
+  /// it and loses it when the pointer leaves, which is when a release would do nothing.
   private func hoverTarget(
-    at position: TerminalPosition, along chain: [RuntimeNode]
+    at position: TerminalPosition, along chain: [RuntimeNode], on surface: PointerSurface
   ) -> HoveredPart? {
-    let isHeldOff = outside.contains { node in
-      (node.view as? any DescribedView)?.pointerInterest.contains(.outsidePresses) == true
-        && !chain.contains { $0 === node }
-    }
+    let isPassive = if case .passive = surface { true } else { false }
+    let isHeldOff =
+      !isPassive
+      && outside.contains { node in
+        (node.view as? any DescribedView)?.pointerInterest.contains(.outsidePresses)
+          == true
+          && !chain.contains { $0 === node }
+      }
     guard !isHeldOff else {
       return nil
     }
@@ -439,7 +451,7 @@ extension PointerRouter {
     let isWheel = if case .scroll = mouse.kind { true } else { false }
     let chain = hitChain(at: mouse.position, on: surface, wheel: isWheel)
     // After the event, which can begin or end a held press.
-    defer { follow(mouse, along: chain) }
+    defer { follow(mouse, along: chain, on: surface) }
     var record = DispatchRecord(
       event: event, disposition: .ignored, hitPath: chain.map(\.identity))
     switch mouse.kind {
@@ -656,7 +668,7 @@ extension PointerRouter {
   /// Offers a press or a turn of the wheel to each visible view that asks for `interest`,
   /// the presses or the wheel outside it, and is not on `chain`, the last in document
   /// order, drawn on top, first; answers the node of the one that took it. Outside an
-  /// open layer none is asked.
+  /// open layer, and on a passive one, none is asked.
   private func offerOutside(
     _ mouse: MouseEvent, clicks: ClickCount, skipping chain: [RuntimeNode],
     on surface: PointerSurface, asking interest: PointerInterest,
@@ -931,7 +943,7 @@ extension PointerRouter {
       return []
     case .owner(let owner):
       return [owner]
-    case .views(let node):
+    case .passive(let node), .views(let node):
       root = node
     }
     var chain: [RuntimeNode] = []

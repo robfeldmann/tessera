@@ -109,7 +109,7 @@ package struct Projection: Encodable, Equatable, Sendable {
     var handlerKinds: [String]
 
     /// Whether the node's view asks to be in the focus order. A view that asks and is not
-    /// visible is not in ``Projection/Focus/order``.
+    /// visible, or is in a layer that takes no focus, is not in ``Projection/Focus/order``.
     var focusable = false
 
     /// Whether the node's view holds focus.
@@ -198,10 +198,11 @@ package struct Projection: Encodable, Equatable, Sendable {
     var keyHolder: String?
 
     /// The identity path of the view focus goes back to when the layer closes; absent for
-    /// a layer that takes no keys, or when no view had focus as it opened.
+    /// a layer that takes no focus, or when no view had focus as it opened.
     var returnTo: String?
 
-    /// Whether the layer takes focus and keys from everything below it.
+    /// Whether the layer takes focus and keys from everything below it, as a shared one
+    /// that has the keys does not.
     var takesKeys: Bool {
       policy == "exclusive" && inert != true
     }
@@ -235,6 +236,46 @@ package struct Projection: Encodable, Equatable, Sendable {
           isInert: layer.isInert, frame: layer.frame.map(Box.init),
           keyHolder: layer.holdsKeys ? graph.focusedIdentity?.description : nil,
           returnTo: layer.returnTo?.description)
+      }
+    }
+  }
+
+  /// A name a layer opens beside that does not say which view it means.
+  struct AnchorProblem: Encodable, Equatable, Sendable {
+    /// `missing` when no view has the name, so the layer is not drawn, or `shared` when
+    /// more than one view in sight has it, so the layer is beside the first.
+    var kind: String
+    var name: String
+
+    /// The identity path of the view that owns the layer.
+    var owner: String
+
+    /// The problem as a person reads it.
+    var text: String {
+      switch kind {
+      case "missing":
+        "opens a layer beside `\(name)`, a name no view has, so the layer closes"
+      default:
+        "opens a layer beside `\(name)`, a name more than one view in sight has, so it is "
+          + "beside the first"
+      }
+    }
+
+    /// The problems of the graph's latest step; `nil` when it had none.
+    static func noted(by graph: ViewGraph)
+      -> [Self]?  // swiftlint:disable:this discouraged_optional_collection
+    {
+      let problems = graph.layerAnchorProblems
+      guard !problems.isEmpty else {
+        return nil
+      }
+      return problems.map { problem in
+        let kind =
+          switch problem.kind {
+          case .missing: "missing"
+          case .shared: "shared"
+          }
+        return Self(kind: kind, name: problem.name, owner: problem.owner.description)
       }
     }
   }
@@ -418,6 +459,13 @@ package struct Projection: Encodable, Equatable, Sendable {
   /// The open layers, in the order they are drawn; empty while none is open.
   var layers: [Layer] = []
 
+  // swiftlint:disable discouraged_optional_collection
+  /// The names layers opened beside in the pass's step that do not say which view they
+  /// mean, those of a layer that closed for it included; left out of the JSON when there
+  /// are none.
+  var layerAnchorProblems: [AnchorProblem]?
+  // swiftlint:enable discouraged_optional_collection
+
   /// The parts of the nodes' views that a tool can address, such as a tab or a table row,
   /// each a node of type `part` whose `owner` is the node that draws it. They are listed
   /// apart from `nodes`: they are not views of the graph, so no check judges them, and a
@@ -451,11 +499,14 @@ package struct Projection: Encodable, Equatable, Sendable {
   init(
     pass: Int, nodes: [Node], requirements: Requirements, screen: Screen,
     statistics: Statistics, focus: Focus = Focus(), legend: [LegendKey] = [],
-    declarations: [Declaration] = [], parts: [Node] = [], layers: [Layer] = []
+    declarations: [Declaration] = [], parts: [Node] = [], layers: [Layer] = [],
+    // swiftlint:disable:next discouraged_optional_collection
+    layerAnchorProblems: [AnchorProblem]? = nil
   ) {
     self.pass = pass
     self.nodes = nodes
     self.layers = layers
+    self.layerAnchorProblems = layerAnchorProblems
     self.parts = parts
     self.focus = focus
     self.legend = legend
@@ -466,13 +517,15 @@ package struct Projection: Encodable, Equatable, Sendable {
   }
 
   /// Projects `diagnostics` and the screen drawn by the same pass, with `focus`, `legend`,
-  /// `declarations` and `layers` as the graph answers them, and, when `pressEvent` is given, each
-  /// press's event as it answers it for a cell and the view it is sent to. `typeNames`
-  /// names each node's reflected type.
+  /// `declarations`, `layers` and `layerAnchorProblems` as the graph answers them, and, when
+  /// `pressEvent` is given, each press's event as it answers it for a cell and the view it
+  /// is sent to. `typeNames` names each node's reflected type.
   init(
     diagnostics: GraphDiagnostics, screen grid: ScreenGrid, pass: Int,
     focus: Focus = Focus(), legend: [LegendKey] = [], declarations: [Declaration] = [],
     layers: [Layer] = [],
+    // swiftlint:disable:next discouraged_optional_collection
+    layerAnchorProblems: [AnchorProblem]? = nil,
     describedParts: [NodeIdentity: [DescribedPart]] = [:],
     pressEvent: ((TerminalPosition, NodeIdentity) -> DescribedEvent?)? = nil,
     typeNames: (String) -> TypeName.Names = TypeName.Names.init
@@ -529,7 +582,8 @@ package struct Projection: Encodable, Equatable, Sendable {
             row: $0.row, column: $0.column, columns: $0.columns, style: $0.style)
         }),
       statistics: Statistics(diagnostics.statistics), focus: focus, legend: legend,
-      declarations: declarations, parts: parts, layers: layers)
+      declarations: declarations, parts: parts, layers: layers,
+      layerAnchorProblems: layerAnchorProblems)
   }
 
   /// The middle of what `node` shows, or its first cell none of `layers` covers when one

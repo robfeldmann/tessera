@@ -74,6 +74,8 @@ private struct Trigger<Content: View>: DescribedView {
   var takesFocus = true
   var takesPresses = false
   var holdsCaret = false
+  var policy = LayerPolicy.exclusive
+  var placement = LayerPlacement.screen(.center)
   @ViewBuilder var content: () -> Content
 
   var viewDescription: ViewDescription {
@@ -104,8 +106,8 @@ private struct Trigger<Content: View>: DescribedView {
       }
     }.layer(
       isOpen: layer.isOpen,
-      policy: .exclusive,
-      placement: .screen(.center),
+      policy: policy,
+      placement: placement,
       closeEvent: { _ in DescribedEvent(name: "close") },
       content: content)
   }
@@ -154,13 +156,15 @@ private final class LayerApp<Content: View>: Application {
   private let holdsCaret: Bool
   private let isInert: Bool
   private let rowInterest: PointerInterest
+  private let policy: LayerPolicy
+  private let placement: LayerPlacement
   private let content: () -> Content
 
   var body: some View {
     VStack(spacing: 0) {
       Trigger(
         layer: layer, takesFocus: takesFocus, takesPresses: takesPresses,
-        holdsCaret: holdsCaret, content: content
+        holdsCaret: holdsCaret, policy: policy, placement: placement, content: content
       )
       .inert(isInert)
       Control(name: "page row one.....", pointerInterest: rowInterest)
@@ -172,7 +176,8 @@ private final class LayerApp<Content: View>: Application {
 
   init(
     open: Bool, takesFocus: Bool, takesPresses: Bool, holdsCaret: Bool, isInert: Bool,
-    rowInterest: PointerInterest = .presses,
+    rowInterest: PointerInterest = .presses, policy: LayerPolicy = .exclusive,
+    placement: LayerPlacement = .screen(.center),
     @ViewBuilder content: @escaping () -> Content
   ) {
     layer.isOpen = open
@@ -181,6 +186,8 @@ private final class LayerApp<Content: View>: Application {
     self.holdsCaret = holdsCaret
     self.isInert = isInert
     self.rowInterest = rowInterest
+    self.policy = policy
+    self.placement = placement
     self.content = content
   }
 
@@ -195,7 +202,8 @@ private let openKey = InputEvent.key(Key(code: .character("o")))
 private func hosting<Content: View>(
   open: Bool = false, takesFocus: Bool = true, takesPresses: Bool = false,
   holdsCaret: Bool = false, isInert: Bool = false,
-  rowInterest: PointerInterest = .presses,
+  rowInterest: PointerInterest = .presses, policy: LayerPolicy = .exclusive,
+  placement: LayerPlacement = .screen(.center),
   @ViewBuilder content: @escaping @MainActor () -> Content,
   _ read: @escaping @MainActor (any ScenarioHost) async throws -> Void
 ) async throws {
@@ -204,7 +212,7 @@ private func hosting<Content: View>(
     LayerApp(
       open: open, takesFocus: takesFocus, takesPresses: takesPresses,
       holdsCaret: holdsCaret, isInert: isInert, rowInterest: rowInterest,
-      content: content)
+      policy: policy, placement: placement, content: content)
   }
   try await registry.withHeadlessHost("app", at: .custom(size)) { host in
     try await read(host)
@@ -595,6 +603,125 @@ struct LayerToolsTests {
       expectNoDifference(kept.disposition, "handled")
       expectNoDifference(kept.stage, "layer")
       expectNoDifference(kept.handledBy, nil)
+    }
+  }
+  // MARK: Policies
+
+  /// A card of a control and a row that takes no press.
+  @ViewBuilder
+  private func card() -> some View {
+    VStack(spacing: 0) {
+      Control(name: "undo", keys: [KeyPattern(.enter)])
+      Text("done")
+    }
+  }
+
+  /// What `hit` says a press at `column` and `row` does, then whether the press left the
+  /// layer open.
+  private func press(
+    _ column: Int, _ row: Int, on host: any ScenarioHost
+  ) async throws -> [String] {
+    let position = TerminalPosition(column: column, row: row)
+    let reading = HitReading.read(at: position, in: host)
+    try await host.send(.mouse(MouseEvent(kind: .press(.left), position: position)))
+    try await host.send(.mouse(MouseEvent(kind: .release(.left), position: position)))
+    return [
+      "reaches \(reading.reaches?.label ?? "nothing")",
+      "closes \(reading.closes?.role ?? "nothing")",
+      "beside \(reading.closesBeside.compactMap(\.role))",
+      host.projection.layers.isEmpty ? "closed" : "open",
+    ]
+  }
+
+  @Test
+  func `hit agrees with a press on and beside a layer of each policy`() async throws {
+    var found: [String: [String]] = [:]
+    let cells = [("view", 6, 1), ("blank", 6, 2), ("beside", 0, 3)]
+    for policy in [LayerPolicy.companion, .passive, .shared] {
+      for (name, column, row) in cells {
+        try await hosting(open: true, policy: policy, content: card) { host in
+          found["\(policy) \(name)"] = try await press(column, row, on: host)
+        }
+      }
+    }
+
+    expectNoDifference(
+      found,
+      [
+        "companion view": ["reaches undo", "closes nothing", "beside []", "open"],
+        "companion blank": ["reaches nothing", "closes nothing", "beside []", "open"],
+        "companion beside": [
+          "reaches page row three...", "closes nothing", #"beside ["trigger"]"#, "closed",
+        ],
+        "passive view": ["reaches undo", "closes nothing", "beside []", "open"],
+        "passive blank": ["reaches nothing", "closes trigger", "beside []", "closed"],
+        "passive beside": [
+          "reaches page row three...", "closes nothing", "beside []", "open",
+        ],
+        "shared view": ["reaches undo", "closes nothing", "beside []", "open"],
+        "shared blank": ["reaches nothing", "closes nothing", "beside []", "open"],
+        "shared beside": [
+          "reaches page row three...", "closes nothing", "beside []", "open",
+        ],
+      ])
+  }
+
+  @Test(arguments: [LayerPolicy.companion, .passive, .shared])
+  func `an open layer of each policy breaks no rule and its tree line names it`(
+    policy: LayerPolicy
+  ) async throws {
+    try await hosting(rowInterest: [], policy: policy) {
+      Control(
+        name: "undo", takesFocus: policy == .shared, keys: [KeyPattern(.enter)],
+        pointerInterest: policy == .passive ? [] : .presses)
+    } _: { host in
+      try await host.send(openKey)
+
+      expectNoDifference(violations(host), [])
+      let layer = try #require(host.projection.layers.first)
+      let undo = host.projection.nodes.first { $0.label == "undo" }
+      expectNoDifference(layer.policy, "\(policy)")
+      expectNoDifference(layer.keyHolder, policy == .shared ? undo?.path : nil)
+      let line = try #require(ScenarioPlayer.treeLines(host.projection).last)
+      #expect(line.hasPrefix("layer 1 \(policy) owner=\(layer.owner) "))
+      #expect(line.contains(" keys=") == (policy == .shared))
+    }
+  }
+
+  @Test
+  func `the trace says a companion layer answered a key before the focused view`()
+    async throws
+  {
+    try await hosting(open: true, policy: .companion, content: card) { host in
+      try await host.send(.key(Key(code: .enter)))
+
+      let taken = try #require(host.lastRecord?.dispatch?.first)
+      expectNoDifference(taken.stage, "companion")
+      expectNoDifference(
+        host.projection.nodes.first { $0.path == taken.handledBy }?.label, "undo")
+    }
+  }
+
+  @Test
+  func `a layer beside a name no view has fails layer-anchor-resolves in that step`()
+    async throws
+  {
+    try await hosting(
+      rowInterest: [], placement: .beside(anchor: "region", .below), content: card
+    ) { host in
+      expectNoDifference(host.projection.layerAnchorProblems, nil)
+      try await host.send(openKey)
+
+      expectNoDifference(host.projection.layers, [])
+      expectNoDifference(violations(host), ["warning layer-anchor-resolves delete"])
+      let trigger = try #require(host.projection.nodes.first { $0.role == "trigger" })
+      expectNoDifference(
+        ScenarioPlayer.treeLines(host.projection).last,
+        "\(trigger.path) opens a layer beside `region`, a name no view has, so the layer "
+          + "closes")
+
+      try await host.send(.key(Key(code: .tab)))
+      expectNoDifference(violations(host), [])
     }
   }
 }

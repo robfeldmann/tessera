@@ -26,6 +26,10 @@ package enum CheckRule: String, CaseIterable, Sendable {
   /// A leaf's content is placed outside its clip.
   case frameInsideClip = "frame-inside-clip"
 
+  /// A layer opens beside a name no view has, so it closes, or beside one more than one
+  /// view in sight has, so it is beside the first. The view named can leave in the step
+  /// that closes the layer, so this is a warning.
+  case layerAnchorResolves = "layer-anchor-resolves"
   /// An exclusive layer is open and Escape is declared nowhere in it, by the layer itself
   /// or by a view in it, so no key leaves it.
   ///
@@ -126,7 +130,7 @@ package enum CheckRule: String, CaseIterable, Sendable {
     .noDirtyAfterPass, .frameInsideClip, .measuredWithinProposal, .siblingsDisjoint,
     .requirementsAggregate, .scrollOffsetWithinContent, .exactlyOneFocus, .focusResolves,
     .focusedVisible, .selectionVisible, .tabCycleTerminates, .legendKeysHandled,
-    .layerHasWayOut, .uniqueCollectionIds, .pressesHaveKeys,
+    .layerHasWayOut, .layerAnchorResolves, .uniqueCollectionIds, .pressesHaveKeys,
   ]
 
   /// The rule ids, in the order bare `check` runs them, for the error that names the
@@ -143,7 +147,9 @@ package enum CheckRule: String, CaseIterable, Sendable {
   /// rule asks for it to hold, so a named rule fails on a warning too.
   package var severity: Severity {
     switch self {
-    case .focusedVisible, .frameInsideClip, .pressesHaveKeys, .selectionVisible: .warning
+    case .focusedVisible, .frameInsideClip, .layerAnchorResolves, .pressesHaveKeys,
+      .selectionVisible:
+      .warning
     case .exactlyOneFocus, .focusResolves, .layerHasWayOut, .legendKeysHandled,
       .measuredWithinProposal, .noDirtyAfterPass, .requirementsAggregate,
       .scrollOffsetWithinContent, .siblingsDisjoint, .tabCycleTerminates,
@@ -217,9 +223,11 @@ private struct CheckContext {
   let projection: Projection
   let byPath: [String: Projection.Node]
 
-  /// The layer that has the keys: the topmost of those that take them.
+  /// The layer that has the keys: the one that names their holder, as a shared layer with
+  /// focus does, else the topmost of those that take them from everything below.
   private var keyLayer: Projection.Layer? {
-    projection.layers.last(where: \.takesKeys)
+    projection.layers.last { $0.keyHolder != nil }
+      ?? projection.layers.last(where: \.takesKeys)
   }
 
   /// The owner of the layer that has the keys, when it holds them itself and its view asks
@@ -233,11 +241,12 @@ private struct CheckContext {
     return layer.owner
   }
 
-  /// The owner of the layer that has the keys, when it does not hold them itself. A press
-  /// still reaches it, unlike the rest of the page the layer covers, and needs no key while
-  /// the layer has the keys.
+  /// The owner of the topmost layer that takes the keys from everything below it, when it
+  /// does not hold them itself. A press still reaches it, unlike the rest of the page the
+  /// layer covers, and needs no key while the layer is open.
   private var coveredOwner: String? {
-    keyLayer.flatMap { $0.owner == projection.focus.focused ? nil : $0.owner }
+    projection.layers.last(where: \.takesKeys)
+      .flatMap { $0.owner == projection.focus.focused ? nil : $0.owner }
   }
 
   /// The focused node: the one flagged focused, or the graph's focused identity unless
@@ -513,9 +522,20 @@ private struct CheckContext {
     }
   }
 
-  /// The layer that has the keys, when no declaration of Escape is in it or on its owner.
+  /// The names a layer opened beside in the last step that do not say which view they mean.
+  func layerAnchorResolves() -> [Violation] {
+    (projection.layerAnchorProblems ?? []).map { problem in
+      Violation(
+        rule: CheckRule.layerAnchorResolves.rawValue,
+        severity: CheckRule.layerAnchorResolves.severity.rawValue, node: problem.owner,
+        detail: problem.text)
+    }
+  }
+
+  /// The layer that has the keys, when it is an exclusive one and no declaration of Escape
+  /// is in it or on its owner.
   func layerHasWayOut() -> [Violation] {
-    guard let layer = keyLayer,
+    guard let layer = keyLayer, layer.takesKeys,
       !projection.declarations.contains(where: {
         $0.key == "Escape" && ($0.node == layer.owner || isWithin($0.node, layer.root))
       })
@@ -805,6 +825,7 @@ package enum Checker {
       case .tabCycleTerminates: context.tabCycleTerminates()
       case .noDirtyAfterPass: context.noDirtyAfterPass()
       case .frameInsideClip: context.frameInsideClip()
+      case .layerAnchorResolves: context.layerAnchorResolves()
       case .layerHasWayOut: context.layerHasWayOut()
       case .legendKeysHandled: context.legendKeysHandled()
       case .measuredWithinProposal: context.measuredWithinProposal()

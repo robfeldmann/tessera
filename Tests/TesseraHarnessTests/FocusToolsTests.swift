@@ -708,7 +708,8 @@ struct FocusCheckPlayerTests {
     #expect(
       ran.hasSuffix(
         "exactly-one-focus, focus-resolves, focused-visible, selection-visible, "
-          + "tab-cycle-terminates, legend-keys-handled, layer-has-way-out, unique-collection-ids, presses-have-keys"
+          + "tab-cycle-terminates, legend-keys-handled, layer-has-way-out, "
+          + "layer-anchor-resolves, unique-collection-ids, presses-have-keys"
       ))
   }
 }

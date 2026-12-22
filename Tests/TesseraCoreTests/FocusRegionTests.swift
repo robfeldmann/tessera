@@ -56,7 +56,8 @@ private struct Walked {
       }
     }
     if let layer {
-      targets.beginScope(layer, holder: Self.node("owner"))
+      targets.beginScope(
+        layer, holder: Self.node("owner"), isShared: false, after: nil)
       router.collect(
         layer, Control(), isFocusable: true, preferring: false, userScrolled: false,
         into: &targets)

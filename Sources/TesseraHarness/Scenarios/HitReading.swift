@@ -70,9 +70,14 @@ struct HitReading: Encodable, Equatable, Sendable {
   /// is held to take every one.
   var reaches: Entry?
 
-  /// The owner of the exclusive layer a press at the cell asks to close, because the cell
-  /// is outside that layer and no view takes the press; absent when a press closes none.
+  /// The owner of the layer a press at the cell asks to close as it reaches nothing, because
+  /// no view takes the press and the cell is outside that layer, an exclusive one, or on
+  /// it, a passive one; absent when a press closes none.
   var closes: Entry?
+
+  /// The owners of the companion layers a press at the cell asks to close because it is
+  /// beside them, the topmost first; the press goes on all the same.
+  var closesBeside: [Entry]
 
   /// The owner of the inert layer drawn at the cell, which takes no press and keeps it from
   /// the views under it; absent when no such layer is there or a press closes another.
@@ -126,14 +131,23 @@ struct HitReading: Encodable, Equatable, Sendable {
         outsideOf = (index + 1, open)
       }
     }
-    let inertLayer = layer.flatMap { number in
-      let open = projection.layers[number - 1]
-      return open.inert == true ? (number: number, layer: open) : nil
+    let drawn = layer.map { (number: $0, layer: projection.layers[$0 - 1]) }
+    let inertLayer = drawn.flatMap { $0.layer.inert == true ? $0 : nil }
+    let passiveLayer = drawn.flatMap {
+      $0.layer.inert != true && $0.layer.policy == "passive" ? $0 : nil
     }
-    // Under an exclusive layer only the topmost one's views take input, and a press or a
-    // turn of the wheel outside it, or on an inert layer, is offered to none outside
-    // itself.
-    let keyLayer = projection.layers.lastIndex(where: \.takesKeys).map { $0 + 1 }
+    // Under an exclusive layer only its views and those of the layers above it take input,
+    // and the views of a companion or a passive layer ask for no press outside themselves.
+    // A press outside an exclusive layer, or on an inert or a passive one, is offered to
+    // none outside itself.
+    let keyLayer = projection.layers.lastIndex(where: \.takesKeys).map { $0 + 1 } ?? 0
+    func asksOutside(_ number: Int) -> Bool {
+      guard number >= keyLayer, number > 0 else {
+        return number == keyLayer
+      }
+      let policy = projection.layers[number - 1].policy
+      return policy == "exclusive" || policy == "shared"
+    }
     let hit = host.hitPath(at: position)
     let paths = hit.map(\.description)
     let onChain = Set(paths)
@@ -143,12 +157,12 @@ struct HitReading: Encodable, Equatable, Sendable {
     // graph: a hidden view has an empty clip, which is the test used here for "visible",
     // and that list is in document order, the order the graph walks.
     let outside =
-      outsideOf == nil && inertLayer == nil
+      outsideOf == nil && inertLayer == nil && passiveLayer == nil
       ? interests.reversed().filter { node in
         let path = node.identity.description
         return node.pointerInterest.contains(.outsidePresses) && !node.clip.isEmpty
           && !onChain.contains(path)
-          && (keyLayer == nil || nodes[path]?.layer == keyLayer)
+          && asksOutside(nodes[path]?.layer ?? 0)
       }.map { entry($0.identity.description) }
       : []
     let presses = paths.filter { interest[$0]?.contains(.presses) == true }.map(entry)
@@ -175,13 +189,23 @@ struct HitReading: Encodable, Equatable, Sendable {
       reaches = nil
       closes = entry(outsideOf.layer.owner)
       covers = covered(byLayer: outsideOf.number)
+    } else if let passiveLayer, !isTaken, near == nil {
+      reaches = nil
+      closes = entry(passiveLayer.layer.owner)
+      covers = covered(byLayer: passiveLayer.number)
     } else if let inertLayer {
       blockedBy = entry(inertLayer.layer.owner)
       covers = covered(byLayer: inertLayer.number)
     }
+    // A press closes the companions above the layer it is on or outside of.
+    let above = max(inertLayer == nil ? layer ?? 0 : 0, outsideOf?.number ?? 0)
+    let closesBeside = projection.layers.dropFirst(above).reversed()
+      .filter { $0.policy == "companion" && $0.inert != true && $0.frame != nil }
+      .map { entry($0.owner) }
     return Self(
       column: position.column, row: position.row, layer: layer, chain: chain,
       offered: outside + presses + (near.map { [$0] } ?? []), reaches: reaches,
-      closes: closes, blockedBy: blockedBy, covers: covers, under: under)
+      closes: closes, closesBeside: closesBeside, blockedBy: blockedBy, covers: covers,
+      under: under)
   }
 }

@@ -363,6 +363,7 @@ final class HeadlessHost<App: Application>: ScenarioHost {
       legend: Projection.LegendKey.listed(by: graph),
       declarations: pressesParts ? Projection.Declaration.declared(by: graph) : [],
       layers: Projection.Layer.open(in: graph),
+      layerAnchorProblems: Projection.AnchorProblem.noted(by: graph),
       describedParts: graph.describedParts(),
       pressEvent: pressesParts ? { graph.pressEvent(at: $0, to: $1) } : nil,
       typeNames: typeNames(of:))

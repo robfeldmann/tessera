@@ -676,13 +676,13 @@ struct HoverTests {
   }
 
   @Test(arguments: [LayerPolicy.exclusive, .passive])
-  func `a layer that takes no input is not hovered and hides what is under it`(
+  func `an inert layer is not hovered and hides what is under it`(
     policy: LayerPolicy
   ) {
     let page = Page()
     let dialog = Page()
     let graph = makeLayerGraph(
-      page: page, dialog: dialog, policy: policy, isInert: policy == .exclusive)
+      page: page, dialog: dialog, policy: policy, isInert: true)
     #expect(send(mouse(.move, 1, 1), to: graph) == [">r0"])
 
     dialog.showsRows = true
@@ -740,11 +740,8 @@ struct HoverTests {
   }
 
   @Test
-  func `views that take no input ask for no movement`() {
+  func `the views of a layer in an inert view ask for no movement`() {
     let dialog = Page()
-    let inPassiveLayer = makeGraph {
-      Opener(dialog: dialog, policy: .passive, takesPointer: false)
-    }
     let inInertView = makeGraph {
       VStack(alignment: .leading, spacing: 0) {
         Opener(dialog: dialog, takesPointer: false)
@@ -755,7 +752,6 @@ struct HoverTests {
     dialog.hovers = false
     inInertView.update()
 
-    #expect(inPassiveLayer.pointerTracking == .none)
     #expect(open == .motion)
     // The rows on the page still draw hover, and are inert.
     #expect(inInertView.pointerTracking == .buttons)

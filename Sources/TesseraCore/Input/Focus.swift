@@ -62,6 +62,9 @@ package enum DispatchStage: Equatable, Sendable {
   case ancestor
   /// The view that took the press a drag or a release follows.
   case captured
+  /// A view of an open layer that stands beside the focused view, or the layer's owner,
+  /// which is offered the layer's keys before the focused view and before Tab moves focus.
+  case companion
   /// A view off the focus chain that declares the key: a visible view, or a button a scroll
   /// view alone has scrolled out of sight, which comes after every visible view and takes
   /// no key a scroll view that holds it declares.
@@ -78,8 +81,8 @@ package enum DispatchStage: Equatable, Sendable {
   case hover
   /// For a key or a paste, the visible view that captures input, which takes every one.
   case inputCapture
-  /// An open layer that takes the keys, which kept an event no view in it took from the
-  /// page and the program, or whose owner was sent the event that closes it.
+  /// An open layer, which kept an event no view in it took from the page and the program,
+  /// or whose owner was sent the event that closes it.
   case layer
   /// A view on the row directly below or above a primary press on blank cells that no view
   /// took, which takes presses on the rows beside it: see

@@ -15,12 +15,14 @@ private typealias ProgramKeyNode = (node: RuntimeNode, view: any _ProgramKeyView
 /// open layers that take focus, to tell one layer from the next, until the walk after
 /// the layer closed.
 final class FocusRouter {
-  /// An open layer that takes focus and keys from everything below it.
+  /// An open layer that takes focus.
   private struct Scope {
     let root: RuntimeNode
     /// The view that owns the layer, which has the layer's keys while no view in the layer
     /// takes focus.
     let holder: RuntimeNode
+    /// Whether focus can leave the layer for what is below it, which keeps its keys.
+    var isShared: Bool
     /// The view focus goes back to when the layer closes.
     var returnTo: NodeIdentity?
   }
@@ -33,20 +35,66 @@ final class FocusRouter {
     case opened
   }
 
+  /// The surfaces a key is offered to, in the order they are asked, which the graph knows
+  /// from its open layers.
+  struct KeyReach {
+    /// A layer whose owner is sent the event of `key`, Escape, to close it.
+    typealias Closing = (owner: RuntimeNode, key: DeclaredKey)
+
+    /// The layer that answers its own keys before the focused view, and before Tab moves
+    /// focus.
+    var companion: (root: RuntimeNode, closing: Closing)?
+    /// The root of the views that have focus: the page's or a layer's.
+    var root: RuntimeNode
+    /// How Escape closes the layer of `root` before the other surfaces are asked; `nil` when
+    /// `root` is of no shared layer.
+    var closing: Closing?
+    /// The roots of the other surfaces whose keys count, in the order they are drawn.
+    var others: [RuntimeNode] = []
+    /// The root of the page, which Ctrl-C goes on to from a layer.
+    var page: RuntimeNode
+  }
+
   /// What one walk over the current frames collects for focus and keys.
   struct Targets {
-    /// The focus order: the visible focusable nodes in document order, the first of each
-    /// identity only.
+    /// The views of one surface, the page or a layer, that focus can be given to.
+    fileprivate struct Candidates {
+      /// The first focusable node, in document order.
+      var first: RuntimeNode?
+      /// The first focusable node, in document order, that the user's moving a scroll port
+      /// did not bring into the order.
+      var firstUnscrolled: RuntimeNode?
+      /// The first focusable node, in document order, that prefers default focus.
+      var preferred: RuntimeNode?
+      /// The first focusable node, in document order, that prefers default focus and that
+      /// the user's moving a scroll port did not bring into the order.
+      var preferredUnscrolled: RuntimeNode?
+    }
+
+    /// An open layer that takes focus, as the walk declares it.
+    fileprivate struct DeclaredScope {
+      let root: RuntimeNode
+      let holder: RuntimeNode
+      let isShared: Bool
+      var candidates = Candidates()
+    }
+
+    /// Where in the order the views of the shared layer being collected stand, and what was
+    /// collected before them.
+    private struct Place {
+      let index: Int
+      let start: Int
+      let returnableCount: Int
+      let hadKeptFocus: Bool
+    }
+
+    /// The focus order: the visible focusable nodes in document order, those of a shared
+    /// layer after the control it follows, the first of each identity only.
     fileprivate var order: [RuntimeNode] = []
     fileprivate var identities: Set<NodeIdentity> = []
-    /// The first focusable node, in document order, that prefers default focus.
-    fileprivate var preferredFocus: RuntimeNode?
-    /// The first focusable node, in document order, that prefers default focus and that
-    /// the user's moving a scroll port did not bring into the order.
-    fileprivate var preferredUnscrolled: RuntimeNode?
-    /// The first focusable node, in document order, that the user's moving a scroll port
-    /// did not bring into the order.
-    fileprivate var firstUnscrolled: RuntimeNode?
+    /// The page's candidates.
+    fileprivate var page = Candidates()
+    private var place: Place?
     /// The focused node when it is out of sight but still focusable, with the number of
     /// focusable nodes before it.
     fileprivate var keptFocus: (node: RuntimeNode, slot: Int)?
@@ -57,18 +105,78 @@ final class FocusRouter {
     /// the number of focusable nodes before it.
     fileprivate var returnable: [(node: RuntimeNode, slot: Int)] = []
     /// The open layers that take focus, the topmost last.
-    fileprivate var scopes: [(root: RuntimeNode, holder: RuntimeNode)] = []
+    fileprivate var scopes: [DeclaredScope] = []
     /// The visible view that captures input, the last in document order when several do,
     /// so one drawn over another wins; `nil` when none does.
     fileprivate var capturer: RuntimeNode?
 
-    /// Declares the open layer with this root, which takes focus and keys from everything
-    /// declared before it. `holder` is its owner.
+    /// Declares the open layer with this root, which takes focus. `holder` is its owner.
     ///
-    /// Only the views of the topmost layer are collected; the walk enters all below it as
-    /// inert.
-    mutating func beginScope(_ root: RuntimeNode, holder: RuntimeNode) {
-      scopes.append((root, holder))
+    /// A layer that is not `isShared` takes focus and keys from everything declared before
+    /// it: the walk collects nothing of what is below the topmost one. The views of a shared
+    /// layer join the order after the last view in `anchor`, the control the layer follows,
+    /// or at its end when there is none.
+    mutating func beginScope(
+      _ root: RuntimeNode, holder: RuntimeNode, isShared: Bool, after anchor: RuntimeNode?
+    ) {
+      endScope()
+      scopes.append(DeclaredScope(root: root, holder: holder, isShared: isShared))
+      if isShared, let anchor,
+        let index = order.lastIndex(where: { $0.isWithin(anchor) })
+      {
+        place = Place(
+          index: index + 1, start: order.count, returnableCount: returnable.count,
+          hadKeptFocus: keptFocus != nil)
+      }
+    }
+
+    /// Moves the views collected since a shared layer was declared to their place in the
+    /// order.
+    fileprivate mutating func endScope() {
+      guard let place else {
+        return
+      }
+      self.place = nil
+      let views = Array(order[place.start...])
+      order.removeSubrange(place.start...)
+      order.insert(contentsOf: views, at: place.index)
+      func moved(_ slot: Int, isOfLayer: Bool) -> Int {
+        if isOfLayer {
+          return slot - place.start + place.index
+        }
+        return slot >= place.index ? slot + views.count : slot
+      }
+      if let keptFocus {
+        self.keptFocus?.slot = moved(keptFocus.slot, isOfLayer: !place.hadKeptFocus)
+      }
+      for index in returnable.indices {
+        returnable[index].slot = moved(
+          returnable[index].slot, isOfLayer: index >= place.returnableCount)
+      }
+    }
+
+    /// Notes `node`, a view of the order, as a candidate of the surface being collected.
+    fileprivate mutating func noteCandidate(
+      _ node: RuntimeNode, preferring: Bool, scrolledIn: Bool
+    ) {
+      func note(in candidates: inout Candidates) {
+        candidates.first = candidates.first ?? node
+        if preferring {
+          candidates.preferred = candidates.preferred ?? node
+        }
+        guard !scrolledIn else {
+          return
+        }
+        candidates.firstUnscrolled = candidates.firstUnscrolled ?? node
+        if preferring {
+          candidates.preferredUnscrolled = candidates.preferredUnscrolled ?? node
+        }
+      }
+      if scopes.isEmpty {
+        note(in: &page)
+      } else {
+        note(in: &scopes[scopes.count - 1].candidates)
+      }
     }
   }
 
@@ -124,13 +232,31 @@ final class FocusRouter {
   }
 
   /// The view the focus chain ends at though views hold it: the owner of the topmost layer
-  /// while it has the layer's keys, since the page around it is under the layer. `nil` when
-  /// the chain goes on to the root.
+  /// that takes the keys from what is below it, while the owner has them, since the page
+  /// around it is under the layer. `nil` when the chain goes on to the root.
   private var chainEnd: RuntimeNode? {
-    guard let holder = scopes.last?.holder, holder === node else {
+    guard let holder = scopes.last(where: { !$0.isShared })?.holder, holder === node
+    else {
       return nil
     }
     return holder
+  }
+
+  /// The root of the shared layer that has focus, in a view of it or, while none takes
+  /// focus, in its owner; `nil` when focus is elsewhere.
+  var focusedSharedLayer: RuntimeNode? {
+    guard let node else {
+      return nil
+    }
+    for scope in scopes.reversed() {
+      guard scope.isShared else {
+        return nil
+      }
+      if node.isWithin(scope.root) || (scope.holder === node && !isInOrder(node)) {
+        return scope.root
+      }
+    }
+    return nil
   }
 }
 
@@ -172,11 +298,14 @@ extension FocusRouter {
 
   /// Remembers which view in `region` has focus, for when the region is shown again.
   ///
-  /// While a layer is open, that is the view in the region that focus goes back to when the
-  /// layer closes. A region that is destroyed is forgotten.
+  /// While a layer has focus, that is the view in the region that focus goes back to when
+  /// the layer closes. A region that is destroyed is forgotten.
   func remember(in region: NodeIdentity) {
     var view = identity
-    if let returning = scopes.lazy.compactMap(\.returnTo).first(where: region.isPrefix) {
+    let isOnPage = scopes.allSatisfy(\.isShared) && node.map(isInOrder) == true
+    if !isOnPage || identity.map(region.isPrefix) != true,
+      let returning = scopes.lazy.compactMap(\.returnTo).first(where: region.isPrefix)
+    {
       view = returning
     }
     regionFocus[region] = view.flatMap { region.isPrefix(of: $0) ? $0 : nil }
@@ -355,20 +484,13 @@ extension FocusRouter {
       {
         scrolledIntoOrder.insert(node.identity)
       }
-      let scrolledIn = userScrolled && scrolledIntoOrder.contains(node.identity)
-      if !scrolledIn, targets.firstUnscrolled == nil {
-        targets.firstUnscrolled = node
-      }
-      if preferring, targets.preferredFocus == nil {
-        targets.preferredFocus = node
-      }
+      targets.noteCandidate(
+        node, preferring: preferring,
+        scrolledIn: userScrolled && scrolledIntoOrder.contains(node.identity))
       if let restoring, preferring, targets.preferredInRegion == nil,
         restoring.region.isPrefix(of: node.identity)
       {
         targets.preferredInRegion = node
-      }
-      if preferring, !scrolledIn, targets.preferredUnscrolled == nil {
-        targets.preferredUnscrolled = node
       }
     }
     // Capture never depends on where the view was laid out: a resize alone must not
@@ -416,10 +538,13 @@ extension FocusRouter {
   /// focus order, gives focus to the view that has it by default, or to none when the order
   /// is empty or `placingDefault` is `false`. Answers whether focus changed.
   ///
-  /// When the topmost layer is another than at the last walk, focus moves into the layer
-  /// that opened, or back to the view the closed one remembers. The owner of the topmost
-  /// layer has focus while no view in the layer takes it.
+  /// When a layer that takes focus opened, focus moves into it; when the one focus was in
+  /// closed, focus goes back to the view that one remembers. The owner of a layer has focus
+  /// while no view in the layer takes it. Focus that is lost goes to the default of the
+  /// surface it was on.
   func adopt(_ targets: Targets, placingDefault: Bool) -> Bool {
+    var targets = targets
+    targets.endScope()
     order = targets.order
     userScrolledSinceWalk = false
     orderBeforeUserScroll.removeAll(keepingCapacity: true)
@@ -440,22 +565,22 @@ extension FocusRouter {
     slot = nil
 
     let scopeChange = adoptScopes(targets.scopes)
-    let holder = scopes.last?.holder
     if placingDefault, let restored = takeRestored(from: targets) {
       return settle(on: restored.view, cause: restored.cause, in: targets)
     }
     if let scopeChange {
-      let view: RuntimeNode?
+      let placed: RuntimeNode?
       let cause: FocusChange.Cause
       switch scopeChange {
       case .closed(let returnTo):
-        view = returnTo.flatMap { find($0, in: targets) }
+        placed =
+          returnTo.flatMap { find($0, in: targets) }
+          ?? defaultFocus(of: surface(of: returnTo), in: targets)
         cause = .layerClosed
       case .opened:
-        view = nil
+        placed = defaultFocus(of: scopes.indices.last, in: targets)
         cause = .layerOpened
       }
-      let placed = view ?? targets.preferredFocus ?? order.first ?? holder
       return settle(on: placingDefault ? placed : nil, cause: cause, in: targets)
     }
 
@@ -471,17 +596,48 @@ extension FocusRouter {
     // While no view has focus, or only a layer's owner has the layer's keys, a view the
     // user scrolled into sight takes it only from Tab or a click; when the focused view
     // goes, focus returns to the view that has it by default.
-    let isUnplaced = identity == nil || identity == holder?.identity
-    let placed: RuntimeNode?
-    if !placingDefault {
-      placed = nil
-    } else if isUnplaced {
-      placed = targets.preferredUnscrolled ?? targets.firstUnscrolled ?? holder
-    } else {
-      placed = targets.preferredFocus ?? order.first ?? holder
+    let holding = identity.flatMap { identity in
+      scopes.lastIndex { $0.holder.identity == identity }
     }
+    let isUnplaced = identity == nil || holding != nil
+    let placed =
+      placingDefault
+      ? defaultFocus(
+        of: holding ?? surface(of: identity), in: targets, passingScrolled: isUnplaced)
+      : nil
     return settle(
       on: placed, cause: isUnplaced ? .defaultFocus : .removed, in: targets)
+  }
+
+  /// Which of ``scopes`` the view `identity` names is in: `nil` for the page, and the
+  /// topmost one for no view.
+  private func surface(of identity: NodeIdentity?) -> Int? {
+    guard let identity else {
+      return scopes.indices.last
+    }
+    return scopes.lastIndex { scope in
+      !scope.isShared || scope.root.identity.isPrefix(of: identity)
+    }
+  }
+
+  /// The view of the scope at `index`, or of the page, that has focus by default, else the
+  /// scope's owner; for the page, with none of its own, the first of the focus order. With
+  /// `passingScrolled` a view the user scrolled into sight is passed over.
+  private func defaultFocus(
+    of index: Int?, in targets: Targets, passingScrolled: Bool = false
+  ) -> RuntimeNode? {
+    let candidates = index.map { targets.scopes[$0].candidates } ?? targets.page
+    let view =
+      passingScrolled
+      ? candidates.preferredUnscrolled ?? candidates.firstUnscrolled
+      : candidates.preferred ?? candidates.first
+    if let view {
+      return view
+    }
+    if let index {
+      return scopes[index].holder
+    }
+    return passingScrolled ? nil : order.first
   }
 
   /// Moves focus to `placed` during a walk, leaving the nodes it moves between to be
@@ -517,45 +673,68 @@ extension FocusRouter {
   }
 
   /// Takes `declared`, the open layers one walk met, as the scopes, and answers what their
-  /// difference from the last walk's asks of focus: `nil` when the topmost is the same.
+  /// difference from the last walk's asks of focus: `nil` when it stays where it is.
   ///
-  /// A layer that closed passes the view it remembers up to the layer above it that is
-  /// still open, and of several that closed together the lowest one's counts. A new layer
-  /// remembers the view that is passed to it, else the focused one.
-  private func adoptScopes(
-    _ declared: [(root: RuntimeNode, holder: RuntimeNode)]
-  ) -> ScopeChange? {
-    guard !scopes.elementsEqual(declared, by: { $0.root === $1.root }) else {
+  /// A view that a layer that closed had focus in, which another layer remembers or which
+  /// has focus now, gives way to the view the closed layer remembers. A new layer remembers
+  /// the view that then has focus.
+  private func adoptScopes(_ declared: [Targets.DeclaredScope]) -> ScopeChange? {
+    guard
+      !scopes.elementsEqual(
+        declared, by: { $0.root === $1.root && $0.isShared == $1.isShared })
+    else {
       return nil
     }
-    let formerTop = scopes.last?.root
-    var kept: [Scope] = []
-    // The view being passed up; `.some(nil)` when a closed layer remembered none.
-    var passed: NodeIdentity??
-    for var scope in scopes {
-      if !declared.contains(where: { $0.root === scope.root }) {
-        passed = .some(passed ?? scope.returnTo)
+    let former = scopes
+    let focused = remaining(
+      of: identity, below: former.count, among: former, in: declared)
+    scopes = declared.map { scope in
+      let index = former.firstIndex { $0.root === scope.root }
+      let returnTo =
+        index.map {
+          remaining(of: former[$0].returnTo, below: $0, among: former, in: declared).view
+        } ?? focused.view
+      return Scope(
+        root: scope.root, holder: scope.holder, isShared: scope.isShared,
+        returnTo: returnTo)
+    }
+    if let top = scopes.last?.root, !former.contains(where: { $0.root === top }) {
+      return .opened
+    }
+    return focused.isOther ? .closed(returnTo: focused.view) : nil
+  }
+
+  /// The view that stands for `view`, which had focus above the first `count` of `former`,
+  /// once those of them that are not in `declared` have closed, and whether it is another.
+  ///
+  /// From the topmost down, each closed layer that `view` was in gives the view it
+  /// remembers in its place. A view above a layer that takes the keys was in that layer; a
+  /// view above a shared one may be elsewhere, and then stays.
+  private func remaining(
+    of view: NodeIdentity?, below count: Int, among former: [Scope],
+    in declared: [Targets.DeclaredScope]
+  ) -> (view: NodeIdentity?, isOther: Bool) {
+    var view = view
+    var isOther = false
+    for scope in former[..<count].reversed() {
+      if declared.contains(where: { $0.root === scope.root }) {
+        guard scope.isShared else {
+          break
+        }
         continue
       }
-      if let returnTo = passed {
-        scope.returnTo = returnTo
-        passed = nil
+      let wasIn =
+        view.map { view in
+          !scope.isShared || scope.root.identity.isPrefix(of: view)
+            || (scope.holder.identity == view
+              && !order.contains { $0.identity == view })
+        } ?? true
+      if wasIn {
+        view = scope.returnTo
+        isOther = true
       }
-      kept.append(scope)
     }
-    scopes = declared.map { root, holder in
-      kept.first { $0.root === root }
-        ?? Scope(root: root, holder: holder, returnTo: passed ?? identity)
-    }
-    let returnTo = passed.flatMap(\.self)
-    guard let top = scopes.last?.root else {
-      return .closed(returnTo: returnTo)
-    }
-    guard top !== formerTop else {
-      return nil
-    }
-    let isNew = !kept.contains { $0.root === top }
-    return isNew ? .opened : .closed(returnTo: returnTo)
+    return (view, isOther)
   }
 
   /// The view the region being restored gives focus to, once no layer covers the region.
@@ -563,7 +742,8 @@ extension FocusRouter {
     from targets: Targets
   ) -> (view: RuntimeNode, cause: FocusChange.Cause)? {
     guard let restoring,
-      scopes.last?.root.identity.isPrefix(of: restoring.region) ?? true
+      scopes.last(where: { !$0.isShared })?.root.identity.isPrefix(of: restoring.region)
+        ?? true
     else {
       return nil
     }
@@ -579,18 +759,17 @@ extension FocusRouter {
 // MARK: - Key routing
 
 extension FocusRouter {
-  /// Offers `event`, a key, which is then `key` too, or a paste, to the views at and below
-  /// `root`, handing it to each with `receive`, and records what became of it.
+  /// Offers `event`, a key, which is then `key` too, or a paste, to the views of `reach`,
+  /// handing it to each with `receive`, and records what became of it.
   ///
   /// A view that captures input gets every paste, and every key but Ctrl-C, and ends the
-  /// routing whether or not it takes it. Otherwise Tab and Shift-Tab move focus while
-  /// the focus order holds a view. Anything else goes to the views in the order of
-  /// ``forEachRouteCandidate(of:key:chain:root:page:_:)``, a paste only along the focus
-  /// chain, until one takes it. `page` is the root of the page, which Ctrl-C goes on to
-  /// from a layer.
+  /// routing whether or not it takes it. Otherwise a companion layer is offered its keys,
+  /// as ``forEachCompanionCandidate(of:in:_:)`` says, and then Tab and Shift-Tab move focus
+  /// while the focus order holds a view. Anything else goes to the views in the order of
+  /// ``forEachRouteCandidate(of:key:chain:in:_:)``, a paste only along the focus chain,
+  /// until one takes it.
   func route(
-    _ event: InputEvent, key: Key?, root: RuntimeNode, page: RuntimeNode,
-    receive: EventReceiver
+    _ event: InputEvent, key: Key?, in reach: KeyReach, receive: EventReceiver
   ) -> DispatchRecord {
     if key.map({ !Self.isReservedFromCapture($0) }) ?? true, let capturer,
       let view = capturer.view as? any DescribedView
@@ -606,17 +785,12 @@ extension FocusRouter {
         stage: .inputCapture, describedEvent: sent, path: [capturer.identity])
     }
 
-    if let key, !order.isEmpty, let direction = Self.focusDirection(of: key) {
-      advance(direction, cause: .tab)
-      return DispatchRecord(event: event, disposition: .handled, stage: .focusMove)
-    }
-
     var path: [NodeIdentity] = []
     var taken: DispatchRecord?
-    let chain = focusChain()
-    forEachRouteCandidate(
-      of: event, key: key, chain: chain, root: root, page: page
-    ) { node, view, sent, stage in
+    func offer(
+      _ node: RuntimeNode, _ view: any View, _ sent: DescribedEvent?,
+      _ stage: DispatchStage
+    ) -> Bool {
       path.append(node.identity)
       guard let sent else {
         return true
@@ -637,42 +811,58 @@ extension FocusRouter {
         describedEvent: sent, path: path)
       return false
     }
+    if let key, let companion = reach.companion,
+      !forEachCompanionCandidate(of: key, in: companion, offer), let taken
+    {
+      return taken
+    }
+
+    if let key, !order.isEmpty, let direction = Self.focusDirection(of: key) {
+      advance(direction, cause: .tab)
+      return DispatchRecord(
+        event: event, disposition: .handled, stage: .focusMove, path: path)
+    }
+
+    forEachRouteCandidate(of: event, key: key, chain: focusChain(), in: reach, offer)
     return taken ?? DispatchRecord(event: event, disposition: .ignored, path: path)
   }
 
-  /// Where routing would offer `key` among the views at and below `root`, and Ctrl-C among
-  /// those of `page` after them, in the order it offers it, without offering it, as
-  /// ``ViewGraph/keyOffers(for:)`` says.
-  func keyOffers(for key: Key, root: RuntimeNode, page: RuntimeNode) -> [KeyOffer] {
+  /// Where routing would offer `key` among the views of `reach`, in the order it offers it,
+  /// without offering it, as ``ViewGraph/keyOffers(for:)`` says.
+  func keyOffers(for key: Key, in reach: KeyReach) -> [KeyOffer] {
     if !Self.isReservedFromCapture(key), let capturer {
       return [KeyOffer(node: capturer.identity, stage: .inputCapture)]
     }
-    if !order.isEmpty, Self.focusDirection(of: key) != nil {
-      return [KeyOffer(node: nil, stage: .focusMove)]
-    }
     var offers: [KeyOffer] = []
-    let chain = focusChain()
-    forEachRouteCandidate(
-      of: .key(key), key: key, chain: chain, root: root, page: page
-    ) { node, _, sent, stage in
+    func note(
+      _ node: RuntimeNode, _ view: any View, _ sent: DescribedEvent?,
+      _ stage: DispatchStage
+    ) -> Bool {
       if sent != nil {
         offers.append(KeyOffer(node: node.identity, stage: stage))
       }
       return true
     }
+    if let companion = reach.companion {
+      _ = forEachCompanionCandidate(of: key, in: companion, note)
+    }
+    if !order.isEmpty, Self.focusDirection(of: key) != nil {
+      offers.append(KeyOffer(node: nil, stage: .focusMove))
+      return offers
+    }
+    forEachRouteCandidate(
+      of: .key(key), key: key, chain: focusChain(), in: reach, note)
     return offers
   }
 
-  /// The keys the views at and below `root` declare, as ``ViewGraph/keyDeclarations()``
-  /// lists them, read from the last layout.
+  /// The keys the views of `reach` declare, as ``ViewGraph/keyDeclarations()`` lists them,
+  /// read from the last layout.
   ///
   /// While a view captures input only the keys it declares count, as no key but Ctrl-C
-  /// reaches another view. Otherwise: the keys of a layer's owner that has the layer's
-  /// keys; those of the visible views, and of the focused view and the views that hold it
-  /// wherever they are, in document order; then those of the buttons scrolled out of
-  /// sight, marked not drawn, less any that a scroll view holding the button declares too;
-  /// then the program's keys, less those the graph or the focus chain answers first.
-  func keyDeclarations(root: RuntimeNode) -> [DeclaredKey] {
+  /// reaches another view. Otherwise the keys a companion layer answers come first, ending
+  /// with its Escape, then those of a layer's owner that has the layer's keys, then those of
+  /// each surface in the order it is asked, a shared layer's ending with its Escape.
+  func keyDeclarations(in reach: KeyReach) -> [DeclaredKey] {
     if let capturer, let view = capturer.view as? any DescribedView {
       return view.declaredKeys.map {
         DeclaredKey(
@@ -681,14 +871,33 @@ extension FocusRouter {
       }
     }
     let chain = focusChain()
-    var result: [DeclaredKey] = []
+    var result = reach.companion.map(companionDeclarations) ?? []
     if let chainEnd, let view = chainEnd.view as? any DescribedView {
-      result = view.declaredKeys.map {
+      result += view.declaredKeys.map {
         DeclaredKey(
           node: chainEnd.identity, declaration: $0, stage: .focused,
           requiresFocus: view.isFocusable)
       }
     }
+    appendDeclarations(in: reach.root, chain: chain, to: &result)
+    if let closing = reach.closing {
+      result.append(closing.key)
+    }
+    for root in reach.others {
+      appendDeclarations(in: root, chain: chain, to: &result)
+    }
+    return result
+  }
+
+  /// Appends the keys the views at and below `root` declare to `result`: those of the
+  /// visible views, and of the focused view and the views that hold it wherever they are,
+  /// in document order; then those of the buttons scrolled out of sight, marked not drawn,
+  /// less any that a scroll view holding the button declares too; then the program's keys,
+  /// less those the graph or the focus chain answers first.
+  private func appendDeclarations(
+    in root: RuntimeNode, chain: [(node: RuntimeNode, view: any DescribedView)],
+    to result: inout [DeclaredKey]
+  ) {
     var programs: [ProgramKeyNode] = []
     var scrolledAway: [DeclaredKey] = []
     forEachVisibleDescribedNode(
@@ -737,24 +946,141 @@ extension FocusRouter {
             requiresFocus: false))
       }
     }
+  }
+
+  /// Calls `body` with each view of `companion`, a layer that stands beside the focused
+  /// view, that is offered `key` before that view, until `body` answers `false`; answers
+  /// whether it never did.
+  ///
+  /// Only the up and down arrows, Enter, Tab and Escape are the layer's; `body` is not
+  /// called for any other key. They go to the view that would have focus if the layer took
+  /// it, and to each view that holds it, or to the layer's owner when no view in the layer
+  /// takes focus; then to the other views in the layer that declare the key; and Escape last
+  /// to the owner, to close the layer.
+  private func forEachCompanionCandidate(
+    of key: Key, in companion: (root: RuntimeNode, closing: KeyReach.Closing),
+    _ body: (RuntimeNode, any View, DescribedEvent?, DispatchStage) -> Bool
+  ) -> Bool {
+    guard Self.companionKeys.contains(where: { $0.matches(key) }) else {
+      return true
+    }
+    let chain = companionChain(in: companion)
+    for (node, view) in chain {
+      let sent =
+        view.describedEvent(for: .key(key)) ?? Self.declaredEvent(of: view, for: key)
+      guard body(node, view, sent, .companion) else {
+        return false
+      }
+    }
+    func offer(
+      _ node: RuntimeNode, _ view: any View, _ sent: DescribedEvent?,
+      _ stage: DispatchStage
+    ) -> Bool {
+      body(node, view, sent, stage == .program ? .program : .companion)
+    }
+    guard
+      forEachCandidateOffChain(of: key, chain: chain, root: companion.root, offer)
+    else {
+      return false
+    }
+    return offerClose(companion.closing, for: key, body)
+  }
+
+  /// Offers the event that closes a layer to its owner when `key` is a press of Escape, and
+  /// answers whether the routing goes on.
+  private func offerClose(
+    _ closing: KeyReach.Closing, for key: Key,
+    _ body: (RuntimeNode, any View, DescribedEvent?, DispatchStage) -> Bool
+  ) -> Bool {
+    guard Self.closesLayer(key) else {
+      return true
+    }
+    return body(
+      closing.owner, closing.owner.view, closing.key.declaration.event, .layer)
+  }
+
+  /// The view of `companion` its keys go to first and each described view in the layer that
+  /// holds it, innermost first, or the layer's owner alone.
+  private func companionChain(
+    in companion: (root: RuntimeNode, closing: KeyReach.Closing)
+  ) -> [(node: RuntimeNode, view: any DescribedView)] {
+    var candidates = Targets.Candidates()
+    collectReaders(at: companion.root, preferring: false, into: &candidates)
+    guard let reader = candidates.preferred ?? candidates.first else {
+      let owner = companion.closing.owner
+      return (owner.view as? any DescribedView).map { [(owner, $0)] } ?? []
+    }
+    return described(from: reader, to: nil)
+  }
+
+  /// Notes in `candidates` the visible views at and below `node` that could take focus.
+  private func collectReaders(
+    at node: RuntimeNode, preferring: Bool, into candidates: inout Targets.Candidates
+  ) {
+    walkVisits += 1
+    guard !node.isHidden, (node.view as? any _InertView)?.isInert != true,
+      candidates.preferred == nil
+    else {
+      return
+    }
+    let preferring =
+      (node.view as? any _DefaultFocusPreferring)?.prefersDefaultFocus ?? preferring
+    if node.isVisible, (node.view as? any DescribedView)?.isFocusable == true {
+      candidates.first = candidates.first ?? node
+      if preferring {
+        candidates.preferred = node
+      }
+    }
+    for child in node.children {
+      collectReaders(at: child, preferring: preferring, into: &candidates)
+    }
+  }
+
+  /// The keys `companion` answers before the focused view, as
+  /// ``forEachCompanionCandidate(of:in:_:)`` offers them.
+  private func companionDeclarations(
+    _ companion: (root: RuntimeNode, closing: KeyReach.Closing)
+  ) -> [DeclaredKey] {
+    let chain = companionChain(in: companion)
+    var result: [DeclaredKey] = []
+    func append(_ node: RuntimeNode, _ view: any DescribedView) {
+      for declaration in view.declaredKeys
+      where Self.companionKeys.contains(declaration.key) {
+        result.append(
+          DeclaredKey(
+            node: node.identity, declaration: declaration, stage: .companion,
+            requiresFocus: false))
+      }
+    }
+    for (node, view) in chain {
+      append(node, view)
+    }
+    forEachVisibleDescribedNode(in: companion.root) { node, view in
+      if !view.isFocusable, !chain.contains(where: { $0.node === node }) {
+        append(node, view)
+      }
+      return true
+    }
+    result.append(companion.closing.key)
     return result
   }
 
   /// Calls `body` with each view routing offers `event` to, in the order it offers them,
   /// until `body` answers `false`.
   ///
-  /// This is the one order ``route(_:key:root:page:receive:)`` and
-  /// ``keyOffers(for:root:page:)`` both follow: each view on the focus chain, the focused
-  /// view first, with the event it has for `event` or for the `key` it declares, then the
-  /// views at and below `root` that ``forEachCandidateOffChain(of:chain:root:_:)`` visits.
+  /// This is the one order ``route(_:key:in:receive:)`` and ``keyOffers(for:in:)`` both
+  /// follow: each view on the focus chain, the focused view first, with the event it has for
+  /// `event` or for the `key` it declares; the views of the surface with focus that
+  /// ``forEachCandidateOffChain(of:chain:root:_:)`` visits; the owner of that surface, when
+  /// it is a shared layer that `key` closes; and then those of each other surface.
   /// A chain view with no event is still visited, with `nil`, so a dispatch record's path
-  /// lists it. Ctrl-C goes on from a layer to the views of `page` off the chain.
+  /// lists it. Ctrl-C goes on from a layer that takes the keys to the views of the page off
+  /// the chain.
   private func forEachRouteCandidate(
     of event: InputEvent,
     key: Key?,
     chain: [(node: RuntimeNode, view: any DescribedView)],
-    root: RuntimeNode,
-    page: RuntimeNode,
+    in reach: KeyReach,
     _ body: (RuntimeNode, any View, DescribedEvent?, DispatchStage) -> Bool
   ) {
     for (index, link) in chain.enumerated() {
@@ -767,8 +1093,20 @@ extension FocusRouter {
       }
     }
     guard let key,
-      forEachCandidateOffChain(of: key, chain: chain, root: root, body),
-      root !== page, Self.isReservedFromCapture(key)
+      forEachCandidateOffChain(of: key, chain: chain, root: reach.root, body)
+    else {
+      return
+    }
+    if let closing = reach.closing, !offerClose(closing, for: key, body) {
+      return
+    }
+    for root in reach.others
+    where !forEachCandidateOffChain(of: key, chain: chain, root: root, body) {
+      return
+    }
+    let page = reach.page
+    guard Self.isReservedFromCapture(key), reach.root !== page,
+      !reach.others.contains(where: { $0 === page })
     else {
       return
     }
@@ -933,7 +1271,8 @@ extension FocusRouter {
     func holdsFocus(_ node: RuntimeNode) -> Bool {
       path.contains { $0 === node }
     }
-    let hasNoFocus = self.node == nil || chainEnd != nil
+    let isHeldByOwner = (self.node?.view as? any DescribedView)?.isFocusable == false
+    let hasNoFocus = self.node == nil || chainEnd != nil || isHeldByOwner
     func ordered(_ views: [ProgramKeyNode], restricted: Bool) -> [ProgramKeyNode] {
       let held = views.filter { holdsFocus($0.node) }
       var rest = views.filter {
@@ -975,9 +1314,16 @@ extension FocusRouter {
   /// The focused node and each ancestor whose view is described, innermost first, up to
   /// ``chainEnd``.
   private func focusChain() -> [(node: RuntimeNode, view: any DescribedView)] {
-    let end = chainEnd
+    described(from: node, to: chainEnd)
+  }
+
+  /// `node` and each ancestor whose view is described, innermost first, up to `end`, or to
+  /// the root when that is `nil`.
+  private func described(
+    from node: RuntimeNode?, to end: RuntimeNode?
+  ) -> [(node: RuntimeNode, view: any DescribedView)] {
     var chain: [(node: RuntimeNode, view: any DescribedView)] = []
-    var node = self.node
+    var node = node
     while let current = node {
       if let view = current.view as? any DescribedView {
         chain.append((current, view))
@@ -992,6 +1338,18 @@ extension FocusRouter {
 }
 
 extension FocusRouter {
+  /// The keys a companion layer answers before the focused view; every other is that
+  /// view's.
+  private static let companionKeys = [
+    KeyPattern(.up), KeyPattern(.down), KeyPattern(.enter), KeyPattern(.tab),
+    KeyPattern(.escape),
+  ]
+
+  /// Whether `key` closes a layer that no view in it keeps open: a press of Escape alone.
+  static func closesLayer(_ key: Key) -> Bool {
+    key.kind == .press && KeyPattern(.escape).matches(key)
+  }
+
   /// The event of the first key `view` declares that `key` matches.
   private static func declaredEvent(
     of view: any DescribedView, for key: Key
@@ -1067,6 +1425,15 @@ extension FocusRouter {
 }
 
 extension RuntimeNode {
+  /// Whether this node is `ancestor` or below it.
+  fileprivate func isWithin(_ ancestor: RuntimeNode) -> Bool {
+    var node: RuntimeNode? = self
+    while let current = node, current !== ancestor {
+      node = current.parent
+    }
+    return node != nil
+  }
+
   /// The room this node has with the clips of the scroll ports above it undone: its own
   /// clip when no scroll port holds it, and otherwise its frame within `portRoom`, the room
   /// of its parent, and within the clip the layout that placed it asked for, which is

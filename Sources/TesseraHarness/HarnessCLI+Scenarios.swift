@@ -403,6 +403,7 @@ struct HitCommand: HarnessCommand {
     var layer: Int?
     var reaches: HitReading.Entry?
     var closes: HitReading.Entry?
+    var closesBeside: [HitReading.Entry]
     var blockedBy: HitReading.Entry?
     var covers: [HitReading.Entry]
     var chain: [HitReading.Entry]
@@ -425,12 +426,15 @@ struct HitCommand: HarnessCommand {
       (presses, motion, wheel, hover, outside-presses, outside-wheel). A cell on no view \
       reaches nothing. While a layer is open, the reading also says which layer the cell \
       is in, numbered from 1 as `tree` lists them. A press outside an exclusive layer that \
-      no view takes asks the layer's owner to close it and reaches nothing; the reading \
-      then lists the views of the page under the cell, which the layer covers. A layer in \
+      no view takes asks the layer's owner to close it and reaches nothing, and so does \
+      one on a passive layer that no view in it takes; the reading then lists the views \
+      under the cell, which the layer covers. A press beside a companion layer asks its \
+      owner to close it and goes on to what is there. A layer in \
       an inert view takes no press and closes on none: a press on its cells reaches \
       nothing, and one beside it reaches the page. The JSON \
       form is {"app", "command": "hit", "exitCode", "size", "position", "layer", \
-      "reaches", "closes", "blockedBy" (the owner of the inert layer at the cell), \
+      "reaches", "closes", "closesBeside" (the owners of the companion layers beside the \
+      cell), "blockedBy" (the owner of the inert layer at the cell), \
       "covers", "chain", "offered"}, where each view is {"path", "type", "role", "label", "asks"}, \
       and a button beside the cell has "near": true. \
       A cell outside the screen is a usage error (exit 2); other errors are those of \
@@ -498,6 +502,7 @@ struct HitCommand: HarnessCommand {
           Result(
             app: name, size: extent, position: cell, layer: reading.layer,
             reaches: reading.reaches, closes: reading.closes,
+            closesBeside: reading.closesBeside,
             blockedBy: reading.blockedBy, covers: reading.covers, chain: reading.chain,
             offered: reading.offered)) + "\n")
     }
@@ -512,6 +517,9 @@ struct HitCommand: HarnessCommand {
         "on the inert layer of \(blocker.layerName), reaches nothing: \(blocker.line)")
     } else {
       lines.append("reaches: \(reading.reaches?.line ?? "nothing")")
+    }
+    lines += reading.closesBeside.map {
+      "closes \($0.layerName) beside it: \($0.line)"
     }
     if !reading.covers.isEmpty {
       lines.append("covers:")

@@ -911,7 +911,8 @@ enum ScenarioPlayer {
 
   /// One line per node: indentation by depth, identity, type (with the layout algorithm of a
   /// container that has one), frame, clip if it differs from the frame, whether it takes or
-  /// holds focus, and the state its view holds for itself.
+  /// holds focus, and the state its view holds for itself. The focus order, the open layers
+  /// and the names a layer could not open beside follow, when there are any.
   static func treeLines(_ projection: Projection) -> [String] {
     var lines = projection.inTreeOrder.map(treeLine)
     if !projection.focus.order.isEmpty || projection.focus.focused != nil {
@@ -920,6 +921,7 @@ enum ScenarioPlayer {
           + "focused=\(projection.focus.focused ?? "none")")
     }
     lines += projection.layers.enumerated().map { layerLine($1, number: $0 + 1) }
+    lines += (projection.layerAnchorProblems ?? []).map { "\($0.owner) \($0.text)" }
     return lines
   }
 

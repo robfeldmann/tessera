@@ -707,7 +707,7 @@ struct LayerTests {
   {
     let told = Told()
     let stage = Stage {
-      Host(name: "hint", told: told, policy: .passive, placement: .screen(.top)) {
+      Host(name: "hint", told: told, policy: .companion, placement: .screen(.top)) {
         Host(name: "dialog", told: told, takesPresses: true) {
           Text("open the dialog")
         } layered: {
