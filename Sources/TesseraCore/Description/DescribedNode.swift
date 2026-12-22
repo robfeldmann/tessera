@@ -216,6 +216,12 @@ enum DescriptionWalk {
     }
   }
 
+  /// The name a view gives the only control under it, while the walk is between them.
+  struct PendingName {
+    var control: RuntimeNode
+    var name: String
+  }
+
   /// What the views in a slot become, where `node` is the root of a slot's content.
   ///
   /// `key` is what the keyed slots above `node` and below the enclosing described node give
@@ -223,17 +229,19 @@ enum DescriptionWalk {
   /// `claimed` is whether an emitted node above already took the layout values of the chain
   /// of single children `node` is in. `hidden` is whether a hidden view holds `node`. A
   /// node the layout did not place draws nothing and becomes nothing, unless it is a hidden
-  /// view or one holds it.
+  /// view or one holds it. `name` is what a view above `node` gives a control at or under it.
   static func nodes(
     in node: RuntimeNode,
     key: PendingKey? = nil,
     layout: DescribedLayout? = nil,
     claimed: Bool = false,
     hidden: Bool = false,
+    name: PendingName? = nil,
     reach: Reach? = nil
   ) -> [DescribedNode] {
     let emitted = emit(
-      in: node, key: key, layout: layout, claimed: claimed, hidden: hidden, reach: reach)
+      in: node, key: key, layout: layout, claimed: claimed, hidden: hidden, name: name,
+      reach: reach)
     reach?.note(node, emitted: emitted, hidden: hidden)
     return emitted
   }
@@ -244,6 +252,7 @@ enum DescriptionWalk {
     layout: DescribedLayout?,
     claimed: Bool,
     hidden: Bool,
+    name: PendingName?,
     reach: Reach?
   ) -> [DescribedNode] {
     let hidden = hidden || hides(node)
@@ -254,8 +263,9 @@ enum DescriptionWalk {
       let description = described.viewDescription
       return [
         describedNode(
-          node, description: description, key: key?.key,
-          layout: owned(layout, by: node, claimed: claimed), hidden: hidden, reach: reach)
+          node, view: described, description: description, key: key?.key,
+          layout: owned(layout, by: node, claimed: claimed), hidden: hidden, name: name,
+          reach: reach)
       ]
     }
     if node.leafStorage != nil {
@@ -293,7 +303,7 @@ enum DescriptionWalk {
       nodes(
         in: $0, key: descending(key, into: $0, of: node),
         layout: passes ? layout : nil, claimed: claimed && passes, hidden: hidden,
-        reach: reach)
+        name: name, reach: reach)
     }
     if let layerRoot = node.layerRoot {
       content += nodes(in: layerRoot, key: key, hidden: hidden, reach: reach)
@@ -545,18 +555,27 @@ enum DescriptionWalk {
 
   private static func describedNode(
     _ node: RuntimeNode,
+    view: any DescribedView,
     description: ViewDescription,
     key: String?,
     layout: DescribedLayout?,
     hidden: Bool,
+    name: PendingName?,
     reach: Reach?
   ) -> DescribedNode {
     var described = DescribedNode(
       identity: node.identity, key: key, layout: layout, viewDescription: description,
       nodeProps: node.environment.nodeProps?.describedProps ?? [:])
-    if described.nodeProps["accessibilityLabel"] == nil, let name = controlName(of: node)
+    var name = name
+    if let name, name.control === node {
+      if described.nodeProps["accessibilityLabel"] == nil {
+        described.nodeProps["accessibilityLabel"] = .string(name.name)
+      }
+    } else if let naming = view as? any _ControlNamingView,
+      let given = naming.controlName,
+      !view.isControl
     {
-      described.nodeProps["accessibilityLabel"] = .string(name)
+      name = onlyControl(under: node).map { PendingName(control: $0, name: given) }
     }
     if node.leafStorage != nil {
       return described
@@ -567,13 +586,13 @@ enum DescriptionWalk {
       described.children = node.children.flatMap {
         nodes(
           in: $0, key: descending(nil, into: $0, of: node), claimed: single,
-          hidden: hidden, reach: reach)
+          hidden: hidden, name: name, reach: reach)
       }
     } else {
       for child in node.children {
         collectSlots(
           in: child, nesting: 0, key: descending(nil, into: child, of: node),
-          claimed: single, hidden: hidden, reach: reach, into: &described)
+          claimed: single, hidden: hidden, name: name, reach: reach, into: &described)
       }
     }
     uniquingKeys(&described.children)
@@ -583,25 +602,14 @@ enum DescriptionWalk {
     return described
   }
 
-  /// The name a view above `node` gives it: `node` is a control, and the only one under the
-  /// nearest view that names one.
-  private static func controlName(of node: RuntimeNode) -> String? {
-    guard (node.view as? any DescribedView)?.isControl == true else {
-      return nil
+  /// The control under `node`, or `nil` when it holds none or several.
+  private static func onlyControl(under node: RuntimeNode) -> RuntimeNode? {
+    var first: RuntimeNode?
+    let isAlone = PointerRouter.visitControls(under: node) { control in
+      defer { first = first ?? control }
+      return first == nil
     }
-    var ancestor = node.parent
-    while let holder = ancestor, (holder.view as? any DescribedView)?.isControl != true {
-      if let name = (holder.view as? any _ControlNamingView)?.controlName {
-        var first: RuntimeNode?
-        let isAlone = PointerRouter.visitControls(under: holder) { control in
-          defer { first = first ?? control }
-          return first == nil
-        }
-        return isAlone && first === node ? name : nil
-      }
-      ancestor = holder.parent
-    }
-    return nil
+    return isAlone ? first : nil
   }
 
   /// Finds the slot markers of the described view whose body holds `node`.
@@ -619,6 +627,7 @@ enum DescriptionWalk {
     key: PendingKey?,
     claimed: Bool,
     hidden: Bool,
+    name: PendingName?,
     reach: Reach?,
     into described: inout DescribedNode
   ) {
@@ -633,18 +642,18 @@ enum DescriptionWalk {
         for child in node.children {
           collectSlots(
             in: child, nesting: nesting - 1, key: key, claimed: single, hidden: hidden,
-            reach: reach, into: &described)
+            name: name, reach: reach, into: &described)
         }
         return
       }
       let content = node.children.flatMap {
         nodes(
           in: $0, key: descending(key, into: $0, of: node), claimed: single,
-          hidden: hidden, reach: reach)
+          hidden: hidden, name: name, reach: reach)
       }
-      if let name = marker.name {
+      if let slot = marker.name {
         if !content.isEmpty {
-          described.slots[name, default: []] += content
+          described.slots[slot, default: []] += content
         }
       } else {
         described.children += content
@@ -661,12 +670,12 @@ enum DescriptionWalk {
       let childKey = nesting == 0 ? descending(key, into: child, of: node) : key
       collectSlots(
         in: child, nesting: nesting, key: childKey, claimed: single, hidden: hidden,
-        reach: reach, into: &described)
+        name: name, reach: reach, into: &described)
     }
     if let layerRoot = node.layerRoot {
       collectSlots(
         in: layerRoot, nesting: nesting, key: key, claimed: false, hidden: hidden,
-        reach: reach, into: &described)
+        name: nil, reach: reach, into: &described)
     }
   }
 
