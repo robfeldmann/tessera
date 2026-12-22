@@ -1,0 +1,41 @@
+── chars ──
+Auto-update                 ┌╌ select ╌┐
+                            └╌╌╌╌╌╌╌╌╌╌┘
+Check daily, install on restart
+────────────────────────────────────────
+Retries                      ┌╌ input ╌┐
+                             └╌╌╌╌╌╌╌╌╌┘
+────────────────────────────────────────
+Endpoint                     ┌╌ input ╌┐
+                             └╌╌╌╌╌╌╌╌╌┘
+⚠ Slow to respond, retrying
+────────────────────────────────────────
+Open at login                       true
+Start acme-api when you sign in
+────────────────────────────────────────
+Telemetry                          false
+✘ Turned off by your admin
+── style ──
+
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+CCCCCCCCCCCCCCCCCCCCCCCCCCC
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+DDDDDDDDDDDDD.......................DDDD
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+EEEEEEEEE..........................AAAAA
+EEEEEEEEEEEEEEEEEEEEEEEEEE
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=#707070
+C  fg=indexed(11)
+D  bold
+E  fg=#ff8080

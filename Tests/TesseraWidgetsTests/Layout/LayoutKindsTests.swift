@@ -904,12 +904,12 @@ struct `Layout kinds` {
 
   @Test
   func `fallback boxes too many for their holder keep two rows each until the cut`() {
-    let field = Field("Name") {
+    let holder = Overlay("Name") {
       ForEach(1...20, id: \.self) { Overlay("r\($0)") {} }
     }
-    assertInlineSnapshot(of: drawnText(field, columns: 30, rows: 8), as: .lines) {
+    assertInlineSnapshot(of: drawnText(holder, columns: 30, rows: 8), as: .lines) {
       """
-      ┌╌ field · Name ╌╌╌╌┐
+      ┌╌ overlay · Name ╌╌┐
       ╎┌╌ overlay · r1 ╌┐ ╎
       ╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘ ╎
       ╎┌╌ overlay · r2 ╌┐ ╎

@@ -1,0 +1,62 @@
+── chars ──
+App name *
+┌╌ input ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+Lowercase letters, numbers and hyphens
+
+Port
+┌╌ input ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+✘ Enter a valid port number
+
+Region
+┌╌ select ╌┐
+└╌╌╌╌╌╌╌╌╌╌┘
+⚠ eu-west-1 is nearly at capacity
+
+Token ✘
+┌╌ input ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+
+Sync ⚠
+Sync now                                                                                                               ☑
+
+API key
+┌╌ input ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+Stored in ~/.config/acme
+── style ──
+AAAAAAAABB
+
+
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+
+BBBB
+
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+
+
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+
+BBBBBBB
+
+
+
+EEEEDD
+FFFFFFFF...............................................................................................................A
+
+EEE
+
+
+CCCCCCCCCCCCCCCCCCCCCCCC
+── legend ──
+.  default
+A  fg=indexed(14)
+B  fg=#ff8080
+C  fg=#8b8b8b
+D  fg=indexed(11)
+E  bold
+F  bold underline

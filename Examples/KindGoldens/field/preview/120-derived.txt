@@ -1,0 +1,31 @@
+Service name *
+┌╌ input ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+Lowercase letters, digits and dashes
+
+Port
+┌╌ input ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+✘ Must be 1–65535
+
+Region
+┌╌ select ╌┐
+└╌╌╌╌╌╌╌╌╌╌┘
+⚠ Near its quota
+
+Auto-update                                                                                                 ┌╌ select ╌┐
+                                                                                                            └╌╌╌╌╌╌╌╌╌╌┘
+Check daily, install on quit
+
+Launch at login                                                                                                     true
+Start when you sign in
+
+Telemetry                                                                                                          false
+✘ Blocked by your organization
+
+    Replicas  ┌╌ input ╌┐
+              └╌╌╌╌╌╌╌╌╌┘
+              ✘ Quota allows 2 replicas
+
+         Due  ┌╌ dateView ╌┐
+              └╌╌╌╌╌╌╌╌╌╌╌╌┘

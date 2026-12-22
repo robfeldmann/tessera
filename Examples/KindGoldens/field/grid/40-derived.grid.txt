@@ -1,0 +1,43 @@
+── chars ──
+          Name  ┌╌ input ╌┐
+                └╌╌╌╌╌╌╌╌╌┘
+
+        Region  ┌╌ select ╌┐
+                └╌╌╌╌╌╌╌╌╌╌┘
+                ⚠ Almost at its limit
+
+    Replicas  ┌╌ input ╌┐
+              └╌╌╌╌╌╌╌╌╌┘
+              ✘ This region allows at
+                most 2 replicas
+
+        Public  false
+                Visible to anyone with
+                the URL
+
+                Back up daily          ☑
+── style ──
+
+
+
+
+
+................AAAAAAAAAAAAAAAAAAAAA
+
+....BBBBBBBB
+
+..............BBBBBBBBBBBBBBBBBBBBBBB
+................BBBBBBBBBBBBBBB
+
+........CCCCCC..CCCCC
+................DDDDDDDDDDDDDDDDDDDDDD
+................DDDDDDD
+
+.......................................E
+── legend ──
+.  default
+A  fg=indexed(11)
+B  fg=#ff8080
+C  bold
+D  fg=#8b8b8b
+E  fg=indexed(14)

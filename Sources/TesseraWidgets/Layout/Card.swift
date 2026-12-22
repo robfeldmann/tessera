@@ -584,7 +584,7 @@ private struct _CardBody<Content: View>: View {
       _Clamped {
         KindStack(
           .vertical, spacing: nil, alignment: nil, justification: nil, wraps: false,
-          content: Slot(content))
+          content: Slot(FieldRows(content, spacing: nil)))
       }
       more
     }

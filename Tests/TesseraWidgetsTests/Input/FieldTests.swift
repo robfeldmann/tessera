@@ -1,0 +1,952 @@
+import TesseraCore
+import TesseraLayout
+import TesseraRuntime
+import TesseraTerminalBuffer
+import TesseraTerminalCore
+import TesseraTerminalInput
+import Testing
+
+@_spi(Kinds) @testable import TesseraHarness
+@_spi(Kinds) @testable import TesseraWidgets
+
+// MARK: - The page's controls
+
+/// The cells of a control as the field's page draws it, so a screen shows the control where
+/// the field puts it and at the width the field gives it: an edge cell, the value, what
+/// stands at the end of the well, and an edge cell.
+struct Well: KindView, Equatable {
+  struct Piece: Equatable {
+    var text: String
+    var role: StyleRole
+  }
+
+  static var role: String { "well" }
+
+  static var cells: KindCells { .drawn }
+
+  static var props: [KindProp<Self>] {
+    [KindProp("disabled", \.isDisabled)]
+  }
+
+  var lines: [String]
+  /// The text at the end, each piece in its role.
+  var tail: [Piece] = []
+  var valueRole: StyleRole = .primary
+  /// The cells the control is wide; `nil` takes the width it is offered.
+  var width: Int?
+  var isDisabled = false
+  /// Whether a focused well shows the cursor after its value.
+  var hasCursor = false
+  /// Whether the edges show at rest, as they do with no colour.
+  var isEdged = false
+
+  var isFocusable: Bool { !isDisabled }
+
+  var body: some View {
+    EnvironmentReader { environment in
+      WellLeaf(well: self, isFocused: environment.isFocused && !isDisabled)
+    }
+  }
+
+  init(_ lines: String..., width: Int? = nil) {
+    self.lines = lines
+    self.width = width
+  }
+
+  static func select(_ value: String, width: Int? = nil, marker: String = "▾") -> Self {
+    var well = Self(value, width: width)
+    well.tail = [Piece(text: marker, role: .secondary)]
+    return well
+  }
+
+  static func stepper(_ value: String, ascii: Bool = false) -> Self {
+    var well = Self(value)
+    well.tail = [
+      Piece(text: ascii ? "|" : "│", role: .border),
+      Piece(text: ascii ? " ^ " : " ˄ ", role: .primary),
+      Piece(text: ascii ? "|" : "│", role: .border),
+      Piece(text: ascii ? " v" : " ˅", role: .primary),
+    ]
+    return well
+  }
+
+  static func secret(_ value: String, ascii: Bool = false) -> Self {
+    var well = Self(value)
+    well.tail = [
+      Piece(text: ascii ? "|" : "│", role: .border),
+      Piece(text: " Show", role: .primary),
+    ]
+    return well
+  }
+
+  static func placeholder(_ text: String) -> Self {
+    var well = Self(text)
+    well.valueRole = .secondary
+    return well
+  }
+
+  func typing() -> Self {
+    var well = self
+    well.hasCursor = true
+    return well
+  }
+
+  func edged() -> Self {
+    var well = self
+    well.isEdged = true
+    return well
+  }
+
+  func disabled() -> Self {
+    var well = self
+    well.isDisabled = true
+    return well
+  }
+}
+
+private struct WellLeaf: Equatable, LeafView {
+  var well: Well
+  var isFocused: Bool
+
+  func sizeThatFits(
+    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+  ) -> TerminalSize {
+    TerminalSize(
+      columns: well.width ?? proposal.width ?? 24,
+      rows: min(well.lines.count, proposal.height ?? well.lines.count))
+  }
+
+  func render(
+    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+  ) {
+    let roles = environment.styleRoles
+    let ascii = environment.charset == .ascii
+    let columns = region.bounds.size.columns
+    let focused = isFocused
+    let failing = environment.isFieldInvalid
+    let fill = focused ? Style() : roles[.surface]
+    func style(_ role: StyleRole) -> Style {
+      well.isDisabled ? roles[.disabled] : fill.merging(roles[role])
+    }
+    var edge: (text: String, style: Style) = (" ", style(.primary))
+    if well.isDisabled {
+      edge = ("[", roles[.disabled])
+    } else if focused {
+      var focus = failing ? roles[.error] : roles[.focus]
+      focus.attributes.insert(.bold)
+      edge = (ascii ? "|" : "┃", focus)
+    } else if failing {
+      edge = (ascii ? "|" : "│", style(.error))
+    } else if well.isEdged {
+      edge = (ascii ? "|" : "│", style(.primary))
+    }
+    let tailColumns = well.tail.reduce(0) { $0 + cellWidth(of: $1.text) }
+    for (row, line) in well.lines.enumerated() {
+      func write(_ text: String, _ column: Int, _ style: Style) {
+        region.write(text, at: TerminalPosition(column: column, row: row), style: style)
+      }
+      write(String(repeating: " ", count: columns), 0, style(.primary))
+      let room = columns - 2 - tailColumns
+      var value = line
+      if cellWidth(of: value) > room {
+        let ellipsis = ascii ? "..." : "…"
+        value = String(value.prefix(max(room - cellWidth(of: ellipsis), 0))) + ellipsis
+      }
+      write(value, 1, focused ? Style() : style(well.valueRole))
+      var column = columns - 1 - tailColumns
+      for piece in well.tail {
+        write(piece.text, column, style(piece.role))
+        column += cellWidth(of: piece.text)
+      }
+      write(edge.text, 0, edge.style)
+      write(well.isDisabled ? "]" : edge.text, columns - 1, edge.style)
+      if focused, well.hasCursor {
+        var cursor = Style()
+        cursor.attributes.insert(.reverse)
+        write(" ", 1 + cellWidth(of: line), cursor)
+      }
+    }
+  }
+}
+
+// MARK: - The page's samples
+
+/// The samples of the page's `default` state. `ascii` writes the controls' own glyphs.
+@MainActor
+@ViewBuilder
+private func defaultSample(ascii: Bool = false) -> some View {
+  let mask = String(repeating: ascii ? "*" : "•", count: 14)
+  Col(spacing: .md) {
+    Field("App name") { Well("api-gateway") }
+      .hint("Lowercase letters, numbers and hyphens")
+      .required()
+      .tone(.accent)
+    Field("Port") { Well("70000") }.error("Enter a valid port number")
+    Field("Region") { Well.select("eu-west-1", marker: ascii ? "v" : "▾") }
+      .warning("eu-west-1 is nearly at capacity")
+    Field("Token") {
+      // The token's well shows its edges with its placeholder.
+      Well.secret("", ascii: ascii).placeholderValue("Required")
+    }
+    .error()
+    Field("Sync") { Switch("Sync now", isOn: true) }.warning()
+    Field([TextSpan("API", tokens: [.strong]), TextSpan(" key")]) {
+      Well.secret(mask, ascii: ascii)
+    }
+    .hint([TextSpan("Stored in "), TextSpan("~/.config/acme", tokens: [.path])])
+  }
+}
+
+extension Well {
+  fileprivate func placeholderValue(_ text: String) -> Well {
+    var well = self
+    well.lines = [text]
+    well.valueRole = .secondary
+    return well
+  }
+}
+
+@MainActor
+@ViewBuilder
+private func rowSample(ascii: Bool = false) -> some View {
+  Col {
+    Field("Auto-update", variant: .row) {
+      Well.select("daily", marker: ascii ? "v" : "▾")
+    }
+    .hint("Check daily, install on restart")
+    Field("Retries", variant: .row) { Well.stepper("3", ascii: ascii) }
+    Field("Endpoint", variant: .row) { Well("https://ci.example.com") }
+      .warning("Slow to respond, retrying")
+    Field("Open at login", variant: .row) { Switch(isOn: true) }
+      .hint("Start acme-api when you sign in")
+    Field("Telemetry", variant: .row) { Switch(isOn: false) }
+      .error("Turned off by your admin")
+  }
+}
+
+@MainActor
+@ViewBuilder
+private func gridSample() -> some View {
+  Col(spacing: .md) {
+    Field("Name", variant: .grid) { Well("users") }.labelWidth(.characters(14))
+    Field("Region", variant: .grid) { Well.select("eu-west-1") }
+      .labelWidth(.characters(14))
+      .warning("Almost at its limit")
+    Field("Replicas", variant: .grid) { Well("3") }
+      .labelWidth(.fraction(0.3))
+      .error("This region allows at most 2 replicas")
+    Field("Public", variant: .grid) { Switch(isOn: false) }
+      .labelWidth(.characters(14))
+      .hint("Visible to anyone with the URL")
+    Field(variant: .grid) { Switch("Back up daily", isOn: true) }
+      .labelWidth(.characters(14))
+  }
+}
+
+@MainActor
+@ViewBuilder
+private func previewSample() -> some View {
+  Col(spacing: .md) {
+    Field("Service name") { Well("api-gateway") }
+      .hint("Lowercase letters, digits and dashes")
+      .required()
+    Field("Port") { Well("70000") }.error("Must be 1–65535")
+    Field("Region") { Well.select("eu-west-1") }.warning("Near its quota")
+    Field("Auto-update", variant: .row) { Well.select("Daily") }
+      .hint("Check daily, install on quit")
+    Field("Launch at login", variant: .row) { Switch(isOn: true) }
+      .hint("Start when you sign in")
+    Field("Telemetry", variant: .row) { Switch(isOn: false) }
+      .error("Blocked by your organization")
+    Field("Replicas", variant: .grid) { Well("3") }.error("Quota allows 2 replicas")
+    Field("Due", variant: .grid) { Well.select("Oct 30, 2026", width: 24) }
+  }
+}
+
+/// The five looks a field's words take. The page draws the second and the fourth focused,
+/// which one screen cannot do, so a test composes them from two.
+@MainActor
+@ViewBuilder
+private func looksSample() -> some View {
+  Col(spacing: .md) {
+    Field("Service") { Well("api-gateway") }.hint("Lowercase letters")
+    Field("Service") { Well("api-gateway").typing() }.hint("Lowercase letters")
+    Field("Service") { Well("api-gateway") }.error("Already taken")
+    Field("Service") { Well("api-gateway").typing() }.error("Already taken")
+    Field("Service") { Well("api-gateway").disabled() }.hint("Set by your admin")
+  }
+}
+
+@MainActor
+@ViewBuilder
+private func wrapSample() -> some View {
+  Col(spacing: .md) {
+    Field("Escalation address for the team on call") { Well("oncall@example") }
+      .required()
+      .error(
+        "Enter a whole address, such as oncall@example.com, or leave it empty to page "
+          + "nobody")
+    Field("通知の送信先") { Well("運用チーム") }
+      .hint("失敗したときに知らせる相手の名前を入力します")
+  }
+}
+
+@MainActor
+@ViewBuilder
+private func wrapBesideSample() -> some View {
+  Col(spacing: .md) {
+    Field("Escalation address", variant: .grid) { Well("oncall@example") }
+      .required()
+      .error("Enter a whole address, such as oncall@example.com")
+    Field("Keep logs after a failed deploy", variant: .row) { Well.select("30 days") }
+      .hint("Older logs are deleted at midnight and cannot be brought back")
+  }
+}
+
+/// The settings form. `notes` are the rows its editor wraps to at the width; `edged` draws
+/// every well's edges, as with no colour.
+@MainActor
+@ViewBuilder
+private func formSample(notes: [String], edged: Bool = false) -> some View {
+  let wells = { (well: Well) in edged ? well.edged() : well }
+  Col(spacing: .md) {
+    Field("Name", variant: .grid) { wells(Well.placeholder("acme-api")) }
+      .required()
+      .error("Enter a name")
+    Field("Email", variant: .grid) { wells(Well("rob@example.com").typing()) }
+      .hint("Where alerts go")
+    Field("Region", variant: .grid) { wells(Well.select("eu-west-1")) }
+    Field("Retries", variant: .grid) { wells(Well.stepper("3")) }
+    Field("API token", variant: .grid) {
+      wells(Well.secret(String(repeating: "•", count: 14)))
+    }
+    Field("Alerts", variant: .grid) { Switch(isOn: true) }
+    Field("Notes", variant: .grid) { wells(Well(lines: notes)) }
+  }
+}
+
+extension Well {
+  fileprivate init(lines: [String]) {
+    self.lines = lines
+  }
+}
+
+private let tab = listKey(.tab)
+
+// MARK: - A program to press
+
+/// The switches of a form, and each state one of them was asked for.
+@MainActor
+private final class FieldApp: @MainActor Application {
+  var isOn = [false, false]
+  var asked: [String] = []
+  private let root: @MainActor (FieldApp) -> AnyView
+
+  var body: some View {
+    root(self)
+  }
+
+  init(_ root: @escaping @MainActor (FieldApp) -> some View) {
+    self.root = { AnyView(root($0)) }
+  }
+
+  func apply(_ event: InputEvent) {}
+
+  /// A switch whose state the program holds.
+  func toggle(_ index: Int) -> Switch {
+    Switch(isOn: isOn[index]).onChange {
+      self.asked.append("\(index):\($0)")
+      self.isOn[index] = $0
+    }
+  }
+
+  /// A graph on a screen of `columns` by `rows`, laid out.
+  func makeGraph(columns: Int = 40, rows: Int = 6) -> ViewGraph {
+    let graph = ViewGraph(
+      root: { self.body }, size: TerminalSize(columns: columns, rows: rows))
+    graph.layoutIfNeeded()
+    return graph
+  }
+
+  /// A click at `column` and `row`.
+  func click(column: Int, row: Int, _ graph: ViewGraph) {
+    for kind in [MouseEventKind.press(.left), .release(.left)] {
+      let position = TerminalPosition(column: column, row: row)
+      let event = InputEvent.mouse(MouseEvent(kind: kind, position: position))
+      _ = Step.run(self, graph: graph, event: event, isolation: MainActor.shared)
+    }
+    graph.layoutIfNeeded()
+  }
+}
+
+/// What `root` shows on a screen of `columns` by `rows`.
+@MainActor
+private func shown<Root: View>(
+  columns: Int = 40, rows: Int, of root: @escaping @MainActor () -> Root
+) async throws -> ScreenGrid {
+  try await listScreen(of: { ListViewApp(root) }, columns: columns, rows: rows)
+}
+
+/// The lines `root` shows, without the blanks at their ends.
+@MainActor
+private func lines<Root: View>(
+  columns: Int = 40, rows: Int, of root: @escaping @MainActor () -> Root
+) async throws -> [String] {
+  try await shown(columns: columns, rows: rows, of: root).textRows.map {
+    var line = $0
+    while line.hasSuffix(" ") {
+      line.removeLast()
+    }
+    return line
+  }
+}
+
+/// The accessible names of the switches in `graph`, `-` for one with none.
+@MainActor
+private func switchNames(in graph: ViewGraph) -> [String] {
+  var names: [String] = []
+  func visit(_ node: DescribedNode) {
+    if node.viewDescription?.role == "switch" {
+      names.append(node.nodeProps["accessibilityLabel"].map { "\($0)" } ?? "-")
+    }
+    node.children.forEach(visit)
+    node.slots.values.joined().forEach(visit)
+  }
+  graph.describedNodes().forEach(visit)
+  return names
+}
+
+/// The difference between what `root` draws after `keys` and `wireframe`, or `nil` when they
+/// are the same cell for cell.
+@MainActor
+private func difference<Root: View>(
+  from wireframe: Wireframe, columns: Int, profile: TerminalProfile = listProbe,
+  keys: [InputEvent] = [], of root: @escaping @MainActor () -> Root
+) async throws -> String? {
+  let screen = try await listScreen(
+    of: { ListViewApp(root) }, columns: columns, rows: wireframe.rowCount,
+    profile: profile,
+    keys: keys)
+  return wireframe.difference(from: screen, column: 0, row: 0, isWholeScreen: true).map {
+    "\($0)"
+  }
+}
+
+/// As ``difference(from:columns:profile:keys:of:)``, with nothing focused.
+@MainActor
+private func unfocused<Root: View>(
+  from wireframe: Wireframe, columns: Int, profile: TerminalProfile = listProbe,
+  of root: @escaping @MainActor () -> Root
+) async throws -> String? {
+  try await difference(from: wireframe, columns: columns, profile: profile) {
+    root().inert()
+  }
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct `Field kind` {
+
+  // MARK: The page's wireframes
+
+  @Test(
+    arguments: try [
+      (Wireframe.fence("docs/design/kinds/field.md", "default-80"), 80),
+      (Wireframe.fence("docs/design/kinds/field.md", "default-40"), 40),
+    ])
+  func `stacked fields are the page's wireframe`(wireframe: Wireframe, columns: Int)
+    async throws
+  {
+    let difference = try await unfocused(from: wireframe, columns: columns) {
+      defaultSample()
+    }
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test(
+    arguments: try [
+      (Wireframe.fence("docs/design/kinds/field.md", "row-80"), 80),
+      (Wireframe.fence("docs/design/kinds/field.md", "row-40"), 40),
+    ])
+  func `rows are parted by hairlines`(wireframe: Wireframe, columns: Int) async throws {
+    let difference = try await unfocused(from: wireframe, columns: columns) {
+      rowSample()
+    }
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test(
+    arguments: try [
+      (Wireframe.fence("docs/design/kinds/field.md", "grid-80"), 80),
+      (Wireframe.fence("docs/design/kinds/field.md", "grid-40"), 40),
+    ])
+  func `labels of a grid line its controls up`(wireframe: Wireframe, columns: Int)
+    async throws
+  {
+    let difference = try await unfocused(from: wireframe, columns: columns) {
+      gridSample()
+    }
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test(
+    arguments: try [
+      (Wireframe.fence("docs/design/kinds/field.md", "preview-80"), 80),
+      (Wireframe.fence("docs/design/kinds/field.md", "preview-40"), 40),
+    ])
+  func `the preview is the page's wireframe`(wireframe: Wireframe, columns: Int)
+    async throws
+  {
+    let difference = try await unfocused(from: wireframe, columns: columns) {
+      previewSample()
+    }
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test(
+    arguments: try [
+      (Wireframe.fence("docs/design/kinds/field.md", "validate-80"), 80),
+      (Wireframe.fence("docs/design/kinds/field.md", "validate-40"), 40),
+    ])
+  func `a failing value shows its error`(wireframe: Wireframe, columns: Int) async throws
+  {
+    let difference = try await unfocused(from: wireframe, columns: columns) {
+      Field("Port") { Well("70000") }.error("Enter a valid port number")
+    }
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test(
+    arguments: try [
+      (Wireframe.fence("docs/design/kinds/field.md", "looks-80"), 80),
+      (Wireframe.fence("docs/design/kinds/field.md", "looks-40"), 40),
+      (Wireframe.fence("docs/design/kinds/field.md", "looks-16"), 16),
+    ])
+  func `the label follows its field's state`(wireframe: Wireframe, columns: Int)
+    async throws
+  {
+    // Focus starts on the first control: one Tab reaches the second, three the fourth.
+    var screen = try await listScreen(
+      of: { ListViewApp { looksSample() } }, columns: columns, rows: wireframe.rowCount,
+      keys: [tab])
+    let other = try await listScreen(
+      of: { ListViewApp { looksSample() } }, columns: columns, rows: wireframe.rowCount,
+      keys: [tab, tab, tab])
+    let block = columns < 40 ? 13..<18 : 12..<15
+    screen.rows.replaceSubrange(block, with: other.rows[block])
+    let difference = wireframe.difference(
+      from: screen, column: 0, row: 0, isWholeScreen: true)
+    #expect(difference == nil, "\(String(describing: difference))")
+  }
+
+  @Test(
+    arguments: try [
+      (Wireframe.fence("docs/design/kinds/field.md", "wrap-80"), 80),
+      (Wireframe.fence("docs/design/kinds/field.md", "wrap-40"), 40),
+      (Wireframe.fence("docs/design/kinds/field.md", "wrap-16"), 16),
+    ])
+  func `labels and notes wrap, and are never cut`(wireframe: Wireframe, columns: Int)
+    async throws
+  {
+    let difference = try await unfocused(from: wireframe, columns: columns) {
+      wrapSample()
+    }
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test(
+    arguments: try [
+      (Wireframe.fence("docs/design/kinds/field.md", "wrap-beside-80"), 80),
+      (Wireframe.fence("docs/design/kinds/field.md", "wrap-beside-40"), 40),
+    ])
+  func `a long label wraps beside its control`(wireframe: Wireframe, columns: Int)
+    async throws
+  {
+    let difference = try await unfocused(from: wireframe, columns: columns) {
+      wrapBesideSample()
+    }
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test(
+    arguments: try [
+      (
+        Wireframe.fence("docs/design/kinds/field.md", "form-80"), 80,
+        ["Page the on-call only for a failed deploy."]
+      ),
+      (
+        Wireframe.fence("docs/design/kinds/field.md", "form-40"), 40,
+        ["Page the on-call only", "for a failed deploy."]
+      ),
+      (
+        Wireframe.fence("docs/design/kinds/field.md", "form-34"), 34,
+        ["Page the on-call", "only for a failed", "deploy."]
+      ),
+      (
+        Wireframe.fence("docs/design/kinds/field.md", "form-24"), 24,
+        ["Page the on-call only", "for a failed deploy."]
+      ),
+    ])
+  func `a settings form is the page's wireframe`(
+    wireframe: Wireframe, columns: Int, notes: [String]
+  ) async throws {
+    // Focus starts on the first control; the page draws the second focused.
+    let difference = try await difference(from: wireframe, columns: columns, keys: [tab])
+    {
+      formSample(notes: notes)
+    }
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test func `without colour no column moves`() async throws {
+    let difference = try await difference(
+      from: Wireframe.fence("docs/design/kinds/field.md", "form-no-colour-40"),
+      columns: 40, profile: listNoColour, keys: [tab]
+    ) {
+      formSample(notes: ["Page the on-call only", "for a failed deploy."], edged: true)
+    }
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test func `ASCII spells the marks of a note and the hairline`() async throws {
+    let stacked = try await unfocused(
+      from: Wireframe.fence("docs/design/kinds/field.md", "default-ascii-40"),
+      columns: 40, profile: listProbeASCII
+    ) { defaultSample(ascii: true) }
+    let rows = try await unfocused(
+      from: Wireframe.fence("docs/design/kinds/field.md", "row-ascii-40"),
+      columns: 40, profile: listProbeASCII
+    ) { rowSample(ascii: true) }
+    #expect(stacked == nil, "\(stacked ?? "")")
+    #expect(rows == nil, "\(rows ?? "")")
+  }
+
+  @Test(
+    arguments: try [
+      (
+        Wireframe.fence("docs/design/kinds/field.md", "validate-step-1-80"),
+        Wireframe.fence("docs/design/kinds/field.md", "validate-step-2-80"),
+        80
+      ),
+      (
+        Wireframe.fence("docs/design/kinds/field.md", "validate-step-1-40"),
+        Wireframe.fence("docs/design/kinds/field.md", "validate-step-2-40"),
+        40
+      ),
+    ])
+  func `a field gives back the row of a dropped error`(
+    fixedPage: Wireframe, flaggedPage: Wireframe, columns: Int
+  ) async throws {
+    let fixed = try await unfocused(from: fixedPage, columns: columns) {
+      Field("Port") { Well("8080") }
+    }
+    let flagged = try await unfocused(from: flaggedPage, columns: columns) {
+      Field("Port") { Well("") }.error()
+    }
+    #expect(fixed == nil, "\(fixed ?? "")")
+    #expect(flagged == nil, "\(flagged ?? "")")
+  }
+
+  // MARK: The anatomy
+
+  @Test
+  func `a label stands beside the control, and the note under its words`() async throws {
+    let difference = try await unfocused(
+      from: Wireframe.fence("docs/design/kinds/field.md", "anatomy"), columns: 44
+    ) {
+      Field("Port", variant: .grid) { Well("70000") }
+        .labelWidth(.characters(12))
+        .required()
+        .error("Enter a port between 1 and 65535")
+    }
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  // MARK: Presses
+
+  @Test
+  func `a press on the label or the note asks the first control alone`() {
+    let app = FieldApp { app in
+      Field("Sync") {
+        app.toggle(0)
+        app.toggle(1)
+      }
+      .hint("Every hour")
+    }
+    let graph = app.makeGraph()
+
+    app.click(column: 0, row: 0, graph)
+    #expect(app.asked == ["0:true"])
+    app.click(column: 0, row: 2, graph)
+    #expect(app.asked == ["0:true", "0:false"])
+  }
+
+  @Test
+  func `a field of disabled controls writes its words disabled and takes no press`()
+    async throws
+  {
+    let app = FieldApp { app in
+      Field("Sync") { app.toggle(0).disabled() }.hint("Every hour")
+    }
+    let graph = app.makeGraph()
+
+    app.click(column: 0, row: 0, graph)
+    #expect(app.asked.isEmpty)
+    #expect(graph.focusedIdentity == nil)
+
+    let enabled = try await shown(rows: 3) {
+      Field("Sync") { Switch(isOn: false) }.hint("Every hour").inert()
+    }
+    let disabled = try await shown(rows: 3) {
+      Field("Sync") { Switch(isOn: false).disabled() }.hint("Every hour")
+    }
+    #expect(disabled.textRows.first == enabled.textRows.first)
+    #expect(disabled.rows[0] != enabled.rows[0])
+    #expect(disabled.rows[2] != enabled.rows[2])
+
+    // One control that still takes input keeps the words as they are.
+    let mixed = try await shown(rows: 3) {
+      Field("Sync") {
+        Switch(isOn: false).disabled()
+        Switch(isOn: false)
+      }
+      .hint("Every hour")
+      .inert()
+    }
+    #expect(mixed.rows[0] == enabled.rows[0])
+    #expect(mixed.rows[2] == enabled.rows[2])
+  }
+
+  // MARK: Controls
+
+  @Test
+  func `one control takes the field's name, and several keep their own`() {
+    let graph = ViewGraph(
+      root: {
+        Col {
+          Field("One") { Switch(isOn: false) }
+          Field("Two") {
+            Switch(isOn: false)
+            Switch(isOn: false)
+          }
+          Field("Three") { Switch(isOn: false).accessibilityLabel("own") }
+        }
+      }, size: TerminalSize(columns: 40, rows: 8))
+    graph.layoutIfNeeded()
+
+    #expect(switchNames(in: graph) == [#"string("One")"#, "-", "-", #"string("own")"#])
+  }
+
+  @Test
+  func `a column inside a field in a row lays out as a column of its own`() async throws {
+    // A column that took itself to be in the row would mark what is cut off under it.
+    let shown = try await lines(columns: 12, rows: 2) {
+      Row(alignment: .start) {
+        Field("Steps") {
+          Col {
+            Text("one")
+            Text("two")
+          }
+          .frame(height: 1)
+        }
+      }
+    }
+
+    #expect(shown == ["Steps", "one"])
+  }
+
+  @Test
+  func `controls stand a cell apart and wrap whole`() async throws {
+    let shown = try await lines(columns: 12, rows: 3) {
+      Field("Tags") {
+        Well("a", width: 5).edged()
+        Well("b", width: 5).edged()
+        Well("c", width: 5).edged()
+      }
+      .inert()
+    }
+
+    #expect(shown == ["Tags", "│a  │ │b  │", "│c  │"])
+  }
+
+  @Test
+  func `a field inside a field shows its own error and not the one around it`()
+    async throws
+  {
+    let alone = try await shown(rows: 3) {
+      Field("Outer") { Field("Inner") { Well("1") } }.inert()
+    }
+    let inError = try await shown(rows: 3) {
+      Field("Outer") { Field("Inner") { Well("1") } }.error().inert()
+    }
+
+    #expect(inError.rows[2] == alone.rows[2])
+  }
+
+  // MARK: Notes
+
+  @Test
+  func `an error takes the place of a warning, and a message the place of the hint`()
+    async throws
+  {
+    let both = try await lines(rows: 4) {
+      Field("Port") { Well("1") }.hint("Help").warning("Near").error("Bad")
+    }
+    #expect(both.dropFirst(2) == ["✘ Bad", ""])
+
+    let warned = try await lines(rows: 4) {
+      Field("Port") { Well("1") }.hint("Help").warning("Near")
+    }
+    #expect(warned.dropFirst(2) == ["⚠ Near", ""])
+
+    let flagged = try await lines(rows: 4) {
+      Field("Port") { Well("1") }.hint("Help").error()
+    }
+    #expect(flagged[0] == "Port ✘")
+    #expect(flagged.dropFirst(2) == ["Help", ""])
+
+    let empty = try await lines(rows: 4) {
+      Field("Port") { Well("1") }.hint("Help").error("")
+    }
+    #expect(empty[0] == "Port ✘")
+    #expect(empty.dropFirst(2) == ["", ""])
+
+    let cleared = try await lines(rows: 4) {
+      Field("Port") { Well("1") }.hint("Help").error(false).warning(false)
+    }
+    #expect(cleared[0] == "Port")
+    #expect(cleared.dropFirst(2) == ["Help", ""])
+  }
+
+  @Test
+  func `with no room for it the note goes first`() async throws {
+    let shown = try await lines(rows: 3) {
+      Col {
+        Field("Port") { Well("1") }.error("Bad").frame(maxHeight: .lines(2))
+        Text("below")
+      }
+    }
+
+    #expect(shown[0] == "Port")
+    #expect(shown[2] == "below")
+  }
+
+  // MARK: Widths
+
+  @Test(arguments: [(33, 0), (34, 16), (36, 18), (60, 24)])
+  func `a row offers its control 16 to 24 cells, and stacks under 34`(
+    columns: Int, beside: Int
+  ) async throws {
+    let shown = try await lines(columns: columns, rows: 2) {
+      Field("Name", variant: .row) { Well("x").edged() }.inert()
+    }
+    if beside == 0 {
+      #expect(shown[0] == "Name")
+      #expect(shown[1].count == columns)
+    } else {
+      #expect(shown[0].count == columns)
+      #expect(shown[0].drop { $0 != "│" }.count == beside)
+      #expect(shown[1].isEmpty)
+    }
+  }
+
+  @Test(arguments: [(33, false), (34, true)])
+  func `a grid stacks where its control would have fewer than 20 cells`(
+    columns: Int, isBeside: Bool
+  ) async throws {
+    let shown = try await lines(columns: columns, rows: 2) {
+      Field("Name", variant: .grid) { Well("x").edged() }.inert()
+    }
+
+    #expect(shown[1].isEmpty == isBeside)
+    #expect(shown[0].hasSuffix("│") == isBeside)
+  }
+
+  @Test
+  func `hairlines part only the row fields that touch`() async throws {
+    let row = { (name: String) in
+      Field(name, variant: .row) { Switch(isOn: false) }
+    }
+    let rule = String(repeating: "─", count: 40)
+
+    let touching = try await lines(rows: 4) {
+      Col {
+        row("a")
+        row("b").help("a modifier is no wall")
+      }
+    }
+    #expect(touching[1] == rule)
+
+    let spaced = try await lines(rows: 4) {
+      Col(spacing: .md) {
+        row("a")
+        row("b")
+      }
+    }
+    #expect(!spaced.contains(rule))
+
+    // Rows a condition and a `ForEach` make stand in the column like any others.
+    let listed = try await lines(rows: 9) {
+      Col {
+        row("a")
+        if Bool(true) {
+          row("b")
+        }
+        ForEach(["c", "d"], id: \.self) { row($0) }
+        row("e")
+      }
+    }
+    #expect([1, 3, 5, 7].allSatisfy { listed[$0] == rule })
+
+    let parted = try await lines(rows: 4) {
+      Col {
+        row("a")
+        Field("c") { Switch(isOn: false) }
+        row("b")
+      }
+    }
+    #expect(!parted.contains(rule))
+
+    // A field inside a ruled field is not parted from anything.
+    let nested = try await lines(rows: 6) {
+      Col {
+        row("a")
+        Field("b", variant: .row) { row("c") }
+      }
+    }
+    #expect(nested.filter { $0.contains("─") }.count == 1)
+
+    let hidden = try await lines(rows: 5) {
+      Col {
+        row("a")
+        Field("c") { Switch(isOn: false) }.hidden()
+        row("b")
+      }
+    }
+    #expect(hidden.filter { $0 == rule }.count == 1)
+  }
+
+  // MARK: Scrolling
+
+  @Test
+  func `focus reaching a control brings its whole field into sight`() {
+    let graph = ViewGraph(
+      root: {
+        ScrollView {
+          Col {
+            Field("First") { Switch(isOn: false) }.hint("one")
+            Field("Second") { Switch(isOn: false) }.hint("two")
+          }
+        }
+      }, size: TerminalSize(columns: 40, rows: 5))
+    graph.layoutIfNeeded()
+
+    _ = graph.dispatch(tab)
+    graph.update()
+    graph.layoutIfNeeded()
+
+    // The second field's hint, a row under the port, comes in with its control.
+    let fields = graph.diagnostics.nodes.filter { $0.viewDescription?.role == "field" }
+    #expect(fields.map(\.frame.origin.row) == [-1, 2])
+  }
+}

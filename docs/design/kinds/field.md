@@ -1,12 +1,12 @@
 ---
 kind: view
-status: wireframed
+status: implemented
 wire: field
 swift: Field
 page: Input
 group: fields
 milestone: 3
-cells: fallback
+cells: drawn
 described: true
 props:
 - error
@@ -965,17 +965,18 @@ Callouts (40x11, 0-based):
 3. r4 c2 Note -- later rows start under the words
 ```
 
-```wireframe 16x16 id=wrap-16
+```wireframe 16x17 id=wrap-16
 Escalation
 address for the
 team on call *
 │oncall@example│
 ✘ Enter a whole
   address, such
-  as oncall@exam
-  ple.com, or
-  leave it empty
-  to page nobody
+  as
+  oncall@example
+  .com, or leave
+  it empty to
+  page nobody
 
 通知の送信先
  運用チーム
@@ -985,7 +986,7 @@ team on call *
 ```
 
 ```text
-Callouts (16x16, 0-based):
+Callouts (16x17, 0-based):
 1. r0-r2 Label -- wraps, never cut
 ```
 
@@ -1310,7 +1311,7 @@ When focus comes to a control in a [Scroll](scroll.md), the whole field is broug
 | wheel-up   | Field                      | the control does not take it | none; the view around it scrolls                                                                     | no            |
 | wheel-down | Field                      | the control does not take it | none; the view around it scrolls                                                                     | no            |
 
-On a phone this makes a stacked field two or three rows tall under a finger where its control alone is one. A press on the label of an input puts the cursor at the end of its text. The control answers as on its own cells, so a switch flips when the finger lets go. A press on text of the label or the note never selects it; [text selection](../primitives/text-selection.md) is the terminal's.
+On a phone this makes a stacked field two or three rows tall under a finger where its control alone is one. A press on the label of an input puts the cursor at the end of its text. A control where the place pressed says something, such as a slider or a calendar, takes the focus and changes nothing. The control answers as on its own cells, so a switch flips when the finger lets go. A press on text of the label or the note never selects it; [text selection](../primitives/text-selection.md) is the terminal's.
 
 A field has no hover look: the pointer over the label or the note changes nothing, and the control follows its own page. (owner to weigh) The alternative underlines the label, since a press on it acts.
 

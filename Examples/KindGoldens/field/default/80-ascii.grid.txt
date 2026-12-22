@@ -1,0 +1,59 @@
+── chars ──
+App name *
++- input -+
++---------+
+Lowercase letters, numbers and hyphens
+
+Port
++- input -+
++---------+
+[!!] Enter a valid port number
+
+Region
++- select -+
++----------+
+[!] eu-west-1 is nearly at capacity
+
+Token [!!]
++- input -+
++---------+
+
+Sync [!]
+Sync now                                                                     [x]
+
+API key
++- input -+
++---------+
+Stored in ~/.config/acme
+── style ──
+AAAAAAAA
+
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+AAAA
+CCCCCCCC
+
+AAA
+
+
+BBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold underline

@@ -1,37 +1,37 @@
 ── chars ──
-┌╌ field · Auto-update ╌┐
-╎┌╌ select ╌┐           ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘           ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ field · Retries ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎┃3                            │ ˄ │ ˅┃╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ field · Endpoint ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎│https://ci.example.com              │╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ field · Open at login ╌┐
-╎☑                        ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ field · Telemetry ╌┐
-╎☐                    ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Auto-update                 ┌╌ select ╌┐
+                            └╌╌╌╌╌╌╌╌╌╌┘
+Check daily, install on restart
+────────────────────────────────────────
+Retries                      ┌╌ input ╌┐
+                             └╌╌╌╌╌╌╌╌╌┘
+────────────────────────────────────────
+Endpoint                     ┌╌ input ╌┐
+                             └╌╌╌╌╌╌╌╌╌┘
+⚠ Slow to respond, retrying
+────────────────────────────────────────
+Open at login                       true
+Start acme-api when you sign in
+────────────────────────────────────────
+Telemetry                          false
+✘ Turned off by your admin
 ── style ──
 
 
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 
 
-.A.............................B...B..A
-
-
-.B....................................B
-
-
-
-
-
-.B
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBB.......................BBBB
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+...................................AAAAA
 ── legend ──
 .  default
-A  bold
-B  dim
+A  dim
+B  bold

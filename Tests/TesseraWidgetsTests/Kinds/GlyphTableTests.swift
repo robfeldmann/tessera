@@ -254,6 +254,7 @@ private func expectHolds(_ glyph: Glyph, in charset: Charset, _ name: String) {
       hairline | ─(1) | ─(1) | -(1)
       presetBar | ▌(1) | ▌(1) | |(1)
       rail | │(1) | │(1) | |(1)
+      required | *(1) | *(1) | *(1)
       selectionBar | ▌(1) | ▌(1) | >(1)
       selectionMember | ●(1) | ●(1) | *(1)
       separator | ·(1) | ·(1) | |(1)

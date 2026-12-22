@@ -1,0 +1,38 @@
+── chars ──
+          Name  +- input -+
+                +---------+
+
+        Region  +- select -+
+                +----------+
+                [!] Almost at its limit
+
+    Replicas  +- input -+
+              +---------+
+              [!!] This region allows at
+                   most 2 replicas
+
+        Public  false
+                Visible to anyone with
+                the URL
+
+                Back up daily        [x]
+── style ──
+
+
+
+
+
+
+
+
+
+
+
+
+........AAAAAA..AAAAA
+................BBBBBBBBBBBBBBBBBBBBBB
+................BBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim

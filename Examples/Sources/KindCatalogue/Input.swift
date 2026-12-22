@@ -126,7 +126,7 @@ extension InputPage {
       KindState("field", "validate") { fieldValidate(step: 0) },
       KindState("field", "validate-step-1") { fieldValidate(step: 1) },
       KindState("field", "validate-step-2") { fieldValidate(step: 2) },
-      KindState("field", "preview") { fieldPreview() },
+      KindState("field", "preview", contentCharacters: "–") { fieldPreview() },
     ]
   }
 
@@ -1127,6 +1127,46 @@ extension InputPage {
   }
 }
 
+// MARK: - Field
+
+extension InputPage {
+  /// A form of two fields around switches, whose states the program holds: the first line
+  /// says what it holds and how often a switch asked it for a state (`xN`).
+  package final class DrivenField: Application {
+    private var notify = false
+    private var telemetry = false
+    private var asked = 0
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        Text(
+          "notify: \(notify ? "on" : "off") telemetry: \(telemetry ? "on" : "off") "
+            + "x\(asked)")
+        Col {
+          Field("Notifications") {
+            Switch(isOn: notify).onChange {
+              self.notify = $0
+              self.asked += 1
+            }
+          }
+          .hint("Email on each deploy")
+          Field("Telemetry", variant: .row) {
+            Switch(isOn: telemetry).onChange {
+              self.telemetry = $0
+              self.asked += 1
+            }
+          }
+          .warning("Needed for alerts")
+        }
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+  }
+}
+
 // MARK: - Button
 
 extension InputPage {
@@ -1284,7 +1324,7 @@ extension InputPage {
   /// a note, and styled labels and hints.
   @ViewBuilder
   private static func field() -> some View {
-    Col(spacing: .lg) {
+    Col(spacing: .md) {
       Field("App name") {
         Input("api-gateway")
       }
@@ -1397,37 +1437,39 @@ extension InputPage {
   /// with a hint, an error, and a warning.
   @ViewBuilder
   private static func fieldPreview() -> some View {
-    Field("Service name") {
-      Input("api-gateway")
-    }
-    .hint("Lowercase letters, digits and dashes")
-    .required()
-    Field("Port") {
-      Input("70000")
-    }
-    .error("Must be 1–65535")
-    Field("Region") {
-      Select(["eu-west-1", "us-east-1"], selection: "eu-west-1")
-    }
-    .warning("Near its quota")
-    Field("Auto-update", variant: .row) {
-      Select(["Never", "Daily", "Weekly"], selection: "Daily")
-    }
-    .hint("Check daily, install on quit")
-    Field("Launch at login", variant: .row) {
-      Switch(isOn: true)
-    }
-    .hint("Start when you sign in")
-    Field("Telemetry", variant: .row) {
-      Switch(isOn: false)
-    }
-    .error("Blocked by your organization")
-    Field("Replicas", variant: .grid) {
-      Input("3")
-    }
-    .error("Quota allows 2 replicas")
-    Field("Due", variant: .grid) {
-      DateView(.day("2026-10-30"))
+    Col(spacing: .md) {
+      Field("Service name") {
+        Input("api-gateway")
+      }
+      .hint("Lowercase letters, digits and dashes")
+      .required()
+      Field("Port") {
+        Input("70000")
+      }
+      .error("Must be 1–65535")
+      Field("Region") {
+        Select(["eu-west-1", "us-east-1"], selection: "eu-west-1")
+      }
+      .warning("Near its quota")
+      Field("Auto-update", variant: .row) {
+        Select(["Never", "Daily", "Weekly"], selection: "Daily")
+      }
+      .hint("Check daily, install on quit")
+      Field("Launch at login", variant: .row) {
+        Switch(isOn: true)
+      }
+      .hint("Start when you sign in")
+      Field("Telemetry", variant: .row) {
+        Switch(isOn: false)
+      }
+      .error("Blocked by your organization")
+      Field("Replicas", variant: .grid) {
+        Input("3")
+      }
+      .error("Quota allows 2 replicas")
+      Field("Due", variant: .grid) {
+        DateView(.day("2026-10-30"))
+      }
     }
   }
 }

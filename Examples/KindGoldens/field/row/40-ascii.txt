@@ -1,0 +1,16 @@
+Auto-update                 +- select -+
+                            +----------+
+Check daily, install on restart
+----------------------------------------
+Retries                      +- input -+
+                             +---------+
+----------------------------------------
+Endpoint                     +- input -+
+                             +---------+
+[!] Slow to respond, retrying
+----------------------------------------
+Open at login                       true
+Start acme-api when you sign in
+----------------------------------------
+Telemetry                          false
+[!!] Turned off by your admin

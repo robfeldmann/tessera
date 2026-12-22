@@ -122,6 +122,8 @@ package enum GlyphMark: CaseIterable, Sendable {
   case presetBar
   /// `│`, `|` in ASCII: the rail down a section's body, repeated down its height.
   case rail
+  /// `*` in every charset: the mark of a field that must be filled.
+  case required
   /// `▌`, `>` in ASCII: the bar at the start of a selected row.
   case selectionBar
   /// `●`, `*` in ASCII: a selected member of a multiple selection.
@@ -147,6 +149,7 @@ package enum GlyphMark: CaseIterable, Sendable {
     case .hairline: GlyphRow("─", ascii: "-")
     case .presetBar: GlyphRow("▌", ascii: "|")
     case .rail: GlyphRow("│", ascii: "|")
+    case .required: GlyphRow("*", ascii: "*")
     case .selectionBar: GlyphRow("▌", ascii: ">")
     case .selectionMember: GlyphRow("●", ascii: "*")
     case .separator: GlyphRow("·", ascii: "|")

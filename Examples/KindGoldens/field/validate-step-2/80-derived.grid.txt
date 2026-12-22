@@ -1,0 +1,9 @@
+── chars ──
+Port ✘
+┌╌ input ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+── style ──
+AAAAAA
+── legend ──
+.  default
+A  fg=#ff8080

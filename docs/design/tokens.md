@@ -613,6 +613,7 @@ The icon-to-label gap is one cell in every kind: the blank cell after a Nerd Fon
 | `selection.member`                   | `●`             | `●`       | `*`           | Table                                                |
 | `disclosure.expanded` / `.collapsed` | `▾` / `▸`       | `▾` / `▸` | `-` / `+`     | Section, Outline                                     |
 | `dropdown`                           | `▾`             | `▾`       | `v`           | Form, Picker, MultiPicker                            |
+| `required`                           | `*`             | `*`       | `*`           | Field                                                |
 | `sort.ascending` / `.descending`     | `↑` / `↓`       | `↑` / `↓` | `^` / `v`     | Table                                                |
 | `truncation.mark`                    | `…`             | `…`       | `~`           | every truncating text                                |
 

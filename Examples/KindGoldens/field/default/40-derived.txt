@@ -1,0 +1,26 @@
+App name *
+┌╌ input ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+Lowercase letters, numbers and hyphens
+
+Port
+┌╌ input ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+✘ Enter a valid port number
+
+Region
+┌╌ select ╌┐
+└╌╌╌╌╌╌╌╌╌╌┘
+⚠ eu-west-1 is nearly at capacity
+
+Token ✘
+┌╌ input ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+
+Sync ⚠
+Sync now                               ☑
+
+API key
+┌╌ input ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+Stored in ~/.config/acme

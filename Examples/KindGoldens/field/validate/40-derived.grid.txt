@@ -1,0 +1,13 @@
+── chars ──
+Port
+┌╌ input ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+✘ Enter a valid port number
+── style ──
+AAAA
+
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#ff8080

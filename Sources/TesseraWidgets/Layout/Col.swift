@@ -34,7 +34,7 @@ import TesseraLayout
       alignment: alignment,
       justification: justification,
       wraps: wraps,
-      content: Slot(content)
+      content: Slot(FieldRows(content, spacing: spacing))
     )
   }
 

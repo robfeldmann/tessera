@@ -1,10 +1,66 @@
 import TesseraCore
+import TesseraLayout
+import TesseraTerminalBuffer
+import TesseraTerminalCore
 
-/// A labelled form row (`field`): the label, the controls, then help or an error.
-@_spi(Kinds) public struct Field<Content: View>: KindView {
+// swiftlint:disable sorted_enum_cases
+// The default stands first.
+
+/// Where a ``Field``'s error or warning draws.
+@_spi(Looks) public enum FieldMessageLook: KindLook {
+  /// Under the control, where the hint stands, as the design page draws.
+  case under
+  /// After the control on its first row, where the control still has 16 cells.
+  case afterValue
+}
+
+/// Whether a ``Field``'s hint stays under its error or warning.
+@_spi(Looks) public enum FieldHintLook: KindLook {
+  /// The message takes the hint's place, as the design page draws.
+  case replaced
+  /// The hint stands under the message.
+  case kept
+}
+
+/// Which side of its column a `grid` ``Field``'s label stands on.
+@_spi(Looks) public enum FieldLabelSideLook: KindLook {
+  /// Right-aligned, next to its control, as the design page draws.
+  case right
+  /// Left-aligned.
+  case left
+}
+
+/// How wide the control of a `grid` ``Field`` is offered.
+@_spi(Looks) public enum FieldWellLook: KindLook {
+  /// The rest of the width, as the design page draws.
+  case rest
+  /// 24 cells, as in a `row` field.
+  case cells
+}
+
+// swiftlint:enable sorted_enum_cases
+
+/// A labelled place in a form (`field`): the label, the controls, then help or what is wrong
+/// with the value.
+///
+/// `stacked`, the look without a variant, is the label over the control over the note.
+/// `row` is the label at the left and the control at the right of one row, with a hairline
+/// between two rows that follow each other in a column with no space between them. `grid`
+/// right-aligns the labels in a column of ``labelWidth(_:)`` cells, so the controls of one
+/// form line up. A `row` narrower than 34 cells and a `grid` whose control would have fewer
+/// than 20 stack.
+///
+/// An error takes the place of a warning, and either takes the place of the hint. The label
+/// shows focus while the focused view is in the field, names the one control of the field
+/// for accessibility, and a press on it or on the note acts on the first control. A field
+/// whose controls are all disabled draws its own words disabled.
+@_spi(Kinds)
+public struct Field<Content: View>: ButtonHosting, KindView, _FocusWithinView,
+  _RevealsWhole
+{
   package static var role: String { "field" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -37,14 +93,40 @@ import TesseraCore
   private let content: Content
 
   public var body: some View {
-    FallbackBox(Self.role, title: descriptionLabel) {
-      Slot(content)
+    EnvironmentReader { environment in
+      let looks = environment.kindLooks
+      let text = FieldWords(self, environment)
+      FieldLayout(
+        variant: variant ?? .stacked,
+        labelWidth: labelWidth,
+        looks: looks,
+        hasMessage: text.hasMessage,
+        isRuled: environment.isFieldRuled && variant == .row
+      ) {
+        FieldText(paragraphs: text.label)
+        FieldText(paragraphs: text.label, alignsRight: true)
+        FieldControlsLayout { Slot(content.labelled(controlName)) }
+          .environment(\.isInField, true)
+          .environment(\.isFieldInvalid, errorNote != nil)
+          .environment(\.isFieldRuled, false)
+          .environment(\.kindStackContext, nil)
+        FieldText(paragraphs: text.note)
+        FieldRule()
+      }
     }
+  }
+
+  /// The label's name, for the control of a field that holds one.
+  private var controlName: String? {
+    var controls = 0
+    visitHosted(content) { _ in controls += 1 }
+    return controls == 1 ? label?.labelText : nil
   }
 
   /// A field around `content`, named `label`, drawn as `variant`.
   public init(
-    _ label: (any SpansConvertible)? = nil, variant: FieldVariant? = nil,
+    _ label: (any SpansConvertible)? = nil,
+    variant: FieldVariant? = nil,
     @ViewBuilder content: () -> Content
   ) {
     self.label = label?.spans
@@ -87,5 +169,617 @@ import TesseraCore
   /// This field with a label column `width` wide in the row and grid looks.
   public func labelWidth(_ width: Extent) -> Self {
     setting(\.labelWidth, width)
+  }
+
+  package func _visitHostedChildren(_ visit: (any View) -> Void) {
+    visitHosted(content, visit)
+  }
+}
+
+// MARK: - Rows
+
+/// The children of a column, where a `row` field that follows a `row` field with no space
+/// between them is told to draw the hairline that parts them. A hidden field parts nothing.
+///
+/// A column puts this inside its `Slot`, which has to stay a view of its own for the node
+/// tree to find the children in it.
+struct FieldRows<Content: View>: View, _ViewList {
+  private let content: Content
+  /// Whether the column leaves no space between its children.
+  private let isTight: Bool
+  /// Whether a `row` field stands right above the first child.
+  private let followsRow: Bool
+
+  init(_ content: Content, spacing: Spacing?) {
+    self.init(content, isTight: (spacing ?? Spacing.none).cells(along: .vertical) == 0)
+  }
+
+  private init(_ content: Content, isTight: Bool, followsRow: Bool = false) {
+    self.content = content
+    self.isTight = isTight
+    self.followsRow = followsRow
+  }
+
+  /// `child`, which holds `list`, with the rows of that list parted as the column's are.
+  private static func parting<List: _ViewList>(
+    _ list: List, in child: _ViewChild, followsRow: Bool
+  ) -> _ViewChild {
+    _ViewChild(
+      slot: child.slot,
+      view: FieldRows<List>(list, isTight: true, followsRow: followsRow),
+      environment: child.environment,
+      environmentOverrides: child.environmentOverrides)
+  }
+
+  /// Whether the last shown view of `list` is a `row` field, where `followsRow` says so of
+  /// the view above it.
+  private static func endsInRowField(
+    _ list: any _ViewList, after followsRow: Bool, in environment: EnvironmentValues
+  ) -> Bool {
+    var followsRow = followsRow
+    list._visitChildren(in: environment, environmentOverrides: []) { child in
+      guard child.view.modifierProps.hidden != true else {
+        return
+      }
+      if let list = child.view as? any _ViewList, !(child.view is any _SlotMarker) {
+        followsRow = endsInRowField(list, after: followsRow, in: child.environment)
+      } else {
+        followsRow = isRowField(child.view)
+      }
+    }
+    return followsRow
+  }
+
+  /// Whether `view` is a `row` field, under any modifiers that hold it alone.
+  private static func isRowField(_ view: any View) -> Bool {
+    if let field = view as? any FieldRow {
+      return field.isRow
+    }
+    guard let modifier = view as? any _StructuralView, !(view is any _ViewList),
+      (view as? any _LayoutView)?._modifiesEachSubview != false
+    else {
+      return false
+    }
+    var held: [any View] = []
+    modifier._visitChildren(in: EnvironmentValues(), environmentOverrides: []) {
+      held.append($0.view)
+    }
+    return held.count == 1 && isRowField(held[0])
+  }
+
+  func _visitChildren(
+    in environment: EnvironmentValues,
+    environmentOverrides: [EnvironmentOverride],
+    _ visit: (_ViewChild) -> Void
+  ) {
+    var followsRow = followsRow
+    _visitLayoutChildren(
+      content, in: environment, environmentOverrides: environmentOverrides
+    ) { child in
+      guard isTight, child.view.modifierProps.hidden != true else {
+        visit(child)
+        return
+      }
+      // The children of a `ForEach` or a condition stand in the column like any other.
+      if let list = child.view as? any _ViewList, !(child.view is any _SlotMarker) {
+        visit(Self.parting(list, in: child, followsRow: followsRow))
+        followsRow = Self.endsInRowField(list, after: followsRow, in: child.environment)
+        return
+      }
+      let isRow = Self.isRowField(child.view)
+      var child = child
+      if isRow, followsRow {
+        child.environment.isFieldRuled = true
+        child.environmentOverrides.append(.keyPath(\EnvironmentValues.isFieldRuled))
+      }
+      followsRow = isRow
+      visit(child)
+    }
+  }
+}
+
+/// A view a column may part from its neighbour with a hairline: a field.
+private protocol FieldRow {
+  var isRow: Bool { get }
+}
+
+extension Field: FieldRow {
+  fileprivate var isRow: Bool { variant == .row }
+}
+
+// MARK: - Words
+
+/// Text of a field with its mark: the label, the message or the hint.
+private struct FieldParagraph: Equatable {
+  /// The mark the text's rows start after, with the blank that follows it.
+  var mark: TextSpan?
+  var spans: [TextSpan]
+}
+
+/// What a field writes, styled for the states it is in.
+private struct FieldWords {
+  var label: [FieldParagraph] = []
+  var note: [FieldParagraph] = []
+  /// Whether the note opens with an error or a warning.
+  var hasMessage = false
+
+  init<Content: View>(_ field: Field<Content>, _ environment: EnvironmentValues) {
+    let roles = environment.styleRoles
+    let charset = environment.charset
+    let isDisabled = field.holdsOnlyDisabledControls
+    let isFocused = environment.isFocusWithin
+    let disabled = isDisabled ? roles[.disabled] : nil
+
+    func styled(_ spans: Spans, in role: StyleRole, over: Style?) -> [TextSpan] {
+      spans.runs.drawnAsText(in: charset).map { span in
+        var drawn = span
+        drawn.style = roles[role].merging(span.resolvedStyle(in: roles))
+        if let over = disabled ?? over {
+          drawn.style = drawn.style.merging(over)
+        }
+        drawn.look = nil
+        return drawn
+      }
+    }
+    /// The mark of an error or a warning, and the role it and its words draw in.
+    func state(isError: Bool) -> (glyph: Glyph, role: StyleRole) {
+      let icon: IconName = isError ? .x : .warn
+      return (icon.glyph(in: charset), isError ? .error : .warning)
+    }
+
+    let isError = field.errorNote != nil
+    let wrong = field.errorNote ?? field.warningNote
+    var spans: [TextSpan] = []
+    if let label = field.label {
+      var over: Style?
+      if isError {
+        over = roles[.error]
+      } else if isFocused {
+        over = roles[.focus]
+      }
+      if isFocused {
+        over?.attributes.insert(.bold)
+      }
+      spans = styled(
+        label, in: environment.commonProps.tone?.role ?? .primary, over: over)
+    }
+    func mark(_ text: String, in role: StyleRole) {
+      // A mark stays with the label's last word, one blank after it.
+      let gap = spans.isEmpty ? "" : "\u{A0}"
+      spans.append(TextSpan(gap + text, style: disabled ?? roles[role]))
+    }
+    if field.isRequired {
+      mark(GlyphMark.required.glyph(in: charset).text, in: .error)
+    }
+    switch wrong {
+    case .flag:
+      let state = state(isError: isError)
+      mark(state.glyph.text, in: state.role)
+    case .message(let message) where message.plainText.isEmpty:
+      let state = state(isError: isError)
+      mark(state.glyph.text, in: state.role)
+    case .message(let message):
+      let state = state(isError: isError)
+      let style = disabled ?? roles[state.role]
+      note.append(
+        FieldParagraph(
+          mark: TextSpan(state.glyph.beforeLabel, style: style),
+          spans: styled(message, in: state.role, over: roles[state.role])))
+      hasMessage = true
+    case nil:
+      break
+    }
+    if !spans.isEmpty {
+      label = [FieldParagraph(spans: spans)]
+    }
+    let showsHint: Bool =
+      switch wrong {
+      case nil, .flag: true
+      case .message: hasMessage && environment.kindLooks.fieldHint == .kept
+      }
+    if showsHint, let hint = field.hint, !hint.plainText.isEmpty {
+      note.append(FieldParagraph(spans: styled(hint, in: .secondary, over: nil)))
+    }
+  }
+}
+
+extension Field {
+  /// Whether the field holds a control and none that is enabled. A control is disabled when
+  /// it says so itself; text is no control.
+  fileprivate var holdsOnlyDisabledControls: Bool {
+    var disabled = false
+    var enabled = false
+    func visit(_ view: any View) {
+      if let kind = view as? any KindView, let isDisabled = Self.isDisabled(kind) {
+        if isDisabled { disabled = true } else { enabled = true }
+      } else if let host = view as? any ButtonHosting {
+        host._visitHostedChildren(visit)
+      } else if let structural = view as? any _StructuralView {
+        structural._visitChildren(in: EnvironmentValues(), environmentOverrides: []) {
+          visit($0.view)
+        }
+      } else if !(view is TesseraCore.Text) {
+        enabled = true
+      }
+    }
+    _visitHostedChildren(visit)
+    return disabled && !enabled
+  }
+
+  // swiftlint:disable discouraged_optional_boolean
+  /// Whether `kind` is disabled, `nil` for a kind that cannot be.
+  private static func isDisabled<Kind: KindView>(_ kind: Kind) -> Bool? {
+    Kind.props.first { $0.name == "disabled" }.map { $0.value(kind) != nil }
+  }
+  // swiftlint:enable discouraged_optional_boolean
+}
+
+// MARK: - Layout
+
+/// Where a field's label, controls and note stand at a width.
+private struct FieldLayout: Layout {
+  /// The narrowest `row` that keeps its control beside the label.
+  private static var narrowestRow: Int { 34 }
+  /// The fewest cells a `grid` leaves its control beside the label.
+  private static var narrowestGridControl: Int { 20 }
+  /// The cells a `row` offers its control, and the fewest it offers.
+  private static var rowControl: ClosedRange<Int> { 16...24 }
+  /// The cells between a label column and its control.
+  private static var gap: Int { 2 }
+
+  var variant: FieldVariant
+  var labelWidth: Extent?
+  var looks: KindLooks
+  var hasMessage: Bool
+  var isRuled: Bool
+
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    plan(width: proposal.width, subviews).size
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    let plan = plan(width: bounds.size.columns, subviews)
+    for index in subviews.indices {
+      let frame = plan.frames[index]
+      let origin = TerminalPosition(
+        column: bounds.origin.column + (frame?.origin.column ?? 0),
+        row: bounds.origin.row + (frame?.origin.row ?? 0))
+      let size = frame?.size ?? TerminalSize(columns: 0, rows: 0)
+      let proposal = ProposedSize(width: size.columns, height: size.rows)
+      if frame == nil {
+        subviews[index].place(
+          at: origin, proposal: proposal, clip: Rect(origin: origin, size: size))
+      } else {
+        subviews[index].place(at: origin, proposal: proposal)
+      }
+    }
+  }
+
+  private func plan(width: Int?, _ subviews: Subviews) -> FieldPlan {
+    var plan =
+      switch variant {
+      case .grid:
+        grid(width: width, subviews)
+      case .row:
+        row(width: width, subviews)
+      case .stacked:
+        stacked(width: width, subviews)
+      }
+    if isRuled {
+      plan.partFromAbove()
+    }
+    return plan
+  }
+
+  private func stacked(width: Int?, _ subviews: Subviews) -> FieldPlan {
+    let label = subviews[0].sizeThatFits(ProposedSize(width: width, height: nil))
+    var plan = FieldPlan()
+    let beside = controlAndNote(width: width, subviews)
+    let columns = width ?? max(label.columns, beside.columns)
+    plan.place(0, column: 0, row: 0, TerminalSize(columns: columns, rows: label.rows))
+    plan.place(beside, column: 0, row: label.rows, width: columns)
+    plan.size = TerminalSize(columns: columns, rows: label.rows + beside.rows)
+    return plan
+  }
+
+  private func row(width: Int?, _ subviews: Subviews) -> FieldPlan {
+    if let width, width < Self.narrowestRow {
+      return stacked(width: width, subviews)
+    }
+    let offered =
+      width.map {
+        min(
+          max($0 - 16 - Self.gap, Self.rowControl.lowerBound), Self.rowControl.upperBound)
+      } ?? Self.rowControl.upperBound
+    let drawn = subviews[2].sizeThatFits(ProposedSize(width: offered, height: nil))
+    let control = TerminalSize(columns: min(drawn.columns, offered), rows: drawn.rows)
+    let note = subviews[3].sizeThatFits(ProposedSize(width: width, height: nil))
+    let labelColumn = width.map { max($0 - control.columns - Self.gap, 0) }
+    let label = subviews[0].sizeThatFits(ProposedSize(width: labelColumn, height: nil))
+    let columns =
+      width ?? max(label.columns + Self.gap + control.columns, note.columns)
+    let top = max(label.rows, control.rows)
+    var plan = FieldPlan()
+    plan.place(
+      0, column: 0, row: 0,
+      TerminalSize(columns: labelColumn ?? label.columns, rows: label.rows))
+    plan.place(2, column: columns - control.columns, row: 0, control)
+    plan.place(3, column: 0, row: top, TerminalSize(columns: columns, rows: note.rows))
+    plan.size = TerminalSize(columns: columns, rows: top + note.rows)
+    return plan
+  }
+
+  private func grid(width: Int?, _ subviews: Subviews) -> FieldPlan {
+    let natural = { subviews[0].sizeThatFits(.unspecified).columns }
+    let column: Int =
+      if let labelWidth {
+        labelWidth.cells(of: width) ?? natural()
+      } else {
+        12
+      }
+    let rest = width.map { $0 - column - Self.gap }
+    if let rest, rest < Self.narrowestGridControl {
+      return stacked(width: width, subviews)
+    }
+    let leading = looks.fieldLabelSide == .left
+    let index = leading ? 0 : 1
+    let label = subviews[index].sizeThatFits(ProposedSize(width: column, height: nil))
+    let beside = controlAndNote(width: rest, subviews)
+    var plan = FieldPlan()
+    plan.place(index, column: 0, row: 0, TerminalSize(columns: column, rows: label.rows))
+    plan.place(beside, column: column + Self.gap, row: 0, width: rest ?? beside.columns)
+    plan.size = TerminalSize(
+      columns: width ?? column + Self.gap + beside.columns,
+      rows: max(label.rows, beside.rows))
+    return plan
+  }
+
+  /// The controls and the note of a `stacked` or a `grid` field, in a column `width` wide:
+  /// the note under the controls, or, where the look asks and the control keeps 16 cells, an
+  /// error or a warning after them.
+  private func controlAndNote(width: Int?, _ subviews: Subviews) -> ControlAndNote {
+    var offered = width
+    if variant == .grid, looks.fieldWell == .cells {
+      offered = min(width ?? Self.rowControl.upperBound, Self.rowControl.upperBound)
+    }
+    if looks.fieldMessage == .afterValue, hasMessage {
+      let note = subviews[3].sizeThatFits(.unspecified)
+      let left = width.map { $0 - note.columns - 1 }
+      if left.map({ $0 >= Self.rowControl.lowerBound }) ?? true {
+        let proposal = [offered, left].compactMap(\.self).min()
+        let control = subviews[2].sizeThatFits(ProposedSize(width: proposal, height: nil))
+        return ControlAndNote(
+          control: control,
+          note: note,
+          noteOrigin: TerminalPosition(column: control.columns + 1, row: 0))
+      }
+    }
+    let control = subviews[2].sizeThatFits(ProposedSize(width: offered, height: nil))
+    let note = subviews[3].sizeThatFits(ProposedSize(width: width, height: nil))
+    return ControlAndNote(
+      control: control,
+      note: TerminalSize(columns: width ?? note.columns, rows: note.rows),
+      noteOrigin: TerminalPosition(column: 0, row: control.rows))
+  }
+}
+
+/// The controls and the note of a field, against the column they share.
+private struct ControlAndNote {
+  var control: TerminalSize
+  var note: TerminalSize
+  var noteOrigin: TerminalPosition
+
+  var columns: Int { max(control.columns, noteOrigin.column + note.columns) }
+  var rows: Int { max(control.rows, noteOrigin.row + note.rows) }
+}
+
+/// A field's size and the frame of each of its five views: the label at the left, the label
+/// at the right, the controls, the note and the hairline. A view without a frame draws
+/// nothing.
+private struct FieldPlan {
+  var size = TerminalSize(columns: 0, rows: 0)
+  var frames: [Rect?] = [nil, nil, nil, nil, nil]
+
+  /// Puts the hairline on the field's first row, and everything else a row down.
+  mutating func partFromAbove() {
+    frames = frames.map { frame in
+      frame.map {
+        Rect(
+          origin: TerminalPosition(column: $0.origin.column, row: $0.origin.row + 1),
+          size: $0.size)
+      }
+    }
+    place(4, column: 0, row: 0, TerminalSize(columns: size.columns, rows: 1))
+    size = TerminalSize(columns: size.columns, rows: size.rows + 1)
+  }
+
+  mutating func place(_ index: Int, column: Int, row: Int, _ size: TerminalSize) {
+    frames[index] = Rect(
+      origin: TerminalPosition(column: column, row: row), size: size)
+  }
+
+  mutating func place(_ beside: ControlAndNote, column: Int, row: Int, width: Int) {
+    place(
+      2, column: column, row: row,
+      TerminalSize(columns: beside.control.columns, rows: beside.control.rows))
+    place(
+      3, column: column + beside.noteOrigin.column, row: row + beside.noteOrigin.row,
+      TerminalSize(
+        columns: min(beside.note.columns, max(width - beside.noteOrigin.column, 0)),
+        rows: beside.note.rows))
+  }
+}
+
+/// The controls of one field: one takes the width offered; several stand side by side at
+/// their own widths, one blank cell apart, and wrap as whole controls.
+private struct FieldControlsLayout: Layout {
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    if subviews.count == 1 {
+      return subviews[0].sizeThatFits(ProposedSize(width: proposal.width, height: nil))
+    }
+    return flow(width: proposal.width, subviews) { _, _, _ in }
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    if subviews.count == 1 {
+      subviews[0].place(
+        at: bounds.origin,
+        proposal: ProposedSize(width: bounds.size.columns, height: bounds.size.rows))
+      return
+    }
+    _ = flow(width: bounds.size.columns, subviews) { index, position, size in
+      subviews[index].place(
+        at: TerminalPosition(
+          column: bounds.origin.column + position.column,
+          row: bounds.origin.row + position.row),
+        proposal: ProposedSize(width: size.columns, height: size.rows))
+    }
+  }
+
+  private func flow(
+    width: Int?,
+    _ subviews: Subviews,
+    _ place: (Int, TerminalPosition, TerminalSize) -> Void
+  ) -> TerminalSize {
+    var column = 0
+    var row = 0
+    var rowHeight = 0
+    var widest = 0
+    for index in subviews.indices {
+      var size = subviews[index].sizeThatFits(.unspecified)
+      if let width, size.columns > width {
+        let narrowed = subviews[index].sizeThatFits(
+          ProposedSize(width: width, height: nil))
+        size = TerminalSize(columns: min(narrowed.columns, width), rows: narrowed.rows)
+      }
+      guard size.columns > 0, size.rows > 0 else {
+        place(index, TerminalPosition(column: column, row: row), size)
+        continue
+      }
+      var start = column == 0 ? 0 : column + 1
+      if let width, column > 0, start + size.columns > width {
+        row += rowHeight
+        rowHeight = 0
+        start = 0
+      }
+      place(index, TerminalPosition(column: start, row: row), size)
+      column = start + size.columns
+      rowHeight = max(rowHeight, size.rows)
+      widest = max(widest, column)
+    }
+    return TerminalSize(columns: widest, rows: row + rowHeight)
+  }
+}
+
+// MARK: - Drawing
+
+/// The hairline above a `row` field that follows another.
+private struct FieldRule: Equatable, LeafView {
+  func sizeThatFits(
+    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+  ) -> TerminalSize {
+    TerminalSize(columns: proposal.width ?? 0, rows: min(1, proposal.height ?? 1))
+  }
+
+  func render(
+    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+  ) {
+    let glyph = GlyphMark.hairline.glyph(in: environment.charset)
+    region.write(
+      String(repeating: glyph.text, count: region.bounds.size.columns),
+      at: TerminalPosition(column: 0, row: 0), style: environment.styleRoles[.border])
+  }
+}
+
+/// Text of a field: paragraphs wrapped between words, each row after its mark's column. A
+/// press on it goes to the field's first control.
+private struct FieldText: Equatable, LeafView, _PressLabelView {
+  private struct Row {
+    var mark: TextSpan?
+    var indent: Int
+    var spans: [TextSpan]
+    var columns: Int
+  }
+
+  var paragraphs: [FieldParagraph]
+  var alignsRight = false
+
+  /// Writes `span` from `column` of `row` and moves `column` past it. A no-break space,
+  /// which holds a mark to its word, draws as a space.
+  private static func write(
+    _ span: TextSpan, at column: inout Int, row: Int, region: inout RenderRegion
+  ) {
+    let text =
+      span.content.contains("\u{A0}")
+      ? span.content.replacing("\u{A0}", with: " ") : span.content
+    region.write(text, at: TerminalPosition(column: column, row: row), style: span.style)
+    column += cellWidth(of: text)
+  }
+
+  /// The rows `paragraph` wraps into in `width` cells, the first with its mark.
+  private static func rows(_ paragraph: FieldParagraph, width: Int?) -> [Row] {
+    let indent = paragraph.mark.map { cellWidth(of: $0.content) } ?? 0
+    let room = width.map { max($0 - indent, 0) } ?? Int.max
+    guard room > 0 else {
+      return [Row(mark: paragraph.mark, indent: indent, spans: [], columns: 0)]
+    }
+    let text = TesseraCore.Text(paragraph.spans)
+    return text.wrappedRows(in: room).enumerated().map { line, range in
+      let lower = text.content.utf8.distance(
+        from: text.content.startIndex, to: range.lowerBound)
+      var upper =
+        lower + text.content.utf8.distance(from: range.lowerBound, to: range.upperBound)
+      upper -= text.content[range].reversed().prefix { $0 == " " }.count
+      var spans: [TextSpan] = []
+      var columns = 0
+      var offset = 0
+      for span in text.spans {
+        let end = offset + span.content.utf8.count
+        let from = max(lower, offset)
+        let to = min(upper, end)
+        if from < to {
+          var piece = span
+          piece.content = String(
+            Substring(span.content.utf8.dropFirst(from - offset).prefix(to - from)))
+          columns += cellWidth(of: piece.content)
+          spans.append(piece)
+        }
+        offset = end
+      }
+      return Row(
+        mark: line == 0 ? paragraph.mark : nil, indent: indent, spans: spans,
+        columns: columns)
+    }
+  }
+
+  func sizeThatFits(
+    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+  ) -> TerminalSize {
+    let rows = paragraphs.flatMap { Self.rows($0, width: proposal.width) }
+    let widest = rows.reduce(0) { max($0, $1.indent + $1.columns) }
+    // Words aligned right take the whole column, to stand at its end.
+    return TerminalSize(
+      columns: alignsRight
+        ? proposal.width ?? widest : min(widest, proposal.width ?? widest),
+      rows: min(rows.count, proposal.height ?? rows.count))
+  }
+
+  func render(
+    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+  ) {
+    let width = region.bounds.size.columns
+    var line = 0
+    for row in paragraphs.flatMap({ Self.rows($0, width: width) }) {
+      if let mark = row.mark {
+        region.write(
+          mark.content, at: TerminalPosition(column: 0, row: line), style: mark.style)
+      }
+      let start = alignsRight ? max(width - row.columns, 0) : row.indent
+      var column = start
+      for span in row.spans {
+        Self.write(span, at: &column, row: line, region: &region)
+      }
+      line += 1
+    }
   }
 }
