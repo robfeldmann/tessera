@@ -210,6 +210,18 @@ private func fieldLineSample() -> some View {
   }
 }
 
+@MainActor
+@ViewBuilder
+private func rowFieldSample() -> some View {
+  Col(spacing: .sm) {
+    Field("Wrap text", variant: .row) { Switch(isOn: true) }
+    Field("Clock", variant: .row) { Switch(isOn: false).hint("Fold long lines") }
+    Field("Auto-update", variant: .row) {
+      Switch(isOn: false).disabled(reason: "Managed by your team at work")
+    }
+  }
+}
+
 private let switchProbeMono = TerminalProfile(
   colors: .none, theme: .probe, environment: ["NO_COLOR": "1"])
 
@@ -315,6 +327,100 @@ struct `Switch kind` {
     }
 
     #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test(arguments: [80, 40])
+  func `a switch in a row field keeps its word at the right edge under or over a line`(
+    columns: Int
+  ) async throws {
+    let wireframe =
+      try columns == 80
+      ? Wireframe.fence("docs/design/kinds/switch.md", "form-row-note-80")
+      : Wireframe.fence("docs/design/kinds/switch.md", "form-row-note-40")
+    let difference = try await difference(from: wireframe, columns: columns) {
+      rowFieldSample()
+    }
+
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test
+  func `a segment in a row field keeps its sides at the right edge over a line`()
+    async throws
+  {
+    let screen = try await listScreen(
+      of: {
+        ListViewApp {
+          Field("Theme", variant: .row) {
+            Switch(isOn: false).variant(.segment).hint("Light or dark")
+          }
+        }
+      }, columns: 40, rows: 2)
+
+    #expect(
+      screen.textRows == [
+        "Theme                          ▐Off▌ On",
+        "                           Light or dark",
+      ])
+  }
+
+  @Test(arguments: [FieldVariant.stacked, .grid])
+  func `a switch in a stacked or a grid field starts its word and line in one column`(
+    variant: FieldVariant
+  ) async throws {
+    let screen = try await listScreen(
+      of: {
+        ListViewApp {
+          Field("Clock", variant: variant) {
+            Switch(isOn: false).hint("Fold long lines")
+          }
+        }
+      }, columns: 40, rows: 3)
+
+    let expected =
+      variant == .grid
+      ? ["       Clock  false", "              Fold long lines"]
+      : ["Clock", "false", "Fold long lines"]
+    #expect(screen.textRows.filter { !$0.isEmpty } == expected)
+  }
+
+  /// A row too narrow for its label beside its control stacks, which the control is not
+  /// told: the word ends where its line does.
+  @Test
+  func `a switch in a row field too narrow for a row ends its word where its line does`()
+    async throws
+  {
+    let screen = try await listScreen(
+      of: {
+        ListViewApp {
+          Field("Clock", variant: .row) { Switch(isOn: false).hint("Fold long lines") }
+        }
+      }, columns: 30, rows: 3)
+
+    #expect(screen.textRows == ["Clock", "          false", "Fold long lines"])
+  }
+
+  @Test(arguments: [
+    // The label, the word, and the first cell of the switch, where a label's press lands.
+    (2, 0, true), (36, 0, true), (25, 0, true),
+    // The blank cells beside the word, and the line.
+    (30, 0, false), (25, 1, false), (36, 1, false),
+  ])
+  func `a press in a row field acts on the label and the word, and not beside them`(
+    column: Int, row: Int, acts: Bool
+  ) {
+    var asked: [Bool] = []
+    let graph = ViewGraph(
+      root: {
+        Field("Clock", variant: .row) {
+          Switch(isOn: false).onChange { asked.append($0) }.hint("Fold long lines")
+        }
+      }, size: TerminalSize(columns: 40, rows: 2))
+    graph.layoutIfNeeded()
+
+    click(column: column, row: row, SwitchApp(), graph)
+
+    #expect(asked == (acts ? [true] : []))
   }
 
   @Test

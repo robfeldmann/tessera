@@ -12,6 +12,10 @@ private enum IsInFieldKey: _LayerLocalKey {
   static let defaultValue = false
 }
 
+private enum IsInRowFieldKey: _LayerLocalKey {
+  static let defaultValue = false
+}
+
 extension EnvironmentValues {
   /// Whether the field around this place has an error, so a control draws itself invalid.
   package var isFieldInvalid: Bool {
@@ -31,5 +35,12 @@ extension EnvironmentValues {
   package var isInField: Bool {
     get { self[IsInFieldKey.self] }
     set { self[IsInFieldKey.self] = newValue }
+  }
+
+  /// Whether a `row` field holds this place, at the right edge of its row, so a control
+  /// that is wider than its value ends the value there.
+  package var isInRowField: Bool {
+    get { self[IsInRowFieldKey.self] }
+    set { self[IsInRowFieldKey.self] = newValue }
   }
 }

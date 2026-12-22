@@ -107,6 +107,7 @@ public struct Field<Content: View>: ButtonHosting, KindView, _FocusWithinView,
         FieldText(paragraphs: text.label, alignsRight: true)
         FieldControlsLayout { Slot(content) }
           .environment(\.isInField, true)
+          .environment(\.isInRowField, variant == .row)
           .environment(\.isFieldInvalid, errorNote != nil)
           .environment(\.isFieldRuled, false)
           .environment(\.kindStackContext, nil)

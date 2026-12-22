@@ -23,7 +23,8 @@ import TesseraTerminalCore
 /// Without a label the box or the sides stand alone. Inside a field, a switch with no label
 /// and no variant of its own draws the word `true` or `false`. A box or a word with no
 /// label draws the hint or the reason under it, from its first column, where a second row is
-/// offered.
+/// offered. In a `row` field a switch with no label and the line under it end at the right
+/// edge instead.
 ///
 /// A switch takes focus, which its label shows, or its box or word when it has no label.
 /// Space and Enter ask for the other state, and in the `segment` look Left and Right ask
@@ -282,7 +283,10 @@ private struct SwitchPlan {
   private(set) var noteRow = 0
   private(set) var noteRows = 0
   /// The columns a press acts on, in the rows above the line.
-  private(set) var pressColumns = Int.max
+  private(set) var pressColumns = 0..<Int.max
+  /// Whether the control and the line end at the right edge: the value column of a `row`
+  /// field, which a switch with no label stands in.
+  private(set) var isTrailing = false
   private(set) var size = TerminalSize(columns: 0, rows: 1)
 
   /// The plan of `face` in `width` cells, or in its natural width when `width` is `nil`.
@@ -296,7 +300,6 @@ private struct SwitchPlan {
     guard let label = face.label else {
       // The box, the word or the sides, and the line under them from their first column.
       // Only the control's own cells act on a press.
-      pressColumns = controlWidth
       let under = (height ?? 2) > 1 ? line : nil
       var natural = controlWidth
       if let under {
@@ -305,6 +308,9 @@ private struct SwitchPlan {
           Self.size(of: under.text, width: nil, environment: environment).columns)
       }
       let columns = min(natural, width ?? natural)
+      isTrailing = environment.isInRowField
+      controlColumn = isTrailing ? max(columns - controlWidth, 0) : 0
+      pressColumns = controlColumn..<controlColumn + controlWidth
       if let under, columns > 0 {
         note = under
         textWidth = columns
@@ -352,7 +358,7 @@ private struct SwitchPlan {
     }
     if face.variant == .compact {
       // A longer line widens the switch past its label, and those cells are plain.
-      pressColumns = textColumn + min(naturalLabel.columns, textWidth)
+      pressColumns = 0..<textColumn + min(naturalLabel.columns, textWidth)
     }
     labelRows = Self.rows(of: label, width: textWidth, environment: environment)
     noteRow = labelRows
@@ -405,14 +411,16 @@ private struct SwitchPlan {
 
   /// Whether `position`, in a switch of `frame`, is on the line or on the blank cells
   /// beside a control or a label that the line outgrows: cells no press acts on. A position
-  /// outside the frame is that of a press handed to the switch.
+  /// outside the frame, or on the first cell, is that of a press handed to the switch from
+  /// a label.
   func isPlain(_ position: TerminalPosition, in frame: TerminalSize) -> Bool {
     guard noteRows > 0, (0..<frame.columns).contains(position.column),
       (0..<frame.rows).contains(position.row)
     else {
       return false
     }
-    return position.row >= noteRow || position.column >= pressColumns
+    return position != TerminalPosition(column: 0, row: 0)
+      && (position.row >= noteRow || !pressColumns.contains(position.column))
   }
 
   /// `rows` rows of the text column from `row` down.
@@ -482,10 +490,16 @@ private struct SwitchLeaf: Equatable, LeafView {
         region: &region, environment: environment)
     }
     if let note = plan.note, plan.textWidth > 0 {
-      write(
-        note.text, style: note.style(in: roles),
-        in: plan.textRect(row: plan.noteRow, rows: plan.noteRows), region: &region,
-        environment: environment)
+      let rect = plan.textRect(row: plan.noteRow, rows: plan.noteRows)
+      if plan.isTrailing {
+        writeTrailing(
+          note.text, style: note.style(in: roles), in: rect, region: &region,
+          environment: environment)
+      } else {
+        write(
+          note.text, style: note.style(in: roles), in: rect, region: &region,
+          environment: environment)
+      }
     }
     let position = TerminalPosition(column: plan.controlColumn, row: plan.controlRow)
     // With no label of its own, the box or the word is what shows the focus.
@@ -549,6 +563,30 @@ private struct SwitchLeaf: Equatable, LeafView {
       var state: Void = ()
       TesseraCore.Text(spans(text, style: style)).render(
         in: &region, state: &state, environment: environment)
+    }
+  }
+
+  /// `text` wrapped in `rect`, each row ending at its right edge.
+  private func writeTrailing(
+    _ text: String, style: Style, in rect: Rect, region: inout RenderRegion,
+    environment: EnvironmentValues
+  ) {
+    let words = TesseraCore.Text(text)
+    let rows = words.wrappedRows(in: rect.size.columns).prefix(rect.size.rows)
+    for (line, range) in rows.enumerated() {
+      var row = words.content[range]
+      while row.last?.isWhitespace == true {
+        row.removeLast()
+      }
+      let columns = min(cellWidth(of: String(row)), rect.size.columns)
+      write(
+        String(row), style: style,
+        in: Rect(
+          origin: TerminalPosition(
+            column: rect.origin.column + rect.size.columns - columns,
+            row: rect.origin.row + line),
+          size: TerminalSize(columns: columns, rows: 1)),
+        region: &region, environment: environment)
     }
   }
 

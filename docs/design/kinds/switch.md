@@ -39,7 +39,7 @@ A switch draws the state the program gives it (`on`) and asks for the other one.
 - **Label.** `primary`. It wraps, and the box stays on its first row; in `compact`, wrapped rows start under the label's first column.
 - **Hint.** Under the label in `secondary`, wrapped the same way. On a `segment` whose sides stand under its label, it draws under the sides.
 - **Sides.** `segment` is the [segmented control](../tokens.md#text-roles): each side has one blank on each side of its word, and the chosen one is `solid(accent)` between caps, so the width never changes. A row that does not hold both sides draws the chosen one alone ([Degradation](#degradation)). `labels` names the sides, off first; `Off` and `On` stand in when it is absent. The other looks ignore it.
-- **In a field.** With no label of its own inside a [`Field`](field.md), and in a bool row of a [form](../widgets/form.md), a switch draws the word `true` in `success` or `false` in `secondary`: the label is drawn beside it, and the value column holds words. A `variant` set on the switch wins over the word. The switch's own hint or reason draws on the row under the word, so it stands between the word and the field's hint, error or warning.
+- **In a field.** With no label of its own inside a [`Field`](field.md), and in a bool row of a [form](../widgets/form.md), a switch draws the word `true` in `success` or `false` in `secondary`: the label is drawn beside it, and the value column holds words. A `variant` set on the switch wins over the word. The switch's own hint or reason draws on the row under the word, so it stands between the word and the field's hint, error or warning. In a `row` field the word, or the box or the sides, and the line under it end at the right edge; a `row` field too narrow for its label beside its control stacks, and the word then ends where its line does (owner to weigh).
 - **Without a label** the box or the sides stand alone, as wide as their content. While focused the box is filled in `focus`, on or off, and the tick tells the state; the word is in `focus`, bold, and a side standing alone underlines its name. A hint or a reason draws under the box, the word or the sides, from their first column, and wraps; the switch is then as wide as the longer of the two, within the width it is given. In a place one row high the box or the word stands alone.
 - **Hover.** A switch has no hover look. (owner to weigh)
 - **Disabled.** Every cell is in `disabled`; the box keeps a grey fill, `surface`, one grey for on and off (owner to weigh), and its tick still says which state holds. A reason draws in italic where the hint would, and wraps as a hint does.
@@ -824,6 +824,50 @@ p  fg=primary -- a label
 x  fg=disabled -- disabled
 ```
 
+In a `row` field the word and the switch's own line end at the right edge, the value column's.
+
+```wireframe 80x8 id=form-row-note-80
+Wrap text                                                                   true
+
+Clock                                                                      false
+                                                                 Fold long lines
+
+Auto-update                                                                false
+                                                         Managed by your team at
+                                                                            work
+```
+
+```text
+Callouts (80x8, 0-based):
+1. r0 c0-c8  Label -- the `Field`'s, in `focus`, bold: focus is in its control
+2. r0 c76-c79  Focused word -- `focus`, bold
+3. r2 c75-c79  Word -- `false` in `secondary`, at the right edge with a line under it or with none
+4. r3 c65-c79  Hint -- the switch's own, ending under the word, in `secondary`
+5. r5 c75-c79  Word -- the disabled switch's, in `disabled`
+6. r6-r7 c57-c79  Reason -- wrapped, each row ending at the right edge, in `disabled` italic
+```
+
+```wireframe 40x8 id=form-row-note-40
+Wrap text                           true
+
+Clock                              false
+                         Fold long lines
+
+Auto-update                        false
+                    Managed by your team
+                                 at work
+```
+
+```text
+Callouts (40x8, 0-based):
+1. r0 c0-c8  Label -- the `Field`'s, in `focus`, bold: focus is in its control
+2. r0 c36-c39  Focused word -- `focus`, bold
+3. r2 c35-c39  Word -- `false` in `secondary`, at the right edge with a line under it or with none
+4. r3 c25-c39  Hint -- the switch's own, ending under the word, in `secondary`
+5. r5 c35-c39  Word -- the disabled switch's, in `disabled`
+6. r6-r7 c20-c39  Reason -- wrapped, each row ending at the right edge, in `disabled` italic
+```
+
 ### ASCII
 
 ```wireframe 40x15 id=ascii-40
@@ -985,7 +1029,7 @@ A disabled switch takes no focus, so no key reaches it. The left and right arrow
 
 - A click is a press and its release on the same switch, as on a [button](../guide.md#letting-go-on-a-button), so a drag off it takes the press back.
 - **A side alone.** Where the row draws one side, a click on it is a click on the switch: it asks for the other side.
-- **Touch.** The box is three cells wide and never the target: on a switch with a label, the whole of the label's rows across to the control answers, the blank cells between them included. A hint or a reason does nothing, and neither do the blank cells a line wider than the box or the label adds beside it. A `compact` switch is as wide as its label, so give it a label where a finger is to reach it. On `segment` a press on the label or the blank cells beside it flips it, so a side a few cells wide need not be hit.
+- **Touch.** The box is three cells wide and never the target: on a switch with a label, the whole of the label's rows across to the control answers, the blank cells between them included. A hint or a reason does nothing, and neither do the blank cells a line wider than the box or the label adds beside it. A `compact` switch is as wide as its label, so give it a label where a finger is to reach it. On `segment` a press on the label or the blank cells beside it flips it, so a side a few cells wide need not be hit. In a `row` field the switch's first cell, blank where its line is wider than the word, flips it too: a press on the field's label arrives there.
 - Two switches one row apart leave a blank row between them that answers to neither.
 
 ## Events
