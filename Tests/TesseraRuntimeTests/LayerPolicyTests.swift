@@ -1777,6 +1777,99 @@ struct LayerPolicyTests {
     }
   }
 
+  // MARK: Bottom edge
+
+  @Test(arguments: [5, 4, 3])
+  func `a bottom layer that takes fewer rows than its frame keeps its last row`(
+    rows: Int
+  ) throws {
+    let told = Told()
+    told.open = ["toast"]
+    let stage = Stage(told, rows: rows) {
+      Host(
+        name: "toast", told: told, policy: .passive, placement: .screen(.bottom),
+        margin: belowTheFirstRow
+      ) {
+        Text("page")
+      } layered: {
+        ViewThatFits(in: .vertical) {
+          Text(Array(repeating: "tall", count: rows).joined(separator: "\n"))
+          Text("z")
+        }
+      }
+    }
+
+    let frame = try #require(stage.graph.openLayers.first?.frame)
+    #expect([frame.origin.row, frame.size.rows] == [rows - 1, 1])
+    #expect(stage.picture().last?.contains("z") == true)
+  }
+
+  @Test
+  func `a bottom layer that takes its whole frame has all of it`() {
+    #expect(
+      filledFrame(rows: 5, margin: 1)
+        == Rect(column: 1, row: 1, columns: 6, rows: 3))
+  }
+
+  @Test
+  func `a short bottom layer moved off the focused view stays off it`() {
+    let told = Told()
+    told.open = ["toast"]
+    let stage = Stage(told, rows: 3) {
+      Host(
+        name: "toast", told: told, policy: .passive, placement: .screen(.bottom),
+        margin: belowTheFirstRow
+      ) {
+        VStack(alignment: .leading, spacing: 0) {
+          Spacer()
+          Host(name: "field", told: told, policy: .passive, takesFocus: true) {
+            Text("field")
+          } layered: {
+            EmptyView()
+          }
+        }
+      } layered: {
+        ViewThatFits(in: .vertical) {
+          Text("a\nb\nc")
+          Text("z")
+        }
+      }
+    }
+
+    let picture = stage.picture()
+    #expect(picture[1].contains("z"))
+    #expect(picture[2] == "field")
+  }
+
+  @Test
+  func `a bottom layer that moved to the top keeps its first row however short`() {
+    let told = Told()
+    told.open = ["toast"]
+    let stage = Stage(told, rows: 6) {
+      Host(
+        name: "toast", told: told, policy: .passive, placement: .screen(.bottom),
+        margin: EdgeInsets(top: 0, leading: 1, bottom: 0, trailing: 0)
+      ) {
+        VStack(alignment: .leading, spacing: 0) {
+          Spacer()
+          Host(name: "field", told: told, policy: .passive, takesFocus: true) {
+            Text("field")
+          } layered: {
+            EmptyView()
+          }
+        }
+      } layered: {
+        // Two rows with the whole surface's columns, one with the margin's less.
+        ViewThatFits {
+          Text("12345678\n12345678")
+          Text("z")
+        }
+      }
+    }
+
+    #expect(stage.picture()[0].contains("z"))
+  }
+
   // MARK: Groups
 
   @Test

@@ -629,22 +629,35 @@ extension ViewGraph {
     let placement = layer.movedToTop ? .screen(.top) : layer.options.placement
     let asked = measure(
       root, proposal: ProposedSize(width: size.columns, height: size.rows))
-    let frame =
+    var frame =
       basis.isHidden || layer.isReplaced
       ? nil
       : placement.frame(
         size: asked, anchor: basis.anchor, surface: basis.room,
         coversAnchorWhenShort: layer.options.coversAnchorWhenShort,
         avoiding: basis.avoiding)
-    if let rect = frame?.rect {
+    if var rect = frame?.rect {
       if rect.size != asked {
         // Only an axis that was cut is proposed smaller: a view sized as a share of its
         // proposal, offered its own answer on the other, would take the share twice.
-        _ = measure(
+        let taken = measure(
           root,
           proposal: ProposedSize(
             width: rect.size.columns < asked.columns ? rect.size.columns : size.columns,
             height: rect.size.rows < asked.rows ? rect.size.rows : size.rows))
+        // One on the bottom edge keeps its last row there, however few rows it then takes,
+        // unless that puts it on the cells it went to the top to stay off.
+        if placement == .screen(.bottom), rect.maxRow == basis.room.maxRow,
+          taken.rows < rect.size.rows
+        {
+          let lowest = Rect(
+            column: rect.origin.column, row: rect.maxRow - taken.rows,
+            columns: rect.size.columns, rows: taken.rows)
+          if basis.avoiding.flatMap({ lowest.intersection($0) }) == nil {
+            rect = lowest
+            frame = LayerFrame(rect: rect, side: nil)
+          }
+        }
       }
       place(root, in: rect, clip: rect, requestedClip: nil)
       layers[index].loss = .none
