@@ -305,36 +305,60 @@ struct `Tabs that slide` {
 
   // MARK: The page's wireframes
 
-  @Test(arguments: [
-    ("narrow-34", 34, "deploys"), ("narrow-step-3-34", 34, "config"),
-    ("narrow-26", 26, "activity"), ("narrow-12", 12, "activity"),
-  ])
-  func `a narrow strip is the page's wireframe`(
-    id: String, columns: Int, selection: String
+  /// Checks that `tabs` draws `wireframe` cell for cell.
+  private func pin(
+    _ wireframe: Wireframe, columns: Int, profile: TerminalProfile = listProbe,
+    _ tabs: @escaping @MainActor () -> Tabs
   ) async throws {
-    let difference = try await listDifference(kind: "tabs", id: id, columns: columns) {
-      Tabs(dashboardTabs, selection: selection)
-    }
+    let screen = try await listScreen(
+      of: { ListViewApp(tabs) }, columns: columns, rows: wireframe.rowCount,
+      profile: profile)
+    let difference = wireframe.difference(
+      from: screen, column: 0, row: 0, isWholeScreen: true)
+    #expect(difference == nil, "\(difference.map { "\($0)" } ?? "")")
+  }
 
-    #expect(difference == nil, "\(difference ?? "")")
+  @Test
+  func `a narrow strip at its start is the page's wireframe`() async throws {
+    try await pin(
+      try Wireframe.fence("docs/design/kinds/tabs.md", "narrow-34"), columns: 34
+    ) { Tabs(dashboardTabs, selection: "deploys") }
+  }
+
+  @Test
+  func `a narrow strip at its end is the page's wireframe`() async throws {
+    try await pin(
+      try Wireframe.fence("docs/design/kinds/tabs.md", "narrow-step-3-34"), columns: 34
+    ) { Tabs(dashboardTabs, selection: "config") }
+  }
+
+  @Test
+  func `a narrow strip cut on both sides is the page's wireframe`() async throws {
+    try await pin(
+      try Wireframe.fence("docs/design/kinds/tabs.md", "narrow-26"), columns: 26
+    ) { Tabs(dashboardTabs, selection: "activity") }
+  }
+
+  @Test
+  func `a strip too narrow for its active tab is the page's wireframe`() async throws {
+    try await pin(
+      try Wireframe.fence("docs/design/kinds/tabs.md", "narrow-12"), columns: 12
+    ) { Tabs(dashboardTabs, selection: "activity") }
   }
 
   @Test
   func `a narrow segmented strip is the page's wireframe`() async throws {
-    let difference = try await listDifference(
-      kind: "tabs", id: "narrow-segmented-26", columns: 26
+    try await pin(
+      try Wireframe.fence("docs/design/kinds/tabs.md", "narrow-segmented-26"), columns: 26
     ) { Tabs(dashboardTabs, selection: "activity").variant(.segmented) }
-
-    #expect(difference == nil, "\(difference ?? "")")
   }
 
   @Test
   func `a narrow strip in ASCII is the page's wireframe`() async throws {
-    let difference = try await listDifference(
-      kind: "tabs", id: "narrow-ascii-26", columns: 26, profile: listProbeASCII
+    try await pin(
+      try Wireframe.fence("docs/design/kinds/tabs.md", "narrow-ascii-26"), columns: 26,
+      profile: listProbeASCII
     ) { Tabs(dashboardTabs, selection: "activity") }
-
-    #expect(difference == nil, "\(difference ?? "")")
   }
 
   // MARK: The chevrons

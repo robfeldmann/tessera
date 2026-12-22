@@ -23,7 +23,7 @@ let listAscii = TerminalProfile(colors: .none, glyphs: .ascii)
 
 /// An application whose root view is `root`.
 @MainActor
-private final class ListViewApp<Root: View>: @MainActor Application {
+final class ListViewApp<Root: View>: @MainActor Application {
   private let root: @MainActor () -> Root
 
   var body: some View { root() }
