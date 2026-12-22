@@ -732,6 +732,22 @@ struct FocusRuleTests {
   }
 
   @Test
+  func `the owner of a layer with no stop in it keeps focus outside the order`() {
+    var bare = projection(
+      [node("a", focused: true), node("a/layer", focusable: false)], focused: "a",
+      order: [])
+    bare.layers = [
+      Projection.Layer(root: "a/layer", owner: "a", policy: "exclusive", keyHolder: "a")
+    ]
+    var stopped = projection(
+      [node("a", focused: true), node("a/layer")], focused: "a", order: ["a/layer"])
+    stopped.layers = bare.layers
+
+    #expect(run(.tabCycleTerminates, bare).isEmpty)
+    #expect(run(.tabCycleTerminates, stopped).count == 1)
+  }
+
+  @Test
   func `a focused view scrolled out of sight is a warning, and Tab moves on from it`() {
     let away = projection(
       [

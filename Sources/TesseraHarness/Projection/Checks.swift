@@ -110,7 +110,8 @@ package enum CheckRule: String, CaseIterable, Sendable {
   /// a cell, or that a scroll view holds out of sight and brings in when Tab reaches them,
   /// or the focused view is not one of them. While an exclusive layer is open the order is
   /// the layer's, and an owner that holds its keys and asks for no focus is not a focused
-  /// view.
+  /// view, and one that asks for focus and has no view in its layer to give it to stays
+  /// focused outside the order.
   case tabCycleTerminates = "tab-cycle-terminates"
 
   /// Two children of one collection carry the same id.
@@ -278,6 +279,16 @@ private struct CheckContext {
     Violation(
       rule: rule.rawValue, severity: rule.severity.rawValue, node: node.path,
       detail: detail)
+  }
+
+  /// Whether `path` owns the layer that has the keys and holds them itself, there being no
+  /// view in the layer in the focus order, as the trigger of an open select does. Tab has
+  /// nowhere to go until the layer closes.
+  private func holdsItsLayer(_ path: String, order: [String]) -> Bool {
+    guard let layer = keyLayer, layer.owner == path else {
+      return false
+    }
+    return !order.contains { isWithin($0, layer.root) }
   }
 
   /// The node whose layout places `node`'s children: `node` itself, or the nearest ancestor
@@ -497,7 +508,7 @@ private struct CheckContext {
       }
     }
     if let path = projection.focus.focused, path != keyOwner, let node = byPath[path],
-      !order.contains(path),
+      !order.contains(path), !holdsItsLayer(path, order: order),
       !(visible(node)?.isEmpty ?? true)
     {
       violations.append(
