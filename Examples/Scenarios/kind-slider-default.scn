@@ -1,12 +1,12 @@
 # The slider kind's `default` state is the wireframe of docs/design/kinds/slider.md at 80 and
 # at 40 columns: units, formats, every tick setting, disabled sliders, and a range.
 app kinds/slider/default
-size 80x17
+size 80x18
 term colors=true theme=probe
 
 expect wireframe docs/design/kinds/slider.md default-80
 check
 
-resize 40x18
+resize 40x19
 expect wireframe docs/design/kinds/slider.md default-40
 check

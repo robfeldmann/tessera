@@ -10,6 +10,7 @@ Steps         +=======================+=======================*-----------------
 Ticks         +=========+========+=========*--------+---------+---------+--------+---------+--------+---------+        3
 
 Volume        ======================================*----------------------------------------------------------       40
+Muted by your admin
 
 Locked        ===================*-----------------------------------------------------------------------------       20
 
@@ -28,6 +29,7 @@ Latency       ---------*===========================================*------------
 ..............AAAAAAAAAAAAAAAAAAAAAAAAAAAAA............................................................................A
 
 AAAAAA........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.......AA
+BBBBB.BB.BBBB.BBBBB
 
 AAAAAA........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.......AA
 
@@ -37,3 +39,4 @@ AAAAAA........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
 A  dim
+B  dim italic

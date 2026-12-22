@@ -10,6 +10,7 @@ Steps         ╋━━━━━━━━━━━━━━━━━━━━━
 Ticks         ╋━━━━━━━━━╋━━━━━━━━╋━━━━━━━━━●────────┼─────────┼─────────┼────────┼─────────┼────────┼─────────┼        3
 
 Volume        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●──────────────────────────────────────────────────────────       40
+Muted by your admin
 
 Locked        ━━━━━━━━━━━━━━━━━━━●─────────────────────────────────────────────────────────────────────────────       20
 
@@ -28,6 +29,7 @@ Latency       ─────────●━━━━━━━━━━━━
 ..............AAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB........A
 
 BBBBBB........BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.......BB
+CCCCC.CC.CCCC.CCCCC
 
 BBBBBB........BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.......BB
 
@@ -38,3 +40,4 @@ BBBBBB........BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 .  default
 A  fg=#8b8b8b
 B  fg=#707070
+C  fg=#707070 italic

@@ -20,6 +20,11 @@ struct SliderDrawing: Equatable {
   /// wait to be told apart, which ``isHeld`` tells from the first.
   var heldThumb: SliderThumb?
   var isHeld: Bool
+  /// The thumb a press where the pointer rests would move; `nil` off the track and while a
+  /// thumb is held.
+  var hoveredThumb: SliderThumb?
+  /// The reason the slider is disabled.
+  var note: ControlNote?
 }
 
 /// Where each part of a slider stands at one width.
@@ -46,9 +51,6 @@ struct SliderPlan: Equatable {
   /// The least cells of the label's column, and of the value's.
   static let labelColumn = 12
   static let valueColumn = 7
-  /// The cells of a step button, and what both take from a track with their gaps.
-  static let button = 3
-  static let buttons = 2 * (button + 1)
 
   var width: Int
   var rows: Int
@@ -59,15 +61,15 @@ struct SliderPlan: Equatable {
   var track: Track?
   /// The cells of the track that hold a tick.
   var ticks: [Int] = []
-  /// The row of the ticks, where a look draws them under the track.
-  var tickRow: Int?
-  /// The columns the step buttons start at, on the track's row, where a look draws them.
-  var lowerButton: Int?
-  var raiseButton: Int?
+  /// The rows of the reason: under the label, or under the rest of a slider without one.
+  var note: Range<Int>?
 
   /// The plan of `drawing` at `width` cells, or at the narrowest width that keeps a track on
   /// the label's row.
-  init(_ drawing: SliderDrawing, width: Int?, charset: Charset, looks: KindLooks) {
+  init(
+    _ drawing: SliderDrawing, width: Int?, charset: Charset,
+    environment: EnvironmentValues
+  ) {
     let scale = drawing.scale
     let text = drawing.text
     let dash = charset == .ascii ? "-" : "–"
@@ -83,19 +85,27 @@ struct SliderPlan: Equatable {
     let valueColumn = max(Self.valueColumn, longest)
     let labelWidth = drawing.label.map { cellWidth(of: $0) }
     let lead = labelWidth.map { max(Self.labelColumn, $0) + 2 } ?? 0
-    let buttons = looks.sliderArrows == .shown ? Self.buttons : 0
-    let width = max(width ?? lead + buttons + Self.inlineTrack + 2 + valueColumn, 0)
+    func noteSize(_ note: ControlNote, width: Int?) -> TerminalSize {
+      var state: Void = ()
+      return TesseraCore.Text(note.text).sizeThatFits(
+        ProposedSize(width: width, height: nil), state: &state, environment: environment)
+    }
+    let natural = lead + Self.inlineTrack + 2 + valueColumn
+    let noteWidth =
+      width == nil ? drawing.note.map { noteSize($0, width: nil).columns } : nil
+    let width = max(width ?? max(natural, noteWidth ?? 0), 0)
     self.width = width
+    let noteRows = drawing.note.map { noteSize($0, width: width).rows } ?? 0
 
     let mark = charset.cutMark
     let shown = CellText.cut(value, to: width, mark: mark)
     let shownWidth = cellWidth(of: shown)
     let cutLabel = drawing.label.map { CellText.cut($0, to: width, mark: mark) }
     label = cutLabel.map { Piece(text: $0, column: 0, row: 0) }
-    let inline = width - lead - 2 - valueColumn - buttons
+    let inline = width - lead - 2 - valueColumn
     if !drawing.isAccent, inline >= Self.inlineTrack {
       self.value = Piece(text: shown, column: width - shownWidth, row: 0)
-      track = Track(row: 0, column: lead + buttons / 2, width: inline)
+      track = Track(row: 0, column: lead, width: inline)
       rows = 1
     } else {
       // The label and the value share the first row while they fit it.
@@ -103,47 +113,38 @@ struct SliderPlan: Equatable {
       let valueRow = shares ? 0 : 1
       self.value = Piece(text: shown, column: width - shownWidth, row: valueRow)
       rows = valueRow + 1
+      // The reason stands under the label, above the track.
+      if noteRows > 0, cutLabel != nil {
+        note = rows..<(rows + noteRows)
+        rows += noteRows
+      }
       if width >= Self.narrowest {
-        track = Track(row: rows, column: buttons / 2, width: width - buttons)
+        track = Track(row: rows, column: 0, width: width)
         rows += 1
       }
     }
-    guard var track else {
-      return
-    }
-    if looks.sliderArrows == .shown {
-      // A stacked track narrower than its buttons drops them.
-      if track.width > 0 {
-        lowerButton = track.column - Self.button - 1
-        raiseButton = track.columns.upperBound + 1
-      } else {
-        track.column = 0
-        track.width = width
-        self.track = track
-      }
-    }
-    if looks.sliderTrack == .line {
+    if let track {
       ticks = scale.tickCells(
         drawing.ticks, marksSteps: drawing.isAccent, width: track.width)
-    }
-    if looks.sliderTicks == .under, !ticks.isEmpty {
-      tickRow = rows
-      rows += 1
-    }
-    if drawing.isAccent {
-      func end(_ bound: Double) -> String {
-        var text = text
-        text.decimals = scale.endDecimals(of: bound)
-        return text(bound)
+      if drawing.isAccent {
+        func end(_ bound: Double) -> String {
+          var text = text
+          text.decimals = scale.endDecimals(of: bound)
+          return text(bound)
+        }
+        let low = CellText.cut(end(scale.lowerBound), to: width, mark: mark)
+        let high = end(scale.upperBound)
+        ends = [Piece(text: low, column: 0, row: rows)]
+        let column = width - cellWidth(of: high)
+        if column > cellWidth(of: low) {
+          ends.append(Piece(text: high, column: column, row: rows))
+        }
+        rows += 1
       }
-      let low = CellText.cut(end(scale.lowerBound), to: width, mark: mark)
-      let high = end(scale.upperBound)
-      ends = [Piece(text: low, column: 0, row: rows)]
-      let column = width - cellWidth(of: high)
-      if column > cellWidth(of: low) {
-        ends.append(Piece(text: high, column: column, row: rows))
-      }
-      rows += 1
+    }
+    if noteRows > 0, note == nil {
+      note = rows..<(rows + noteRows)
+      rows += noteRows
     }
   }
 }
@@ -163,7 +164,7 @@ struct SliderCells: Equatable, LeafView {
 
   private func plan(width: Int?, in environment: EnvironmentValues) -> SliderPlan {
     SliderPlan(
-      drawing, width: width, charset: environment.charset, looks: environment.kindLooks)
+      drawing, width: width, charset: environment.charset, environment: environment)
   }
 
   func render(
@@ -194,19 +195,19 @@ struct SliderCells: Equatable, LeafView {
     for end in plan.ends {
       write(end)
     }
+    if let note = drawing.note, let rows = plan.note {
+      let rect = Rect(
+        origin: TerminalPosition(column: 0, row: rows.lowerBound),
+        size: TerminalSize(columns: plan.width, rows: rows.count))
+      let spans = note.spans(in: environment.styleRoles)
+      region.with(rect) { region in
+        var state: Void = ()
+        TesseraCore.Text(spans).render(
+          in: &region, state: &state, environment: environment)
+      }
+    }
     guard let track = plan.track else {
       return
-    }
-    let charset = environment.charset
-    let isAscii = charset == .ascii
-    if let lower = plan.lowerButton, let raise = plan.raiseButton {
-      write(isAscii ? " < " : " ◂ ", column: lower, row: track.row, styles.value)
-      write(isAscii ? " > " : " ▸ ", column: raise, row: track.row, styles.value)
-    }
-    if let row = plan.tickRow {
-      for cell in plan.ticks {
-        write(isAscii ? "'" : "╵", column: track.column + cell, row: row, styles.rest)
-      }
     }
     for run in runs(of: track, plan: plan, styles: styles, in: environment) {
       write(run.text, column: run.column, row: track.row, run.style)
@@ -219,16 +220,11 @@ struct SliderCells: Equatable, LeafView {
     in environment: EnvironmentValues
   ) -> [(text: String, column: Int, style: Style)] {
     let charset = environment.charset
-    let looks = environment.kindLooks
-    let isBar = looks.sliderTrack == .bar
-    let filled = (isBar ? BarGlyph.fill : .fillSmall).glyph(in: charset).text
-    let empty = (isBar ? BarGlyph.track : .trackSmall).glyph(in: charset).text
+    let filled = BarGlyph.fillSmall.glyph(in: charset).text
+    let empty = BarGlyph.trackSmall.glyph(in: charset).text
     let low = drawing.scale.cell(of: drawing.value[.low], width: track.width)
     let high = drawing.scale.cell(of: drawing.value[.high], width: track.width)
     let isRange = if case .range = drawing.value { true } else { false }
-    let ticks = plan.tickRow == nil ? plan.ticks : []
-    // A bar says how far by itself, so it shows a thumb only to the keys or the pointer.
-    let showsThumbs = !isBar || drawing.isFocused || drawing.isHeld
     // Two thumbs on one cell draw as one: the held one, else the one the keys move.
     let shared = low == high ? drawing.heldThumb ?? drawing.active : nil
 
@@ -237,11 +233,11 @@ struct SliderCells: Equatable, LeafView {
       let isFill = isRange ? cell > low && cell < high : cell < low
       let glyph: String
       let style: Style
-      if showsThumbs, cell == low || (isRange && cell == high) {
+      if cell == low || (isRange && cell == high) {
         let thumb: SliderThumb = shared ?? (cell == low ? .low : .high)
         (glyph, style) = self.thumb(
           thumb, isShared: shared != nil, styles: styles, in: charset)
-      } else if ticks.contains(cell) {
+      } else if plan.ticks.contains(cell) {
         glyph = charset == .ascii ? "+" : isFill ? "╋" : "┼"
         style = isFill ? styles.fill : styles.rest
       } else {
@@ -264,13 +260,20 @@ struct SliderCells: Equatable, LeafView {
     if drawing.isHeld, isShared || thumb == drawing.heldThumb {
       return (charset == .ascii ? "@" : "◉", styles.activeThumb)
     }
-    guard drawing.isFocused else {
-      return (solid, styles.thumb)
+    var glyph = solid
+    var style = styles.thumb
+    if drawing.isFocused {
+      if thumb == drawing.active || drawing.value.isSingle {
+        style = styles.activeThumb
+      } else {
+        glyph = GlyphMark.dotHollow.glyph(in: charset).text
+      }
     }
-    if thumb == drawing.active || drawing.value.isSingle {
-      return (solid, styles.activeThumb)
+    // One thumb stands for both on the cell they share.
+    if let hovered = drawing.hoveredThumb, isShared || thumb == hovered {
+      style.foreground = styles.hover.foreground
     }
-    return (GlyphMark.dotHollow.glyph(in: charset).text, styles.thumb)
+    return (glyph, style)
   }
 }
 
@@ -283,11 +286,15 @@ struct SliderStyles {
   var thumb: Style
   /// The thumb the keys move, or the pointer holds.
   var activeThumb: Style
+  /// The style whose foreground the thumb under the pointer takes, which without colour is
+  /// the terminal's own.
+  var hover: Style
 
   init(_ drawing: SliderDrawing, roles: StyleRoles) {
     guard !drawing.isDisabled else {
       let dim = roles[.disabled]
       (label, value, fill, rest, thumb, activeThumb) = (dim, dim, dim, dim, dim, dim)
+      hover = dim
       return
     }
     // Without colour the two looks differ by their rows alone.
@@ -299,6 +306,7 @@ struct SliderStyles {
     thumb = roles[isAccent ? .accent : .primary]
     activeThumb = roles[.focus]
     activeThumb.attributes.insert(.bold)
+    hover = roles[.accent]
     if drawing.isFocused {
       label = activeThumb
       label.underlineStyle = .single

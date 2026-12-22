@@ -119,12 +119,6 @@ extension KindLook {
   public var calendarEnds = CalendarEndsLook.drawn
   /// How tall a week of a calendar's month is.
   public var calendarWeek = CalendarWeekLook.drawn
-  /// The track of a slider.
-  public var sliderTrack = SliderTrackLook.drawn
-  /// Whether a slider draws step buttons.
-  public var sliderArrows = SliderArrowsLook.drawn
-  /// Where a slider draws its ticks.
-  public var sliderTicks = SliderTicksLook.drawn
   /// Looks that draw the first look of every question.
   public init() {}
 }

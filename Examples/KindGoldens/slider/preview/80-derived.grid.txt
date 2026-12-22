@@ -8,6 +8,7 @@ Temperature                                                                  0.6
 0                                                                              1
 
 Volume        ━━━━━━━━━━━━━━━━━━━━━━●──────────────────────────────────       40
+Muted by your admin
 ── style ──
 ..............AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBBBBBBBBBBBB......AAA
 
@@ -18,8 +19,10 @@ CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 A..............................................................................A
 
 BBBBBB........BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.......BB
+DDDDD.DD.DDDD.DDDDD
 ── legend ──
 .  default
 A  fg=#8b8b8b
 B  fg=#707070
 C  fg=indexed(14)
+D  fg=#707070 italic

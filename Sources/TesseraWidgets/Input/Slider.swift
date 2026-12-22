@@ -1,39 +1,16 @@
 import TesseraCore
 import TesseraTerminalInput
 
-// swiftlint:disable sorted_enum_cases
-// The first case of a look is the one the design page draws.
-
-/// The track of a ``Slider``.
-@_spi(Looks) public enum SliderTrackLook: KindLook {
-  /// A line with a thumb, as the design page draws.
-  case line
-  /// A bar of blocks, whose thumbs show while the slider is focused or held.
-  case bar
-}
-// swiftlint:enable sorted_enum_cases
-
-/// Whether a ``Slider`` draws a button to step the value at each end of its track.
-@_spi(Looks) public enum SliderArrowsLook: KindLook {
-  /// No buttons, as the design page draws.
-  case hidden
-  /// A button of three cells at each end.
-  case shown
-}
-
-/// Where a ``Slider`` draws its ticks.
-@_spi(Looks) public enum SliderTicksLook: KindLook {
-  /// On the track, as the design page draws.
-  case onTrack
-  /// On a row of their own under the track.
-  case under
-}
-
 /// A value, or a range of two, dragged along a track (`slider`).
 ///
-/// The slider draws the program's value, moved to the nearest step within the bounds, and
-/// asks for another through ``onChange(_:)``; it changes when the program sets it. While a
-/// thumb is held the slider draws the held value, and asks for it on the release.
+/// The slider is a line with a thumb, its ticks on the line. It draws the program's value,
+/// moved to the nearest step within the bounds, and asks for another through
+/// ``onChange(_:)``; it changes when the program sets it. While a thumb is held the slider
+/// draws the held value, and asks for it on the release. While the slider is disabled with a
+/// reason, the reason draws in italic under its label, and under the track without one.
+///
+/// While the pointer is over the track of a slider with an ``onChange(_:)``, the thumb a
+/// press there would move draws in the accent colour.
 ///
 /// The arrows move a thumb one step, Home and End take it to the ends, and Space takes the
 /// other thumb of a range. A press on the track brings the nearest thumb there, which then
@@ -83,12 +60,21 @@ import TesseraTerminalInput
 
   package var takesFocus: Bool { true }
 
-  package var pointerEvents: PointerInterest { .presses }
+  /// Presses, and the pointer over a slider that has an ``onChange(_:)``: one without is
+  /// read-only, and looks the same under it.
+  package var pointerEvents: PointerInterest {
+    changeAction == nil ? .presses : [.hover, .presses]
+  }
 
   public var body: some View {
     EnvironmentReader { environment in
       let drawn = disabled(in: environment)
-      SliderCells(drawing: drawn.drawing(isFocused: environment.isFocused))
+      // A part left by a view around the slider is not one of its thumbs.
+      let part = drawn.pointerInterest.contains(.hover) ? environment.hoveredPart : nil
+      SliderCells(
+        drawing: drawn.drawing(
+          isFocused: environment.isFocused,
+          hovered: part.map { $0 == 0 ? .low : .high }))
     }
   }
 
@@ -130,7 +116,7 @@ import TesseraTerminalInput
     setting(\.format, format)
   }
 
-  /// This slider with `ticks` under its track.
+  /// This slider with `ticks` on its track.
   public func ticks(_ ticks: SliderTicks) -> Self {
     setting(\.ticks, ticks)
   }
@@ -145,7 +131,7 @@ import TesseraTerminalInput
     setting(\.disabled, disabled ? .yes : nil)
   }
 
-  /// This slider dimmed and inert, with `reason` as its tooltip.
+  /// This slider dimmed and inert, with `reason` in italic under its label.
   public func disabled(reason: String) -> Self {
     setting(\.disabled, .reason(reason))
   }
@@ -240,9 +226,7 @@ extension Slider {
     default:
       return nil
     }
-    let plan = SliderPlan(
-      drawing(isFocused: false), width: pointer.size.columns, charset: pointer.charset,
-      looks: pointer.environment.kindLooks)
+    let plan = plan(under: pointer)
     // The label, the value and the ends take the press, which moves focus and nothing else.
     // A thumb let go where no track is left goes back.
     guard let track = plan.track else {
@@ -259,18 +243,34 @@ extension Slider {
       }
       return SliderEvent.release(cell: cell, width: track.width).described
     }
-    guard pointer.position.row == track.row else {
+    guard pointer.position.row == track.row, track.columns.contains(column) else {
       return SliderEvent.consume.described
     }
-    if track.columns.contains(column) {
-      return SliderEvent.press(cell: cell, width: track.width).described
+    return SliderEvent.press(cell: cell, width: track.width).described
+  }
+
+  /// The thumb a press where the pointer rests would move, `0` for the low one and `1` for
+  /// the high one, and none off the track. From two thumbs on one cell, which a press on
+  /// that cell leaves for the drag to tell apart, it is the one the keys move.
+  package func hoverPart(at pointer: PointerEvent) -> Int? {
+    let column = pointer.position.column
+    guard let track = plan(under: pointer).track, pointer.position.row == track.row,
+      track.columns.contains(column)
+    else {
+      return nil
     }
-    for (button, steps) in [(plan.lowerButton, -1), (plan.raiseButton, 1)] {
-      if let button, (button..<(button + SliderPlan.button)).contains(column) {
-        return step(by: steps).described
-      }
-    }
-    return SliderEvent.consume.described
+    let scale = scale
+    let thumb = scale.thumb(
+      atCell: column - track.column, width: track.width, of: scale.normalized(value),
+      active: viewState.active)
+    return (thumb ?? viewState.active) == .low ? 0 : 1
+  }
+
+  /// Where the parts stand in the view `pointer` is on.
+  private func plan(under pointer: PointerEvent) -> SliderPlan {
+    SliderPlan(
+      drawing(isFocused: false), width: pointer.size.columns, charset: pointer.charset,
+      environment: pointer.environment)
   }
 
   package func receive(_ event: DescribedEvent, state: inout SliderState)
@@ -327,14 +327,6 @@ extension Slider {
     }
   }
 
-  /// The event asking for the active thumb `steps` increments on.
-  private func step(by steps: Int) -> SliderEvent {
-    let current = scale.normalized(value)
-    let index = scale.index(of: current[viewState.active])
-    return .change(
-      current.moving(viewState.active, to: scale.value(at: index + steps)))
-  }
-
   /// Asks the program for `asked`, unless it holds that value and nothing asked before is
   /// about to change it.
   private func send(_ asked: SliderValue, state: inout SliderState) {
@@ -354,8 +346,9 @@ extension Slider {
     SliderScale(bounds: bounds, step: step)
   }
 
-  /// What the slider draws: the held value while a thumb is held, else the program's.
-  private func drawing(isFocused: Bool) -> SliderDrawing {
+  /// What the slider draws: the held value while a thumb is held, else the program's, and
+  /// the pointer's thumb `hovered` only without a held one.
+  private func drawing(isFocused: Bool, hovered: SliderThumb? = nil) -> SliderDrawing {
     let scale = scale
     // Nothing releases a thumb held as the slider is disabled.
     let held = disabled == nil ? viewState.held : nil
@@ -370,7 +363,9 @@ extension Slider {
       isFocused: isFocused,
       active: viewState.active,
       heldThumb: held?.thumb,
-      isHeld: held != nil)
+      isHeld: held != nil,
+      hoveredThumb: held == nil ? hovered : nil,
+      note: ControlNote(hint: nil, disabled: disabled))
   }
 }
 

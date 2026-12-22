@@ -8,6 +8,7 @@ Temperature                                                                     
 0                                                                                                                      1
 
 Volume        ======================================*----------------------------------------------------------       40
+Muted by your admin
 ── style ──
 ..............AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..................................AAA
 
@@ -18,6 +19,8 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A......................................................................................................................A
 
 AAAAAA........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.......AA
+BBBBB.BB.BBBB.BBBBB
 ── legend ──
 .  default
 A  dim
+B  dim italic

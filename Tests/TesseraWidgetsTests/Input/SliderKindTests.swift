@@ -1,11 +1,11 @@
 import TesseraCore
-import TesseraHarness
 import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
+@testable import TesseraHarness
 @_spi(Kinds) @testable import TesseraWidgets
 
 /// A terminal that tells every role apart, as a styled wireframe needs.
@@ -114,6 +114,25 @@ private func key(_ code: KeyCode) -> InputEvent {
 private func mouse(_ kind: MouseEventKind, _ column: Int, _ row: Int = 0) -> InputEvent {
   .mouse(
     MouseEvent(kind: kind, position: TerminalPosition(column: column, row: row)))
+}
+
+/// A slider disabled with a reason, with a label or without one.
+@MainActor
+private final class Muted: @MainActor Application {
+  let label: String?
+  var body: some View {
+    Slider(label, value: 40).disabled(reason: "Muted by your admin")
+  }
+  init(label: String?) { self.label = label }
+  func apply(_ event: InputEvent) {}
+}
+
+/// The columns of `row` drawn in the accent colour.
+@MainActor
+private func accented(_ host: any ScenarioHost, row: Int = 0) -> [Int] {
+  host.screen.styleRuns
+    .filter { $0.row == row && $0.style.split(separator: " ").contains("fg=accent") }
+    .flatMap { $0.column..<($0.column + $0.columns) }
 }
 
 /// The one row of the program's slider, with `thumbs` on their cells of a 17-cell track.
@@ -530,6 +549,106 @@ struct SliderKindTests {
     }
 
     #expect(styles[0] == styles[1])
+  }
+
+  @Test
+  func `the thumb is in the accent colour while the pointer is over the track`()
+    async throws
+  {
+    try await run(Program()) { host in
+      for column in [14, 14 + 9, 14 + 16] {
+        try await host.send(mouse(.move, column), queued: [])
+        #expect(accented(host) == [18])
+      }
+      for (column, row) in [(2, 0), (13, 0), (31, 0), (38, 0), (23, 1)] {
+        try await host.send(mouse(.move, 23), queued: [])
+        try await host.send(mouse(.move, column, row), queued: [])
+        #expect(accented(host).isEmpty, "the pointer at \(column), \(row)")
+      }
+    }
+  }
+
+  @Test
+  func `of a range, the thumb a press there would move lights`() async throws {
+    try await run(Program(.range(4...12))) { host in
+      try await host.send(mouse(.move, 14 + 2), queued: [])
+      #expect(accented(host) == [18])
+      try await host.send(mouse(.move, 14 + 14), queued: [])
+      #expect(accented(host) == [26])
+      // As near one as the other, it is the one the keys move.
+      try await host.send(mouse(.move, 14 + 8), queued: [])
+      #expect(accented(host) == [18])
+      try await host.send(key(.character(" ")), queued: [])
+      #expect(accented(host) == [26])
+    }
+    try await run(Program(.range(5...5))) { host in
+      try await host.send(mouse(.move, 14 + 9), queued: [])
+      #expect(accented(host) == [19])
+    }
+  }
+
+  @Test
+  func `a held thumb keeps its held look, and lights again once let go`() async throws {
+    try await run(Program(.range(4...12))) { host in
+      try await host.send(mouse(.move, 14 + 4), queued: [])
+      try await host.send(mouse(.press(.left), 14 + 4), queued: [])
+      #expect(accented(host).isEmpty)
+      // Over the cells where a press would take the other thumb.
+      try await host.send(mouse(.drag(.left), 14 + 11), queued: [])
+      #expect(accented(host).isEmpty)
+      try await host.send(mouse(.release(.left), 14 + 11), queued: [])
+      #expect(accented(host) == [25])
+    }
+  }
+
+  @Test
+  func `a disabled slider and one that asks for nothing do not light`() async throws {
+    try await run(Pair(isFirstDisabled: true)) { host in
+      try await host.send(mouse(.move, 23), queued: [])
+      #expect(accented(host).isEmpty)
+      try await host.send(mouse(.move, 23, 1), queued: [])
+      #expect(accented(host, row: 1) == [18])
+    }
+    try await run(Composite("opacity")) { host in
+      try await host.send(mouse(.move, 23), queued: [])
+      #expect(accented(host).isEmpty)
+    }
+  }
+
+  @Test
+  func `without colour the pointer changes nothing`() async throws {
+    let plain = TerminalProfile(colors: .none, theme: .probe)
+    try await run(Program(), terminal: plain) { host in
+      let resting = host.screen.rows
+      try await host.send(mouse(.move, 23), queued: [])
+      #expect(host.screen.rows == resting)
+    }
+  }
+
+  @Test(arguments: [
+    (
+      "Volume", 40, ["Volume        ━━━━━━●──────────       40", "Muted by your admin"],
+      [1]
+    ),
+    (
+      "Volume", 20,
+      ["Volume            40", "Muted by your admin", "━━━━━━━━●───────────"], [1]
+    ),
+    ("Volume", 12, ["Volume    40", "Muted by", "your admin", "━━━━●───────"], [1, 2]),
+    (nil, 40, ["━━━━━━━━━━━━●──────────────────       40", "Muted by your admin"], [1]),
+    (
+      nil, 20, ["                  40", "━━━━━━━━●───────────", "Muted by your admin"],
+      [2]
+    ),
+  ])
+  func `a reason stands in italic under the label, or under the track without one`(
+    label: String?, columns: Int, rows: [String], reason: [Int]
+  ) async throws {
+    try await run(Muted(label: label), columns: columns, rows: 5) { host in
+      #expect(host.screenRows.filter { !$0.isEmpty } == rows)
+      let italic = host.screen.styleRuns.filter { $0.style.contains("italic") }
+      #expect(Set(italic.map(\.row)) == Set(reason))
+    }
   }
 
   @Test(arguments: [(80, 1), (40, 1), (39, 1), (38, 2), (10, 2), (9, 1)])

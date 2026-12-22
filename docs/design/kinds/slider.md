@@ -35,14 +35,14 @@ A slider draws the program's `value` and asks for another with `change`. The val
 
 - **`default`:** one row. The label in a column at least 12 wide, two blanks, the track, two blanks, and the value right-aligned in a column as wide as its longest value and at least seven. Sliders in a column therefore line up their tracks.
 - **`accent`:** three rows, for the one value a view is about. The label and the value, the track at the full width, then the lowest and highest value at its ends.
-- **Track.** `━` up to the thumb, `─` past it. The fill differs from the rest by weight, so it reads without colour. A cell is the smallest move the pointer can make: the thumb stands on the cell nearest its value, and the value beside it is exact.
+- **Track.** `━` up to the thumb, `─` past it. The fill differs from the rest by weight, so it reads without colour. A cell is the smallest move the pointer can make: the thumb stands on the cell nearest its value, and the value beside it is exact. The track has no arrow buttons: a press or a drag on it sets the value, and the keys step it.
 - **Thumb.** `●`. On a focused range the thumb the keys move is `●` and the other `○`. A held thumb is `◉`.
 - **Range.** Two thumbs, the fill between them, and both values joined by `–`. A thumb stops at the other and never crosses it. When both values fall on one cell, one thumb draws there: the active one while focused.
 - **Ticks** stand on the track, `╋` on the fill and `┼` past it, so they cost no row. `ticks` puts one at every step, at that many equal parts, or at the values listed. When any two would stand closer than two cells, none draw. Without `ticks`, `accent` draws one at every step up to 40 and `default` none.
 - **Value.** `format` and `unit` say how it reads: `72%`, `13 px`, `90%` for a fraction, `1.2 s` for milliseconds. A number shows the decimals of `step`, trailing zeros dropped, and two significant digits of a `step` with no short writing, as 1/3. `min` adds its own where it has up to two more, so `min` 0.5 with `step` 1 reads `0.5` and `1.5`, and `-π` reads `-3.14`. The lowest and highest value of an `accent` slider keep their own decimals within the same limit. (owner to weigh)
 - **Too narrow for one row.** When the label and the value leave the track fewer than 16 cells, the track takes the row under them at the full width. The label and the value share a row only with a blank between them.
-- **Disabled.** Every cell is in `disabled`; the reason is a tooltip.
-- **Hover.** A slider has no hover look. (owner to weigh)
+- **Disabled.** Every cell is in `disabled`. A reason draws in italic on a row under the label, above a track that has its own row, and wraps where it must. Without a label it stands under the track, and under the end values of an `accent` slider. A place one row tall cuts it off with every row past the first. A slider has no hint.
+- **Hover.** While the pointer is over the track, the thumb a press there would move draws in `accent`: the only thumb of one value, and on a range the one the Mouse table names, or the active one where a press would leave the two to a drag. A disabled slider and one with no `onChange` do not answer, and a held thumb keeps its held look. An `accent` slider's thumb rests in `accent`, so there the pointer shows on a focused thumb alone. Without colour nothing changes.
 - **Invalid.** A slider holds no value outside `min` and `max` and none between steps, so it has no invalid look. A message about it belongs to the [field](field.md) that holds it.
 
 ## State model
@@ -60,7 +60,7 @@ A slider draws the program's `value` and asks for another with `change`. The val
 
 Units, formats, every setting of `ticks`, two disabled sliders and a range, one row apart.
 
-```wireframe 80x17 id=default-80
+```wireframe 80x18 id=default-80
 Opacity       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●────────────────      72%
 
 Font size     ━━━━━━━━━━━━━━━●─────────────────────────────────────────    13 px
@@ -72,6 +72,7 @@ Steps         ╋━━━━━━━━━━━━━╋━━━━━━━
 Ticks         ╋━━━━━╋━━━━╋━━━━━●────┼─────┼─────┼────┼─────┼────┼─────┼        3
 
 Volume        ━━━━━━━━━━━━━━━━━━━━━━●──────────────────────────────────       40
+Muted by your admin
 
 Locked        ━━━━━━━━━━━●─────────────────────────────────────────────       20
 
@@ -81,14 +82,15 @@ Latency       ─────●━━━━━━━━━━━━━━━━
 ```
 
 ```text
-Callouts (80x17, 0-based):
+Callouts (80x18, 0-based):
 1. r0 c0-c6  Label -- `primary`, in a column at least 12 wide
 2. r0 c14-c70  Track -- the fill `━` in `secondary`, the thumb `●` in `primary`, the rest `─` in `border`; all of it is the hit target
 3. r0 c73-c79  Value -- `secondary`, right-aligned in a column at least seven wide, so tracks line up
 4. r4 c14-c70  Ticks -- four parts: `╋` on the fill, `┼` past it; the thumb covers one it stands on
 5. r8 c14-c70  Ticks -- one at every step, 0 to 10
-6. r10-r12 c0-c79  Disabled -- all in `disabled`
-7. r16 c14-c62  Range -- two thumbs, the fill between them; its value column is wider, so its track is shorter
+6. r10-r13 c0-c79  Disabled -- all in `disabled`
+7. r11 c0-c18  Reason -- `disabled` in italic, under the label
+8. r17 c14-c62  Range -- two thumbs, the fill between them; its value column is wider, so its track is shorter
 ```
 
 ```text
@@ -104,6 +106,7 @@ Steps         ╋━━━━━━━━━━━━━╋━━━━━━━
 Ticks         ╋━━━━━╋━━━━╋━━━━━●────┼─────┼─────┼────┼─────┼────┼─────┼        3
 
 Volume        ━━━━━━━━━━━━━━━━━━━━━━●──────────────────────────────────       40
+Muted by your admin
 
 Locked        ━━━━━━━━━━━●─────────────────────────────────────────────       20
 
@@ -122,6 +125,7 @@ ppppp.........ddddddddddddddddddddddddddddpLLLLLLLLLLLLLLLLLLLLLLLLLLLL......ddd
 ppppp.........dddddddddddddddddpLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL........d
 
 xxxxxx........xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.......xx
+iiiii.ii.iiii.iiiii
 
 xxxxxx........xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.......xx
 
@@ -131,12 +135,13 @@ ppppppp.......LLLLLpdddddddddddddddddddddddpLLLLLLLLLLLLLLLLLLL...ddd.dd.d.ddd.d
 ── legend ──
 .  default
 d  fg=secondary -- a value, an end value, the fill
+i  fg=disabled italic -- the reason a slider is disabled
 L  fg=border -- the empty track and its ticks
 p  fg=primary -- a label, a thumb
 x  fg=disabled -- disabled
 ```
 
-```wireframe 40x18 id=default-40
+```wireframe 40x19 id=default-40
 Opacity       ━━━━━━━━━━━━●────      72%
 
 Font size     ━━━━●────────────    13 px
@@ -148,6 +153,7 @@ Steps         ╋━━━╋━━━●───┼───┼      0.5
 Ticks         ━━━━━●───────────        3
 
 Volume        ━━━━━━●──────────       40
+Muted by your admin
 
 Locked        ━━━●─────────────       20
 
@@ -158,14 +164,15 @@ Latency                   200 ms – 1.2 s
 ```
 
 ```text
-Callouts (40x18, 0-based):
+Callouts (40x19, 0-based):
 1. r0 c0-c6  Label -- `primary`, in a column at least 12 wide
 2. r0 c14-c30  Track -- the fill `━` in `secondary`, the thumb `●` in `primary`, the rest `─` in `border`; all of it is the hit target
 3. r0 c33-c39  Value -- `secondary`, right-aligned in a column at least seven wide, so tracks line up
 4. r4 c14-c30  Ticks -- four parts: `╋` on the fill, `┼` past it; the thumb covers one it stands on
 5. r8 c14-c30  Ticks -- at every step they would stand closer than two cells, so none draw
-6. r10-r12 c0-c39  Disabled -- all in `disabled`
-7. r16-r17 c0-c39  Range -- its value leaves the track fewer than 16 cells, so the track takes the row under them at the full width
+6. r10-r13 c0-c39  Disabled -- all in `disabled`
+7. r11 c0-c18  Reason -- `disabled` in italic, under the label
+8. r17-r18 c0-c39  Range -- its value leaves the track fewer than 16 cells, so the track takes the row under them at the full width
 ```
 
 ```text
@@ -181,6 +188,7 @@ Steps         ╋━━━╋━━━●───┼───┼      0.5
 Ticks         ━━━━━●───────────        3
 
 Volume        ━━━━━━●──────────       40
+Muted by your admin
 
 Locked        ━━━●─────────────       20
 
@@ -200,6 +208,7 @@ ppppp.........ddddddddpLLLLLLLL......ddd
 ppppp.........dddddpLLLLLLLLLLL........d
 
 xxxxxx........xxxxxxxxxxxxxxxxx.......xx
+iiiii.ii.iiii.iiiii
 
 xxxxxx........xxxxxxxxxxxxxxxxx.......xx
 
@@ -210,6 +219,7 @@ LLLLpddddddddddddddddddpLLLLLLLLLLLLLLLL
 ── legend ──
 .  default
 d  fg=secondary -- a value, an end value, the fill
+i  fg=disabled italic -- the reason a slider is disabled
 L  fg=border -- the empty track and its ticks
 p  fg=primary -- a label, a thumb
 x  fg=disabled -- disabled
@@ -217,7 +227,7 @@ x  fg=disabled -- disabled
 
 ### accent
 
-```wireframe 80x15 id=accent-80
+```wireframe 80x16 id=accent-80
 Temperature                                                                  0.6
 ╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━●───────┼───────┼───────┼───────┼
 0                                                                              1
@@ -231,18 +241,20 @@ Window                                                            200 ms – 1.2
 0                                                                            2 s
 
 Fixed                                                                        0.3
+Set by the model
 ━━━━━━━━━━━━━━━━━━━━━━━━●───────────────────────────────────────────────────────
 0                                                                              1
 ```
 
 ```text
-Callouts (80x15, 0-based):
+Callouts (80x16, 0-based):
 1. r0 c0-c10  Label -- `primary`
 2. r0 c77-c79  Value -- `secondary`
 3. r1 c0-c79  Track -- full width; fill and thumb in `accent`, a tick at every step
 4. r2 c0-c79  Ends -- the lowest and highest value, `secondary`
 5. r9 c8-c47  Range -- the fill runs from thumb to thumb
-6. r12-r14 c0-c79  Disabled -- all in `disabled`
+6. r12-r15 c0-c79  Disabled -- all in `disabled`
+7. r13 c0-c15  Reason -- `disabled` in italic, under the label
 ```
 
 ```text
@@ -260,6 +272,7 @@ Window                                                            200 ms – 1.2
 0                                                                            2 s
 
 Fixed                                                                        0.3
+Set by the model
 ━━━━━━━━━━━━━━━━━━━━━━━━●───────────────────────────────────────────────────────
 0                                                                              1
 ── style ──
@@ -276,18 +289,20 @@ LLLLLLLLaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 d............................................................................d.d
 
 xxxxx........................................................................xxx
+iii.ii.iii.iiiii
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 x..............................................................................x
 ── legend ──
 .  default
 a  fg=accent -- the fill and the thumb in the `accent` look
 d  fg=secondary -- a value, an end value, the fill
+i  fg=disabled italic -- the reason a slider is disabled
 L  fg=border -- the empty track and its ticks
 p  fg=primary -- a label, a thumb
 x  fg=disabled -- disabled
 ```
 
-```wireframe 40x15 id=accent-40
+```wireframe 40x16 id=accent-40
 Temperature                          0.6
 ╋━━━╋━━━╋━━━╋━━━╋━━━╋━━●───┼───┼───┼───┼
 0                                      1
@@ -301,18 +316,20 @@ Window                    200 ms – 1.2 s
 0                                    2 s
 
 Fixed                                0.3
+Set by the model
 ━━━━━━━━━━━━●───────────────────────────
 0                                      1
 ```
 
 ```text
-Callouts (40x15, 0-based):
+Callouts (40x16, 0-based):
 1. r0 c0-c10  Label -- `primary`
 2. r0 c37-c39  Value -- `secondary`
 3. r1 c0-c39  Track -- full width; fill and thumb in `accent`, a tick at every step
 4. r2 c0-c39  Ends -- the lowest and highest value, `secondary`
 5. r9 c4-c23  Range -- the fill runs from thumb to thumb
-6. r12-r14 c0-c39  Disabled -- all in `disabled`
+6. r12-r15 c0-c39  Disabled -- all in `disabled`
+7. r13 c0-c15  Reason -- `disabled` in italic, under the label
 ```
 
 ```text
@@ -330,6 +347,7 @@ Window                    200 ms – 1.2 s
 0                                    2 s
 
 Fixed                                0.3
+Set by the model
 ━━━━━━━━━━━━●───────────────────────────
 0                                      1
 ── style ──
@@ -346,12 +364,14 @@ LLLLaaaaaaaaaaaaaaaaaaaaLLLLLLLLLLLLLLLL
 d....................................d.d
 
 xxxxx................................xxx
+iii.ii.iii.iiiii
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 x......................................x
 ── legend ──
 .  default
 a  fg=accent -- the fill and the thumb in the `accent` look
 d  fg=secondary -- a value, an end value, the fill
+i  fg=disabled italic -- the reason a slider is disabled
 L  fg=border -- the empty track and its ticks
 p  fg=primary -- a label, a thumb
 x  fg=disabled -- disabled
@@ -646,7 +666,7 @@ p  fg=primary -- a label, a thumb
 
 ### preview
 
-```wireframe 80x9 id=preview-80
+```wireframe 80x10 id=preview-80
 Opacity       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●────────────────      72%
 
 Latency       ─────●━━━━━━━━━━━━━━━━━━━━━━━●───────────────────   200 ms – 1.2 s
@@ -656,14 +676,16 @@ Temperature                                                                  0.6
 0                                                                              1
 
 Volume        ━━━━━━━━━━━━━━━━━━━━━━●──────────────────────────────────       40
+Muted by your admin
 ```
 
 ```text
-Callouts (80x9, 0-based):
+Callouts (80x10, 0-based):
 1. r0 c0-c79  Default -- one row
 2. r2 c0-c79  Range -- two thumbs
 3. r4-r6 c0-c79  Accent -- three rows
-4. r8 c0-c79  Disabled -- all in `disabled`
+4. r8-r9 c0-c79  Disabled -- all in `disabled`
+5. r9 c0-c18  Reason -- `disabled` in italic, under the label
 ```
 
 ```text
@@ -677,6 +699,7 @@ Temperature                                                                  0.6
 0                                                                              1
 
 Volume        ━━━━━━━━━━━━━━━━━━━━━━●──────────────────────────────────       40
+Muted by your admin
 ── style ──
 ppppppp.......ddddddddddddddddddddddddddddddddddddddddpLLLLLLLLLLLLLLLL......ddd
 
@@ -687,16 +710,18 @@ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 d..............................................................................d
 
 xxxxxx........xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.......xx
+iiiii.ii.iiii.iiiii
 ── legend ──
 .  default
 a  fg=accent -- the fill and the thumb in the `accent` look
 d  fg=secondary -- a value, an end value, the fill
+i  fg=disabled italic -- the reason a slider is disabled
 L  fg=border -- the empty track and its ticks
 p  fg=primary -- a label, a thumb
 x  fg=disabled -- disabled
 ```
 
-```wireframe 40x10 id=preview-40
+```wireframe 40x11 id=preview-40
 Opacity       ━━━━━━━━━━━━●────      72%
 
 Latency                   200 ms – 1.2 s
@@ -707,14 +732,16 @@ Temperature                          0.6
 0                                      1
 
 Volume        ━━━━━━●──────────       40
+Muted by your admin
 ```
 
 ```text
-Callouts (40x10, 0-based):
+Callouts (40x11, 0-based):
 1. r0 c0-c39  Default -- one row
 2. r2-r3 c0-c39  Range -- two thumbs
 3. r5-r7 c0-c39  Accent -- three rows
-4. r9 c0-c39  Disabled -- all in `disabled`
+4. r9-r10 c0-c39  Disabled -- all in `disabled`
+5. r10 c0-c18  Reason -- `disabled` in italic, under the label
 ```
 
 ```text
@@ -729,6 +756,7 @@ Temperature                          0.6
 0                                      1
 
 Volume        ━━━━━━●──────────       40
+Muted by your admin
 ── style ──
 ppppppp.......ddddddddddddpLLLL......ddd
 
@@ -740,10 +768,12 @@ aaaaaaaaaaaaaaaaaaaaaaaaLLLLLLLLLLLLLLLL
 d......................................d
 
 xxxxxx........xxxxxxxxxxxxxxxxx.......xx
+iiiii.ii.iiii.iiiii
 ── legend ──
 .  default
 a  fg=accent -- the fill and the thumb in the `accent` look
 d  fg=secondary -- a value, an end value, the fill
+i  fg=disabled italic -- the reason a slider is disabled
 L  fg=border -- the empty track and its ticks
 p  fg=primary -- a label, a thumb
 x  fg=disabled -- disabled
@@ -942,6 +972,7 @@ A focused slider sees a key before the program does. A key counts from the progr
 
 | Event   | Region                             | Precondition                           | Effect                                                                                           | Consumed |
 | ------- | ---------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------ | -------- |
+| move    | Track                              | enabled, with an `onChange`            | the thumb a press there would move draws in `accent`; no event                                   | no       |
 | press   | Track                              | enabled                                | moves focus; the nearest thumb goes to the pointer and is held                                   | yes      |
 | drag    | anywhere                           | a thumb held                           | the thumb follows the pointer's column, whatever row it is on, to the nearest step               | yes      |
 | release | anywhere                           | a thumb held, no track left to land on | puts the thumb back; no event                                                                    | yes      |
@@ -971,48 +1002,29 @@ Nothing is sent while a thumb is held. The program sets `value` in answer; when 
 | 38 x nil, `Opacity`            | 38x2   | 15 cells would be left, so the track takes its own row                                               |
 | 40 x nil, a range of durations | 40x2   | its value column is 15 wide                                                                          |
 | 80 x nil, `accent`             | 80x3   | always three rows                                                                                    |
+| 40 x nil, `Volume`, a reason   | 40x2   | the reason takes a row of its own, and more where it wraps                                           |
+| nil x nil, a long reason       | 2 rows | it widens to hold the reason on one row                                                              |
 | nil x nil, `Opacity`           | 39x1   | the narrowest one-row drawing, a track of 16                                                         |
 | 10 x nil, `Opacity`            | 10x3   | the floor; `Opacity` and `72%` leave no blank between them, so they take a row each (owner to weigh) |
 
 ## Colour
 
-| Part        | `default`   | `accent`    | Focused                      | Disabled   | `NO_COLOR`                      |
-| ----------- | ----------- | ----------- | ---------------------------- | ---------- | ------------------------------- |
-| Label       | `primary`   | `primary`   | `focus`, bold and underlined | `disabled` | plain; bold and underlined; dim |
-| Fill        | `secondary` | `accent`    | unchanged                    | `disabled` | `━` against `─`                 |
-| Empty track | `border`    | `border`    | unchanged                    | `disabled` | plain                           |
-| Thumb       | `primary`   | `accent`    | `focus`, bold                | `disabled` | plain; bold; dim                |
-| Other thumb | `primary`   | `accent`    | unchanged, `○`               | `disabled` | `○` against `●`                 |
-| Value, ends | `secondary` | `secondary` | unchanged                    | `disabled` | dim                             |
+| Part        | `default`   | `accent`    | Focused                      | Under the pointer | Disabled           | `NO_COLOR`                      |
+| ----------- | ----------- | ----------- | ---------------------------- | ----------------- | ------------------ | ------------------------------- |
+| Label       | `primary`   | `primary`   | `focus`, bold and underlined | unchanged         | `disabled`         | plain; bold and underlined; dim |
+| Fill        | `secondary` | `accent`    | unchanged                    | unchanged         | `disabled`         | `━` against `─`                 |
+| Empty track | `border`    | `border`    | unchanged                    | unchanged         | `disabled`         | plain                           |
+| Thumb       | `primary`   | `accent`    | `focus`, bold                | `accent`          | `disabled`         | plain; bold; dim                |
+| Other thumb | `primary`   | `accent`    | unchanged, `○`               | `accent`          | `disabled`         | `○` against `●`                 |
+| Value, ends | `secondary` | `secondary` | unchanged                    | unchanged         | `disabled`         | dim                             |
+| Reason      | not drawn   | not drawn   | not drawn                    | unchanged         | `disabled`, italic | dim, italic                     |
 
 ## Degradation
 
-- **`NO_COLOR`.** The two looks differ by their rows, not their fill.
+- **`NO_COLOR`.** The two looks differ by their rows, not their fill. The pointer changes nothing, and a reason stays italic.
 - **ASCII.** The fill is `=`, the rest `-`, a tick `+`, a thumb `*`, the other thumb of a focused range `o`, a held thumb `@`.
 - **Narrow.** The track takes its own row; ticks go when they would crowd; below 10 columns the slider draws its label and value alone.
 
 ## Open questions
-
-- **The track.** Proposed: a line with a thumb. The alternative is a bar of blocks: heavier and closer to a [meter](meter.md), which only reports, so it hides that the value can be moved. (owner to weigh)
-
-```text
-line      Opacity       ━━━━━━━━━━━━━━━━●──────      72%
-bar       Opacity       █████████████████░░░░░░      72%
-```
-
-- **Arrows for a finger.** Proposed: none; a tap on the track or a drag sets the value. The alternative puts a step button, three cells wide, at each end of the track, which makes an exact value possible by touch and costs eight columns on every slider. (owner to weigh)
-
-```text
-none      Opacity       ━━━━━━━━━━━━━━━━●──────      72%
-arrows    Opacity        ◂  ━━━━━━━━━━●────  ▸       72%
-```
-
-- **Where ticks stand.** Proposed: on the track. The alternative gives them a row under it, as the reference does, which leaves the track clean and makes each ticked slider a row taller. (owner to weigh)
-
-```text
-on it     Row spacing   ━━━━━╋━━━●─┼─────┼─────┼    1.45
-under it  Row spacing   ━━━━━━━━━●──────────────    1.45
-                        ╵     ╵     ╵     ╵    ╵
-```
 
 - **When the program hears.** Proposed: `change` on release only, as the reference has it. The alternative also sends it for each step of the drag, so a preview follows the thumb, and the program does its work many times a second. (owner to weigh)
