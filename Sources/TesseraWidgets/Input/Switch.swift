@@ -619,7 +619,7 @@ private struct SwitchLeaf: Equatable, LeafView {
         ink =
           carriesFocus
           ? roles.solid(.focus)
-          : face.isOn ? roles.solid(.accent) : roles.faint(.primary)
+          : face.isOn ? roles.solid(.accent) : roles[.offFill]
         fill = ink
       }
     }

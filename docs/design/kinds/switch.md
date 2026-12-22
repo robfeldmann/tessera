@@ -34,7 +34,7 @@ A switch draws the state the program gives it (`on`) and asks for the other one.
 | `segment`    | `Telemetry      ▐Off▌ On`  | fills its row | two sides that need names                 |
 | in a `Field` | `true`, `false`            | the word      | a value column beside other values        |
 
-- **Box.** Three cells: a cap, a cell, a cap, made like a [button](button.md)'s. While on, the fill is `solid(accent)` and the cell holds the tick `✓`; while off, the fill is `faint(primary)`, a plain grey, the cell is blank, and nothing but the fill marks the box (owner to weigh). The tick says the state, so it never rests on colour. Every charset draws three cells, so nothing shifts between them; the Nerd Font charset draws the same box.
+- **Box.** Three cells: a cap, a cell, a cap, made like a [button](button.md)'s. While on, the fill is `solid(accent)` and the cell holds the tick `✓`; while off, the fill is `off.fill`, a plain grey. The cell of an off box is blank, and nothing but the fill marks it (owner to weigh). The tick says the state, so it never rests on colour. Every charset draws three cells, so nothing shifts between them; the Nerd Font charset draws the same box.
 - **Brackets.** Without colour, in ASCII, and where the fill paints nothing (the grey fills on a light terminal of 16 colours), the box stands between brackets instead of caps: `[✓]` or `[ ]`, the tick `x` in ASCII.
 - **Label.** `primary`. It wraps, and the box stays on its first row; in `compact`, wrapped rows start under the label's first column.
 - **Hint.** Under the label in `secondary`, wrapped the same way. On a `segment` whose sides stand under its label, it draws under the sides.
@@ -89,7 +89,7 @@ Callouts (80x22, 0-based):
 1. r0-r1 c0-c79  Switch -- the whole width, hint row included, is one hit target
 2. r0 c0-c8  Label -- `primary`
 3. r0 c77-c79  Box, on -- the tick on `solid(accent)`, between caps
-4. r3 c77-c79  Box, off -- blank on `faint(primary)`
+4. r3 c77-c79  Box, off -- blank on `off.fill`
 5. r1 c0-c25  Hint -- `secondary`, under the label
 6. r5-r8 c0-c79  Disabled -- label and box in `disabled` on the `surface` fill; the tick still says which state holds
 7. r6 c0-c19  Reason -- `disabled` in italic, where a hint would stand
@@ -152,8 +152,8 @@ xxxx.................................................................xYYYxXXXXXX
 A  fg=contrast bg=accent bold -- the chosen side, `solid(accent)`, and an on box's tick
 c  fg=accent -- the chosen side's caps and an on box's caps
 d  fg=secondary -- a hint
-o  fg=faint(primary) -- an off box's caps
-O  fg=primary bg=faint(primary) -- an off box's cell
+o  fg=off.fill -- an off box's caps
+O  fg=primary bg=off.fill -- an off box's cell
 u  fg=surface -- a disabled box's caps
 i  fg=disabled italic -- the reason a switch is disabled
 p  fg=primary -- a label
@@ -193,7 +193,7 @@ Callouts (40x22, 0-based):
 1. r0-r1 c0-c39  Switch -- the whole width, hint row included, is one hit target
 2. r0 c0-c8  Label -- `primary`
 3. r0 c37-c39  Box, on -- the tick on `solid(accent)`, between caps
-4. r3 c37-c39  Box, off -- blank on `faint(primary)`
+4. r3 c37-c39  Box, off -- blank on `off.fill`
 5. r1 c0-c25  Hint -- `secondary`, under the label
 6. r5-r8 c0-c39  Disabled -- label and box in `disabled` on the `surface` fill; the tick still says which state holds
 7. r6 c0-c19  Reason -- `disabled` in italic, where a hint would stand
@@ -256,8 +256,8 @@ xxxx.........................xYYYxXXXXXX
 A  fg=contrast bg=accent bold -- the chosen side, `solid(accent)`, and an on box's tick
 c  fg=accent -- the chosen side's caps and an on box's caps
 d  fg=secondary -- a hint
-o  fg=faint(primary) -- an off box's caps
-O  fg=primary bg=faint(primary) -- an off box's cell
+o  fg=off.fill -- an off box's caps
+O  fg=primary bg=off.fill -- an off box's cell
 u  fg=surface -- a disabled box's caps
 i  fg=disabled italic -- the reason a switch is disabled
 p  fg=primary -- a label
@@ -461,7 +461,7 @@ Fold lines to fit the pane
 
 ```text
 Callouts (80x2, 0-based):
-1. r0 c77-c79  Box -- blank on `faint(primary)`
+1. r0 c77-c79  Box -- blank on `off.fill`
 2. r1 c0-c25  Hint -- unchanged
 ```
 
@@ -475,8 +475,8 @@ dddd.ddddd.dd.ddd.ddd.dddd
 ── legend ──
 .  default
 d  fg=secondary -- a hint
-o  fg=faint(primary) -- an off box's caps
-O  fg=primary bg=faint(primary) -- an off box's cell
+o  fg=off.fill -- an off box's caps
+O  fg=primary bg=off.fill -- an off box's cell
 p  fg=primary -- a label
 ```
 
@@ -487,7 +487,7 @@ Fold lines to fit the pane
 
 ```text
 Callouts (40x2, 0-based):
-1. r0 c37-c39  Box -- blank on `faint(primary)`
+1. r0 c37-c39  Box -- blank on `off.fill`
 2. r1 c0-c25  Hint -- unchanged
 ```
 
@@ -501,8 +501,8 @@ dddd.ddddd.dd.ddd.ddd.dddd
 ── legend ──
 .  default
 d  fg=secondary -- a hint
-o  fg=faint(primary) -- an off box's caps
-O  fg=primary bg=faint(primary) -- an off box's cell
+o  fg=off.fill -- an off box's caps
+O  fg=primary bg=off.fill -- an off box's cell
 p  fg=primary -- a label
 ```
 
@@ -1057,17 +1057,17 @@ The program sets `on` in answer, or leaves it to refuse. Nothing is sent when th
 
 ## Colour
 
-| Part         | Normal                                  | Focused                                | Disabled                  | `NO_COLOR`                                 |
-| ------------ | --------------------------------------- | -------------------------------------- | ------------------------- | ------------------------------------------ |
-| Label        | `primary`                               | `focus`, bold and underlined           | `disabled`                | plain; bold and underlined; dim            |
-| Box, on      | `solid(accent)`, caps `accent`          | the same; with no label `solid(focus)` | `disabled` on `surface`   | `[✓]`; with no label bold, underlined; dim |
-| Box, off     | `faint(primary)`, caps `faint(primary)` | the same; with no label `solid(focus)` | a `surface` fill and caps | `[ ]`; with no label bold, underlined; dim |
-| Hint         | `secondary`                             | `secondary`                            | `disabled`                | dim                                        |
-| Reason       | not drawn                               | not drawn                              | `disabled`, italic        | dim, italic                                |
-| Chosen side  | `solid(accent)`                         | `solid(accent)`                        | `disabled` reversed       | reversed and bold; dim when disabled       |
-| Other side   | `secondary` on `surface`                | `primary` on `surface`                 | `disabled` on `surface`   | dim; plain when focused                    |
-| Word `true`  | `success`                               | `focus`, bold                          | `disabled`                | plain, the word says it; bold; dim         |
-| Word `false` | `secondary`                             | `focus`, bold                          | `disabled`                | dim; bold when focused                     |
+| Part         | Normal                         | Focused                                | Disabled                  | `NO_COLOR`                                 |
+| ------------ | ------------------------------ | -------------------------------------- | ------------------------- | ------------------------------------------ |
+| Label        | `primary`                      | `focus`, bold and underlined           | `disabled`                | plain; bold and underlined; dim            |
+| Box, on      | `solid(accent)`, caps `accent` | the same; with no label `solid(focus)` | `disabled` on `surface`   | `[✓]`; with no label bold, underlined; dim |
+| Box, off     | `off.fill`, caps `off.fill`    | the same; with no label `solid(focus)` | a `surface` fill and caps | `[ ]`; with no label bold, underlined; dim |
+| Hint         | `secondary`                    | `secondary`                            | `disabled`                | dim                                        |
+| Reason       | not drawn                      | not drawn                              | `disabled`, italic        | dim, italic                                |
+| Chosen side  | `solid(accent)`                | `solid(accent)`                        | `disabled` reversed       | reversed and bold; dim when disabled       |
+| Other side   | `secondary` on `surface`       | `primary` on `surface`                 | `disabled` on `surface`   | dim; plain when focused                    |
+| Word `true`  | `success`                      | `focus`, bold                          | `disabled`                | plain, the word says it; bold; dim         |
+| Word `false` | `secondary`                    | `focus`, bold                          | `disabled`                | dim; bold when focused                     |
 
 ## Degradation
 

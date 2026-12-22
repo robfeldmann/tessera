@@ -36,8 +36,8 @@ C  fg=#707070
 D  fg=#2d2d2d
 E  bg=#2d2d2d
 F  fg=#8b8b8b bg=#2d2d2d
-G  fg=#3b3b3b
-H  bg=#3b3b3b
+G  fg=#4a4a4a
+H  bg=#4a4a4a
 I  fg=indexed(14)
 J  bg=#194242
 K  fg=#8b8b8b bg=#194242

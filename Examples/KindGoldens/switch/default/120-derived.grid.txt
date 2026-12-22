@@ -49,8 +49,8 @@ FFFF............................................................................
 A  fg=indexed(14)
 B  fg=#1e1e1e bg=indexed(14) bold
 C  fg=#8b8b8b
-D  fg=#3b3b3b
-E  bg=#3b3b3b
+D  fg=#4a4a4a
+E  bg=#4a4a4a
 F  fg=#707070
 G  fg=#2d2d2d
 H  fg=#707070 bg=#2d2d2d

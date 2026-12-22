@@ -96,6 +96,8 @@ package enum StyleRole: CaseIterable, Hashable, Sendable {
   case hover
   /// Neutral information.
   case info
+  /// The background of a control that is off.
+  case offFill
   /// Work waiting on someone: queued, awaiting approval, not started.
   case pending
   /// Ordinary content.
@@ -350,7 +352,7 @@ private struct Resolver {
       Style(attributes: .reverse)
     case .syntaxComment:
       Style(attributes: [.dim, .italic])
-    case .destructive, .error, .info, .pending, .primary, .success, .surface,
+    case .destructive, .error, .info, .offFill, .pending, .primary, .success, .surface,
       .syntaxConstant, .syntaxFunction, .syntaxKeyword, .syntaxPlain, .syntaxString,
       .syntaxType, .user, .warning:
       Style()
@@ -392,7 +394,7 @@ private struct Resolver {
     let dark = scheme == .dark
     let style: Style
     switch role {
-    case .surface:
+    case .offFill, .surface:
       style = dark ? Style(background: .ansi(.brightBlack)) : Style()
     default:
       style = monochrome(role)
@@ -443,6 +445,8 @@ private struct Resolver {
       return fill(12)
     case .selectionInactive:
       return fill(16)
+    case .offFill:
+      return fill(24)
     case .focus:
       return StyleRoles.Resolved(
         style: Style(attributes: .bold), tier: .derived, rgb: foreground)

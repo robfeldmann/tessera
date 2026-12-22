@@ -310,7 +310,7 @@ def component_page(slug: str, theme: Theme) -> str | None:
 ROLE_ROWS = (
     ("Text", ("primary", "secondary", "border", "disabled", "focus", "user")),
     ("Hues", ("accent", "info", "success", "warning", "error", "destructive", "pending")),
-    ("Fills", ("surface", "hover", "selection.fill", "selection.inactive")),
+    ("Fills", ("surface", "hover", "selection.fill", "selection.inactive", "off.fill")),
     ("Solid fills", ("solid(primary)", "solid(focus)", "solid(accent)", "solid(info)",
                      "solid(success)", "solid(warning)", "solid(error)", "solid(secondary)")),
     ("Tinted fills", ("faint(accent)", "faint(focus)", "faint(error)", "faint(secondary)")),

@@ -3,6 +3,7 @@ import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
+import TesseraTerminalSnapshotSupport
 import Testing
 
 @_spi(Kinds) @testable import TesseraHarness
@@ -596,6 +597,35 @@ struct `Switch kind` {
 
     // The on box's fill is the accent reversed, which paints.
     #expect(screen.textRows == ["[ ]", "▐✓▌", "[✓]"])
+  }
+
+  @Test
+  func `an off box and its caps are a 24 percent grey when the colours are known`()
+    async throws
+  {
+    let foreground = TerminalRGBColor(red: 0xD4, green: 0xD4, blue: 0xD4)
+    let background = TerminalRGBColor(red: 0x1E, green: 0x1E, blue: 0x1E)
+    func cells(_ inputs: TerminalColorInputs) async throws -> [RenderedCell] {
+      let roles = StyleRoles(inputs)
+      let screen = try await listScreen(
+        of: {
+          ListViewApp { Switch(isOn: false).inert().environment(\.styleRoles, roles) }
+        }, columns: 3, rows: 1)
+      return screen.rows[0].map(\.cell)
+    }
+    let derived = try await cells(
+      TerminalColorInputs(
+        depth: .truecolor, foreground: foreground, background: background))
+    let slots = try await cells(
+      TerminalColorInputs(
+        depth: .ansi16, foreground: foreground, background: background))
+
+    let grey = RenderedColor.rgb(0x4A, 0x4A, 0x4A)
+    #expect(derived[1].background == grey)
+    #expect([derived[0].foreground, derived[2].foreground] == [grey, grey])
+    let slot = RenderedColor.indexed(8)
+    #expect(slots[1].background == slot)
+    #expect([slots[0].foreground, slots[2].foreground] == [slot, slot])
   }
 
   // MARK: The reason

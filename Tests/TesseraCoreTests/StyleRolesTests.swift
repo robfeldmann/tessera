@@ -86,6 +86,7 @@ struct StyleRolesTests {
       focus             derived    bold
       hover             derived    bg=#343434
       info              derived    fg=#9d9dff
+      offFill           derived    bg=#4a4a4a
       pending           derived    fg=#ff66ff
       primary           derived    plain
       secondary         derived    fg=#8b8b8b
@@ -128,6 +129,7 @@ struct StyleRolesTests {
       focus             derived    bold
       hover             derived    bg=#e4e4e4
       info              derived    fg=blue
+      offFill           derived    bg=#c9c9c9
       pending           derived    fg=#a400a4
       primary           derived    plain
       secondary         derived    fg=#6d6d6d
@@ -163,6 +165,7 @@ struct StyleRolesTests {
       focus             slots      bold
       hover             slots      underline=single
       info              slots      fg=brightBlue
+      offFill           slots      bg=brightBlack
       pending           slots      fg=brightMagenta
       primary           slots      plain
       secondary         slots      dim
@@ -199,6 +202,7 @@ struct StyleRolesTests {
       focus             slots      bold
       hover             slots      underline=single
       info              slots      fg=blue
+      offFill           slots      plain
       pending           slots      fg=magenta
       primary           slots      plain
       secondary         slots      dim
@@ -240,6 +244,7 @@ struct StyleRolesTests {
       focus             monochrome bold
       hover             monochrome underline=single
       info              monochrome plain
+      offFill           monochrome plain
       pending           monochrome plain
       primary           monochrome plain
       secondary         monochrome dim
