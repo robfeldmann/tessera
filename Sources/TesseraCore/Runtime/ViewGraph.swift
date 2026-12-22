@@ -613,8 +613,13 @@ extension ViewGraph {
         avoiding: basis.avoiding)
     if let rect = frame?.rect {
       if rect.size != asked {
+        // Only an axis that was cut is proposed smaller: a view sized as a share of its
+        // proposal, offered its own answer on the other, would take the share twice.
         _ = measure(
-          root, proposal: ProposedSize(width: rect.size.columns, height: rect.size.rows))
+          root,
+          proposal: ProposedSize(
+            width: rect.size.columns < asked.columns ? rect.size.columns : size.columns,
+            height: rect.size.rows < asked.rows ? rect.size.rows : size.rows))
       }
       place(root, in: rect, clip: rect, requestedClip: nil)
       layers[index].loss = .none

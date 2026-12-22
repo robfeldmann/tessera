@@ -158,6 +158,15 @@ struct `Overlay cells` {
   }
 
   @Test
+  func `a titled card too narrow for its title keeps its end button`() async throws {
+    let drawn = try await cells(
+      removal(end: Button("Close") {}), rows: 0...8, columns: 0...13,
+      in: TerminalSize(columns: 14, rows: 9))
+
+    #expect(drawn.contains("Close"))
+  }
+
+  @Test
   func `a full card covers the window`() async throws {
     let drawn = try await cells(
       Overlay("Full", size: .full) { line("a panel covering the layer") },
@@ -298,6 +307,20 @@ struct `Overlay cells` {
       sheet == """
         │
         │
+        """)
+  }
+
+  @Test
+  func `an inset drawer stands a row above the docked rows`() async throws {
+    let drawn = try await cells(
+      Overlay("Logs", side: .bottom, variant: .inset) { line("GET /health") },
+      rows: 11...13, columns: 0...9, in: TerminalSize(columns: 80, rows: 15))
+
+    #expect(
+      drawn == """
+         ╰────────
+
+        ──────────
         """)
   }
 
@@ -657,7 +680,7 @@ struct `Overlay side sheet widths` {
     }
   }
 
-  @Test(arguments: [(72, false, 36), (72, true, 36)])
+  @Test(arguments: [(72, false, 36), (72, true, 36), (120, true, 60), (122, true, 61)])
   func `a sheet's share is of the window`(
     window: Int, isInset: Bool, width: Int
   ) async throws {
@@ -667,9 +690,20 @@ struct `Overlay side sheet widths` {
       ) {
         line("x")
       }, columns: window, rows: 6, profile: .unicode)
-    let margin = isInset ? 1 : 0
+    // The sheet's top ring, or the rule under its head, runs its whole width.
+    #expect(drawn.rows[1].trimmingCharacters(in: .whitespaces).count == width)
+  }
 
-    #expect(window - margin - drawn.rows[2].prefix { $0 == " " }.count == width)
+  @Test
+  func `an inset drawer takes its share of the window once`() async throws {
+    let drawn = try await drawnPicture(
+      Overlay("Logs", side: .bottom, variant: .inset, size: .md) { line("x") },
+      columns: 80, rows: 24, profile: .unicode)
+
+    let top = try #require(drawn.rows.firstIndex { $0.contains("Logs") })
+    let bottom = try #require(drawn.rows.lastIndex { $0.contains("╰") })
+
+    #expect(bottom - top + 1 == 12)
   }
 
   @Test(arguments: [55, 60])
