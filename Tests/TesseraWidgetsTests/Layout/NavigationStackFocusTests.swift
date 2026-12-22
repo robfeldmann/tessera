@@ -24,6 +24,10 @@ private final class Model {
   var told: [String] = []
   var hidesOpener = false
   var opensLayer = false
+  /// The names of the screens' views whose layer is open, and whether they leave it open
+  /// when asked to close it.
+  var openLayers: Set<String> = []
+  var keepsLayers = false
   var besideWidth: Int?
 }
 
@@ -81,22 +85,52 @@ private struct Item: CustomStringConvertible, Hashable {
   }
 }
 
-/// A field that opens a layer of its own.
+/// A field that opens a layer of its own, and closes it when asked to unless the model
+/// keeps its layers, noting why it was asked.
 private struct Opener: DescribedView {
+  let name: String
   let model: Model
+  var opens: Page?
 
   var viewDescription: ViewDescription {
-    ViewDescription(role: "opener")
+    ViewDescription(role: "opener", label: name)
   }
 
   var body: some View {
-    Field(name: "network", model: model)
+    Field(name: name, model: model, opens: opens)
       .layer(
-        isOpen: model.opensLayer,
+        isOpen: model.openLayers.contains(name),
         policy: .exclusive,
         placement: .screen(.center),
-        closeEvent: { _ in DescribedEvent(name: "close") },
-        content: { Field(name: "dialog", model: model) })
+        closeEvent: { reason in
+          DescribedEvent(name: "close", value: .string("\(reason)"))
+        },
+        content: { Field(name: "\(name) dialog", model: model) })
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    if case .string(let reason)? = event.value {
+      model.told.append("\(name): \(reason)")
+    }
+    if !model.keepsLayers {
+      model.openLayers.remove(name)
+    }
+    return .handled
+  }
+}
+
+/// A stack whose screens open layers of their own.
+private struct Screens: View {
+  let model: Model
+
+  var body: some View {
+    NavigationStack(path: Binding(get: { model.path }, set: { model.path = $0 })) {
+      Field(name: "general", model: model)
+      Opener(name: "network", model: model, opens: .network)
+    } destination: { page in
+      Opener(name: page == .network ? "address" : "server", model: model)
+    }
+    .topScreenBeside(width: model.besideWidth)
   }
 }
 
@@ -567,21 +601,125 @@ struct `Navigation stack focus` {
   func `a screen covered under its own layer remembers where the layer gives focus back`()
   {
     let model = Model()
-    let graph = laidOut {
-      NavigationStack(path: Binding(get: { model.path }, set: { model.path = $0 })) {
-        Field(name: "general", model: model)
-        Opener(model: model)
-      } destination: { _ in
-        Field(name: "server", model: model)
-      }
-    }
+    model.keepsLayers = true
+    let graph = laidOut { Screens(model: model) }
     send(tab, to: graph)
-    step(graph) { model.opensLayer = true }
-    #expect(focused(graph, model) == "dialog")
+    step(graph) { model.openLayers = ["network"] }
+    #expect(focused(graph, model) == "network dialog")
     step(graph) { model.path = [.dns] }
-    step(graph) { model.opensLayer = false }
+    step(graph) { model.openLayers = [] }
     #expect(focused(graph, model) == "server")
 
+    step(graph) { model.path = [] }
+
+    #expect(focused(graph, model) == "network")
+  }
+
+  @Test
+  func `Esc closes a screen's layer, and only the next one goes back`() {
+    let model = Model()
+    let graph = laidOut { Screens(model: model) }
+    send(tab, enter, to: graph)
+    step(graph) { model.openLayers = ["address"] }
+
+    send(escape, to: graph)
+
+    #expect(model.openLayers.isEmpty)
+    #expect(model.path == [.network])
+    #expect(focused(graph, model) == "address")
+
+    send(escape, to: graph)
+
+    #expect(model.path.isEmpty)
+    #expect(focused(graph, model) == "network")
+  }
+
+  @Test
+  func `a push or a pop closes the layer of the screen that leaves sight`() {
+    let model = Model()
+    let graph = laidOut { Screens(model: model) }
+    send(tab, to: graph)
+    step(graph) { model.openLayers = ["network"] }
+
+    step(graph) { model.path = [.network] }
+
+    #expect(model.told == ["network: anchorHidden"])
+    #expect(graph.openLayers.isEmpty)
+    #expect(focused(graph, model) == "address")
+
+    step(graph) { model.openLayers = ["address"] }
+    step(graph) { model.path = [] }
+
+    #expect(graph.openLayers.isEmpty)
+    #expect(focused(graph, model) == "network")
+  }
+
+  @Test
+  func `a covered screen's layer is not drawn and takes no input until it is shown`() {
+    let model = Model()
+    model.keepsLayers = true
+    let graph = laidOut { Screens(model: model) }
+    send(tab, enter, to: graph)
+
+    step(graph) { model.openLayers = ["network"] }
+
+    #expect(graph.openLayers.map(\.frame) == [nil])
+    #expect(graph.openLayers.map(\.holdsKeys) == [false])
+    #expect(focused(graph, model) == "address")
+
+    send(escape, to: graph)
+
+    #expect(model.path.isEmpty)
+    #expect(graph.openLayers.map(\.holdsKeys) == [true])
+    #expect(focused(graph, model) == "network dialog")
+
+    step(graph) { model.openLayers = [] }
+
+    #expect(focused(graph, model) == "network")
+  }
+
+  @Test
+  func `a pop past a screen whose layer is shown again gives the opener back`() {
+    let model = Model()
+    model.keepsLayers = true
+    let graph = laidOut { Screens(model: model) }
+    send(tab, enter, to: graph)
+    step(graph) { model.openLayers = ["address"] }
+    step(graph) { model.path = [.network, .dns] }
+    step(graph) { model.path = [.network] }
+    #expect(focused(graph, model) == "address dialog")
+
+    step(graph) { model.path = [] }
+
+    #expect(focused(graph, model) == "network")
+  }
+
+  @Test
+  func `a layer of either screen covers both, and focus returns where it was`() {
+    let model = Model()
+    model.besideWidth = 12
+    let graph = laidOut { Screens(model: model) }
+    send(tab, enter, to: graph)
+
+    step(graph) { model.openLayers = ["address"] }
+
+    #expect(graph.focusOrder.count == 1)
+    #expect(focused(graph, model) == "address dialog")
+
+    step(graph) { model.openLayers = [] }
+    send(tab, to: graph)
+    #expect(focused(graph, model) == "address")
+    step(graph) { model.openLayers = ["network"] }
+
+    #expect(graph.focusOrder.count == 1)
+    #expect(focused(graph, model) == "network dialog")
+
+    send(escape, to: graph)
+
+    #expect(model.path == [.network])
+    #expect(focused(graph, model) == "address")
+
+    // The lower screen still remembers its own view, not its layer's.
     step(graph) { model.path = [] }
 
     #expect(focused(graph, model) == "network")

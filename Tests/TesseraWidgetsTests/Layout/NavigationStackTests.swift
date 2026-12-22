@@ -204,9 +204,71 @@ private func legend(of graph: ViewGraph) -> [String] {
   KeyLegendEntry.entries(from: graph.keyDeclarations()).map(\.label)
 }
 
+/// A view that draws `>` before its name while the pointer rests on it.
+private struct Lamp: DescribedView {
+  let name: String
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "lamp", label: name)
+  }
+
+  var pointerInterest: PointerInterest {
+    .hover
+  }
+
+  var body: some View {
+    EnvironmentReader { environment in
+      TesseraCore.Text((environment.hoveredPart == nil ? " " : ">") + name)
+    }
+  }
+
+  func hoverPart(at pointer: PointerEvent) -> Int? {
+    0
+  }
+}
+
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
 struct `Navigation stack` {
+  @Test
+  func `hover follows the screen on show under a still pointer`() {
+    var path: [Page] = []
+    let graph = ViewGraph(
+      root: {
+        NavigationStack(path: Binding(get: { path }, set: { path = $0 })) {
+          Lamp(name: "root")
+        } destination: { _ in
+          Lamp(name: "top")
+        }
+      }, size: TerminalSize(columns: columns, rows: rows))
+    graph.layoutIfNeeded()
+    func move(to row: Int) {
+      _ = graph.dispatch(
+        .mouse(
+          MouseEvent(kind: .move, position: TerminalPosition(column: 1, row: row))))
+      graph.update()
+      graph.layoutIfNeeded()
+    }
+    func set(_ next: [Page]) {
+      path = next
+      graph.update()
+      graph.layoutIfNeeded()
+    }
+    move(to: 0)
+    #expect(head(of: graph) == ">root")
+
+    set([.about])
+    #expect(head(of: graph) == ">top")
+
+    set([])
+    #expect(head(of: graph) == ">root")
+
+    set([.about])
+    move(to: 3)
+    set([])
+    #expect(head(of: graph) == " root")
+  }
+
   @Test
   func `the root's views stack top to bottom while the path is empty`() {
     let graph = makeGraph(for: SettingsApp())

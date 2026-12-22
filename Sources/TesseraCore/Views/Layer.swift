@@ -155,7 +155,9 @@ extension View {
   /// The owner of any layer is asked once when the layer has no place to be drawn: the
   /// control it follows is out of sight, shows no caret for a layer to open at, or has no
   /// free row beside it, no view has the name it opens beside, or the layout hides this
-  /// view. A layer the owner leaves open keeps the keys all the same.
+  /// view. A layer the owner leaves open keeps the keys all the same, unless the layout hides
+  /// this view, as on a screen under another: it then takes no input until this view is
+  /// shown.
   ///
   /// A `passive` layer on the bottom edge stays above the window's dock, and one that stays
   /// clear of the focused view goes to the second row and stays there.

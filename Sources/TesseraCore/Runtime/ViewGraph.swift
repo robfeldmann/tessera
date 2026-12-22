@@ -78,9 +78,10 @@ private struct Layer {
   /// What is wrong with the name the layer opens beside, as of the last layout.
   var problem: LayerAnchorProblem?
 
-  /// Whether the layer takes focus and keys from everything below it.
+  /// Whether the layer takes focus and keys from everything below it. One whose owner is
+  /// hidden, as on a screen under another, takes nothing while it waits to be closed.
   var isExclusive: Bool {
-    options.policy == .exclusive && !isInert
+    options.policy == .exclusive && !isInert && !opener.isHidden
   }
 
   /// Whether the layer is drawn above every layer of another policy, however late that one
