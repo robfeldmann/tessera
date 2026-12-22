@@ -2410,8 +2410,9 @@ extension ViewGraph {
   /// routing whether or not it takes it. Otherwise Tab and Shift-Tab move focus while
   /// the focus order holds a view. Anything else goes to the views in the order of
   /// ``forEachRouteCandidate(of:key:chain:_:)``, a paste only along the focus chain, until
-  /// one takes it. A held press changes none of this, but a key or a paste ends its hold on
-  /// the reveal of the focused view, as ``revealFocus()`` says.
+  /// one takes it. A held press changes none of this, but a paste, or a key that is not
+  /// being let go, ends its hold on the reveal of the focused view, as ``revealFocus()``
+  /// says.
   private func route(_ event: InputEvent, at time: Duration?) -> DispatchRecord {
     guard routesInput else {
       return DispatchRecord(event: event, disposition: .ignored)
@@ -2428,7 +2429,9 @@ extension ViewGraph {
       return DispatchRecord(event: event, disposition: .ignored)
     }
     layoutIfNeeded()
-    pointerCapture?.holdsReveal = false
+    if key?.kind != .release {
+      pointerCapture?.holdsReveal = false
+    }
 
     if key.map({ !Self.isReservedFromCapture($0) }) ?? true, let capturer = inputCapturer,
       let view = capturer.view as? any DescribedView
@@ -3341,6 +3344,9 @@ extension ViewGraph {
       } else {
         // A press of the button that holds the capture means its release was lost.
         pointerCapture = nil
+        // A turn that moved something was laid out before this press, so one still noted
+        // moved nothing, and must not pass for a turn during the hold.
+        wheelTurnedSinceReveal = false
         if let continued, let time, continued.wasUnder, continued.activated,
           !chain.contains(where: { $0 === continued.taker })
         {
@@ -3693,9 +3699,11 @@ extension ViewGraph {
   /// and scrolling the view then would take what was pressed from under the pointer, so
   /// its release would land on something else. It runs once the hold ends, in the same
   /// step even when nothing else changed: at the release, when the view that took the
-  /// press leaves the graph, or when no visible view asks for pointer input. A key or a
-  /// paste during the hold ends the wait too, so that the keyboard keeps showing what it
-  /// moves after a release the terminal never reported.
+  /// press leaves the graph, or when no visible view asks for pointer input. A paste or a
+  /// key during the hold ends the wait too, so that the keyboard keeps showing what it
+  /// moves after a release the terminal never reported; letting go of a key does not, as
+  /// it moves nothing. A turn of the wheel during the hold settles what is owed: the step
+  /// records what it finds and moves nothing, so the page stays where the user put it.
   private func revealFocus() -> Bool {
     revealIsOwed = false
     guard routesInput, focusIdentity != nil else {
@@ -3704,7 +3712,8 @@ extension ViewGraph {
       focusTookInput = false
       return false
     }
-    guard pointerCapture?.holdsReveal != true else {
+    let isHeld = pointerCapture?.holdsReveal == true
+    guard !isHeld || wheelTurnedSinceReveal else {
       revealIsOwed = true
       return false
     }
@@ -3751,6 +3760,10 @@ extension ViewGraph {
         reveal(frame, of: node, keeping: [], into: &moves)
         reveal(target, of: node, keeping: [], into: &moves)
       }
+    }
+    if isHeld {
+      moves.removeAll()
+      focusTookInput = false
     }
     lastReveal = RevealRecord(
       identity: node.identity, rect: given, showed: shows,

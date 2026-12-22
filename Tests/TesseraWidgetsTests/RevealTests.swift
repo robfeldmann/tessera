@@ -582,6 +582,30 @@ struct `Focus brings what it shows into sight` {
 
 // MARK: - While a press is held
 
+/// A row that takes the wheel and does nothing with it.
+private struct WheelTaker: InteractiveKind {
+  static var role: String { "wheelTaker" }
+  static var cells: KindCells { .drawn }
+  static var props: [KindProp<Self>] { [] }
+
+  var pointerEvents: PointerInterest { .wheel }
+
+  var body: some View {
+    Text("wheel")
+  }
+
+  func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    if case .scroll = pointer.kind {
+      return DescribedEvent(name: "turn")
+    }
+    return nil
+  }
+
+  func receive(_: DescribedEvent) -> EventDisposition {
+    .handled
+  }
+}
+
 /// A list, which has focus first, above a table of `rows` rows with a button in each, in a
 /// page taller than the terminal; the table starts on row 6. A button heads the page, a row
 /// above the list, when `showsButton`.
@@ -589,6 +613,8 @@ struct `Focus brings what it shows into sight` {
 private final class TablePageApp: @MainActor Application {
   var log: [String] = []
   var showsButton = false
+  /// Whether the row under the list takes the wheel and moves nothing.
+  var takesWheel = false
 
   var body: some View {
     ScrollView {
@@ -597,7 +623,12 @@ private final class TablePageApp: @MainActor Application {
           Button("Top") { self.log.append("top") }
         }
         List(selection: "h") { Item("head").id("h") }.onSelect { _ in }
-        Text("1\n2\n3\n4\n5")
+        if takesWheel {
+          WheelTaker()
+        } else {
+          Text("1")
+        }
+        Text("2\n3\n4\n5")
         table
       }
     }
@@ -705,6 +736,70 @@ struct `A held press keeps the page still` {
     press(app, graph, .down)
 
     #expect(app.log == ["select r0"])
+    #expect(scrolls(in: graph) == [3])
+  }
+  @Test
+  func `a turn of the wheel during the hold leaves the page where it put it`() {
+    let app = TablePageApp()
+    let graph = graph(of: app, columns: 40, rows: 10)
+
+    run(mouse(.press(.left)), app, graph)
+    let focused = graph.focusedIdentity
+    turn(app, graph, .down, at: 2, 2)
+    let wheeled = scrolls(in: graph)
+    run(mouse(.release(.left)), app, graph)
+
+    #expect(focused == graph.focusOrder.last)
+    #expect(wheeled == [1])
+    #expect(scrolls(in: graph) == wheeled)
+  }
+
+  @Test
+  func `after a lost release and a turn of the wheel, the first key shows its row`() {
+    let app = PageApp()
+    app.tail = 20
+    let graph = graph(of: app, rows: 5)
+
+    step(
+      app, graph,
+      .mouse(
+        MouseEvent(kind: .press(.left), position: TerminalPosition(column: 2, row: 1))))
+    for _ in 0..<3 {
+      turn(app, graph, .down, at: 10, 4)
+    }
+    let wheeled = scrolls(in: graph)
+    press(app, graph, .down)
+
+    #expect(wheeled == [3])
+    #expect(app.selection == "r2")
+    #expect(scrolls(in: graph) == [2])
+  }
+
+  @Test
+  func `letting go of a key during the hold keeps the button under the pointer`() {
+    let app = TablePageApp()
+    let graph = graph(of: app, columns: 40, rows: 10)
+
+    run(mouse(.press(.left)), app, graph)
+    run(.key(Key(code: .character("x"), kind: .release)), app, graph)
+    run(mouse(.release(.left)), app, graph)
+
+    #expect(app.log == [#"go ["r0"]"#])
+    #expect(scrolls(in: graph) == [3])
+  }
+
+  @Test
+  func `a turn of the wheel that moved nothing before the press leaves the reveal owed`()
+  {
+    let app = TablePageApp()
+    app.takesWheel = true
+    let graph = graph(of: app, columns: 40, rows: 10)
+
+    turn(app, graph, .down, at: 0, 1)
+    run(mouse(.press(.left)), app, graph)
+    run(mouse(.release(.left)), app, graph)
+
+    #expect(app.log == [#"go ["r0"]"#])
     #expect(scrolls(in: graph) == [3])
   }
 }
