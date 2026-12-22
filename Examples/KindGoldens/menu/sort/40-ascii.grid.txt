@@ -1,0 +1,29 @@
+── chars ──
+[Sort]
++--------------------------+
+|  Sort by                 |
+|  * Name                  |
+|    Last run            d |
+|>   Size                  |
++--------------------------+
+|  Show                    |
+|  x Hidden hosts  shift-h |
+|    Archived              |
++--------------------------+
+── style ──
+AAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B..BBBBBBB.................B
+B..C.......................B
+B........................B.B
+BCAAAAAAAAAAAAAAAAAAAAAAAAAB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B..BBBB....................B
+B..C...............BBBBBBB.B
+B..........................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  reverse
+B  dim
+C  bold

@@ -46,6 +46,9 @@ public enum Demos {
     registry.register("kinds/pager/driven", viewports: [.mobile]) {
       ListsPage.DrivenPager()
     }
+    registry.register("kinds/menu/driven", viewports: [.mobile]) {
+      ListsPage.DrivenMenu()
+    }
     registry.register("kinds/menubar/driven", viewports: [.mobile]) {
       ListsPage.DrivenMenubar()
     }

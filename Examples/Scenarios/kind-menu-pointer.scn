@@ -1,0 +1,34 @@
+# The menu kind under a pointer: a click on the trigger opens it, the cursor follows the
+# pointer, a submenu opens beside its row and takes a click, and a press outside closes the
+# menu and reaches nothing else.
+app kinds/menu/driven
+size 80x12
+term colors=true theme=probe
+
+expect mouse-tracking motion
+click role=menu label=View
+move role=menuRow label="Open logs"
+expect text 3 "│▌ ≡ Open logs   │"
+move role=menuRow label=Export
+click role=menuRow label=CSV
+expect screen <<SCREEN
+▐View  m▌
+chosen: csv
+app key: none
+SCREEN
+click role=menu label=View
+click 40,8
+expect screen <<SCREEN
+▐View  m▌
+chosen: csv
+app key: none
+SCREEN
+
+resize 40x12
+click role=menu label=View
+move role=menuRow label=Export
+shot at-40
+check
+click role=menuRow label=JSON
+expect text 1 "chosen: json"
+check

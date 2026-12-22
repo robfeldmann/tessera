@@ -52,7 +52,7 @@ let listsTable: [KindTableRow] = [
         names: ["-": "separator"],
         fields: ["<id>": "act", "header": "header", "{ id, … }": "row"]
       ),
-      TableProp("text", "text", .string),
+      TableProp("text", "title", .string),
       icon,
       TableProp("trigger", "trigger", .name, names: SharedSpellings.buttonVariant),
       TableProp("caret", "caret", .bool),
@@ -406,7 +406,7 @@ struct `Lists kinds` {
 
   @Test
   func `the Lists page's fallback count is the kinds that do not draw`() {
-    #expect(fallbackCount(ListsKinds.kinds) == 2)
+    #expect(fallbackCount(ListsKinds.kinds) == 1)
   }
 
   @Test

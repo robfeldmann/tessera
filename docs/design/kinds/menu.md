@@ -1,12 +1,12 @@
 ---
 kind: view
-status: wireframed
+status: implemented
 wire: menu
 swift: Menu
 page: Lists
 group: choices
 milestone: 3
-cells: fallback
+cells: drawn
 described: true
 props:
 - active
@@ -142,10 +142,10 @@ Open, with the cursor on `Export`, whose submenu opens with it. `Copy URL`, `Boo
 Settings  acme-api                                                      ▐≡ More▌
                                                         ╭──────────────────────╮
         Name   acme-api                                 │  Deployment          │
-                                                        │  ≡ Open logs      ⌘L │
+                                                        │  ≡ Open logs      ⌘l │
       Region   eu-west-1                                │  ✔ Tail output       │
                                                         ├──────────────────────┤
-       Owner   platform                                 │    Copy URL      ⌘⇧C │
+       Owner   platform                                 │    Copy URL      ⌘⇧c │
                                                         │  ⇩ Send preview      │
      Timeout   30 s                                     │    Expires in 7 days │
                                                         │    Bookmark service  │
@@ -179,10 +179,10 @@ Callouts (80x20, 0-based):
 Settings  acme-api                                                      ▐≡ More▌
                                                         ╭──────────────────────╮
         Name   acme-api                                 │  Deployment          │
-                                                        │  ≡ Open logs      ⌘L │
+                                                        │  ≡ Open logs      ⌘l │
       Region   eu-west-1                                │  ✔ Tail output       │
                                                         ├──────────────────────┤
-       Owner   platform                                 │    Copy URL      ⌘⇧C │
+       Owner   platform                                 │    Copy URL      ⌘⇧c │
                                                         │  ⇩ Send preview      │
      Timeout   30 s                                     │    Expires in 7 days │
                                                         │    Bookmark service  │
@@ -205,12 +205,12 @@ bbbbbbbb..dddddddd......................................................oOOOOOOo
 ........................................................LLLLLLLLLLLLLLLLLLLLLLLL
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuL..................ddd.L
 ........................................................L..k...................L
-..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuL....ddddddd.dd.d.dddd.L
-........................................................L....xxxxxxxx.xxxxxxx..L
-..............uuuuuuuuuuuuuuuuuuuuuuuuuLLLLLLLLLLLLLLLLLL....xxxxx.x.xxxxxxx...L
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuL....ddddddddddddddddd.L
+........................................................L....xxxxxxxxxxxxxxxx..L
+..............uuuuuuuuuuuuuuuuuuuuuuuuuLLLLLLLLLLLLLLLLLL....xxxxxxxxxxxxxxx...L
 .......................................L...............LLBSBSSSSSSSSSSSSSSSSSTSL
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuL...............LLLLLLLLLLLLLLLLLLLLLLLLL
-.......................................L..ddddddddddd..LL....xxxx.xxxxxx.......L
+.......................................L..ddddddddddd..LL....xxxxxxxxxxx.......L
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuL...............LL..r.rrrrrrrrr.........L
 .......................................LLLLLLLLLLLLLLLLLL......................L
 ........................................................LLLLLLLLLLLLLLLLLLLLLLLL
@@ -242,7 +242,7 @@ At 40 columns there is no room beside the menu, so the submenu lies over it, ins
 Settings  acme-api              ▐≡ More▌
                 ╭──────────────────────╮
         Name   a│  Deployment          │
-                │  ≡ Open logs      ⌘L │
+                │  ≡ Open logs      ⌘l │
       Region   e│  ✔ Tail output       │
                 ├────╭───────────────╮─┤
        Owner   p│    │▌ JSON         │ │
@@ -266,7 +266,7 @@ Settings  acme-api              ▐≡ More▌
 Settings  acme-api              ▐≡ More▌
                 ╭──────────────────────╮
         Name   a│  Deployment          │
-                │  ≡ Open logs      ⌘L │
+                │  ≡ Open logs      ⌘l │
       Region   e│  ✔ Tail output       │
                 ├────╭───────────────╮─┤
        Owner   p│    │▌ JSON         │ │
@@ -297,7 +297,7 @@ bbbbbbbb..dddddddd..............oOOOOOOo
 ..............uuL....LLLLLLLLLLLLLLLLL.L
 ................LIiIiiiiiiiiiiiiiiiiiIiL
 ..............uuLLLLLLLLLLLLLLLLLLLLLLLL
-................L....xxxx.xxxxxx.......L
+................L....xxxxxxxxxxx.......L
 ..............uuL..r.rrrrrrrrr.........L
 ................L......................L
 ................LLLLLLLLLLLLLLLLLLLLLLLL
@@ -330,10 +330,10 @@ At 34 columns, the narrowest width a settings form is used at:
 Settings  acme-api        ▐≡ More▌
           ╭──────────────────────╮
         Na│  Deployment          │
-          │▌ ≡ Open logs      ⌘L │
+          │▌ ≡ Open logs      ⌘l │
       Regi│  ✔ Tail output       │
           ├──────────────────────┤
-       Own│    Copy URL      ⌘⇧C │
+       Own│    Copy URL      ⌘⇧c │
           │  ⇩ Send preview      │
      Timeo│    Expires in 7 days │
           │    Bookmark service  │
@@ -362,7 +362,7 @@ Settings  acme-api                                                      ▐≡ S
                                                          │▌   Size             │
        Owner   platform                                  ├─────────────────────┤
                                                          │  Show               │
-     Timeout   30 s                                      │  ✔ Hidden hosts  ⇧H │
+     Timeout   30 s                                      │  ✔ Hidden hosts  ⇧h │
                                                          │    Archived         │
       Notify   #deploys                                  ╰─────────────────────╯
 
@@ -381,7 +381,7 @@ Settings  acme-api                                                      ▐≡ S
                                                          │▌   Size             │
        Owner   platform                                  ├─────────────────────┤
                                                          │  Show               │
-     Timeout   30 s                                      │  ✔ Hidden hosts  ⇧H │
+     Timeout   30 s                                      │  ✔ Hidden hosts  ⇧h │
                                                          │    Archived         │
       Notify   #deploys                                  ╰─────────────────────╯
 
@@ -391,7 +391,7 @@ Settings  acme-api                                                      ▐≡ S
 ── style ──
 bbbbbbbb..dddddddd......................................................oOOOOOOo
 .........................................................LLLLLLLLLLLLLLLLLLLLLLL
-..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuL..dddd.dd............L
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuL..ddddddd............L
 .........................................................L..k..................L
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuL...................d.L
 .........................................................LBSSSSSSSSSSSSSSSSSSSSL
@@ -430,7 +430,7 @@ Settings  acme-api              ▐≡ Sort▌
                  │▌   Size             │
        Owner   pl├─────────────────────┤
                  │  Show               │
-     Timeout   30│  ✔ Hidden hosts  ⇧H │
+     Timeout   30│  ✔ Hidden hosts  ⇧h │
                  │    Archived         │
       Notify   #d╰─────────────────────╯
 
@@ -475,7 +475,7 @@ The looks of a trigger: `default` with a caret, `primary`, `quiet` with an icon 
 
 ▐Save  ⌃s▌   Discard
 ── style ──
-cVuuuuuuuuvvvc..APPPA..k..xx.xxxx..xxxxxxxxx
+cVuuuuuuuuvvvc..APPPA..k..xxxxxxx..xxxxxxxxx
 
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
@@ -551,14 +551,14 @@ The menu of `Release`, whose rows have a sentence each:
 
 ▐Save  ⌃s▌   Discard
 ── style ──
-oOOOOOOOOOOOOo..APPPA..k..xx.xxxx..xxxxxxxxx
+oOOOOOOOOOOOOo..APPPA..k..xxxxxxx..xxxxxxxxx
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 LBSBSSSSSSSSSSSSSSSSSSSSSSSSSSSLuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 LBSSSTTTTTTTTTTTTTTTTTTTTTTTTTSL
 L..k...........................Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
-L....dd.dddd.ddd.ddddddd.......L
+L....ddddddddddddddddddd.......L
 L..k...........................Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
-L....dddd.ddddd.ddd.dd.ddddd...L
+L....ddddddddddddddddddddddd...L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
@@ -632,12 +632,12 @@ The menu of `Run`, which is `dense`, so each sentence is on its row's line:
 
 ▐Save  ⌃s▌   Discard
 ── style ──
-cVuuuuuuuuvvvc..oOOOo..k..xx.xxxx..xxxxxxxxx
+cVuuuuuuuuvvvc..oOOOo..k..xxxxxxx..xxxxxxxxx
 ................LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-..............uuL..k..........dd.dddd.dddddd..dd.Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
-................L..k...........dddddddd.dd.ddddd.L
+..............uuL..k..........dddddddddddddd..dd.Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+................L..k...........ddddddddddddddddd.L
 ..............uuLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
-................LBSRSRRRRRRRRRRRTTTTTTTTTTTTTTTTSL
+................LBSRSRRRRRRRRRRRSSTTTTTTTTTTTTTTSL
 ..............uuLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
@@ -768,9 +768,9 @@ LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 LBSBSSSSSSSSSSSSSSSSSSSSSSSSSSSL
 LBSSSTTTTTTTTTTTTTTTTTTTTTTTTTSLuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 L..k...........................L
-L....dd.dddd.ddd.ddddddd.......Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
+L....ddddddddddddddddddd.......Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 L..k...........................L
-L....dddd.ddddd.ddd.dd.ddddd...Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
+L....ddddddddddddddddddddddd...Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 oOOOOOOOOOOOOOOo
 ── legend ──
@@ -813,15 +813,15 @@ The menu takes the rows there are and scrolls. The thumb replaces part of the ri
 ```wireframe 80x12 id=scroll-80
 Settings  acme-api                                                      ▐≡ More▌
                                                         ╭──────────────────────╮
-        Name   acme-api                                 │    Copy URL      ⌘⇧C │
-                                                        │  ⇩ Send preview      │
-      Region   eu-west-1                                │    Expires in 7 days │
-                                                        │    Bookmark service  █
-       Owner   platform                                 │    Needs a sidebar   █
-                                                        │▌ ⇩ Export          ▸ █
-     Timeout   30 s                                     ├──────────────────────█
-                                                        │    Mute alerts       │
-                                                        ╰──────────────────────╯
+        Name   acme-api                                 │  ✔ Tail output       │
+                                                        ├──────────────────────█
+      Region   eu-west-1                                │    Copy URL      ⌘⇧c █
+                                       ╭───────────────╮│  ⇩ Send preview      █
+       Owner   platform                │  JSON         ││    Expires in 7 days █
+                                       │  CSV          ││    Bookmark service  │
+     Timeout   30 s                    │  Spreadsheet  ││    Needs a sidebar   │
+                                       │  Logs text    ││▌ ⇩ Export          ▸ │
+                                       ╰───────────────╯╰──────────────────────╯
 ▐Save  ⌃s▌   Discard
 ```
 
@@ -829,28 +829,28 @@ Settings  acme-api                                                      ▐≡ M
 ── chars ──
 Settings  acme-api                                                      ▐≡ More▌
                                                         ╭──────────────────────╮
-        Name   acme-api                                 │    Copy URL      ⌘⇧C │
-                                                        │  ⇩ Send preview      │
-      Region   eu-west-1                                │    Expires in 7 days │
-                                                        │    Bookmark service  █
-       Owner   platform                                 │    Needs a sidebar   █
-                                                        │▌ ⇩ Export          ▸ █
-     Timeout   30 s                                     ├──────────────────────█
-                                                        │    Mute alerts       │
-                                                        ╰──────────────────────╯
+        Name   acme-api                                 │  ✔ Tail output       │
+                                                        ├──────────────────────█
+      Region   eu-west-1                                │    Copy URL      ⌘⇧c █
+                                       ╭───────────────╮│  ⇩ Send preview      █
+       Owner   platform                │  JSON         ││    Expires in 7 days █
+                                       │  CSV          ││    Bookmark service  │
+     Timeout   30 s                    │  Spreadsheet  ││    Needs a sidebar   │
+                                       │  Logs text    ││▌ ⇩ Export          ▸ │
+                                       ╰───────────────╯╰──────────────────────╯
 ▐Save  ⌃s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd......................................................oOOOOOOo
 ........................................................LLLLLLLLLLLLLLLLLLLLLLLL
-..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuL..................ddd.L
-........................................................L..k...................L
-..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuL....ddddddd.dd.d.dddd.L
-........................................................L....xxxxxxxx.xxxxxxx..k
-..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuL....xxxxx.x.xxxxxxx...k
-........................................................LBSBSSSSSSSSSSSSSSSSSTSk
-..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuLLLLLLLLLLLLLLLLLLLLLLLk
-........................................................L....xxxx.xxxxxx.......L
-........................................................LLLLLLLLLLLLLLLLLLLLLLLL
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuL..k...................L
+........................................................LLLLLLLLLLLLLLLLLLLLLLLk
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuL..................ddd.k
+.......................................LLLLLLLLLLLLLLLLLL..k...................k
+..............uuuuuuuuuuuuuuuuuuuuuuuuuL...............LL....ddddddddddddddddd.k
+.......................................L...............LL....xxxxxxxxxxxxxxxx..L
+..............uuuuuuuuuuuuuuuuuuuuuuuuuL..ddddddddddd..LL....xxxxxxxxxxxxxxx...L
+.......................................L...............LLBSBSSSSSSSSSSSSSSSSSTSL
+.......................................LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 APPPPQQQQA
 ── legend ──
 .  default
@@ -873,14 +873,14 @@ x  fg=disabled -- a disabled row or control
 ```wireframe 40x12 id=scroll-40
 Settings  acme-api              ▐≡ More▌
                 ╭──────────────────────╮
-        Name   a│    Copy URL      ⌘⇧C │
-                │  ⇩ Send preview      │
-      Region   e│    Expires in 7 days │
-                │    Bookmark service  █
-       Owner   p│    Needs a sidebar   █
-                │▌ ⇩ Export          ▸ █
-     Timeout   3├──────────────────────█
-                │    Mute alerts       │
+        Name   a│  ✔ Tail output       │
+                ├────╭───────────────╮─█
+      Region   e│    │  JSON         │ █
+                │  ⇩ │  CSV          │ █
+       Owner   p│    │  Spreadsheet  │ █
+                │    │  Logs text    │ │
+     Timeout   3│    ╰───────────────╯ │
+                │▌ ⇩ Export          ▸ │
                 ╰──────────────────────╯
 ▐Save  ⌃s▌   Discard
 ```
@@ -938,10 +938,10 @@ The current row keeps its `▌` and is reverse video after it; a disabled row is
 Settings  acme-api                                                      ▐≡ More▌
                                                         ╭──────────────────────╮
         Name  │acme-api                                 │  Deployment          │
-                                                        │  ≡ Open logs      ⌘L │
+                                                        │  ≡ Open logs      ⌘l │
       Region  │eu-west-1                                │  ✔ Tail output       │
                                                         ├──────────────────────┤
-       Owner  │platform                                 │    Copy URL      ⌘⇧C │
+       Owner  │platform                                 │    Copy URL      ⌘⇧c │
                                                         │  ⇩ Send preview      │
      Timeout  │30 s                                     │    Expires in 7 days │
                                                         │    Bookmark service  │
@@ -962,10 +962,10 @@ Settings  acme-api                                                      ▐≡ M
 Settings  acme-api                                                      ▐≡ More▌
                                                         ╭──────────────────────╮
         Name  │acme-api                                 │  Deployment          │
-                                                        │  ≡ Open logs      ⌘L │
+                                                        │  ≡ Open logs      ⌘l │
       Region  │eu-west-1                                │  ✔ Tail output       │
                                                         ├──────────────────────┤
-       Owner  │platform                                 │    Copy URL      ⌘⇧C │
+       Owner  │platform                                 │    Copy URL      ⌘⇧c │
                                                         │  ⇩ Send preview      │
      Timeout  │30 s                                     │    Expires in 7 days │
                                                         │    Bookmark service  │
@@ -981,30 +981,30 @@ Settings  acme-api                                                      ▐≡ M
 ▐Save  ⌃s▌   Discard
 ── style ──
 KKKKKKKK.................................................................ZZZZZZ
+........................................................qqqqqqqqqqqqqqqqqqqqqqqq
+........................................................q..qqqqqqqqqq..........q
+........................................................q..K................qq.q
+........................................................q..K...................q
+........................................................qqqqqqqqqqqqqqqqqqqqqqqq
+........................................................q..................qqq.q
+........................................................q..K...................q
+........................................................q....qqqqqqqqqqqqqqqqq.q
+........................................................q....qqqqqqqqqqqqqqqq..q
+.......................................qqqqqqqqqqqqqqqqqq....qqqqqqqqqqqqqqq...q
+.......................................q...............qqKZBZZZZZZZZZZZZZZZZZTZq
+.......................................q...............qqqqqqqqqqqqqqqqqqqqqqqqq
+.......................................q..qqqqqqqqqqq..qq....qqqqqqqqqqq.......q
+.......................................q...............qq......................q
+.......................................qqqqqqqqqqqqqqqqqq......................q
+........................................................qqqqqqqqqqqqqqqqqqqqqqqq
 
-
-
-
-
-
-
-
-.............................................................qqqqqqqq.qqqqqqq
-.............................................................qqqqq.q.qqqqqqq
-..........................................................Z.ZZZZZZZZZZZZZZZZZZZ
-
-.............................................................qqqq.qqqqqq
-
-
-
-
-
-.ZZZZZZZZ
 ── legend ──
 .  default
-K  bold -- the title, a match, or a focused field: its edges and its label
-q  dim -- a page behind a modal layer, or a disabled row
-Z  reverse -- the current row after its bar, or a raised button
+K  bold -- the title, an icon or mark, and the selection bar
+q  dim -- rings and rules, keys, details, headers and disabled rows
+Z  reverse -- a pressed button, and the current row after its bar
+B  bold reverse -- an icon or mark on the current row
+T  dim reverse -- keys and details on the current row
 ```
 
 ## Key table

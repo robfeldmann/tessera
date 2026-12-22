@@ -57,6 +57,8 @@ import TesseraTerminalInput
   /// Whether the button binds the key it shows. One in a field does not: the field binds it,
   /// while the field has focus.
   package var bindsKey = true
+  /// Whether the button ends in a caret after its label and key, as one that opens a menu.
+  package var hasCaret = false
 
   /// What the button does when it is clicked or its key is pressed.
   public var action: (() -> Void)?
@@ -269,7 +271,7 @@ extension Button {
   /// reverse video paints draws without it, between brackets: reversed again, the chip
   /// would draw as the fill does. A button in a group draws so too, and the group's caps
   /// are the brackets. A button with no fill of its own draws between brackets as well.
-  private func cells(in environment: EnvironmentValues) -> ButtonCells {
+  func cells(in environment: EnvironmentValues) -> ButtonCells {
     let group = environment.buttonGroup
     var palette = ButtonPalette.make(look, group: group, roles: environment.styleRoles)
     let unreverses = palette.unreverses(look, in: environment)
@@ -383,6 +385,13 @@ extension Button {
       }
       runs.append(ButtonRun(text: "  ", style: palette.key))
       runs.append(ButtonRun(text: text, style: style))
+    }
+    if hasCaret {
+      // Two cells after a label, one after a keycap.
+      if !runs.isEmpty {
+        runs.append(ButtonRun(text: keys.isEmpty ? "  " : " ", style: palette.key))
+      }
+      runs.append(ButtonRun(text: charset == .ascii ? "v" : "▾", style: palette.key))
     }
     return runs
   }

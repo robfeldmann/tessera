@@ -1,0 +1,17 @@
+[More]
++--------------------------+
+|  Deployment              |
+|    Open logs       cmd-l |
+|  x Tail output           |
++--------------------------+
+|    Copy URL  cmd-shift-c |
+|    Send preview          |
+|    Expires in 7 days     |
+|    Bookmark service      |
+|    Needs a sidebar       |+---------------+
+|>   Export              > ||  JSON         |
++--------------------------+|  CSV          |
+|    Mute alerts           ||  Spreadsheet  |
+|    Delete…               ||  Logs text    |
+|    Open file             |+---------------+
++--------------------------+

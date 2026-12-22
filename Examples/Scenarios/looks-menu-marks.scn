@@ -1,0 +1,12 @@
+# The menu's two looks pages: their samples are menus drawn open over the page, which take no
+# key, so a pick turns the page.
+app looks/menu-marks
+size 80x24
+term colors=256 theme=dark
+
+expect text 0 "menu · The mark column"
+key a
+expect text 0 "menu · A dense row's detail"
+key b
+expect text 0 "menubar · The open title"
+check

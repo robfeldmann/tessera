@@ -1,6 +1,29 @@
 ── chars ──
-┌╌ menu ╌┐
-└╌╌╌╌╌╌╌╌┘
+▐≡ Sort▌
+╭─────────────────────╮
+│  Sort by            │
+│  ● Name             │
+│    Last run       d │
+│▌   Size             │
+├─────────────────────┤
+│  Show               │
+│  ✔ Hidden hosts  ⇧h │
+│    Archived         │
+╰─────────────────────╯
 ── style ──
+.AAAAAA
+BBBBBBBBBBBBBBBBBBBBBBB
+B..BBBBBBB............B
+B..C..................B
+B...................B.B
+BCAAAAAAAAAAAAAAAAAAAAB
+BBBBBBBBBBBBBBBBBBBBBBB
+B..BBBB...............B
+B..C...............BB.B
+B.....................B
+BBBBBBBBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
+A  reverse
+B  dim
+C  bold

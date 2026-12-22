@@ -1,0 +1,32 @@
+── chars ──
+▐≡ Sort▌
+╭─────────────────────╮
+│  Sort by            │
+│  ● Name             │
+│    Last run       d │
+│▌   Size             │
+├─────────────────────┤
+│  Show               │
+│  ✔ Hidden hosts  ⇧h │
+│    Archived         │
+╰─────────────────────╯
+── style ──
+ABBBBBBA
+CCCCCCCCCCCCCCCCCCCCCCC
+C..DDDDDDD............C
+C..E..................C
+C...................D.C
+CBFFFFFFFFFFFFFFFFFFFFC
+CCCCCCCCCCCCCCCCCCCCCCC
+C..DDDD...............C
+C..E...............DD.C
+C.....................C
+CCCCCCCCCCCCCCCCCCCCCCC
+── legend ──
+.  default
+A  fg=#194242
+B  fg=indexed(14) bg=#194242
+C  fg=#707070
+D  fg=#8b8b8b
+E  fg=indexed(14)
+F  bg=#194242

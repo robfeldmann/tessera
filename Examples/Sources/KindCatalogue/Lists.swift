@@ -25,8 +25,11 @@ extension ListsPage {
       KindState("item", "tones", contentCharacters: "↓") { itemTones() },
 
       KindState("menu", "more") { moreMenu(open: false) },
-      KindState("menu", "more-step-1") { moreMenu(open: true) },
-      KindState("menu", "sort") { sortMenu() },
+      // A menu is a layer too, so its open states hold their rows the same way.
+      KindState("menu", "more-step-1", rows: 17, contentCharacters: "…") {
+        moreMenu(open: true)
+      },
+      KindState("menu", "sort", rows: 11) { sortMenu() },
       KindState("menu", "triggers") { menuTriggers() },
       KindState("menu", "preview") { menuPreview() },
 
@@ -1668,6 +1671,51 @@ extension ListsPage {
     package init() {}
 
     package func apply(_ event: InputEvent) {}
+  }
+
+  /// A menu the program owns: it opens and closes it, turns its check row, and shows the
+  /// row chosen last and the last character key that reached the app.
+  package final class DrivenMenu: Application {
+    private var isOpen = false
+    private var follows = true
+    private var chosen = "nothing"
+    private var lastKey = "none"
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        Menu(
+          "View",
+          items: [
+            MenuItem("follow", label: "Tail output").checked(follows),
+            MenuItem("open", label: "Open logs", icon: .list),
+            "-",
+            MenuItem("export", label: "Export", icon: .download).submenu([
+              MenuItem("json", label: "JSON"),
+              MenuItem("csv", label: "CSV"),
+            ]),
+          ]
+        )
+        .keyboardShortcut("m")
+        .open(isOpen)
+        .onToggle { self.isOpen = $0 }
+        .onAction { id, checked in
+          self.chosen = checked.map { "\(id) \($0 ? "on" : "off")" } ?? id
+          if let checked {
+            self.follows = checked
+          }
+        }
+        Text("chosen: \(chosen)")
+        Text("app key: \(lastKey)")
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {
+      if case .key(let key) = event, case .character(let character) = key.code {
+        lastKey = String(character)
+      }
+    }
   }
 
   /// The `strip` menubar with the program owning the open menu, and a line under it that

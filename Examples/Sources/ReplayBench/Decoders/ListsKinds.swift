@@ -32,7 +32,7 @@ extension KindDecoders {
     KindDecoder("menu") { r in
       var v = Menu(items: [])
       r.set(&v, "items", \.items)
-      r.set(&v, "text", \.text)
+      r.set(&v, "text", \.title)
       r.set(&v, "icon", \.icon)
       r.set(&v, "trigger", \.trigger)
       r.set(&v, "caret", \.hasCaret)
@@ -112,7 +112,7 @@ extension KindDecoders {
         r.set(&v, "size", \.size)
         r.set(&v, "layout", \.layout)
         r.set(&v, "preview", \.previewPlacement)
-        r.set(&v, "title", \.title)
+        r.set(&v, "text", \.title)
         r.set(&v, "subtitle", \.subtitle)
         r.set(&v, "icon", \.icon)
         r.set(&v, "query", \.query)

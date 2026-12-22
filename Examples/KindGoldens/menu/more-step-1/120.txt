@@ -1,2 +1,17 @@
-┌╌ menu ╌┐
-└╌╌╌╌╌╌╌╌┘
+▐≡ More▌
+╭──────────────────────╮
+│  Deployment          │
+│  ≡ Open logs      ⌘l │
+│  ✔ Tail output       │
+├──────────────────────┤
+│    Copy URL      ⌘⇧c │
+│  ⇩ Send preview      │
+│    Expires in 7 days │
+│    Bookmark service  │
+│    Needs a sidebar   │╭───────────────╮
+│▌ ⇩ Export          ▸ ││  JSON         │
+├──────────────────────┤│  CSV          │
+│    Mute alerts       ││  Spreadsheet  │
+│  ⌫ Delete…           ││  Logs text    │
+│    Open file         │╰───────────────╯
+╰──────────────────────╯

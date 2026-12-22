@@ -1,0 +1,50 @@
+# The menu kind with a program that owns the open menu: the trigger's key opens it, the
+# arrows move the cursor, Right goes into a submenu and Left comes out of it, Enter chooses
+# a row and closes the menu, and Escape closes a submenu first. A check row shows what the
+# program says. The fourth line shows the last character key the app itself received: a `q`
+# pressed with the menu open never reaches it.
+app kinds/menu/driven
+size 80x12
+term colors=true theme=probe
+
+expect text 0 "▐View  m▌"
+key m
+key q
+expect text 2 "│▌ ✔ Tail output │"
+key ArrowDown
+key ArrowDown
+shot submenu-open
+key ArrowRight
+shot in-submenu
+check
+key ArrowLeft
+expect text 5 "│▌ ⇩ Export    ▸ │"
+key Escape
+expect screen <<SCREEN
+▐View  m▌
+chosen: nothing
+app key: none
+SCREEN
+key m
+key End
+key ArrowRight
+key ArrowDown
+key Enter
+expect screen <<SCREEN
+▐View  m▌
+chosen: csv
+app key: none
+SCREEN
+key m
+key Enter
+expect text 1 "chosen: follow off"
+key m
+expect text 2 "│▌   Tail output │"
+key End
+key ArrowRight
+key Escape
+expect text 2 "│    Tail output │"
+key Escape
+key q
+expect text 2 "app key: q"
+check

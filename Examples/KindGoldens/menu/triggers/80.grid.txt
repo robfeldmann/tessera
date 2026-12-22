@@ -1,14 +1,17 @@
 ── chars ──
-┌╌ menu ╌┐
-└╌╌╌╌╌╌╌╌┘
-┌╌ menu ╌┐
-└╌╌╌╌╌╌╌╌┘
-┌╌ menu ╌┐
-└╌╌╌╌╌╌╌╌┘
-┌╌ menu ╌┐
-└╌╌╌╌╌╌╌╌┘
-┌╌ menu ╌┐
-└╌╌╌╌╌╌╌╌┘
+[⇑ Release  ▾]
+▐Run▌
+≡
+[◉ Pin]
+[Archive]
 ── style ──
+.A........BBB
+.CCC
+A
+BBBBBBB
+BBBBBBBBB
 ── legend ──
 .  default
+A  bold
+B  dim
+C  bold reverse

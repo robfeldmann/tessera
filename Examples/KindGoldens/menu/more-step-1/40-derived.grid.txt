@@ -1,0 +1,46 @@
+── chars ──
+▐≡ More▌
+╭──────────────────────╮
+│  Deployment          │
+│  ≡ Open logs      ⌘l │
+│  ✔ Tail output       │
+├────╭───────────────╮─┤
+│    │  JSON         │ │
+│  ⇩ │  CSV          │ │
+│    │  Spreadsheet  │ │
+│    │  Logs text    │ │
+│    ╰───────────────╯ │
+│▌ ⇩ Export          ▸ │
+├──────────────────────┤
+│    Mute alerts       │
+│  ⌫ Delete…           │
+│    Open file         │
+╰──────────────────────╯
+── style ──
+ABBBBBBA
+CCCCCCCCCCCCCCCCCCCCCCCC
+C..DDDDDDDDDD..........C
+C..E................DD.C
+C..E...................C
+CCCCCCCCCCCCCCCCCCCCCCCC
+C....C...............C.C
+C..E.C...............C.C
+C....C..DDDDDDDDDDD..C.C
+C....C...............C.C
+C....CCCCCCCCCCCCCCCCC.C
+CBFBFFFFFFFFFFFFFFFFFGFC
+CCCCCCCCCCCCCCCCCCCCCCCC
+C....CCCCCCCCCCC.......C
+C..H.HHHHHHH...........C
+C......................C
+CCCCCCCCCCCCCCCCCCCCCCCC
+── legend ──
+.  default
+A  fg=#194242
+B  fg=indexed(14) bg=#194242
+C  fg=#707070
+D  fg=#8b8b8b
+E  fg=indexed(14)
+F  bg=#194242
+G  fg=#8b8b8b bg=#194242
+H  fg=#ff8080

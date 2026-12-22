@@ -1403,6 +1403,14 @@ package struct MenuRowFacts: Equatable, Sendable {
   package var isDanger: Bool
   /// Whether the row cannot be chosen.
   package var isDisabled: Bool
+  /// The line under the label.
+  package var detail: String?
+  /// Why the row cannot be chosen, when it says.
+  package var disabledReason: String?
+  /// The group of a radio row, `nil` for one that is none.
+  package var radio: String?
+  /// The rows of the row's submenu, empty when it has none.
+  package var items: [MenuItem] = []
 
   /// The row's id.
   package var id: String {
@@ -1438,9 +1446,14 @@ extension MenuItem {
 
   private static func facts(of row: Row) -> MenuRowFacts {
     let name = String(row.act.name.map { $0 == "-" ? " " : $0 })
+    var reason: String?
+    if case .reason(let text) = row.disabled {
+      reason = text
+    }
     return MenuRowFacts(
       act: row.act, label: row.label ?? name.prefix(1).uppercased() + name.dropFirst(),
       icon: row.icon, keys: row.keys, checked: row.checked, isDanger: row.danger,
-      isDisabled: row.disabled != nil)
+      isDisabled: row.disabled != nil, detail: row.detail, disabledReason: reason,
+      radio: row.radio, items: row.items)
   }
 }

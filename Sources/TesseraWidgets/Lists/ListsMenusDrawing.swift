@@ -160,6 +160,9 @@ struct PopoverRow: Equatable {
   var isSeparator = false
   /// Whether the cursor is on the row.
   var isCurrent = false
+  /// Whether the cursor's row is in a part without focus, as the row of a submenu the
+  /// cursor is inside: its bar and fill are dim.
+  var isCurrentInactive = false
 
   var leftWidth: Int {
     left.reduce(0) { $0 + $1.width }
@@ -236,7 +239,7 @@ struct Popover: Equatable {
   ) {
     let glyphs = BorderStyle.rounded.glyphs(in: charset)
     let border = roles[.border]
-    let fill = roles[.selectionFill]
+    let selection = roles[.selectionFill]
     let bar = GlyphMark.selectionBar.glyph(in: charset).text
     let rule = String(repeating: String(glyphs.horizontal), count: innerWidth)
     canvas.put(
@@ -258,13 +261,14 @@ struct Popover: Equatable {
       canvas.blank(inner..<(inner + innerWidth), row: y, style: Style())
       var onFill = Style()
       if line.isCurrent {
+        let fill = line.isCurrentInactive ? roles[.selectionInactive] : selection
+        let mark = roles[line.isCurrentInactive ? .secondary : .accent]
         let reversed = fill.attributes.contains(.reverse)
         let end = inner + innerWidth
         canvas.blank((reversed ? min(inner + 1, end) : inner)..<end, row: y, style: fill)
         if innerWidth > 0 {
           canvas.put(
-            bar, column: inner, row: y,
-            style: reversed ? roles[.accent] : roles[.accent].merging(fill))
+            bar, column: inner, row: y, style: reversed ? mark : mark.merging(fill))
         }
         onFill = fill
       }

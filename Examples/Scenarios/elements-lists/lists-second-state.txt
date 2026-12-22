@@ -37,24 +37,24 @@ item/tones
   info
   success
   warning
-  error
-  pending
-  muted
-  user
-  deploy staging  3 hosts                                                                        ↓5
+╭──────────────────────╮
+│  Deployment          │
+│  ≡ Open logs      ⌘l │
+│  ✔ Tail output       │
+├──────────────────────┤s                                                                        ↓5
+│    Copy URL      ⌘⇧c │
+│  ⇩ Send preview      │                                                                     ⌘   ⏎
+│    Expires in 7 days │
+│    Bookmark service  │                                                                     ⌘   .
+│    Needs a sidebar   │╭───────────────╮
+│▌ ⇩ Export          ▸ ││  JSON         │                                       v2.2.0   ⌘   ⇧   r
+├──────────────────────┤│  CSV          │
+│    Mute alerts       ││  Spreadsheet  │
+│  ⌫ Delete…           ││  Logs text    │
+│    Open file         │╰───────────────╯
+╰──────────────────────╯
+▐≡ More▌
 
-  ▶ Deploy  production                                                                       ⌘   ⏎
 
-  ⌫ Stop                                                                                     ⌘   .
-
-  Roll back                                                                     v2.2.0   ⌘   ⇧   r
-
-menu/more
-┌╌ menu ╌┐
-└╌╌╌╌╌╌╌╌┘
-
-menu/more-step-1
-┌╌ menu ╌┐
-└╌╌╌╌╌╌╌╌┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 [ ] page  ↑↓ jk state  Home top  q quit

@@ -1,6 +1,7 @@
 ── chars ──
-┌╌ menu ╌┐
-└╌╌╌╌╌╌╌╌┘
+[≡ More]
 ── style ──
+.A
 ── legend ──
 .  default
+A  bold
