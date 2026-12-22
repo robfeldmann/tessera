@@ -12,7 +12,6 @@ expect text "▾   src"
 expect text "▾   src/"
 expect text "    docs/"
 check
-shot folders
 
 key a
 expect text 0 "table · A button in a cell"
