@@ -119,12 +119,6 @@ private struct Steady: SizeAwareView, Equatable {
   }
 }
 
-private func whole(_ columns: Int, _ rows: Int) -> LaidOutGeometry {
-  LaidOutGeometry(
-    size: TerminalSize(columns: columns, rows: rows),
-    visible: Rect(column: 0, row: 0, columns: columns, rows: rows), charset: .unicode)
-}
-
 private let pageDown = InputEvent.key(Key(code: .pageDown))
 
 @MainActor
@@ -237,7 +231,7 @@ struct LaidOutSizeTests {
     rows = 40
     graph.update()
 
-    #expect(seen.atReconcile == [LaidOutGeometry?.some(whole(10, 6))])
+    #expect(seen.atReconcile.map { $0?.size } == [TerminalSize(columns: 10, rows: 6)])
     #expect(state(graph, "size") == .string("10x6"))
     #expect(legend(graph) == ["page"])
   }

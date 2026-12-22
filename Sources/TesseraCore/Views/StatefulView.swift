@@ -118,8 +118,8 @@ extension StatefulView {
 }
 
 /// Where a node was last laid out: the size of its frame, the part of that frame that is
-/// on screen, and the charset its environment draws it in.
-package struct LaidOutGeometry: Equatable, Sendable {
+/// on screen, and the environment it is drawn in.
+package struct LaidOutGeometry: Equatable {
   /// The size of the node's frame, which is the size of its content: a view in a scroll
   /// view or one that overflows its parent has the whole frame here, not what shows.
   package var size: TerminalSize
@@ -129,20 +129,25 @@ package struct LaidOutGeometry: Equatable, Sendable {
   /// It is empty, with its origin at `(0, 0)`, when none of the view shows.
   package var visible: Rect
 
-  /// The charset in the node's environment, the one its cells are drawn in: a view whose
-  /// layout depends on the glyphs it draws plans it again the way it was drawn.
-  package var charset: Charset
+  /// The node's environment: a view whose layout depends on what it reads there, such as
+  /// the charset or a look, plans it again the way it was drawn.
+  package var environment: EnvironmentValues
 
+  /// The charset in the node's environment, the one its cells are drawn in.
+  package var charset: Charset { environment.charset }
+
+  /// The geometry of a node drawn in an environment that says nothing but `charset`.
   package init(size: TerminalSize, visible: Rect, charset: Charset) {
     self.size = size
     self.visible = visible
-    self.charset = charset
+    environment = EnvironmentValues()
+    environment.charset = charset
   }
 
   /// The geometry of a node placed at `frame`, clipped to `clip`, both in the graph's
-  /// coordinates, and drawn in `charset`.
-  init(frame: Rect, clip: Rect, charset: Charset) {
-    self.charset = charset
+  /// coordinates, and drawn in `environment`.
+  init(frame: Rect, clip: Rect, environment: EnvironmentValues) {
+    self.environment = environment
     size = frame.size
     if let shown = frame.intersection(clip) {
       visible = Rect(
@@ -154,6 +159,11 @@ package struct LaidOutGeometry: Equatable, Sendable {
     } else {
       visible = Rect(column: 0, row: 0, columns: 0, rows: 0)
     }
+  }
+
+  package static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs.size == rhs.size && lhs.visible == rhs.visible
+      && lhs.environment._hasEqualValues(as: rhs.environment)
   }
 }
 

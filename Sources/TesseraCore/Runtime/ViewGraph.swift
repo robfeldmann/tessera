@@ -3336,7 +3336,7 @@ extension ViewGraph {
       let told = sized._laidOut(
         at:
           LaidOutGeometry(
-            frame: node.frame, clip: node.clip, charset: node.environment.charset))
+            frame: node.frame, clip: node.clip, environment: node.environment))
     else {
       return
     }
