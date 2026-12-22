@@ -34,8 +34,9 @@ package struct FocusChange: Equatable, Sendable {
     /// ``defaultFocus``, or to none when no such view is on screen. A focused view scrolled
     /// out of sight keeps focus.
     case removed
-    /// A screen stack went back to a screen it had covered. Focus went to the view that had
-    /// it on that screen, or, when that view is gone, to the screen's default.
+    /// A screen stack turned to a screen it already held: it went back to it, or it covered
+    /// the screen with focus, as when it lost the room to show two. Focus went to the view
+    /// that had it on that screen, or, when there is none, to the screen's default.
     case screenReturned
     /// A screen stack showed a screen it had not held. Focus went to the screen's default.
     case screenShown
@@ -323,16 +324,20 @@ extension EnvironmentValues {
   }
 }
 
-/// A view that shows one of its screens at a time, and moves focus with them.
+/// A view that shows some of its screens and covers the others, and moves focus with them.
 ///
-/// Its screens are the ``_ScreenView``s nearest below it, in document order, and the one it
-/// shows is the last. When that becomes another screen, the graph remembers which view had
-/// focus on the one it covered, and gives focus to the view the shown screen remembers,
-/// else to its default.
+/// Its screens are the ``_ScreenView``s nearest below it, in document order, the last on
+/// top. When it covers or loses the screen with focus, or one screen takes another's place,
+/// the graph remembers which view had focus on a screen it keeps, and gives focus to the
+/// view the top screen remembers, else to that screen's default. While the screen with
+/// focus stays in sight, focus stays where it is.
 package protocol _ScreenStackView: View {}
 
 /// One screen of a ``_ScreenStackView``.
-package protocol _ScreenView: View {}
+package protocol _ScreenView: View {
+  /// Whether another screen covers this one, so that it is out of sight.
+  var isCovered: Bool { get }
+}
 
 /// A view whose content is built from what it reads of the keys the visible views declare.
 package protocol _DeclaredKeysReading: View {

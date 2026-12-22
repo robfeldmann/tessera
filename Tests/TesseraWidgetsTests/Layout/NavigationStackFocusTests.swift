@@ -24,6 +24,7 @@ private final class Model {
   var told: [String] = []
   var hidesOpener = false
   var opensLayer = false
+  var besideWidth: Int?
 }
 
 /// A view that takes focus, shows the page it opens on Enter, and answers a paste with its
@@ -104,6 +105,7 @@ private struct Pages: DescribedView {
           Button("Save") { model.told.append("saved") }
         }
       }
+      .topScreenBeside(width: model.besideWidth)
     }
     .layer(
       isOpen: model.opensLayer,
@@ -366,6 +368,89 @@ struct `Navigation stack focus` {
 
     #expect(focused(graph, model) == "network")
     #expect(causes(graph) == [.screenReturned])
+  }
+
+  @Test
+  func `a screen pushed beside the one with focus leaves focus where it is`() {
+    let model = Model()
+    model.besideWidth = 12
+    let graph = laidOut { Pages(model: model, hasMenu: false) }
+    send(tab, to: graph)
+
+    send(enter, to: graph)
+
+    #expect(model.path == [.network])
+    #expect(focused(graph, model) == "network")
+    #expect(causes(graph).isEmpty)
+  }
+
+  @Test
+  func `covering the screen with focus moves it to the top screen until that one goes`() {
+    let model = Model()
+    model.besideWidth = 12
+    let graph = laidOut { Pages(model: model, hasMenu: false) }
+    send(tab, enter, to: graph)
+    #expect(focused(graph, model) == "network")
+    send(tab, tab, tab, to: graph)
+    #expect(focused(graph, model) == "general")
+
+    step(graph) { model.besideWidth = nil }
+
+    #expect(focused(graph, model) == "address")
+    #expect(causes(graph) == [.screenReturned])
+
+    step(graph) { model.besideWidth = 12 }
+
+    #expect(focused(graph, model) == "address")
+    #expect(causes(graph).isEmpty)
+
+    step(graph) { model.path = [] }
+
+    #expect(focused(graph, model) == "general")
+    #expect(causes(graph) == [.screenReturned])
+  }
+
+  @Test
+  func `focus on the top screen stays while the one under it is covered and shown`() {
+    let model = Model()
+    model.besideWidth = 12
+    let graph = laidOut { Pages(model: model, hasMenu: false) }
+    send(tab, enter, tab, tab, to: graph)
+    #expect(focused(graph, model) == "proxy")
+
+    step(graph) { model.besideWidth = nil }
+
+    #expect(focused(graph, model) == "proxy")
+    #expect(causes(graph).isEmpty)
+
+    step(graph) { model.besideWidth = 12 }
+
+    #expect(focused(graph, model) == "proxy")
+    #expect(causes(graph).isEmpty)
+  }
+
+  @Test
+  func `focus off the stack stays there while screens change beside each other`() {
+    let model = Model()
+    let graph = laidOut { Pages(model: model) }
+    #expect(focused(graph, model) == "menu")
+
+    step(graph) {
+      model.besideWidth = 12
+      model.path = [.network]
+    }
+    #expect(focused(graph, model) == "menu")
+
+    step(graph) { model.besideWidth = nil }
+    #expect(focused(graph, model) == "menu")
+
+    step(graph) { model.besideWidth = 12 }
+    #expect(focused(graph, model) == "menu")
+    #expect(causes(graph).isEmpty)
+
+    step(graph) { model.path = [.network, .proxy] }
+    step(graph) { model.path = [.network] }
+    #expect(focused(graph, model) == "menu")
   }
 
   @Test

@@ -34,6 +34,12 @@ final class FocusRouter {
     var returnTo: NodeIdentity?
   }
 
+  /// One screen of a screen stack, as one walk met it.
+  fileprivate struct StackScreen: Equatable {
+    let identity: NodeIdentity
+    let isCovered: Bool
+  }
+
   /// What the difference between the scopes of two walks asks of focus.
   private enum ScopeChange {
     /// The topmost layer closed and gives focus back to a view, or to none it knows.
@@ -116,8 +122,8 @@ final class FocusRouter {
     fileprivate var returnable: [(node: RuntimeNode, slot: Int)] = []
     /// The open layers that take focus, the topmost last.
     fileprivate var scopes: [DeclaredScope] = []
-    /// The screens of each screen stack met, the one it shows last.
-    fileprivate var screenStacks: [NodeIdentity: [NodeIdentity]] = [:]
+    /// The screens of each screen stack met, the top one last.
+    fileprivate var screenStacks: [NodeIdentity: [StackScreen]] = [:]
     /// The visible view that captures input, the last in document order when several do,
     /// so one drawn over another wins; `nil` when none does.
     fileprivate var capturer: RuntimeNode?
@@ -232,8 +238,8 @@ final class FocusRouter {
   private var restoring: (region: NodeIdentity, cause: FocusChange.Cause)?
   /// The open layers that take focus, as of the last walk, the topmost last.
   private var scopes: [Scope] = []
-  /// The screens of each screen stack, the one it shows last, as of the last walk.
-  private var screenStacks: [NodeIdentity: [NodeIdentity]] = [:]
+  /// The screens of each screen stack, the top one last, as of the last walk.
+  private var screenStacks: [NodeIdentity: [StackScreen]] = [:]
   /// The focusable views the user's moving a scroll port brought into the focus order,
   /// for as long as they stay in it. While nothing has focus, default focus passes over
   /// them while a port the user moved last holds them.
@@ -343,31 +349,56 @@ extension FocusRouter {
     restoring = (region, cause)
   }
 
-  /// Declares the screen stack at `node` and, when it shows another screen than at the last
-  /// walk, moves focus with it: the covered screen's focus is remembered, and the shown
-  /// screen is restored.
+  /// Declares the screen stack at `node` and, when its screens changed since the last walk,
+  /// moves focus with them as ``_ScreenStackView`` says.
   ///
-  /// The walk declares a stack before it enters its screens, so that a view the shown screen
+  /// The walk declares a stack before it enters its screens, so that a view the top screen
   /// goes back to is collected though it is out of sight. Of two stacks that change at once,
   /// the one with focus moves it.
   func collectScreenStack(_ node: RuntimeNode, into targets: inout Targets) {
-    var screens: [NodeIdentity] = []
+    var screens: [StackScreen] = []
     Self.collectScreens(below: node, into: &screens)
     targets.screenStacks[node.identity] = screens
-    guard let former = screenStacks[node.identity], let covered = former.last,
-      let shown = screens.last, shown != covered
+    guard let former = screenStacks[node.identity], former != screens,
+      let formerTop = former.last?.identity, let top = screens.last?.identity
     else {
       return
     }
-    if screens.contains(covered) {
-      remember(in: covered)
+    func isHeld(_ screen: NodeIdentity) -> Bool {
+      screens.contains { $0.identity == screen }
+    }
+    func isShown(_ screen: NodeIdentity, in screens: [StackScreen]) -> Bool {
+      screens.contains { $0.identity == screen && !$0.isCovered }
+    }
+    // The view that has focus, or gets it back when the open layers close.
+    let focused =
+      scopes.lazy.compactMap(\.returnTo).first(where: node.identity.isPrefix) ?? identity
+    let focusedScreen = focused.flatMap { focused in
+      former.first { $0.identity.isPrefix(of: focused) }?.identity
+    }
+    if formerTop != top, isHeld(formerTop) {
+      remember(in: formerTop)
+    }
+    if let focusedScreen {
+      guard !isShown(focusedScreen, in: screens) else {
+        return
+      }
+      if focusedScreen != formerTop, isHeld(focusedScreen) {
+        remember(in: focusedScreen)
+      }
+    } else {
+      // Focus is off the stack: it moves only where one screen took another's place.
+      guard !isShown(formerTop, in: screens), !isShown(top, in: former) else {
+        return
+      }
     }
     if let pending = restoring?.region, !node.identity.isPrefix(of: pending),
       identity.map(node.identity.isPrefix) != true
     {
       return
     }
-    restore(in: shown, cause: former.contains(shown) ? .screenReturned : .screenShown)
+    let isHeldBefore = former.contains { $0.identity == top }
+    restore(in: top, cause: isHeldBefore ? .screenReturned : .screenShown)
   }
 
   /// Whether `node` is in the focus order.
@@ -504,13 +535,14 @@ extension FocusRouter {
 }
 
 extension FocusRouter {
-  /// Appends the identities of the screens nearest below `node`, in document order.
+  /// Appends the screens nearest below `node`, in document order.
   private static func collectScreens(
-    below node: RuntimeNode, into screens: inout [NodeIdentity]
+    below node: RuntimeNode, into screens: inout [StackScreen]
   ) {
     for child in node.children {
-      if child.view is any _ScreenView {
-        screens.append(child.identity)
+      if let screen = child.view as? any _ScreenView {
+        screens.append(
+          StackScreen(identity: child.identity, isCovered: screen.isCovered))
       } else {
         collectScreens(below: child, into: &screens)
       }

@@ -70,6 +70,7 @@ private final class SettingsApp: @MainActor Application {
   var cancels = 0
   var screenUsesEscape = false
   var screenBindsEscape = false
+  var besideWidth: Int?
   private(set) var applied: [InputEvent] = []
 
   var body: some View {
@@ -83,6 +84,7 @@ private final class SettingsApp: @MainActor Application {
             "esc", label: "cancel", priority: 1, isEnabled: self.screenBindsEscape
           ) { self.cancels += 1 }
       }
+      .topScreenBeside(width: besideWidth)
       KeyLegend()
     }
   }
@@ -377,6 +379,71 @@ struct `Navigation stack` {
     #expect(app.path == [.network])
     #expect(head(of: graph) == "network 1")
     #expect(!legend(of: graph).contains("back"))
+  }
+
+  @Test
+  func `a screen beside takes the trailing columns, two apart from the one under it`() {
+    let graph = ViewGraph(
+      root: {
+        NavigationStack(path: .constant([Page.about])) {
+          TesseraCore.Text(String(repeating: "r", count: 20))
+        } destination: { _ in
+          TesseraCore.Text(String(repeating: "t", count: 20))
+        }
+        .topScreenBeside(width: 12)
+      }, size: TerminalSize(columns: columns, rows: rows))
+    graph.layoutIfNeeded()
+
+    #expect(
+      screen(of: graph) == [
+        "rrrrrrrrrrrrrrrr  tttttttttttt", "rrrr              tttttttt",
+      ])
+  }
+
+  @Test
+  func `the screens beside each other keep their state when one is shown alone`() {
+    let app = SettingsApp()
+    let graph = makeGraph(for: app)
+    send(add, to: app, in: graph)
+    app.besideWidth = 12
+
+    show([.network], of: app, in: graph)
+
+    #expect(head(of: graph) == "root 1            network 0")
+
+    send(key(.tab), to: app, in: graph)
+    send(add, to: app, in: graph)
+    app.besideWidth = nil
+    show([.network], of: app, in: graph)
+
+    #expect(head(of: graph) == "network 1")
+
+    app.besideWidth = 12
+    show([.network], of: app, in: graph)
+
+    #expect(head(of: graph) == "root 1            network 1")
+  }
+
+  @Test
+  func `back covers only the screens under the two beside each other`() {
+    let app = SettingsApp()
+    app.besideWidth = 12
+    let graph = makeGraph(for: app)
+    show([.network], of: app, in: graph)
+
+    #expect(!legend(of: graph).contains("back"))
+    #expect(send(escape, to: app, in: graph) == .ignored)
+    #expect(app.path == [.network])
+
+    show([.network, .proxy], of: app, in: graph)
+
+    #expect(head(of: graph) == "network 0         proxy 0")
+    #expect(legend(of: graph).contains("back"))
+
+    send(escape, to: app, in: graph)
+
+    #expect(app.path == [.network])
+    #expect(head(of: graph) == "root 0            network 0")
   }
 
   @Test

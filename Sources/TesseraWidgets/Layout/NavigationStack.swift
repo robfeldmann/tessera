@@ -2,7 +2,8 @@ import TesseraCore
 import TesseraLayout
 import TesseraTerminalCore
 
-/// A stack of screens, one shown at a time, from a path the program holds.
+/// A stack of screens from a path the program holds, one shown at a time, or the top two
+/// side by side.
 ///
 /// The root is shown while the path is empty, and otherwise the screen that `destination`
 /// makes for the path's last element. The program shows a screen by appending an element,
@@ -16,17 +17,18 @@ import TesseraTerminalCore
 /// }
 /// ```
 ///
-/// Each screen keeps its focus. A screen pushed on the stack gets its default focus, and
-/// going back gives focus to the view that had it, such as the control that opened the
-/// screen, or to the screen's default when that view is gone.
+/// Each screen keeps its focus. A screen pushed over the one with focus gets its default
+/// focus, and going back gives focus to the view that had it, such as the control that
+/// opened the screen, or to the screen's default when that view is gone. While the screen
+/// with focus stays in sight, as beside the top one, focus stays where it is.
 ///
-/// A screen under the top one stays in the tree with its state, draws nothing, takes no
-/// room and gets no events. A screen that leaves the path is removed with its state.
-/// Screens are matched by their place in the path and their element, so an element that
-/// stands twice has two screens, and changing the last element makes a new screen and
-/// leaves those under it as they were.
+/// A covered screen stays in the tree with its state, draws nothing, takes no room and
+/// gets no events. A screen that leaves the path is removed with its state. Screens are
+/// matched by their place in the path and their element, so an element that stands twice
+/// has two screens, and changing the last element makes a new screen and leaves those
+/// under it as they were.
 ///
-/// While the path holds an element, Esc is "back": it removes the last one through the
+/// While a screen is covered, Esc is "back": it removes the last element through the
 /// binding. A view on the screen that uses Esc takes it first: a kind or a button that
 /// declares it, or a `keyBinding` around the focused view. The stack draws no title bar
 /// and no Back button; a screen puts its own where it has room.
@@ -39,20 +41,24 @@ public struct NavigationStack<Element: Hashable, Root: View, Destination: View>:
   private let path: Binding<[Element]>
   private let root: Root
   private let destination: (Element) -> Destination
+  private var besideWidth: Int?
 
   public var body: some View {
     let elements = path.wrappedValue
-    let top = elements.indices.last
-    ScreensLayout {
-      Screen(isCovered: top != nil) { root }
+    // The root's depth is -1.
+    let top = elements.indices.last ?? -1
+    let lowestShown = besideWidth == nil || top < 0 ? top : top - 1
+    let isRootCovered = lowestShown > -1
+    ScreensLayout(besideWidth: besideWidth) {
+      Screen(isCovered: isRootCovered) { root }
       ForEach(
         elements.indices.lazy.map { ScreenID(depth: $0, element: elements[$0]) },
         id: \.self
       ) { screen in
-        Screen(isCovered: screen.depth != top) { destination(screen.element) }
+        Screen(isCovered: screen.depth < lowestShown) { destination(screen.element) }
       }
     }
-    .keyBinding("esc", label: "back", priority: 4.5, isEnabled: top != nil) {
+    .keyBinding("esc", label: "back", priority: 4.5, isEnabled: isRootCovered) {
       _ = path.wrappedValue.popLast()
     }
   }
@@ -72,6 +78,20 @@ public struct NavigationStack<Element: Hashable, Root: View, Destination: View>:
     self.root = root()
     self.destination = destination
   }
+
+  /// Shows the top screen beside the one under it, while the path holds an element.
+  ///
+  /// The top screen takes the trailing `width` columns and is as tall as its content, held
+  /// to the stack's height; the one under it takes the rest, two columns short of the top
+  /// one. Neither covers the other. Every screen keeps its place in the tree, so its focus
+  /// and its state survive a change between one screen and two.
+  ///
+  /// - Parameter width: The top screen's width; `nil` shows it alone.
+  public func topScreenBeside(width: Int?) -> Self {
+    var stack = self
+    stack.besideWidth = width
+    return stack
+  }
 }
 
 /// What tells one screen over the root from another.
@@ -87,7 +107,7 @@ private struct ScreenID<Element: Hashable>: CustomStringConvertible, Hashable {
 
 /// The views of one screen, stacked from top to bottom, and hidden while another covers it.
 private struct Screen<Content: View>: View, _ScreenView {
-  private let isCovered: Bool
+  let isCovered: Bool
   private let content: Content
 
   var body: some View {
@@ -100,25 +120,66 @@ private struct Screen<Content: View>: View, _ScreenView {
   }
 }
 
-/// Gives every screen the whole of the room offered; a hidden one takes none of it. With
-/// no offer along an axis, the stack is as large as the screen it shows.
+/// Gives every screen the whole of the room offered, a hidden one taking none of it; or,
+/// with a width, puts the last screen beside the one before it. With no offer along an
+/// axis, the stack is as large as what it shows.
 private struct ScreensLayout: Equatable, Layout {
+  /// The last screen's columns beside the one before it; `nil` gives each the whole room.
+  var besideWidth: Int?
+
+  private let gap = 2
+
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    if let columns = proposal.width, let rows = proposal.height {
+      return TerminalSize(columns: columns, rows: rows)
+    }
     var columns = 0
     var rows = 0
-    for subview in subviews {
-      let screen = subview.sizeThatFits(proposal)
-      columns = max(columns, screen.columns)
-      rows = max(rows, screen.rows)
+    if let besideWidth, subviews.count > 1 {
+      let aside = max(min(besideWidth, proposal.width ?? besideWidth), 0)
+      let main = subviews[subviews.count - 2].sizeThatFits(
+        ProposedSize(
+          width: proposal.width.map { max($0 - aside - gap, 0) },
+          height: proposal.height))
+      let top = subviews[subviews.count - 1].sizeThatFits(
+        ProposedSize(width: aside, height: nil))
+      columns = main.columns + gap + aside
+      rows = max(main.rows, top.rows)
+    } else {
+      for subview in subviews {
+        let screen = subview.sizeThatFits(proposal)
+        columns = max(columns, screen.columns)
+        rows = max(rows, screen.rows)
+      }
     }
     return TerminalSize(
       columns: proposal.width ?? columns, rows: proposal.height ?? rows)
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
-    let room = ProposedSize(width: bounds.size.columns, height: bounds.size.rows)
-    for subview in subviews {
+    let size = bounds.size
+    let room = ProposedSize(width: size.columns, height: size.rows)
+    guard let besideWidth, subviews.count > 1 else {
+      for subview in subviews {
+        subview.place(at: bounds.origin, proposal: room)
+      }
+      return
+    }
+    // The screens under the two shown are hidden, and take no room wherever they stand.
+    for subview in subviews.dropLast(2) {
       subview.place(at: bounds.origin, proposal: room)
     }
+    let aside = max(min(besideWidth, size.columns), 0)
+    subviews[subviews.count - 2].place(
+      at: bounds.origin,
+      proposal: ProposedSize(
+        width: max(size.columns - aside - gap, 0), height: size.rows))
+    let top = subviews[subviews.count - 1]
+    let rows = min(
+      top.sizeThatFits(ProposedSize(width: aside, height: nil)).rows, size.rows)
+    top.place(
+      at: TerminalPosition(
+        column: bounds.origin.column + size.columns - aside, row: bounds.origin.row),
+      proposal: ProposedSize(width: aside, height: rows))
   }
 }
