@@ -2666,7 +2666,8 @@ extension ViewGraph {
 
   /// Moves focus to the next or the previous view of ``focusOrder``, wrapping at its
   /// ends; with nothing focused, forward focuses the first visible view and backward the
-  /// last, or of the whole order when none is visible.
+  /// last, or, when none is visible, the first after what is in sight and the last before
+  /// it.
   ///
   /// The graph lays out first when layout is pending. The change is recorded with the
   /// cause ``FocusChange/Cause/programmatic``.
