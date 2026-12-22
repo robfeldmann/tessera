@@ -718,7 +718,8 @@ struct ProjectionTests {
         columns: 40,
         cursor: Projection.Screen.Cursor(
           column: 39,
-          row: 11
+          row: 11,
+          visible: false
         ),
         rows: [
           [0]: "bold",

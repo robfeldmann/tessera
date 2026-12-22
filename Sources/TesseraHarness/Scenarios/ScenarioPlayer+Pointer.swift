@@ -226,6 +226,10 @@ extension ScenarioPlayer {
       return "a press at \(position.column),\(position.row), \(cell), closes "
         + "\(closes.layerName) and reaches nothing"
     }
+    if let blocker = reading.blockedBy {
+      return "a press at \(position.column),\(position.row), \(cell), lands on the inert "
+        + "layer of \(blocker.layerName) and reaches nothing"
+    }
     guard let top = reading.under else {
       return "nothing is hit at \(position.column),\(position.row)"
     }
@@ -273,7 +277,10 @@ extension ScenarioPlayer {
     let reading = HitReading.read(
       at: TerminalPosition(column: column, row: row), in: host)
     guard let reached = reading.reaches else {
-      let closing = reading.closes.map { "closes \($0.layerName) and " } ?? ""
+      let closing =
+        reading.closes.map { "closes \($0.layerName) and " }
+        ?? reading.blockedBy.map { "lands on the inert layer of \($0.layerName) and " }
+        ?? ""
       return ("a press at \(column),\(row) \(closing)reaches no view", "nothing")
     }
     guard reached.path == (node.owner ?? node.path) else {

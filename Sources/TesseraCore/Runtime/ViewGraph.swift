@@ -2081,14 +2081,14 @@ extension ViewGraph {
     var result: [NodeDiagnostics] = []
     appendDiagnostics(rootNode, to: &result)
     for layer in layers {
-      appendDiagnostics(layer.root, to: &result)
+      appendDiagnostics(layer.root, to: &result, inert: layer.isInert)
     }
     return result
   }
 
   /// Appends the diagnostics of `node` and the nodes below it, in document order. `inert`
-  /// says whether a view above `node` is inert, which leaves it no input, as routing reads
-  /// it.
+  /// says whether a view above `node`, or around the opener of its layer, is inert, which
+  /// leaves it no input, as routing reads it.
   private func appendDiagnostics(
     _ node: RuntimeNode, to result: inout [NodeDiagnostics], inert: Bool = false
   ) {
@@ -2302,7 +2302,7 @@ extension ViewGraph {
     return layers.enumerated().map { index, layer in
       OpenLayer(
         root: layer.root.identity, owner: owner(of: layer).identity, policy: layer.policy,
-        frame: layer.frame?.rect, holdsKeys: index == top,
+        frame: layer.frame?.rect, holdsKeys: index == top, isInert: layer.isInert,
         returnTo: focusRouter.returnTarget(ofLayer: layer.root))
     }
   }

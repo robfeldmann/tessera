@@ -447,7 +447,8 @@ struct FocusRuleTests {
       pass: 1, nodes: nodes,
       requirements: Projection.Requirements(effective: nil, requested: []),
       screen: Projection.Screen(
-        columns: 10, cursor: Projection.Screen.Cursor(column: 0, row: 0), rows: [],
+        columns: 10, cursor: Projection.Screen.Cursor(column: 0, row: 0, visible: false),
+        rows: [],
         styles: []),
       statistics: Projection.Statistics(
         bodyEvaluations: 0, equatableSkips: 0, focusChanges: 0, invalidationReasons: [],

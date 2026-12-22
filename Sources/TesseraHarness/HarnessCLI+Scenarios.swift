@@ -403,6 +403,7 @@ struct HitCommand: HarnessCommand {
     var layer: Int?
     var reaches: HitReading.Entry?
     var closes: HitReading.Entry?
+    var blockedBy: HitReading.Entry?
     var covers: [HitReading.Entry]
     var chain: [HitReading.Entry]
     var offered: [HitReading.Entry]
@@ -425,9 +426,12 @@ struct HitCommand: HarnessCommand {
       reaches nothing. While a layer is open, the reading also says which layer the cell \
       is in, numbered from 1 as `tree` lists them. A press outside an exclusive layer that \
       no view takes asks the layer's owner to close it and reaches nothing; the reading \
-      then lists the views of the page under the cell, which the layer covers. The JSON \
+      then lists the views of the page under the cell, which the layer covers. A layer in \
+      an inert view takes no press and closes on none: a press on its cells reaches \
+      nothing, and one beside it reaches the page. The JSON \
       form is {"app", "command": "hit", "exitCode", "size", "position", "layer", \
-      "reaches", "closes", "covers", "chain", "offered"}, where each view is {"path", "type", "role", "label", "asks"}, \
+      "reaches", "closes", "blockedBy" (the owner of the inert layer at the cell), \
+      "covers", "chain", "offered"}, where each view is {"path", "type", "role", "label", "asks"}, \
       and a button beside the cell has "near": true. \
       A cell outside the screen is a usage error (exit 2); other errors are those of \
       `shot`. A scenario's `expect hit` statement checks the same reading after its input.
@@ -493,8 +497,9 @@ struct HitCommand: HarnessCommand {
         stdout: HarnessCLI.encode(
           Result(
             app: name, size: extent, position: cell, layer: reading.layer,
-            reaches: reading.reaches, closes: reading.closes, covers: reading.covers,
-            chain: reading.chain, offered: reading.offered)) + "\n")
+            reaches: reading.reaches, closes: reading.closes,
+            blockedBy: reading.blockedBy, covers: reading.covers, chain: reading.chain,
+            offered: reading.offered)) + "\n")
     }
     var lines = ["hit \(name) at \(cell) on \(extent)"]
     if let layer = reading.layer {
@@ -502,6 +507,9 @@ struct HitCommand: HarnessCommand {
     }
     if let closes = reading.closes {
       lines.append("closes \(closes.layerName), reaches nothing: \(closes.line)")
+    } else if let blocker = reading.blockedBy {
+      lines.append(
+        "on the inert layer of \(blocker.layerName), reaches nothing: \(blocker.line)")
     } else {
       lines.append("reaches: \(reading.reaches?.line ?? "nothing")")
     }

@@ -62,6 +62,7 @@ private struct Trigger<Content: View>: DescribedView {
   var layer: Layered
   var takesFocus = true
   var takesPresses = false
+  var holdsCaret = false
   @ViewBuilder var content: () -> Content
 
   var viewDescription: ViewDescription {
@@ -85,7 +86,12 @@ private struct Trigger<Content: View>: DescribedView {
   }
 
   var body: some View {
-    Text("delete").layer(
+    HStack(spacing: 0) {
+      Text("delete")
+      if holdsCaret {
+        CaretMark()
+      }
+    }.layer(
       isOpen: layer.isOpen,
       policy: .exclusive,
       placement: .screen(.center),
@@ -106,6 +112,21 @@ private struct Trigger<Content: View>: DescribedView {
   }
 }
 
+/// One blank cell that asks for the terminal's cursor whenever it is drawn.
+private struct CaretMark: LeafView {
+  func sizeThatFits(
+    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+  ) -> TerminalSize {
+    TerminalSize(columns: 1, rows: 1)
+  }
+
+  func render(
+    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+  ) {
+    region.requestCursor(at: TerminalPosition(column: 0, row: 0))
+  }
+}
+
 /// Two texts that layout puts on one frame, with no contract to excuse it.
 private struct Stacked: View {
   @ViewBuilder var body: some View {
@@ -114,18 +135,22 @@ private struct Stacked: View {
   }
 }
 
-/// A trigger above rows of the page that each take a press and no key.
+/// A trigger, inert or not, above rows of the page that each take a press and no key.
 private final class LayerApp<Content: View>: Application {
   private let layer = Layered()
   private let takesFocus: Bool
   private let takesPresses: Bool
+  private let holdsCaret: Bool
+  private let isInert: Bool
   private let content: () -> Content
 
   var body: some View {
     VStack(spacing: 0) {
       Trigger(
-        layer: layer, takesFocus: takesFocus, takesPresses: takesPresses, content: content
+        layer: layer, takesFocus: takesFocus, takesPresses: takesPresses,
+        holdsCaret: holdsCaret, content: content
       )
+      .inert(isInert)
       Control(name: "page row one.....")
       Control(name: "page row two.....")
       Control(name: "page row three...")
@@ -134,12 +159,14 @@ private final class LayerApp<Content: View>: Application {
   }
 
   init(
-    open: Bool, takesFocus: Bool, takesPresses: Bool,
+    open: Bool, takesFocus: Bool, takesPresses: Bool, holdsCaret: Bool, isInert: Bool,
     @ViewBuilder content: @escaping () -> Content
   ) {
     layer.isOpen = open
     self.takesFocus = takesFocus
     self.takesPresses = takesPresses
+    self.holdsCaret = holdsCaret
+    self.isInert = isInert
     self.content = content
   }
 
@@ -153,13 +180,15 @@ private let openKey = InputEvent.key(Key(code: .character("o")))
 @MainActor
 private func hosting<Content: View>(
   open: Bool = false, takesFocus: Bool = true, takesPresses: Bool = false,
+  holdsCaret: Bool = false, isInert: Bool = false,
   @ViewBuilder content: @escaping @MainActor () -> Content,
   _ read: @escaping @MainActor (any ScenarioHost) async throws -> Void
 ) async throws {
   var registry = ApplicationRegistry()
   registry.register("app", viewports: [.desktop]) {
     LayerApp(
-      open: open, takesFocus: takesFocus, takesPresses: takesPresses, content: content)
+      open: open, takesFocus: takesFocus, takesPresses: takesPresses,
+      holdsCaret: holdsCaret, isInert: isInert, content: content)
   }
   try await registry.withHeadlessHost("app", at: .custom(size)) { host in
     try await read(host)
@@ -353,6 +382,113 @@ struct LayerToolsTests {
 
       expectNoDifference(reading.reaches?.role, "trigger")
       expectNoDifference(reading.closes, nil)
+    }
+  }
+
+  // MARK: Inert layers
+
+  @Test
+  func `an inert layer is listed as inert and its views take no input`() async throws {
+    try await hosting(open: true, isInert: true, content: buttons) { host in
+      let projection = host.projection
+      let layer = try #require(projection.layers.first)
+
+      expectNoDifference(layer.inert, true)
+      expectNoDifference(layer.keyHolder, nil)
+      expectNoDifference(
+        projection.nodes.filter { $0.layer == 1 && $0.inert != true }.map(\.path), [])
+      #expect(
+        ScenarioPlayer.treeLines(projection).last
+          == "layer 1 exclusive inert owner=\(layer.owner) root=\(layer.root) "
+          + "frame=6,1,4x2")
+    }
+  }
+
+  @Test
+  func `check judges the page under an inert layer, which needs no way out`() async throws
+  {
+    try await hosting(open: true, isInert: true, content: buttons) { host in
+      // The layer lies over the middles of the first two rows, where a press is read.
+      expectNoDifference(
+        violations(host),
+        [
+          "warning presses-have-keys page row three...",
+          "warning presses-have-keys page row four....",
+        ])
+    }
+  }
+
+  @Test
+  func `hit on an inert layer reaches nothing, and beside it reaches the page`()
+    async throws
+  {
+    try await hosting(open: true, isInert: true, content: buttons) { host in
+      let onLayer = HitReading.read(at: TerminalPosition(column: 6, row: 1), in: host)
+      let beside = HitReading.read(at: TerminalPosition(column: 0, row: 1), in: host)
+      let owner = HitReading.read(at: TerminalPosition(column: 0, row: 0), in: host)
+
+      expectNoDifference(onLayer.layer, 1)
+      expectNoDifference(onLayer.blockedBy?.role, "trigger")
+      expectNoDifference(onLayer.reaches, nil)
+      expectNoDifference(onLayer.closes, nil)
+      expectNoDifference(onLayer.offered, [])
+      expectNoDifference(onLayer.covers.first?.label, "page row one.....")
+      expectNoDifference(beside.reaches?.label, "page row one.....")
+      expectNoDifference(beside.blockedBy, nil)
+      expectNoDifference(beside.closes, nil)
+      expectNoDifference(owner.closes, nil)
+    }
+  }
+
+  @Test
+  func `a click on a view of an inert layer fails naming the layer`() async throws {
+    var registry = ApplicationRegistry()
+    registry.register("app", viewports: [.desktop]) {
+      LayerApp(
+        open: true, takesFocus: true, takesPresses: false, holdsCaret: false,
+        isInert: true, content: buttons)
+    }
+    let scenario = try ScenarioParser.parse(
+      "app app\nsize 17x5\nclick role=control label=keep\n", file: "t.scn",
+      knownApps: ["app"])
+    let report = await ScenarioPlayer.run(scenario, name: "t.scn", registry: registry)
+    let message = report.failures.first?.message ?? ""
+
+    #expect(message.contains("lands on the inert layer of"), "\(message)")
+  }
+
+  // MARK: Carets and kept events
+
+  @Test
+  func `a dump shows the owner's caret only while the owner has the layer's keys`()
+    async throws
+  {
+    try await hosting(open: true, takesFocus: false, holdsCaret: true) {
+      Text("items")
+    } _: { host in
+      expectNoDifference(
+        host.projection.screen.cursor,
+        Projection.Screen.Cursor(column: 6, row: 0, visible: true))
+    }
+    try await hosting(open: true, holdsCaret: true, content: buttons) { host in
+      expectNoDifference(host.projection.screen.cursor.visible, false)
+    }
+  }
+
+  @Test
+  func `the trace says a layer kept the release after the press that closed it`()
+    async throws
+  {
+    try await hosting(open: true, content: buttons) { host in
+      let page = TerminalPosition(column: 0, row: 3)
+      try await host.send(.mouse(MouseEvent(kind: .press(.left), position: page)))
+      expectNoDifference(host.projection.layers, [])
+      try await host.send(.mouse(MouseEvent(kind: .release(.left), position: page)))
+
+      let kept = try #require(host.lastRecord?.dispatch?.first)
+      expectNoDifference(kept.disposition, "handled")
+      expectNoDifference(kept.stage, "layer")
+      expectNoDifference(kept.handledBy, nil)
     }
   }
 }

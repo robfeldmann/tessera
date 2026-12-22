@@ -276,9 +276,11 @@ A layer is what a view draws over the page with `layer(isOpen:policy:placement:c
 What the harness shows of the open ones:
 
 - `tree` ends with a line per layer in the order they are drawn: `layer 1 exclusive owner=PATH root=PATH frame=X,Y,WxH keys=PATH returns=PATH`. `keys` is the view that holds the layer's keys, `returns` the view focus goes back to, and `frame` reads `not drawn` for a layer that shows nothing.
-- `dump` lists the same under `layers`, and each node of a layer has its number as `layer`; the page's nodes have none.
+- A layer whose owner is in an `inert()` view reads `inert` after its policy, and `"inert": true` in a `dump`, as its nodes do. It is drawn, has no `keys`, and neither closes on a press nor keeps the page from its input; a press on its own cells reaches nothing.
+- `dump` lists the same under `layers`, and each node of a layer has its number as `layer`; the page's nodes have none. `screen.cursor` is where the caret is, with `visible` `false` while an open layer hides it: the caret of a view under a layer shows only while that view owns the layer and holds its keys.
 - `check` judges each layer on its own, so a layer over the page is not an overlap, while two views that overlap inside a layer are.
-- `hit` and a failed `click` say when a press closes a layer instead of reaching the view under the cell.
+- `hit` and a failed `click` say when a press closes a layer, or lands on an inert one, instead of reaching the view under the cell.
+- A trace gives the stage `layer` to an event a layer kept, and to the drag and the release after a press it kept; `handledBy` is absent when no view was told.
 
 A scenario needs no new statement: open the layer with its key or a click, then use `expect`, `dump`, and `check` as on the page.
 

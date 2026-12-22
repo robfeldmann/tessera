@@ -217,9 +217,9 @@ private struct CheckContext {
   let projection: Projection
   let byPath: [String: Projection.Node]
 
-  /// The layer that has the keys: the topmost exclusive one.
+  /// The layer that has the keys: the topmost of those that take them.
   private var keyLayer: Projection.Layer? {
-    projection.layers.last { $0.policy == "exclusive" }
+    projection.layers.last(where: \.takesKeys)
   }
 
   /// The owner of the layer that has the keys, when it holds them itself and its view asks

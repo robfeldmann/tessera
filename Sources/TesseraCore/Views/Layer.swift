@@ -43,6 +43,10 @@ package struct OpenLayer: Equatable, Sendable {
   /// Whether it has the keys, as the topmost of the layers that take them does.
   package var holdsKeys: Bool
 
+  /// Whether an inert view holds its owner: it is then drawn and takes no part in input,
+  /// whatever its policy.
+  package var isInert: Bool
+
   /// The view focus goes back to when it closes; `nil` when it takes no keys or no view
   /// had focus when it opened.
   package var returnTo: NodeIdentity?
@@ -50,13 +54,14 @@ package struct OpenLayer: Equatable, Sendable {
   /// The layer with these facts.
   package init(
     root: NodeIdentity, owner: NodeIdentity, policy: LayerPolicy, frame: Rect?,
-    holdsKeys: Bool, returnTo: NodeIdentity?
+    holdsKeys: Bool, isInert: Bool, returnTo: NodeIdentity?
   ) {
     self.root = root
     self.owner = owner
     self.policy = policy
     self.frame = frame
     self.holdsKeys = holdsKeys
+    self.isInert = isInert
     self.returnTo = returnTo
   }
 }

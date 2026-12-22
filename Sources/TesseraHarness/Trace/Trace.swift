@@ -288,16 +288,18 @@ package struct TraceRecord: Codable, Equatable, Sendable {
     /// `handled`, or `ignored` when the event went on to the application.
     package var disposition: String
 
-    /// The identity path of the view that took the event; absent when none did and when the
-    /// graph itself moved focus.
+    /// The identity path of the view that took the event; absent when none did, when the
+    /// graph itself moved focus, and when an open layer only kept the event.
     package var handledBy: String?
 
     /// Where in the routing the event was taken: for a key `inputCapture`, `focused`,
     /// `ancestor`, `declared`, or `program` (a key the program declares); for a paste
     /// `inputCapture`, `focused`, or `ancestor`; for a mouse event `hit`, `ancestor`,
     /// `captured`, `outside`, or `near` (a button the press landed one row beside);
-    /// `focusMove` for Tab or Shift-Tab, or a press, that the graph
-    /// took by moving focus; absent when it was ignored.
+    /// `focusMove` for Tab or Shift-Tab, or a press, that the graph took by moving focus;
+    /// `layer` for an event an open layer kept from the page and the program, or was asked
+    /// to close by, and for the drag and the release after a press it kept; absent when it
+    /// was ignored.
     package var stage: String?
 
     /// The described event the view received, as `name` or `name value`; absent when no view

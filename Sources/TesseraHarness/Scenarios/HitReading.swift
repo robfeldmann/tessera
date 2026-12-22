@@ -74,9 +74,13 @@ struct HitReading: Encodable, Equatable, Sendable {
   /// is outside that layer and no view takes the press; absent when a press closes none.
   var closes: Entry?
 
-  /// The described views a press that closes a layer does not reach: those of the page and
-  /// of the layers under it that hold the cell, the last drawn first. Empty when a press
-  /// closes no layer.
+  /// The owner of the inert layer drawn at the cell, which takes no press and keeps it from
+  /// the views under it; absent when no such layer is there or a press closes another.
+  var blockedBy: Entry?
+
+  /// The described views a press does not reach because it closes a layer or lands on an
+  /// inert one: those of the page and of the layers under that layer that hold the cell,
+  /// the last drawn first. Empty for every other press.
   var covers: [Entry]
 
   /// The view the cell belongs to: the innermost view on the chain that the projection
@@ -118,13 +122,18 @@ struct HitReading: Encodable, Equatable, Sendable {
         layer = index + 1
         break
       }
-      if outsideOf == nil, open.policy == "exclusive" {
+      if outsideOf == nil, open.takesKeys {
         outsideOf = (index + 1, open)
       }
     }
+    let inertLayer = layer.flatMap { number in
+      let open = projection.layers[number - 1]
+      return open.inert == true ? (number: number, layer: open) : nil
+    }
     // Under an exclusive layer only the topmost one's views take input, and a press or a
-    // turn of the wheel outside it is offered to none outside itself.
-    let keyLayer = projection.layers.lastIndex { $0.policy == "exclusive" }.map { $0 + 1 }
+    // turn of the wheel outside it, or on an inert layer, is offered to none outside
+    // itself.
+    let keyLayer = projection.layers.lastIndex(where: \.takesKeys).map { $0 + 1 }
     let hit = host.hitPath(at: position)
     let paths = hit.map(\.description)
     let onChain = Set(paths)
@@ -134,7 +143,7 @@ struct HitReading: Encodable, Equatable, Sendable {
     // graph: a hidden view has an empty clip, which is the test used here for "visible",
     // and that list is in document order, the order the graph walks.
     let outside =
-      outsideOf == nil
+      outsideOf == nil && inertLayer == nil
       ? interests.reversed().filter { node in
         let path = node.identity.description
         return node.pointerInterest.contains(.outsidePresses) && !node.clip.isEmpty
@@ -152,20 +161,27 @@ struct HitReading: Encodable, Equatable, Sendable {
       !outside.isEmpty || hit.contains { host.pressEvent(at: position, to: $0) != nil }
     var reaches = isTaken ? under : near ?? under
     var closes: Entry?
+    var blockedBy: Entry?
     var covers: [Entry] = []
+    func covered(byLayer number: Int) -> [Entry] {
+      projection.nodes.reversed().filter { node in
+        described.contains(node.path) && (node.layer ?? 0) < number
+          && node.frame.rect.contains(position) && node.clip.rect.contains(position)
+      }.map { entry($0.path) }
+    }
     // Outside an exclusive layer a press reaches the layer's owner, when it is on the
     // owner's cells and the owner takes it, and otherwise only closes the layer.
     if let outsideOf, !isTaken {
       reaches = nil
       closes = entry(outsideOf.layer.owner)
-      covers = projection.nodes.reversed().filter { node in
-        described.contains(node.path) && (node.layer ?? 0) < outsideOf.number
-          && node.frame.rect.contains(position) && node.clip.rect.contains(position)
-      }.map { entry($0.path) }
+      covers = covered(byLayer: outsideOf.number)
+    } else if let inertLayer {
+      blockedBy = entry(inertLayer.layer.owner)
+      covers = covered(byLayer: inertLayer.number)
     }
     return Self(
       column: position.column, row: position.row, layer: layer, chain: chain,
       offered: outside + presses + (near.map { [$0] } ?? []), reaches: reaches,
-      closes: closes, covers: covers, under: under)
+      closes: closes, blockedBy: blockedBy, covers: covers, under: under)
   }
 }
