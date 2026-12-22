@@ -3,11 +3,9 @@ Auto-update                                                                     
                                                                                                             └╌╌╌╌╌╌╌╌╌╌┘
 Check daily, install on restart
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-Retries                                                                                                      ┌╌ input ╌┐
-                                                                                                             └╌╌╌╌╌╌╌╌╌┘
+Retries                                                                                         ┃3              │ ˄ │ ˅┃
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-Endpoint                                                                                                     ┌╌ input ╌┐
-                                                                                                             └╌╌╌╌╌╌╌╌╌┘
+Endpoint                                                                                        │https://ci.example.com│
 ⚠ Slow to respond, retrying
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 Open at login                                                                                                       true
@@ -20,14 +18,12 @@ Telemetry                                                                       
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-
+BBBBBBB.........................................................................................B...............A...A..B
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+................................................................................................A......................A
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-
-
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-BBBBBBBBBBBBB.......................................................................................................BBBB
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ...................................................................................................................AAAAA

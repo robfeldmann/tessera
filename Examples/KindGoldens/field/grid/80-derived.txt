@@ -1,12 +1,10 @@
-          Name  ┌╌ input ╌┐
-                └╌╌╌╌╌╌╌╌╌┘
+          Name  ┃users                                                         ┃
 
         Region  ┌╌ select ╌┐
                 └╌╌╌╌╌╌╌╌╌╌┘
                 ⚠ Almost at its limit
 
-                Replicas  ┌╌ input ╌┐
-                          └╌╌╌╌╌╌╌╌╌┘
+                Replicas  │3                                                   │
                           ✘ This region allows at most 2 replicas
 
         Public  false

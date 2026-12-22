@@ -1,13 +1,11 @@
 ── chars ──
-          Name  ┌╌ input ╌┐
-                └╌╌╌╌╌╌╌╌╌┘
+          Name  ┃users                                                         ┃
 
         Region  ┌╌ select ╌┐
                 └╌╌╌╌╌╌╌╌╌╌┘
                 ⚠ Almost at its limit
 
-                Replicas  ┌╌ input ╌┐
-                          └╌╌╌╌╌╌╌╌╌┘
+                Replicas  │3                                                   │
                           ✘ This region allows at most 2 replicas
 
         Public  false
@@ -15,25 +13,25 @@
 
                 Back up daily                                                  ☑
 ── style ──
+..........AAAA..A..............................................................A
 
 
 
+................BBBBBBBBBBBBBBBBBBBBB
 
+................CCCCCCCC..DEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEED
+..........................CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 
-................AAAAAAAAAAAAAAAAAAAAA
+................FFFFF
+................FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 
-................BBBBBBBB
-
-..........................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-
-........CCCCCC..CCCCC
-................DDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
-
-...............................................................................E
+...............................................................................G
 ── legend ──
 .  default
-A  fg=indexed(11)
-B  fg=#ff8080
-C  bold
-D  fg=#8b8b8b
-E  fg=indexed(14)
+A  bold
+B  fg=indexed(11)
+C  fg=#ff8080
+D  fg=#ff8080 bg=#2d2d2d
+E  bg=#2d2d2d
+F  fg=#8b8b8b
+G  fg=indexed(14)

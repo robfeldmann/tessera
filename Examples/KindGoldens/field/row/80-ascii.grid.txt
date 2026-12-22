@@ -3,11 +3,9 @@ Auto-update                                                         +- select -+
                                                                     +----------+
 Check daily, install on restart
 --------------------------------------------------------------------------------
-Retries                                                              +- input -+
-                                                                     +---------+
+Retries                                                 |3              | ^ | v|
 --------------------------------------------------------------------------------
-Endpoint                                                             +- input -+
-                                                                     +---------+
+Endpoint                                                |https://ci.example.com|
 [!] Slow to respond, retrying
 --------------------------------------------------------------------------------
 Open at login                                                               true
@@ -20,14 +18,12 @@ Telemetry                                                                  false
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-
+BBBBBBB.................................................B...............A...A..B
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+........................................................A......................A
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-
-
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-BBBBBBBBBBBBB...............................................................BBBB
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ...........................................................................AAAAA

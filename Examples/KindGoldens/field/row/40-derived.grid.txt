@@ -3,11 +3,9 @@ Auto-update                 ┌╌ select ╌┐
                             └╌╌╌╌╌╌╌╌╌╌┘
 Check daily, install on restart
 ────────────────────────────────────────
-Retries                      ┌╌ input ╌┐
-                             └╌╌╌╌╌╌╌╌╌┘
+Retries           ┃3            │ ˄ │ ˅┃
 ────────────────────────────────────────
-Endpoint                     ┌╌ input ╌┐
-                             └╌╌╌╌╌╌╌╌╌┘
+Endpoint           https://ci.example.…
 ⚠ Slow to respond, retrying
 ────────────────────────────────────────
 Open at login                       true
@@ -20,22 +18,23 @@ Telemetry                          false
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-
-
+CCCCCCC...........C.............B...B..C
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-
-
-CCCCCCCCCCCCCCCCCCCCCCCCCCC
+..................DDDDDDDDDDDDDDDDDDDDED
+FFFFFFFFFFFFFFFFFFFFFFFFFFF
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-DDDDDDDDDDDDD.......................DDDD
+....................................GGGG
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-EEEEEEEEE..........................AAAAA
-EEEEEEEEEEEEEEEEEEEEEEEEEE
+HHHHHHHHH..........................AAAAA
+HHHHHHHHHHHHHHHHHHHHHHHHHH
 ── legend ──
 .  default
 A  fg=#8b8b8b
 B  fg=#707070
-C  fg=indexed(11)
-D  bold
-E  fg=#ff8080
+C  bold
+D  bg=#2d2d2d
+E  fg=#8b8b8b bg=#2d2d2d
+F  fg=indexed(11)
+G  fg=indexed(10)
+H  fg=#ff8080

@@ -1,11 +1,9 @@
 Service name *
-┌╌ input ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+┃api-gateway                           ┃
 Lowercase letters, digits and dashes
 
 Port
-┌╌ input ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+│70000                                 │
 ✘ Must be 1–65535
 
 Region
@@ -23,8 +21,7 @@ Start when you sign in
 Telemetry                          false
 ✘ Blocked by your organization
 
-    Replicas  ┌╌ input ╌┐
-              └╌╌╌╌╌╌╌╌╌┘
+    Replicas  │3                       │
               ✘ Quota allows 2 replicas
 
          Due  ┌╌ dateView ╌┐

@@ -3,11 +3,9 @@ Auto-update                                                                     
                                                                                                             └╌╌╌╌╌╌╌╌╌╌┘
 Check daily, install on restart
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-Retries                                                                                                      ┌╌ input ╌┐
-                                                                                                             └╌╌╌╌╌╌╌╌╌┘
+Retries                                                                                         ┃3              │ ˄ │ ˅┃
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-Endpoint                                                                                                     ┌╌ input ╌┐
-                                                                                                             └╌╌╌╌╌╌╌╌╌┘
+Endpoint                                                                                         https://ci.example.com
 ⚠ Slow to respond, retrying
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 Open at login                                                                                                       true
@@ -20,22 +18,22 @@ Telemetry                                                                       
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-
-
+CCCCCCC.........................................................................................C...............B...B..C
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-
-
-CCCCCCCCCCCCCCCCCCCCCCCCCCC
+................................................................................................DDDDDDDDDDDDDDDDDDDDDDDD
+EEEEEEEEEEEEEEEEEEEEEEEEEEE
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-DDDDDDDDDDDDD.......................................................................................................DDDD
+....................................................................................................................FFFF
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-EEEEEEEEE..........................................................................................................AAAAA
-EEEEEEEEEEEEEEEEEEEEEEEEEE
+GGGGGGGGG..........................................................................................................AAAAA
+GGGGGGGGGGGGGGGGGGGGGGGGGG
 ── legend ──
 .  default
 A  fg=#8b8b8b
 B  fg=#707070
-C  fg=indexed(11)
-D  bold
-E  fg=#ff8080
+C  bold
+D  bg=#2d2d2d
+E  fg=indexed(11)
+F  fg=indexed(10)
+G  fg=#ff8080

@@ -2,11 +2,9 @@ Auto-update                 ┌╌ select ╌┐
                             └╌╌╌╌╌╌╌╌╌╌┘
 Check daily, install on restart
 ────────────────────────────────────────
-Retries                      ┌╌ input ╌┐
-                             └╌╌╌╌╌╌╌╌╌┘
+Retries           ┃3            │ ˄ │ ˅┃
 ────────────────────────────────────────
-Endpoint                     ┌╌ input ╌┐
-                             └╌╌╌╌╌╌╌╌╌┘
+Endpoint           https://ci.example.…
 ⚠ Slow to respond, retrying
 ────────────────────────────────────────
 Open at login                       true

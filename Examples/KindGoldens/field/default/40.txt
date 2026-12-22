@@ -1,11 +1,9 @@
 App name *
-┌╌ input ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+┃api-gateway                           ┃
 Lowercase letters, numbers and hyphens
 
 Port
-┌╌ input ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+│70000                                 │
 ✘ Enter a valid port number
 
 Region
@@ -14,13 +12,11 @@ Region
 ⚠ eu-west-1 is nearly at capacity
 
 Token ✘
-┌╌ input ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+│Required                        │ Show│
 
 Sync ⚠
 Sync now                               ☑
 
 API key
-┌╌ input ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+│••••••••••••••                  │ Show│
 Stored in ~/.config/acme

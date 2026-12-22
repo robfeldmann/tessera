@@ -1,12 +1,10 @@
 ── chars ──
 App name *
-┌╌ input ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+┃api-gateway                           ┃
 Lowercase letters, numbers and hyphens
 
 Port
-┌╌ input ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+│70000                                 │
 ✘ Enter a valid port number
 
 Region
@@ -15,48 +13,46 @@ Region
 ⚠ eu-west-1 is nearly at capacity
 
 Token ✘
-┌╌ input ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+│Required                        │ Show│
 
 Sync ⚠
 Sync now                               ☑
 
 API key
-┌╌ input ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+ ••••••••••••••                  │ Show
 Stored in ~/.config/acme
 ── style ──
 AAAAAAAABB
-
-
-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+C......................................C
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
 
 BBBB
-
-
+EFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFE
 BBBBBBBBBBBBBBBBBBBBBBBBBBB
 
 
 
 
-DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
 
 BBBBBBB
+EHHHHHHHHFFFFFFFFFFFFFFFFFFFFFFFFIFFFFFE
 
+....GG
+.......................................J
 
-
-EEEEDD
-FFFFFFFF...............................A
-
-EEE
-
-
-CCCCCCCCCCCCCCCCCCCCCCCC
+CCC
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFIFFFFFF
+DDDDDDDDDDDDDDDDDDDDDDDD
 ── legend ──
 .  default
-A  fg=indexed(14)
+A  fg=indexed(14) bold
 B  fg=#ff8080
-C  fg=#8b8b8b
-D  fg=indexed(11)
-E  bold
-F  bold underline
+C  bold
+D  fg=#8b8b8b
+E  fg=#ff8080 bg=#2d2d2d
+F  bg=#2d2d2d
+G  fg=indexed(11)
+H  fg=#8b8b8b bg=#2d2d2d
+I  fg=#707070 bg=#2d2d2d
+J  fg=indexed(14)

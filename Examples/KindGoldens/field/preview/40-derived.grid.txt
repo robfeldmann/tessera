@@ -1,12 +1,10 @@
 ── chars ──
 Service name *
-┌╌ input ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+┃api-gateway                           ┃
 Lowercase letters, digits and dashes
 
 Port
-┌╌ input ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+│70000                                 │
 ✘ Must be 1–65535
 
 Region
@@ -24,44 +22,43 @@ Start when you sign in
 Telemetry                          false
 ✘ Blocked by your organization
 
-    Replicas  ┌╌ input ╌┐
-              └╌╌╌╌╌╌╌╌╌┘
+    Replicas  │3                       │
               ✘ Quota allows 2 replicas
 
          Due  ┌╌ dateView ╌┐
               └╌╌╌╌╌╌╌╌╌╌╌╌┘
 ── style ──
-............AA
+AAAAAAAAAAAABB
+A......................................A
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 
-
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-
-AAAA
-
-
-AAAAAAAAAAAAAAAAA
+BBBB
+DEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEED
+BBBBBBBBBBBBBBBBB
 
 
 
 
-CCCCCCCCCCCCCCCC
+FFFFFFFFFFFFFFFF
 
 
 
-BBBBBBBBBBBBBBBBBBBBBBBBBBBB
+CCCCCCCCCCCCCCCCCCCCCCCCCCCC
 
-DDDDDDDDDDDDDDD.....................DDDD
-BBBBBBBBBBBBBBBBBBBBBB
+....................................GGGG
+CCCCCCCCCCCCCCCCCCCCCC
 
-AAAAAAAAA..........................BBBBB
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBB..........................CCCCC
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
-....AAAAAAAA
-
-..............AAAAAAAAAAAAAAAAAAAAAAAAA
+....BBBBBBBB..DEEEEEEEEEEEEEEEEEEEEEEEED
+..............BBBBBBBBBBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
-A  fg=#ff8080
-B  fg=#8b8b8b
-C  fg=indexed(11)
-D  bold
+A  bold
+B  fg=#ff8080
+C  fg=#8b8b8b
+D  fg=#ff8080 bg=#2d2d2d
+E  bg=#2d2d2d
+F  fg=indexed(11)
+G  fg=indexed(10)
