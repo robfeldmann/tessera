@@ -15,8 +15,8 @@ import TesseraTerminalCore
 ///
 /// An error takes the place of a warning, and either takes the place of the hint. The label
 /// shows focus while the focused view is in the field, names the one control of the field
-/// for accessibility, and a press on its words or on the note's acts on the first control.
-/// A field that is not enabled draws its own words disabled.
+/// for accessibility, and a press on the label's words acts on the first control. A note takes
+/// no press. A field that is not enabled draws its own words disabled.
 @_spi(Kinds)
 public struct Field<Content: View>: ButtonHosting, KindView, _FocusWithinView,
   _RevealsWhole
@@ -71,7 +71,7 @@ public struct Field<Content: View>: ButtonHosting, KindView, _FocusWithinView,
           .environment(\.isFieldInvalid, errorNote != nil)
           .environment(\.isFieldRuled, false)
           .environment(\.kindStackContext, nil)
-        FieldText(paragraphs: text.note)
+        FieldText(paragraphs: text.note, takesPress: false)
         FieldRule()
       }
     }
@@ -681,7 +681,8 @@ private struct FieldRule: Equatable, LeafView {
 }
 
 /// Text of a field: paragraphs wrapped between words, each row after its mark's column. A
-/// press on a mark or a word of an enabled field goes to the field's first control.
+/// press on a mark or a word goes to the field's first control when the text takes presses,
+/// as a label's does, and to nothing when it does not, as a note's.
 private struct FieldText: Equatable, LeafView, _PressLabelView {
   private struct Row {
     var mark: TextSpan?
@@ -692,6 +693,8 @@ private struct FieldText: Equatable, LeafView, _PressLabelView {
 
   var paragraphs: [FieldParagraph]
   var alignsRight = false
+  /// Whether a press on a mark or a word goes to the field's first control.
+  var takesPress = true
 
   /// Writes `span` from `column` of `row` and moves `column` past it. A no-break space,
   /// which holds a mark to its word, draws as a space.
@@ -761,6 +764,9 @@ private struct FieldText: Equatable, LeafView, _PressLabelView {
   func labelsPress(
     at cell: TerminalPosition, size: TerminalSize, environment: EnvironmentValues
   ) -> Bool {
+    guard takesPress else {
+      return false
+    }
     let rows = paragraphs.flatMap { Self.rows($0, width: size.columns) }
     guard rows.indices.contains(cell.row) else {
       return false

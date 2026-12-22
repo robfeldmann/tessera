@@ -842,7 +842,7 @@ struct `Field kind` {
   // MARK: Presses
 
   @Test
-  func `a press on the label or the note asks the first control alone`() {
+  func `a press on the label asks the first control alone`() {
     let app = FieldApp { app in
       Field("Sync") {
         app.toggle(0)
@@ -854,8 +854,30 @@ struct `Field kind` {
 
     app.click(column: 0, row: 0, graph)
     #expect(app.asked == ["0:true"])
-    app.click(column: 0, row: 2, graph)
-    #expect(app.asked == ["0:true", "0:false"])
+  }
+
+  @Test(arguments: ["hint", "error", "warning"])
+  func `a press on a note asks nothing and moves no focus`(note: String) {
+    func alerts(_ app: FieldApp) -> AnyView {
+      switch note {
+      case "error": AnyView(Field("Alerts") { app.toggle(1) }.error("Not sent"))
+      case "warning": AnyView(Field("Alerts") { app.toggle(1) }.warning("Near"))
+      default: AnyView(Field("Alerts") { app.toggle(1) }.hint("Every hour"))
+      }
+    }
+    let app = FieldApp { app in
+      Col {
+        Field("Sync") { app.toggle(0) }
+        alerts(app)
+      }
+    }
+    let graph = app.makeGraph(rows: 6)
+    let before = graph.focusedIdentity
+
+    app.click(column: 0, row: 4, graph)
+
+    #expect(app.asked.isEmpty)
+    #expect(graph.focusedIdentity == before)
   }
 
   @Test(arguments: [false, true])

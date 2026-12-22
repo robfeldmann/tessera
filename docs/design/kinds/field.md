@@ -1306,14 +1306,15 @@ When focus comes to a control in a [Scroll](scroll.md), the whole field is broug
 
 | Event      | Region                     | Precondition                 | Effect                                                                                                         | Consumed      |
 | ---------- | -------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------- |
-| click      | Label, Required mark, Note | enabled                      | the first control acts as if pressed: an input or a date takes focus, a switch flips, a select or a menu opens | yes           |
-| click      | Label, Required mark, Note | disabled or no control       | none                                                                                                           | no            |
+| click      | Label, Required mark       | enabled                      | the first control acts as if pressed: an input or a date takes focus, a switch flips, a select or a menu opens | yes           |
+| click      | Label, Required mark       | disabled or no control       | none                                                                                                           | no            |
+| click      | Note                       | always                       | none; its words are plain text                                                                                 | no            |
 | click      | Control                    | always                       | the control's own                                                                                              | the control's |
 | click      | Hairline, blank cells      | always                       | none                                                                                                           | no            |
 | wheel-up   | Field                      | the control does not take it | none; the view around it scrolls                                                                               | no            |
 | wheel-down | Field                      | the control does not take it | none; the view around it scrolls                                                                               | no            |
 
-On a phone this makes a stacked field two or three rows tall under a finger where its control alone is one. A control where the place pressed says something, such as a text input, a one-time code, a slider, a calendar or a date, takes the focus and changes nothing. A control the press acts on answers as on its own cells, so a switch flips when the finger lets go. A press on text of the label or the note never selects it; [text selection](../primitives/text-selection.md) is the terminal's. In a layer, what a press on the label asks and the control does not take goes no further: unlike a press on the control's own cells, it does not reach the layer's owner.
+On a phone a press on the label acts on the control, so a stacked field gives a finger two rows to hit, its label and its control, where the control alone is one; the note adds none. A control where the place pressed says something, such as a text input, a one-time code, a slider, a calendar or a date, takes the focus and changes nothing. A control the press acts on answers as on its own cells, so a switch flips when the finger lets go. A press on text of the label never selects it, and a press on the note does nothing at all; [text selection](../primitives/text-selection.md) is the terminal's. In a layer, what a press on the label asks and the control does not take goes no further: unlike a press on the control's own cells, it does not reach the layer's owner.
 
 `disabledContent()` disables a field, a form or one control, and everything in it. A scroll view inside it is inert too and does not scroll; `ScrollView { form.disabledContent() }` does.
 
@@ -1461,5 +1462,4 @@ W  fg=warning bg=surface -- the edge of a control with a warning
 ```
 
 - **A disabled scroll view.** Proposed: a scroll view inside `disabledContent()` does not scroll, so an app puts the modifier on what the scroll view holds. (owner to weigh) The alternative scrolls it by the wheel and its keys while it stays disabled, which `disabledContent()` would ask of the views it makes inert; plain `.inert()` would still pass the wheel to the page.
-- **A press on the label.** Proposed: acts on the control, which gives a finger more to hit. (owner to weigh) The alternative is the reference's, where a press on the label does nothing, so a stray tap on a phone changes no switch.
 - **Bringing the whole field into sight.** Proposed: a scroll view reveals the field and not the control alone, so an error is never left under the edge. (owner to weigh) The alternative is the control's rows only, which needs nothing from [Scroll](scroll.md).

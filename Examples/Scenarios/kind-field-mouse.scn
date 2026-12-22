@@ -1,7 +1,7 @@
 # The field kind driven by the mouse, by a program that owns the states of the switches in
 # its fields: the first line says what the program holds and how often a switch asked it
-# for a state (`xN`). A press on a label, a hint or a warning acts on the field's control
-# and focuses it. It ends as kind-field-keys.scn ends.
+# for a state (`xN`). A press on a label acts on the field's control and focuses it; a press on
+# a hint or a warning does nothing. It ends as kind-field-keys.scn ends.
 app kinds/field/driven
 size 40x7
 term colors=true theme=probe
@@ -13,6 +13,8 @@ click 0,4
 expect focused role=switch nth=1
 expect text 0 "notify: on telemetry: on x2"
 click 0,5
+expect text 0 "notify: on telemetry: on x2"
+click 39,4
 expect text 0 "notify: on telemetry: off x3"
 click 39,4
 expect text 0 "notify: on telemetry: on x4"
