@@ -53,6 +53,9 @@ struct TextEditChange {
   }
 
   /// Where a caret at `offset` of the old text stands in the new one.
+  ///
+  /// A caret directly after a letter or digit goes directly after it in the new text, on the
+  /// near side of any space or sign the application put there.
   func offset(_ offset: Int, from oldText: String, to newText: String) -> Int {
     if offset >= oldText.utf8.count {
       return newText.utf8.count
@@ -60,8 +63,17 @@ struct TextEditChange {
     if offset <= old.lowerBound {
       return newText.boundary(atOrAfter: offset)
     }
+    let followsLetter =
+      offset <= old.upperBound
+      && oldText[..<oldText.index(atUTF8: offset)].last?.isLetterOrDigit == true
     if offset >= old.upperBound {
-      return newText.boundary(atOrAfter: offset - old.upperBound + new.upperBound)
+      let end = newText.boundary(atOrAfter: offset - old.upperBound + new.upperBound)
+      // What follows the caret is the same in both texts, so its letter is the last one before.
+      let changed = newText[newText.range(new.lowerBound..<end)]
+      guard followsLetter, let letter = changed.lastIndex(where: \.isLetterOrDigit) else {
+        return end
+      }
+      return newText.offset(of: changed.index(after: letter))
     }
     // The change may start inside a character that both texts begin alike.
     let start = min(
@@ -74,11 +86,12 @@ struct TextEditChange {
     let kept = min(place.map(newText.offset(of:)) ?? end, end)
 
     // Spaces and signs the application put in or took out do not count: the caret stays after
-    // the letter or digit it stood after.
+    // as many letters and digits as it stood after.
     var letters = before.count(where: \.isLetterOrDigit)
     let changed = newText[newText.range(start..<end)]
-    guard newText[newText.range(start..<kept)].count(where: \.isLetterOrDigit) != letters
-    else {
+    if !followsLetter,
+      newText[newText.range(start..<kept)].count(where: \.isLetterOrDigit) == letters
+    {
       return kept
     }
     guard letters > 0 else {

@@ -22,6 +22,41 @@ package struct TextEditState: Equatable, Sendable {
     var wantedColumn: Int?
   }
 
+  /// The source lines one movement reads, each laid out once however often it is asked for.
+  private struct LaidOutLines {
+    let lines: TextEditLines
+    let text: String
+    private var laidOut: [Int: TextEditLine] = [:]
+
+    init(_ lines: TextEditLines, in text: String) {
+      self.lines = lines
+      self.text = text
+    }
+
+    /// Whether the text takes more than `count` rows. No more of it is laid out than those
+    /// take.
+    mutating func hasRows(moreThan count: Int) -> Bool {
+      var rows = 0
+      var source = lines.sourceLine(at: 0, in: text)
+      while true {
+        rows += line(source).rowCount
+        guard rows <= count, source.next > source.end else {
+          return rows > count
+        }
+        source = lines.sourceLine(at: source.next, in: text)
+      }
+    }
+
+    mutating func line(_ source: (start: Int, end: Int, next: Int)) -> TextEditLine {
+      if let line = laidOut[source.start] {
+        return line
+      }
+      let line = TextEditLine(source, in: text, lines: lines)
+      laidOut[source.start] = line
+      return line
+    }
+  }
+
   /// Where the caret stands: the end of the selection that moves.
   package private(set) var cursor: Int
   /// The end of the selection that stays, which is ``cursor`` when nothing is selected.
@@ -200,20 +235,21 @@ package struct TextEditState: Equatable, Sendable {
     case .lineStart:
       return Target(offset: lines.sourceLine(at: cursor, in: text).start)
     case .pageDown, .pageUp:
-      guard let visibleRows = rules.visibleRows,
-        lines.hasRows(moreThan: visibleRows, in: text)
+      var laidOut = LaidOutLines(lines, in: text)
+      guard let visibleRows = rules.visibleRows, laidOut.hasRows(moreThan: visibleRows)
       else {
         return nil
       }
       let rows = max(visibleRows - 1, 1)
       let (target, isOnSameRow) = rowTarget(
-        by: movement == .pageDown ? rows : -rows, in: text, lines: lines)
+        by: movement == .pageDown ? rows : -rows, in: &laidOut)
       return isOnSameRow
         ? Target(offset: cursor, holdsRowEnd: holdsRowEnd, wantedColumn: wantedColumn)
         : target
     case .rowDown, .rowUp:
       let isDown = movement == .rowDown
-      let (target, isOnSameRow) = rowTarget(by: isDown ? 1 : -1, in: text, lines: lines)
+      var laidOut = LaidOutLines(lines, in: text)
+      let (target, isOnSameRow) = rowTarget(by: isDown ? 1 : -1, in: &laidOut)
       guard isOnSameRow else {
         return target
       }
@@ -246,26 +282,26 @@ package struct TextEditState: Equatable, Sendable {
 
   /// The place nearest to the wanted column `rows` rows down, or up when negative, and on the
   /// last row that way when there are fewer; and whether that is the row the caret is on.
-  ///
-  /// The source lines from the caret's to the target's are each laid out once.
   private func rowTarget(
-    by rows: Int, in text: String, lines: TextEditLines
+    by rows: Int, in laidOut: inout LaidOutLines
   ) -> (target: Target, isOnSameRow: Bool) {
+    let lines = laidOut.lines
+    let text = laidOut.text
     let caretLine = lines.sourceLine(at: cursor, in: text)
     var source = caretLine
-    var line = TextEditLine(source, in: text, lines: lines)
+    var line = laidOut.line(source)
     let caretRow = line.row(of: cursor - source.start, holdsRowEnd: holdsRowEnd)
     let column = wantedColumn ?? line.column(of: cursor - source.start, row: caretRow)
     var row = caretRow + rows
     while row < 0, source.start > 0 {
       source = lines.sourceLine(at: source.start - 1, in: text)
-      line = TextEditLine(source, in: text, lines: lines)
+      line = laidOut.line(source)
       row += line.rowCount
     }
     while row >= line.rowCount, source.next > source.end {
       row -= line.rowCount
       source = lines.sourceLine(at: source.next, in: text)
-      line = TextEditLine(source, in: text, lines: lines)
+      line = laidOut.line(source)
     }
     row = min(max(row, 0), line.rowCount - 1)
     let offset = line.offset(nearest: column, row: row)
@@ -396,19 +432,6 @@ package struct TextEditState: Equatable, Sendable {
 }
 
 extension TextEditLines {
-  /// Whether `text` takes more than `count` rows. No more of it is laid out than those take.
-  fileprivate func hasRows(moreThan count: Int, in text: String) -> Bool {
-    var rows = 0
-    var line = sourceLine(at: 0, in: text)
-    while true {
-      rows += TextEditLine(line, in: text, lines: self).rowCount
-      guard rows <= count, line.next > line.end else {
-        return rows > count
-      }
-      line = sourceLine(at: line.next, in: text)
-    }
-  }
-
   /// `text` with each line break as a field of these rows holds it: a line feed, or a space
   /// where there is one row.
   fileprivate func normalizingBreaks(in text: String) -> String {

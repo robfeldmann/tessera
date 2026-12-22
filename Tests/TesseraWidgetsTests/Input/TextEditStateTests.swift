@@ -225,11 +225,15 @@ struct TextEditStateTests {
     // Text rewritten in place keeps the caret as many characters in.
     ("ab\(accented)|c", "ABE\u{301}C", "ABE\u{301}|C"),
     ("hello|, world", "bye", "bye|"),
+    // A word written out keeps the caret after it.
+    ("btw| ok", "by the way ok", "by the way| ok"),
     ("\(family)a|bc", "🇺🇸🇬🇧🇫🇷🇩🇪", "🇺🇸🇬🇧|🇫🇷🇩🇪"),
     // Groups the application puts in or takes out leave it after the same digit.
     ("12349| 5678", "1234 9567 8", "1234 9|567 8"),
     ("1234 90|567 8", "1234 9056 78", "1234 90|56 78"),
     ("1234 5|67", "123 4567", "123 45|67"),
+    ("12,3|121", "123,121", "123|,121"),
+    ("1-2|3-4", "12-3 4", "12|-3 4"),
     ("(|555) 1", "+1 555", "+|1 555"),
     ("--|5", "56 78", "|56 78"),
     // One of a run of equal characters taken out is the one before the caret.
@@ -237,7 +241,8 @@ struct TextEditStateTests {
     ("aXbXb|Xb", "aXbXb", "aXb|Xb"),
     ("1111|", "111", "111|"),
     // The selection's two ends follow the text apart.
-    ("a^bc|d", "a--bc--d", "a^--bc--|d"),
+    ("a^bc|d", "a--bc--d", "a^--bc|--d"),
+    ("12,3^12|1", "123,121", "123^,12|1"),
     // One letter spelled two ways is two texts.
     ("e\u{301}x|y", "\u{E9}xy", "\u{E9}x|y"),
   ])
