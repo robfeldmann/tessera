@@ -1530,5 +1530,6 @@ w  fg=warning -- the warning
 W  fg=warning bg=surface -- the edge of a control with a warning
 ```
 
+- **A disabled scroll view.** Proposed: a scroll view inside `disabledContent()` does not scroll, so an app puts the modifier on what the scroll view holds. (owner to weigh) The alternative scrolls it by the wheel and its keys while it stays disabled, which `disabledContent()` would ask of the views it makes inert; plain `.inert()` would still pass the wheel to the page.
 - **A press on the label.** Proposed: acts on the control, which gives a finger more to hit. (owner to weigh) The alternative is the reference's, where a press on the label does nothing, so a stray tap on a phone changes no switch.
 - **Bringing the whole field into sight.** Proposed: a scroll view reveals the field and not the control alone, so an error is never left under the edge. (owner to weigh) The alternative is the control's rows only, which needs nothing from [Scroll](scroll.md).

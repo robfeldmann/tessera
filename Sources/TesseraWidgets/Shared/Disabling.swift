@@ -66,6 +66,10 @@ extension EnvironmentValues {
 extension View {
   /// This view and every view in it dimmed and inert while `disabled` is true: a field, a
   /// form or one control. `false` inside disabled content leaves it disabled.
+  ///
+  /// A scroll view inside disabled content is inert too, so it does not scroll. To disable
+  /// what a scroll view holds and leave it scrolling, disable the content instead:
+  /// `ScrollView { form.disabledContent() }`.
   @_spi(Kinds)
   public func disabledContent(_ disabled: Bool = true) -> some View {
     environment(\.disablesContent, disabled).inert(disabled)
