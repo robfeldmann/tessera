@@ -1,0 +1,214 @@
+import TesseraCore
+import TesseraTerminalCore
+import TesseraTerminalInput
+import Testing
+
+@_spi(Kinds) @testable import TesseraWidgets
+
+private func insert(_ text: String) -> DescribedEvent {
+  TextEntryEvent.edit(.insert(text)).described(isSecret: false)
+}
+
+private func move(_ movement: TextEditMovement) -> DescribedEvent {
+  TextEntryEvent.edit(.move(movement, extending: false)).described(isSecret: false)
+}
+
+private func delete(_ movement: TextEditMovement) -> DescribedEvent {
+  TextEntryEvent.edit(.delete(movement)).described(isSecret: false)
+}
+
+private func replace(_ text: String) -> DescribedEvent {
+  TextEntryEvent.replace(text).described(isSecret: false)
+}
+
+/// `text` with its caret after `caret` characters.
+private func entry(_ text: String, caret: Int) -> (TextEntry, TextEntryState) {
+  let entry = TextEntry(text)
+  var state = TextEntryState(entry)
+  _ = entry.receive(entry.place(caret), state: &state)
+  return (entry, state)
+}
+
+@Suite
+struct `Text entry answers` {
+  @Test
+  func `an edit with no answer is refused and the next builds on the program's text`() {
+    var (entry, state) = entry("hello", caret: 2)
+
+    #expect(entry.receive(insert("1"), state: &state) == .changed("he1llo"))
+    entry.settle(&state)
+    #expect(state.edit.cursor == 2)
+    #expect(entry.receive(insert("X"), state: &state) == .changed("heXllo"))
+
+    entry.text = "heXllo"
+    entry.settle(&state)
+    #expect(state.edit.cursor == 3)
+  }
+
+  @Test
+  func `a refused edit gives the selection back`() {
+    let entry = TextEntry("hello")
+    var state = TextEntryState(entry)
+    state.edit.select(anchor: 1, cursor: 4, in: "hello")
+
+    _ = entry.receive(insert("1"), state: &state)
+    entry.settle(&state)
+
+    #expect(state.edit.selection == 1..<4)
+  }
+
+  @Test
+  func `the text last sent puts the caret where its edit left it, however late`() {
+    // Typing the second `l` of `ll` changes nothing a comparison of the texts can place.
+    var (entry, state) = entry("hello", caret: 2)
+    _ = entry.receive(insert("l"), state: &state)
+    entry.settle(&state)
+    entry.settle(&state)
+    #expect(state.edit.cursor == 2)
+
+    entry.text = "helllo"
+    entry.settle(&state)
+
+    #expect(state.edit.cursor == 3)
+  }
+
+  @Test
+  func `a late text leaves the caret with a person who moved it since`() {
+    var (entry, state) = entry("hello", caret: 2)
+    _ = entry.receive(insert("X"), state: &state)
+    _ = entry.receive(move(.textStart), state: &state)
+    _ = entry.receive(move(.characterForward), state: &state)
+    _ = entry.receive(move(.characterForward), state: &state)
+
+    entry.text = "heXllo"
+    entry.settle(&state)
+
+    #expect(state.edit.cursor == 2)
+  }
+}
+
+@Suite
+struct `Text entry rules` {
+  @Test
+  func `a press past the end of a wrapped row stays on that row`() {
+    var entry = TextEntry("aaaa bbbb")
+    entry.rules.lines = .wrapped(columns: 6)
+    var state = TextEntryState(entry)
+    state.isFocused = true
+    let size = TerminalSize(columns: 6, rows: 2)
+    let press = TextEntryDrawing(entry, state: state, size: size)
+      .character(at: TerminalPosition(column: 5, row: 0))
+
+    _ = entry.receive(
+      entry.place(press.place, holdsRowEnd: press.holdsRowEnd), state: &state)
+
+    #expect(TextEntryDrawing(entry, state: state, size: size).caret?.row == 0)
+  }
+
+  @Test
+  func `a row past the text draws nothing, and a shortened text scrolls back into sight`()
+  {
+    var entry = TextEntry("a\nb\nc\nd\ne")
+    entry.rules.lines = .multiple
+    var state = TextEntryState(entry)
+    state.isFocused = true
+    let size = TerminalSize(columns: 6, rows: 2)
+    entry.revealCaret(&state, size: size)
+    #expect(state.edit.reveal.row == 3)
+
+    state.isFocused = false
+    entry.text = "a"
+    let drawing = TextEntryDrawing(entry, state: state, size: size)
+    let look = TextEntryLook(TextEntryStatus(), in: EnvironmentValues())
+    let rows = (0..<2).map { row in
+      drawing.runs(row: row, styles: look.text, cutMark: "").map(\.text)
+    }
+
+    #expect(rows == [["a"], []])
+  }
+
+  @Test
+  func `a whole text is held to what a person can type`() {
+    func replaced(
+      _ text: String, _ new: String, _ rules: TextEditRules
+    ) -> TextEntry.Outcome {
+      var entry = TextEntry(text)
+      entry.rules = rules
+      var state = TextEntryState(entry)
+      return entry.receive(replace(new), state: &state)
+    }
+
+    #expect(
+      replaced("", "12-34 5678 90", TextEditRules(codeLength: 6)) == .changed("123456"))
+    #expect(replaced("12", "", TextEditRules(codeLength: 6)) == .changed(""))
+    #expect(replaced("12", "1-2", TextEditRules(codeLength: 6)) == .handled)
+    #expect(replaced("a", "b\nc", TextEditRules()) == .changed("b c"))
+    #expect(
+      replaced("abcd", "abXYZcd", TextEditRules(limit: .caps(6))) == .changed("abXYcd"))
+    #expect(replaced("abcd", "abXcd", TextEditRules(limit: .caps(4))) == .handled)
+  }
+
+  @Test
+  func `a kind that shows no secret has no key and no event for it`() {
+    var entry = TextEntry("a")
+    entry.isSecret = true
+    var state = TextEntryState(entry)
+    let key = InputEvent.key(Key(code: .character("r"), modifiers: .control))
+    #expect(entry.event(for: key, state: state)?.name == "reveal")
+
+    entry.allowsReveal = false
+
+    #expect(!entry.keys.contains { $0.label == "show or hide" })
+    #expect(entry.event(for: key, state: state)?.name != "reveal")
+    #expect(
+      entry.receive(DescribedEvent(name: "reveal"), state: &state) == .ignored)
+    #expect(entry.isMasked(state))
+  }
+
+  @Test
+  func `a disabled secret is dots even when it was revealed`() {
+    var entry = TextEntry("abc")
+    entry.isSecret = true
+    entry.isRevealed = true
+    let state = TextEntryState(entry)
+    #expect(!entry.isMasked(state))
+
+    entry.access = .disabled
+
+    #expect(entry.isMasked(state))
+    #expect(entry.stateDescription(state)["shown"] == .bool(false))
+  }
+
+  @Test
+  func `a secret that cannot be edited takes a paste and keeps it to itself`() {
+    var entry = TextEntry("abc")
+    entry.isSecret = true
+    entry.access = .reads
+    var state = TextEntryState(entry)
+
+    let event = entry.event(for: .paste("swordfish"), state: state)
+
+    #expect(event?.isSecret == true)
+    #expect(event?.value == nil)
+    #expect(event.map { entry.receive($0, state: &state) } == .handled)
+    entry.isSecret = false
+    #expect(entry.event(for: .paste("swordfish"), state: state) == nil)
+  }
+
+  @Test
+  func `a word of a masked text is all of it`() {
+    var entry = TextEntry("one two three")
+    entry.isSecret = true
+    var state = TextEntryState(entry)
+
+    _ = entry.receive(move(.wordBack), state: &state)
+    #expect(state.edit.cursor == 0)
+    _ = entry.receive(move(.wordForward), state: &state)
+    #expect(state.edit.cursor == 13)
+    #expect(entry.receive(delete(.wordBack), state: &state) == .changed(""))
+
+    entry.isRevealed = true
+    state = TextEntryState(entry)
+    #expect(entry.receive(delete(.wordBack), state: &state) == .changed("one two "))
+  }
+}

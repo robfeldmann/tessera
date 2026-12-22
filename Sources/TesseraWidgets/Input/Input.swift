@@ -452,7 +452,7 @@ extension Input {
     }
     let drawing = TextEntryDrawing(
       model.entry, state: model.state, size: plan.textSize, mask: model.mask)
-    return drawing.character(at: TerminalPosition(column: cell, row: 0))
+    return drawing.character(at: TerminalPosition(column: cell, row: 0)).place
   }
 
   package func receive(_ event: DescribedEvent, state: inout TextEntryState)

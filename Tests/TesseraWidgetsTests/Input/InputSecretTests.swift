@@ -22,6 +22,27 @@ private final class LoginApp: @MainActor Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// A secret that cannot be edited, or one that can, over a plain field.
+@MainActor
+private final class AccountApp: @MainActor Application {
+  let isReadonly: Bool
+  var password = ""
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Input(Binding(get: { self.password }, set: { self.password = $0 })).secret()
+        .readonly(isReadonly)
+      Input("name")
+    }
+  }
+
+  init(isReadonly: Bool) {
+    self.isReadonly = isReadonly
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
 struct `Input secrets` {
@@ -85,6 +106,30 @@ struct `Input secrets` {
       #expect(!trace.contains("swordfish"))
       #expect(!String(describing: descriptions).contains("swordfish"))
     }
+  }
+
+  /// The trace of `events` sent to an account whose secret has focus.
+  private func trace(isReadonly: Bool, of events: [InputEvent]) async throws -> String {
+    var registry = ApplicationRegistry()
+    registry.register("account", viewports: [.desktop]) {
+      AccountApp(isReadonly: isReadonly)
+    }
+    var trace = ""
+    try await registry.withHeadlessHost("account", at: .custom(Self.size)) { host in
+      for event in events {
+        try await host.send(event)
+      }
+      trace = host.records.map(\.line).joined(separator: "\n")
+    }
+    return trace
+  }
+
+  @Test
+  func `a paste into a secret that cannot be edited is in no record`() async throws {
+    let trace = try await trace(isReadonly: true, of: [.paste("swordfish")])
+
+    #expect(!trace.contains("swordfish"))
+    #expect(trace.contains("a paste into a secret"))
   }
 
   @Test

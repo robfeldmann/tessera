@@ -115,6 +115,15 @@ package struct TextEditState: Equatable, Sendable {
     return placed
   }
 
+  /// Puts the caret and the selection where those of `other` stand, and leaves the scroll.
+  mutating func takeCaret(of other: Self) {
+    cursor = other.cursor
+    anchor = other.anchor
+    holdsRowEnd = other.holdsRowEnd
+    wantedColumn = other.wantedColumn
+    isScrolledAway = false
+  }
+
   // MARK: Commands
 
   /// Does `command` to `text`, which must be the text the state last saw.
@@ -137,6 +146,42 @@ package struct TextEditState: Equatable, Sendable {
     case .submit:
       return .submitted
     }
+  }
+
+  /// Makes all of `text` into `new`, as a surface with a field of its own reports it, as far
+  /// as `rules` let a person type it: a code keeps its letters and digits, a break is what
+  /// the rows take, and what is put in past a limit is dropped.
+  package mutating func replaceAll(
+    of text: inout String, with new: String, rules: TextEditRules
+  ) -> TextEditOutcome {
+    guard new != text else {
+      return .handled
+    }
+    if let length = rules.codeLength {
+      let code = String(new.lazy.filter(\.isLetterOrDigit).prefix(length))
+      guard code != text else {
+        return .handled
+      }
+      text = code
+      activate(cell: code.count, in: text, length: length)
+      return .edited
+    }
+
+    let new = rules.lines.normalizingBreaks(in: new)
+    if case .caps(let limit) = rules.limit, new.count > max(limit, text.count) {
+      let before = self
+      let change = TextEditChange(from: text, to: new).wideningToCharacters(
+        from: text, to: new)
+      select(anchor: change.old.lowerBound, cursor: change.old.upperBound, in: text)
+      let outcome = insert(String(new[new.range(change.new)]), into: &text, rules: rules)
+      if outcome != .edited {
+        self = before
+      }
+      return outcome
+    }
+    follow(new, from: text)
+    text = new
+    return .edited
   }
 
   private mutating func insert(
@@ -401,6 +446,11 @@ package struct TextEditState: Equatable, Sendable {
     reveal =
       isScrolledAway
       ? layout.clamped(reveal, in: size) : layout.reveal(reveal, showing: self, in: size)
+  }
+
+  /// Keeps the scroll within the text, which may have become shorter.
+  package mutating func clampScroll(in layout: TextEditLayout, size: TerminalSize) {
+    reveal = layout.clamped(reveal, in: size)
   }
 
   /// Scrolls to the text's first row and column, as a field that is not being edited reads.

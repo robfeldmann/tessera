@@ -9,6 +9,13 @@ import TesseraTerminalInput
 /// ``Outcome/changed(_:)`` text, and the text drawn next is whatever the program answers
 /// with; the caret follows it there. The kind's node keeps only a ``TextEntryState``.
 ///
+/// The answer is due before the next event, which is how the runtime works: every event runs
+/// the program's update and the graph's before the next one is read. An edit with no answer
+/// by then is refused: the caret and the selection go back to where they were, and the next
+/// edit builds on the text the program gives, never on one it did not take. A program that
+/// answers later still, with exactly the text last sent, finds the caret where that edit
+/// left it, unless the person did something since.
+///
 /// A kind builds one from its props in its body, its keys and its `receive`, and
 ///
 /// - keeps a ``TextEntryState``, made from the entry and brought up to date with
@@ -21,6 +28,8 @@ import TesseraTerminalInput
 package struct TextEntry: Equatable {
   /// What a person may do to the text.
   package enum Access: Equatable, Sendable {
+    /// Nothing at all, and a secret is dots even where it was revealed.
+    case disabled
     /// Read, move, select and edit it.
     case edits
     /// Nothing by key: a mode whose keys are the program's commands moves the caret by the
@@ -48,6 +57,9 @@ package struct TextEntry: Equatable {
   /// The release of a letter typed into a secret, which is taken and does nothing.
   private static let typedRelease = DescribedEvent(name: "release", isSecret: true)
 
+  /// A paste into a secret that cannot be edited, which is taken and does nothing.
+  private static let refusedPaste = DescribedEvent(name: "paste", isSecret: true)
+
   /// The text the program gave.
   package var text: String
   /// How the text is divided into rows, how long it may be, and what Enter does.
@@ -65,10 +77,12 @@ package struct TextEntry: Equatable {
   package var isSecret = false
   /// Whether the program shows a secret's text. It shows or hides it when it changes.
   package var isRevealed = false
+  /// Whether a person may show a secret, or hide it, with a key or an event.
+  package var allowsReveal = true
 
   /// The keys the text handles, each labelled for the key legend.
   package var keys: [KeyDeclaration] {
-    guard access != .none else {
+    guard takesKeys else {
       return []
     }
     var keys: [KeyDeclaration] = []
@@ -81,13 +95,16 @@ package struct TextEntry: Equatable {
             isListed: binding.isListed))
       }
     }
-    if isSecret {
+    if isSecret, allowsReveal {
       keys.append(
         KeyDeclaration(
           Self.revealKey, label: "show or hide", event: DescribedEvent(name: "reveal")))
     }
     return keys
   }
+
+  /// Whether any key is the text's.
+  private var takesKeys: Bool { access == .edits || access == .reads }
 
   /// An entry of `text`.
   package init(_ text: String) {
@@ -108,9 +125,15 @@ package struct TextEntry: Equatable {
     return text.utf8.distance(from: text.startIndex, to: index)
   }
 
+  /// Whether a byte of one text is at the same place in the other. Two spellings of an
+  /// accented letter are equal strings and differ in length.
+  private static func isSame(_ first: String, _ second: String) -> Bool {
+    first.utf8.count == second.utf8.count && first == second
+  }
+
   /// Whether the text draws as dots.
   package func isMasked(_ state: TextEntryState) -> Bool {
-    isSecret && !state.isRevealed
+    isSecret && (access == .disabled || !state.isRevealed)
   }
 
   /// The text laid out as it draws.
@@ -141,10 +164,7 @@ package struct TextEntry: Equatable {
   /// them. A prop that stays as it was moves nothing, so a caret the program placed once is
   /// the person's from then on.
   package func settle(_ state: inout TextEntryState) {
-    if state.text != text {
-      state.edit.follow(text, from: state.text)
-      state.text = text
-    }
+    takeAnswer(&state)
     let given = TextEntryState.Given(
       cursor: cursor, anchor: anchor, isRevealed: isRevealed)
     guard given != state.given else {
@@ -158,10 +178,34 @@ package struct TextEntry: Equatable {
     guard given.cursor != last.cursor || given.anchor != last.anchor else {
       return
     }
+    state.sent = nil
     let caret =
       given.cursor.map { Self.byteOffset(ofUTF16: $0, in: text) } ?? state.edit.cursor
     let anchor = given.anchor.map { Self.byteOffset(ofUTF16: $0, in: text) } ?? caret
     state.edit.select(anchor: anchor, cursor: caret, in: text)
+  }
+
+  /// Takes the program's text, and puts the caret where the last edit left it when the text
+  /// is that edit's, or back where it was when the edit is refused.
+  private func takeAnswer(_ state: inout TextEntryState) {
+    guard !Self.isSame(state.text, text) else {
+      if let sent = state.sent, Self.isSame(sent.text, text) {
+        state.sent = nil
+      }
+      return
+    }
+    if let sent = state.sent, Self.isSame(sent.text, text) {
+      state.edit.takeCaret(of: sent.after)
+      state.sent = nil
+    } else if let sent = state.sent, Self.isSame(sent.from, text),
+      Self.isSame(sent.text, state.text)
+    {
+      state.edit.takeCaret(of: sent.before)
+    } else {
+      state.edit.follow(text, from: state.text)
+      state.sent = nil
+    }
+    state.text = text
   }
 
   /// What the node's state says in a description: where the caret and the selection's other
@@ -177,7 +221,7 @@ package struct TextEntry: Equatable {
         TextEditState.characters(before: state.edit.anchor, in: text))
     }
     if isSecret {
-      described["shown"] = .bool(state.isRevealed)
+      described["shown"] = .bool(!isMasked(state))
     }
     return described
   }
@@ -188,9 +232,13 @@ package struct TextEntry: Equatable {
   ///
   /// A focused view is asked before the program is, so a letter typed here never runs the
   /// program's shortcut of that letter, and a key with no event here goes on to it. A
-  /// secret also takes the release of a letter it was typed, so no record holds that.
+  /// secret also takes the release of a letter it was typed, and a paste it cannot be given,
+  /// so no record holds either.
   package func event(for input: InputEvent, state: TextEntryState) -> DescribedEvent? {
-    guard access != .none else {
+    if case .paste = input, isSecret, access == .reads || access == .none {
+      return Self.refusedPaste
+    }
+    guard takesKeys else {
       return nil
     }
     let event: TextEntryEvent
@@ -205,7 +253,9 @@ package struct TextEntry: Equatable {
         }
         return Self.typedRelease
       }
-      if isSecret, key.kind != .release, Self.revealKey.matches(TextEditKeys.chord(key)) {
+      if isSecret, allowsReveal, key.kind != .release,
+        Self.revealKey.matches(TextEditKeys.chord(key))
+      {
         return DescribedEvent(name: "reveal")
       }
       guard let command = TextEditKeys.command(for: key, rules: rules) else {
@@ -221,9 +271,10 @@ package struct TextEntry: Equatable {
     return event.described(isSecret: isSecret)
   }
 
-  /// The event of a press before the character at `place`, counted as a reader counts them.
-  package func place(_ place: Int) -> DescribedEvent {
-    TextEntryEvent.place(place).described(isSecret: isSecret)
+  /// The event of a press before the character at `place`, counted as a reader counts them,
+  /// or at the end of the wrapped row before it.
+  package func place(_ place: Int, holdsRowEnd: Bool = false) -> DescribedEvent {
+    TextEntryEvent.place(place, holdsRowEnd: holdsRowEnd).described(isSecret: isSecret)
   }
 
   /// The event that shows a secret, or hides it when `state` shows it.
@@ -249,47 +300,72 @@ package struct TextEntry: Equatable {
   package func receive(
     _ event: DescribedEvent, state: inout TextEntryState
   ) -> Outcome {
-    if event == Self.typedRelease {
+    guard access != .disabled else {
+      return .ignored
+    }
+    if event == Self.typedRelease || event == Self.refusedPaste {
       return .handled
     }
     guard let event = TextEntryEvent(event), access == .edits || !event.changesText else {
       return .ignored
     }
     settle(&state)
+    state.sent = nil
     switch event {
     case .reveal, .toggleReveal:
-      guard isSecret else {
+      guard isSecret, allowsReveal else {
         return .ignored
       }
       state.isRevealed =
         event == .toggleReveal ? !state.isRevealed : event == .reveal(true)
       return .handled
-    case .place(let place):
+    case .place(let place, let holdsRowEnd):
       let offset = TextEditState.offset(ofCharacter: place, in: text)
-      state.edit.select(anchor: offset, cursor: offset, in: text)
+      state.edit.select(
+        anchor: offset, cursor: offset, in: text, holdsRowEnd: holdsRowEnd)
       return .handled
     case .replace(let new):
-      return new == text ? .handled : changed(to: new, state: &state)
+      return edit(&state) { $0.replaceAll(of: &$1, with: new, rules: rules) }
     case .edit(let command):
-      var new = text
-      switch state.edit.perform(command, on: &new, rules: rules) {
-      case .edited:
-        state.text = new
-        return .changed(new)
-      case .handled:
-        return .handled
-      case .ignored:
-        return .ignored
-      case .submitted:
-        return .submitted
-      }
+      let command = isMasked(state) ? maskedCommand(command) : command
+      return edit(&state) { $0.perform(command, on: &$1, rules: rules) }
     }
   }
 
-  private func changed(to new: String, state: inout TextEntryState) -> Outcome {
-    state.edit.follow(new, from: text)
-    state.text = new
-    return .changed(new)
+  /// `command` as dots take it: they show no words, so a move or a deletion by one goes to
+  /// the end of the text and tells nothing of them.
+  private func maskedCommand(_ command: TextEditCommand) -> TextEditCommand {
+    guard rules.codeLength == nil else {
+      return command
+    }
+    return switch command {
+    case .delete(let movement): .delete(movement.overOneWord)
+    case .move(let movement, let isExtending):
+      .move(movement.overOneWord, extending: isExtending)
+    case .insert, .paste, .submit: command
+    }
+  }
+
+  /// Runs `change` on the program's text, and remembers the text it makes as the last sent.
+  private func edit(
+    _ state: inout TextEntryState,
+    _ change: (inout TextEditState, inout String) -> TextEditOutcome
+  ) -> Outcome {
+    let before = state.edit
+    var new = text
+    switch change(&state.edit, &new) {
+    case .edited:
+      state.sent = TextEntryState.Sent(
+        from: text, text: new, before: before, after: state.edit)
+      state.text = new
+      return .changed(new)
+    case .handled:
+      return .handled
+    case .ignored:
+      return .ignored
+    case .submitted:
+      return .submitted
+    }
   }
 }
 
@@ -304,6 +380,17 @@ package struct TextEntryState: Equatable, Sendable {
     var isRevealed: Bool
   }
 
+  /// The last edit handed to the program, until the program answers it with its text or the
+  /// person does something else.
+  struct Sent: Equatable, Sendable {
+    /// The text it was made in, and the one it made.
+    var from: String
+    var text: String
+    /// The caret before it, and after.
+    var before: TextEditState
+    var after: TextEditState
+  }
+
   /// The caret, the selection and the scroll.
   package internal(set) var edit: TextEditState
   /// The text the caret was last placed in.
@@ -314,6 +401,7 @@ package struct TextEntryState: Equatable, Sendable {
   package internal(set) var isFocused = false
 
   var given: Given
+  var sent: Sent?
 
   /// Whether the caret stands at the end of the text with nothing selected.
   package var isAtEnd: Bool {

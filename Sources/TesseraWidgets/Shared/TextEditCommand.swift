@@ -21,6 +21,15 @@ package enum TextEditMovement: String, Equatable, Sendable {
   case wordBack
   /// To the end of the word after the caret, or of the one it stands in.
   case wordForward
+
+  /// The movement in a text that is one word, whatever it holds.
+  var overOneWord: Self {
+    switch self {
+    case .wordBack: .textStart
+    case .wordForward: .textEnd
+    default: self
+    }
+  }
 }
 
 /// One thing a user does to an editable text.

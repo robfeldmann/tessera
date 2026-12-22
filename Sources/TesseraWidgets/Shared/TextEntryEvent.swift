@@ -7,8 +7,10 @@ import TesseraCore
 package enum TextEntryEvent: Equatable {
   /// A key's or a paste's command.
   case edit(TextEditCommand)
-  /// The caret goes before the character at this place, counted as a reader counts them.
-  case place(Int)
+  /// The caret goes before the character at this place, counted as a reader counts them. At
+  /// a place between two rows of a wrapped line, `holdsRowEnd` keeps it at the end of the
+  /// first.
+  case place(Int, holdsRowEnd: Bool = false)
   /// The whole text is this one now, as a surface with a text field of its own reports it.
   case replace(String)
   /// A secret shows its text, or hides it.
@@ -32,6 +34,7 @@ package enum TextEntryEvent: Equatable {
     case ("submit", nil): self = .edit(.submit)
     case ("change", .string(let text)?): self = .replace(text)
     case ("place", .integer(let place)?): self = .place(place)
+    case ("placeRowEnd", .integer(let place)?): self = .place(place, holdsRowEnd: true)
     case ("reveal", .bool(let isShown)?): self = .reveal(isShown)
     case ("reveal", nil): self = .toggleReveal
     case ("delete", .name(let name)?), ("delete", .string(let name)?):
@@ -65,8 +68,8 @@ package enum TextEntryEvent: Equatable {
     case .edit(.move(let movement, let isExtending)):
       DescribedEvent(
         name: isExtending ? "select" : "move", value: .name(movement.rawValue))
-    case .place(let place):
-      DescribedEvent(name: "place", value: .integer(place))
+    case .place(let place, let holdsRowEnd):
+      DescribedEvent(name: holdsRowEnd ? "placeRowEnd" : "place", value: .integer(place))
     case .replace(let text):
       DescribedEvent(name: "change", value: .string(text), isSecret: isSecret)
     case .reveal(let isShown):

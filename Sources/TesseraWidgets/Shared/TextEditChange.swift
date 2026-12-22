@@ -52,6 +52,18 @@ struct TextEditChange {
       ? Self(old: start..<offset, new: start..<start) : self
   }
 
+  /// The change grown to whole characters of both texts, so it halves none.
+  func wideningToCharacters(from oldText: String, to newText: String) -> Self {
+    let start = min(
+      oldText.boundary(atOrBefore: old.lowerBound),
+      newText.boundary(atOrBefore: new.lowerBound))
+    let rest = max(
+      oldText.boundary(atOrAfter: old.upperBound) - old.upperBound,
+      newText.boundary(atOrAfter: new.upperBound) - new.upperBound)
+    return Self(
+      old: start..<old.upperBound + rest, new: start..<new.upperBound + rest)
+  }
+
   /// Where a caret at `offset` of the old text stands in the new one.
   ///
   /// A caret directly after a letter or digit goes directly after it in the new text, on the

@@ -58,6 +58,8 @@ package struct TextEntryDrawing {
     let layout = layout ?? entry.layout(state, mask: mask)
     if isFocused {
       state.edit.revealCaret(in: layout, size: size)
+    } else {
+      state.edit.clampScroll(in: layout, size: size)
     }
     self.layout = layout
     self.size = size
@@ -70,15 +72,20 @@ package struct TextEntryDrawing {
   }
 
   /// The place among the text's characters of the one drawn on `cell` of the room, or of the
-  /// end of its row past it.
-  package func character(at cell: TerminalPosition) -> Int {
+  /// end of its row past it, and whether that is the end of a row that goes on, which is
+  /// where the next row starts as well.
+  package func character(
+    at cell: TerminalPosition
+  ) -> (place: Int, holdsRowEnd: Bool) {
     let place = layout.offset(
       at: TerminalPosition(
         column: edit.reveal.column + cell.column, row: edit.reveal.row + cell.row))
-    return TextEditState.characters(before: place.offset, in: layout.text)
+    return (
+      TextEditState.characters(before: place.offset, in: layout.text), place.holdsRowEnd
+    )
   }
 
-  /// The runs of `row` of the room, each at its column.
+  /// The runs of `row` of the room, each at its column; none for a row past the text.
   ///
   /// A text of one row that is not focused and too long for the room ends in `cutMark`; a
   /// focused one scrolls and has none. A `placeholder` shows while there is neither text nor
@@ -90,6 +97,9 @@ package struct TextEntryDrawing {
     if layout.text.isEmpty, ghost == nil {
       return row == 0
         ? placeholderRuns(placeholder, style: styles.secondary, cutMark: cutMark) : []
+    }
+    guard (0..<layout.rowCount).contains(edit.reveal.row + row) else {
+      return []
     }
     let isCut = !isFocused && layout.lines == .single && layout.width > size.columns
     let mark = isCut ? CellText.cut(cutMark, to: size.columns, mark: "") : ""
