@@ -191,6 +191,7 @@ extension InputPage {
           EditorButton("send", text: "Send").variant(.primary).keyboardShortcut("enter")
             .help("Send"),
         ])
+        .onSubmit {}
         .accessibilityLabel("Reply")
       Editor("local total = 42\nprint(total)\n")
         .language("lua")
@@ -239,6 +240,7 @@ extension InputPage {
         EditorButton("send", text: "Send").variant(.primary).keyboardShortcut("enter")
           .help("Send"),
       ])
+      .onSubmit {}
       .accessibilityLabel("Message")
   }
 

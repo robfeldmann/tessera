@@ -141,7 +141,7 @@ struct EditorCells: Equatable, LeafView {
       decorations.append(
         TextEntryDrawing.Decoration(
           range: end - model.surface.ghost.utf16.count..<end, style: look.secondary,
-          isDrawn: model.status.isFocused))
+          isDrawn: model.status.isFocused && model.state.isAtEnd))
     }
     let placeholder = model.placeholder.map(resolved)
     let reveal = drawing.edit.reveal

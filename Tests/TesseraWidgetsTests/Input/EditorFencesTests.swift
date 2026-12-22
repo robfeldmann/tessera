@@ -175,6 +175,7 @@ struct `Editor in the wireframes of its page` {
           EditorButton("attach", icon: .plus).help("Attach file"),
           EditorButton("send", text: "Send").variant(.primary).keyboardShortcut("enter"),
         ])
+        .onSubmit {}
       Editor("local total = 42\nprint(total)\n")
         .language("lua")
         .highlight(false)
@@ -210,6 +211,7 @@ struct `Editor in the wireframes of its page` {
           EditorButton("run", text: "Run").variant(.primary).busy(),
           EditorButton("send", text: "Send").variant(.primary).keyboardShortcut("enter"),
         ])
+        .onSubmit {}
     }
   }
 
@@ -258,7 +260,8 @@ struct `Editor in the wireframes of its page` {
         .mode("INSERT")
         .buttons([
           EditorButton("send", text: "Send").variant(.primary).keyboardShortcut("enter")
-        ]))
+        ])
+        .onSubmit {})
   }
 
   @Test

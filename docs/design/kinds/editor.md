@@ -99,11 +99,11 @@ K  fg=contrast bg=accent -- its key
 | buttons          | [Buttons](button.md) one cell apart, right-aligned                                      | always                                                       |
 
 - **Wrapping.** A line wraps between words, at one cell less than the row, so the cursor after a full row has a cell to be on and focus never reflows the text. The blanks at a break are not drawn. A word longer than a row starts a row of its own and breaks between characters, as [Text](text.md) wraps it. Spaces before such a word at the start of a line keep a row of their own, so the person typing them sees the cursor behind them. `nowrap` cuts each line at the row's end instead and scrolls all rows sideways with the cursor.
-- **A ghost's rows.** An editor whose cursor is at the end of the text, with nothing selected, is as tall as the text with its ghost, focused or not, so taking focus moves nothing below it. Without focus the ghost's cells are blank. (owner to weigh) The alternative gives the ghost its rows only while focused, which leaves no blank rows at rest and moves everything below on focus.
+- **A ghost's rows.** An editor that takes edits is as tall as its text with the ghost, wherever the cursor is, focused or not, so neither taking focus nor moving the cursor moves anything below it. The ghost's cells are blank without focus, with the cursor before the end of the text, and while text is selected. (owner to weigh) The alternative to the first two gives the ghost its rows only while it draws, which leaves no blank rows and moves everything below on focus or on ←. The alternative for a selection keeps the ghost drawn after selected text.
 - **Height.** An editor is as tall as its text and at least one row. `maxLines` caps it; it then shows the rows around the cursor, moving by the fewest rows that keep it in sight, and gives one column to the scroll indicator. A height given by a frame does the same.
 - **Whose scroll it is.** With `topline` the program says which line is first and the cursor moves nothing. With `followCursor = false` and no `topline` the rows stay where they are until the wheel moves them.
 - **The row under the well** holds the mode chip and the buttons, and is drawn only when there is one of them. Buttons wider than the row wrap between whole buttons. They stay outside the well so a default button keeps its `surface` caps apart from the fill.
-- **Ring.** `variant = "field"` frames the rows in a rounded ring with no fill, heavy while focused. Given fewer than three rows it draws no ring, only the text. The default and `well` have no ring.
+- **Ring.** `variant = "field"` frames the rows in a rounded ring with no fill, heavy while focused. Given fewer than three rows, or fewer than four with its buttons inside, it draws no ring. The default and `well` have no ring.
 - **Code.** `lang` names the language of the text, whose colours are [deferred](#deferred-post-10); `highlight` false keeps them off. `decor` draws over the text.
 - `hidden` draws nothing, takes no room and is no focus stop. `sendable`, `typeahead` and `actions` draw nothing.
 - **Too narrow.** Under 24 cells the gutter drops, then the prompt. The least width an editor is useful at is 16 cells.
@@ -260,8 +260,9 @@ u  fg=primary bg=surface underline -- a typo
 
 At 40 columns:
 
-```wireframe 40x26 id=default-40
+```wireframe 40x27 id=default-40
 ┃> Post the changelog after @review    ┃
+┃                                      ┃
 
 ╭──────────────────────────────────────╮
 │Write a reply, Enter to send          │
@@ -290,20 +291,21 @@ At 40 columns:
 ```
 
 ```text
-Callouts (40x26, 0-based):
+Callouts (40x27, 0-based):
 1. r0 c1-c2 Prompt -- `secondary`; rows after the first start under the text, not under it
 2. r0 c28-c34 Selection -- `selection.fill`, over the `accent` range `decor` gives
-3. r2-r4 c0-c39 Ring -- `variant = "field"`, rounded, in `border`
-4. r3 c1-c13 Placeholder -- `secondary`
-5. r5 c27-c39 Buttons -- under the well, right-aligned, each drawn as a [Button](button.md)
-6. r7 c1-c4 Gutter -- `gutter`, `secondary`, before each line; `topline = 1` puts line 2 first, so line 1 and its `: integer` are out of sight
-7. r7-r8 c38 Scroll indicator -- `maxLines` caps the rows at two of three; an `accent` thumb on a `border` track
-8. r10 c23-c27 Typo -- `decor` with `typo`, underlined
-9. r12 c1-c2 Prompt -- `secondary`
-10. r15 c1-c6 Mode chip -- `mode`, under the well, `secondary`
-11. r18 c1-c6 Mode chip -- `accent`: keys are commands, not text
-12. r20 c1-c9 Text -- `readonly`: no fill and no edges
-13. r25 c19-c21 Buttons -- `Stop` is disabled, `Run` is busy
+3. r1 c3-c12 Ghost -- its cells, blank while text is selected
+4. r3-r5 c0-c39 Ring -- `variant = "field"`, rounded, in `border`
+5. r4 c1-c13 Placeholder -- `secondary`
+6. r6 c27-c39 Buttons -- under the well, right-aligned, each drawn as a [Button](button.md)
+7. r8 c1-c4 Gutter -- `gutter`, `secondary`, before each line; `topline = 1` puts line 2 first, so line 1 and its `: integer` are out of sight
+8. r8-r9 c38 Scroll indicator -- `maxLines` caps the rows at two of three; an `accent` thumb on a `border` track
+9. r11 c23-c27 Typo -- `decor` with `typo`, underlined
+10. r13 c1-c2 Prompt -- `secondary`
+11. r16 c1-c6 Mode chip -- `mode`, under the well, `secondary`
+12. r19 c1-c6 Mode chip -- `accent`: keys are commands, not text
+13. r21 c1-c9 Text -- `readonly`: no fill and no edges
+14. r26 c19-c21 Buttons -- `Stop` is disabled, `Run` is busy
 ```
 
 ### typing
@@ -1424,6 +1426,7 @@ Callouts (40x17, 0-based):
 
 ```wireframe 40x27 id=default-ascii-40
 |> Post the changelog after @review    |
+|                                      |
 
 +--------------------------------------+
 |Write a reply, Enter to send          |
@@ -1503,5 +1506,6 @@ A  fg=accent -- caps, icons and marks in `accent`
 ```
 
 - **Enter.** Proposed: a line break, unless the program gives `onSubmit`; then Enter sends and Ctrl-j breaks the line. (owner to weigh) The alternative is one meaning everywhere, Enter for a line break and Ctrl-Enter to send, which only a terminal with the kitty protocol tells from Enter.
+- **A button's key.** A button in an editor shows its key only when that key presses it. A key the editor takes for itself, such as a character it types, Enter, or Ctrl-k, is not shown. Enter with `onSubmit` is shown, since it does what the button that shows it does: a wireframe on this page that shows `⏎` stands for an editor with `onSubmit`.
 - **Tab.** Proposed: always moves focus, so a form with an editor in it can be left. (owner to weigh) The alternative types a tab in an editor with `lang`, which then needs another key to leave it.
 - **Edges on every row.** Proposed: bars on both sides of each row while focused. (owner to weigh) The alternative draws the start's alone, as the [Input's](input.md#open-questions) alternative does.

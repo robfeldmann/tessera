@@ -155,7 +155,8 @@ struct EditorPlan {
     let columns = max(width ?? model.idealColumns, 0)
     let controls = EditorControls(model, columns: columns)
     let hasEdges = columns > 3
-    let ringRows = Self.ringRows(model, columns: columns, height: height)
+    let ringRows = Self.ringRows(
+      model, columns: columns, height: height, inside: controls.rowsInside)
     let inner = hasEdges ? columns - 2 : columns
     let lead = min(model.leadColumns(in: columns), max(inner - 1, 0))
     let area = inner - lead
@@ -195,8 +196,10 @@ struct EditorPlan {
 
   /// The rows a ring takes above the text, and as many below it: none without the room
   /// for the ring whole, so that fewer rows show the text and not half a ring.
-  static func ringRows(_ model: EditorModel, columns: Int, height: Int?) -> Int {
-    model.status.isRinged && columns > 3 && (height ?? 3) >= 3 ? 1 : 0
+  static func ringRows(
+    _ model: EditorModel, columns: Int, height: Int?, inside: Int
+  ) -> Int {
+    model.status.isRinged && columns > 3 && (height ?? .max) >= 3 + inside ? 1 : 0
   }
 
   /// Scrolls `edit`, a caret and selection in the drawn text, to where the editor shows
@@ -234,7 +237,8 @@ struct EditorLayout: Equatable, Layout {
       width: columns, height: max(bounds.size.rows - controls.rowsUnder, 0))
     let wellRows = subviews[0].sizeThatFits(proposed).rows
     subviews[0].place(at: bounds.origin, proposal: proposed)
-    let ringRows = EditorPlan.ringRows(model, columns: columns, height: proposed.height)
+    let ringRows = EditorPlan.ringRows(
+      model, columns: columns, height: proposed.height, inside: controls.rowsInside)
     let buttonTop =
       controls.rowsInside > 0 ? wellRows - ringRows - controls.rowsInside : wellRows
     var places = controls.buttons.map { place in

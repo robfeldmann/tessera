@@ -7,7 +7,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
 
 /// A composer over a button on `q`, with a field to move focus to.
 @MainActor
@@ -445,6 +445,81 @@ struct `Editor editing` {
     }
     try await host(app, columns: 20, rows: 6) { host in
       #expect(host.screenRows[0] == "┃hey               ┃")
+    }
+  }
+
+  @Test(arguments: [
+    (chord: ["enter"], sends: false, readonly: false, shown: false),
+    (chord: ["enter"], sends: true, readonly: false, shown: true),
+    (chord: ["ctrl", "enter"], sends: false, readonly: false, shown: true),
+    (chord: ["ctrl", "j"], sends: false, readonly: false, shown: false),
+    (chord: ["ctrl", "k"], sends: false, readonly: false, shown: false),
+    (chord: ["ctrl", "k"], sends: false, readonly: true, shown: true),
+    (chord: ["y"], sends: false, readonly: false, shown: false),
+  ])
+  func `an editor's button shows its key only where that key sends it`(
+    chord: [String], sends: Bool, readonly: Bool, shown: Bool
+  ) async throws {
+    func app(_ chord: [String]) -> EditorApp {
+      EditorApp("ab") { app, editor in
+        let editor = editor.readonly(readonly)
+          .buttons([send().keyboardShortcut(chord)])
+        return sends ? editor.onSubmit { app.submits += 1 } : editor
+      }
+    }
+
+    var bare = ""
+    try await host(app([]), columns: 40, rows: 6) { host in
+      bare = host.screenRows[1]
+    }
+    let keyed = app(chord)
+    try await host(keyed, columns: 40, rows: 6) { host in
+      #expect((host.screenRows[1] != bare) == shown)
+
+      let pattern = try #require(KeyPattern(chord: chord))
+      try await host.send(key(pattern.code, pattern.modifiers), queued: [])
+      // Enter that submits does what the button that shows it does.
+      #expect(keyed.acts.count + keyed.submits == (shown ? 1 : 0))
+    }
+  }
+
+  @Test(arguments: [EditorButtonPlaceLook.drawn, .inside], 1...8)
+  func `a ring has a top and a bottom or neither, at any height`(
+    place: EditorButtonPlaceLook, height: Int
+  ) async throws {
+    var looks = KindLooks()
+    looks.editorButtonPlace = place
+    let app = ViewApp { [looks] in
+      Editor("abc").variant(.field).buttons([send()])
+        .environment(\.kindLooks, looks)
+        .frame(height: height)
+    }
+
+    try await host(app, columns: 20, rows: height) { host in
+      let starts = host.screenRows.compactMap(\.first)
+      let tops = starts.count { "╭┏".contains($0) }
+      let bottoms = starts.count { "╰┗".contains($0) }
+      #expect(tops == bottoms, "\(host.screenRows)")
+      #expect(tops == (height < 4 ? 0 : 1), "\(host.screenRows)")
+    }
+  }
+
+  @Test
+  func `moving the caret or selecting takes no row from under a ghost`()
+    async throws
+  {
+    let app = EditorApp("hello there") { _, editor in editor.ghost(" and on") }
+    try await host(app, columns: 14, rows: 8) { host in
+      let rest = host.screenRows
+      #expect(rest[1].contains("and on"))
+
+      try await host.send(key(.left), queued: [])
+      #expect(!host.screenRows[1].contains("and on"))
+      #expect(host.screenRows[2...] == rest[2...])
+
+      try await host.send(key(.right, .shift), queued: [])
+      #expect(!host.screenRows[1].contains("and on"))
+      #expect(host.screenRows[2...] == rest[2...])
     }
   }
 

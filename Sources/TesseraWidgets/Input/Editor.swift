@@ -270,16 +270,17 @@ package struct EditorState: Equatable, Sendable {
 }
 
 extension Editor {
+  /// What a person may do to the text while the editor is not disabled.
+  private var enabledAccess: TextEntry.Access {
+    mode.map { $0 != Input.insertMode } ?? false ? .none : isReadonly ? .reads : .edits
+  }
+
   /// The text and what a person may do to it.
   private var entry: TextEntry {
     var entry = TextEntry(text ?? "")
     entry.rules = TextEditRules(
       lines: .multiple, enter: onSubmit == nil ? .insertsLineBreak : .submits)
-    entry.access =
-      disabled != nil
-      ? .disabled
-      : mode.map { $0 != Input.insertMode } ?? false
-        ? .none : isReadonly ? .reads : .edits
+    entry.access = disabled != nil ? .disabled : enabledAccess
     entry.cursor = cursor
     entry.anchor = anchor
     entry.ghost = ghost
@@ -345,9 +346,6 @@ extension Editor {
   }
 
   package var declaredKeys: [KeyDeclaration] {
-    guard disabled == nil else {
-      return []
-    }
     let keys = entry.keys
     // The editor's own keys win over a button's.
     let taken = keys.map(\.key)
@@ -516,11 +514,11 @@ extension Editor {
     status.isReadonly = isReadonly
     status.isRinged =
       variant.map { $0 == .field } ?? (environment.kindLooks.inputFrame == .ring)
-    // A ghost takes its cells with or without focus, so focus never reflows the text. It
-    // follows the caret, so there is none where a caret is not at the end of the text.
-    let suggests = state.entry.isAtEnd && entry.access == .edits
+    // A ghost takes its cells wherever the caret is and with or without focus, so neither
+    // reflows the text. Whether it draws in them is the drawing's to say.
     let surface = EditorSurface(
-      entry.text, decorations: decorations, ghost: suggests ? ghost ?? "" : "")
+      entry.text, decorations: decorations,
+      ghost: entry.access == .edits ? ghost ?? "" : "")
     var model = EditorModel(
       entry: entry, state: state.entry, surface: surface, status: status)
     model.rows = state.rows
@@ -550,12 +548,27 @@ extension Editor {
     return model
   }
 
+  /// Whether the editor takes the key `chord` names for its own work, so a button must not
+  /// show it. A disabled editor's buttons show what they show enabled. Enter that sends the
+  /// text is not taken in this sense: it does what the button that shows it does.
+  private func takes(_ chord: [String]) -> Bool {
+    guard let pattern = KeyPattern(chord: chord),
+      pattern != KeyPattern(.enter) || onSubmit == nil
+    else {
+      return false
+    }
+    var entry = entry
+    entry.access = enabledAccess
+    let key = Key(code: pattern.code, modifiers: pattern.modifiers)
+    return entry.event(for: .key(key), state: viewState.entry) != nil
+  }
+
   /// The kind `Button` of `button`, whose key the editor binds.
   private func kind(of button: EditorButton) -> Button {
     var kind = Button(icon: button.icon ?? .x) { onAction?(button.act) }
     kind.icon = button.icon
     kind.title = button.text
-    kind.keys = button.keys
+    kind.keys = takes(button.keys) ? [] : button.keys
     kind.variant = button.variant
     kind.disabled = disabled == nil ? button.disabled : .yes
     kind.isBusy = button.isBusy

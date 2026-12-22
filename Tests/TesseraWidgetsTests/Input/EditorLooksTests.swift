@@ -35,6 +35,7 @@ struct `Editor alternative looks` {
         EditorButton("attach", icon: .plus),
         EditorButton("send", text: "Send").variant(.primary).keyboardShortcut("enter"),
       ])
+      .onSubmit {}
   }
 
   private func grid(

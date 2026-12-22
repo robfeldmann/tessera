@@ -17,6 +17,7 @@ extension LooksPages {
           EditorButton("attach", icon: .plus),
           EditorButton("send", text: "Send").variant(.primary).keyboardShortcut("enter"),
         ])
+        .onSubmit {}
     },
     LooksPage(
       id: "editorMode", \.editorMode, kind: "editor", title: "Mode label",
