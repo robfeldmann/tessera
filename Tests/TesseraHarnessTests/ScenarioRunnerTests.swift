@@ -765,7 +765,7 @@ struct ScenarioRunnerFileTests {
               ],
               cost: StepCost(
                 bodies: 0,
-                bytes: 11,
+                bytes: 17,
                 measures: 20,
                 placements: 13,
                 renders: 8
@@ -823,7 +823,7 @@ struct ScenarioRunnerFileTests {
               ],
               cost: StepCost(
                 bodies: 0,
-                bytes: 11,
+                bytes: 17,
                 measures: 20,
                 placements: 13,
                 renders: 8
@@ -1052,7 +1052,7 @@ struct ScenarioRunnerFileTests {
               ],
               cost: StepCost(
                 bodies: 0,
-                bytes: 11,
+                bytes: 17,
                 measures: 20,
                 placements: 13,
                 renders: 8
@@ -1110,7 +1110,7 @@ struct ScenarioRunnerFileTests {
               ],
               cost: StepCost(
                 bodies: 0,
-                bytes: 11,
+                bytes: 17,
                 measures: 20,
                 placements: 13,
                 renders: 8
@@ -1318,7 +1318,7 @@ struct ScenarioRunnerFileTests {
               ],
               cost: StepCost(
                 bodies: 0,
-                bytes: 11,
+                bytes: 17,
                 measures: 20,
                 placements: 13,
                 renders: 8
@@ -1376,7 +1376,7 @@ struct ScenarioRunnerFileTests {
               ],
               cost: StepCost(
                 bodies: 0,
-                bytes: 11,
+                bytes: 17,
                 measures: 20,
                 placements: 13,
                 renders: 8
@@ -1645,7 +1645,7 @@ struct ScenarioRunnerFileTests {
               ],
               cost: StepCost(
                 bodies: 0,
-                bytes: 11,
+                bytes: 17,
                 measures: 20,
                 placements: 13,
                 renders: 8
@@ -1703,7 +1703,7 @@ struct ScenarioRunnerFileTests {
               ],
               cost: StepCost(
                 bodies: 0,
-                bytes: 11,
+                bytes: 17,
                 measures: 20,
                 placements: 13,
                 renders: 8
@@ -1931,7 +1931,7 @@ struct ScenarioRunnerFileTests {
               ],
               cost: StepCost(
                 bodies: 0,
-                bytes: 11,
+                bytes: 17,
                 measures: 20,
                 placements: 13,
                 renders: 8
@@ -1989,7 +1989,7 @@ struct ScenarioRunnerFileTests {
               ],
               cost: StepCost(
                 bodies: 0,
-                bytes: 11,
+                bytes: 17,
                 measures: 20,
                 placements: 13,
                 renders: 8
@@ -2242,7 +2242,7 @@ struct ScenarioRunnerFileTests {
               ],
               cost: StepCost(
                 bodies: 0,
-                bytes: 11,
+                bytes: 17,
                 measures: 20,
                 placements: 13,
                 renders: 8
@@ -2300,7 +2300,7 @@ struct ScenarioRunnerFileTests {
               ],
               cost: StepCost(
                 bodies: 0,
-                bytes: 11,
+                bytes: 17,
                 measures: 20,
                 placements: 13,
                 renders: 8
@@ -2534,7 +2534,7 @@ struct ScenarioRunnerFileTests {
               ],
               cost: StepCost(
                 bodies: 0,
-                bytes: 11,
+                bytes: 17,
                 measures: 20,
                 placements: 13,
                 renders: 8
@@ -2592,7 +2592,7 @@ struct ScenarioRunnerFileTests {
               ],
               cost: StepCost(
                 bodies: 0,
-                bytes: 11,
+                bytes: 17,
                 measures: 20,
                 placements: 13,
                 renders: 8
@@ -2885,7 +2885,7 @@ struct ScenarioRunnerFileTests {
               ],
               cost: StepCost(
                 bodies: 0,
-                bytes: 11,
+                bytes: 17,
                 measures: 20,
                 placements: 13,
                 renders: 8
@@ -2943,7 +2943,7 @@ struct ScenarioRunnerFileTests {
               ],
               cost: StepCost(
                 bodies: 0,
-                bytes: 11,
+                bytes: 17,
                 measures: 20,
                 placements: 13,
                 renders: 8
@@ -3181,7 +3181,7 @@ struct ScenarioRunnerFileTests {
               ],
               cost: StepCost(
                 bodies: 0,
-                bytes: 11,
+                bytes: 17,
                 measures: 20,
                 placements: 13,
                 renders: 8
@@ -3239,7 +3239,7 @@ struct ScenarioRunnerFileTests {
               ],
               cost: StepCost(
                 bodies: 0,
-                bytes: 11,
+                bytes: 17,
                 measures: 20,
                 placements: 13,
                 renders: 8
