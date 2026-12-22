@@ -1401,9 +1401,8 @@ extension ViewGraph {
   /// the node, and answers the owner when it took it.
   ///
   /// The owner alone is asked, not the views around it, so nothing a layer declines reaches
-  /// the page. A node of the page has no such owner. An owner in an inert view is handed
-  /// nothing, nor is one that takes no focus, declares no key and asks for no pointer
-  /// input, as a disabled kind does.
+  /// the page. A node of the page has no such owner. An owner that takes no focus, declares
+  /// no key and asks for no pointer input, as a disabled kind does, is handed nothing.
   private func handDown(_ event: DescribedEvent, from node: RuntimeNode) -> RuntimeNode? {
     guard !layers.isEmpty else {
       return nil
@@ -1416,7 +1415,7 @@ extension ViewGraph {
       return nil
     }
     let owner = owner(of: layer)
-    guard !isInert(owner), let view = owner.view as? any DescribedView,
+    guard let view = owner.view as? any DescribedView,
       view.isFocusable || !view.declaredKeys.isEmpty
         || !view.pointerInterest(in: owner.environment).isEmpty,
       receive(event, at: owner, view: view) == .handled
