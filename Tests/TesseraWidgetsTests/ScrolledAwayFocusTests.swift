@@ -263,6 +263,57 @@ private struct SharedPage: View {
   }
 }
 
+/// The screens a program has pushed.
+private final class Path {
+  var screens: [Int] = []
+
+  var binding: Binding<[Int]> {
+    Binding(get: { self.screens }, set: { self.screens = $0 })
+  }
+}
+
+/// A page that scrolls, holding `prefix0` and, eight rows below it, `prefix1`.
+private struct TwoStops: View {
+  let prefix: String
+
+  var body: some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 0) {
+        Stop(name: "\(prefix)0")
+        gap(8)
+        Stop(name: "\(prefix)1")
+      }
+    }
+  }
+}
+
+/// A stack of two screens that scroll.
+private struct TwoScreens: View {
+  let path: Path
+
+  var body: some View {
+    NavigationStack(path: path.binding) {
+      TwoStops(prefix: "under")
+    } destination: { _ in
+      TwoStops(prefix: "top")
+    }
+  }
+}
+
+private let wheelDown = InputEvent.mouse(
+  MouseEvent(kind: .scroll(.down), position: TerminalPosition(column: 0, row: 0)))
+private let wheelUp = InputEvent.mouse(
+  MouseEvent(kind: .scroll(.up), position: TerminalPosition(column: 0, row: 0)))
+
+/// Makes `change` in a step of its own, as a host does.
+@MainActor
+private func step(_ graph: ViewGraph, _ change: () -> Void) {
+  graph.beginStep()
+  change()
+  graph.update()
+  graph.layoutIfNeeded()
+}
+
 @MainActor
 private func laidOut<Root: View>(
   columns: Int = 20, rows: Int = 6, @ViewBuilder _ root: @escaping () -> Root
@@ -1032,5 +1083,100 @@ struct `Focus of views scrolled out of sight` {
     let forward = walk(tab, 4, in: graph)
 
     #expect(forward == ["c1?", "c2?", "c0", "c1?"])
+  }
+
+  @Test
+  func `Tab never reaches a control on a covered screen`() {
+    let path = Path()
+    let graph = laidOut { TwoScreens(path: path) }
+    press(wheelDown, in: graph)
+    #expect(focused(graph) == "under0?")
+
+    step(graph) { path.screens = [1] }
+
+    #expect(focused(graph) == "top0")
+    #expect(walk(tab, 3, in: graph) == ["top1", "top0", "top1"])
+    #expect(walk(backTab, 3, in: graph) == ["top0", "top1", "top0"])
+  }
+
+  @Test
+  func `Tab never reaches a covered screen of a stack in a page that scrolls`() {
+    let path = Path()
+    let graph = laidOut {
+      ScrollView {
+        VStack(alignment: .leading, spacing: 0) {
+          Stop(name: "head")
+          gap(8)
+          TwoScreens(path: path).frame(height: 4)
+        }
+      }
+    }
+    step(graph) { path.screens = [1] }
+
+    #expect(focused(graph) == "head")
+    #expect(walk(tab, 4, in: graph) == ["top0", "top1", "head", "top0"])
+    #expect(walk(backTab, 3, in: graph) == ["head", "top1", "top0"])
+  }
+
+  @Test
+  func
+    `back brings the opener scrolled out of sight into sight, and Tab goes on from it`()
+  {
+    let path = Path()
+    let graph = laidOut(rows: 3) {
+      NavigationStack(path: path.binding) {
+        ScrollView {
+          VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(0..<9), id: \.self) { row in
+              Stop(name: "row\(row)")
+            }
+          }
+        }
+      } destination: { _ in
+        Stop(name: "top")
+      }
+    }
+    _ = walk(tab, 5, in: graph)
+    for _ in 0..<3 {
+      press(wheelUp, in: graph)
+    }
+    #expect(focused(graph) == "row5?")
+    step(graph) { path.screens = [1] }
+
+    step(graph) { path.screens = [] }
+
+    #expect(focused(graph) == "row5")
+    #expect(offsets(graph) == [3])
+    #expect(walk(tab, 1, in: graph) == ["row6"])
+  }
+
+  @Test
+  func `a pushed screen with its controls below the fold gives Tab its first`() {
+    let path = Path()
+    func screens() -> ViewGraph {
+      let graph = laidOut {
+        NavigationStack(path: path.binding) {
+          Stop(name: "opener")
+        } destination: { _ in
+          ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+              gap(8)
+              Stop(name: "first")
+              gap(8)
+              Stop(name: "last")
+            }
+          }
+        }
+      }
+      step(graph) { path.screens = [1] }
+      return graph
+    }
+
+    let forward = screens()
+    #expect(focused(forward) == "-")
+    #expect(walk(tab, 3, in: forward) == ["first", "last", "first"])
+
+    path.screens = []
+    #expect(walk(backTab, 1, in: screens()) == ["last"])
   }
 }

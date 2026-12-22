@@ -425,7 +425,7 @@ A button in the content keeps its `keyboardShortcut` while the viewport has scro
 
 Reveal on focus change (key D4; plan 032 step 12.2): after a layout the graph brings a rectangle into sight by moving each scroll view that holds it, innermost first, the fewest cells that show it on each axis the view scrolls. On an axis where the rectangle already covers the viewport the view stays; where it is larger than the viewport without covering it, the view goes to the rectangle's first row or column. Then the graph lays the tree out again before it draws: a scroll view whose offset alone changed places its content again and measures none of it, and a move through the program's binding evaluates the program's body again first, which measures what that changed. That layout does not count against the three the graph allows for the program's scroll geometry readers, nor does the one that follows a change of focus, and no geometry is reported until the pass after them, so what a reader is told is what the frame draws. The rectangle is the focused view's `revealRect`, in the view's own coordinates (the chosen row of a `List`, a `Table`, or a `Tree`), or its whole frame when it gives none. A move goes through the offset binding when the program gives one, and otherwise to the offset the scroll view keeps itself. The graph reveals in three cases:
 
-1. Focus lands on a view that does not show whole, by Tab, a click, the program, or default focus: the view's frame comes into sight first, then its rectangle.
+1. Focus lands on a view that does not show whole, by Tab, a click, the program, default focus, or a screen stack going back to the screen that has it: the view's frame comes into sight first, then its rectangle.
 2. The focused view's rectangle moves within it. When the view moved it on an event it took, as when a key or a click moves the chosen row, every scroll view that holds it moves. When the program moved it, as by adding a row above the chosen one, a scroll view the user moved last stays where it is, and so does one whose offset the program set through its binding since then. A turn of the wheel that moves the rows of the view itself reveals nothing.
 3. A layout hides a rectangle that showed at the last one, as a resize or a dock does. The same scroll views stay where they are as in case 2 when the program moved the rectangle.
 
@@ -632,6 +632,11 @@ The semantic environment roles are complete `Style` values named `primary`, `sec
 - `with nothing on screen to focus, Tab takes the first view and Shift-Tab the last` (key table: Tab and views out of sight)
 - `the program's focus on a view scrolled away is granted and the view revealed` (key table: Tab and views out of sight)
 - `focus moves though the program refuses the offset, and Tab goes on from there` (key table: Tab and views out of sight)
+- `Tab never reaches a control on a covered screen` (key table: Tab and views out of sight)
+- `Tab never reaches a covered screen of a stack in a page that scrolls` (key table: Tab and views out of sight)
+- `controls on a covered screen are no stops of Tab, in sight or not` (key table: Tab and views out of sight)
+- `a pushed screen with its controls below the fold gives Tab its first` (key table: Tab and views out of sight)
+- `back brings the opener scrolled out of sight into sight, and Tab goes on from it` (key table: reveal on focus change, case 1)
 - `the first layout tells the program the scroll view's geometry` (state model: reported geometry)
 - `a resize tells the program the new viewport` (state model: reported geometry, container extent)
 - `a change of content tells the program the new content size` (state model: reported geometry, content extent)

@@ -260,6 +260,30 @@ private final class StackedLayers: Application {
 private let size = TerminalSize(columns: 17, rows: 5)
 private let openKey = InputEvent.key(Key(code: .character("o")))
 
+/// Two scrolling screens of two controls each, the second below the fold, with the first
+/// screen under the second.
+private final class CoveredScrollApp: Application {
+  var body: some View {
+    NavigationStack(path: .constant([1])) {
+      self.screen("under")
+    } destination: { _ in
+      self.screen("top")
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+
+  private func screen(_ prefix: String) -> some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 0) {
+        Control(name: "\(prefix)0", takesFocus: true, keys: [])
+        Text("\n\n\n\n\n")
+        Control(name: "\(prefix)1", takesFocus: true, keys: [])
+      }
+    }
+  }
+}
+
 /// Runs `read` on a host of the app at 17 columns by 5 rows.
 @MainActor
 private func hosting<Content: View>(
@@ -420,6 +444,20 @@ struct LayerToolsTests {
         name: "editor", takesFocus: true, keys: [KeyPattern(.escape)], captures: true)
     } _: { host in
       expectNoDifference(host.violations(of: [.layerHasWayOut]), [])
+    }
+  }
+
+  @Test
+  func `controls on a covered screen are no stops of Tab, in sight or not`() async throws
+  {
+    var registry = ApplicationRegistry()
+    registry.register("app", viewports: [.desktop]) { CoveredScrollApp() }
+    try await registry.withHeadlessHost("app", at: .custom(size)) { host in
+      let projection = host.projection
+
+      expectNoDifference(
+        projection.focus.order.map { projection.node(at: $0)?.label }, ["top0", "top1"])
+      expectNoDifference(host.violations(of: [.tabCycleTerminates]), [])
     }
   }
 
