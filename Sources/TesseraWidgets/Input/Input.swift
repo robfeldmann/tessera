@@ -605,14 +605,14 @@ extension Input {
     return model
   }
 
-  /// The kind `Button` of `button`, whose key the input binds.
+  /// The kind `Button` of `button`, whose key the input binds. A disabled input disables it.
   private func kind(of button: EditorButton) -> Button {
     var kind = Button(icon: button.icon ?? .x) { onAction?(button.act) }
     kind.icon = button.icon
     kind.title = button.text
     kind.keys = button.keys
     kind.variant = button.variant
-    kind.disabled = button.disabled
+    kind.disabled = disabled ?? button.disabled
     kind.isBusy = button.isBusy
     return kind
   }

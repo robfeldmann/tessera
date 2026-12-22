@@ -364,6 +364,28 @@ struct `Input editing` {
   }
 
   @Test
+  func `the buttons of a disabled field take no press and no key`() throws {
+    func session(isDisabled: Bool) -> Session {
+      Session(
+        InputApp("abc") { _, input in
+          input.disabled(isDisabled)
+            .buttons([EditorButton("send", text: "Send").keyboardShortcut("s")])
+        })
+    }
+    let enabled = session(isDisabled: false)
+    let disabled = session(isDisabled: true)
+
+    // The button ends the row.
+    enabled.click(36)
+    disabled.click(36)
+    disabled.send(typed("s"))
+
+    #expect(enabled.app.acts == ["send"])
+    #expect(disabled.app.acts.isEmpty)
+    #expect(try disabled.deliver("click", .name("send")) == .ignored)
+  }
+
+  @Test
   func `the legend lists the keys of what the field offers`() {
     let session = Session(
       InputApp("abc") { _, input in

@@ -1101,7 +1101,7 @@ Callouts (40x9, 0-based):
 
 ## Key table
 
-A focused input gets a key before the program does. Tab and Shift-Tab are the graph's and never reach it: they move focus. A key with no row here goes on to the views around the input and then to the program. A disabled input has no focus, so it takes no key.
+A focused input gets a key before the program does. Tab and Shift-Tab are the graph's and never reach it: they move focus. A key with no row here goes on to the views around the input and then to the program. A disabled input has no focus, so it takes no key, and its buttons are disabled with it.
 
 | Key                            | Precondition                                | Effect                                                                                                  | Consumed |
 | ------------------------------ | ------------------------------------------- | ------------------------------------------------------------------------------------------------------- | -------- |
