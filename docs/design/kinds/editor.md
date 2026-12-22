@@ -105,6 +105,7 @@ K  fg=contrast bg=accent -- its key
 - **The row under the well** holds the mode chip and the buttons, and is drawn only when there is one of them. Buttons wider than the row wrap between whole buttons. They stay outside the well so a default button keeps its `surface` caps apart from the fill.
 - **Ring.** `variant = "field"` frames the rows in a rounded ring with no fill, heavy while focused. Given fewer than three rows, or fewer than four with its buttons inside, it draws no ring. The default and `well` have no ring.
 - **Code.** `lang` names the language of the text, whose colours are [deferred](#deferred-post-10); `highlight` false keeps them off. `decor` draws over the text.
+- **Hidden text.** A range `decor` hides is not on the screen: the cursor steps over it, and an edit that leaves some of the text keeps it. An editor that shows nothing holds nothing once a person deletes in it, by the rule an [Input](input.md#anatomy) keeps for its line.
 - `hidden` draws nothing, takes no room and is no focus stop. `sendable`, `typeahead` and `actions` draw nothing.
 - **Too narrow.** Under 24 cells the gutter drops, then the prompt. The least width an editor is useful at is 16 cells.
 
@@ -1424,7 +1425,7 @@ Callouts (40x17, 0-based):
 
 - **ASCII.** Edges are `|`, bold while focused; the ring is `+`, `-` and `|`; the scroll indicator is `#` on `|`; the caps of the buttons are brackets and their icons take their ASCII forms or their titles.
 
-```wireframe 40x27 id=default-ascii-40
+```wireframe 40x28 id=default-ascii-40
 |> Post the changelog after @review    |
 |                                      |
 

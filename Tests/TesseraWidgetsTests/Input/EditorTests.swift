@@ -236,7 +236,8 @@ struct `Editor editing` {
     session.send(typed("x") + [key(.enter), .paste("y"), key(.backspace)])
 
     #expect(session.app.text == "ab\ncd")
-    #expect(session.cursor == .integer(1))
+    // Backspace steps over what it took and the program put back.
+    #expect(session.cursor == .integer(0))
   }
 
   @Test
@@ -355,6 +356,38 @@ struct `Editor editing` {
       try await host.send(key(.home, .control), queued: [])
       #expect(host.screenRows[0] == first)
     }
+  }
+
+  @Test
+  func `an editor of which nothing shows holds nothing`() {
+    let session = Session(
+      EditorApp("[docs](u)") { app, editor in
+        app.text == "[docs](u)"
+          ? editor.decor([
+            EditorDecor(from: 0, to: 1, .hide), EditorDecor(from: 5, to: 9, .hide),
+          ])
+          : editor
+      })
+
+    session.send(key(.home, .control), key(.end, [.control, .shift]), key(.backspace))
+
+    #expect(session.app.text.isEmpty)
+  }
+
+  @Test
+  func `taking a ghost keeps the text a range hides`() {
+    let session = Session(
+      EditorApp("see [docs](u)") { app, editor in
+        app.text == "see [docs](u)"
+          ? editor.ghost(" now").decor([
+            EditorDecor(from: 4, to: 5, .hide), EditorDecor(from: 9, to: 13, .hide),
+          ])
+          : editor
+      })
+
+    session.send(key(.right))
+
+    #expect(session.app.text == "see [docs](u) now")
   }
 
   @Test

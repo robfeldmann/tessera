@@ -458,13 +458,16 @@ extension Editor {
     }
   }
 
-  /// Does what `event` says to the text, its moves by row over the rows the editor draws.
+  /// Does what `event` says to the text, its moves and edits over the text that shows, and
+  /// its moves by row over the rows the editor draws.
   private func receiveText(
     _ event: DescribedEvent, state: inout EditorState
   ) -> TextEntry.Outcome {
     var entry = entry
     guard case .edit(.move) = TextEntryEvent(event), let laidOut else {
-      return entry.receive(event, state: &state.entry)
+      return entry.receive(event, state: &state.entry) { _ in
+        DecoratedText(entry.text, decorations: decorations)
+      }
     }
     entry.reconcile(&state.entry, isFocused: state.entry.isFocused)
     let model = model(
