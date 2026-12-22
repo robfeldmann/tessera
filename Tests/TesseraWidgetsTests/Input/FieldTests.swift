@@ -406,29 +406,58 @@ private final class FieldApp: @MainActor Application {
   }
 }
 
+/// A row that takes a turn of the wheel, as a control that the wheel steps does.
+private struct Dial: DescribedView {
+  let isTurned: Binding<Bool>
+
+  var viewDescription: ViewDescription { ViewDescription(role: "dial") }
+  var pointerInterest: PointerInterest { .wheel }
+  var body: some View { TesseraCore.Text("dial") }
+
+  func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    DescribedEvent(name: "turn")
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    isTurned.wrappedValue = true
+    return .handled
+  }
+}
+
 /// A field under `above` rows of a scroll view, whose value the program finds wrong on `e`.
 @MainActor
 private final class FailingApp: @MainActor Application {
   private let above: Int
   /// Whether the program scrolls the port to its own place as it finds the value wrong.
   private let scrollsAway: Bool
+  /// Whether a row under the port takes the wheel and finds the value wrong at a turn.
+  private let hasDial: Bool
   private var isFailing = false
   private var offset = TerminalPosition(column: 0, row: 0)
 
   var body: some View {
     let field = Field("Port", variant: .row) { Switch(isOn: false) }
-    return ScrollView(offset: Binding(get: { self.offset }, set: { self.offset = $0 })) {
+    let page = ScrollView(
+      offset: Binding(get: { self.offset }, set: { self.offset = $0 })
+    ) {
       Col {
         ForEach(0..<above, id: \.self) { TesseraCore.Text("above \($0)") }
         isFailing ? field.error("Taken") : field
         ForEach(0..<20, id: \.self) { TesseraCore.Text("below \($0)") }
       }
     }
+    return VStack(spacing: 0) {
+      page
+      if hasDial {
+        Dial(isTurned: Binding(get: { self.isFailing }, set: { self.isFailing = $0 }))
+      }
+    }
   }
 
-  init(above: Int, scrollsAway: Bool = false) {
+  init(above: Int, scrollsAway: Bool = false, hasDial: Bool = false) {
     self.above = above
     self.scrollsAway = scrollsAway
+    self.hasDial = hasDial
   }
 
   func apply(_ event: InputEvent) {
@@ -961,6 +990,19 @@ struct `Field kind` {
   }
 
   @Test
+  func `an error a turn of the wheel brings leaves the page where it is`() {
+    let app = FailingApp(above: 3, hasDial: true)
+    let graph = app.makeGraph(rows: 5)
+    #expect(app.fieldRow(graph) == 3)
+
+    let turn = MouseEvent(
+      kind: .scroll(.down), position: TerminalPosition(column: 0, row: 4))
+    app.send(.mouse(turn), graph)
+
+    #expect(app.fieldRow(graph) == 3)
+  }
+
+  @Test
   func `a port the program scrolls as an error appears stays where it put it`() {
     let app = FailingApp(above: 3, scrollsAway: true)
     let graph = app.makeGraph(rows: 4)
@@ -1065,6 +1107,19 @@ struct `Field kind` {
   }
 
   // MARK: Widths
+
+  @Test
+  func `a row offered no width holds back 16 cells for a short label`() async throws {
+    let rows = try await lines(rows: 2) {
+      ScrollView(.horizontal) {
+        Field("On", variant: .row) { TesseraCore.Text("abcdefghijklmnopqrstuvwx") }
+      }
+    }
+
+    // 16 cells of label and the 2 between it and the control, of which 40 columns show.
+    #expect(
+      rows.first == "On" + String(repeating: " ", count: 16) + "abcdefghijklmnopqrstuv")
+  }
 
   @Test(arguments: [(33, 0), (34, 16), (36, 18), (60, 24)])
   func `a row offers its control 16 to 24 cells, and stacks under 34`(
