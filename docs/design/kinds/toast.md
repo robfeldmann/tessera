@@ -55,7 +55,7 @@ The page is a settings form with its buttons in the dock.
 
 `Saved`, success, 2 s.
 
-```wireframe 80x15 id=default-80 waits=field
+```wireframe 80x15 id=default-80
 Settings  acme-api
 
         Name   acme-api
@@ -127,7 +127,7 @@ Q  fg=contrast bg=accent -- the key of a primary button
 g  fg=success -- the success tone
 ```
 
-```wireframe 40x15 id=default-40 waits=field
+```wireframe 40x15 id=default-40
 Settings  acme-api
 
         Name   acme-api
@@ -145,7 +145,7 @@ Settings  acme-api
 ▐Save  ⌃ s▌   Discard
 ```
 
-```wireframe 34x15 id=default-34 waits=field
+```wireframe 34x15 id=default-34
 Settings  acme-api
 
         Name   acme-api
@@ -165,9 +165,9 @@ Settings  acme-api
 
 ### default-step-1
 
-An error with a detail. At 40 columns the detail goes under the message; at 34 it is cut.
+An error with a detail. At 40 columns the detail goes under the message; at 34 a longer one is cut.
 
-```wireframe 80x15 id=error-80 waits=field
+```wireframe 80x15 id=error-80
 Settings  acme-api
 
         Name   acme-api
@@ -230,7 +230,7 @@ Q  fg=contrast bg=accent -- the key of a primary button
 e  fg=error -- the error tone
 ```
 
-```wireframe 40x15 id=error-40 waits=field
+```wireframe 40x15 id=error-40
 Settings  acme-api
 
         Name   acme-api
@@ -293,7 +293,7 @@ Q  fg=contrast bg=accent -- the key of a primary button
 e  fg=error -- the error tone
 ```
 
-```wireframe 34x15 id=error-34 waits=field
+```wireframe 34x15 id=error-34
 Settings  acme-api
 
         Name   acme-api
@@ -315,7 +315,7 @@ Settings  acme-api
 
 An info toast, 1.5 s.
 
-```wireframe 80x15 id=info-80 waits=field
+```wireframe 80x15 id=info-80
 Settings  acme-api
 
         Name   acme-api
@@ -378,7 +378,7 @@ Q  fg=contrast bg=accent -- the key of a primary button
 n  fg=info -- the info tone
 ```
 
-```wireframe 40x15 id=info-40 waits=field
+```wireframe 40x15 id=info-40
 Settings  acme-api
 
         Name   acme-api
@@ -400,7 +400,7 @@ Settings  acme-api
 
 The accent tone: the info toast in `accent`.
 
-```wireframe 80x15 id=accent-80 waits=field
+```wireframe 80x15 id=accent-80
 Settings  acme-api
 
         Name   acme-api
@@ -463,7 +463,7 @@ P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
 Q  fg=contrast bg=accent -- the key of a primary button
 ```
 
-```wireframe 40x15 id=accent-40 waits=field
+```wireframe 40x15 id=accent-40
 Settings  acme-api
 
         Name   acme-api
@@ -485,7 +485,7 @@ Settings  acme-api
 
 A warning with a detail.
 
-```wireframe 80x15 id=warning-80 waits=field
+```wireframe 80x15 id=warning-80
 Settings  acme-api
 
         Name   acme-api
@@ -548,7 +548,7 @@ Q  fg=contrast bg=accent -- the key of a primary button
 w  fg=warning -- the warning tone
 ```
 
-```wireframe 40x15 id=warning-40 waits=field
+```wireframe 40x15 id=warning-40
 Settings  acme-api
 
         Name   acme-api
@@ -570,7 +570,7 @@ Settings  acme-api
 
 `label` names a button and `action` is the id it sends. The key on it is one the program binds, since a toast takes none; without a key the button is for the pointer only, so the same action must be somewhere on the page.
 
-```wireframe 80x15 id=action-80 waits=field
+```wireframe 80x15 id=action-80
 Settings  acme-api
 
         Name   acme-api
@@ -634,7 +634,7 @@ Q  fg=contrast bg=accent -- the key of a primary button
 g  fg=success -- the success tone
 ```
 
-```wireframe 40x15 id=action-40 waits=field
+```wireframe 40x15 id=action-40
 Settings  acme-api
 
         Name   acme-api
@@ -654,7 +654,7 @@ Settings  acme-api
 
 A label too long to leave the message its 16 columns puts the button on a row of its own.
 
-```wireframe 40x15 id=action-long-40 waits=field
+```wireframe 40x15 id=action-long-40
 Settings  acme-api
 
         Name   acme-api
@@ -676,7 +676,7 @@ Settings  acme-api
 
 `Saved` shows, then a sync fails. The second takes the first one's place in one frame, with its own width and its own time. Nothing is kept of the first.
 
-```wireframe 80x15 id=several-first-80 waits=field
+```wireframe 80x15 id=several-first-80
 Settings  acme-api
 
         Name   acme-api
@@ -694,7 +694,7 @@ Settings  acme-api
 ▐Save  ⌃ s▌   Discard
 ```
 
-```wireframe 80x15 id=several-second-80 waits=field
+```wireframe 80x15 id=several-second-80
 Settings  acme-api
 
         Name   acme-api
@@ -712,7 +712,7 @@ Settings  acme-api
 ▐Save  ⌃ s▌   Discard
 ```
 
-```wireframe 40x15 id=several-second-40 waits=field
+```wireframe 40x15 id=several-second-40
 Settings  acme-api
 
         Name   acme-api
@@ -734,7 +734,7 @@ Settings  acme-api
 
 This page has its buttons in the page and no dock, so the toast takes the last rows. At 80 columns it misses the buttons; at 40 it lies on `Discard`. A press on a covered cell takes the toast down and does not press the button; the next press does, and the button's key works all along. Put a form's buttons in the dock and this never happens.
 
-```wireframe 80x11 id=over-80 waits=field
+```wireframe 80x11 id=over-80
 Settings  acme-api
 
         Name   acme-api
@@ -785,7 +785,7 @@ Q  fg=contrast bg=accent -- the key of a primary button
 g  fg=success -- the success tone
 ```
 
-```wireframe 40x11 id=over-40 waits=field
+```wireframe 40x11 id=over-40
 Settings  acme-api
 
         Name   acme-api
@@ -803,7 +803,7 @@ Settings  acme-api
 
 The field with focus is where the toast would lie, so the toast is at the top.
 
-```wireframe 80x11 id=top-80 waits=field
+```wireframe 80x11 id=top-80
 Settings  acme-api
                                   ╭─────────╮
         Name   acme-api           │ ✔ Saved │
@@ -855,7 +855,7 @@ Q  fg=contrast bg=accent -- the key of a primary button
 g  fg=success -- the success tone
 ```
 
-```wireframe 40x11 id=top-40 waits=field
+```wireframe 40x11 id=top-40
 Settings  acme-api
               ╭─────────╮
         Name  │ ✔ Saved │
@@ -871,7 +871,7 @@ Settings  acme-api
 
 ## ASCII
 
-```wireframe 80x15 id=ascii-80 waits=field
+```wireframe 80x15 id=ascii-80
 Settings  acme-api
 
         Name   acme-api
@@ -889,7 +889,7 @@ Settings  acme-api
 [Save  ctrl-s]   Discard
 ```
 
-```wireframe 40x15 id=ascii-40 waits=field
+```wireframe 40x15 id=ascii-40
 Settings  acme-api
 
         Name   acme-api
@@ -911,7 +911,7 @@ Settings  acme-api
 
 The ring and the mark remain. The detail is told from the message by the two blanks between them.
 
-```wireframe 80x15 id=mono-80 waits=field
+```wireframe 80x15 id=mono-80
 Settings  acme-api
 
         Name  │acme-api                                                        │
@@ -947,25 +947,26 @@ Settings  acme-api
                  ╰────────────────────────────────────────────╯
 ▐Save  ⌃ s▌   Discard
 ── style ──
-KKKKKKKK
+KKKKKKKK..dddddddd
+
+
+
+..............................................................................d
 
 
 
 
 
-
-
-
-
-
-
-
-
-.ZZZZZZZZ
+..............................................................................d
+.................dddddddddddddddddddddddddddddddddddddddddddddd
+.................d.................dddd.ddddd.ddddddddddddddd.d...............d
+.................dddddddddddddddddddddddddddddddddddddddddddddd
+.ZZZZZZZZZ
 ── legend ──
 .  default
-K  bold -- the title, a match, or a focused field: its edges and its label
-Z  reverse -- the current row after its bar, or a raised button
+K  bold -- the title
+d  dim -- `secondary` and the tone: keys, markers, the detail and the ring
+Z  bold reverse -- the raised button
 ```
 
 ## Key table
