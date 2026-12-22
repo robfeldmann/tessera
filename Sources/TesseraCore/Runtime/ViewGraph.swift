@@ -1248,8 +1248,8 @@ extension ViewGraph {
   /// Opens, brings up to date, or closes the layer of `opener`, as its view says.
   ///
   /// The content is given the opener's environment, less what the views around the opener
-  /// say of themselves: whether one has focus, which part of one the pointer rests on, and
-  /// whether one draws a scroll view's edge.
+  /// say of themselves: whether one has focus, which part of one the pointer rests on,
+  /// whether one draws a scroll view's edge, and each ``_LayerLocalKey``.
   private func updateLayer(of opener: RuntimeNode) {
     guard let view = opener.view as? any _LayerView else {
       return
@@ -1262,6 +1262,7 @@ extension ViewGraph {
       return
     }
     var environment = opener.environment
+    environment._resetLayerLocalKeys()
     if environment.isFocused {
       environment.isFocused = false
     }

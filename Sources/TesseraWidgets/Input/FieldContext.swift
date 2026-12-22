@@ -1,6 +1,6 @@
 import TesseraCore
 
-private enum IsFieldInvalidKey: EnvironmentKey {
+private enum IsFieldInvalidKey: _LayerLocalKey {
   static let defaultValue = false
 }
 
@@ -8,7 +8,7 @@ private enum IsFieldRuledKey: EnvironmentKey {
   static let defaultValue = false
 }
 
-private enum IsInFieldKey: EnvironmentKey {
+private enum IsInFieldKey: _LayerLocalKey {
   static let defaultValue = false
 }
 

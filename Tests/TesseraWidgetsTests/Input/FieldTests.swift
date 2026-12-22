@@ -850,6 +850,27 @@ struct `Field kind` {
       ])
   }
 
+  @Test func `a layer opened in a field reads nothing of the field`() async throws {
+    let screen = try await shown(rows: 8) {
+      Field("Branch") {
+        TesseraCore.Text("open").layer(
+          isOpen: true, policy: .exclusive, placement: .screen(.center),
+          closeEvent: { _ in DescribedEvent(name: "close") },
+          content: {
+            EnvironmentReader { environment in
+              TesseraCore.Text(
+                "\(environment.isInField) \(environment.isFieldInvalid) "
+                  + "\(environment.charset)")
+            }
+          })
+      }
+      .error(true)
+      .environment(\.charset, .ascii)
+    }
+
+    #expect(screen.textRows.contains { $0.contains("false false ascii") })
+  }
+
   @Test
   func `text beside the only control leaves it the field's name`() {
     let graph = ViewGraph(
