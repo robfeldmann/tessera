@@ -38,8 +38,8 @@ Use it for one value out of more than four. For two to four that fit on a row, `
 - **Trigger, `field`** (the default): one row, the width its [Field](field.md) gives it, which in a form is the rest of the row, else 24 columns. The `label` in `secondary`, the value, and `▾` at the right. It is the well of an [Input](input.md), so a form reads as one: a `surface` fill at rest; the heavy edges `┃ ┃` in `focus` and no fill with focus; the edges `│ │` in `error` when invalid, and `┃ ┃` in `error` with no fill when it has focus too. When it takes no input it keeps its fill and greys its text, and the reason for that, when it has one, stands in italic on the row under it. `sm` is the same row, as wide as its value.
 - **Trigger, `quiet`**: as wide as its value, with no fill. Focus and errors draw the same edges, in the blank cell it keeps on each side.
 - **Menu**: the menu of [Menubar](menubar.md): one ring, `▌` and a fill for the current row. It is at least as wide as the trigger. It opens on the row after the trigger, [as every layer does](overlay.md#placement), and shows at most ten lines at a time.
-- **Option**: a mark column, the label, and the `detail` at the right edge in `secondary`. The value has `✔` in the mark column in place of its icon; the trigger shows the icon of the value. A `group` draws a header over its first option.
-- **Query line**: with `search`, the open trigger becomes the query, with the count at its right end. A `quiet` trigger keeps its value, and the query heads the menu, over a rule.
+- **Option**: a mark column, the label, and the `detail` at the right edge in `secondary`. The value has `✔` in the mark column in place of its icon; the trigger shows the icon of the value. A `group` draws a header over its first option. Each option has a value of its own.
+- **Query line**: with `search`, the open trigger becomes the query, with the count at its right end. A `quiet` or `sm` trigger, as narrow as its value, keeps its value, and the query heads the menu, over a rule.
 
 ## The layer rule
 
@@ -1150,22 +1150,22 @@ Z  reverse -- the current row after its bar, or a raised button
 
 A select takes focus, as every field does: Tab reaches it.
 
-| Key                              | Precondition       | Effect                                                                        | Consumed |
-| -------------------------------- | ------------------ | ----------------------------------------------------------------------------- | -------- |
-| Enter, Space, ↓                  | closed             | opens the menu, the cursor on the value or the first enabled option: `toggle` | yes      |
-| a letter or a digit              | closed, `search`   | opens the menu with it as the query                                           | yes      |
-| Tab, Shift-Tab                   | closed             | next or previous field                                                        | yes      |
-| Escape and any other key         | closed             | goes on to the page                                                           | no       |
-| ↓, ↑                             | open               | next or previous enabled option, round from the last to the first             | yes      |
-| PgUp, PgDn                       | open               | a page, landing on an enabled option                                          | yes      |
-| Home, End                        | open, no `search`  | first or last enabled option                                                  | yes      |
-| Enter                            | open, on an option | chooses it: `change` when it is another value, then `toggle`                  | yes      |
-| Space                            | open, no `search`  | chooses, as Enter does                                                        | yes      |
-| Enter                            | open, no option    | nothing                                                                       | yes      |
-| a letter or a digit              | open, no `search`  | next enabled option whose label starts with it                                | yes      |
-| text, Backspace, ←, →, Home, End | open, `search`     | edits the query, as in [Input](input.md); the cursor goes to the first match  | yes      |
-| Escape                           | open               | closes without choosing and drops the query: `toggle`                         | yes      |
-| Tab and any other key            | open               | nothing                                                                       | yes      |
+| Key                                       | Precondition          | Effect                                                                        | Consumed |
+| ----------------------------------------- | --------------------- | ----------------------------------------------------------------------------- | -------- |
+| Enter, Space, ↓                           | closed                | opens the menu, the cursor on the value or the first enabled option: `toggle` | yes      |
+| a letter or a digit                       | closed, `search`      | opens the menu with it as the query                                           | yes      |
+| Tab, Shift-Tab                            | closed                | next or previous field                                                        | yes      |
+| Escape and any other key                  | closed                | goes on to the page                                                           | no       |
+| ↓, ↑                                      | open                  | next or previous enabled option, round from the last to the first             | yes      |
+| PgUp, PgDn                                | open                  | a page, landing on an enabled option                                          | yes      |
+| Home, End                                 | open, no `search`     | first or last enabled option                                                  | yes      |
+| Enter                                     | open, on an option    | chooses it: `change` when it is another value, then `toggle`                  | yes      |
+| Space                                     | open, no `search`     | chooses, as Enter does                                                        | yes      |
+| ↓, ↑, PgUp, PgDn, Home, End, Enter, Space | open, no option shows | nothing; with `search` Home, End and Space still edit the query               | yes      |
+| a letter or a digit                       | open, no `search`     | next enabled option whose label starts with it                                | yes      |
+| text, Backspace, ←, →, Home, End          | open, `search`        | edits the query, as in [Input](input.md); the cursor goes to the first match  | yes      |
+| Escape                                    | open                  | closes without choosing and drops the query: `toggle`                         | yes      |
+| Tab and any other key                     | open                  | nothing                                                                       | yes      |
 
 ## Mouse table
 
@@ -1196,7 +1196,9 @@ A tap on the field opens the menu and a tap on an option chooses it. A swipe scr
 
 - `change` with the new `value`, when a person chooses another option. Choosing the value again sends none.
 - `toggle` with `open`, when a person opens or closes the menu; after `change` when both are sent.
-- `edit` with the query's text and its caret, a character offset into that text, for each change a person makes to the query.
+- `edit` with the query's text and its caret, a character offset into that text, for each change a person makes to the query, and with the empty query when the menu drops it.
+
+Closing the menu drops the query. When a person closes it, the empty `edit` goes before `toggle`. A menu that closes without them, as it loses focus, is disabled or the program closes it, has nothing to send then: the empty `edit` goes as a person next opens it. A program that holds `query` keeps its own text, which the menu shows when it opens again.
 
 The field shows the program's `value` and nothing else: a choice shows when the program answers `change` with it, and a program that ignores `change` keeps the old value on the screen. Moving the cursor is not reported.
 
@@ -1206,24 +1208,25 @@ The kind matches the query with each option's label, letter case ignored, and sh
 
 ## State model
 
-| State          | Owner                                   | Type             | Reset or clamp rule                                                                                 |
-| -------------- | --------------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------- |
-| `value`        | program                                 | option value     | moves only when the program answers `change`; a value with no option shows as itself                |
-| `open`         | program, or the person until it changes | `Bool`           | [a person's close holds](overlay.md#the-layer-rule) until `open` changes; losing focus closes it    |
-| cursor         | kind                                    | option value     | on opening: `active`, else the value, else the first enabled option; after a query: the first match |
-| `query`, caret | program when it sets them, else kind    | `String`, offset | empty on opening                                                                                    |
-| offset         | kind                                    | lines            | keeps the cursor in sight after a key; clamped when options or window change                        |
+| State          | Owner                                   | Type             | Reset or clamp rule                                                                                                                                                                                                                  |
+| -------------- | --------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `value`        | program                                 | option value     | moves only when the program answers `change`; a value with no option shows as itself                                                                                                                                                 |
+| `open`         | program, or the person until it changes | `Bool`           | [a person's close holds](overlay.md#the-layer-rule) until `open` changes; losing focus or being disabled closes it                                                                                                                   |
+| cursor         | kind                                    | option value     | on opening: `active`, else the value, else the first enabled option; after a query: the first match; when its option can no longer be chosen it keeps its place among those that can; an `active` that has not arrived is waited for |
+| `query`, caret | program when it sets them, else kind    | `String`, offset | empty on opening; [closing drops it](#what-it-reports)                                                                                                                                                                               |
+| offset         | kind                                    | lines            | keeps the cursor in sight after a key; clamped when options or window change                                                                                                                                                         |
 
 ## Sizing
 
-| Proposal              | Result                                         | Rule                                                           |
-| --------------------- | ---------------------------------------------- | -------------------------------------------------------------- |
-| `field`               | the width of its Field, else 24 columns; 1 row | the menu never moves the page                                  |
-| `field` `sm`, `quiet` | label, value, `▾` and a cell at each end       | at most the row; then the value is cut with `…`                |
-| the menu              | its widest option, at least the trigger        | at most the window's width: the label is cut, the detail stays |
-| the menu's height     | its lines, at most ten                         | fewer when neither side has room                               |
-| 34 columns            | the same                                       | the menu moves left until it fits                              |
-| under 12 columns      | the value, cut, and `▾`                        | the label goes first                                           |
+| Proposal              | Result                                                                           | Rule                                                                                                           |
+| --------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `field`               | the width of its Field, else 24 columns; 1 row, 2 with the reason it is disabled | the menu never moves the page                                                                                  |
+| `field` `sm`, `quiet` | label, value, `▾` and a cell at each end                                         | at most the row; then the value is cut with `…`                                                                |
+| the menu              | its widest option, at least the trigger                                          | at most the window's width: the label is cut, and a detail that would leave it no room for the `…` is dropped  |
+| the menu's height     | its lines, at most ten                                                           | fewer when neither side has room; where no option would show under the query, its rule goes and then the query |
+| the query line        | the cells between its edges                                                      | the count goes where it would leave the query fewer than 8                                                     |
+| 34 columns            | the same                                                                         | the menu moves left until it fits                                                                              |
+| under 12 columns      | the value, cut, and `▾`                                                          | the label goes first                                                                                           |
 
 ## Colour
 
@@ -1252,5 +1255,5 @@ An invalid `quiet` trigger has no fill at rest either, so only its edges change.
 
 ## Open questions
 
-- **Where the query is typed.** Proposed: in the field itself, as the reference has it, so the eye does not move. (owner to weigh) The alternative keeps the value in the field and heads every menu with the query, as `quiet` does.
+- **Where the query is typed.** Proposed: in the field itself, as the reference has it, so the eye does not move. (owner to weigh) The alternative keeps the value in the field and heads every menu with the query, as `quiet` and `sm` do.
 - **The menu's edge.** Proposed: its own ring, one row under the field. (owner to weigh) The alternative joins the two, the field's edges running into the menu's, which makes them one object and needs a drawing of its own above and below.

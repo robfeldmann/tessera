@@ -7,10 +7,20 @@ import TesseraTerminalCore
 /// The query line of an open searchable select: the text being typed and the count at its
 /// right.
 struct SelectQueryField: Equatable {
+  /// The fewest cells a query keeps beside its count.
+  private static let fewestColumns = 8
+
   var entry: TextEntry
   var state: TextEntryState
   var placeholder: String?
   var count: String
+
+  /// The cells the query takes of the `room` it shares with its count, and whether the
+  /// count shows: it gives its place up before the query is cut short.
+  func split(_ room: Int) -> (columns: Int, showsCount: Bool) {
+    let beside = room - cellWidth(of: count) - 1
+    return beside >= Self.fewestColumns ? (beside, true) : (max(room, 0), false)
+  }
 
   /// The query as it draws in a room of `columns` cells, scrolled to its caret.
   func drawing(columns: Int) -> TextEntryDrawing {
@@ -75,9 +85,10 @@ struct SelectTrigger: Equatable, LeafView {
 
   let face: SelectFace
 
-  /// The cells the query takes in a trigger of `columns` cells.
-  static func queryColumns(_ query: SelectQueryField, in columns: Int) -> Int {
-    max(columns - 3 - cellWidth(of: query.count), 0)
+  /// The cells between the edges of a trigger of `columns` cells, which a query and its
+  /// count share.
+  static func queryRoom(in columns: Int) -> Int {
+    columns - 2
   }
 
   func sizeThatFits(
@@ -135,11 +146,13 @@ struct SelectTrigger: Equatable, LeafView {
     write(look.edges.trailing, columns - 1, look.fill.merging(look.edge))
 
     if let query = face.query {
+      let split = query.split(Self.queryRoom(in: columns))
       query.render(
-        in: &region, column: 1, row: 0,
-        columns: Self.queryColumns(query, in: columns), fill: look.fill, roles: roles)
-      write(
-        query.count, max(columns - 1 - cellWidth(of: query.count), 1), ink(.secondary))
+        in: &region, column: 1, row: 0, columns: split.columns, fill: look.fill,
+        roles: roles)
+      if split.showsCount {
+        write(query.count, columns - 1 - cellWidth(of: query.count), ink(.secondary))
+      }
     } else {
       // The value stands one cell in and leaves a blank, the chevron and the edge.
       let end = columns - 3
@@ -230,6 +243,7 @@ struct SelectRing: DescribedView, StatefulView, SizeAwareView, Equatable {
   var keyMoves: Int
   /// The query whose letters the labels mark.
   var query: String
+  var isSearchable: Bool
   /// The query line at the head of the menu, when the field does not take it.
   var head: SelectQueryField?
   var emptyText: String
@@ -239,13 +253,9 @@ struct SelectRing: DescribedView, StatefulView, SizeAwareView, Equatable {
   var viewState = RowRing.Position()
   var laidOut: LaidOutGeometry?
 
-  private var headRows: Int {
-    head == nil ? 0 : 2
-  }
-
   /// The lines of the list the ring had room for at its last layout.
   private var visibleLines: Int? {
-    laidOut.map { max($0.size.rows - 2 - headRows, 0) }
+    laidOut.map { visibleLines(in: $0.size.rows) }
   }
 
   var bodyReadsLaidOutSize: Bool {
@@ -261,29 +271,55 @@ struct SelectRing: DescribedView, StatefulView, SizeAwareView, Equatable {
   }
 
   var declaredKeys: [KeyDeclaration] {
-    guard cursor != nil, let visible = visibleLines else {
+    // While no option shows, no key moves the cursor or chooses what nobody can see.
+    guard let cursor, let visible = visibleLines, visible > 0 else {
       return []
     }
-    return RowRing.pageKeys(
-      RowRing.page(list.lines, at: viewState.scroll, visible: visible))
+    func declare(
+      _ key: KeyPattern, _ label: String, _ event: OwnedMenuEvent,
+      priority: Double = 0, isListed: Bool = true
+    ) -> KeyDeclaration {
+      KeyDeclaration(
+        key, label: label, event: event.described, priority: priority,
+        isListed: isListed)
+    }
+    var keys = [
+      declare(KeyPattern(.up), "move", .move(.previous), priority: 2),
+      declare(KeyPattern(.down), "move", .move(.next), priority: 2),
+      declare(KeyPattern(.enter), "choose", .select(cursor), priority: 4),
+    ]
+    if !isSearchable {
+      keys += [
+        declare(
+          KeyPattern(.character(" ")), "choose", .select(cursor), isListed: false),
+        declare(KeyPattern(.home), "first", .move(.first), isListed: false),
+        declare(KeyPattern(.end), "last", .move(.last), isListed: false),
+      ]
+    }
+    return keys
+      + RowRing.pageKeys(
+        RowRing.page(list.lines, at: viewState.scroll, visible: visible))
   }
 
   var body: some View {
     SelectRingCells(ring: self, scroll: viewState.scroll)
   }
 
-  /// The column the count of a query at the head of a menu of `columns` cells starts in.
-  fileprivate static func countColumn(
-    _ query: SelectQueryField, in columns: Int
-  ) -> Int {
-    max(columns - 2 - cellWidth(of: query.count), 2)
+  /// The cells a query at the head of a menu of `columns` cells and its count share, from
+  /// the third one.
+  fileprivate static func headRoom(in columns: Int) -> Int {
+    columns - 4
   }
 
-  /// The cells that query takes, from the third one.
-  private static func headQueryColumns(
-    _ query: SelectQueryField, in columns: Int
-  ) -> Int {
-    countColumn(query, in: columns) - 3
+  /// The rows the query takes at the head of a ring of `rows` rows. Where no option would
+  /// show under it and its rule, the rule goes first and then the query.
+  fileprivate func headRows(in rows: Int) -> Int {
+    head == nil ? 0 : min(max(rows - 3, 0), 2)
+  }
+
+  /// The lines of the list a ring of `rows` rows shows.
+  fileprivate func visibleLines(in rows: Int) -> Int {
+    max(rows - 2 - headRows(in: rows), 0)
   }
 
   func reconcile(_ state: inout RowRing.Position, isFocused: Bool) {
@@ -317,16 +353,18 @@ struct SelectRing: DescribedView, StatefulView, SizeAwareView, Equatable {
   }
 
   func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
-    if let head, case .press(.left) = pointer.kind, pointer.position.row == 1,
+    if let head, headRows(in: pointer.size.rows) > 0, case .press(.left) = pointer.kind,
+      pointer.position.row == 1,
       (1..<pointer.size.columns - 1).contains(pointer.position.column)
     {
-      let columns = Self.headQueryColumns(head, in: pointer.size.columns)
+      let columns = head.split(Self.headRoom(in: pointer.size.columns)).columns
       let drawing = head.drawing(columns: columns)
       let cell = TerminalPosition(column: pointer.position.column - 2, row: 0)
       return head.entry.place(drawing.character(at: cell).place)
     }
     return RowRing.describedEvent(
-      for: pointer, list.lines, at: viewState.scroll, head: headRows)
+      for: pointer, list.lines, at: viewState.scroll,
+      head: headRows(in: pointer.size.rows))
   }
 
   func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart] {
@@ -334,9 +372,9 @@ struct SelectRing: DescribedView, StatefulView, SizeAwareView, Equatable {
       return []
     }
     let lines = list.lines
+    let headRows = headRows(in: size.rows)
     let view = RowRing.view(
-      of: lines.count, at: viewState.scroll,
-      visible: max(size.rows - 2 - headRows, 0))
+      of: lines.count, at: viewState.scroll, visible: visibleLines(in: size.rows))
     return view.compactMap { index in
       lines[index].option.map { option in
         DescribedPart(
@@ -390,15 +428,12 @@ private struct SelectRingCells: Equatable, LeafView {
   let ring: SelectRing
   let scroll: ListScroll
 
-  private var headRows: Int {
-    ring.head == nil ? 0 : 2
-  }
-
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
   ) -> TerminalSize {
     let width = max(ring.naturalColumns(environment.charset), ring.anchorColumns)
-    let height = min(ring.list.lines.count, SelectRing.mostLines) + 2 + headRows
+    let height =
+      min(ring.list.lines.count, SelectRing.mostLines) + 2 + (ring.head == nil ? 0 : 2)
     return TerminalSize(
       columns: min(width, proposal.width ?? width),
       rows: min(height, proposal.height ?? height))
@@ -411,11 +446,12 @@ private struct SelectRingCells: Equatable, LeafView {
     let roles = environment.styleRoles
     let charset = environment.charset
     let lines = ring.list.lines
-    let visible = max(size.rows - 2 - headRows, 0)
+    let headRows = ring.headRows(in: size.rows)
+    let visible = ring.visibleLines(in: size.rows)
     let view = RowRing.view(of: lines.count, at: scroll, visible: visible)
     let inner = max(size.columns - 2, 0)
     let marks = ring.hasMarks(charset)
-    var rows = ring.head == nil ? [] : [PopoverRow(), .separator]
+    var rows = Array([PopoverRow(), .separator].prefix(headRows))
     rows += lines[view].map {
       row($0, innerWidth: inner, marks: marks, roles: roles, charset: charset)
     }
@@ -436,14 +472,18 @@ private struct SelectRingCells: Equatable, LeafView {
       join(&canvas, roles: roles, charset: charset)
     }
     canvas.render(in: &region, base: environment.defaultStyle)
-    if let head = ring.head, size.rows > 2 {
-      let countColumn = SelectRing.countColumn(head, in: size.columns)
+    if let head = ring.head, headRows > 0 {
+      let split = head.split(SelectRing.headRoom(in: size.columns))
       head.render(
-        in: &region, column: 2, row: 1, columns: countColumn - 3, fill: Style(),
+        in: &region, column: 2, row: 1, columns: split.columns, fill: Style(),
         roles: roles)
-      region.write(
-        head.count, at: TerminalPosition(column: countColumn, row: 1),
-        style: environment.defaultStyle.merging(roles[.secondary]))
+      if split.showsCount {
+        region.write(
+          head.count,
+          at: TerminalPosition(
+            column: size.columns - 2 - cellWidth(of: head.count), row: 1),
+          style: environment.defaultStyle.merging(roles[.secondary]))
+      }
     }
   }
 
@@ -477,12 +517,15 @@ private struct SelectRingCells: Equatable, LeafView {
       if marks {
         row.left = mark(of: option, roles: roles, charset: charset)
       }
-      if let detail = option.detail {
+      // The cells of the label beside a mark and no detail.
+      var room = innerWidth - Popover.gutter - 1 - row.leftWidth
+      // A detail that leaves its label no room for so much as the mark of a cut is dropped.
+      if let detail = option.detail,
+        room - cellWidth(of: detail) - 2 >= cellWidth(of: charset.truncationMark)
+      {
         row.right = [PopoverText(detail, secondary)]
+        room -= row.rightWidth + 2
       }
-      let room =
-        innerWidth - Popover.gutter - 1 - row.leftWidth
-        - (row.right.isEmpty ? 0 : row.rightWidth + 2)
       row.left += label(
         option.title, room: max(room, 0), style: text,
         match: option.isDisabled ? nil : roles[.accent], charset: charset)
@@ -510,7 +553,10 @@ private struct SelectRingCells: Equatable, LeafView {
     _ title: String, room: Int, style: Style, match: Style?, charset: Charset
   ) -> [PopoverText] {
     let cut = CellText.cut(title, to: room, mark: charset.truncationMark)
-    guard var match, let found = SelectList.match(of: ring.query, in: title) else {
+    guard var match,
+      let found = SelectList.match(
+        of: SelectList.letters(of: ring.query), in: title)
+    else {
       return [PopoverText(cut, style)]
     }
     match.attributes.insert(.bold)

@@ -1,6 +1,22 @@
 /// The lines of a select's menu: the options a query leaves, in their order, with a header
 /// over each run of a group and a rule before the options of none that follow one.
 struct SelectList: Equatable {
+  /// The list last built of one set of options, so what one key asks of it filters them
+  /// once.
+  final class Cache {
+    private var last: (filter: String, list: SelectList)?
+
+    /// The list of `options`, which are the same at every call, for `filter`.
+    func list(_ options: [SelectOption], filter: String) -> SelectList {
+      if let last, last.filter == filter {
+        return last.list
+      }
+      let list = SelectList(options, filter: filter)
+      last = (filter, list)
+      return list
+    }
+  }
+
   struct Line: Equatable, RowRingLine {
     enum Content: Equatable {
       /// The place of a menu without options.
@@ -39,10 +55,11 @@ struct SelectList: Equatable {
   /// The list of the options whose label holds `filter`, whatever the case of its letters;
   /// all of them for an empty one.
   init(_ options: [SelectOption], filter: String) {
+    let sought = Self.letters(of: filter)
     self.options =
-      filter.isEmpty
+      sought.isEmpty
       ? options
-      : options.filter { Self.match(of: filter, in: $0.title) != nil }
+      : options.filter { Self.match(of: sought, in: $0.title) != nil }
     var group: String?
     for option in self.options {
       if option.group != group {
@@ -60,14 +77,18 @@ struct SelectList: Equatable {
     }
   }
 
-  /// The characters of `text` that are `query`, whatever the case of their letters; `nil`
-  /// when it does not hold the query or the query is empty.
-  static func match(of query: String, in text: String) -> Range<Int>? {
-    guard !query.isEmpty else {
+  /// The characters of `text`, each in lower case.
+  static func letters(of text: String) -> [String] {
+    text.map { $0.lowercased() }
+  }
+
+  /// The characters of `text` that are `sought`, the ``letters(of:)`` of a query, whatever
+  /// the case of their letters; `nil` when it does not hold them or there are none.
+  static func match(of sought: [String], in text: String) -> Range<Int>? {
+    guard !sought.isEmpty else {
       return nil
     }
-    let sought = query.map { $0.lowercased() }
-    let letters = text.map { $0.lowercased() }
+    let letters = letters(of: text)
     guard letters.count >= sought.count else {
       return nil
     }
@@ -82,6 +103,34 @@ struct SelectList: Equatable {
   func cursor(at value: String?) -> Int? {
     options.firstIndex { $0.value == value && !$0.isDisabled }
       ?? options.firstIndex { !$0.isDisabled }
+  }
+
+  /// The place of the option whose value is `value` among those that can be chosen; `nil`
+  /// when it is not one of them.
+  func place(of value: String) -> Int? {
+    var place = 0
+    for option in options where !option.isDisabled {
+      if option.value == value {
+        return place
+      }
+      place += 1
+    }
+    return nil
+  }
+
+  /// The value of the option at `place` among those that can be chosen, or of the last of
+  /// them when there are fewer; `nil` when there are none.
+  func value(at place: Int) -> String? {
+    var left = place
+    var last: String?
+    for option in options where !option.isDisabled {
+      last = option.value
+      if left == 0 {
+        break
+      }
+      left -= 1
+    }
+    return last
   }
 
   /// The value of the option a `move` from the one at `value` goes to. Up and down go round

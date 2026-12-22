@@ -1,7 +1,7 @@
 # The select kind driven by keys, with a program that owns each value. A menu of more
 # options than it shows scrolls to the cursor; a letter moves the cursor of a menu without
-# a search and is the query of one with it; a query with no match chooses nothing; a wide
-# character matches as any other; a select disabled while open closes without telling; and
+# a search and is the query of one with it; a query with no match chooses nothing, and
+# Escape drops it; a wide character matches as any other; a select disabled while open closes without telling; and
 # the select on the last row opens above itself.
 app kinds/select/driven
 size 40x20
@@ -49,7 +49,7 @@ expect state role=select nth=1 open true
 key Escape
 expect state role=select nth=1 open false
 expect text 0 "m11 tokyo main dark"
-expect text 1 "toggles: 12 query: xq"
+expect text 1 "toggles: 12 query:"
 
 type "大"
 key Enter

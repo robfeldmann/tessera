@@ -9,6 +9,12 @@ package struct SelectState: Equatable, Sendable {
   var wasFocused = false
   /// The value of the option the cursor was put on; `nil` is the first that can be chosen.
   var highlighted: String?
+  /// The option the cursor was last seen on while it could be chosen, and its place among
+  /// those that can be.
+  var placedCursor: String?
+  var cursorPlace = 0
+  /// Whether the menu closed on a query the program has not been told is gone.
+  var droppedQuery = false
   /// The `active` the cursor was last moved to.
   var activeProp: String?
   /// The query while the program gives none.
@@ -25,6 +31,8 @@ package struct SelectState: Equatable, Sendable {
     self.isOpen = isOpen
     isShown = false
     highlighted = isOpen ? value : nil
+    placedCursor = nil
+    cursorPlace = 0
     query = ""
     entry = TextEntryState(TextEntry(""))
   }

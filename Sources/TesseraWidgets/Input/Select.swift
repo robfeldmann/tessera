@@ -14,6 +14,9 @@ import TesseraTerminalInput
 /// ``onChange(_:)`` with it. ``open(_:)`` wins over what the person did when its value
 /// changes. A select that loses focus, or is disabled while open, closes without calling
 /// ``onToggle(_:)``.
+///
+/// Closing drops the query. ``onEdit(_:)`` is called with the empty one as a person closes
+/// the menu, or, when the menu closed without them, as they next open it.
 @_spi(Kinds) public struct Select: Disablable, InteractiveKind, SizeAwareView {
   package static var role: String { "select" }
 
@@ -40,8 +43,10 @@ import TesseraTerminalInput
 
   /// The value of the current option; the trigger shows its placeholder without one.
   public var selection: String?
-  /// The options, in order.
-  public var options: [SelectOption]
+  /// The options, in order, each with a value of its own.
+  public var options: [SelectOption] {
+    didSet { lists = SelectList.Cache() }
+  }
   /// The select's look.
   public var variant: SelectVariant?
   /// A muted label before the value on the trigger.
@@ -71,6 +76,7 @@ import TesseraTerminalInput
   private var changed: ((String) -> Void)?
   private var toggled: ((Bool) -> Void)?
   private var edited: ((String, Int) -> Void)?
+  private var lists = SelectList.Cache()
 
   public var body: some View {
     EnvironmentReader { environment in
@@ -121,7 +127,7 @@ import TesseraTerminalInput
     setting(\.disabled, disabled ? .yes : nil)
   }
 
-  /// This select dimmed and inert, with `reason` as its trigger's tooltip.
+  /// This select dimmed and inert, with `reason` under its trigger.
   public func disabled(reason: String) -> Self {
     setting(\.disabled, .reason(reason))
   }
@@ -189,20 +195,22 @@ import TesseraTerminalInput
 // MARK: - The options and the query
 
 extension Select {
-  private var queryText: String {
-    query ?? viewState.query
+  private func queryText(_ state: SelectState) -> String {
+    query ?? state.query
   }
 
   /// The query as the text a person edits.
-  private var queryEntry: TextEntry {
-    var entry = TextEntry(queryText)
+  private func queryEntry(_ state: SelectState) -> TextEntry {
+    var entry = TextEntry(queryText(state))
     entry.cursor = cursor
     return entry
   }
 
   /// The options the menu lists. A program that gives ``total`` matches them itself.
-  private var list: SelectList {
-    SelectList(options, filter: isSearchable && total == nil ? queryText : "")
+  private func list(_ state: SelectState) -> SelectList {
+    lists.list(
+      options,
+      filter: isSearchable && total == nil ? queryText(state) : "")
   }
 
   /// The value of the option the cursor is on; `nil` when none can be chosen.
@@ -212,14 +220,17 @@ extension Select {
 
   /// Whether the query is typed at the head of the menu and not in the field.
   private func headsMenu(_ environment: EnvironmentValues) -> Bool {
+    // A trigger as narrow as its value has no room to type in, and a wider one while it is
+    // open would move what stands beside it.
     isSearchable
-      && (variant == .quiet || environment.kindLooks.selectQuery == .menu)
+      && (variant == .quiet || controlSize == .sm
+        || environment.kindLooks.selectQuery == .menu)
   }
 
   private func queryField(_ list: SelectList) -> SelectQueryField {
     let count = list.options.count
     return SelectQueryField(
-      entry: queryEntry, state: viewState.entry, placeholder: placeholder,
+      entry: queryEntry(viewState), state: viewState.entry, placeholder: placeholder,
       count: total.map { "\(count) of \($0)" } ?? "\(count)")
   }
 
@@ -238,18 +249,19 @@ extension Select {
       isPlaceholder: selection == nil, isQuiet: variant == .quiet,
       isSmall: controlSize == .sm, isOpen: isShowing, disabled: disabled,
       query: isShowing && isSearchable && !headsMenu(environment)
-        ? queryField(list) : nil)
+        ? queryField(list(viewState)) : nil)
   }
 
   private func ring(
     anchorColumns: Int, in environment: EnvironmentValues
   ) -> SelectRing {
-    let list = list
-    let marked = isSearchable ? queryText : ""
+    let list = list(viewState)
+    let marked = isSearchable ? queryText(viewState) : ""
     return SelectRing(
       label: label ?? environment.commonProps.help ?? Self.role, options: options,
       list: list, selection: selection, cursor: cursorValue(in: list, viewState),
       keyMoves: viewState.keyMoves, query: marked,
+      isSearchable: isSearchable,
       head: headsMenu(environment) ? queryField(list) : nil,
       emptyText: emptyText ?? (marked.isEmpty ? "No options" : "Nothing found"),
       anchorColumns: anchorColumns)
@@ -292,10 +304,10 @@ extension Select {
       return described
     }
     if isSearchable {
-      described.merge(queryEntry.stateDescription(viewState.entry)) { $1 }
-      described["query"] = .string(queryText)
+      described.merge(queryEntry(viewState).stateDescription(viewState.entry)) { $1 }
+      described["query"] = .string(queryText(viewState))
     }
-    if let value = cursorValue(in: list, viewState) {
+    if let value = cursorValue(in: list(viewState), viewState) {
       described["active"] = .string(value)
     }
     return described
@@ -318,31 +330,11 @@ extension Select {
         declare(KeyPattern(.down), "open", event, isListed: false),
       ]
     }
-    func move(_ step: MenuCursor.Step) -> DescribedEvent {
-      OwnedMenuEvent.move(step).described
-    }
-    var keys = [
-      declare(KeyPattern(.up), "move", move(.previous), priority: 2),
-      declare(KeyPattern(.down), "move", move(.next), priority: 2),
-      declare(KeyPattern(.escape), "close", MenuEvent.escape, priority: 3),
+    // The keys that move and choose are the ring's, which declares them while an option
+    // shows.
+    return [
+      declare(KeyPattern(.escape), "close", MenuEvent.escape, priority: 3)
     ]
-    let value = cursorValue(in: list, viewState)
-    if let value {
-      keys.append(
-        declare(
-          KeyPattern(.enter), "choose", OwnedMenuEvent.select(value).described,
-          priority: 4))
-    }
-    if !isSearchable {
-      if let value {
-        keys.append(
-          declare(
-            space, "choose", OwnedMenuEvent.select(value).described, isListed: false))
-      }
-      keys.append(declare(KeyPattern(.home), "first", move(.first), isListed: false))
-      keys.append(declare(KeyPattern(.end), "last", move(.last), isListed: false))
-    }
-    return keys
   }
 
   /// The letter or digit `input` types.
@@ -366,7 +358,7 @@ extension Select {
       if case .key(let key) = input, Self.menuKeys.contains(key.code) {
         return nil
       }
-      return queryEntry.event(for: input, state: viewState.entry)
+      return queryEntry(viewState).event(for: input, state: viewState.entry)
     }
     guard viewState.isOpen || isSearchable, let text = Self.typed(input) else {
       return nil
@@ -403,9 +395,9 @@ extension Select {
     else {
       return nil
     }
-    let query = queryField(list)
+    let query = queryField(list(viewState))
     let drawing = query.drawing(
-      columns: SelectTrigger.queryColumns(query, in: pointer.size.columns))
+      columns: query.split(SelectTrigger.queryRoom(in: pointer.size.columns)).columns)
     let cell = TerminalPosition(column: pointer.position.column - 1, row: 0)
     return query.entry.place(drawing.character(at: cell).place)
   }
@@ -418,11 +410,18 @@ extension Select {
       ? true : laidOut.map { disabled(in: $0.environment).disabled != nil }
     if state.openProp != isOpen {
       state.openProp = isOpen
-      state.setOpen(isOpen, cursorOn: active ?? selection)
-      state.activeProp = active
+      // A menu already as the program says keeps its query and its cursor.
+      if state.isOpen != isOpen {
+        if isOpen {
+          state.setOpen(true, cursorOn: active ?? selection)
+          state.activeProp = active
+        } else {
+          drop(&state)
+        }
+      }
     }
     if state.wasFocused, !isFocused, state.isOpen {
-      state.setOpen(false, cursorOn: nil)
+      drop(&state)
     }
     state.wasFocused = isFocused
     guard state.isOpen else {
@@ -431,7 +430,7 @@ extension Select {
     guard isDisabled != true else {
       // One that never showed waits to be enabled.
       if state.isShown {
-        state.setOpen(false, cursorOn: nil)
+        drop(&state)
       }
       return
     }
@@ -440,7 +439,31 @@ extension Select {
       state.activeProp = active
       state.highlighted = active
     }
-    queryEntry.reconcile(&state.entry, isFocused: true)
+    queryEntry(state).reconcile(&state.entry, isFocused: true)
+    keepPlace(&state)
+  }
+
+  /// Closes a menu where nothing can be reported, and keeps the query it dropped to report.
+  private func drop(_ state: inout SelectState) {
+    if isSearchable, !queryText(state).isEmpty {
+      state.droppedQuery = true
+    }
+    state.setOpen(false, cursorOn: nil)
+  }
+
+  /// Keeps the cursor's place when its option can no longer be chosen. An option the cursor
+  /// was never on, as an `active` that has not arrived, is waited for.
+  private func keepPlace(_ state: inout SelectState) {
+    guard let value = state.highlighted else {
+      return
+    }
+    let list = list(state)
+    if let place = list.place(of: value) {
+      state.placedCursor = value
+      state.cursorPlace = place
+    } else if state.placedCursor == value {
+      state.highlighted = list.value(at: state.cursorPlace) ?? value
+    }
   }
 
   package func receive(
@@ -458,7 +481,7 @@ extension Select {
         if case .string(let text)? = value {
           state.query = text
           state.entry = TextEntryState(TextEntry(text))
-          edited?(text, text.count)
+          report(text, text.count, &state)
         }
       }
       return .handled
@@ -481,7 +504,7 @@ extension Select {
   ) -> EventDisposition {
     switch (event.name, event.value) {
     case (Self.seek, .string(let typed)?):
-      let list = list
+      let list = list(state)
       if let value = list.seek(typed, from: cursorValue(in: list, state)) {
         state.highlighted = value
         state.keyMoves &+= 1
@@ -520,7 +543,15 @@ extension Select {
     .ignored
   }
 
+  private func report(_ query: String, _ caret: Int, _ state: inout SelectState) {
+    state.droppedQuery = false
+    edited?(query, caret)
+  }
+
   private func open(_ state: inout SelectState) {
+    if state.droppedQuery {
+      report("", 0, &state)
+    }
     state.setOpen(true, cursorOn: active ?? selection)
     state.activeProp = active
     state.keyMoves &+= 1
@@ -528,7 +559,11 @@ extension Select {
   }
 
   private func close(_ state: inout SelectState) {
+    let dropsQuery = isSearchable && !queryText(state).isEmpty
     state.setOpen(false, cursorOn: nil)
+    if dropsQuery {
+      report("", 0, &state)
+    }
     toggled?(false)
   }
 
@@ -545,7 +580,7 @@ extension Select {
   }
 
   private func move(_ move: RowMove, _ state: inout SelectState) {
-    let list = list
+    let list = list(state)
     if let value = list.target(move, from: cursorValue(in: list, state)) {
       state.highlighted = value
     }
@@ -559,12 +594,13 @@ extension Select {
     guard isSearchable else {
       return .ignored
     }
-    switch queryEntry.receive(event, state: &state.entry) {
+    switch queryEntry(state).receive(event, state: &state.entry) {
     case .changed(let text):
       state.query = text
       state.highlighted = nil
       state.keyMoves &+= 1
-      edited?(text, TextEditState.characters(before: state.entry.edit.cursor, in: text))
+      report(
+        text, TextEditState.characters(before: state.entry.edit.cursor, in: text), &state)
       return .handled
     case .handled, .submitted:
       return .handled
