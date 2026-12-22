@@ -296,6 +296,7 @@ package.targets.append(contentsOf: [
   .testTarget(
     name: "TesseraCoreTests",
     dependencies: [
+      CustomDump,
       InlineSnapshotTesting,
       TesseraCore,
       TesseraTerminalANSI,
@@ -389,6 +390,7 @@ package.targets.append(contentsOf: [
   .testTarget(
     name: "TesseraRuntimeTests",
     dependencies: [
+      CustomDump,
       Tessera,
       TesseraCore,
       TesseraTerminalBuffer,
@@ -752,6 +754,7 @@ package.targets.append(contentsOf: [
   .testTarget(
     name: "TesseraWidgetsTests",
     dependencies: [
+      CustomDump,
       InlineSnapshotTesting,
       TesseraCore,
       TesseraHarness,
