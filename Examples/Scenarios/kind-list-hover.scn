@@ -1,0 +1,25 @@
+# At 80 and 40 columns. A row under the pointer takes the `hover` fill up to the scroll
+# bar; the selected row keeps the selection's, and a disabled row stays as it is.
+app kinds/list/driven
+size 80x8
+term colors=true theme=probe
+
+expect mouse-tracking motion
+move 4,0
+expect cell 0,0 bg=hover
+expect cell 0,77 bg=hover
+expect cell 1,3 bg=selection.fill
+shot at-80
+move 4,1
+expect cell 1,3 bg=selection.fill
+expect cell 1,0 fg=accent
+move 4,2
+expect cell 2,2 fg=disabled
+
+resize 40x8
+move 4,3
+expect cell 3,0 bg=hover
+expect cell 3,29 bg=hover
+expect cell 3,31 fg=primary bg=surface
+shot at-40
+check

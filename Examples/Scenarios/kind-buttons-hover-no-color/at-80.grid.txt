@@ -1,0 +1,19 @@
+── chars ──
+[↶ Undo ┊ ↷ Redo]    [← ┊ Today ┊ →]    [Keep ┊ Discard ┊ Commit ┊ ⠋ Saving]
+
+▐⇑ Deploy ┊ ˅▌    [▶ Run ┊ ˅]
+
+[ Find  ◉  ⋯  ⌫ ]    [B Bold ┊ I Italic ┊ ⟨ Mono]
+── style ──
+.A.BBBBCCCA...........ACCC.....CCCA..........CCC.......CCCCCCCCCCCCA
+
+.DDDDDDDDDDDD......A....CCCA
+
+.......EEECCC.A.......EEEEEECCCA.......CCCA
+── legend ──
+.  default
+A  bold
+B  underline
+C  dim
+D  bold reverse
+E  reverse

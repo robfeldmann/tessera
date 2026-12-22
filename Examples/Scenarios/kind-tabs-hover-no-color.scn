@@ -1,0 +1,22 @@
+# Without colour, at 80 and 40 columns. The label of a tab under the pointer is no
+# longer dim; its count and the active tab stay as they are.
+app kinds/tabs/driven
+size 80x5
+term colors=none
+
+expect mouse-tracking motion
+move 10,0
+expect cell 0,8 default
+expect cell 0,14 default
+expect cell 0,16 dim
+expect cell 0,1 bold
+expect cell 0,20 dim
+shot at-80
+
+resize 40x5
+move 22,0
+expect cell 0,20 default
+expect cell 0,25 default
+expect cell 0,8 dim
+shot at-40
+check

@@ -1,0 +1,5 @@
+[↶ Undo ┊ ↷ Redo]    [← ┊ Today ┊ →]    [Keep ┊ Discard ┊ Commit ┊ ⠋ Saving]
+
+▐⇑ Deploy ┊ ˅▌    [▶ Run ┊ ˅]
+
+[ Find  ◉  ⋯  ⌫ ]    [B Bold ┊ I Italic ┊ ⟨ Mono]

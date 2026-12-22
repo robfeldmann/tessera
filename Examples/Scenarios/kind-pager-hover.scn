@@ -1,0 +1,23 @@
+# At 80 and 40 columns. A page or an arrow under the pointer takes the `hover` fill, and
+# so does the chip that loads more.
+app kinds/pager/driven
+size 80x5
+term colors=true theme=probe
+
+expect mouse-tracking motion
+move 8,0
+expect cell 0,6 bg=hover
+expect cell 0,9 bg=hover
+expect cell 0,11 fg=contrast bg=accent bold
+shot at-80
+move 0,0
+expect cell 0,0 fg=primary bg=hover
+expect cell 0,8 fg=secondary
+
+resize 40x5
+move 12,3
+expect cell 3,2 fg=hover
+expect cell 3,3 fg=primary bg=hover
+expect cell 3,25 fg=hover
+shot at-40
+check

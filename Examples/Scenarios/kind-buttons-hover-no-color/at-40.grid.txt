@@ -1,0 +1,19 @@
+── chars ──
+[↶ Undo]    [←]    [Keep ┊ Discard]
+
+▐⇑ Deploy ┊ ˅▌    [▶ Run ┊ ˅]
+
+[ Find  ◉  ⋯  ⌫ ]    [B Bold ┊ I Italic]
+── style ──
+.A...........A..........BBB
+
+.CCCCCCCCCCCC......A....BBBA
+
+.......DDDBBB.A.......DDEEEEBBBA
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  reverse
+E  underline reverse

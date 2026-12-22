@@ -1,0 +1,4 @@
+ File  Edit  View  Go  Help
+────────────────────────────────────────
+chosen: nothing
+app key: none

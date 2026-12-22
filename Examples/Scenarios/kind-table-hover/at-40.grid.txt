@@ -1,0 +1,33 @@
+── chars ──
+  Service              p95
+────────────────────────────────────────
+  ● api-gateway     182 ms
+▌ ● billing          96 ms  ▐Promote  p▌
+  ● ☐ legacy        340 ms     ▐Promote▌
+  ● worker               -
+── style ──
+..AAAAAAA..............AAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..C.DDDDDDDDDDD.....DDDDDD
+EFGFHHHHHHHFFFFFFFFFFHHHHHFFIJJJJJJJJJJI
+KKLKMKNNNNNNKKKKKKKKNNNNNNKKKKKOPPPPPPPO
+..Q.QQQQQQ...............Q
+── legend ──
+.  default
+A  fg=secondary
+B  fg=border
+C  fg=success
+D  fg=primary
+E  fg=accent
+F  bg=selection.fill
+G  fg=pending bg=selection.fill
+H  fg=primary bg=selection.fill
+I  fg=accent bg=selection.fill
+J  fg=contrast bg=accent bold
+K  bg=hover
+L  fg=secondary bg=hover
+M  fg=accent bg=hover
+N  fg=primary bg=hover
+O  fg=faint(accent) bg=hover
+P  fg=accent bg=faint(accent)
+Q  fg=disabled

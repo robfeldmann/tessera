@@ -1,0 +1,19 @@
+── chars ──
+▐Deploy  ⌘ ⏎▌  [↻ Refresh  r]  ▐Follow▌  [Delete]  [Cancel]
+
+[Approve]  [↻ Retry]  [⠋ Saving]  [Publish]  [⋯]  ▐Filter▌
+
+▐⠋ Deploying▌  [↻ Rerun]
+── style ──
+.AAAAAAAAAAA....B.CCCCCCCDDD....EEEEEE.............DDDDDDDD
+
+............B..........B..........DDDDDDDDD...B....EEEEEE
+
+.AAAAAAAAAAA....B
+── legend ──
+.  default
+A  bold reverse
+B  bold
+C  underline
+D  dim
+E  reverse

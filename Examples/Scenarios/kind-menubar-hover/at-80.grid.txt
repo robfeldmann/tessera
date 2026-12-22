@@ -1,0 +1,15 @@
+── chars ──
+ File  Edit  View  Go  Help
+────────────────────────────────────────────────────────────────────────────────
+chosen: nothing
+app key: none
+── style ──
+AAAAAAAAAAAABBBBBBAAAAAAAAAA
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+AAAAAAAAAAAAAAA
+AAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=primary
+B  fg=primary bg=hover
+C  fg=border

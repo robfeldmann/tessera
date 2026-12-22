@@ -1,0 +1,25 @@
+# At 80 and 40 columns. A button under the pointer underlines its label and nothing else
+# of it.
+app kinds/button/default
+size 80x5
+term colors=true theme=probe
+
+expect mouse-tracking motion
+move role=button label=Refresh
+expect cell 0,18 fg=primary bg=surface underline
+expect cell 0,24 underline
+expect cell 0,16 fg=accent bg=surface
+expect cell 0,27 fg=secondary bg=surface
+shot at-80
+move role=button label=Deploy
+expect cell 0,1 fg=contrast bg=accent bold underline
+expect cell 0,6 underline
+expect cell 0,9 fg=contrast bg=accent
+expect cell 0,18 fg=primary bg=surface
+
+resize 40x5
+move role=button label=Follow
+expect cell 0,32 fg=accent bg=faint(accent) underline
+expect cell 0,37 underline
+shot at-40
+check

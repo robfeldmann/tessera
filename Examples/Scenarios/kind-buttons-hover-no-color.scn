@@ -1,0 +1,25 @@
+# Without colour, at 80 and 40 columns. The button of a group under the pointer
+# underlines its label: in a joined row, a split button, and a toolbar.
+app kinds/buttons/default
+size 80x6
+term colors=none
+
+expect mouse-tracking motion
+move role=button label=Undo
+expect cell 0,3 underline
+expect cell 0,6 underline
+expect cell 0,12 default
+shot at-80
+move role=button label=Deploy
+expect cell 2,3 underline reverse
+expect cell 2,8 underline
+
+resize 40x6
+move role=button label=Bold
+expect cell 4,24 underline
+expect cell 4,27 underline
+shot at-40
+move 3,4
+expect cell 4,2 underline
+expect cell 4,5 underline
+check

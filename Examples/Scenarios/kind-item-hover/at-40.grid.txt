@@ -1,0 +1,51 @@
+── chars ──
+  neutral
+  accent
+  info
+  success
+  warning
+  error
+  pending
+  muted
+  user
+  deploy staging  3 hosts            ↓5
+
+  ▶ Deploy  production           ⌘   ⏎
+
+  ⌫ Stop                         ⌘   .
+
+  Roll back         v2.2.0   ⌘   ⇧   r
+── style ──
+..AAAAAAA
+..BBBBBB
+..CCCC
+..DDDDDDD
+..EEEEEEE
+..FFFFF
+..GGGGGGG
+..HHHHH
+..IIII
+JJJJJJJJJKKKKKKKJJLLLLLLLJJJJJJJJJJJJMMJ
+
+..B.........HHHHHHHHHH..........NNN.NNN
+
+..O.OOOO........................OOOOOOO
+
+....................HHHHHH..NNN.NNN.NNN
+── legend ──
+.  default
+A  fg=primary
+B  fg=accent
+C  fg=info
+D  fg=success
+E  fg=warning
+F  fg=error
+G  fg=pending
+H  fg=secondary
+I  fg=user
+J  bg=hover
+K  fg=primary bg=hover bold
+L  fg=secondary bg=hover
+M  fg=warning bg=hover
+N  fg=primary bg=surface
+O  fg=disabled

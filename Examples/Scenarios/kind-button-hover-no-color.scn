@@ -1,0 +1,24 @@
+# Without colour, at 80 and 40 columns. A button under the pointer underlines its label
+# and nothing else of it; a dangerous one stays as it is.
+app kinds/button/default
+size 80x5
+term colors=none
+
+expect mouse-tracking motion
+move role=button label=Refresh
+expect cell 0,18 underline
+expect cell 0,24 underline
+expect cell 0,16 bold
+expect cell 0,27 dim
+shot at-80
+move role=button label=Deploy
+expect cell 0,1 bold underline reverse
+expect cell 0,6 underline
+expect cell 0,18 default
+
+resize 40x5
+move role=button label=Follow
+expect cell 0,32 underline reverse
+expect cell 0,37 underline
+shot at-40
+check

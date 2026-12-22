@@ -1,0 +1,23 @@
+── chars ──
+  session-log  logs/session.log   2.1k █
+▌ ⎇ fix-login  origin/fix-login     ↑2 █
+  catalog  no remote                   █
+  ↺ release-log  tags/v2.3.1    ⌘   ⏎  │
+
+  No results for “zzz”
+── style ──
+..........AAA..BBBBBBBBBBBBBBBB...BBBB.A
+ACCCCCCCDDDCCCCEEEEEEEEEEEEEEEECCCCCEECA
+..BBBBBBB..BBBBBBBBB...................A
+..A.FFFFFFFFGGG..BBBBBBBBBBB...........B
+
+..BBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  reverse
+D  bold reverse
+E  dim reverse
+F  underline
+G  bold underline

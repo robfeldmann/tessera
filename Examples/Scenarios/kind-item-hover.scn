@@ -1,0 +1,21 @@
+# At 80 and 40 columns. An item that can be clicked takes the `hover` fill over its
+# whole row.
+app kinds/item/tones
+size 80x17
+term colors=true theme=probe
+
+expect mouse-tracking motion
+move role=item label=accent
+expect cell 1,0 bg=hover
+expect cell 1,2 fg=accent bg=hover
+expect cell 1,79 bg=hover
+expect cell 0,2 fg=primary
+shot at-80
+
+resize 40x17
+move 20,9
+expect cell 9,0 bg=hover
+expect cell 9,2 bg=hover
+expect cell 9,39 bg=hover
+shot at-40
+check
