@@ -34,10 +34,11 @@ struct ControlNote: Equatable {
     return style
   }
 
-  /// The words of the line in its style, the blanks between them in none.
-  func spans(in roles: StyleRoles) -> [TextSpan] {
+  /// The words of the line in its style, the blanks between them in none. `row`, one of
+  /// the rows the line wraps into, gives that row's words alone.
+  func spans(of row: Substring? = nil, in roles: StyleRoles) -> [TextSpan] {
     let style = style(in: roles)
-    let words = text.split(separator: " ", omittingEmptySubsequences: false)
+    let words = (row ?? text[...]).split(separator: " ", omittingEmptySubsequences: false)
     return words.enumerated().flatMap { index, word in
       let span = TextSpan(String(word), style: style)
       return index == 0 ? [span] : [TextSpan(" "), span]

@@ -492,13 +492,9 @@ private struct SwitchLeaf: Equatable, LeafView {
     if let note = plan.note, plan.textWidth > 0 {
       let rect = plan.textRect(row: plan.noteRow, rows: plan.noteRows)
       if plan.isTrailing {
-        writeTrailing(
-          note.text, style: note.style(in: roles), in: rect, region: &region,
-          environment: environment)
+        writeTrailing(note, in: rect, region: &region, environment: environment)
       } else {
-        write(
-          note.text, style: note.style(in: roles), in: rect, region: &region,
-          environment: environment)
+        write(note.spans(in: roles), in: rect, region: &region, environment: environment)
       }
     }
     let position = TerminalPosition(column: plan.controlColumn, row: plan.controlRow)
@@ -559,19 +555,26 @@ private struct SwitchLeaf: Equatable, LeafView {
     _ text: String, style: Style, in rect: Rect, region: inout RenderRegion,
     environment: EnvironmentValues
   ) {
+    write(spans(text, style: style), in: rect, region: &region, environment: environment)
+  }
+
+  /// `spans` wrapped in `rect`.
+  private func write(
+    _ spans: [TextSpan], in rect: Rect, region: inout RenderRegion,
+    environment: EnvironmentValues
+  ) {
     region.with(rect) { region in
       var state: Void = ()
-      TesseraCore.Text(spans(text, style: style)).render(
-        in: &region, state: &state, environment: environment)
+      TesseraCore.Text(spans).render(in: &region, state: &state, environment: environment)
     }
   }
 
-  /// `text` wrapped in `rect`, each row ending at its right edge.
+  /// `note` wrapped in `rect`, each row ending at its right edge.
   private func writeTrailing(
-    _ text: String, style: Style, in rect: Rect, region: inout RenderRegion,
+    _ note: ControlNote, in rect: Rect, region: inout RenderRegion,
     environment: EnvironmentValues
   ) {
-    let words = TesseraCore.Text(text)
+    let words = TesseraCore.Text(note.text)
     let rows = words.wrappedRows(in: rect.size.columns).prefix(rect.size.rows)
     for (line, range) in rows.enumerated() {
       var row = words.content[range]
@@ -580,7 +583,7 @@ private struct SwitchLeaf: Equatable, LeafView {
       }
       let columns = min(cellWidth(of: String(row)), rect.size.columns)
       write(
-        String(row), style: style,
+        note.spans(of: row, in: environment.styleRoles),
         in: Rect(
           origin: TerminalPosition(
             column: rect.origin.column + rect.size.columns - columns,
