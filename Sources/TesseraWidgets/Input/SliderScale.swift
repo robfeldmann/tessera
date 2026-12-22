@@ -6,8 +6,8 @@ enum SliderThumb: String, Equatable, Sendable {
 
 /// A thumb under a held press.
 struct SliderHold: Equatable, Sendable {
-  /// The program's value when the press landed, as the slider draws it.
-  let base: SliderValue
+  /// The program's value under the press, as the slider draws it.
+  var base: SliderValue
   /// The value the thumbs stand on.
   var value: SliderValue
   /// The thumb the pointer holds; `nil` while two thumbs on one cell wait for the pointer
@@ -18,17 +18,23 @@ struct SliderHold: Equatable, Sendable {
 /// The arithmetic of a slider: the values its increments allow between the bounds, the cell
 /// of a track each value stands on, and how two thumbs meet.
 struct SliderScale: Equatable, Sendable {
+  /// The most decimal places a number is written with.
+  private static let places = 15
+
   let lowerBound: Double
   let upperBound: Double
   /// What the value moves by.
   let step: Double
-  /// The decimal places that write every value the slider takes.
-  let decimals: Int
+  /// The decimal places a value is written with.
+  let shownDecimals: Int
   /// How many increments the highest value a thumb takes lies above the lower bound.
   let lastIndex: Int
 
-  /// The power of ten that ``decimals`` places shift a value by.
-  private let shift: Double
+  /// The decimal places the increment is written with.
+  private let stepDecimals: Int
+  /// The power of ten that rounds a value to the places of the increment and the lower
+  /// bound; `nil` where no places write one of them.
+  private let shift: Double?
 
   var span: Double { upperBound - lowerBound }
 
@@ -48,12 +54,25 @@ struct SliderScale: Equatable, Sendable {
     } else {
       self.step = span > 0 ? Self.magnitude(of: span) / 100 : 1
     }
-    decimals = max(Self.decimalPlaces(of: self.step), Self.decimalPlaces(of: lower))
-    var shift = 1.0
-    for _ in 0..<decimals {
-      shift *= 10
+    let exactStep = Self.decimalPlaces(of: self.step)
+    if let exactStep, let exactLower = Self.decimalPlaces(of: lower) {
+      var shift = 1.0
+      for _ in 0..<max(exactStep, exactLower) {
+        shift *= 10
+      }
+      self.shift = shift
+    } else {
+      shift = nil
     }
-    self.shift = shift
+    // An increment with no short writing, as 1/3, is written to two significant digits.
+    let leading = Self.decimalPlaces(of: Self.magnitude(of: self.step)) ?? Self.places
+    stepDecimals =
+      if let exactStep, exactStep <= leading + 2 {
+        exactStep
+      } else {
+        min(leading + 1, Self.places)
+      }
+    shownDecimals = max(stepDecimals, Self.written(lower, beyond: stepDecimals))
     // The tolerance keeps a span that is a whole number of increments from losing its last
     // one to floating point, as 1 / 0.1 could.
     lastIndex = Int(min((span / self.step + 1e-9).rounded(.down), 1e12))
@@ -71,24 +90,46 @@ struct SliderScale: Equatable, Sendable {
     return magnitude
   }
 
-  private static func decimalPlaces(of value: Double) -> Int {
+  /// The decimal places that write `value`; `nil` where more than ``places`` would.
+  private static func decimalPlaces(of value: Double) -> Int? {
     var shifted = value
     var places = 0
-    while places < 12, abs(shifted - shifted.rounded()) > max(1, abs(shifted)) * 1e-9 {
+    while abs(shifted - shifted.rounded()) > abs(shifted) * 1e-12 {
+      guard places < Self.places else {
+        return nil
+      }
       shifted *= 10
       places += 1
     }
     return places
   }
 
+  /// The places of a bound: its own while they are at most two beyond the increment's
+  /// `stepDecimals`, else those, as for a bound of π.
+  private static func written(_ bound: Double, beyond stepDecimals: Int) -> Int {
+    if let own = decimalPlaces(of: bound), own <= stepDecimals + 2 {
+      own
+    } else {
+      stepDecimals
+    }
+  }
+
+  /// The decimal places the label of the end at `bound` is written with.
+  func endDecimals(of bound: Double) -> Int {
+    Self.written(bound, beyond: stepDecimals)
+  }
+
   /// The value `index` increments above the lower bound, kept within the slider.
   func value(at index: Int) -> Double {
     let index = min(max(index, 0), lastIndex)
-    let raw = lowerBound + Double(index) * step
-    let shifted = raw * shift
+    var value = lowerBound + Double(index) * step
     // Rounding in the shifted form gives the double nearest the written value: 0.7, not
     // 0.7000000000000001.
-    return abs(shifted) < 1e15 ? shifted.rounded() / shift : raw
+    if let shift, abs(value * shift) < 1e15 {
+      value = (value * shift).rounded() / shift
+    }
+    // Rounding can pass a bound that has more places than it keeps.
+    return min(max(value, lowerBound), upperBound)
   }
 
   /// The increment whose value is nearest `value`.
@@ -200,7 +241,8 @@ struct SliderScale: Equatable, Sendable {
         values = (0...count).map { lowerBound + span * Double($0) / Double(count) }
       }
     case .everyStep:
-      if lastIndex <= 100 {
+      // More increments than cells would crowd.
+      if lastIndex <= width {
         values = (0...lastIndex).map { value(at: $0) }
       }
     case .hidden:

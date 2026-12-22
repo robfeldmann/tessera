@@ -5,7 +5,7 @@ struct SliderText: Equatable {
 
   var format: SliderFormat?
   var unit: String?
-  /// The most decimal places a number is written with: those of the slider's increment.
+  /// The most decimal places a number is written with.
   var decimals: Int
 
   /// `value` with exactly `places` decimals.

@@ -19,15 +19,19 @@ private final class Program: @MainActor Application {
   /// The keys no view took.
   private(set) var applied: [Key] = []
   var value: SliderValue
-  /// Whether the program answers a change by holding the value asked for.
+  /// Whether the program answers a change at once, by holding the value asked for. One
+  /// that does not answers the oldest unanswered change at each y.
   let takes: Bool
+  private var answered = 0
+  private var upperBound = 16.0
+  private var isDisabled = false
 
   var body: some View {
     switch value {
     case .single(let number):
-      wired(Slider("Level", value: number, in: 0...16, step: 1))
+      wired(Slider("Level", value: number, in: 0...upperBound, step: 1))
     case .range(let range):
-      wired(Slider("Level", values: range, in: 0...16, step: 1))
+      wired(Slider("Level", values: range, in: 0...upperBound, step: 1))
     }
   }
 
@@ -37,7 +41,7 @@ private final class Program: @MainActor Application {
   }
 
   private func wired(_ slider: Slider) -> Slider {
-    slider.onChange { value in
+    slider.disabled(isDisabled).onChange { value in
       self.asked.append(value)
       if self.takes {
         self.value = value
@@ -45,14 +49,25 @@ private final class Program: @MainActor Application {
     }
   }
 
-  /// An x, which no slider takes, sets the value from the program's side.
+  /// Letters, which no slider takes, act from the program's side: x sets the value, y
+  /// answers, l lowers the limit to 8 and d disables or enables the slider.
   func apply(_ event: InputEvent) {
     guard case .key(let key) = event else {
       return
     }
     applied.append(key)
-    if key.code == .character("x") {
+    switch key.code {
+    case .character("d"):
+      isDisabled.toggle()
+    case .character("l"):
+      upperBound = 8
+    case .character("x"):
       value = .single(9)
+    case .character("y"):
+      value = asked[answered]
+      answered += 1
+    default:
+      break
     }
   }
 }
@@ -82,13 +97,13 @@ private final class Pair: @MainActor Application {
 
 @MainActor
 private func run<App: Application>(
-  _ app: App, columns: Int = 40, rows: Int = 2,
+  _ app: App, columns: Int = 40, rows: Int = 2, terminal: TerminalProfile = probe,
   _ body: @escaping @MainActor (any ScenarioHost) async throws -> Void
 ) async throws {
   var registry = ApplicationRegistry()
   registry.register("slider", viewports: [.desktop]) { app }
   try await registry.withHeadlessHost(
-    "slider", at: .custom(TerminalSize(columns: columns, rows: rows)), terminal: probe,
+    "slider", at: .custom(TerminalSize(columns: columns, rows: rows)), terminal: terminal,
     body)
 }
 
@@ -138,14 +153,17 @@ struct SliderKindTests {
   }
 
   @Test
-  func `Up and Down and Space on one value reach the program`() async throws {
+  func `Up, Down, Space on one value and Esc without a drag reach the program`()
+    async throws
+  {
     let program = Program()
     try await run(program) { host in
-      for code in [KeyCode.up, .down, .character(" ")] {
+      let codes = [KeyCode.up, .down, .character(" "), .escape]
+      for code in codes {
         try await host.send(key(code), queued: [])
       }
 
-      #expect(program.applied.map(\.code) == [.up, .down, .character(" ")])
+      #expect(program.applied.map(\.code) == codes)
       #expect(program.asked.isEmpty)
     }
   }
@@ -302,6 +320,202 @@ struct SliderKindTests {
     }
   }
 
+  @Test
+  func `a value between two steps draws and counts as the nearest one`() async throws {
+    let program = Program(.single(4.4))
+    try await run(program) { host in
+      #expect(host.screenRows[0] == row([4], "4"))
+      try await host.send(key(.right), queued: [])
+
+      #expect(program.asked == [.single(5)])
+    }
+    try await run(Composite("thirds")) { host in
+      #expect(host.screenRows[0].hasSuffix(" 3"))
+    }
+  }
+
+  @Test
+  func `arrows count from the program's value until it answers`() async throws {
+    let program = Program(takes: false)
+    try await run(program) { host in
+      try await host.send(key(.right), queued: [])
+      try await host.send(key(.right), queued: [])
+
+      #expect(program.asked == [.single(5), .single(5)])
+    }
+  }
+
+  @Test
+  func `an answer that comes during the next drag leaves the thumb held`() async throws {
+    let program = Program(takes: false)
+    try await run(program) { host in
+      try await host.send(mouse(.press(.left), 14 + 9), queued: [])
+      try await host.send(mouse(.release(.left), 14 + 9), queued: [])
+      try await host.send(mouse(.press(.left), 14 + 12), queued: [])
+      try await host.send(key(.character("y")), queued: [])
+      #expect(host.screenRows[0] == row([12], "12", glyph: "◉"))
+      try await host.send(mouse(.release(.left), 14 + 12), queued: [])
+
+      #expect(program.asked == [.single(9), .single(12)])
+    }
+  }
+
+  @Test
+  func `a drag back to the program's value asks for it while another answer is due`()
+    async throws
+  {
+    let program = Program(takes: false)
+    try await run(program) { host in
+      try await host.send(mouse(.press(.left), 14 + 9), queued: [])
+      try await host.send(mouse(.release(.left), 14 + 9), queued: [])
+      try await host.send(mouse(.press(.left), 14 + 9), queued: [])
+      try await host.send(mouse(.drag(.left), 14 + 4), queued: [])
+      try await host.send(mouse(.release(.left), 14 + 4), queued: [])
+
+      #expect(program.asked == [.single(9), .single(4)])
+    }
+  }
+
+  @Test
+  func `keys that move the value do nothing while a thumb is held`() async throws {
+    let program = Program()
+    try await run(program) { host in
+      try await host.send(mouse(.press(.left), 14 + 9), queued: [])
+      for code in [KeyCode.right, .left, .home, .end] {
+        try await host.send(key(code), queued: [])
+      }
+
+      #expect(host.screenRows[0] == row([9], "9", glyph: "◉"))
+      #expect(program.asked.isEmpty)
+      #expect(program.applied.isEmpty)
+    }
+  }
+
+  @Test
+  func `a right press holds nothing, and a release naming no button ends a drag`()
+    async throws
+  {
+    let program = Program()
+    try await run(program) { host in
+      try await host.send(mouse(.press(.right), 14 + 9), queued: [])
+      #expect(host.screenRows[0] == row([4], "4"))
+      try await host.send(mouse(.press(.left), 14 + 9), queued: [])
+      try await host.send(mouse(.release(nil), 14 + 9), queued: [])
+
+      #expect(host.screenRows[0] == row([9], "9"))
+      #expect(program.asked == [.single(9)])
+    }
+  }
+
+  @Test
+  func `a release with no track left to land on takes the drag back`() async throws {
+    let program = Program()
+    try await run(program) { host in
+      try await host.send(mouse(.press(.left), 14 + 9), queued: [])
+      try await host.send(.resize(TerminalSize(columns: 9, rows: 2)), queued: [])
+      try await host.send(mouse(.release(.left), 0), queued: [])
+      try await host.send(.resize(TerminalSize(columns: 40, rows: 2)), queued: [])
+
+      #expect(host.screenRows[0] == row([4], "4"))
+      #expect(program.asked.isEmpty)
+    }
+  }
+
+  @Test
+  func `limits the program lowers during a drag bring the held value within them`()
+    async throws
+  {
+    let program = Program()
+    try await run(program) { host in
+      try await host.send(mouse(.press(.left), 14 + 13), queued: [])
+      try await host.send(key(.character("l")), queued: [])
+
+      #expect(host.screenRows[0] == row([16], "8", glyph: "◉"))
+    }
+  }
+
+  @Test
+  func `a slider disabled during a drag lets the thumb go`() async throws {
+    let program = Program()
+    try await run(program) { host in
+      try await host.send(mouse(.press(.left), 14 + 9), queued: [])
+      try await host.send(key(.character("d")), queued: [])
+      try await host.send(mouse(.release(.left), 14 + 9), queued: [])
+      try await host.send(key(.character("d")), queued: [])
+
+      #expect(host.screenRows[0] == row([4], "4"))
+      #expect(program.asked.isEmpty)
+    }
+  }
+
+  @Test
+  func `the keys move the thumb of a range that was pressed last`() async throws {
+    let program = Program(.range(4...12))
+    try await run(program) { host in
+      try await host.send(mouse(.press(.left), 14 + 12), queued: [])
+      try await host.send(mouse(.release(.left), 14 + 12), queued: [])
+      try await host.send(key(.right), queued: [])
+
+      #expect(program.asked == [.range(4...13)])
+    }
+  }
+
+  @Test
+  func `two thumbs on one cell draw as the active one, and as held under a press`()
+    async throws
+  {
+    try await run(Program(.range(5...5))) { host in
+      try await host.send(key(.character(" ")), queued: [])
+      #expect(host.screenRows[0].contains("●"))
+      try await host.send(mouse(.press(.left), 14 + 5), queued: [])
+      #expect(host.screenRows[0].contains("◉"))
+    }
+  }
+
+  @Test
+  func `a held thumb is an at sign in ASCII`() async throws {
+    let ascii = TerminalProfile(colors: .truecolor, glyphs: .ascii)
+    try await run(Program(), terminal: ascii) { host in
+      try await host.send(mouse(.press(.left), 14 + 9), queued: [])
+
+      #expect(host.screenRows[0].contains("@"))
+    }
+  }
+
+  @Test
+  func `keeps a blank between the label and the value`() async throws {
+    let slider = Composite("opacity")
+    try await run(slider, columns: 10, rows: 4) { host in
+      #expect(Array(host.screenRows.prefix(2)) == ["Opacity", "       72%"])
+      try await host.send(.resize(TerminalSize(columns: 11, rows: 4)), queued: [])
+      #expect(host.screenRows[0] == "Opacity 72%")
+    }
+  }
+
+  @Test
+  func `the ends of an accent track keep the bounds' own decimals`() async throws {
+    try await run(Composite("half"), rows: 3) { host in
+      #expect(host.screenRows[2].hasSuffix(" 2.5"))
+    }
+  }
+
+  @Test
+  func `without colour the accent look draws in the default look's styles`() {
+    let roles = StyleRoles(TerminalColorInputs(depth: .noColor))
+    let styles = [false, true].map { isAccent in
+      let drawing = SliderDrawing(
+        label: "Level", value: .single(4),
+        scale: SliderScale(bounds: SliderBounds(0...16), step: 1),
+        text: SliderText(format: nil, unit: nil, decimals: 0), ticks: nil,
+        isAccent: isAccent, isDisabled: false, isFocused: false, active: .low,
+        heldThumb: nil, isHeld: false)
+      let styles = SliderStyles(drawing, roles: roles)
+      return [styles.label, styles.value, styles.fill, styles.rest, styles.thumb]
+    }
+
+    #expect(styles[0] == styles[1])
+  }
+
   @Test(arguments: [(80, 1), (40, 1), (39, 1), (38, 2), (10, 2), (9, 1)])
   func `gives the track its own row where one row leaves it under 16 cells`(
     columns: Int, rows: Int
@@ -380,6 +594,12 @@ private final class Composite: @MainActor Application {
   var body: some View {
     Col(spacing: .sm) {
       switch id {
+      case "half":
+        Slider("Level", value: 1, in: 0...2.5, step: 1).variant(.accent)
+      case "opacity":
+        opacity
+      case "thirds":
+        Slider("Level", value: 4, in: 0...9, step: 3)
       case "focused-80", "focused-40":
         opacity.body.environment(\.isFocused, true)
         latency

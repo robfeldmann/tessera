@@ -124,10 +124,11 @@ struct SliderLooksTests {
   }
 
   @Test
-  func `the row of ticks under the track takes no value`() async throws {
+  func `the rows of an accent slider other than its track take no value`() async throws {
     var asked: [SliderValue] = []
     // At 40 columns the accent look is the label's row, the track, the ticks, and the ends.
-    _ = try await screen(under, inputs: click(2, 2)) {
+    let clicks = click(20, 0) + click(20, 2) + click(20, 3)
+    _ = try await screen(under, inputs: clicks) {
       Slider("Temperature", value: 0.6, in: 0...1, step: 0.1)
         .variant(.accent)
         .onChange { asked.append($0) }

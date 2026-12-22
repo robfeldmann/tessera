@@ -199,10 +199,26 @@ extension Slider {
     return state
   }
 
+  /// A thumb stays held while the program's value is the one the press landed on, or one
+  /// the slider asked for before it.
   package func reconcile(_ state: inout SliderState, isFocused: Bool) {
-    if let held = state.held, disabled != nil || held.base != scale.normalized(value) {
-      state.held = nil
+    let scale = scale
+    let current = scale.normalized(value)
+    var isOwnAnswer = false
+    if let seen = state.seen, seen != value {
+      isOwnAnswer = state.unanswered.answers(current)
     }
+    state.seen = value
+    guard var held = state.held else {
+      return
+    }
+    if isOwnAnswer {
+      held.value = held.thumb.map { current.moving($0, to: held.value[$0]) } ?? current
+      held.base = current
+    }
+    // The limits may have changed under the held value.
+    held.value = scale.normalized(held.value)
+    state.held = disabled == nil && held.base == current ? held : nil
   }
 
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
@@ -223,7 +239,11 @@ extension Slider {
       drawing(isFocused: false), width: pointer.size.columns, charset: pointer.charset,
       looks: pointer.environment.kindLooks)
     // The label, the value and the ends take the press, which moves focus and nothing else.
+    // A thumb let go where no track is left goes back.
     guard let track = plan.track else {
+      if case .release = pointer.kind {
+        return SliderEvent.cancel.described
+      }
       return SliderEvent.consume.described
     }
     let column = pointer.position.column
@@ -260,7 +280,10 @@ extension Slider {
       guard asked.isSingle == value.isSingle else {
         return .ignored
       }
-      send(asked)
+      // Nothing is asked while a thumb is held.
+      if state.held == nil {
+        send(asked, state: &state)
+      }
     case .swap:
       state.active = state.active == .low ? .high : .low
     case .cancel:
@@ -281,7 +304,7 @@ extension Slider {
       if let hold = state.held {
         drag(hold, toCell: cell, width: width, state: &state)
         if let value = state.held?.value {
-          send(value)
+          send(value, state: &state)
         }
         state.held = nil
       }
@@ -307,10 +330,13 @@ extension Slider {
       current.moving(viewState.active, to: scale.value(at: index + steps)))
   }
 
-  /// Asks the program for `asked`, unless it is what the slider already draws.
-  private func send(_ asked: SliderValue) {
+  /// Asks the program for `asked`, unless it holds that value and nothing asked before is
+  /// about to change it.
+  private func send(_ asked: SliderValue, state: inout SliderState) {
     let asked = scale.normalized(asked)
-    if asked != scale.normalized(value) {
+    let pending = state.unanswered.values.last
+    if asked != scale.normalized(value) || (pending != nil && pending != asked) {
+      state.unanswered.ask(asked)
       changeAction?(asked)
     }
   }
@@ -331,7 +357,7 @@ extension Slider {
       label: label,
       value: held?.value ?? scale.normalized(value),
       scale: scale,
-      text: SliderText(format: format, unit: unit, decimals: scale.decimals),
+      text: SliderText(format: format, unit: unit, decimals: scale.shownDecimals),
       ticks: ticks,
       isAccent: variant == .accent,
       isDisabled: disabled != nil,
@@ -342,10 +368,14 @@ extension Slider {
   }
 }
 
-/// What a slider holds for itself: the thumb the keys move, and the one under a held press.
+/// What a slider holds for itself: the thumb the keys move, the one under a held press, and
+/// what it has asked for.
 package struct SliderState: Equatable, Sendable {
   var active = SliderThumb.low
   var held: SliderHold?
+  var unanswered = Unanswered<SliderValue>()
+  /// The program's value at the last pass.
+  var seen: SliderValue?
 }
 
 /// The described events a slider takes.

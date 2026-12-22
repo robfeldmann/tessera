@@ -39,20 +39,20 @@ A slider draws the program's `value` and asks for another with `change`. The val
 - **Thumb.** `●`. On a focused range the thumb the keys move is `●` and the other `○`. A held thumb is `◉`.
 - **Range.** Two thumbs, the fill between them, and both values joined by `–`. A thumb stops at the other and never crosses it. When both values fall on one cell, one thumb draws there: the active one while focused.
 - **Ticks** stand on the track, `╋` on the fill and `┼` past it, so they cost no row. `ticks` puts one at every step, at that many equal parts, or at the values listed. When any two would stand closer than two cells, none draw. Without `ticks`, `accent` draws one at every step up to 40 and `default` none.
-- **Value.** `format` and `unit` say how it reads: `72%`, `13 px`, `90%` for a fraction, `1.2 s` for milliseconds.
-- **Too narrow for one row.** When the label and the value leave the track fewer than 16 cells, the track takes the row under them at the full width.
+- **Value.** `format` and `unit` say how it reads: `72%`, `13 px`, `90%` for a fraction, `1.2 s` for milliseconds. A number shows the decimals of `step`, trailing zeros dropped, and two significant digits of a `step` with no short writing, as 1/3. `min` adds its own where it has up to two more, so `min` 0.5 with `step` 1 reads `0.5` and `1.5`, and `-π` reads `-3.14`. The lowest and highest value of an `accent` slider keep their own decimals within the same limit. (owner to weigh)
+- **Too narrow for one row.** When the label and the value leave the track fewer than 16 cells, the track takes the row under them at the full width. The label and the value share a row only with a blank between them.
 - **Disabled.** Every cell is in `disabled`; the reason is a tooltip.
 - **Hover.** A slider has no hover look. (owner to weigh)
 - **Invalid.** A slider holds no value outside `min` and `max` and none between steps, so it has no invalid look. A message about it belongs to the [field](field.md) that holds it.
 
 ## State model
 
-| State        | Owner   | Type               | Reset or clamp rule                                                                                     |
-| ------------ | ------- | ------------------ | ------------------------------------------------------------------------------------------------------- |
-| value        | program | a number or a pair | clamped to `min` and `max`, moved to the nearest step, and a pair put in order, as drawn; never written |
-| held value   | view    | a number or a pair | from a press to its release; dropped on release, when the program's `value` changes, and when disabled  |
-| active thumb | view    | low or high        | low at first; the thumb last pressed; Space swaps it                                                    |
-| focused      | library | `Bool`             | a disabled slider takes no focus                                                                        |
+| State        | Owner   | Type               | Reset or clamp rule                                                                                                                                                            |
+| ------------ | ------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| value        | program | a number or a pair | clamped to `min` and `max`, moved to the nearest step, and a pair put in order, as drawn; never written                                                                        |
+| held value   | view    | a number or a pair | from a press to its release, within `min`, `max` and `step` as they are now; dropped on release, when disabled, and when the program sets a `value` the slider did not ask for |
+| active thumb | view    | low or high        | low at first; the thumb last pressed; Space swaps it                                                                                                                           |
+| focused      | library | `Bool`             | a disabled slider takes no focus                                                                                                                                               |
 
 ## States
 
@@ -921,7 +921,7 @@ f  bold -- the active thumb
 
 ## Key table
 
-A focused slider sees a key before the program does.
+A focused slider sees a key before the program does. A key counts from the program's value, which the slider draws, so a second press before the program answers asks for the same value again. (owner to weigh)
 
 | Key            | Precondition               | Effect                                                                                     | Consumed |
 | -------------- | -------------------------- | ------------------------------------------------------------------------------------------ | -------- |
@@ -929,6 +929,7 @@ A focused slider sees a key before the program does.
 | →              | focused                    | sends `change` with the active thumb one `step` higher                                     | yes      |
 | Home           | focused                    | sends `change` with the active thumb at `min`; the high thumb stops at the low one         | yes      |
 | End            | focused                    | sends `change` with the active thumb at the last step; the low thumb stops at the high one | yes      |
+| ← → Home End   | a thumb is held            | none: nothing is asked while a thumb is held                                               | yes      |
 | ← → Home End   | the value would not change | none                                                                                       | yes      |
 | Space          | focused, a range           | makes the other thumb the active one; no event                                             | yes      |
 | Space          | focused, one value         | none                                                                                       | no       |
@@ -939,15 +940,16 @@ A focused slider sees a key before the program does.
 
 ## Mouse table
 
-| Event   | Region                             | Precondition | Effect                                                                             | Consumed |
-| ------- | ---------------------------------- | ------------ | ---------------------------------------------------------------------------------- | -------- |
-| press   | Track                              | enabled      | moves focus; the nearest thumb goes to the pointer and is held                     | yes      |
-| drag    | anywhere                           | a thumb held | the thumb follows the pointer's column, whatever row it is on, to the nearest step | yes      |
-| release | anywhere                           | a thumb held | sends `change` when the value differs from the program's                           | yes      |
-| press   | Label, Value, Ends                 | enabled      | moves focus; changes no value                                                      | yes      |
-| press   | the label of the `Field` around it | enabled      | moves focus; changes no value                                                      | yes      |
-| press   | Slider                             | disabled     | none; the press falls through to the views behind                                  | no       |
-| wheel   | Slider                             | always       | none; the page scrolls                                                             | no       |
+| Event   | Region                             | Precondition                           | Effect                                                                                           | Consumed |
+| ------- | ---------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------ | -------- |
+| press   | Track                              | enabled                                | moves focus; the nearest thumb goes to the pointer and is held                                   | yes      |
+| drag    | anywhere                           | a thumb held                           | the thumb follows the pointer's column, whatever row it is on, to the nearest step               | yes      |
+| release | anywhere                           | a thumb held, no track left to land on | puts the thumb back; no event                                                                    | yes      |
+| release | anywhere                           | a thumb held                           | sends `change` when the value differs from the program's, or from one asked and not yet answered | yes      |
+| press   | Label, Value, Ends                 | enabled                                | moves focus; changes no value                                                                    | yes      |
+| press   | the label of the `Field` around it | enabled                                | moves focus; changes no value                                                                    | yes      |
+| press   | Slider                             | disabled                               | none; the press falls through to the views behind                                                | no       |
+| wheel   | Slider                             | always                                 | none; the page scrolls                                                                           | no       |
 
 - On a range the nearest thumb takes the press, and the one on the pointer's side when both are as near. From two thumbs on one cell, the drag moves the one on the side it goes to.
 - **Touch.** The thumb is one cell wide and is never the target: a tap anywhere on the track brings it there. The whole length is one row tall, and once held the thumb follows a finger that strays off the row. One cell of a 40-column track is about 2% of the span, so a finger sets a rough value and the keys the exact one.
@@ -958,19 +960,19 @@ A focused slider sees a key before the program does.
 | -------- | ---------------------------------------- | ------------------------------------------------------- |
 | `change` | `value`: a number, or both ends in order | a drag or a tap ended on a new value, or a key moved it |
 
-Nothing is sent while a thumb is held. The program sets `value` in answer; when it does not, the thumb goes back.
+Nothing is sent while a thumb is held. The program sets `value` in answer; when it does not, the thumb goes back. An answer to an earlier `change` that arrives during a later press or drag leaves the thumb held.
 
 ## Sizing
 
-| Proposal                       | Result | Rule                                                               |
-| ------------------------------ | ------ | ------------------------------------------------------------------ |
-| 80 x nil, `Opacity`            | 80x1   | fills the width; the track takes 57 cells                          |
-| 40 x nil, `Opacity`            | 40x1   | the track takes 17 cells                                           |
-| 38 x nil, `Opacity`            | 38x2   | 15 cells would be left, so the track takes its own row             |
-| 40 x nil, a range of durations | 40x2   | its value column is 15 wide                                        |
-| 80 x nil, `accent`             | 80x3   | always three rows                                                  |
-| nil x nil, `Opacity`           | 39x1   | the narrowest one-row drawing, a track of 16                       |
-| 10 x nil, `Opacity`            | 10x2   | the floor; a label and value that do not share a row take one each |
+| Proposal                       | Result | Rule                                                                                                 |
+| ------------------------------ | ------ | ---------------------------------------------------------------------------------------------------- |
+| 80 x nil, `Opacity`            | 80x1   | fills the width; the track takes 57 cells                                                            |
+| 40 x nil, `Opacity`            | 40x1   | the track takes 17 cells                                                                             |
+| 38 x nil, `Opacity`            | 38x2   | 15 cells would be left, so the track takes its own row                                               |
+| 40 x nil, a range of durations | 40x2   | its value column is 15 wide                                                                          |
+| 80 x nil, `accent`             | 80x3   | always three rows                                                                                    |
+| nil x nil, `Opacity`           | 39x1   | the narrowest one-row drawing, a track of 16                                                         |
+| 10 x nil, `Opacity`            | 10x3   | the floor; `Opacity` and `72%` leave no blank between them, so they take a row each (owner to weigh) |
 
 ## Colour
 

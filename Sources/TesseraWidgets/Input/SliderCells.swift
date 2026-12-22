@@ -99,7 +99,7 @@ struct SliderPlan: Equatable {
       rows = 1
     } else {
       // The label and the value share the first row while they fit it.
-      let shares = cutLabel.map { cellWidth(of: $0) + shownWidth <= width } ?? true
+      let shares = cutLabel.map { cellWidth(of: $0) + 1 + shownWidth <= width } ?? true
       let valueRow = shares ? 0 : 1
       self.value = Piece(text: shown, column: width - shownWidth, row: valueRow)
       rows = valueRow + 1
@@ -131,8 +131,13 @@ struct SliderPlan: Equatable {
       rows += 1
     }
     if drawing.isAccent {
-      let low = CellText.cut(text(scale.lowerBound), to: width, mark: mark)
-      let high = text(scale.upperBound)
+      func end(_ bound: Double) -> String {
+        var text = text
+        text.decimals = scale.endDecimals(of: bound)
+        return text(bound)
+      }
+      let low = CellText.cut(end(scale.lowerBound), to: width, mark: mark)
+      let high = end(scale.upperBound)
       ends = [Piece(text: low, column: 0, row: rows)]
       let column = width - cellWidth(of: high)
       if column > cellWidth(of: low) {
@@ -262,7 +267,7 @@ struct SliderCells: Equatable, LeafView {
     guard drawing.isFocused else {
       return (solid, styles.thumb)
     }
-    if thumb == drawing.active || isShared || drawing.value.isSingle {
+    if thumb == drawing.active || drawing.value.isSingle {
       return (solid, styles.activeThumb)
     }
     return (GlyphMark.dotHollow.glyph(in: charset).text, styles.thumb)

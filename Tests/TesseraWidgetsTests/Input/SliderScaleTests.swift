@@ -157,6 +157,44 @@ struct SliderScaleTests {
         == cells)
   }
 
+  @Test
+  func `marks every step of an accent track only while there are no more than 40`() {
+    #expect(
+      scale(0...40, step: 1).tickCells(nil, marksSteps: true, width: 101).count == 41)
+    #expect(scale(0...41, step: 1).tickCells(nil, marksSteps: true, width: 101).isEmpty)
+  }
+
+  @Test
+  func `draws a tick at every step for as long as they stand two cells apart`() {
+    let steps = scale(0...200, step: 1)
+
+    #expect(steps.tickCells(.everyStep, marksSteps: false, width: 401).count == 201)
+    #expect(steps.tickCells(.everyStep, marksSteps: false, width: 400).isEmpty)
+  }
+
+  @Test
+  func `never passes a bound that has more decimals than a value keeps`() {
+    let turn = scale(-Double.pi...Double.pi)
+
+    #expect(turn.value(at: 0) == -Double.pi)
+    #expect(turn.normalized(.single(-4)) == .single(-Double.pi))
+  }
+
+  @Test
+  func `moves by increments far below one`() {
+    #expect(scale(0...1e-6, step: 1e-9).value(at: 1) == 1e-9)
+  }
+
+  @Test(arguments: [
+    (0.0...1.0, 0.05, 2), (0.0...1.0, 1.0 / 3, 2), (0.5...10.0, 1.0, 1),
+    (-Double.pi...Double.pi, Double?.none, 2), (0.0...1e-6, 1e-9, 9),
+  ])
+  func `writes a value with the decimals its increment needs`(
+    bounds: ClosedRange<Double>, step: Double?, decimals: Int
+  ) {
+    #expect(scale(bounds, step: step).shownDecimals == decimals)
+  }
+
   @Test(arguments: [
     (SliderFormat?.none, "px", 0, 13.0, "13 px"), (nil, "%", 0, 72, "72%"),
     (.number, nil, 2, 0.5, "0.5"), (nil, nil, 2, 1.0, "1"), (nil, nil, 1, -0.3, "-0.3"),
