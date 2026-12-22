@@ -254,7 +254,7 @@ final class FocusRouter {
   /// The view the focus chain ends at though views hold it: the owner of the topmost layer
   /// that takes the keys from what is below it, while the owner has them, since the page
   /// around it is under the layer. `nil` when the chain goes on to the root.
-  private var chainEnd: RuntimeNode? {
+  var chainEnd: RuntimeNode? {
     guard let holder = scopes.last(where: { !$0.isShared })?.holder, holder === node
     else {
       return nil

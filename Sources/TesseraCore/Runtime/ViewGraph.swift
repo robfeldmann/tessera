@@ -2761,9 +2761,10 @@ extension ViewGraph {
     return layoutIsPending
   }
 
-  /// Brings the focused view into sight as ``ScrollSettler/revealFocus(identity:node:isHeld:)``
-  /// says, evaluates the root again when that moved a port through the program's binding,
-  /// and answers whether that left layout pending.
+  /// Brings the focused view into sight as
+  /// ``ScrollSettler/revealFocus(identity:node:isLayerOwner:isHeld:)`` says, evaluates the
+  /// root again when that moved a port through the program's binding, and answers whether
+  /// that left layout pending.
   ///
   /// It runs only while no layout is pending, from the frames of the last one. A graph that
   /// routes no input reveals nothing.
@@ -2772,6 +2773,7 @@ extension ViewGraph {
       !layoutIsPending, "The reveal step reads the frames of a finished layout.")
     let movedProgram = scrollSettler.revealFocus(
       identity: routesInput ? focusRouter.identity : nil, node: focusRouter.node,
+      isLayerOwner: focusRouter.chainEnd != nil,
       isHeld: pointerRouter.holdsReveal)
     if movedProgram {
       reconcileRoot()
@@ -2901,7 +2903,7 @@ extension ViewGraph {
   ///
   /// A held press changes nothing of where a key or a paste goes, but a paste, or a key
   /// that is not being let go, ends its hold on the reveal of the focused view, as
-  /// ``ScrollSettler/revealFocus(identity:node:isHeld:)`` says.
+  /// ``ScrollSettler/revealFocus(identity:node:isLayerOwner:isHeld:)`` says.
   private func route(_ event: InputEvent, at time: Duration?) -> DispatchRecord {
     guard routesInput else {
       return DispatchRecord(event: event, disposition: .ignored)

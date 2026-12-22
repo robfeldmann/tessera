@@ -40,8 +40,12 @@ final class ScrollSettler {
   /// The observer nodes the last walk over the input targets gave a scroll view, so a
   /// later scroll view of the same observer is not its nearest.
   private var observedObservers: Set<ObjectIdentifier> = []
+  /// What ``lastReveal`` held when a layer's owner took the layer's keys, which stands again
+  /// once the view it is of has focus back: that view only lent the keys, so it is still
+  /// where the user and the program left it.
+  private var revealBelowOwner: RevealRecord?
   /// Whether a layout left the reveal step undone because a press was held, as
-  /// ``revealFocus(identity:node:isHeld:)`` says, so the end of the hold runs it.
+  /// ``revealFocus(identity:node:isLayerOwner:isHeld:)`` says, so the end of the hold runs it.
   private(set) var revealIsOwed = false
   /// The nodes of each ``_ScrollPortObserver`` whose scroll view the last walk over the
   /// input targets found at a port other than the one last given it, with that port, in
@@ -103,6 +107,11 @@ extension ScrollSettler {
   /// layout and does not now, as after a resize, through those same ports. Otherwise, as
   /// after a scroll by the user or the program, it moves nothing.
   ///
+  /// A layer's owner that holds the layer's keys, which `isLayerOwner` says, takes focus
+  /// from the view under the layer only to route them. When that view has focus again, the
+  /// step goes on as though focus had never left it, so closing a menu scrolls nothing that
+  /// stayed in sight and undoes no scroll a row of the menu made.
+  ///
   /// While a press is held the step moves nothing and is owed: the press can move focus,
   /// and scrolling the view then would take what was pressed from under the pointer, so
   /// its release would land on something else. It runs once the hold ends, in the same
@@ -112,10 +121,13 @@ extension ScrollSettler {
   /// moves after a release the terminal never reported; letting go of a key does not, as
   /// it moves nothing. A turn of the wheel during the hold settles what is owed: the step
   /// records what it finds and moves nothing, so the page stays where the user put it.
-  func revealFocus(identity: NodeIdentity?, node: RuntimeNode?, isHeld: Bool) -> Bool {
+  func revealFocus(
+    identity: NodeIdentity?, node: RuntimeNode?, isLayerOwner: Bool, isHeld: Bool
+  ) -> Bool {
     revealIsOwed = false
     guard identity != nil else {
       lastReveal = nil
+      revealBelowOwner = nil
       wheelTurnedSinceReveal = false
       focusTookInput = false
       return false
@@ -127,6 +139,18 @@ extension ScrollSettler {
     // An update that rebuilt the focused view leaves no node until the next layout.
     guard let node, let view = node.view as? any DescribedView else {
       return false
+    }
+    if isLayerOwner {
+      if revealBelowOwner == nil, lastReveal?.identity != node.identity {
+        revealBelowOwner = lastReveal
+      }
+    } else if let below = revealBelowOwner {
+      revealBelowOwner = nil
+      if below.identity == node.identity {
+        lastReveal = below
+        // What the layer's owner took is not the view's.
+        focusTookInput = false
+      }
     }
     let turnedWheel = wheelTurnedSinceReveal
     wheelTurnedSinceReveal = false

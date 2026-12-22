@@ -297,6 +297,45 @@ struct LayerFocusTests {
   }
 
   @Test
+  func
+    `a layer whose owner holds the keys closes without scrolling to the view under it`()
+  {
+    let told = Told()
+    let offset = Binding(
+      get: { TerminalPosition(column: 0, row: told.scrollRow) },
+      set: { told.scrollRow = $0.row })
+    let graph = laidOut {
+      VStack(spacing: 0) {
+        ScrollView(offset: offset) {
+          VStack(spacing: 0) {
+            Text("r0")
+            Text("r1")
+            Field(name: "a\nb\nc", told: told)
+            Text("r5")
+            Text("r6")
+            Text("r7")
+          }
+        }
+        .frame(height: 4)
+        Owner(name: "menu", told: told) {
+          Text("menu")
+        } layered: {
+          Text("rows")
+        }
+      }
+    }
+    _ = graph.dispatch(tab)
+    // The program leaves the focused view partly in sight.
+    step(graph) { told.scrollRow = 3 }
+    step(graph) { told.open = ["menu"] }
+    step(graph) { told.open = [] }
+
+    #expect(causes(graph) == [.layerClosed])
+    #expect(told.focusDrawn["a\nb\nc"] == true)
+    #expect(told.scrollRow == 3)
+  }
+
+  @Test
   func `a middle layer that closes passes its opener on to the layer above it`() {
     let told = Told()
     let graph = laidOut { threeLayers(told) }

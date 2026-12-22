@@ -17,8 +17,8 @@ private struct PointerCapture {
   /// that follow carry, so a value the taker reads from it is the press's.
   let environment: EnvironmentValues
   /// Whether the press keeps the focused view from being brought into sight: until the
-  /// user turns to the keyboard, as ``ScrollSettler/revealFocus(identity:node:isHeld:)``
-  /// says.
+  /// user turns to the keyboard, as
+  /// ``ScrollSettler/revealFocus(identity:node:isLayerOwner:isHeld:)`` says.
   var holdsReveal = true
 
   /// The capture of a press of `button` by `node` with `clickCount`, which sent the node
