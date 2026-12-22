@@ -21,6 +21,12 @@ package struct FocusChange: Equatable, Sendable {
     /// held by a scroll view the user moved last is passed over, so a view the user scrolls
     /// into sight takes focus only from Tab or a click.
     case defaultFocus
+    /// The topmost layer closed. Focus went back to the view that had it when the layer
+    /// opened, or, when that view is gone, to the default focus of what is below.
+    case layerClosed
+    /// A layer that takes focus opened. Focus went to the view in it that has it by
+    /// default, or to the layer's owner when no view in it takes focus.
+    case layerOpened
     /// A call to ``ViewGraph/focus(_:)`` or ``ViewGraph/advanceFocus(_:)``.
     case programmatic
     /// The focused view stopped taking focus: it was removed, hidden, disabled, made inert,

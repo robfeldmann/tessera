@@ -21,6 +21,16 @@ private struct _SubviewWrapper {
   let view: any View
 }
 
+/// An open layer: a tree of its own above the page.
+private struct Layer {
+  /// The node of the ``_LayerView`` that opened it, which gives the layer its content.
+  let opener: RuntimeNode
+  /// The root of its content. It has no parent, so nothing that climbs from a view in the
+  /// layer reaches the page.
+  var root: RuntimeNode
+  var policy: LayerPolicy
+}
+
 /// An explicit, synchronous runtime tree reconciled from declarative view values.
 public final class ViewGraph {
   /// How many counted layout passes one ``layoutIfNeeded()`` takes at most while the
@@ -42,6 +52,8 @@ public final class ViewGraph {
   private var inputTargetsAreStale = false
   /// What the latest ``dispatch(_:)`` did with its event, or `nil` before the first.
   package private(set) var lastDispatch: DispatchRecord?
+  /// The open layers, in the order they opened, the topmost last.
+  private var layers: [Layer] = []
   private let makeRoot: () -> any View
   private let now: () -> ContinuousClock.Instant
   private lazy var rootNode = buildNode(
@@ -134,7 +146,12 @@ public final class ViewGraph {
 
   /// Whether the graph must be measured and placed before rendering.
   public var needsLayout: Bool {
-    rootNode.needsLayout
+    layoutIsPending
+  }
+
+  /// Whether the page or an open layer must be measured and placed.
+  private var layoutIsPending: Bool {
+    rootNode.needsLayout || layers.contains(where: \.root.needsLayout)
   }
 
   /// An immutable local projection of the latest graph state.
@@ -198,6 +215,15 @@ extension ViewGraph {
       statistics.record(.renderViewportChanged)
     }
     let start = now()
+    reconcileRoot()
+    settleHover()
+    settleWithoutLayout()
+    statistics.updateDuration = start.duration(to: now())
+  }
+
+  /// Evaluates the root and brings up to date every node the program, an event, or a
+  /// change of focus changed.
+  private func reconcileRoot() {
     baseEnvironmentIsStale = false
     rootNode = reconcile(
       node: rootNode,
@@ -206,9 +232,7 @@ extension ViewGraph {
       environmentOverrides: []
     )
     reconcileChangedViewStates()
-    settleHover()
-    settleWithoutLayout()
-    statistics.updateDuration = start.duration(to: now())
+    reconcileRefocusedLayers()
   }
 
   /// Brings the graph up to date after a move of the pointer that no view and no program
@@ -234,7 +258,7 @@ extension ViewGraph {
   private func settleWithoutLayout() {
     // A layout to come collects the order again; without one, only a view that became
     // focusable or stopped being so, or changed the pointer input it asks for, changes it.
-    if inputTargetsAreStale, !rootNode.needsLayout {
+    if inputTargetsAreStale, !layoutIsPending {
       refreshInputTargets()
       _ = settleFocusMove()
       settleHover()
@@ -242,10 +266,10 @@ extension ViewGraph {
     // Only a reveal a held press put off runs here, from the frames of the last layout: a
     // change of focus changes the environment of the views it moves between and a moved
     // chosen row changes its view, so either lays out again, and the layout reveals.
-    if scrollSettler.revealIsOwed, !rootNode.needsLayout {
+    if scrollSettler.revealIsOwed, !layoutIsPending {
       _ = revealFocus()
     }
-    if !rootNode.needsLayout {
+    if !layoutIsPending {
       // Evaluating the root again settles everything below this.
       if sendFocusArrival() {
         reevaluateRoot()
@@ -277,15 +301,50 @@ extension ViewGraph {
     }
   }
 
-  /// How many ancestors `node` has.
+  /// Brings up to date, in place, each layer that holds a view focus moved to or from: the
+  /// mark a change of focus leaves on the views around it ends at the layer's root, so an
+  /// owner that is unchanged passes its layer over.
+  private func reconcileRefocusedLayers() {
+    // Evaluating a body can open and close layers, so the list is read anew each time.
+    var index = 0
+    while index < layers.count {
+      let root = layers[index].root
+      if root.needsFocusUpdate {
+        _ = reconcile(
+          node: root, view: root.view, environment: root.environment,
+          environmentOverrides: root.environmentOverrides)
+      }
+      index += 1
+    }
+  }
+
+  /// How many ancestors `node` has, those around the opener of a layer that holds it
+  /// included, so a layer always comes after what opened it.
   private func depth(of node: RuntimeNode) -> Int {
     var depth = 0
-    var ancestor = node.parent
+    var ancestor = parentAcrossLayers(of: node)
     while let next = ancestor {
       depth += 1
-      ancestor = next.parent
+      ancestor = parentAcrossLayers(of: next)
     }
     return depth
+  }
+
+  /// The parent of `node`, or, for the root of a layer, the node that opened the layer.
+  private func parentAcrossLayers(of node: RuntimeNode) -> RuntimeNode? {
+    node.parent ?? layers.first { $0.root === node }?.opener
+  }
+
+  /// The view that owns `layer`: the nearest described view around its opener.
+  private func owner(of layer: Layer) -> RuntimeNode {
+    var ancestor = parentAcrossLayers(of: layer.opener)
+    while let node = ancestor {
+      if node.isDescribed {
+        return node
+      }
+      ancestor = parentAcrossLayers(of: node)
+    }
+    preconditionFailure("A layer is opened in the body of a described view, its owner.")
   }
 
   /// Measures and places dirty nodes using the graph's vertical composition rule.
@@ -311,7 +370,7 @@ extension ViewGraph {
       reconcileChangedViewStates()
       settleWithoutLayout()
     }
-    guard rootNode.needsLayout else {
+    guard layoutIsPending else {
       return
     }
 
@@ -350,7 +409,7 @@ extension ViewGraph {
     // Hover changes how a view looks and never its size, so one pass settles it, and what
     // the passes above settled stands.
     settleHover()
-    if rootNode.needsLayout {
+    if layoutIsPending {
       measureAndPlace()
       refreshInputTargets()
     }
@@ -358,16 +417,27 @@ extension ViewGraph {
     statistics.layoutDuration = start.duration(to: now())
   }
 
-  /// Measures and places the nodes marked for layout, from the root at the viewport's size.
+  /// Measures and places the nodes marked for layout, of the page and then of each layer.
   private func measureAndPlace() {
     layoutPass += 1
     subviewSpreads.removeAll(keepingCapacity: true)
     subviewSpreadVisits = 0
-    let proposal = ProposedSize(width: size.columns, height: size.rows)
-    _ = measure(rootNode, proposal: proposal)
-    let rootFrame = Rect(column: 0, row: 0, columns: size.columns, rows: size.rows)
-    place(rootNode, in: rootFrame, clip: rootFrame, requestedClip: nil)
-    clearLayoutFlags(rootNode)
+    layOutOverSurface(rootNode)
+    for layer in layers {
+      layOutOverSurface(layer.root)
+    }
+  }
+
+  /// Measures and places `root`, of the page or of a layer, over the whole surface, unless
+  /// nothing in it asks for layout.
+  private func layOutOverSurface(_ root: RuntimeNode) {
+    guard root.needsLayout else {
+      return
+    }
+    _ = measure(root, proposal: ProposedSize(width: size.columns, height: size.rows))
+    let surface = Rect(column: 0, row: 0, columns: size.columns, rows: size.rows)
+    place(root, in: surface, clip: surface, requestedClip: nil)
+    clearLayoutFlags(root)
   }
 
   /// Renders through the borrowed frame capability, laying out first when required.
@@ -397,13 +467,18 @@ extension ViewGraph {
     statistics.record(.layoutViewportChanged)
     statistics.record(.renderViewportChanged)
     markSubtreeNeedsLayout(rootNode)
+    for layer in layers {
+      markSubtreeNeedsLayout(layer.root)
+    }
   }
 
   /// Routes a key, a paste, or a mouse event to the views, and answers whether one of them
   /// took it.
   ///
   /// The graph lays out first when layout is pending, so the event meets the views as they
-  /// are drawn. Then, in order:
+  /// are drawn. While a layer that takes focus is open, only the views of the topmost one,
+  /// and its owner while no view in it takes focus, are offered a key or a paste. Then, in
+  /// order:
   ///
   /// 1. A visible view that captures input, such as an open menu, takes every key and paste
   ///    but Ctrl-C, which is never captured and routes on through the steps below, so the
@@ -606,6 +681,9 @@ extension ViewGraph {
     if node.leafStorage != nil {
       return node
     }
+    if node.opensLayer {
+      updateLayer(of: node)
+    }
 
     let environment = childEnvironment(of: view, at: node, environment)
     if let structural = view as? any _StructuralView {
@@ -719,6 +797,9 @@ extension ViewGraph {
       invalidate(node, environmentChanged: !sameEnvironment, viewChanged: true)
       return node
     }
+    if node.opensLayer {
+      updateLayer(of: node)
+    }
 
     let innerEnvironment = childEnvironment(of: view, at: node, environment)
     guard let structural = view as? any _StructuralView else {
@@ -769,6 +850,64 @@ extension ViewGraph {
       viewChanged: childrenChanged || !hasSameOwnLayout(oldView, view)
     )
     return node
+  }
+
+  /// Opens, brings up to date, or closes the layer of `opener`, as its view says.
+  ///
+  /// The content is given the opener's environment, less what the views around the opener
+  /// say of themselves: whether one has focus, and whether one draws a scroll view's edge.
+  private func updateLayer(of opener: RuntimeNode) {
+    guard let view = opener.view as? any _LayerView else {
+      return
+    }
+    let index = layers.firstIndex { $0.opener === opener }
+    guard let content = view.layerContent else {
+      if let index {
+        closeLayer(at: index)
+      }
+      return
+    }
+    var environment = opener.environment
+    if environment.isFocused {
+      environment.isFocused = false
+    }
+    if environment.hasScrollEdgeHost {
+      environment.hasScrollEdgeHost = false
+    }
+    guard let index else {
+      // The content can open layers of its own, which belong above this one.
+      let index = layers.count
+      let root = buildNode(
+        view: content,
+        identity: opener.identity.appending("layer"),
+        slot: nil,
+        parent: nil,
+        environment: environment,
+        environmentOverrides: opener.environmentOverrides
+      )
+      layers.insert(Layer(opener: opener, root: root, policy: view.policy), at: index)
+      return
+    }
+    if layers[index].policy != view.policy {
+      layers[index].policy = view.policy
+      inputTargetsAreStale = true
+    }
+    // The type of the content is part of the opener's, so its root stays the same node.
+    _ = reconcile(
+      node: layers[index].root,
+      view: content,
+      environment: environment,
+      environmentOverrides: opener.environmentOverrides
+    )
+  }
+
+  /// Closes the layer at `index`, and with it the layers its views opened.
+  private func closeLayer(at index: Int) {
+    let layer = layers.remove(at: index)
+    destroy(layer.root)
+    // Nothing on the page changes with it, so only this brings about the walk that gives
+    // focus back.
+    inputTargetsAreStale = true
   }
 
   /// `view`, a ``StatefulView`` for a new node with `identity`, holding its new state
@@ -1043,6 +1182,9 @@ extension ViewGraph {
   }
 
   private func destroy(_ node: RuntimeNode) {
+    if node.opensLayer, let index = layers.firstIndex(where: { $0.opener === node }) {
+      closeLayer(at: index)
+    }
     focusRouter.forget(node)
     node.needsFocusUpdate = false
     node.needsStateUpdate = false
@@ -1891,6 +2033,17 @@ extension ViewGraph {
     return focusRouter.stepChanges
   }
 
+  /// Where in ``layers`` the topmost layer that takes focus and keys is.
+  private var exclusiveLayerIndex: Int? {
+    layers.lastIndex { $0.policy == .exclusive }
+  }
+
+  /// The root of the views that are offered keys: the topmost layer that takes them, or the
+  /// page.
+  private var keyRoot: RuntimeNode {
+    exclusiveLayerIndex.map { layers[$0].root } ?? rootNode
+  }
+
   /// The kinds of input `view` handles, for diagnostics: `focus` when it takes focus and
   /// `key` when it declares keys.
   private static func handlerKinds(of view: any View) -> [String] {
@@ -1972,14 +2125,15 @@ extension ViewGraph {
   /// the program declares, at ``DispatchStage/program``. A view that is offered a key may
   /// still decline it from its `receive`, which this cannot know: the list names who is
   /// asked, never who answers.
-  /// Empty when no view is offered the key, or when the graph routes no input. The graph
-  /// lays out first when layout is pending.
+  /// Empty when no view is offered the key, or when the graph routes no input. While a
+  /// layer that takes focus is open, only the topmost one is asked, as ``dispatch(_:)``
+  /// says. The graph lays out first when layout is pending.
   package func keyOffers(for key: Key) -> [KeyOffer] {
     guard routesInput else {
       return []
     }
     layoutIfNeeded()
-    return focusRouter.keyOffers(for: key, root: rootNode)
+    return focusRouter.keyOffers(for: key, root: keyRoot)
   }
 
   /// Brings up to date the views a layout moved focus between, reveals the focused view,
@@ -2001,7 +2155,7 @@ extension ViewGraph {
     }
     if sendFocusArrival() {
       reevaluateRoot()
-      if rootNode.needsLayout {
+      if layoutIsPending {
         return .pending
       }
     }
@@ -2018,20 +2172,14 @@ extension ViewGraph {
   /// routes no input reveals nothing.
   private func revealFocus() -> Bool {
     assert(
-      !rootNode.needsLayout, "The reveal step reads the frames of a finished layout.")
+      !layoutIsPending, "The reveal step reads the frames of a finished layout.")
     let movedProgram = scrollSettler.revealFocus(
       identity: routesInput ? focusRouter.identity : nil, node: focusRouter.node,
       isHeld: pointerRouter.holdsReveal)
     if movedProgram {
-      rootNode = reconcile(
-        node: rootNode,
-        view: makeRoot(),
-        environment: baseEnvironment,
-        environmentOverrides: []
-      )
-      reconcileChangedViewStates()
+      reconcileRoot()
     }
-    return rootNode.needsLayout
+    return layoutIsPending
   }
 
   /// Reports the scroll ports the last walk noted, then, when the program ran anything for
@@ -2042,19 +2190,13 @@ extension ViewGraph {
       return false
     }
     reevaluateRoot()
-    return rootNode.needsLayout
+    return layoutIsPending
   }
 
   /// Evaluates the root again with whatever the program changed while the graph settled,
   /// and settles what that changed when it leaves no layout pending.
   private func reevaluateRoot() {
-    rootNode = reconcile(
-      node: rootNode,
-      view: makeRoot(),
-      environment: baseEnvironment,
-      environmentOverrides: []
-    )
-    reconcileChangedViewStates()
+    reconcileRoot()
     settleWithoutLayout()
   }
 
@@ -2098,13 +2240,13 @@ extension ViewGraph {
         node: reader, view: reader.view, environment: reader.environment,
         environmentOverrides: reader.environmentOverrides)
     }
-    return rootNode.needsLayout
+    return layoutIsPending
   }
 
   /// The keys ``keyDeclarations()`` lists, read from the last layout; none in a graph that
   /// routes no input.
   private func collectKeyDeclarations() -> [DeclaredKey] {
-    routesInput ? focusRouter.keyDeclarations(root: rootNode) : []
+    routesInput ? focusRouter.keyDeclarations(root: keyRoot) : []
   }
 
   /// Offers `event` to the views, after laying out, and records what became of it; only a
@@ -2140,7 +2282,7 @@ extension ViewGraph {
       pointerRouter.endRevealHold()
     }
     return focusRouter.route(
-      event, key: key, root: rootNode, receive: receive(_:at:view:))
+      event, key: key, root: keyRoot, receive: receive(_:at:view:))
   }
 
   /// Collects, in one walk over the current frames, the focus order, the view that captures
@@ -2153,7 +2295,14 @@ extension ViewGraph {
   private func refreshInputTargets() {
     var targets = InputTargets()
     scrollSettler.beginCollection()
-    collectInputTargets(rootNode, into: &targets)
+    let top = exclusiveLayerIndex
+    collectInputTargets(rootNode, into: &targets, inert: top != nil)
+    for (index, layer) in layers.enumerated() {
+      if layer.policy == .exclusive {
+        targets.focus.beginScope(layer.root, holder: owner(of: layer))
+      }
+      collectInputTargets(layer.root, into: &targets, inert: index != top)
+    }
     inputTargetsAreStale = false
     pointerRouter.adopt(targets.pointer, root: rootNode)
     // A graph that routes no input moves no focus: the terminal owns it.
@@ -2172,7 +2321,7 @@ extension ViewGraph {
       return false
     }
     reconcileInPlace(focusRouter.takeSettlingNodes())
-    return rootNode.needsLayout
+    return layoutIsPending
   }
 
   /// Brings up to date, in place, the views the pointer came to or left that are still in

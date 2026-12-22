@@ -65,6 +65,8 @@ package final class RuntimeNode {
   /// Whether the node's view is a ``DescribedView``, which the node's type keeps fixed, so
   /// a view that is not one is never cast to find out.
   package let isDescribed: Bool
+  /// Whether the node's view is a ``_LayerView``, which can open a layer above the page.
+  package let opensLayer: Bool
   /// For a node whose view is a ``_ScrollEdgeHost``, the rider the last layout gave it and
   /// the reader the graph lends the view; `nil` for every other node.
   package let scrollEdgeHosting: ScrollEdgeHosting?
@@ -138,6 +140,7 @@ package final class RuntimeNode {
     ridesScrollEdge = Content.self is any _ScrollEdgeRider.Type
     barsScrollEdge = Content.self is any _ScrollEdgeBarrier.Type
     isDescribed = Content.self is any DescribedView.Type
+    opensLayer = Content.self is any _LayerView.Type
     scrollEdgeHosting =
       Content.self is any _ScrollEdgeHost.Type ? ScrollEdgeHosting() : nil
     self.environment = environment

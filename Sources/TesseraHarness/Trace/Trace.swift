@@ -450,6 +450,8 @@ extension TraceRecord.FocusMove {
       switch change.cause {
       case .click: "click"
       case .defaultFocus: "default"
+      case .layerClosed: "layer closed"
+      case .layerOpened: "layer opened"
       case .programmatic: "programmatic"
       case .removed: "removed"
       case .tab: "tab"
