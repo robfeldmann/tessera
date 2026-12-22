@@ -17,7 +17,8 @@ private struct PointerCapture {
   /// that follow carry, so a value the taker reads from it is the press's.
   let environment: EnvironmentValues
   /// Whether the press keeps the focused view from being brought into sight: until the
-  /// user turns to the keyboard, as ``ViewGraph/revealFocus()`` says.
+  /// user turns to the keyboard, as ``ScrollSettler/revealFocus(identity:node:isHeld:)``
+  /// says.
   var holdsReveal = true
 
   /// The capture of a press of `button` by `node` with `clickCount`, which sent the node
@@ -71,8 +72,8 @@ private struct ClickCount {
 /// Holds the press being held and the pointer input the views ask for, and routes mouse
 /// events by them and by the hit targets the last layout left on the nodes.
 ///
-/// It reads the tree from the root it is handed, which it never keeps, and writes nothing
-/// to it.
+/// It reads the tree from the root it is handed, which it never keeps. Hit testing writes
+/// nothing to the tree; a turn of the wheel moves the scroll view that takes it.
 final class PointerRouter {
   /// What one walk over the current frames collects for the pointer.
   struct Targets {
