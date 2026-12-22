@@ -1697,7 +1697,7 @@ extension ViewGraph {
     _ node: RuntimeNode, into result: inout [NodeIdentity: [DescribedPart]]
   ) {
     if let view = node.view as? any DescribedView, !node.frame.isEmpty,
-      Self.isVisible(node)
+      node.isVisible
     {
       let parts = view.describedParts(
         in: node.frame.size, charset: node.environment.charset)
@@ -1914,12 +1914,6 @@ extension ViewGraph {
   package var focusChangesThisStep: [FocusChange] {
     layoutIfNeeded()
     return stepFocusChanges
-  }
-
-  /// Whether the last layout placed `node` and its clip keeps room: whether the graph
-  /// draws it.
-  private static func isVisible(_ node: RuntimeNode) -> Bool {
-    !node.isHidden && node.clip.size.columns > 0 && node.clip.size.rows > 0
   }
 
   /// The node the described tree has in place of `node`, the node of a view that holds the
@@ -2604,7 +2598,7 @@ extension ViewGraph {
       return true
     }
     let isOnChain = depth < chain.count && chain[depth] === node
-    let reached = Self.isVisible(node) || isOnChain
+    let reached = node.isVisible || isOnChain
     if reached, let view = node.view as? any DescribedView, !body(node, view) {
       return false
     }
@@ -3012,7 +3006,7 @@ extension ViewGraph {
         node.isScrolledByUser = false
       }
     }
-    if Self.isVisible(node) {
+    if node.isVisible {
       if !inert, let view = node.view as? any DescribedView {
         let interest = view.pointerInterest
         let isFocusable = view.isFocusable
@@ -3060,7 +3054,7 @@ extension ViewGraph {
       targets.keptFocus = (node, targets.focusable.count)
     }
     node.isHitTarget = isTarget
-    var bounds = isTarget || (!inert && takesWheel(node)) ? node.clip : nil
+    var bounds = isTarget || (!inert && node.takesWheel) ? node.clip : nil
     if bounds != nil, !isTarget {
       targets.interest.insert(.wheel)
     }
@@ -3125,7 +3119,7 @@ extension ViewGraph {
         return hit
       }
     }
-    let isTarget = node.isHitTarget || (wheel && takesWheel(node))
+    let isTarget = node.isHitTarget || (wheel && node.takesWheel)
     guard isTarget, node.clip.contains(position) else {
       return nil
     }
@@ -3601,13 +3595,6 @@ extension ViewGraph {
 }
 
 extension ViewGraph {
-  /// Whether a turn of the wheel over `node` can move it: it is a visible scroll view
-  /// whose content overflows it at its last layout.
-  private func takesWheel(_ node: RuntimeNode) -> Bool {
-    node.holdsScrollPort && Self.isVisible(node)
-      && (node.view as? any _ScrollPortView)?.port?.overflows == true
-  }
-
   /// Records that the user moved the scroll port of `node`, and keeps the focus order as
   /// it stood before the first such move since the last walk over the input targets.
   private func noteUserScroll(of node: RuntimeNode) {

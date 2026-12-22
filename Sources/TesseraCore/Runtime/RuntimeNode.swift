@@ -192,6 +192,21 @@ package final class RuntimeNode {
   }
 }
 
+extension RuntimeNode {
+  /// Whether the last layout placed the node and its clip keeps room: whether the graph
+  /// draws it.
+  var isVisible: Bool {
+    !isHidden && clip.size.columns > 0 && clip.size.rows > 0
+  }
+
+  /// Whether a turn of the wheel over the node can move it: it is a visible scroll view
+  /// whose content overflows it at its last layout.
+  var takesWheel: Bool {
+    holdsScrollPort && isVisible
+      && (view as? any _ScrollPortView)?.port?.overflows == true
+  }
+}
+
 /// A leaf view that draws no cells, such as a spacer, so a press on its cells passes
 /// through to what is drawn beneath it.
 package protocol _BlankLeafView: LeafView {}
