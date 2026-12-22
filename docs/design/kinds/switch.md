@@ -39,10 +39,10 @@ A switch draws the state the program gives it (`on`) and asks for the other one.
 - **Label.** `primary`. It wraps, and the box stays on its first row; in `compact`, wrapped rows start under the label's first column.
 - **Hint.** Under the label in `secondary`, wrapped the same way. `segment` draws none, since the names of its sides say what they do.
 - **Sides.** `segment` is the [segmented control](../tokens.md#text-roles): each side has one blank on each side of its word, and the chosen one is `solid(accent)` between caps, so the width never changes. A row that does not hold both sides draws the chosen one alone ([Degradation](#degradation)). `labels` names the sides, off first; `Off` and `On` stand in when it is absent. The other looks ignore it.
-- **In a field.** With no label of its own inside a [`Field`](field.md), and in a bool row of a [form](../widgets/form.md), a switch draws the word `true` in `success` or `false` in `secondary`: the label is drawn beside it, and the value column holds words. A `variant` set on the switch wins over the word.
-- **Without a label** the box or the sides stand alone, as wide as their content. While focused the box is filled in `focus`, on or off, and the tick tells the state; the word is in `focus`, bold, and a side standing alone underlines its name.
+- **In a field.** With no label of its own inside a [`Field`](field.md), and in a bool row of a [form](../widgets/form.md), a switch draws the word `true` in `success` or `false` in `secondary`: the label is drawn beside it, and the value column holds words. A `variant` set on the switch wins over the word. The switch's own hint or reason draws on the row under the word, so it stands between the word and the field's hint, error or warning.
+- **Without a label** the box or the sides stand alone, as wide as their content. While focused the box is filled in `focus`, on or off, and the tick tells the state; the word is in `focus`, bold, and a side standing alone underlines its name. A hint or a reason draws under the box or the word, from its first column, and wraps; the switch is then as wide as the longer of the two, within the width it is given. In a place one row high the box or the word stands alone. `segment` draws neither.
 - **Hover.** A switch has no hover look. (owner to weigh)
-- **Disabled.** Every cell is in `disabled`; the box keeps a fainter grey fill, `surface`, and its tick still says which state holds. A reason draws in italic in the hint's place, under the label, and wraps as a hint does. `segment` draws none.
+- **Disabled.** Every cell is in `disabled`; the box keeps a fainter grey fill, `surface`, and its tick still says which state holds. A reason draws in italic in the hint's place, under the label, or under the box or the word of a switch with none, and wraps as a hint does. `segment` draws none.
 - **Invalid.** A switch has no invalid look: either state is a value. A message about it belongs to the [field](field.md) that holds it.
 
 ## State model
@@ -740,6 +740,90 @@ p  fg=primary -- a label
 x  fg=disabled -- disabled
 ```
 
+A switch's own line under its word, and the field's hint under that.
+
+```wireframe 80x6 id=form-note-80
+   Wrap text  true
+              Fold long lines
+
+ Auto-update  false
+              Managed by your team
+              Checked each day
+```
+
+```text
+Callouts (80x6, 0-based):
+1. r1 c14-c28  Hint -- the switch's own, under the word, in `secondary`
+2. r3 c14-c18  Word -- the disabled switch's, in `disabled`; the label beside it is the field's
+3. r4 c14-c33  Reason -- under the word, in `disabled` italic
+4. r5 c14-c29  Field's hint -- under the switch's line
+```
+
+```text
+── chars ──
+   Wrap text  true
+              Fold long lines
+
+ Auto-update  false
+              Managed by your team
+              Checked each day
+── style ──
+...fffffffff..ffff
+..............dddd.dddd.ddddd
+
+.ppppppppppp..xxxxx
+..............iiiiiii.ii.iiii.iiii
+..............dddddddddddddddd
+── legend ──
+.  default
+d  fg=secondary -- a hint
+f  fg=focus bold -- a word with no label of its own, the label of its field
+i  fg=disabled italic -- the reason a switch is disabled
+p  fg=primary -- a label
+x  fg=disabled -- disabled
+```
+
+```wireframe 40x6 id=form-note-40
+   Wrap text  true
+              Fold long lines
+
+ Auto-update  false
+              Managed by your team
+              Checked each day
+```
+
+```text
+Callouts (40x6, 0-based):
+1. r1 c14-c28  Hint -- the switch's own, under the word, in `secondary`
+2. r3 c14-c18  Word -- the disabled switch's, in `disabled`; the label beside it is the field's
+3. r4 c14-c33  Reason -- under the word, in `disabled` italic
+4. r5 c14-c29  Field's hint -- under the switch's line
+```
+
+```text
+── chars ──
+   Wrap text  true
+              Fold long lines
+
+ Auto-update  false
+              Managed by your team
+              Checked each day
+── style ──
+...fffffffff..ffff
+..............dddd.dddd.ddddd
+
+.ppppppppppp..xxxxx
+..............iiiiiii.ii.iiii.iiii
+..............dddddddddddddddd
+── legend ──
+.  default
+d  fg=secondary -- a hint
+f  fg=focus bold -- a word with no label of its own, the label of its field
+i  fg=disabled italic -- the reason a switch is disabled
+p  fg=primary -- a label
+x  fg=disabled -- disabled
+```
+
 ### ASCII
 
 ```wireframe 40x15 id=ascii-40
@@ -913,16 +997,18 @@ The program sets `on` in answer, or leaves it to refuse. Nothing is sent when th
 
 ## Sizing
 
-| Proposal                              | Result | Rule                                                                        |
-| ------------------------------------- | ------ | --------------------------------------------------------------------------- |
-| 80 x nil, `Wrap text` with a hint     | 80x2   | `default` fills the width it is given                                       |
-| nil x nil, `Wrap text`                | 14x1   | label, two blanks, box                                                      |
-| nil x nil, `Auto-scroll`, `compact`   | 15x1   | box, one blank, label                                                       |
-| 80 x nil, `Auto-scroll`, `compact`    | 15x1   | hugs its content                                                            |
-| 20 x nil, `Send telemetry`, `segment` | 20x2   | the sides go under the label when the row does not hold both and two blanks |
-| 9 x nil, `segment`, no label          | 9x1    | `Off` and `On` with their blanks: the floor of the look                     |
-| 40 x nil, `segment`, two long names   | 40x1   | the row does not hold both: the chosen side alone, cut where too wide       |
-| 1 x 1, no label                       | 1x1    | under three columns, the box's middle cell alone: the tick or a blank       |
+| Proposal                               | Result | Rule                                                                        |
+| -------------------------------------- | ------ | --------------------------------------------------------------------------- |
+| 80 x nil, `Wrap text` with a hint      | 80x2   | `default` fills the width it is given                                       |
+| nil x nil, `Wrap text`                 | 14x1   | label, two blanks, box                                                      |
+| nil x nil, `Auto-scroll`, `compact`    | 15x1   | box, one blank, label                                                       |
+| 80 x nil, `Auto-scroll`, `compact`     | 15x1   | hugs its content                                                            |
+| 20 x nil, `Send telemetry`, `segment`  | 20x2   | the sides go under the label when the row does not hold both and two blanks |
+| 9 x nil, `segment`, no label           | 9x1    | `Off` and `On` with their blanks: the floor of the look                     |
+| nil x nil, no label, `Fold long lines` | 15x2   | box or word, its line under it                                              |
+| nil x 1, no label, `Fold long lines`   | 3x1    | one row: the box or the word alone                                          |
+| 40 x nil, `segment`, two long names    | 40x1   | the row does not hold both: the chosen side alone, cut where too wide       |
+| 1 x 1, no label                        | 1x1    | under three columns, the box's middle cell alone: the tick or a blank       |
 
 ## Colour
 

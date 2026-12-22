@@ -199,6 +199,18 @@ private func fieldSample() -> some View {
 }
 
 @MainActor
+@ViewBuilder
+private func fieldLineSample() -> some View {
+  Col(spacing: .sm) {
+    Field("Wrap text", variant: .grid) { Switch(isOn: true).hint("Fold long lines") }
+    Field("Auto-update", variant: .grid) {
+      Switch(isOn: false).disabled(reason: "Managed by your team")
+    }
+    .hint("Checked each day")
+  }
+}
+
+@MainActor
 @Suite(.timeLimit(.minutes(1)))
 struct `Switch kind` {
   // MARK: The page's wireframes
@@ -287,6 +299,21 @@ struct `Switch kind` {
     #expect(difference == nil, "\(difference ?? "")")
   }
 
+  @Test(arguments: [80, 40])
+  func `a switch in a field draws its hint or reason under its word`(columns: Int)
+    async throws
+  {
+    let wireframe =
+      try columns == 80
+      ? Wireframe.fence("docs/design/kinds/switch.md", "form-note-80")
+      : Wireframe.fence("docs/design/kinds/switch.md", "form-note-40")
+    let difference = try await difference(from: wireframe, columns: columns) {
+      fieldLineSample()
+    }
+
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
   @Test
   func `ASCII draws bracket boxes and bracket caps`() async throws {
     let difference = try await difference(
@@ -337,12 +364,16 @@ struct `Switch kind` {
   // MARK: Sizing
 
   @Test(arguments: [
-    ("Wrap text", SwitchVariant.default, Optional("Fold lines to fit the pane"), 80, 2),
+    (
+      Optional("Wrap text"), SwitchVariant.default,
+      Optional("Fold lines to fit the pane"), 80, 2
+    ),
     ("Auto-scroll", SwitchVariant.compact, nil, 15, 1),
     ("Send telemetry", SwitchVariant.segment, nil, 20, 2),
+    (nil, SwitchVariant.default, "Fold long lines", 15, 2),
   ])
   func `a switch is as wide as the page's sizing table says`(
-    label: String, variant: SwitchVariant, hint: String?, columns: Int, rows: Int
+    label: String?, variant: SwitchVariant, hint: String?, columns: Int, rows: Int
   ) throws {
     let app = SwitchApp(label, variant: variant, hint: hint)
     let graph = makeGraph(for: app, columns: variant == .segment ? 20 : 80)
@@ -534,6 +565,17 @@ struct `Switch kind` {
       screen.rows[row].contains(where: \.cell.italic)
     }
     #expect(italicRows == [2])
+  }
+
+  @Test
+  func `in a place one row high a switch with no label is its box alone`() throws {
+    let graph = ViewGraph(
+      root: { Switch(isOn: false).hint("Fold long lines") },
+      size: TerminalSize(columns: 20, rows: 1))
+    graph.layoutIfNeeded()
+
+    #expect(
+      try switchNode(in: graph).measuredSize == TerminalSize(columns: 3, rows: 1))
   }
 
   // MARK: A side alone

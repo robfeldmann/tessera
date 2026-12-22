@@ -20,7 +20,9 @@ import TesseraTerminalCore
 /// does not hold both sides draws the chosen one alone, its name cut where it is too wide,
 /// and a width below nine cells draws the box. The look draws no hint and no reason.
 /// Without a label the box or the sides stand alone. Inside a field, a switch with no label
-/// and no variant of its own draws the word `true` or `false`.
+/// and no variant of its own draws the word `true` or `false`. A box or a word with no
+/// label draws the hint or the reason under it, from its first column, where a second row is
+/// offered.
 ///
 /// A switch takes focus, which its label shows, or its box or word when it has no label.
 /// Space and Enter ask for the other state, and in the `segment` look Left and Right ask
@@ -263,15 +265,40 @@ private struct SwitchPlan {
   private(set) var textWidth = 0
   private(set) var labelRows = 0
   private(set) var note: ControlNote?
+  /// The first row of the line: under the label, or under the control of a switch with
+  /// none.
+  private(set) var noteRow = 0
   private(set) var noteRows = 0
   private(set) var size = TerminalSize(columns: 0, rows: 1)
 
   /// The plan of `face` in `width` cells, or in its natural width when `width` is `nil`.
-  init(_ face: SwitchFace, width: Int?, environment: EnvironmentValues) {
+  /// A switch with no label draws its line only where `height` offers a row for it.
+  init(
+    _ face: SwitchFace, width: Int?, height: Int? = nil, environment: EnvironmentValues
+  ) {
     control = Self.control(for: face, width: width, environment: environment)
     let controlWidth = control.columns
+    // A segment draws no line, with its sides or with the box that stands in for them.
+    let line =
+      face.variant == .segment
+      ? nil : ControlNote(hint: face.hint, disabled: face.disabled)
     guard let label = face.label else {
-      size = TerminalSize(columns: min(controlWidth, width ?? controlWidth), rows: 1)
+      // The box or the word, and the line under it from its first column.
+      let under = (height ?? 2) > 1 ? line : nil
+      var natural = controlWidth
+      if let under {
+        natural = max(
+          natural,
+          Self.size(of: under.text, width: nil, environment: environment).columns)
+      }
+      let columns = min(natural, width ?? natural)
+      if let under, columns > 0 {
+        note = under
+        textWidth = columns
+        noteRow = 1
+        noteRows = Self.rows(of: under.text, width: textWidth, environment: environment)
+      }
+      size = TerminalSize(columns: columns, rows: 1 + noteRows)
       return
     }
     let naturalLabel = Self.size(of: label, width: nil, environment: environment)
@@ -284,11 +311,7 @@ private struct SwitchPlan {
     case .box, .word:
       break
     }
-    // A segment draws no line under its label, with its sides or with the box that stands
-    // in for them.
-    if face.variant != .segment {
-      note = ControlNote(hint: face.hint, disabled: face.disabled)
-    }
+    note = line
     var naturalText = naturalLabel.columns
     if let note {
       naturalText = max(
@@ -315,6 +338,7 @@ private struct SwitchPlan {
       return
     }
     labelRows = Self.rows(of: label, width: textWidth, environment: environment)
+    noteRow = labelRows
     if let note {
       noteRows = Self.rows(of: note.text, width: textWidth, environment: environment)
     }
@@ -396,7 +420,9 @@ private struct SwitchLeaf: Equatable, LeafView {
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
   ) -> TerminalSize {
-    SwitchPlan(face, width: proposal.width, environment: environment).size
+    SwitchPlan(
+      face, width: proposal.width, height: proposal.height, environment: environment
+    ).size
   }
 
   func render(
@@ -418,7 +444,7 @@ private struct SwitchLeaf: Equatable, LeafView {
     if let note = plan.note, plan.textWidth > 0 {
       write(
         note.text, style: note.style(in: roles),
-        in: plan.textRect(row: plan.labelRows, rows: plan.noteRows), region: &region,
+        in: plan.textRect(row: plan.noteRow, rows: plan.noteRows), region: &region,
         environment: environment)
     }
     let position = TerminalPosition(column: plan.controlColumn, row: plan.controlRow)
