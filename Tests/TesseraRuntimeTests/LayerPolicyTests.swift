@@ -238,12 +238,12 @@ private struct Shy: View {
   }
 }
 
-/// A passive layer of the group a ``Notice`` is in, whose content opens a layer of `inner`
-/// on the top row. It keeps its layer when it is asked to close it.
-private struct Wrapper: DescribedView {
+/// A passive layer of the group a ``Notice`` is in, which holds `held`. It keeps its layer
+/// when it is asked to close it.
+private struct Wrapper<Held: View>: DescribedView {
   let name: String
   let told: Told
-  let inner: LayerPolicy
+  @ViewBuilder var held: () -> Held
 
   var viewDescription: ViewDescription {
     ViewDescription(role: "wrapper", label: name)
@@ -253,15 +253,7 @@ private struct Wrapper: DescribedView {
     EmptyView().layer(
       isOpen: told.open.contains(name), policy: .passive, placement: .screen(.bottom),
       group: "notice", closeEvent: { DescribedEvent(name: "close \($0)") },
-      content: {
-        Host(
-          name: "inner", told: told, policy: inner, placement: .screen(.top)
-        ) {
-          Text(name)
-        } layered: {
-          Text("inside")
-        }
-      })
+      content: held)
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
@@ -2173,7 +2165,13 @@ struct LayerPolicyTests {
     told.open = ["early", "inner"]
     let stage = Stage(told, rows: 6) {
       VStack(alignment: .leading, spacing: 0) {
-        Wrapper(name: "early", told: told, inner: inner)
+        Wrapper(name: "early", told: told) {
+          Host(name: "inner", told: told, policy: inner, placement: .screen(.top)) {
+            Text("early")
+          } layered: {
+            Text("inside")
+          }
+        }
         Notice(name: "newer", told: told, obeys: false)
       }
     }
@@ -2183,6 +2181,79 @@ struct LayerPolicyTests {
     #expect(!stage.picture().joined().contains("inside"))
     stage.change {}
     #expect(!stage.picture().joined().contains("inside"))
+  }
+
+  @Test
+  func `a layer two deep in one that loses its place goes out of sight with it`() {
+    let told = Told()
+    told.open = ["a", "b", "c"]
+    let stage = Stage(told, rows: 6) {
+      VStack(alignment: .leading, spacing: 0) {
+        Wrapper(name: "a", told: told) {
+          Host(
+            name: "b", told: told, policy: .passive, placement: .screen(.top),
+            staysOpen: true
+          ) {
+            Text("in a")
+          } layered: {
+            Host(
+              name: "c", told: told, policy: .exclusive, placement: .screen(.center),
+              staysOpen: true
+            ) {
+              Text("in b")
+            } layered: {
+              Text("in c")
+            }
+          }
+        }
+        Notice(name: "newer", told: told, obeys: false)
+      }
+    }
+    #expect(stage.picture().joined().contains("in c"))
+
+    stage.change { told.open.insert("newer") }
+    #expect(stage.picture().joined().contains("newer"))
+    #expect(!stage.picture().joined().contains("in "))
+    stage.change {}
+    #expect(told.take().filter { $0.hasPrefix("c:") } == ["c: close anchorHidden"])
+  }
+
+  @Test
+  func `a layer opened in one whose owner is out of sight goes and returns with it`() {
+    let told = Told()
+    told.open = ["a", "c"]
+    let stage = Stage(told, rows: 6) {
+      ViewThatFits {
+        VStack(alignment: .leading, spacing: 0) {
+          Text(told.hidden.contains("a") ? "much too wide" : "fits")
+          Host(
+            name: "a", told: told, policy: .passive, placement: .screen(.bottom),
+            staysOpen: true
+          ) {
+            EmptyView()
+          } layered: {
+            Host(
+              name: "c", told: told, policy: .exclusive, placement: .screen(.top),
+              staysOpen: true
+            ) {
+              Text("in a")
+            } layered: {
+              Text("in c")
+            }
+          }
+        }
+        Text("narrow")
+      }
+    }
+    #expect(stage.picture().joined().contains("in c"))
+
+    stage.change { told.hidden = ["a"] }
+    #expect(!stage.picture().joined().contains("in "))
+    stage.change {}
+    #expect(told.take().filter { $0.hasPrefix("c:") } == ["c: close anchorHidden"])
+
+    stage.change { told.hidden = [] }
+    #expect(stage.picture().joined().contains("in c"))
   }
 
   @Test

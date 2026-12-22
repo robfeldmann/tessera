@@ -211,7 +211,9 @@ extension View {
   ///     others of the group are drawn no more until each closes and opens again, and their
   ///     owners are asked once to close them. Of several that do so in one update, the last
   ///     in reading order stays. One the layout hides takes no place, and loses none, until
-  ///     it is in sight; one that opens in a later update takes the group from it.
+  ///     it is in sight; one that opens in a later update takes the group from it. A layer
+  ///     of a group should not open inside another one of a group, since a newcomer inside
+  ///     a replaced layer goes with it, and the group's place is left empty.
   ///   - closeEvent: Makes the event the owner receives when the layer asks to be closed.
   ///   - content: What the layer holds.
   package func layer<Content: View>(

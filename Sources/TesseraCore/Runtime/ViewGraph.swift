@@ -585,19 +585,22 @@ extension ViewGraph {
     subviewSpreads.removeAll(keepingCapacity: true)
     subviewSpreadVisits = 0
     layOutPage()
-    for index in layers.indices {
-      layOutLayer(at: index)
-    }
-    // Only now is it known which newcomers of a group are in sight. Those they replace are
-    // laid out again, so that none of them is drawn, and then every layer: one opened
-    // inside those goes out of sight with them, and may come before them in the list.
+    layOutLayers(openedIn: rootNode)
+    // Only now is it known which newcomers of a group are in sight. When they replace a
+    // layer, the layers are laid out again, so that neither it nor what opened inside it
+    // is drawn.
     if replaceGroupedLayers() {
-      for index in layers.indices where layers[index].isReplaced {
-        layOutLayer(at: index)
-      }
-      for index in layers.indices {
-        layOutLayer(at: index)
-      }
+      layOutLayers(openedIn: rootNode)
+    }
+  }
+
+  /// Lays out the layers opened in `surface`, the root of the page or of a layer, each
+  /// before those opened in it, since its layout says whether their openers are in sight.
+  /// The list is in drawing order, where a passive layer comes after one it opened.
+  private func layOutLayers(openedIn surface: RuntimeNode) {
+    for index in layers.indices where surfaceRoot(of: layers[index].opener) === surface {
+      layOutLayer(at: index)
+      layOutLayers(openedIn: layers[index].root)
     }
   }
 
