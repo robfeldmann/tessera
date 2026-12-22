@@ -41,6 +41,7 @@ private struct Layer {
     var dimsPage: Bool
     var margin: EdgeInsets
     var marginMinimumColumns: Int
+    var group: String?
     var placement: LayerPlacement
     var policy: LayerPolicy
 
@@ -51,6 +52,7 @@ private struct Layer {
       dimsPage = view.dimsPage
       margin = view.margin
       marginMinimumColumns = view.marginMinimumColumns
+      group = view.group
       placement = view.placement
       policy = view.policy
     }
@@ -85,6 +87,9 @@ private struct Layer {
     isInert || isCovered
   }
   var loss = Loss.none
+  /// Whether a later layer of its group took its place. It is drawn no more, and its owner
+  /// is told once to close it.
+  var isReplaced = false
   /// Whether the layer left the bottom edge for the top one, to stay clear of the focused
   /// view. It stays there until it closes.
   var movedToTop = false
@@ -162,6 +167,9 @@ public final class ViewGraph {
   /// after every other.
   private var layers: [Layer] = []
   private let makeRoot: () -> any View
+  /// The openers of the layers that opened in a group, or joined one, and have yet to take
+  /// its place.
+  private var newGroupedOpeners: [RuntimeNode] = []
   private let now: () -> ContinuousClock.Instant
   private lazy var rootNode = buildNode(
     view: makeRoot(),
@@ -580,6 +588,13 @@ extension ViewGraph {
     for index in layers.indices {
       layOutLayer(at: index)
     }
+    // Only now is it known which newcomers of a group are in sight. Those they replace are
+    // laid out again, so that none of them is drawn.
+    if replaceGroupedLayers() {
+      for index in layers.indices where layers[index].isReplaced {
+        layOutLayer(at: index)
+      }
+    }
   }
 
   /// Measures and places the page over the whole surface, unless nothing in it asks for
@@ -615,7 +630,7 @@ extension ViewGraph {
     let asked = measure(
       root, proposal: ProposedSize(width: size.columns, height: size.rows))
     let frame =
-      basis.isHidden
+      basis.isHidden || layer.isReplaced
       ? nil
       : placement.frame(
         size: asked, anchor: basis.anchor, surface: basis.room,
@@ -1351,6 +1366,9 @@ extension ViewGraph {
         environmentOverrides: opener.environmentOverrides
       )
       let layer = Layer(opener: opener, root: root, options: options)
+      if options.group != nil {
+        noteGroupNewcomer(opener)
+      }
       layers.insert(
         layer,
         at: layer.isPassive ? layers.count { !$0.isPassive } + passiveCount : front)
@@ -1361,6 +1379,12 @@ extension ViewGraph {
     let options = Layer.Options(view)
     if layers[index].options != options {
       let wasPassive = layers[index].isPassive
+      if layers[index].options.group != options.group {
+        layers[index].isReplaced = false
+        if options.group != nil {
+          noteGroupNewcomer(opener)
+        }
+      }
       if layers[index].options.policy != options.policy {
         // Which layers take input is read from the walk over the input targets.
         inputTargetsAreStale = true
@@ -1385,11 +1409,83 @@ extension ViewGraph {
     )
   }
 
+  /// Takes `opener`, whose layer opened in a group or joined one, as a newcomer to it.
+  private func noteGroupNewcomer(_ opener: RuntimeNode) {
+    if !newGroupedOpeners.contains(where: { $0 === opener }) {
+      newGroupedOpeners.append(opener)
+    }
+  }
+
+  /// Gives each group a newcomer in sight has joined to the last of them in reading order,
+  /// replaces every other layer of the group, and answers whether it replaced one. A
+  /// newcomer the layout hides stays one, neither taking a place nor losing its own, and
+  /// takes its group once it is in sight, unless one that opened after it takes the group
+  /// first.
+  private func replaceGroupedLayers() -> Bool {
+    guard newGroupedOpeners.contains(where: { !$0.isHidden }) else {
+      return false
+    }
+    let newcomers = layers.filter { layer in
+      !layer.opener.isHidden && newGroupedOpeners.contains { $0 === layer.opener }
+    }
+    var settled: Set<String> = []
+    var replaced = false
+    for newcomer in newcomers {
+      guard let group = newcomer.options.group, settled.insert(group).inserted else {
+        continue
+      }
+      let openers = newcomers.filter { $0.options.group == group }.map(\.opener)
+      let winner = openers.count > 1 ? last(of: openers) : openers.first
+      let turn = newGroupedOpeners.firstIndex { $0 === winner } ?? 0
+      for index in layers.indices
+      where layers[index].options.group == group && layers[index].opener !== winner
+        && !layers[index].isReplaced
+      {
+        // A newcomer out of sight keeps its turn, unless it opened before the winner and
+        // its owner has been asked about it since: then it did so in an earlier update.
+        if let waiting = newGroupedOpeners.firstIndex(where: {
+          $0 === layers[index].opener && $0.isHidden
+        }), waiting > turn || layers[index].loss != .told {
+          continue
+        }
+        layers[index].isReplaced = true
+        // One out of sight was asked to close for that already, and is asked anew.
+        layers[index].loss = .owed
+        layers[index].root.markNeedsLayout()
+        layers[index].opener.markNeedsRender()
+        replaced = true
+      }
+    }
+    newGroupedOpeners.removeAll { opener in
+      !opener.isHidden || layers.contains { $0.opener === opener && $0.isReplaced }
+    }
+    return replaced
+  }
+
+  /// The last of `openers` in reading order, those of the page before a layer's.
+  private func last(of openers: [RuntimeNode]) -> RuntimeNode? {
+    var last: RuntimeNode?
+    func search(_ node: RuntimeNode) {
+      if node.opensLayer, openers.contains(where: { $0 === node }) {
+        last = node
+      }
+      for child in node.children {
+        search(child)
+      }
+    }
+    search(rootNode)
+    for layer in layers {
+      search(layer.root)
+    }
+    return last
+  }
+
   /// Closes the layer at `index`, and with it the layers its views opened.
   private func closeLayer(at index: Int) {
     let layer = layers.remove(at: index)
     layer.opener.layerRoot = nil
     layer.opener.markNeedsRender()
+    newGroupedOpeners.removeAll { $0 === layer.opener }
     destroy(layer.root)
     // Nothing on the page changes with it, so only this brings about the walk that gives
     // focus back.
@@ -2922,9 +3018,10 @@ extension ViewGraph {
     return sendAnchorLosses() || arrivalTaken
   }
 
-  /// Asks the owner of each layer that has nowhere to be drawn to close it, the topmost
-  /// first and once until the layer is drawn again, and answers whether one took the
-  /// event. The owner of an inert layer is asked once the layer is inert no more.
+  /// Asks the owner of each layer that has nowhere to be drawn, or that a layer of its
+  /// group replaced, to close it, the topmost first and once until the layer is drawn
+  /// again, and answers whether one took the event. The owner of an inert layer is asked
+  /// once the layer is inert no more.
   private func sendAnchorLosses() -> Bool {
     guard !layers.isEmpty, routesInput else {
       return false
@@ -2933,10 +3030,10 @@ extension ViewGraph {
     for index in layers.indices.reversed()
     where layers[index].loss == .owed && !layers[index].isInert {
       layers[index].loss = .told
+      let reason: LayerCloseReason = layers[index].isReplaced ? .replaced : .anchorHidden
       taken =
-        askToClose(
-          layers[index], owner: owner(of: layers[index]), for: .anchorHidden
-        ).disposition == .handled || taken
+        askToClose(layers[index], owner: owner(of: layers[index]), for: reason)
+        .disposition == .handled || taken
     }
     return taken
   }

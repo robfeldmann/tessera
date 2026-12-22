@@ -270,7 +270,7 @@ struct MenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
         closeEvent: { reason in
           switch reason {
           case .escape: MenuEvent.escape
-          case .anchorHidden: MenuEvent.lost
+          case .anchorHidden, .replaced: MenuEvent.lost
           case .outsidePress, .press: OwnedMenuEvent.consume.described
           }
         },

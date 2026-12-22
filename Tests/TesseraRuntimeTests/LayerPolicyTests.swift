@@ -192,6 +192,52 @@ private struct Host<Page: View, Layered: View>: DescribedView {
   }
 }
 
+/// The owner of a passive layer of `group`, which says `name` while `told.open` has it, and
+/// which closes the layer when it is asked to only if it `obeys`. It keeps the layer while
+/// it is out of sight.
+private struct Notice: DescribedView {
+  let name: String
+  let told: Told
+  var obeys = true
+  var group = "notice"
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "notice", label: name)
+  }
+
+  var body: some View {
+    EmptyView().layer(
+      isOpen: told.open.contains(name), policy: .passive, placement: .screen(.bottom),
+      group: group, closeEvent: { DescribedEvent(name: "close \($0)") },
+      content: { Text(name) })
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    told.lines.append("\(name): \(event.name)")
+    if obeys, event.name != "close anchorHidden" {
+      told.open.remove(name)
+    }
+    return .handled
+  }
+}
+
+/// A ``Notice`` of `name` that the layout hides while `told.hidden` has the name, and which
+/// keeps its layer when it is asked to close it.
+private struct Shy: View {
+  let name: String
+  let told: Told
+
+  var body: some View {
+    ViewThatFits {
+      VStack(alignment: .leading, spacing: 0) {
+        Text(told.hidden.contains(name) ? "much too wide" : "fits")
+        Notice(name: name, told: told, obeys: false)
+      }
+      Text("narrow")
+    }
+  }
+}
+
 /// An app that shows `page` and records the input it applied.
 private final class PageApp<Page: View>: Application {
   private(set) var applied: [InputEvent] = []
@@ -1729,5 +1775,255 @@ struct LayerPolicyTests {
       #expect(stage.focused == "p1")
       #expect(stage.cursor() == onPage)
     }
+  }
+
+  // MARK: Groups
+
+  @Test
+  func `a layer of a group takes the place of the open one, which does not come back`() {
+    let told = Told()
+    told.open = ["first"]
+    let stage = Stage(told, rows: 3) {
+      VStack(alignment: .leading, spacing: 0) {
+        Notice(name: "first", told: told)
+        Notice(name: "second", told: told)
+      }
+    }
+    #expect(stage.picture().joined().contains("first"))
+
+    stage.change { told.open.insert("second") }
+    #expect(stage.picture().joined().contains("second"))
+    #expect(!stage.picture().joined().contains("first"))
+    #expect(told.take() == ["first: close replaced"])
+
+    stage.change { told.open.remove("second") }
+    #expect(stage.picture() == ["", "", ""])
+  }
+
+  @Test
+  func `of the layers of a group that open at once the last in reading order stays`() {
+    let told = Told()
+    let stage = Stage(told, rows: 5) {
+      VStack(alignment: .leading, spacing: 0) {
+        Host(name: "card", told: told, policy: .shared) {
+          Text("card")
+        } layered: {
+          VStack(alignment: .leading, spacing: 0) {
+            Text("box")
+            Notice(name: "within", told: told)
+          }
+        }
+        Notice(name: "after", told: told)
+      }
+    }
+
+    // A layer's views are read after the page's, though these open first.
+    stage.change { told.open = ["after", "card", "within"] }
+    #expect(stage.picture().joined().contains("within"))
+    #expect(!stage.picture().joined().contains("after"))
+    #expect(told.take() == ["after: close replaced"])
+  }
+
+  @Test
+  func `an owner that keeps a replaced layer is asked once and it is not drawn`() {
+    let told = Told()
+    told.open = ["kept"]
+    let stage = Stage(told, rows: 3) {
+      VStack(alignment: .leading, spacing: 0) {
+        Notice(name: "kept", told: told, obeys: false)
+        Notice(name: "new", told: told)
+        Notice(name: "third", told: told)
+      }
+    }
+    stage.change { told.open.insert("new") }
+    stage.change {}
+    stage.change { told.open.insert("third") }
+    stage.change { told.open.subtract(["new", "third"]) }
+    #expect(told.take() == ["kept: close replaced", "new: close replaced"])
+    #expect(stage.picture() == ["", "", ""])
+
+    stage.change { told.open.remove("kept") }
+    stage.change { told.open.insert("kept") }
+    #expect(stage.picture().joined().contains("kept"))
+  }
+
+  @Test
+  func `of two layers of a group that open on the page at once the later stays`() {
+    let told = Told()
+    let stage = Stage(told, rows: 3) {
+      VStack(alignment: .leading, spacing: 0) {
+        Notice(name: "earlier", told: told)
+        Notice(name: "later", told: told)
+      }
+    }
+    stage.change { told.open = ["earlier", "later"] }
+    #expect(told.take() == ["earlier: close replaced"])
+    #expect(stage.picture().joined().contains("later"))
+  }
+
+  @Test
+  func `a layer takes no place from a layer of another group`() {
+    let told = Told()
+    told.open = ["apart", "first"]
+    let stage = Stage(told, rows: 3) {
+      VStack(alignment: .leading, spacing: 0) {
+        Notice(name: "apart", told: told, group: "other")
+        Notice(name: "first", told: told)
+        Notice(name: "second", told: told)
+      }
+    }
+    stage.change { told.open.insert("second") }
+    #expect(told.take() == ["first: close replaced"])
+  }
+
+  @Test
+  func `a layer that joins a group while it is open takes its place`() {
+    let told = Told()
+    told.open = ["mover", "stays"]
+    let stage = Stage(told, rows: 3) {
+      VStack(alignment: .leading, spacing: 0) {
+        Notice(name: "mover", told: told, group: told.isChanged ? "notice" : "other")
+        Notice(name: "stays", told: told)
+      }
+    }
+    #expect(told.take().isEmpty)
+    #expect(stage.picture().joined().contains("stays"))
+
+    stage.change { told.isChanged = true }
+    #expect(told.take() == ["stays: close replaced"])
+    #expect(stage.picture().joined().contains("mover"))
+  }
+
+  @Test
+  func `a layer the layout hides takes its group's place only once it is in sight`() {
+    let told = Told()
+    told.open = ["seen"]
+    let stage = Stage(told, rows: 4) {
+      VStack(alignment: .leading, spacing: 0) {
+        Notice(name: "seen", told: told)
+        ViewThatFits {
+          VStack(alignment: .leading, spacing: 0) {
+            Text(told.isChanged ? "fits" : "much too wide")
+            Notice(name: "held", told: told)
+          }
+          Text("narrow")
+        }
+      }
+    }
+
+    stage.change { told.open.insert("held") }
+    stage.change {}
+    #expect(told.take() == ["held: close anchorHidden"])
+    #expect(stage.picture().joined().contains("seen"))
+
+    stage.change { told.isChanged = true }
+    #expect(told.take() == ["seen: close replaced"])
+    #expect(stage.picture().joined().contains("held"))
+    #expect(!stage.picture().joined().contains("seen"))
+  }
+
+  @Test
+  func `a layer the layout hides loses its turn to one that opens after it`() {
+    let told = Told()
+    told.hidden = ["early"]
+    let stage = Stage(told, rows: 6) {
+      VStack(alignment: .leading, spacing: 0) {
+        Shy(name: "early", told: told)
+        Notice(name: "newer", told: told, obeys: false)
+      }
+    }
+
+    stage.change { told.open.insert("early") }
+    stage.change { told.open.insert("newer") }
+    #expect(told.take() == ["early: close anchorHidden", "early: close replaced"])
+
+    stage.change { told.hidden = [] }
+    #expect(stage.picture().joined().contains("newer"))
+    #expect(!stage.picture().joined().contains("early"))
+  }
+
+  @Test
+  func `a layer that comes into sight leaves a later one still out of sight its turn`() {
+    let told = Told()
+    told.hidden = ["early", "late"]
+    let stage = Stage(told, rows: 6) {
+      VStack(alignment: .leading, spacing: 0) {
+        Shy(name: "early", told: told)
+        Shy(name: "late", told: told)
+      }
+    }
+
+    stage.change { told.open.insert("early") }
+    stage.change { told.open.insert("late") }
+    stage.change { told.hidden = ["late"] }
+    #expect(stage.picture().joined().contains("early"))
+
+    stage.change { told.hidden = [] }
+    #expect(stage.picture().joined().contains("late"))
+    #expect(!stage.picture().joined().contains("early"))
+  }
+
+  @Test
+  func `a hidden layer keeps its turn over one that opened in the same update`() {
+    let told = Told()
+    told.hidden = ["early"]
+    told.open = ["early", "other"]
+    let stage = Stage(told, rows: 6) {
+      VStack(alignment: .leading, spacing: 0) {
+        Shy(name: "early", told: told)
+        Notice(name: "other", told: told, obeys: false)
+      }
+    }
+    #expect(stage.picture().joined().contains("other"))
+
+    stage.change { told.hidden = [] }
+    #expect(stage.picture().joined().contains("early"))
+  }
+
+  @Test
+  func `of a layer in each of two views the one in the view that is drawn shows`() {
+    let told = Told()
+    told.open = ["first", "other"]
+    let stage = Stage(told, rows: 4) {
+      ViewThatFits {
+        VStack(alignment: .leading, spacing: 0) {
+          Text(told.isChanged ? "much too wide" : "fits")
+          Notice(name: "first", told: told)
+        }
+        VStack(alignment: .leading, spacing: 0) {
+          Text("narrow")
+          Notice(name: "other", told: told)
+        }
+      }
+    }
+    #expect(told.take() == ["other: close anchorHidden"])
+    #expect(stage.picture().joined().contains("first"))
+
+    stage.change { told.isChanged = true }
+    #expect(stage.picture().joined().contains("other"))
+    #expect(told.take() == ["first: close replaced"])
+  }
+
+  @Test
+  func `an owner out of sight is told when a newer layer takes its layer's place`() {
+    let told = Told()
+    told.open = ["held"]
+    let stage = Stage(told, rows: 4) {
+      VStack(alignment: .leading, spacing: 0) {
+        ViewThatFits {
+          VStack(alignment: .leading, spacing: 0) {
+            Text(told.isChanged ? "much too wide" : "fits")
+            Notice(name: "held", told: told)
+          }
+          Text("narrow")
+        }
+        Notice(name: "new", told: told)
+      }
+    }
+    stage.change { told.isChanged = true }
+    #expect(told.take() == ["held: close anchorHidden"])
+
+    stage.change { told.open.insert("new") }
+    #expect(told.take() == ["held: close replaced"])
   }
 }
