@@ -192,7 +192,10 @@ Sources/
       EnvironmentModifier.swift
       EnvironmentReader.swift
     Runtime/
-      ViewGraph.swift              // update/layout/render passes, dispatch, dump
+      ViewGraph.swift              // update/layout/render passes, the settle order, the input target walk, dispatch, dump
+      FocusRouter.swift            // where focus is and moves, routing of keys and pastes (internal)
+      PointerRouter.swift          // the held press, hit testing, routing of mouse events (internal)
+      ScrollSettler.swift          // revealing the focused view, reporting scroll ports (internal)
       RuntimeNode.swift            // node storage, NodeState, and dirty flags
       NodeIdentity.swift
       TerminalRequirements.swift   // declarative requirements aggregation

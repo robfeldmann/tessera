@@ -71,9 +71,14 @@ public final class ViewGraph {
   private var walkVisits = 0
   // swiftformat:sort:end
 
-  // MARK: Focus
+  // MARK: Input
 
+  // swiftformat:sort:begin
   private let focusRouter: FocusRouter
+  private let pointerRouter: PointerRouter
+  private let scrollSettler: ScrollSettler
+  // swiftformat:sort:end
+
   // MARK: Keys
 
   // swiftformat:sort:begin
@@ -97,14 +102,6 @@ public final class ViewGraph {
   /// How many nodes the latest layout pass counted the subviews of, each at most once.
   package private(set) var subviewSpreadVisits = 0
   // swiftformat:sort:end
-
-  // MARK: Pointer
-
-  private let pointerRouter: PointerRouter
-
-  // MARK: Scrolling
-
-  private let scrollSettler: ScrollSettler
 
   /// The nodes the walks for routing input have entered since the graph was made: the hit
   /// test, the collection of the focus order and the pointer targets, and the walks over
@@ -159,6 +156,7 @@ public final class ViewGraph {
     makeRoot = root
     self.size = Self.sanitized(size)
     baseEnvironment = environment
+    // Building the root asks whether a view draws its focus.
     focusRouter = FocusRouter()
     scrollSettler = ScrollSettler()
     pointerRouter = PointerRouter(focus: focusRouter, scrolling: scrollSettler)
@@ -1788,7 +1786,7 @@ extension ViewGraph {
   }
 }
 
-// MARK: - Focus and key routing
+// MARK: - Focus, keys, and settling
 
 extension ViewGraph {
   /// The identity of the view that holds focus, or `nil` when none does.
@@ -2155,7 +2153,7 @@ extension ViewGraph {
   }
 }
 
-// MARK: - Pointer routing and hit testing
+// MARK: - The pointer and the input targets
 
 /// What one walk over the current frames collects for routing input.
 private struct InputTargets {
