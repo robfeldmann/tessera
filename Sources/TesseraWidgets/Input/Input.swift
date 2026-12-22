@@ -317,6 +317,7 @@ extension Input {
   /// The text and what a person may do to it.
   private var entry: TextEntry {
     var entry = TextEntry(text ?? "")
+    entry.copies = true
     entry.rules = TextEditRules(enter: onSubmit == nil ? .bubbles : .submits)
     if disabled != nil {
       entry.access = .disabled
@@ -439,7 +440,20 @@ extension Input {
         return isOffered(target)
           ? DescribedEvent(name: Self.press, value: .name(name)) : nil
       }
-      return place(at: target, plan: plan, model: model)
+      guard case .text(let cell) = target else {
+        return place(at: target, model: model)
+      }
+      let character = character(atCell: cell, plan: plan, model: model)
+      return model.entry.press(
+        at: character.place, holdsRowEnd: false, by: pointer, state: viewState,
+        in: model.decorated)
+    case .drag(.left):
+      // The cell of the text's room, which is past it where the drag left it.
+      let character = character(
+        atCell: pointer.position.column - plan.text.lowerBound, plan: plan, model: model)
+      return model.entry.drag(
+        to: character.place, holdsRowEnd: false, following: pointer.pressEvent,
+        in: model.decorated)
     case .release(.left), .release(nil):
       guard let target, let name = target.name, isOffered(target),
         pointer.isOnPressedView,
@@ -472,24 +486,42 @@ extension Input {
     }
   }
 
-  /// The event of a press on `target`, which puts the caret before the character there.
+  /// The character drawn on `cell` of the room the text has, or past an end of it.
+  private func character(
+    atCell cell: Int, plan: InputPlan, model: InputModel
+  ) -> (place: Int, holdsRowEnd: Bool) {
+    model.drawing(in: plan.textSize)
+      .character(at: TerminalPosition(column: cell, row: 0))
+  }
+
+  /// The event of a press beside the text, which puts the caret at its start or its end.
   private func place(
-    at target: InputPlan.Target, plan: InputPlan, model: InputModel
+    at target: InputPlan.Target, model: InputModel
   ) -> DescribedEvent {
     let place =
       switch target {
-      case .text(let cell):
-        model.drawing(in: plan.textSize)
-          .character(at: TerminalPosition(column: cell, row: 0)).place
       case .end: model.decorated.text.count
       default: 0
       }
     return model.entry.place(place, in: model.decorated)
   }
 
-  package func receive(_ event: DescribedEvent, state: inout TextEntryState)
-    -> EventDisposition
-  {
+  package func receive(
+    _ event: DescribedEvent, state: inout TextEntryState, asking host: inout HostRequests
+  ) -> EventDisposition {
+    let entry = entry
+    let outcome = entry.clipboard(event, state: &state, asking: &host) {
+      decorated(entry, $0)
+    }
+    guard let outcome else {
+      return receive(event, state: &state)
+    }
+    return take(outcome, state: &state)
+  }
+
+  package func receive(
+    _ event: DescribedEvent, state: inout TextEntryState
+  ) -> EventDisposition {
     guard disabled == nil else {
       return .ignored
     }
@@ -505,6 +537,13 @@ extension Input {
     }
     let entry = entry
     let outcome = entry.receive(event, state: &state) { decorated(entry, $0) }
+    return take(outcome, state: &state)
+  }
+
+  /// Shows what `outcome` did to the text and tells the program.
+  private func take(
+    _ outcome: TextEntry.Outcome, state: inout TextEntryState
+  ) -> EventDisposition {
     switch outcome {
     case .changed(let text):
       onChange?(text)

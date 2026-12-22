@@ -24,6 +24,14 @@ package struct TextEditBinding: Equatable, Sendable {
   }
 }
 
+/// What a key that copies or cuts asks of a selection.
+package enum TextEditClipboardKey: Equatable, Sendable {
+  case copy
+  case cut
+  /// Ctrl-C, which copies, and with nothing selected is the program's.
+  case interrupt
+}
+
 /// The keys of every editable field: the one table that says which key is which edit.
 ///
 /// A key the table does not hold, and that types no character, is not the field's: Tab,
@@ -118,6 +126,32 @@ package enum TextEditKeys {
       chord.code = .character(Character(Unicode.Scalar(ascii | 0x20)))
     }
     return chord
+  }
+
+  /// What `key` asks of a selection, or `nil` when it is none of the keys that copy or cut.
+  /// They are those of macOS, of Linux and of Windows, and none of them is listed.
+  package static func clipboard(for key: Key) -> TextEditClipboardKey? {
+    guard key.kind != .release else {
+      return nil
+    }
+    let chord = chord(key)
+    let modifiers = chord.modifiers.subtracting([.capsLock, .numLock])
+    switch chord.code {
+    case .character("c"):
+      return modifiers == .control
+        ? .interrupt
+        : modifiers == .super || modifiers == [.control, .shift] ? .copy : nil
+    case .character("w"):
+      return modifiers == .alt ? .copy : nil
+    case .character("x"):
+      return modifiers == .control || modifiers == .super ? .cut : nil
+    case .insert:
+      return modifiers == .control ? .copy : nil
+    case .delete:
+      return modifiers == .shift ? .cut : nil
+    default:
+      return nil
+    }
   }
 
   /// The command `key` gives a field with `rules`: that of its binding, or the insertion of

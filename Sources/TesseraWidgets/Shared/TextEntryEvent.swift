@@ -5,6 +5,10 @@ import TesseraCore
 /// Each one has a described form, so a key, a paste, a press and a surface that sends the
 /// event itself all change the text in one place, ``TextEntry/receive(_:state:)``.
 package enum TextEntryEvent: Equatable {
+  /// The selection goes to the clipboard.
+  case copy
+  /// The selection goes to the clipboard and out of the text.
+  case cut
   /// A key's or a paste's command.
   case edit(TextEditCommand)
   /// The caret goes before the character at this place, counted as a reader counts them. At
@@ -15,14 +19,16 @@ package enum TextEntryEvent: Equatable {
   case replace(String)
   /// A secret shows its text, or hides it.
   case reveal(Bool)
+  /// A press on the text, or a drag from it, selects.
+  case span(TextEditSpan)
   /// A secret shows its text when it is hidden and hides it when it shows.
   case toggleReveal
 
   /// Whether the event would change the text.
   package var changesText: Bool {
     switch self {
-    case .edit(.delete), .edit(.insert), .edit(.paste), .replace: true
-    case .edit(.move), .edit(.submit), .place, .reveal, .toggleReveal: false
+    case .edit(.delete), .edit(.insert), .edit(.paste), .replace, .cut: true
+    case .edit(.move), .edit(.submit), .place, .span, .copy, .reveal, .toggleReveal: false
     }
   }
 
@@ -35,6 +41,19 @@ package enum TextEntryEvent: Equatable {
     case ("change", .string(let text)?): self = .replace(text)
     case ("place", .integer(let place)?): self = .place(place)
     case ("placeRowEnd", .integer(let place)?): self = .place(place, holdsRowEnd: true)
+    case ("select", .record(let fields)?):
+      guard case .integer(let anchor)? = fields["anchor"],
+        case .integer(let head)? = fields["cursor"],
+        case .name(let name)? = fields["by"], let unit = TextEditUnit(rawValue: name)
+      else {
+        return nil
+      }
+      self = .span(
+        TextEditSpan(
+          anchor: anchor, head: head, unit: unit,
+          holdsRowEnd: fields["rowEnd"] == .bool(true)))
+    case ("copy", nil): self = .copy
+    case ("cut", nil): self = .cut
     case ("reveal", .bool(let isShown)?): self = .reveal(isShown)
     case ("reveal", nil): self = .toggleReveal
     case ("delete", .name(let name)?), ("delete", .string(let name)?):
@@ -70,6 +89,15 @@ package enum TextEntryEvent: Equatable {
         name: isExtending ? "select" : "move", value: .name(movement.rawValue))
     case .place(let place, let holdsRowEnd):
       DescribedEvent(name: holdsRowEnd ? "placeRowEnd" : "place", value: .integer(place))
+    case .span(let span):
+      DescribedEvent(
+        name: "select",
+        value: .record([
+          "anchor": .integer(span.anchor), "cursor": .integer(span.head),
+          "by": .name(span.unit.rawValue), "rowEnd": .bool(span.holdsRowEnd),
+        ]))
+    case .copy: DescribedEvent(name: "copy")
+    case .cut: DescribedEvent(name: "cut")
     case .replace(let text):
       DescribedEvent(name: "change", value: .string(text), isSecret: isSecret)
     case .reveal(let isShown):

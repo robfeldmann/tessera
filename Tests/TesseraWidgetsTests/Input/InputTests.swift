@@ -499,14 +499,11 @@ struct `Input pointer` {
   }
 
   @Test
-  func `the wheel and a drag stay with what holds the field`() {
+  func `the wheel stays with what holds the field`() {
     let session = Session(InputApp("abcdef"))
     session.send(key(.end))
 
     #expect(session.send(mouse(.scroll(.down), column: 3)) == [.ignored])
-    session.send(mouse(.press(.left), column: 2), mouse(.drag(.left), column: 5))
-    #expect(session.cursor == .integer(1))
-    #expect(session.state["anchor"] == nil)
   }
 }
 

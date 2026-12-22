@@ -280,6 +280,7 @@ extension Editor {
   /// The text and what a person may do to it.
   private var entry: TextEntry {
     var entry = TextEntry(text ?? "")
+    entry.copies = true
     entry.rules = TextEditRules(
       lines: .multiple, enter: onSubmit == nil ? .insertsLineBreak : .submits)
     entry.access = disabled != nil ? .disabled : enabledAccess
@@ -370,13 +371,15 @@ extension Editor {
       return nil
     }
     switch pointer.kind {
-    case .press(.left):
+    case .press(.left), .drag(.left):
       let model = model(in: pointer.environment, isFocused: viewState.entry.isFocused)
       var rows = viewState.rows
       let plan = plan(model, size: pointer.size, rows: &rows)
       var shown = model.drawnEdit
       plan.reveal(&shown, in: model)
-      return press(at: pointer.position, shown: shown, plan: plan, model: model)
+      return pointer.kind == .press(.left)
+        ? press(by: pointer, shown: shown, plan: plan, model: model)
+        : drag(by: pointer, shown: shown, plan: plan, model: model)
     case .scroll(.down):
       return wheel(ListScroll.wheelRows, pointer: pointer)
     case .scroll(.up):
@@ -397,12 +400,13 @@ extension Editor {
     return DescribedEvent(name: Self.scroll, value: .integer(turn))
   }
 
-  /// The event of a press at `position`: the caret goes to the character pressed, to the
-  /// end of the row past it, and to the row's start in the gutter and the leading edge.
+  /// The event of a press: the caret goes to the character pressed, to the end of the row
+  /// past it, and to the row's start in the gutter and the leading edge. A press on the
+  /// text's own cells starts a selection, which a drag extends.
   private func press(
-    at position: TerminalPosition, shown: TextEditState, plan: EditorPlan,
-    model: EditorModel
+    by pointer: PointerEvent, shown: TextEditState, plan: EditorPlan, model: EditorModel
   ) -> DescribedEvent? {
+    let position = pointer.position
     guard (0..<plan.rows).contains(position.row),
       (0..<plan.columns).contains(position.column)
     else {
@@ -414,16 +418,64 @@ extension Editor {
       cell < 0
       ? 0
       : cell >= plan.textColumns ? plan.layout.width + 1 : shown.reveal.column + cell
-    let place = plan.layout.offset(
-      at: TerminalPosition(column: column, row: shown.reveal.row + row))
-    return entry.place(
-      TextEditState.characters(before: place.offset, in: model.surface.text),
-      holdsRowEnd: place.holdsRowEnd, in: model.surface.decorated)
+    let place = character(
+      at: TerminalPosition(column: column, row: shown.reveal.row + row), plan: plan,
+      model: model)
+    let isOnText =
+      (plan.textTop..<plan.textTop + plan.textRows).contains(position.row)
+      && (0..<plan.textColumns).contains(cell)
+    guard isOnText else {
+      return entry.place(
+        place.place, holdsRowEnd: place.holdsRowEnd, in: model.surface.decorated)
+    }
+    return entry.press(
+      at: place.place, holdsRowEnd: place.holdsRowEnd, by: pointer,
+      state: viewState.entry,
+      in: model.surface.decorated)
   }
 
-  package func receive(_ event: DescribedEvent, state: inout EditorState)
-    -> EventDisposition
-  {
+  /// The event of a drag that follows a press on the text. A pointer outside the text's
+  /// cells is on the character as far beyond them, which the text then scrolls to.
+  private func drag(
+    by pointer: PointerEvent, shown: TextEditState, plan: EditorPlan, model: EditorModel
+  ) -> DescribedEvent? {
+    let place = character(
+      at: TerminalPosition(
+        column: shown.reveal.column + pointer.position.column - plan.textLeft,
+        row: shown.reveal.row + pointer.position.row - plan.textTop),
+      plan: plan, model: model)
+    return entry.drag(
+      to: place.place, holdsRowEnd: place.holdsRowEnd, following: pointer.pressEvent,
+      in: model.surface.decorated)
+  }
+
+  /// The character of the text that shows at `position` of its rows.
+  private func character(
+    at position: TerminalPosition, plan: EditorPlan, model: EditorModel
+  ) -> (place: Int, holdsRowEnd: Bool) {
+    let place = plan.layout.offset(at: position)
+    return (
+      TextEditState.characters(before: place.offset, in: model.surface.text),
+      place.holdsRowEnd
+    )
+  }
+
+  package func receive(
+    _ event: DescribedEvent, state: inout EditorState, asking host: inout HostRequests
+  ) -> EventDisposition {
+    let entry = entry
+    let outcome = entry.clipboard(event, state: &state.entry, asking: &host) { _ in
+      DecoratedText(entry.text, decorations: decorations)
+    }
+    guard let outcome else {
+      return receive(event, state: &state)
+    }
+    return take(outcome, state: &state)
+  }
+
+  package func receive(
+    _ event: DescribedEvent, state: inout EditorState
+  ) -> EventDisposition {
     guard disabled == nil else {
       return .ignored
     }
@@ -440,7 +492,14 @@ extension Editor {
     default:
       break
     }
-    switch receiveText(event, state: &state) {
+    return take(receiveText(event, state: &state), state: &state)
+  }
+
+  /// Shows what `outcome` did to the text and tells the program.
+  private func take(
+    _ outcome: TextEntry.Outcome, state: inout EditorState
+  ) -> EventDisposition {
+    switch outcome {
     case .changed(let text):
       // The scroll follows the typing before the program answers with the text.
       var typed = self
@@ -466,10 +525,11 @@ extension Editor {
     _ event: DescribedEvent, state: inout EditorState
   ) -> TextEntry.Outcome {
     var entry = entry
+    let decorated = { (_: TextEntryState) in
+      DecoratedText(entry.text, decorations: decorations)
+    }
     guard case .edit(.move) = TextEntryEvent(event), let laidOut else {
-      return entry.receive(event, state: &state.entry) { _ in
-        DecoratedText(entry.text, decorations: decorations)
-      }
+      return entry.receive(event, state: &state.entry, over: decorated)
     }
     entry.reconcile(&state.entry, isFocused: state.entry.isFocused)
     let model = model(
@@ -563,6 +623,8 @@ extension Editor {
     }
     var entry = entry
     entry.access = enabledAccess
+    // A button keeps its key on show while text is selected, so it does not move.
+    entry.copies = false
     let key = Key(code: pattern.code, modifiers: pattern.modifiers)
     return entry.event(for: .key(key), state: viewState.entry) != nil
   }

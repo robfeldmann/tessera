@@ -60,10 +60,99 @@ extension TextEntry {
   package func place(
     _ place: Int, holdsRowEnd: Bool = false, in decorated: DecoratedText
   ) -> DescribedEvent {
+    self.place(programPlace(place, in: decorated), holdsRowEnd: holdsRowEnd)
+  }
+
+  /// The place in the program's text of the character at `place` of the text that shows.
+  private func programPlace(_ place: Int, in decorated: DecoratedText) -> Int {
     let offset = decorated.source(
       TextEditState.offset(ofCharacter: place, in: decorated.text))
-    return self.place(
-      TextEditState.characters(before: offset, in: text), holdsRowEnd: holdsRowEnd)
+    return TextEditState.characters(before: offset, in: text)
+  }
+
+  /// The character of the text that shows at `place`, or before the end of the wrapped row
+  /// there, which is the one a word or a line is taken at.
+  private func unitPlace(_ place: Int, holdsRowEnd: Bool, unit: TextEditUnit) -> Int {
+    unit != .character && holdsRowEnd ? max(place - 1, 0) : place
+  }
+
+  /// The event of a press on the text, before the character at `place` of what shows.
+  ///
+  /// One press puts the caret there, two select the word and three the line. With Shift the
+  /// selection goes on from where it began.
+  package func press(
+    at place: Int, holdsRowEnd: Bool, by pointer: PointerEvent, state: TextEntryState,
+    in decorated: DecoratedText
+  ) -> DescribedEvent {
+    let isExtending = pointer.modifiers.contains(.shift)
+    let unit = isExtending ? .character : TextEditUnit(clickCount: pointer.clickCount)
+    let head = programPlace(
+      unitPlace(place, holdsRowEnd: holdsRowEnd, unit: unit), in: decorated)
+    var anchor = head
+    if isExtending {
+      var state = state
+      settle(&state)
+      anchor = TextEditState.characters(before: state.edit.anchor, in: text)
+    }
+    return TextEntryEvent.span(
+      TextEditSpan(anchor: anchor, head: head, unit: unit, holdsRowEnd: holdsRowEnd)
+    ).described(isSecret: isSecret)
+  }
+
+  /// The event of a drag to before the character at `place` of what shows, or `nil` when the
+  /// press it follows was not on the text.
+  package func drag(
+    to place: Int, holdsRowEnd: Bool, following press: DescribedEvent?,
+    in decorated: DecoratedText
+  ) -> DescribedEvent? {
+    guard let press, case .span(var span)? = TextEntryEvent(press) else {
+      return nil
+    }
+    span.head = programPlace(
+      unitPlace(place, holdsRowEnd: holdsRowEnd, unit: span.unit), in: decorated)
+    span.holdsRowEnd = holdsRowEnd
+    return TextEntryEvent.span(span).described(isSecret: isSecret)
+  }
+
+  /// Copies or cuts what shows of the selection, asking `host`, or `nil` when `event` asks
+  /// for neither.
+  ///
+  /// The selection stays after a copy. A cut deletes, as one edit, only what the host
+  /// accepted.
+  package func clipboard(
+    _ event: DescribedEvent, state: inout TextEntryState, asking host: inout HostRequests,
+    over decorated: (TextEntryState) -> DecoratedText
+  ) -> Outcome? {
+    if event == Self.keptCopy {
+      return .handled
+    }
+    let isCut: Bool
+    switch TextEntryEvent(event) {
+    case .copy: isCut = false
+    case .cut: isCut = true
+    default: return nil
+    }
+    guard access != .disabled, access == .edits || !isCut, !isSecret else {
+      return .ignored
+    }
+    settle(&state)
+    let decorated = decorated(state)
+    let selection = state.edit.selection
+    let lower = decorated.drawn(selection.lowerBound)
+    let upper = decorated.drawn(selection.upperBound)
+    guard lower < upper else {
+      return .ignored
+    }
+    let isAccepted = host.copy(
+      String(decorated.text[decorated.text.range(lower..<upper)]))
+    guard isCut, isAccepted else {
+      return .handled
+    }
+    state.sent = nil
+    let deletion = TextEditCommand.delete(.characterForward)
+    return edit(&state, by: deletion, over: decorated) {
+      $0.perform(deletion, on: &$1, shownAs: decorated, rules: rules)
+    }
   }
 
   /// Does what `event` says to `state`, its moves and edits over the text that shows, which
@@ -72,6 +161,10 @@ extension TextEntry {
     _ event: DescribedEvent, state: inout TextEntryState,
     over decorated: (TextEntryState) -> DecoratedText
   ) -> Outcome {
+    if case .span(let span)? = TextEntryEvent(event), access != .disabled {
+      settle(&state)
+      return select(span, state: &state, over: decorated(state))
+    }
     guard case .edit(let command) = TextEntryEvent(event), command != .submit,
       access == .edits || !TextEntryEvent.edit(command).changesText
     else {
@@ -90,6 +183,31 @@ extension TextEntry {
     }
     var (entry, shown) = shown(state, as: decorated)
     let outcome = entry.receive(event, state: &shown)
+    state.edit = shown.edit.placed(
+      cursor: decorated.source(shown.edit.cursor),
+      anchor: decorated.source(shown.edit.anchor))
+    return outcome
+  }
+
+  /// Selects what `span` says of the text that shows.
+  private func select(
+    _ span: TextEditSpan, state: inout TextEntryState, over decorated: DecoratedText
+  ) -> Outcome {
+    guard !decorated.hiddenBytes.isEmpty else {
+      return receive(
+        TextEntryEvent.span(span).described(isSecret: isSecret), state: &state)
+    }
+    func shownPlace(_ place: Int) -> Int {
+      let offset = decorated.drawn(TextEditState.offset(ofCharacter: place, in: text))
+      return TextEditState.characters(before: offset, in: decorated.text)
+    }
+    var drawn = span
+    drawn.anchor = shownPlace(span.anchor)
+    drawn.head = shownPlace(span.head)
+    var (entry, shown) = shown(state, as: decorated)
+    let outcome = entry.receive(
+      TextEntryEvent.span(drawn).described(isSecret: isSecret), state: &shown)
+    state.sent = nil
     state.edit = shown.edit.placed(
       cursor: decorated.source(shown.edit.cursor),
       anchor: decorated.source(shown.edit.anchor))
