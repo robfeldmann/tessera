@@ -248,6 +248,102 @@ private let nothingToDrawRows: [Row] = [
   ),
 ]
 
+/// A submenu's measures: a cell past its item, a row above it, a cell inside its edge.
+private let flyout = LayerPlacement.alongsideOwner(
+  id: "item", clearance: 1, raised: 1, inset: 1)
+
+/// A part of 8 columns on the fourth row of a surface of 30 by 10.
+private func alongside(
+  _ description: String,
+  part: Rect? = Rect(column: 8, row: 3, columns: 8, rows: 1),
+  size: TerminalSize = TerminalSize(columns: 6, rows: 4),
+  surface: Rect = Rect(column: 0, row: 0, columns: 30, rows: 10),
+  expected: LayerFrame?
+) -> Row {
+  Row(
+    testDescription: description, placement: flyout, anchor: part, size: size,
+    surface: surface, expected: expected)
+}
+
+private let alongsideRows: [Row] = [
+  alongside("past the trailing side, a row up", expected: free(17, 2, 6, 4)),
+  alongside(
+    "past the trailing side, an exact fit",
+    part: Rect(column: 15, row: 3, columns: 8, rows: 1),
+    expected: free(24, 2, 6, 4)
+  ),
+  alongside(
+    "a cell short on the trailing side, past the leading side",
+    part: Rect(column: 16, row: 3, columns: 8, rows: 1),
+    expected: free(9, 2, 6, 4)
+  ),
+  alongside(
+    "past the leading side, an exact fit",
+    part: Rect(column: 7, row: 3, columns: 8, rows: 1),
+    surface: Rect(column: 0, row: 0, columns: 18, rows: 10),
+    expected: free(0, 2, 6, 4)
+  ),
+  alongside(
+    "a cell short on both sides, over the part, ending inside its edge",
+    part: Rect(column: 6, row: 2, columns: 8, rows: 1),
+    surface: Rect(column: 0, row: 0, columns: 20, rows: 10),
+    expected: below(7, 3, 6, 4)
+  ),
+  alongside(
+    "over the part, above it where the rows above are more",
+    part: Rect(column: 6, row: 7, columns: 8, rows: 1),
+    surface: Rect(column: 0, row: 0, columns: 20, rows: 10),
+    expected: above(7, 3, 6, 4)
+  ),
+  alongside(
+    "over the part and too tall for either side, shorter on the roomier one",
+    part: Rect(column: 6, row: 5, columns: 8, rows: 1),
+    size: TerminalSize(columns: 6, rows: 8),
+    surface: Rect(column: 0, row: 0, columns: 20, rows: 10),
+    expected: above(7, 0, 6, 5)
+  ),
+  alongside(
+    "beside a part on the top row",
+    part: Rect(column: 8, row: 0, columns: 8, rows: 1),
+    expected: free(17, 0, 6, 4)
+  ),
+  alongside(
+    "beside a part on the last row, moved up",
+    part: Rect(column: 8, row: 9, columns: 8, rows: 1),
+    expected: free(17, 6, 6, 4)
+  ),
+  alongside(
+    "beside a part and taller than the surface",
+    size: TerminalSize(columns: 6, rows: 14),
+    expected: free(17, 0, 6, 10)
+  ),
+  alongside(
+    "a surface narrower than the layer",
+    part: Rect(column: 0, row: 2, columns: 5, rows: 1),
+    size: TerminalSize(columns: 12, rows: 4),
+    surface: Rect(column: 0, row: 0, columns: 9, rows: 10),
+    expected: below(0, 3, 9, 4)
+  ),
+  alongside(
+    "a third level, beside a part of the second on the leading side",
+    part: Rect(column: 18, row: 4, columns: 4, rows: 1),
+    size: TerminalSize(columns: 8, rows: 4),
+    surface: Rect(column: 0, row: 0, columns: 24, rows: 10),
+    expected: free(9, 3, 8, 4)
+  ),
+  alongside("a part that is gone", part: nil, expected: nil),
+  alongside(
+    "a part out of sight",
+    part: Rect(column: 8, row: 12, columns: 8, rows: 1),
+    expected: nil
+  ),
+]
+
+@Test(arguments: alongsideRows)
+private func `a layer beside an item keeps the item in sight`(_ row: Row) {
+  row.check()
+}
+
 @Test(arguments: besideRows)
 private func `a layer beside a control opens where it fits`(_ row: Row) {
   row.check()

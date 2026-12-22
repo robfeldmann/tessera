@@ -54,6 +54,7 @@ A layer beside a control opens where it fits, in this order. Cells are measured 
 3. **Above**, its last row on the row before the control, when it does not fit below and there is more room above.
 4. **Shorter**, on the side with more room, when it fits on neither. The body scrolls and the head and foot stay; the smallest is one body row.
 5. **Closed** when the control is scrolled away or gone, and the program is told, as when a person closes it. (owner to weigh) The alternative keeps the layer open, not drawn, until the control returns; a menu, a select or a calendar would then still take keys unseen.
+6. **Beside an item** of the layer it opens from, as a submenu is: right of the item, else left of it, else above or below it on the side with more room, so the item stays in sight. Beside it, it moves up as far as it takes to fit.
 
 A layer is never wider than the window: at 40 columns every size below is the full width. It is placed again after every resize and every update, so it follows its control.
 

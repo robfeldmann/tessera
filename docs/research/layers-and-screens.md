@@ -176,6 +176,7 @@ One pure function, `LayerPlacement.frame`, takes the wanted size, the anchor, th
 - **Content that asks for no cells** is not drawn, and closes nothing.
 - **No free row** on either side of an anchor that is in sight answers nil too, and so closes the layer as a control out of sight does (owner to weigh).
 - **`coversAnchorWhenShort`** is the date page's rule: when neither side has the rows, the layer keeps its height and lies over its anchor, moved up until its last row is on the surface.
+- **`alongsideOwner`** places a layer level with the part of its owner that has an `id`, as a submenu is beside its item: past the part's trailing side, else its leading side, else above or below it on the side with more room. The kind gives the three measures: the cells between the part and a layer beside it, the rows that layer starts above the part, and the cells by which a layer above or below ends short of the part's trailing edge. The side is nil beside the part.
 - **`screen`** places at an edge of the surface it is given or in its middle, so a layer that keeps clear of an edge or of the dock is given the surface without those rows.
 - **`avoiding`** holds cells that a layer on the bottom edge must not cover; it goes to the top edge instead.
 

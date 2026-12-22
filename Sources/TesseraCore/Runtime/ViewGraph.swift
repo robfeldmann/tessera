@@ -633,14 +633,17 @@ extension ViewGraph {
   /// The cells in sight of the control `layer` follows, or `nil` when there are none, or
   /// it follows none.
   private func anchor(of layer: Layer) -> Rect? {
-    let part: String?
+    // Picks the part the layer follows; `nil` when it follows the whole owner.
+    var isPart: ((DescribedPart) -> Bool)?
     switch layer.options.placement {
     case .atCaret(let name, _):
       return view(named: name, for: layer).flatMap(caret)
     case .beside(let name, _):
       return view(named: name, for: layer)?.clip
+    case .alongsideOwner(let id, _, _, _):
+      isPart = { $0.props["id"] == .string(id) }
     case .besideOwner(let named, _, _):
-      part = named
+      isPart = named.map { name in { $0.label == name } }
     case .screen:
       return nil
     }
@@ -648,13 +651,13 @@ extension ViewGraph {
     guard owner.isVisible else {
       return nil
     }
-    guard let part else {
+    guard let isPart else {
       return owner.clip
     }
     guard let view = owner.view as? any DescribedView,
       let drawn = view.describedParts(
         in: owner.frame.size, charset: owner.environment.charset
-      ).first(where: { $0.label == part })
+      ).first(where: isPart)
     else {
       return nil
     }
@@ -720,7 +723,7 @@ extension ViewGraph {
     switch layer.options.placement {
     case .atCaret(let anchor, _), .beside(let anchor, _):
       name = anchor
-    case .besideOwner, .screen:
+    case .alongsideOwner, .besideOwner, .screen:
       layers[index].problem = nil
       return
     }
@@ -3178,7 +3181,7 @@ extension ViewGraph {
   private func followed(by layer: Layer) -> RuntimeNode? {
     switch layer.options.placement {
     case .atCaret(let name, _), .beside(let name, _): view(named: name, for: layer)
-    case .besideOwner: owner(of: layer)
+    case .alongsideOwner, .besideOwner: owner(of: layer)
     case .screen: nil
     }
   }

@@ -11,6 +11,21 @@ package enum LayerEdge: Hashable, Sendable { case bottom, center, leading, top, 
 
 /// Where a layer opens.
 package enum LayerPlacement: Hashable, Sendable {
+  /// Level with one part of the view that owns the layer: past its trailing side,
+  /// else past its leading side, else above or below it, whichever has more room, so the
+  /// part stays in sight.
+  ///
+  /// - Parameters:
+  ///   - id: The `id` prop the part is described with, so two parts of one label stay
+  ///     apart. While the owner describes no part with it, the layer is not drawn and the
+  ///     owner is asked to close it, its anchor hidden; of two parts with it, the first
+  ///     places the layer.
+  ///   - clearance: The cells left between the part and a layer beside it.
+  ///   - raised: The rows by which a layer beside the part starts above the part's first
+  ///     row. It moves up further when its last row would be off the surface.
+  ///   - inset: The cells by which a layer above or below the part ends short of the
+  ///     part's trailing edge.
+  case alongsideOwner(id: String, clearance: Int = 0, raised: Int = 0, inset: Int = 0)
   /// Beside the caret of the view of this name, trying this side first.
   case atCaret(anchor: String, LayerSide)
   /// Beside the view of this name, trying this side first.
@@ -26,7 +41,7 @@ package struct LayerFrame: Equatable, Sendable {
   /// With fewer rows than the layer asked for, its head and foot stay and its body
   /// scrolls.
   package let rect: Rect
-  /// The side of the anchor the layer is on; nil on the surface's edge or over the anchor.
+  /// The side of the anchor the layer is above or below; nil when it is on neither.
   package let side: LayerSide?
 
   package init(rect: Rect, side: LayerSide?) {
@@ -61,6 +76,47 @@ extension LayerPlacement {
     return LayerFrame(
       rect: Rect(origin: TerminalPosition(column: column, row: row), size: size),
       side: nil
+    )
+  }
+
+  /// The place of a layer of `size`, which fits the surface, level with `part`.
+  private static func frame(
+    size: TerminalSize, alongside part: Rect, of surface: Rect, clearance: Int,
+    raised: Int, inset: Int
+  ) -> LayerFrame? {
+    let trailing = part.maxColumn + clearance
+    let leading = part.origin.column - clearance - size.columns
+    let fitsTrailing = trailing + size.columns <= surface.maxColumn
+    if fitsTrailing || leading >= surface.origin.column {
+      let row = max(
+        surface.origin.row,
+        min(part.origin.row - raised, surface.maxRow - size.rows))
+      return LayerFrame(
+        rect: Rect(
+          origin: TerminalPosition(column: fitsTrailing ? trailing : leading, row: row),
+          size: size),
+        side: nil
+      )
+    }
+
+    let below = surface.maxRow - part.maxRow
+    let above = part.origin.row - surface.origin.row
+    let side: LayerSide = below >= above ? .below : .above
+    let rows = min(size.rows, side == .below ? below : above)
+    guard rows > 0 else {
+      return nil
+    }
+    let column = max(
+      surface.origin.column,
+      min(part.maxColumn - inset - size.columns, surface.maxColumn - size.columns))
+    return LayerFrame(
+      rect: Rect(
+        column: column,
+        row: side == .below ? part.maxRow : part.origin.row - rows,
+        columns: size.columns,
+        rows: rows
+      ),
+      side: side
     )
   }
 
@@ -100,6 +156,13 @@ extension LayerPlacement {
     case .besideOwner(_, let side, let edge):
       alignment = edge
       first = side
+    case .alongsideOwner(_, let clearance, let raised, let inset):
+      guard let part = anchor?.intersection(surface) else {
+        return nil
+      }
+      return Self.frame(
+        size: size, alongside: part, of: surface, clearance: clearance, raised: raised,
+        inset: inset)
     case .screen(let edge):
       return Self.frame(size: size, at: edge, of: surface, avoiding: avoiding)
     }
