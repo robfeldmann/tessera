@@ -476,6 +476,20 @@ struct `Overlay at a caret` {
   }
 
   @Test
+  func `a page key scrolls a long card, and is the field's when nothing in it pages`() {
+    let listed = CaretCardApp()
+    listed.rows = 30
+    let graph = makeGraph(for: listed)
+    send(press(.pageDown), to: listed, graph: graph)
+    #expect(listed.pages == 0)
+    #expect(!screen(graph, TerminalSize(columns: 60, rows: 12)).contains("row 1 "))
+
+    let bare = CaretCardApp()
+    send(press(.pageDown), to: bare, graph: makeGraph(for: bare))
+    #expect(bare.pages == 1)
+  }
+
+  @Test
   func `an input in it does not draw focused`() async throws {
     let drawn = try await picture("/re") { Input("filter") }
 
@@ -811,9 +825,38 @@ private final class MenuDialogApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// A field with a card at its caret holding `rows` list rows, which counts the page keys
+/// that reach the page behind the card.
+private final class CaretCardApp: Application {
+  var rows = 0
+  var pages = 0
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Overlay(anchor: .caret("draft")) {
+        if rows > 0 {
+          List(selection: "row 1") {
+            ForEach(1...rows, id: \.self) { Item("row \($0)").id("row \($0)") }
+          }
+        } else {
+          line("No matches.")
+        }
+      }
+      HStack(spacing: 0) {
+        line("> ")
+        CaretMark()
+      }.overlayAnchor("draft")
+      Spacer()
+    }
+    .keyBinding("pagedown", label: "page") { [self] in pages += 1 }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 @MainActor
 private func makeGraph(
-  for app: PageApp, columns: Int = 60, rows: Int = 12
+  for app: some Application, columns: Int = 60, rows: Int = 12
 ) -> ViewGraph {
   let graph = ViewGraph(
     root: { app.body }, size: TerminalSize(columns: columns, rows: rows))
@@ -822,7 +865,9 @@ private func makeGraph(
 }
 
 @MainActor
-private func send(_ events: InputEvent..., to app: PageApp, graph: ViewGraph) {
+private func send(
+  _ events: InputEvent..., to app: some Application, graph: ViewGraph
+) {
   for event in events {
     Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
   }
