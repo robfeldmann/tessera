@@ -46,7 +46,7 @@ package struct TextEditLine: Equatable, Sendable {
   fileprivate let drawn: String
   /// The line's characters, then its end.
   fileprivate let stops: [Stop]
-  fileprivate let rows: [Row]
+  fileprivate var rows: [Row]
   /// The most cells a caret may stand from the start of a row.
   fileprivate let caretLimit: Int
 
@@ -117,11 +117,20 @@ package struct TextEditLine: Equatable, Sendable {
         $0.drawnOffset >= start
       }..<stops.partitioningIndex { $0.drawnOffset >= end }
     }
+    // Text drops a line's leading spaces when its first word does not fit after them. A
+    // person typing them must see them and the caret behind them, so here they take a row.
+    // What draws no cell, such as a zero width space, takes none.
+    let dropped = parts.first?.lowerBound ?? 0
+    let indent = dropped > 0 && stops[dropped].cell > 0 ? dropped : 0
     rows = parts.indices.map { index in
-      let start = index == 0 ? 0 : parts[index].lowerBound
+      let start = index == 0 ? indent : parts[index].lowerBound
       let end =
         index == parts.count - 1 ? characters.upperBound : parts[index + 1].lowerBound
       return Row(characters: start..<end, drawn: parts[index])
+    }
+    if indent > 0 {
+      let shown = stops.partitioningIndex { $0.cell > caretLimit } - 1
+      rows.insert(Row(characters: 0..<indent, drawn: 0..<min(indent, shown)), at: 0)
     }
   }
 
@@ -145,7 +154,7 @@ package struct TextEditLine: Equatable, Sendable {
   /// The column of a caret at `offset` on `row`.
   ///
   /// A caret in the spaces dropped at a wrap stands after the row's last cell, no further
-  /// than the wrap; one in leading spaces dropped before the first row stands at its start.
+  /// than the wrap.
   package func column(of offset: Int, row: Int) -> Int {
     let stop = stops.partitioningIndex { $0.offset >= offset }
     return min(

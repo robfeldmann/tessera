@@ -351,7 +351,9 @@ struct TextEditRandomTests {
   }
 
   @Test(arguments: 41...52)
-  func `an editor wraps text where text itself does`(seed: UInt64) {
+  func `an editor wraps text where text itself does, and keeps a line's indent`(
+    seed: UInt64
+  ) {
     var generator = Generator(state: seed)
     for _ in 0..<40 {
       let text = Self.text(15, using: &generator).replacing("\t", with: "")
@@ -360,8 +362,21 @@ struct TextEditRandomTests {
       let rows = (0..<layout.rowCount).map { row in
         Self.stored(layout.visible(row: row, reveal: 0, columns: columns).content)
       }
-      let expected = TesseraCore.Text(text).wrappedRows(in: columns - 1).map {
-        Self.stored(text[$0])
+      var expected: [String] = []
+      var end = text.startIndex
+      for row in TesseraCore.Text(text).wrappedRows(in: columns - 1) {
+        // The spaces Text drops before a line's first word, one wider than the row, take
+        // a row here.
+        let gap = text[end..<row.lowerBound]
+        let lineEnd = gap.lastIndex { $0 == "\n" || $0 == "\r\n" }
+        if end == text.startIndex || lineEnd != nil {
+          let indent = gap[(lineEnd.map { gap.index(after: $0) } ?? gap.startIndex)...]
+          if indent.unicodeScalars.contains(" ") {
+            expected.append(Self.stored(indent.prefix(columns - 1)))
+          }
+        }
+        expected.append(Self.stored(text[row]))
+        end = row.upperBound
       }
       #expect(rows == expected, "\(text.debugDescription) in \(columns)")
     }

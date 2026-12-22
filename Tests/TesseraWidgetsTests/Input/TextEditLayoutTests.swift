@@ -76,12 +76,28 @@ struct TextEditLayoutTests {
     #expect(
       MarkedText("one  |two", rules: rules).position
         == TerminalPosition(column: 0, row: 1))
-    // The spaces before a first word that does not fit after them are dropped too.
-    #expect(
-      MarkedText("  |longer", rules: rules).position
-        == TerminalPosition(column: 0, row: 0))
     #expect(
       MarkedText("abcde|", rules: rules).position == TerminalPosition(column: 5, row: 0))
+  }
+
+  @Test
+  func `spaces before a first word that does not fit after them take a row of their own`()
+  {
+    let lines = TextEditLines.wrapped(columns: 6)
+    #expect(Self.rows("  abcdef", lines, columns: 6) == ["  ", "abcde", "f"])
+    // No more of them than the row holds, and none that a tab would take past it.
+    #expect(Self.rows("       end", lines, columns: 6) == ["     ", "end"])
+    #expect(Self.rows("    \tend", lines, columns: 6) == ["    ", "end"])
+    let rules = Self.wrapped(6)
+    #expect(
+      MarkedText(" | longer", rules: rules).position
+        == TerminalPosition(column: 1, row: 0))
+    #expect(
+      MarkedText("  |longer", rules: rules).position
+        == TerminalPosition(column: 0, row: 1))
+    #expect(
+      MarkedText("       |end", rules: rules).position
+        == TerminalPosition(column: 0, row: 1))
   }
 
   // MARK: Rows and the caret
