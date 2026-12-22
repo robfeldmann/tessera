@@ -10,11 +10,20 @@ import TesseraTerminalInput
 /// with; the caret follows it there. The kind's node keeps only a ``TextEntryState``.
 ///
 /// The answer is due before the next event, which is how the runtime works: every event runs
-/// the program's update and the graph's before the next one is read. An edit with no answer
-/// by then is refused: the caret and the selection go back to where they were, and the next
-/// edit builds on the text the program gives, never on one it did not take. A program that
-/// answers later still, with exactly the text last sent, finds the caret where that edit
-/// left it, unless the person did something since.
+/// the program's update and the graph's before the next one is read. The next edit builds on
+/// the text the program gives, never on one it did not take. When that is the text from
+/// before the edit:
+///
+/// - after a deletion with nothing selected, the caret goes where the deletion left it, so
+///   Backspace steps over a separator the program puts back;
+/// - after an edit that changed only the case of letters, the caret goes on, since a program
+///   that keeps one case answers so;
+/// - after any other edit, the edit is refused, and the caret and the selection go back to
+///   where they were.
+///
+/// A program that answers later still, with exactly the text last sent, finds the caret
+/// where that edit left it, unless the person did something since. A text sent before that
+/// one may arrive first.
 ///
 /// A kind builds one from its props in its body, its keys and its `receive`, and
 ///
@@ -186,24 +195,33 @@ package struct TextEntry: Equatable {
   }
 
   /// Takes the program's text, and puts the caret where the last edit left it when the text
-  /// is that edit's, or back where it was when the edit is refused.
+  /// answers that edit, or back where it was when the edit is refused.
   private func takeAnswer(_ state: inout TextEntryState) {
     guard !Self.isSame(state.text, text) else {
       if let sent = state.sent, Self.isSame(sent.text, text) {
         state.sent = nil
+        _ = state.unanswered.answers(text)
       }
       return
     }
     if let sent = state.sent, Self.isSame(sent.text, text) {
       state.edit.takeCaret(of: sent.after)
       state.sent = nil
+      _ = state.unanswered.answers(text)
     } else if let sent = state.sent, Self.isSame(sent.from, text),
       Self.isSame(sent.text, state.text)
     {
-      state.edit.takeCaret(of: sent.before)
+      if sent.isPutBack {
+        state.edit.select(
+          anchor: sent.after.anchor, cursor: sent.after.cursor, in: text)
+      } else {
+        state.edit.takeCaret(of: sent.before)
+      }
     } else {
       state.edit.follow(text, from: state.text)
-      state.sent = nil
+      if !state.unanswered.answers(text) {
+        state.sent = nil
+      }
     }
     state.text = text
   }
@@ -357,6 +375,7 @@ package struct TextEntry: Equatable {
     case .edited:
       state.sent = TextEntryState.Sent(
         from: text, text: new, before: before, after: state.edit)
+      state.unanswered.ask(new)
       state.text = new
       return .changed(new)
     case .handled:
@@ -389,6 +408,13 @@ package struct TextEntryState: Equatable, Sendable {
     /// The caret before it, and after.
     var before: TextEditState
     var after: TextEditState
+
+    /// Whether a program that answers with ``from`` put back what the edit took, and did not
+    /// refuse it: the edit deleted with nothing selected, or changed only the case.
+    var isPutBack: Bool {
+      before.selection.isEmpty && TextEditChange(from: from, to: text).new.isEmpty
+        || text.lowercased() == from.lowercased()
+    }
   }
 
   /// The caret, the selection and the scroll.
@@ -402,6 +428,8 @@ package struct TextEntryState: Equatable, Sendable {
 
   var given: Given
   var sent: Sent?
+  /// The texts handed to the program that it has not answered with, that of ``sent`` last.
+  var unanswered = Unanswered<String>()
 
   /// Whether the caret stands at the end of the text with nothing selected.
   package var isAtEnd: Bool {

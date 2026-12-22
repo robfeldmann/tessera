@@ -130,7 +130,13 @@ Around the text line, from the start: `prefix`, `icon`, `prompt`; from its end: 
 
 When the program changes the text, for example to group the digits of a number, the cursor stays after the letter or digit it stood after, and a cursor at the end stays at the end.
 
-The program owns the text, and its answer to an edit is due before the next event, which is how the runtime works: every event runs the program's update before the next one is read. An edit the program has not taken by then is refused. The cursor and the selection go back to where they were, and the next edit builds on the text the program gives. When the text of the last edit arrives later, and the person did nothing in between, the cursor goes where that edit left it.
+The program owns the text, and its answer to an edit is due before the next event, which is how the runtime works: every event runs the program's update before the next one is read. The next edit builds on the text the program gives. When that is still the text from before the edit:
+
+- after a deletion with nothing selected, the cursor goes where the deletion left it, so Backspace steps over a comma the program puts back;
+- after an edit that changed only the case of letters, the cursor goes on, since a program that keeps capitals answers so;
+- after any other edit, the edit is refused, and the cursor and the selection go back to where they were.
+
+When the text of the last edit arrives later, and the person did nothing in between, the cursor goes where that edit left it, also when the text of an earlier edit arrives first.
 
 The program hears of an edit by its binding changing, or by `onChange(_:)` with the new text, and the input draws what the program holds after it. It hears of everything else by an event: `submit` for Enter, and `action` with `clear`, `inc`, `dec` or a button's own name. Clearing and stepping write nothing themselves: the program sets the text, since only it knows what an empty or a next value is.
 

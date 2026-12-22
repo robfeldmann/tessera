@@ -58,6 +58,68 @@ struct `Text entry answers` {
   }
 
   @Test
+  func `Backspace steps over a separator the program puts back`() {
+    var (entry, state) = entry("1,234", caret: 2)
+
+    #expect(entry.receive(delete(.characterBack), state: &state) == .changed("1234"))
+    entry.settle(&state)
+    #expect(state.edit.cursor == 1)
+    #expect(entry.receive(delete(.characterBack), state: &state) == .changed(",234"))
+
+    entry.text = "234"
+    entry.settle(&state)
+    #expect(state.edit.cursor == 0)
+  }
+
+  @Test
+  func `a refused deletion of a selection gives the selection back`() {
+    let entry = TextEntry("hello")
+    var state = TextEntryState(entry)
+    state.edit.select(anchor: 1, cursor: 4, in: "hello")
+
+    _ = entry.receive(delete(.characterBack), state: &state)
+    entry.settle(&state)
+
+    #expect(state.edit.selection == 1..<4)
+  }
+
+  @Test
+  func `a letter the program turns into the one it replaced moves the caret on`() {
+    var entry = TextEntry("ABC")
+    var state = TextEntryState(entry)
+    state.edit.select(anchor: 1, cursor: 2, in: "ABC")
+
+    for letter in ["b", "x"] {
+      guard case .changed(let text) = entry.receive(insert(letter), state: &state) else {
+        Issue.record("\(letter) changed nothing")
+        return
+      }
+      entry.text = text.uppercased()
+      entry.settle(&state)
+    }
+
+    #expect(entry.text == "ABXC")
+    #expect(state.edit.cursor == 3)
+  }
+
+  @Test
+  func `an older text that arrives late leaves the newest one expected`() {
+    // Typing the second `l` of `ll` changes nothing a comparison of the texts can place.
+    var (entry, state) = entry("hello", caret: 2)
+    for letter in ["X", "l"] {
+      _ = entry.receive(insert(letter), state: &state)
+      entry.settle(&state)
+    }
+
+    for text in ["heXllo", "helllo"] {
+      entry.text = text
+      entry.settle(&state)
+    }
+
+    #expect(state.edit.cursor == 3)
+  }
+
+  @Test
   func `the text last sent puts the caret where its edit left it, however late`() {
     // Typing the second `l` of `ll` changes nothing a comparison of the texts can place.
     var (entry, state) = entry("hello", caret: 2)
