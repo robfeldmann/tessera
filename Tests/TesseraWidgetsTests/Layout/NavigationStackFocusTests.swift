@@ -29,6 +29,7 @@ private final class Model {
   var openLayers: Set<String> = []
   var keepsLayers = false
   var leadsDialogs = false
+  var isInert = false
 }
 
 /// A view that takes focus, shows the page it opens on Enter, and answers a paste with its
@@ -738,6 +739,29 @@ struct `Navigation stack focus` {
     step(graph) { model.openLayers = [] }
 
     #expect(focused(graph, model) == "network")
+  }
+
+  @Test
+  func `a dialog live again under a newer one still gives back the opener`() {
+    let model = Model()
+    let graph = laidOut {
+      Field(name: "one", model: model)
+      Field(name: "two", model: model)
+      Opener(name: "lower", model: model).inert(model.isInert)
+      Opener(name: "upper", model: model)
+    }
+    send(tab, to: graph)
+    step(graph) { model.openLayers = ["lower"] }
+    step(graph) { model.isInert = true }
+    step(graph) { model.openLayers.insert("upper") }
+    #expect(focused(graph, model) == "upper dialog")
+    step(graph) { model.isInert = false }
+
+    send(escape, to: graph)
+    #expect(focused(graph, model) == "lower dialog")
+    send(escape, to: graph)
+
+    #expect(focused(graph, model) == "two")
   }
 
   @Test

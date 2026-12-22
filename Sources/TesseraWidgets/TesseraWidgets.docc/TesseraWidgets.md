@@ -14,12 +14,13 @@ A kind is an ordinary Tessera view with two outputs. Its `body` draws it in cell
 A ``NavigationStack`` shows one screen at a time from a path the program holds: its root, then the screen for each element. The screens under the top one keep their state, and Esc goes back. A page with room for two views lays them out itself: it keeps the stack around the first, so a resize keeps that view's state, leaves the path empty, and draws the second beside it.
 
 ```swift
-Row {
+Row(alignment: .stretch, spacing: .sm) {
   NavigationStack(path: isWide ? .constant([]) : $path) {
     deployTable
   } destination: { _ in
     deployCard
   }
+  .grow()
   if isWide {
     deployCard.frame(width: 40)
   }

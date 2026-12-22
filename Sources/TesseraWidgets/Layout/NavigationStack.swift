@@ -108,6 +108,9 @@ private struct Screen<Content: View>: View, _ScreenView {
 /// no offer along an axis, the stack is as large as the screen it shows.
 private struct ScreensLayout: Equatable, Layout {
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    if let columns = proposal.width, let rows = proposal.height {
+      return TerminalSize(columns: columns, rows: rows)
+    }
     var columns = 0
     var rows = 0
     for subview in subviews {

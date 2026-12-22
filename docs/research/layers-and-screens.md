@@ -689,12 +689,13 @@ My pick is **(a)**.
 The program lays it out itself (the owner's decision): the stack stays around the table at every width, and the wide page draws the card beside it.
 
 ```swift
-Row {
+Row(alignment: .stretch, spacing: .sm) {
   NavigationStack(path: isCompact ? cardPath : .constant([])) {
     deployTable
   } destination: { _ in
     self.deployCard
   }
+  .grow()
   if !isCompact { deployCard.frame(width: 40) }
 }
 ```

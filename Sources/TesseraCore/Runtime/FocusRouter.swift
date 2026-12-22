@@ -777,8 +777,9 @@ extension FocusRouter {
   ///
   /// A view that a layer that closed had focus in, which another layer remembers or which
   /// has focus now, gives way to the view the closed layer remembers. A new layer under an
-  /// open one that takes the keys, as a covered screen's is when the screen is shown,
-  /// remembers what that one does; any other remembers the view that then has focus.
+  /// open one that takes the keys, as one is when an inert view over it takes input again,
+  /// or a covered screen's when the screen is shown, remembers what that one does; any
+  /// other remembers the view that then has focus.
   private func adoptScopes(_ declared: [Targets.DeclaredScope]) -> ScopeChange? {
     guard
       !scopes.elementsEqual(
