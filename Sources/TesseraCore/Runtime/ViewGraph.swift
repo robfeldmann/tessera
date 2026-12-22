@@ -155,29 +155,7 @@ public final class ViewGraph {
 
   // MARK: Scrolling
 
-  // swiftformat:sort:begin
-  /// Whether the focused view took the last event other than a turn of the wheel, until
-  /// a reveal step finds its rectangle moved: a rectangle the view moved itself comes into
-  /// sight through every scroll port, one the program moved only through the ports that
-  /// neither the user nor the program moved last.
-  private var focusTookInput = false
-  /// What the reveal step found of the focused view after the last layout, which the next
-  /// compares with what it finds to tell why it brings a rectangle into sight.
-  private var lastReveal: RevealRecord?
-  /// The observer nodes the last walk over the input targets gave a scroll view, so a
-  /// later scroll view of the same observer is not its nearest.
-  private var observedScrollPortObservers: Set<ObjectIdentifier> = []
-  /// Whether a layout left the reveal step undone because a press was held, as
-  /// ``revealFocus()`` says, so the end of the hold runs it.
-  private var revealIsOwed = false
-  /// The nodes of each ``_ScrollPortObserver`` whose scroll view the last walk over the
-  /// input targets found at a port other than the one last given it, with that port, in
-  /// document order.
-  private var unreportedScrollPorts: [(observer: RuntimeNode, port: ScrollPort)] = []
-  /// Whether a turn of the wheel moved something since the reveal step last ran, so a
-  /// chosen row the turn moved is not brought into sight.
-  private var wheelTurnedSinceReveal = false
-  // swiftformat:sort:end
+  private let scrollSettler: ScrollSettler
 
   /// Terminal features declaratively requested by the current graph.
   public var terminalRequirements: TerminalRequirements {
@@ -224,6 +202,7 @@ public final class ViewGraph {
     makeRoot = root
     self.size = Self.sanitized(size)
     baseEnvironment = environment
+    scrollSettler = ScrollSettler()
     _ = rootNode
   }
 }
@@ -244,7 +223,7 @@ extension ViewGraph {
     statistics = GraphStatistics()
     statistics.focusChanges = focusChangesSinceUpdate
     focusChangesSinceUpdate = 0
-    statistics.unreportedScrollGeometries = unreportedScrollPorts.count
+    statistics.unreportedScrollGeometries = scrollSettler.unreportedPortCount
     statistics.record(.updateRequested)
     if viewportChangedSinceRender {
       statistics.record(.layoutViewportChanged)
@@ -274,7 +253,7 @@ extension ViewGraph {
     // Only a reveal a held press put off runs here, from the frames of the last layout: a
     // change of focus changes the environment of the views it moves between and a moved
     // chosen row changes its view, so either lays out again, and the layout reveals.
-    if revealIsOwed, !rootNode.needsLayout {
+    if scrollSettler.revealIsOwed, !rootNode.needsLayout {
       _ = revealFocus()
     }
     if !rootNode.needsLayout {
@@ -384,7 +363,7 @@ extension ViewGraph {
         break
       }
     }
-    statistics.unreportedScrollGeometries = unreportedScrollPorts.count
+    statistics.unreportedScrollGeometries = scrollSettler.unreportedPortCount
     statistics.layoutDuration = start.duration(to: now())
   }
 
@@ -480,15 +459,7 @@ extension ViewGraph {
   package func dispatch(_ event: InputEvent, at time: Duration?) -> EventDisposition {
     let record = route(event, at: time)
     lastDispatch = record
-    if case .mouse(let mouse) = event, case .scroll = mouse.kind {
-      focusTookInput = false
-    } else {
-      let tookInput =
-        record.disposition == .handled && record.handler != nil
-        && record.handler == focusIdentity
-      // A reveal a held press put off is still for the event the view took then.
-      focusTookInput = tookInput || (revealIsOwed && focusTookInput)
-    }
+    scrollSettler.noteDispatch(record, focused: focusIdentity)
     return record.disposition
   }
 
@@ -2135,27 +2106,35 @@ extension ViewGraph {
     return programChanged || keysChanged ? .pending : .settled
   }
 
-  /// Gives each observer the port the last walk found unreported, then, when the program
-  /// ran anything for one, evaluates the root again with whatever the program changed, and
-  /// answers whether that left layout pending.
+  /// Brings the focused view into sight as ``ScrollSettler/revealFocus(identity:node:isHeld:)``
+  /// says, evaluates the root again when that moved a port through the program's binding,
+  /// and answers whether that left layout pending.
   ///
-  /// Every view is laid out and none is measured or drawn while the program runs.
+  /// It runs only while no layout is pending, from the frames of the last one. A graph that
+  /// routes no input reveals nothing.
+  private func revealFocus() -> Bool {
+    assert(
+      !rootNode.needsLayout, "The reveal step reads the frames of a finished layout.")
+    let movedProgram = scrollSettler.revealFocus(
+      identity: routesInput ? focusIdentity : nil, node: focusNode,
+      isHeld: pointerCapture?.holdsReveal == true)
+    if movedProgram {
+      rootNode = reconcile(
+        node: rootNode,
+        view: makeRoot(),
+        environment: baseEnvironment,
+        environmentOverrides: []
+      )
+      reconcileChangedViewStates()
+    }
+    return rootNode.needsLayout
+  }
+
+  /// Reports the scroll ports the last walk noted, then, when the program ran anything for
+  /// one, evaluates the root again with whatever the program changed, and answers whether
+  /// that left layout pending.
   private func reportScrollPorts() -> Bool {
-    guard !unreportedScrollPorts.isEmpty else {
-      return false
-    }
-    let reports = unreportedScrollPorts
-    unreportedScrollPorts.removeAll(keepingCapacity: true)
-    var programRan = false
-    for (node, port) in reports {
-      guard let observer = node.view as? any _ScrollPortObserver else {
-        continue
-      }
-      let old = node.reportedScrollPort
-      node.reportedScrollPort = port
-      programRan = observer.observe(from: old, to: port) || programRan
-    }
-    guard programRan else {
+    guard scrollSettler.reportPorts() else {
       return false
     }
     reevaluateRoot()
@@ -2194,26 +2173,6 @@ extension ViewGraph {
       return false
     }
     return receive(event, at: node, view: view) == .handled
-  }
-
-  /// Gives `node`, which holds a scroll port, to each observer above it that has no scroll
-  /// view yet in this walk, up to the next node out that holds a scroll port, and records
-  /// the port to be reported after the walk to each whose last port differs. A graph that
-  /// routes no input reports no port: the surface it draws on owns the offset there.
-  private func noteUnreportedScrollPort(_ node: RuntimeNode) {
-    guard routesInput, let port = (node.view as? any _ScrollPortView)?.port else {
-      return
-    }
-    var ancestor = node.parent
-    while let current = ancestor, !current.holdsScrollPort {
-      if current.view is any _ScrollPortObserver,
-        observedScrollPortObservers.insert(ObjectIdentifier(current)).inserted,
-        port != current.reportedScrollPort
-      {
-        unreportedScrollPorts.append((current, port))
-      }
-      ancestor = current.parent
-    }
   }
 
   /// Gives each reader of the declared keys the keys declared now, when what it reads of
@@ -2653,8 +2612,7 @@ extension ViewGraph {
   /// scroll view whose port the graph is to report after it.
   private func refreshInputTargets() {
     var targets = InputTargets()
-    unreportedScrollPorts.removeAll(keepingCapacity: true)
-    observedScrollPortObservers.removeAll(keepingCapacity: true)
+    scrollSettler.beginCollection()
     collectInputTargets(rootNode, into: &targets)
     let nodes = targets.focusable
     focusableNodes = nodes
@@ -2998,7 +2956,11 @@ extension ViewGraph {
       tellLaidOut(node)
     }
     if node.holdsScrollPort {
-      noteUnreportedScrollPort(node)
+      // A graph that routes no input reports no port: the surface it draws on owns the
+      // offset there.
+      if routesInput {
+        scrollSettler.collect(port: node)
+      }
       // A port with nothing to scroll is no longer one the user moved.
       if node.isScrolledByUser,
         (node.view as? any _ScrollPortView)?.port?.overflows == false
@@ -3338,9 +3300,7 @@ extension ViewGraph {
       } else {
         // A press of the button that holds the capture means its release was lost.
         pointerCapture = nil
-        // A turn that moved something was laid out before this press, so one still noted
-        // moved nothing, and must not pass for a turn during the hold.
-        wheelTurnedSinceReveal = false
+        scrollSettler.notePressBegan()
         if let continued, let time, continued.wasUnder, continued.activated,
           !chain.contains(where: { $0 === continued.taker })
         {
@@ -3396,7 +3356,7 @@ extension ViewGraph {
         offerWheel(mouse, direction, along: chain, to: &record)
       }
       if record.disposition == .handled {
-        wheelTurnedSinceReveal = true
+        scrollSettler.noteWheelTurn()
       }
     }
     return record
@@ -3634,21 +3594,6 @@ extension ViewGraph {
   }
 }
 
-/// What the reveal step found of the focused view after a layout.
-private struct RevealRecord {
-  /// The focused view.
-  var identity: NodeIdentity
-  /// Its ``DescribedView/revealRect`` as it gave it, in its own coordinates.
-  var rect: Rect?
-  /// Whether that rectangle, held to the frame, or the frame when the view gives none,
-  /// showed as much of itself as its scroll ports can show: no port that holds it had to
-  /// move.
-  var showed: Bool
-  /// The offset each scroll port that holds the view is to draw at the next layout, by
-  /// the port's node.
-  var offsets: [ObjectIdentifier: TerminalPosition]
-}
-
 /// What settling after a layout pass left to do.
 private enum Settling {
   /// Another pass, before any port was reported: for a change of focus or a reveal.
@@ -3657,264 +3602,6 @@ private enum Settling {
   case pending
   /// Nothing: the pass stands.
   case settled
-}
-
-/// A move of a scroll port the reveal step works out before it makes any.
-private struct PortMove {
-  /// The node of the scroll view.
-  let node: RuntimeNode
-  /// The offset the port drew at the last layout.
-  let drawn: TerminalPosition
-  /// The offset the port is to move to.
-  var offset: TerminalPosition
-}
-
-extension ViewGraph {
-  /// Brings into sight the focused view, or the part of it its
-  /// ``DescribedView/revealRect`` names, from the frames of the last layout, and answers
-  /// whether that left layout pending.
-  ///
-  /// The step moves the scroll ports that hold the rectangle when focus has just landed
-  /// on the view, first to show the view and then its rectangle; when the rectangle moved
-  /// within the view, unless a turn of the wheel moved it, through every port when the
-  /// view moved it on an event it took and else through the ports that neither the user
-  /// moved last nor the program moved since; and when the rectangle showed at the last
-  /// layout and does not now, as after a resize, through those same ports. Otherwise, as
-  /// after a scroll by the user or the program, it moves nothing.
-  ///
-  /// While a press is held the step moves nothing and is owed: the press can move focus,
-  /// and scrolling the view then would take what was pressed from under the pointer, so
-  /// its release would land on something else. It runs once the hold ends, in the same
-  /// step even when nothing else changed: at the release, when the view that took the
-  /// press leaves the graph, or when no visible view asks for pointer input. A paste or a
-  /// key during the hold ends the wait too, so that the keyboard keeps showing what it
-  /// moves after a release the terminal never reported; letting go of a key does not, as
-  /// it moves nothing. A turn of the wheel during the hold settles what is owed: the step
-  /// records what it finds and moves nothing, so the page stays where the user put it.
-  private func revealFocus() -> Bool {
-    revealIsOwed = false
-    guard routesInput, focusIdentity != nil else {
-      lastReveal = nil
-      wheelTurnedSinceReveal = false
-      focusTookInput = false
-      return false
-    }
-    let isHeld = pointerCapture?.holdsReveal == true
-    guard !isHeld || wheelTurnedSinceReveal else {
-      revealIsOwed = true
-      return false
-    }
-    // An update that rebuilt the focused view leaves no node until the next layout.
-    guard let node = focusNode, let view = node.view as? any DescribedView else {
-      return false
-    }
-    let turnedWheel = wheelTurnedSinceReveal
-    wheelTurnedSinceReveal = false
-    let frame = node.frame
-    // The rectangle as the view gives it tells whether it moved; cut to the frame, it
-    // changes with the frame's size too, as in a resize.
-    let given = view.revealRect
-    let rect = given.flatMap {
-      $0.intersection(Rect(origin: TerminalPosition(column: 0, row: 0), size: frame.size))
-    }
-    let target = rect.map { $0.offset(by: frame.origin) } ?? frame
-    var moves: [PortMove] = []
-    reveal(target, of: node, keeping: [], into: &moves)
-    let shows = !moves.contains { $0.offset != $0.drawn }
-    if let last = lastReveal, last.identity == node.identity {
-      if given != last.rect {
-        let tookInput = focusTookInput
-        focusTookInput = false
-        if turnedWheel {
-          moves.removeAll()
-        } else if !tookInput {
-          moves.removeAll()
-          reveal(
-            target, of: node, keeping: Self.movedPorts(of: node, since: last),
-            into: &moves)
-        }
-      } else if last.showed, !shows {
-        moves.removeAll()
-        reveal(
-          target, of: node, keeping: Self.movedPorts(of: node, since: last), into: &moves)
-      } else {
-        moves.removeAll()
-      }
-    } else {
-      focusTookInput = false
-      if rect != nil {
-        moves.removeAll()
-        reveal(frame, of: node, keeping: [], into: &moves)
-        reveal(target, of: node, keeping: [], into: &moves)
-      }
-    }
-    if isHeld {
-      moves.removeAll()
-      focusTookInput = false
-    }
-    lastReveal = RevealRecord(
-      identity: node.identity, rect: given, showed: shows,
-      offsets: Self.portOffsets(of: node, after: moves))
-    return move(moves)
-  }
-
-  /// Works out, into `moves`, the moves of the scroll ports that hold `node` which bring
-  /// `rect`, in the coordinates of the screen, into sight after the moves already there:
-  /// innermost first, each port the least distance that shows the part of `rect` it holds;
-  /// on an axis where that part covers the viewport the port stays, and where it is larger
-  /// than the viewport without covering it the port goes to its first row or column. A
-  /// port whose node is in `kept` stays where it is.
-  private func reveal(
-    _ rect: Rect, of node: RuntimeNode, keeping kept: Set<ObjectIdentifier>,
-    into moves: inout [PortMove]
-  ) {
-    var rect = rect.offset(by: Self.shift(of: node, by: moves))
-    var ancestor = node.parent
-    while let portNode = ancestor {
-      ancestor = portNode.parent
-      guard portNode.holdsScrollPort,
-        let port = (portNode.view as? any _ScrollPortView)?.port
-      else {
-        continue
-      }
-      let viewport = Rect(origin: portNode.frame.origin, size: port.viewportSize)
-        .offset(by: Self.shift(of: portNode, by: moves))
-      let index = moves.firstIndex { $0.node === portNode }
-      let current = index.map { moves[$0].offset } ?? port.offset
-      var wanted = current
-      if !kept.contains(ObjectIdentifier(portNode)) {
-        wanted = port.held(
-          TerminalPosition(
-            column: current.column
-              + Self.revealDistance(of: rect.columnRange, in: viewport.columnRange),
-            row: current.row
-              + Self.revealDistance(of: rect.rowRange, in: viewport.rowRange)))
-      }
-      if let index {
-        moves[index].offset = wanted
-      } else if wanted != current {
-        moves.append(PortMove(node: portNode, drawn: port.offset, offset: wanted))
-      }
-      let moved = rect.offset(
-        by: TerminalPosition(
-          column: current.column - wanted.column, row: current.row - wanted.row))
-      guard let shown = moved.intersection(viewport) else {
-        return
-      }
-      rect = shown
-    }
-  }
-
-  /// Moves each scroll port `moves` names, marking it as not moved by the user, and
-  /// answers whether that left layout pending.
-  ///
-  /// A port whose view keeps its offset in the program's binding is moved through that
-  /// binding, so the root is evaluated again, as for a reported port, to show the move.
-  private func move(_ moves: [PortMove]) -> Bool {
-    var movedProgram = false
-    for move in moves where move.offset != move.drawn {
-      guard let scroller = move.node.view as? any _ScrollPortView else {
-        continue
-      }
-      let kept = move.node.scrollOffset
-      guard scroller.scroll(to: move.offset) == .handled else {
-        continue
-      }
-      move.node.isScrolledByUser = false
-      if move.node.scrollOffset == kept {
-        movedProgram = true
-      }
-    }
-    if movedProgram {
-      rootNode = reconcile(
-        node: rootNode,
-        view: makeRoot(),
-        environment: baseEnvironment,
-        environmentOverrides: []
-      )
-      reconcileChangedViewStates()
-    }
-    return rootNode.needsLayout
-  }
-}
-
-extension ViewGraph {
-  /// The offset each scroll port that holds `node` is to draw once `moves` are made, by
-  /// the port's node.
-  private static func portOffsets(
-    of node: RuntimeNode, after moves: [PortMove]
-  ) -> [ObjectIdentifier: TerminalPosition] {
-    var offsets: [ObjectIdentifier: TerminalPosition] = [:]
-    var ancestor = node.parent
-    while let portNode = ancestor {
-      ancestor = portNode.parent
-      guard portNode.holdsScrollPort,
-        let port = (portNode.view as? any _ScrollPortView)?.port
-      else {
-        continue
-      }
-      offsets[ObjectIdentifier(portNode)] =
-        moves.first { $0.node === portNode }?.offset ?? port.offset
-    }
-    return offsets
-  }
-
-  /// The nodes of the scroll ports that hold `node` and that the user moved last, or that
-  /// drew another offset than the one `record` left them to draw: the user or the program
-  /// moved them since.
-  private static func movedPorts(
-    of node: RuntimeNode, since record: RevealRecord
-  ) -> Set<ObjectIdentifier> {
-    var moved: Set<ObjectIdentifier> = []
-    var ancestor = node.parent
-    while let portNode = ancestor {
-      ancestor = portNode.parent
-      guard portNode.holdsScrollPort,
-        let port = (portNode.view as? any _ScrollPortView)?.port
-      else {
-        continue
-      }
-      let key = ObjectIdentifier(portNode)
-      if portNode.isScrolledByUser
-        || record.offsets[key].map({ $0 != port.offset }) == true
-      {
-        moved.insert(key)
-      }
-    }
-    return moved
-  }
-
-  /// How far the content moves on screen, from where the last layout drew it, at `node`
-  /// once the scroll ports above it make `moves`.
-  private static func shift(of node: RuntimeNode, by moves: [PortMove])
-    -> TerminalPosition
-  {
-    var column = 0
-    var row = 0
-    var ancestor = node.parent
-    while let above = ancestor, !moves.isEmpty {
-      if let move = moves.first(where: { $0.node === above }) {
-        column += move.drawn.column - move.offset.column
-        row += move.drawn.row - move.offset.row
-      }
-      ancestor = above.parent
-    }
-    return TerminalPosition(column: column, row: row)
-  }
-
-  /// How far a port's offset moves on one axis so that `span` shows in `viewport`: not at
-  /// all when it covers the viewport already, to the span's start when it is larger than
-  /// the viewport or starts before it, and else the least distance that shows its end.
-  private static func revealDistance(of span: Range<Int>, in viewport: Range<Int>) -> Int
-  {
-    if span.lowerBound <= viewport.lowerBound, span.upperBound >= viewport.upperBound {
-      return 0
-    }
-    if span.count > viewport.count || span.lowerBound < viewport.lowerBound {
-      return span.lowerBound - viewport.lowerBound
-    }
-    return max(span.upperBound - viewport.upperBound, 0)
-  }
 }
 
 extension ScrollPort {
@@ -3937,13 +3624,6 @@ extension ScrollPort {
 }
 
 extension Rect {
-  /// This rectangle moved by `distance`.
-  fileprivate func offset(by distance: TerminalPosition) -> Self {
-    Rect(
-      column: origin.column + distance.column, row: origin.row + distance.row,
-      columns: size.columns, rows: size.rows)
-  }
-
   /// The smallest rectangle containing both rectangles, including zero-size ones.
   fileprivate func union(_ other: Self) -> Self {
     let column = min(origin.column, other.origin.column)
