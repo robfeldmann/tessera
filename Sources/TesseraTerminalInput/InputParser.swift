@@ -619,12 +619,20 @@ public struct InputParser: Sendable {
       state = .apc(accumulated: [0x1B, byte])
       return []
 
+    case 0x0D:
+      state = .ground
+      return [.key(Key(code: .enter, modifiers: .alt))]
+
     case 0x20...0x7E:
       state = .ground
       guard let scalar = Unicode.Scalar(UInt32(byte)) else {
         return [.unknown([0x1B, byte])]
       }
       return [.key(Key(code: .character(Character(scalar)), modifiers: .alt))]
+
+    case 0x7F:
+      state = .ground
+      return [.key(Key(code: .backspace, modifiers: .alt))]
 
     default:
       state = .ground
@@ -638,7 +646,9 @@ public struct InputParser: Sendable {
     case 0x00:
       return [.key(Key(code: .character(" "), modifiers: .control))]
 
-    case 0x01...0x1A where byte != 0x09 && byte != 0x0A && byte != 0x0D:
+    // A line feed is Ctrl-J: in raw mode the terminal device leaves Enter's carriage return
+    // as it is.
+    case 0x01...0x1A where byte != 0x09 && byte != 0x0D:
       guard let scalar = Unicode.Scalar(UInt32(byte + 0x40)) else {
         return [.unknown([byte])]
       }
@@ -647,7 +657,7 @@ public struct InputParser: Sendable {
     case 0x09:
       return [.key(Key(code: .tab))]
 
-    case 0x0A, 0x0D:
+    case 0x0D:
       return [.key(Key(code: .enter))]
 
     case 0x1B:

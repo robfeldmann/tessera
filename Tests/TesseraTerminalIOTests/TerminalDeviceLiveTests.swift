@@ -1,5 +1,6 @@
 import CustomDump
 import TesseraTerminalCore
+import TesseraTerminalInput
 import Testing
 
 @testable import TesseraTerminalIO
@@ -41,6 +42,23 @@ import Testing
       #expect(raw.c_lflag & tcflag_t(ICANON) == 0)
       #expect(raw.c_lflag & tcflag_t(ECHO) == 0)
       expectNoDifference(restored.c_lflag & rawModeMask, original.c_lflag & rawModeMask)
+    }
+
+    @Test
+    func `live raw mode tells enter from control j`() async throws {
+      let pty = try PTYFixture()
+      defer { pty.closeAll() }
+
+      let io = pty.io()
+      try await io.enableRawMode()
+      try pty.send([0x0D, 0x0A])
+      var events = io.events.makeAsyncIterator()
+      let first = await events.next()
+      let second = await events.next()
+      try await io.disableRawMode()
+
+      expectNoDifference(first, .key(Key(code: .enter)))
+      expectNoDifference(second, .key(Key(code: .character("J"), modifiers: .control)))
     }
 
     @Test
@@ -171,6 +189,13 @@ import Testing
         } else {
           throw PlatformIOError.writeFailed(errno: .init(rawValue: errno))
         }
+      }
+    }
+
+    /// Writes `bytes` as the terminal does when keys are pressed.
+    func send(_ bytes: [UInt8]) throws {
+      guard write(primaryFileDescriptor, bytes, bytes.count) == bytes.count else {
+        throw PlatformIOError.writeFailed(errno: .init(rawValue: errno))
       }
     }
 

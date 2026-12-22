@@ -365,6 +365,7 @@ func `parser maps control bytes to key codes`() {
   #expect(parser.feed(0x00) == [.key(Key(code: .character(" "), modifiers: .control))])
   #expect(parser.feed(0x01) == [.key(Key(code: .character("A"), modifiers: .control))])
   #expect(parser.feed(0x08) == [.key(Key(code: .character("H"), modifiers: .control))])
+  #expect(parser.feed(0x0A) == [.key(Key(code: .character("J"), modifiers: .control))])
   #expect(parser.feed(0x1A) == [.key(Key(code: .character("Z"), modifiers: .control))])
 }
 
@@ -373,7 +374,6 @@ func `parser maps tab enter and backspace controls to key codes`() {
   var parser = InputParser()
 
   #expect(parser.feed(0x09) == [.key(Key(code: .tab))])
-  #expect(parser.feed(0x0A) == [.key(Key(code: .enter))])
   #expect(parser.feed(0x0D) == [.key(Key(code: .enter))])
   #expect(parser.feed(0x7F) == [.key(Key(code: .backspace))])
 }
@@ -401,6 +401,18 @@ func `parser maps escape followed by printable character to alt key`() {
 
   #expect(parser.feed(0x1B).isEmpty)
   #expect(parser.feed(0x61) == [.key(Key(code: .character("a"), modifiers: .alt))])
+}
+
+@Test
+func `parser maps escape followed by enter or backspace to alt key`() {
+  var parser = InputParser()
+
+  #expect(
+    parser.feed(contentsOf: [0x1B, 0x0D]) == [.key(Key(code: .enter, modifiers: .alt))])
+  #expect(
+    parser.feed(contentsOf: [0x1B, 0x7F])
+      == [.key(Key(code: .backspace, modifiers: .alt))])
+  #expect(parser.feed(0x0D) == [.key(Key(code: .enter))])
 }
 
 @Test

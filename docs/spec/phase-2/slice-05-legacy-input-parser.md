@@ -140,7 +140,7 @@ Per-state transition tables make this implementation tedious but straightforward
 
 > [!note] Ratatui References
 >
-> - ASCII control range: `parse_event` handles `b'\x01'..=b'\x1A'` as Ctrl+letter (line 97), `b'\x1C'..=b'\x1F'` as Ctrl+4..Ctrl+/ (line 101), `b'\r'`/`b'\n'` as Enter (lines 82–88), `b'\t'` as Tab (line 90), `b'\x7F'` as Backspace (line 92), and `b'\0'` as Ctrl+Space (line 105). Matches Tessera's catalog exactly.
+> - ASCII control range: `parse_event` handles `b'\x01'..=b'\x1A'` as Ctrl+letter (line 97), `b'\x1C'..=b'\x1F'` as Ctrl+4..Ctrl+/ (line 101), `b'\r'` as Enter and, in raw mode, `b'\n'` as Ctrl+J (lines 82–88), `b'\t'` as Tab (line 90), `b'\x7F'` as Backspace (line 92), and `b'\0'` as Ctrl+Space (line 105). Matches Tessera's catalog exactly.
 > - CSI arrows: `parse_csi` handles `\e[A`/`B`/`C`/`D` as Up/Down/Right/Left (line 146), `\e[H`/`\e[F` as Home/End (line 150), `\e[Z` as Shift+Tab/BackTab (line 155).
 > - CSI tilde keys: `parse_csi_special_key_code` (line 619) maps `1~`/`7~`→Home, `2~`→Insert, `3~`→Delete, `4~`/`8~`→End, `5~`→PageUp, `6~`→PageDown, and ranges `11~`–`26~` to F1–F12. Matches Tessera's vt220-style catalog.
 > - SS3 function keys: the `b'O'` branch in `parse_event` (line 48) handles `\eOP`–`\eOS` as F1–F4 and `\eOA`–`\eOD` as arrows in application mode (lines 51–68).
@@ -150,9 +150,10 @@ The concrete set of sequences the parser needs to recognize for Phase 2:
 
 ### ASCII control range (single bytes)
 
-- `0x00..0x1F` (except 0x09 Tab, 0x0A/0x0D Enter, 0x1B ESC, 0x7F Backspace): Ctrl+letter. `Ctrl+A` = `0x01`, `Ctrl+B` = `0x02`, ..., `Ctrl+Z` = `0x1A`. Compute as `byte + 0x40` to get the letter.
+- `0x00..0x1F` (except 0x09 Tab, 0x0D Enter, 0x1B ESC, 0x7F Backspace): Ctrl+letter. `Ctrl+A` = `0x01`, `Ctrl+B` = `0x02`, ..., `Ctrl+Z` = `0x1A`. Compute as `byte + 0x40` to get the letter.
 - `0x09`: Tab.
-- `0x0A` (LF) and `0x0D` (CR): both Enter. Terminals differ on which they send; treat both as Enter.
+- `0x0D` (CR): Enter. Raw mode turns off the terminal device's translation of CR into LF, so Enter arrives as the terminal sends it.
+- `0x0A` (LF): Ctrl+J, as every other control letter.
 - `0x7F` (DEL): Backspace. (Counterintuitively. The "Backspace" key on most keyboards sends DEL; the `0x08` BS code is rarely sent.)
 - `0x08` (BS): Ctrl+H, which is also sometimes Backspace. Emit Ctrl+H; let the application decide.
 - `0x1B` (ESC) alone: handled via the `.escape` state and timer.
@@ -160,6 +161,7 @@ The concrete set of sequences the parser needs to recognize for Phase 2:
 ### ESC + letter (Alt+letter)
 
 - `\e<letter>`: Alt+letter. `\ea` = Alt+a.
+- `\e` before `0x0D` or `0x7F`: Alt+Enter or Alt+Backspace.
 - This is the source of the ESC ambiguity. Distinguishing "Alt+a" from "Escape then a" requires the timer.
 
 ### CSI sequences (\\e[ ...)
