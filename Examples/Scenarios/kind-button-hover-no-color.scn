@@ -1,5 +1,5 @@
 # Without colour, at 80 and 40 columns. A button under the pointer underlines its label
-# and nothing else of it; a dangerous one stays as it is.
+# and nothing else of it.
 app kinds/button/default
 size 80x5
 term colors=none

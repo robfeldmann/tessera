@@ -212,8 +212,9 @@ struct ListBox<Content: View>: _LayoutView {
     let hovered = environment.hoveredPart.flatMap {
       rows.indices.contains($0) ? rows[$0].id : nil
     }
-    // Each row hears in its context whether the pointer rests on it, so a move from one row
-    // to another draws those two alone.
+    // Each row hears in its context whether the pointer rests on it, and none reads the
+    // list's own part. A move from one row to another evaluates every row built again, as
+    // choosing another row does; a move within a row evaluates none.
     var environment = environment
     if environment.hoveredPart != nil {
       environment.hoveredPart = nil
