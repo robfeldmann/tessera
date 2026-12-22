@@ -228,6 +228,45 @@ private func crop(_ wireframe: Wireframe, rows: Range<Int>, columns: Range<Int>)
   return cropped
 }
 
+/// Each fence is named where it is read, which is how `tessera conform` finds it pinned.
+private func pageFence(_ id: String) throws -> Wireframe {
+  switch id {
+  case "states-80": try Wireframe.fence("docs/design/kinds/date.md", "states-80")
+  case "states-40": try Wireframe.fence("docs/design/kinds/date.md", "states-40")
+  case "open-80": try Wireframe.fence("docs/design/kinds/date.md", "open-80")
+  case "open-40": try Wireframe.fence("docs/design/kinds/date.md", "open-40")
+  case "open-range-80": try Wireframe.fence("docs/design/kinds/date.md", "open-range-80")
+  case "open-range-40": try Wireframe.fence("docs/design/kinds/date.md", "open-range-40")
+  case "open-step-1-80":
+    try Wireframe.fence("docs/design/kinds/date.md", "open-step-1-80")
+  case "open-step-1-40":
+    try Wireframe.fence("docs/design/kinds/date.md", "open-step-1-40")
+  case "preview-80": try Wireframe.fence("docs/design/kinds/date.md", "preview-80")
+  case "preview-40": try Wireframe.fence("docs/design/kinds/date.md", "preview-40")
+  case "form-80": try Wireframe.fence("docs/design/kinds/date.md", "form-80")
+  case "form-40": try Wireframe.fence("docs/design/kinds/date.md", "form-40")
+  case "form-34": try Wireframe.fence("docs/design/kinds/date.md", "form-34")
+  case "above-80": try Wireframe.fence("docs/design/kinds/date.md", "above-80")
+  case "above-40": try Wireframe.fence("docs/design/kinds/date.md", "above-40")
+  case "short-40": try Wireframe.fence("docs/design/kinds/date.md", "short-40")
+  case "ascii-40": try Wireframe.fence("docs/design/kinds/date.md", "ascii-40")
+  default: try Wireframe.fence("docs/design/kinds/date.md", "no-colour-40")
+  }
+}
+
+/// How `app`'s whole screen after `keys` differs from the page's wireframe `id`, `nil` when
+/// they are the same cell for cell.
+@MainActor
+private func pageDifference(
+  _ id: String, columns: Int, keys: [InputEvent], app: @escaping @MainActor () -> DateApp
+) async throws -> String? {
+  let wireframe = try pageFence(id)
+  let screen = try await listScreen(
+    of: app, columns: columns, rows: wireframe.rowCount, keys: keys)
+  return wireframe.difference(from: screen, column: 0, row: 0, isWholeScreen: true)
+    .map { "\(id): \($0)" }
+}
+
 /// The parts of the page's wireframe `id` that differ from what `app` shows after `events`:
 /// the field's cells and the layer's, the rest of those pages being other kinds' work.
 @MainActor
@@ -237,7 +276,7 @@ private func differences(
   layer: (rows: Range<Int>, columns: Range<Int>),
   profile: TerminalProfile = listProbe
 ) async throws -> [String] {
-  let wireframe = try Wireframe.fence("docs/design/kinds/date.md", id)
+  let wireframe = try pageFence(id)
   let screen = try await listScreen(
     of: { app }, columns: columns, rows: wireframe.rowCount, profile: profile,
     keys: events)
@@ -262,8 +301,8 @@ struct `Date kind` {
 
   @Test(arguments: [("open-80", 80), ("open-40", 40)])
   func `the open field is the page's wireframe`(id: String, columns: Int) async throws {
-    let difference = try await listDifference(
-      kind: "date", id: id, columns: columns, keys: [enter]
+    let difference = try await pageDifference(
+      id, columns: columns, keys: [enter]
     ) { DateApp([limited]) }
 
     #expect(difference == nil)
@@ -273,8 +312,8 @@ struct `Date kind` {
   func `a range waiting for its last day is the page's wireframe`(
     id: String, columns: Int
   ) async throws {
-    let difference = try await listDifference(
-      kind: "date", id: id, columns: columns, keys: [listKey(.tab), enter, enter]
+    let difference = try await pageDifference(
+      id, columns: columns, keys: [listKey(.tab), enter, enter]
     ) { DateApp([DateField(value: .day("2026-10-30")), ranged]) }
 
     #expect(difference == nil)
@@ -282,8 +321,8 @@ struct `Date kind` {
 
   @Test(arguments: [("open-step-1-80", 80), ("open-step-1-40", 40)])
   func `a picked range is the page's wireframe`(id: String, columns: Int) async throws {
-    let difference = try await listDifference(
-      kind: "date", id: id, columns: columns,
+    let difference = try await pageDifference(
+      id, columns: columns,
       keys: [listKey(.tab), enter, enter, listKey(.down), listKey(.right), enter]
     ) { DateApp([DateField(value: .day("2026-10-30")), ranged]) }
 
@@ -293,8 +332,8 @@ struct `Date kind` {
   @Test(arguments: [("preview-80", 80), ("preview-40", 40)])
   func `the preview is the page's wireframe`(id: String, columns: Int) async throws {
     let tab = listKey(.tab)
-    let difference = try await listDifference(
-      kind: "date", id: id, columns: columns, keys: [tab, tab, tab, enter]
+    let difference = try await pageDifference(
+      id, columns: columns, keys: [tab, tab, tab, enter]
     ) {
       DateApp([
         DateField(value: .day("2026-10-30")), pageRange,
@@ -309,7 +348,7 @@ struct `Date kind` {
   func `the states of a field are the page's wireframe`(id: String, columns: Int)
     async throws
   {
-    let wireframe = try Wireframe.fence("docs/design/kinds/date.md", id)
+    let wireframe = try pageFence(id)
     let tab = listKey(.tab)
     // Focus is on the second field, then on the fourth.
     var differences: [Wireframe.Difference] = []

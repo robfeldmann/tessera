@@ -1419,8 +1419,6 @@ ffffffff..dddddddd
 ..........d................fAA.........d
 ..........d............................d
 ..........dddddddddddddddddddddddddddddd
-
-
 ── legend ──
 .  default
 A  reverse bold -- a chosen day
