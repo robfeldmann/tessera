@@ -653,13 +653,13 @@ Callouts (80x7, 0-based):
 
 Offline mode  false
 ── style ──
-...ffff.ffff..ffff
+...fffffffff..ffff
 
 .ppppppppppp..gggg
 
 .......ppppp..ddddd
 
-xxxxxxx.xxxx..xxxxx
+xxxxxxxxxxxx..xxxxx
 ── legend ──
 .  default
 d  fg=secondary -- a hint, an off mark
@@ -698,13 +698,13 @@ Callouts (40x7, 0-based):
 
 Offline mode  false
 ── style ──
-...ffff.ffff..ffff
+...fffffffff..ffff
 
 .ppppppppppp..gggg
 
 .......ppppp..ddddd
 
-xxxxxxx.xxxx..xxxxx
+xxxxxxxxxxxx..xxxxx
 ── legend ──
 .  default
 d  fg=secondary -- a hint, an off mark

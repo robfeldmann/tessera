@@ -184,37 +184,15 @@ private func focusedSample() -> some View {
   }
 }
 
-/// A field's row as the page draws it: the label the field's, the value the switch's.
-@MainActor
-private func fieldRow(
-  _ label: String, isOn: Bool, role: StyleRole, disabled: Bool = false
-)
-  -> some View
-{
-  EnvironmentReader { environment in
-    let style = environment.styleRoles[role]
-    // The field styles its words and leaves the blanks around them.
-    let words = label.split(separator: " ", omittingEmptySubsequences: false)
-    let spans = words.enumerated().flatMap { index, word in
-      let span = TextSpan(String(word), style: style)
-      return index == 0 ? [span] : [TextSpan(" "), span]
-    }
-    return Row {
-      TesseraCore.Text(spans)
-      Switch(isOn: isOn).disabled(disabled)
-    }
-  }
-  .environment(\.isInField, true)
-}
-
 @MainActor
 @ViewBuilder
 private func fieldSample() -> some View {
   Col(spacing: .sm) {
-    fieldRow("   Wrap text  ", isOn: true, role: .focus)
-    fieldRow(" Auto-update  ", isOn: true, role: .primary)
-    fieldRow("       Clock  ", isOn: false, role: .primary)
-    fieldRow("Offline mode  ", isOn: false, role: .disabled, disabled: true)
+    Field("Wrap text", variant: .grid) { Switch(isOn: true) }
+    Field("Auto-update", variant: .grid) { Switch(isOn: true) }
+    Field("Clock", variant: .grid) { Switch(isOn: false) }
+    Field("Offline mode", variant: .grid) { Switch(isOn: false).disabled(true) }
+      .environment(\.isEnabled, false)
   }
 }
 
