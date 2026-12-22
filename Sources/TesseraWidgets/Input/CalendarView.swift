@@ -45,7 +45,8 @@ import TesseraTerminalInput
   public var weekStart: CalendarWeekStart?
   /// The days carrying a dot.
   public var marks: [CalendarMark] = []
-  /// The day the keys are on, drawn with a focus ring while the calendar has the focus.
+  /// The day the keys are on, drawn with a focus ring while the calendar has the focus, or
+  /// always on a read-only calendar.
   public var cursor: String?
   /// The presets in the week look's column; none hides the column.
   public var presets: [CalendarPreset] = []
@@ -131,7 +132,9 @@ import TesseraTerminalInput
     setting(\.marks, marks)
   }
 
-  /// This calendar with `cursor` as the day its keys are on, drawn with a focus ring.
+  /// This calendar with `cursor` as the day its keys are on, drawn with a focus ring while
+  /// the calendar has the focus. A read-only calendar draws the ring only for a `cursor`
+  /// passed here, and draws it always.
   public func cursor(_ day: String) -> Self {
     setting(\.cursor, day)
   }
@@ -179,6 +182,8 @@ package struct CalendarState: Equatable, Sendable {
   var month: CalendarMonth?
   var cursor: CalendarDay?
   var firstEnd: CalendarDay?
+  /// The values sent that the program has not answered with, oldest first.
+  var sent: [CalendarValue] = []
   var seen: Seen?
   var isFocused = false
 }
@@ -267,19 +272,10 @@ extension CalendarView {
 
   package func reconcile(_ state: inout CalendarState, isFocused: Bool) {
     let seen = CalendarState.Seen(month: month, cursor: cursor, value: selection)
-    if let previous = state.seen {
-      if previous != seen {
-        follow(seen, after: previous, in: &state)
-      }
-    } else {
-      // The calendar opens on the days of its value, else on today, moved inside the limits.
-      let last = valueDays.last.map(clamped)
-      let day =
-        CalendarDay(cursor).map(clamped) ?? last ?? CalendarDay(today).map(clamped)
-      state.cursor = day
-      state.month =
-        CalendarMonth(month) ?? last?.month ?? day?.month
-        ?? CalendarDay(earliest)?.month ?? CalendarDay(latest)?.month
+    if state.month == nil {
+      open(&state)
+    } else if let previous = state.seen, previous != seen {
+      follow(seen, after: previous, in: &state)
     }
     state.seen = seen
     if isWeek {
@@ -301,6 +297,18 @@ extension CalendarView {
     state.isFocused = isFocused
   }
 
+  /// Chooses the month and the day the calendar opens on: those of its cursor, else of its
+  /// value, else of today, moved inside the limits. With nothing to choose by, it waits for
+  /// a prop that gives one.
+  private func open(_ state: inout CalendarState) {
+    let last = valueDays.last.map(clamped)
+    let day = CalendarDay(cursor).map(clamped) ?? last ?? CalendarDay(today).map(clamped)
+    state.cursor = day
+    state.month =
+      CalendarMonth(month) ?? last?.month ?? day?.month
+      ?? CalendarDay(earliest)?.month ?? CalendarDay(latest)?.month
+  }
+
   /// The day inside the limits nearest to `day`.
   private func clamped(_ day: CalendarDay) -> CalendarDay {
     day.clamped(earliest: CalendarDay(earliest), latest: CalendarDay(latest))
@@ -315,8 +323,15 @@ extension CalendarView {
       state.month = month
     }
     if seen.value != previous.value {
-      state.firstEnd = nil
-      follow(valueDays, shownIsFixed: seen.month != nil, in: &state)
+      // A value the calendar sent, coming back, is old news to the person, who may have
+      // gone on since. Any other is the program's own, and overrides what is still unanswered.
+      if let answered = seen.value.flatMap(state.sent.firstIndex) {
+        state.sent.removeFirst(answered + 1)
+      } else {
+        state.sent = []
+        state.firstEnd = nil
+        follow(valueDays, shownIsFixed: seen.month != nil, in: &state)
+      }
     }
     if seen.cursor != previous.cursor, let day = CalendarDay(seen.cursor) {
       state.cursor = day
@@ -622,7 +637,7 @@ extension CalendarView {
   /// waits for the second, which sends both, earlier first.
   private func pick(_ day: CalendarDay, state: inout CalendarState) {
     guard isRange else {
-      changeAction?(.day(day.text))
+      send(.day(day.text), state: &state)
       return
     }
     let open = waitingEnd.flatMap { clamped($0) == $0 ? $0 : nil }
@@ -631,6 +646,16 @@ extension CalendarView {
       return
     }
     state.firstEnd = nil
-    changeAction?(.range(min(first, day).text, max(first, day).text))
+    send(.range(min(first, day).text, max(first, day).text), state: &state)
+  }
+
+  /// Sends `value` to the program and keeps it until the program answers with it. A program
+  /// that never answers leaves only the last few.
+  private func send(_ value: CalendarValue, state: inout CalendarState) {
+    if state.sent.count == 8 {
+      state.sent.removeFirst()
+    }
+    state.sent.append(value)
+    changeAction?(value)
   }
 }

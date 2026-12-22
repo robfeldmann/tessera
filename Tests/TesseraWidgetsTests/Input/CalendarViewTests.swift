@@ -30,6 +30,7 @@ private final class CalendarApp: @MainActor Application {
   var cursor: String?
   var earliest: String?
   var latest: String?
+  var today: String?
   var picked: [CalendarValue] = []
   var chosenPresets: [String] = []
   var months: [String] = []
@@ -60,6 +61,9 @@ private final class CalendarApp: @MainActor Application {
       calendar = calendar.cursor(cursor)
     }
     calendar = calendar.earliest(earliest).latest(latest)
+    if let today {
+      calendar = calendar.today(today)
+    }
     guard !isReadOnly else {
       return calendar
     }
@@ -763,6 +767,139 @@ struct `Calendar kind` {
 
     #expect(driven.firstEnd == "2026-09-11")
     #expect(app.picked.isEmpty)
+  }
+
+  @Test
+  func `an answer that comes late keeps a first end begun since`() {
+    let app = CalendarApp(nil, month: "2026-10", answers: false) { $0.range() }
+    app.keyed = { $0.value = $0.picked.first }
+    let driven = Driven(app)
+    driven.send([.enter, .right, .enter, .down, .enter])
+
+    driven.send(listKey("x"))
+
+    #expect(driven.firstEnd == "2026-10-09")
+    #expect(driven.cursor == "2026-10-09")
+  }
+
+  @Test
+  func `an answer that comes late leaves the cursor and the page`() {
+    let app = CalendarApp(.day("2026-10-13"), answers: false)
+    app.keyed = { $0.value = $0.picked.last }
+    let driven = Driven(app)
+    driven.send([.right, .enter, .pageDown])
+
+    driven.send(listKey("x"))
+
+    #expect(driven.month == "2026-11")
+    #expect(driven.cursor == "2026-11-14")
+  }
+
+  @Test
+  func `answers that come in turn move neither the cursor nor the page`() {
+    let app = CalendarApp(.day("2026-10-13"), answers: false)
+    app.keyed = { $0.value = $0.picked.removeFirst() }
+    let driven = Driven(app)
+    // The second pick is the value the program still holds.
+    driven.send([.right, .enter, .left, .enter, .down])
+
+    driven.send(listKey("x"))
+    #expect(driven.cursor == "2026-10-20")
+
+    driven.send(listKey("x"))
+    #expect(driven.cursor == "2026-10-20")
+    #expect(app.value == .day("2026-10-13"))
+  }
+
+  @Test(arguments: [false, true])
+  func `a value the program sets on its own account is followed, one picked before too`(
+    answered: Bool
+  ) {
+    let app = CalendarApp(.day("2026-10-13"), answers: answered)
+    let driven = Driven(app)
+    driven.send([.right, .enter])
+
+    app.keyed = { $0.value = .day("2026-10-27") }
+    driven.send(listKey("x"))
+    #expect(driven.cursor == "2026-10-27")
+
+    app.keyed = { $0.value = .day("2026-10-14") }
+    driven.send(listKey("x"))
+    #expect(driven.cursor == "2026-10-14")
+  }
+
+  @Test
+  func `a value answered once is the program's own the next time`() {
+    let app = CalendarApp(.day("2026-10-13"))
+    app.keyed = { $0.value = .day("2026-10-14") }
+    let driven = Driven(app)
+    driven.send([.right, .enter, .down, .enter])
+
+    driven.send(listKey("x"))
+
+    #expect(driven.cursor == "2026-10-14")
+  }
+
+  @Test
+  func `a program that never answers is not owed every pick`() {
+    let app = CalendarApp(nil, answers: false)
+    app.keyed = { $0.value = $0.picked.first }
+    let driven = Driven(app)
+    for _ in 1...20 {
+      driven.send([.enter, .right])
+    }
+
+    driven.send(listKey("x"))
+
+    // The first pick is long gone, so its value coming back is the program's own.
+    #expect(driven.cursor == "2026-10-30")
+  }
+
+  @Test(arguments: [
+    (String?("2026-06-10"), String?.none, "2026-06-10"),
+    (String?.none, String?("2026-06-30"), "2026-06-01"),
+  ])
+  func `a calendar with nothing to show opens when today or a limit arrives`(
+    today: String?, latest: String?, cursor: String
+  ) {
+    let app = CalendarApp(nil) { $0 }
+    app.keyed = {
+      $0.today = today
+      $0.latest = latest
+    }
+    let driven = Driven(app)
+    #expect(driven.month == nil)
+
+    driven.send(listKey("x"))
+
+    #expect(driven.month == "2026-06")
+    #expect(driven.cursor == cursor)
+  }
+
+  @Test
+  func `a read-only calendar rings the day the program passes as its cursor`()
+    async throws
+  {
+    let screen = try await listScreen(
+      of: {
+        ListViewApp {
+          CalendarView(.day("2026-10-21")).cursor("2026-10-14")
+        }
+      }, columns: 28, rows: 8)
+
+    #expect(screen.textRows.contains { $0.contains("❯14") })
+  }
+
+  @Test
+  func `a read-only calendar given no cursor draws no ring`() async throws {
+    let screen = try await listScreen(
+      of: {
+        ListViewApp {
+          CalendarView(.day("2026-10-21")).today("2026-10-14")
+        }
+      }, columns: 28, rows: 8)
+
+    #expect(screen.textRows.allSatisfy { !$0.contains("❯") })
   }
 
   @Test
