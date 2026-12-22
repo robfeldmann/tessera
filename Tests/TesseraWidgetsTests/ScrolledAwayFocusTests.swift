@@ -305,6 +305,40 @@ private let wheelDown = InputEvent.mouse(
 private let wheelUp = InputEvent.mouse(
   MouseEvent(kind: .scroll(.up), position: TerminalPosition(column: 0, row: 0)))
 
+/// Shows all of its one view but the first row, which is above its own frame.
+private struct HeadCut: Layout {
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    let size = subviews[0].sizeThatFits(proposal)
+    return TerminalSize(columns: size.columns, rows: size.rows - 1)
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    subviews[0].place(
+      at: TerminalPosition(column: bounds.origin.column, row: bounds.origin.row - 1),
+      proposal: proposal)
+  }
+}
+
+/// `content` six rows down a page.
+private struct DownPage<Content: View>: View {
+  @ViewBuilder let content: Content
+
+  var body: some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 0) {
+        gap(6)
+        content
+        gap(6)
+      }
+    }
+  }
+}
+
+/// A field three rows tall: its label, a control and a note.
+@MainActor private var named: some View {
+  Field("Name") { Stop(name: "a") }.hint("note")
+}
+
 /// Makes `change` in a step of its own, as a host does.
 @MainActor
 private func step(_ graph: ViewGraph, _ change: () -> Void) {
@@ -1178,5 +1212,98 @@ struct `Focus of views scrolled out of sight` {
 
     path.screens = []
     #expect(walk(backTab, 1, in: screens()) == ["last"])
+  }
+
+  @Test
+  func `Tab to a field scrolled wholly out of sight shows its label, control, and note`()
+  {
+    let size = TerminalSize(columns: 20, rows: 4)
+    let graph = laidOut(rows: 4) {
+      ScrollView {
+        VStack(alignment: .leading, spacing: 0) {
+          gap(6)
+          Field("Name") { Stop(name: "a") }.hint("first")
+          gap(6)
+          Field("Port") { Stop(name: "b") }.hint("second")
+          gap(6)
+        }
+      }
+      .scrollIndicators(.hidden)
+    }
+
+    press(tab, in: graph)
+    #expect(drawn(graph, size: size) == ["", "Name", "[a]", "first"])
+    press(tab, in: graph)
+    #expect(drawn(graph, size: size) == ["", "Port", "[b]", "second"])
+    press(backTab, in: graph)
+    #expect(drawn(graph, size: size) == ["Name", "[a]", "first", ""])
+  }
+
+  @Test
+  func `Tab skips a disabled field out of sight and scrolls nowhere for it`() {
+    let graph = laidOut(rows: 4) {
+      ScrollView {
+        VStack(alignment: .leading, spacing: 0) {
+          gap(6)
+          Field("Name") { Stop(name: "a") }.hint("note")
+          gap(6)
+          Field("Off") { Stop(name: "off") }.hint("note").disabledContent()
+          gap(6)
+          Field("Port") { Stop(name: "b") }.hint("note")
+          gap(6)
+        }
+      }
+    }
+
+    let stops = (0..<3).map { _ in
+      press(tab, in: graph)
+      return "\(focused(graph)) \(offsets(graph))"
+    }
+
+    #expect(stops == ["a [5]", "b [23]", "a [6]"])
+  }
+
+  @Test
+  func `a field cut off at its foot is scrolled no further than what shows`() {
+    let graph = laidOut(rows: 3) { DownPage { named.frame(height: 2) } }
+
+    press(tab, in: graph)
+
+    #expect(focused(graph) == "a")
+    #expect(offsets(graph) == [5])
+  }
+
+  @Test
+  func `a field cut off at its head is scrolled no further than what shows`() {
+    let graph = laidOut(rows: 3) { DownPage { HeadCut { named } } }
+    for _ in 0..<11 {
+      press(wheelDown, in: graph)
+    }
+
+    press(tab, in: graph)
+
+    #expect(focused(graph) == "a")
+    #expect(offsets(graph) == [6])
+  }
+
+  @Test
+  func `an error added to a cut field is scrolled no further than what shows`() {
+    final class Model {
+      var isWrong = false
+    }
+    let model = Model()
+    let graph = laidOut(rows: 3) {
+      DownPage {
+        Field("Name") { Stop(name: "a") }.error(model.isWrong ? "bad" : "")
+          .frame(height: 2)
+      }
+    }
+    press(tab, in: graph)
+    let before = offsets(graph)
+
+    step(graph) { model.isWrong = true }
+
+    #expect(before == [5])
+    #expect(offsets(graph) == [5])
   }
 }

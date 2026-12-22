@@ -201,7 +201,8 @@ extension ScrollSettler {
           column: frame.origin.column, row: frame.origin.row,
           columns: frame.size.columns,
           rows: whole.frame.maxRow - frame.origin.row)
-        reveal(Self.seeable(whole.frame, of: whole), of: whole, keeping: kept, into: &moves)
+        reveal(
+          Self.seeable(whole.frame, of: whole), of: whole, keeping: kept, into: &moves)
         reveal(Self.seeable(below, of: whole), of: whole, keeping: kept, into: &moves)
         reveal(Self.seeable(frame, of: node), of: node, keeping: kept, into: &moves)
         reveal(target, of: node, keeping: kept, into: &moves)
