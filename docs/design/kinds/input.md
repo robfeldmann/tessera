@@ -101,7 +101,7 @@ Around the text line, from the start: `prefix`, `icon`, `prompt`; from its end: 
 - **Too narrow.** The text line keeps at least eight cells. Buttons go first, to rows of their own under the well, right-aligned, wrapping between whole buttons. Then parts drop in this order: `keys`, `icon`, `suffix`, `prefix`, `unit`, the stepper, the reveal word. Each dropped part still has its key. The least width an input is useful at is 12 cells.
 - **Ring.** `variant = "field"` frames the line in a rounded ring of three rows and no fill, and focus turns the ring heavy. The default and `well` are the one-row well. An addon does not bring the ring with it.
 - **Copying** an input writes its text; a hidden secret writes its dots, and a `copy` button writes the text itself.
-- `decor` and `mode` draw as they do in an [Editor](editor.md). A range `decor` hides is not on the line: the cursor steps over it, and an edit keeps it. A hidden secret and a disabled input draw no decoration. `lang` draws nothing, as it does in [Code](code.md). `mono` changes nothing in a terminal. `sendable` and `typeahead` draw nothing.
+- `decor` and `mode` draw as they do in an [Editor](editor.md). A range `decor` hides is not on the line: the cursor steps over it, and an edit takes what shows and keeps it. What is typed over a selection goes where the first selected character on the line stood. A hidden secret and a disabled input draw no decoration. `lang` draws nothing, as it does in [Code](code.md). `mono` changes nothing in a terminal. `sendable` and `typeahead` draw nothing.
 
 ### Sizing
 

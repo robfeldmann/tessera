@@ -365,7 +365,7 @@ package struct TextEntry: Equatable {
   }
 
   /// Runs `change` on the program's text, and remembers the text it makes as the last sent.
-  private func edit(
+  func edit(
     _ state: inout TextEntryState,
     _ change: (inout TextEditState, inout String) -> TextEditOutcome
   ) -> Outcome {

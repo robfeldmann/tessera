@@ -3,8 +3,16 @@ import TesseraTerminalCore
 
 /// A ``TextEntry`` drawn less the ranges its kind hides, as a ``DecoratedText`` has it.
 ///
-/// The caret never stops inside hidden text: it moves over the text that shows, and an edit
-/// changes the program's text around the caret, hidden characters included.
+/// A person moves over, selects, deletes and replaces the text that shows, and every edit
+/// keeps what is hidden. A character goes where the caret stands:
+///
+/// - after a hidden range, when a move or a press put the caret where the range is;
+/// - before it, when the character typed last ends there;
+/// - where the first selected character that shows stood, when it replaces a selection, so
+///   before every range hidden inside the selection.
+///
+/// A whole text a surface reports with a `change` is the program's text, hidden characters
+/// included.
 extension TextEntry {
   /// The entry and `state` over the text that shows, for a ``TextEntryDrawing``.
   package func shown(
@@ -36,13 +44,15 @@ extension TextEntry {
       TextEditState.characters(before: offset, in: text), holdsRowEnd: holdsRowEnd)
   }
 
-  /// Does what `event` says to `state`, its moves over the text that shows, which
+  /// Does what `event` says to `state`, its moves and edits over the text that shows, which
   /// `decorated` answers for a state, and answers what came of the text.
   package func receive(
     _ event: DescribedEvent, state: inout TextEntryState,
     over decorated: (TextEntryState) -> DecoratedText
   ) -> Outcome {
-    guard case .edit(.move) = TextEntryEvent(event) else {
+    guard case .edit(let command) = TextEntryEvent(event), command != .submit,
+      access == .edits || !TextEntryEvent.edit(command).changesText
+    else {
       return receive(event, state: &state)
     }
     settle(&state)
@@ -51,6 +61,11 @@ extension TextEntry {
       return receive(event, state: &state)
     }
     state.sent = nil
+    guard case .move = command else {
+      return edit(&state) {
+        $0.perform(command, on: &$1, shownAs: decorated, rules: rules)
+      }
+    }
     var (entry, shown) = shown(state, as: decorated)
     let outcome = entry.receive(event, state: &shown)
     state.edit = shown.edit.placed(
@@ -67,5 +82,41 @@ extension TextEntry {
     entry.revealCaret(&shown, size: size)
     settle(&state)
     state.edit = shown.edit.placed(cursor: state.edit.cursor, anchor: state.edit.anchor)
+  }
+}
+
+extension TextEditState {
+  /// Does `command`, which edits, to the part of `text` that `decorated` shows of it.
+  fileprivate mutating func perform(
+    _ command: TextEditCommand, on text: inout String, shownAs decorated: DecoratedText,
+    rules: TextEditRules
+  ) -> TextEditOutcome {
+    let before = self
+    let shown = placed(cursor: decorated.drawn(cursor), anchor: decorated.drawn(anchor))
+    if case .delete(let movement) = command {
+      let deleted = shown.deletion(by: movement, in: decorated.text, rules: rules)
+      guard !deleted.isEmpty else {
+        return .handled
+      }
+      let (kept, offset) = decorated.removing(deleted)
+      text = kept
+      place(at: kept.boundary(atOrAfter: offset))
+      return .edited
+    }
+
+    var new = text
+    var offset = decorated.outsideHidden(cursor)
+    if !shown.selection.isEmpty {
+      (new, offset) = decorated.removing(shown.selection)
+    }
+    place(at: offset)
+    // The limit counts the program's text, so what is typed goes into that.
+    let outcome = perform(command, on: &new, rules: rules)
+    if outcome == .edited {
+      text = new
+    } else {
+      self = before
+    }
+    return outcome
   }
 }

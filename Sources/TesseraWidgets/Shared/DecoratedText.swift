@@ -115,4 +115,33 @@ package struct DecoratedText: Equatable, Sendable {
     }
     return place
   }
+
+  /// ``source`` without the bytes `range` of ``text``, what is hidden among them kept, and
+  /// the offset where the first of them stood.
+  func removing(_ range: Range<Int>) -> (text: String, place: Int) {
+    let place = source(range.lowerBound)
+    var removed: [Range<Int>] = []
+    var start = place
+    var count = range.count
+    for hidden in hiddenBytes where hidden.lowerBound >= start && count > 0 {
+      let end = min(start + count, hidden.lowerBound)
+      removed.append(start..<end)
+      count -= end - start
+      start = hidden.upperBound
+    }
+    removed.append(start..<(start + count))
+
+    var kept = source
+    for range in removed.reversed() {
+      kept.removeSubrange(kept.range(range))
+    }
+    return (kept, place)
+  }
+
+  /// `offset` of ``source``, or the end of the hidden range it lies inside. The two ends of
+  /// a range are not inside it.
+  func outsideHidden(_ offset: Int) -> Int {
+    hiddenBytes.first { $0.lowerBound < offset && offset < $0.upperBound }?.upperBound
+      ?? offset
+  }
 }

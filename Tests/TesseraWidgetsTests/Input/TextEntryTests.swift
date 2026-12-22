@@ -297,3 +297,78 @@ struct `Text entry rules` {
         == .changed("a**Xb**c"))
   }
 }
+
+/// `a`, `b` and `c` with a hidden `**` on each side of the `b`.
+@Suite
+struct `Text entry edits beside hidden text` {
+  private static let text = "a**b**c"
+
+  /// The text that `events` make of ``text`` and the caret then, `anchor` and `cursor` being
+  /// bytes of it. Each `*` of the text is hidden.
+  private func edited(
+    anchor: Int? = nil, cursor: Int, limit: TextEditLimit? = nil,
+    _ events: DescribedEvent...
+  ) -> [String] {
+    var entry = TextEntry(Self.text)
+    entry.rules.limit = limit ?? entry.rules.limit
+    var state = TextEntryState(entry)
+    state.edit.select(anchor: anchor ?? cursor, cursor: cursor, in: Self.text)
+    for event in events {
+      let text = entry.text
+      let outcome = entry.receive(event, state: &state) { _ in
+        DecoratedText(
+          text,
+          decorations: text.utf16.enumerated().filter { $0.element == 42 }
+            .map { EditorDecor(from: $0.offset, to: $0.offset + 1, .hide) })
+      }
+      if case .changed(let new) = outcome {
+        entry.text = new
+        entry.settle(&state)
+      }
+    }
+    return [entry.text, "\(state.edit.anchor)-\(state.edit.cursor)"]
+  }
+
+  @Test
+  func `a deletion takes the character that shows beside the caret`() {
+    // The caret after `b` stands after the range hidden there.
+    #expect(edited(cursor: 6, delete(.characterBack)) == ["a****c", "3-3"])
+    #expect(edited(cursor: 4, delete(.characterBack)) == ["a****c", "3-3"])
+    #expect(edited(cursor: 1, delete(.characterForward)) == ["a****c", "3-3"])
+    #expect(edited(cursor: 3, delete(.characterBack)) == ["**b**c", "0-0"])
+    #expect(
+      edited(cursor: 6, delete(.characterBack), delete(.characterBack))
+        == ["****c", "0-0"])
+    #expect(edited(cursor: 0, delete(.characterBack)) == ["a**b**c", "0-0"])
+  }
+
+  @Test
+  func `a deletion by a word or to an end of the line keeps what is hidden`() {
+    #expect(edited(cursor: 6, delete(.wordBack)) == ["****c", "0-0"])
+    #expect(edited(cursor: 6, delete(.lineStart)) == ["****c", "0-0"])
+    #expect(edited(cursor: 3, delete(.lineEnd)) == ["a****", "3-3"])
+  }
+
+  @Test
+  func `an edit over a selection keeps what is hidden in it`() {
+    #expect(edited(anchor: 0, cursor: 6, delete(.characterBack)) == ["****c", "0-0"])
+    #expect(
+      edited(anchor: 3, cursor: 6, insert("x"), insert("y")) == ["a**xy**c", "5-5"])
+    #expect(edited(anchor: 7, cursor: 0, insert("x")) == ["x****", "1-1"])
+    let paste = TextEntryEvent.edit(.paste("xyz")).described(isSecret: false)
+    #expect(edited(anchor: 7, cursor: 0, paste) == ["xyz****", "3-3"])
+  }
+
+  @Test
+  func `a character typed inside a hidden range goes after it`() {
+    #expect(edited(cursor: 2, insert("x")) == ["a**xb**c", "4-4"])
+  }
+
+  @Test
+  func `the limit counts what is hidden, and what it stops leaves the selection`() {
+    #expect(
+      edited(anchor: 3, cursor: 6, limit: .caps(7), insert("xy")) == ["a**x**c", "4-4"])
+    #expect(
+      edited(anchor: 3, cursor: 6, limit: .caps(6), insert("x")) == ["a**b**c", "3-6"])
+  }
+}

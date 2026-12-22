@@ -211,18 +211,26 @@ package struct TextEditState: Equatable, Sendable {
   private mutating func delete(
     _ movement: TextEditMovement, from text: inout String, rules: TextEditRules
   ) -> TextEditOutcome {
-    var deleted = selection
-    if deleted.isEmpty {
-      let target =
-        target(of: movement, extending: false, in: text, rules: rules)?.offset ?? cursor
-      deleted = min(cursor, target)..<max(cursor, target)
-    }
+    let deleted = deletion(by: movement, in: text, rules: rules)
     guard !deleted.isEmpty else {
       return .handled
     }
 
     replace(deleted, in: &text, with: "")
     return .edited
+  }
+
+  /// The bytes a deletion by `movement` takes out of `text`: the selection, or what lies
+  /// between the caret and where the movement goes.
+  func deletion(
+    by movement: TextEditMovement, in text: String, rules: TextEditRules
+  ) -> Range<Int> {
+    guard selection.isEmpty else {
+      return selection
+    }
+    let target =
+      target(of: movement, extending: false, in: text, rules: rules)?.offset ?? cursor
+    return min(cursor, target)..<max(cursor, target)
   }
 
   private mutating func move(
