@@ -3315,6 +3315,9 @@ extension ViewGraph {
       node.hitBounds = nil
       return nil
     }
+    if node.view is any _ScreenStackView {
+      focusRouter.collectScreenStack(node, into: &targets.focus)
+    }
     var isTarget = false
     if node.readsLaidOutSize {
       tellLaidOut(node)

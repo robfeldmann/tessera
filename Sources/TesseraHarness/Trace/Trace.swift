@@ -466,6 +466,8 @@ extension TraceRecord.FocusMove {
       case .layerOpened: "layer opened"
       case .programmatic: "programmatic"
       case .removed: "removed"
+      case .screenReturned: "screen returned"
+      case .screenShown: "screen shown"
       case .tab: "tab"
       }
   }

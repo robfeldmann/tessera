@@ -16,6 +16,10 @@ import TesseraTerminalCore
 /// }
 /// ```
 ///
+/// Each screen keeps its focus. A screen pushed on the stack gets its default focus, and
+/// going back gives focus to the view that had it, such as the control that opened the
+/// screen, or to the screen's default when that view is gone.
+///
 /// A screen under the top one stays in the tree with its state, draws nothing, takes no
 /// room and gets no events. A screen that leaves the path is removed with its state.
 /// Screens are matched by their place in the path and their element, so an element that
@@ -29,7 +33,9 @@ import TesseraTerminalCore
 ///
 /// The stack fills the room it is offered. A screen made of several views stacks them top
 /// to bottom.
-public struct NavigationStack<Element: Hashable, Root: View, Destination: View>: View {
+public struct NavigationStack<Element: Hashable, Root: View, Destination: View>: View,
+  _ScreenStackView
+{
   private let path: Binding<[Element]>
   private let root: Root
   private let destination: (Element) -> Destination
@@ -38,12 +44,12 @@ public struct NavigationStack<Element: Hashable, Root: View, Destination: View>:
     let elements = path.wrappedValue
     let top = elements.indices.last
     ScreensLayout {
-      _Stacked { root }.hidden(top != nil)
+      Screen(isCovered: top != nil) { root }
       ForEach(
         elements.indices.lazy.map { ScreenID(depth: $0, element: elements[$0]) },
         id: \.self
       ) { screen in
-        _Stacked { destination(screen.element) }.hidden(screen.depth != top)
+        Screen(isCovered: screen.depth != top) { destination(screen.element) }
       }
     }
     .keyBinding("esc", label: "back", priority: 4.5, isEnabled: top != nil) {
@@ -76,6 +82,21 @@ private struct ScreenID<Element: Hashable>: CustomStringConvertible, Hashable {
   /// Part of the identity of every view on the screen, so it names no type.
   var description: String {
     "\(depth):\(element)"
+  }
+}
+
+/// The views of one screen, stacked from top to bottom, and hidden while another covers it.
+private struct Screen<Content: View>: View, _ScreenView {
+  private let isCovered: Bool
+  private let content: Content
+
+  var body: some View {
+    _Stacked { content }.hidden(isCovered)
+  }
+
+  init(isCovered: Bool, @ViewBuilder content: () -> Content) {
+    self.isCovered = isCovered
+    self.content = content()
   }
 }
 
