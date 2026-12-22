@@ -201,6 +201,32 @@ final class FocusRouter {
       }
     }
 
+    /// Removes the visible nodes that share an identity with one out of sight, which came
+    /// first, so Tab stops at that one, and moves every slot back past those removed before
+    /// it.
+    fileprivate mutating func removeShadowed() {
+      let isShadowed: (RuntimeNode) -> Bool = { [scrolledAway] node in
+        node.isVisible && scrolledAway.contains(node.identity)
+      }
+      let shadowed = nodes.indices.filter { isShadowed(nodes[$0]) }
+      guard !shadowed.isEmpty else {
+        return
+      }
+      func moved(_ slot: Int) -> Int {
+        slot - shadowed.prefix { $0 < slot }.count
+      }
+      if let keptFocus {
+        self.keptFocus?.slot = moved(keptFocus.slot)
+      }
+      for index in returnable.indices {
+        returnable[index].slot = moved(returnable[index].slot)
+      }
+      for index in scopes.indices {
+        scopes[index].slot = moved(scopes[index].slot)
+      }
+      nodes.removeAll(where: isShadowed)
+    }
+
     /// Notes `node`, a view of the order, as a candidate of the surface being collected.
     fileprivate mutating func noteCandidate(
       _ node: RuntimeNode, preferring: Bool, scrolledIn: Bool
@@ -676,12 +702,11 @@ extension FocusRouter {
     var targets = targets
     targets.endScope()
     order = targets.nodes
-    tabOrder = targets.nodes
     if !targets.scrolledAway.isEmpty {
       order.removeAll { !$0.isVisible }
-      // Of two that share an id, Tab stops at the one out of sight, which came first.
-      tabOrder.removeAll { $0.isVisible && targets.scrolledAway.contains($0.identity) }
+      targets.removeShadowed()
     }
+    tabOrder = targets.nodes
     screenStacks = targets.screenStacks
     userScrolledSinceWalk = false
     orderBeforeUserScroll.removeAll(keepingCapacity: true)

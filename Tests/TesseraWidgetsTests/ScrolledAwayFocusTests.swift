@@ -31,14 +31,21 @@ private struct Stop: DescribedView {
   }
 }
 
-/// A control three rows tall whatever it is offered.
+/// A control three rows tall whatever it is offered, which asks to have the row `revealRow`
+/// brought into sight, or with none its whole self.
 private struct TallStop: DescribedView {
+  var revealRow: Int?
+
   var viewDescription: ViewDescription {
     ViewDescription(role: "stop", label: "tall")
   }
 
   var isFocusable: Bool {
     true
+  }
+
+  var revealRect: Rect? {
+    revealRow.map { Rect(column: 0, row: $0, columns: 1, rows: 1) }
   }
 
   var body: some View {
@@ -52,6 +59,46 @@ private struct TallStop: DescribedView {
 
 private let tab = InputEvent.key(Key(code: .tab))
 private let backTab = InputEvent.key(Key(code: .tab, modifiers: .shift))
+
+/// A one-row control that draws the same with focus and without.
+private struct QuietStop: DescribedView {
+  let name: String
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "stop", label: name)
+  }
+
+  var isFocusable: Bool {
+    true
+  }
+
+  var body: some View {
+    TesseraCore.Text(name)
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    .ignored
+  }
+}
+
+/// A view that captures input and takes no focus, so the focused view draws as unfocused.
+private struct Capturing: DescribedView {
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "capture")
+  }
+
+  var capturesInput: Bool {
+    true
+  }
+
+  var body: some View {
+    TesseraCore.Text("capture")
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    .ignored
+  }
+}
 
 /// `rows` blank rows.
 private func gap(_ rows: Int) -> TesseraCore.Text {
@@ -150,6 +197,69 @@ private struct WithSharedLayer: DescribedView {
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
     .ignored
+  }
+}
+
+/// A control with a layer that takes focus and keys from the page, open when `isOpen`.
+private struct WithExclusiveLayer: DescribedView {
+  let isOpen: Bool
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "owner")
+  }
+
+  var body: some View {
+    TesseraCore.Text("opener")
+      .layer(
+        isOpen: isOpen, policy: .exclusive, placement: .screen(.center),
+        closeEvent: { _ in DescribedEvent(name: "close") },
+        content: {
+          Stop(name: "dialog")
+        })
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    .ignored
+  }
+}
+
+/// A control with a layer open beside it that shares the keys and holds no control, so the
+/// view, which takes no focus of its own, has the layer's keys.
+private struct WithBareSharedLayer: DescribedView {
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "owner", label: "holder")
+  }
+
+  var body: some View {
+    Stop(name: "anchor")
+      .layer(
+        isOpen: true, policy: .shared, placement: .besideOwner(.below),
+        closeEvent: { _ in DescribedEvent(name: "close") },
+        content: {
+          TesseraCore.Text("hint")
+        })
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    .ignored
+  }
+}
+
+/// Four controls, the first and third with one identity, in a scroll view that the program
+/// holds at its eighth row, so only the second of those two shows.
+private struct SharedPage: View {
+  let offset: Offset
+
+  var body: some View {
+    ScrollView(offset: offset.binding(row: 7)) {
+      VStack(alignment: .leading, spacing: 0) {
+        ForEach([1, 2, 1, 4], id: \.self) { index in
+          Stop(name: "d\(index)")
+          gap(3)
+        }
+      }
+    }
+    .frame(height: 6)
   }
 }
 
@@ -423,6 +533,92 @@ struct `Focus of views scrolled out of sight` {
     #expect(graph.focusOrder.map { label($0, in: graph) } == ["anchor", "menu", "far"])
   }
 
+  @Test
+  func `Tab goes on from a cut view past controls that share an id`() throws {
+    final class Model {
+      var rows: Int?
+    }
+    let results = try [tab, backTab].map { event in
+      let model = Model()
+      let offset = Offset()
+      let graph = laidOut(rows: 10) {
+        VStack(alignment: .leading, spacing: 0) {
+          SharedPage(offset: offset)
+          Stop(name: "x").frame(height: model.rows)
+          Stop(name: "y")
+          Stop(name: "z")
+        }
+      }
+      let cut = try identity("x", in: graph)
+      #expect(graph.focus(cut))
+      model.rows = 0
+      graph.update()
+      graph.layoutIfNeeded()
+      return walk(event, 1, in: graph)
+    }
+
+    #expect(results == [["y"], ["d4"]])
+  }
+
+  @Test
+  func `a program moves on from a cut view that a closed layer gave focus back to`()
+    throws
+  {
+    final class Model {
+      var isOpen = false
+      var rows: Int?
+    }
+    let results = try [FocusDirection.forward, .backward].map { direction in
+      let model = Model()
+      let offset = Offset()
+      let graph = laidOut(rows: 10) {
+        VStack(alignment: .leading, spacing: 0) {
+          SharedPage(offset: offset)
+          QuietStop(name: "x").frame(height: model.rows)
+          Stop(name: "y")
+          Stop(name: "z")
+          WithExclusiveLayer(isOpen: model.isOpen)
+          Capturing()
+        }
+      }
+      let cut = try identity("x", in: graph)
+      #expect(graph.focus(cut))
+      for (isOpen, rows) in [(true, 0), (false, 0)] {
+        model.isOpen = isOpen
+        model.rows = rows
+        graph.update()
+        graph.layoutIfNeeded()
+      }
+      #expect(graph.focusedIdentity == cut)
+      // A view that captures input keeps the focused view from drawing its focus, so the
+      // frame that gave focus back is the last one before the program moves it on.
+      graph.advanceFocus(direction)
+      graph.update()
+      graph.layoutIfNeeded()
+      return focused(graph)
+    }
+
+    #expect(results == ["y", "d4"])
+  }
+
+  @Test
+  func `Tab goes on from a layer's owner past controls that share an id`() {
+    let results = [tab, backTab].map { event in
+      let offset = Offset()
+      let graph = laidOut(rows: 10) {
+        VStack(alignment: .leading, spacing: 0) {
+          SharedPage(offset: offset)
+          WithBareSharedLayer()
+          Stop(name: "z")
+        }
+      }
+      #expect(label(graph.focusedIdentity, in: graph) == "holder")
+      return walk(event, 1, in: graph)
+    }
+
+    #expect(results == [["z"], ["anchor"]])
+  }
+
   @Test(arguments: [(80, 24), (40, 12)])
   func `Tab walks every control of a long page, shows each, and wraps both ways`(
     columns: Int, rows: Int
@@ -613,14 +809,14 @@ struct `Focus of views scrolled out of sight` {
     #expect(graph.focusOrder.count == 3)
   }
 
-  @Test
-  func `Tab scrolls for no more of a control than its frame lets show`() {
+  @Test(arguments: [nil, 0] as [Int?])
+  func `Tab scrolls for no more of a control than its frame lets show`(revealRow: Int?) {
     let graph = laidOut {
       ScrollView {
         VStack(alignment: .leading, spacing: 0) {
           Stop(name: "top")
           gap(9)
-          TallStop().frame(height: 1, alignment: .top)
+          TallStop(revealRow: revealRow).frame(height: 1, alignment: .top)
           gap(9)
         }
       }
