@@ -110,6 +110,28 @@ private struct Covered: DescribedView {
   }
 }
 
+/// A control with a layer open beside it that shares the keys and holds one control of its
+/// own. The view itself takes no focus; a layer needs a described view as its owner.
+private struct WithSharedLayer: DescribedView {
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "owner")
+  }
+
+  var body: some View {
+    Stop(name: "anchor")
+      .layer(
+        isOpen: true, policy: .shared, placement: .besideOwner(.below),
+        closeEvent: { _ in DescribedEvent(name: "close") },
+        content: {
+          Stop(name: "menu")
+        })
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    .ignored
+  }
+}
+
 @MainActor
 private func laidOut<Root: View>(
   columns: Int = 20, rows: Int = 6, @ViewBuilder _ root: @escaping () -> Root
@@ -342,6 +364,21 @@ private func identity(_ name: String, in graph: ViewGraph) throws -> NodeIdentit
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
 struct `Focus of views scrolled out of sight` {
+  @Test
+  func `a shared layer stands after its control and before the hidden ones after it`() {
+    let graph = laidOut {
+      ScrollView {
+        VStack(alignment: .leading, spacing: 0) {
+          WithSharedLayer()
+          gap(12)
+          Stop(name: "far")
+        }
+      }
+    }
+
+    #expect(graph.focusOrder.map { label($0, in: graph) } == ["anchor", "menu", "far"])
+  }
+
   @Test(arguments: [(80, 24), (40, 12)])
   func `Tab walks every control of a long page, shows each, and wraps both ways`(
     columns: Int, rows: Int
