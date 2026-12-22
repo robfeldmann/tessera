@@ -430,6 +430,46 @@ struct PointerRoutingTests {
     #expect(told.lines == ["grab: press 1,0", "other: press 1,0"])
   }
 
+  @Test(arguments: ["inert", "disabled", "hidden"])
+  func `a view made inert, disabled or hidden loses its press, even if it comes back`(
+    change: String
+  ) {
+    let told = Told()
+    let graph = makeGraph {
+      VStack(spacing: 0) {
+        ViewThatFits(in: .horizontal) {
+          Pad(
+            "grab", told: told, width: 15,
+            interest: told.menuOpen || change != "disabled" ? .presses : []
+          )
+          .inert(!told.menuOpen && change == "inert")
+          Text("narrow")
+        }
+        Pad("other", told: told, width: 5)
+      }
+    }
+    func show(_ isShown: Bool) {
+      told.menuOpen = isShown
+      graph.update()
+      if change == "hidden" {
+        graph.resize(to: TerminalSize(columns: isShown ? 20 : 10, rows: 6))
+      }
+      graph.layoutIfNeeded()
+    }
+
+    _ = graph.dispatch(pointer(.press(.left), 1, 0))
+    let isHeld = graph.pointerCaptureIdentity != nil
+    show(false)
+    let isHeldAfter = graph.pointerCaptureIdentity != nil
+    show(true)
+    let release = routingTable([pointer(.release(.left), 1, 0)], in: graph)
+
+    #expect(isHeld)
+    #expect(!isHeldAfter)
+    #expect(release == ["release(1,0) ignored - - [] hit [grab]"])
+    #expect(told.lines == ["grab: press 1,0"])
+  }
+
   @Test
   func `a held press ends when no view asks for the pointer, so later presses route`() {
     let told = Told()

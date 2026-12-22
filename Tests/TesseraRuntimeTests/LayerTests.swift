@@ -688,6 +688,32 @@ struct LayerTests {
   }
 
   @Test
+  func `a view scrolled out of sight or under a layer that opens keeps its press`() {
+    let told = Told()
+    let stage = Stage(columns: 12, rows: 4) {
+      Host(name: "dialog", told: told, placement: .screen(.top)) {
+        ScrollView(offset: .constant(TerminalPosition(column: 0, row: told.scrollRow))) {
+          VStack(alignment: .leading, spacing: 0) {
+            Pad(name: "list", told: told)
+            ForEach(1..<12, id: \.self) { Text("row \($0)") }
+          }
+        }
+      } layered: {
+        Pad(name: "yes", told: told)
+      }
+    }
+
+    stage.send(mouse(.press(.left), 1, 0))
+    stage.change { told.scrollRow = 4 }
+    stage.send(mouse(.drag(.left), 1, 0))
+    stage.change { told.open = ["dialog"] }
+    stage.send(mouse(.release(.left), 1, 0))
+
+    #expect(told.lines == ["list: press", "list: drag outside", "list: release outside"])
+    #expect(told.open == ["dialog"])
+  }
+
+  @Test
   func `a second button pressed outside while one is held closes nothing`() {
     let told = Told()
     told.open = ["dialog"]

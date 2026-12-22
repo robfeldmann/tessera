@@ -436,6 +436,18 @@ extension ViewGraph {
     return false
   }
 
+  /// Whether `node`, whose view took the press being held, can hold it still: it is not
+  /// hidden or inert, and its view asks for presses.
+  private func canHoldPress(_ node: RuntimeNode) -> Bool {
+    guard !node.isHidden, let view = node.view as? any DescribedView,
+      !view.pointerInterest(in: node.environment)
+        .isDisjoint(with: [.presses, .outsidePresses])
+    else {
+      return false
+    }
+    return !isInert(node)
+  }
+
   /// The view that owns `layer`: the nearest described view around its opener that is no
   /// layout, since a stack is described too and takes no events.
   private func owner(of layer: Layer) -> RuntimeNode {
@@ -3061,6 +3073,7 @@ extension ViewGraph {
       collectInputTargets(layer.root, into: &targets, reach: reach)
     }
     inputTargetsAreStale = false
+    pointerRouter.releaseHold(unless: canHoldPress)
     pointerRouter.adopt(targets.pointer) { pointerReach(at: $0).surface }
     // A graph that routes no input moves no focus: the terminal owns it.
     if focusRouter.adopt(targets.focus, placingDefault: routesInput) {
@@ -3202,9 +3215,10 @@ extension ViewGraph {
   }
 
   /// The view that took the press being held, which receives what follows until the
-  /// release, or `nil` when no press is held. A view that is hidden keeps the hold; the
-  /// hold ends without a release when the view leaves the graph, or when no visible view
-  /// asks for pointer input.
+  /// release, or `nil` when no press is held. A view that is scrolled out of sight, or
+  /// that a layer opened over, keeps the hold. The hold ends without a release when the
+  /// view leaves the graph, is hidden or inert, or asks for no presses, as a disabled one
+  /// does, and when no visible view asks for pointer input.
   package var pointerCaptureIdentity: NodeIdentity? {
     pointerRouter.captureIdentity
   }

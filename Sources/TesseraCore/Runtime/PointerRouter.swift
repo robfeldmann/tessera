@@ -227,6 +227,14 @@ extension PointerRouter {
     settleHover(surface: surface)
   }
 
+  /// Lets go of the held press when `canHold` says the view that took it can hold it no
+  /// longer; that view is told nothing, and what follows the press reaches no view.
+  func releaseHold(unless canHold: (RuntimeNode) -> Bool) {
+    if let capture, !canHold(capture.node) {
+      self.capture = nil
+    }
+  }
+
   /// Ends the held press's hold on the reveal of the focused view; the press stays held.
   func endRevealHold() {
     capture?.holdsReveal = false
@@ -700,8 +708,8 @@ extension PointerRouter {
     return nil
   }
 
-  /// Offers `mouse` to the view that holds the pointer capture, whatever it asks for,
-  /// while it is not hidden; otherwise the event reaches no view. `isOnPressedView` says
+  /// Offers `mouse` to the view that holds the pointer capture; the event reaches no other
+  /// view, and none when no press is held. `isOnPressedView` says
   /// whether a press where a release landed would go to that view. Answers the node of the
   /// view when it took the event.
   @discardableResult
@@ -710,7 +718,7 @@ extension PointerRouter {
     isOnPressedView: Bool = false, to record: inout DispatchRecord,
     receive: EventReceiver
   ) -> RuntimeNode? {
-    guard let capture, !capture.node.isHidden,
+    guard let capture,
       let view = capture.node.view as? any DescribedView
     else {
       return nil
