@@ -1,0 +1,16 @@
+── chars ──
+╭─╮╭─╮╭─╮   ╭─╮╭─╮┏━┓
+│4││8││1│ – │9││2│┃7┃
+╰─╯╰─╯╰─╯   ╰─╯╰─╯┗━┛
+✘ Incorrect code. Request a new one.
+── style ──
+AAAAAAAAA...AAAAAABBB
+ACAACAACA.D.ACAACABCB
+AAAAAAAAA...AAAAAABBB
+A.AAAAAAAAA.AAAAA.AAAAAAA.A.AAA.AAAA
+── legend ──
+.  default
+A  fg=#ff8080
+B  fg=#ff8080 bold
+C  bold
+D  fg=#8b8b8b

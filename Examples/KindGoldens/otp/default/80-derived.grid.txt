@@ -1,0 +1,95 @@
+── chars ──
+Enter the code we sent to •••• 17
+
+╭─╮╭─╮╭─╮   ┏━┓╭─╮╭─╮
+│4││8││1│ – ┃ ┃│ ││ │
+╰─╯╰─╯╰─╯   ┗━┛╰─╯╰─╯
+Code sent to •••• 17
+
+╭─┬─┬─╮   ╭─┬─┬─╮
+│4│8│ │ – │ │ │ │
+╰─┴─┴─╯   ╰─┴─┴─╯
+Resend in 0:24
+
+ 4   8   1   9
+─── ─── ─── ───
+
+╭─╮╭─╮╭─╮╭─╮   ╭─╮╭─╮╭─╮╭─╮
+│ ││ ││ ││ │ – │ ││ ││ ││ │
+╰─╯╰─╯╰─╯╰─╯   ╰─╯╰─╯╰─╯╰─╯
+
+╭─╮╭─╮╭─╮   ╭─╮╭─╮╭─╮
+│•││•││ │ – │ ││ ││ │
+╰─╯╰─╯╰─╯   ╰─╯╰─╯╰─╯
+
+╭─╮╭─╮╭─╮   ╭─╮╭─╮╭─╮
+│*││*││ │ – │ ││ ││ │
+╰─╯╰─╯╰─╯   ╰─╯╰─╯╰─╯
+
+╭─╮╭─╮╭─╮   ╭─╮╭─╮╭─╮
+│4││8││1│ – │9││2││7│
+╰─╯╰─╯╰─╯   ╰─╯╰─╯╰─╯
+✘ Incorrect code. Request a new one.
+
+ 4   8   1   9
+─── ─── ─── ───
+✔ Verified
+
+╭─╮╭─╮╭─╮   ╭─╮╭─╮╭─╮
+│ ││ ││ │ – │ ││ ││ │
+╰─╯╰─╯╰─╯   ╰─╯╰─╯╰─╯
+
+╭─╮╭─╮╭─╮   ╭─╮╭─╮╭─╮
+│ ││ ││ │ – │ ││ ││ │
+╰─╯╰─╯╰─╯   ╰─╯╰─╯╰─╯
+── style ──
+
+
+AAAAAAAAA...BBBAAAAAA
+ABAABAABA.C.B.BA.AA.A
+AAAAAAAAA...BBBAAAAAA
+CCCC.CCCC.CC.CCCC.CC
+
+AAAAAAA...AAAAAAA
+ABABA.A.C.A.A.A.A
+AAAAAAA...AAAAAAA
+CCCCCC.CC.CCCC
+
+.B...B...B...B
+AAA.AAA.AAA.AAA
+
+AAAAAAAAAAAA...AAAAAAAAAAAA
+A.AA.AA.AA.A.C.A.AA.AA.AA.A
+AAAAAAAAAAAA...AAAAAAAAAAAA
+
+AAAAAAAAA...AAAAAAAAA
+ACAACAA.A.C.A.AA.AA.A
+AAAAAAAAA...AAAAAAAAA
+
+AAAAAAAAA...AAAAAAAAA
+ACAACAA.A.C.A.AA.AA.A
+AAAAAAAAA...AAAAAAAAA
+
+DDDDDDDDD...DDDDDDDDD
+DBDDBDDBD.C.DBDDBDDBD
+DDDDDDDDD...DDDDDDDDD
+D.DDDDDDDDD.DDDDD.DDDDDDD.D.DDD.DDDD
+
+.B...B...B...B
+EEE.EEE.EEE.EEE
+E.EEEEEEEE
+
+AAAAAAAAA...AAAAAAAAA
+A.AA.AA.A.A.A.AA.AA.A
+AAAAAAAAA...AAAAAAAAA
+
+AAAAAAAAA...AAAAAAAAA
+A.AA.AA.A.A.A.AA.AA.A
+AAAAAAAAA...AAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  bold
+C  fg=#8b8b8b
+D  fg=#ff8080
+E  fg=indexed(10)

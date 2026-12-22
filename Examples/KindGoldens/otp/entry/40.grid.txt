@@ -1,6 +1,14 @@
 ── chars ──
-┌╌ otp ╌┐
-└╌╌╌╌╌╌╌┘
+╭─╮╭─╮╭─╮   ╭─╮┏━┓╭─╮
+│4││8││1│ – │9│┃ ┃│ │
+╰─╯╰─╯╰─╯   ╰─╯┗━┛╰─╯
+Resend in 0:24
 ── style ──
+...............AAA
+.A..A..A..B..A.A.A
+...............AAA
+BBBBBB.BB.BBBB
 ── legend ──
 .  default
+A  bold
+B  dim

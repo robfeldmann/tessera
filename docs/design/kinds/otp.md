@@ -1,12 +1,12 @@
 ---
 kind: view
-status: wireframed
+status: implemented
 wire: otp
 swift: Otp
 page: Input
 group: fields
 milestone: 3
-cells: fallback
+cells: drawn
 described: true
 props:
 - cursor
@@ -1153,7 +1153,9 @@ The code is one stop for Tab. It submits nothing by itself: the program sees the
 | -------- | ---------------------------------------------------- | ------------------------------- |
 | `action` | `act: "focus"`, `value`: the cell now active, from 0 | a press put the caret in a cell |
 
-The text itself reaches the program through its binding, one change per key or paste.
+The text itself reaches the program through its binding, or through `onChange(_:)` with the new text, one change per key or paste, and the code draws what the program holds after it.
+
+A masked code is a secret: its description says a dot for each character, and no record of events keeps what was typed into it.
 
 ## Sizing
 

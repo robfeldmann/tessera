@@ -1,0 +1,15 @@
+── chars ──
+╭─╮╭─╮╭─╮   ╭─╮╭─╮┏━┓
+│4││8││1│ – │9││2│┃7┃
+╰─╯╰─╯╰─╯   ╰─╯╰─╯┗━┛
+✔ Verified
+── style ──
+AAAAAAAAA...AAAAAABBB
+ABAABAABA.C.ABAABABBB
+AAAAAAAAA...AAAAAABBB
+A.AAAAAAAA
+── legend ──
+.  default
+A  fg=indexed(10)
+B  bold
+C  fg=#8b8b8b

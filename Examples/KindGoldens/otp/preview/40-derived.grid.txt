@@ -1,0 +1,46 @@
+── chars ──
+╭─╮╭─╮╭─╮   ┏━┓╭─╮╭─╮
+│4││8││1│ – ┃ ┃│ ││ │
+╰─╯╰─╯╰─╯   ┗━┛╰─╯╰─╯
+Code sent to •••• 17
+╭─┬─┬─╮   ╭─┬─┬─╮
+│4│8│ │ – │ │ │ │
+╰─┴─┴─╯   ╰─┴─┴─╯
+ 4   8   1   9
+─── ─── ─── ───
+╭─╮╭─╮╭─╮   ╭─╮╭─╮╭─╮
+│4││8││1│ – │9││2││7│
+╰─╯╰─╯╰─╯   ╰─╯╰─╯╰─╯
+✘ Incorrect code. Request a new one.
+╭─╮╭─╮╭─╮   ╭─╮╭─╮╭─╮
+│•││•││ │ – │ ││ ││ │
+╰─╯╰─╯╰─╯   ╰─╯╰─╯╰─╯
+╭─╮╭─╮╭─╮   ╭─╮╭─╮╭─╮
+│ ││ ││ │ – │ ││ ││ │
+╰─╯╰─╯╰─╯   ╰─╯╰─╯╰─╯
+── style ──
+AAAAAAAAA...BBBAAAAAA
+ABAABAABA.C.B.BA.AA.A
+AAAAAAAAA...BBBAAAAAA
+CCCC.CCCC.CC.CCCC.CC
+AAAAAAA...AAAAAAA
+ABABA.A.C.A.A.A.A
+AAAAAAA...AAAAAAA
+.B...B...B...B
+AAA.AAA.AAA.AAA
+DDDDDDDDD...DDDDDDDDD
+DBDDBDDBD.C.DBDDBDDBD
+DDDDDDDDD...DDDDDDDDD
+D.DDDDDDDDD.DDDDD.DDDDDDD.D.DDD.DDDD
+AAAAAAAAA...AAAAAAAAA
+ACAACAA.A.C.A.AA.AA.A
+AAAAAAAAA...AAAAAAAAA
+AAAAAAAAA...AAAAAAAAA
+A.AA.AA.A.A.A.AA.AA.A
+AAAAAAAAA...AAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  bold
+C  fg=#8b8b8b
+D  fg=#ff8080

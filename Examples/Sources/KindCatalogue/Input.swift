@@ -70,11 +70,11 @@ extension InputPage {
       KindState("input", "typing-step-2") { inputTyping(step: 2) },
       KindState("input", "preview") { inputPreview() },
 
-      KindState("otp", "default") { otp() },
+      KindState("otp", "default", contentCharacters: "•") { otp() },
       KindState("otp", "entry") { otpEntry(step: 0) },
       KindState("otp", "entry-step-1") { otpEntry(step: 1) },
       KindState("otp", "entry-step-2") { otpEntry(step: 2) },
-      KindState("otp", "preview") { otpPreview() },
+      KindState("otp", "preview", contentCharacters: "•") { otpPreview() },
 
       KindState("select", "default") { select() },
       KindState("select", "menu") { selectMenu(step: 0) },
@@ -464,6 +464,61 @@ extension InputPage {
     Otp("481927").state(.error).hint("Incorrect code. Request a new one.")
     Otp("48").mask(.dot)
     Otp("").disabled(reason: "Sign in first")
+  }
+}
+
+// MARK: - A driven code
+
+extension InputPage {
+  /// A sign-in code the program checks as soon as it is whole. It verifies `481927` and
+  /// refuses any other, and clears the code on Escape, which the code leaves to it. The
+  /// button under it is on the letter `q`, which a person typing does not press.
+  @MainActor
+  package final class DrivenOtp: Application {
+    private var code = ""
+    private var checks = 0
+    private var quits = 0
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        Otp(
+          Binding(
+            get: { self.code },
+            set: {
+              self.code = $0
+              self.checks += $0.count == 6 ? 1 : 0
+            })
+        )
+        .state(verdict)
+        .hint(hint)
+        Text("code: \(code)")
+        Text("checks: \(checks)")
+        Button("Quit \(quits)") { self.quits += 1 }.keyboardShortcut("q")
+      }
+    }
+
+    private var verdict: OtpState? {
+      guard code.count == 6 else {
+        return nil
+      }
+      return code == "481927" ? .success : .error
+    }
+
+    private var hint: String {
+      switch verdict {
+      case .error: "Incorrect code"
+      case .success: "Verified"
+      case nil: "Code sent to •••• 17"
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {
+      if case .key(let key) = event, key.code == .escape {
+        code = ""
+      }
+    }
   }
 }
 

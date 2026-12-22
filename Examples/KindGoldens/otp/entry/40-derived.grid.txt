@@ -1,0 +1,15 @@
+── chars ──
+╭─╮╭─╮╭─╮   ╭─╮┏━┓╭─╮
+│4││8││1│ – │9│┃ ┃│ │
+╰─╯╰─╯╰─╯   ╰─╯┗━┛╰─╯
+Resend in 0:24
+── style ──
+AAAAAAAAA...AAABBBAAA
+ABAABAABA.C.ABAB.BA.A
+AAAAAAAAA...AAABBBAAA
+CCCCCC.CC.CCCC
+── legend ──
+.  default
+A  fg=#707070
+B  bold
+C  fg=#8b8b8b
