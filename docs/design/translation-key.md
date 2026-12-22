@@ -254,7 +254,7 @@ One note per key row: what the omp2 concept covers, then the rule that settles i
 
 ### H: Layering
 
-- **H1.** `Ui::show_overlay` with viewport-anchored `OverlayOptions` (anchor, z order, modal). Tessera layers in flow with `.overlay`, `.background`, and `ZStack` ([Overlay](primitives/overlay.md), [ZStack](primitives/z-stack.md)); viewport-anchored modal presentation is deferred, and Picker's menu stays inline ([Picker](kinds/picker.md#open-questions)).
+- **H1.** `Ui::show_overlay` with viewport-anchored `OverlayOptions` (anchor, z order, modal). Tessera layers in flow with `.overlay`, `.background`, and `ZStack` ([Overlay](primitives/overlay.md), [ZStack](primitives/z-stack.md)); viewport-anchored modal presentation is deferred, and Picker's menu stays inline ([Picker](kinds/picker.md#widget-open-questions)).
 - **H2.** Nested paint passes into a scratch frame, copied in at an offset. Tessera's region is translated and clipped. Content renders once into its region at the effective offset; there is no scratch copy.
 - **H3.** Form paints an open dropdown's rows under the field. The open list takes rows in flow; it is not a layer.
 
