@@ -1,3 +1,5 @@
+import TesseraTerminalCore
+
 /// How a layer shares focus, keys and presses with what is below it.
 ///
 /// Only an `exclusive` layer takes focus and keys. The views in a layer of any other policy
@@ -21,6 +23,42 @@ package enum LayerCloseReason: Hashable, Sendable {
   case escape
   /// The person pressed outside the layer.
   case outsidePress
+}
+
+/// An open layer, as a reader of the graph sees it: see ``ViewGraph/openLayers``.
+package struct OpenLayer: Equatable, Sendable {
+  /// The root of the layer's views, a tree apart from the page's. The identity of each of
+  /// them starts with this one.
+  package var root: NodeIdentity
+
+  /// The described view that owns the layer.
+  package var owner: NodeIdentity
+
+  /// How it shares focus, keys and presses with what is below it.
+  package var policy: LayerPolicy
+
+  /// Where the last layout drew it; `nil` when it was not drawn.
+  package var frame: Rect?
+
+  /// Whether it has the keys, as the topmost of the layers that take them does.
+  package var holdsKeys: Bool
+
+  /// The view focus goes back to when it closes; `nil` when it takes no keys or no view
+  /// had focus when it opened.
+  package var returnTo: NodeIdentity?
+
+  /// The layer with these facts.
+  package init(
+    root: NodeIdentity, owner: NodeIdentity, policy: LayerPolicy, frame: Rect?,
+    holdsKeys: Bool, returnTo: NodeIdentity?
+  ) {
+    self.root = root
+    self.owner = owner
+    self.policy = policy
+    self.frame = frame
+    self.holdsKeys = holdsKeys
+    self.returnTo = returnTo
+  }
 }
 
 /// A view that can open a layer above the page.

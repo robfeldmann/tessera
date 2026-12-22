@@ -137,6 +137,17 @@ final class FocusRouter {
 // MARK: - Focus
 
 extension FocusRouter {
+  /// Whether a view captures input, so keys go to it alone.
+  var isCapturing: Bool {
+    capturer != nil
+  }
+
+  /// The view focus goes back to when the layer with `root` closes, or `nil` when no layer
+  /// that takes focus has that root or it remembers no view.
+  func returnTarget(ofLayer root: RuntimeNode) -> NodeIdentity? {
+    scopes.first { $0.root === root }?.returnTo
+  }
+
   /// Whether the focusable view of `node` draws its focus.
   ///
   /// The focused node has focus. After the update destroyed it and before the next layout

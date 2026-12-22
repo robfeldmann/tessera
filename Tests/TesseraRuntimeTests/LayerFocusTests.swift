@@ -26,6 +26,7 @@ private struct Field: DescribedView {
   let told: Told
   var takesFocus = true
   var keys: [Character: String] = [:]
+  var captures = false
   var token: Token?
 
   var viewDescription: ViewDescription {
@@ -34,6 +35,10 @@ private struct Field: DescribedView {
 
   var isFocusable: Bool {
     takesFocus
+  }
+
+  var capturesInput: Bool {
+    captures
   }
 
   var declaredKeys: [KeyDeclaration] {
@@ -100,6 +105,36 @@ private struct Owner<Page: View, Layered: View>: DescribedView {
   func receive(_ event: DescribedEvent) -> EventDisposition {
     told.lines.append("\(name): \(event.name)")
     return .handled
+  }
+}
+
+/// A view with Escape as its only key: one that takes focus and declares it, or, `drawn`,
+/// one that takes none and draws the key itself, as a button does.
+private struct Escaping: DescribedView {
+  var drawn: Bool
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "escaping")
+  }
+
+  var isFocusable: Bool {
+    !drawn
+  }
+
+  var declaredKeys: [KeyDeclaration] {
+    [
+      KeyDeclaration(
+        KeyPattern(.escape), label: "cancel", event: DescribedEvent(name: "cancel"),
+        isDrawn: drawn)
+    ]
+  }
+
+  var body: some View {
+    Text("cancel")
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    .handled
   }
 }
 
@@ -358,7 +393,7 @@ struct LayerFocusTests {
     let offers = graph.keyOffers(for: Key(code: .character("j")))
     #expect(offers.map(\.node) == [graph.focusedIdentity])
     #expect(offers.map(\.stage) == [.focused])
-    #expect(graph.keyDeclarations().map(\.declaration.label) == ["next"])
+    #expect(graph.keyDeclarations().map(\.declaration.label) == ["next", "close"])
     #expect(graph.dispatch(key("j")) == .handled)
     #expect(graph.dispatch(key("x")) == .handled)
     #expect(told.lines == ["menu: next"])
@@ -411,8 +446,89 @@ struct LayerFocusTests {
     #expect(told.lines.isEmpty)
     #expect(
       ["j", "s", "y"].flatMap { graph.keyOffers(for: Key(code: .character($0))) }.isEmpty)
-    #expect(graph.keyDeclarations().map(\.declaration.label) == ["pick"])
+    #expect(graph.keyDeclarations().map(\.declaration.label) == ["pick", "close"])
     #expect(graph.dispatch(key("i")) == .handled)
+  }
+
+  @Test
+  func `the legend lists close for the topmost layer alone while one is open`() {
+    let told = Told()
+    let graph = laidOut {
+      Owner(name: "outer", told: told) {
+        Field(name: "page", told: told, keys: ["j": "next"])
+      } layered: {
+        Owner(name: "inner", told: told) {
+          Field(name: "list", told: told, keys: ["i": "pick"])
+        } layered: {
+          Field(name: "item", told: told, keys: ["x": "drop"])
+        }
+      }
+    }
+    func legend() -> [String] {
+      DeclaredKey.legendKeys(from: graph.keyDeclarations()).map(\.declaration.label)
+    }
+
+    #expect(legend() == ["next"])
+    #expect(graph.openLayers.isEmpty)
+    let onPage = graph.focusedIdentity
+
+    step(graph) { told.open = ["outer"] }
+
+    #expect(legend() == ["pick", "close"])
+    #expect(graph.openLayers.map(\.holdsKeys) == [true])
+    let inOuter = graph.focusedIdentity
+
+    step(graph) { told.open = ["outer", "inner"] }
+
+    #expect(legend() == ["drop", "close"])
+    let nested = graph.openLayers
+    #expect(nested.map(\.holdsKeys) == [false, true])
+    #expect(nested.map(\.returnTo) == [onPage, inOuter])
+    #expect(nested[0].root.isPrefix(of: nested[1].owner))
+    #expect(nested[1].owner.isPrefix(of: nested[1].root))
+    let closes = graph.keyDeclarations().filter { $0.declaration.label == "close" }
+    #expect(closes.map(\.node) == [nested[1].owner])
+
+    step(graph) { told.open = [] }
+
+    #expect(legend() == ["next"])
+    #expect(graph.openLayers.isEmpty)
+  }
+
+  @Test(arguments: [(false, ["cancel"]), (true, [])])
+  func `an escape a view in the layer declares or draws stands in for close`(
+    drawn: Bool, listed: [String]
+  ) {
+    let told = Told()
+    let graph = laidOut {
+      Owner(name: "menu", told: told) {
+        Field(name: "page", told: told)
+      } layered: {
+        Escaping(drawn: drawn)
+      }
+    }
+
+    step(graph) { told.open = ["menu"] }
+
+    #expect(
+      DeclaredKey.legendKeys(from: graph.keyDeclarations()).map(\.declaration.label)
+        == listed)
+  }
+
+  @Test
+  func `a view that captures input leaves no close key though it declares no key`() {
+    let told = Told()
+    let graph = laidOut {
+      Owner(name: "menu", told: told) {
+        Field(name: "page", told: told)
+      } layered: {
+        Field(name: "editor", told: told, captures: true)
+      }
+    }
+
+    step(graph) { told.open = ["menu"] }
+
+    #expect(graph.keyDeclarations().isEmpty)
   }
 
   @Test

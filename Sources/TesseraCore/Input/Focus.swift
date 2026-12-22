@@ -152,8 +152,9 @@ package struct DeclaredKey: Equatable, Sendable {
 
   /// Where the view stands in routing: ``DispatchStage/inputCapture`` for a view that
   /// captures input, ``DispatchStage/focused``, ``DispatchStage/ancestor`` for a view on
-  /// the focus chain, ``DispatchStage/program`` for a key the program declares, and
-  /// otherwise ``DispatchStage/declared``.
+  /// the focus chain, ``DispatchStage/program`` for a key the program declares,
+  /// ``DispatchStage/layer`` for the Escape that closes an open layer, whose view is the
+  /// layer's owner, and otherwise ``DispatchStage/declared``.
   package var stage: DispatchStage
 
   /// Whether routing offers the key to the declaring view only while it is focused or
@@ -217,6 +218,9 @@ extension _ProgramKeyView {
 extension DeclaredKey {
   /// The keys the key legend lists for `declared`, in the order it lists them.
   ///
+  /// The Escape that closes an open layer, at ``DispatchStage/layer``, comes last, and is
+  /// left out when a view in the layer declares an Escape that is listed or draws one.
+  ///
   /// While a view captures input, only its keys are listed, as routing offers nothing else.
   /// Otherwise only the keys of the focused view, of the views that hold it, and of the views
   /// that routing offers a key whatever has focus are listed, as routing offers them: the
@@ -242,8 +246,10 @@ extension DeclaredKey {
         return key.declaration.isListed
       }
     }
-    let routedFirst = declared.filter { $0.stage != .declared && $0.stage != .program }
-      .map(\.declaration.key)
+    let layer = declared.filter { $0.stage == .layer }
+    let routedFirst = declared.filter {
+      $0.stage != .declared && $0.stage != .program && $0.stage != .layer
+    }.map(\.declaration.key)
     let drawn = declared.filter {
       $0.declaration.isDrawn && !$0.requiresFocus
         && !routedFirst.contains($0.declaration.key)
@@ -262,7 +268,7 @@ extension DeclaredKey {
 
     var seen: [KeyPattern] = []
     var listed: [Self] = []
-    for key in focused + held.reversed().flatMap(\.self) + others + program {
+    for key in focused + held.reversed().flatMap(\.self) + others + program + layer {
       guard !drawn.contains(key.declaration.key), !seen.contains(key.declaration.key)
       else {
         continue

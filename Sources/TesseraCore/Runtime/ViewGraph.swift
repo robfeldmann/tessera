@@ -2294,6 +2294,19 @@ extension ViewGraph {
     exclusiveLayerIndex.map { layers[$0].root } ?? rootNode
   }
 
+  /// The open layers, in the order they are drawn, each above the ones before it. The graph
+  /// lays out first when layout is pending.
+  package var openLayers: [OpenLayer] {
+    layoutIfNeeded()
+    let top = exclusiveLayerIndex
+    return layers.enumerated().map { index, layer in
+      OpenLayer(
+        root: layer.root.identity, owner: owner(of: layer).identity, policy: layer.policy,
+        frame: layer.frame?.rect, holdsKeys: index == top,
+        returnTo: focusRouter.returnTarget(ofLayer: layer.root))
+    }
+  }
+
   /// The kinds of input `view` handles, for diagnostics: `focus` when it takes focus and
   /// `key` when it declares keys.
   private static func handlerKinds(of view: any View) -> [String] {
@@ -2372,7 +2385,9 @@ extension ViewGraph {
   /// ``dispatch(_:)`` documents, so an entry at
   /// ``DispatchStage/focused`` or ``DispatchStage/ancestor`` shadows a
   /// ``DispatchStage/declared`` one, and among declared ones the first in document order
-  /// whose `receive` takes it wins.
+  /// whose `receive` takes it wins. While a layer that takes the keys is open, the list
+  /// holds the keys of the topmost one and ends with the Escape that closes it, at
+  /// ``DispatchStage/layer``, unless a view captures input.
   package func keyDeclarations() -> [DeclaredKey] {
     layoutIfNeeded()
     return collectKeyDeclarations()
@@ -2545,7 +2560,27 @@ extension ViewGraph {
   /// The keys ``keyDeclarations()`` lists, read from the last layout; none in a graph that
   /// routes no input.
   private func collectKeyDeclarations() -> [DeclaredKey] {
-    routesInput ? focusRouter.keyDeclarations(root: keyRoot) : []
+    guard routesInput else {
+      return []
+    }
+    var keys = focusRouter.keyDeclarations(root: keyRoot)
+    // The layer answers Escape itself, after every view in it, unless a view captures input.
+    if let top = exclusiveLayerIndex, !focusRouter.isCapturing {
+      keys.append(closeKey(of: layers[top]))
+    }
+    return keys
+  }
+
+  /// Escape as `layer` declares it: its owner is asked to close it.
+  private func closeKey(of layer: Layer) -> DeclaredKey {
+    guard let opener = layer.opener.view as? any _LayerView else {
+      preconditionFailure("A layer has a layer view.")
+    }
+    let declaration = KeyDeclaration(
+      KeyPattern(.escape), label: "close", event: opener.closeEvent(.escape), priority: 3)
+    return DeclaredKey(
+      node: owner(of: layer).identity, declaration: declaration, stage: .layer,
+      requiresFocus: false)
   }
 
   /// Offers `event` to the views, after laying out, and records what became of it; only a
