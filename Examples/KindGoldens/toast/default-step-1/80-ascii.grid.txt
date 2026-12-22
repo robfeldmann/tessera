@@ -1,9 +1,11 @@
 ── chars ──
 
+
                +-----------------------------------------------+
                | [!!] Sync stalled  disk full: /Users/dev/acme |
                +-----------------------------------------------+
 ── style ──
+
 
 ...............AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ...............A....................AAAAAAAAAAAAAAAAAAAAAAAAAA.A

@@ -15,19 +15,19 @@ extension ChromePage {
 
       KindState("seg", "tones") { segTones() },
 
-      KindState("toast", "default", rows: 4) {
+      KindState("toast", "default", rows: 4, coversScreen: true) {
         toast("Saved", tone: .success, ttl: 2_000)
       },
-      KindState("toast", "default-step-1", rows: 4) {
+      KindState("toast", "default-step-1", rows: 5, coversScreen: true) {
         toast("Sync stalled", sub: "disk full: /Users/dev/acme", tone: .error)
       },
-      KindState("toast", "default-step-2", rows: 4) {
+      KindState("toast", "default-step-2", rows: 4, coversScreen: true) {
         toast("Build passed", tone: .info, ttl: 1_500)
       },
-      KindState("toast", "default-step-3", rows: 4) {
+      KindState("toast", "default-step-3", rows: 4, coversScreen: true) {
         toast("Link copied", tone: .accent)
       },
-      KindState("toast", "default-step-4", rows: 4) {
+      KindState("toast", "default-step-4", rows: 4, coversScreen: true) {
         toast("Sync queued", sub: "acme-api", tone: .warning)
       },
 

@@ -18,11 +18,11 @@ seg/tones
  neutral  accent  ℹ info  success  ⚠ warning  ⚠ error  ◷ pending  muted  user
 
 toast/default
+Covers the screen: kinds/toast/default
 
 toast/default-step-1
-                          ╭─────────────────────────╮
-──────────────────────────│ ⚠ Sync queued  acme-api │───────────────────────────
-[ ] page  ↑↓ jk state  Hom╰─────────────────────────╯
+────────────────────────────────────────────────────────────────────────────────
+[ ] page  ↑↓ jk state  Home top  q quit
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
@@ -43,11 +43,11 @@ BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ..........AAAAAA..................................................BBBBB
 
 AAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
 AAAAAAAAAAAAAAAAAAAA
-..........................BBBBBBBBBBBBBBBBBBBBBBBBBBB
-..........................B................BBBBBBBB.B
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
 A  bold
