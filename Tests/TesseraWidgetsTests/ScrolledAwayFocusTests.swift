@@ -1,5 +1,7 @@
+import Foundation
 import TesseraCore
 import TesseraLayout
+import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
 @_spi(Kinds) import TesseraWidgets
@@ -22,6 +24,25 @@ private struct Stop: DescribedView {
     EnvironmentReader { environment in
       TesseraCore.Text(environment.isFocused ? "[\(name)]" : name)
     }
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    .ignored
+  }
+}
+
+/// A control three rows tall whatever it is offered.
+private struct TallStop: DescribedView {
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "stop", label: "tall")
+  }
+
+  var isFocusable: Bool {
+    true
+  }
+
+  var body: some View {
+    TesseraCore.Text("tall").frame(height: 3)
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
@@ -169,11 +190,34 @@ private func focused(_ graph: ViewGraph) -> String {
   return shows ? name : name + "?"
 }
 
+/// The rows of text the frame of `graph`, `size` large, draws.
+@MainActor
+private func drawn(_ graph: ViewGraph, size: TerminalSize) -> [String] {
+  var buffer = Buffer(size: size)
+  var cursorPosition: TerminalPosition?
+  withUnsafeMutablePointer(to: &buffer) { bufferStorage in
+    withUnsafeMutablePointer(to: &cursorPosition) { cursorStorage in
+      graph.render(into: Frame(buffer: bufferStorage, cursorPosition: cursorStorage))
+    }
+  }
+  return (0..<size.rows).map { row in
+    (0..<size.columns).map { column in
+      if case .grapheme(let grapheme) = buffer[row, column].content {
+        grapheme
+      } else {
+        " "
+      }
+    }
+    .joined()
+    .trimmingCharacters(in: .whitespaces)
+  }
+}
+
 /// How far down its content each scroll view is.
 @MainActor
 private func offsets(_ graph: ViewGraph) -> [Int] {
   graph.diagnostics.nodes.compactMap { node in
-    guard node.viewType.hasPrefix("ScrollView<"),
+    guard node.viewType.contains(".ScrollView<"),
       case .integer(let row)? = node.viewState["scroll"]
     else {
       return nil
@@ -570,6 +614,25 @@ struct `Focus of views scrolled out of sight` {
   }
 
   @Test
+  func `Tab scrolls for no more of a control than its frame lets show`() {
+    let graph = laidOut {
+      ScrollView {
+        VStack(alignment: .leading, spacing: 0) {
+          Stop(name: "top")
+          gap(9)
+          TallStop().frame(height: 1, alignment: .top)
+          gap(9)
+        }
+      }
+    }
+
+    press(tab, in: graph)
+
+    // The control's one row that can show is row 10, the last of the six in the viewport.
+    #expect(offsets(graph) == [5])
+  }
+
+  @Test
   func `focus on a shared id goes to the control that shows`() throws {
     let graph = laidOut {
       ScrollView {
@@ -581,14 +644,21 @@ struct `Focus of views scrolled out of sight` {
         }
       }
     }
-    _ = walk(tab, 2, in: graph)
-    let before = offsets(graph)
-    let granted = graph.focus(try identity("d1", in: graph))
-    graph.update()
-    graph.layoutIfNeeded()
+    let shared = try identity("d1", in: graph)
+    // The first of the two shows after two presses, and only the second after three more.
+    for presses in [2, 1] {
+      _ = walk(tab, presses, in: graph)
+      let before = offsets(graph)
+      let granted = graph.focus(shared)
+      graph.update()
+      graph.layoutIfNeeded()
 
-    #expect(granted)
-    #expect(offsets(graph) == before)
+      #expect(granted)
+      #expect(!before.isEmpty)
+      #expect(offsets(graph) == before)
+      let rows = drawn(graph, size: TerminalSize(columns: 20, rows: 6))
+      #expect(rows.contains { $0.hasPrefix("[d1]") })
+    }
   }
 
   @Test(arguments: [

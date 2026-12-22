@@ -113,13 +113,13 @@ final class FocusRouter {
       let hadKeptFocus: Bool
     }
 
-    /// The focus order: the focusable nodes Tab visits, in document order, those of a shared
-    /// layer after the control it follows, the first of each identity only. It holds the
-    /// visible ones and those only a scroll port holds out of sight.
-    fileprivate var tabOrder: [RuntimeNode] = []
+    /// The focusable nodes, in document order, those of a shared layer after the control it
+    /// follows: the visible ones, the first of each identity, and those only a scroll port
+    /// holds out of sight, likewise. The focus order and Tab's stops are taken from it.
+    fileprivate var nodes: [RuntimeNode] = []
+    /// The identities of the visible nodes in ``nodes``.
     fileprivate var identities: Set<NodeIdentity> = []
-    /// The identities in ``tabOrder`` that are out of sight, which the focus order of the
-    /// visible views leaves out.
+    /// The identities of the nodes in ``nodes`` that are out of sight.
     fileprivate var scrolledAway: Set<NodeIdentity> = []
     /// The page's candidates.
     fileprivate var page = Candidates()
@@ -153,12 +153,12 @@ final class FocusRouter {
       _ root: RuntimeNode, holder: RuntimeNode, isShared: Bool, after anchor: RuntimeNode?
     ) {
       endScope()
-      let slot = anchor.map(slot(after:)) ?? tabOrder.count
+      let slot = anchor.map(slot(after:)) ?? nodes.count
       scopes.append(
         DeclaredScope(root: root, holder: holder, isShared: isShared, slot: slot))
-      if slot < tabOrder.count {
+      if slot < nodes.count {
         place = Place(
-          index: slot, start: tabOrder.count, returnableCount: returnable.count,
+          index: slot, start: nodes.count, returnableCount: returnable.count,
           hadKeptFocus: keptFocus != nil)
       }
     }
@@ -166,11 +166,11 @@ final class FocusRouter {
     /// How many views of the order stand before what follows `anchor`: those up to the last
     /// one in it, or, when it holds none, up to the next one on its surface.
     private func slot(after anchor: RuntimeNode) -> Int {
-      if let last = tabOrder.lastIndex(where: { $0.isWithin(anchor) }) {
+      if let last = nodes.lastIndex(where: { $0.isWithin(anchor) }) {
         return last + 1
       }
-      return tabOrder.firstIndex { $0.follows(anchor) }
-        ?? tabOrder.lastIndex { anchor.follows($0) }.map { $0 + 1 } ?? tabOrder.count
+      return nodes.firstIndex { $0.follows(anchor) }
+        ?? nodes.lastIndex { anchor.follows($0) }.map { $0 + 1 } ?? nodes.count
     }
 
     /// Moves the views collected since a shared layer was declared to their place in the
@@ -180,9 +180,9 @@ final class FocusRouter {
         return
       }
       self.place = nil
-      let views = Array(tabOrder[place.start...])
-      tabOrder.removeSubrange(place.start...)
-      tabOrder.insert(contentsOf: views, at: place.index)
+      let views = Array(nodes[place.start...])
+      nodes.removeSubrange(place.start...)
+      nodes.insert(contentsOf: views, at: place.index)
       func moved(_ slot: Int, isOfLayer: Bool) -> Int {
         if isOfLayer {
           return slot - place.start + place.index
@@ -418,7 +418,8 @@ extension FocusRouter {
   /// Gives focus to the view in the focus order `identity` names, as
   /// ``ViewGraph/focus(_:)`` says, and answers whether it has focus now.
   func focus(_ identity: NodeIdentity) -> Bool {
-    guard let node = tabOrder.first(where: { $0.identity == identity }) else {
+    let named: (RuntimeNode) -> Bool = { $0.identity == identity }
+    guard let node = order.first(where: named) ?? tabOrder.first(where: named) else {
       return false
     }
     move(to: node, cause: .programmatic)
@@ -587,8 +588,7 @@ extension FocusRouter {
 
 extension FocusRouter {
   /// Collects `node`, whose `view` is visible and not inert, into `targets`: its place in
-  /// ``Targets/tabOrder`` when `isFocusable`, and whether it captures
-  /// input.
+  /// ``Targets/nodes`` when `isFocusable`, and whether it captures input.
   ///
   /// `preferring` says whether it prefers default focus, and `userScrolled` whether a scroll
   /// port above it was moved by the user last, which keeps default focus off it when that
@@ -598,7 +598,7 @@ extension FocusRouter {
     userScrolled: Bool, into targets: inout Targets
   ) {
     if isFocusable, targets.identities.insert(node.identity).inserted {
-      targets.tabOrder.append(node)
+      targets.nodes.append(node)
       if userScrolled, userScrolledSinceWalk,
         !orderBeforeUserScroll.contains(node.identity)
       {
@@ -640,16 +640,17 @@ extension FocusRouter {
     else {
       return
     }
-    let slot = targets.tabOrder.count
+    let slot = targets.nodes.count
     if isFocused {
       targets.keptFocus = (node, slot)
     }
     if isReturnable {
       targets.returnable.append((node, slot))
     }
-    if isScrolledAway, targets.identities.insert(node.identity).inserted {
-      targets.tabOrder.append(node)
-      targets.scrolledAway.insert(node.identity)
+    if isScrolledAway, !targets.identities.contains(node.identity),
+      targets.scrolledAway.insert(node.identity).inserted
+    {
+      targets.nodes.append(node)
     }
   }
 
@@ -674,15 +675,17 @@ extension FocusRouter {
   func adopt(_ targets: Targets, placingDefault: Bool) -> Bool {
     var targets = targets
     targets.endScope()
-    tabOrder = targets.tabOrder
-    order =
-      targets.scrolledAway.isEmpty
-      ? tabOrder : tabOrder.filter { !targets.scrolledAway.contains($0.identity) }
+    order = targets.nodes
+    tabOrder = targets.nodes
+    if !targets.scrolledAway.isEmpty {
+      order.removeAll { !$0.isVisible }
+      // Of two that share an id, Tab stops at the one out of sight, which came first.
+      tabOrder.removeAll { $0.isVisible && targets.scrolledAway.contains($0.identity) }
+    }
     screenStacks = targets.screenStacks
     userScrolledSinceWalk = false
     orderBeforeUserScroll.removeAll(keepingCapacity: true)
     scrolledIntoOrder.formIntersection(targets.identities)
-    scrolledIntoOrder.subtract(targets.scrolledAway)
     // Whether the focused view draws its focus depends on the capture.
     let captureChanged = capturer !== targets.capturer
     let releasing = targets.capturer == nil ? capturer : nil

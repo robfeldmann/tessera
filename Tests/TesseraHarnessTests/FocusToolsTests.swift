@@ -349,6 +349,27 @@ struct FocusStatementPlayerTests {
   }
 
   @Test
+  func `tree and dump mark the controls a scroll view holds out of sight`() async throws {
+    let report = try await play(
+      """
+      app scroll
+      size 30x8
+      tree
+      dump
+      """)
+
+    expectNoDifference(failures(report), "")
+    let lines = try #require(report.observations.first { $0.verb == "tree" }?.lines)
+    #expect(lines.filter { $0.contains(" focusable out-of-sight") }.count == 4)
+    #expect(lines.filter { $0.contains(" focusable") }.count == 6)
+    let dumped = try #require(
+      report.observations.first { $0.verb == "dump" }?.projection)
+    expectNoDifference(
+      dumped.nodes.filter { $0.outOfSight == true }.map(\.label),
+      ["f2", "f3", "f4", "f5"])
+  }
+
+  @Test
   func `an app with no focusable view has an empty order and none focused`() async throws
   {
     let report = try await play(
