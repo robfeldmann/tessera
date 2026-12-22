@@ -425,6 +425,37 @@ public struct Text: Equatable, LeafView {
     return content[rest...].contains(where: isBufferStored)
   }
 
+  /// The part of ``content`` each row draws when the text wraps in `columns` cells, top to
+  /// bottom: the rows `Text` shows at that width when no row budget hides any.
+  ///
+  /// The ranges are in order and never overlap, and every source line has at least one. What
+  /// lies between two ranges draws no cell and belongs to neither: a line break, the spaces
+  /// dropped at a wrap, and a line's leading spaces when its first word does not fit after
+  /// them. A line's trailing spaces are in its last range when they fit there and in none
+  /// when they do not. So a caret that stands in dropped spaces stands past the end of the
+  /// row before them, or at the start of the source line's first row when no row of that
+  /// line comes before them. A source line that draws nothing has an empty range at its start.
+  package func wrappedRows(in columns: Int) -> [Range<String.Index>] {
+    var ranges: [Range<String.Index>] = []
+    var wrapped: [WrappedRow] = []
+    var lineStart = content.startIndex
+    forEachLine { glyphs, width, rest in
+      wrapped.removeAll(keepingCapacity: true)
+      Self.wrap(glyphs, width: width, in: max(columns, 0), into: &wrapped)
+      for row in wrapped {
+        guard let first = glyphs[row.range].first, let last = glyphs[row.range].last
+        else {
+          ranges.append(lineStart..<lineStart)
+          continue
+        }
+        ranges.append(first.range.lowerBound..<last.range.upperBound)
+      }
+      lineStart = rest ?? lineStart
+      return true
+    }
+    return ranges
+  }
+
   /// Visits each source line's drawable graphemes until `body` returns `false`.
   ///
   /// A CRLF pair is one newline. Empty source lines, including the row after a trailing
