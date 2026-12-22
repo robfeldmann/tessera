@@ -1,6 +1,6 @@
 ---
 kind: view
-status: sketch
+status: wireframed
 wire: slider
 swift: Slider
 page: Input
@@ -23,6 +23,993 @@ props:
 
 # Slider
 
-A value, or a range, dragged along a track.
+A value, or a range of two, set by moving a thumb along a track.
 
 TSP reference: `elements/input.md#slider`.
+
+Use a slider for a number set by feel: an opacity, a font size, a window of latencies. A number the user knows and types belongs in an [`Input`](input.md).
+
+## Anatomy
+
+A slider draws the program's `value` and asks for another with `change`. The value it draws is the program's, except while a thumb is held.
+
+- **`default`:** one row. The label in a column at least 12 wide, two blanks, the track, two blanks, and the value right-aligned in a column as wide as its longest value and at least seven. Sliders in a column therefore line up their tracks.
+- **`accent`:** three rows, for the one value a view is about. The label and the value, the track at the full width, then the lowest and highest value at its ends.
+- **Track.** `━` up to the thumb, `─` past it. The fill differs from the rest by weight, so it reads without colour. A cell is the smallest move the pointer can make: the thumb stands on the cell nearest its value, and the value beside it is exact.
+- **Thumb.** `●`. On a focused range the thumb the keys move is `●` and the other `○`. A held thumb is `◉`.
+- **Range.** Two thumbs, the fill between them, and both values joined by `–`. A thumb stops at the other and never crosses it. When both values fall on one cell, one thumb draws there: the active one while focused.
+- **Ticks** stand on the track, `╋` on the fill and `┼` past it, so they cost no row. `ticks` puts one at every step, at that many equal parts, or at the values listed. When any two would stand closer than two cells, none draw. Without `ticks`, `accent` draws one at every step up to 40 and `default` none.
+- **Value.** `format` and `unit` say how it reads: `72%`, `13 px`, `90%` for a fraction, `1.2 s` for milliseconds.
+- **Too narrow for one row.** When the label and the value leave the track fewer than 16 cells, the track takes the row under them at the full width.
+- **Disabled.** Every cell is in `disabled`; the reason is a tooltip.
+- **Invalid.** A slider holds no value outside `min` and `max` and none between steps, so it has no invalid look. A message about it belongs to the [field](field.md) that holds it.
+
+## State model
+
+| State        | Owner   | Type               | Reset or clamp rule                                                                                     |
+| ------------ | ------- | ------------------ | ------------------------------------------------------------------------------------------------------- |
+| value        | program | a number or a pair | clamped to `min` and `max`, moved to the nearest step, and a pair put in order, as drawn; never written |
+| held value   | view    | a number or a pair | from a press to its release; dropped on release, when the program's `value` changes, and when disabled  |
+| active thumb | view    | low or high        | low at first; the thumb last pressed; Space swaps it                                                    |
+| focused      | library | `Bool`             | a disabled slider takes no focus                                                                        |
+
+## States
+
+### default
+
+Units, formats, every setting of `ticks`, two disabled sliders and a range, one row apart.
+
+```wireframe 80x17 id=default-80
+Opacity       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●────────────────      72%
+
+Font size     ━━━━━━━━━━━━━━━●─────────────────────────────────────────    13 px
+
+Row spacing   ╋━━━━━━━━━━━━━╋━━━━━━━━━━●──┼─────────────┼─────────────┼     1.45
+
+Steps         ╋━━━━━━━━━━━━━╋━━━━━━━━━━━━━●─────────────┼─────────────┼      0.5
+
+Ticks         ╋━━━━━╋━━━━╋━━━━━●────┼─────┼─────┼────┼─────┼────┼─────┼        3
+
+Volume        ━━━━━━━━━━━━━━━━━━━━━━●──────────────────────────────────       40
+
+Locked        ━━━━━━━━━━━●─────────────────────────────────────────────       20
+
+Top P         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●──────      90%
+
+Latency       ─────●━━━━━━━━━━━━━━━━━━━━━━━●───────────────────   200 ms – 1.2 s
+```
+
+```text
+Callouts (80x17, 0-based):
+1. r0 c0-c6  Label -- `primary`, in a column at least 12 wide
+2. r0 c14-c70  Track -- the fill `━` in `secondary`, the thumb `●` in `primary`, the rest `─` in `border`; all of it is the hit target
+3. r0 c73-c79  Value -- `secondary`, right-aligned in a column at least seven wide, so tracks line up
+4. r4 c14-c70  Ticks -- four parts: `╋` on the fill, `┼` past it; the thumb covers one it stands on
+5. r8 c14-c70  Ticks -- one at every step, 0 to 10
+6. r10-r12 c0-c79  Disabled -- all in `disabled`
+7. r16 c14-c62  Range -- two thumbs, the fill between them; its value column is wider, so its track is shorter
+```
+
+```text
+── chars ──
+Opacity       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●────────────────      72%
+
+Font size     ━━━━━━━━━━━━━━━●─────────────────────────────────────────    13 px
+
+Row spacing   ╋━━━━━━━━━━━━━╋━━━━━━━━━━●──┼─────────────┼─────────────┼     1.45
+
+Steps         ╋━━━━━━━━━━━━━╋━━━━━━━━━━━━━●─────────────┼─────────────┼      0.5
+
+Ticks         ╋━━━━━╋━━━━╋━━━━━●────┼─────┼─────┼────┼─────┼────┼─────┼        3
+
+Volume        ━━━━━━━━━━━━━━━━━━━━━━●──────────────────────────────────       40
+
+Locked        ━━━━━━━━━━━●─────────────────────────────────────────────       20
+
+Top P         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●──────      90%
+
+Latency       ─────●━━━━━━━━━━━━━━━━━━━━━━━●───────────────────   200 ms – 1.2 s
+── style ──
+ppppppp.......ddddddddddddddddddddddddddddddddddddddddpLLLLLLLLLLLLLLLL......ddd
+
+pppp.pppp.....dddddddddddddddpLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL....dd.dd
+
+ppp.ppppppp...dddddddddddddddddddddddddpLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.....dddd
+
+ppppp.........ddddddddddddddddddddddddddddpLLLLLLLLLLLLLLLLLLLLLLLLLLLL......ddd
+
+ppppp.........dddddddddddddddddpLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL........d
+
+xxxxxx........xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.......xx
+
+xxxxxx........xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.......xx
+
+ppp.p.........ddddddddddddddddddddddddddddddddddddddddddddddddddpLLLLLL......ddd
+
+ppppppp.......LLLLLpdddddddddddddddddddddddpLLLLLLLLLLLLLLLLLLL...ddd.dd.d.ddd.d
+── legend ──
+.  default
+d  fg=secondary -- a value, an end value, the fill
+L  fg=border -- the empty track and its ticks
+p  fg=primary -- a label, a thumb
+x  fg=disabled -- disabled
+```
+
+```wireframe 40x18 id=default-40
+Opacity       ━━━━━━━━━━━━●────      72%
+
+Font size     ━━━━●────────────    13 px
+
+Row spacing   ╋━━━╋━━●┼───┼───┼     1.45
+
+Steps         ╋━━━╋━━━●───┼───┼      0.5
+
+Ticks         ━━━━━●───────────        3
+
+Volume        ━━━━━━●──────────       40
+
+Locked        ━━━●─────────────       20
+
+Top P         ━━━━━━━━━━━━━━●──      90%
+
+Latency                   200 ms – 1.2 s
+────●━━━━━━━━━━━━━━━━━━●────────────────
+```
+
+```text
+Callouts (40x18, 0-based):
+1. r0 c0-c6  Label -- `primary`, in a column at least 12 wide
+2. r0 c14-c30  Track -- the fill `━` in `secondary`, the thumb `●` in `primary`, the rest `─` in `border`; all of it is the hit target
+3. r0 c33-c39  Value -- `secondary`, right-aligned in a column at least seven wide, so tracks line up
+4. r4 c14-c30  Ticks -- four parts: `╋` on the fill, `┼` past it; the thumb covers one it stands on
+5. r8 c14-c30  Ticks -- at every step they would stand closer than two cells, so none draw
+6. r10-r12 c0-c39  Disabled -- all in `disabled`
+7. r16-r17 c0-c39  Range -- its value leaves the track fewer than 16 cells, so the track takes the row under them at the full width
+```
+
+```text
+── chars ──
+Opacity       ━━━━━━━━━━━━●────      72%
+
+Font size     ━━━━●────────────    13 px
+
+Row spacing   ╋━━━╋━━●┼───┼───┼     1.45
+
+Steps         ╋━━━╋━━━●───┼───┼      0.5
+
+Ticks         ━━━━━●───────────        3
+
+Volume        ━━━━━━●──────────       40
+
+Locked        ━━━●─────────────       20
+
+Top P         ━━━━━━━━━━━━━━●──      90%
+
+Latency                   200 ms – 1.2 s
+────●━━━━━━━━━━━━━━━━━━●────────────────
+── style ──
+ppppppp.......ddddddddddddpLLLL......ddd
+
+pppp.pppp.....ddddpLLLLLLLLLLLL....dd.dd
+
+ppp.ppppppp...dddddddpLLLLLLLLL.....dddd
+
+ppppp.........ddddddddpLLLLLLLL......ddd
+
+ppppp.........dddddpLLLLLLLLLLL........d
+
+xxxxxx........xxxxxxxxxxxxxxxxx.......xx
+
+xxxxxx........xxxxxxxxxxxxxxxxx.......xx
+
+ppp.p.........ddddddddddddddpLL......ddd
+
+ppppppp...................ddd.dd.d.ddd.d
+LLLLpddddddddddddddddddpLLLLLLLLLLLLLLLL
+── legend ──
+.  default
+d  fg=secondary -- a value, an end value, the fill
+L  fg=border -- the empty track and its ticks
+p  fg=primary -- a label, a thumb
+x  fg=disabled -- disabled
+```
+
+### accent
+
+```wireframe 80x15 id=accent-80
+Temperature                                                                  0.6
+╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━●───────┼───────┼───────┼───────┼
+0                                                                              1
+
+Budget                                                                       90%
+╋━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●───────┼
+0%                                                                          100%
+
+Window                                                            200 ms – 1.2 s
+┼───────●━━━━━━━━━━━╋━━━━━━━━━━━━━━━━━━━╋━━━━━━●───────────┼───────────────────┼
+0                                                                            2 s
+
+Fixed                                                                        0.3
+━━━━━━━━━━━━━━━━━━━━━━━━●───────────────────────────────────────────────────────
+0                                                                              1
+```
+
+```text
+Callouts (80x15, 0-based):
+1. r0 c0-c10  Label -- `primary`
+2. r0 c77-c79  Value -- `secondary`
+3. r1 c0-c79  Track -- full width; fill and thumb in `accent`, a tick at every step
+4. r2 c0-c79  Ends -- the lowest and highest value, `secondary`
+5. r9 c8-c47  Range -- the fill runs from thumb to thumb
+6. r12-r14 c0-c79  Disabled -- all in `disabled`
+```
+
+```text
+── chars ──
+Temperature                                                                  0.6
+╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━●───────┼───────┼───────┼───────┼
+0                                                                              1
+
+Budget                                                                       90%
+╋━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●───────┼
+0%                                                                          100%
+
+Window                                                            200 ms – 1.2 s
+┼───────●━━━━━━━━━━━╋━━━━━━━━━━━━━━━━━━━╋━━━━━━●───────────┼───────────────────┼
+0                                                                            2 s
+
+Fixed                                                                        0.3
+━━━━━━━━━━━━━━━━━━━━━━━━●───────────────────────────────────────────────────────
+0                                                                              1
+── style ──
+ppppppppppp..................................................................ddd
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+d..............................................................................d
+
+pppppp.......................................................................ddd
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaLLLLLLLL
+dd..........................................................................dddd
+
+pppppp............................................................ddd.dd.d.ddd.d
+LLLLLLLLaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+d............................................................................d.d
+
+xxxxx........................................................................xxx
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+x..............................................................................x
+── legend ──
+.  default
+a  fg=accent -- the fill and the thumb in the `accent` look
+d  fg=secondary -- a value, an end value, the fill
+L  fg=border -- the empty track and its ticks
+p  fg=primary -- a label, a thumb
+x  fg=disabled -- disabled
+```
+
+```wireframe 40x15 id=accent-40
+Temperature                          0.6
+╋━━━╋━━━╋━━━╋━━━╋━━━╋━━●───┼───┼───┼───┼
+0                                      1
+
+Budget                               90%
+╋━━━━━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━●───┼
+0%                                  100%
+
+Window                    200 ms – 1.2 s
+┼───●━━━━━╋━━━━━━━━━╋━━●─────┼─────────┼
+0                                    2 s
+
+Fixed                                0.3
+━━━━━━━━━━━━●───────────────────────────
+0                                      1
+```
+
+```text
+Callouts (40x15, 0-based):
+1. r0 c0-c10  Label -- `primary`
+2. r0 c37-c39  Value -- `secondary`
+3. r1 c0-c39  Track -- full width; fill and thumb in `accent`, a tick at every step
+4. r2 c0-c39  Ends -- the lowest and highest value, `secondary`
+5. r9 c4-c23  Range -- the fill runs from thumb to thumb
+6. r12-r14 c0-c39  Disabled -- all in `disabled`
+```
+
+```text
+── chars ──
+Temperature                          0.6
+╋━━━╋━━━╋━━━╋━━━╋━━━╋━━●───┼───┼───┼───┼
+0                                      1
+
+Budget                               90%
+╋━━━━━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━●───┼
+0%                                  100%
+
+Window                    200 ms – 1.2 s
+┼───●━━━━━╋━━━━━━━━━╋━━●─────┼─────────┼
+0                                    2 s
+
+Fixed                                0.3
+━━━━━━━━━━━━●───────────────────────────
+0                                      1
+── style ──
+ppppppppppp..........................ddd
+aaaaaaaaaaaaaaaaaaaaaaaaLLLLLLLLLLLLLLLL
+d......................................d
+
+pppppp...............................ddd
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaLLLL
+dd..................................dddd
+
+pppppp....................ddd.dd.d.ddd.d
+LLLLaaaaaaaaaaaaaaaaaaaaLLLLLLLLLLLLLLLL
+d....................................d.d
+
+xxxxx................................xxx
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+x......................................x
+── legend ──
+.  default
+a  fg=accent -- the fill and the thumb in the `accent` look
+d  fg=secondary -- a value, an end value, the fill
+L  fg=border -- the empty track and its ticks
+p  fg=primary -- a label, a thumb
+x  fg=disabled -- disabled
+```
+
+### drag
+
+Before the drag.
+
+```wireframe 80x3 id=drag-80
+Temperature                                                                  0.6
+╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━●───────┼───────┼───────┼───────┼
+0                                                                              1
+```
+
+```text
+Callouts (80x3, 0-based):
+1. r1 c47  Thumb -- at rest
+2. r0 c77-c79  Value -- the program's value
+```
+
+```text
+── chars ──
+Temperature                                                                  0.6
+╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━●───────┼───────┼───────┼───────┼
+0                                                                              1
+── style ──
+ppppppppppp..................................................................ddd
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+d..............................................................................d
+── legend ──
+.  default
+a  fg=accent -- the fill and the thumb in the `accent` look
+d  fg=secondary -- a value, an end value, the fill
+L  fg=border -- the empty track and its ticks
+p  fg=primary -- a label, a thumb
+```
+
+```wireframe 40x3 id=drag-40
+Temperature                          0.6
+╋━━━╋━━━╋━━━╋━━━╋━━━╋━━●───┼───┼───┼───┼
+0                                      1
+```
+
+```text
+Callouts (40x3, 0-based):
+1. r1 c23  Thumb -- at rest
+2. r0 c37-c39  Value -- the program's value
+```
+
+```text
+── chars ──
+Temperature                          0.6
+╋━━━╋━━━╋━━━╋━━━╋━━━╋━━●───┼───┼───┼───┼
+0                                      1
+── style ──
+ppppppppppp..........................ddd
+aaaaaaaaaaaaaaaaaaaaaaaaLLLLLLLLLLLLLLLL
+d......................................d
+── legend ──
+.  default
+a  fg=accent -- the fill and the thumb in the `accent` look
+d  fg=secondary -- a value, an end value, the fill
+L  fg=border -- the empty track and its ticks
+p  fg=primary -- a label, a thumb
+```
+
+### drag-step-1
+
+The thumb is held one step on.
+
+```wireframe 80x3 id=drag-step-1-80
+Temperature                                                                  0.7
+╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━╋━━━━━━━◉───────┼───────┼───────┼
+0                                                                              1
+```
+
+```text
+Callouts (80x3, 0-based):
+1. r1 c55  Thumb -- held: `◉` in `focus`, bold; it stands on the step nearest the pointer
+2. r0 c77-c79  Value -- follows the thumb; the program has heard nothing yet
+```
+
+```text
+── chars ──
+Temperature                                                                  0.7
+╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━╋━━━━━━━◉───────┼───────┼───────┼
+0                                                                              1
+── style ──
+FFFFFFFFFFF..................................................................ddd
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaafLLLLLLLLLLLLLLLLLLLLLLLL
+d..............................................................................d
+── legend ──
+.  default
+a  fg=accent -- the fill and the thumb in the `accent` look
+d  fg=secondary -- a value, an end value, the fill
+F  fg=focus bold underline -- the focused control's label
+f  fg=focus bold -- the focused label's thumb
+L  fg=border -- the empty track and its ticks
+```
+
+```wireframe 40x3 id=drag-step-1-40
+Temperature                          0.7
+╋━━━╋━━━╋━━━╋━━━╋━━━╋━━╋━━━◉───┼───┼───┼
+0                                      1
+```
+
+```text
+Callouts (40x3, 0-based):
+1. r1 c27  Thumb -- held: `◉` in `focus`, bold; it stands on the step nearest the pointer
+2. r0 c37-c39  Value -- follows the thumb; the program has heard nothing yet
+```
+
+```text
+── chars ──
+Temperature                          0.7
+╋━━━╋━━━╋━━━╋━━━╋━━━╋━━╋━━━◉───┼───┼───┼
+0                                      1
+── style ──
+FFFFFFFFFFF..........................ddd
+aaaaaaaaaaaaaaaaaaaaaaaaaaafLLLLLLLLLLLL
+d......................................d
+── legend ──
+.  default
+a  fg=accent -- the fill and the thumb in the `accent` look
+d  fg=secondary -- a value, an end value, the fill
+F  fg=focus bold underline -- the focused control's label
+f  fg=focus bold -- the focused label's thumb
+L  fg=border -- the empty track and its ticks
+```
+
+### drag-step-2
+
+Let go another step on. The slider keeps the focus the press gave it.
+
+```wireframe 80x3 id=drag-step-2-80
+Temperature                                                                  0.8
+╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━╋━━━━━━━╋━━━━━━━●───────┼───────┼
+0                                                                              1
+```
+
+```text
+Callouts (80x3, 0-based):
+1. r1 c63  Thumb -- let go: at rest again, focused
+2. r0 c77-c79  Value -- the program answered `change` with the new value
+```
+
+```text
+── chars ──
+Temperature                                                                  0.8
+╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━╋━━━━━━━╋━━━━━━━●───────┼───────┼
+0                                                                              1
+── style ──
+FFFFFFFFFFF..................................................................ddd
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaafLLLLLLLLLLLLLLLL
+d..............................................................................d
+── legend ──
+.  default
+a  fg=accent -- the fill and the thumb in the `accent` look
+d  fg=secondary -- a value, an end value, the fill
+F  fg=focus bold underline -- the focused control's label
+f  fg=focus bold -- the focused label's thumb
+L  fg=border -- the empty track and its ticks
+```
+
+```wireframe 40x3 id=drag-step-2-40
+Temperature                          0.8
+╋━━━╋━━━╋━━━╋━━━╋━━━╋━━╋━━━╋━━━●───┼───┼
+0                                      1
+```
+
+```text
+Callouts (40x3, 0-based):
+1. r1 c31  Thumb -- let go: at rest again, focused
+2. r0 c37-c39  Value -- the program answered `change` with the new value
+```
+
+```text
+── chars ──
+Temperature                          0.8
+╋━━━╋━━━╋━━━╋━━━╋━━━╋━━╋━━━╋━━━●───┼───┼
+0                                      1
+── style ──
+FFFFFFFFFFF..........................ddd
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaafLLLLLLLL
+d......................................d
+── legend ──
+.  default
+a  fg=accent -- the fill and the thumb in the `accent` look
+d  fg=secondary -- a value, an end value, the fill
+F  fg=focus bold underline -- the focused control's label
+f  fg=focus bold -- the focused label's thumb
+L  fg=border -- the empty track and its ticks
+```
+
+### focused
+
+One slider has focus at a time; three are drawn together to compare the looks.
+
+```wireframe 80x7 id=focused-80
+Opacity       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●────────────────      72%
+
+Latency       ─────○━━━━━━━━━━━━━━━━━━━━━━━●───────────────────   200 ms – 1.2 s
+
+Temperature                                                                  0.6
+╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━●───────┼───────┼───────┼───────┼
+0                                                                              1
+```
+
+```text
+Callouts (80x7, 0-based):
+1. r0 c0-c6  Label -- `focus`, bold and underlined
+2. r0 c54  Thumb -- `focus`, bold
+3. r2 c43  Active thumb -- `●`: the arrows move this one
+4. r2 c19  Other thumb -- `○`: Space makes it the active one
+```
+
+```text
+── chars ──
+Opacity       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●────────────────      72%
+
+Latency       ─────○━━━━━━━━━━━━━━━━━━━━━━━●───────────────────   200 ms – 1.2 s
+
+Temperature                                                                  0.6
+╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━●───────┼───────┼───────┼───────┼
+0                                                                              1
+── style ──
+FFFFFFF.......ddddddddddddddddddddddddddddddddddddddddfLLLLLLLLLLLLLLLL......ddd
+
+FFFFFFF.......LLLLLpdddddddddddddddddddddddfLLLLLLLLLLLLLLLLLLL...ddd.dd.d.ddd.d
+
+FFFFFFFFFFF..................................................................ddd
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaafLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+d..............................................................................d
+── legend ──
+.  default
+a  fg=accent -- the fill and the thumb in the `accent` look
+d  fg=secondary -- a value, an end value, the fill
+F  fg=focus bold underline -- the focused control's label
+f  fg=focus bold -- the focused label's thumb
+L  fg=border -- the empty track and its ticks
+p  fg=primary -- a label, a thumb
+```
+
+```wireframe 40x8 id=focused-40
+Opacity       ━━━━━━━━━━━━●────      72%
+
+Latency                   200 ms – 1.2 s
+────○━━━━━━━━━━━━━━━━━━●────────────────
+
+Temperature                          0.6
+╋━━━╋━━━╋━━━╋━━━╋━━━╋━━●───┼───┼───┼───┼
+0                                      1
+```
+
+```text
+Callouts (40x8, 0-based):
+1. r0 c0-c6  Label -- `focus`, bold and underlined
+2. r0 c26  Thumb -- `focus`, bold
+3. r3 c23  Active thumb -- `●`: the arrows move this one
+4. r3 c4  Other thumb -- `○`: Space makes it the active one
+```
+
+```text
+── chars ──
+Opacity       ━━━━━━━━━━━━●────      72%
+
+Latency                   200 ms – 1.2 s
+────○━━━━━━━━━━━━━━━━━━●────────────────
+
+Temperature                          0.6
+╋━━━╋━━━╋━━━╋━━━╋━━━╋━━●───┼───┼───┼───┼
+0                                      1
+── style ──
+FFFFFFF.......ddddddddddddfLLLL......ddd
+
+FFFFFFF...................ddd.dd.d.ddd.d
+LLLLpddddddddddddddddddfLLLLLLLLLLLLLLLL
+
+FFFFFFFFFFF..........................ddd
+aaaaaaaaaaaaaaaaaaaaaaafLLLLLLLLLLLLLLLL
+d......................................d
+── legend ──
+.  default
+a  fg=accent -- the fill and the thumb in the `accent` look
+d  fg=secondary -- a value, an end value, the fill
+F  fg=focus bold underline -- the focused control's label
+f  fg=focus bold -- the focused label's thumb
+L  fg=border -- the empty track and its ticks
+p  fg=primary -- a label, a thumb
+```
+
+### preview
+
+```wireframe 80x9 id=preview-80
+Opacity       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●────────────────      72%
+
+Latency       ─────●━━━━━━━━━━━━━━━━━━━━━━━●───────────────────   200 ms – 1.2 s
+
+Temperature                                                                  0.6
+╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━●───────┼───────┼───────┼───────┼
+0                                                                              1
+
+Volume        ━━━━━━━━━━━━━━━━━━━━━━●──────────────────────────────────       40
+```
+
+```text
+Callouts (80x9, 0-based):
+1. r0 c0-c79  Default -- one row
+2. r2 c0-c79  Range -- two thumbs
+3. r4-r6 c0-c79  Accent -- three rows
+4. r8 c0-c79  Disabled -- all in `disabled`
+```
+
+```text
+── chars ──
+Opacity       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●────────────────      72%
+
+Latency       ─────●━━━━━━━━━━━━━━━━━━━━━━━●───────────────────   200 ms – 1.2 s
+
+Temperature                                                                  0.6
+╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━●───────┼───────┼───────┼───────┼
+0                                                                              1
+
+Volume        ━━━━━━━━━━━━━━━━━━━━━━●──────────────────────────────────       40
+── style ──
+ppppppp.......ddddddddddddddddddddddddddddddddddddddddpLLLLLLLLLLLLLLLL......ddd
+
+ppppppp.......LLLLLpdddddddddddddddddddddddpLLLLLLLLLLLLLLLLLLL...ddd.dd.d.ddd.d
+
+ppppppppppp..................................................................ddd
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+d..............................................................................d
+
+xxxxxx........xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.......xx
+── legend ──
+.  default
+a  fg=accent -- the fill and the thumb in the `accent` look
+d  fg=secondary -- a value, an end value, the fill
+L  fg=border -- the empty track and its ticks
+p  fg=primary -- a label, a thumb
+x  fg=disabled -- disabled
+```
+
+```wireframe 40x10 id=preview-40
+Opacity       ━━━━━━━━━━━━●────      72%
+
+Latency                   200 ms – 1.2 s
+────●━━━━━━━━━━━━━━━━━━●────────────────
+
+Temperature                          0.6
+╋━━━╋━━━╋━━━╋━━━╋━━━╋━━●───┼───┼───┼───┼
+0                                      1
+
+Volume        ━━━━━━●──────────       40
+```
+
+```text
+Callouts (40x10, 0-based):
+1. r0 c0-c39  Default -- one row
+2. r2-r3 c0-c39  Range -- two thumbs
+3. r5-r7 c0-c39  Accent -- three rows
+4. r9 c0-c39  Disabled -- all in `disabled`
+```
+
+```text
+── chars ──
+Opacity       ━━━━━━━━━━━━●────      72%
+
+Latency                   200 ms – 1.2 s
+────●━━━━━━━━━━━━━━━━━━●────────────────
+
+Temperature                          0.6
+╋━━━╋━━━╋━━━╋━━━╋━━━╋━━●───┼───┼───┼───┼
+0                                      1
+
+Volume        ━━━━━━●──────────       40
+── style ──
+ppppppp.......ddddddddddddpLLLL......ddd
+
+ppppppp...................ddd.dd.d.ddd.d
+LLLLpddddddddddddddddddpLLLLLLLLLLLLLLLL
+
+ppppppppppp..........................ddd
+aaaaaaaaaaaaaaaaaaaaaaaaLLLLLLLLLLLLLLLL
+d......................................d
+
+xxxxxx........xxxxxxxxxxxxxxxxx.......xx
+── legend ──
+.  default
+a  fg=accent -- the fill and the thumb in the `accent` look
+d  fg=secondary -- a value, an end value, the fill
+L  fg=border -- the empty track and its ticks
+p  fg=primary -- a label, a thumb
+x  fg=disabled -- disabled
+```
+
+### narrow
+
+At 34 columns every `default` slider stacks.
+
+```wireframe 34x8 id=narrow-34
+Opacity                        72%
+━━━━━━━━━━━━━━━━━━━━━━━━●─────────
+
+Row spacing                   1.45
+╋━━━━━━━╋━━━━━━●┼────────┼───────┼
+
+Latency             200 ms – 1.2 s
+───●━━━━━━━━━━━━━━━━●─────────────
+```
+
+```text
+Callouts (34x8, 0-based):
+1. r0-r1 c0-c33  Stacked -- label and value on one row, the track under them at the full width
+2. r7 c0-c33  Range -- both thumbs keep a cell each
+```
+
+```text
+── chars ──
+Opacity                        72%
+━━━━━━━━━━━━━━━━━━━━━━━━●─────────
+
+Row spacing                   1.45
+╋━━━━━━━╋━━━━━━●┼────────┼───────┼
+
+Latency             200 ms – 1.2 s
+───●━━━━━━━━━━━━━━━━●─────────────
+── style ──
+ppppppp........................ddd
+ddddddddddddddddddddddddpLLLLLLLLL
+
+ppp.ppppppp...................dddd
+dddddddddddddddpLLLLLLLLLLLLLLLLLL
+
+ppppppp.............ddd.dd.d.ddd.d
+LLLpddddddddddddddddpLLLLLLLLLLLLL
+── legend ──
+.  default
+d  fg=secondary -- a value, an end value, the fill
+L  fg=border -- the empty track and its ticks
+p  fg=primary -- a label, a thumb
+```
+
+```wireframe 20x6 id=narrow-20
+Opacity          72%
+━━━━━━━━━━━━━━●─────
+
+Temperature      0.6
+━━━━━━━━━━━●────────
+0                  1
+```
+
+```text
+Callouts (20x6, 0-based):
+1. r0-r1 c0-c19  Stacked -- the same drawing down to 10 columns
+```
+
+```text
+── chars ──
+Opacity          72%
+━━━━━━━━━━━━━━●─────
+
+Temperature      0.6
+━━━━━━━━━━━●────────
+0                  1
+── style ──
+ppppppp..........ddd
+ddddddddddddddpLLLLL
+
+ppppppppppp......ddd
+aaaaaaaaaaaaLLLLLLLL
+d..................d
+── legend ──
+.  default
+a  fg=accent -- the fill and the thumb in the `accent` look
+d  fg=secondary -- a value, an end value, the fill
+L  fg=border -- the empty track and its ticks
+p  fg=primary -- a label, a thumb
+```
+
+### ASCII
+
+```wireframe 40x8 id=ascii-40
+Opacity       ============*----      72%
+
+Row spacing   +===+==*+---+---+     1.45
+
+Latency                   200 ms - 1.2 s
+----o==================*----------------
+
+Volume        ======*----------       40
+```
+
+```text
+Callouts (40x8, 0-based):
+1. r0 c14-c30  Track -- fill `=`, thumb `*`, the rest `-`
+2. r2 c14-c30  Ticks -- `+` on the fill and past it
+3. r5 c0-c39  Focused range -- the active thumb is `*`, the other `o`
+```
+
+```text
+── chars ──
+Opacity       ============*----      72%
+
+Row spacing   +===+==*+---+---+     1.45
+
+Latency                   200 ms - 1.2 s
+----o==================*----------------
+
+Volume        ======*----------       40
+── style ──
+ppppppp.......ddddddddddddpLLLL......ddd
+
+ppp.ppppppp...dddddddpLLLLLLLLL.....dddd
+
+FFFFFFF...................ddd.dd.d.ddd.d
+LLLLpddddddddddddddddddfLLLLLLLLLLLLLLLL
+
+xxxxxx........xxxxxxxxxxxxxxxxx.......xx
+── legend ──
+.  default
+d  fg=secondary -- a value, an end value, the fill
+F  fg=focus bold underline -- the focused control's label
+f  fg=focus bold -- the focused label's thumb
+L  fg=border -- the empty track and its ticks
+p  fg=primary -- a label, a thumb
+x  fg=disabled -- disabled
+```
+
+### No colour
+
+```wireframe 40x5 id=no-colour-40
+Opacity       ━━━━━━━━━━━━●────      72%
+
+Row spacing   ╋━━━╋━━●┼───┼───┼     1.45
+
+Volume        ━━━━━━●──────────       40
+```
+
+```text
+Callouts (40x5, 0-based):
+1. r0 c0-c6  Label -- focused: bold and underlined
+2. r0 c26  Thumb -- focused: bold
+3. r4 c0-c39  Disabled -- all dim; `━` against `─` still says how far
+```
+
+```text
+── chars ──
+Opacity       ━━━━━━━━━━━━●────      72%
+
+Row spacing   ╋━━━╋━━●┼───┼───┼     1.45
+
+Volume        ━━━━━━●──────────       40
+── style ──
+FFFFFFF.......ddddddddddddf..........ddd
+
+..............ddddddd...............dddd
+
+dddddd........ddddddddddddddddd.......dd
+── legend ──
+.  default
+d  dim -- a value, an end value, a disabled slider
+F  bold underline -- the focused control's label
+f  bold -- the active thumb
+```
+
+## Key table
+
+A focused slider sees a key before the program does.
+
+| Key            | Precondition               | Effect                                                                                     | Consumed |
+| -------------- | -------------------------- | ------------------------------------------------------------------------------------------ | -------- |
+| ←              | focused                    | sends `change` with the active thumb one `step` lower                                      | yes      |
+| →              | focused                    | sends `change` with the active thumb one `step` higher                                     | yes      |
+| Home           | focused                    | sends `change` with the active thumb at `min`; the high thumb stops at the low one         | yes      |
+| End            | focused                    | sends `change` with the active thumb at the last step; the low thumb stops at the high one | yes      |
+| ← → Home End   | the value would not change | none                                                                                       | yes      |
+| Space          | focused, a range           | makes the other thumb the active one; no event                                             | yes      |
+| Space          | focused, one value         | none                                                                                       | no       |
+| Esc            | a thumb is held            | puts the thumb back and ends the drag; no event                                            | yes      |
+| ↑ ↓ PgUp PgDn  | always                     | none, so a list, a form or a page around the slider can use them                           | no       |
+| Tab, Shift-Tab | always                     | none; focus moves to the next or previous view                                             | no       |
+| any other key  | always                     | none                                                                                       | no       |
+
+## Mouse table
+
+| Event   | Region                             | Precondition | Effect                                                                             | Consumed |
+| ------- | ---------------------------------- | ------------ | ---------------------------------------------------------------------------------- | -------- |
+| press   | Track                              | enabled      | moves focus; the nearest thumb goes to the pointer and is held                     | yes      |
+| drag    | anywhere                           | a thumb held | the thumb follows the pointer's column, whatever row it is on, to the nearest step | yes      |
+| release | anywhere                           | a thumb held | sends `change` when the value differs from the program's                           | yes      |
+| press   | Label, Value, Ends                 | enabled      | moves focus; changes no value                                                      | yes      |
+| press   | the label of the `Field` around it | enabled      | moves focus; changes no value                                                      | yes      |
+| press   | Slider                             | disabled     | none; the press falls through to the views behind                                  | no       |
+| wheel   | Slider                             | always       | none; the page scrolls                                                             | no       |
+
+- On a range the nearest thumb takes the press, and the one on the pointer's side when both are as near. From two thumbs on one cell, the drag moves the one on the side it goes to.
+- **Touch.** The thumb is one cell wide and is never the target: a tap anywhere on the track brings it there. The whole length is one row tall, and once held the thumb follows a finger that strays off the row. One cell of a 40-column track is about 2% of the span, so a finger sets a rough value and the keys the exact one.
+
+## Events
+
+| Event    | Payload                                  | When                                                    |
+| -------- | ---------------------------------------- | ------------------------------------------------------- |
+| `change` | `value`: a number, or both ends in order | a drag or a tap ended on a new value, or a key moved it |
+
+Nothing is sent while a thumb is held. The program sets `value` in answer; when it does not, the thumb goes back.
+
+## Sizing
+
+| Proposal                       | Result | Rule                                                               |
+| ------------------------------ | ------ | ------------------------------------------------------------------ |
+| 80 x nil, `Opacity`            | 80x1   | fills the width; the track takes 57 cells                          |
+| 40 x nil, `Opacity`            | 40x1   | the track takes 17 cells                                           |
+| 38 x nil, `Opacity`            | 38x2   | 15 cells would be left, so the track takes its own row             |
+| 40 x nil, a range of durations | 40x2   | its value column is 15 wide                                        |
+| 80 x nil, `accent`             | 80x3   | always three rows                                                  |
+| nil x nil, `Opacity`           | 39x1   | the narrowest one-row drawing, a track of 16                       |
+| 10 x nil, `Opacity`            | 10x2   | the floor; a label and value that do not share a row take one each |
+
+## Colour
+
+| Part        | `default`   | `accent`    | Focused                      | Disabled   | `NO_COLOR`                      |
+| ----------- | ----------- | ----------- | ---------------------------- | ---------- | ------------------------------- |
+| Label       | `primary`   | `primary`   | `focus`, bold and underlined | `disabled` | plain; bold and underlined; dim |
+| Fill        | `secondary` | `accent`    | unchanged                    | `disabled` | `━` against `─`                 |
+| Empty track | `border`    | `border`    | unchanged                    | `disabled` | plain                           |
+| Thumb       | `primary`   | `accent`    | `focus`, bold                | `disabled` | plain; bold; dim                |
+| Other thumb | `primary`   | `accent`    | unchanged, `○`               | `disabled` | `○` against `●`                 |
+| Value, ends | `secondary` | `secondary` | unchanged                    | `disabled` | dim                             |
+
+## Degradation
+
+- **`NO_COLOR`.** The two looks differ by their rows, not their fill.
+- **ASCII.** The fill is `=`, the rest `-`, a tick `+`, a thumb `*`, the other thumb of a focused range `o`, a held thumb `@`.
+- **Narrow.** The track takes its own row; ticks go when they would crowd; below 10 columns the slider draws its label and value alone.
+
+## Open questions
+
+- **The track.** Proposed: a line with a thumb. The alternative is a bar of blocks: heavier and closer to a [meter](meter.md), which only reports, so it hides that the value can be moved. (owner to weigh)
+
+```text
+line      Opacity       ━━━━━━━━━━━━━━━━●──────      72%
+bar       Opacity       █████████████████░░░░░░      72%
+```
+
+- **Arrows for a finger.** Proposed: none; a tap on the track or a drag sets the value. The alternative puts a step button, three cells wide, at each end of the track, which makes an exact value possible by touch and costs eight columns on every slider. (owner to weigh)
+
+```text
+none      Opacity       ━━━━━━━━━━━━━━━━●──────      72%
+arrows    Opacity        ◂  ━━━━━━━━━━●────  ▸       72%
+```
+
+- **Where ticks stand.** Proposed: on the track. The alternative gives them a row under it, as the reference does, which leaves the track clean and makes each ticked slider a row taller. (owner to weigh)
+
+```text
+on it     Row spacing   ━━━━━╋━━━●─┼─────┼─────┼    1.45
+under it  Row spacing   ━━━━━━━━━●──────────────    1.45
+                        ╵     ╵     ╵     ╵    ╵
+```
+
+- **When the program hears.** Proposed: `change` on release only, as the reference has it. The alternative also sends it for each step of the drag, so a preview follows the thumb, and the program does its work many times a second. (owner to weigh)
