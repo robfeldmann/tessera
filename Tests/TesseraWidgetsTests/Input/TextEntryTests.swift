@@ -211,4 +211,27 @@ struct `Text entry rules` {
     state = TextEntryState(entry)
     #expect(entry.receive(delete(.wordBack), state: &state) == .changed("one two "))
   }
+
+  @Test
+  func `the caret steps over hidden text and an edit keeps it`() {
+    let entry = TextEntry("a**b**c")
+    let shown = DecoratedText(
+      "a**b**c",
+      decorations: [
+        EditorDecor(from: 1, to: 3, .hide), EditorDecor(from: 4, to: 6, .hide),
+      ])
+    var state = TextEntryState(entry)
+
+    let places = (0..<4).map { _ in
+      _ = entry.receive(move(.characterBack), state: &state) { _ in shown }
+      return state.edit.cursor
+    }
+    #expect(places == [6, 3, 0, 0])
+
+    _ = entry.receive(entry.place(1, in: shown), state: &state) { _ in shown }
+    #expect(state.edit.cursor == 3)
+    #expect(
+      entry.receive(insert("X"), state: &state) { _ in shown }
+        == .changed("a**Xb**c"))
+  }
 }
