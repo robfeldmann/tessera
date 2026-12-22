@@ -1127,8 +1127,9 @@ struct TableKindTests {
     let keyGraph = makeGraph(for: keys, columns: 40, rows: 9, charset: .ascii)
 
     // `[Restart]  [Delete]  Hold` : the bracket and the `D` of Delete sit at 11 and 12.
-    Step.run(
-      app, graph: graph, event: click(column: 12, row: 8), isolation: MainActor.shared)
+    for event in tap(column: 12, row: 8) {
+      Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+    }
     let node = try tableNode(keyGraph)
     _ = try Step.deliver(
       TableEvent.barAction(Act("delete"), picks: ["billing", "web"]).described,
@@ -1279,9 +1280,9 @@ extension TableKindTests {
     let keyGraph = makeGraph(for: byKey)
 
     // `▐Promote  p▌` fills columns 68 to 79 of the `billing` row, the cursor row.
-    Step.run(
-      byClick, graph: clickGraph, event: click(column: 72, row: 3),
-      isolation: MainActor.shared)
+    for event in tap(column: 72, row: 3) {
+      Step.run(byClick, graph: clickGraph, event: event, isolation: MainActor.shared)
+    }
     for event in [tab, key(.character("p"))] {
       Step.run(byKey, graph: keyGraph, event: event, isolation: MainActor.shared)
     }
@@ -1307,10 +1308,8 @@ extension TableKindTests {
     let app = TableApp(bulkFixture)
     let graph = makeGraph(for: app, rows: 8)
     // `▐↻ Restart▌  ▐Delete▌  Hold` start at columns 39, 52 and 61 of the bar's row.
-    for column in [42, 54, 63] {
-      Step.run(
-        app, graph: graph, event: click(column: column, row: 7),
-        isolation: MainActor.shared)
+    for event in [42, 54, 63].flatMap({ tap(column: $0, row: 7) }) {
+      Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
     }
 
     #expect(app.log == ["action restart billing,web", "action delete billing,web"])
@@ -1324,9 +1323,9 @@ extension TableKindTests {
     let eventGraph = makeGraph(for: byEvent, rows: 8)
 
     // `Clear` starts at column 69 of the bar's row.
-    Step.run(
-      byClick, graph: clickGraph, event: click(column: 71, row: 7),
-      isolation: MainActor.shared)
+    for event in tap(column: 71, row: 7) {
+      Step.run(byClick, graph: clickGraph, event: event, isolation: MainActor.shared)
+    }
     _ = try Step.deliver(
       TableEvent.change([], row: nil).described, to: try tableNode(eventGraph).identity,
       graph: eventGraph, isolation: MainActor.shared)
@@ -2113,7 +2112,13 @@ extension TableKindTests {
 
     let first = events(onLine: 2)
     #expect(first.contains(TableEvent.select("r07").described))
-    #expect(first.contains(TableEvent.action(Act("go"), item: "r07").described))
+    let button = DescribedEvent(
+      name: "press",
+      value: .record([
+        "act": .name("go"), "column": .string("act"), "item": .string("r07"),
+      ])
+    )
+    #expect(first.contains(button))
     #expect(events(onLine: 4).isEmpty)
     #expect(events(onLine: 5).contains(TableEvent.select("r10").described))
   }
@@ -2950,6 +2955,85 @@ private func disabledButtonFixture() -> Table {
 }
 
 extension TableKindTests {
+  // `▐Promote  p▌` of `billing` is on row 3 and `▐Promote▌` of `legacy` on row 4, both over
+  // column 74; the bar's `▐↻ Restart▌`, `▐Delete▌` and `Clear` hold columns 42, 54 and 71 of
+  // the row 7 in a frame of 8.
+
+  @Test(arguments: [RowActivation.firstPress, .secondPress])
+  func
+    `a button in a row acts on its release alone, and its row is neither chosen nor activated`(
+      activation: RowActivation
+    )
+  {
+    let log = heard(
+      pickFixture, under: activation, [pressing(column: 74, row: 4)],
+      [releasing(column: 74, row: 4)])
+
+    #expect(log == [[], ["action promote legacy"]])
+  }
+
+  @Test(arguments: [RowActivation.firstPress, .secondPress])
+  func `a press on a button in a row let go elsewhere in the table does nothing`(
+    activation: RowActivation
+  ) {
+    let log = heard(
+      pickFixture, under: activation,
+      // On the same act of another row, on the button's own row, and on the header.
+      [pressing(column: 74, row: 4), releasing(column: 74, row: 3)],
+      [pressing(column: 74, row: 4), releasing(column: 12, row: 4)],
+      [pressing(column: 74, row: 4), releasing(column: 12, row: 0)])
+
+    #expect(log == [[], [], []])
+  }
+
+  @Test
+  func `a press on a row let go on its button chooses the row and runs no button`() {
+    let log = heard(
+      pickFixture, under: .firstPress,
+      [pressing(column: 12, row: 4), releasing(column: 74, row: 4)])
+
+    #expect(log == [["select legacy"]])
+  }
+
+  @Test
+  func
+    `a button in a row that is disabled or does something else by the release runs nothing`()
+  {
+    for button in [
+      TableButton("Promote", act: "promote").disabled(),
+      TableButton("Promote", act: "delete"),
+    ] {
+      var table = pickFixture()
+      let app = TableApp { table }
+      let graph = makeGraph(for: app)
+
+      Step.run(
+        app, graph: graph, event: pressing(column: 74, row: 4),
+        isolation: MainActor.shared)
+      table.rows[2] = TableRow(
+        "legacy", cells: ["name": "legacy", "act": .button(button)])
+      graph.update()
+      Step.run(
+        app, graph: graph, event: releasing(column: 74, row: 4),
+        isolation: MainActor.shared)
+
+      #expect(app.log.isEmpty)
+    }
+  }
+
+  @Test
+  func `the bar's buttons and Clear act on their release and not on another's`() {
+    let log = heard(
+      bulkFixture, under: .secondPress, rows: 8, [pressing(column: 54, row: 7)],
+      [releasing(column: 54, row: 7)],
+      [pressing(column: 54, row: 7), releasing(column: 42, row: 7)],
+      [pressing(column: 54, row: 7), releasing(column: 71, row: 7)],
+      [pressing(column: 71, row: 7), releasing(column: 54, row: 7)],
+      [pressing(column: 71, row: 7)], [releasing(column: 71, row: 7)])
+
+    #expect(log == [[], ["action delete billing,web"], [], [], [], [], ["change "]])
+  }
+
   // `pickFixture` selects `billing`; `api-gateway`, `billing`, `legacy` and the disabled
   // `worker` sit on rows 2 to 5 of a table 80 columns wide.
 

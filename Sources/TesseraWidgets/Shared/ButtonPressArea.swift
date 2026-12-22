@@ -1,6 +1,9 @@
 import TesseraCore
 
-/// The cells a press on which presses a button.
+/// The cells a press on which presses a button, and a release on which clicks it.
+///
+/// A button acts when the pointer is let go on it, and these cells count as the button for
+/// both halves of the click: a press beside it let go on it acts, and so does the reverse.
 ///
 /// Set it on any view with ``TesseraCore/View/buttonPressArea(_:)``; every ``Button`` inside
 /// that view reads it, nested ones and the members of a ``Buttons`` group included. No other

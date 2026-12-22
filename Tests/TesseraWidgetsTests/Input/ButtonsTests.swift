@@ -350,11 +350,12 @@ private func key(_ character: Character) -> InputEvent {
   .key(Key(code: .character(character)))
 }
 
-private func click(column: Int, row: Int = 0, _ button: MouseButton = .left) -> InputEvent
+/// A press of the primary button at a cell and its release there, or at `end` on its row.
+private func click(column: Int, row: Int = 0, releasedAt end: Int? = nil) -> [InputEvent]
 {
-  .mouse(
-    MouseEvent(kind: .press(button), position: TerminalPosition(column: column, row: row))
-  )
+  [(MouseEventKind.press(.left), column), (.release(.left), end ?? column)].map {
+    .mouse(MouseEvent(kind: $0, position: TerminalPosition(column: $1, row: row)))
+  }
 }
 
 @MainActor
@@ -405,7 +406,7 @@ struct `Buttons interaction` {
 
     let keyed = run([key("u"), key("c"), key("c")], on: byKey, in: keyGraph)
     let clicked = run(
-      [click(column: undo), click(column: clear), click(column: clear + 1)],
+      click(column: undo) + click(column: clear) + click(column: clear + 1),
       on: byClick, in: clickGraph)
     for label in ["Undo", "Clear", "Clear"] {
       try Step.deliver(
@@ -414,7 +415,7 @@ struct `Buttons interaction` {
     }
 
     #expect(keyed == [.handled, .handled, .handled])
-    #expect(clicked == [.handled, .handled, .handled])
+    #expect(clicked == Array(repeating: .handled, count: 6))
     #expect(byKey.counts == [1, 0, 2])
     #expect(byClick.counts == byKey.counts)
     #expect(byEvent.counts == byKey.counts)
@@ -428,10 +429,10 @@ struct `Buttons interaction` {
     let redo = try await column(of: "Redo")
 
     let sent = run(
-      [click(column: redo - 1), click(column: redo - 3), click(column: 0)], on: app,
+      click(column: redo - 1) + click(column: redo - 3) + click(column: 0), on: app,
       in: graph)
 
-    #expect(sent == [.handled, .handled, .ignored])
+    #expect(sent == [.handled, .handled, .handled, .handled, .ignored, .ignored])
     #expect(app.counts == [0, 2, 0])
   }
 
@@ -451,9 +452,9 @@ struct `Buttons interaction` {
 
     // `▐ Find  Bold ▌`: caps at columns 0 and 13, a blank each side of each label.
     let sent = run(
-      [0, 1, 6, 7, 12, 13].map { click(column: $0) }, on: app, in: graph)
+      [0, 1, 6, 7, 12, 13].flatMap { click(column: $0) }, on: app, in: graph)
 
-    #expect(sent == [.ignored, .handled, .handled, .handled, .handled, .ignored])
+    #expect(sent.filter { $0 == .handled }.count == 8)
     #expect(tally.counts == [2, 2])
   }
 
@@ -480,10 +481,29 @@ struct `Buttons interaction` {
         click(column: 0, row: 0), click(column: undo, row: 0),
         click(column: redo - 2, row: 2), click(column: clear, row: 2),
         click(column: clear + 1, row: 0),
-      ], on: app, in: graph)
+      ].flatMap(\.self), on: app, in: graph)
 
-    #expect(sent == [.ignored, .handled, .handled, .handled, .handled])
+    #expect(sent == [.ignored, .ignored] + Array(repeating: .handled, count: 8))
     #expect(app.counts == [1, 1, 2])
+  }
+
+  @Test
+  func `a press on one button of a group let go on its neighbour clicks neither`()
+    async throws
+  {
+    let app = GroupApp()
+    let graph = makeGraph(for: app)
+    let undo = try await column(of: "Undo")
+    let redo = try await column(of: "Redo")
+
+    // The divider at `redo - 2` is part of `Redo`.
+    _ = run(
+      click(column: undo, releasedAt: redo) + click(column: redo, releasedAt: undo)
+        + click(column: undo, releasedAt: redo - 2), on: app, in: graph)
+    #expect(app.counts == [0, 0, 0])
+
+    _ = run(click(column: redo, releasedAt: redo - 2), on: app, in: graph)
+    #expect(app.counts == [0, 1, 0])
   }
 
   @Test

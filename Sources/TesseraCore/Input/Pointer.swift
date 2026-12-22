@@ -106,6 +106,13 @@ package struct PointerEvent {
   /// press, a move or a turn of the wheel.
   package var pressEvent: DescribedEvent?
 
+  /// For a release, whether a primary press where it landed would go to this view, the one
+  /// that took the press: on its own cells with no other view over them or taking the press
+  /// first, or on the blank row beside it where it takes such presses. Only the graph knows,
+  /// so a view that acts when the pointer is let go on it reads this instead of
+  /// ``isInside``. `false` for every other event.
+  package var isOnPressedView: Bool
+
   /// Whether `position` falls on the view.
   package var isInside: Bool {
     (0..<size.columns).contains(position.column) && (0..<size.rows).contains(position.row)
@@ -120,7 +127,8 @@ package struct PointerEvent {
     clickCount: Int = 1,
     charset: Charset,
     environment: EnvironmentValues = EnvironmentValues(),
-    pressEvent: DescribedEvent? = nil
+    pressEvent: DescribedEvent? = nil,
+    isOnPressedView: Bool = false
   ) {
     self.kind = kind
     self.position = position
@@ -130,5 +138,6 @@ package struct PointerEvent {
     self.charset = charset
     self.environment = environment
     self.pressEvent = pressEvent
+    self.isOnPressedView = isOnPressedView
   }
 }

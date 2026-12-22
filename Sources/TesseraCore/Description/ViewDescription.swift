@@ -213,7 +213,8 @@ package protocol DescribedView: View {
   /// every cell of the pressed row across the view's visible width is blank, and carries
   /// its true position, a row outside the view. A view answers for its enabled form too: a
   /// disabled one that answers `true` asks for no presses, so it takes none and leaves none
-  /// to a view on the other side. By default the view answers `false`.
+  /// to a view on the other side. A release on such a row counts as on the view too, as
+  /// ``PointerEvent/isOnPressedView`` says. By default the view answers `false`.
   func takesNearPresses(in environment: EnvironmentValues) -> Bool
 
   /// Takes a described event the view's node was sent, and says whether it did.

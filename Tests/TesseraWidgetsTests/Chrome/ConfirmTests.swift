@@ -524,6 +524,29 @@ struct `Confirm kind` {
   }
 
   @Test
+  func `a press on a button let go on the other or off the confirm answers nothing`()
+    throws
+  {
+    let app = AskingApp()
+    let graph = makeGraph(for: app)
+    let action = try button("Roll back", in: graph)
+    let cancel = try button("Cancel", in: graph)
+
+    send(click(column: action.column, row: action.row), to: app, graph: graph)
+    #expect(app.answers.isEmpty)
+    send(release(column: cancel.column, row: cancel.row), to: app, graph: graph)
+    send(
+      click(column: cancel.column, row: cancel.row),
+      release(column: action.column, row: action.row), to: app, graph: graph)
+    send(
+      click(column: action.column, row: action.row), release(column: 2, row: 1), to: app,
+      graph: graph)
+
+    #expect(app.answers.isEmpty)
+    #expect(app.asks)
+  }
+
+  @Test
   func `a press and a release outside the confirm cancel it once`() {
     let app = AskingApp()
     app.closesOnAnswer = false

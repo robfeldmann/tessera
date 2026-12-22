@@ -226,10 +226,16 @@ private final class ButtonApp: Application {
 private let refreshKey = InputEvent.key(Key(code: .character("r")))
 private let deployKey = InputEvent.key(Key(code: .enter, modifiers: .super))
 
-private func click(column: Int, row: Int, _ button: MouseButton = .left) -> InputEvent {
-  .mouse(
-    MouseEvent(kind: .press(button), position: TerminalPosition(column: column, row: row))
-  )
+private func mouse(_ kind: MouseEventKind, column: Int, row: Int) -> InputEvent {
+  .mouse(MouseEvent(kind: kind, position: TerminalPosition(column: column, row: row)))
+}
+
+/// A press of `button` at a cell and its release there.
+private func click(column: Int, row: Int, _ button: MouseButton = .left) -> [InputEvent] {
+  [
+    mouse(.press(button), column: column, row: row),
+    mouse(.release(button), column: column, row: row),
+  ]
 }
 
 @MainActor
@@ -284,11 +290,11 @@ struct `Button interaction` {
 
     let keyed = run([deployKey, refreshKey, refreshKey], on: byKey, in: keyGraph)
     let clicked = run(
-      [click(column: 3, row: 0), click(column: 1, row: 1), click(column: 12, row: 1)],
+      click(column: 3, row: 0) + click(column: 1, row: 1) + click(column: 12, row: 1),
       on: byClick, in: clickGraph)
 
     #expect(keyed == [.handled, .handled, .handled])
-    #expect(clicked == [.handled, .handled, .handled])
+    #expect(clicked == Array(repeating: .handled, count: 6))
     #expect(byClick.counts == [1, 2, 0])
     #expect(byKey.counts == byClick.counts)
     #expect(clickGraph.focusedIdentity == nil)
@@ -301,10 +307,10 @@ struct `Button interaction` {
     let app = ButtonApp()
     let graph = makeGraph(for: app)
 
-    let clicked = run([click(column: 2, row: 2)], on: app, in: graph)
+    let clicked = run(click(column: 2, row: 2), on: app, in: graph)
     let declared = graph.keyDeclarations().map(\.declaration.label)
 
-    #expect(clicked == [.handled])
+    #expect(clicked == [.handled, .handled])
     #expect(app.counts == [0, 0, 1])
     #expect(declared == ["deploy", "refresh"])
   }
@@ -329,12 +335,12 @@ struct `Button interaction` {
     app.isRefreshDisabled = true
     let graph = makeGraph(for: app)
 
-    let sent = run([refreshKey, click(column: 1, row: 1)], on: app, in: graph)
+    let sent = run([refreshKey] + click(column: 1, row: 1), on: app, in: graph)
     let declared = graph.keyDeclarations().map(\.declaration.label)
 
-    #expect(sent == [.ignored, .ignored])
+    #expect(sent == [.ignored, .ignored, .ignored])
     #expect(app.refreshes == 0)
-    #expect(app.applied == [refreshKey, click(column: 1, row: 1)])
+    #expect(app.applied == [refreshKey] + click(column: 1, row: 1))
     #expect(declared == ["deploy"])
   }
 
@@ -344,12 +350,12 @@ struct `Button interaction` {
     app.isRefreshInert = true
     let graph = makeGraph(for: app)
 
-    let sent = run([refreshKey, click(column: 1, row: 1)], on: app, in: graph)
+    let sent = run([refreshKey] + click(column: 1, row: 1), on: app, in: graph)
     let declared = graph.keyDeclarations().map(\.declaration.label)
 
-    #expect(sent == [.ignored, .ignored])
+    #expect(sent == [.ignored, .ignored, .ignored])
     #expect(app.refreshes == 0)
-    #expect(app.applied == [refreshKey, click(column: 1, row: 1)])
+    #expect(app.applied == [refreshKey] + click(column: 1, row: 1))
     #expect(declared == ["deploy"])
   }
 
@@ -359,11 +365,11 @@ struct `Button interaction` {
     app.isRefreshBusy = true
     let graph = makeGraph(for: app)
 
-    let sent = run([refreshKey, click(column: 1, row: 1)], on: app, in: graph)
+    let sent = run([refreshKey] + click(column: 1, row: 1), on: app, in: graph)
 
-    #expect(sent == [.handled, .handled])
+    #expect(sent == [.handled, .handled, .ignored])
     #expect(app.counts == [0, 0, 0])
-    #expect(app.applied.isEmpty)
+    #expect(app.applied == [mouse(.release(.left), column: 1, row: 1)])
   }
 
   @Test
@@ -371,9 +377,9 @@ struct `Button interaction` {
     let app = ButtonApp()
     let graph = makeGraph(for: app)
 
-    let sent = run([click(column: 2, row: 0, .right)], on: app, in: graph)
+    let sent = run(click(column: 2, row: 0, .right), on: app, in: graph)
 
-    #expect(sent == [.ignored])
+    #expect(sent == [.ignored, .ignored])
     #expect(app.counts == [0, 0, 0])
   }
 
@@ -1093,6 +1099,7 @@ struct `Button replaced at its cell` {
     let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 20, rows: 1))
     graph.layoutIfNeeded()
 
+    var heard: [Int] = []
     for milliseconds in [0, 300] {
       for kind in [MouseEventKind.press(.left), .release(.left)] {
         Step.run(
@@ -1100,10 +1107,13 @@ struct `Button replaced at its cell` {
           event: .mouse(
             MouseEvent(kind: kind, position: TerminalPosition(column: 2, row: 0))),
           time: .milliseconds(milliseconds), isolation: MainActor.shared)
+        heard.append(app.log.count)
       }
     }
 
     #expect(app.log == ["play", "pause"])
+    // Each release acts, and neither press.
+    #expect(heard == [0, 1, 1, 2])
   }
 }
 
@@ -1132,14 +1142,17 @@ private struct SpacedButtons: View {
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
 struct `Button press area` {
-  /// Presses column 2 of rows 0 to 4 of `root`, `Upper` being on row 1 and `Lower` on row 3,
-  /// and answers what each did.
+  /// Clicks column 2 of rows 0 to 4 of `root`, `Upper` being on row 1 and `Lower` on row 3,
+  /// and answers what each press did.
   private func pressRows<Root: View>(@ViewBuilder _ root: @escaping () -> Root)
     -> [EventDisposition]
   {
     let graph = ViewGraph(root: root, size: TerminalSize(columns: 20, rows: 5))
     graph.layoutIfNeeded()
-    return (0..<5).map { graph.dispatch(click(column: 2, row: $0)) }
+    return (0..<5).map { row in
+      let dispositions = click(column: 2, row: row).map { graph.dispatch($0) }
+      return dispositions[0]
+    }
   }
 
   @Test
@@ -1200,5 +1213,210 @@ struct `Button press area` {
 
     #expect(inner == [.ignored, .handled, .ignored, .handled, .ignored])
     #expect(single == [.ignored, .handled, .handled, .handled, .handled])
+  }
+}
+
+// MARK: - Acting on the release
+
+/// `Save` on row 1, with the key `s`, and `Other` on row 3, with a blank row above, between
+/// and below them. A click on `Save` logs its title.
+@MainActor
+private final class HoldApp: @MainActor Application {
+  var title = "Save"
+  var isDisabled = false
+  var isBusy = false
+  var isHidden = false
+  var isInert = false
+  var isShown = true
+  var asks = false
+  let area: ButtonPressArea
+  var log: [String] = []
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      VStack(alignment: .leading, spacing: 1) {
+        if isShown {
+          Button(title) { [self, title] in log.append(title) }
+            .keyboardShortcut("s").disabled(isDisabled).busy(isBusy)
+            .hidden(isHidden).inert(isInert)
+        } else {
+          TesseraCore.Text("gone")
+        }
+        Button("Other") { self.log.append("Other") }
+      }
+      .padding(EdgeInsets(top: 1, leading: 0, bottom: 1, trailing: 0))
+      if asks {
+        Confirm("Sure?", action: "Go").onCancel { self.log.append("cancel") }
+      }
+    }
+    .buttonPressArea(area)
+  }
+
+  init(area: ButtonPressArea) {
+    self.area = area
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct `Button acting on the release` {
+  /// What the app logged after `events`, `change` having run after the first of them.
+  private func log(
+    _ events: [InputEvent], area: ButtonPressArea = .drawn,
+    startsBusy: Bool = false, then change: (HoldApp) -> Void = { _ in }
+  ) -> [String] {
+    let app = HoldApp(area: area)
+    app.isBusy = startsBusy
+    let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 40, rows: 8))
+    graph.layoutIfNeeded()
+    for (index, event) in events.enumerated() {
+      Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+      if index == 0 {
+        change(app)
+        graph.update()
+      }
+    }
+    return app.log
+  }
+
+  private func press(_ row: Int, column: Int = 2) -> InputEvent {
+    mouse(.press(.left), column: column, row: row)
+  }
+
+  private func drag(_ row: Int, column: Int = 2) -> InputEvent {
+    mouse(.drag(.left), column: column, row: row)
+  }
+
+  private func release(_ row: Int, column: Int = 2) -> InputEvent {
+    mouse(.release(.left), column: column, row: row)
+  }
+
+  @Test
+  func `a press runs nothing and its release on the button acts once`() {
+    #expect(log([press(1)]).isEmpty)
+    #expect(log([press(1), release(1)]) == ["Save"])
+    #expect(log([press(1), drag(1, column: 4), release(1, column: 4)]) == ["Save"])
+    #expect(log([press(1), release(1), release(1)]) == ["Save"])
+  }
+
+  @Test
+  func `a release with no button named, as older mouse reports send, acts`() {
+    #expect(log([press(1), mouse(.release(nil), column: 2, row: 1)]) == ["Save"])
+  }
+
+  @Test
+  func `dragging off the button and letting go runs nothing`() {
+    #expect(log([press(1), drag(1, column: 20), release(1, column: 20)]).isEmpty)
+    #expect(log([press(1), drag(3), release(3)]).isEmpty)
+    #expect(log([press(1), release(2)]).isEmpty)
+  }
+
+  @Test
+  func `dragging off the button and back before letting go acts`() {
+    #expect(log([press(1), drag(3), drag(1), release(1)]) == ["Save"])
+  }
+
+  @Test
+  func `a press on another view let go on the button runs nothing`() {
+    #expect(log([press(0), release(1)]).isEmpty)
+    #expect(log([press(3), release(1)]).isEmpty)
+  }
+
+  @Test
+  func `a press whose release never comes runs nothing, and the next click acts once`() {
+    #expect(log([press(1), press(1), release(1)]) == ["Save"])
+  }
+
+  @Test(arguments: [(0, 0), (0, 1), (1, 0)])
+  func `with adjacent rows a press and a release each count on the button or beside it`(
+    pressed: Int, released: Int
+  ) {
+    #expect(log([press(pressed), release(released)], area: .adjacentRows) == ["Save"])
+  }
+
+  @Test
+  func `with adjacent rows a release where a press goes elsewhere runs nothing`() {
+    // Row 2 is `Other`'s, the lower of the two; column 20 is past both.
+    #expect(log([press(0), release(2)], area: .adjacentRows).isEmpty)
+    #expect(log([press(1), release(2)], area: .adjacentRows).isEmpty)
+    #expect(log([press(0), release(3)], area: .adjacentRows).isEmpty)
+    #expect(log([press(0), release(0, column: 20)], area: .adjacentRows).isEmpty)
+    #expect(log([press(4), release(2)], area: .adjacentRows) == ["Other"])
+  }
+
+  @Test
+  func `without adjacent rows a release beside the button runs nothing`() {
+    #expect(log([press(1), release(0)], area: .drawn).isEmpty)
+  }
+
+  @Test
+  func `a button disabled, busy, hidden, inert or gone by the release runs nothing`() {
+    let changes: [(HoldApp) -> Void] = [
+      { $0.isDisabled = true }, { $0.isBusy = true }, { $0.isHidden = true },
+      { $0.isInert = true }, { $0.isShown = false },
+    ]
+    for (index, change) in changes.enumerated() {
+      for area in [ButtonPressArea.drawn, .adjacentRows] {
+        let heard = log([press(1), release(1)], area: area, then: change)
+        #expect(heard.isEmpty, "change \(index)")
+      }
+    }
+  }
+
+  @Test
+  func `a button busy at the press runs nothing though it is idle by the release`() {
+    let heard = log(
+      [press(1), release(1)], startsBusy: true
+    ) { $0.isBusy = false }
+
+    #expect(heard.isEmpty)
+  }
+
+  @Test
+  func
+    `a button given another action while it is held runs the one it has at the release`()
+  {
+    let heard = log([press(1), release(1)]) { $0.title = "Saved" }
+
+    #expect(heard == ["Saved"])
+  }
+
+  @Test
+  func `a confirm that opens while a button is held keeps the release from it`() {
+    #expect(log([press(1), release(1)]) { $0.asks = true }.isEmpty)
+  }
+
+  @Test
+  func `a button's key acts at once, though a press on it is held`() {
+    let key = InputEvent.key(Key(code: .character("s")))
+
+    #expect(log([press(1), key]) == ["Save"])
+    #expect(log([press(1), key, release(1, column: 20)]) == ["Save"])
+  }
+
+  @Test
+  func `the dispatch record says a press took the button and its release clicked it`()
+    throws
+  {
+    let app = HoldApp(area: .drawn)
+    let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 40, rows: 8))
+    graph.layoutIfNeeded()
+    let save = try node("Save", in: graph)
+    let position = TerminalPosition(column: 2, row: 1)
+
+    let foretold = graph.pressEvent(at: position, to: save)
+    _ = graph.dispatch(press(1))
+    let pressed = try #require(graph.lastDispatch)
+    _ = graph.dispatch(release(1))
+    let released = try #require(graph.lastDispatch)
+
+    #expect(pressed.handler == save)
+    #expect(pressed.describedEvent == DescribedEvent(name: "press"))
+    #expect(released.handler == save)
+    #expect(released.stage == .captured)
+    #expect(released.describedEvent == DescribedEvent(name: "click"))
+    #expect(foretold == released.describedEvent)
   }
 }

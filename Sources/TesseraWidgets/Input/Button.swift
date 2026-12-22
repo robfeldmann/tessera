@@ -7,10 +7,16 @@ import TesseraTerminalInput
 /// A button is one row as wide as its content, caps included, and never narrows: a row
 /// too narrow for it clips it at its edge. It takes no focus. It binds the key it draws,
 /// wherever focus is, and a click on it sends the same `click`; its `action` runs when
-/// that arrives, unless the button is disabled or busy, which send nothing. With
-/// `buttonPressArea(_:)` a click on the blank row directly above or below it is a click on
-/// the button too. A busy button
-/// shows the spinner in its icon's place, or its key's, or ahead of its label.
+/// that arrives, unless the button is disabled or busy, which send nothing. The key acts at
+/// once. The pointer acts on the release: a press runs nothing and holds the pointer, and
+/// letting go on the button runs the action, so a press is taken back by dragging off
+/// first. With `buttonPressArea(_:)` the blank row directly above or below the button counts
+/// as the button, for the press and for the release. A busy button shows the spinner in its
+/// icon's place, or its key's, or ahead of its label.
+///
+/// The button that is let go on is the one at the same place in the view tree, whatever its
+/// label or action has become since the press, and the action it has then is the one that
+/// runs.
 @_spi(Kinds) public struct Button: InteractiveKind {
   package static var role: String { "button" }
 
@@ -135,6 +141,14 @@ extension Button {
   /// The event a click on the button and its key send.
   static let click = DescribedEvent(name: "click")
 
+  /// The event a press on the button sends, which its release on the button follows with
+  /// ``click``: the button takes the press and runs nothing.
+  static let press = DescribedEvent(name: "press")
+
+  /// The event a press on a busy button sends: it is taken, and neither it nor its release
+  /// does anything, even if the button is no longer busy by then.
+  static let refusal = DescribedEvent(name: "consume")
+
   /// The key the button binds, labelled in the key legend by its title. Routing does not
   /// read this: the `ButtonKeys` view in the button's body declares the key, labelled by
   /// the tooltip when the button has no title.
@@ -174,27 +188,24 @@ extension Button {
   }
 
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
-    if case .press(.left) = pointer.kind {
-      return Self.click
+    switch pointer.kind {
+    case .press(.left):
+      return isBusy ? Self.refusal : Self.press
+    case .release(.left), .release(nil):
+      let acts =
+        pointer.pressEvent == Self.press && pointer.isOnPressedView && !isBusy
+      return acts ? Self.click : nil
+    default:
+      return nil
     }
-    return nil
   }
 
   package func receive(_ event: DescribedEvent) -> EventDisposition {
-    guard event == Self.click else {
+    guard disabled == nil, [Self.click, Self.press, Self.refusal].contains(event) else {
       return .ignored
     }
-    return press()
-  }
-
-  /// A click or its key: the action runs unless the button is busy, which takes the press
-  /// and runs nothing. A disabled button declares no key, and a click on it, or a call
-  /// here, answers `.ignored`.
-  func press() -> EventDisposition {
-    guard disabled == nil else {
-      return .ignored
-    }
-    if !isBusy {
+    // A busy button takes its key and runs nothing.
+    if event == Self.click, !isBusy {
       action?()
     }
     return .handled

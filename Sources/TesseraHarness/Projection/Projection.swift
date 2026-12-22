@@ -156,9 +156,11 @@ package struct Projection: Encodable, Equatable, Sendable {
     /// another target, which no press lands on.
     var press: Cell?
 
-    /// The name of the described event a primary press sends to the view that answers it:
-    /// for a part, a press on its ``press`` cell, sent to its owner; for a node whose view
-    /// asks for presses, a press on the middle of its clip. Absent when no press there
+    /// The name of the described event a primary click, a press and its release, sends to
+    /// the view that answers it: the release's where the view acts on the release, as a
+    /// button does, and otherwise the press's. For a part it is a click on its ``press``
+    /// cell, sent to its owner; for a node whose view asks for presses, a click on the
+    /// middle of its clip. Absent when no press there
     /// reaches the view or the view has no event for it, and in a projection taken without
     /// press events, as ``ScenarioHost/projection`` is: a host reads them only for the
     /// `presses-have-keys` check, a `dump`, and a one-off command's picture.

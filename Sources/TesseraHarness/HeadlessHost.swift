@@ -49,7 +49,7 @@ package protocol ScenarioHost: AnyObject {
   var projection: Projection { get }
 
   /// The projection with each press's event and every declared key as well, read by asking
-  /// the view of every part and of every node that takes presses what a press would send,
+  /// the view of every part and of every node that takes presses what a click would send,
   /// which can draw a view again per part, and routing where each key goes; the
   /// `presses-have-keys` check, a `dump`, and a one-off command's picture read it.
   var projectionWithPressEvents: Projection { get }
@@ -78,8 +78,9 @@ package protocol ScenarioHost: AnyObject {
   /// other view takes the press, or `nil` when there is none.
   func nearPress(at position: TerminalPosition) -> NodeIdentity?
 
-  /// The described event a primary press at `position` would send to the view `identity`
-  /// names, or `nil` when it would send none.
+  /// The described event a primary click at `position` would send to the view `identity`
+  /// names, its release's where the view acts on the release and otherwise its press's, or
+  /// `nil` when it would send none.
   func pressEvent(at position: TerminalPosition, to identity: NodeIdentity)
     -> DescribedEvent?
 

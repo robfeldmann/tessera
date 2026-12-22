@@ -865,6 +865,12 @@ private func entries(
   return all.filter { $0["role"] as? String == role && $0["label"] as? String == label }
 }
 
+private func releaseEvent(_ column: Int, _ row: Int) -> InputEvent {
+  .mouse(
+    MouseEvent(
+      kind: .release(.left), position: TerminalPosition(column: column, row: row)))
+}
+
 private func pressEvent(_ column: Int, _ row: Int) -> InputEvent {
   .mouse(
     MouseEvent(
@@ -949,7 +955,9 @@ struct `Nav over content` {
         entries("nodes", role: "button", label: "under 3", in: projection).first)
       let frame = place(button, "frame")
 
-      try await host.send(pressEvent(frame.column + 1, frame.row), queued: [])
+      try await host.send(
+        pressEvent(frame.column + 1, frame.row),
+        queued: [releaseEvent(frame.column + 1, frame.row)])
 
       #expect(app.presses == 1)
       #expect(app.selected.isEmpty)

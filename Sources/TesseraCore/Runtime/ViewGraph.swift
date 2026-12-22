@@ -2934,10 +2934,11 @@ extension ViewGraph {
   }
 
   /// `mouse` as the view at `node` meets it: its position relative to the node's frame,
-  /// and for a drag or a release, the press it follows from `capture`.
+  /// and for a drag or a release, the press it follows from `capture`, and for a release,
+  /// whether a press there would go to the node's view, `isOnPressedView`.
   private static func pointerEvent(
     _ mouse: MouseEvent, at node: RuntimeNode, clickCount: Int = 1,
-    following capture: PointerCapture? = nil
+    following capture: PointerCapture? = nil, isOnPressedView: Bool = false
   ) -> PointerEvent {
     func local(_ position: TerminalPosition) -> TerminalPosition {
       TerminalPosition(
@@ -2952,7 +2953,8 @@ extension ViewGraph {
       clickCount: clickCount,
       charset: node.environment.charset,
       environment: capture?.environment ?? node.environment,
-      pressEvent: capture?.pressEvent)
+      pressEvent: capture?.pressEvent,
+      isOnPressedView: isOnPressedView)
   }
 
   /// Collects the input targets at and below `node` into `targets`, in document order,
@@ -3140,9 +3142,12 @@ extension ViewGraph {
     return hitChain(at: position).map(\.identity)
   }
 
-  /// The described event a primary press at `position` would send to the view `identity`
-  /// names, without sending it; `nil` when no press there reaches that view, the view does
-  /// not ask for presses, or it has no event for one there.
+  /// The described event a primary click at `position`, a press and its release there, would
+  /// send to the view `identity` names, without sending it; `nil` when no press there
+  /// reaches that view, the view does not ask for presses, or it has no event for one there.
+  ///
+  /// It is the event of the release when the view has one, as a button does, which acts on
+  /// the release, and otherwise the event of the press.
   ///
   /// A press there reaches the view when the view is the node under `position` or holds
   /// it, or is the view ``nearPress(at:)`` answers, and neither it nor a view that holds it
@@ -3164,7 +3169,48 @@ extension ViewGraph {
       return nil
     }
     let press = MouseEvent(kind: .press(.left), position: position)
-    return view.describedEvent(for: Self.pointerEvent(press, at: node))
+    guard let pressed = view.describedEvent(for: Self.pointerEvent(press, at: node))
+    else {
+      return nil
+    }
+    let release = MouseEvent(kind: .release(.left), position: position)
+    let capture = PointerCapture(
+      node: node, button: .left, clickCount: 1, pressEvent: pressed)
+    return view.describedEvent(
+      for: Self.pointerEvent(
+        release, at: node, following: capture, isOnPressedView: true)) ?? pressed
+  }
+
+  /// Whether a primary press at `position`, where `chain` is the hit chain, would be offered
+  /// to `node` with no view taking it before: in the order ``routePress(_:button:clicks:along:to:)``
+  /// offers a press, a view taking it when it has an event for it.
+  private func pressReaches(
+    _ node: RuntimeNode, at position: TerminalPosition, along chain: [RuntimeNode]
+  ) -> Bool {
+    let press = MouseEvent(kind: .press(.left), position: position)
+    func first(of nodes: some Sequence<RuntimeNode>, asking interest: PointerInterest)
+      -> RuntimeNode?
+    {
+      nodes.first { candidate in
+        guard let view = candidate.view as? any DescribedView,
+          view.pointerInterest.contains(interest)
+        else {
+          return false
+        }
+        return candidate === node
+          || view.describedEvent(for: Self.pointerEvent(press, at: candidate)) != nil
+      }
+    }
+    let outside = outsideNodes.reversed().lazy.filter { candidate in
+      !chain.contains { $0 === candidate }
+    }
+    if let taker = first(of: outside, asking: .outsidePresses)
+      ?? first(of: chain, asking: .presses)
+    {
+      return taker === node
+    }
+    return nearTarget(at: position)
+      .flatMap { first(of: [$0.node], asking: .presses) } === node
   }
 
   /// The view a primary press at `position` goes to from the blank row beside it when no
@@ -3309,7 +3355,13 @@ extension ViewGraph {
       guard let capture = pointerCapture else {
         return record
       }
-      offerCaptured(mouse, clickCount: capture.clickCount, following: true, to: &record)
+      var isOnPressedView = false
+      if case .release = mouse.kind {
+        isOnPressedView = pressReaches(capture.node, at: mouse.position, along: chain)
+      }
+      offerCaptured(
+        mouse, clickCount: capture.clickCount, following: true,
+        isOnPressedView: isOnPressedView, to: &record)
       if case .release = mouse.kind, lastPress?.taker === capture.node,
         activates(capture.node, by: record)
       {
@@ -3495,12 +3547,13 @@ extension ViewGraph {
   }
 
   /// Offers `mouse` to the view that holds the pointer capture, whatever it asks for,
-  /// while it is not hidden; otherwise the event reaches no view. Answers the node of the
+  /// while it is not hidden; otherwise the event reaches no view. `isOnPressedView` says
+  /// whether a press where a release landed would go to that view. Answers the node of the
   /// view when it took the event.
   @discardableResult
   private func offerCaptured(
     _ mouse: MouseEvent, clickCount: Int, following: Bool = false,
-    to record: inout DispatchRecord
+    isOnPressedView: Bool = false, to record: inout DispatchRecord
   ) -> RuntimeNode? {
     guard let capture = pointerCapture, !capture.node.isHidden,
       let view = capture.node.view as? any DescribedView
@@ -3510,7 +3563,8 @@ extension ViewGraph {
     let node = capture.node
     record.path = [node.identity]
     let pointer = Self.pointerEvent(
-      mouse, at: node, clickCount: clickCount, following: following ? capture : nil)
+      mouse, at: node, clickCount: clickCount, following: following ? capture : nil,
+      isOnPressedView: isOnPressedView)
     guard let described = view.describedEvent(for: pointer),
       receive(described, at: node, view: view) == .handled
     else {

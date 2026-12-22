@@ -45,7 +45,8 @@ package enum CheckRule: String, CaseIterable, Sendable {
   /// declares, and that routing hands to the declaring view, sends an event of the press's
   /// name. A view around the declaring view that routing hands the key to and that declares
   /// the same key, as a button group does, counts when the declaring view is the first
-  /// inside it to declare the key, as the group presses that one.
+  /// inside it to declare the key, as the group presses that one. The event of a press is
+  /// the one its click sends, so a view that acts on the release is judged by that event.
   ///
   /// The rule matches events by name only, which does not say which part a key acts on:
   /// each of `[` and `]` counts for every tab, as each sends `select` as a press on a tab
@@ -516,7 +517,7 @@ private struct CheckContext {
         severity: CheckRule.pressesHaveKeys.severity.rawValue,
         node: group.targets.count == 1 ? first.path : group.view,
         detail: subject
-          + "a press sends `\(group.event)`; the view takes no focus, and no "
+          + "a click sends `\(group.event)`; the view takes no focus, and no "
           + "key routing hands to it or a view inside it sends `\(group.event)`"
           + programNote(around: group.view))
     }

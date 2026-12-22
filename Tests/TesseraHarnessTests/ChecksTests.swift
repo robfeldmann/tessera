@@ -796,13 +796,13 @@ struct ChecksTests {
           rule: "presses-have-keys",
           severity: "warning",
           node: "root/tabs",
-          detail: #"2 tab parts, such as "Pods": a press sends `select`; the view takes no focus, and no key routing hands to it or a view inside it sends `select`; the program declares 1/2 (keyBinding) on or around it, whose code the rule cannot see into"#
+          detail: #"2 tab parts, such as "Pods": a click sends `select`; the view takes no focus, and no key routing hands to it or a view inside it sends `select`; the program declares 1/2 (keyBinding) on or around it, whose code the rule cannot see into"#
         ),
         [1]: Violation(
           rule: "presses-have-keys",
           severity: "warning",
           node: "root/button",
-          detail: #"button "Deploy": a press sends `click`; the view takes no focus, and no key routing hands to it or a view inside it sends `click`; the program declares 1/2 (keyBinding) on or around it, whose code the rule cannot see into"#
+          detail: #"button "Deploy": a click sends `click`; the view takes no focus, and no key routing hands to it or a view inside it sends `click`; the program declares 1/2 (keyBinding) on or around it, whose code the rule cannot see into"#
         )
       ]
       """

@@ -1413,7 +1413,7 @@ struct `Presses on the row beside a view` {
   }
 
   @Test
-  func `the graph names the view a press beside it goes to, and the event it sends`()
+  func `the graph names the view a press beside it goes to, and the event a click sends`()
     throws
   {
     let told = Told()
@@ -1429,7 +1429,7 @@ struct `Presses on the row beside a view` {
     #expect(labels([pad], in: graph) == ["pad"])
     #expect(
       graph.pressEvent(at: beside, to: pad)
-        == DescribedEvent(name: "press", value: .string("1,-1 outside")))
+        == DescribedEvent(name: "release", value: .string("1,-1 outside")))
     #expect(graph.hitPath(at: beside).isEmpty)
     #expect(graph.nearPress(at: TerminalPosition(column: 1, row: 0)) == nil)
     #expect(told.lines.isEmpty)

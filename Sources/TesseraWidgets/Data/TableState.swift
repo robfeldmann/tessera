@@ -107,6 +107,11 @@ package struct TableState: Equatable, Sendable {
     switch event {
     case .consume, .stay, .scroll:
       return handled()
+    case .press(let button):
+      if case .cell(let row, _, _) = button, table.enabledRow(row) == nil {
+        return refused
+      }
+      return handled()
     case .page(let id, _):
       return applying(table.isSelectable ? .select(id) : .cursor(id), to: table)
     case .select(let id):
@@ -194,13 +199,58 @@ enum TableReport: Equatable, Sendable {
 
 // MARK: - Events
 
+/// A button of a table that a press took, as its release knows it again.
+///
+/// The act is part of it, so a cell or a place in the bar whose button came to do something
+/// else while the press was held is another button.
+enum TablePress: Equatable, Sendable {
+  /// The button at this index of the selection bar.
+  case bar(Int, act: Act)
+  /// The button cell of a column in a row.
+  case cell(row: String, column: String, act: Act)
+  /// `Clear` in the selection bar.
+  case clear
+
+  /// What the press sends the table, beside its name.
+  fileprivate var value: DescriptionValue {
+    switch self {
+    case .bar(let index, let act):
+      .record(["act": .name(act.name), "bar": .integer(index)])
+    case .cell(let row, let column, let act):
+      .record([
+        "act": .name(act.name), "column": .string(column), "item": .string(row),
+      ])
+    case .clear:
+      .name("clear")
+    }
+  }
+
+  fileprivate init?(_ value: DescriptionValue) {
+    if value == .name("clear") {
+      self = .clear
+      return
+    }
+    guard case .record(let fields) = value, case .name(let act)? = fields["act"] else {
+      return nil
+    }
+    switch (fields["bar"], fields["item"], fields["column"]) {
+    case (.integer(let index)?, nil, nil):
+      self = .bar(index, act: Act(act))
+    case (nil, .string(let row)?, .string(let column)?):
+      self = .cell(row: row, column: column, act: Act(act))
+    default:
+      return nil
+    }
+  }
+}
+
 /// What a key or the pointer asks of a table.
 enum TableEvent: Equatable, Sendable {
-  /// A button of a row was pressed.
+  /// A button of a row was clicked, or its key pressed.
   case action(Act, item: String)
   /// `Enter` or a double click on a row.
   case activate(String)
-  /// A button of the selection bar was pressed.
+  /// A button of the selection bar was clicked, or its key pressed.
   case barAction(Act, picks: [String])
   /// The picks, and the row that was picked or unpicked to make them, none for a clear.
   case change([String], row: String?)
@@ -212,6 +262,9 @@ enum TableEvent: Equatable, Sendable {
   /// A page key: the cursor or the selection to a row, and the rows scrolled the same
   /// number of rows, down or, when negative, up.
   case page(String, rows: Int)
+  /// A press on an enabled button: nothing changes until the release, which acts when it
+  /// lands on the same button.
+  case press(TablePress)
   /// The wheel: the rows scrolled down or, when negative, up, the selection left alone.
   case scroll(Int)
   /// A row selected.
@@ -251,6 +304,8 @@ enum TableEvent: Equatable, Sendable {
     case .page(let id, let rows):
       DescribedEvent(
         name: "page", value: .record(["row": .string(id), "rows": .integer(rows)]))
+    case .press(let button):
+      DescribedEvent(name: "press", value: button.value)
     case .scroll(let rows):
       DescribedEvent(name: "scroll", value: .integer(rows))
     case .select(let id):
@@ -274,7 +329,7 @@ enum TableEvent: Equatable, Sendable {
     case .action(_, let item): item
     case .activate(let id), .cursor(let id), .page(let id, _), .select(let id): id
     case .change(_, let row): row
-    case .barAction, .consume, .scroll, .sort, .stay: nil
+    case .barAction, .consume, .press, .scroll, .sort, .stay: nil
     }
   }
 
@@ -285,6 +340,11 @@ enum TableEvent: Equatable, Sendable {
       self = .stay
     case ("consume", nil):
       self = .consume
+    case ("press", let value?):
+      guard let button = TablePress(value) else {
+        return nil
+      }
+      self = .press(button)
     case ("select", .string(let id)?):
       self = .select(id)
     case ("cursor", .string(let id)?):
@@ -349,18 +409,34 @@ enum TableEvent: Equatable, Sendable {
     button.act ?? Act("click")
   }
 
-  /// The event a release on `target` sends, none when it does nothing: under
+  /// The event a release on `target` sends, none when it does nothing.
+  ///
+  /// A button acts when the press was on it, whatever moved since. Under
   /// ``RowActivation/firstPress``, the release of a single press that selected a row
   /// activates that row when it is the row under the release, whatever moved since. Only
   /// a table that is selectable and not picked from selects a row with a single press.
-  static func released(on target: TableTarget, pointer: PointerEvent) -> Self? {
-    guard case .row(let id) = target, pointer.clickCount == 1,
-      pointer.environment.rowActivation == .firstPress,
-      pointer.pressEvent == Self.select(id).described
+  static func released(
+    on target: TableTarget, pointer: PointerEvent, table: Table, state: TableState
+  ) -> Self? {
+    if case .row(let id) = target {
+      guard pointer.clickCount == 1, pointer.environment.rowActivation == .firstPress,
+        pointer.pressEvent == Self.select(id).described
+      else {
+        return nil
+      }
+      return .activate(id)
+    }
+    guard pointer.isOnPressedView,
+      let pressed = pressed(target, pointer: pointer, table: table, state: state),
+      case .press(let button) = pressed, pointer.pressEvent == pressed.described
     else {
       return nil
     }
-    return .activate(id)
+    switch button {
+    case .bar(_, let act): return .barAction(act, picks: table.pickedIDs)
+    case .cell(let row, _, let act): return .action(act, item: row)
+    case .clear: return .change([], row: nil)
+    }
   }
 
   /// The event a press on `target` sends, none when the press does nothing.
@@ -377,11 +453,12 @@ enum TableEvent: Equatable, Sendable {
       guard case .button(let button)? = table.row(row)?.cells[column]?.content else {
         return nil
       }
-      return button.disabled ? .consume : .action(act(of: button), item: row)
+      return button.disabled
+        ? .consume : .press(.cell(row: row, column: column, act: act(of: button)))
     case .bar(let index):
-      return .barAction(act(of: table.bar[index]), picks: table.pickedIDs)
+      return .press(.bar(index, act: act(of: table.bar[index])))
     case .clear:
-      return .change([], row: nil)
+      return .press(.clear)
     case .row(let id):
       // The row as chosen, which is all a later press of a click does.
       let chosen: Self? =

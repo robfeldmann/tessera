@@ -57,7 +57,7 @@ struct ButtonEntry {
     else {
       return .ignored
     }
-    return entries[index].button.press()
+    return entries[index].button.receive(Button.click)
   }
 }
 
