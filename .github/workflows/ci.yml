@@ -126,7 +126,8 @@ jobs:
     continue-on-error: ${{ matrix.required == false }}
     # Each leg's limit is about one and a half times its expected run. Windows builds from
     # scratch (it keeps no SwiftPM cache; see the step that removes it) and runs tests about
-    # five times slower than a Mac laptop, a macOS runner about four, and Linux about three.
+    # five times slower than a Mac laptop, a macOS runner about four, and Linux about three,
+    # though a slow Linux runner takes half as long again (15 to 21 minutes were seen).
     timeout-minutes: ${{ matrix.timeout-minutes }}
     env:
       # A Swift warning in the project's own code fails the job (CONTRIBUTING.md).
@@ -153,7 +154,7 @@ jobs:
             os: ubuntu-latest
             runner: ubuntu-24.04
             required: true
-            timeout-minutes: 25
+            timeout-minutes: 35
           - name: windows-latest
             os: windows-latest
             required: true
@@ -164,7 +165,7 @@ jobs:
             os: ubuntu-latest
             swift-version: "6.4.1"
             required: true
-            timeout-minutes: 25
+            timeout-minutes: 35
           - name: xcode-27
             os: xcode-27
             xcode: "27.2"
