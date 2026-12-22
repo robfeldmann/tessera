@@ -631,8 +631,8 @@ private func kindRows(
         ],
         selection: "a")
     }
-    // The two tabs and `More 1 ˅`, ten cells.
-    let both = labelWidth("ok", glyphs: glyphs) + 2 + 6 + 10
+    // The two tabs and the chevron, two cells.
+    let both = labelWidth("ok", glyphs: glyphs) + 2 + 6 + 2
     let fits = try await drawnRows(tabs, glyphs: glyphs, columns: both, rows: 2)
     let short = try await drawnRows(tabs, glyphs: glyphs, columns: both - 1, rows: 2)
     #expect(fits[0].contains("Logs"), "\(glyphs): \(fits.debugDescription)")

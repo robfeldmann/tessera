@@ -41,6 +41,23 @@ private final class InertControlsApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// Two strips too narrow for their tabs, the active one in the middle: an underline strip,
+/// whose keys step through the tabs, and a segmented strip, which declares no key.
+private final class NarrowTabsApp: Application {
+  var body: some View {
+    let tabs = ["Deploys", "Activity", "Configuration"].map {
+      TabsItem(Spans([TextSpan($0)]), id: $0)
+    }
+    Col {
+      Tabs(tabs, selection: "Activity").onSelect { _ in }.frame(width: 20)
+      Tabs(tabs, selection: "Activity").variant(.segmented).onSelect { _ in }
+        .frame(width: 20)
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 /// Two buttons with the same key, which routing gives to the first.
 private final class TwinKeysApp: Application {
   var body: some View {
@@ -133,6 +150,16 @@ struct PressesHaveKeysTests {
     let found = try await violations { InertControlsApp() }
 
     #expect(found.isEmpty)
+  }
+
+  @Test
+  func `the keys that step through a strip's tabs reach its chevrons`() async throws {
+    let found = try await violations { NarrowTabsApp() }
+
+    // The segmented strip has no key, so its tab and its chevrons are reported alike.
+    #expect(found.count == 2)
+    #expect(found.contains { $0.contains(#"tab "Activity""#) })
+    #expect(found.contains { $0.contains("2 tabArrow parts") })
   }
 
   @Test

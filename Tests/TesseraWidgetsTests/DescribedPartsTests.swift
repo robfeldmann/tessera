@@ -63,7 +63,7 @@ private func parts<View: DescribedView>(
 @Suite
 struct DescribedPartsTests {
   @Test
-  func `a tab is a part with its title, and a press on it selects it`() {
+  func `a tab and a chevron are parts, and a press on one selects a tab`() {
     let strip = Tabs(
       [TabsItem("Files", id: "files"), TabsItem("Commits", id: "commits")],
       selection: "files")
@@ -73,8 +73,8 @@ struct DescribedPartsTests {
       tab Files 0,0 7x1 @3,0 -> select "files"
       tab Commits 7,0 9x1 @11,0 -> select "commits"
       12 columns
-      tab Files 0,0 2x1 @1,0 -> select "files"
-      tab More 2,0 10x1 @7,0 -> more {open: true, rows: ["commits"]}
+      tab Files 0,0 7x1 @3,0 -> select "files"
+      tabArrow next 7,0 2x1 @8,0 -> select "commits"
       """
     }
   }

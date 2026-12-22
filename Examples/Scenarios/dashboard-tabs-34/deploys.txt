@@ -1,0 +1,20 @@
+ Service  Deploy  View  Help
+──────────────────────────────────
+acme › checkout-api › production
+▐canary running▌    ▐↻ Refresh  r▌
+ Deploys 48  Pods 12  Activity  ›
+━━━━━━━━━━━━──────────────────────
+  Version  Change
+──────────────────────────────────
+▌ v2.14.0  Cache cart            █
+  v2.13.2  Fix tax ro            █
+  v2.13.1  Retry paym            █
+  v2.13.0  Split the             │
+  v2.12.9  Bump TLS l            │
+  v2.12.8  Add Apple             │
+  v2.12.7  Log slow q            │
+  v2.12.6  Trim cart             │
+  v2.12.5  New Postgr            │
+  v2.12.4  Rename tax            │
+  v2.12.3  Index the             │
+  v2.12.2  Drop the o            │

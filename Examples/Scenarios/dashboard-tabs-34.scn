@@ -1,0 +1,42 @@
+# The deploy dashboard's tab strip at 34x20, where its four tabs need 39 columns. `]` steps
+# through all four: the first three show while the active one is among them, with `›` for
+# Config, and on Config the strip slides to it and shows `‹` for Deploys. `]` goes round to
+# the first tab, a click on a chevron picks the tab cut there, and at 20 columns the strip
+# shows the active tab and what fits before it.
+app deploy-dashboard
+size 34x20
+term colors=true theme=dark
+
+expect text 4 " Deploys 48  Pods 12  Activity  ›"
+expect text 5 "━━━━━━━━━━━━──────────────────────"
+check
+shot deploys
+key ]
+expect text 4 " Deploys 48  Pods 12  Activity  ›"
+expect text 5 "────────────━━━━━━━━━─────────────"
+check
+shot pods
+key ]
+expect text 4 " Deploys 48  Pods 12  Activity  ›"
+expect text 5 "─────────────────────━━━━━━━━━━───"
+check
+shot activity
+key ]
+expect text 4 "‹  Pods 12  Activity  Config"
+expect text 5 "─────────────────────━━━━━━━━─────"
+check
+shot config
+key ]
+expect text 4 " Deploys 48  Pods 12  Activity  ›"
+click role=tabArrow label=next
+expect text 4 "‹  Pods 12  Activity  Config"
+click role=tabArrow label=previous
+expect text 4 " Deploys 48  Pods 12  Activity  ›"
+
+key ]
+key ]
+resize 20x20
+expect text 4 "‹  Activity  ›"
+expect text 5 "──━━━━━━━━━━────────"
+check
+shot activity-20

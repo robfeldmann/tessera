@@ -1,0 +1,54 @@
+── chars ──
+ Service  Deploy  View  Help
+──────────────────────────────────
+acme › checkout-api › production
+▐canary running▌    ▐↻ Refresh  r▌
+ Deploys 48  Pods 12  Activity  ›
+━━━━━━━━━━━━──────────────────────
+  Version  Change
+──────────────────────────────────
+▌ v2.14.0  Cache cart            █
+  v2.13.2  Fix tax ro            █
+  v2.13.1  Retry paym            █
+  v2.13.0  Split the             │
+  v2.12.9  Bump TLS l            │
+  v2.12.8  Add Apple             │
+  v2.12.7  Log slow q            │
+  v2.12.6  Trim cart             │
+  v2.12.5  New Postgr            │
+  v2.12.4  Rename tax            │
+  v2.12.3  Index the             │
+  v2.12.2  Drop the o            │
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC
+DEEEEEEEEEEEEEED....FGHHHHHHHHIIIF
+.CCCCCCCBBB..BBBBBBB..BBBBBBBB.BB
+DDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAA
+..BBBBBBB..BBBBBB
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+DJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJD
+.................................D
+.................................D
+.................................A
+.................................A
+.................................A
+.................................A
+.................................A
+.................................A
+.................................A
+.................................A
+.................................A
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  bold
+D  fg=indexed(14)
+E  fg=#1e1e1e bg=indexed(14) bold
+F  fg=#2d2d2d
+G  fg=indexed(14) bg=#2d2d2d
+H  bg=#2d2d2d
+I  fg=#8b8b8b bg=#2d2d2d
+J  bg=#194242

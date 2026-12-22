@@ -1,0 +1,60 @@
+── chars ──
+ Service  Deploy  View  Help
+──────────────────────────────────
+acme › checkout-api › production
+▐canary running▌    ▐↻ Refresh  r▌
+ Deploys 48  Pods 12  Activity  ›
+─────────────────────━━━━━━━━━━───
+  ⇑ Canary at 25%  v2.14…  14:20 █
+  ✔ Contract tests passed  14:12 │
+  ✔ Smoke tests passed     14:06 │
+▌ ▶ Deploy started    14:02   ⏎  │
+  ℹ Grace Hopper went on…  12:00 │
+  ✔ Deploy finished  v2.…  11:52 │
+  ▶ Deploy started  v2.1…  11:40 │
+  ↺ Rolled back  v2.13.1…  09:31 │
+  ⚠ Error rate over SLO    09:24 │
+  ▶ Deploy started  v2.1…  09:15 │
+  ℹ Config changed  cana…  08:50 │
+  ✔ Deploy finished  v2.13…  Mon │
+  ▶ Deploy started  v2.12.…  Mon │
+  ✔ Smoke tests passed       Mon │
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC
+DEEEEEEEEEEEEEED....FGHHHHHHHHIIIF
+.BBBBBBBBBB..BBBBBBB..CCCCCCCC.BB
+AAAAAAAAAAAAAAAAAAAAADDDDDDDDDDAAA
+..D................BBBBBB..BBBBB.D
+..J........................BBBBB.A
+..J........................BBBBB.A
+DKLKKKKKKKKKKKKKKKKKKKMMMMMKKHHHKA
+..N........................BBBBB.A
+..J..................BBBB..BBBBB.A
+..D.................BBBBB..BBBBB.A
+..O..............BBBBBBBB..BBBBB.A
+..P........................BBBBB.A
+..D.................BBBBB..BBBBB.A
+..N.................BBBBB..BBBBB.A
+..J..................BBBBBB..BBB.A
+..D.................BBBBBBB..BBB.A
+..J..........................BBB.A
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  bold
+D  fg=indexed(14)
+E  fg=#1e1e1e bg=indexed(14) bold
+F  fg=#2d2d2d
+G  fg=indexed(14) bg=#2d2d2d
+H  bg=#2d2d2d
+I  fg=#8b8b8b bg=#2d2d2d
+J  fg=indexed(10)
+K  bg=#194242
+L  fg=indexed(14) bg=#194242
+M  fg=#8b8b8b bg=#194242
+N  fg=#9d9dff
+O  fg=#ff8080
+P  fg=indexed(11)
