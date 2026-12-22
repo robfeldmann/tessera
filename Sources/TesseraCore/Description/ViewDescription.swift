@@ -253,6 +253,10 @@ package protocol DescribedView: View {
   /// to date only when the answer changes, so a move inside one part costs nothing. What
   /// hover draws must not change the size of anything. By default the view has no part.
   func hoverPart(at pointer: PointerEvent) -> Int?
+  /// Whether a view that asks for ``PointerInterest/hover`` draws it in `environment`, its
+  /// own; where it does not, the graph takes it as not asking. `true` unless the view says
+  /// otherwise, as a list does where the program turned its rows' hover off.
+  func drawsHover(in environment: EnvironmentValues) -> Bool
 
   /// Whether `event`, which a press or its release sent this view, acts for the app, as a
   /// row's activation or a chosen menu item does, rather than choosing, moving or folding
@@ -335,6 +339,20 @@ extension DescribedView {
   /// A view that draws the same under the pointer.
   package func hoverPart(at pointer: PointerEvent) -> Int? {
     nil
+  }
+
+  /// A view that draws hover everywhere it asks for it.
+  package func drawsHover(in environment: EnvironmentValues) -> Bool {
+    true
+  }
+
+  /// The pointer input the view asks for in `environment`, its own.
+  package func pointerInterest(in environment: EnvironmentValues) -> PointerInterest {
+    var interest = pointerInterest
+    if interest.contains(.hover), !drawsHover(in: environment) {
+      interest.remove(.hover)
+    }
+    return interest
   }
 
   /// A view none of whose events acts for the app.

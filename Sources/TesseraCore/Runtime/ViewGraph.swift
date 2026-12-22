@@ -698,13 +698,15 @@ extension ViewGraph {
       view = reconcilingViewState(view, at: node)
     }
     let oldView = node.view
+    let oldEnvironment = node.environment
     let oldEnvironmentOverrides = node.environmentOverrides
     node.view = view
     node.environment = environment
     node.environmentOverrides = environmentOverrides
     if let old = oldView as? any DescribedView,
       old.isFocusable != (view as? any DescribedView)?.isFocusable
-        || old.pointerInterest != (view as? any DescribedView)?.pointerInterest
+        || old.pointerInterest(in: oldEnvironment)
+          != (view as? any DescribedView)?.pointerInterest(in: environment)
         || old.capturesInput != (view as? any DescribedView)?.capturesInput
     {
       inputTargetsAreStale = true
@@ -2323,7 +2325,7 @@ extension ViewGraph {
     }
     if node.isVisible {
       if !inert, let view = node.view as? any DescribedView {
-        let interest = view.pointerInterest
+        let interest = view.pointerInterest(in: node.environment)
         let isFocusable = view.isFocusable
         focusRouter.collect(
           node, view, isFocusable: isFocusable, preferring: preferring,

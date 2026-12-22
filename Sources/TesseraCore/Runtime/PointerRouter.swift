@@ -107,7 +107,7 @@ final class PointerRouter {
     /// draws what is under the pointer asks for its movements wherever it is.
     mutating func collectUnseen(_ node: RuntimeNode) {
       if node.isDescribed, let view = node.view as? any DescribedView,
-        view.pointerInterest.contains(.hover)
+        view.pointerInterest(in: node.environment).contains(.hover)
       {
         interest.insert(.hover)
       }
@@ -321,7 +321,7 @@ extension PointerRouter {
       guard let view = node.view as? any DescribedView else {
         continue
       }
-      let interest = view.pointerInterest
+      let interest = view.pointerInterest(in: node.environment)
       if interest.contains(.hover),
         let part = view.hoverPart(
           at: Self.pointerEvent(MouseEvent(kind: .move, position: position), at: node))
