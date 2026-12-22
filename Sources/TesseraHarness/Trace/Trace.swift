@@ -58,7 +58,8 @@ package struct StepCost: Codable, Equatable, Sendable {
 /// reply, a mouse event with a modifier that has no name) is
 /// recorded as `other`, so the trace stays complete and `replay` can refuse it by name. A
 /// scenario's `focus` statement moves focus to one node without input, so it is recorded as
-/// `focus` with the node that took it, and `replay` refuses it by name too.
+/// `focus` with the node that took it, and `replay` refuses it by name too. A key or a paste
+/// that carried a secret is `other` as well, and says neither the key nor the text.
 package struct TraceEvent: Codable, Equatable, Sendable {
   /// `key`, `paste`, `resize`, `focusGained`, `focusLost`, `mouse`, `event`, `focus`, or
   /// `other`.
@@ -199,21 +200,27 @@ package struct TraceEvent: Codable, Equatable, Sendable {
     self.node = node.description
   }
 
-  /// The record of described event `event` delivered to the node at `node`.
+  /// The record of described event `event` delivered to the node at `node`, without its value
+  /// when it carries a secret.
   package init(_ event: DescribedEvent, node: NodeIdentity) {
     type = "event"
     self.node = node.description
     name = event.name
-    value = event.value.map(DescriptionText.text)
+    value = event.isSecret ? nil : event.value.map(DescriptionText.text)
   }
 
   /// The record of `event`, which arrived at `time` on the host's input clock when the host
   /// keeps one. Every event keeps its time, so a queue that mixes keys and mouse events
-  /// replays with each event at the time it had.
-  package init(_ event: InputEvent, at time: Duration? = nil) {
+  /// replays with each event at the time it had. A key or a paste that carries a secret, as
+  /// `isSecret` says, keeps nothing of what was typed.
+  package init(_ event: InputEvent, at time: Duration? = nil, isSecret: Bool = false) {
     type = "other"
     at = time.map(PointerName.nanoseconds)
     switch event {
+    case .key where isSecret:
+      detail = "a key typed into a secret"
+    case .paste where isSecret:
+      detail = "a paste into a secret"
     case .key(let key):
       if let name = KeyName.name(of: key) {
         type = "key"
@@ -429,7 +436,8 @@ package struct TraceRecord: Codable, Equatable, Sendable {
 extension TraceRecord.Dispatch {
   /// The dispatch of `input` that `record` describes.
   init(_ record: DispatchRecord) {
-    event = TraceEvent(record.event).summary
+    let isSecret = record.describedEvent?.isSecret == true
+    event = TraceEvent(record.event, isSecret: isSecret).summary
     disposition =
       switch record.disposition {
       case .handled: "handled"
@@ -438,7 +446,10 @@ extension TraceRecord.Dispatch {
     handledBy = record.handler?.description
     stage = record.stage?.name
     described = record.describedEvent.map { event in
-      event.value.map { "\(event.name) \(DescriptionText.text($0))" } ?? event.name
+      guard !isSecret, let value = event.value else {
+        return event.name
+      }
+      return "\(event.name) \(DescriptionText.text(value))"
     }
     path = record.path.map(\.description)
   }

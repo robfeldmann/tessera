@@ -200,17 +200,19 @@ final class Driver<App: Application> {
     var dispatches: [DispatchRecord] = []
     var moves: [FocusChange] = []
     let disposition = apply(event, at: time, noting: &dispatches)
+    let first = traced(event, at: time, by: dispatches.last)
+    var rest: [TraceEvent] = []
     // The graph resets its statistics at every update, so the batch keeps its own sum.
     var statistics = GraphStatistics()
-    var delivered = 0
     for (index, event) in queued.enumerated() where !isFinished {
       graph.layoutIfNeeded()
       statistics.add(graph.statistics)
       // The next event's step forgets the focus changes of this one, so they are read first,
       // after the layout that can make some of them.
       moves += focusChanges()
-      apply(event, at: times.isEmpty ? nil : times[index], noting: &dispatches)
-      delivered += 1
+      let time = times.isEmpty ? nil : times[index]
+      apply(event, at: time, noting: &dispatches)
+      rest.append(traced(event, at: time, by: dispatches.last))
     }
     let drew = graph.needsRender
     if drew {
@@ -220,12 +222,18 @@ final class Driver<App: Application> {
     statistics.add(graph.statistics)
     moves += focusChanges()
     await record(
-      TraceEvent(event, at: time),
-      queued: queued.prefix(delivered).enumerated().map { index, event in
-        TraceEvent(event, at: times.isEmpty ? nil : times[index])
-      },
-      statistics: statistics, drew: drew, dispatch: dispatches, focus: moves)
+      first, queued: rest, statistics: statistics, drew: drew, dispatch: dispatches,
+      focus: moves)
     return disposition
+  }
+
+  /// The record of `event`, which leaves out what was typed when `dispatch`, the last one of
+  /// the step, says that this event carried a secret.
+  private func traced(
+    _ event: InputEvent, at time: Duration?, by dispatch: DispatchRecord?
+  ) -> TraceEvent {
+    let isSecret = dispatch?.event == event && dispatch?.describedEvent?.isSecret == true
+    return TraceEvent(event, at: time, isSecret: isSecret)
   }
 
   /// Applies `event` and, when it is a key, a paste, or a mouse event, which the graph
@@ -293,6 +301,10 @@ final class Driver<App: Application> {
     -> EventDisposition
   {
     await refreshColors()
+    var traced = event
+    if onRecord != nil {
+      traced.isSecret = traced.isSecret || holdsSecret(identity)
+    }
     let disposition = try Step.deliver(
       event, to: identity, graph: graph, isolation: MainActor.shared)
     let drew = graph.needsRender
@@ -301,9 +313,17 @@ final class Driver<App: Application> {
     }
     try await syncMouseTracking()
     await record(
-      TraceEvent(event, node: identity), statistics: graph.statistics, drew: drew,
+      TraceEvent(traced, node: identity), statistics: graph.statistics, drew: drew,
       focus: focusChanges())
     return disposition
+  }
+
+  /// Whether the node at `identity` describes itself as holding a secret, so that a value
+  /// sent to it may be one.
+  private func holdsSecret(_ identity: NodeIdentity) -> Bool {
+    graph.describedNodes().contains {
+      $0.identity == identity && $0.viewDescription?.props["secret"] == .bool(true)
+    }
   }
 
   /// Asks the session for the mouse tracking the graph needs, at least the configured

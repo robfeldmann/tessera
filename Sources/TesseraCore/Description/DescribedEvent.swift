@@ -14,10 +14,15 @@ package struct DescribedEvent: Equatable, Sendable {
   /// changed to; `nil` for an event that carries nothing.
   package var value: DescriptionValue?
 
+  /// Whether the event carries a secret, such as a letter typed into a password. Whatever
+  /// records events leaves out this one's value and the input it came from.
+  package var isSecret: Bool
+
   /// An event called `name`, with its `value` if it has one.
-  package init(name: String, value: DescriptionValue? = nil) {
+  package init(name: String, value: DescriptionValue? = nil, isSecret: Bool = false) {
     self.name = name
     self.value = value
+    self.isSecret = isSecret
   }
 }
 
