@@ -819,6 +819,8 @@ The table takes focus when it is `selectable` or `multi`; the keys below reach i
 | click        | Clear         | rows picked                        | sends `change` with `{}`                                                                                                                                                                          | yes      |
 | move         | Row           | enabled                            | the `hover` fill behind the row; where fills do not draw, the row's first text underlines; sends nothing                                                                                          | no       |
 
+A row and a sortable head act on the press. A button cell, a bar button and Clear act on the release, when it lands on the button that was pressed: the same row and column, or the same place in the bar, with the same act. A press on one let go anywhere else does nothing, and its row is neither chosen nor activated ([Letting go on a button](../guide.md#letting-go-on-a-button)).
+
 The `right-click` and `move` rows are specified and not yet built (see Left out): the cells draw no row menu and no hover.
 
 ## Colour

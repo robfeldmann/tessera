@@ -178,13 +178,13 @@ The confirming key may be any one key the confirm can read but those the table g
 
 ## Mouse table
 
-| Event      | Region            | Precondition | Effect                                              | Consumed |
-| ---------- | ----------------- | ------------ | --------------------------------------------------- | -------- |
-| click      | Confirming button | shown        | calls onConfirm once, for the press and its release | yes      |
-| click      | Cancel button     | shown        | calls onCancel once, for the press and its release  | yes      |
-| click      | anywhere          | shown        | outside the confirm: calls onCancel once, as Esc    | yes      |
-| wheel-up   | anywhere          | shown        | none: the wheel reaches nothing under the confirm   | yes      |
-| wheel-down | anywhere          | shown        | none: the wheel reaches nothing under the confirm   | yes      |
+| Event      | Region            | Precondition | Effect                                             | Consumed |
+| ---------- | ----------------- | ------------ | -------------------------------------------------- | -------- |
+| click      | Confirming button | shown        | calls onConfirm once, on the release on the button | yes      |
+| click      | Cancel button     | shown        | calls onCancel once, on the release on the button  | yes      |
+| click      | anywhere          | shown        | outside the confirm: calls onCancel once, as Esc   | yes      |
+| wheel-up   | anywhere          | shown        | none: the wheel reaches nothing under the confirm  | yes      |
+| wheel-down | anywhere          | shown        | none: the wheel reaches nothing under the confirm  | yes      |
 
 ## Sizing
 
@@ -236,6 +236,7 @@ The confirming key may be any one key the confirm can read but those the table g
 ### Pointer
 
 - `a press outside the confirm cancels it and reaches nothing under it` (mouse table: click anywhere)
+- `a press on a button let go on the other or off the confirm answers nothing` (mouse table: click Confirming button, Cancel button)
 - `a press and a release outside the confirm cancel it once` (mouse table: click anywhere)
 - `a click on each button answers once with a press and a release` (mouse table: click Confirming button, Cancel button)
 - `the wheel is taken and moves nothing under the confirm` (mouse table: wheel-up, wheel-down)

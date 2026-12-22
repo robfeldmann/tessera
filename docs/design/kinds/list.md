@@ -614,4 +614,4 @@ The `move` row is specified and not yet built: a list draws no hover and asks fo
 - **Empty line.** Drawn at the label column of a row. The alternative centres it in the list's width, as an empty state does.
 - **Scroll indicator gap.** One blank cell between the rows and the indicator. The alternative puts the indicator against the value, which gives the row one more cell.
 - **Wheel step.** Three rows a notch. The alternative is one row, which is slow in a long list.
-- **Activating on the release.** Under `.firstPress` a row activates on the release of the press, on the row pressed, so a drag off the row cancels it (owner to weigh). The alternative activates on the press itself, as a button does, and a swipe sent as a press, a drag and a release then activates the row under the touch.
+- **Activating on the release.** Under `.firstPress` a row activates on the release of the press, on the row pressed, so a drag off the row cancels it (owner to weigh). The alternative activates on the press itself, and a swipe sent as a press, a drag and a release then activates the row under the touch.

@@ -132,6 +132,18 @@ A row of a [`Table`](kinds/table.md), a [`List`](kinds/list.md) or a [`Tree`](ki
 - On a tree, a press on a chevron folds under either value and never activates. A group's label folds where a leaf's activates: on the double press under `.secondPress`, on the release under `.firstPress`.
 - A disabled row, the scroll mark's column, a table's header, and the empty space below the rows never choose or activate.
 
+## Letting go on a button
+
+A [`Button`](kinds/button.md), a member of a [`Buttons`](kinds/buttons.md) group, a [`Confirm`](widgets/confirm.md)'s two buttons, and a [`Table`](kinds/table.md)'s buttons, in its cells and its selection bar, `Clear` included, act when the pointer is let go on them, not when it is pressed.
+
+- A press takes the pointer, moves focus as any press there does, and runs nothing. It is taken back by dragging off the button before letting go; dragging off and back still acts.
+- The release acts only on the button that was pressed. Letting go on another button, as on the neighbour in a group, runs neither, and a press elsewhere let go on a button runs nothing.
+- A button that is disabled, busy, hidden, `inert()` or gone when the pointer is let go runs nothing, and neither does one that was busy at the press. A menu or a confirm that opened over the page in between keeps the release from the button.
+- A button is the same one while its place in the view tree is the same: when its label or action changed during the press, the release runs the action it has then, so a label that counts loses no click. Give a button that must not take over another's press an `id` or a branch of its own. A table's button is known by its row, its column or its place in the bar, and its act, so a cell whose act changed runs nothing.
+- A button's key acts at once: there is nothing to drag off.
+- A double click is two clicks. When the first replaced the button or the page, it did so on its release, so the second press reaches what is there now, as a single press, and a button there acts when it is let go. That lets `Play` turn to `Pause` and back under one finger; a program that opens a page from a button keeps a `danger` action off that cell, or asks in a confirm.
+- Tabs, nav items, menu titles and rows, breadcrumbs, pagers, sortable heads and a tree's chevrons act on the press; the rows of tables, lists and trees follow [Activating a row](#activating-a-row).
+
 ## Pressing a button from the row beside it
 
 A finger on a phone often lands one row above or below a [`Button`](kinds/button.md), which is one row tall. `buttonPressArea(_:)` on a view sets which cells press every button inside it, the members of a [`Buttons`](kinds/buttons.md) group included. No other kind reads it: tabs, nav items, menu titles, rows and a table's row buttons answer on their own cells.
@@ -145,7 +157,7 @@ A finger on a phone often lands one row above or below a [`Button`](kinds/button
 - The row counts as blank only when every cell across the button's visible width is: no text, border edge, fill or rule. The inside of a border and the padding around the button are blank. So the gap between a key and its value, or the space beside other text in line with the button, presses nothing.
 - A view that takes the press where it lands comes first, and so does an open menu or a confirm: a press outside one only closes it.
 - Between two buttons, one directly below the press and one directly above, the lower one takes it. A disabled one there, or one whose row is not blank, takes nothing and leaves nothing to the other. An `inert()` one is passed over.
-- The press acts at once and holds to its release, as one on the button does, and moves focus as one there does. A `danger` button takes such a press as any other does, so one that needs asking asks in a [`Confirm`](widgets/confirm.md). A confirm's own buttons have its question or its rule above them, so no press beside them reaches them.
+- The press and its release count as on the button: a press on the button or beside it, let go on the button or beside it, acts, and one let go anywhere else runs nothing. The release is judged as a press there would be, so letting go on a row that another button takes, or that is not blank, runs nothing. The press moves focus as one on the button does. A `danger` button takes such a press as any other does, so one that needs asking asks in a [`Confirm`](widgets/confirm.md). A confirm's own buttons have its question or its rule above them, so no press beside them reaches them.
 
 ## The four states
 

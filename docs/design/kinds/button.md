@@ -26,7 +26,7 @@ A label, an optional leading icon and the key that does the same thing; a click 
 
 TSP reference: `elements/input.md#button`.
 
-A button never takes focus. Focus moves among fields, lists and panes; a button is reached by the key it declares, which it draws after its label, and by the pointer. The key and the click send the same described event, `click`, to the button's `receive`, so an app handles one event whichever way the user chose. A button with no key is reached by the pointer alone (see [Keys](#keys)).
+A button never takes focus. Focus moves among fields, lists and panes; a button is reached by the key it declares, which it draws after its label, and by the pointer. The key and the click send the same described event, `click`, to the button's `receive`, so an app handles one event whichever way the user chose. The key sends it at once; a click sends it when the pointer is let go on the button, so a press is taken back by dragging off ([Letting go on a button](../guide.md#letting-go-on-a-button)). A button with no key is reached by the pointer alone (see [Keys](#keys)).
 
 ## Anatomy
 
@@ -306,7 +306,9 @@ The button binds the key it declares and sends the described event `click` (`{ev
 
 The `move` row is specified and not yet built: the graph has no hover target, so a button draws no hover look and shows no tooltip, and a move over it changes nothing.
 
-_Beside_ is the row directly above and the row directly below the button, in the button's columns, where every cell of that row across the button's visible width is blank. It takes a click only under `buttonPressArea(.adjacentRows)`, set on the button or on any view that holds it; the default, `.drawn`, leaves the button its own cells. [Pressing a button from the row beside it](../guide.md#pressing-a-button-from-the-row-beside-it) says when to set it and what comes first.
+A click is a press and its release on the button. The press sends `press`, which the button takes and answers with nothing, or `consume` while it is busy; the release sends `click`, and only when it lands where a press would press this button, on its cells or _Beside_ it. A release anywhere else sends nothing, and neither does one that finds the button disabled, busy, hidden or gone. A button whose label or action changed during the press is the same button, and the action it has at the release runs. A held button draws as it does at rest.
+
+_Beside_ is the row directly above and the row directly below the button, in the button's columns, where every cell of that row across the button's visible width is blank. It takes a press or a release only under `buttonPressArea(.adjacentRows)`, set on the button or on any view that holds it; the default, `.drawn`, leaves the button its own cells. [Pressing a button from the row beside it](../guide.md#pressing-a-button-from-the-row-beside-it) says when to set it and what comes first.
 
 A click never moves focus: the keys stay where they were.
 
@@ -365,6 +367,7 @@ Callouts (40x5, 0-based):
 - **Busy width.** Proposed: a button with neither an icon nor a key grows by two cells while busy. The alternative keeps its width by drawing the spinner over the leading cap (`⠋Save▌`), which looks broken without colour. (owner to weigh)
 - **Buttons with no key.** Proposed: a keyless button is pointer-only and `tessera check` reports it. The alternatives: a hint mode, one key that labels every visible keyless button with a letter for one keypress (as browser link-hint tools do), so every button is reachable without the app's help; or keys assigned by the legend (`1` to `9`) and drawn on the buttons. Both draw a key the app did not choose. (owner to weigh)
 - **Danger without colour.** Proposed: as `default`, the verb carries it. The alternative adds the `warn` mark before the label, one more cell, on every danger button. (owner to weigh)
+- **A held look.** Proposed: a button that is held draws as it does at rest. The alternative draws it pressed while the pointer is on it, in the `on` look, and at rest while the pointer is dragged off, so the user sees when letting go acts. (owner to weigh)
 - **Keys in the legend.** Whether the legend leaves out a key a visible button shows is the [key legend's](../widgets/key-legend.md#open-questions) open question; this page follows its proposal.
 - **Size.** `sm` and `md` draw alike. The alternative pads `md` with one cell inside each cap (`▐ Deploy ▌`), which would widen every button the status page draws. (owner to weigh)
 - **Too narrow.** Proposed: a button never narrows and a row clips it. The alternative truncates the label with `…` inside the caps, as a [badge](badge.md) does; a cut verb (`Pub…`) is a weaker action than a clipped row that a screen fixes with `Buttons`. (owner to weigh)
