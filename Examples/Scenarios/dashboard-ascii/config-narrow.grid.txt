@@ -28,7 +28,7 @@ Production
 
 
 ----------------------------------------
-[/] view | F10 menus | q quit
+[/] view | 0 more | F10 menus | q quit
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -59,7 +59,7 @@ BBBBBBBBBB
 
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-DDDAAAAAAAADDDAAAAAAAAADAAAAA
+DDDAAAAAAAADAAAAAAAADDDAAAAAAAAADAAAAA
 ── legend ──
 .  default
 A  dim

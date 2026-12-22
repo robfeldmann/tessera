@@ -540,7 +540,7 @@ U  fg=accent -- the active link's underline
 
 ## Key table
 
-A nav is no focus stop. It declares the digits of its first nine items while no menu is open, listed by the key legend as `section`, and `0` while `More` shows, listed as `more`; while a group or `More` is open it takes every key, listing ↑↓ `move`, Esc `close` and Enter `choose`.
+A nav is no focus stop. It declares the digits of its first nine items while no menu is open, listed by the key legend as `section`, and `0` while `More` shows, listed as `more`, which a legend too narrow for every key keeps longer than a menubar's F10 and drops before the keys that switch views and quit; while a group or `More` is open it takes every key, listing ↑↓ `move`, Esc `close` and Enter `choose`.
 
 | Key               | Precondition                             | Effect                                                                | Consumed |
 | ----------------- | ---------------------------------------- | --------------------------------------------------------------------- | -------- |

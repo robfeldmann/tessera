@@ -115,6 +115,9 @@ import TesseraTerminalInput
 
   /// `0`, which opens `More` on the items it holds at the width the nav was laid out at;
   /// none when every item shows.
+  ///
+  /// It ranks above a menubar's F10 and below the keys that switch views and quit, so a key
+  /// legend as narrow as the strip still names it: no digit stands on the strip itself.
   private var moreKey: [KeyDeclaration] {
     guard let laidOut else {
       return []
@@ -128,7 +131,7 @@ import TesseraTerminalInput
     return [
       KeyDeclaration(
         Self.moreDigit, label: "more",
-        event: OwnedMenuEvent.more(open: true, rows: rows).described)
+        event: OwnedMenuEvent.more(open: true, rows: rows).described, priority: 3.5)
     ]
   }
 

@@ -28,7 +28,7 @@ Access
 
 
 ────────────────────────────────────────
- [/]  view   F10  menus   q  quit
+ [/]  view   0  more   q  quit
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -59,7 +59,7 @@ CCCCCC
 
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB
+HHHHHBBBBB..HHHBBBBB..HHHBBBBB
 ── legend ──
 .  default
 A  fg=#707070

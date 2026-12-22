@@ -22,7 +22,7 @@ extension DashboardDemo {
       self.quit()
     }
     .keyBinding(
-      "esc", label: "cancel", priority: 3, isEnabled: editorShows
+      "esc", label: "cancel", priority: 4, isEnabled: editorShows
     ) { self.cancel() }
     .keyBinding("J", label: "scroll", priority: 2, isEnabled: isCut) {
       self.page(down: true)

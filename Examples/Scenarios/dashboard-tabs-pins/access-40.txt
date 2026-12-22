@@ -27,4 +27,4 @@ Access
 
 
 ────────────────────────────────────────
- [/]  view   F10  menus   q  quit
+ [/]  view   0  more   q  quit
