@@ -742,9 +742,18 @@ struct FocusRuleTests {
     var stopped = projection(
       [node("a", focused: true), node("a/layer")], focused: "a", order: ["a/layer"])
     stopped.layers = bare.layers
+    var unlisted = projection(
+      [node("a", focused: true), node("a/layer")], focused: "a", order: [])
+    unlisted.layers = bare.layers
+    var outside = projection(
+      [node("a", focused: true), node("a/layer", focusable: false), node("b")],
+      focused: "a", order: ["b"])
+    outside.layers = bare.layers
 
     #expect(run(.tabCycleTerminates, bare).isEmpty)
     #expect(run(.tabCycleTerminates, stopped).count == 1)
+    #expect(run(.tabCycleTerminates, unlisted).count == 1)
+    #expect(run(.tabCycleTerminates, outside).count == 1)
   }
 
   @Test

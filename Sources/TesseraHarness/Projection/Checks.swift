@@ -281,14 +281,18 @@ private struct CheckContext {
       detail: detail)
   }
 
-  /// Whether `path` owns the layer that has the keys and holds them itself, there being no
-  /// view in the layer in the focus order, as the trigger of an open select does. Tab has
-  /// nowhere to go until the layer closes.
+  /// Whether `path` owns the layer that has the keys and holds them itself, there being
+  /// nothing Tab could stop on: the focus order is empty and the layer shows no view that
+  /// asks for focus, as under the trigger of an open select. Tab has nowhere to go until
+  /// the layer closes.
   private func holdsItsLayer(_ path: String, order: [String]) -> Bool {
-    guard let layer = keyLayer, layer.owner == path else {
+    guard let layer = keyLayer, layer.owner == path, order.isEmpty else {
       return false
     }
-    return !order.contains { isWithin($0, layer.root) }
+    return !projection.nodes.contains { node in
+      node.focusable && isWithin(node.path, layer.root)
+        && !(visible(node)?.isEmpty ?? true)
+    }
   }
 
   /// The node whose layout places `node`'s children: `node` itself, or the nearest ancestor
