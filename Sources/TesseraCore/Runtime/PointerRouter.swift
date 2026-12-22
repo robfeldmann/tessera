@@ -545,7 +545,9 @@ extension PointerRouter {
       var isOnPressedView = false
       if case .release = mouse.kind {
         isOnPressedView =
-          (chain.first.map { isLabel($0, under: capture.labelled) } ?? false)
+          (chain.first.map {
+            isLabel($0, under: capture.labelled) && labelsPress($0, at: mouse.position)
+          } ?? false)
           || pressReaches(capture.node, at: mouse.position, along: chain, on: surface)
       }
       offerCaptured(

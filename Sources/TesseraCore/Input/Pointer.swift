@@ -66,15 +66,15 @@ package enum PointerTracking: Equatable, Sendable {
   }
 }
 
-/// A view that labels what its parent holds beside it, as a field's label and note do.
+/// A view that labels what its parent holds beside it, as a field's label does.
 ///
 /// A primary press on it goes to the first control under its parent, in document order. One
 /// that asks for presses and ``DescribedView/actsOnLabelPress`` is sent the press at its
 /// first cell, holds the capture and takes the focus.
 /// Any other focusable one takes the focus and is sent nothing. The label does nothing when
 /// that control cannot act: it is out of sight, hidden, inert or disabled. The press then
-/// goes on as one on any view does. The release counts as on the pressed view over any label
-/// under that parent too, and the drags between reach no view.
+/// goes on as one on any view does. A release counts as on the pressed view where a press on
+/// that label would count, and the drags between reach no view.
 package protocol _PressLabelView {
   /// Whether a primary press on `cell`, in the view's own cells, is one on the label: not
   /// on a blank cell beside its text, nor while what it labels is off.

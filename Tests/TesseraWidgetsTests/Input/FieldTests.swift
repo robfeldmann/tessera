@@ -391,8 +391,17 @@ private final class FieldApp: @MainActor Application {
 
   /// A click at `column` and `row`.
   func click(column: Int, row: Int, _ graph: ViewGraph) {
-    for kind in [MouseEventKind.press(.left), .release(.left)] {
-      let position = TerminalPosition(column: column, row: row)
+    let position = TerminalPosition(column: column, row: row)
+    press(position, releasedAt: position, graph)
+  }
+
+  /// A press at `start`, let go at `end`.
+  func press(
+    _ start: TerminalPosition, releasedAt end: TerminalPosition, _ graph: ViewGraph
+  ) {
+    for (kind, position) in [
+      (MouseEventKind.press(.left), start), (.release(.left), end),
+    ] {
       let event = InputEvent.mouse(MouseEvent(kind: kind, position: position))
       _ = Step.run(self, graph: graph, event: event, isolation: MainActor.shared)
     }
@@ -854,6 +863,44 @@ struct `Field kind` {
 
     app.click(column: 0, row: 0, graph)
     #expect(app.asked == ["0:true"])
+  }
+
+  @Test(arguments: [false, true])
+  func `a press on the label let go on the note asks nothing`(isButton: Bool) {
+    let app = FieldApp { app in
+      Field("Sync") {
+        if isButton {
+          AnyView(Button("Save") { app.asked.append("save") })
+        } else {
+          AnyView(app.toggle(0))
+        }
+      }
+      .hint("Every hour")
+    }
+    let graph = app.makeGraph()
+
+    app.press(
+      TerminalPosition(column: 0, row: 0),
+      releasedAt: TerminalPosition(column: 0, row: 2),
+      graph)
+
+    #expect(app.asked.isEmpty)
+  }
+
+  @Test
+  func `a press on a grid label let go on its blank cells asks nothing`() {
+    let app = FieldApp { app in
+      Field("Sync", variant: .grid) { app.toggle(0) }
+    }
+    let graph = app.makeGraph()
+
+    // The label is right-aligned in its column, so column 0 is blank and inside its frame.
+    app.press(
+      TerminalPosition(column: 10, row: 0),
+      releasedAt: TerminalPosition(column: 0, row: 0),
+      graph)
+
+    #expect(app.asked.isEmpty)
   }
 
   @Test(arguments: ["hint", "error", "warning"])
