@@ -406,6 +406,21 @@ private final class FieldApp: @MainActor Application {
   }
 }
 
+/// A control under a label that keeps a caret in its text.
+private enum TextControlCase: CaseIterable {
+  case editor
+  case input
+
+  @MainActor
+  func view(in app: FieldApp) -> AnyView {
+    let ask = { (text: String) in app.asked.append(text) }
+    return switch self {
+    case .editor: AnyView(Editor("abc").onChange(ask))
+    case .input: AnyView(Input("abc").onChange(ask))
+    }
+  }
+}
+
 /// A control under a label, where a press there says which value or does one thing.
 private enum LabelledControlCase: CaseIterable {
   case button
@@ -1024,12 +1039,12 @@ struct `Field kind` {
     #expect((graph.focusedIdentity != before) == (control != .button))
   }
 
-  @Test
-  func `a press on a label leaves an input's caret where it was`() {
+  @Test(arguments: TextControlCase.allCases)
+  private func `a press on a label leaves a text control's caret where it was`(
+    control: TextControlCase
+  ) {
     let app = FieldApp { app in
-      Field("Name") {
-        Input("abc").onChange { app.asked.append($0) }
-      }
+      Field("Name") { control.view(in: app) }
     }
     let graph = app.makeGraph()
 
@@ -1147,6 +1162,20 @@ struct `Field kind` {
   }
 
   // MARK: Notes
+
+  @Test
+  func `a field's error draws in the edge of an editor`() async throws {
+    let sound = try await shown(rows: 3) { Field("Note") { Editor("abc") } }
+    let failing = try await shown(rows: 3) {
+      Field("Note") { Editor("abc") }.error("Too short")
+    }
+    let input = try await shown(rows: 3) {
+      Field("Note") { Input("abc") }.error("Too short")
+    }
+
+    #expect(failing.rows[1][0].cell.foreground == input.rows[1][0].cell.foreground)
+    #expect(failing.rows[1][0].cell.foreground != sound.rows[1][0].cell.foreground)
+  }
 
   @Test
   func `an error takes the place of a warning, and a message the place of the hint`()

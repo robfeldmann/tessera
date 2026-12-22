@@ -202,6 +202,17 @@ struct `Disabled content` {
       Otp("12", length: 6).hint("Sent to your phone").disabled()
     }
     #expect(code.rows == ownCode.rows)
+    let editor = try await screen {
+      Editor("query").mode("insert")
+        .buttons([EditorButton("send", text: "Send").keyboardShortcut("enter")])
+        .disabledContent()
+    }
+    let ownEditor = try await screen {
+      Editor("query").mode("insert")
+        .buttons([EditorButton("send", text: "Send").keyboardShortcut("enter")])
+        .disabled()
+    }
+    #expect(editor.rows == ownEditor.rows)
 
     // Unlocked content is as though nothing were around it.
     let enabled = try await screen { Switch("Wrap text", isOn: true) }

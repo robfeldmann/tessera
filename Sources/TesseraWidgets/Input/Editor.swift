@@ -15,7 +15,7 @@ import TesseraTerminalInput
 /// types and a paste before the program sees them. Enter breaks the line unless
 /// `onSubmit(_:)` is given; then Ctrl-J and Enter with Shift or Alt break it. Up on the
 /// first row and Down on the last go to the program, and so does Escape.
-@_spi(Kinds) public struct Editor: InteractiveKind, SizeAwareView {
+@_spi(Kinds) public struct Editor: Disablable, InteractiveKind, SizeAwareView {
   package static var role: String { "editor" }
 
   package static var cells: KindCells { .drawn }
@@ -103,7 +103,8 @@ import TesseraTerminalInput
 
   public var body: some View {
     EnvironmentReader { environment in
-      let model = model(
+      let drawn = disabled(in: environment)
+      let model = drawn.model(
         in: environment, isFocused: environment.isFocused || environment.drawsAsFocused)
       EditorLayout(model: model) {
         EditorCells(model: model)
@@ -111,7 +112,7 @@ import TesseraTerminalInput
           EditorModeChip(label: mode, isDisabled: model.status.isDisabled)
         }
         ForEach(buttons.indices, id: \.self) { index in
-          button(at: index)
+          drawn.button(at: index)
         }
       }
     }
