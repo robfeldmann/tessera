@@ -479,9 +479,10 @@ extension ViewGraph {
   /// the frame this layout is for, and lays out again. When the focused view's rectangle
   /// does not show, the graph moves the scroll ports that hold it and lays out again
   /// before it reports any port; while a press is held that waits for the end of the
-  /// hold. It takes up to three passes in all, not counting one laid out again for a
-  /// change of focus and one for a reveal, and reports nothing after the last: a port the
-  /// last pass laid out is reported when something next lays the view out, and until then
+  /// hold. It takes up to three passes in all, not counting two laid out again for a
+  /// change of focus, a layer that stays clear of the focused view or a reveal, and
+  /// reports nothing after the last: a port the last pass laid out is reported when
+  /// something next lays the view out, and until then
   /// ``GraphStatistics/unreportedScrollGeometries`` counts it. When focus has arrived at
   /// a view, settling can send that view the event it sends as focus arrives, which runs
   /// the program, and evaluate the root again. Last, when the layout moved another view
@@ -518,9 +519,9 @@ extension ViewGraph {
         continue
       }
       let settled = settleAfterLayout()
-      // A pass laid out again before any port was reported, for a change of focus or a
-      // reveal, is not counted, so the passes the program's readers have are left whole;
-      // each happens once in a layout, so two such passes at most are left out.
+      // A pass laid out again before any port was reported, for a change of focus, a layer
+      // under the focused view or a reveal, is not counted, so the passes the program's
+      // readers have are left whole; two such passes at most are left out, so this ends.
       if settled == .deferred, deferredPassesLeft > 0 {
         deferredPassesLeft -= 1
         settlingPasses -= 1
@@ -2682,13 +2683,19 @@ extension ViewGraph {
   /// root again when a view takes one, and then reports the scroll ports and brings the
   /// readers of the declared keys up to date, and answers whether that left layout pending.
   ///
-  /// When the change of focus or the reveal leaves layout pending, no port is reported:
-  /// the geometry the next pass lays out is the one drawn, and that pass's walk over the
-  /// input targets notes each port again. The readers of the declared keys are brought up
-  /// to date with the change of focus, which changes the keys, so the two share one pass.
+  /// When the change of focus, a layer that is to stay clear of the focused view, or the
+  /// reveal leaves layout pending, no port is reported: the geometry the next pass lays
+  /// out is the one drawn, and that pass's walk over the input targets notes each port
+  /// again. The readers of the declared keys are brought up to date with the change of
+  /// focus, which changes the keys, so the two share one pass.
   private func settleAfterLayout() -> Settling {
     if settleFocusMove() {
       _ = settleKeyReaders()
+      return .deferred
+    }
+    // A layer placed clear of the focused view is under it again when a layer above, laid
+    // out after it, moved that view.
+    if layoutIsPending {
       return .deferred
     }
     if revealFocus() {

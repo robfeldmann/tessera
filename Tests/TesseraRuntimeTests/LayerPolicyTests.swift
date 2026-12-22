@@ -650,6 +650,39 @@ struct LayerPolicyTests {
     #expect(stage.focused == "p1")
   }
 
+  @Test(arguments: [LayerPolicy.companion, .passive, .shared])
+  func `an open card that takes focus has the keys once the page has no view to focus`(
+    policy: LayerPolicy
+  ) {
+    let told = Told()
+    told.open = ["card"]
+    let stage = Stage(told) {
+      VStack(alignment: .leading, spacing: 0) {
+        Host(name: "card", told: told, policy: policy) {
+          Text("page")
+        } layered: {
+          Text("card")
+        }
+        if !told.hidden.contains("p1") {
+          Text("")
+          Pad(name: "p1", told: told)
+        }
+      }
+    }
+    if policy == .shared {
+      stage.send(tab)
+    }
+    #expect(stage.focused == "p1")
+
+    stage.change { told.hidden = ["p1"] }
+
+    #expect((stage.graph.focusedIdentity != nil) == (policy == .shared))
+    let closes = policy != .passive
+    #expect(stage.send(escape) == [closes ? .handled : .ignored])
+    #expect(told.take() == (closes ? ["card: close escape"] : []))
+    #expect(stage.graph.focusedIdentity == nil)
+  }
+
   // MARK: Companion
 
   @Test
@@ -831,6 +864,33 @@ struct LayerPolicyTests {
 
     stage.send(mouse(.press(.left), 4, 5))
     #expect(told.take() == (isCompanionAbove ? ["hint: close outsidePress"] : []))
+  }
+
+  @Test
+  func `a companion layer goes out of the way when focus above it moves in layout`() {
+    let told = Told()
+    let stage = Stage(told, rows: 4) {
+      Host(name: "hint", told: told, policy: .companion, placement: .screen(.bottom)) {
+        Host(name: "dialog", told: told, policy: .exclusive) {
+          Pad(name: "p1", told: told)
+        } layered: {
+          VStack(alignment: .leading, spacing: 0) {
+            Text(told.isChanged ? "one\ntwo" : "one")
+            Pad(name: "a", told: told, width: 3)
+          }
+        }
+      } layered: {
+        Pad(name: "hint", told: told, width: 8, takesFocus: false)
+      }
+    }
+    stage.change { told.open = ["hint"] }
+    stage.change { told.open.insert("dialog") }
+    #expect(stage.picture() == ["p1....", "one", "a**", "hint...."])
+
+    stage.change { told.isChanged = true }
+
+    #expect(!stage.graph.needsLayout)
+    #expect(stage.picture() == ["hint....", "one", "two", "a**"])
   }
 
   // MARK: Passive

@@ -631,7 +631,8 @@ extension FocusRouter {
   }
 
   /// The view of the scope at `index`, or of the page, that has focus by default, else the
-  /// scope's owner; for the page, with none of its own, the first of the focus order. With
+  /// scope's owner; for the page, with none of its own, the first of the focus order, else
+  /// the owner of the topmost scope, so that an open layer keeps its keys. With
   /// `passingScrolled` a view the user scrolled into sight is passed over.
   private func defaultFocus(
     of index: Int?, in targets: Targets, passingScrolled: Bool = false
@@ -647,7 +648,7 @@ extension FocusRouter {
     if let index {
       return scopes[index].holder
     }
-    return passingScrolled ? nil : order.first
+    return (passingScrolled ? nil : order.first) ?? scopes.last?.holder
   }
 
   /// Moves focus to `placed` during a walk, leaving the nodes it moves between to be
