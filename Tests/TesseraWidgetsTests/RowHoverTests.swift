@@ -1,6 +1,7 @@
 import InlineSnapshotTesting
 import TesseraCore
 import TesseraHarness
+import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
@@ -75,6 +76,23 @@ enum RowKind: String, CaseIterable, CustomTestStringConvertible {
     TableRow(
       "beta", cells: ["name": "beta", "act": .button(TableButton("Go", act: "go"))]),
   ])
+
+/// A line that owns an open layer under it, which holds `rows`.
+private struct LayerOpener<Rows: View>: DescribedView {
+  let rows: Rows
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "opener", label: "open")
+  }
+
+  var body: some View {
+    Text("open")
+      .layer(
+        isOpen: true, policy: .exclusive, placement: .besideOwner(.below),
+        closeEvent: { _ in DescribedEvent(name: "close") },
+        content: { rows })
+  }
+}
 
 /// `content`, told by any key to switch `isOn`.
 private final class SwitchApp<Content: View>: Application {
@@ -191,6 +209,59 @@ struct RowHoverTests {
     // The press gives the list focus, which the selected row draws.
     #expect(taken[1].grid.contains("bg=hover"))
     #expect(taken[2].grid.contains("bg=hover"))
+  }
+
+  @Test
+  func
+    `a held row of a list in a layer stays lit, and no row of the page under it lights`()
+    async throws
+  {
+    func mouse(_ kind: MouseEventKind, _ row: Int) -> InputEvent {
+      .mouse(MouseEvent(kind: kind, position: TerminalPosition(column: 2, row: row)))
+    }
+
+    // The layer's rows lie over `row0` and `row1`; `row2` is in sight on the line with
+    // index 3.
+    let taken = try await screens(
+      {
+        SwitchApp { _ in
+          VStack(alignment: .leading, spacing: 0) {
+            LayerOpener(rows: RowKind.list.view)
+            RowKind.list.overflowing
+          }
+        }
+      }, after: move(2, 2), mouse(.press(.left), 2), mouse(.drag(.left), 3),
+      mouse(.drag(.left), 2))
+
+    #expect(taken[1].grid.contains("bg=hover"))
+    assertInlineSnapshot(of: taken[2].grid, as: .lines) {
+      """
+      ── chars ──
+      open
+      ▌ alpha
+        beta
+        row2                 █
+        row3                 │
+        row4                 │
+      ── style ──
+      AAAA
+      BCCCCCCCCCCCCCCCCCCCCCCC
+      DDDDDDDDDDDDDDDDDDDDDDDD
+      .......................B
+      .......................E
+      .......................E
+      ── legend ──
+      .  default
+      A  fg=primary
+      B  fg=accent
+      C  bg=selection.fill
+      D  bg=hover
+      E  fg=border
+
+      """
+    }
+    #expect(!taken[3].grid.contains("bg=hover"))
+    #expect(taken[4].grid == taken[2].grid)
   }
 
   @Test
