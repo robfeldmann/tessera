@@ -8,8 +8,8 @@ package enum LayerEdge: Hashable, Sendable { case bottom, center, leading, top, 
 
 /// Where a layer opens.
 package enum LayerPlacement: Hashable, Sendable {
-  /// Beside the caret of the view of this name, trying below first.
-  case atCaret(anchor: String)
+  /// Beside the caret of the view of this name, trying this side first.
+  case atCaret(anchor: String, LayerSide)
   /// Beside the view of this name, trying this side first.
   case beside(anchor: String, LayerSide)
   /// Beside the view that owns the layer, or one named part of it, trying this side first.
@@ -89,9 +89,7 @@ extension LayerPlacement {
 
     let first: LayerSide
     switch self {
-    case .atCaret:
-      first = .below
-    case .beside(_, let side), .besideOwner(_, let side):
+    case .atCaret(_, let side), .beside(_, let side), .besideOwner(_, let side):
       first = side
     case .screen(let edge):
       return Self.frame(size: size, at: edge, of: surface, avoiding: avoiding)

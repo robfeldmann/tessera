@@ -63,13 +63,26 @@ A kind that opens a layer builds its body from one package-level modifier in `Te
 
 ```swift
 package enum LayerPolicy: Hashable, Sendable { case exclusive, shared, companion, passive }
-package enum LayerSide: Hashable, Sendable { case below, above }
-package enum LayerEdge: Hashable, Sendable { case center, top, bottom, leading, trailing }
+package enum LayerSide: Hashable, Sendable { case above, below }
+package enum LayerEdge: Hashable, Sendable { case bottom, center, leading, top, trailing }
 package enum LayerPlacement: Hashable, Sendable {
-  case besideOwner(part: String? = nil, LayerSide)
+  case atCaret(anchor: String, LayerSide)
   case beside(anchor: String, LayerSide)
-  case atCaret(anchor: String)
+  case besideOwner(part: String? = nil, LayerSide)
   case screen(LayerEdge)
+}
+package struct LayerFrame: Equatable, Sendable {
+  package let rect: Rect
+  package let side: LayerSide?
+}
+extension LayerPlacement {
+  package func frame(
+    size: TerminalSize,
+    anchor: Rect?,
+    surface: Rect,
+    coversAnchorWhenShort: Bool = false,
+    avoiding: Rect? = nil
+  ) -> LayerFrame?
 }
 package enum LayerCloseReason: Hashable, Sendable { case escape, outsidePress, anchorHidden }
 
@@ -78,6 +91,8 @@ extension View {
     isOpen: Bool,
     policy: LayerPolicy,
     placement: LayerPlacement,
+    coversAnchorWhenShort: Bool = false,
+    avoidsFocus: Bool = false,
     closeEvent: @escaping (LayerCloseReason) -> DescribedEvent,
     @ViewBuilder content: () -> Content
   ) -> some View
@@ -95,6 +110,8 @@ private struct Layer {
   var root: RuntimeNode
   var policy: LayerPolicy
   var placement: LayerPlacement
+  var coversAnchorWhenShort: Bool
+  var avoidsFocus: Bool
   /// Where it was last placed; nil while it cannot be drawn.
   var frame: Rect?
 }
@@ -143,7 +160,15 @@ The list is in the order the layers opened, with toasts last. Layers opened in t
 
 ### Placement
 
-One pure function in `TesseraCore` takes the anchor, the wanted size, the surface and the placement, and answers a frame and a side, or nothing. It follows the overlay page: below the control and level with its left edge; moved left to fit; above when there is more room above; shorter on the roomier side; not drawn when the control is out of sight. It has no graph in it, so every rule is a table test. Layers beside the screen's edge use the edge cases of `LayerEdge`.
+One pure function, `LayerPlacement.frame`, takes the wanted size, the anchor, the surface and two options, and answers a `LayerFrame` or nothing. It follows the overlay page: below the control and level with its left edge, or above first when the placement says so (a caret palette opens upward); moved left to fit; on the other side when only that side has more room; shorter on the roomier side; nothing when the control is out of sight. It has no graph in it, so every rule is a table test.
+
+- **`LayerFrame`** holds the cells the layer gets and the side of the anchor it is on. The side is nil for a layer on the screen's edge or over its anchor. Fewer rows than were asked for means the head and foot stay and the body scrolls. The function does not know either, so the smallest frame is one row in total and the kind drops its own chrome.
+- **No free row** on either side of an anchor that is in sight answers nil too, and so closes the layer as a control out of sight does (owner to weigh).
+- **`coversAnchorWhenShort`** is the date page's rule: when neither side has the rows, the layer keeps its height and lies over its anchor, moved up until its last row is on the surface.
+- **`screen`** places at an edge of the surface it is given or in its middle, so a layer that keeps clear of an edge or of the dock is given the surface without those rows.
+- **`avoiding`** holds cells that a layer on the bottom edge must not cover; it goes to the top edge instead.
+
+`layer(…)` must take the two options from the kind, as `coversAnchorWhenShort` and `avoidsFocus`. Only the graph knows where focus is, so it passes the focused view's frame as `avoiding`.
 
 #### A control out of sight
 
@@ -152,7 +177,7 @@ One pure function in `TesseraCore` takes the anchor, the wanted size, the surfac
 - The event is sent in `settleAfterLayout`, after the reveal has answered that it moved nothing, so a control that the reveal can bring back does not close its layer. It is sent once for each time the control goes, beside `sendFocusArrival`, and the root is evaluated again as it is there (`ViewGraph.swift:2132-2138`).
 - **The alternative** is the overlay page's rule: the layer stays open, is not drawn, gives up its keys, and is drawn again when the control returns. It can hold only for a layer with focusable views of its own. In a menu, a select or a calendar the owner holds the keys, and a focused owner keeps them out of sight (`ViewGraph.swift:3057`), so an unseen menu would still move its cursor and choose. Giving focus back when the control returns would also break the rule that a person's scroll moves no focus (`scrolledIntoOrder`, `ViewGraph.swift:3022-3026`). Taking the alternative means both rules at once: a layer with its own focus waits, and one whose owner holds the keys closes.
 
-**The dock.** A toast goes on the row above the dock. A dock is any view marked as one whose frame ends on the surface's last row; `Status` and `Confirm` mark themselves. With no dock it goes on the last row. If the focused view is under that place, it goes to the second row.
+**The dock.** A toast goes on the row above the dock. A dock is any view marked as one whose frame ends on the surface's last row; `Status` and `Confirm` mark themselves. With no dock it goes on the last row. If the focused view is under that place, it goes to the second row. The graph places it with `.screen(.bottom)` on the rows from the second to the last one above the dock. Once a toast has moved to the top, the graph keeps placing it with `.screen(.top)`, so it moves at most once.
 
 Tessera has no inline host, so "the terminal's visible rows inline" has nothing to measure yet. When there is one, it gives the graph the visible rows as the surface that layers are placed in **[INFERENCE]**.
 
@@ -502,8 +527,8 @@ Each step is one commit series that passes its own checks. The layer's steps nee
 **L1. Placement.**
 
 - Files: `Core/Runtime/LayerPlacement.swift` (new), `Tests/TesseraCoreTests/LayerPlacementTests.swift` (new).
-- Delivers: `LayerSide`, `LayerEdge`, `LayerPlacement`, and the pure function from anchor, wanted size, surface and placement to a frame and a side, or nothing.
-- Check: `swift test --filter LayerPlacementTests`, a table of below, moved left, above, shorter, one body row, out of sight, each edge, and a surface smaller than the layer.
+- Delivers: `LayerSide`, `LayerEdge`, `LayerPlacement`, `LayerFrame`, and the pure function from wanted size, anchor, surface and placement to a frame, or nothing.
+- Check: `swift test --filter LayerPlacementTests`, a table of below, moved left, above, shorter, one row, out of sight, each edge, and a surface smaller than the layer.
 
 **L2. Scopes, seen through a graph.** Scopes exist only through a walk, so this step brings the smallest layer that a walk can meet: a bare view in the list, exclusive, laid out over the whole surface.
 

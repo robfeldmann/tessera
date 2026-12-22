@@ -70,9 +70,21 @@ private let besideRows: [Row] = [
   ),
   Row(
     testDescription: "at a caret, below first",
-    placement: .atCaret(anchor: "editor"),
+    placement: .atCaret(anchor: "editor", .below),
     anchor: Rect(column: 4, row: 5, columns: 1, rows: 1),
     expected: below(4, 6, 10, 4)
+  ),
+  Row(
+    testDescription: "at a caret, asked for above",
+    placement: .atCaret(anchor: "editor", .above),
+    anchor: Rect(column: 4, row: 5, columns: 1, rows: 1),
+    expected: above(4, 1, 10, 4)
+  ),
+  Row(
+    testDescription: "at a caret, asked for above without the room",
+    placement: .atCaret(anchor: "editor", .above),
+    anchor: Rect(column: 4, row: 2, columns: 1, rows: 1),
+    expected: below(4, 3, 10, 4)
   ),
   Row(
     testDescription: "shorter below",
