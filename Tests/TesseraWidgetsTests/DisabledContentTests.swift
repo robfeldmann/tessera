@@ -64,6 +64,79 @@ private final class LockedSlider: @MainActor Application {
   }
 }
 
+/// A control the program locks with `l`, and what it asked for.
+@MainActor
+private final class Held: @MainActor Application {
+  var isLocked = false
+  var value = 4.0
+  var asked: [String] = []
+  private let control: @MainActor (Held) -> AnyView
+
+  var body: some View {
+    // The button stays live, so locking the control leaves the screen a view to press.
+    Col {
+      control(self).disabledContent(isLocked)
+      Button("Other")
+    }
+  }
+
+  init(_ control: @escaping @MainActor (Held) -> some View) {
+    self.control = { AnyView(control($0)) }
+  }
+
+  func apply(_ event: InputEvent) {
+    if case .key(let key) = event, key.code == .character("l") {
+      isLocked.toggle()
+    }
+  }
+
+  func send(_ event: InputEvent, _ graph: ViewGraph) {
+    _ = Step.run(self, graph: graph, event: event, isolation: MainActor.shared)
+    graph.layoutIfNeeded()
+  }
+
+  /// A press or a release at `column` and `row`.
+  func pointer(_ kind: MouseEventKind, _ column: Int, _ row: Int, _ graph: ViewGraph) {
+    let position = TerminalPosition(column: column, row: row)
+    send(.mouse(MouseEvent(kind: kind, position: position)), graph)
+  }
+
+  func makeGraph() -> ViewGraph {
+    let graph = ViewGraph(
+      root: { self.body }, size: TerminalSize(columns: 40, rows: 12))
+    graph.layoutIfNeeded()
+    return graph
+  }
+}
+
+/// A control a press is held on while the program locks it, and a cell of it.
+private enum HeldControl: CaseIterable {
+  case button
+  case calendar
+  case toggle
+
+  var cell: (column: Int, row: Int) {
+    switch self {
+    case .button: (1, 0)
+    case .toggle: (0, 0)
+    case .calendar: (2, 3)
+    }
+  }
+
+  @MainActor
+  func view(in app: Held) -> AnyView {
+    switch self {
+    case .button:
+      AnyView(Button("Save") { app.asked.append("save") })
+    case .calendar:
+      AnyView(
+        CalendarView(.day("2026-03-14")).onChange { app.asked.append("\($0)") })
+    case .toggle:
+      AnyView(Switch(isOn: false).onChange { app.asked.append("switch:\($0)") })
+    }
+  }
+}
+
 @MainActor
 private func screen<Root: View>(
   rows: Int = 4, of root: @escaping @MainActor () -> Root
@@ -150,6 +223,52 @@ struct `Disabled content` {
     let resting = try await screen(rows: 1) { Slider(value: 4, in: 0...10).disabled() }
 
     #expect(held.rows == resting.rows)
+  }
+
+  @Test
+  func `a slider locked while held writes nothing, and follows the program after`() {
+    let app = Held { app in
+      Slider(value: app.value, in: 0...10, step: 1).onChange {
+        app.asked.append("\($0)")
+      }
+    }
+    let graph = app.makeGraph()
+
+    app.pointer(.press(.left), 10, 0, graph)
+    app.send(listKey("l"), graph)
+    app.pointer(.release(.left), 10, 0, graph)
+    app.send(listKey("l"), graph)
+    #expect(app.asked.isEmpty)
+
+    // Back on the slider, the keys step from the program's value, not from where the thumb
+    // was held.
+    app.send(listKey(.tab), graph)
+    app.send(listKey(.right), graph)
+    #expect(app.asked == ["\(SliderValue.single(5))"])
+  }
+
+  @Test(arguments: HeldControl.allCases)
+  private func `a press held as a control is locked asks for nothing, then or after`(
+    control: HeldControl
+  ) {
+    let app = Held { control.view(in: $0) }
+    let graph = app.makeGraph()
+    let (column, row) = control.cell
+
+    app.pointer(.press(.left), column, row, graph)
+    app.send(listKey("l"), graph)
+    app.pointer(.release(.left), column, row, graph)
+    app.send(listKey("l"), graph)
+    // Unlocked before the release, the press is over all the same.
+    app.pointer(.press(.left), column, row, graph)
+    app.send(listKey("l"), graph)
+    app.send(listKey("l"), graph)
+    app.pointer(.release(.left), column, row, graph)
+    #expect(app.asked.isEmpty)
+
+    app.pointer(.press(.left), column, row, graph)
+    app.pointer(.release(.left), column, row, graph)
+    #expect(app.asked.count == 1)
   }
 
   @Test

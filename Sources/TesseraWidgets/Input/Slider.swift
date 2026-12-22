@@ -200,8 +200,8 @@ extension Slider {
     return state
   }
 
-  /// A thumb stays held while the program's value is the one the press landed on, or one
-  /// the slider asked for before it.
+  /// A thumb stays held while the slider keeps focus and the program's value is the one the
+  /// press landed on, or one the slider asked for before it.
   package func reconcile(_ state: inout SliderState, isFocused: Bool) {
     let scale = scale
     let current = scale.normalized(value)
@@ -210,6 +210,10 @@ extension Slider {
       isOwnAnswer = state.unanswered.answers(current)
     }
     state.seen = value
+    // A slider that loses focus, as one the views around it lock does, is told nothing of
+    // the release.
+    let lostFocus = state.isFocused && !isFocused
+    state.isFocused = isFocused
     guard var held = state.held else {
       return
     }
@@ -219,7 +223,7 @@ extension Slider {
     }
     // The limits may have changed under the held value.
     held.value = scale.normalized(held.value)
-    state.held = disabled == nil && held.base == current ? held : nil
+    state.held = disabled == nil && !lostFocus && held.base == current ? held : nil
   }
 
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
@@ -375,6 +379,8 @@ extension Slider {
 package struct SliderState: Equatable, Sendable {
   var active = SliderThumb.low
   var held: SliderHold?
+  /// Whether the slider was focused at the last pass.
+  var isFocused = false
   var unanswered = Unanswered<SliderValue>()
   /// The program's value at the last pass.
   var seen: SliderValue?

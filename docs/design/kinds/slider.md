@@ -47,12 +47,12 @@ A slider draws the program's `value` and asks for another with `change`. The val
 
 ## State model
 
-| State        | Owner   | Type               | Reset or clamp rule                                                                                                                                                            |
-| ------------ | ------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| value        | program | a number or a pair | clamped to `min` and `max`, moved to the nearest step, and a pair put in order, as drawn; never written                                                                        |
-| held value   | view    | a number or a pair | from a press to its release, within `min`, `max` and `step` as they are now; dropped on release, when disabled, and when the program sets a `value` the slider did not ask for |
-| active thumb | view    | low or high        | low at first; the thumb last pressed; Space swaps it                                                                                                                           |
-| focused      | library | `Bool`             | a disabled slider takes no focus                                                                                                                                               |
+| State        | Owner   | Type               | Reset or clamp rule                                                                                                                                                                                         |
+| ------------ | ------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| value        | program | a number or a pair | clamped to `min` and `max`, moved to the nearest step, and a pair put in order, as drawn; never written                                                                                                     |
+| held value   | view    | a number or a pair | from a press to its release, within `min`, `max` and `step` as they are now; dropped on release, when disabled, when the slider loses focus, and when the program sets a `value` the slider did not ask for |
+| active thumb | view    | low or high        | low at first; the thumb last pressed; Space swaps it                                                                                                                                                        |
+| focused      | library | `Bool`             | a disabled slider takes no focus                                                                                                                                                                            |
 
 ## States
 
