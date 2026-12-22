@@ -47,3 +47,4 @@ Owner decision 9 (omp2 review, 2026-10-08): out-of-scope and post-1.0 ideas go t
 - [#38](https://github.com/robfeldmann/tessera/discussions/38) -- Value formatting through Foundation `FormatStyle`.
 - [#39](https://github.com/robfeldmann/tessera/discussions/39) -- Structured value inspector (JsonPreview).
 - [#76](https://github.com/robfeldmann/tessera/discussions/76) -- Interactive pixel UI through Kitty graphics.
+- [#110](https://github.com/robfeldmann/tessera/discussions/110) -- Custom looks for controls.
