@@ -2,7 +2,7 @@
 ///
 /// A line is a source line, ended by a line break; a row is what one line of the field shows,
 /// so a source line that wraps has several. Of a field that does not wrap, they are the same.
-package enum TextEditMovement: Equatable, Sendable {
+package enum TextEditMovement: String, Equatable, Sendable {
   case characterBack
   case characterForward
   case lineEnd

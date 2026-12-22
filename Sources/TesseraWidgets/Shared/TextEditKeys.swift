@@ -107,18 +107,23 @@ package enum TextEditKeys {
       : codeBindings
   }
 
-  /// The command `key` gives a field with `rules`: that of its binding, or the insertion of
-  /// the character it types. `nil` when the key is not the field's, or is released.
-  package static func command(for key: Key, rules: TextEditRules) -> TextEditCommand? {
+  /// `key` as a binding spells it. A terminal without the kitty keyboard protocol sends a
+  /// control letter as one byte, which says nothing of its case and arrives as a capital.
+  static func chord(_ key: Key) -> Key {
     var chord = key
-    // A terminal without the kitty keyboard protocol sends a control letter as one byte,
-    // which says nothing of its case and arrives as a capital.
     if key.modifiers.contains(.control), case .character(let letter) = key.code,
       let ascii = letter.asciiValue,
       (UInt8(ascii: "A")...UInt8(ascii: "Z")).contains(ascii)
     {
       chord.code = .character(Character(Unicode.Scalar(ascii | 0x20)))
     }
+    return chord
+  }
+
+  /// The command `key` gives a field with `rules`: that of its binding, or the insertion of
+  /// the character it types. `nil` when the key is not the field's, or is released.
+  package static func command(for key: Key, rules: TextEditRules) -> TextEditCommand? {
+    let chord = Self.chord(key)
     if let binding = bindings(for: rules).first(where: { $0.key.matches(chord) }) {
       return binding.command
     }

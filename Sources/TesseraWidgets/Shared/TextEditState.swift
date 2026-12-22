@@ -389,6 +389,12 @@ package struct TextEditState: Equatable, Sendable {
       ? layout.clamped(reveal, in: size) : layout.reveal(reveal, showing: self, in: size)
   }
 
+  /// Scrolls to the text's first row and column, as a field that is not being edited reads.
+  package mutating func scrollToStart() {
+    reveal = TerminalPosition(column: 0, row: 0)
+    isScrolledAway = false
+  }
+
   /// Scrolls down by `rows`, or up when negative, and leaves the caret where it is in the
   /// text. Returns whether anything moved: at the first or the last row nothing does, and the
   /// wheel belongs to whatever holds the field.

@@ -177,15 +177,6 @@ package struct TextEditLine: Equatable, Sendable {
     return (stops[start], stops[max(next, row.drawn.lowerBound)], cell)
   }
 
-  /// The first column at or after `column` on `row` where a character starts or the row ends.
-  fileprivate func columnOfBoundary(atOrAfter column: Int, row: Int) -> Int {
-    let row = rows[row]
-    let origin = stops[row.drawn.lowerBound].cell
-    let cells = stops[row.drawn.lowerBound...row.drawn.upperBound]
-    let boundary = cells.partitioningIndex { $0.cell >= origin + column }
-    return stops[min(boundary, row.drawn.upperBound)].cell - origin
-  }
-
   /// The cells of the character a caret at `offset` stands on, or one where it stands on none.
   fileprivate func cells(under offset: Int, row: Int) -> Int {
     let stop = stops.partitioningIndex { $0.offset >= offset }
@@ -361,6 +352,32 @@ package struct TextEditLayout: Equatable, Sendable {
       range: (start + stops[first].offset)..<(start + stops[last].offset))
   }
 
+  /// What the characters of `range`, all on one row, draw as, and the cell from the start of
+  /// that row where the first one does.
+  package func drawn(_ range: Range<Int>) -> (text: String, column: Int) {
+    var start = 0
+    for line in sourceLines {
+      guard range.lowerBound >= start + line.byteCount, line != sourceLines.last else {
+        let stops = line.stops
+        let first = stops.partitioningIndex { $0.offset >= range.lowerBound - start }
+        let last = stops.partitioningIndex { $0.offset >= range.upperBound - start }
+        guard first < last, last < stops.count else {
+          return ("", 0)
+        }
+        let row = line.rows.last { $0.drawn.lowerBound <= first }
+        let utf8 = line.drawn.utf8
+        let from = utf8.index(utf8.startIndex, offsetBy: stops[first].drawnOffset)
+        let to = utf8.index(utf8.startIndex, offsetBy: stops[last].drawnOffset)
+        return (
+          String(line.drawn[from..<to]),
+          stops[first].cell - stops[row?.drawn.lowerBound ?? 0].cell
+        )
+      }
+      start += line.byteCount
+    }
+    return ("", 0)
+  }
+
   /// The offset in the text of the character drawn at `position`, or of its row's end when it
   /// is past it, and whether that is the end of a row that goes on, which is the start of the
   /// next row as well. A position past the last row is on the last one.
@@ -397,9 +414,9 @@ package struct TextEditLayout: Equatable, Sendable {
 
   /// The least change of `reveal` that shows the caret of `state` in a viewport of `size`.
   ///
-  /// The viewport scrolls no further than ``clamped(_:in:)`` allows, and its leading edge is
-  /// always where a character of the caret's row starts. A viewport with no cells reveals
-  /// nothing and keeps `reveal`.
+  /// The viewport scrolls no further than ``clamped(_:in:)`` allows. Its leading edge may halve
+  /// a wide character, which ``visible(row:reveal:columns:)`` leaves out. A viewport with no
+  /// cells reveals nothing and keeps `reveal`.
   package func reveal(
     _ reveal: TerminalPosition, showing state: TextEditState, in size: TerminalSize
   ) -> TerminalPosition {
@@ -419,8 +436,7 @@ package struct TextEditLayout: Equatable, Sendable {
     let under = min(line.cells(under: place.offset, row: place.row), size.columns)
     let column = min(
       max(clamped.column, caret.column + under - size.columns), caret.column)
-    return TerminalPosition(
-      column: line.columnOfBoundary(atOrAfter: column, row: place.row), row: row)
+    return TerminalPosition(column: column, row: row)
   }
 
   private func place(

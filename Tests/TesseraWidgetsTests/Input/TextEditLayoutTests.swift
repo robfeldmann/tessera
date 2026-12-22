@@ -292,7 +292,8 @@ struct TextEditLayoutTests {
   // MARK: Reveal
 
   @Test
-  func `one row scrolls sideways by the least and never through a wide character`() {
+  func `one row scrolls sideways by the least and leaves out a wide character it halves`()
+  {
     var field = MarkedText("|你好世界abc")
     let layout = TextEditLayout(field.text, lines: .single)
     let size = TerminalSize(columns: 5, rows: 1)
@@ -307,7 +308,7 @@ struct TextEditLayoutTests {
     }
     #expect(
       shown == [
-        "0你好 0", "0你好 2", "0好世 2", "0世界a 2", "0世界a 4", "0界abc 3", "0界abc 4", "0abc 3",
+        "0你好 0", "0你好 2", "1好世 3", "1世界 3", "0世界a 4", "1界ab 4", "0界abc 4", "1abc 4",
       ])
   }
 
