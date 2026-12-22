@@ -112,8 +112,9 @@ private struct PointerReach {
 /// An explicit, synchronous runtime tree reconciled from declarative view values.
 public final class ViewGraph {
   /// How many counted layout passes one ``layoutIfNeeded()`` takes at most while the
-  /// readers of the declared keys, and the programs told their scroll views' ports,
-  /// settle; a pass laid out again for a change of focus or for a reveal is not counted.
+  /// readers of the declared keys, the programs told their scroll views' ports, and the
+  /// bodies that read their size settle; a pass laid out again for a change of focus or
+  /// for a reveal is not counted.
   private static let maximumSettlingPasses = 3
 
   // MARK: Graph
@@ -184,6 +185,8 @@ public final class ViewGraph {
   /// The nodes that hold a ``DeclaredKeysReader``, oldest first. Without one, settling
   /// costs nothing.
   private var keyReaders: [RuntimeNode] = []
+  /// The nodes whose body reads their size, which the last walk found changed.
+  private var sizeReaders: [RuntimeNode] = []
   // swiftformat:sort:end
 
   // MARK: Layout
@@ -2730,6 +2733,11 @@ extension ViewGraph {
     if revealFocus() {
       return .deferred
     }
+    // Before the owed events: what a new body puts in a layer decides whether the layer
+    // has somewhere to be drawn.
+    if settleSizeReaders() {
+      return .pending
+    }
     if sendOwedEvents() {
       reevaluateRoot()
       if layoutIsPending {
@@ -2739,6 +2747,18 @@ extension ViewGraph {
     let programChanged = reportScrollPorts()
     let keysChanged = settleKeyReaders()
     return programChanged || keysChanged ? .pending : .settled
+  }
+
+  /// Evaluates again the bodies that read a size the walk found changed, and answers
+  /// whether that left layout pending.
+  private func settleSizeReaders() -> Bool {
+    guard !sizeReaders.isEmpty else {
+      return false
+    }
+    let readers = sizeReaders
+    sizeReaders.removeAll(keepingCapacity: true)
+    reconcileInPlace(readers)
+    return layoutIsPending
   }
 
   /// Brings the focused view into sight as ``ScrollSettler/revealFocus(identity:node:isHeld:)``
@@ -3376,6 +3396,10 @@ extension ViewGraph {
       "\(node.viewTypeName) reads its laid-out geometry in isFocusable or pointerInterest"
     )
     node.view = told
+    if sized.laidOutSize != node.frame.size, told.bodyReadsLaidOutSize {
+      node.needsFocusUpdate = true
+      sizeReaders.append(node)
+    }
   }
 
   /// The node under `position` and every node that holds it, innermost first; empty when

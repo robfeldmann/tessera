@@ -206,15 +206,27 @@ package struct LaidOutGeometry: Equatable {
 /// and without it, and decides who captures from the view as it is before its first
 /// layout. The body and
 /// ``StatefulView/reconcile(_:isFocused:)`` run before layout and see the last geometry,
-/// and the graph does not evaluate the body again when it changes. A view never writes
-/// state while it is drawn or measured; it changes state only in `reconcile` and
-/// `receive`.
+/// and the graph evaluates the body again only when the size changes, for a view whose
+/// ``bodyReadsLaidOutSize`` says so. A view never writes state while it is drawn or measured;
+/// it changes state only in `reconcile` and `receive`.
 package protocol SizeAwareView: StatefulView {
+  /// Whether the body is built from the size the node was last laid out at, as the rows of
+  /// a layer can be: the graph then evaluates the body again after a layout that changed
+  /// the size, never for a scroll or a move, and lays out again. Only what a layer of the
+  /// view holds may depend on it, never the view's own size, which would answer the size
+  /// it was built from with another; the passes of one layout are capped, so such a view
+  /// ends a layout behind. It costs a pass, so it is `true` only while the body reads it. A
+  /// graph that routes no input tells no size, and the body stays as before a first layout.
+  var bodyReadsLaidOutSize: Bool { get }
   /// Where the node was last laid out; `nil` before the first layout.
   var laidOut: LaidOutGeometry? { get set }
 }
 
 extension SizeAwareView {
+  package var bodyReadsLaidOutSize: Bool {
+    false
+  }
+
   /// The size of the node's frame at the last layout; `nil` before the first one.
   package var laidOutSize: TerminalSize? {
     laidOut?.size

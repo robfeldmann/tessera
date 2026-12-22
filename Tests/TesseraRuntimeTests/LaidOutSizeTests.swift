@@ -119,6 +119,30 @@ private struct Steady: SizeAwareView, Equatable {
   }
 }
 
+/// A size-aware kind whose body counts itself, and reads its size while `reads`. With
+/// `grows` it breaks the rule, and takes one row more than it was last laid out at.
+private struct Sized: SizeAwareView, Equatable {
+  var seen: Seen
+  var reads: Bool
+  var grows = false
+  var viewState = 0
+  var laidOut: LaidOutGeometry?
+
+  var bodyReadsLaidOutSize: Bool {
+    reads
+  }
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "sized", label: "sized")
+  }
+
+  var body: some View {
+    seen.bodies += 1
+    return Text("a text wider than it is given")
+      .frame(height: grows ? (laidOutSize?.rows ?? 0) + 1 : 1)
+  }
+}
+
 private let pageDown = InputEvent.key(Key(code: .pageDown))
 
 @MainActor
@@ -558,5 +582,77 @@ struct LaidOutSizeTests {
         size: TerminalSize(columns: 10, rows: 6))
       graph.layoutIfNeeded()
     }
+  }
+
+  @Test(arguments: [false, true])
+  func `a body that reads its size is built once more for a new size, never for a scroll`(
+    reads: Bool
+  ) {
+    let seen = Seen()
+    var width = 6
+    var charset = Charset.unicode
+    let graph = ViewGraph(
+      root: {
+        ScrollView {
+          VStack(spacing: 0) {
+            Sized(seen: seen, reads: reads).frame(width: width)
+            Text("a")
+            Text("b")
+            Text("c")
+          }
+        }
+        .scrollIndicators(.hidden)
+        .environment(\.charset, charset)
+      }, size: TerminalSize(columns: 10, rows: 2))
+    graph.layoutIfNeeded()
+    let first = seen.bodies
+    #expect(first == (reads ? 2 : 1))
+    func row() -> Int? {
+      graph.diagnostics.nodes.first { $0.viewDescription?.role == "sized" }?.frame.origin
+        .row
+    }
+    #expect(row() == 0)
+
+    _ = graph.dispatch(
+      .mouse(
+        MouseEvent(
+          kind: .scroll(.down), position: TerminalPosition(column: 0, row: 0),
+          modifiers: [])))
+    graph.layoutIfNeeded()
+    // Scrolled out of sight, so its geometry changed and its size did not.
+    #expect(row() == -1)
+    #expect(seen.bodies == first)
+
+    width = 8
+    graph.update()
+    graph.layoutIfNeeded()
+    let resized = first + (reads ? 1 : 0)
+    #expect(seen.bodies == resized)
+
+    // A new environment builds the body once, though the geometry it is told holds the
+    // environment too; nothing new builds it not at all.
+    for _ in 0..<2 {
+      charset = .ascii
+      graph.update()
+      graph.layoutIfNeeded()
+      #expect(seen.bodies == resized + 1)
+    }
+  }
+
+  @Test
+  func `a body that changes its view's own size still ends the layout`() {
+    let seen = Seen()
+    let graph = ViewGraph(
+      root: {
+        VStack(spacing: 0) {
+          Sized(seen: seen, reads: true, grows: true)
+          Spacer()
+        }
+      }, size: TerminalSize(columns: 10, rows: 20))
+
+    graph.layoutIfNeeded()
+
+    // The first body, and one for each counted pass that was settled.
+    #expect(seen.bodies == 3)
   }
 }
