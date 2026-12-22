@@ -17,8 +17,12 @@ struct Unanswered<Value: Equatable & Sendable>: Equatable, Sendable {
   }
 
   /// Keeps `value` until the program answers with it. A program that never answers leaves
-  /// only the last few.
+  /// only the last few; asking for the newest again keeps no second copy, so repeats push
+  /// nothing out.
   mutating func ask(_ value: Value) {
+    guard values.last != value else {
+      return
+    }
     if values.count == 8 {
       values.removeFirst()
     }

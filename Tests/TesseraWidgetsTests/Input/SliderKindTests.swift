@@ -361,6 +361,22 @@ struct SliderKindTests {
   }
 
   @Test
+  func `repeats of one change keep the older answers expected`() async throws {
+    let program = Program(takes: false)
+    try await run(program) { host in
+      try await host.send(mouse(.press(.left), 14 + 9), queued: [])
+      try await host.send(mouse(.release(.left), 14 + 9), queued: [])
+      for _ in 0..<8 {
+        try await host.send(key(.right), queued: [])
+      }
+      try await host.send(mouse(.press(.left), 14 + 12), queued: [])
+      try await host.send(key(.character("y")), queued: [])
+
+      #expect(host.screenRows[0] == row([12], "12", glyph: "◉"))
+    }
+  }
+
+  @Test
   func `a drag back to the program's value asks for it while another answer is due`()
     async throws
   {
