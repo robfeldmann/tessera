@@ -44,8 +44,8 @@ The cells show how much is left to type. For text of any length use an [`Input`]
 - **State.** `error` draws the rings and the hint in `error` with `✘` before the hint, `success` in `success` with `✔`. The mark and the hint's words carry the state without colour, so give either state a hint.
 - **In a field.** While the [`Field`](field.md) around it has an error, a code draws as `error` does, whatever its own state. The field draws the message, so the code needs no hint.
 - **One-cell form.** Where the look does not fit, every look draws `4 8 1 – _ _ _`: a character or `_` to a cell, one blank between them, 13 wide for six.
-- **Disabled.** Every cell keeps its frame and is in `disabled`, and none is active.
-- **A reason.** `.disabled(reason:)` draws the reason in italic under the cells, in the hint's place, wrapping as the hint does. In a [`Field`](field.md) the reason stands under the cells, and the field's hint or error under the reason.
+- **Disabled.** Every cell keeps its frame and is in `disabled`, and none is active. An empty code can look like one at rest, since grey has no characters to colour, so give it a reason.
+- **A reason.** `.disabled(reason:)` draws the reason in italic under the cells, in the hint's place, wrapped at the code's width, so nothing beside the code moves. In a [`Field`](field.md) the reason stands under the cells, and the field's hint or error under the reason.
 
 A code never stretches: it is as wide as its cells, and the rest of the row is blank.
 
@@ -929,30 +929,32 @@ x  fg=disabled -- a disabled code
 
 ### Disabled with a reason
 
-The reason takes the hint's place, so the code is as tall as it was with the hint.
+The reason takes the hint's place and wraps within the cells.
 
-```wireframe 40x4 id=reason-40
+```wireframe 40x5 id=reason-40
 ╭─╮╭─╮╭─╮   ╭─╮╭─╮╭─╮
 │4││8││1│ – │ ││ ││ │
 ╰─╯╰─╯╰─╯   ╰─╯╰─╯╰─╯
-Too many attempts. Try again later.
-```
-
-```text
-Callouts (40x4, 0-based):
-1. r0-r2 c0-c20  Cells -- all in `disabled`
-2. r3 c0-c34  Reason -- `disabled`, italic
-```
-
-```wireframe 20x3 id=reason-20
-4 8 1 – _ _ _
 Too many attempts.
 Try again later.
 ```
 
 ```text
-Callouts (20x3, 0-based):
-1. r1-r2  Reason -- wrapped under the one-cell form
+Callouts (40x5, 0-based):
+1. r0-r2 c0-c20  Cells -- all in `disabled`
+2. r3-r4 c0-c17  Reason -- `disabled`, italic
+```
+
+```wireframe 20x4 id=reason-20
+4 8 1 – _ _ _
+Too many
+attempts. Try
+again later.
+```
+
+```text
+Callouts (20x4, 0-based):
+1. r1-r3  Reason -- wrapped under the one-cell form
 ```
 
 ### narrow

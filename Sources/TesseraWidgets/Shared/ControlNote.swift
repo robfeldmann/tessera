@@ -11,9 +11,9 @@ struct ControlNote: Equatable {
   private let isDisabled: Bool
   private let isReason: Bool
 
-  /// The line of a control with `hint` and `disabled`; `nil` when it has neither a hint nor
-  /// a reason. An empty reason counts as none.
-  init?(hint: String?, disabled: Disabling?) {
+  /// The line of a control with `hint` and `disabled`: the reason `disabled` gives, else
+  /// `hint`; `nil` when it has neither. An empty reason counts as none.
+  init?(hint: String? = nil, disabled: Disabling?) {
     if case .reason(let reason)? = disabled, !reason.isEmpty {
       text = reason
       isReason = true
@@ -24,14 +24,6 @@ struct ControlNote: Equatable {
       return nil
     }
     isDisabled = disabled != nil
-  }
-
-  /// The reason `disabled` gives, as a line; `nil` when it gives none.
-  init?(reason disabled: Disabling?) {
-    guard case .reason(let reason)? = disabled, !reason.isEmpty else {
-      return nil
-    }
-    self.init(hint: nil, disabled: disabled)
   }
 
   /// The style the line draws in: `secondary`, `disabled` while the control is, and italic
@@ -69,17 +61,73 @@ struct ControlNoteLine: View {
   }
 }
 
+/// A control, its first child, with a note on the rows under it when it has a second. The
+/// control is measured and placed as it would be alone, and the note adds its rows under
+/// it.
+struct ControlNoteLayout: Equatable, Layout {
+  private struct Plan {
+    /// What the control is offered.
+    var offer: ProposedSize
+    var control: TerminalSize
+    var noteWidth: Int?
+    var noteColumns = 0
+    var noteRows = 0
+  }
+
+  /// Whether the note wraps within the control's width, so that it moves nothing. A note
+  /// that does not takes the width offered, and is as wide as its line.
+  let wrapsAtControlWidth: Bool
+
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    let plan = plan(proposal, subviews)
+    return TerminalSize(
+      columns: wrapsAtControlWidth
+        ? plan.control.columns : max(plan.control.columns, plan.noteColumns),
+      rows: plan.control.rows + plan.noteRows)
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    let plan = plan(proposal, subviews)
+    subviews[0].place(at: bounds.origin, proposal: plan.offer)
+    if subviews.count > 1, plan.noteWidth != 0 {
+      subviews[1].place(
+        at: TerminalPosition(
+          column: bounds.origin.column, row: bounds.origin.row + plan.control.rows),
+        proposal: ProposedSize(width: plan.noteWidth, height: plan.noteRows))
+    }
+  }
+
+  private func plan(_ proposal: ProposedSize, _ subviews: Subviews) -> Plan {
+    var plan = Plan(offer: proposal, control: subviews[0].sizeThatFits(proposal))
+    plan.noteWidth = wrapsAtControlWidth ? plan.control.columns : proposal.width
+    guard subviews.count > 1, plan.noteWidth != 0 else {
+      return plan
+    }
+    let note = subviews[1].sizeThatFits(
+      ProposedSize(width: plan.noteWidth, height: nil))
+    plan.noteColumns = note.columns
+    plan.noteRows = note.rows
+    guard let height = proposal.height else {
+      return plan
+    }
+    // A control that fills its height leaves the note its rows, and keeps one of its own.
+    // One that does not keeps all its rows, and the note is cut.
+    plan.offer.height = max(height - note.rows, min(height, 1))
+    plan.control = subviews[0].sizeThatFits(plan.offer)
+    plan.noteRows = min(note.rows, max(height - plan.control.rows, 0))
+    return plan
+  }
+}
+
 extension View {
-  /// This control, with the reason `disabled` gives on the rows under it.
-  @ViewBuilder
+  /// This control, with the reason `disabled` gives on the rows under it, within its
+  /// width.
   func reasoned(_ disabled: Disabling?) -> some View {
-    if let note = ControlNote(reason: disabled) {
-      VStack(alignment: .leading, spacing: 0) {
-        self
+    ControlNoteLayout(wrapsAtControlWidth: true) {
+      self
+      if let note = ControlNote(disabled: disabled) {
         ControlNoteLine(note: note)
       }
-    } else {
-      self
     }
   }
 }

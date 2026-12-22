@@ -69,11 +69,13 @@ import TesseraTerminalInput
       let drawn = disabled(in: environment)
       let model = drawn.model(
         in: environment, isFocused: environment.isFocused || environment.drawsAsFocused)
-      VStack(alignment: .leading, spacing: 0) {
+      // A reason takes the hint's place: what the code waits for is what matters now.
+      let reason = ControlNote(disabled: drawn.disabled)
+      // A reason wraps within the cells; a hint keeps its line.
+      ControlNoteLayout(wrapsAtControlWidth: reason != nil) {
         OtpCells(model: model)
-        // A reason takes the hint's place: what the code waits for is what matters now.
-        if let note = ControlNote(reason: drawn.disabled) {
-          ControlNoteLine(note: note)
+        if let reason {
+          ControlNoteLine(note: reason)
         } else if let hint, !hint.isEmpty {
           TesseraCore.Text(
             words(

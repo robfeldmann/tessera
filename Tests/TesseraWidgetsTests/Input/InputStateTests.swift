@@ -289,11 +289,36 @@ struct `Input states` {
 
   @Test
   func `a disabled input with no reason, or an empty one, is one row`() async throws {
-    let plain = try await grid(Input("api").disabled(), rows: 2)
-    let empty = try await grid(Input("api").disabled(reason: ""), rows: 2)
+    func stack(_ input: Input) -> some View {
+      VStack(alignment: .leading) {
+        input
+        TesseraWidgets.Text("under")
+      }
+    }
+
+    let plain = try await grid(stack(Input("api").disabled()), rows: 3)
+    let empty = try await grid(stack(Input("api").disabled(reason: "")), rows: 3)
 
     #expect(empty == plain)
     #expect(!plain.contains("italic"))
+  }
+
+  @Test
+  func `a disabled input keeps its bars where there is no surface to fill`()
+    async throws
+  {
+    var shown = ""
+    let make: @MainActor () -> StateApp<Input> = {
+      StateApp(Input("api").disabled(), isFocused: false)
+    }
+    try await HeadlessHost<StateApp<Input>>.run(
+      name: "state", viewport: .custom(TerminalSize(columns: 10, rows: 1)),
+      profile: TerminalProfile(colors: .ansi16, theme: .light), make: make
+    ) { host in
+      shown = host.screen.text(ofRow: 0)
+    }
+
+    #expect(shown == "│api     │")
   }
 
   @Test
@@ -382,12 +407,14 @@ struct `Input states` {
       ╭─╮╭─╮
       │4││8│
       ╰─╯╰─╯
-      Too soon
+      Too
+      soon
       ── style ──
       AAAAAA
       AAAAAA
       AAAAAA
-      BBBBBBBB
+      BBB
+      BBBB
       ── legend ──
       .  default
       A  fg=disabled

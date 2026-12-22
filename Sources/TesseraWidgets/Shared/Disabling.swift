@@ -2,8 +2,8 @@ import TesseraCore
 
 /// Whether a control, a row or an action is dimmed and inert, and why: its `disabled`.
 @_spi(Kinds) public enum Disabling: Hashable, PropValue, Sendable {
-  /// Dimmed and inert, for this reason, which a control with a line under its label draws
-  /// there. An empty reason counts as none.
+  /// Dimmed and inert, for this reason. Each kind says where its reason shows: under the
+  /// control or its label, or as a tooltip. An empty reason counts as none.
   case reason(String)
   /// Dimmed and inert.
   case yes
