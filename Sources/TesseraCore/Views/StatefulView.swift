@@ -204,11 +204,11 @@ package struct LaidOutGeometry: Equatable {
 /// view enters through its state, never because it was resized. The graph asserts, in debug
 /// builds, where it writes the geometry, that the view answers the first two the same with
 /// and without it, and decides who captures from the view as it is before its first
-/// layout. The body and
-/// ``StatefulView/reconcile(_:isFocused:)`` run before layout and see the last geometry,
-/// and the graph evaluates the body again only when the size changes, for a view whose
-/// ``bodyReadsLaidOutSize`` says so. A view never writes state while it is drawn or measured;
-/// it changes state only in `reconcile` and `receive`.
+/// layout. The body and ``StatefulView/reconcile(_:isFocused:)`` run before layout and see
+/// the last geometry, in the environment the node has now, and the graph evaluates the body
+/// again after layout only when the size changes, for a view whose ``bodyReadsLaidOutSize``
+/// says so. A view never writes state while it is drawn or measured; it changes state only
+/// in `reconcile` and `receive`.
 package protocol SizeAwareView: StatefulView {
   /// Whether the body is built from the size the node was last laid out at, as the rows of
   /// a layer can be: the graph then evaluates the body again after a layout that changed
@@ -238,10 +238,13 @@ extension SizeAwareView {
     laidOut?.visible
   }
 
-  /// This value holding the geometry of `old` when it is a value of the same view.
-  func _adoptingLaidOut(from old: (any View)?) -> Self {
+  /// This value holding the geometry of `old` when it is a value of the same view, as
+  /// drawn in `environment`, the node's now.
+  func _adoptingLaidOut(from old: (any View)?, in environment: EnvironmentValues) -> Self
+  {
     var copy = self
     copy.laidOut = (old as? Self)?.laidOut
+    copy.laidOut?.environment = environment
     return copy
   }
 

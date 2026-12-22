@@ -1105,7 +1105,9 @@ extension ViewGraph {
     environmentOverrides: [EnvironmentOverride]
   ) -> RuntimeNode {
     let sameType = node.viewType == ObjectIdentifier(Content.self)
-    var view = sameType && node.holdsViewState ? adoptingViewState(view, of: node) : view
+    var view =
+      sameType && node.holdsViewState
+      ? adoptingViewState(view, of: node, in: environment) : view
     if sameType, node.holdsScrollPort {
       view = lendingScrollPort(view, of: node)
     }
@@ -1328,9 +1330,10 @@ extension ViewGraph {
   }
 
   /// `view`, a value of the ``StatefulView`` `node` holds, holding `node`'s state as it
-  /// is, so the view compares with the node's view on equal terms.
+  /// is, so the view compares with the node's view on equal terms. A size-aware view takes
+  /// the node's geometry, drawn in `environment`.
   private func adoptingViewState<Content: View>(
-    _ view: Content, of node: RuntimeNode
+    _ view: Content, of node: RuntimeNode, in environment: EnvironmentValues
   ) -> Content {
     guard let stateful = view as? any StatefulView else {
       preconditionFailure("A node that holds state holds a stateful view.")
@@ -1339,7 +1342,7 @@ extension ViewGraph {
     guard node.readsLaidOutSize, let sized = adopted as? any SizeAwareView else {
       return unerased(adopted, as: view)
     }
-    return unerased(sized._adoptingLaidOut(from: node.view), as: view)
+    return unerased(sized._adoptingLaidOut(from: node.view, in: environment), as: view)
   }
 
   /// `view`, a ``_ScrollPortView`` of `node`, holding the binding onto `node`'s offset and

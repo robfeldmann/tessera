@@ -626,6 +626,32 @@ struct `Breadcrumb kind` {
     #expect(app.selected == ["clusters"])
   }
 
+  @Test(arguments: [(Charset.unicode, Charset.ascii), (.ascii, .unicode)])
+  func `a change of charset alone folds an open trail as a new one is folded`(
+    from: Charset, to: Charset
+  ) {
+    // The widths about the whole trail's, where one charset folds and the other may not.
+    for (icons, width) in [true, false].flatMap({ icons in (25...50).map { (icons, $0) } }
+    ) {
+      let size = TerminalSize(columns: width, rows: 12)
+      let app = WidthFoldApp()
+      app.icons = icons
+      app.charset = from
+      let graph = ViewGraph(root: { app.body }, size: size)
+      graph.layoutIfNeeded()
+
+      app.charset = to
+      graph.update()
+      graph.layoutIfNeeded()
+
+      let fresh = ViewGraph(root: { app.body }, size: size)
+      fresh.layoutIfNeeded()
+      #expect(
+        drawnRows(graph, columns: width) == drawnRows(fresh, columns: width),
+        "at \(width) columns, icons \(icons)")
+    }
+  }
+
   @Test
   func `the crumbs the keys walk are the crumbs drawn in the ring at every width`() {
     for charset in Charset.allCases {

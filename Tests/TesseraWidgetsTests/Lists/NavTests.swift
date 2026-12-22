@@ -678,7 +678,9 @@ struct `Nav kind` {
   }
 
   @Test
-  func `a group the program opens past the nav's width shows and follows its pill`() {
+  func `a group the program opens past the nav's width shows and follows its pill`()
+    throws
+  {
     let app = NavApp()
     app.active = "overview"
     let graph = makeGraph(for: app, columns: 12)
@@ -690,6 +692,8 @@ struct `Nav kind` {
     #expect(narrow.contains { $0.contains("Hooks") }, "\(narrow)")
     let wide = drawnRows(graph, columns: 80)
     #expect(wide.contains { $0.contains("Hooks") }, "\(wide)")
+    let column = try menuColumn(of: graph)
+    #expect(column == 12)
   }
 
   @Test

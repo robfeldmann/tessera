@@ -83,6 +83,14 @@ private func screen(_ graph: ViewGraph, columns: Int) -> [String] {
   }
 }
 
+/// The column the open menu of `graph` starts at.
+@MainActor
+func menuColumn(of graph: ViewGraph) throws -> Int {
+  try #require(
+    graph.diagnostics.nodes.first { $0.viewDescription?.role == "menuPopover" }
+  ).frame.origin.column
+}
+
 /// Every row `graph` draws, `columns` wide.
 @MainActor
 func drawnRows(_ graph: ViewGraph, columns: Int) -> [String] {

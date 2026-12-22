@@ -400,7 +400,9 @@ struct `Menubar kind` {
   }
 
   @Test
-  func `a menu the program opens past the bar's width shows and stays open`() {
+  func `a menu the program opens past the bar's width shows and moves to its title`()
+    throws
+  {
     let app = BarApp()
     app.open = "go"
     let graph = makeGraph(for: app, columns: 16)
@@ -408,6 +410,11 @@ struct `Menubar kind` {
     #expect(app.toggles.isEmpty)
     let rows = drawnRows(graph, columns: 16)
     #expect(rows.contains { $0.contains("Deploys") }, "\(rows)")
+
+    graph.resize(to: TerminalSize(columns: 80, rows: 10))
+    graph.layoutIfNeeded()
+    let column = try menuColumn(of: graph)
+    #expect(column == 18)
   }
 
   @Test

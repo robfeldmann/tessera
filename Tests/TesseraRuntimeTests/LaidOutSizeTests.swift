@@ -9,6 +9,8 @@ import Testing
 private final class Seen {
   var atReconcile: [LaidOutGeometry?] = []
   var bodies = 0
+  /// The charset of the geometry each counted body of a ``Sized`` was built from.
+  var builtIn: [Charset?] = []
 
   /// The text of one body evaluation, which it counts.
   func countedBody() -> String {
@@ -138,6 +140,7 @@ private struct Sized: SizeAwareView, Equatable {
 
   var body: some View {
     seen.bodies += 1
+    seen.builtIn.append(laidOut?.charset)
     return Text("a text wider than it is given")
       .frame(height: grows ? (laidOutSize?.rows ?? 0) + 1 : 1)
   }
@@ -629,13 +632,14 @@ struct LaidOutSizeTests {
     let resized = first + (reads ? 1 : 0)
     #expect(seen.bodies == resized)
 
-    // A new environment builds the body once, though the geometry it is told holds the
-    // environment too; nothing new builds it not at all.
-    for _ in 0..<2 {
-      charset = .ascii
+    // A new environment builds the body once, from the geometry in that environment;
+    // nothing new builds it not at all.
+    for (next, built) in [(Charset.ascii, 1), (.ascii, 1), (.unicode, 2), (.unicode, 2)] {
+      charset = next
       graph.update()
       graph.layoutIfNeeded()
-      #expect(seen.bodies == resized + 1)
+      #expect(seen.bodies == resized + built)
+      #expect(seen.builtIn.last == next)
     }
   }
 
