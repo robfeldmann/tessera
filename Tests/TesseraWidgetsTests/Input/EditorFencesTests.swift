@@ -377,6 +377,12 @@ struct `Editor in the wireframes of its page` {
     ] {
       try await pin(wireframe, locked, isFocused: false)
     }
+    try await pin(
+      Wireframe.fence("docs/design/kinds/editor.md", "reason-buttons-40"),
+      Editor("Roll back api to build 412.").mode("NORMAL")
+        .buttons([EditorButton("send", text: "Send").variant(.primary)])
+        .disabled(reason: "Locked while a deploy runs"),
+      isFocused: false)
   }
 
   @Test

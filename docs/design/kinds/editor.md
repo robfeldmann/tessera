@@ -1332,7 +1332,7 @@ Callouts (16x9, 0-based):
 
 ### Disabled with a reason
 
-The reason stands in italic under the well and over the rows below it, and wraps at the editor's width, as under an [Input](input.md#disabled-with-a-reason).
+The reason stands in italic under the editor, below its chip and buttons, and wraps at the editor's width, as under an [Input](input.md#disabled-with-a-reason).
 
 At 80 columns:
 
@@ -1358,6 +1358,19 @@ Locked while a deploy runs
 ```text
 Callouts (40x3, 0-based):
 1. r2 c0-c25 Reason -- under the last row of the well
+```
+
+With a mode chip and buttons, the reason stands below their row:
+
+```wireframe 40x3 id=reason-buttons-40
+ Roll back api to build 412.
+ NORMAL                           [Send]
+Locked while a deploy runs
+```
+
+```text
+Callouts (40x3, 0-based):
+1. r2 c0-c25 Reason -- below the chip and the buttons
 ```
 
 ## Key table
@@ -1420,7 +1433,7 @@ The [Input's table](input.md#colour) holds for the well, the edges, the text, th
 | scroll indicator | thumb `accent`, track `border`                   |
 | mode chip        | `secondary` for `INSERT`, `accent` for any other |
 
-In a disabled editor all of these are `disabled`, and the well keeps its `surface`. In ASCII and without colour `[` and `]` stand at both ends of every row, as around a disabled [Input](input.md#colour). A reason given with `.disabled(reason:)` draws under the well in `disabled` italic.
+In a disabled editor all of these are `disabled`, and the well keeps its `surface`. In ASCII and without colour `[` and `]` stand at both ends of every row, as around a disabled [Input](input.md#colour). A reason given with `.disabled(reason:)` draws under the editor, below its chip and buttons, in `disabled` italic. An empty editor can look like one at rest when disabled, since grey has nothing to colour, so give it a reason or a placeholder.
 
 ## Degradation
 
