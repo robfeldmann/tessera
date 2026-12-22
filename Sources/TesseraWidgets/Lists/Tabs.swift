@@ -53,7 +53,7 @@ import TesseraTerminalCore
   private var selectAction: ((String) -> Void)?
 
   package var pointerEvents: PointerInterest {
-    .presses
+    [.hover, .presses]
   }
 
   /// `[` and `]` while the program reads the pick with ``onSelect(_:)``, and none on a
