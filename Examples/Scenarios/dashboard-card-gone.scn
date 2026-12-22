@@ -1,0 +1,17 @@
+# The narrow page shows its table with no card, and the card's scroll view goes with it:
+# back on the wide page the legend lists Shift-J and Shift-K only while the new card has
+# rows to scroll, and so does the card asked for on the narrow page.
+app deploy-dashboard
+size 80x16
+term colors=true theme=dark
+
+expect text "J/K"
+shot scrolls
+resize 79x24
+resize 80x24
+shot fits
+resize 80x16
+resize 79x24
+key Enter
+shot narrow-card
+check
