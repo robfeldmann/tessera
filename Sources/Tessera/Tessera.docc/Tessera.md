@@ -15,27 +15,37 @@ Tessera supports macOS, Linux, and Windows with Swift 6.3 or later. Current test
 
 Import `Tessera` to explore the shared foundation. Its application-programming surface is still in development.
 
-## Topics
+## Modules
 
 ### Current public module
 
-- ``/TesseraTerminal``
+@Links(visualStyle: list) {
+    - ``/TesseraTerminal``
+}
 
 ### Application contract
 
-- ``/TesseraRuntime``
+@Links(visualStyle: list) {
+    - ``/TesseraRuntime``
+}
 
 ### Tern Surface Protocol
 
-- ``/TesseraTern``
+@Links(visualStyle: list) {
+    - ``/TesseraTern``
+}
 
 ### Developer tools
 
-- ``/TesseraHarness``
+@Links(visualStyle: list) {
+    - ``/TesseraHarness``
+}
 
 ### Test support
 
-- ``/TesseraTestSupport``
-- ``/TesseraTerminalInMemory``
-- ``/TesseraTerminalSnapshotSupport``
-- ``/TesseraTerminalTestSupport``
+@Links(visualStyle: list) {
+    - ``/TesseraTestSupport``
+    - ``/TesseraTerminalInMemory``
+    - ``/TesseraTerminalSnapshotSupport``
+    - ``/TesseraTerminalTestSupport``
+}
