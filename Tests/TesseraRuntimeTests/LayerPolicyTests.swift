@@ -121,6 +121,11 @@ private struct Host<Page: View, Layered: View>: DescribedView {
   let policy: LayerPolicy
   var placement = LayerPlacement.besideOwner(.below)
   var takesFocus = false
+  /// Whether the view declines the event that asks it to close its layer, which it closes
+  /// all the same.
+  var declines = false
+  /// The keys the view declares.
+  var declares: [KeyCode] = []
   @ViewBuilder var page: Page
   @ViewBuilder var layered: () -> Layered
 
@@ -130,6 +135,13 @@ private struct Host<Page: View, Layered: View>: DescribedView {
 
   var isFocusable: Bool {
     takesFocus
+  }
+
+  var declaredKeys: [KeyDeclaration] {
+    declares.map { code in
+      KeyDeclaration(
+        KeyPattern(code), label: "\(code)", event: DescribedEvent(name: "\(code) owned"))
+    }
   }
 
   var body: some View {
@@ -142,7 +154,7 @@ private struct Host<Page: View, Layered: View>: DescribedView {
   func receive(_ event: DescribedEvent) -> EventDisposition {
     told.lines.append("\(name): \(event.name)")
     told.open.remove(name)
-    return .handled
+    return declines ? .ignored : .handled
   }
 }
 
@@ -948,6 +960,64 @@ struct LayerPolicyTests {
     #expect(told.take() == ["row: enter", "card: enter"])
     #expect(stage.graph.lastDispatch?.stage == .layer)
     #expect(stage.focused == "p1")
+  }
+
+  @Test
+  func `what an owner in a layer makes of an inner layer's close event is not handed on`()
+  {
+    let told = Told()
+    told.open = ["outer", "inner"]
+    let stage = Stage(told, columns: 12) {
+      Host(
+        name: "outer", told: told, policy: .exclusive, takesFocus: true, declines: true
+      ) {
+        Text("owner")
+      } layered: {
+        Host(name: "inner", told: told, policy: .shared, declines: true) {
+          Text("owner")
+        } layered: {
+          Pad(name: "a", told: told)
+        }
+      }
+    }
+    while stage.focused != "a" {
+      stage.send(tab)
+    }
+
+    stage.send(escape)
+
+    // The outer layer is asked to close once, for the key no view took, and is not handed
+    // the inner one's close event as well.
+    #expect(told.take() == ["inner: close escape", "outer: close escape"])
+  }
+
+  @Test
+  func
+    `an owner that declines the key it is offered for its layer still gets what the layer declines`()
+  {
+    let told = Told()
+    told.open = ["card"]
+    let stage = Stage(told, columns: 12) {
+      VStack(alignment: .leading, spacing: 0) {
+        Pad(name: "p1", told: told, takes: [.enter])
+        Host(
+          name: "card", told: told, policy: .companion, declines: true, declares: [.enter]
+        ) {
+          Text("owner")
+        } layered: {
+          Pad(
+            name: "row", told: told, takesFocus: false, declares: [.enter], declines: true
+          )
+        }
+      }
+    }
+
+    stage.send(enter)
+
+    #expect(
+      told.take() == [
+        "card: enter owned", "row: enter declared", "card: enter declared", "p1: enter",
+      ])
   }
 
   // MARK: Passive

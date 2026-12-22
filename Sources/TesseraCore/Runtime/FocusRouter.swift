@@ -9,6 +9,9 @@ typealias EventReceiver = (DescribedEvent, RuntimeNode, any DescribedView) ->
 /// node, and answers the owner when it took it; `nil` for a node of the page.
 typealias LayerHandDown = (DescribedEvent, RuntimeNode) -> RuntimeNode?
 
+/// An event a view declined, and the node of that view.
+private typealias Declined = (event: DescribedEvent, node: RuntimeNode)
+
 /// A node of a view that holds the program's keys.
 private typealias ProgramKeyNode = (node: RuntimeNode, view: any _ProgramKeyView)
 
@@ -782,7 +785,8 @@ extension FocusRouter {
   /// answers the record of it when the view takes it.
   private static func offer(
     _ sent: DescribedEvent?, of event: InputEvent, to node: RuntimeNode, _ view: any View,
-    at stage: DispatchStage, path: inout [NodeIdentity], receive: EventReceiver
+    at stage: DispatchStage, path: inout [NodeIdentity], declined: inout Declined?,
+    receive: EventReceiver
   ) -> DispatchRecord? {
     path.append(node.identity)
     guard let sent else {
@@ -797,6 +801,11 @@ extension FocusRouter {
       disposition = .ignored
     }
     guard disposition == .handled else {
+      // The program's keys are not handed down, and what an owner makes of the event that
+      // closes its layer is not that layer's to hand it.
+      if declined == nil, stage != .program, stage != .layer {
+        declined = (sent, node)
+      }
       return nil
     }
     return DispatchRecord(
@@ -839,19 +848,7 @@ extension FocusRouter {
     // the heap for every key.
     var path: [NodeIdentity] = []
     var taken: DispatchRecord?
-    var declined: (event: DescribedEvent, node: RuntimeNode)?
-    func receiveNoting(
-      _ sent: DescribedEvent, _ node: RuntimeNode, _ view: any DescribedView
-    ) -> EventDisposition {
-      let disposition = receive(sent, node, view)
-      // The owner of a companion layer is offered its keys when no view in the layer takes
-      // focus; it is in the surface below, and what it declines is not the layer's.
-      if disposition == .ignored, declined == nil, node !== reach.companion?.closing.owner
-      {
-        declined = (sent, node)
-      }
-      return disposition
-    }
+    var declined: Declined?
     /// Hands down what the surface being left declined, and answers whether the routing
     /// goes on, which it does not when a layer's owner took it.
     func leaveSurface() -> Bool {
@@ -869,10 +866,17 @@ extension FocusRouter {
       return false
     }
     if let key, let companion = reach.companion {
-      _ = forEachCompanionCandidate(of: key, in: companion, leave: leaveSurface) {
-        node, view, sent, stage in
+      _ = forEachCompanionCandidate(
+        of: key, in: companion, leave: leaveSurface
+      ) { node, view, sent, stage in
         taken = Self.offer(
-          sent, of: event, to: node, view, at: stage, path: &path, receive: receiveNoting)
+          sent, of: event, to: node, view, at: stage, path: &path, declined: &declined,
+          receive: receive)
+        // The owner is offered the layer's keys when no view in the layer takes focus. It
+        // is in the surface below, so what it declines is not the layer's.
+        if node === companion.closing.owner {
+          declined = nil
+        }
         return taken == nil
       }
       if let taken {
@@ -888,7 +892,8 @@ extension FocusRouter {
       of: event, key: key, chain: focusChain(), in: reach, leave: leaveSurface
     ) { node, view, sent, stage in
       taken = Self.offer(
-        sent, of: event, to: node, view, at: stage, path: &path, receive: receiveNoting)
+        sent, of: event, to: node, view, at: stage, path: &path, declined: &declined,
+        receive: receive)
       return taken == nil
     }
     return taken ?? DispatchRecord(event: event, disposition: .ignored, path: path)
