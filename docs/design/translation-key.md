@@ -199,7 +199,7 @@ One note per key row: what the omp2 concept covers, then the rule that settles i
 - **C8.** Enter, Right on a leaf, or a row click. The closure is optional. The closure receives the element; Enter and double-click call it.
 - **C9.** Outline takes `Binding<Set<ID>>`, and Section takes `isExpanded: Binding<Bool>`. Expansion is data the app may persist (D1).
 - **C10.** A row's trailing action chip. Row action chips are post-1.0 ([Outline](kinds/tree.md)); when they land they are `Button`s inside the row (C2).
-- **C11.** The host writes copied text to the clipboard. TextField defers clipboard work ([TextField](kinds/input.md#deferred-post-10)); copy policy belongs to [Text selection](primitives/text-selection.md).
+- **C11.** The host writes copied text to the clipboard. TextField copies and cuts its selection ([Input](kinds/input.md#key-table)); copying rendered text belongs to [Text selection](primitives/text-selection.md).
 - **C12.** A `col` or `box` with `focus` and `id` emits `Pressed` on Enter or on a click in its zone. A container that acts is a Button; stacks and boxes gain no press behaviour.
 - **C13.** The first press arms, the second acts. Activation stays Button's contract, and a style changes appearance only ([Button](kinds/button.md)).
 

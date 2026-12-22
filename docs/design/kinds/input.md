@@ -102,7 +102,7 @@ Around the text line, from the start: `prefix`, `icon`, `prompt`; from its end: 
 - **Ring.** `variant = "field"` frames the line in a rounded ring of three rows and no fill, and focus turns the ring heavy. The default and `well` are the one-row well. An addon does not bring the ring with it.
 - **Disabled.** The input keeps its fill, and everything in it is `disabled`. It draws no clear mark and no decoration, and a secret is dots. In ASCII and without colour, where the fill cannot tell it from an input at rest, it stands between `[` and `]`. An empty input can look like one at rest when disabled, since grey has nothing to colour, so give it a reason or a placeholder.
 - **A reason.** `.disabled(reason:)` draws the reason in italic on a row under the input, below its mode chip and buttons, as wide as the input and wrapping. In a [Field](field.md) the reason stands directly under the input, and the field's hint or error under the reason.
-- **Copying** an input writes its text; a hidden secret writes its dots, and a `copy` button writes the text itself.
+- **Copying.** A copy holds the selected text as it shows: what `decor` hides is not in it. A secret is never copied or cut, hidden or shown; a program's own `copy` button can still hand its value to the clipboard.
 - `decor` and `mode` draw as they do in an [Editor](editor.md). A range `decor` hides is not on the line: the cursor steps over it, and an edit that leaves something on the line keeps it. What is typed over a selection goes where the first selected character on the line stood. A hidden secret and a disabled input draw no decoration. `lang` draws nothing, as it does in [Code](code.md). `mono` changes nothing in a terminal. `sendable` and `typeahead` draw nothing.
 - **A line that shows nothing holds nothing** once a person deletes on it. A deletion that takes all that shows writes the empty text, whatever `decor` hides, and so does Backspace or Delete where nothing shows. Typing or pasting over a selection of all that shows replaces the hidden text too, so it gives what deleting first gives. With `[label](https://internal)` shown as `label`, Backspace over the whole of it writes nothing, not an address nobody sees; with `!l` shown as `l`, Backspace takes the `!` too. (owner to weigh) The alternative keeps a mark such as that `!` until one more Backspace. A program that puts the hidden text back is accepted.
 - **All of the text hidden from the start** looks like an empty input: the placeholder shows, with the cursor on its first cell, and only the clear mark, if the input has one, says there is text. Typing keeps the hidden text and goes after it; one Backspace clears it.
@@ -120,20 +120,22 @@ A disabled input with a reason is taller by the reason's rows.
 
 ## State model
 
-| State           | Owner       | Type               | Reset or clamp rule                                                                                             |
-| --------------- | ----------- | ------------------ | --------------------------------------------------------------------------------------------------------------- |
-| text            | Binding     | `Binding<String>`  | app-owned; every accepted edit writes it at once, and a value the app writes is shown as it is                  |
-| cursor          | NodeState   | `Int`, characters  | clamps to the text on every update, onto a character boundary; the `cursor` prop moves it when the prop changes |
-| anchor          | NodeState   | `Int?`, characters | clamps as the cursor does; nil when nothing is selected; the `anchor` prop moves it when the prop changes       |
-| reveal offset   | NodeState   | `Int`, cells       | clamps on every layout to the least move that shows the cursor's cell; 0 at rest                                |
-| shown           | NodeState   | `Bool`             | false for a new node; the `reveal` prop sets it when the prop changes; without `secret` it means nothing        |
-| selection       | derived     | `Range<Int>?`      | between the anchor and the cursor, recomputed on every update                                                   |
-| focused         | Environment | `Bool`             | read from the graph; without focus there is no cursor and the line reads from its start                         |
-| enabled         | Environment | `Bool`             | false draws the disabled look and takes the input out of the focus order                                        |
-| disabled reason | derived     | `String?`          | the reason `.disabled(reason:)` gave, or nil; it draws under the input while the input is disabled              |
-| invalid         | Environment | `Bool`             | set by the [Field](field.md) around it while it has an error; an input has no error of its own                  |
-| character limit | Environment | `Int?`             | read on every render from `.characterLimit(_:)`; nil draws no counter                                           |
-| count           | derived     | `Int`, characters  | the text's length in user-perceived characters, recomputed on every render                                      |
+| State           | Owner       | Type               | Reset or clamp rule                                                                                                                             |
+| --------------- | ----------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| text            | Binding     | `Binding<String>`  | app-owned; every accepted edit writes it at once, and a value the app writes is shown as it is                                                  |
+| cursor          | NodeState   | `Int`, characters  | clamps to the text on every update, onto a character boundary; the `cursor` prop moves it when the prop changes                                 |
+| anchor          | NodeState   | `Int?`, characters | clamps as the cursor does; nil when nothing is selected; a press with Shift and a drag set it; the `anchor` prop moves it when the prop changes |
+| reveal offset   | NodeState   | `Int`, cells       | clamps on every layout to the least move that shows the cursor's cell; 0 at rest                                                                |
+| shown           | NodeState   | `Bool`             | false for a new node; the `reveal` prop sets it when the prop changes; without `secret` it means nothing                                        |
+| selection       | derived     | `Range<Int>?`      | between the anchor and the cursor, recomputed on every update                                                                                   |
+| focused         | Environment | `Bool`             | read from the graph; without focus there is no cursor and the line reads from its start                                                         |
+| enabled         | Environment | `Bool`             | false draws the disabled look and takes the input out of the focus order                                                                        |
+| disabled reason | derived     | `String?`          | the reason `.disabled(reason:)` gave, or nil; it draws under the input while the input is disabled                                              |
+| invalid         | Environment | `Bool`             | set by the [Field](field.md) around it while it has an error; an input has no error of its own                                                  |
+| character limit | Environment | `Int?`             | read on every render from `.characterLimit(_:)`; nil draws no counter                                                                           |
+| count           | derived     | `Int`, characters  | the text's length in user-perceived characters, recomputed on every render                                                                      |
+
+A drag keeps no state of its own: the event of the press holds where it was and whether it selects characters, words or all, and each drag sets the anchor and the cursor from that.
 
 When the program changes the text, for example to group the digits of a number, the cursor stays after the letter or digit it stood after, and a cursor at the end stays at the end.
 
@@ -1163,32 +1165,38 @@ Callouts (40x9, 0-based):
 
 A focused input gets a key before the program does. Tab and Shift-Tab are the graph's and never reach it: they move focus. A key with no row here goes on to the views around the input and then to the program. A disabled input has no focus, so it takes no key, and its buttons are disabled with it.
 
-| Key                            | Precondition                                | Effect                                                                                                  | Consumed |
-| ------------------------------ | ------------------------------------------- | ------------------------------------------------------------------------------------------------------- | -------- |
-| printable character, Space     | focused, not read-only                      | writes text via binding: replaces the selection, or inserts at the cursor; moves cursor past it         | yes      |
-| Backspace                      | focused, not read-only                      | writes text via binding without the selection, or without the character before the cursor               | yes      |
-| Delete                         | focused, not read-only                      | writes text via binding without the selection, or without the character at the cursor                   | yes      |
-| ←, →                           | focused                                     | moves cursor by one character; with a selection, to its start or end; clears anchor                     | yes      |
-| →                              | focused, cursor at the end, ghost given     | writes text via binding with the ghost added; moves cursor to the end                                   | yes      |
-| Alt-←, Alt-→, Ctrl-←, Ctrl-→   | focused                                     | moves cursor by one word; clears anchor                                                                 | yes      |
-| Home, End, Ctrl-a, Ctrl-e      | focused                                     | moves cursor to the start or the end; clears anchor                                                     | yes      |
-| Shift with ←, →, Home or End   | focused                                     | sets anchor if nil, then moves cursor                                                                   | yes      |
-| Ctrl-w, Alt-Backspace          | focused, not read-only                      | writes text via binding without the word before the cursor                                              | yes      |
-| Ctrl-u, Ctrl-k                 | focused, not read-only                      | writes text via binding without what is before, or after, the cursor                                    | yes      |
-| Shift with Alt- or Ctrl-←, →   | focused                                     | sets anchor if nil, then moves cursor by one word (owner to weigh)                                      | yes      |
-| Alt-b, Alt-f                   | focused                                     | as Alt-← and Alt-→ (owner to weigh)                                                                     | yes      |
-| Ctrl-Home, Ctrl-End            | focused                                     | moves cursor to the start or the end of the text; with Shift, sets anchor if nil first (owner to weigh) | yes      |
-| Shift-Backspace                | focused, not read-only                      | as Backspace (owner to weigh)                                                                           | yes      |
-| Ctrl-Backspace                 | focused, not read-only                      | as Alt-Backspace (owner to weigh)                                                                       | yes      |
-| Alt-d, Alt-Delete, Ctrl-Delete | focused, not read-only                      | writes text via binding without the word after the cursor (owner to weigh)                              | yes      |
-| Ctrl-r                         | focused, `secret`                           | flips shown                                                                                             | yes      |
-| ↑, ↓                           | focused, `stepper`, not read-only           | sends `action` `inc` or `dec`                                                                           | yes      |
-| ↑, ↓                           | focused, no `stepper`                       | none; a list under a filter can take them                                                               | no       |
-| Enter                          | focused, `onSubmit` given                   | calls `onSubmit`; the text is not changed                                                               | yes      |
-| Enter                          | focused, no `onSubmit`                      | none; the form around it can submit                                                                     | no       |
-| Esc                            | focused, `clear`, not read-only, text given | sends `action` `clear`                                                                                  | yes      |
-| Esc                            | focused, otherwise                          | none; the screen can close                                                                              | no       |
-| Tab, Shift-Tab                 | always                                      | the graph moves focus                                                                                   | yes      |
+| Key                                     | Precondition                                        | Effect                                                                                                              | Consumed |
+| --------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------- |
+| printable character, Space              | focused, not read-only                              | writes text via binding: replaces the selection, or inserts at the cursor; moves cursor past it                     | yes      |
+| Backspace                               | focused, not read-only                              | writes text via binding without the selection, or without the character before the cursor                           | yes      |
+| Delete                                  | focused, not read-only                              | writes text via binding without the selection, or without the character at the cursor                               | yes      |
+| ←, →                                    | focused                                             | moves cursor by one character; with a selection, to its start or end; clears anchor                                 | yes      |
+| →                                       | focused, cursor at the end, ghost given             | writes text via binding with the ghost added; moves cursor to the end                                               | yes      |
+| Alt-←, Alt-→, Ctrl-←, Ctrl-→            | focused                                             | moves cursor by one word; clears anchor                                                                             | yes      |
+| Home, End, Ctrl-a, Ctrl-e               | focused                                             | moves cursor to the start or the end; clears anchor                                                                 | yes      |
+| Shift with ←, →, Home or End            | focused                                             | sets anchor if nil, then moves cursor                                                                               | yes      |
+| Ctrl-w, Alt-Backspace                   | focused, not read-only                              | writes text via binding without the word before the cursor                                                          | yes      |
+| Ctrl-u, Ctrl-k                          | focused, not read-only                              | writes text via binding without what is before, or after, the cursor                                                | yes      |
+| Shift with Alt- or Ctrl-←, →            | focused                                             | sets anchor if nil, then moves cursor by one word (owner to weigh)                                                  | yes      |
+| Alt-b, Alt-f                            | focused                                             | as Alt-← and Alt-→ (owner to weigh)                                                                                 | yes      |
+| Ctrl-Home, Ctrl-End                     | focused                                             | moves cursor to the start or the end of the text; with Shift, sets anchor if nil first (owner to weigh)             | yes      |
+| Shift-Backspace                         | focused, not read-only                              | as Backspace (owner to weigh)                                                                                       | yes      |
+| Ctrl-Backspace                          | focused, not read-only                              | as Alt-Backspace (owner to weigh)                                                                                   | yes      |
+| Alt-d, Alt-Delete, Ctrl-Delete          | focused, not read-only                              | writes text via binding without the word after the cursor (owner to weigh)                                          | yes      |
+| Ctrl-r                                  | focused, `secret`                                   | flips shown                                                                                                         | yes      |
+| Cmd-c, Alt-w, Ctrl-Shift-c, Ctrl-Insert | focused, text selected, not `secret`                | copies the selection, which stays selected                                                                          | yes      |
+| Cmd-x, Ctrl-x, Shift-Delete             | focused, text selected, not `secret`, not read-only | copies the selection and, where the copy is taken, writes text via binding without it; moves cursor to where it was | yes      |
+| Ctrl-c                                  | focused, text selected                              | copies the selection, which stays selected; in a `secret` copies nothing                                            | yes      |
+| the keys that copy or cut               | focused, nothing selected                           | none; they go on, so Ctrl-c still quits a program, also from a dialog                                               | no       |
+| ↑, ↓                                    | focused, `stepper`, not read-only                   | sends `action` `inc` or `dec`                                                                                       | yes      |
+| ↑, ↓                                    | focused, no `stepper`                               | none; a list under a filter can take them                                                                           | no       |
+| Enter                                   | focused, `onSubmit` given                           | calls `onSubmit`; the text is not changed                                                                           | yes      |
+| Enter                                   | focused, no `onSubmit`                              | none; the form around it can submit                                                                                 | no       |
+| Esc                                     | focused, `clear`, not read-only, text given         | sends `action` `clear`                                                                                              | yes      |
+| Esc                                     | focused, otherwise                                  | none; the screen can close                                                                                          | no       |
+| Tab, Shift-Tab                          | always                                              | the graph moves focus                                                                                               | yes      |
+
+**Copying and cutting.** The text stays selected after a copy, and a cut is one edit. A read-only input copies and does not cut. An input writes the clipboard through its host, and a terminal program's host takes text only where the program's configuration enables writing (`clipboardWriting`, off by default) and the text is within its limit; refused, a copy does nothing and a cut leaves the text. A terminal may keep a key for itself: many pass neither Cmd-c nor Ctrl-Shift-c on, and on a Mac Alt-w arrives only where the terminal sends Option as Alt. Without the kitty keyboard protocol Ctrl-Shift-c arrives as Ctrl-c, which copies too. Some terminals ignore the request to set the clipboard (Terminal.app does), and the input cannot tell, so a cut there takes the text out though the clipboard has not changed.
 
 A read-only input is a focus stop: it shows its cursor and moves and selects as any other does, and the keys that edit go on to the program. The keys its buttons declare are the [buttons'](button.md#keys) and are offered while the input or a view inside it has focus. Backspace at the start and Delete at the end are taken and change nothing, so a held key never turns into the program's.
 
@@ -1198,22 +1206,26 @@ A paste goes to the focused input as one edit. Each line break in it, `\r\n` cou
 
 ## Mouse table
 
-| Event        | Region             | Precondition                       | Effect                                                                                       | Consumed |
-| ------------ | ------------------ | ---------------------------------- | -------------------------------------------------------------------------------------------- | -------- |
-| click        | Text line          | enabled                            | the graph moves focus here; moves cursor to the character pressed, or the end; clears anchor | yes      |
-| click        | Edge, Prefix, Icon | enabled                            | the graph moves focus here; moves cursor to the start or, at the end of the well, to the end | yes      |
-| click        | Suffix, Unit       | enabled                            | the graph moves focus here; moves cursor to the end                                          | yes      |
-| click        | Clear              | drawn                              | the graph moves focus here; sends `action` `clear`                                           | yes      |
-| click        | Reveal             | enabled                            | the graph moves focus here; flips shown                                                      | yes      |
-| click        | Stepper            | enabled, not read-only             | the graph moves focus here; sends `action` `inc` on the `˄` half, `dec` on the `˅` half      | yes      |
-| click        | Buttons            | as [Button](button.md#mouse-table) | sends `action` with the button's name                                                        | yes      |
-| click        | Well               | disabled                           | none                                                                                         | no       |
-| double-click | Text line          | enabled                            | none beyond the two clicks                                                                   | no       |
-| drag         | Text line          | always                             | none                                                                                         | no       |
-| wheel-up     | Well               | always                             | none; the view around it scrolls                                                             | no       |
-| wheel-down   | Well               | always                             | none; the view around it scrolls                                                             | no       |
+| Event            | Region             | Precondition                       | Effect                                                                                                                                               | Consumed |
+| ---------------- | ------------------ | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| click            | Text line          | enabled                            | the graph moves focus here; moves cursor to the character pressed, or the end; clears anchor                                                         | yes      |
+| click with Shift | Text line          | enabled, the terminal passes it on | the graph moves focus here; moves cursor to the character pressed; sets anchor if nil                                                                | yes      |
+| click            | Edge, Prefix, Icon | enabled                            | the graph moves focus here; moves cursor to the start or, at the end of the well, to the end                                                         | yes      |
+| click            | Suffix, Unit       | enabled                            | the graph moves focus here; moves cursor to the end                                                                                                  | yes      |
+| click            | Clear              | drawn                              | the graph moves focus here; sends `action` `clear`                                                                                                   | yes      |
+| click            | Reveal             | enabled                            | the graph moves focus here; flips shown                                                                                                              | yes      |
+| click            | Stepper            | enabled, not read-only             | the graph moves focus here; sends `action` `inc` on the `˄` half, `dec` on the `˅` half                                                              | yes      |
+| click            | Buttons            | as [Button](button.md#mouse-table) | sends `action` with the button's name                                                                                                                | yes      |
+| click            | Well               | disabled                           | none                                                                                                                                                 | no       |
+| double-click     | Text line          | enabled                            | selects the word pressed                                                                                                                             | yes      |
+| triple-click     | Text line          | enabled                            | selects the whole text                                                                                                                               | yes      |
+| drag             | Text line          | enabled, from a press on the line  | selects from the press to the character under the pointer, by words or the whole text after a double or triple click; the line scrolls to the cursor | yes      |
+| wheel-up         | Well               | always                             | none; the view around it scrolls                                                                                                                     | no       |
+| wheel-down       | Well               | always                             | none; the view around it scrolls                                                                                                                     | no       |
 
 Clear, Reveal and Stepper act when the pointer is let go on the part it pressed, as [buttons](../guide.md#letting-go-on-a-button) do, so dragging off takes the press back; the press on Clear moves focus. Everywhere else in the well the press acts.
+
+**Selecting.** A press puts the cursor before a character, and a drag selects from there to before the character under the pointer, so a selection never takes part of a grapheme, of a wide character, or of what `decor` hides. A drag past an end of the line moves the cursor on with each pointer event, and the line scrolls as far as the cursor needs. The input holds the pointer from the press to the release: a drag that leaves it still selects, and no scroll view around it scrolls. A drag that starts beside the text line, on an edge, an affix, a mark or a button, selects nothing. Words are the ones the word keys use, and a double click between two takes what lies between them. A secret's dots show no words, so a double click takes all of them. Shift with a press reaches the program only from a terminal that does not keep it for its own selection. A disabled input selects nothing.
 
 The well has no hover look. The buttons after it, and Clear, Reveal and Stepper in it, underline as a [Button](button.md#mouse-table) does. (owner to weigh) The alternative gives the well the `hover` fill, which without colour is an underline along the whole text.
 
@@ -1326,8 +1338,6 @@ Callouts (40x15, 0-based):
 ## Deferred post-1.0
 
 - **Undo and yank.** There is no history: Ctrl-z and Ctrl-y pass on. A history would be the node's, since losing it loses no text.
-- **Clipboard.** Text comes in by paste. Copying a selection belongs to [text selection](../primitives/text-selection.md).
-- **Selecting with the pointer.** A drag and a double-click are left to the terminal.
 - **Colours of a language.** `lang` waits for the highlighter that [Code](code.md) waits for, and will draw as it does.
 - **Keeping focus elsewhere.** A press on Reveal or the Stepper gives the input focus, as a press anywhere in a view that takes focus does.
 - **Scrolling to the cursor.** An input scrolled out of sight keeps focus and takes what is typed, with no cursor on the screen, and typing does not scroll it back.

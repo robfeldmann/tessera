@@ -111,18 +111,18 @@ K  fg=contrast bg=accent -- its key
 
 ## State model
 
-| State         | Owner       | Type               | Reset or clamp rule                                                                                                     |
-| ------------- | ----------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| text          | Binding     | `Binding<String>`  | app-owned; every accepted edit writes it at once; line breaks are `\n`                                                  |
-| cursor        | NodeState   | `Int`, characters  | clamps to the text on every update, onto a character boundary; the `cursor` prop moves it when the prop changes         |
-| anchor        | NodeState   | `Int?`, characters | clamps as the cursor does; nil when nothing is selected                                                                 |
-| goal column   | NodeState   | `Int?`, cells      | set by the first of a run of ↑ and ↓, kept over shorter lines; nil after any other key, press or edit                   |
-| reveal offset | NodeState   | `Int`, rows        | clamps on every layout to the rows there are, by the least move that shows the cursor; replaced by `topline` when given |
-| side offset   | NodeState   | `Int`, cells       | with `nowrap`, clamps as an input's reveal offset does; 0 otherwise                                                     |
-| rows          | derived     | `[Range<Int>]`     | the wrapped rows, recomputed when the text or the width changes; only the changed lines wrap again                      |
-| focused       | Environment | `Bool`             | read from the graph                                                                                                     |
-| enabled       | Environment | `Bool`             | false, or the `disabled` prop, draws the disabled look and takes the editor out of the focus order                      |
-| invalid       | Environment | `Bool`             | set by the [Field](field.md) around it while it has an error                                                            |
+| State         | Owner       | Type               | Reset or clamp rule                                                                                                                   |
+| ------------- | ----------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| text          | Binding     | `Binding<String>`  | app-owned; every accepted edit writes it at once; line breaks are `\n`                                                                |
+| cursor        | NodeState   | `Int`, characters  | clamps to the text on every update, onto a character boundary; the `cursor` prop moves it when the prop changes                       |
+| anchor        | NodeState   | `Int?`, characters | clamps as the cursor does; nil when nothing is selected; a press with Shift and a drag set it, as in an [Input](input.md#state-model) |
+| goal column   | NodeState   | `Int?`, cells      | set by the first of a run of ↑ and ↓, kept over shorter lines; nil after any other key, press or edit                                 |
+| reveal offset | NodeState   | `Int`, rows        | clamps on every layout to the rows there are, by the least move that shows the cursor; replaced by `topline` when given               |
+| side offset   | NodeState   | `Int`, cells       | with `nowrap`, clamps as an input's reveal offset does; 0 otherwise                                                                   |
+| rows          | derived     | `[Range<Int>]`     | the wrapped rows, recomputed when the text or the width changes; only the changed lines wrap again                                    |
+| focused       | Environment | `Bool`             | read from the graph                                                                                                                   |
+| enabled       | Environment | `Bool`             | false, or the `disabled` prop, draws the disabled look and takes the editor out of the focus order                                    |
+| invalid       | Environment | `Bool`             | set by the [Field](field.md) around it while it has an error                                                                          |
 
 When the program changes the text, for example to group the digits of a number, the cursor stays after the letter or digit it stood after, and a cursor at the end stays at the end.
 
@@ -1375,7 +1375,7 @@ Callouts (40x3, 0-based):
 
 ## Key table
 
-The rows of an [Input](input.md#key-table) that move by character and by word, select, delete and paste hold here too, over line breaks as over any character; the rows below are the editor's own or replace an input's. A focused editor gets a key before the program does. Tab and Shift-Tab are the graph's and move focus, so an editor never types a tab. A key with no row goes on to the views around it and then to the program.
+The rows of an [Input](input.md#key-table) that move by character and by word, select, copy, cut, delete and paste hold here too, over line breaks as over any character; the rows below are the editor's own or replace an input's. A focused editor gets a key before the program does. Tab and Shift-Tab are the graph's and move focus, so an editor never types a tab. A key with no row goes on to the views around it and then to the program.
 
 | Key                             | Precondition                                 | Effect                                                                                     | Consumed |
 | ------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------ | -------- |
@@ -1396,25 +1396,32 @@ The rows of an [Input](input.md#key-table) that move by character and by word, s
 | any key                         | focused, `mode` given and not `INSERT`       | none; the program runs the mode and its commands, and moves the cursor by its prop         | no       |
 | Tab, Shift-Tab                  | always                                       | the graph moves focus                                                                      | yes      |
 
+A copy holds `\n` between logical lines and none where a line wraps, and nothing `decor` hides. With a `mode` other than `INSERT` the keys that copy and cut are the program's like any other, while a drag still selects. A key a button declares that also copies or cuts is the text's while text is selected and presses the button otherwise, so the button goes on showing it. (owner to weigh) The alternative gives such a key to the button alone. A terminal may keep a key or ignore a copy, as the [Input's](input.md#key-table) notes say.
+
 Ctrl-j is the one line-break chord every terminal sends; Shift-Enter arrives only from a terminal with the kitty keyboard protocol, and elsewhere is Enter. A program that sends on Enter names Ctrl-j or Alt-Enter in its hint.
 
 A paste goes in as one edit with its line breaks kept, `\r\n` and `\r` each written as `\n`; it never submits. Esc is not the editor's.
 
 ## Mouse table
 
-| Event      | Region    | Precondition                            | Effect                                                                                                  | Consumed |
-| ---------- | --------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------- | -------- |
-| click      | Text      | enabled                                 | the graph moves focus here; moves cursor to the character pressed, or the end of its row; clears anchor | yes      |
-| click      | Edge      | enabled                                 | the graph moves focus here; moves cursor to the start or the end of that row                            | yes      |
-| click      | Gutter    | enabled                                 | the graph moves focus here; moves cursor to the start of that row                                       | yes      |
-| click      | Buttons   | as [Button](button.md#mouse-table)      | sends `action` with the button's name                                                                   | yes      |
-| click      | Mode chip | always                                  | none                                                                                                    | no       |
-| click      | Well      | disabled                                | none                                                                                                    | no       |
-| wheel-up   | Well      | reveal offset above 0, no `topline`     | moves reveal offset up three rows; the cursor stays in the text and may go out of sight                 | yes      |
-| wheel-down | Well      | rows below the last shown, no `topline` | moves reveal offset down three rows                                                                     | yes      |
-| wheel-up   | Well      | otherwise                               | none; the view around it scrolls                                                                        | no       |
-| wheel-down | Well      | otherwise                               | none; the view around it scrolls                                                                        | no       |
-| drag       | Text      | always                                  | none                                                                                                    | no       |
+| Event            | Region    | Precondition                            | Effect                                                                                                                                     | Consumed |
+| ---------------- | --------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| click            | Text      | enabled                                 | the graph moves focus here; moves cursor to the character pressed, or the end of its row; clears anchor                                    | yes      |
+| click with Shift | Text      | enabled, the terminal passes it on      | the graph moves focus here; moves cursor to the character pressed; sets anchor if nil                                                      | yes      |
+| double-click     | Text      | enabled                                 | selects the word pressed                                                                                                                   | yes      |
+| triple-click     | Text      | enabled                                 | selects the logical line pressed                                                                                                           | yes      |
+| click            | Edge      | enabled                                 | the graph moves focus here; moves cursor to the start or the end of that row                                                               | yes      |
+| click            | Gutter    | enabled                                 | the graph moves focus here; moves cursor to the start of that row                                                                          | yes      |
+| click            | Buttons   | as [Button](button.md#mouse-table)      | sends `action` with the button's name                                                                                                      | yes      |
+| click            | Mode chip | always                                  | none                                                                                                                                       | no       |
+| click            | Well      | disabled                                | none                                                                                                                                       | no       |
+| wheel-up         | Well      | reveal offset above 0, no `topline`     | moves reveal offset up three rows; the cursor stays in the text and may go out of sight                                                    | yes      |
+| wheel-down       | Well      | rows below the last shown, no `topline` | moves reveal offset down three rows                                                                                                        | yes      |
+| wheel-up         | Well      | otherwise                               | none; the view around it scrolls                                                                                                           | no       |
+| wheel-down       | Well      | otherwise                               | none; the view around it scrolls                                                                                                           | no       |
+| drag             | Text      | enabled, from a press on the text       | selects from the press to the character under the pointer, by words or lines after a double or triple click; the rows scroll to the cursor | yes      |
+
+**Selecting** is as in an [Input](input.md#mouse-table), over the editor's rows: a drag above or below them, or past a side with `nowrap`, moves the cursor on with each pointer event, and the rows scroll as far as the cursor needs. A triple click takes the logical line, however many rows it wraps to, without its break. A drag that starts in the gutter, on an edge or under the well selects nothing.
 
 The well, its gutter and the mode chip have no hover look; the buttons under it underline as a [Button](button.md#mouse-table) does. (owner to weigh) The alternative is the [Input's](input.md#mouse-table), the `hover` fill on the well.
 
