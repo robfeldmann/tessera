@@ -348,13 +348,7 @@ private func formSample(notes: [String], edged: Bool = false) -> some View {
       wells(Well.secret(String(repeating: "•", count: 14)))
     }
     Field("Alerts", variant: .grid) { Switch(isOn: true) }
-    Field("Notes", variant: .grid) { wells(Well(lines: notes)) }
-  }
-}
-
-extension Well {
-  fileprivate init(lines: [String]) {
-    self.lines = lines
+    Field("Notes", variant: .grid) { Editor(notes.joined(separator: " ")) }
   }
 }
 
