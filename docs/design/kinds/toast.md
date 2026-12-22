@@ -28,7 +28,7 @@ A toast says that something the person did has worked, or has not, when the effe
 
 A rounded ring in the tone's colour around one row: the tone's mark, a blank, the message, two blanks, the detail (`sub`) in `secondary`, and two blanks and a button when there is an `action`. One blank stands inside each edge.
 
-- **Where.** Centred, its last row on the row above the dock, or on the window's last row when there is no dock. When the view with focus is under that place, the toast goes to the window's second row, so it does not cover the caret when it moves; at the top it stays, even if focus follows. A toast that shows moves there at once when focus moves under it, so it moves at most once and its time does not start again. A short window takes its ring and not the row it keeps clear above itself, so it stands without the ring directly above the dock.
+- **Where.** Centred, its last row on the row above the dock, or on the window's last row when there is no dock. When the view with focus is under that place, the toast goes to the window's second row, so it does not cover the caret when it moves; at the top it stays, even if focus follows. A toast that shows moves there at once when focus moves under it, so it moves at most once and its time does not start again. A short window takes its ring before the row it keeps clear above itself, so it stands without the ring directly above the dock.
 - **How wide.** Its content, at most 70 columns and never wider than the window. A `sub` that does not fit on the row goes under the message, one line, cut with `…`. A message that does not fit wraps to at most three rows. A button that would leave the message less than 16 columns, or less than all of a shorter one, goes under the message and its detail, at the right, so a label is cut only when the button is wider than the whole notice. (owner to weigh) The alternative keeps the button on the row and cuts its label.
 - **Over the page.** [As every layer](overlay.md#over-the-page): the terminal's own background, no shadow, the page unchanged around it. It is drawn over an open menu or dialog.
 - **One at a time.** A new toast takes the place of the one that shows, at once. None waits.
@@ -1009,13 +1009,17 @@ Scrolling the node away and back does not show it again.
 
 ## Sizing
 
-| Proposal        | Result                  | Rule                                                                       |
-| --------------- | ----------------------- | -------------------------------------------------------------------------- |
-| the node itself | 0 by 0                  | the notice is in the layer, so the page never moves                        |
-| 80 columns      | its content, at most 70 | centred                                                                    |
-| 40 columns      | its content, at most 40 | `sub` goes under the message first                                         |
-| 34 columns      | its content, at most 34 | then `sub` is cut                                                          |
-| under 5 rows    | not drawn over the dock | it leaves the first row clear, with no ring when fewer than three are left |
+| Proposal                   | Result                      | Rule                                                                                |
+| -------------------------- | --------------------------- | ----------------------------------------------------------------------------------- |
+| the node itself            | 0 by 0                      | the notice is in the layer, so the page never moves                                 |
+| 80 columns                 | its content, at most 70     | centred                                                                             |
+| 40 columns                 | its content, at most 40     | `sub` goes under the message first                                                  |
+| 34 columns                 | its content, at most 34     | then `sub` is cut                                                                   |
+| the ring                   | needs rows free             | free: the rows less the dock and the one kept clear; a ring takes its lines and two |
+| fewer free                 | no ring                     | its lines end on the row above the dock, or on the last; the first row stays clear  |
+| fewer free than lines      | its first lines             | a detail or a button on a line below them is not drawn                              |
+| no row free                | on the first row            | over the page; in a window of one row, over the dock                                |
+| the smallest ringed window | covers the focused last row | from the second row the ring reaches it                                             |
 
 ## Colour
 
@@ -1059,6 +1063,7 @@ The alternative draws every ring in `border`, with only the mark in the tone, wh
 ╰───────────────────────────╯
 ```
 
+- **Too few rows for every line.** A detail or a button under the message is then not drawn, so the action is out of reach. Proposed: leave it, since only a window of a few rows does that. (owner to weigh) The alternative cuts the message to keep the button.
 - **Without a ring.** The same two notices. Proposed: always a ring, though three rows for one line is a lot in a short window. (owner to weigh) In `looks`, the page `looks/toast-shape`.
 
 ```text
