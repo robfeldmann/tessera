@@ -104,7 +104,7 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [ ] 6.2 Guide, skills, and the outside app
   - [ ] 6.3 The intro app on both surfaces, and closure
 
-Next: milestone 3, "A settings form", on `kind-layer/m3` cut from `main` after pull request 108 merges. First 3.0, the sliding tab strip, which is being built; then 3.0a, the split of `ViewGraph`, 3.0b, hover, and the form itself from 3.1. The Rex block host's plan extracts the shared host loop before 3.2 if the owner approves it. Milestone 2 is done: the owner approved both of its reviews on 2026-12-21, and the calls of the lead he has not weighed stay under Decisions, marked.
+Next: milestone 3, "A settings form", on `kind-layer/m3` cut from `main` after pull request 108 merges. First 3.0, the sliding tab strip, which is being built; then 3.0a, the split of `ViewGraph`, 3.0b, hover, and the form itself from 3.1. The Rex block host's plan extracts the shared host loop before 3.2 if the owner approves it. Milestone 2 is done: the owner approved both of its reviews on 2026-12-21, and the calls of the lead he has not weighed stay under Decisions, marked. Carried into later milestones: the status page's spinner turns once the clock exists (4.3), and the look of a selected card is asked again once a card can take focus, with its third option, a mark in the head.
 
 ## Approach
 
