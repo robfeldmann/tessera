@@ -62,14 +62,14 @@ e  fg=error -- the error
 
 ### Shape
 
-| `variant`          | Label                                                | Control                                        | Note                                   |
-| ------------------ | ---------------------------------------------------- | ---------------------------------------------- | -------------------------------------- |
-| `stacked`, or none | on its own row, above                                | the field's width                              | under the control                      |
-| `row`              | at the start of the control's row                    | at the end; its own width, 24 cells for a well | under both, the field's width          |
-| `grid`             | right-aligned in `labelWidth`, 12 cells if not given | after two blank cells, the rest of the width   | under the control, on its first column |
+| `variant`          | Label                                                                     | Control                                        | Note                                   |
+| ------------------ | ------------------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------- |
+| `stacked`, or none | on its own row, above                                                     | the field's width                              | under the control                      |
+| `row`              | at the start of the control's row                                         | at the end; its own width, 24 cells for a well | under both, the field's width          |
+| `grid`             | right-aligned in `labelWidth`, 12 cells if not given, next to its control | after two blank cells, the rest of the width   | under the control, on its first column |
 
 - **The layout of a form.** Every field is `grid` with no `labelWidth`. The label is right-aligned in 12 cells, c0-c11, then come two blank cells, and the control and its note start at c14. A well takes the rest of the width, c14 to the last column: 66 cells at 80 columns, 26 at 40. A [Date](date.md) is 24 cells at any width, and a [Switch](switch.md) or an [OTP](otp.md) keeps the width of its own page. [A settings form](#a-settings-form) draws it.
-- **One note.** An error replaces a warning and a warning replaces the hint, in the same place, so a field that starts to fail gains rows only where the message is longer than the hint was. A field with none, or with an empty message, has no note row.
+- **One note.** An error or a warning stands under the control, where the hint stands, and replaces the hint: a field that starts to fail gains rows only where the message is longer than the hint was. An error replaces a warning in the same place. A field with none, or with an empty message, has no note row.
 - **A flag.** `error` or `warning` with no message draws its mark after the label and leaves the hint standing.
 - **Wrapping.** The label and the note are content: they wrap between words, are never cut, and the field grows. A note's later rows start under its words, not under its mark. The required mark stays on the row of the label's last word.
 - **The control's width.** A well takes 24 cells in a `row` field and shrinks to 16 to leave the label 16 and two blank cells. Under 34 columns it goes under the label instead, as in `stacked`. A `grid` field stacks when its control would have fewer than 20 cells. Each field decides from its own width, so with one `labelWidth` a form stacks as a whole.
@@ -1418,60 +1418,6 @@ Callouts (40x13, 0-based):
 
 ## Open questions
 
-- **Where the message goes.** Proposed: under the control, where the hint was. (owner to weigh) [Form](../widgets/form.md) sets it after the value, which saves a row but needs a value short of the edge, and a well has none:
-
-```text standalone
-── chars ──
-        Port  │70000         │ ✘ Enter a valid port number
-── style ──
-........eeee..EpppppsssssssssE.eeeeeeeeeeeeeeeeeeeeeeeeeee
-── legend ──
-.  default
-s  bg=surface -- the well
-p  fg=primary bg=surface -- the value
-E  fg=error bg=surface -- the invalid edge
-e  fg=error -- the error
-```
-
-- **The hint of a failing field.** Proposed: replaced by the message, as the reference has it. (owner to weigh) The alternative keeps both, one row more, for a hint that says how to put it right:
-
-```text standalone
-── chars ──
-        Slug  │My App                      │
-              ✘ Not a slug
-              a-z, 0-9 and dashes
-── style ──
-........eeee..EppppppssssssssssssssssssssssE
-..............eeeeeeeeeeee
-..............hhhhhhhhhhhhhhhhhhh
-── legend ──
-.  default
-s  bg=surface -- the well
-p  fg=primary bg=surface -- the value
-E  fg=error bg=surface -- the invalid edge
-h  fg=secondary -- secondary text off the well
-e  fg=error -- the error
-```
-
-- **The label's side in `grid`.** Proposed: right-aligned, each label next to its control, as the reference has it. (owner to weigh) The alternative aligns them left, easier to run an eye down and as [Form](../widgets/form.md) has it:
-
-```text standalone
-── chars ──
-Name           acme-api
-Region         eu-west-1                  ▾
-Alerts        true
-── style ──
-..............sppppppppsssssssssssssssssssss
-..............spppppppppssssssssssssssssssds
-..............tttt
-── legend ──
-.  default
-s  bg=surface -- the well
-p  fg=primary bg=surface -- the value
-d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
-t  fg=success -- `true`
-```
-
 - **Stacked or beside, for a form.** Proposed: a settings form uses `grid`, which is one row a field and holds down to 34 columns. (owner to weigh) The alternative is `row`, which reads as a settings list but leaves a gap between label and control on a wide screen:
 
 ```text standalone
@@ -1494,24 +1440,6 @@ p  fg=primary bg=surface -- the value
 d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
 l  fg=border -- a hairline or divider
 t  fg=success -- `true`
-```
-
-- **How wide a well is in `grid`.** Proposed: the rest of the width, which gives a URL or a path room and ends every well on one column. (owner to weigh) The alternative is 24 cells for each, as in `row`, which keeps a wide screen quiet and lines up with a [Date](date.md), but cuts long values:
-
-```text standalone
-── chars ──
-      Region   eu-west-1            ▾
-    Endpoint   https://ci.example.c…
-         Due   Oct 30, 2026         ▾
-── style ──
-..............sppppppppsssssssssssssds
-..............spppppppppppppppppppppps
-..............sppppppppppppsssssssssds
-── legend ──
-.  default
-s  bg=surface -- the well
-p  fg=primary bg=surface -- the value
-d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
 ```
 
 - **A warning's edges.** Proposed: none; the words under the control are in `warning` and the control stays at rest, so only what must be put right marks the control. (owner to weigh) The alternative is the reference's, the edges in `warning` too:

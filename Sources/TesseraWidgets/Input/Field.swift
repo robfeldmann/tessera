@@ -3,43 +3,6 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-// swiftlint:disable sorted_enum_cases
-// The default stands first.
-
-/// Where a ``Field``'s error or warning draws.
-@_spi(Looks) public enum FieldMessageLook: KindLook {
-  /// Under the control, where the hint stands, as the design page draws.
-  case under
-  /// After the control on its first row, where the control still has 16 cells.
-  case afterValue
-}
-
-/// Whether a ``Field``'s hint stays under its error or warning.
-@_spi(Looks) public enum FieldHintLook: KindLook {
-  /// The message takes the hint's place, as the design page draws.
-  case replaced
-  /// The hint stands under the message.
-  case kept
-}
-
-/// Which side of its column a `grid` ``Field``'s label stands on.
-@_spi(Looks) public enum FieldLabelSideLook: KindLook {
-  /// Right-aligned, next to its control, as the design page draws.
-  case right
-  /// Left-aligned.
-  case left
-}
-
-/// How wide the control of a `grid` ``Field`` is offered.
-@_spi(Looks) public enum FieldWellLook: KindLook {
-  /// The rest of the width, as the design page draws.
-  case rest
-  /// 24 cells, as in a `row` field.
-  case cells
-}
-
-// swiftlint:enable sorted_enum_cases
-
 /// A labelled place in a form (`field`): the label, the controls, then help or what is wrong
 /// with the value.
 ///
@@ -94,13 +57,10 @@ public struct Field<Content: View>: ButtonHosting, KindView, _FocusWithinView,
 
   public var body: some View {
     EnvironmentReader { environment in
-      let looks = environment.kindLooks
       let text = FieldWords(self, environment)
       FieldLayout(
         variant: variant ?? .stacked,
         labelWidth: labelWidth,
-        looks: looks,
-        hasMessage: text.hasMessage,
         isRuled: environment.isFieldRuled && variant == .row
       ) {
         FieldText(paragraphs: text.label)
@@ -367,8 +327,6 @@ private struct FieldParagraph: Equatable {
 private struct FieldWords {
   var label: [FieldParagraph] = []
   var note: [FieldParagraph] = []
-  /// Whether the note opens with an error or a warning.
-  var hasMessage = false
 
   init<Content: View>(_ field: Field<Content>, _ environment: EnvironmentValues) {
     let roles = environment.styleRoles
@@ -432,17 +390,17 @@ private struct FieldWords {
         FieldParagraph(
           mark: TextSpan(state.glyph.beforeLabel, style: style),
           spans: styled(message, in: state.role, over: roles[state.role])))
-      hasMessage = true
     case nil:
       break
     }
     if !spans.isEmpty {
       label = [FieldParagraph(spans: spans)]
     }
+    // A message takes the hint's place.
     let showsHint: Bool =
       switch wrong {
       case nil, .flag: true
-      case .message: hasMessage && environment.kindLooks.fieldHint == .kept
+      case .message: false
       }
     if showsHint, let hint = field.hint, !hint.plainText.isEmpty {
       note.append(FieldParagraph(spans: styled(hint, in: .secondary, over: nil)))
@@ -465,8 +423,6 @@ private struct FieldLayout: Layout {
 
   var variant: FieldVariant
   var labelWidth: Extent?
-  var looks: KindLooks
-  var hasMessage: Bool
   var isRuled: Bool
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
@@ -575,38 +531,19 @@ private struct FieldLayout: Layout {
     if rest < Self.narrowestGridControl {
       return stacked(width: width, subviews)
     }
-    let leading = looks.fieldLabelSide == .left
-    let index = leading ? 0 : 1
-    let label = subviews[index].sizeThatFits(ProposedSize(width: column, height: nil))
+    let label = subviews[1].sizeThatFits(ProposedSize(width: column, height: nil))
     let beside = controlAndNote(width: rest, subviews)
     var plan = FieldPlan()
-    plan.place(index, column: 0, row: 0, TerminalSize(columns: column, rows: label.rows))
+    plan.place(1, column: 0, row: 0, TerminalSize(columns: column, rows: label.rows))
     plan.place(beside, column: column + Self.gap, row: 0, width: rest)
     plan.size = TerminalSize(columns: width, rows: max(label.rows, beside.rows))
     return plan
   }
 
   /// The controls and the note of a `stacked` or a `grid` field, in a column `width` wide:
-  /// the note under the controls, or, where the look asks and the control keeps 16 cells, an
-  /// error or a warning after them.
+  /// the note under the controls.
   private func controlAndNote(width: Int?, _ subviews: Subviews) -> ControlAndNote {
-    var offered = width
-    if variant == .grid, looks.fieldWell == .cells {
-      offered = min(width ?? Self.rowControl.upperBound, Self.rowControl.upperBound)
-    }
-    if looks.fieldMessage == .afterValue, hasMessage {
-      let note = subviews[3].sizeThatFits(.unspecified)
-      let left = width.map { $0 - note.columns - 1 }
-      if left.map({ $0 >= Self.rowControl.lowerBound }) ?? true {
-        let proposal = [offered, left].compactMap(\.self).min()
-        let control = subviews[2].sizeThatFits(ProposedSize(width: proposal, height: nil))
-        return ControlAndNote(
-          control: control,
-          note: note,
-          noteOrigin: TerminalPosition(column: control.columns + 1, row: 0))
-      }
-    }
-    let control = subviews[2].sizeThatFits(ProposedSize(width: offered, height: nil))
+    let control = subviews[2].sizeThatFits(ProposedSize(width: width, height: nil))
     let note = subviews[3].sizeThatFits(ProposedSize(width: width, height: nil))
     return ControlAndNote(
       control: control,

@@ -51,15 +51,6 @@ extension KindLook {
 /// The default draws every question's first look, the one the design page draws. A subtree
 /// takes other looks through the `\.kindLooks` environment value.
 @_spi(Looks) public struct KindLooks: Equatable, Sendable {
-  /// Whether a field's hint stays under its error or warning.
-  public var fieldHint = FieldHintLook.drawn
-  /// Which side of its column a `grid` field's label stands on.
-  public var fieldLabelSide = FieldLabelSideLook.drawn
-  /// Where a field's error or warning draws.
-  public var fieldMessage = FieldMessageLook.drawn
-  /// How wide the control of a `grid` field is offered.
-  public var fieldWell = FieldWellLook.drawn
-
   /// The line a list shows while it has no rows.
   public var listEmpty = ListEmptyLook.drawn
 
