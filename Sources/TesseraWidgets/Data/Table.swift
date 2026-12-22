@@ -358,8 +358,10 @@ import TesseraTerminalInput
     return TableEvent.pressed(hit, pointer: pointer, table: self, state: state)?.described
   }
 
+  /// A press chooses a row, or picks it, only in a table that is ``selectable(_:)`` or
+  /// ``multi(_:)``; the rows of any other table are only read, so they draw no hover.
   package func drawsHover(in environment: EnvironmentValues) -> Bool {
-    environment.rowHover
+    environment.rowHover && (isSelectable || isMulti)
   }
 
   /// The index of the enabled row under the pointer, whichever of its cells the pointer is

@@ -76,14 +76,16 @@ extension View {
   /// Sets whether each table, list and tree in this view draws the row under the pointer
   /// as hovered.
   ///
-  /// They do without it: the row the pointer rests on shows the hover fill, or an underline
-  /// where fills do not draw. The terminal then reports every movement of the pointer while
-  /// such a view is on the page. With `false` the rows look the same under the pointer and
-  /// ask for no movements, which suits a slow connection. The nearest `rowHover(_:)` above
-  /// a view decides, and no view but a table, a list and a tree reads it.
+  /// They do without it, a table where its rows can be chosen or picked: the row the
+  /// pointer rests on shows the hover fill, or an underline where fills do not draw. The
+  /// terminal then reports every movement of the pointer while such a view is on the page.
+  /// With `false` the rows look the same under the pointer and ask for no movements, which
+  /// suits a slow connection. The nearest `rowHover(_:)` above a view decides, and no view
+  /// but a table, a list and a tree reads it.
   ///
   /// ```swift
   /// Table(columns: columns, rows: rows)
+  ///   .selectable()
   ///   .rowHover(false)
   /// ```
   ///

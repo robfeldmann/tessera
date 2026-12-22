@@ -93,7 +93,7 @@ Hover is found again after each move, press, drag and release, and after each la
 
 A move that no view takes goes on to the program only when the program itself configured the session to report every movement; otherwise it reached the graph only for hover, and the graph keeps it.
 
-`rowHover(false)` on a view turns off the hover of the rows of each [Table](../../design/kinds/table.md), [List](../../design/kinds/list.md) and [Tree](../../design/kinds/tree.md) in it, and their request with it. Without it their rows draw hover.
+`rowHover(false)` on a view turns off the hover of the rows of each [Table](../../design/kinds/table.md), [List](../../design/kinds/list.md) and [Tree](../../design/kinds/tree.md) in it, and their request with it. Without it their rows draw hover, except those of a table that is neither `selectable` nor `multi`, which take no press.
 
 ## Handler modifiers
 

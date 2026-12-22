@@ -33,7 +33,9 @@ enum RowKind: String, CaseIterable, CustomTestStringConvertible {
         rows: [
           TableRow("alpha", cells: ["name": "alpha"]),
           TableRow("beta", cells: ["name": "beta"]),
-        ])
+        ]
+      )
+      .selectable()
     case .tree:
       Tree([
         TreeNode("alpha", id: "alpha"), TreeNode("beta", id: "beta"),
@@ -41,7 +43,38 @@ enum RowKind: String, CaseIterable, CustomTestStringConvertible {
       ])
     }
   }
+
+  /// More rows than the screen holds, so the scroll mark takes the last column.
+  @MainActor
+  @ViewBuilder
+  var overflowing: some View {
+    let names = (0..<12).map { "row\($0)" }
+    switch self {
+    case .list:
+      List {
+        ForEach(names, id: \.self) { Item($0) }
+      }
+      .max(.lines(6))
+    case .table:
+      Table(
+        columns: [TableColumn("name", grow: 1)],
+        rows: names.map { name in TableRow(name, cells: ["name": .text(name)]) }
+      )
+      .selectable()
+    case .tree:
+      Tree(names.map { TreeNode($0, id: $0) })
+    }
+  }
 }
+
+/// A table whose second row holds a button in its last four columns.
+@MainActor private let tableWithButton = Table(
+  columns: [TableColumn("name", grow: 1), TableColumn("act")],
+  rows: [
+    TableRow("alpha", cells: ["name": "alpha"]),
+    TableRow(
+      "beta", cells: ["name": "beta", "act": .button(TableButton("Go", act: "go"))]),
+  ])
 
 /// `content`, told by any key to switch `isOn`.
 private final class SwitchApp<Content: View>: Application {
@@ -119,6 +152,68 @@ struct RowHoverTests {
     #expect(off.map(\.tracking) == [.buttons, .buttons])
     #expect(off[1].grid == off[0].grid)
     #expect(off[0].grid == on[0].grid)
+  }
+
+  @Test(arguments: RowKind.allCases)
+  func `the pointer on the scroll mark is on no row`(kind: RowKind) async throws {
+    let taken = try await screens(
+      { SwitchApp { _ in kind.overflowing } }, after: move(22, 1), move(23, 1))
+
+    #expect(taken[1].grid.contains("bg=hover"))
+    #expect(taken[2].grid == taken[0].grid)
+  }
+
+  @Test
+  func `a table whose rows take no press shows no hover and asks for no movements`()
+    async throws
+  {
+    let read = try await screens(
+      { SwitchApp { _ in tableWithButton } }, after: move(4, 1), move(21, 1))
+    let picked = try await screens(
+      { SwitchApp { _ in tableWithButton.multi() } }, after: move(4, 1))
+
+    #expect(read.map(\.tracking) == [.buttons, .buttons, .buttons])
+    #expect(read[1].grid == read[0].grid)
+    #expect(read[2].grid == read[0].grid)
+    #expect(picked.map(\.tracking) == [.motion, .motion])
+    #expect(picked[1].grid.contains("bg=hover"))
+  }
+
+  @Test
+  func `a row stays lit while the pointer is over its own button`() async throws {
+    let taken = try await screens(
+      { SwitchApp { _ in tableWithButton.selectable() } }, after: move(4, 1), move(21, 1))
+
+    #expect(taken[2].grid == taken[1].grid)
+    assertInlineSnapshot(of: taken[2].grid, as: .lines) {
+      """
+      ── chars ──
+        alpha
+        beta              ▐Go▌
+      ── style ──
+      ..AAAAA
+      BBCCCCBBBBBBBBBBBBBBDEED
+      ── legend ──
+      .  default
+      A  fg=primary
+      B  bg=hover
+      C  fg=primary bg=hover
+      D  fg=faint(accent) bg=hover
+      E  fg=accent bg=faint(accent)
+
+      """
+    }
+  }
+
+  @Test
+  func `a danger button looks the same under the pointer and asks for no movements`()
+    async throws
+  {
+    let taken = try await screens(
+      { SwitchApp { _ in Button("Delete") {}.variant(.danger) } }, after: move(3, 0))
+
+    #expect(taken.map(\.tracking) == [.buttons, .buttons])
+    #expect(taken[1].grid == taken[0].grid)
   }
 
   @Test
