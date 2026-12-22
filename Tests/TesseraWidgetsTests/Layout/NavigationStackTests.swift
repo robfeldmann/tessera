@@ -70,7 +70,6 @@ private final class SettingsApp: @MainActor Application {
   var cancels = 0
   var screenUsesEscape = false
   var screenBindsEscape = false
-  var besideWidth: Int?
   private(set) var applied: [InputEvent] = []
 
   var body: some View {
@@ -84,7 +83,6 @@ private final class SettingsApp: @MainActor Application {
             "esc", label: "cancel", priority: 1, isEnabled: self.screenBindsEscape
           ) { self.cancels += 1 }
       }
-      .topScreenBeside(width: besideWidth)
       KeyLegend()
     }
   }
@@ -140,7 +138,7 @@ private func lines(_ text: String, _ count: Int) -> some View {
 
 /// What a stack offered no size draws, a mark after it on each axis.
 @MainActor
-private func natural(under: Int, over: Int, beside: Int?) -> [String] {
+private func natural(under: Int, over: Int) -> [String] {
   let graph = ViewGraph(
     root: {
       ScrollView([.horizontal, .vertical]) {
@@ -151,7 +149,6 @@ private func natural(under: Int, over: Int, beside: Int?) -> [String] {
             } destination: { _ in
               lines("ttt", over)
             }
-            .topScreenBeside(width: beside)
             TesseraCore.Text("|")
           }
           TesseraCore.Text("end")
@@ -476,71 +473,6 @@ struct `Navigation stack` {
   }
 
   @Test
-  func `a screen beside takes the trailing columns, two apart from the one under it`() {
-    let graph = ViewGraph(
-      root: {
-        NavigationStack(path: .constant([Page.about])) {
-          TesseraCore.Text(String(repeating: "r", count: 20))
-        } destination: { _ in
-          TesseraCore.Text(String(repeating: "t", count: 20))
-        }
-        .topScreenBeside(width: 12)
-      }, size: TerminalSize(columns: columns, rows: rows))
-    graph.layoutIfNeeded()
-
-    #expect(
-      screen(of: graph) == [
-        "rrrrrrrrrrrrrrrr  tttttttttttt", "rrrr              tttttttt",
-      ])
-  }
-
-  @Test
-  func `the screens beside each other keep their state when one is shown alone`() {
-    let app = SettingsApp()
-    let graph = makeGraph(for: app)
-    send(add, to: app, in: graph)
-    app.besideWidth = 12
-
-    show([.network], of: app, in: graph)
-
-    #expect(head(of: graph) == "root 1            network 0")
-
-    send(key(.tab), to: app, in: graph)
-    send(add, to: app, in: graph)
-    app.besideWidth = nil
-    show([.network], of: app, in: graph)
-
-    #expect(head(of: graph) == "network 1")
-
-    app.besideWidth = 12
-    show([.network], of: app, in: graph)
-
-    #expect(head(of: graph) == "root 1            network 1")
-  }
-
-  @Test
-  func `back covers only the screens under the two beside each other`() {
-    let app = SettingsApp()
-    app.besideWidth = 12
-    let graph = makeGraph(for: app)
-    show([.network], of: app, in: graph)
-
-    #expect(!legend(of: graph).contains("back"))
-    #expect(send(escape, to: app, in: graph) == .ignored)
-    #expect(app.path == [.network])
-
-    show([.network, .proxy], of: app, in: graph)
-
-    #expect(head(of: graph) == "network 0         proxy 0")
-    #expect(legend(of: graph).contains("back"))
-
-    send(escape, to: app, in: graph)
-
-    #expect(app.path == [.network])
-    #expect(head(of: graph) == "root 0            network 0")
-  }
-
-  @Test
   func `a program key for Esc on the screen comes before back`() {
     let app = SettingsApp()
     app.screenBindsEscape = true
@@ -557,91 +489,9 @@ struct `Navigation stack` {
   }
 
   @Test
-  func `a stack as large as what it shows takes its screens' rows and the gap`() {
-    #expect(
-      natural(under: 1, over: 3, beside: 5) == [
-        "uuu  ttt  |", "     ttt", "     ttt", "end",
-      ])
-    #expect(
-      natural(under: 3, over: 1, beside: 5) == ["uuu  ttt  |", "uuu", "uuu", "end"])
-    #expect(natural(under: 1, over: 3, beside: nil) == ["ttt|", "ttt", "ttt", "end"])
-    // A screen under that asks for no column still has one, so the two stay beside.
-    #expect(
-      natural(under: 0, over: 3, beside: 5) == [
-        "   ttt  |", "   ttt", "   ttt", "end",
-      ])
-  }
-
-  @Test
-  func `the screen beside is as tall as its content, up to the stack's height`() {
-    func drawn<Top: View>(@ViewBuilder _ top: @escaping () -> Top) -> [String] {
-      let graph = ViewGraph(
-        root: {
-          NavigationStack(path: .constant([Page.about])) {
-            TesseraCore.Text("under")
-          } destination: { _ in
-            top()
-          }
-          .topScreenBeside(width: 5)
-        }, size: TerminalSize(columns: columns, rows: rows))
-      graph.layoutIfNeeded()
-      return screen(of: graph)
-    }
-
-    #expect(
-      drawn {
-        VStack(spacing: 0) {
-          TesseraCore.Text("t")
-          Spacer()
-          TesseraCore.Text("z")
-        }
-      } == ["under                    t", "                         z"])
-    #expect(
-      drawn { ScrollView { VStack(spacing: 0) { lines("t", 9) } } } == [
-        "under                    t   █",
-        "                         t   █",
-        "                         t   █",
-        "                         t   █",
-        "                         t   │",
-        "                         t   │",
-      ])
-  }
-
-  @Test
-  func `a stack too narrow for two screens shows the top one, which Esc leaves`() {
-    let app = SettingsApp()
-    let graph = makeGraph(for: app)
-    app.besideWidth = columns - 3
-    show([.network], of: app, in: graph)
-
-    #expect(head(of: graph) == "r  network 0")
-    #expect(!legend(of: graph).contains("back"))
-
-    app.besideWidth = columns - 2
-    show([.network], of: app, in: graph)
-
-    #expect(head(of: graph) == "network 0")
-    #expect(legend(of: graph).contains("back"))
-
-    send(add, to: app, in: graph)
-
-    #expect(head(of: graph) == "network 1")
-
-    send(escape, to: app, in: graph)
-
-    #expect(app.path.isEmpty)
-  }
-
-  @Test
-  func `a width of zero shows one screen`() {
-    let app = SettingsApp()
-    app.besideWidth = 0
-    let graph = makeGraph(for: app)
-
-    show([.network], of: app, in: graph)
-
-    #expect(head(of: graph) == "network 0")
-    #expect(legend(of: graph).contains("back"))
+  func `a stack offered no size is as large as the screen it shows`() {
+    #expect(natural(under: 1, over: 3) == ["ttt|", "ttt", "ttt", "end"])
+    #expect(natural(under: 3, over: 1) == ["ttt|", "end"])
   }
 
   @Test

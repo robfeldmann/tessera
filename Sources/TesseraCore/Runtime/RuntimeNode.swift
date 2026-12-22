@@ -39,9 +39,6 @@ package final class RuntimeNode {
   /// Whether the enclosing layout did not place this node, so it and everything under it has
   /// a zero-size frame and draws nothing.
   package var isHidden = false
-  /// Whether this node, a screen stack, was too narrow at its last layout to show screens
-  /// side by side.
-  package var isNarrowStack = false
   /// Whether focus moved to or from this node or a node below it, or the pointer to or from
   /// a part of this node, since the last update, so the next update reconciles the node
   /// even when its view and environment are unchanged.

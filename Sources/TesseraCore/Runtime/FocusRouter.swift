@@ -39,14 +39,13 @@ final class FocusRouter {
     /// The screen's node, which tells apart two screens whose elements print alike and
     /// so share an identity.
     let node: RuntimeNode
-    let isCovered: Bool
 
     var identity: NodeIdentity {
       node.identity
     }
 
     static func == (lhs: Self, rhs: Self) -> Bool {
-      lhs.node === rhs.node && lhs.isCovered == rhs.isCovered
+      lhs.node === rhs.node
     }
   }
 
@@ -348,10 +347,9 @@ extension FocusRouter {
   /// the layer closes; a layer that goes back to no view leaves what was remembered. A
   /// region that is destroyed is forgotten.
   func remember(in region: NodeIdentity) {
-    let (view, isOther) = remaining(of: identity, below: scopes.count, among: scopes) {
-      scope in
-      scope.root.identity.isPrefix(of: region)
-    }
+    let isInRegion = { (scope: Scope) in scope.root.identity.isPrefix(of: region) }
+    let (view, isOther) = remaining(
+      of: identity, below: scopes.count, among: scopes, isOpen: isInRegion)
     guard view != nil || !isOther else {
       return
     }
@@ -367,71 +365,30 @@ extension FocusRouter {
     restoring = (region, cause)
   }
 
-  /// Declares the screen stack at `node` and, when its screens changed since the last walk,
-  /// moves focus with them as ``_ScreenStackView`` says.
+  /// Declares the screen stack at `node` and, when another screen is on top than at the
+  /// last walk, moves focus with it as ``_ScreenStackView`` says.
   ///
   /// The walk declares a stack before it enters its screens, so that a view the top screen
   /// goes back to is collected though it is out of sight. Of two stacks that change at once,
-  /// the one with focus moves it. A stack that became narrow, or stopped being so, is left
-  /// to be brought up to date.
+  /// the one with focus moves it.
   func collectScreenStack(_ node: RuntimeNode, into targets: inout Targets) {
-    settleWidth(of: node)
     var screens: [StackScreen] = []
     Self.collectScreens(below: node, into: &screens)
     targets.screenStacks[node.identity] = screens
-    guard let former = screenStacks[node.identity], former != screens,
-      let formerTop = former.last, let top = screens.last
-    else {
+    guard let former = screenStacks[node.identity], former != screens else {
       return
     }
-    func isShown(_ screen: StackScreen, in screens: [StackScreen]) -> Bool {
-      screens.contains { $0.node === screen.node && !$0.isCovered }
-    }
-    targets.poppedScreens += former.filter { screen in
-      !screens.contains { $0.node === screen.node }
-    }.map(\.identity)
-    // The view that has focus, or gets it back when the open layers close: a screen
-    // still waiting to be given focus stands for its view.
-    let waiting = restoring?.region
-    let focused =
-      waiting.flatMap { node.identity.isPrefix(of: $0) ? $0 : nil }
-      ?? scopes.lazy.compactMap(\.returnTo).first(where: node.identity.isPrefix)
-      ?? identity
-    let focusedScreen = focused.flatMap { focused in
-      former.first { $0.identity.isPrefix(of: focused) }
-    }
-    if let focusedScreen {
-      guard !isShown(focusedScreen, in: screens) else {
-        return
-      }
-    } else {
-      // Focus is off the stack: it moves only where one screen took another's place.
-      guard !isShown(formerTop, in: screens), !isShown(top, in: former) else {
-        return
-      }
+    targets.poppedScreens += former.filter { !screens.contains($0) }.map(\.identity)
+    guard let top = screens.last, former.last != top else {
+      return
     }
     if let pending = restoring?.region, !node.identity.isPrefix(of: pending),
       identity.map(node.identity.isPrefix) != true
     {
       return
     }
-    let isHeldBefore = former.contains { $0.node === top.node }
-    restore(in: top.identity, cause: isHeldBefore ? .screenReturned : .screenShown)
-  }
-
-  /// Notes whether the screen stack at `node` is narrow at the width it was laid out at,
-  /// and leaves it to be brought up to date when that changed.
-  private func settleWidth(of node: RuntimeNode) {
-    guard let stack = node.view as? any _ScreenStackView else {
-      return
-    }
-    let isNarrow = stack._isNarrow(columns: node.frame.size.columns)
-    guard isNarrow != node.isNarrowStack else {
-      return
-    }
-    node.isNarrowStack = isNarrow
-    node.needsFocusUpdate = true
-    settlingNodes.append(node)
+    restore(
+      in: top.identity, cause: former.contains(top) ? .screenReturned : .screenShown)
   }
 
   /// Whether `node` is in the focus order.
@@ -586,8 +543,8 @@ extension FocusRouter {
     below node: RuntimeNode, into screens: inout [StackScreen]
   ) {
     for child in node.children {
-      if let screen = child.view as? any _ScreenView {
-        screens.append(StackScreen(node: child, isCovered: screen.isCovered))
+      if child.view is any _ScreenView {
+        screens.append(StackScreen(node: child))
       } else {
         collectScreens(below: child, into: &screens)
       }
@@ -819,9 +776,8 @@ extension FocusRouter {
   /// difference from the last walk's asks of focus: `nil` when it stays where it is.
   ///
   /// A view that a layer that closed had focus in, which another layer remembers or which
-  /// has focus now, gives way to the view the closed layer remembers. A new layer under an
-  /// open one that takes the keys, as a covered screen's is when the screen is shown,
-  /// remembers what that one does; any other remembers the view that then has focus.
+  /// has focus now, gives way to the view the closed layer remembers. A new layer remembers
+  /// the view that then has focus.
   private func adoptScopes(_ declared: [Targets.DeclaredScope]) -> ScopeChange? {
     guard
       !scopes.elementsEqual(
@@ -833,23 +789,13 @@ extension FocusRouter {
     let isOpen = { (scope: Scope) in declared.contains { $0.root === scope.root } }
     let focused = remaining(
       of: identity, below: former.count, among: former, isOpen: isOpen)
-    func kept(_ root: RuntimeNode) -> Int? {
-      former.firstIndex { $0.root === root }
-    }
-    scopes = declared.indices.map { position in
-      let scope = declared[position]
-      let index =
-        kept(scope.root)
-        ?? declared[position...].lazy.filter { !$0.isShared }
-        .compactMap { kept($0.root) }.first
+    scopes = declared.map { scope in
+      let index = former.firstIndex { $0.root === scope.root }
       let returnTo =
-        if let index {
-          remaining(
-            of: former[index].returnTo, below: index, among: former, isOpen: isOpen
-          ).view
-        } else {
-          focused.view
-        }
+        index.map {
+          remaining(of: former[$0].returnTo, below: $0, among: former, isOpen: isOpen)
+            .view
+        } ?? focused.view
       return Scope(
         root: scope.root, holder: scope.holder, isShared: scope.isShared,
         returnTo: returnTo)

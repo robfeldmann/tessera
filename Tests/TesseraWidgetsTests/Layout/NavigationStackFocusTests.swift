@@ -29,7 +29,6 @@ private final class Model {
   var openLayers: Set<String> = []
   var keepsLayers = false
   var leadsDialogs = false
-  var besideWidth: Int?
 }
 
 /// A view that takes focus, shows the page it opens on Enter, and answers a paste with its
@@ -206,7 +205,25 @@ private struct Screens: View {
     } destination: { page in
       Opener(name: page == .network ? "address" : "server", model: model)
     }
-    .topScreenBeside(width: model.besideWidth)
+  }
+}
+
+/// The stack of ``Screens`` under a layer that the program opens.
+private struct DialogOverScreens: DescribedView {
+  let model: Model
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "pages")
+  }
+
+  var body: some View {
+    Screens(model: model)
+      .layer(
+        isOpen: model.opensLayer,
+        policy: .exclusive,
+        placement: .screen(.center),
+        closeEvent: { _ in DescribedEvent(name: "close") },
+        content: { Field(name: "dialog", model: model) })
   }
 }
 
@@ -243,7 +260,6 @@ private struct Pages: DescribedView {
           Button("Save") { model.told.append("saved") }
         }
       }
-      .topScreenBeside(width: model.besideWidth)
     }
     .layer(
       isOpen: model.opensLayer,
@@ -509,89 +525,6 @@ struct `Navigation stack focus` {
   }
 
   @Test
-  func `a screen pushed beside the one with focus leaves focus where it is`() {
-    let model = Model()
-    model.besideWidth = 12
-    let graph = laidOut { Pages(model: model, hasMenu: false) }
-    send(tab, to: graph)
-
-    send(enter, to: graph)
-
-    #expect(model.path == [.network])
-    #expect(focused(graph, model) == "network")
-    #expect(causes(graph).isEmpty)
-  }
-
-  @Test
-  func `covering the screen with focus moves it to the top screen until that one goes`() {
-    let model = Model()
-    model.besideWidth = 12
-    let graph = laidOut { Pages(model: model, hasMenu: false) }
-    send(tab, enter, to: graph)
-    #expect(focused(graph, model) == "network")
-    send(tab, tab, tab, to: graph)
-    #expect(focused(graph, model) == "general")
-
-    step(graph) { model.besideWidth = nil }
-
-    #expect(focused(graph, model) == "proxy")
-    #expect(causes(graph) == [.screenReturned])
-
-    step(graph) { model.besideWidth = 12 }
-
-    #expect(focused(graph, model) == "proxy")
-    #expect(causes(graph).isEmpty)
-
-    step(graph) { model.path = [] }
-
-    #expect(focused(graph, model) == "general")
-    #expect(causes(graph) == [.screenReturned])
-  }
-
-  @Test
-  func `focus on the top screen stays while the one under it is covered and shown`() {
-    let model = Model()
-    model.besideWidth = 12
-    let graph = laidOut { Pages(model: model, hasMenu: false) }
-    send(tab, enter, tab, tab, to: graph)
-    #expect(focused(graph, model) == "proxy")
-
-    step(graph) { model.besideWidth = nil }
-
-    #expect(focused(graph, model) == "proxy")
-    #expect(causes(graph).isEmpty)
-
-    step(graph) { model.besideWidth = 12 }
-
-    #expect(focused(graph, model) == "proxy")
-    #expect(causes(graph).isEmpty)
-  }
-
-  @Test
-  func `focus off the stack stays there while screens change beside each other`() {
-    let model = Model()
-    let graph = laidOut { Pages(model: model) }
-    #expect(focused(graph, model) == "menu")
-
-    step(graph) {
-      model.besideWidth = 12
-      model.path = [.network]
-    }
-    #expect(focused(graph, model) == "menu")
-
-    step(graph) { model.besideWidth = nil }
-    #expect(focused(graph, model) == "menu")
-
-    step(graph) { model.besideWidth = 12 }
-    #expect(focused(graph, model) == "menu")
-    #expect(causes(graph).isEmpty)
-
-    step(graph) { model.path = [.network, .proxy] }
-    step(graph) { model.path = [.network] }
-    #expect(focused(graph, model) == "menu")
-  }
-
-  @Test
   func `of two stacks that change at once, the one with focus moves it`() {
     let model = Model()
     let other = Model()
@@ -621,21 +554,6 @@ struct `Navigation stack focus` {
       other.path = []
     }
     #expect(focused(graph, model) == "left")
-  }
-
-  @Test
-  func `back gives the view that last had focus on a screen beside another`() {
-    let model = Model()
-    model.besideWidth = 12
-    let graph = laidOut { Pages(model: model, hasMenu: false) }
-    send(tab, to: graph)
-    step(graph) { model.path = [.network] }
-    send(tab, to: graph)
-    #expect(focused(graph, model) == "address")
-
-    step(graph) { model.path = [] }
-
-    #expect(focused(graph, model) == "network")
   }
 
   @Test
@@ -789,83 +707,21 @@ struct `Navigation stack focus` {
   }
 
   @Test
-  func `a dialog shown again under a newer one gives focus back where that one would`() {
+  func `a screen's dialog shown again under a newer one still gives back the opener`() {
     let model = Model()
     model.keepsLayers = true
-    let graph = laidOut { Screens(model: model) }
+    let graph = laidOut { DialogOverScreens(model: model) }
+    send(tab, enter, to: graph)
+    step(graph) { model.path = [] }
     step(graph) { model.openLayers = ["network"] }
     step(graph) { model.path = [.network] }
-    step(graph) { model.openLayers = ["network", "address"] }
-    step(graph) { model.besideWidth = 12 }
-    #expect(focused(graph, model) == "address dialog")
+    step(graph) { model.opensLayer = true }
 
-    step(graph) { model.openLayers = [] }
-
-    #expect(focused(graph, model) == "address")
-  }
-
-  @Test
-  func `a layer of either screen covers both, and focus returns where it was`() {
-    let model = Model()
-    model.besideWidth = 12
-    let graph = laidOut { Screens(model: model) }
-    send(tab, enter, to: graph)
-
-    step(graph) { model.openLayers = ["address"] }
-
-    #expect(graph.focusOrder.count == 1)
-    #expect(focused(graph, model) == "address dialog")
-
-    step(graph) { model.openLayers = [] }
-    send(tab, to: graph)
-    #expect(focused(graph, model) == "address")
-    step(graph) { model.openLayers = ["network"] }
-
-    #expect(graph.focusOrder.count == 1)
+    step(graph) { model.path = [] }
+    #expect(focused(graph, model) == "dialog")
+    step(graph) { model.opensLayer = false }
     #expect(focused(graph, model) == "network dialog")
-
-    send(escape, to: graph)
-
-    #expect(model.path == [.network])
-    #expect(focused(graph, model) == "address")
-
-    // The lower screen still remembers its own view, not its layer's.
-    step(graph) { model.path = [] }
-
-    #expect(focused(graph, model) == "network")
-  }
-
-  @Test
-  func `back to a screen never gives focus to a view of a layer it opened`() {
-    let model = Model()
-    model.besideWidth = 12
-    let graph = laidOut { Screens(model: model) }
-    send(tab, enter, tab, to: graph)
-    #expect(focused(graph, model) == "address")
-    step(graph) { model.openLayers = ["network"] }
-    step(graph) { model.openLayers = ["network", "network menu"] }
-    #expect(focused(graph, model) == "network menu")
-
-    step(graph) { model.besideWidth = nil }
-    send(escape, to: graph)
-
-    #expect(model.path.isEmpty)
-    #expect(focused(graph, model) == "network")
-  }
-
-  @Test
-  func `popping a screen under its open layer gives the screen below its opener`() {
-    let model = Model()
-    model.besideWidth = 12
-    let graph = laidOut { Screens(model: model) }
-    send(tab, enter, to: graph)
-    step(graph) { model.path = [.network, .dns] }
-    #expect(focused(graph, model) == "server")
-    step(graph) { model.openLayers = ["address"] }
-
-    step(graph) { model.path = [.network] }
-    #expect(graph.openLayers.map(\.returnTo) == [nil])
-    step(graph) { model.path = [] }
+    step(graph) { model.openLayers = [] }
 
     #expect(focused(graph, model) == "network")
   }
@@ -873,7 +729,6 @@ struct `Navigation stack focus` {
   @Test
   func `popping twice under a layer above the stack gives the root its opener`() {
     let model = Model()
-    model.besideWidth = 12
     let graph = laidOut { Pages(model: model, hasMenu: false) }
     send(tab, enter, to: graph)
     step(graph) { model.path = [.network, .dns] }
