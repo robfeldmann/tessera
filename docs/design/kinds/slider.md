@@ -42,6 +42,7 @@ A slider draws the program's `value` and asks for another with `change`. The val
 - **Value.** `format` and `unit` say how it reads: `72%`, `13 px`, `90%` for a fraction, `1.2 s` for milliseconds.
 - **Too narrow for one row.** When the label and the value leave the track fewer than 16 cells, the track takes the row under them at the full width.
 - **Disabled.** Every cell is in `disabled`; the reason is a tooltip.
+- **Hover.** A slider has no hover look. (owner to weigh)
 - **Invalid.** A slider holds no value outside `min` and `max` and none between steps, so it has no invalid look. A message about it belongs to the [field](field.md) that holds it.
 
 ## State model

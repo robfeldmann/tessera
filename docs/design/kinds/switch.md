@@ -27,19 +27,20 @@ TSP reference: `elements/input.md#switch`.
 
 A switch draws the state the program gives it (`on`) and asks for the other one. It never turns itself: a press or a key sends `change` with the new state, and the mark turns when the program sets `on`.
 
-| Look            | Drawing                    | Width         | Use                                        |
-| --------------- | -------------------------- | ------------- | ------------------------------------------ |
-| `default`       | `Wrap text              ☑` | fills its row | a settings row: the words left, mark right |
-| `compact`       | `☑ Auto-scroll`            | its content   | dense lists and toolbars                   |
-| `segment`       | `Telemetry      ▐Off▌ On`  | fills its row | two sides that need names                  |
-| in a form's row | `true`, `false`            | the word      | a value column beside other values         |
+| Look         | Drawing                    | Width         | Use                                        |
+| ------------ | -------------------------- | ------------- | ------------------------------------------ |
+| `default`    | `Wrap text              ☑` | fills its row | a settings row: the words left, mark right |
+| `compact`    | `☑ Auto-scroll`            | its content   | dense lists and toolbars                   |
+| `segment`    | `Telemetry      ▐Off▌ On`  | fills its row | two sides that need names                  |
+| in a `Field` | `true`, `false`            | the word      | a value column beside other values         |
 
 - **Mark.** `☑` in `accent` while on, `☐` in `secondary` while off. The two glyphs differ in shape, so the state never rests on colour. The Nerd Font charset draws U+F14A and U+F096, each with a blank after it as its second cell ([Nerd Font cells](../tokens.md#nerd-font-cells)).
 - **Label.** `primary`. It wraps, and the mark stays on its first row; in `compact`, wrapped rows start under the label's first column.
 - **Hint.** Under the label in `secondary`, wrapped the same way. `segment` draws none, since the names of its sides say what they do.
 - **Sides.** `segment` is the [segmented control](../tokens.md#text-roles): each side has one blank on each side of its word, and the chosen one is `solid(accent)` between caps, so the width never changes. `labels` names the sides, off first; `Off` and `On` stand in when it is absent. The other looks ignore it.
-- **Form row.** A bool row of a [form](../widgets/form.md) draws the word `true` in `success` or `false` in `secondary`, because the row already draws the label and the value column holds words. A `variant` set on the switch wins over the word.
-- **Without a label** the mark or the sides stand alone, as wide as their content.
+- **In a field.** With no label of its own inside a [`Field`](field.md), and in a bool row of a [form](../widgets/form.md), a switch draws the word `true` in `success` or `false` in `secondary`: the label is drawn beside it, and the value column holds words. A `variant` set on the switch wins over the word.
+- **Without a label** the mark or the sides stand alone, as wide as their content. While focused the mark, like the word, is in `focus`, bold.
+- **Hover.** A switch has no hover look. (owner to weigh)
 - **Disabled.** Every cell is in `disabled`, and the mark still says which state holds. A reason is the switch's tooltip, as a [button](button.md)'s is; it draws nothing in the row.
 - **Invalid.** A switch has no invalid look: either state is a value. A message about it belongs to the [field](field.md) that holds it.
 
@@ -292,22 +293,25 @@ s  fg=secondary bg=surface -- the other side, on the well
 
 ### focused
 
-The label carries the focus, one switch at a time; the three are drawn together to compare the looks. Without a label, the mark or the word does.
+The label carries the focus, one switch at a time; the looks are drawn together to compare them. Without a label the mark or the word carries it.
 
-```wireframe 80x6 id=focused-80
+```wireframe 80x8 id=focused-80
 Wrap text                                                                      ☑
 Fold lines to fit the pane
 
 ☑ Auto-scroll
 
 Telemetry                                                              ▐Off▌ On
+
+☑
 ```
 
 ```text
-Callouts (80x6, 0-based):
+Callouts (80x8, 0-based):
 1. r0 c0-c8  Label -- focused: `focus` (bold) and underlined; the mark keeps its colour
 2. r3 c2-c12  Compact label -- the same
 3. r5 c71-c79  Segments -- the side not chosen turns from `secondary` to `primary`
+4. r7 c0  No label -- the mark alone, in `focus`, bold
 ```
 
 ```text
@@ -318,6 +322,8 @@ Fold lines to fit the pane
 ☑ Auto-scroll
 
 Telemetry                                                              ▐Off▌ On
+
+☑
 ── style ──
 FFFFFFFFF......................................................................a
 dddd.ddddd.dd.ddd.ddd.dddd
@@ -325,6 +331,8 @@ dddd.ddddd.dd.ddd.ddd.dddd
 a.FFFFFFFFFFF
 
 FFFFFFFFF..............................................................cAAAcqqqq
+
+f
 ── legend ──
 .  default
 A  fg=contrast bg=accent bold -- the chosen side, `solid(accent)`
@@ -332,23 +340,27 @@ a  fg=accent -- an on mark
 c  fg=accent -- the chosen side's caps
 d  fg=secondary -- a hint, an off mark
 F  fg=focus bold underline -- the focused control's label
+f  fg=focus bold -- a mark or word with no label of its own, the label of its field
 q  fg=primary bg=surface -- the other side while focused
 ```
 
-```wireframe 40x6 id=focused-40
+```wireframe 40x8 id=focused-40
 Wrap text                              ☑
 Fold lines to fit the pane
 
 ☑ Auto-scroll
 
 Telemetry                      ▐Off▌ On
+
+☑
 ```
 
 ```text
-Callouts (40x6, 0-based):
+Callouts (40x8, 0-based):
 1. r0 c0-c8  Label -- focused: `focus` (bold) and underlined; the mark keeps its colour
 2. r3 c2-c12  Compact label -- the same
 3. r5 c31-c39  Segments -- the side not chosen turns from `secondary` to `primary`
+4. r7 c0  No label -- the mark alone, in `focus`, bold
 ```
 
 ```text
@@ -359,6 +371,8 @@ Fold lines to fit the pane
 ☑ Auto-scroll
 
 Telemetry                      ▐Off▌ On
+
+☑
 ── style ──
 FFFFFFFFF..............................a
 dddd.ddddd.dd.ddd.ddd.dddd
@@ -366,6 +380,8 @@ dddd.ddddd.dd.ddd.ddd.dddd
 a.FFFFFFFFFFF
 
 FFFFFFFFF......................cAAAcqqqq
+
+f
 ── legend ──
 .  default
 A  fg=contrast bg=accent bold -- the chosen side, `solid(accent)`
@@ -373,6 +389,7 @@ a  fg=accent -- an on mark
 c  fg=accent -- the chosen side's caps
 d  fg=secondary -- a hint, an off mark
 F  fg=focus bold underline -- the focused control's label
+f  fg=focus bold -- a mark or word with no label of its own, the label of its field
 q  fg=primary bg=surface -- the other side while focused
 ```
 
@@ -570,67 +587,93 @@ s  fg=secondary bg=surface -- the other side, on the well
 
 ### Text style
 
-The switch as a word, in the row of a form. Inside a form the row draws the cursor and the label, and the switch draws the word.
+The switch as a word: four fields of a form, the first with focus. The field draws the label and the switch the word.
 
-```wireframe 80x3 id=form-row-80
-❯ Wrap text       true
-  Clock on lines  false
-  Offline mode    false
+```wireframe 80x7 id=form-row-80
+   Wrap text  true
+
+ Auto-update  true
+
+       Clock  false
+
+Offline mode  false
 ```
 
 ```text
-Callouts (80x3, 0-based):
-1. r0 c0-c1  Cursor -- the form row's, not the switch's
-2. r0 c18-c21  Word -- `true` in `success`
-3. r1 c18-c22  Word -- `false` in `secondary`
-4. r2 c2-c22  Disabled row -- label and word in `disabled`
+Callouts (80x7, 0-based):
+1. r0 c3-c11  Label -- the `Field`'s, in `focus`, bold: focus is in its control
+2. r0 c14-c17  Focused word -- `focus`, bold
+3. r2 c14-c17  Word -- `true` in `success`
+4. r4 c14-c18  Word -- `false` in `secondary`
+5. r6 c0-c18  Disabled -- label and word in `disabled`
 ```
 
 ```text
 ── chars ──
-❯ Wrap text       true
-  Clock on lines  false
-  Offline mode    false
+   Wrap text  true
+
+ Auto-update  true
+
+       Clock  false
+
+Offline mode  false
 ── style ──
-f.ffff.ffff.......gggg
-..ppppp.pp.ppppp..ddddd
-..xxxxxxx.xxxx....xxxxx
+...ffff.ffff..ffff
+
+.ppppppppppp..gggg
+
+.......ppppp..ddddd
+
+xxxxxxx.xxxx..xxxxx
 ── legend ──
 .  default
 d  fg=secondary -- a hint, an off mark
-f  fg=focus bold -- the form row's cursor and label
+f  fg=focus bold -- a mark or word with no label of its own, the label of its field
 g  fg=success -- the word `true`
 p  fg=primary -- a label
 x  fg=disabled -- disabled
 ```
 
-```wireframe 40x3 id=form-row-40
-❯ Wrap text       true
-  Clock on lines  false
-  Offline mode    false
+```wireframe 40x7 id=form-row-40
+   Wrap text  true
+
+ Auto-update  true
+
+       Clock  false
+
+Offline mode  false
 ```
 
 ```text
-Callouts (40x3, 0-based):
-1. r0 c0-c1  Cursor -- the form row's, not the switch's
-2. r0 c18-c21  Word -- `true` in `success`
-3. r1 c18-c22  Word -- `false` in `secondary`
-4. r2 c2-c22  Disabled row -- label and word in `disabled`
+Callouts (40x7, 0-based):
+1. r0 c3-c11  Label -- the `Field`'s, in `focus`, bold: focus is in its control
+2. r0 c14-c17  Focused word -- `focus`, bold
+3. r2 c14-c17  Word -- `true` in `success`
+4. r4 c14-c18  Word -- `false` in `secondary`
+5. r6 c0-c18  Disabled -- label and word in `disabled`
 ```
 
 ```text
 ── chars ──
-❯ Wrap text       true
-  Clock on lines  false
-  Offline mode    false
+   Wrap text  true
+
+ Auto-update  true
+
+       Clock  false
+
+Offline mode  false
 ── style ──
-f.ffff.ffff.......gggg
-..ppppp.pp.ppppp..ddddd
-..xxxxxxx.xxxx....xxxxx
+...ffff.ffff..ffff
+
+.ppppppppppp..gggg
+
+.......ppppp..ddddd
+
+xxxxxxx.xxxx..xxxxx
 ── legend ──
 .  default
 d  fg=secondary -- a hint, an off mark
-f  fg=focus bold -- the form row's cursor and label
+f  fg=focus bold -- a mark or word with no label of its own, the label of its field
 g  fg=success -- the word `true`
 p  fg=primary -- a label
 x  fg=disabled -- disabled
@@ -791,16 +834,16 @@ The program sets `on` in answer, or leaves it to refuse. Nothing is sent when th
 
 ## Colour
 
-| Part         | Normal                   | Focused                      | Disabled                | `NO_COLOR`                           |
-| ------------ | ------------------------ | ---------------------------- | ----------------------- | ------------------------------------ |
-| Label        | `primary`                | `focus`, bold and underlined | `disabled`              | plain; bold and underlined; dim      |
-| Mark, on     | `accent`                 | `accent`                     | `disabled`              | plain; the glyph says it             |
-| Mark, off    | `secondary`              | `secondary`                  | `disabled`              | dim                                  |
-| Hint         | `secondary`              | `secondary`                  | `disabled`              | dim                                  |
-| Chosen side  | `solid(accent)`          | `solid(accent)`              | `disabled` reversed     | reversed and bold; dim when disabled |
-| Other side   | `secondary` on `surface` | `primary` on `surface`       | `disabled` on `surface` | dim; plain when focused              |
-| Word `true`  | `success`                | `success`                    | `disabled`              | plain; the word says it              |
-| Word `false` | `secondary`              | `secondary`                  | `disabled`              | dim                                  |
+| Part         | Normal                   | Focused                                  | Disabled                | `NO_COLOR`                                                     |
+| ------------ | ------------------------ | ---------------------------------------- | ----------------------- | -------------------------------------------------------------- |
+| Label        | `primary`                | `focus`, bold and underlined             | `disabled`              | plain; bold and underlined; dim                                |
+| Mark, on     | `accent`                 | `accent`; with no label `focus`, bold    | `disabled`              | plain, the glyph says it; bold when focused with no label; dim |
+| Mark, off    | `secondary`              | `secondary`; with no label `focus`, bold | `disabled`              | dim; bold when focused with no label                           |
+| Hint         | `secondary`              | `secondary`                              | `disabled`              | dim                                                            |
+| Chosen side  | `solid(accent)`          | `solid(accent)`                          | `disabled` reversed     | reversed and bold; dim when disabled                           |
+| Other side   | `secondary` on `surface` | `primary` on `surface`                   | `disabled` on `surface` | dim; plain when focused                                        |
+| Word `true`  | `success`                | `focus`, bold                            | `disabled`              | plain, the word says it; bold; dim                             |
+| Word `false` | `secondary`              | `focus`, bold                            | `disabled`              | dim; bold when focused                                         |
 
 ## Degradation
 

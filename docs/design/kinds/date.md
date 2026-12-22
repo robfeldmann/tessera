@@ -42,9 +42,10 @@ Closed it is one row of a form. Its calendar is the month of [CalendarView](cale
 | Layer       | a rounded ring in `border` around the month, 30 wide, 10 rows, 11 with a note                         |
 
 - **Dates.** The month is cut to three letters. A range names a month and a year once when both ends share it: `Oct 28 – Nov 3, 2026`, `Dec 28, 2026 – Jan 3, 2027`. A range with one end is `Oct 19, 2026 – …`.
-- **Focused.** Both edges are `┃` in `focus`, the value is bold and the fill goes.
-- **Invalid.** Both edges are `│` in `error`; a [`Field`](field.md) around it draws the message and its mark.
+- **Focused.** Both edges are `┃` in `focus` and the fill goes. The value stays `primary`.
+- **Invalid.** Both edges are `│` in `error` and the fill stays; focused, they are `┃` in `error` with no fill. A [`Field`](field.md) around it draws the message and its mark.
 - **Disabled.** The edges are `[` and `]`, and all of it is `disabled`.
+- **Hover.** The field has no hover look; the days and steps of its calendar have those of [CalendarView](calendar.md). (owner to weigh)
 - **Read-only.** A date with no `change` handler draws its value in `primary` with no fill, edges or chevron. It opens nothing and takes no focus.
 - **No typing.** The field is not a text field, so it brings up no keyboard on a phone.
 
@@ -52,20 +53,21 @@ Closed it is one row of a form. Its calendar is the month of [CalendarView](cale
 
 The calendar opens in a layer above the page, as an [`Overlay`](overlay.md) does. The page behind keeps its colours and nothing on it moves.
 
-1. **Where.** On the row after the field, left edges in line. It moves left until its right edge is in the window. Without room below it opens above, its last row on the row before the field.
-2. **Keys.** While it is up it has every key but Ctrl-C, and Tab does nothing. The field keeps the edges of focus.
-3. **Closing.** Picking a day closes it, and so does the last day of a range. Escape and a press outside close it with nothing picked, and that press goes no further. Focus is on the field again.
-4. **One at a time.** A second calendar that the program opens lies over the first and has the keys.
+1. **Where.** On the row after the field, left edges in line, moved left until its right edge is in the window. Without room below it opens above, its last row on the row before the field.
+2. **In a short window**, with room neither below nor above, it lies over its field: it starts under the field and moves up until its last row is in the window. It is never cut shorter, so every week can be reached with a finger. In a window of fewer rows than the layer the note goes first, then the ring; under eight rows the weeks scroll with the cursor, and a finger held on the last week in sight brings up the next.
+3. **Keys.** While it is up it has every key but Ctrl-C, and Tab does nothing. The field keeps the edges of focus.
+4. **Closing.** Picking a day closes it, and so does the last day of a range. Escape and a press outside close it with nothing picked, and that press goes no further. Focus is on the field again.
+5. **One at a time.** A second calendar that the program opens lies over the first and has the keys.
 
 ## State model
 
-| State                    | Owner   | Type                                          | Reset or clamp rule                                                                     |
-| ------------------------ | ------- | --------------------------------------------- | --------------------------------------------------------------------------------------- |
-| value                    | program | a day, or a range whose ends may be absent    | moves only when the program answers `change`                                            |
-| calendar shown           | view    | `Bool`                                        | takes the program's `open` whenever that changes; else a key, a press or a pick sets it |
-| month, cursor, first end | view    | as in [CalendarView](calendar.md#state-model) | start afresh each time the calendar opens                                               |
-| invalid                  | program | through the `Field` around it                 | read on every draw                                                                      |
-| focused                  | library | `Bool`                                        | a disabled or read-only field takes none                                                |
+| State                    | Owner   | Type                                                                          | Reset or clamp rule                                                                     |
+| ------------------------ | ------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| value                    | program | a day, or a range whose ends may be absent                                    | moves only when the program answers `change`                                            |
+| calendar shown           | view    | `Bool`                                                                        | takes the program's `open` whenever that changes; else a key, a press or a pick sets it |
+| month, cursor, first end | view    | as in [CalendarView](calendar.md#state-model), the cursor following the month | start afresh each time the calendar opens                                               |
+| invalid                  | program | through the `Field` around it                                                 | read on every draw                                                                      |
+| focused                  | library | `Bool`                                                                        | a disabled or read-only field takes none                                                |
 
 A range that holds only its first day opens with that day picked, so one more pick completes it.
 
@@ -176,7 +178,7 @@ s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
 ```text
 Callouts (80x11, 0-based):
 1. r0 c0-c23  At rest -- the fill alone
-2. r2 c0-c23  Focused -- heavy edges in `focus`, the value bold, no fill
+2. r2 c0-c23  Focused -- heavy edges in `focus`, no fill
 3. r4 c0-c23  Invalid -- `│` in `error`; the field around it draws the message
 4. r6 c0-c23  Invalid, focused -- heavy edges in `error`
 5. r8 c0-c23  Disabled -- brackets, all in `disabled`
@@ -199,11 +201,11 @@ Callouts (80x11, 0-based):
 ── style ──
 qqqqqqqqqqqqqqqqqqqqqqsq
 
-fPPP.PPP.PPPP.........df
+fppp.ppp.pppp.........df
 
 esssssssssssqqqqqqqqqqse
 
-EPPP.PPP.PPPP.........dE
+Eppp.ppp.pppp.........dE
 
 xxxx.xxx.xxxx.........xx
 
@@ -213,8 +215,7 @@ xxxx.xxx.xxxx.........xx
 d  fg=secondary -- `▾`, a weekday, a step, the note
 E  fg=error bold -- edges of an invalid field with focus
 e  fg=error bg=surface -- edges of an invalid field
-f  fg=focus bold -- the edges of the field with focus, the cursor
-P  fg=primary bold -- a title, the value of the field with focus
+f  fg=focus bold -- the label and edges of the field with focus, the cursor
 p  fg=primary -- a label, a value, a day
 q  fg=primary bg=surface -- the value, on `surface`
 s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
@@ -238,7 +239,7 @@ x  fg=disabled -- a field that is disabled; a day outside the limits, a step to 
 ```text
 Callouts (40x11, 0-based):
 1. r0 c0-c23  At rest -- the fill alone
-2. r2 c0-c23  Focused -- heavy edges in `focus`, the value bold, no fill
+2. r2 c0-c23  Focused -- heavy edges in `focus`, no fill
 3. r4 c0-c23  Invalid -- `│` in `error`; the field around it draws the message
 4. r6 c0-c23  Invalid, focused -- heavy edges in `error`
 5. r8 c0-c23  Disabled -- brackets, all in `disabled`
@@ -261,11 +262,11 @@ Callouts (40x11, 0-based):
 ── style ──
 qqqqqqqqqqqqqqqqqqqqqqsq
 
-fPPP.PPP.PPPP.........df
+fppp.ppp.pppp.........df
 
 esssssssssssqqqqqqqqqqse
 
-EPPP.PPP.PPPP.........dE
+Eppp.ppp.pppp.........dE
 
 xxxx.xxx.xxxx.........xx
 
@@ -275,8 +276,7 @@ xxxx.xxx.xxxx.........xx
 d  fg=secondary -- `▾`, a weekday, a step, the note
 E  fg=error bold -- edges of an invalid field with focus
 e  fg=error bg=surface -- edges of an invalid field
-f  fg=focus bold -- the edges of the field with focus, the cursor
-P  fg=primary bold -- a title, the value of the field with focus
+f  fg=focus bold -- the label and edges of the field with focus, the cursor
 p  fg=primary -- a label, a value, a day
 q  fg=primary bg=surface -- the value, on `surface`
 s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
@@ -326,7 +326,7 @@ Callouts (80x12, 0-based):
 │ Due on Friday              │
 ╰────────────────────────────╯
 ── style ──
-fPPP.PPP.PPPP.........df
+fppp.ppp.pppp.........df
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 L.PPPPPPP.PPPP.........d...x.L
 L.dd..dd..dd..dd..dd..dd..dd.L
@@ -344,10 +344,10 @@ A  fg=contrast bg=accent bold -- a chosen day, `solid(accent)`
 a  fg=accent -- a plain mark
 c  fg=accent -- caps of a chosen day
 d  fg=secondary -- `▾`, a weekday, a step, the note
-f  fg=focus bold -- the edges of the field with focus, the cursor
+f  fg=focus bold -- the label and edges of the field with focus, the cursor
 i  fg=info -- an info mark
 L  fg=border -- the ring of the layer
-P  fg=primary bold -- a title, the value of the field with focus
+P  fg=primary bold -- a title
 p  fg=primary -- a label, a value, a day
 x  fg=disabled -- a field that is disabled; a day outside the limits, a step to no allowed day
 ```
@@ -391,7 +391,7 @@ Callouts (40x12, 0-based):
 │ Due on Friday              │
 ╰────────────────────────────╯
 ── style ──
-fPPP.PPP.PPPP.........df
+fppp.ppp.pppp.........df
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 L.PPPPPPP.PPPP.........d...x.L
 L.dd..dd..dd..dd..dd..dd..dd.L
@@ -409,10 +409,10 @@ A  fg=contrast bg=accent bold -- a chosen day, `solid(accent)`
 a  fg=accent -- a plain mark
 c  fg=accent -- caps of a chosen day
 d  fg=secondary -- `▾`, a weekday, a step, the note
-f  fg=focus bold -- the edges of the field with focus, the cursor
+f  fg=focus bold -- the label and edges of the field with focus, the cursor
 i  fg=info -- an info mark
 L  fg=border -- the ring of the layer
-P  fg=primary bold -- a title, the value of the field with focus
+P  fg=primary bold -- a title
 p  fg=primary -- a label, a value, a day
 x  fg=disabled -- a field that is disabled; a day outside the limits, a step to no allowed day
 ```
@@ -459,7 +459,7 @@ Callouts (80x13, 0-based):
 ── style ──
 qqqqqqqqqqqqqqqqqqqqqqsq
 
-fPPP.PPP.PPPP.P.P.....df
+fppp.ppp.pppp.p.p.....df
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 L.PPPPPPP.PPPP.........x...x.L
 L.dd..dd..dd..dd..dd..dd..dd.L
@@ -475,9 +475,9 @@ LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 A  fg=contrast bg=accent bold -- a chosen day, `solid(accent)`
 c  fg=accent -- caps of a chosen day
 d  fg=secondary -- `▾`, a weekday, a step, the note
-f  fg=focus bold -- the edges of the field with focus, the cursor
+f  fg=focus bold -- the label and edges of the field with focus, the cursor
 L  fg=border -- the ring of the layer
-P  fg=primary bold -- a title, the value of the field with focus
+P  fg=primary bold -- a title
 p  fg=primary -- a label, a value, a day
 q  fg=primary bg=surface -- the value, on `surface`
 s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
@@ -524,7 +524,7 @@ Callouts (40x13, 0-based):
 ── style ──
 qqqqqqqqqqqqqqqqqqqqqqsq
 
-fPPP.PPP.PPPP.P.P.....df
+fppp.ppp.pppp.p.p.....df
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 L.PPPPPPP.PPPP.........x...x.L
 L.dd..dd..dd..dd..dd..dd..dd.L
@@ -540,9 +540,9 @@ LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 A  fg=contrast bg=accent bold -- a chosen day, `solid(accent)`
 c  fg=accent -- caps of a chosen day
 d  fg=secondary -- `▾`, a weekday, a step, the note
-f  fg=focus bold -- the edges of the field with focus, the cursor
+f  fg=focus bold -- the label and edges of the field with focus, the cursor
 L  fg=border -- the ring of the layer
-P  fg=primary bold -- a title, the value of the field with focus
+P  fg=primary bold -- a title
 p  fg=primary -- a label, a value, a day
 q  fg=primary bg=surface -- the value, on `surface`
 s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
@@ -572,12 +572,12 @@ Callouts (80x3, 0-based):
 ── style ──
 qqqqqqqqqqqqqqqqqqqqqqsq
 
-fPPP.PP.P.PPP.PPPP....df
+fppp.pp.p.ppp.pppp....df
 ── legend ──
 .  default
 d  fg=secondary -- `▾`, a weekday, a step, the note
-f  fg=focus bold -- the edges of the field with focus, the cursor
-P  fg=primary bold -- a title, the value of the field with focus
+f  fg=focus bold -- the label and edges of the field with focus, the cursor
+p  fg=primary -- a label, a value, a day
 q  fg=primary bg=surface -- the value, on `surface`
 s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
 ```
@@ -601,12 +601,12 @@ Callouts (40x3, 0-based):
 ── style ──
 qqqqqqqqqqqqqqqqqqqqqqsq
 
-fPPP.PP.P.PPP.PPPP....df
+fppp.pp.p.ppp.pppp....df
 ── legend ──
 .  default
 d  fg=secondary -- `▾`, a weekday, a step, the note
-f  fg=focus bold -- the edges of the field with focus, the cursor
-P  fg=primary bold -- a title, the value of the field with focus
+f  fg=focus bold -- the label and edges of the field with focus, the cursor
+p  fg=primary -- a label, a value, a day
 q  fg=primary bg=surface -- the value, on `surface`
 s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
 ```
@@ -665,7 +665,7 @@ qqqqqqqqqqqqqqqqqqqqqqsq
 
 qssssssssssqqqqqqqqqqqsq
 
-fPPP.PPP.PPPP.........df
+fppp.ppp.pppp.........df
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 L.PPPPPPP.PPPP.........d...d.L
 L.dd..dd..dd..dd..dd..dd..dd.L
@@ -681,9 +681,9 @@ LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 A  fg=contrast bg=accent bold -- a chosen day, `solid(accent)`
 c  fg=accent -- caps of a chosen day
 d  fg=secondary -- `▾`, a weekday, a step, the note
-f  fg=focus bold -- the edges of the field with focus, the cursor
+f  fg=focus bold -- the label and edges of the field with focus, the cursor
 L  fg=border -- the ring of the layer
-P  fg=primary bold -- a title, the value of the field with focus
+P  fg=primary bold -- a title
 p  fg=primary -- a label, a value, a day
 q  fg=primary bg=surface -- the value, on `surface`
 s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
@@ -742,7 +742,7 @@ qqqqqqqqqqqqqqqqqqqqqqsq
 
 qssssssssssqqqqqqqqqqqsq
 
-fPPP.PPP.PPPP.........df
+fppp.ppp.pppp.........df
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 L.PPPPPPP.PPPP.........d...d.L
 L.dd..dd..dd..dd..dd..dd..dd.L
@@ -758,9 +758,9 @@ LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 A  fg=contrast bg=accent bold -- a chosen day, `solid(accent)`
 c  fg=accent -- caps of a chosen day
 d  fg=secondary -- `▾`, a weekday, a step, the note
-f  fg=focus bold -- the edges of the field with focus, the cursor
+f  fg=focus bold -- the label and edges of the field with focus, the cursor
 L  fg=border -- the ring of the layer
-P  fg=primary bold -- a title, the value of the field with focus
+P  fg=primary bold -- a title
 p  fg=primary -- a label, a value, a day
 q  fg=primary bg=surface -- the value, on `surface`
 s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
@@ -769,80 +769,81 @@ t  fg=primary underline -- today
 
 ### Over a form
 
-A settings form with the calendar of its third row up.
+A settings form with the calendar of its third field up. Every label is right-aligned in 12 cells and every control starts at the 15th column.
 
 ```wireframe 80x17 id=form-80
 Settings  acme-api
 
-Name         acme-api
+        Name   acme-api
 
-Region       eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Expires     ┃Oct 30, 2026         ▾┃
-            ╭────────────────────────────╮
-Owner       │ October 2026         ◂   ▸ │
-            │ Mo  Tu  We  Th  Fr  Sa  Su │
-Timeout     │              1   2   3   4 │
-            │  5   6   7   8   9  10  11 │
-Notify      │(12) 13  14  15  16  17  18 │
-            │ 19  20  21  22  23  24  25 │
-Log level   │ 26  27  28  29 ❯30▌ 31     │
-            │                            │
-▐Save▌   Dis╰────────────────────────────╯
+     Expires  ┃Oct 30, 2026         ▾┃
+              ╭────────────────────────────╮
+       Owner  │ October 2026         ◂   ▸ │
+              │ Mo  Tu  We  Th  Fr  Sa  Su │
+     Timeout  │              1   2   3   4 │
+              │  5   6   7   8   9  10  11 │
+      Notify  │(12) 13  14  15  16  17  18 │                                  ▾
+              │ 19  20  21  22  23  24  25 │
+   Log level  │ 26  27  28  29 ❯30▌ 31     │                                  ▾
+              │                            │
+              ╰────────────────────────────╯
 ```
 
 ```text
 Callouts (80x17, 0-based):
-1. r7-r16 c12-c41  Layer -- under the field, left edges in line
-2. r6 c12-c35  Field -- keeps the edges of focus, which tie it to the layer
-3. r8-r14 c0-c11  Page behind -- as it was: not dimmed, and nothing moved
+1. r7-r16 c14-c43  Layer -- under the field, left edges in line
+2. r6 c14-c37  Field -- 24 wide, or as wide as the room; the edges of focus tie it to the layer
+3. r6 c5-c11  Label -- `focus`, bold: focus is in its control
+4. r8-r14 c0-c13  Page behind -- as it was: not dimmed, and nothing moved
 ```
 
 ```text
 ── chars ──
 Settings  acme-api
 
-Name         acme-api
+        Name   acme-api
 
-Region       eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Expires     ┃Oct 30, 2026         ▾┃
-            ╭────────────────────────────╮
-Owner       │ October 2026         ◂   ▸ │
-            │ Mo  Tu  We  Th  Fr  Sa  Su │
-Timeout     │              1   2   3   4 │
-            │  5   6   7   8   9  10  11 │
-Notify      │(12) 13  14  15  16  17  18 │
-            │ 19  20  21  22  23  24  25 │
-Log level   │ 26  27  28  29 ❯30▌ 31     │
-            │                            │
-▐Save▌   Dis╰────────────────────────────╯
+     Expires  ┃Oct 30, 2026         ▾┃
+              ╭────────────────────────────╮
+       Owner  │ October 2026         ◂   ▸ │
+              │ Mo  Tu  We  Th  Fr  Sa  Su │
+     Timeout  │              1   2   3   4 │
+              │  5   6   7   8   9  10  11 │
+      Notify  │(12) 13  14  15  16  17  18 │                                  ▾
+              │ 19  20  21  22  23  24  25 │
+   Log level  │ 26  27  28  29 ❯30▌ 31     │                                  ▾
+              │                            │
+              ╰────────────────────────────╯
 ── style ──
 PPPPPPPP..dddddddd
 
-pppp........qqqqqqqqqqqqqqqqqqqqqqqq
+........pppp..qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
 
-pppppp......qqqqqqqqqqqqqqqqqqqqqqsq
+......pppppp..qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqsq
 
-ppppppp.....fPPP.PPP.PPPP.........df
-............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-ppppp.......L.PPPPPPP.PPPP.........x...d.L
-............L.dd..dd..dd..dd..dd..dd..dd.L
-ppppppp.....L..............x...x...x...x.L
-............L..x...p...p...p...p..pp..pp.L
-pppppp......Lpttp.pp..pp..pp..pp..pp..pp.L
-............L.pp..pp..pp..pp..pp..pp..pp.L
-ppp.ppppp...L.pp..pp..pp..pp.fAAc.pp.....L
-............L............................L
-cAAAAc...pppLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+.....fffffff..fppp.ppp.pppp.........df
+..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+.......ppppp..L.PPPPPPP.PPPP.........x...d.Lqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
+..............L.dd..dd..dd..dd..dd..dd..dd.L
+.....ppppppp..L..............x...x...x...x.Lqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
+..............L..x...p...p...p...p..pp..pp.L
+......pppppp..Lpttp.pp..pp..pp..pp..pp..pp.Lqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqsq
+..............L.pp..pp..pp..pp..pp..pp..pp.L
+...ppp.ppppp..L.pp..pp..pp..pp.fAAc.pp.....Lqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqsq
+..............L............................L
+..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ── legend ──
 .  default
 A  fg=contrast bg=accent bold -- a chosen day, `solid(accent)`
 c  fg=accent -- caps of a chosen day
 d  fg=secondary -- `▾`, a weekday, a step, the note
-f  fg=focus bold -- the edges of the field with focus, the cursor
+f  fg=focus bold -- the label and edges of the field with focus, the cursor
 L  fg=border -- the ring of the layer
-P  fg=primary bold -- a title, the value of the field with focus
+P  fg=primary bold -- a title
 p  fg=primary -- a label, a value, a day
 q  fg=primary bg=surface -- the value, on `surface`
 s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
@@ -853,75 +854,76 @@ x  fg=disabled -- a field that is disabled; a day outside the limits, a step to 
 ```wireframe 40x17 id=form-40
 Settings  acme-api
 
-Name         acme-api
+        Name   acme-api
 
-Region       eu-west-1            ▾
+      Region   eu-west-1              ▾
 
-Expires     ┃Oct 30, 2026         ▾┃
+     Expires  ┃Oct 30, 2026         ▾┃
           ╭────────────────────────────╮
-Owner     │ October 2026         ◂   ▸ │
+       Own│ October 2026         ◂   ▸ │
           │ Mo  Tu  We  Th  Fr  Sa  Su │
-Timeout   │              1   2   3   4 │
+     Timeo│              1   2   3   4 │
           │  5   6   7   8   9  10  11 │
-Notify    │(12) 13  14  15  16  17  18 │
+      Noti│(12) 13  14  15  16  17  18 │
           │ 19  20  21  22  23  24  25 │
-Log level │ 26  27  28  29 ❯30▌ 31     │
+   Log lev│ 26  27  28  29 ❯30▌ 31     │
           │                            │
-▐Save▌   D╰────────────────────────────╯
+          ╰────────────────────────────╯
 ```
 
 ```text
 Callouts (40x17, 0-based):
 1. r7-r16 c10-c39  Layer -- moved left until its right edge is in the window
-2. r6 c12-c35  Field -- keeps the edges of focus, which tie it to the layer
-3. r8-r14 c0-c9  Page behind -- as it was: not dimmed, and nothing moved
+2. r6 c14-c37  Field -- 24 wide, or as wide as the room; the edges of focus tie it to the layer
+3. r6 c5-c11  Label -- `focus`, bold: focus is in its control
+4. r8-r14 c0-c9  Page behind -- as it was: not dimmed, and nothing moved
 ```
 
 ```text
 ── chars ──
 Settings  acme-api
 
-Name         acme-api
+        Name   acme-api
 
-Region       eu-west-1            ▾
+      Region   eu-west-1              ▾
 
-Expires     ┃Oct 30, 2026         ▾┃
+     Expires  ┃Oct 30, 2026         ▾┃
           ╭────────────────────────────╮
-Owner     │ October 2026         ◂   ▸ │
+       Own│ October 2026         ◂   ▸ │
           │ Mo  Tu  We  Th  Fr  Sa  Su │
-Timeout   │              1   2   3   4 │
+     Timeo│              1   2   3   4 │
           │  5   6   7   8   9  10  11 │
-Notify    │(12) 13  14  15  16  17  18 │
+      Noti│(12) 13  14  15  16  17  18 │
           │ 19  20  21  22  23  24  25 │
-Log level │ 26  27  28  29 ❯30▌ 31     │
+   Log lev│ 26  27  28  29 ❯30▌ 31     │
           │                            │
-▐Save▌   D╰────────────────────────────╯
+          ╰────────────────────────────╯
 ── style ──
 PPPPPPPP..dddddddd
 
-pppp........qqqqqqqqqqqqqqqqqqqqqqqq
+........pppp..qqqqqqqqqqqqqqqqqqqqqqqqqq
 
-pppppp......qqqqqqqqqqqqqqqqqqqqqqsq
+......pppppp..qqqqqqqqqqqqqqqqqqqqqqqqsq
 
-ppppppp.....fPPP.PPP.PPPP.........df
+.....fffffff..fppp.ppp.pppp.........df
 ..........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-ppppp.....L.PPPPPPP.PPPP.........x...d.L
+.......pppL.PPPPPPP.PPPP.........x...d.L
 ..........L.dd..dd..dd..dd..dd..dd..dd.L
-ppppppp...L..............x...x...x...x.L
+.....pppppL..............x...x...x...x.L
 ..........L..x...p...p...p...p..pp..pp.L
-pppppp....Lpttp.pp..pp..pp..pp..pp..pp.L
+......ppppLpttp.pp..pp..pp..pp..pp..pp.L
 ..........L.pp..pp..pp..pp..pp..pp..pp.L
-ppp.ppppp.L.pp..pp..pp..pp.fAAc.pp.....L
+...ppp.pppL.pp..pp..pp..pp.fAAc.pp.....L
 ..........L............................L
-cAAAAc...pLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+..........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ── legend ──
 .  default
 A  fg=contrast bg=accent bold -- a chosen day, `solid(accent)`
 c  fg=accent -- caps of a chosen day
 d  fg=secondary -- `▾`, a weekday, a step, the note
-f  fg=focus bold -- the edges of the field with focus, the cursor
+f  fg=focus bold -- the label and edges of the field with focus, the cursor
 L  fg=border -- the ring of the layer
-P  fg=primary bold -- a title, the value of the field with focus
+P  fg=primary bold -- a title
 p  fg=primary -- a label, a value, a day
 q  fg=primary bg=surface -- the value, on `surface`
 s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
@@ -932,75 +934,76 @@ x  fg=disabled -- a field that is disabled; a day outside the limits, a step to 
 ```wireframe 34x17 id=form-34
 Settings  acme-api
 
-Name         acme-api
+        Name   acme-api
 
-Region       eu-west-1          ▾
+      Region   eu-west-1        ▾
 
-Expires     ┃Oct 30, 2026       ▾┃
+     Expires  ┃Oct 30, 2026     ▾┃
     ╭────────────────────────────╮
-Owne│ October 2026         ◂   ▸ │
+    │ October 2026         ◂   ▸ │
     │ Mo  Tu  We  Th  Fr  Sa  Su │
-Time│              1   2   3   4 │
+    │              1   2   3   4 │
     │  5   6   7   8   9  10  11 │
-Noti│(12) 13  14  15  16  17  18 │
+    │(12) 13  14  15  16  17  18 │
     │ 19  20  21  22  23  24  25 │
-Log │ 26  27  28  29 ❯30▌ 31     │
+   L│ 26  27  28  29 ❯30▌ 31     │
     │                            │
-▐Sav╰────────────────────────────╯
+    ╰────────────────────────────╯
 ```
 
 ```text
 Callouts (34x17, 0-based):
 1. r7-r16 c4-c33  Layer -- moved left until its right edge is in the window
-2. r6 c12-c33  Field -- keeps the edges of focus, which tie it to the layer
-3. r8-r14 c0-c3  Page behind -- as it was: not dimmed, and nothing moved
+2. r6 c14-c33  Field -- 24 wide, or as wide as the room; the edges of focus tie it to the layer
+3. r6 c5-c11  Label -- `focus`, bold: focus is in its control
+4. r8-r14 c0-c3  Page behind -- as it was: not dimmed, and nothing moved
 ```
 
 ```text
 ── chars ──
 Settings  acme-api
 
-Name         acme-api
+        Name   acme-api
 
-Region       eu-west-1          ▾
+      Region   eu-west-1        ▾
 
-Expires     ┃Oct 30, 2026       ▾┃
+     Expires  ┃Oct 30, 2026     ▾┃
     ╭────────────────────────────╮
-Owne│ October 2026         ◂   ▸ │
+    │ October 2026         ◂   ▸ │
     │ Mo  Tu  We  Th  Fr  Sa  Su │
-Time│              1   2   3   4 │
+    │              1   2   3   4 │
     │  5   6   7   8   9  10  11 │
-Noti│(12) 13  14  15  16  17  18 │
+    │(12) 13  14  15  16  17  18 │
     │ 19  20  21  22  23  24  25 │
-Log │ 26  27  28  29 ❯30▌ 31     │
+   L│ 26  27  28  29 ❯30▌ 31     │
     │                            │
-▐Sav╰────────────────────────────╯
+    ╰────────────────────────────╯
 ── style ──
 PPPPPPPP..dddddddd
 
-pppp........qqqqqqqqqqqqqqqqqqqqqq
+........pppp..qqqqqqqqqqqqqqqqqqqq
 
-pppppp......qqqqqqqqqqqqqqqqqqqqsq
+......pppppp..qqqqqqqqqqqqqqqqqqsq
 
-ppppppp.....fPPP.PPP.PPPP.......df
+.....fffffff..fppp.ppp.pppp.....df
 ....LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-ppppL.PPPPPPP.PPPP.........x...d.L
+....L.PPPPPPP.PPPP.........x...d.L
 ....L.dd..dd..dd..dd..dd..dd..dd.L
-ppppL..............x...x...x...x.L
+....L..............x...x...x...x.L
 ....L..x...p...p...p...p..pp..pp.L
-ppppLpttp.pp..pp..pp..pp..pp..pp.L
+....Lpttp.pp..pp..pp..pp..pp..pp.L
 ....L.pp..pp..pp..pp..pp..pp..pp.L
-ppp.L.pp..pp..pp..pp.fAAc.pp.....L
+...pL.pp..pp..pp..pp.fAAc.pp.....L
 ....L............................L
-cAAALLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+....LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ── legend ──
 .  default
 A  fg=contrast bg=accent bold -- a chosen day, `solid(accent)`
 c  fg=accent -- caps of a chosen day
 d  fg=secondary -- `▾`, a weekday, a step, the note
-f  fg=focus bold -- the edges of the field with focus, the cursor
+f  fg=focus bold -- the label and edges of the field with focus, the cursor
 L  fg=border -- the ring of the layer
-P  fg=primary bold -- a title, the value of the field with focus
+P  fg=primary bold -- a title
 p  fg=primary -- a label, a value, a day
 q  fg=primary bg=surface -- the value, on `surface`
 s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
@@ -1015,71 +1018,73 @@ The field is on the window's last row.
 ```wireframe 80x15 id=above-80
 Settings  acme-api
 
-Name         acme-api
+        Name   acme-api
 
-Region      ╭────────────────────────────╮
-            │ October 2026         ◂   ▸ │
-Owner       │ Mo  Tu  We  Th  Fr  Sa  Su │
-            │              1   2   3   4 │
-Timeout     │  5   6   7   8   9  10  11 │
-            │(12) 13  14  15  16  17  18 │
-Notify      │ 19  20  21  22  23  24  25 │
-            │ 26  27  28  29 ❯30▌ 31     │
-Log level   │                            │
-            ╰────────────────────────────╯
-Expires     ┃Oct 30, 2026         ▾┃
+      Region  ╭────────────────────────────╮                                  ▾
+              │ October 2026         ◂   ▸ │
+       Owner  │ Mo  Tu  We  Th  Fr  Sa  Su │
+              │              1   2   3   4 │
+     Timeout  │  5   6   7   8   9  10  11 │
+              │(12) 13  14  15  16  17  18 │
+      Notify  │ 19  20  21  22  23  24  25 │                                  ▾
+              │ 26  27  28  29 ❯30▌ 31     │
+   Log level  │                            │                                  ▾
+              ╰────────────────────────────╯
+     Expires  ┃Oct 30, 2026         ▾┃
 ```
 
 ```text
 Callouts (80x15, 0-based):
-1. r4-r13 c12-c41  Layer -- its last row on the row before the field
-2. r14 c12-c35  Field -- keeps the edges of focus, which tie it to the layer
-3. r4-r12 c0-c11  Page behind -- as it was
+1. r4-r13 c14-c43  Layer -- its last row on the row before the field
+2. r14 c14-c37  Field -- 24 wide, or as wide as the room; the edges of focus tie it to the layer
+3. r14 c5-c11  Label -- `focus`, bold: focus is in its control
+4. r4-r12 c0-c13  Page behind -- as it was: not dimmed, and nothing moved
 ```
 
 ```text
 ── chars ──
 Settings  acme-api
 
-Name         acme-api
+        Name   acme-api
 
-Region      ╭────────────────────────────╮
-            │ October 2026         ◂   ▸ │
-Owner       │ Mo  Tu  We  Th  Fr  Sa  Su │
-            │              1   2   3   4 │
-Timeout     │  5   6   7   8   9  10  11 │
-            │(12) 13  14  15  16  17  18 │
-Notify      │ 19  20  21  22  23  24  25 │
-            │ 26  27  28  29 ❯30▌ 31     │
-Log level   │                            │
-            ╰────────────────────────────╯
-Expires     ┃Oct 30, 2026         ▾┃
+      Region  ╭────────────────────────────╮                                  ▾
+              │ October 2026         ◂   ▸ │
+       Owner  │ Mo  Tu  We  Th  Fr  Sa  Su │
+              │              1   2   3   4 │
+     Timeout  │  5   6   7   8   9  10  11 │
+              │(12) 13  14  15  16  17  18 │
+      Notify  │ 19  20  21  22  23  24  25 │                                  ▾
+              │ 26  27  28  29 ❯30▌ 31     │
+   Log level  │                            │                                  ▾
+              ╰────────────────────────────╯
+     Expires  ┃Oct 30, 2026         ▾┃
 ── style ──
 PPPPPPPP..dddddddd
 
-pppp........qqqqqqqqqqqqqqqqqqqqqqqq
+........pppp..qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
 
-pppppp......LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-............L.PPPPPPP.PPPP.........x...d.L
-ppppp.......L.dd..dd..dd..dd..dd..dd..dd.L
-............L..............x...x...x...x.L
-ppppppp.....L..x...p...p...p...p..pp..pp.L
-............Lpttp.pp..pp..pp..pp..pp..pp.L
-pppppp......L.pp..pp..pp..pp..pp..pp..pp.L
-............L.pp..pp..pp..pp.fAAc.pp.....L
-ppp.ppppp...L............................L
-............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-ppppppp.....fPPP.PPP.PPPP.........df
+......pppppp..LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqsq
+..............L.PPPPPPP.PPPP.........x...d.L
+.......ppppp..L.dd..dd..dd..dd..dd..dd..dd.Lqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
+..............L..............x...x...x...x.L
+.....ppppppp..L..x...p...p...p...p..pp..pp.Lqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
+..............Lpttp.pp..pp..pp..pp..pp..pp.L
+......pppppp..L.pp..pp..pp..pp..pp..pp..pp.Lqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqsq
+..............L.pp..pp..pp..pp.fAAc.pp.....L
+...ppp.ppppp..L............................Lqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqsq
+..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+.....fffffff..fppp.ppp.pppp.........df
 ── legend ──
 .  default
 A  fg=contrast bg=accent bold -- a chosen day, `solid(accent)`
 c  fg=accent -- caps of a chosen day
 d  fg=secondary -- `▾`, a weekday, a step, the note
-f  fg=focus bold -- the edges of the field with focus, the cursor
+f  fg=focus bold -- the label and edges of the field with focus, the cursor
 L  fg=border -- the ring of the layer
-P  fg=primary bold -- a title, the value of the field with focus
+P  fg=primary bold -- a title
 p  fg=primary -- a label, a value, a day
 q  fg=primary bg=surface -- the value, on `surface`
+s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
 t  fg=primary underline -- today
 x  fg=disabled -- a field that is disabled; a day outside the limits, a step to no allowed day
 ```
@@ -1087,69 +1092,143 @@ x  fg=disabled -- a field that is disabled; a day outside the limits, a step to 
 ```wireframe 40x15 id=above-40
 Settings  acme-api
 
-Name         acme-api
+        Name   acme-api
 
-Region    ╭────────────────────────────╮
+      Regi╭────────────────────────────╮
           │ October 2026         ◂   ▸ │
-Owner     │ Mo  Tu  We  Th  Fr  Sa  Su │
+       Own│ Mo  Tu  We  Th  Fr  Sa  Su │
           │              1   2   3   4 │
-Timeout   │  5   6   7   8   9  10  11 │
+     Timeo│  5   6   7   8   9  10  11 │
           │(12) 13  14  15  16  17  18 │
-Notify    │ 19  20  21  22  23  24  25 │
+      Noti│ 19  20  21  22  23  24  25 │
           │ 26  27  28  29 ❯30▌ 31     │
-Log level │                            │
+   Log lev│                            │
           ╰────────────────────────────╯
-Expires     ┃Oct 30, 2026         ▾┃
+     Expires  ┃Oct 30, 2026         ▾┃
 ```
 
 ```text
 Callouts (40x15, 0-based):
 1. r4-r13 c10-c39  Layer -- its last row on the row before the field
-2. r14 c12-c35  Field -- keeps the edges of focus, which tie it to the layer
-3. r4-r12 c0-c11  Page behind -- as it was
+2. r14 c14-c37  Field -- 24 wide, or as wide as the room; the edges of focus tie it to the layer
+3. r14 c5-c11  Label -- `focus`, bold: focus is in its control
+4. r4-r12 c0-c9  Page behind -- as it was: not dimmed, and nothing moved
 ```
 
 ```text
 ── chars ──
 Settings  acme-api
 
-Name         acme-api
+        Name   acme-api
 
-Region    ╭────────────────────────────╮
+      Regi╭────────────────────────────╮
           │ October 2026         ◂   ▸ │
-Owner     │ Mo  Tu  We  Th  Fr  Sa  Su │
+       Own│ Mo  Tu  We  Th  Fr  Sa  Su │
           │              1   2   3   4 │
-Timeout   │  5   6   7   8   9  10  11 │
+     Timeo│  5   6   7   8   9  10  11 │
           │(12) 13  14  15  16  17  18 │
-Notify    │ 19  20  21  22  23  24  25 │
+      Noti│ 19  20  21  22  23  24  25 │
           │ 26  27  28  29 ❯30▌ 31     │
-Log level │                            │
+   Log lev│                            │
           ╰────────────────────────────╯
-Expires     ┃Oct 30, 2026         ▾┃
+     Expires  ┃Oct 30, 2026         ▾┃
 ── style ──
 PPPPPPPP..dddddddd
 
-pppp........qqqqqqqqqqqqqqqqqqqqqqqq
+........pppp..qqqqqqqqqqqqqqqqqqqqqqqqqq
 
-pppppp....LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+......ppppLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ..........L.PPPPPPP.PPPP.........x...d.L
-ppppp.....L.dd..dd..dd..dd..dd..dd..dd.L
+.......pppL.dd..dd..dd..dd..dd..dd..dd.L
 ..........L..............x...x...x...x.L
-ppppppp...L..x...p...p...p...p..pp..pp.L
+.....pppppL..x...p...p...p...p..pp..pp.L
 ..........Lpttp.pp..pp..pp..pp..pp..pp.L
-pppppp....L.pp..pp..pp..pp..pp..pp..pp.L
+......ppppL.pp..pp..pp..pp..pp..pp..pp.L
 ..........L.pp..pp..pp..pp.fAAc.pp.....L
-ppp.ppppp.L............................L
+...ppp.pppL............................L
 ..........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-ppppppp.....fPPP.PPP.PPPP.........df
+.....fffffff..fppp.ppp.pppp.........df
 ── legend ──
 .  default
 A  fg=contrast bg=accent bold -- a chosen day, `solid(accent)`
 c  fg=accent -- caps of a chosen day
 d  fg=secondary -- `▾`, a weekday, a step, the note
-f  fg=focus bold -- the edges of the field with focus, the cursor
+f  fg=focus bold -- the label and edges of the field with focus, the cursor
 L  fg=border -- the ring of the layer
-P  fg=primary bold -- a title, the value of the field with focus
+P  fg=primary bold -- a title
+p  fg=primary -- a label, a value, a day
+q  fg=primary bg=surface -- the value, on `surface`
+t  fg=primary underline -- today
+x  fg=disabled -- a field that is disabled; a day outside the limits, a step to no allowed day
+```
+
+### A short window
+
+Fourteen rows, and the field has six above it and seven below, so the calendar lies over it with all its weeks.
+
+```wireframe 40x14 id=short-40
+Settings  acme-api
+
+        Name   acme-api
+
+      Regi╭────────────────────────────╮
+          │ October 2026         ◂   ▸ │
+     Expir│ Mo  Tu  We  Th  Fr  Sa  Su │
+          │              1   2   3   4 │
+       Own│  5   6   7   8   9  10  11 │
+          │(12) 13  14  15  16  17  18 │
+     Timeo│ 19  20  21  22  23  24  25 │
+          │ 26  27  28  29 ❯30▌ 31     │
+      Noti│                            │
+          ╰────────────────────────────╯
+```
+
+```text
+Callouts (40x14, 0-based):
+1. r4-r13 c10-c39  Layer -- whole, moved up until its last row is in the window; it covers its field
+2. r6 c5-c9  Label -- `focus`, bold: focus is in its control
+3. r0-r3 c0-c39  Outside -- a tap here, or left of the layer, closes it
+```
+
+```text
+── chars ──
+Settings  acme-api
+
+        Name   acme-api
+
+      Regi╭────────────────────────────╮
+          │ October 2026         ◂   ▸ │
+     Expir│ Mo  Tu  We  Th  Fr  Sa  Su │
+          │              1   2   3   4 │
+       Own│  5   6   7   8   9  10  11 │
+          │(12) 13  14  15  16  17  18 │
+     Timeo│ 19  20  21  22  23  24  25 │
+          │ 26  27  28  29 ❯30▌ 31     │
+      Noti│                            │
+          ╰────────────────────────────╯
+── style ──
+PPPPPPPP..dddddddd
+
+........pppp..qqqqqqqqqqqqqqqqqqqqqqqqqq
+
+......ppppLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+..........L.PPPPPPP.PPPP.........x...d.L
+.....fffffL.dd..dd..dd..dd..dd..dd..dd.L
+..........L..............x...x...x...x.L
+.......pppL..x...p...p...p...p..pp..pp.L
+..........Lpttp.pp..pp..pp..pp..pp..pp.L
+.....pppppL.pp..pp..pp..pp..pp..pp..pp.L
+..........L.pp..pp..pp..pp.fAAc.pp.....L
+......ppppL............................L
+..........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+── legend ──
+.  default
+A  fg=contrast bg=accent bold -- a chosen day, `solid(accent)`
+c  fg=accent -- caps of a chosen day
+d  fg=secondary -- `▾`, a weekday, a step, the note
+f  fg=focus bold -- the label and edges of the field with focus, the cursor
+L  fg=border -- the ring of the layer
+P  fg=primary bold -- a title
 p  fg=primary -- a label, a value, a day
 q  fg=primary bg=surface -- the value, on `surface`
 t  fg=primary underline -- today
@@ -1192,75 +1271,76 @@ s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
 ```wireframe 40x17 id=ascii-40
 Settings  acme-api
 
-Name        |acme-api              |
+        Name  |acme-api                |
 
-Region      |eu-west-1            v|
+      Region  |eu-west-1              v|
 
-Expires     |Oct 30, 2026         v|
+     Expires  |Oct 30, 2026         v|
           +----------------------------+
-Owner     | October 2026         <   > |
+       Own| October 2026         <   > |
           | Mo  Tu  We  Th  Fr  Sa  Su |
-Timeout   |              1   2   3   4 |
+     Timeo|              1   2   3   4 |
           |  5   6   7   8   9  10  11 |
-Notify    |(12) 13  14  15  16  17  18 |
+      Noti|(12) 13  14  15  16  17  18 |
           | 19  20  21  22  23  24  25 |
-Log level | 26  27  28  29 >30] 31     |
+   Log lev| 26  27  28  29 >30] 31     |
           |                            |
-[Save]   D+----------------------------+
+          +----------------------------+
 ```
 
 ```text
 Callouts (40x17, 0-based):
 1. r7-r16 c10-c39  Layer -- moved left until its right edge is in the window
-2. r6 c12-c35  Field -- keeps the edges of focus, which tie it to the layer
-3. r8-r14 c0-c9  Page behind -- as it was: not dimmed, and nothing moved
+2. r6 c14-c37  Field -- 24 wide, or as wide as the room; the edges of focus tie it to the layer
+3. r6 c5-c11  Label -- `focus`, bold: focus is in its control
+4. r8-r14 c0-c9  Page behind -- as it was: not dimmed, and nothing moved
 ```
 
 ```text
 ── chars ──
 Settings  acme-api
 
-Name        |acme-api              |
+        Name  |acme-api                |
 
-Region      |eu-west-1            v|
+      Region  |eu-west-1              v|
 
-Expires     |Oct 30, 2026         v|
+     Expires  |Oct 30, 2026         v|
           +----------------------------+
-Owner     | October 2026         <   > |
+       Own| October 2026         <   > |
           | Mo  Tu  We  Th  Fr  Sa  Su |
-Timeout   |              1   2   3   4 |
+     Timeo|              1   2   3   4 |
           |  5   6   7   8   9  10  11 |
-Notify    |(12) 13  14  15  16  17  18 |
+      Noti|(12) 13  14  15  16  17  18 |
           | 19  20  21  22  23  24  25 |
-Log level | 26  27  28  29 >30] 31     |
+   Log lev| 26  27  28  29 >30] 31     |
           |                            |
-[Save]   D+----------------------------+
+          +----------------------------+
 ── style ──
 PPPPPPPP..dddddddd
 
-pppp........LqqqqqqqqqqqqqqqqqqqqqqL
+........pppp..LqqqqqqqqqqqqqqqqqqqqqqqqL
 
-pppppp......LqqqqqqqqqqqqqqqqqqqqqsL
+......pppppp..LqqqqqqqqqqqqqqqqqqqqqqqsL
 
-ppppppp.....fPPP.PPP.PPPP.........df
+.....fffffff..fppp.ppp.pppp.........df
 ..........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-ppppp.....L.PPPPPPP.PPPP.........x...d.L
+.......pppL.PPPPPPP.PPPP.........x...d.L
 ..........L.dd..dd..dd..dd..dd..dd..dd.L
-ppppppp...L..............x...x...x...x.L
+.....pppppL..............x...x...x...x.L
 ..........L..x...p...p...p...p..pp..pp.L
-pppppp....Lpttp.pp..pp..pp..pp..pp..pp.L
+......ppppLpttp.pp..pp..pp..pp..pp..pp.L
 ..........L.pp..pp..pp..pp..pp..pp..pp.L
-ppp.ppppp.L.pp..pp..pp..pp.fAAc.pp.....L
+...ppp.pppL.pp..pp..pp..pp.fAAc.pp.....L
 ..........L............................L
-cAAAAc...pLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+..........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ── legend ──
 .  default
 A  fg=contrast bg=accent bold -- a chosen day, `solid(accent)`
 c  fg=accent -- caps of a chosen day
 d  fg=secondary -- `▾`, a weekday, a step, the note
-f  fg=focus bold -- the edges of the field with focus, the cursor
+f  fg=focus bold -- the label and edges of the field with focus, the cursor
 L  fg=border -- the ring of the layer
-P  fg=primary bold -- a title, the value of the field with focus
+P  fg=primary bold -- a title
 p  fg=primary -- a label, a value, a day
 q  fg=primary bg=surface -- the value, on `surface`
 s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
@@ -1275,57 +1355,58 @@ A closed field has its edges here, since there is no fill to show it.
 ```wireframe 40x17 id=no-colour-40
 Settings  acme-api
 
-Name        │acme-api              │
+        Name  │acme-api                │
 
-Region      │eu-west-1            ▾│
+      Region  │eu-west-1              ▾│
 
-Expires     ┃Oct 30, 2026         ▾┃
+     Expires  ┃Oct 30, 2026         ▾┃
           ╭────────────────────────────╮
-Owner     │ October 2026         ◂   ▸ │
+       Own│ October 2026         ◂   ▸ │
           │ Mo  Tu  We  Th  Fr  Sa  Su │
-Timeout   │              1   2   3   4 │
+     Timeo│              1   2   3   4 │
           │  5   6   7   8   9  10  11 │
-Notify    │(12) 13  14  15  16  17  18 │
+      Noti│(12) 13  14  15  16  17  18 │
           │ 19  20  21  22  23  24  25 │
-Log level │ 26  27  28  29 ❯30▌ 31     │
+   Log lev│ 26  27  28  29 ❯30▌ 31     │
           │                            │
-▐Save▌   D╰────────────────────────────╯
+          ╰────────────────────────────╯
 ```
 
 ```text
 Callouts (40x17, 0-based):
 1. r7-r16 c10-c39  Layer -- moved left until its right edge is in the window
-2. r6 c12-c35  Field -- keeps the edges of focus, which tie it to the layer
-3. r8-r14 c0-c9  Page behind -- as it was: not dimmed, and nothing moved
+2. r6 c14-c37  Field -- 24 wide, or as wide as the room; the edges of focus tie it to the layer
+3. r6 c5-c11  Label -- `focus`, bold: focus is in its control
+4. r8-r14 c0-c9  Page behind -- as it was: not dimmed, and nothing moved
 ```
 
 ```text
 ── chars ──
 Settings  acme-api
 
-Name        │acme-api              │
+        Name  │acme-api                │
 
-Region      │eu-west-1            ▾│
+      Region  │eu-west-1              ▾│
 
-Expires     ┃Oct 30, 2026         ▾┃
+     Expires  ┃Oct 30, 2026         ▾┃
           ╭────────────────────────────╮
-Owner     │ October 2026         ◂   ▸ │
+       Own│ October 2026         ◂   ▸ │
           │ Mo  Tu  We  Th  Fr  Sa  Su │
-Timeout   │              1   2   3   4 │
+     Timeo│              1   2   3   4 │
           │  5   6   7   8   9  10  11 │
-Notify    │(12) 13  14  15  16  17  18 │
+      Noti│(12) 13  14  15  16  17  18 │
           │ 19  20  21  22  23  24  25 │
-Log level │ 26  27  28  29 ❯30▌ 31     │
+   Log lev│ 26  27  28  29 ❯30▌ 31     │
           │                            │
-▐Save▌   D╰────────────────────────────╯
+          ╰────────────────────────────╯
 ── style ──
 ffffffff..dddddddd
 
 
 
-..................................d
+......................................d
 
-............ffff.fff.ffff.........df
+.....fffffff..f.....................df
 
 ............fffffff.ffff.........d...d
 ............dd..dd..dd..dd..dd..dd..dd
@@ -1335,12 +1416,12 @@ ffffffff..dddddddd
 
 ...........................fAA
 
-.AAAA
+
 ── legend ──
 .  default
 A  reverse bold -- a chosen day
 d  dim -- `▾`, a weekday, a step, the note, a day outside the limits, disabled
-f  bold -- the edges and value of the field with focus, the cursor
+f  bold -- a title, the label and edges of the field with focus, the cursor
 t  underline -- today
 ```
 
@@ -1365,7 +1446,7 @@ t  underline -- today
 | click                | the label of the `Field` around it | enabled               | the same as on the field                             | yes      |
 | click                | field                              | disabled or read-only | none; the press falls through to the views behind    | no       |
 | press, drag, release | a day                              | calendar up           | the cursor follows; the release picks, as Enter does | yes      |
-| press                | a step, four cells                 | calendar up           | turns the page; sends `action`                       | yes      |
+| press                | a step, four cells                 | calendar up           | turns the page, the cursor with it; sends `action`   | yes      |
 | press                | elsewhere in the layer             | calendar up           | none; it stays up                                    | yes      |
 | press                | outside, the field included        | calendar up           | closes it; sends `toggle`; the press goes no further | yes      |
 | wheel                | anywhere                           | calendar up           | none                                                 | yes      |
@@ -1392,7 +1473,7 @@ The kind shows and closes its calendar itself, so a program that ignores `toggle
 | 22 x nil                                | 22x1   | the value keeps its place; the blank before `▾` shrinks  |
 | 16 x nil                                | 16x1   | the floor: a day is whole, a range is cut with `…`       |
 
-The layer takes no part in the layout. It is 30 by 10, or 11 with a note, and needs a window at least 30 wide.
+The layer takes no part in the layout. It is 30 by 10, or 11 with a note, and needs a window at least 30 wide and 8 tall to show every week.
 
 ## Colour
 
@@ -1400,7 +1481,7 @@ The layer takes no part in the layout. It is 30 by 10, or 11 with a note, and ne
 | -------------------- | ----------- | -------------------- | ------------------------------------- | --------------------- | -------------------------- |
 | Fill                 | `surface`   | none                 | `surface`; none when focused          | none                  | none                       |
 | Edges                | blank       | `┃` in `focus`, bold | `│` in `error`; `┃` bold when focused | `[` `]` in `disabled` | `│`; `┃` bold; `[` `]` dim |
-| Value                | `primary`   | `primary`, bold      | as without the error                  | `disabled`            | plain; bold; dim           |
+| Value                | `primary`   | `primary`            | `primary`                             | `disabled`            | plain; dim when disabled   |
 | Placeholder, chevron | `secondary` | `secondary`          | `secondary`                           | `disabled`            | dim                        |
 | Ring of the layer    | `border`    |                      |                                       |                       | plain                      |
 
@@ -1417,22 +1498,42 @@ The month in the layer takes the roles of [CalendarView](calendar.md#colour).
 - **Where the calendar opens on a phone.** Proposed: beside its field at every width, so the eye stays on the row. The alternative at 40 columns and below puts it at the bottom of the window at the full width, near the thumb and always in one place, over whatever is there. (owner to weigh)
 
 ```text
-beside the field                       at the bottom
-Region       eu-west-1            ▾    Region       eu-west-1            ▾
+beside the field                          at the bottom
+      Region   eu-west-1             ▾          Region   eu-west-1             ▾
 
-Expires     ┃Oct 30, 2026         ▾┃   Expires     ┃Oct 30, 2026         ▾┃
+     Expires  ┃Oct 30, 2026         ▾┃         Expires  ┃Oct 30, 2026         ▾┃
           ╭────────────────────────────╮
-Owner     │ October 2026         ◂   ▸ │ Owner        platform
+       Own│ October 2026         ◂   ▸ │         Owner   platform
           │ Mo  Tu  We  Th  Fr  Sa  Su │
-Timeout   │              1   2   3   4 │ ╭──────────────────────────────────────╮
-          │  5   6   7   8   9  10  11 │ │      October 2026         ◂   ▸      │
+     Timeo│              1   2   3   4 │  ╭──────────────────────────────────────╮
+          │  5   6   7   8   9  10  11 │  │      October 2026         ◂   ▸      │
+```
+
+- **In a short window.** Proposed: it lies over its field with every week in sight, since its title and chosen day say what the field says. The alternative keeps the field in sight and cuts the layer to the room beside it, as other layers are; its weeks then scroll. (owner to weigh)
+
+```text
+over the field, every week                under it, two weeks at a time
+Settings  acme-api                        Settings  acme-api
+
+        Name   acme-api                           Name   acme-api
+
+      Regi╭────────────────────────────╮        Region   eu-west-1             ▾
+          │ October 2026         ◂   ▸ │
+     Expir│ Mo  Tu  We  Th  Fr  Sa  Su │       Expires  ┃Oct 30, 2026         ▾┃
+          │              1   2   3   4 │            ╭────────────────────────────╮
+       Own│  5   6   7   8   9  10  11 │         Own│ October 2026         ◂   ▸ │
+          │(12) 13  14  15  16  17  18 │            │ Mo  Tu  We  Th  Fr  Sa  Su │
+     Timeo│ 19  20  21  22  23  24  25 │       Timeo│ 19  20  21  22  23  24  25 │
+          │ 26  27  28  29 ❯30▌ 31     │            │ 26  27  28  29 ❯30▌ 31     │
+      Noti│                            │            ╰────────────────────────────╯
+          ╰────────────────────────────╯
 ```
 
 - **When the calendar closes.** Proposed: as soon as the day is picked, which is one press fewer in a form. The alternative leaves it up with the new day chosen until Escape or a press outside, so a wrong day is put right without opening it again. (owner to weigh)
 
 ```text
-closes on the pick                     stays until closed
-┃Oct 21, 2026         ▾┃               ┃Oct 21, 2026         ▾┃
-                                       ╭────────────────────────────╮
-Owner        platform                  │ 19  20 ❯21▌ 22  23  24  25 │
+closes on the pick                        stays until closed
+     Expires  ┃Oct 21, 2026         ▾┃         Expires  ┃Oct 21, 2026         ▾┃
+                                                    ╭────────────────────────────╮
+       Owner   platform                          Own│ October 2026         ◂   ▸ │
 ```

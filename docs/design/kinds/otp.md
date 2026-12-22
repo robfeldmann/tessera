@@ -38,9 +38,11 @@ The cells show how much is left to type. For text of any length use an [`Input`]
 
 - **Groups.** `group` cells, three by default, then `–`. The dash is drawn and never typed. `0`, or as many as the length, draws one group.
 - **Characters** are `primary` and bold. `mask` draws `•`, or a character the program picks, in the place of each; the mark is `secondary`.
-- **Active cell.** The one the next key goes to: heavy, in `focus`, with the terminal's caret in it. It draws only while the code has focus; a code at rest shows no active cell. When every cell is full the last one is active.
+- **Active cell.** The one the next key goes to: heavy, in `focus`, with the terminal's caret in it. It draws only while the code has focus; a code at rest shows no active cell. It is never past the last cell, so in a full code the last one is active and the next key replaces its character.
+- **Hover.** The cells have no hover look. (owner to weigh)
 - **Hint.** One line under the cells in `secondary`, wrapped when it is longer than the width.
 - **State.** `error` draws the rings and the hint in `error` with `✘` before the hint, `success` in `success` with `✔`. The mark and the hint's words carry the state without colour, so give either state a hint.
+- **In a field.** While the [`Field`](field.md) around it has an error, a code draws as `error` does, whatever its own state. The field draws the message, so the code needs no hint.
 - **One-cell form.** Where the look does not fit, every look draws `4 8 1 – _ _ _`: a character or `_` to a cell, one blank between them, 13 wide for six.
 - **Disabled.** Every cell is in `disabled` and none is active; the reason is a tooltip.
 
@@ -48,12 +50,12 @@ A code never stretches: it is as wide as its cells, and the rest of the row is b
 
 ## State model
 
-| State       | Owner   | Type                 | Reset or clamp rule                                                                                |
-| ----------- | ------- | -------------------- | -------------------------------------------------------------------------------------------------- |
-| text        | program | `String`, bound      | written through the binding as an [`Input`](input.md)'s is; characters past `length` are not drawn |
-| active cell | view    | `Int`, 0 to `length` | the first empty cell; a `cursor` the program sets wins when it changes; clamped to the text's end  |
-| state, hint | program | optional             | read on every draw; typing does not clear them                                                     |
-| focused     | library | `Bool`               | a disabled code takes no focus                                                                     |
+| State       | Owner   | Type                     | Reset or clamp rule                                                                                                                                     |
+| ----------- | ------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| text        | program | `String`, bound          | written through the binding as an [`Input`](input.md)'s is; characters past `length` are not drawn                                                      |
+| active cell | view    | `Int`, 0 to `length` − 1 | the first empty cell, or the last one of a full code; a `cursor` the program sets wins when it changes; clamped to the first empty cell and to the last |
+| state, hint | program | optional                 | read on every draw; typing does not clear them                                                                                                          |
+| focused     | library | `Bool`                   | a disabled code takes no focus                                                                                                                          |
 
 ## States
 
@@ -1112,20 +1114,26 @@ f  bold -- a character, the active cell
 
 ## Key table
 
-A focused code sees a key before the program does, and edits its text as an [`Input`](input.md) does.
+A focused code sees a key before the program does. It takes the keys of an [`Input`](input.md) listed here, and no others.
 
-| Key               | Precondition                                    | Effect                                                                                       | Consumed |
-| ----------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------- | -------- |
-| a letter or digit | focused                                         | writes it to the active cell, replacing what is there; the next cell is active               | yes      |
-| a letter or digit | focused, after the last cell                    | none: a full code takes no more                                                              | yes      |
-| Backspace         | focused, on an empty cell or after the last one | deletes the character before it                                                              | yes      |
-| Backspace         | focused, on a character                         | deletes that character; the rest close up                                                    | yes      |
-| ← →               | focused                                         | moves the active cell, from the first to the one after the text                              | yes      |
-| Home, End         | focused                                         | moves to the first cell, or to the one after the text                                        | yes      |
-| paste             | focused                                         | replaces the whole code; blanks, dashes and line ends are dropped, and what is past `length` | yes      |
-| Enter             | always                                          | none; the program or the form submits                                                        | no       |
-| Tab, Shift-Tab    | always                                          | none; focus moves to the next or previous view, never between cells                          | no       |
-| any other key     | always                                          | none                                                                                         | no       |
+| Key                           | Precondition              | Effect                                                                                                    | Consumed |
+| ----------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------- | -------- |
+| a letter or digit             | focused                   | writes it to the active cell, replacing what is there; the next cell is active, and the last one stays so | yes      |
+| any other character, Space    | focused                   | none                                                                                                      | yes      |
+| Backspace                     | focused, on an empty cell | deletes the character before it and makes that cell active                                                | yes      |
+| Backspace                     | focused, on a character   | deletes that character; the rest close up and the cell stays active                                       | yes      |
+| Delete                        | focused                   | deletes the character in the active cell; the rest close up and the cell stays active                     | yes      |
+| Ctrl-u, Ctrl-w, Alt-Backspace | focused                   | deletes what is before the active cell; the first cell is active                                          | yes      |
+| Ctrl-k                        | focused                   | deletes the character in the active cell and all after it                                                 | yes      |
+| ← →                           | focused                   | moves the active cell, from the first to the first empty one, or to the last                              | yes      |
+| Home, Ctrl-a                  | focused                   | the first cell is active                                                                                  | yes      |
+| End, Ctrl-e                   | focused                   | the first empty cell is active, or the last one of a full code                                            | yes      |
+| paste                         | focused                   | replaces the whole code; blanks, dashes and line ends are dropped, and what is past `length`              | yes      |
+| Enter                         | always                    | none; the program or the form submits                                                                     | no       |
+| Tab, Shift-Tab                | always                    | none; focus moves to the next or previous view, never between cells                                       | no       |
+| any other key                 | always                    | none                                                                                                      | no       |
+
+The keys of an Input that select text or move by words do nothing here: a code is one short word, and a press or an arrow reaches every cell.
 
 The code is one stop for Tab. It submits nothing by itself: the program sees the text reach `length` and checks it.
 
@@ -1161,7 +1169,7 @@ The text itself reaches the program through its binding, one change per key or p
 
 ## Colour
 
-| Part             | At rest        | Focused        | `error`                 | `success`         | Disabled   | `NO_COLOR`                  |
+| Part             | At rest        | Focused        | `error`, invalid        | `success`         | Disabled   | `NO_COLOR`                  |
 | ---------------- | -------------- | -------------- | ----------------------- | ----------------- | ---------- | --------------------------- |
 | Ring, rule, `_`  | `border`       | `border`       | `error`                 | `success`         | `disabled` | plain; dim when disabled    |
 | Active cell      | none           | `focus`, heavy | `error`, heavy and bold | `focus`, heavy    | none       | heavy and bold              |

@@ -63,19 +63,21 @@ What a day is shows in its lead and trail as well as in its colour:
 - **Other months.** Days before the first and after the last are blank.
 - **A range with one end** draws it as a single chosen day. The next pick is its other end.
 - **Steps.** A step is `disabled` when `min` or `max` leaves no day to pick in the month it leads to.
+- **Turning the page moves the cursor** to the same day of the new month, or to its last day when it has no such day: from October 31 to November 30. The limits then clamp it. It does so for a step, a key and a month the program sets, so the cursor is always in the month shown.
+- **Hover.** The day under the pointer, and a preset's row, take the `hover` fill; without colour the day's digits or the preset's label are underlined. A chosen day, a day inside a range and the active preset keep their own fill, and a day outside the limits has no hover look. The steps follow a [Button](button.md). (owner to weigh)
 - **Off.** The kind has no disabled form: `min` and `max` close days one by one, and a calendar with no `change` handler is read-only and takes no focus.
 
 ## State model
 
-| State                                | Owner   | Type                                       | Reset or clamp rule                                                                                                            |
-| ------------------------------------ | ------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| value                                | program | a day, or a range whose ends may be absent | moves only when the program answers `change`                                                                                   |
-| month shown                          | view    | year and month                             | `month` when the program sets it and each time that changes; else the value's month, else today's                              |
-| today                                | program | a day                                      | read on every draw; without one no day is today                                                                                |
-| limits, marks, note, presets, preset | program | optional                                   | read on every draw                                                                                                             |
-| cursor                               | view    | a day                                      | the value's last day, else today, else the 1st; `cursor` wins when it changes; clamped to the limits; drawn only while focused |
-| first end                            | view    | a day or none                              | set by the first pick of a range; cleared by the second, by Escape, and when focus leaves                                      |
-| focused                              | library | `Bool`                                     | one stop for Tab                                                                                                               |
+| State                                | Owner   | Type                                       | Reset or clamp rule                                                                                                                                     |
+| ------------------------------------ | ------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| value                                | program | a day, or a range whose ends may be absent | moves only when the program answers `change`                                                                                                            |
+| month shown                          | view    | year and month                             | `month` when the program sets it and each time that changes; else the value's month, else today's                                                       |
+| today                                | program | a day                                      | read on every draw; without one no day is today                                                                                                         |
+| limits, marks, note, presets, preset | program | optional                                   | read on every draw                                                                                                                                      |
+| cursor                               | view    | a day                                      | the value's last day, else today, else the 1st; `cursor` wins when it changes; follows the month shown; clamped to the limits; drawn only while focused |
+| first end                            | view    | a day or none                              | set by the first pick of a range; cleared by the second, by Escape, and when focus leaves                                                               |
+| focused                              | library | `Bool`                                     | one stop for Tab                                                                                                                                        |
 
 ## States
 
@@ -1017,34 +1019,34 @@ t  underline -- today
 
 ## Key table
 
-| Key              | Precondition             | Effect                                                                               | Consumed |
-| ---------------- | ------------------------ | ------------------------------------------------------------------------------------ | -------- |
-| ← →              | focused                  | moves the cursor a day; past the end of a month it turns the page and sends `action` | yes      |
-| ↑ ↓              | focused, month           | moves the cursor a week, turning the page the same way                               | yes      |
-| ↑ ↓              | focused, week, presets   | the previous or next preset; sends `select`                                          | yes      |
-| PageUp, PageDown | focused, month           | the same day of the previous or next month, or its last day; sends `action`          | yes      |
-| Home, End        | focused                  | moves the cursor to the first or last day of its week                                | yes      |
-| Enter, Space     | focused, a day           | picks the day under the cursor; sends `change`                                       | yes      |
-| Enter, Space     | focused, a range         | the first press sets the first end, the second sends `change` with both in order     | yes      |
-| Escape           | focused, a first end set | forgets it; the range of the program draws again                                     | yes      |
-| Escape           | focused, no first end    | none                                                                                 | no       |
-| Tab, Shift-Tab   | always                   | none; focus moves to the next or previous view                                       | no       |
-| any other key    | always                   | none                                                                                 | no       |
+| Key              | Precondition             | Effect                                                                                      | Consumed |
+| ---------------- | ------------------------ | ------------------------------------------------------------------------------------------- | -------- |
+| ← →              | focused                  | moves the cursor a day; past the end of a month it turns the page and sends `action`        | yes      |
+| ↑ ↓              | focused, month           | moves the cursor a week, turning the page the same way                                      | yes      |
+| ↑ ↓              | focused, week, presets   | the previous or next preset; sends `select`                                                 | yes      |
+| PageUp, PageDown | focused, month           | turns the page, the cursor with it, to the same day or the month's last day; sends `action` | yes      |
+| Home, End        | focused                  | moves the cursor to the first or last day of its week                                       | yes      |
+| Enter, Space     | focused, a day           | picks the day under the cursor; sends `change`                                              | yes      |
+| Enter, Space     | focused, a range         | the first press sets the first end, the second sends `change` with both in order            | yes      |
+| Escape           | focused, a first end set | forgets it; the range of the program draws again                                            | yes      |
+| Escape           | focused, no first end    | none                                                                                        | no       |
+| Tab, Shift-Tab   | always                   | none; focus moves to the next or previous view                                              | no       |
+| any other key    | always                   | none                                                                                        | no       |
 
 An arrow at a limit stops there and is still consumed. In the week form ← and → stay inside the strip.
 
 ## Mouse table
 
-| Event   | Region                                                    | Precondition        | Effect                                         | Consumed |
-| ------- | --------------------------------------------------------- | ------------------- | ---------------------------------------------- | -------- |
-| press   | a day, four cells                                         | inside the limits   | moves focus; the cursor goes to that day       | yes      |
-| drag    | the weeks                                                 | pressed on a day    | the cursor follows the pointer                 | yes      |
-| release | a day                                                     | pressed on a day    | picks the day under the pointer, as Enter does | yes      |
-| release | off the weeks                                             | pressed on a day    | none; the cursor stays where it was last       | yes      |
-| press   | a day                                                     | outside the limits  | moves focus; nothing else                      | yes      |
-| press   | a step, four cells                                        | the step is enabled | turns the page; sends `action`                 | yes      |
-| release | a preset's row                                            | pressed on a preset | sends `select` for the row under the pointer   | yes      |
-| press   | title, weekdays, note, the label of the `Field` around it | any                 | moves focus                                    | yes      |
+| Event   | Region                                                    | Precondition        | Effect                                                                        | Consumed |
+| ------- | --------------------------------------------------------- | ------------------- | ----------------------------------------------------------------------------- | -------- |
+| press   | a day, four cells                                         | inside the limits   | moves focus; the cursor goes to that day                                      | yes      |
+| drag    | the weeks                                                 | pressed on a day    | the cursor follows the pointer                                                | yes      |
+| release | a day                                                     | pressed on a day    | picks the day under the pointer, as Enter does                                | yes      |
+| release | off the weeks                                             | pressed on a day    | none; the cursor stays where it was last                                      | yes      |
+| press   | a day                                                     | outside the limits  | moves focus; nothing else                                                     | yes      |
+| press   | a step, four cells                                        | the step is enabled | turns the page, the cursor with it, as PageUp and PageDown do; sends `action` | yes      |
+| press   | a preset's row                                            | always              | moves focus; sends `select`                                                   | yes      |
+| press   | title, weekdays, note, the label of the `Field` around it | any                 | moves focus                                                                   | yes      |
 
 The wheel is left to the page the calendar stands on.
 
