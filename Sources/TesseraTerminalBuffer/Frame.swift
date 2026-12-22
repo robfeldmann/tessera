@@ -141,6 +141,17 @@ public struct Frame: ~Copyable, ~Escapable {
   public borrowing func setCursorPosition(_ position: TerminalPosition) {
     cursorPosition.pointee = position
   }
+
+  /// Hides a cursor made visible before.
+  package borrowing func hideCursor() {
+    cursorPosition.pointee = nil
+  }
+
+  /// Gives every cell drawn so far `style` in place of its own, as ``Buffer/restyle(_:)``
+  /// says.
+  package borrowing func restyle(_ style: Style) {
+    buffer.pointee.restyle(style)
+  }
 }
 
 /// A clipped, translated, borrowed window over a frame buffer.

@@ -37,6 +37,8 @@ package protocol _LayerView: View {
   var coversAnchorWhenShort: Bool { get }
   /// What the layer holds, or `nil` while it is closed.
   var layerContent: (any View)? { get }
+  /// Whether everything below the layer is drawn as disabled.
+  var dimsPage: Bool { get }
   /// Where the layer opens.
   var placement: LayerPlacement { get }
   /// How the layer shares focus, keys and presses.
@@ -53,6 +55,7 @@ struct LayerView<Content: View, Layered: View>: _LayerView, _StructuralView {
   var placement: LayerPlacement
   var coversAnchorWhenShort: Bool
   var avoidsFocus: Bool
+  var dimsPage: Bool
   var closeEvent: (LayerCloseReason) -> DescribedEvent
 
   var layerContent: (any View)? {
@@ -74,10 +77,13 @@ struct LayerView<Content: View, Layered: View>: _LayerView, _StructuralView {
 extension View {
   /// This view with a layer above the page while `isOpen` is true.
   ///
-  /// The layer belongs to its **owner**, the nearest described view around this one: a kind
-  /// writes the modifier in its body, and receives the event that asks it to close. The
-  /// layer's content takes no room in the page. It reads the environment of this view, and
-  /// goes when this view does.
+  /// The layer belongs to its **owner**, the nearest described view around this one that
+  /// is no layout. Write the modifier in the `body` of a type that conforms to
+  /// ``DescribedView``, and close the layer in that type's `receive(_:)` when
+  /// `closeEvent` arrives; an open layer with no such view around it stops the program.
+  /// The content takes no room in the page, reads the environment of this view, and goes
+  /// when this view does. The layer covers only the cells its content draws, so content
+  /// that is to hide the page draws a fill of its own.
   ///
   /// While an `exclusive` layer is open, focus and keys stay in it and nothing below it is
   /// offered a key. Focus moves to the view in the layer that prefers default focus, else to
@@ -85,6 +91,13 @@ extension View {
   /// it may take no focus itself. When the layer closes, focus goes back to the view that
   /// had it, even one scrolled out of sight, or, when that view is gone, to the default
   /// focus of what is below.
+  ///
+  /// The owner is asked to close an `exclusive` layer when no view in it takes a press of
+  /// Escape, and for a press outside its frame, which reaches nothing else unless it is
+  /// on the owner's own cells and the owner takes it. The owner of any layer is asked
+  /// once when the layer has no place to be drawn: the control it follows is out of sight
+  /// or has no free row beside it, or the layout hides this view. A layer the owner
+  /// leaves open keeps the keys all the same.
   ///
   /// - Parameters:
   ///   - isOpen: Whether the layer is open. The content of a closed layer is not built.
@@ -94,6 +107,8 @@ extension View {
   ///     control when neither side of the control has the rows.
   ///   - avoidsFocus: Whether a layer on the bottom edge goes to the top edge when it would
   ///     cover the focused view.
+  ///   - dimsPage: Whether everything below the layer is drawn in the `disabled` role,
+  ///     without its fills, while the layer is open.
   ///   - closeEvent: Makes the event the owner receives when the layer asks to be closed.
   ///   - content: What the layer holds.
   package func layer<Content: View>(
@@ -102,6 +117,7 @@ extension View {
     placement: LayerPlacement,
     coversAnchorWhenShort: Bool = false,
     avoidsFocus: Bool = false,
+    dimsPage: Bool = false,
     closeEvent: @escaping (LayerCloseReason) -> DescribedEvent,
     @ViewBuilder content: () -> Content
   ) -> some View {
@@ -112,6 +128,7 @@ extension View {
       placement: placement,
       coversAnchorWhenShort: coversAnchorWhenShort,
       avoidsFocus: avoidsFocus,
+      dimsPage: dimsPage,
       closeEvent: closeEvent
     )
   }

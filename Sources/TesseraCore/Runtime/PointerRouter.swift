@@ -77,19 +77,30 @@ private struct ClickCount {
   }
 }
 
+/// The views a pointer event at one cell can reach, which the graph knows and the router
+/// does not: the page's, those of an open layer over it, or fewer.
+enum PointerSurface {
+  /// No view: an open layer keeps the cell from what is drawn there.
+  case covered
+  /// The view of this node alone, which owns the open layer the pointer is outside of.
+  case owner(RuntimeNode)
+  /// The views at and below this node, the root of the page or of a layer.
+  case views(RuntimeNode)
+}
+
 /// Holds the press being held, the pointer input the views ask for and the part of a view
 /// the pointer rests on, and routes mouse events by them and by the hit targets the last
 /// layout left on the nodes.
 ///
-/// It reads the tree from the root it is handed, which it never keeps. Hit testing writes
-/// nothing to the tree; what the pointer rests on marks the nodes whose drawing it changes,
-/// and a turn of the wheel moves the scroll view that takes it.
+/// It reads the tree from the surface it is handed, which it never keeps. Hit testing
+/// writes nothing to the tree; what the pointer rests on marks the nodes whose drawing it
+/// changes, and a turn of the wheel moves the scroll view that takes it.
 final class PointerRouter {
   /// What one walk over the current frames collects for the pointer.
   struct Targets {
-    /// The pointer input the visible views ask for together, and the wheel for a scroll
-    /// view whose content overflows it. When empty, a held press is dropped, since the
-    /// terminal then reports no release.
+    /// The pointer input the visible views ask for together, the wheel for a scroll view
+    /// whose content overflows it, and presses for a layer that one closes. When empty, a
+    /// held press is dropped, since the terminal then reports no release.
     fileprivate var interest: PointerInterest = []
     /// The visible views that ask for presses or the wheel outside them, in document order.
     /// Routing asks the last first, so a view drawn over another comes before it.
@@ -111,6 +122,11 @@ final class PointerRouter {
       {
         interest.insert(.hover)
       }
+    }
+
+    /// Collects an open layer that a press outside it closes.
+    mutating func noteLayer() {
+      interest.insert(.presses)
     }
 
     /// Collects a scroll view that a turn of the wheel can move.
@@ -165,6 +181,11 @@ final class PointerRouter {
     !settlingNodes.isEmpty
   }
 
+  /// The button of the press being held, or `nil` when no press is held.
+  var heldButton: MouseButton? {
+    capture?.button
+  }
+
   /// Whether a held press keeps the focused view from being brought into sight.
   var holdsReveal: Bool {
     capture?.holdsReveal == true
@@ -199,6 +220,13 @@ extension PointerRouter {
   /// Ends the held press's hold on the reveal of the focused view; the press stays held.
   func endRevealHold() {
     capture?.holdsReveal = false
+  }
+
+  /// Lets go of the press being held and forgets it, so that a press on the same cell
+  /// does not continue its click: a layer it closed is not there for a second one.
+  func dropPress() {
+    capture = nil
+    lastPress = nil
   }
 
   /// Lets go of a press `node`, which leaves the graph, holds, and of the pointer's rest
@@ -271,7 +299,7 @@ extension PointerRouter {
       hover(nil)
       return
     }
-    hover(hoverTarget(at: pointer, along: hitChain(at: pointer, root: root)))
+    hover(hoverTarget(at: pointer, along: hitChain(at: pointer, on: .views(root))))
   }
 
   /// Takes `target` as what the pointer rests on, and marks the views it came to and left
@@ -342,25 +370,27 @@ extension PointerRouter {
 // MARK: - Routing
 
 extension PointerRouter {
-  /// Offers `mouse`, the mouse event of `event`, to the views at and below `root` where the
+  /// Offers `mouse`, the mouse event of `event`, to the views of `surface` where the
   /// pointer is, handing it to each with `receive`, and records what became of it.
   ///
-  /// While a press is held, its drags, its release, and presses of other buttons go only to
-  /// the view that took it, wherever the pointer is; with none held, drags and releases
-  /// reach no view. The held button's release, or a release that names no button, ends the
-  /// hold, and so does another press of that button, whose release was lost, which is then
-  /// routed as a new press. A new press reaches no view when it continues a click whose
-  /// taker was under the pointer, acted for the app as ``DescribedView/activates(by:)``
-  /// says (a button's click does not), and no longer is; otherwise ``routePress`` routes
-  /// it. A move goes to the views under the pointer, innermost first, and a turn of the
-  /// wheel first to the views that ask for it outside them, then to those under the
-  /// pointer; a held press changes neither.
+  /// While a press is held, its drags, its release, and presses of other buttons go only
+  /// to the view that took it, wherever the pointer is and whatever `surface` is there,
+  /// which only decides whether the release is on that view; with none held, drags and
+  /// releases reach no view. The held button's release, or a release that names no
+  /// button, ends the hold, and so does another press of that button, whose release was
+  /// lost, which is then routed as a new press. A new press reaches no view when it
+  /// continues a click whose taker was under the pointer, acted for the app as
+  /// ``DescribedView/activates(by:)`` says (a button's click does not), and no longer is;
+  /// otherwise ``routePress`` routes it. A move goes to the views under the pointer,
+  /// innermost first, and a turn of the wheel first to the views that ask for it outside
+  /// them, then to those under the pointer; a held press changes neither.
   func route(
-    _ event: InputEvent, _ mouse: MouseEvent, at time: Duration?, root: RuntimeNode,
+    _ event: InputEvent, _ mouse: MouseEvent, at time: Duration?,
+    on surface: PointerSurface,
     receive: EventReceiver
   ) -> DispatchRecord {
     let isWheel = if case .scroll = mouse.kind { true } else { false }
-    let chain = hitChain(at: mouse.position, root: root, wheel: isWheel)
+    let chain = hitChain(at: mouse.position, on: surface, wheel: isWheel)
     // After the event, which can begin or end a held press.
     defer { follow(mouse, along: chain) }
     var record = DispatchRecord(
@@ -393,7 +423,7 @@ extension PointerRouter {
         }
         taker = routePress(
           mouse, button: button, clicks: clicks ?? .single, along: chain, to: &record,
-          root: root, receive: receive)
+          on: surface, receive: receive)
       }
       if let time, let taker {
         let count = (clicks ?? .single).count(for: taker)
@@ -412,7 +442,7 @@ extension PointerRouter {
       var isOnPressedView = false
       if case .release = mouse.kind {
         isOnPressedView = pressReaches(
-          capture.node, at: mouse.position, along: chain, root: root)
+          capture.node, at: mouse.position, along: chain, on: surface)
       }
       offerCaptured(
         mouse, clickCount: capture.clickCount, following: true,
@@ -434,8 +464,8 @@ extension PointerRouter {
       }
     case .scroll:
       let outside = offerOutside(
-        mouse, clicks: .single, skipping: chain, asking: .outsideWheel, to: &record,
-        receive: receive)
+        mouse, clicks: .single, skipping: chain, on: surface, asking: .outsideWheel,
+        to: &record, receive: receive)
       if outside == nil, case .scroll(let direction) = mouse.kind {
         offerWheel(mouse, direction, along: chain, to: &record, receive: receive)
       }
@@ -463,11 +493,11 @@ extension PointerRouter {
   private func routePress(
     _ mouse: MouseEvent, button: MouseButton, clicks: ClickCount,
     along chain: [RuntimeNode], to record: inout DispatchRecord,
-    root: RuntimeNode, receive: EventReceiver
+    on surface: PointerSurface, receive: EventReceiver
   ) -> RuntimeNode? {
     if let taker = offerOutside(
-      mouse, clicks: clicks, skipping: chain, asking: .outsidePresses, to: &record,
-      receive: receive)
+      mouse, clicks: clicks, skipping: chain, on: surface, asking: .outsidePresses,
+      to: &record, receive: receive)
     {
       capture = PointerCapture(
         node: taker, button: button, clickCount: clicks.count(for: taker),
@@ -479,7 +509,7 @@ extension PointerRouter {
       mouse, clicks: clicks, along: chain, asking: .presses, to: &record,
       receive: receive)
     if taker == nil, button == .left,
-      let near = nearTarget(at: mouse.position, root: root)
+      let near = nearTarget(at: mouse.position, on: surface)
     {
       taker = offer(
         mouse, clicks: clicks, along: [near.node], asking: .presses, to: &record,
@@ -578,12 +608,16 @@ extension PointerRouter {
 
   /// Offers a press or a turn of the wheel to each visible view that asks for `interest`,
   /// the presses or the wheel outside it, and is not on `chain`, the last in document
-  /// order, drawn on top, first; answers the node of the one that took it.
+  /// order, drawn on top, first; answers the node of the one that took it. Outside an
+  /// open layer none is asked.
   private func offerOutside(
     _ mouse: MouseEvent, clicks: ClickCount, skipping chain: [RuntimeNode],
-    asking interest: PointerInterest, to record: inout DispatchRecord,
-    receive: EventReceiver
+    on surface: PointerSurface, asking interest: PointerInterest,
+    to record: inout DispatchRecord, receive: EventReceiver
   ) -> RuntimeNode? {
+    guard case .views = surface else {
+      return nil
+    }
     for node in outside.reversed() where !chain.contains(where: { $0 === node }) {
       guard let view = node.view as? any DescribedView,
         view.pointerInterest.contains(interest)
@@ -697,18 +731,20 @@ extension PointerRouter {
 // MARK: - Hit testing
 
 extension PointerRouter {
-  /// The nodes at and below `root` under `position`, as ``ViewGraph/hitPath(at:)`` says.
-  func hitPath(at position: TerminalPosition, root: RuntimeNode) -> [NodeIdentity] {
-    hitChain(at: position, root: root).map(\.identity)
+  /// The nodes of `surface` under `position`, as ``ViewGraph/hitPath(at:)`` says.
+  func hitPath(at position: TerminalPosition, on surface: PointerSurface)
+    -> [NodeIdentity]
+  {
+    hitChain(at: position, on: surface).map(\.identity)
   }
 
   /// The described event a primary click at `position` would send to the view `identity`
   /// names, as ``ViewGraph/pressEvent(at:to:)`` says.
   func pressEvent(
-    at position: TerminalPosition, to identity: NodeIdentity, root: RuntimeNode
+    at position: TerminalPosition, to identity: NodeIdentity, on surface: PointerSurface
   ) -> DescribedEvent? {
-    var node = hitChain(at: position, root: root).first { $0.identity == identity }
-    if node == nil, let near = nearTarget(at: position, root: root)?.node,
+    var node = hitChain(at: position, on: surface).first { $0.identity == identity }
+    if node == nil, let near = nearTarget(at: position, on: surface)?.node,
       near.identity == identity
     {
       node = near
@@ -733,8 +769,10 @@ extension PointerRouter {
 
   /// The view a primary press at `position` goes to from the blank row beside it, as
   /// ``ViewGraph/nearPress(at:)`` says.
-  func nearPress(at position: TerminalPosition, root: RuntimeNode) -> NodeIdentity? {
-    guard let node = nearTarget(at: position, root: root)?.node,
+  func nearPress(at position: TerminalPosition, on surface: PointerSurface)
+    -> NodeIdentity?
+  {
+    guard let node = nearTarget(at: position, on: surface)?.node,
       (node.view as? any DescribedView)?.pointerInterest.contains(.presses) == true
     else {
       return nil
@@ -742,13 +780,17 @@ extension PointerRouter {
     return node.identity
   }
 
-  /// Whether a primary press at `position`, where `chain` is the hit chain, would be offered
-  /// to `node` with no view taking it before: in the order ``routePress(_:button:clicks:along:to:root:receive:)``
-  /// offers a press, a view taking it when it has an event for it.
+  /// Whether a primary press at `position`, where `chain` is the hit chain, would be
+  /// offered to `node` with no view taking it before, in the order
+  /// ``routePress(_:button:clicks:along:to:on:receive:)`` offers a press, a view taking
+  /// it when it has an event for it.
   private func pressReaches(
     _ node: RuntimeNode, at position: TerminalPosition, along chain: [RuntimeNode],
-    root: RuntimeNode
+    on surface: PointerSurface
   ) -> Bool {
+    guard case .views = surface else {
+      return chain.contains { $0 === node }
+    }
     let press = MouseEvent(kind: .press(.left), position: position)
     func first(of nodes: some Sequence<RuntimeNode>, asking interest: PointerInterest)
       -> RuntimeNode?
@@ -771,7 +813,7 @@ extension PointerRouter {
     {
       return taker === node
     }
-    return nearTarget(at: position, root: root)
+    return nearTarget(at: position, on: surface)
       .flatMap { first(of: [$0.node], asking: .presses) } === node
   }
 
@@ -784,11 +826,14 @@ extension PointerRouter {
   /// blank, leaves nothing to the other side. An inert view is on no chain, so it is not
   /// found.
   private func nearTarget(
-    at position: TerminalPosition, root: RuntimeNode
+    at position: TerminalPosition, on surface: PointerSurface
   ) -> (node: RuntimeNode, chain: [RuntimeNode])? {
+    guard case .views(let root) = surface else {
+      return nil
+    }
     for row in [position.row + 1, position.row - 1] {
       let chain = hitChain(
-        at: TerminalPosition(column: position.column, row: row), root: root)
+        at: TerminalPosition(column: position.column, row: row), on: surface)
       for node in chain {
         guard let view = node.view as? any DescribedView else {
           continue
@@ -829,9 +874,19 @@ extension PointerRouter {
   /// inert view and the nodes in it, which a pointer event passes by.
   ///
   /// With `wheel`, an overflowing scroll view is a hit target over its blank cells too.
+  /// The owner of a layer the position is outside of is the only node on the chain.
   private func hitChain(
-    at position: TerminalPosition, root: RuntimeNode, wheel: Bool = false
+    at position: TerminalPosition, on surface: PointerSurface, wheel: Bool = false
   ) -> [RuntimeNode] {
+    let root: RuntimeNode
+    switch surface {
+    case .covered:
+      return []
+    case .owner(let owner):
+      return [owner]
+    case .views(let node):
+      root = node
+    }
     var chain: [RuntimeNode] = []
     var node =
       root.hitBounds?.contains(position) == true

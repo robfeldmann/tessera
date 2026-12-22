@@ -569,6 +569,7 @@ extension DispatchStage {
     case .hit: "hit"
     case .hover: "hover"
     case .inputCapture: "inputCapture"
+    case .layer: "layer"
     case .near: "near"
     case .outside: "outside"
     case .program: "program"

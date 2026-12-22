@@ -67,6 +67,9 @@ package final class RuntimeNode {
   package let isDescribed: Bool
   /// Whether the node's view is a ``_LayerView``, which can open a layer above the page.
   package let opensLayer: Bool
+  /// For a node whose view is a ``_LayerView``, the root of its open layer; `nil` while
+  /// the layer is closed, and for every other node.
+  package internal(set) var layerRoot: RuntimeNode?
   /// For a node whose view is a ``_ScrollEdgeHost``, the rider the last layout gave it and
   /// the reader the graph lends the view; `nil` for every other node.
   package let scrollEdgeHosting: ScrollEdgeHosting?

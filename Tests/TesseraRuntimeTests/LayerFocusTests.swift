@@ -360,7 +360,7 @@ struct LayerFocusTests {
     #expect(offers.map(\.stage) == [.focused])
     #expect(graph.keyDeclarations().map(\.declaration.label) == ["next"])
     #expect(graph.dispatch(key("j")) == .handled)
-    #expect(graph.dispatch(key("x")) == .ignored)
+    #expect(graph.dispatch(key("x")) == .handled)
     #expect(told.lines == ["menu: next"])
     #expect(graph.focusOrder.isEmpty)
 
@@ -407,7 +407,7 @@ struct LayerFocusTests {
     told.lines = []
     step(graph) { told.open = ["menu"] }
 
-    #expect(onPage.map { graph.dispatch($0) } == [.ignored, .ignored, .ignored])
+    #expect(onPage.map { graph.dispatch($0) } == [.handled, .handled, .handled])
     #expect(told.lines.isEmpty)
     #expect(
       ["j", "s", "y"].flatMap { graph.keyOffers(for: Key(code: .character($0))) }.isEmpty)

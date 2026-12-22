@@ -289,11 +289,14 @@ enum DescriptionWalk {
     // A layout reads a value through a chain of single children, and through a list to each
     // of its elements, so several children of anything else share none of it.
     let passes = node.children.count == 1 || node.view is any _ViewList
-    let content = node.children.flatMap {
+    var content = node.children.flatMap {
       nodes(
         in: $0, key: descending(key, into: $0, of: node),
         layout: passes ? layout : nil, claimed: claimed && passes, hidden: hidden,
         reach: reach)
+    }
+    if let layerRoot = node.layerRoot {
+      content += nodes(in: layerRoot, key: key, hidden: hidden, reach: reach)
     }
     if case .passThroughKeepingCells = treatment, content.allSatisfy(\.isCells) {
       return [
@@ -333,6 +336,10 @@ enum DescriptionWalk {
         if !found.isEmpty {
           return [node] + found
         }
+      }
+      if let layerRoot = node.layerRoot {
+        let found = path(to: layerRoot)
+        return found.isEmpty ? [] : [node] + found
       }
       return []
     }
@@ -629,6 +636,11 @@ enum DescriptionWalk {
       let childKey = nesting == 0 ? descending(key, into: child, of: node) : key
       collectSlots(
         in: child, nesting: nesting, key: childKey, claimed: single, hidden: hidden,
+        reach: reach, into: &described)
+    }
+    if let layerRoot = node.layerRoot {
+      collectSlots(
+        in: layerRoot, nesting: nesting, key: key, claimed: false, hidden: hidden,
         reach: reach, into: &described)
     }
   }
