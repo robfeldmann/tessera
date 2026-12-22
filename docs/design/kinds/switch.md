@@ -1,12 +1,12 @@
 ---
 kind: view
-status: wireframed
+status: implemented
 wire: switch
 swift: Switch
 page: Input
 group: choices
 milestone: 3
-cells: fallback
+cells: drawn
 described: true
 props:
 - disabled

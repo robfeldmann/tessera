@@ -1,0 +1,12 @@
+# The switch kind's `flip` state: a switch off, cell for cell the wireframes of
+# docs/design/kinds/switch.md at 80 and at 40 columns.
+app kinds/switch/flip
+size 80x2
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/switch.md flip-80
+check
+
+resize 40x2
+expect wireframe docs/design/kinds/switch.md flip-40
+check

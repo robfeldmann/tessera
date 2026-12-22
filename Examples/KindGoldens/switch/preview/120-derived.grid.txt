@@ -1,0 +1,20 @@
+── chars ──
+Wrap long lines                                                                                                        ☑
+Soft-wrap instead of scrolling
+
+☑ Follow output
+
+Theme                                                                                                       Light ▐Dark▌
+── style ──
+.......................................................................................................................A
+BBBBBBBBB.BBBBBBB.BB.BBBBBBBBB
+
+A
+
+...........................................................................................................CCCCCCCADDDDA
+── legend ──
+.  default
+A  fg=indexed(14)
+B  fg=#8b8b8b
+C  fg=#8b8b8b bg=#2d2d2d
+D  fg=#1e1e1e bg=indexed(14) bold

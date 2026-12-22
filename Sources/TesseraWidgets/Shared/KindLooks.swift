@@ -33,6 +33,15 @@ extension KindLook {
   /// The mark of a page strip's current page.
   public var pagerCurrent = PagerCurrentLook.drawn
 
+  /// Whether a switch's mark is a box or a track.
+  public var switchMark = SwitchMarkLook.drawn
+  /// Whether a disabled switch draws its reason.
+  public var switchReason = SwitchReasonLook.drawn
+  /// Which side of its label a switch's mark stands on.
+  public var switchSide = SwitchSideLook.drawn
+  /// Whether a switch shows a mark or a word.
+  public var switchWord = SwitchWordLook.drawn
+
   /// The mark of a row of tabs' active tab.
   public var tabsMark = TabsMarkLook.drawn
 

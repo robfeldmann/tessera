@@ -1,0 +1,9 @@
+── chars ──
+Wrap text                              ☐
+Fold lines to fit the pane
+── style ──
+.......................................A
+AAAA.AAAAA.AA.AAA.AAA.AAAA
+── legend ──
+.  default
+A  fg=#8b8b8b

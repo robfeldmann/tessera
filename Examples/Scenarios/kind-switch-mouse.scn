@@ -1,0 +1,28 @@
+# The switch kind turned by the mouse, by a program that owns both states: the first line
+# says what the program holds and how often a switch asked it for a state (`xN`). A press
+# on the mark, the label or the hint asks for the other state; on a segment a press on a
+# side asks for that side, and a press on the side it already is asks nothing. It ends as
+# kind-switch-keys.scn ends.
+app kinds/switch/driven
+size 40x6
+term colors=true theme=probe
+
+expect text 0 "wrap: off theme: light x0"
+click 39,1
+expect text 0 "wrap: on theme: light x1"
+click 0,1
+expect text 0 "wrap: off theme: light x2"
+click 0,2
+expect text 0 "wrap: on theme: light x3"
+click 36,3
+expect focused role=switch label=Theme
+expect text 0 "wrap: on theme: dark x4"
+click 36,3
+expect text 0 "wrap: on theme: dark x4"
+click 29,3
+expect text 0 "wrap: on theme: light x5"
+click 36,3
+expect text 0 "wrap: on theme: dark x6"
+expect text 1 "Wrap text                              ☑"
+expect text 3 "Theme                       Light ▐Dark▌"
+check

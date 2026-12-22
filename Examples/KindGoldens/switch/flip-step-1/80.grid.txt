@@ -1,6 +1,9 @@
 ── chars ──
-┌╌ switch · Wrap text ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Wrap text                                                                      ☑
+Fold lines to fit the pane
 ── style ──
+
+AAAA.AAAAA.AA.AAA.AAA.AAAA
 ── legend ──
 .  default
+A  dim

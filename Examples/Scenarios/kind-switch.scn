@@ -1,0 +1,13 @@
+# The switch kind's `default` state: the three looks, on and off, disabled with and without
+# a reason, and a two-sided segment with its words, cell for cell the wireframes of
+# docs/design/kinds/switch.md at 80 and at 40 columns.
+app kinds/switch/default
+size 80x20
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/switch.md default-80
+check
+
+resize 40x20
+expect wireframe docs/design/kinds/switch.md default-40
+check

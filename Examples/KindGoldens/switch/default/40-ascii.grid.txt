@@ -1,0 +1,47 @@
+── chars ──
+Wrap text                            [x]
+Fold lines to fit the pane
+
+Clock on lines                       [ ]
+
+Sync preferences                     [x]
+
+Offline mode                         [ ]
+
+[x] Auto-scroll
+
+[ ] Show dotfiles
+
+[x] Group by owner
+
+Telemetry                      [Off] On
+
+Theme                       Light [Dark]
+
+Mode                         [dry] live
+── style ──
+
+AAAA.AAAAA.AA.AAA.AAA.AAAA
+
+.....................................A.A
+
+AAAA.AAAAAAAAAAA.....................AAA
+
+AAAAAAA.AAAA.........................A.A
+
+
+
+A.A
+
+AAA.AAAAA.AA.AAAAA
+
+................................BBB..AA
+
+............................AAAAA..BBBB
+
+AAAA.........................ACCCA.AAAA
+── legend ──
+.  default
+A  dim
+B  bold reverse
+C  dim reverse

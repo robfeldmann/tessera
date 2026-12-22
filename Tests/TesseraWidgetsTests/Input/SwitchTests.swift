@@ -1,0 +1,572 @@
+import TesseraCore
+import TesseraLayout
+import TesseraRuntime
+import TesseraTerminalCore
+import TesseraTerminalInput
+import Testing
+
+@_spi(Kinds) @testable import TesseraHarness
+@_spi(Kinds) @testable import TesseraWidgets
+
+/// One switch, the program holding its state and every state it was asked for.
+@MainActor
+private final class SwitchApp: @MainActor Application {
+  var isOn: Bool
+  var asked: [Bool] = []
+  /// The keys no view took.
+  private(set) var applied: [InputEvent] = []
+  let variant: SwitchVariant?
+  let hint: String?
+  let label: String?
+  let isDisabled: Bool
+  /// Whether the program sets `isOn` to what the switch asks for.
+  let answers: Bool
+
+  var body: some View {
+    var control = Switch(label, isOn: isOn).disabled(isDisabled)
+    if let variant {
+      control = control.variant(variant)
+    }
+    if let hint {
+      control = control.hint(hint)
+    }
+    let asking = control.onChange {
+      self.asked.append($0)
+      if self.answers {
+        self.isOn = $0
+      }
+    }
+    // A line under the switch, so a pointer can leave it.
+    return Col {
+      asking
+      TesseraCore.Text("below")
+    }
+  }
+
+  init(
+    _ label: String? = "Wrap text", isOn: Bool = false, variant: SwitchVariant? = nil,
+    hint: String? = nil, isDisabled: Bool = false, answers: Bool = true
+  ) {
+    self.label = label
+    self.isOn = isOn
+    self.variant = variant
+    self.hint = hint
+    self.isDisabled = isDisabled
+    self.answers = answers
+  }
+
+  func apply(_ event: InputEvent) {
+    applied.append(event)
+  }
+}
+
+private let space = listKey(" ")
+private let tab = listKey(.tab)
+
+@MainActor
+private func makeGraph(for app: SwitchApp, columns: Int = 40, rows: Int = 4) -> ViewGraph
+{
+  let graph = ViewGraph(
+    root: { app.body }, size: TerminalSize(columns: columns, rows: rows))
+  graph.layoutIfNeeded()
+  return graph
+}
+
+@MainActor
+@discardableResult
+private func send(_ event: InputEvent, to app: SwitchApp, _ graph: ViewGraph)
+  -> EventDisposition
+{
+  Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+}
+
+private func mouse(_ kind: MouseEventKind, column: Int, row: Int) -> InputEvent {
+  .mouse(MouseEvent(kind: kind, position: TerminalPosition(column: column, row: row)))
+}
+
+@MainActor
+private func click(column: Int, row: Int = 0, _ app: SwitchApp, _ graph: ViewGraph) {
+  send(mouse(.press(.left), column: column, row: row), to: app, graph)
+  send(mouse(.release(.left), column: column, row: row), to: app, graph)
+}
+
+@MainActor
+private func switchNode(in graph: ViewGraph) throws -> NodeDiagnostics {
+  try #require(graph.diagnostics.nodes.first { $0.viewDescription?.role == "switch" })
+}
+
+/// The difference between what `root` draws and `wireframe` on a screen of its rows, or
+/// `nil` when they are the same cell for cell. A call that names its fence in literals pins
+/// it for `tessera conform`.
+@MainActor
+private func difference<Root: View>(
+  from wireframe: Wireframe, columns: Int, profile: TerminalProfile = listProbe,
+  of root: @escaping @MainActor () -> Root
+) async throws -> String? {
+  let screen = try await listScreen(
+    of: { ListViewApp(root) }, columns: columns, rows: wireframe.rowCount,
+    profile: profile)
+  return wireframe.difference(from: screen, column: 0, row: 0, isWholeScreen: true).map {
+    "\($0)"
+  }
+}
+
+// MARK: - The page's samples
+
+/// The samples of the page's default state.
+@MainActor
+@ViewBuilder
+private func defaultSample() -> some View {
+  Col(spacing: .sm) {
+    Switch("Wrap text", isOn: true).hint("Fold lines to fit the pane")
+    Switch("Clock on lines", isOn: false)
+    Switch("Sync preferences", isOn: true).disabled()
+    Switch("Offline mode", isOn: false).disabled()
+    Switch("Auto-scroll", isOn: true).variant(.compact)
+    Switch("Show dotfiles", isOn: false).variant(.compact)
+    Switch("Group by owner", isOn: true).variant(.compact).disabled()
+    Switch("Telemetry", isOn: false).variant(.segment)
+    Switch("Theme", isOn: true).variant(.segment).labels(off: "Light", on: "Dark")
+    Switch("Mode", isOn: false).variant(.segment).labels(off: "dry", on: "live")
+      .disabled()
+  }
+}
+
+@MainActor
+@ViewBuilder
+private func narrowSample() -> some View {
+  Col(spacing: .sm) {
+    Switch("Wrap long lines in the pane", isOn: true)
+    Switch("Auto-scroll", isOn: true).variant(.compact)
+    Switch("Send telemetry", isOn: false).variant(.segment)
+  }
+}
+
+@MainActor
+@ViewBuilder
+private func previewSample() -> some View {
+  Col(spacing: .sm) {
+    Switch("Wrap long lines", isOn: true).hint("Soft-wrap instead of scrolling")
+    Switch("Follow output", isOn: true).variant(.compact)
+    Switch("Theme", isOn: true).variant(.segment).labels(off: "Light", on: "Dark")
+  }
+}
+
+@MainActor
+@ViewBuilder
+private func asciiSample() -> some View {
+  Col(spacing: .sm) {
+    Switch("Wrap text", isOn: true).hint("Fold lines to fit the pane")
+    Switch("Clock on lines", isOn: false)
+    Switch("Auto-scroll", isOn: true).variant(.compact)
+    Switch("Show dotfiles", isOn: false).variant(.compact)
+    Switch("Theme", isOn: true).variant(.segment).labels(off: "Light", on: "Dark")
+  }
+}
+
+/// The four switches the page draws focused, one of each place focus shows.
+@MainActor
+@ViewBuilder
+private func focusedSample() -> some View {
+  Col(spacing: .sm) {
+    Switch("Wrap text", isOn: true).hint("Fold lines to fit the pane")
+    Switch("Auto-scroll", isOn: true).variant(.compact)
+    Switch("Telemetry", isOn: false).variant(.segment)
+    Switch(isOn: true)
+  }
+}
+
+/// A field's row as the page draws it: the label the field's, the value the switch's.
+@MainActor
+private func fieldRow(
+  _ label: String, isOn: Bool, role: StyleRole, disabled: Bool = false
+)
+  -> some View
+{
+  EnvironmentReader { environment in
+    let style = environment.styleRoles[role]
+    // The field styles its words and leaves the blanks around them.
+    let words = label.split(separator: " ", omittingEmptySubsequences: false)
+    let spans = words.enumerated().flatMap { index, word in
+      let span = TextSpan(String(word), style: style)
+      return index == 0 ? [span] : [TextSpan(" "), span]
+    }
+    return Row {
+      TesseraCore.Text(spans)
+      Switch(isOn: isOn).disabled(disabled)
+    }
+  }
+  .environment(\.isInField, true)
+}
+
+@MainActor
+@ViewBuilder
+private func fieldSample() -> some View {
+  Col(spacing: .sm) {
+    fieldRow("   Wrap text  ", isOn: true, role: .focus)
+    fieldRow(" Auto-update  ", isOn: true, role: .primary)
+    fieldRow("       Clock  ", isOn: false, role: .primary)
+    fieldRow("Offline mode  ", isOn: false, role: .disabled, disabled: true)
+  }
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct `Switch kind` {
+  // MARK: The page's wireframes
+
+  @Test(arguments: [("default-80", 80), ("default-40", 40)])
+  func `the default state is the page's wireframe`(id: String, columns: Int) async throws
+  {
+    let difference = try await listDifference(
+      kind: "switch", id: id, columns: columns
+    ) { defaultSample().inert() }
+
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test
+  func `twenty columns wrap the label and drop the sides under it`() async throws {
+    let difference = try await difference(
+      from: Wireframe.fence("docs/design/kinds/switch.md", "narrow-20"), columns: 20
+    ) { narrowSample().inert() }
+
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test(arguments: [("preview-80", 80), ("preview-40", 40)])
+  func `the preview is the page's wireframe`(id: String, columns: Int) async throws {
+    let difference = try await listDifference(
+      kind: "switch", id: id, columns: columns
+    ) { previewSample().inert() }
+
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test(arguments: [
+    ("flip-80", 80, false), ("flip-40", 40, false), ("flip-step-1-80", 80, true),
+    ("flip-step-1-40", 40, true),
+  ])
+  func `a flip turns only the mark`(id: String, columns: Int, isOn: Bool) async throws {
+    let difference = try await listDifference(kind: "switch", id: id, columns: columns) {
+      Switch("Wrap text", isOn: isOn).hint("Fold lines to fit the pane").inert()
+    }
+
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test(arguments: [80, 40])
+  func `each switch with focus shows it where the page draws it`(columns: Int)
+    async throws
+  {
+    let wireframe =
+      try columns == 80
+      ? Wireframe.fence("docs/design/kinds/switch.md", "focused-80")
+      : Wireframe.fence("docs/design/kinds/switch.md", "focused-40")
+    // The page draws the four focused together and a screen focuses one, so each switch's
+    // rows come from a screen where it has the focus: the first from launch, and each Tab
+    // the next.
+    let rows = [0..<3, 3..<5, 5..<7, 7..<8]
+    var composed: ScreenGrid?
+    for (index, range) in rows.enumerated() {
+      let screen = try await listScreen(
+        of: { ListViewApp { focusedSample() } }, columns: columns,
+        rows: wireframe.rowCount, keys: Array(repeating: tab, count: index))
+      if composed == nil {
+        composed = screen
+      } else {
+        composed?.rows.replaceSubrange(range, with: screen.rows[range])
+      }
+    }
+    let difference = wireframe.difference(
+      from: try #require(composed), column: 0, row: 0, isWholeScreen: true)
+
+    #expect(difference == nil, "\(String(describing: difference))")
+  }
+
+  @Test(arguments: [80, 40])
+  func `in a field a switch with no label is the word true or false`(columns: Int)
+    async throws
+  {
+    let wireframe =
+      try columns == 80
+      ? Wireframe.fence("docs/design/kinds/switch.md", "form-row-80")
+      : Wireframe.fence("docs/design/kinds/switch.md", "form-row-40")
+    let difference = try await difference(from: wireframe, columns: columns) {
+      fieldSample()
+    }
+
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test
+  func `ASCII draws bracket marks and bracket caps`() async throws {
+    let difference = try await difference(
+      from: Wireframe.fence("docs/design/kinds/switch.md", "ascii-40"), columns: 40,
+      profile: listProbeASCII
+    ) { asciiSample().inert() }
+
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test
+  func `without colour the marks keep their shapes and the focused label is underlined`()
+    async throws
+  {
+    let difference = try await difference(
+      from: Wireframe.fence("docs/design/kinds/switch.md", "no-colour-40"), columns: 40,
+      profile: TerminalProfile(
+        colors: .none, theme: .probe, environment: ["NO_COLOR": "1"])
+    ) {
+      Col(spacing: .sm) {
+        Switch("Wrap text", isOn: true).hint("Fold lines to fit the pane")
+        Switch("Clock on lines", isOn: false)
+        Switch("Theme", isOn: true).variant(.segment).labels(off: "Light", on: "Dark")
+        Switch("Sync preferences", isOn: true).disabled()
+      }
+    }
+
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test
+  func `the Nerd Font marks take a second blank cell`() async throws {
+    let screen = try await listScreen(
+      of: {
+        ListViewApp {
+          Col {
+            Switch("Wrap text", isOn: true)
+            Switch("Follow output", isOn: false).variant(.compact)
+          }
+        }
+      }, columns: 20, rows: 2,
+      profile: TerminalProfile(colors: .truecolor, glyphs: .nerdFont, theme: .probe))
+
+    #expect(screen.textRows == ["Wrap text         \u{F14A}", "\u{F096} Follow output"])
+  }
+
+  // MARK: Sizing
+
+  @Test(arguments: [
+    ("Wrap text", SwitchVariant.default, Optional("Fold lines to fit the pane"), 80, 2),
+    ("Auto-scroll", SwitchVariant.compact, nil, 13, 1),
+    ("Send telemetry", SwitchVariant.segment, nil, 20, 2),
+  ])
+  func `a switch is as wide as the page's sizing table says`(
+    label: String, variant: SwitchVariant, hint: String?, columns: Int, rows: Int
+  ) throws {
+    let app = SwitchApp(label, variant: variant, hint: hint)
+    let graph = makeGraph(for: app, columns: variant == .segment ? 20 : 80)
+
+    #expect(
+      try switchNode(in: graph).measuredSize
+        == TerminalSize(columns: columns, rows: rows))
+  }
+
+  @Test
+  func `a segment with no label is nine columns, and draws the mark in eight`()
+    async throws
+  {
+    let nine = try await listScreen(
+      of: { ListViewApp { Switch(isOn: true).variant(.segment) } }, columns: 9, rows: 1)
+    let eight = try await listScreen(
+      of: {
+        ListViewApp { Switch("Ok", isOn: true).variant(.segment).hint("Not drawn") }
+      }, columns: 8, rows: 2)
+
+    #expect(nine.textRows == [" Off ▐On▌"])
+    #expect(eight.textRows == ["Ok     ☑", ""])
+  }
+
+  @Test
+  func `one column holds the mark alone`() async throws {
+    let screen = try await listScreen(
+      of: { ListViewApp { Switch("Wrap text", isOn: true) } }, columns: 1, rows: 1)
+
+    #expect(screen.textRows == ["☑"])
+  }
+
+  // MARK: Keys
+
+  @Test(arguments: [listKey(" "), listKey(.enter)])
+  func `space and enter ask for the other state each time the program answers`(
+    key: InputEvent
+  ) throws {
+    let app = SwitchApp()
+    let graph = makeGraph(for: app)
+    send(tab, to: app, graph)
+
+    #expect(send(key, to: app, graph) == .handled)
+    #expect(send(key, to: app, graph) == .handled)
+    #expect(app.asked == [true, false])
+    #expect(app.applied.isEmpty)
+  }
+
+  @Test
+  func `a switch turns only when the program sets it`() throws {
+    let app = SwitchApp(answers: false)
+    let graph = makeGraph(for: app)
+    send(tab, to: app, graph)
+    send(space, to: app, graph)
+    send(space, to: app, graph)
+
+    #expect(app.asked == [true, true])
+    // An off switch describes itself without `isOn`; only the program turns it on.
+    #expect(try switchNode(in: graph).viewDescription?.props["isOn"] == nil)
+    app.isOn = true
+    send(listKey("x"), to: app, graph)
+    #expect(try switchNode(in: graph).viewDescription?.props["isOn"] == .bool(true))
+  }
+
+  @Test
+  func `left and right on a segment ask for their side, and nothing for the side it is`()
+    throws
+  {
+    let app = SwitchApp(variant: .segment)
+    let graph = makeGraph(for: app)
+    send(tab, to: app, graph)
+
+    #expect(send(listKey(.left), to: app, graph) == .handled)
+    #expect(app.asked.isEmpty)
+    #expect(send(listKey(.right), to: app, graph) == .handled)
+    #expect(send(listKey(.right), to: app, graph) == .handled)
+    #expect(send(listKey(.left), to: app, graph) == .handled)
+    #expect(app.asked == [true, false])
+    #expect(app.applied.isEmpty)
+  }
+
+  @Test(arguments: [SwitchVariant.default, .compact])
+  func `left and right are the program's on a switch that is no segment`(
+    variant: SwitchVariant
+  ) throws {
+    let app = SwitchApp(variant: variant)
+    let graph = makeGraph(for: app)
+    send(tab, to: app, graph)
+    send(listKey(.left), to: app, graph)
+    send(listKey(.right), to: app, graph)
+
+    #expect(app.asked.isEmpty)
+    #expect(app.applied == [listKey(.left), listKey(.right)])
+  }
+
+  @Test
+  func `the legend lists space, and a segment's arrows, and not enter`() {
+    let listed = Switch(isOn: false).variant(.segment).keyBindings.filter(\.isListed)
+
+    #expect(listed.map(\.label) == ["toggle", "choose", "choose"])
+    #expect(
+      listed.map(\.key) == [
+        KeyPattern(.character(" ")), KeyPattern(.left), KeyPattern(.right),
+      ])
+  }
+
+  // MARK: Pointer
+
+  @Test(arguments: [(0, 0), (20, 0), (39, 0), (5, 1), (30, 1)])
+  func `a click anywhere on a switch asks for the other state and focuses it`(
+    column: Int, row: Int
+  ) throws {
+    let app = SwitchApp(hint: "Fold lines")
+    let graph = makeGraph(for: app)
+    click(column: column, row: row, app, graph)
+
+    #expect(app.asked == [true])
+    #expect(graph.focusedIdentity == (try switchNode(in: graph).identity))
+  }
+
+  @Test
+  func `a press alone asks nothing, and one released off the switch is taken back`() {
+    let app = SwitchApp()
+    let graph = makeGraph(for: app)
+
+    send(mouse(.press(.left), column: 3, row: 0), to: app, graph)
+    #expect(app.asked.isEmpty)
+    send(mouse(.drag(.left), column: 3, row: 2), to: app, graph)
+    send(mouse(.release(.left), column: 3, row: 2), to: app, graph)
+    #expect(app.asked.isEmpty)
+  }
+
+  @Test
+  func `a click on a side asks for it, and on the chosen side asks nothing`() {
+    let app = SwitchApp(variant: .segment)
+    let graph = makeGraph(for: app)
+    // 40 columns: `Off` in columns 31 to 35, `On` in 36 to 39.
+    click(column: 32, app, graph)
+    #expect(app.asked.isEmpty)
+    click(column: 36, app, graph)
+    click(column: 39, app, graph)
+    #expect(app.asked == [true])
+    click(column: 35, app, graph)
+    #expect(app.asked == [true, false])
+  }
+
+  @Test
+  func `a click on a segment's label flips it`() {
+    let app = SwitchApp(variant: .segment)
+    let graph = makeGraph(for: app)
+    click(column: 2, app, graph)
+    click(column: 20, app, graph)
+
+    #expect(app.asked == [true, false])
+  }
+
+  @Test
+  func `a click on a side under the label asks for that side`() {
+    let app = SwitchApp("Send telemetry", variant: .segment)
+    let graph = makeGraph(for: app, columns: 20)
+    // The sides stand on the second row, `Off` in columns 11 to 15 and `On` in 16 to 19.
+    click(column: 12, row: 1, app, graph)
+    #expect(app.asked.isEmpty)
+    click(column: 17, row: 1, app, graph)
+    #expect(app.asked == [true])
+  }
+
+  // MARK: Disabled
+
+  @Test(arguments: [SwitchVariant.default, .segment])
+  func `a disabled switch takes no focus, key or click`(variant: SwitchVariant) {
+    let app = SwitchApp(variant: variant, isDisabled: true)
+    let graph = makeGraph(for: app)
+
+    send(tab, to: app, graph)
+    #expect(graph.focusedIdentity == nil)
+    #expect(send(space, to: app, graph) == .ignored)
+    #expect(send(listKey(.right), to: app, graph) == .ignored)
+    #expect(
+      send(mouse(.press(.left), column: 38, row: 0), to: app, graph) == .ignored)
+    send(mouse(.release(.left), column: 38, row: 0), to: app, graph)
+    #expect(app.asked.isEmpty)
+  }
+
+  // MARK: Keys, clicks and described events end in equal models
+
+  @Test
+  func `keys, clicks and the described events they send end in equal models`() throws {
+    let byKey = SwitchApp(variant: .segment)
+    let keyGraph = makeGraph(for: byKey)
+    send(tab, to: byKey, keyGraph)
+    for key in [space, listKey(.left), listKey(.right)] {
+      send(key, to: byKey, keyGraph)
+    }
+
+    let byClick = SwitchApp(variant: .segment)
+    let clickGraph = makeGraph(for: byClick)
+    for column in [2, 32, 37] {
+      click(column: column, byClick, clickGraph)
+    }
+
+    let byEvent = SwitchApp(variant: .segment)
+    let eventGraph = makeGraph(for: byEvent)
+    let node = try switchNode(in: eventGraph)
+    for isOn in [true, false, true] {
+      try Step.deliver(
+        DescribedEvent(name: "change", value: .bool(isOn)), to: node.identity,
+        graph: eventGraph, isolation: MainActor.shared)
+    }
+
+    #expect(byKey.asked == [true, false, true])
+    #expect(byClick.asked == byKey.asked)
+    #expect(byEvent.asked == byKey.asked)
+    #expect(byKey.isOn && byClick.isOn && byEvent.isOn)
+  }
+}

@@ -538,9 +538,9 @@ public struct SelectOption: ExpressibleByStringLiteral, Hashable, PropValue,
 
 /// How a switch draws.
 @_spi(Kinds) public enum SwitchVariant: NamedOption {
-  /// A pill; with a label it fills its row as a settings row.
+  /// A mark; with a label it fills its row as a settings row, the mark at the right.
   case `default`
-  /// A smaller pill with its label to the right, for dense lists.
+  /// The mark and then its label, as wide as the two, for dense lists.
   case compact
   /// A segmented control of two words, off first.
   case segment

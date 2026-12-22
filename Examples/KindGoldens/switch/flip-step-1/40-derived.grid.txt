@@ -1,0 +1,10 @@
+── chars ──
+Wrap text                              ☑
+Fold lines to fit the pane
+── style ──
+.......................................A
+BBBB.BBBBB.BB.BBB.BBB.BBBB
+── legend ──
+.  default
+A  fg=indexed(14)
+B  fg=#8b8b8b

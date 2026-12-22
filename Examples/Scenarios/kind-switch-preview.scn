@@ -1,0 +1,12 @@
+# The switch kind's preview: a switch with a hint, a compact one, and a two-sided segment,
+# cell for cell the wireframes of docs/design/kinds/switch.md at 80 and at 40 columns.
+app kinds/switch/preview
+size 80x6
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/switch.md preview-80
+check
+
+resize 40x6
+expect wireframe docs/design/kinds/switch.md preview-40
+check

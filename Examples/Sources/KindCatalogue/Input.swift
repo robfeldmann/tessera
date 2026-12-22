@@ -805,7 +805,8 @@ extension InputPage {
 // MARK: - Switch
 
 extension InputPage {
-  /// The section `switch`: the three looks, on and off, disabled, and with labels.
+  /// The section `switch`: the three looks, on and off, disabled, and with labels. It is
+  /// inert, so it draws unfocused and no key reaches it.
   @ViewBuilder
   private static func switches() -> some View {
     Col(spacing: .sm) {
@@ -828,20 +829,60 @@ extension InputPage {
         .labels(off: "dry", on: "live")
         .disabled()
     }
+    .inert()
   }
 
   /// The section `switch flip`: a switch off, then on.
   @ViewBuilder
   private static func switchFlip(isOn: Bool) -> some View {
-    Switch("Wrap text", isOn: isOn).hint("Fold lines to fit the pane")
+    Switch("Wrap text", isOn: isOn).hint("Fold lines to fit the pane").inert()
   }
 
-  /// The preview `switch`: the three looks.
+  /// The preview `switch`: the three looks, inert like the section.
   @ViewBuilder
   private static func switchPreview() -> some View {
-    Switch("Wrap long lines", isOn: true).hint("Soft-wrap instead of scrolling")
-    Switch("Follow output", isOn: true).variant(.compact)
-    Switch("Theme", isOn: true).variant(.segment).labels(off: "Light", on: "Dark")
+    Col(spacing: .sm) {
+      Switch("Wrap long lines", isOn: true).hint("Soft-wrap instead of scrolling")
+      Switch("Follow output", isOn: true).variant(.compact)
+      Switch("Theme", isOn: true).variant(.segment).labels(off: "Light", on: "Dark")
+    }
+    .inert()
+  }
+}
+
+extension InputPage {
+  /// A switch with a hint and a two-sided segment, each turned by the program.
+  ///
+  /// The first line says what the program holds and how often a switch asked it for a
+  /// state. A key or a press asks; the switch turns because the program sets `isOn`.
+  @MainActor
+  package final class DrivenSwitch: Application {
+    private var wrap = false
+    private var dark = false
+    private var asked = 0
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        Text("wrap: \(wrap ? "on" : "off") theme: \(dark ? "dark" : "light") x\(asked)")
+        Switch("Wrap text", isOn: wrap)
+          .hint("Fold lines to fit the pane")
+          .onChange {
+            self.wrap = $0
+            self.asked += 1
+          }
+        Switch("Theme", isOn: dark)
+          .variant(.segment)
+          .labels(off: "Light", on: "Dark")
+          .onChange {
+            self.dark = $0
+            self.asked += 1
+          }
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
   }
 }
 
