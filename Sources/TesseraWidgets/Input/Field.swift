@@ -105,7 +105,7 @@ public struct Field<Content: View>: ButtonHosting, KindView, _FocusWithinView,
       ) {
         FieldText(paragraphs: text.label)
         FieldText(paragraphs: text.label, alignsRight: true)
-        FieldControlsLayout { Slot(FieldControls(content: content, name: label)) }
+        FieldControlsLayout { Slot(content) }
           .environment(\.isInField, true)
           .environment(\.isFieldInvalid, errorNote != nil)
           .environment(\.isFieldRuled, false)
@@ -166,61 +166,6 @@ public struct Field<Content: View>: ButtonHosting, KindView, _FocusWithinView,
 
   package func _visitHostedChildren(_ visit: (any View) -> Void) {
     visitHosted(content, visit)
-  }
-}
-
-// MARK: - Controls
-
-/// The controls of a field, where the only control takes the field's label as its
-/// accessible name.
-private struct FieldControls<Content: View>: View, _ViewList {
-  let content: Content
-  let name: Spans?
-
-  /// Whether `view` is a control or may hold one: text, and any other view a person cannot
-  /// drive, is none, and a view the field cannot look into may be.
-  private static func mayHoldControl(_ view: any View) -> Bool {
-    if let described = view as? any DescribedView, described.isControl {
-      return true
-    }
-    var holds = false
-    let visit: (any View) -> Void = { holds = holds || mayHoldControl($0) }
-    if let host = view as? any ButtonHosting {
-      host._visitHostedChildren(visit)
-    } else if let structural = view as? any _StructuralView {
-      structural._visitChildren(in: EnvironmentValues(), environmentOverrides: []) {
-        visit($0.view)
-      }
-    } else {
-      return !(view is any DescribedView) && !(view is any LeafView)
-    }
-    return holds
-  }
-
-  func _visitChildren(
-    in environment: EnvironmentValues,
-    environmentOverrides: [EnvironmentOverride],
-    _ visit: (_ViewChild) -> Void
-  ) {
-    var controls = 0
-    if name != nil {
-      visitHosted(content) { controls += Self.mayHoldControl($0) ? 1 : 0 }
-    }
-    let name = controls == 1 ? name?.labelText : nil
-    _visitLayoutChildren(
-      content, in: environment, environmentOverrides: environmentOverrides
-    ) { child in
-      guard let name, Self.mayHoldControl(child.view) else {
-        visit(child)
-        return
-      }
-      var child = child
-      var props = child.environment.commonProps
-      props.accessibilityLabel = name
-      child.environment.nodeProps = props
-      child.environmentOverrides.append(EnvironmentValues.nodePropsOverride)
-      visit(child)
-    }
   }
 }
 
@@ -398,6 +343,10 @@ private func holdsLoneRowField(_ modifier: any _StructuralView) -> Bool {
 /// A view a column may part from its neighbour with a hairline: a field.
 private protocol FieldRow {
   var isRow: Bool { get }
+}
+
+extension Field: _ControlNamingView {
+  package var controlName: String? { label?.labelText }
 }
 
 extension Field: FieldRow {

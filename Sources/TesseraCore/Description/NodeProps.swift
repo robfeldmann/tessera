@@ -12,6 +12,16 @@ package protocol NodeProps: Hashable, Sendable {
   var describedProps: [String: DescriptionValue] { get }
 }
 
+/// A view that names the only control under it, as a label names what it labels.
+///
+/// The control's described node carries the name as its `accessibilityLabel` unless it has
+/// one. A control under another control is part of it, so it takes no name, and a view that
+/// holds several controls names none of them.
+package protocol _ControlNamingView {
+  /// The name, or `nil` when the view gives none.
+  var controlName: String? { get }
+}
+
 package enum _NodePropsKey: EnvironmentKey {
   package static var defaultValue: AnyHashable? { nil }
 }

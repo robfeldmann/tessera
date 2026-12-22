@@ -116,6 +116,20 @@ private struct Entry: InteractiveKind, Equatable {
   var body: some View { TesseraCore.Text("entry") }
 }
 
+private struct WrappedSwitch: View {
+  var beside: Bool
+
+  var body: some View {
+    Col {
+      TesseraCore.Text("on")
+      Switch(isOn: false)
+      if beside {
+        Switch(isOn: true)
+      }
+    }
+  }
+}
+
 private struct WellLeaf: Equatable, LeafView {
   var well: Well
   var isFocused: Bool
@@ -816,6 +830,24 @@ struct `Field kind` {
     graph.layoutIfNeeded()
 
     #expect(switchNames(in: graph) == [#"string("One")"#, "-", "-", #"string("own")"#])
+  }
+
+  @Test func `the only control takes the field's name through views of the program`() {
+    let graph = ViewGraph(
+      root: {
+        Col {
+          Field("Wrapped") { WrappedSwitch(beside: false) }
+          Field("Pair") { WrappedSwitch(beside: true) }
+          Field("Outer") { Field("Inner") { WrappedSwitch(beside: false) } }
+          Field("Around") { Field { WrappedSwitch(beside: false) } }
+        }
+      }, size: TerminalSize(columns: 40, rows: 12))
+    graph.layoutIfNeeded()
+
+    #expect(
+      switchNames(in: graph) == [
+        #"string("Wrapped")"#, "-", "-", #"string("Inner")"#, #"string("Around")"#,
+      ])
   }
 
   @Test

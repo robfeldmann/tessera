@@ -554,6 +554,10 @@ enum DescriptionWalk {
     var described = DescribedNode(
       identity: node.identity, key: key, layout: layout, viewDescription: description,
       nodeProps: node.environment.nodeProps?.describedProps ?? [:])
+    if described.nodeProps["accessibilityLabel"] == nil, let name = controlName(of: node)
+    {
+      described.nodeProps["accessibilityLabel"] = .string(name)
+    }
     if node.leafStorage != nil {
       return described
     }
@@ -577,6 +581,27 @@ enum DescriptionWalk {
       uniquingKeys(&described.slots[name, default: []])
     }
     return described
+  }
+
+  /// The name a view above `node` gives it: `node` is a control, and the only one under the
+  /// nearest view that names one.
+  private static func controlName(of node: RuntimeNode) -> String? {
+    guard (node.view as? any DescribedView)?.isControl == true else {
+      return nil
+    }
+    var ancestor = node.parent
+    while let holder = ancestor, (holder.view as? any DescribedView)?.isControl != true {
+      if let name = (holder.view as? any _ControlNamingView)?.controlName {
+        var first: RuntimeNode?
+        let isAlone = PointerRouter.visitControls(under: holder) { control in
+          defer { first = first ?? control }
+          return first == nil
+        }
+        return isAlone && first === node ? name : nil
+      }
+      ancestor = holder.parent
+    }
+    return nil
   }
 
   /// Finds the slot markers of the described view whose body holds `node`.

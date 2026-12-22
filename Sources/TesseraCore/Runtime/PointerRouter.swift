@@ -886,17 +886,32 @@ extension PointerRouter {
 }
 
 extension PointerRouter {
-  /// The first control under `node`, in document order.
-  private static func firstControl(under node: RuntimeNode) -> RuntimeNode? {
+  /// Calls `visit` with each control under `node` that no other control holds, in document
+  /// order, for as long as it answers `true`. Answers whether it ran through them all.
+  @discardableResult
+  static func visitControls(under node: RuntimeNode, _ visit: (RuntimeNode) -> Bool)
+    -> Bool
+  {
     for child in node.children {
       if (child.view as? any DescribedView)?.isControl == true {
-        return child
-      }
-      if let control = firstControl(under: child) {
-        return control
+        if !visit(child) {
+          return false
+        }
+      } else if !visitControls(under: child, visit) {
+        return false
       }
     }
-    return nil
+    return true
+  }
+
+  /// The first control under `node`, in document order.
+  static func firstControl(under node: RuntimeNode) -> RuntimeNode? {
+    var first: RuntimeNode?
+    visitControls(under: node) { control in
+      first = control
+      return false
+    }
+    return first
   }
 
   /// Whether `node`, below `holder`, is in sight, with neither it nor a view between them
