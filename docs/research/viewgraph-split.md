@@ -52,8 +52,8 @@ It stores where focus is (`identity`, `node`, `slot`), what focus moves through 
 | `hasSettlingNodes`, `takeSettlingNodes()`                | `settleFocusMove`, which sorts the nodes by depth and reconciles them                                                              |
 | `takeArrival()`                                          | `sendFocusArrival`, which hands the event it answers to `receive`                                                                  |
 | `takeChangesSinceUpdate()`                               | `update`                                                                                                                           |
-| `route(_:key:root:receive:)`                             | `route`, for a key or a paste, after the graph lays out                                                                            |
-| `keyOffers(for:root:)`, `keyDeclarations(root:)`         | the package functions of the same names and `settleKeyReaders`; the graph keeps the `routesInput` guard and the layout before them |
+| `route(_:key:root:page:receive:)`                        | `route`, for a key or a paste, after the graph lays out                                                                            |
+| `keyOffers(for:root:page:)`, `keyDeclarations(root:)`    | the package functions of the same names and `settleKeyReaders`; the graph keeps the `routesInput` guard and the layout before them |
 | `focus(_:)`, `advance(_:cause:)`, `beginStep()`          | the package functions `focus(_:)`, `advanceFocus(_:)`, `beginStep()`                                                               |
 | `move(to:cause:)`, `isInOrder(_:)`                       | `PointerRouter`, for a press                                                                                                       |
 | `noteUserScroll(of:)`                                    | `PointerRouter`, for a wheel turn; itself, for a program key a scroll view takes                                                   |

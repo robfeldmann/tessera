@@ -64,11 +64,12 @@ A kind that opens a layer builds its body from one package-level modifier in `Te
 ```swift
 package enum LayerPolicy: Hashable, Sendable { case exclusive, shared, companion, passive }
 package enum LayerSide: Hashable, Sendable { case above, below }
+package enum LayerAlignment: Hashable, Sendable { case leading, trailing }
 package enum LayerEdge: Hashable, Sendable { case bottom, center, leading, top, trailing }
 package enum LayerPlacement: Hashable, Sendable {
   case atCaret(anchor: String, LayerSide)
   case beside(anchor: String, LayerSide)
-  case besideOwner(part: String? = nil, LayerSide)
+  case besideOwner(part: String? = nil, LayerSide, alignment: LayerAlignment = .leading)
   case screen(LayerEdge)
 }
 package struct LayerFrame: Equatable, Sendable {
@@ -161,13 +162,13 @@ Layers are laid out inside the pass loop of `layoutIfNeeded` (`ViewGraph.swift:3
 3. One `refreshInputTargets` walks the page's root and then each layer's.
 4. `settleAfterLayout` runs. When it reveals a view by moving a port of the page, the next pass places the layers again beside their moved controls.
 
-The page is drawn, then each layer in the list's order. When a layer asks for `dimsPage`, as a dialog does and a menu does not, one pass before it is drawn turns the cells under it to `disabled` and removes their fills. The frame's cursor comes only from the scope that has the keys, so a caret on a covered page is not shown.
+The page is drawn, then each layer in the list's order. When a layer asks for `dimsPage`, as a dialog does and a menu does not, one pass before it is drawn turns the cells under it to `disabled` and removes their fills. The terminal's cursor shows only when it comes from the view that has the keys: a view in the topmost exclusive layer, or the layer's owner while the owner holds them, as an open select whose field takes typing does. The caret of any other view under that layer is not shown, nor is one that a layer is drawn over.
 
 The list is in the order the layers opened, with toasts last. Layers opened in the same update are ordered by their owners' place in the tree, a layer inside another above it.
 
 ### Placement
 
-One pure function, `LayerPlacement.frame`, takes the wanted size, the anchor, the surface and two options, and answers a `LayerFrame` or nothing. It follows the overlay page: below the control and level with its left edge, or above first when the placement says so (a caret palette opens upward); moved left to fit; on the other side when only that side has more room; shorter on the roomier side; nothing when the control is out of sight. It has no graph in it, so every rule is a table test.
+One pure function, `LayerPlacement.frame`, takes the wanted size, the anchor, the surface and two options, and answers a `LayerFrame` or nothing. It follows the overlay page: below the control and level with its left edge, or with its right edge for a layer beside its owner aligned `trailing`, as a menu with `align: end` is; above first when the placement says so (a caret palette opens upward); moved left or right to fit; on the other side when only that side has more room; shorter on the roomier side; nothing when the control is out of sight. It has no graph in it, so every rule is a table test.
 
 - **`LayerFrame`** holds the cells the layer gets and the side of the anchor it is on. The side is nil for a layer on the screen's edge or over its anchor. Fewer rows than were asked for means the head and foot stay and the body scrolls. The function does not know either, so the smallest frame is one row in total and the kind drops its own chrome.
 - **Content that asks for no cells** is not drawn, and closes nothing.
@@ -176,7 +177,7 @@ One pure function, `LayerPlacement.frame`, takes the wanted size, the anchor, th
 - **`screen`** places at an edge of the surface it is given or in its middle, so a layer that keeps clear of an edge or of the dock is given the surface without those rows.
 - **`avoiding`** holds cells that a layer on the bottom edge must not cover; it goes to the top edge instead.
 
-`layer(…)` must take the two options from the kind, as `coversAnchorWhenShort` and `avoidsFocus`. Only the graph knows where focus is, so it passes the focused view's frame as `avoiding`.
+`layer(…)` must take the two options from the kind, as `coversAnchorWhenShort` and `avoidsFocus`. Only the graph knows where focus is, so it passes the focused view's frame as `avoiding`. Focus in the layer itself, or in a layer opened inside it, moves nothing.
 
 #### A control out of sight
 
@@ -215,9 +216,11 @@ Tessera has no inline host, so "the terminal's visible rows inline" has nothing 
 5. Escape, which closes the layer
 6. nothing: the key is reported as handled, by the layer
 
-Stages 1 to 4 are `FocusRouter.route`. Stages 5 and 6 are in `ViewGraph.route`, which has the list of layers, and run when the router answers ignored. Stage 6 matters because the loop hands an ignored event to the program's `apply` (`Sources/TesseraRuntime/Step.swift:57`), so an ignored key would still act on the page. A paste and the release of a key follow the same path and never close anything. Because stage 4 comes before stage 5, a Cancel button that shows `esc` runs its own action. Ctrl-C passes, as it passes capture today.
+Stages 1 to 4 are `FocusRouter.route`. Stages 5 and 6 are in `ViewGraph.route`, which has the list of layers, and run when the router answers ignored. Stage 6 matters because the loop hands an ignored event to the program's `apply` (`Sources/TesseraRuntime/Step.swift:57`), so an ignored key would still act on the page. A paste and the release of a key follow the same path and never close anything. Because stage 4 comes before stage 5, a Cancel button that shows `esc` runs its own action. Ctrl-C passes, as it passes a capture: what the layer does not take of it goes on to the page's declared keys and `keyBinding`s, read from the page's root, and then to the program.
 
 The program's `keyBinding`s on the page are not offered while an exclusive layer is open, `q` to quit included. A kind that captures input, such as `Confirm`, captures only within its own scope.
+
+**A layer in an inert view** is drawn and takes no part in input, whatever its policy. It opens no scope, so focus and keys stay below it; a press on it reaches no view, and one outside it goes on as though it were closed. Its owner is not asked to close it, for want of a place either, until the view is inert no more. The walk over the input targets notes which layers these are, by climbing from each opener.
 
 ### Nested layers
 
@@ -240,7 +243,8 @@ The graph makes the event with the layer's `closeEvent` and sends it to the owne
 
 - **The owner's own cells count as inside.** The press is offered to the owner alone, so pressing an open select's field closes it once instead of closing and opening it.
 - **A press on a blank cell of the layer** ends as handled, stage `layer`, and closes nothing.
-- **A held press turns off the table above,** so a drag that began in a dialog and leaves it closes nothing. The view holding the press gets its drags and its release wherever the pointer is; the surface under the pointer decides only whether the release is on that view, which is what a button acts on. A second press of the button being held means that its release was lost, and follows the table.
+- **A held press turns off the table above,** so a drag that began in a dialog and leaves it closes nothing. The view holding the press gets its drags and its release wherever the pointer is; the surface under the pointer decides only whether the release is on that view, which is what a button acts on. A second press of the button being held means that its release was lost, and follows the table. Another button pressed meanwhile closes nothing, and the program is not handed it.
+- **What follows a press a layer kept goes nowhere.** The drags and the release of a press that closed a layer, or that no view under an exclusive layer took, reach neither the page nor the program, though the layer has closed.
 
 What `PointerRouter` has for layers:
 
@@ -261,6 +265,10 @@ var heldButton: MouseButton? { get }
 /// Lets go of the press being held and forgets it, so that the next press is no second
 /// click.
 func dropPress()
+/// Notes a press a layer kept, so that its drags and its release are kept too.
+func keepPress(of button: MouseButton)
+/// Whether an event follows such a press.
+func followsKeptPress(_ kind: MouseEventKind) -> Bool
 
 // In PointerRouter.Targets
 /// Asks the terminal for presses while a layer is open that a press outside closes.
