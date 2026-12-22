@@ -85,7 +85,7 @@ private func screen(_ graph: ViewGraph, columns: Int) -> [String] {
 
 /// Every row `graph` draws, `columns` wide.
 @MainActor
-private func drawnRows(_ graph: ViewGraph, columns: Int) -> [String] {
+func drawnRows(_ graph: ViewGraph, columns: Int) -> [String] {
   var buffer = Buffer(size: TerminalSize(columns: columns, rows: 8))
   var cursorPosition: TerminalPosition?
   withUnsafeMutablePointer(to: &buffer) { bufferStorage in

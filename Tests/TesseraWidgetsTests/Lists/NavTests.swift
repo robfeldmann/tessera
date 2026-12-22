@@ -661,6 +661,38 @@ struct `Nav kind` {
   }
 
   @Test
+  func `a group a person opened keeps its menu as the nav narrows past its pill`() {
+    let app = NavApp()
+    app.active = "overview"
+    app.open = nil
+    let graph = makeGraph(for: app)
+    // The pill of `Deploys` covers column 14.
+    Step.run(
+      app, graph: graph, event: click(column: 14, row: 0), isolation: MainActor.shared)
+
+    graph.resize(to: TerminalSize(columns: 12, rows: 10))
+    graph.layoutIfNeeded()
+
+    let rows = drawnRows(graph, columns: 12)
+    #expect(rows.contains { $0.contains("Hooks") }, "\(rows)")
+  }
+
+  @Test
+  func `a group the program opens past the nav's width shows and follows its pill`() {
+    let app = NavApp()
+    app.active = "overview"
+    let graph = makeGraph(for: app, columns: 12)
+    let narrow = drawnRows(graph, columns: 12)
+
+    graph.resize(to: TerminalSize(columns: 80, rows: 10))
+    graph.layoutIfNeeded()
+
+    #expect(narrow.contains { $0.contains("Hooks") }, "\(narrow)")
+    let wide = drawnRows(graph, columns: 80)
+    #expect(wide.contains { $0.contains("Hooks") }, "\(wide)")
+  }
+
+  @Test
   func `a click on a group opens it and a second click closes it`() {
     let menu = NavModel(
       items: NavFixtures.pillItems, active: "usage", open: nil, variant: nil

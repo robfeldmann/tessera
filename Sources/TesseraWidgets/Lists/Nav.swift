@@ -56,7 +56,8 @@ import TesseraTerminalInput
 
   private var selected: ((String) -> Void)?
 
-  /// Where the nav was last laid out, which tells the keys the items `More` holds.
+  /// Where the nav was last laid out, which tells the keys the items `More` holds, and
+  /// whether the open group's pill is in it.
   package var laidOut: LaidOutGeometry?
 
   public var body: some View {
@@ -65,13 +66,18 @@ import TesseraTerminalInput
     NavCells(model: model, state: viewState)
       .layer(
         isOpen: group != nil, policy: .exclusive,
-        placement: .besideOwner(part: group.map(itemLabel), .below),
+        placement: .besideOwner(part: anchorPart(group.map(itemLabel)), .below),
         closeEvent: { _ in close ?? OwnedMenuEvent.consume.described },
         content: {
           if let group, let close {
             popover(of: group, dismiss: close)
           }
         })
+  }
+
+  /// Where the layer hangs depends on the nav's width while a group is open.
+  package var bodyReadsLaidOutSize: Bool {
+    menu.openGroup(viewState) != nil
   }
 
   /// The digits of the first nine items, and `0` while `More` holds items, while no group

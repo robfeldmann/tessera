@@ -386,6 +386,31 @@ struct `Menubar kind` {
   // MARK: Keys and events
 
   @Test
+  func `a title past the bar's width keeps its menu open as a person steps to it`() {
+    let app = BarApp()
+    let graph = makeGraph(for: app, columns: 16)
+
+    for code in [KeyCode.function(10), .right, .right, .right] {
+      Step.run(app, graph: graph, event: press(code), isolation: MainActor.shared)
+    }
+
+    #expect(app.toggles == ["file true", "edit true", "view true", "go true"])
+    let rows = drawnRows(graph, columns: 16)
+    #expect(rows.contains { $0.contains("Deploys") }, "\(rows)")
+  }
+
+  @Test
+  func `a menu the program opens past the bar's width shows and stays open`() {
+    let app = BarApp()
+    app.open = "go"
+    let graph = makeGraph(for: app, columns: 16)
+
+    #expect(app.toggles.isEmpty)
+    let rows = drawnRows(graph, columns: 16)
+    #expect(rows.contains { $0.contains("Deploys") }, "\(rows)")
+  }
+
+  @Test
   func `a closed menubar declares F10 and an open one declares the keys of its menu`()
     throws
   {

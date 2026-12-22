@@ -45,18 +45,12 @@ import TesseraTerminalInput
     let model = model
     let plan = model.openPlan(viewState, laidOut: laidOut)
     let folded = plan?.folded ?? 1..<1
-    // A trail too narrow to show its fold hangs the menu under what it does show.
-    let showsFold =
-      plan.map { plan in
-        plan.entries.contains {
-          $0.slot == .fold && $0.columns.lowerBound < plan.size.columns
-        }
-      } ?? false
     let close = BreadcrumbEvent.toggle(open: false).described
     BreadcrumbCells(model: model, state: viewState)
       .layer(
         isOpen: !folded.isEmpty, policy: .exclusive,
-        placement: .besideOwner(part: showsFold ? foldLabel(folded.count) : nil, .below),
+        placement: .besideOwner(
+          part: folded.isEmpty ? nil : anchorPart(foldLabel(folded.count)), .below),
         closeEvent: { _ in close }, content: { popover(of: folded) })
   }
 

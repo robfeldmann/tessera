@@ -10,7 +10,7 @@ import TesseraTerminalInput
 /// Where the bar sits, at the top or the bottom of a window, comes from its place in the
 /// layout. An open menu is a layer beside its title, drawn over the page: it takes no room
 /// in the layout, so the bar can lie in a `VStack` with the content under it.
-@_spi(Kinds) public struct Menubar: InteractiveKind, StatefulView {
+@_spi(Kinds) public struct Menubar: InteractiveKind, SizeAwareView {
   package static var role: String { "menubar" }
 
   package static var cells: KindCells { .drawn }
@@ -40,6 +40,9 @@ import TesseraTerminalInput
   private var toggled: ((String, Bool) -> Void)?
   private var acted: ((String) -> Void)?
 
+  /// Where the bar was last laid out, which tells whether the open menu's title is in it.
+  package var laidOut: LaidOutGeometry?
+
   public var body: some View {
     let model = model
     let open = model.openMenu(viewState)
@@ -49,13 +52,19 @@ import TesseraTerminalInput
       .layer(
         isOpen: open != nil, policy: .exclusive,
         placement: .besideOwner(
-          part: open.map { $0.label ?? $0.id }, model.layout == .dock ? .above : .below),
+          part: anchorPart(open.map { $0.label ?? $0.id }),
+          model.layout == .dock ? .above : .below),
         closeEvent: { _ in close },
         content: {
           if let open {
             popover(of: open, dismiss: close)
           }
         })
+  }
+
+  /// Where the layer hangs depends on the bar's width while a menu is open.
+  package var bodyReadsLaidOutSize: Bool {
+    model.openID(viewState) != nil
   }
 
   /// The F10 key while no menu is open; while one is, the keys that move among the menus

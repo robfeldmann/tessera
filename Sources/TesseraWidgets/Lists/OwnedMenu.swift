@@ -256,3 +256,19 @@ struct OwnedMenuModel: Equatable, Sendable {
     OwnedMenuOutcome(state: state, isHandled: false)
   }
 }
+
+extension SizeAwareView where Self: DescribedView {
+  /// The part a menu's layer follows: the one named `label` while the width the control
+  /// was laid out at has a cell of it, and `nil` past that width, so the menu hangs beside
+  /// the whole control instead of closing with its title out of sight. A view that asks
+  /// reads its laid-out size while the menu is open.
+  func anchorPart(_ label: String?) -> String? {
+    guard let label, let laidOut else {
+      return label
+    }
+    let isShown = describedParts(in: laidOut.size, charset: laidOut.charset).contains {
+      $0.label == label && $0.rect.origin.column < laidOut.size.columns
+    }
+    return isShown ? label : nil
+  }
+}
