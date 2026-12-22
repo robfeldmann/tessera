@@ -166,7 +166,7 @@ struct HitReading: Encodable, Equatable, Sendable {
     func covered(byLayer number: Int) -> [Entry] {
       projection.nodes.reversed().filter { node in
         described.contains(node.path) && (node.layer ?? 0) < number
-          && node.frame.rect.contains(position) && node.clip.rect.contains(position)
+          && node.clip.rect.contains(position)
       }.map { entry($0.path) }
     }
     // Outside an exclusive layer a press reaches the layer's owner, when it is on the

@@ -164,9 +164,9 @@ package struct Projection: Encodable, Equatable, Sendable {
     /// the view that answers it: the release's where the view acts on the release, as a
     /// button does, and otherwise the press's. For a part it is a click on its ``press``
     /// cell, sent to its owner; for a node whose view asks for presses, a click on the
-    /// middle of its clip. Absent when no press there
-    /// reaches the view or the view has no event for it, and in a projection taken without
-    /// press events, as ``ScenarioHost/projection`` is: a host reads them only for the
+    /// middle of its clip, or on its first cell no open layer covers when one covers the
+    /// middle. Absent when no press there reaches the view or the view has no event for it,
+    /// and in a projection taken without press events, as ``ScenarioHost/projection`` is: a host reads them only for the
     /// `presses-have-keys` check, a `dump`, and a one-off command's picture.
     var pressEvent: String?
 
@@ -485,14 +485,12 @@ package struct Projection: Encodable, Equatable, Sendable {
         paintOrder: orders[index])
     }
     Self.numberLayers(of: &nodes)
-    for (index, node) in diagnostics.nodes.enumerated()
-    where pressEvent != nil && node.pointerInterest.contains(.presses)
-      && !nodes[index].clip.isEmpty
-    {
-      let clip = nodes[index].clip
-      let middle = TerminalPosition(
-        column: clip.column + clip.columns / 2, row: clip.row + clip.rows / 2)
-      nodes[index].pressEvent = pressEvent?(middle, node.identity)?.name
+    if let pressEvent {
+      for (index, node) in diagnostics.nodes.enumerated()
+      where node.pointerInterest.contains(.presses) {
+        nodes[index].pressEvent = Self.clickCell(of: nodes[index], under: layers)
+          .flatMap { pressEvent($0, node.identity)?.name }
+      }
     }
     ScreenText(grid: grid).attribute(to: &nodes)
     for (index, node) in diagnostics.nodes.enumerated()
@@ -532,6 +530,35 @@ package struct Projection: Encodable, Equatable, Sendable {
         }),
       statistics: Statistics(diagnostics.statistics), focus: focus, legend: legend,
       declarations: declarations, parts: parts, layers: layers)
+  }
+
+  /// The middle of what `node` shows, or its first cell none of `layers` covers when one
+  /// covers the middle; `nil` when none is left.
+  private static func clickCell(of node: Node, under layers: [Layer]) -> TerminalPosition?
+  {
+    guard !node.clip.isEmpty else {
+      return nil
+    }
+    let covers = layers.dropFirst(node.layer ?? 0).compactMap(\.frame?.rect)
+    func isFree(_ cell: TerminalPosition) -> Bool {
+      !covers.contains { $0.contains(cell) }
+    }
+    let middle = TerminalPosition(
+      column: node.clip.column + node.clip.columns / 2,
+      row: node.clip.row + node.clip.rows / 2)
+    if isFree(middle) {
+      return middle
+    }
+    for row in 0..<node.clip.rows {
+      for column in 0..<node.clip.columns {
+        let cell = TerminalPosition(
+          column: node.clip.column + column, row: node.clip.row + row)
+        if isFree(cell) {
+          return cell
+        }
+      }
+    }
+    return nil
   }
 
   /// Numbers the nodes of each layer's tree. The page's tree is first and each layer's

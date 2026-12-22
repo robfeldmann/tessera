@@ -2641,7 +2641,7 @@ extension ViewGraph {
   /// wheel outside the layer reaches nothing. What follows a held press goes to the view
   /// that took it wherever the pointer is, and closes nothing. The program is not handed
   /// a press or a turn of the wheel while such a layer is open, nor what follows a press
-  /// it was not handed, though the layer has closed since.
+  /// made under one, whether or not a view took it and though the layer has closed since.
   private func route(
     _ event: InputEvent, _ mouse: MouseEvent, at time: Duration?
   ) -> DispatchRecord {
@@ -2650,10 +2650,12 @@ extension ViewGraph {
     var isFree = false
     switch mouse.kind {
     case .press(let button):
+      if exclusiveLayerIndex != nil {
+        pointerRouter.keepPress(of: button)
+      }
       isFree = pointerRouter.heldButton.map { $0 == button } ?? true
       if isFree, let outside, case .covered = surface {
         pointerRouter.dropPress()
-        pointerRouter.keepPress(of: button)
         return sendClose(
           of: layers[outside], for: .outsidePress,
           after: DispatchRecord(event: event, disposition: .ignored))
@@ -2671,8 +2673,7 @@ extension ViewGraph {
       return record
     }
     switch mouse.kind {
-    case .press(let button) where exclusiveLayerIndex != nil:
-      pointerRouter.keepPress(of: button)
+    case .press where exclusiveLayerIndex != nil:
       if isFree, let outside {
         pointerRouter.dropPress()
         return sendClose(of: layers[outside], for: .outsidePress, after: record)

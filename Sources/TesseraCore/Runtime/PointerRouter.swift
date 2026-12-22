@@ -148,8 +148,8 @@ final class PointerRouter {
   /// The pointer input the views ask for together, as of the last collection: the visible
   /// ones, and for ``PointerInterest/hover`` those scrolled out of sight too.
   private(set) var interest: PointerInterest = []
-  /// The buttons whose last press an open layer kept, as ``keepPress(of:)`` says, and that
-  /// were not let go since.
+  /// The buttons whose last press was made under an open layer, as ``keepPress(of:)`` says,
+  /// and that were not let go since.
   private var keptButtons: Set<MouseButton> = []
   /// The last press, which the next one continues as a double or triple click.
   private var lastPress: PressRecord?
@@ -232,15 +232,16 @@ extension PointerRouter {
     lastPress = nil
   }
 
-  /// Notes that an open layer kept a press of `button` no view took, so that the drags and
-  /// the release that follow it are kept too, even once the layer has closed.
+  /// Notes a press of `button` made under an open layer, so that the drags and the release
+  /// that follow it are kept from the program when no view takes them, even once the layer
+  /// has closed.
   func keepPress(of button: MouseButton) {
     keptButtons.insert(button)
   }
 
-  /// Whether `kind` follows a press an open layer kept. A release ends what follows the
-  /// press, one that names no button that of every press, and so does another press of the
-  /// button, whose release was lost.
+  /// Whether `kind` follows a press made under an open layer. A release ends what follows
+  /// the press, one that names no button that of every press, and so does another press of
+  /// the button, whose release was lost.
   func followsKeptPress(_ kind: MouseEventKind) -> Bool {
     guard !keptButtons.isEmpty else {
       return false

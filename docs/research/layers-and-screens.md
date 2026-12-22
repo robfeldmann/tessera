@@ -244,7 +244,7 @@ The graph makes the event with the layer's `closeEvent` and sends it to the owne
 - **The owner's own cells count as inside.** The press is offered to the owner alone, so pressing an open select's field closes it once instead of closing and opening it.
 - **A press on a blank cell of the layer** ends as handled, stage `layer`, and closes nothing.
 - **A held press turns off the table above,** so a drag that began in a dialog and leaves it closes nothing. The view holding the press gets its drags and its release wherever the pointer is; the surface under the pointer decides only whether the release is on that view, which is what a button acts on. A second press of the button being held means that its release was lost, and follows the table. Another button pressed meanwhile closes nothing, and the program is not handed it.
-- **What follows a press a layer kept goes nowhere.** The drags and the release of a press that closed a layer, or that no view under an exclusive layer took, reach neither the page nor the program, though the layer has closed.
+- **What follows a press made under an exclusive layer stays there.** The drags and the release go to the view that took the press. Those it does not take, and those of a press that closed the layer or that no view took, reach neither the page nor the program, though the layer has closed.
 
 What `PointerRouter` has for layers:
 
@@ -265,7 +265,8 @@ var heldButton: MouseButton? { get }
 /// Lets go of the press being held and forgets it, so that the next press is no second
 /// click.
 func dropPress()
-/// Notes a press a layer kept, so that its drags and its release are kept too.
+/// Notes a press made under a layer, so that its drags and its release are kept from the
+/// program when no view takes them.
 func keepPress(of button: MouseButton)
 /// Whether an event follows such a press.
 func followsKeptPress(_ kind: MouseEventKind) -> Bool

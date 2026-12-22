@@ -33,6 +33,7 @@ private struct Pad: DescribedView {
   var interest: PointerInterest = [.presses, .wheel]
   /// The one key the view takes.
   var takes: KeyCode?
+  var takesRelease = true
 
   var viewDescription: ViewDescription {
     ViewDescription(role: "pad", label: name)
@@ -61,7 +62,8 @@ private struct Pad: DescribedView {
   }
 
   func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
-    guard pointer.kind != .press(.right) else {
+    guard pointer.kind != .press(.right), takesRelease || pointer.kind != .release(.left)
+    else {
       return nil
     }
     let kind =
@@ -766,6 +768,61 @@ struct LayerTests {
     #expect(told.lines == ["yes: press"])
     stage.send(mouse(.press(.left), 15, 4))
     #expect(told.lines == ["yes: press", "page: press"])
+  }
+
+  @Test(arguments: [false, true])
+  func `a release the view in a layer does not take stays from the program`(
+    pressCloses: Bool
+  ) {
+    let told = Told()
+    told.open = ["dialog"]
+    let stage = Stage {
+      Host(name: "dialog", told: told) {
+        EmptyView()
+      } layered: {
+        Pad(name: "yes", told: told, takesRelease: false)
+      }
+    }
+    let (column, row) = (18, 4)
+    stage.send(mouse(.press(.left), column, row))
+    if pressCloses {
+      stage.change { told.open = [] }
+    }
+
+    #expect(stage.send(mouse(.release(.left), column, row)) == [.handled])
+
+    #expect(told.lines == ["yes: press"])
+    #expect(stage.app.applied.isEmpty)
+  }
+
+  @Test
+  func `a new press after one that closed a layer is the program's with its release`() {
+    let told = Told()
+    told.open = ["dialog"]
+    let stage = dialogStage(told)
+    let press = mouse(.press(.left), 30, 9)
+    let release = mouse(.release(.left), 30, 9)
+    stage.send(press)
+    #expect(told.open.isEmpty)
+
+    // The first press's release was lost.
+    stage.send(press, release)
+
+    #expect(stage.app.applied == [press, release])
+  }
+
+  @Test
+  func `a release that names no button ends what follows the press that closed a layer`()
+  {
+    let told = Told()
+    told.open = ["dialog"]
+    let stage = dialogStage(told)
+    let drag = mouse(.drag(.left), 30, 9)
+    stage.send(mouse(.press(.left), 30, 9))
+
+    #expect(stage.send(mouse(.release(nil), 30, 9), drag) == [.handled, .ignored])
+
+    #expect(stage.app.applied == [drag])
   }
 
   @Test

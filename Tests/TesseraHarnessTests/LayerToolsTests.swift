@@ -1,9 +1,12 @@
 import CustomDump
+import InlineSnapshotTesting
+import SnapshotTesting
 import TesseraCore
 import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
+import TesseraWidgets
 import Testing
 
 @testable import TesseraHarness
@@ -19,6 +22,8 @@ private struct Control: DescribedView {
   var takesFocus = false
   var keys: [KeyPattern] = []
   var captures = false
+  var pointerInterest = PointerInterest.presses
+  var hasPart = false
 
   var viewDescription: ViewDescription {
     ViewDescription(role: "control", label: name)
@@ -32,16 +37,22 @@ private struct Control: DescribedView {
     captures
   }
 
-  var pointerInterest: PointerInterest {
-    .presses
-  }
-
   var declaredKeys: [KeyDeclaration] {
     keys.map { KeyDeclaration($0, label: "use", event: DescribedEvent(name: "use")) }
   }
 
   var body: some View {
     Text(name)
+  }
+
+  func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart] {
+    hasPart
+      ? [
+        DescribedPart(
+          role: "item", label: name,
+          rect: Rect(origin: TerminalPosition(column: 0, row: 0), size: size))
+      ]
+      : []
   }
 
   func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
@@ -142,6 +153,7 @@ private final class LayerApp<Content: View>: Application {
   private let takesPresses: Bool
   private let holdsCaret: Bool
   private let isInert: Bool
+  private let rowInterest: PointerInterest
   private let content: () -> Content
 
   var body: some View {
@@ -151,15 +163,16 @@ private final class LayerApp<Content: View>: Application {
         holdsCaret: holdsCaret, content: content
       )
       .inert(isInert)
-      Control(name: "page row one.....")
-      Control(name: "page row two.....")
-      Control(name: "page row three...")
-      Control(name: "page row four....")
+      Control(name: "page row one.....", pointerInterest: rowInterest)
+      Control(name: "page row two.....", pointerInterest: rowInterest)
+      Control(name: "page row three...", pointerInterest: rowInterest)
+      Control(name: "page row four....", pointerInterest: rowInterest)
     }
   }
 
   init(
     open: Bool, takesFocus: Bool, takesPresses: Bool, holdsCaret: Bool, isInert: Bool,
+    rowInterest: PointerInterest = .presses,
     @ViewBuilder content: @escaping () -> Content
   ) {
     layer.isOpen = open
@@ -167,6 +180,7 @@ private final class LayerApp<Content: View>: Application {
     self.takesPresses = takesPresses
     self.holdsCaret = holdsCaret
     self.isInert = isInert
+    self.rowInterest = rowInterest
     self.content = content
   }
 
@@ -181,6 +195,7 @@ private let openKey = InputEvent.key(Key(code: .character("o")))
 private func hosting<Content: View>(
   open: Bool = false, takesFocus: Bool = true, takesPresses: Bool = false,
   holdsCaret: Bool = false, isInert: Bool = false,
+  rowInterest: PointerInterest = .presses,
   @ViewBuilder content: @escaping @MainActor () -> Content,
   _ read: @escaping @MainActor (any ScenarioHost) async throws -> Void
 ) async throws {
@@ -188,7 +203,8 @@ private func hosting<Content: View>(
   registry.register("app", viewports: [.desktop]) {
     LayerApp(
       open: open, takesFocus: takesFocus, takesPresses: takesPresses,
-      holdsCaret: holdsCaret, isInert: isInert, content: content)
+      holdsCaret: holdsCaret, isInert: isInert, rowInterest: rowInterest,
+      content: content)
   }
   try await registry.withHeadlessHost("app", at: .custom(size)) { host in
     try await read(host)
@@ -385,6 +401,94 @@ struct LayerToolsTests {
     }
   }
 
+  // MARK: Nested layers and views that ask for presses outside them
+
+  @Test
+  func `under nested layers the rules and hit read the topmost`() async throws {
+    let inner = Layered()
+    inner.isOpen = true
+    try await hosting(open: true) {
+      VStack(alignment: .leading, spacing: 0) {
+        ScrollView(offset: .constant(TerminalPosition(column: 0, row: 0))) {
+          VStack(alignment: .leading, spacing: 0) {
+            Control(name: "shown row", takesFocus: true)
+            Control(name: "clipped row", takesFocus: true)
+          }
+        }
+        .frame(width: 12, height: 1)
+        Trigger(layer: inner, takesFocus: false, takesPresses: true) {
+          Control(name: "ok", takesFocus: true, hasPart: true)
+        }
+      }
+    } _: { host in
+      @MainActor
+      func covers(_ column: Int, _ row: Int) -> [String] {
+        HitReading.read(at: TerminalPosition(column: column, row: row), in: host)
+          .covers.compactMap(\.label)
+      }
+
+      // The inner trigger takes a press and has no key: its own layer has the keys.
+      expectNoDifference(violations(host), [])
+      expectNoDifference(host.projection.parts.map(\.layer), [2])
+      expectNoDifference(covers(3, 1), ["shown row", "page row one....."])
+      // The clipped row's frame holds this cell, below the row its scroll view shows.
+      expectNoDifference(covers(10, 2), ["page row two....."])
+    }
+  }
+
+  @Test
+  func `an owner that takes focus and is not drawn focused fails exactly-one-focus`()
+    async throws
+  {
+    try await hosting(open: true) {
+      Text("items")
+    } _: { host in
+      var projection = host.projection
+      expectNoDifference(Checker.run([.exactlyOneFocus], on: projection), [])
+
+      for index in projection.nodes.indices {
+        projection.nodes[index].focused = false
+      }
+
+      expectNoDifference(
+        Checker.run([.exactlyOneFocus], on: projection).map(\.node),
+        [projection.layers[0].owner])
+    }
+  }
+
+  @Test
+  func `hit offers a press to the views outside it that the layer leaves in reach`()
+    async throws
+  {
+    let asking: PointerInterest = [.presses, .outsidePresses]
+    var offered: [String] = []
+    for isInert in [false, true] {
+      try await hosting(open: true, isInert: isInert, rowInterest: asking) {
+        VStack(spacing: 0) {
+          Control(name: "keep", takesFocus: true, pointerInterest: asking)
+          Control(name: "drop", takesFocus: true)
+        }
+      } _: { host in
+        for (place, column, row) in [("drop", 6, 2), ("page", 0, 4)] {
+          let reading = HitReading.read(
+            at: TerminalPosition(column: column, row: row), in: host)
+          let labels = reading.offered.compactMap(\.label)
+          let names = labels.isEmpty ? "nothing" : labels.joined(separator: ", ")
+          offered.append("\(isInert ? "inert" : "exclusive") \(place): \(names)")
+        }
+      }
+    }
+
+    assertInlineSnapshot(of: offered.joined(separator: "\n"), as: .lines) {
+      """
+      exclusive drop: keep, drop
+      exclusive page: nothing
+      inert drop: nothing
+      inert page: page row three..., page row two....., page row one....., page row four....
+      """
+    }
+  }
+
   // MARK: Inert layers
 
   @Test
@@ -408,10 +512,12 @@ struct LayerToolsTests {
   func `check judges the page under an inert layer, which needs no way out`() async throws
   {
     try await hosting(open: true, isInert: true, content: buttons) { host in
-      // The layer lies over the middles of the first two rows, where a press is read.
+      // The layer lies over the middles of the first two rows and not over their ends.
       expectNoDifference(
         violations(host),
         [
+          "warning presses-have-keys page row one.....",
+          "warning presses-have-keys page row two.....",
           "warning presses-have-keys page row three...",
           "warning presses-have-keys page row four....",
         ])
