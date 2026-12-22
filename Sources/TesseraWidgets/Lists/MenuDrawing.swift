@@ -1,3 +1,4 @@
+import Synchronization
 import TesseraCore
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -14,6 +15,19 @@ struct MenuLevel: Equatable, Sendable {
   /// Whether the cursor has gone into the lit row's submenu, so the row is drawn as the
   /// current row of a part without focus.
   var isCursorInSubmenu = false
+  /// ``MenuState/keyMoves``: a ring brings its lit row into sight when this changes.
+  var keyMoves = 0
+}
+
+/// The rows a page moves in the ring the cursor is in, `0` while it does not scroll. That
+/// ring writes it after a layout, and the menu's own ring, the only one the page keys
+/// reach, reads it.
+final class MenuPageSize: Sendable, Equatable {
+  let rows = Atomic<Int>(0)
+
+  static func == (lhs: MenuPageSize, rhs: MenuPageSize) -> Bool {
+    lhs === rhs
+  }
 }
 
 /// The events of a menu's rows that ``OwnedMenuEvent`` does not name.
@@ -26,6 +40,8 @@ enum MenuEvent {
   static let escape = DescribedEvent(name: "escape")
   /// The whole menu closes.
   static let close = DescribedEvent(name: "close")
+  /// The row a submenu opens from went out of sight.
+  static let lost = DescribedEvent(name: "lost")
 
   /// The cursor steps `rows` rows, a page of a menu that scrolls.
   static func page(_ rows: Int) -> DescribedEvent {
@@ -109,15 +125,13 @@ struct MenuSheet: Equatable {
           row.left.append(PopoverText("  ", Style()))
           row.left.append(PopoverText(detail, secondary))
         }
-        if !facts.keys.isEmpty {
+        // A submenu row takes no key, so it shows none.
+        if !facts.keys.isEmpty, facts.items.isEmpty {
           row.right = [
             PopoverText(MenubarPlan.chord(facts.keys, charset: charset), secondary)
           ]
         }
         if !facts.items.isEmpty {
-          if !row.right.isEmpty {
-            row.right.append(PopoverText("  ", Style()))
-          }
           row.right.append(PopoverText(charset == .ascii ? ">" : "▸", secondary))
         }
         append(row, facts: facts, trailing: trailing)
@@ -174,6 +188,12 @@ struct MenuSheet: Equatable {
       Popover.gutter + row.leftWidth + (right > 0 ? 2 + right + 1 : trailing))
   }
 
+  /// The lines in view when `scroll` shows `visible` lines of them.
+  func view(at scroll: ListScroll, visible: Int) -> Range<Int> {
+    let offset = scroll.clamped(count: lines.count, visible: visible).offset
+    return offset..<min(offset + visible, lines.count)
+  }
+
   /// The line the row with id `id` starts on.
   func line(of id: String?) -> Int? {
     id.flatMap { id in lines.firstIndex { $0.facts?.id == id } }
@@ -191,9 +211,18 @@ struct MenuSheet: Equatable {
 /// the right edge.
 struct MenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
   struct Position: Equatable, Sendable {
+    /// What the scroll last brought into view, and after which key.
+    struct Sight: Equatable, Sendable {
+      var row: String?
+      var keyMoves: Int
+    }
+
     var scroll = ListScroll()
-    /// The row the scroll last brought into view.
-    var revealed: String?
+    var revealed: Sight?
+    /// The lines there was room for, so that a smaller window can bring the row back.
+    var visible = 0
+    /// The menu's own ring's: see ``MenuRing/pageSize``.
+    var pageSize: MenuPageSize?
   }
 
   /// The name of what opened the ring: the menu's, or the row's of a submenu.
@@ -202,6 +231,8 @@ struct MenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
   var levels: [MenuLevel]
   var isDense: Bool
   var marks: MenuMarksLook
+  /// Shared by a menu with its submenus; `nil` on the menu's own ring, which keeps it.
+  var pageSize: MenuPageSize?
 
   var viewState = Position()
   var laidOut: LaidOutGeometry?
@@ -225,29 +256,36 @@ struct MenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
   /// A submenu's ring hands the ring it opened from what it declines, which is the menu's.
   var handsDownDeclinedEvents: Bool { true }
 
-  /// The page keys, on the ring the cursor is in while it scrolls. A submenu's do not
-  /// reach it: a companion layer is offered the arrows, Enter, Tab and Escape alone.
+  /// The page keys, while the ring the cursor is in scrolls. The menu's own ring declares
+  /// them for a submenu too: a companion layer is offered the arrows, Enter, Tab and
+  /// Escape alone.
   var declaredKeys: [KeyDeclaration] {
-    guard level.cursor != nil, !level.isCursorInSubmenu, let visible = visibleLines,
-      sheet(charset: .unicode).lines.count > visible
-    else {
+    guard pageSize == nil else {
+      return []
+    }
+    let rows =
+      level.isCursorInSubmenu
+      ? viewState.pageSize?.rows.load(ordering: .relaxed) ?? 0
+      : visibleLines.map { page(of: sheet(charset: .unicode), viewState.scroll, $0) } ?? 0
+    guard rows > 0 else {
       return []
     }
     return [
-      KeyDeclaration(KeyPattern(.pageUp), label: "page", event: MenuEvent.page(-visible)),
-      KeyDeclaration(
-        KeyPattern(.pageDown), label: "page", event: MenuEvent.page(visible)),
+      KeyDeclaration(KeyPattern(.pageUp), label: "page", event: MenuEvent.page(-rows)),
+      KeyDeclaration(KeyPattern(.pageDown), label: "page", event: MenuEvent.page(rows)),
     ]
   }
 
   var body: some View {
     let submenu = levels.count > 1 ? Array(levels.dropFirst()) : nil
-    let parent = level.items.lazy.compactMap { item -> MenuRowFacts? in
-      guard case .row(let facts) = item.shape, facts.id == level.cursor else {
-        return nil
-      }
-      return facts
-    }.first
+    let parent =
+      level.items.lazy.compactMap { item -> MenuRowFacts? in
+        guard case .row(let facts) = item.shape, facts.id == level.cursor else {
+          return nil
+        }
+        return facts
+      }.first
+    let pageSize = pageSize ?? viewState.pageSize
     MenuRingCells(level: level, isDense: isDense, marks: marks, scroll: viewState.scroll)
       .layer(
         isOpen: submenu != nil, policy: .companion,
@@ -256,7 +294,7 @@ struct MenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
         closeEvent: { reason in
           switch reason {
           case .escape: MenuEvent.escape
-          case .anchorHidden: MenuEvent.back
+          case .anchorHidden: MenuEvent.lost
           case .outsidePress, .press: OwnedMenuEvent.consume.described
           }
         },
@@ -265,7 +303,8 @@ struct MenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
             AnyView(
               Self(
                 label: parent?.label ?? "", levels: submenu, isDense: isDense,
-                marks: marks))
+                marks: marks,
+                pageSize: pageSize))
           }
         })
   }
@@ -280,14 +319,38 @@ struct MenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
       level, isDense: isDense, marks: marks, roles: StyleRoles(), charset: charset)
   }
 
+  /// The rows a page of this ring moves, the enabled rows wholly in view and at least one;
+  /// `0` while the ring does not scroll or the cursor is not in it.
+  private func page(of sheet: MenuSheet, _ scroll: ListScroll, _ visible: Int) -> Int {
+    let lines = sheet.lines
+    guard level.cursor != nil, !level.isCursorInSubmenu, lines.count > visible else {
+      return 0
+    }
+    let view = sheet.view(at: scroll, visible: visible)
+    let rows = view.count { index in
+      guard lines[index].isFirst, let facts = lines[index].facts, !facts.isDisabled else {
+        return false
+      }
+      return index + 1 == lines.count || lines[index + 1].isFirst
+        || view.contains(index + 1)
+    }
+    return max(rows, 1)
+  }
+
   func reconcile(_ state: inout Position, isFocused: Bool) {
+    if pageSize == nil, state.pageSize == nil, level.isCursorInSubmenu {
+      state.pageSize = MenuPageSize()
+    }
     guard let visible = visibleLines else {
       return
     }
     let sheet = sheet(charset: .unicode)
     let count = sheet.lines.count
-    if state.revealed != level.cursor, let first = sheet.line(of: level.cursor) {
-      state.revealed = level.cursor
+    let sight = Position.Sight(row: level.cursor, keyMoves: level.keyMoves)
+    let hasShrunk = visible < state.visible
+    state.visible = visible
+    if state.revealed != sight || hasShrunk, let first = sheet.line(of: level.cursor) {
+      state.revealed = sight
       // The last line of the row first, so a ring too short for both keeps the first.
       let last = sheet.lines.lastIndex { $0.facts?.id == level.cursor } ?? first
       state.scroll = state.scroll
@@ -295,6 +358,9 @@ struct MenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
         .revealing(first, count: count, visible: visible)
     } else {
       state.scroll = state.scroll.clamped(count: count, visible: visible)
+    }
+    if let pageSize, level.cursor != nil, !level.isCursorInSubmenu {
+      pageSize.rows.store(page(of: sheet, state.scroll, visible), ordering: .relaxed)
     }
   }
 
@@ -351,17 +417,25 @@ struct MenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
     guard size.columns > 2 else {
       return []
     }
-    let lines = sheet(charset: charset).lines
-    let visible = max(size.rows - 2, 0)
-    let offset = viewState.scroll.clamped(count: lines.count, visible: visible).offset
-    return (offset..<min(offset + visible, lines.count)).compactMap { index in
-      guard lines[index].isFirst, let facts = lines[index].facts else {
+    let sheet = sheet(charset: charset)
+    let lines = sheet.lines
+    let view = sheet.view(at: viewState.scroll, visible: max(size.rows - 2, 0))
+    // One part a row, over the lines of it in view.
+    return view.compactMap { index in
+      guard index == view.lowerBound || lines[index].isFirst,
+        let facts = lines[index].facts
+      else {
         return nil
+      }
+      var end = index + 1
+      while view.contains(end), !lines[end].isFirst {
+        end += 1
       }
       return DescribedPart(
         role: "menuRow", label: facts.label,
         rect: Rect(
-          column: 1, row: index - offset + 1, columns: size.columns - 2, rows: 1),
+          column: 1, row: index - view.lowerBound + 1, columns: size.columns - 2,
+          rows: end - index),
         props: ["id": .string(facts.id), "disabled": .bool(facts.isDisabled)])
     }
   }

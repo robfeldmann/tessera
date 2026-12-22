@@ -1,13 +1,22 @@
 /// What an open menu keeps for itself: whether it shows, the row its cursor is on, and the
 /// submenus the cursor is inside.
 package struct MenuState: Equatable, Sendable {
+  /// A submenu row the cursor is inside.
+  struct Step: Equatable, Sendable {
+    var id: String
+    /// The row's place among the rows of its ring that can be chosen.
+    var place: Int
+  }
+
   package var isOpen = false
+  /// Whether the open menu has had rows and been enabled, so taking either closes it.
+  var isShown = false
   /// The `open` the menu was last given, which wins when it changes.
   var programOpen: Bool?  // swiftlint:disable:this discouraged_optional_boolean
   /// The `active` the cursor was last moved to.
   var active: String?
-  /// The ids of the submenu rows the cursor is inside, outermost first.
-  package var path: [String] = []
+  /// The submenu rows the cursor is inside, outermost first.
+  var path: [Step] = []
   /// The id of the row the cursor is on.
   package var cursor: String?
   /// The cursor's place among the rows that can be chosen, where it goes when its row is
@@ -15,12 +24,15 @@ package struct MenuState: Equatable, Sendable {
   var cursorPlace = 0
   /// Whether the submenu of the cursor's row shows.
   var isPeeking = true
+  /// Counts the keys taken in the open menu, each of which brings the lit rows into
+  /// sight, even one that leaves the cursor where it is.
+  var keyMoves = 0
 
   package init() {}
 
-  /// Every row of `items` and of their submenus.
+  /// Every row of `items` and of the submenus of their enabled rows.
   static func rows(under items: [MenuItem]) -> [MenuRowFacts] {
-    rows(of: items).flatMap { [$0] + rows(under: $0.items) }
+    rows(of: items).flatMap { [$0] + ($0.isDisabled ? [] : rows(under: $0.items)) }
   }
 
   /// The rows of one ring.
@@ -51,8 +63,8 @@ package struct MenuState: Equatable, Sendable {
 
   /// The entries of the ring the cursor is in.
   private func ring(of items: [MenuItem]) -> [MenuItem] {
-    path.reduce(items) { items, id in
-      Self.rows(of: items).first { $0.id == id }?.items ?? items
+    path.reduce(items) { items, step in
+      Self.rows(of: items).first { $0.id == step.id }?.items ?? items
     }
   }
 
@@ -79,16 +91,18 @@ package struct MenuState: Equatable, Sendable {
   func levels(of items: [MenuItem]) -> [MenuLevel] {
     var levels: [MenuLevel] = []
     var ring = items
-    for id in path {
-      guard let facts = Self.rows(of: ring).first(where: { $0.id == id }) else {
+    for step in path {
+      guard let facts = Self.rows(of: ring).first(where: { $0.id == step.id }) else {
         break
       }
-      levels.append(MenuLevel(items: ring, cursor: id, isCursorInSubmenu: true))
+      levels.append(
+        MenuLevel(
+          items: ring, cursor: step.id, isCursorInSubmenu: true, keyMoves: keyMoves))
       ring = facts.items
     }
-    levels.append(MenuLevel(items: ring, cursor: cursor))
+    levels.append(MenuLevel(items: ring, cursor: cursor, keyMoves: keyMoves))
     if isPeeking, let facts = cursorRow(of: items), !facts.items.isEmpty {
-      levels.append(MenuLevel(items: facts.items, cursor: nil))
+      levels.append(MenuLevel(items: facts.items, cursor: nil, keyMoves: keyMoves))
     }
     return levels
   }
@@ -100,13 +114,15 @@ package struct MenuState: Equatable, Sendable {
     cursorPlace = 0
     active = nil
     isPeeking = true
+    isShown = false
   }
 
-  /// Brings the state in line with the menu's rows, its `open` and its `active`.
+  /// Brings the state in line with the menu's rows, its `open` and its `active`, and
+  /// closes a menu that showed and is now disabled or has no rows.
   mutating func reconcile(
     items: [MenuItem],
     isOpen programOpen: Bool?,  // swiftlint:disable:this discouraged_optional_boolean
-    active: String?
+    active: String?, isDisabled: Bool
   ) {
     if self.programOpen != programOpen {
       self.programOpen = programOpen
@@ -117,25 +133,38 @@ package struct MenuState: Equatable, Sendable {
     guard isOpen else {
       return
     }
+    guard !items.isEmpty, !isDisabled else {
+      // One that never showed waits for its rows.
+      if isShown {
+        setOpen(false)
+      }
+      return
+    }
+    isShown = true
     if self.active != active {
       self.active = active
       if let active, let lead = Self.lead(to: active, in: items) {
-        path = lead
+        path = lead.map { Step(id: $0, place: 0) }
         cursor = active
         isPeeking = true
       }
     }
-    // A submenu whose row is gone or can no longer be chosen closes.
+    // A submenu whose row is gone or can no longer be chosen closes, and the cursor goes
+    // to the row, or to the place it had.
     var ring = items
-    for (depth, id) in path.enumerated() {
+    for (depth, step) in path.enumerated() {
+      let rows = Self.rows(of: ring)
       guard
-        let facts = Self.rows(of: ring).first(where: { $0.id == id }), !facts.isDisabled,
+        let facts = rows.first(where: { $0.id == step.id }), !facts.isDisabled,
         !facts.items.isEmpty
       else {
         path.removeSubrange(depth...)
-        cursor = id
+        cursor = step.id
+        cursorPlace = step.place
         break
       }
+      path[depth].place =
+        rows.filter { !$0.isDisabled }.firstIndex { $0.id == step.id } ?? 0
       ring = facts.items
     }
     let enabled = enabled(in: items)
@@ -179,18 +208,15 @@ package struct MenuState: Equatable, Sendable {
     isPeeking = true
   }
 
-  /// Puts the cursor on the row the pointer is over, in whichever ring shows it. The row
-  /// of a submenu the cursor is inside leaves that submenu open.
+  /// Puts the cursor on the row the pointer is over, in whichever ring shows it. Coming
+  /// back to the row of a submenu takes the cursor out of the submenu, which stays open.
   mutating func point(at id: String, of items: [MenuItem]) {
-    guard !path.contains(id) else {
-      return
-    }
     for (depth, level) in levels(of: items).enumerated()
     where Self.rows(of: level.items).contains(where: { $0.id == id && !$0.isDisabled }) {
       path.removeSubrange(min(depth, path.count)...)
       // A ring that only peeks is that of the cursor's row.
       if depth > path.count, let cursor {
-        path.append(cursor)
+        path.append(Step(id: cursor, place: cursorPlace))
       }
       cursor = id
       cursorPlace = enabled(in: items).firstIndex { $0.id == id } ?? 0
@@ -204,7 +230,7 @@ package struct MenuState: Equatable, Sendable {
     guard let facts = cursorRow(of: items), !facts.items.isEmpty else {
       return
     }
-    path.append(facts.id)
+    path.append(Step(id: facts.id, place: cursorPlace))
     cursor = nil
     cursorPlace = 0
     move(.first, of: items)
@@ -216,7 +242,7 @@ package struct MenuState: Equatable, Sendable {
       guard !path.isEmpty else {
         return
       }
-      cursor = path.removeLast()
+      cursor = path.removeLast().id
       cursorPlace = enabled(in: items).firstIndex { $0.id == cursor } ?? 0
     }
     isPeeking = false
@@ -225,7 +251,7 @@ package struct MenuState: Equatable, Sendable {
   /// Opens the submenu of the row with id `id` and goes into it, or leaves it when the
   /// cursor is already inside.
   mutating func toggleSubmenu(of id: String, in items: [MenuItem]) {
-    if let depth = path.firstIndex(of: id) {
+    if let depth = path.firstIndex(where: { $0.id == id }) {
       path.removeSubrange(depth...)
       cursor = id
       cursorPlace = enabled(in: items).firstIndex { $0.id == id } ?? 0

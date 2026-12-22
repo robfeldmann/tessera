@@ -28,8 +28,13 @@ private final class MenuApp: @MainActor Application {
   var items: [MenuItem]
   var programOpen = false
   var active: String?
+  var disabled = false
+  /// What the program does when the window takes a number of rows.
+  var onResize: [Int: (MenuApp) -> Void] = [:]
   var toggles: [Bool] = []
   var acted: [String] = []
+  /// The names of the menu's reports, in the order they came.
+  var reports: [String] = []
   var applied: [InputEvent] = []
 
   var body: some View {
@@ -41,8 +46,13 @@ private final class MenuApp: @MainActor Application {
           .align(.end)
           .open(programOpen)
           .active(active)
-          .onToggle { [self] isOpen in toggles.append(isOpen) }
+          .disabled(disabled)
+          .onToggle { [self] isOpen in
+            reports.append("toggle")
+            toggles.append(isOpen)
+          }
           .onAction { [self] id, checked in
+            reports.append("action")
             acted.append(checked.map { "\(id) \($0)" } ?? id)
           }
       }
@@ -55,7 +65,8 @@ private final class MenuApp: @MainActor Application {
   }
 
   func apply(_ event: InputEvent) {
-    if case .resize = event {
+    if case .resize(let size) = event {
+      onResize[size.rows]?(self)
       return
     }
     applied.append(event)
@@ -84,6 +95,13 @@ private func screen(
   _ app: MenuApp, _ events: [InputEvent], rows: Int = 16
 ) async throws -> [String] {
   try await listScreen(of: { app }, columns: 80, rows: rows, keys: events)
+    .rows.map { $0.map { String($0.cell.character) }.joined() }
+}
+
+@MainActor
+private func screen(narrow app: MenuApp, _ events: [InputEvent]) async throws -> [String]
+{
+  try await listScreen(of: { app }, columns: 26, rows: 16, keys: events)
     .rows.map { $0.map { String($0.cell.character) }.joined() }
 }
 
@@ -119,6 +137,18 @@ private let nested: [MenuItem] = [
 ]
 
 private let open = listKey("m")
+
+private func resize(_ columns: Int = 80, _ rows: Int = 16) -> InputEvent {
+  .resize(TerminalSize(columns: columns, rows: rows))
+}
+
+/// `count` rows numbered from one, each with a detail under it when `isDetailed`.
+private func numbered(_ count: Int, isDetailed: Bool = false) -> [MenuItem] {
+  (1...count).map { index in
+    let item = MenuItem(Act(stringLiteral: String(index)), label: "Row \(index)")
+    return isDetailed ? item.detail("Detail \(index)") : item
+  }
+}
 
 private func click(_ column: Int, _ row: Int) -> [InputEvent] {
   [
@@ -479,5 +509,251 @@ struct MenuPointerTests {
       keys: [listKey("m")] + click(2, 0)
     ).rows.map { $0.map { String($0.cell.character) }.joined() }
     #expect(!isOpen(rows))
+  }
+}
+
+@Suite
+@MainActor
+struct MenuRuleTests {
+  @Test
+  func `nothing inside a disabled submenu row can be chosen by key or active`()
+    async throws
+  {
+    let items: [MenuItem] = [
+      "other",
+      MenuItem("share", label: "Share")
+        .submenu([MenuItem("copy", label: "Copy").keyboardShortcut("c")])
+        .disabled(),
+    ]
+    let app = MenuApp(items)
+    let rows = try await screen(app, [open, listKey("c")])
+    #expect(app.acted.isEmpty)
+    #expect(isOpen(rows))
+
+    let named = MenuApp(items)
+    named.active = "copy"
+    let opened = try await screen(named, [open])
+    #expect(!opened.contains { $0.contains("Copy") }, "\(opened)")
+    #expect(lit(opened) == ["Other"], "\(opened)")
+  }
+
+  @Test
+  func `a disabled row's keys do nothing`() async throws {
+    let app = MenuApp([
+      "other", MenuItem("pin", label: "Pin").keyboardShortcut("p").disabled(),
+    ])
+    let rows = try await screen(app, [open, listKey("p")])
+    #expect(app.acted.isEmpty)
+    #expect(isOpen(rows))
+  }
+
+  @Test
+  func `the action is reported before the toggle that closes`() async throws {
+    let app = MenuApp()
+    _ = try await screen(app, [open, listKey(.enter)])
+    #expect(app.reports == ["toggle", "action", "toggle"])
+  }
+
+  @Test(arguments: [1, 2])
+  func `the page keys move a page in a submenu that scrolls`(depth: Int) async throws {
+    var inner = numbered(20)
+    if depth == 2 {
+      inner = [MenuItem("more", label: "More").submenu(inner)]
+    }
+    let items = [MenuItem("export", label: "Export").submenu(inner)]
+    let into = [open] + Array(repeating: listKey(.right), count: depth)
+
+    // The submenu has the whole window: nine rows are in view.
+    let down = try await screen(MenuApp(items), into + [listKey(.pageDown)], rows: 11)
+    // The submenu starts above its item, so its lit row can be above that one.
+    #expect(lit(down).contains("Row 10"), "\(down)")
+
+    let back = try await screen(
+      MenuApp(items), into + [listKey(.pageDown), listKey(.pageUp)], rows: 11)
+    #expect(lit(back).contains("Row 1"), "\(back)")
+  }
+
+  @Test
+  func `a page counts rows of two lines once`() async throws {
+    let rows = try await screen(
+      MenuApp(numbered(20, isDetailed: true)), [open, listKey(.pageDown)], rows: 11)
+    #expect(lit(rows).first == "Row 5", "\(rows)")
+  }
+
+  @Test
+  func `a page stops at the last row and the first`() async throws {
+    let items = numbered(20)
+    let end = try await screen(
+      MenuApp(items), [open, listKey(.end), listKey(.pageDown)], rows: 11)
+    #expect(lit(end) == ["Row 20"], "\(end)")
+
+    let home = try await screen(
+      MenuApp(items), [open, listKey(.down), listKey(.pageUp)], rows: 11)
+    #expect(lit(home) == ["Row 1"], "\(home)")
+  }
+
+  @Test
+  func `the cursor comes back to the submenu's row with the pointer`() async throws {
+    let toExport = [open, move(Column.menu, Row.export), listKey(.right)]
+    let app = MenuApp()
+    let over = try await screen(app, toExport + [move(Column.menu + 1, Row.export)])
+    #expect(lit(over).count == 1, "\(lit(over))")
+    #expect(lit(over).first?.hasPrefix("Export") == true, "\(lit(over))")
+
+    let entered = MenuApp()
+    let inside = try await screen(
+      entered, toExport + [move(Column.menu + 1, Row.export), listKey(.enter)])
+    #expect(entered.acted.isEmpty, "\(inside)")
+    #expect(lit(inside).contains("JSON"), "\(lit(inside))")
+  }
+
+  @Test
+  func `a submenu opens beside its own row among rows of one label`() async throws {
+    let items = [
+      MenuItem("a", label: "Open").submenu(["here"]),
+      MenuItem("b", label: "Open").submenu(["there"]),
+    ]
+    let rows = try await screen(MenuApp(items), [open, listKey(.down)])
+    let second = try #require(rows.lastIndex { $0.contains("Open") })
+    #expect(rows[second].contains("There"), "\(rows)")
+  }
+
+  @Test
+  func `a submenu over a narrow menu leaves both lines of its row in sight`() async throws
+  {
+    let items: [MenuItem] =
+      numbered(4)
+      + [
+        MenuItem("export", label: "Export").detail("As a file of yours")
+          .submenu(["json", "csv"])
+      ]
+    let rows = try await screen(
+      narrow: MenuApp(items), [open, listKey(.end), listKey(.right)])
+    #expect(rows.contains { $0.contains("Json") }, "\(rows)")
+    #expect(rows.contains { $0.contains("As a file of yours") }, "\(rows)")
+  }
+
+  @Test
+  func `the cursor goes to the next row when its submenu's row goes`() async throws {
+    let app = MenuApp([
+      "first", MenuItem("export", label: "Export").submenu(["inner"]), "third",
+    ])
+    app.onResize[15] = { $0.items.remove(at: 1) }
+    let rows = try await screen(
+      app, [open, listKey(.down), listKey(.right), resize(80, 15)])
+    #expect(lit(rows) == ["Third"], "\(rows)")
+  }
+
+  @Test
+  func `the cursor goes to the next row when its row goes`() async throws {
+    let app = MenuApp(["first", "second", "third", "fourth"])
+    app.onResize[15] = { $0.items.remove(at: 2) }
+    let rows = try await screen(
+      app, [open, listKey(.down), listKey(.down), resize(80, 15)])
+    #expect(lit(rows) == ["Fourth"], "\(rows)")
+  }
+
+  @Test(arguments: [
+    (KeyCode.home, [KeyCode](), "Row 1"),
+    (.end, [.end], "Row 20"),
+  ])
+  func `a key that leaves the cursor where it is brings it into sight`(
+    key: KeyCode, before: [KeyCode], label: String
+  ) async throws {
+    let direction: MouseScrollDirection = before.isEmpty ? .down : .up
+    let rows = try await screen(
+      MenuApp(numbered(20)),
+      [open] + before.map { listKey($0) }
+        + [wheel(direction, Column.menu, 4), wheel(direction, Column.menu, 4)]
+        + [listKey(key)],
+      rows: 11)
+    #expect(lit(rows) == [label], "\(rows)")
+  }
+
+  @Test
+  func `right on a row scrolled out of sight brings it back with its submenu`()
+    async throws
+  {
+    var items = numbered(20)
+    items[0] = MenuItem("export", label: "Export").submenu(["inner"])
+    let rows = try await screen(
+      MenuApp(items), [open, wheel(.down, Column.menu, 4), listKey(.right)], rows: 11)
+    #expect(lit(rows).contains("Inner"), "\(rows)")
+  }
+
+  @Test
+  func `a smaller window keeps the cursor in sight`() async throws {
+    let toTen = [open] + Array(repeating: listKey(.down), count: 9)
+    let rows = try await screen(
+      MenuApp(numbered(12)), toTen + [resize(80, 8)])
+    #expect(lit(rows) == ["Row 10"], "\(rows)")
+  }
+
+  @Test
+  func `a row of two lines comes into sight whole`() async throws {
+    let rows = try await screen(
+      MenuApp(numbered(20, isDetailed: true)),
+      [open] + Array(repeating: listKey(.down), count: 4), rows: 11)
+    #expect(rows.contains { $0.contains("Detail 5") }, "\(rows)")
+  }
+
+  @Test
+  func `a window grown after scrolling keeps the last row at the foot`() async throws {
+    let wheels = Array(repeating: wheel(.down, Column.menu, 4), count: 10)
+    let rows = try await screen(
+      MenuApp(numbered(20)),
+      [open] + wheels + [resize(80, 16), wheel(.up, Column.menu, 4)], rows: 11)
+    // Grown to thirteen rows of twenty, it starts at the eighth, and a step up shows
+    // three more.
+    #expect(rows[2].contains("Row 5 "), "\(rows)")
+  }
+
+  @Test(arguments: [true, false], [true, false])
+  func `a menu disabled or emptied while open closes without a toggle and stays closed`(
+    isDisabling: Bool, isPrograms: Bool
+  ) async throws {
+    // The program takes the menu away at fifteen rows and gives it back at fourteen.
+    func app() -> MenuApp {
+      let app = MenuApp()
+      app.programOpen = isPrograms
+      app.onResize[15] = { app in
+        app.disabled = isDisabling
+        app.items = isDisabling ? app.items : []
+      }
+      app.onResize[14] = { app in
+        app.disabled = false
+        app.items = MenuApp.sample
+      }
+      return app
+    }
+    let opening = isPrograms ? [] : [open]
+    let toggles = isPrograms ? [] : [true]
+    let away = opening + [resize(80, 15)]
+    let back = away + [resize(80, 14)]
+
+    let gone = app()
+    #expect(!isOpen(try await screen(gone, away)))
+    #expect(gone.toggles == toggles)
+
+    let returned = app()
+    let rows = try await screen(returned, back)
+    #expect(!isOpen(rows), "\(rows)")
+    #expect(returned.toggles == toggles)
+
+    let again = app()
+    #expect(isOpen(try await screen(again, back + [open])))
+    #expect(again.toggles == toggles + [true])
+  }
+
+  @Test
+  func `a submenu row shows no key and takes none`() async throws {
+    let app = MenuApp([
+      "other",
+      MenuItem("export", label: "Export").keyboardShortcut("e").submenu(["inner"]),
+    ])
+    let rows = try await screen(app, [open, listKey("e")])
+    let row = try #require(rows.first { $0.contains("Export") })
+    #expect(row.contains(/Export +▸/), "\(row)")
+    #expect(lit(rows) == ["Other"], "\(rows)")
   }
 }

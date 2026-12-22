@@ -14,7 +14,9 @@ import TesseraTerminalInput
 ///
 /// The kind keeps whether it is open and where its cursor is. ``open(_:)`` wins over what
 /// the person did until its value changes, and ``active(_:)`` moves the cursor when its
-/// value changes. A menu with no rows never opens.
+/// value changes. A menu with no rows never opens, and one that is disabled or loses its
+/// rows while open closes without calling ``onToggle(_:)``. A row's id is unique across
+/// the whole menu, its submenus included.
 @_spi(Kinds) public struct Menu: InteractiveKind, StatefulView {
   package static var role: String { "menu" }
 
@@ -299,7 +301,8 @@ extension Menu {
   }
 
   package func reconcile(_ state: inout MenuState, isFocused: Bool) {
-    state.reconcile(items: items, isOpen: isOpen, active: active)
+    state.reconcile(
+      items: items, isOpen: isOpen, active: active, isDisabled: disabled != nil)
   }
 
   package func receive(
@@ -330,23 +333,34 @@ extension Menu {
     case MenuEvent.escape:
       if state.showsSubmenu(of: items) {
         state.closeSubmenu(of: items)
+        state.keyMoves &+= 1
       } else {
         close(&state)
       }
     case MenuEvent.into:
       state.enterSubmenu(of: items)
+      state.keyMoves &+= 1
     case MenuEvent.back:
+      state.closeSubmenu(of: items)
+      state.keyMoves &+= 1
+    // The row of the submenu went out of sight: bringing it back would undo the scroll.
+    case MenuEvent.lost:
       state.closeSubmenu(of: items)
     default:
       if event.name == "page", case .integer(let rows)? = event.value {
         state.move(by: rows, of: items)
+        state.keyMoves &+= 1
         break
       }
       switch OwnedMenuEvent(event) {
       case .consume?: break
-      case .move(let step)?: state.move(step, of: items)
+      case .move(let step)?:
+        state.move(step, of: items)
+        state.keyMoves &+= 1
       case .point(let id)?: state.point(at: id, of: items)
-      case .select(let id)?: choose(id, &state)
+      case .select(let id)?:
+        choose(id, &state)
+        state.keyMoves &+= 1
       default: return .ignored
       }
     }
