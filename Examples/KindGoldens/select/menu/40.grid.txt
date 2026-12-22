@@ -1,9 +1,32 @@
 ── chars ──
-┌╌ select · Model ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-┌╌ select · Model ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┃Model  Heron 4.5                     ▾┃
+╭──────────────────────────────────────╮
+│  Anthropic                           │
+╭────────────────────────╮    $3 / $15 │
+│  Anthropic             │   $15 / $75 │
+│  ✔ Heron 4.5  $3 / $15 │     $1 / $5 │
+│    Opus 4.1  $15 / $75 │     retired │
+│▌   Haiku 4.5   $1 / $5 │─────────────┤
+│    Sonnet 3    retired │             │
+├────────────────────────┤─────────────╯
+│    auto                │
+╰────────────────────────╯
 ── style ──
+ABBBBB................................BA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B..BBBBBBBBB...........................B
+BBBBBBBBBBBBBBBBBBBBBBBBBB....BBBBBBBB.B
+B..BBBBBBBBB.............BCCCDDDDDDDDDCB
+B..AA...........BBBBBBBB.B.....BBBBBBB.B
+B..............BBBBBBBBB.B.....BBBBBBB.B
+BACCCCCCCCCCCCCCCDDDDDDDCBBBBBBBBBBBBBBB
+B....BBBBBBBB....BBBBBBB.B.............B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B........................B
+BBBBBBBBBBBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
+A  bold
+B  dim
+C  reverse
+D  dim reverse

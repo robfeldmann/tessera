@@ -7,12 +7,10 @@ Port
 ✘ Must be 1–65535
 
 Region
-┌╌ select ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+│eu-west-1                            ▾│
 ⚠ Near its quota
 
-Auto-update                 ┌╌ select ╌┐
-                            └╌╌╌╌╌╌╌╌╌╌┘
+Auto-update       │Daily              ▾│
 Check daily, install on quit
 
 Launch at login                     true

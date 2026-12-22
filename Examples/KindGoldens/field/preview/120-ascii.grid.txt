@@ -8,12 +8,10 @@ Port
 [!!] Must be 1–65535
 
 Region
-+- select -+
-+----------+
+|eu-west-1                                                                                                            v|
 [!] Near its quota
 
-Auto-update                                                                                                 +- select -+
-                                                                                                            +----------+
+Auto-update                                                                                     |Daily                v|
 Check daily, install on quit
 
 Launch at login                                                                                                     true
@@ -36,12 +34,10 @@ BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
 
 
+B.....................................................................................................................BB
 
 
-
-
-
-
+................................................................................................B.....................BB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
 

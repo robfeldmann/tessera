@@ -1,8 +1,7 @@
 ── chars ──
           Name  ┃users                 ┃
 
-        Region  ┌╌ select ╌┐
-                └╌╌╌╌╌╌╌╌╌╌┘
+        Region   eu-west-1            ▾
                 ⚠ Almost at its limit
 
     Replicas  │3                       │
@@ -17,26 +16,26 @@
 ── style ──
 ..........AAAA..A......................A
 
+................BBBBBBBBBBBBBBBBBBBBBBCB
+................DDDDDDDDDDDDDDDDDDDDD
 
+....EEEEEEEE..FBBBBBBBBBBBBBBBBBBBBBBBBF
+..............EEEEEEEEEEEEEEEEEEEEEEE
+................EEEEEEEEEEEEEEE
 
-................BBBBBBBBBBBBBBBBBBBBB
+................GGGGG
+................GGGGGGGGGGGGGGGGGGGGGG
+................GGGGGGG
 
-....CCCCCCCC..DEEEEEEEEEEEEEEEEEEEEEEEED
-..............CCCCCCCCCCCCCCCCCCCCCCC
-................CCCCCCCCCCCCCCC
-
-................FFFFF
-................FFFFFFFFFFFFFFFFFFFFFF
-................FFFFFFF
-
-.....................................GHG
+.....................................HIH
 ── legend ──
 .  default
 A  bold
-B  fg=indexed(11)
-C  fg=#ff8080
-D  fg=#ff8080 bg=#2d2d2d
-E  bg=#2d2d2d
-F  fg=#8b8b8b
-G  fg=indexed(14)
-H  fg=#1e1e1e bg=indexed(14) bold
+B  bg=#2d2d2d
+C  fg=#8b8b8b bg=#2d2d2d
+D  fg=indexed(11)
+E  fg=#ff8080
+F  fg=#ff8080 bg=#2d2d2d
+G  fg=#8b8b8b
+H  fg=indexed(14)
+I  fg=#1e1e1e bg=indexed(14) bold

@@ -7,8 +7,7 @@ Port
 ✘ Enter a valid port number
 
 Region
-┌╌ select ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+ eu-west-1                                                                    ▾
 ⚠ eu-west-1 is nearly at capacity
 
 Token ✘

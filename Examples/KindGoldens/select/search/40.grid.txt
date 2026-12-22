@@ -1,12 +1,28 @@
 ── chars ──
-┌╌ select ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
-
-┌╌ select · Repo ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-┌╌ select ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+┃son                            3 of 24┃
+╭──────────────────────────────────────╮
+│  Anthropic                           │
+╭───────────────────────╮         200k │
+│ Find a project…     3 │         200k │
+╭──────────────────────────────────────╮
+│ Nothing found                        │
+╰──────────────────────────────────────╯
+│  acme-docs            │
+╰───────────────────────╯
 ── style ──
+A...............................BBBBBBBA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B..BBBBBBBBB...........................B
+BBBBBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCDDDDCB
+B.BBBBBBBBBBBBBBB.....B.B.........BBBB.B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.BBBBBBBBBBBBB........................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.......................B
+BBBBBBBBBBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
+A  bold
+B  dim
+C  reverse
+D  dim reverse

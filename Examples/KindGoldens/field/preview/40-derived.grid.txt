@@ -8,12 +8,10 @@ Port
 ✘ Must be 1–65535
 
 Region
-┌╌ select ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+ eu-west-1                            ▾
 ⚠ Near its quota
 
-Auto-update                 ┌╌ select ╌┐
-                            └╌╌╌╌╌╌╌╌╌╌┘
+Auto-update        Daily              ▾
 Check daily, install on quit
 
 Launch at login                     true
@@ -36,15 +34,13 @@ DEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEED
 BBBBBBBBBBBBBBBBB
 
 
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEFE
+GGGGGGGGGGGGGGGG
 
-
-FFFFFFFFFFFFFFFF
-
-
-
+..................EEEEEEEEEEEEEEEEEEEEFE
 CCCCCCCCCCCCCCCCCCCCCCCCCCCC
 
-....................................GGGG
+....................................HHHH
 CCCCCCCCCCCCCCCCCCCCCC
 
 BBBBBBBBB..........................CCCCC
@@ -53,7 +49,7 @@ BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ....BBBBBBBB..DEEEEEEEEEEEEEEEEEEEEEEEED
 ..............BBBBBBBBBBBBBBBBBBBBBBBBB
 
-..............EEEEEEEEEEEEEEEEEEEEEEHE
+..............EEEEEEEEEEEEEEEEEEEEEEFE
 ── legend ──
 .  default
 A  bold
@@ -61,6 +57,6 @@ B  fg=#ff8080
 C  fg=#8b8b8b
 D  fg=#ff8080 bg=#2d2d2d
 E  bg=#2d2d2d
-F  fg=indexed(11)
-G  fg=indexed(10)
-H  fg=#8b8b8b bg=#2d2d2d
+F  fg=#8b8b8b bg=#2d2d2d
+G  fg=indexed(11)
+H  fg=indexed(10)

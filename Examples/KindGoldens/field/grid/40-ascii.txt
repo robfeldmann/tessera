@@ -1,7 +1,6 @@
           Name  |users                 |
 
-        Region  +- select -+
-                +----------+
+        Region  |eu-west-1            v|
                 [!] Almost at its limit
 
     Replicas  |3                       |

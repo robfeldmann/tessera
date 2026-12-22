@@ -81,12 +81,12 @@ extension InputPage {
       KindState("otp", "entry-step-2") { otpEntry(step: 2) },
       KindState("otp", "preview", contentCharacters: "•") { otpPreview() },
 
-      KindState("select", "default") { select() },
-      KindState("select", "menu") { selectMenu(step: 0) },
+      KindState("select", "default", contentCharacters: "…") { select() },
+      KindState("select", "menu", rows: 12) { selectMenu(step: 0) },
       KindState("select", "menu-step-1") { selectMenu(step: 1) },
-      KindState("select", "search") { selectSearch() },
+      KindState("select", "search", rows: 12, contentCharacters: "…") { selectSearch() },
       KindState("select", "states") { selectStates() },
-      KindState("select", "preview") { selectPreview() },
+      KindState("select", "preview", rows: 10) { selectPreview() },
 
       KindState("calendar", "default", contentCharacters: "–·") { calendar(step: 0) },
       KindState("calendar", "default-step-1", contentCharacters: "–·") {

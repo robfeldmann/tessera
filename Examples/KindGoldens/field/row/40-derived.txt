@@ -1,8 +1,7 @@
-Auto-update                 ┌╌ select ╌┐
-                            └╌╌╌╌╌╌╌╌╌╌┘
+Auto-update       ┃daily              ▾┃
 Check daily, install on restart
 ────────────────────────────────────────
-Retries           ┃3            │ ˄ │ ˅┃
+Retries            3            │ ˄ │ ˅
 ────────────────────────────────────────
 Endpoint           https://ci.example.…
 ⚠ Slow to respond, retrying

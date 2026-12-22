@@ -1,9 +1,12 @@
 ── chars ──
-┌╌ select · Model ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┃Model  Opus 4.1                                                              ▾┃
 
-┌╌ select · Model ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+ Model  Opus 4.1 ▾
 ── style ──
+ABBBBB........................................................................BA
+
+BBBBBB...........BB
 ── legend ──
 .  default
+A  bold
+B  dim

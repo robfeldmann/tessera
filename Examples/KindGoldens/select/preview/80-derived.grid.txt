@@ -1,0 +1,29 @@
+── chars ──
+ eu-west-1                                                                    ▾
+ Model  Sonnet 4.5 ▾
+┃Sonnet 4.5                                                                   ▾┃
+╭──────────────────────────────────────────────────────────────────────────────╮
+│  ✔ Sonnet 4.5                                                        default │
+│▌   Opus 4.1                                                             deep │
+│    Haiku 4.5                                                            fast │
+╰──────────────────────────────────────────────────────────────────────────────╯
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABA
+.CCCCC.............C
+D.............................................................................CD
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+E..FF..................................................................CCCCCCC.E
+EGHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHIIIIHE
+E.........................................................................CCCC.E
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+── legend ──
+.  default
+A  bg=#2d2d2d
+B  fg=#8b8b8b bg=#2d2d2d
+C  fg=#8b8b8b
+D  bold
+E  fg=#707070
+F  fg=indexed(14)
+G  fg=indexed(14) bg=#194242
+H  bg=#194242
+I  fg=#8b8b8b bg=#194242

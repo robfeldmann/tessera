@@ -24,9 +24,9 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 
 | Cells    | Kinds |
 | -------- | ----- |
-| fallback | 35    |
+| fallback | 34    |
 | stand-in | 0     |
-| drawn    | 41    |
+| drawn    | 42    |
 
 ## Kinds
 
@@ -89,7 +89,7 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 | [`field`](kinds/field.md)             | `Field`        | Input  | fields               | 3         | drawn    | yes       | implemented |
 | [`input`](kinds/input.md)             | `Input`        | Input  | fields               | 3         | drawn    | yes       | implemented |
 | [`otp`](kinds/otp.md)                 | `Otp`          | Input  | fields               | 3         | drawn    | yes       | implemented |
-| [`select`](kinds/select.md)           | `Select`       | Input  | choices              | 3         | fallback | yes       | wireframed  |
+| [`select`](kinds/select.md)           | `Select`       | Input  | choices              | 3         | drawn    | yes       | implemented |
 | [`slider`](kinds/slider.md)           | `Slider`       | Input  | choices              | 3         | drawn    | yes       | implemented |
 | [`switch`](kinds/switch.md)           | `Switch`       | Input  | choices              | 3         | drawn    | yes       | implemented |
 | [`overlay`](kinds/overlay.md)         | `Overlay`      | Chrome | chrome               | 3         | drawn    | yes       | implemented |

@@ -1,0 +1,8 @@
+┃Branch  feature/very-long-branch-na… ▾┃
+
+ Effort  high ▾
+ Locked by the …
+
+ ⎇ main ▾
+
+ Pick a host ▾

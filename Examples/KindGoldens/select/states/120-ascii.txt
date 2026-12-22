@@ -1,0 +1,8 @@
+|Branch  feature/very-long-branch-name-for-the-release-train v|
+
+[Effort  high v]
+ Locked by the ~
+
+ main v
+
+ Pick a host v

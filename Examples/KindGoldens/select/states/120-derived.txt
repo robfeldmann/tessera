@@ -1,0 +1,8 @@
+┃Branch  feature/very-long-branch-name-for-the-release-train ▾┃
+
+ Effort  high ▾
+ Locked by the …
+
+ ⎇ main ▾
+
+ Pick a host ▾
