@@ -167,7 +167,8 @@ extension ScrollSettler {
     let rect = given.flatMap {
       $0.intersection(Rect(origin: TerminalPosition(column: 0, row: 0), size: frame.size))
     }
-    let target = rect.map { $0.offset(by: frame.origin) } ?? frame
+    let target = Self.seeable(
+      rect.map { $0.offset(by: frame.origin) } ?? frame, of: node)
     var moves: [PortMove] = []
     reveal(target, of: node, keeping: [], into: &moves)
     let shows = !moves.contains { $0.offset != $0.drawn }
@@ -200,9 +201,9 @@ extension ScrollSettler {
           column: frame.origin.column, row: frame.origin.row,
           columns: frame.size.columns,
           rows: whole.frame.maxRow - frame.origin.row)
-        reveal(whole.frame, of: whole, keeping: kept, into: &moves)
-        reveal(below, of: whole, keeping: kept, into: &moves)
-        reveal(frame, of: node, keeping: kept, into: &moves)
+        reveal(Self.seeable(whole.frame, of: whole), of: whole, keeping: kept, into: &moves)
+        reveal(Self.seeable(below, of: whole), of: whole, keeping: kept, into: &moves)
+        reveal(Self.seeable(frame, of: node), of: node, keeping: kept, into: &moves)
         reveal(target, of: node, keeping: kept, into: &moves)
       }
     } else {
@@ -212,14 +213,14 @@ extension ScrollSettler {
         // Each rectangle moves the ports only as far as it needs from where the one before
         // left them, so what comes later wins when a port cannot show both.
         if let whole {
-          reveal(whole.frame, of: whole, keeping: [], into: &moves)
+          let seen = Self.seeable(whole.frame, of: whole)
+          reveal(seen, of: whole, keeping: [], into: &moves)
           // A view taller than its port shows its first row, where its label is.
           let top = Rect(
-            origin: whole.frame.origin,
-            size: TerminalSize(columns: whole.frame.size.columns, rows: 1))
+            origin: seen.origin, size: TerminalSize(columns: seen.size.columns, rows: 1))
           reveal(top, of: whole, keeping: [], into: &moves)
         }
-        reveal(frame, of: node, keeping: [], into: &moves)
+        reveal(Self.seeable(frame, of: node), of: node, keeping: [], into: &moves)
         reveal(target, of: node, keeping: [], into: &moves)
       }
     }
@@ -235,9 +236,10 @@ extension ScrollSettler {
 
   /// Works out, into `moves`, the moves of the scroll ports that hold `node` which bring
   /// `rect`, in the coordinates of the screen, into sight after the moves already there:
-  /// innermost first, each port the least distance that shows the part of `rect` it holds;
-  /// on an axis where that part covers the viewport the port stays, and where it is larger
-  /// than the viewport without covering it the port goes to its first row or column. A
+  /// innermost first, each port the least distance that shows the part of `rect` it holds
+  /// in the part of its viewport that can be seen, by it or by scrolling a port above it;
+  /// on an axis where that part of `rect` covers that part of the viewport the port stays,
+  /// and where it is larger without covering it the port goes to its first row or column. A
   /// port whose node is in `kept` stays where it is.
   private func reveal(
     _ rect: Rect, of node: RuntimeNode, keeping kept: Set<ObjectIdentifier>,
@@ -252,8 +254,13 @@ extension ScrollSettler {
       else {
         continue
       }
-      let viewport = Rect(origin: portNode.frame.origin, size: port.viewportSize)
-        .offset(by: Self.shift(of: portNode, by: moves))
+      guard
+        let seen = Rect(origin: portNode.frame.origin, size: port.viewportSize)
+          .intersection(portNode.roomUnderScrollPorts)
+      else {
+        return
+      }
+      let viewport = seen.offset(by: Self.shift(of: portNode, by: moves))
       let index = moves.firstIndex { $0.node === portNode }
       let current = index.map { moves[$0].offset } ?? port.offset
       var wanted = current
@@ -386,6 +393,13 @@ extension ScrollSettler {
       ancestor = current.parent
     }
     return ancestor
+  }
+
+  /// The part of `rect` that can be seen at `node`, by it or by scrolling a port above
+  /// it, or all of `rect` when none can. What a frame or the screen cuts off no scroll
+  /// shows, so it is not what is brought into sight.
+  private static func seeable(_ rect: Rect, of node: RuntimeNode) -> Rect {
+    rect.intersection(node.roomUnderScrollPorts) ?? rect
   }
 
   /// How far a port's offset moves on one axis so that `span` shows in `viewport`: not at

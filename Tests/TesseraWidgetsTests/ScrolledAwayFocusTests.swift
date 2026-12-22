@@ -136,14 +136,192 @@ private func label(_ identity: NodeIdentity?, in graph: ViewGraph) -> String {
 /// The name of the focused view, with `?` after it when it shows no cell.
 @MainActor
 private func focused(_ graph: ViewGraph) -> String {
-  let identity = graph.focusedIdentity
-  guard let node = graph.diagnostics.nodes.first(where: { $0.identity == identity })
-  else {
+  // Views that share an id share the focus, and any of them may be the one that shows.
+  let nodes = graph.diagnostics.nodes.filter { $0.identity == graph.focusedIdentity }
+  guard let name = nodes.first?.viewDescription?.label else {
     return "-"
   }
-  let name = node.viewDescription?.label ?? "-"
-  let shows = node.frame.intersection(node.clip).map { !$0.isEmpty } ?? false
+  let shows = nodes.contains { node in
+    node.frame.intersection(node.clip).map { !$0.isEmpty } == true
+  }
   return shows ? name : name + "?"
+}
+
+/// How far down its content each scroll view is.
+@MainActor
+private func offsets(_ graph: ViewGraph) -> [Int] {
+  graph.diagnostics.nodes.compactMap { node in
+    guard node.viewType.hasPrefix("ScrollView<"),
+      case .integer(let row)? = node.viewState["scroll"]
+    else {
+      return nil
+    }
+    return row
+  }
+}
+
+/// The names of the views that show a cell.
+@MainActor
+private func shown(_ graph: ViewGraph) -> Set<String> {
+  Set(
+    graph.diagnostics.nodes.compactMap { node in
+      node.frame.intersection(node.clip).map { !$0.isEmpty } == true
+        ? node.viewDescription?.label : nil
+    })
+}
+
+/// Ten controls, each two rows below the one before it, along `axis`, in a scroll view.
+private struct Run: View {
+  let axis: Axis
+
+  var body: some View {
+    if axis == .vertical {
+      ScrollView {
+        VStack(alignment: .leading, spacing: 0) {
+          ForEach(Array(0..<10), id: \.self) { index in
+            Stop(name: "c\(index)")
+            gap(2)
+          }
+        }
+      }
+    } else {
+      ScrollView(.horizontal) {
+        HStack(spacing: 0) {
+          ForEach(Array(0..<10), id: \.self) { index in
+            Stop(name: "c\(index)")
+            TesseraCore.Text("..")
+          }
+        }
+      }
+      .scrollIndicators(.hidden)
+    }
+  }
+}
+
+/// A scroll view taller or wider than what shows of it. A frame and the screen cut what
+/// does not fit them at its bottom or right.
+private enum CutOff: String, CaseIterable {
+  case cutParent, frame, parentScrollView, screen, sideways
+
+  @ViewBuilder var view: some View {
+    switch self {
+    case .cutParent:
+      ScrollView { Run(axis: .vertical).frame(height: 20) }.frame(height: 30)
+    case .frame: Run(axis: .vertical).frame(height: 16).frame(height: 5)
+    case .parentScrollView: ScrollView { Run(axis: .vertical).frame(height: 20) }
+    case .screen: Run(axis: .vertical).frame(height: 20)
+    case .sideways: Run(axis: .horizontal).frame(width: 30)
+    }
+  }
+
+  /// The controls some scrolling shows: a cut that no scroll view can scroll leaves out
+  /// the content that stops short of what shows.
+  var reachable: [String] {
+    let controls: ClosedRange<Int> =
+      switch self {
+      case .cutParent: 0...5
+      case .frame: 0...6
+      case .parentScrollView: 0...9
+      case .screen: 0...5
+      case .sideways: 0...5
+      }
+    return controls.map { "c\($0)" }
+  }
+}
+
+/// The offset a program keeps for a scroll view, starting where it is first bound.
+private final class Offset {
+  private var position: TerminalPosition?
+
+  func binding(column: Int = 0, row: Int = 0) -> Binding<TerminalPosition> {
+    Binding(
+      get: { self.position ?? TerminalPosition(column: column, row: row) },
+      set: { self.position = $0 })
+  }
+}
+
+/// A linear congruential generator, so a seed names one tree.
+private struct Seeded: RandomNumberGenerator {
+  var state: UInt64
+
+  mutating func next() -> UInt64 {
+    state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+    return state >> 16
+  }
+}
+
+/// A tree of controls, gaps, and scroll views cut by frames and by the screen, laid along
+/// one axis.
+private indirect enum Tree {
+  case frame(Int, Self)
+  case gap(Int)
+  case scroll(Int, Self)
+  case stack([Self])
+  case stop(String)
+
+  var names: [String] {
+    switch self {
+    case .frame(_, let content), .scroll(_, let content): content.names
+    case .gap: []
+    case .stack(let content): content.flatMap(\.names)
+    case .stop(let name): [name]
+    }
+  }
+
+  /// A scroll view of controls in a frame, with `inner` holding one more such view.
+  static func port(
+    _ ports: inout Int, _ stops: inout Int, inner: Bool, using rng: inout Seeded
+  ) -> Self {
+    let id = ports
+    ports += 1
+    var content: [Self] = []
+    for _ in 0..<Int.random(in: 2...4, using: &rng) {
+      switch Int.random(in: 0..<4, using: &rng) {
+      case 0: content.append(.gap(.random(in: 1...4, using: &rng)))
+      case 1 where inner && ports < 2:
+        content.append(port(&ports, &stops, inner: false, using: &rng))
+      default:
+        content.append(.stop("s\(stops)"))
+        stops += 1
+      }
+    }
+    return .frame(.random(in: 2...9, using: &rng), .scroll(id, .stack(content)))
+  }
+
+  /// The tree along `axis`, each scroll view at its offset in `offsets`, or keeping its
+  /// own when `offsets` is empty.
+  @MainActor
+  func view(_ axis: Axis, offsets: [Int]) -> AnyView {
+    switch self {
+    case .frame(let length, let content):
+      let inner = content.view(axis, offsets: offsets)
+      return axis == .vertical
+        ? AnyView(inner.frame(height: length)) : AnyView(inner.frame(width: length))
+    case .gap(let length):
+      return AnyView(
+        TesseraCore.Text(String(repeating: ".", count: length))
+          .frame(width: axis == .vertical ? 1 : length, height: 1)
+          .frame(height: axis == .vertical ? length : 1))
+    case .scroll(let id, let content):
+      let axes: Axis.Set = axis == .vertical ? .vertical : .horizontal
+      let inner = content.view(axis, offsets: offsets)
+      guard !offsets.isEmpty else {
+        return AnyView(ScrollView(axes) { inner })
+      }
+      let offset = offsets[id]
+      let position = TerminalPosition(
+        column: axis == .vertical ? 0 : offset, row: axis == .vertical ? offset : 0)
+      return AnyView(ScrollView(axes, offset: .constant(position)) { inner })
+    case .stack(let content):
+      let views = content.map { $0.view(axis, offsets: offsets) }
+      let each = ForEach(Array(views.indices), id: \.self) { views[$0] }
+      return axis == .vertical
+        ? AnyView(VStack(alignment: .leading, spacing: 0) { each })
+        : AnyView(HStack(spacing: 0) { each })
+    case .stop(let name):
+      return AnyView(Stop(name: name))
+    }
+  }
 }
 
 /// What has focus after each of `count` presses of `event`.
@@ -277,6 +455,224 @@ struct `Focus of views scrolled out of sight` {
     }
 
     #expect(focused(graph) == "near")
+  }
+
+  @Test(arguments: CutOff.allCases)
+  private func `Tab stops only on views some scrolling shows, and shows each`(
+    _ cut: CutOff
+  ) {
+    let sideways = cut == .sideways
+    let graph = laidOut(columns: sideways ? 12 : 20, rows: sideways ? 1 : 6) { cut.view }
+    let order = graph.focusOrder.map { label($0, in: graph) }
+    let forward = walk(tab, order.count, in: graph)
+    let backward = walk(backTab, order.count, in: graph)
+
+    #expect(order == cut.reachable)
+    #expect(Set(forward) == Set(order), "\(forward)")
+    #expect(Set(backward) == Set(order), "\(backward)")
+  }
+
+  @Test(arguments: [Axis.vertical, .horizontal])
+  func `in trees with cut off scroll views the Tab order is what scrolling shows`(
+    axis: Axis
+  ) {
+    for seed in 0..<12 as Range<UInt64> {
+      var rng = Seeded(state: seed)
+      var ports = 0
+      var stops = 0
+      let tree = Tree.stack([
+        .gap(.random(in: 1...3, using: &rng)),
+        .port(&ports, &stops, inner: true, using: &rng),
+      ])
+      let screen = Int.random(in: 4...7, using: &rng)
+      let graph = { (offsets: [Int]) in
+        laidOut(
+          columns: axis == .vertical ? 8 : screen, rows: axis == .vertical ? screen : 1
+        ) { tree.view(axis, offsets: offsets) }
+      }
+      // What shows with each scroll view at each offset it can take.
+      var reachable: Set<String> = []
+      let lengths = 0...24
+      for outer in lengths {
+        for inner in ports > 1 ? 0...12 : 0...0 {
+          reachable.formUnion(shown(graph([outer, inner])))
+        }
+      }
+
+      let live = graph([])
+      let order = live.focusOrder.map { label($0, in: live) }
+      let forward = walk(tab, order.count * 2, in: live)
+
+      #expect(order == tree.names.filter(reachable.contains), "seed \(seed): \(tree)")
+      #expect(forward.allSatisfy(order.contains), "seed \(seed): \(forward) \(tree)")
+      #expect(Set(forward) == Set(order), "seed \(seed): \(forward) \(tree)")
+    }
+  }
+
+  @Test
+  func `controls that share an id are one stop each, and Tab goes on past them`() {
+    let graph = laidOut {
+      ScrollView {
+        VStack(alignment: .leading, spacing: 0) {
+          ForEach([1, 2, 1, 3], id: \.self) { index in
+            Stop(name: "d\(index)")
+            gap(3)
+          }
+        }
+      }
+    }
+    let atLaunch = graph.focusOrder.count
+    let forward = walk(tab, 6, in: graph)
+    // The first of the two is out of sight here and the second shows.
+    let atEnd = walk(tab, 2, in: graph)
+
+    #expect(atLaunch == 3)
+    #expect(forward == ["d2", "d3", "d1", "d2", "d3", "d1"])
+    #expect(atEnd == ["d2", "d3"])
+    #expect(graph.focusOrder.count == 3)
+  }
+
+  @Test
+  func `focus on a shared id goes to the control that shows`() throws {
+    let graph = laidOut {
+      ScrollView {
+        VStack(alignment: .leading, spacing: 0) {
+          ForEach([1, 2, 1, 3], id: \.self) { index in
+            Stop(name: "d\(index)")
+            gap(3)
+          }
+        }
+      }
+    }
+    _ = walk(tab, 2, in: graph)
+    let before = offsets(graph)
+    let granted = graph.focus(try identity("d1", in: graph))
+    graph.update()
+    graph.layoutIfNeeded()
+
+    #expect(granted)
+    #expect(offsets(graph) == before)
+  }
+
+  @Test(arguments: [
+    (offset: 5, forward: "c1", backward: "c0"),
+    (offset: 14, forward: "c2", backward: "c1"),
+    (offset: 44, forward: "c0", backward: "c3"),
+  ])
+  func `with nothing in sight Tab goes on from where the page is scrolled to`(
+    offset: Int, forward: String, backward: String
+  ) {
+    func page() -> ViewGraph {
+      let model = Offset()
+      return laidOut(columns: 20, rows: 4) {
+        ScrollView(offset: model.binding(row: offset)) {
+          VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(0..<4), id: \.self) { index in
+              Stop(name: "c\(index)")
+              gap(9)
+            }
+            gap(12)
+          }
+        }
+      }
+    }
+
+    #expect(focused(page()) == "-")
+    #expect(walk(tab, 1, in: page()) == [forward])
+    #expect(walk(backTab, 1, in: page()) == [backward])
+  }
+
+  @Test
+  func `with a page scrolled sideways past nothing in sight Tab goes on to the right`() {
+    func page() -> ViewGraph {
+      let model = Offset()
+      return laidOut(columns: 4, rows: 1) {
+        ScrollView(.horizontal, offset: model.binding(column: 4)) {
+          HStack(spacing: 0) {
+            Stop(name: "a")
+            TesseraCore.Text("0123456789")
+            Stop(name: "b")
+            TesseraCore.Text("0123456789")
+          }
+        }
+        .scrollIndicators(.hidden)
+      }
+    }
+
+    #expect(walk(tab, 1, in: page()) == ["b"])
+    #expect(walk(backTab, 1, in: page()) == ["a"])
+  }
+
+  @Test
+  func `with nothing focused Tab takes the first view on screen after the wheel`() {
+    let graph = laidOut {
+      ScrollView {
+        VStack(alignment: .leading, spacing: 0) {
+          gap(7)
+          Stop(name: "above")
+          gap(4)
+          Stop(name: "onScreen")
+          gap(9)
+        }
+      }
+    }
+    let wheel = InputEvent.mouse(
+      MouseEvent(kind: .scroll(.down), position: TerminalPosition(column: 1, row: 1)))
+    while !shown(graph).contains("onScreen") || shown(graph).contains("above") {
+      press(wheel, in: graph)
+    }
+    let afterWheel = focused(graph)
+
+    #expect(afterWheel == "-")
+    #expect(walk(tab, 1, in: graph) == ["onScreen"])
+  }
+
+  @Test
+  func `views only a scroll view hides keep Tab for focus and out of the legend`() {
+    let graph = laidOut {
+      ScrollView {
+        VStack(alignment: .leading, spacing: 0) {
+          gap(12)
+          Stop(name: "far")
+        }
+      }
+      .keyBinding("tab", label: "indent") {}
+    }
+
+    #expect(graph.keyOffers(for: Key(code: .tab)).map(\.stage) == [.focusMove])
+    #expect(!graph.keyDeclarations().map(\.declaration.label).contains("indent"))
+    #expect(graph.dump().contains("focus order=["))
+  }
+
+  @Test
+  func `Tab goes on from where a focused view stands once a frame cuts it off`() {
+    final class Model {
+      var rows: Int?
+    }
+    func page(_ model: Model) -> ViewGraph {
+      laidOut {
+        ScrollView {
+          VStack(alignment: .leading, spacing: 0) {
+            Stop(name: "a")
+            gap(12)
+            Stop(name: "b").frame(height: model.rows)
+            gap(2)
+            Stop(name: "c")
+          }
+        }
+      }
+    }
+    let results = [tab, backTab].map { event in
+      let model = Model()
+      let graph = page(model)
+      press(tab, in: graph)
+      model.rows = 0
+      graph.update()
+      graph.layoutIfNeeded()
+      return walk(event, 1, in: graph)
+    }
+
+    #expect(results == [["c"], ["a"]])
   }
 
   @Test

@@ -467,10 +467,10 @@ struct FocusRuleTests {
   private func node(
     _ path: String, focusable: Bool = true, focused: Bool = false,
     frame: Projection.Box = Projection.Box(column: 0, row: 0, columns: 4, rows: 1),
-    clip: Projection.Box? = nil
+    clip: Projection.Box? = nil, parent: String? = nil
   ) -> Projection.Node {
     Projection.Node(
-      path: path, parent: nil, children: [], depth: 0, paintOrder: 0, type: "Text",
+      path: path, parent: parent, children: [], depth: 0, paintOrder: 0, type: "Text",
       module: "TesseraLayout", layout: nil, isList: false, proposal: nil, measured: nil,
       frame: frame, clip: clip ?? frame, needsLayout: false, needsRender: false,
       environmentOverrides: [], handlerKinds: [], focusable: focusable, focused: focused,
@@ -659,6 +659,43 @@ struct FocusRuleTests {
       run(.tabCycleTerminates, noCell),
       ["b: is in the focus order and shows no cell: Tab would stop on a view nobody sees"]
     )
+  }
+
+  @Test
+  func `a stop a scroll view holds out of sight passes where scrolling can show it`() {
+    let box = { (row: Int, rows: Int) in
+      Projection.Box(column: 0, row: row, columns: 4, rows: rows)
+    }
+    func scrollView(_ path: String, rows: Int, clip: Int, parent: String? = nil)
+      -> Projection.Node
+    {
+      var view = node(
+        path, focusable: false, frame: box(0, rows), clip: box(0, clip), parent: parent)
+      view.type = "ScrollView"
+      view.module = "TesseraWidgets"
+      view.state = ["scroll": "0", "viewport": "\(rows)", "content": "10"]
+      return view
+    }
+    func stop(row: Int, rows: Int = 1) -> Projection.Node {
+      node("a", frame: box(row, rows), clip: box(0, 0), parent: "s")
+    }
+    let open = scrollView("s", rows: 2, clip: 2)
+    // The frame around this one is four of its eight rows tall, so no scrolling shows the
+    // last row of its content.
+    let outer = node("o", focusable: false, frame: box(0, 4))
+    let cut = scrollView("s", rows: 8, clip: 4, parent: "o")
+
+    #expect(
+      run(.tabCycleTerminates, projection([open, stop(row: 6)], order: ["a"])).isEmpty)
+    #expect(
+      run(.tabCycleTerminates, projection([outer, cut, stop(row: 5)], order: ["a"]))
+        .isEmpty)
+    #expect(
+      run(.tabCycleTerminates, projection([outer, cut, stop(row: 9)], order: ["a"]))
+        .count == 1)
+    #expect(
+      run(.tabCycleTerminates, projection([open, stop(row: 6, rows: 0)], order: ["a"]))
+        .count == 1)
   }
 
   @Test

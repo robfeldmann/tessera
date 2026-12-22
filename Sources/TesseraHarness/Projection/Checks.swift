@@ -452,12 +452,12 @@ private struct CheckContext {
   }
 
   /// A focus order Tab cannot cycle through: an entry listed twice, an entry that is not a
-  /// focusable node, an entry that shows no cell and is in no scroll view, or a focused view
-  /// that shows a cell and is outside the order. Tab moves to the next entry of the order
-  /// and wraps from the last to the first, so an order of distinct focusable views that
-  /// holds the focused view is a cycle that returns to where it started after one press for
-  /// each view. An entry a scroll view holds out of sight shows its cells once Tab brings it
-  /// in, so it is a stop as any other; one with an empty frame never shows any.
+  /// focusable node, an entry that shows no cell and that no scrolling can bring into
+  /// sight, or a focused view that shows a cell and is outside the order. Tab moves to the
+  /// next entry of the order and wraps from the last to the first, so an order of distinct
+  /// focusable views that holds the focused view is a cycle that returns to where it
+  /// started after one press for each view. An entry a scroll view holds out of sight shows
+  /// its cells once Tab brings it in, so it is a stop as any other.
   func tabCycleTerminates() -> [Violation] {
     let order = projection.focus.order
     var violations: [Violation] = []
@@ -478,8 +478,7 @@ private struct CheckContext {
             .tabCycleTerminates, node,
             "is in the focus order and its view does not ask for focus"))
       } else if !copies.contains(where: {
-        $0.focusable
-          && (!(visible($0)?.isEmpty ?? true) || !$0.frame.isEmpty && isScrolled($0))
+        $0.focusable && !(reach(of: $0).own?.isEmpty ?? true)
       }) {
         violations.append(
           violation(
@@ -805,6 +804,44 @@ private struct CheckContext {
   /// The cells a node shows: its frame clipped to its clip, or `nil` when it shows none.
   private func visible(_ node: Projection.Node) -> Rect? {
     node.frame.rect.intersection(node.clip.rect)
+  }
+
+  /// The cells of `node`, and of its children, with the clips of the scroll views above
+  /// them undone: what a scroll view can bring into the part of its viewport that can be
+  /// seen, and what shows where no scroll view holds the node. `isScrolled` says whether
+  /// one holds its children.
+  private func reach(
+    of node: Projection.Node
+  ) -> (own: Rect?, children: Rect?, isScrolled: Bool) {
+    let above = node.parent.flatMap { byPath[$0] }.map { reach(of: $0) }
+    let own =
+      if let above, above.isScrolled {
+        above.children.flatMap { node.frame.rect.intersection($0) }
+      } else {
+        visible(node)
+      }
+    guard node.isOne(of: scrollingContainers), let own,
+      let rows = node.stateInteger("viewport"),
+      let content = node.stateInteger("content")
+    else {
+      return (own, own, above?.isScrolled ?? false)
+    }
+    let columns = node.stateInteger("viewportColumns") ?? node.frame.rect.size.columns
+    let frame = node.frame.rect.origin
+    guard
+      let seen = own.intersection(
+        Rect(origin: frame, size: TerminalSize(columns: columns, rows: rows)))
+    else {
+      return (own, nil, true)
+    }
+    let drawnColumn = node.stateInteger("scrollColumns") ?? 0
+    let columnRoom = max((node.stateInteger("contentColumns") ?? columns) - columns, 0)
+    let children = Rect(
+      column: seen.origin.column - drawnColumn,
+      row: seen.origin.row - (node.stateInteger("scroll") ?? 0),
+      columns: seen.size.columns + columnRoom,
+      rows: seen.size.rows + max(content - rows, 0))
+    return (own, children, true)
   }
 
   private func isScrolled(_ node: Projection.Node) -> Bool {

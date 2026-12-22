@@ -427,23 +427,27 @@ extension FocusRouter {
 
   /// Moves focus one place along the focus order, wrapping: forward from the last view goes
   /// to the first, and backward from the first to the last. With nothing focused, forward
-  /// takes the first view that shows and backward the last that does, or of the whole order
-  /// when none shows. From a focused view that is not in the order, the move goes to the
-  /// view after or before the place where it stands. With no view in the order, focus stays
-  /// as it is.
+  /// takes the first view that shows and backward the last that does; when none shows, the
+  /// first after what is in sight and the last before it. From a focused view that is not
+  /// in the order, the move goes to the view after or before the place where it stands.
+  /// With no view in the order, focus stays as it is.
   func advance(_ direction: FocusDirection, cause: FocusChange.Cause) {
     let stops = identity == nil && !order.isEmpty ? order : tabOrder
     guard !stops.isEmpty else {
       return
     }
-    // The views before and after the focused one. A focused view outside the order stands
-    // between the views around its slot, and with nothing focused the order wraps.
-    let (before, after) =
-      if let index = node.flatMap({ node in stops.firstIndex { $0 === node } }) {
-        (index - 1, index + 1)
-      } else {
-        ((slot ?? 0) - 1, slot ?? 0)
-      }
+    // The views before and after the focused one, found by identity, which a view out of
+    // sight shares with its duplicates. A focused view outside the order stands between the
+    // views around its slot, and with nothing focused the order wraps from what is in
+    // sight.
+    let (before, after): (Int, Int)
+    if let identity, let index = stops.firstIndex(where: { $0.identity == identity }) {
+      (before, after) = (index - 1, index + 1)
+    } else {
+      let place =
+        slot ?? (order.isEmpty ? stops.firstIndex { $0.isPastSight } ?? stops.count : 0)
+      (before, after) = (place - 1, place)
+    }
     let next =
       switch direction {
       case .forward: after % stops.count
@@ -1652,6 +1656,42 @@ extension RuntimeNode {
     return depth
   }
 
+  /// The room this node has with the clips of the scroll ports above it undone, as
+  /// ``room(in:)`` says, found from the root down.
+  var roomUnderScrollPorts: Rect {
+    room(in: parent?.childRoomUnderScrollPorts)
+  }
+
+  private var childRoomUnderScrollPorts: Rect? {
+    let portRoom = parent?.childRoomUnderScrollPorts
+    return childRoom(room: room(in: portRoom), portRoom: portRoom)
+  }
+
+  /// Whether this node, out of sight, stands after what is in sight in reading order:
+  /// below the viewport of the outermost scroll port that does not show it, or beside it on
+  /// the right.
+  fileprivate var isPastSight: Bool {
+    var isPast = false
+    var ancestor = parent
+    while let portNode = ancestor {
+      ancestor = portNode.parent
+      guard portNode.holdsScrollPort,
+        let port = (portNode.view as? any _ScrollPortView)?.port,
+        let seen = portNode.clip.intersection(
+          Rect(origin: portNode.frame.origin, size: port.viewportSize)),
+        frame.intersection(seen) == nil
+      else {
+        continue
+      }
+      let endRow = seen.origin.row + seen.size.rows
+      isPast =
+        frame.origin.row >= endRow
+        || frame.origin.row + frame.size.rows > seen.origin.row
+          && frame.origin.column >= seen.origin.column + seen.size.columns
+    }
+    return isPast
+  }
+
   /// Whether this node comes after `other` in document order, on the same surface and with
   /// neither inside the other.
   fileprivate func follows(_ other: RuntimeNode) -> Bool {
@@ -1733,23 +1773,28 @@ extension RuntimeNode {
   /// undone, given `room`, the room of this node, and `portRoom`, that of its parent; `nil`
   /// when no scroll port holds them.
   ///
-  /// A scroll port that has room gives its children the whole of its content on each axis
-  /// it scrolls, drawn at its offset, and on the other its room within its viewport, where
-  /// its clip holds, so the cells its marks take hold none of the content.
+  /// A scroll port that has room gives its children what its scrolling can bring into the
+  /// part of its viewport that can be seen: that part, stretched on each axis by the
+  /// port's largest offset and moved back by the offset drawn. So a viewport cut by the
+  /// screen or a frame reaches less than its content, and the cells its marks take hold
+  /// none of it.
   func childRoom(room: Rect, portRoom: Rect?) -> Rect? {
     guard holdsScrollPort, !room.isEmpty, let port = (view as? any _ScrollPortView)?.port
     else {
       return portRoom == nil ? nil : room
     }
-    let held =
-      room.intersection(Rect(origin: frame.origin, size: port.viewportSize))
-      ?? Rect(origin: room.origin, size: TerminalSize(columns: 0, rows: 0))
+    guard
+      let seen = room.intersection(Rect(origin: frame.origin, size: port.viewportSize))
+    else {
+      return Rect(origin: room.origin, size: TerminalSize(columns: 0, rows: 0))
+    }
+    let maximum = port.maximumOffset
     return Rect(
-      column: port.scrollsColumns
-        ? frame.origin.column - port.offset.column : held.origin.column,
-      row: port.scrollsRows ? frame.origin.row - port.offset.row : held.origin.row,
-      columns: port.scrollsColumns ? port.contentSize.columns : held.size.columns,
-      rows: port.scrollsRows ? port.contentSize.rows : held.size.rows
+      column: seen.origin.column - port.offset.column,
+      row: seen.origin.row - port.offset.row,
+      columns: seen.size.columns + maximum.column,
+      rows: seen.size.rows + maximum.row
     )
   }
+
 }
