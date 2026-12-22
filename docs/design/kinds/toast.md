@@ -28,7 +28,7 @@ A toast says that something the person did has worked, or has not, when the effe
 
 A rounded ring in the tone's colour around one row: the tone's mark, a blank, the message, two blanks, the detail (`sub`) in `secondary`, and two blanks and a button when there is an `action`. One blank stands inside each edge.
 
-- **Where.** Centred, its last row on the row above the dock, or on the window's last row when there is no dock. When the view with focus is under that place, the toast goes to the window's second row, so it never covers the caret. A toast that shows moves there at once when focus moves under it, and stays there until it goes, so it moves at most once and its time does not start again.
+- **Where.** Centred, its last row on the row above the dock, or on the window's last row when there is no dock. When the view with focus is under that place, the toast goes to the window's second row, so it does not cover the caret when it moves; at the top it stays, even if focus follows. A toast that shows moves there at once when focus moves under it, so it moves at most once and its time does not start again.
 - **How wide.** Its content, at most 70 columns and never wider than the window. A `sub` that does not fit on the row goes under the message, one line, cut with `…`. A message that does not fit wraps to at most three rows.
 - **Over the page.** [As every layer](overlay.md#over-the-page): the terminal's own background, no shadow, the page unchanged around it. It is drawn over an open menu or dialog.
 - **One at a time.** A new toast takes the place of the one that shows, at once. None waits.

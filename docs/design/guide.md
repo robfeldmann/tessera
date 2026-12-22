@@ -115,7 +115,7 @@ A [`Table`](kinds/table.md) sizes its columns, hides the least important ones wh
 
 ## Activating a row
 
-A row of a [`Table`](kinds/table.md), a [`List`](kinds/list.md) or a [`Tree`](kinds/tree.md) is chosen, then activated. Choosing moves the selection, or the tree's cursor; activating opens the row, as Enter does. `rowActivates(on:)` on a view sets which press activates a row in every table, list and tree inside it, nested ones included. No other kind reads it: an [`Item`](kinds/item.md) outside a list, a nav, a menu, tabs and a breadcrumb ignore it.
+A row of a [`Table`](kinds/table.md), a [`List`](kinds/list.md), a [`Tree`](kinds/tree.md) or a [`Picker`](kinds/picker.md) is chosen, then activated. Choosing moves the selection, or the tree's cursor; activating opens the row, as Enter does. `rowActivates(on:)` on a view sets which press activates a row in every table, list, tree and picker inside it, nested ones included. No other kind reads it: an [`Item`](kinds/item.md) outside a list, a nav, a menu, tabs and a breadcrumb ignore it.
 
 | Value          | A press                                                       | Its release                                                           | The second press of a click | A third or later press |
 | -------------- | ------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------- | ---------------------- |
@@ -130,7 +130,7 @@ A row of a [`Table`](kinds/table.md), a [`List`](kinds/list.md) or a [`Tree`](ki
 - Set the value on the view whose rows it governs. Set on a screen around it, it reaches every list on the screen, such as a list of checks inside a card that opens its own detail on a double press.
 - A table reads it only when it is `selectable` and not `multi`: on a `multi` table a press picks or unpicks the row, and only the double press and Enter activate. Button cells, bar buttons, Clear and sortable heads do their own action and never choose or activate.
 - On a tree, a press on a chevron folds under either value and never activates. A group's label folds where a leaf's activates: on the double press under `.secondPress`, on the release under `.firstPress`.
-- A disabled row, the scroll mark's column, a table's header, and the empty space below the rows never choose or activate.
+- A disabled row, the scroll mark's column, a table's header, and the empty space below the rows never choose or activate. A picker's disabled row is the exception: a press chooses it, so its reason can be read, and nothing activates it.
 
 ## Letting go on a button
 
@@ -142,7 +142,7 @@ A [`Button`](kinds/button.md), a member of a [`Buttons`](kinds/buttons.md) group
 - A button is the same one while its place in the view tree is the same: when its label or action changed during the press, the release runs the action it has then, so a label that counts loses no click. Give a button that must not take over another's press an `id` or a branch of its own. A table's button is known by its row, its column or its place in the bar, and its act, so a cell whose act changed runs nothing.
 - A button's key acts at once: there is nothing to drag off.
 - A double click is two clicks. When the first replaced the button or the page, it did so on its release, so the second press reaches what is there now, as a single press, and a button there acts when it is let go. That lets `Play` turn to `Pause` and back under one finger; a program that opens a page from a button keeps a `danger` action off that cell, or asks in a confirm.
-- Tabs, nav items, menu titles and rows, breadcrumbs, pagers, sortable heads and a tree's chevrons act on the press; the rows of tables, lists and trees follow [Activating a row](#activating-a-row).
+- Tabs, nav items, menu titles and rows, breadcrumbs, pagers, sortable heads and a tree's chevrons act on the press; the rows of tables, lists, trees and pickers follow [Activating a row](#activating-a-row).
 
 ## Pressing a button from the row beside it
 

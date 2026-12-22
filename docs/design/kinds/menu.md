@@ -1036,10 +1036,10 @@ Regions are the callouts of `more-open-80`.
 | ---------- | ------------ | ------------ | ------------------------------------------------------------------------------------------- | -------- |
 | click      | Trigger      | enabled      | opens the menu, or closes it, when the pointer is let go on it, as on a [Button](button.md) | yes      |
 | click      | Trigger      | disabled     | nothing                                                                                     | no       |
-| move       | Menu row     | enabled      | draws it hovered; the cursor and an open submenu stay                                       | yes      |
+| move       | Menu row     | enabled      | moves the cursor to it; its submenu opens and another row's closes                          | yes      |
 | click      | Menu row     | enabled      | chooses it on the press, as Enter does                                                      | yes      |
 | click      | Rich row     | either line  | chooses it                                                                                  | yes      |
-| click      | Submenu row  | always       | opens its submenu on the press and moves into it, closing another; again, closes it         | yes      |
+| click      | Submenu row  | always       | moves into its submenu, opening it when it is closed; again, closes it                      | yes      |
 | click      | Disabled row | always       | nothing; the menu stays open                                                                | yes      |
 | click      | Header       | always       | nothing; the menu stays open                                                                | yes      |
 | click      | Outside      | always       | closes the menu and its submenus; the press goes no further                                 | yes      |
@@ -1047,7 +1047,7 @@ Regions are the callouts of `more-open-80`.
 | wheel-down | Menu         | it scrolls   | scrolls the menu, not the cursor                                                            | yes      |
 | wheel-down | Outside      | always       | nothing                                                                                     | yes      |
 
-The row under the pointer takes the `hover` fill, without colour an underline on its label; the current row keeps its selection fill, a disabled row shows nothing, and the cursor does not follow the pointer. The trigger underlines as a [Button](button.md#mouse-table) does. (owner to weigh) The alternative moves the cursor with the pointer, which opens a submenu by hovering, but a hand resting on the mouse then changes what Enter chooses.
+The cursor follows the pointer, as in [Menubar](menubar.md#mouse-table), so one row is lit and it is the row Enter chooses; a disabled row is never lit. The trigger underlines as a [Button](button.md#mouse-table) does. (owner to weigh) The alternative leaves the cursor where the keys put it and gives the row under the pointer the `hover` fill, without colour an underline on its label, so two rows can be lit.
 
 ### Touch
 
@@ -1068,7 +1068,6 @@ A check or radio shows the program's `checked` and nothing else: it turns when t
 | cursor       | kind                                    | row id         | on opening: the row `active` names, else the first enabled row; a change of `active` moves it; a row that goes moves it to the next enabled one |
 | submenu path | kind                                    | row ids        | empty on opening; the rows that lead to `active`                                                                                                |
 | `checked`    | program                                 | `Bool` per row | moves only when the program answers `action`                                                                                                    |
-| hover        | kind                                    | row id         | gone when the pointer leaves the menu or it closes                                                                                              |
 | offset       | kind                                    | lines          | keeps the cursor in sight after a key; clamped on resize                                                                                        |
 
 A menu with no enabled row opens and has no cursor. A menu with no rows does not open.
@@ -1093,7 +1092,6 @@ A menu with no enabled row opens and has no cursor. A menu with no rows does not
 | icon, check, radio                             | `accent`                                                  |
 | keys, detail, header, `▸`                      | `secondary`                                               |
 | current row                                    | `▌` in `accent`, `selection.fill` to the ring             |
-| row under the pointer                          | `hover`                                                   |
 | current row while the cursor is in its submenu | `▌` in `secondary`, `selection.inactive`                  |
 | danger row                                     | `destructive`                                             |
 | disabled row and its reason                    | `disabled`                                                |

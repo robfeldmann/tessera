@@ -1170,7 +1170,7 @@ Regions are the callouts of `menu-80`.
 | click      | Trigger                                        | open, no `search` | closes it without choosing                         | yes      |
 | click      | Trigger                                        | open, `search`    | puts the caret there; the menu stays open          | yes      |
 | click      | Trigger                                        | disabled          | nothing; focus stays where it is                   | no       |
-| move       | Option                                         | enabled           | draws it hovered; the cursor stays                 | yes      |
+| move       | Option                                         | enabled           | moves the cursor to it                             | yes      |
 | click      | Option                                         | enabled           | chooses it on the press, as Enter does             | yes      |
 | click      | Disabled option                                | always            | nothing; the menu stays open                       | yes      |
 | click      | Group                                          | always            | nothing; the menu stays open                       | yes      |
@@ -1179,7 +1179,7 @@ Regions are the callouts of `menu-80`.
 | wheel-down | Trigger                                        | closed            | scrolls the page; a wheel never changes a value    | no       |
 | click      | Outside                                        | open              | closes without choosing; the press goes no further | yes      |
 
-The option under the pointer takes the `hover` fill, without colour an underline on its label; the current option keeps its selection fill, a disabled one shows nothing, and the cursor does not follow the pointer. The trigger and the query have no hover look. (owner to weigh) The alternative moves the cursor with the pointer, so one row is ever lit, but a hand resting on the mouse then changes what Enter chooses.
+The cursor follows the pointer, as in [Menubar](menubar.md#mouse-table), so one option is lit and it is the one Enter chooses; a disabled option is never lit. The trigger and the query have no hover look. (owner to weigh) The alternative leaves the cursor where the keys put it and gives the option under the pointer the `hover` fill, without colour an underline on its label, so two options can be lit.
 
 ### Touch
 
@@ -1203,7 +1203,6 @@ The kind matches the query with each option's label, letter case ignored, and sh
 | -------------- | --------------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------- |
 | `value`        | program                                 | option value     | moves only when the program answers `change`; a value with no option shows as itself                |
 | `open`         | program, or the person until it changes | `Bool`           | [a person's close holds](overlay.md#the-layer-rule) until `open` changes; losing focus closes it    |
-| hover          | kind                                    | option value     | gone when the pointer leaves the menu or it closes                                                  |
 | cursor         | kind                                    | option value     | on opening: `active`, else the value, else the first enabled option; after a query: the first match |
 | `query`, caret | program when it sets them, else kind    | `String`, offset | empty on opening                                                                                    |
 | offset         | kind                                    | lines            | keeps the cursor in sight after a key; clamped when options or window change                        |
@@ -1231,7 +1230,6 @@ The kind matches the query with each option's label, letter case ignored, and sh
 | placeholder, count, detail, group | `secondary`                                       |
 | ring, rules                       | `border`                                          |
 | current option                    | `▌` in `accent`, `selection.fill` to the ring     |
-| option under the pointer          | `hover`                                           |
 | check, icon, thumb                | `accent`                                          |
 | match                             | `accent` bold                                     |
 | disabled option                   | `disabled`                                        |
