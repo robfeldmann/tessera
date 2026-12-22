@@ -10,7 +10,9 @@ import TesseraHarness
 /// page with the shown one in brackets, and the bottom row lists the keys: `[` and `]` switch
 /// pages, `ArrowDown` or `j` and `ArrowUp` or `k` bring the next or the previous state to the
 /// top, `Home` returns to the page's first state, and `q` quits. The states are inert, so they
-/// take no focus, key or click, and the page's own keys are declared with `keyBinding`.
+/// take no focus, key or click, and the page's own keys are declared with `keyBinding`. A
+/// state that covers the screen is not built, since it would hide the others: its name is
+/// followed by the program that shows it.
 final class ElementsDemo: Demo {
   static let name = "elements"
   static let minimum = TerminalSize(columns: 40, rows: 10)
@@ -53,9 +55,14 @@ final class ElementsDemo: Demo {
           ForEach(Array(states), id: \.appName) { state in
             VStack(alignment: .leading, spacing: 0) {
               Text("\(state.kind)/\(state.name)", style: Style(attributes: [.bold]))
-              // A state says its rows when its view alone does not, as with a menu, which
-              // is a layer that takes no room, so the next state starts under it.
-              state.view().frame(height: state.rows, alignment: .topLeading).inert()
+              if state.coversScreen {
+                Text(
+                  "Covers the screen: \(state.appName)", style: Style(attributes: [.dim]))
+              } else {
+                // A state says its rows when its view alone does not, as with a menu, which
+                // is a layer that takes no room, so the next state starts under it.
+                state.view().frame(height: state.rows, alignment: .topLeading).inert()
+              }
             }
           }
         }

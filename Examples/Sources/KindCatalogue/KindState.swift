@@ -16,6 +16,11 @@ public struct KindState: Sendable {
   /// it is offered; nil for a state drawn at its natural height.
   public let rows: Int?
 
+  /// Whether the state opens a layer over the whole screen. `elements`, which stacks the
+  /// states of a page on one screen, does not build such a state and names its program
+  /// instead; its own program, ``appName``, draws it.
+  public let coversScreen: Bool
+
   /// Builds the state's view: its root views stacked from the top, flush left, with no gap,
   /// as the nodes of a surface's main region are.
   public let view: @Sendable () -> AnyView
@@ -35,17 +40,20 @@ public struct KindState: Sendable {
   /// - Parameters:
   ///   - rows: The rows to draw the state in, for a view that fills any height or opens a
   ///     layer past its own rows.
+  ///   - coversScreen: Whether the state opens a layer over the whole screen.
   ///   - contentCharacters: The non-ASCII characters of the state's own content.
   public init<Content: View & SendableMetatype>(
     _ kind: String,
     _ name: String,
     rows: Int? = nil,
+    coversScreen: Bool = false,
     contentCharacters: String = "",
     @ViewBuilder content: @escaping @Sendable () -> Content
   ) {
     self.kind = kind
     self.name = name
     self.rows = rows
+    self.coversScreen = coversScreen
     self.contentCharacters = contentCharacters
     self.view = { AnyView(VStack(alignment: .leading, spacing: 0) { content() }) }
   }
