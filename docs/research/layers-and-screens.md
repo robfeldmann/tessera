@@ -93,13 +93,14 @@ extension View {
     placement: LayerPlacement,
     coversAnchorWhenShort: Bool = false,
     avoidsFocus: Bool = false,
+    dimsPage: Bool = false,
     closeEvent: @escaping (LayerCloseReason) -> DescribedEvent,
     @ViewBuilder content: () -> Content
   ) -> some View
 }
 ```
 
-A layer's **owner** is the nearest described view around the modifier, which is the kind whose body it is written in: a close is an event, and only a described view receives one (`ViewGraph.swift:881`). A menubar draws its titles as parts of one leaf, so `besideOwner` can name the part to open beside.
+A layer's **owner** is the nearest described view around the modifier that is no layout, which is the kind whose body it is written in: a close is an event, and only a described view receives one. A stack is described too, but takes no events, so a kind can put its layer inside one. A menubar draws its titles as parts of one leaf, so `besideOwner` can name the part to open beside, by the label the part is described with.
 
 While `isOpen` is true the graph builds `content` as a root node and keeps it in its own list:
 
@@ -108,13 +109,17 @@ While `isOpen` is true the graph builds `content` as a root node and keeps it in
 private struct Layer {
   /// The node of the modifier, which gives the layer its content.
   let opener: RuntimeNode
-  var root: RuntimeNode
-  var policy: LayerPolicy
-  var placement: LayerPlacement
-  var coversAnchorWhenShort: Bool
-  var avoidsFocus: Bool
-  /// Where it was last placed; nil while it cannot be drawn.
-  var frame: Rect?
+  /// The root of its content.
+  let root: RuntimeNode
+  /// The policy, the placement and the `Bool`s of the modifier.
+  var options: Options
+  /// What it was last placed by: the anchor, the cells to stay clear of, and whether the
+  /// opener is hidden.
+  var basis: Basis?
+  /// Where it was last placed; nil while it is not drawn.
+  var frame: LayerFrame?
+  /// Whether its owner is still to be asked to close it for want of a place.
+  var loss = Loss.none
 }
 /// The open layers, in the order they are drawn.
 private var layers: [Layer] = []
@@ -152,11 +157,11 @@ Two other places were considered (owner to weigh). **A host view at the root** t
 Layers are laid out inside the pass loop of `layoutIfNeeded` (`ViewGraph.swift:355-386`), so focus settles once for the page and its layers together. One pass is:
 
 1. The page is measured and placed, if its root needs layout. The guard is needed because `place` visits every node it is given (`ViewGraph.swift:1149`).
-2. Each layer in the list's order is measured and placed against the whole surface. Its anchor is the part of the owner, or of the named control, that is in sight, read from the frames step 1 left; its clip is the surface. A layer whose content, anchor and surface are all unchanged is passed over.
+2. Each layer in the list's order is measured and placed against the whole surface. Its anchor is the part of the owner, or of the named control, that is in sight, read from the frames step 1 left; its clip is the frame it is given, so content larger than that draws nothing outside it. A layer whose content, anchor and surface are all unchanged is passed over.
 3. One `refreshInputTargets` walks the page's root and then each layer's.
 4. `settleAfterLayout` runs. When it reveals a view by moving a port of the page, the next pass places the layers again beside their moved controls.
 
-The page is drawn, then each layer in the list's order. When a layer is modal, one pass before it is drawn turns the cells under it to `disabled` and removes their fills. The frame's cursor comes only from the scope that has the keys, so a caret on a covered page is not shown.
+The page is drawn, then each layer in the list's order. When a layer asks for `dimsPage`, as a dialog does and a menu does not, one pass before it is drawn turns the cells under it to `disabled` and removes their fills. The frame's cursor comes only from the scope that has the keys, so a caret on a covered page is not shown.
 
 The list is in the order the layers opened, with toasts last. Layers opened in the same update are ordered by their owners' place in the tree, a layer inside another above it.
 
@@ -165,6 +170,7 @@ The list is in the order the layers opened, with toasts last. Layers opened in t
 One pure function, `LayerPlacement.frame`, takes the wanted size, the anchor, the surface and two options, and answers a `LayerFrame` or nothing. It follows the overlay page: below the control and level with its left edge, or above first when the placement says so (a caret palette opens upward); moved left to fit; on the other side when only that side has more room; shorter on the roomier side; nothing when the control is out of sight. It has no graph in it, so every rule is a table test.
 
 - **`LayerFrame`** holds the cells the layer gets and the side of the anchor it is on. The side is nil for a layer on the screen's edge or over its anchor. Fewer rows than were asked for means the head and foot stay and the body scrolls. The function does not know either, so the smallest frame is one row in total and the kind drops its own chrome.
+- **Content that asks for no cells** is not drawn, and closes nothing.
 - **No free row** on either side of an anchor that is in sight answers nil too, and so closes the layer as a control out of sight does (owner to weigh).
 - **`coversAnchorWhenShort`** is the date page's rule: when neither side has the rows, the layer keeps its height and lies over its anchor, moved up until its last row is on the surface.
 - **`screen`** places at an edge of the surface it is given or in its middle, so a layer that keeps clear of an edge or of the dock is given the surface without those rows.
@@ -174,9 +180,9 @@ One pure function, `LayerPlacement.frame`, takes the wanted size, the anchor, th
 
 #### A control out of sight
 
-**A layer whose control leaves the screen closes** (owner to weigh). When a resize or the program moves the control out of sight, hides it or removes its name, placement answers nothing and the graph sends the owner `closeEvent(.anchorHidden)`. The person opens the menu again when the control is back.
+**A layer whose control leaves the screen closes** (owner to weigh). When a resize or the program moves the control out of sight, hides it or removes its name, placement answers nothing and the graph sends the owner `closeEvent(.anchorHidden)`. The same goes for a layer on the screen whose opener the layout hides. The person opens the menu again when the control is back.
 
-- The event is sent in `settleAfterLayout`, after the reveal has answered that it moved nothing, so a control that the reveal can bring back does not close its layer. It is sent once for each time the control goes, beside `sendFocusArrival`, and the root is evaluated again as it is there (`ViewGraph.swift:2132-2138`).
+- The event is sent in `settleAfterLayout`, after the reveal has answered that it moved nothing, so a control that the reveal can bring back does not close its layer. It is sent once until the layer is drawn again, beside `sendFocusArrival`, and the root is evaluated again as it is there (`ViewGraph.swift:2132-2138`).
 - **The alternative** keeps it: the layer stays open, is not drawn, gives up its keys, and is drawn again when the control returns. It can hold only for a layer with focusable views of its own. In a menu, a select or a calendar the owner holds the keys, and a focused owner keeps them out of sight (`ViewGraph.swift:3057`), so an unseen menu would still move its cursor and choose. Giving focus back when the control returns would also break the rule that a person's scroll moves no focus (`scrolledIntoOrder`, `ViewGraph.swift:3022-3026`). Taking the alternative means both rules at once: a layer with its own focus waits, and one whose owner holds the keys closes.
 
 **The dock.** A toast goes on the row above the dock. A dock is any view marked as one whose frame ends on the surface's last row; `Status` and `Confirm` mark themselves. With no dock it goes on the last row. If the focused view is under that place, it goes to the second row. The graph places it with `.screen(.bottom)` on the rows from the second to the last one above the dock. Once a toast has moved to the top, the graph keeps placing it with `.screen(.top)`, so it moves at most once.
@@ -223,7 +229,7 @@ Submenus are not nested layers. A menu and its submenus are one layer that draws
 
 The graph makes the event with the layer's `closeEvent` and sends it to the owner with `receive(_:at:view:)` (`ViewGraph.swift:881`), the one way a kind changes its own state. The kind marks itself closed, so it is gone in the next frame, and tells the program. It stays closed until the program closes it and opens it again. `OwnedMenuState` already works this way; the part that says "closed by a person until the program's value changes" becomes a small type the six kinds share.
 
-`ViewGraph` chooses which surface a mouse event belongs to, in one private function that `route`, `hitPath`, `pressEvent` and `nearPress` share. `PointerRouter` knows no layers and is given a root. The surface is the topmost layer whose `frame` holds the position. The frame is used and not the root's `hitBounds`, which leave out blank cells at a dialog's edge (`ViewGraph.swift:3043-3077`), so a press on its padding would close it. When no layer holds the position, a press goes down the list:
+`ViewGraph` chooses which surface a mouse event belongs to, in one private function, `pointerSurface(at:)`, that `route`, `hitPath`, `pressEvent` and `nearPress` share. `PointerRouter` knows no layers and is given a `PointerSurface`: the views under a root, one owner, or none. The surface is the topmost layer whose `frame` holds the position. The frame is used and not the root's `hitBounds`, which leave out blank cells at a dialog's edge (`ViewGraph.swift:3043-3077`), so a press on its padding would close it. When no layer holds the position, a press goes down the list:
 
 | Layer reached          | Press                                                                                                           | Wheel                    |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------ |
@@ -233,20 +239,28 @@ The graph makes the event with the layer's `closeEvent` and sends it to the owne
 | none left              | Goes to the page                                                                                                | Goes to the page         |
 
 - **The owner's own cells count as inside.** The press is offered to the owner alone, so pressing an open select's field closes it once instead of closing and opening it.
-- **A held press turns off the table above,** so a drag that began in a dialog and leaves it closes nothing. The root is still that of the surface under the pointer: a button acts on its release only if the release is on it, which is read from the hit chain (`pressReaches`, `ViewGraph.swift:3204`). A second press of the button being held means that its release was lost (`:3345`), and follows the table.
+- **A press on a blank cell of the layer** ends as handled, stage `layer`, and closes nothing.
+- **A held press turns off the table above,** so a drag that began in a dialog and leaves it closes nothing. The view holding the press gets its drags and its release wherever the pointer is; the surface under the pointer decides only whether the release is on that view, which is what a button acts on. A second press of the button being held means that its release was lost, and follows the table.
 
-`PointerRouter` gains three entry points and `PointerRouter.Targets` one:
+What `PointerRouter` has for layers:
 
 ```swift
+/// The views a pointer event at one cell can reach.
+enum PointerSurface {
+  /// No view.
+  case covered
+  /// The view of this node alone, which owns the layer the pointer is outside of.
+  case owner(RuntimeNode)
+  /// The views at and below this node.
+  case views(RuntimeNode)
+}
+
+// In PointerRouter
 /// The button of the press being held, or nil.
 var heldButton: MouseButton? { get }
-/// Forgets the last press, so that nothing after it is its drag or its second click.
+/// Lets go of the press being held and forgets it, so that the next press is no second
+/// click.
 func dropPress()
-/// Offers the event to `node` alone.
-func route(
-  _ event: InputEvent, _ mouse: MouseEvent, at time: Duration?, to node: RuntimeNode,
-  receive: (DescribedEvent, RuntimeNode, any DescribedView) -> EventDisposition
-) -> DispatchRecord
 
 // In PointerRouter.Targets
 /// Asks the terminal for presses while a layer is open that a press outside closes.

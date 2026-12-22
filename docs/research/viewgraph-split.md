@@ -66,15 +66,18 @@ A focus change made in a walk is counted by the graph through the answer of `ado
 
 It stores the press being held (`capture`), the last press (`lastPress`), what the views ask for (`interest`, `outside`), its count of `walkVisits`, and the two other types.
 
-| Entry point                                                                                          | Called from                                                                        |
-| ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `route(_:_:at:root:receive:)`                                                                        | `route`, for a mouse event, after the graph lays out                               |
-| `holdsReveal`                                                                                        | `revealFocus`                                                                      |
-| `endRevealHold()`                                                                                    | `route`, for a paste or a key that is not a release                                |
-| `forget(_:)`                                                                                         | `destroy`                                                                          |
-| `Targets.collect(_:asking:)`, `Targets.noteWheel()`                                                  | the walk                                                                           |
-| `adopt(_:)`                                                                                          | `refreshInputTargets`; drops the held press when no view asks for pointer input    |
-| `interest`, `captureIdentity`, `hitPath(at:root:)`, `pressEvent(at:to:root:)`, `nearPress(at:root:)` | the package members for the same questions, which lay out first where they need to |
+| Entry point                                                                                    | Called from                                                                        |
+| ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `route(_:_:at:on:receive:)`                                                                    | `route`, for a mouse event, after the graph lays out                               |
+| `holdsReveal`                                                                                  | `revealFocus`                                                                      |
+| `heldButton`, `dropPress()`                                                                    | `route`, for a mouse event outside a layer that takes the keys                     |
+| `endRevealHold()`                                                                              | `route`, for a paste or a key that is not a release                                |
+| `forget(_:)`                                                                                   | `destroy`                                                                          |
+| `Targets.collect(_:asking:)`, `Targets.noteWheel()`, `Targets.noteLayer()`                     | the walk                                                                           |
+| `adopt(_:)`                                                                                    | `refreshInputTargets`; drops the held press when no view asks for pointer input    |
+| `interest`, `captureIdentity`, `hitPath(at:on:)`, `pressEvent(at:to:on:)`, `nearPress(at:on:)` | the package members for the same questions, which lay out first where they need to |
+
+A `PointerSurface` says what an event at one cell can reach: the views under one root, the owner of an open layer alone, or none. `ViewGraph` chooses it in `pointerSurface(at:)`, so the router knows no layers.
 
 Hit testing reads `hitBounds` and `isHitTarget` from the nodes, which the walk in `ViewGraph` writes; it writes nothing to the tree.
 
@@ -131,7 +134,7 @@ The nodes whose drawing changes go to the graph the way focus hands over its own
 
 ## Where the next pieces attach
 
-**A layer above the page that takes focus and gives it back.** A layer is a second root beside the page, with no parent, in a list `ViewGraph` holds, laid out in the page's pass loop. The walk over the input targets visits the page and then each layer, tells `FocusRouter.Targets` where each one that takes focus starts (`beginScope`), and walks everything under the topmost one as inert. `FocusRouter.adopt`, the one place that decides what a capture's arrival and departure do to focus, compares the layers it was told of with those it knows, by root node, and holds the identity that focus returns to. Routing and hit testing already take the root to read, so `ViewGraph` chooses the surface for a key or a press and passes that root; `PointerRouter` knows no layers. The views that ask for presses outside them (`outside`) stay as they are, for a view inside the page such as `Confirm`.
+**A layer above the page that takes focus and gives it back.** A layer is a second root beside the page, with no parent, in a list `ViewGraph` holds, laid out in the page's pass loop. The walk over the input targets visits the page and then each layer, tells `FocusRouter.Targets` where each one that takes focus starts (`beginScope`), and walks everything under the topmost one as inert. `FocusRouter.adopt`, the one place that decides what a capture's arrival and departure do to focus, compares the layers it was told of with those it knows, by root node, and holds the identity that focus returns to. Routing keys takes the root to read and hit testing takes a `PointerSurface`, so `ViewGraph` chooses both and `PointerRouter` knows no layers. The views that ask for presses outside them (`outside`) stay as they are, for a view inside the page such as `Confirm`.
 
 **Text editing keys.** In `FocusRouter.route`, whose stages are in one function: capture, Tab, the focus chain, declared keys, program keys. An editor's keys arrive on the focus chain as described events, as typed text does (`isAnsweredBeforeProgram`). A key an editor must take before the graph, such as Tab, is one rule in three functions of `FocusRouter`: `route`, `keyOffers`, and `isAnsweredBeforeProgram`. Keeping the caret in sight needs nothing new: a view that moves its `revealRect` on an event it took is revealed through every port, which `ScrollSettler.noteDispatch` records. A terminal cursor drawn at the caret is drawing, so `ViewGraph` reads `focusRouter.node` when it renders.
 
