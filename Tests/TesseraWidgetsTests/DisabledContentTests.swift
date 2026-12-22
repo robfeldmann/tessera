@@ -192,6 +192,10 @@ struct `Disabled content` {
     let ownButton = try await screen { Button("Save", icon: .plus).disabled() }
     #expect(button.rows == ownButton.rows)
 
+    let menu = try await screen { Menu("More", items: ["one"]).disabledContent() }
+    let ownMenu = try await screen { Menu("More", items: ["one"]).disabled() }
+    #expect(menu.rows == ownMenu.rows)
+
     let slider = try await screen { Slider("CPU", value: 4).disabledContent() }
     let ownSlider = try await screen { Slider("CPU", value: 4).disabled() }
     #expect(slider.rows == ownSlider.rows)

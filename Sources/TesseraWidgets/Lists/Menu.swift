@@ -17,7 +17,7 @@ import TesseraTerminalInput
 /// value changes. A menu with no rows never opens, and one that is disabled or loses its
 /// rows while open closes without calling ``onToggle(_:)``. A row's id is unique across
 /// the whole menu, its submenus included.
-@_spi(Kinds) public struct Menu: InteractiveKind, StatefulView {
+@_spi(Kinds) public struct Menu: Disablable, InteractiveKind, SizeAwareView {
   package static var role: String { "menu" }
 
   package static var cells: KindCells { .drawn }
@@ -64,6 +64,7 @@ import TesseraTerminalInput
   public var disabled: Disabling?
 
   package var viewState = MenuState()
+  package var laidOut: LaidOutGeometry?
 
   private var toggled: ((Bool) -> Void)?
   // swiftlint:disable:next discouraged_optional_boolean
@@ -71,16 +72,17 @@ import TesseraTerminalInput
 
   public var body: some View {
     EnvironmentReader { environment in
-      let button = button(in: environment)
+      let drawn = disabled(in: environment)
+      let button = drawn.button(in: environment)
       let ring = MenuRing(
         label: title ?? environment.commonProps.help ?? Self.role,
-        levels: isShowing ? viewState.levels(of: items) : [],
+        levels: drawn.isShowing ? viewState.levels(of: items) : [],
         isDense: variant == .dense
           && environment.kindLooks.menuDenseDetail == .afterLabel,
         marks: environment.kindLooks.menuMarks)
       button.cells(in: environment)
         .layer(
-          isOpen: isShowing, policy: .exclusive,
+          isOpen: drawn.isShowing, policy: .exclusive,
           placement: .besideOwner(
             .below, alignment: align == .end ? .trailing : .leading),
           closeEvent: { reason in
@@ -196,6 +198,11 @@ extension Menu {
     template.pointerEvents
   }
 
+  /// A press does the same wherever it lands, so one on the trigger's label opens the menu.
+  package var actsOnLabelPress: Bool {
+    true
+  }
+
   /// The button the trigger is. One with no title, icon or tooltip to show is `⋯`.
   private func button(in environment: EnvironmentValues) -> Button {
     let charset = environment.charset
@@ -301,8 +308,13 @@ extension Menu {
   }
 
   package func reconcile(_ state: inout MenuState, isFocused: Bool) {
-    state.reconcile(
-      items: items, isOpen: isOpen, active: active, isDisabled: disabled != nil)
+    // The last layout holds the environment the node has now, so content disabled around
+    // an open menu closes it, as its own `disabled` does. Before the first layout only
+    // its own `disabled` is known.
+    let isDisabled =
+      disabled != nil
+      ? true : laidOut.map { disabled(in: $0.environment).disabled != nil }
+    state.reconcile(items: items, isOpen: isOpen, active: active, isDisabled: isDisabled)
   }
 
   package func receive(

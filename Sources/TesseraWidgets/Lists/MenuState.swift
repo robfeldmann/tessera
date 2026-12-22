@@ -118,11 +118,13 @@ package struct MenuState: Equatable, Sendable {
   }
 
   /// Brings the state in line with the menu's rows, its `open` and its `active`, and
-  /// closes a menu that showed and is now disabled or has no rows.
+  /// closes a menu that showed and is now disabled or has no rows. `isDisabled` is `nil`
+  /// while it is not yet known, and the menu has not shown until it is.
   mutating func reconcile(
     items: [MenuItem],
     isOpen programOpen: Bool?,  // swiftlint:disable:this discouraged_optional_boolean
-    active: String?, isDisabled: Bool
+    active: String?,
+    isDisabled: Bool?  // swiftlint:disable:this discouraged_optional_boolean
   ) {
     if self.programOpen != programOpen {
       self.programOpen = programOpen
@@ -133,14 +135,14 @@ package struct MenuState: Equatable, Sendable {
     guard isOpen else {
       return
     }
-    guard !items.isEmpty, !isDisabled else {
+    guard !items.isEmpty, isDisabled != true else {
       // One that never showed waits for its rows.
       if isShown {
         setOpen(false)
       }
       return
     }
-    isShown = true
+    isShown = isDisabled == false
     if self.active != active {
       self.active = active
       if let active, let lead = Self.lead(to: active, in: items) {

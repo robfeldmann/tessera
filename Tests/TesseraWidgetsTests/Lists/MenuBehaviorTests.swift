@@ -29,6 +29,7 @@ private final class MenuApp: @MainActor Application {
   var programOpen = false
   var active: String?
   var disabled = false
+  var disablesContent = false
   /// What the program does when the window takes a number of rows.
   var onResize: [Int: (MenuApp) -> Void] = [:]
   var toggles: [Bool] = []
@@ -55,6 +56,7 @@ private final class MenuApp: @MainActor Application {
             reports.append("action")
             acted.append(checked.map { "\(id) \($0)" } ?? id)
           }
+          .disabledContent(disablesContent)
       }
       Spacer()
     }
@@ -510,6 +512,24 @@ struct MenuPointerTests {
     ).rows.map { $0.map { String($0.cell.character) }.joined() }
     #expect(!isOpen(rows))
   }
+
+  @Test
+  func `a press on the label of a menu's field opens it`() async throws {
+    let rows = try await listScreen(
+      of: { ListViewApp { Field("View") { Menu("More", items: ["one"]) } } },
+      columns: 40, rows: 8, keys: click(0, 0)
+    ).rows.map { $0.map { String($0.cell.character) }.joined() }
+    #expect(rows[0].hasPrefix("View"), "\(rows)")
+    #expect(isOpen(rows), "\(rows)")
+  }
+}
+
+/// How the program takes a menu away: it disables it, disables the content around it, or
+/// empties it.
+private enum Removal: CaseIterable {
+  case disabled
+  case disabledContent
+  case emptied
 }
 
 @Suite
@@ -747,20 +767,26 @@ struct MenuRuleTests {
     #expect(rows[2].contains("Row 5 "), "\(rows)")
   }
 
-  @Test(arguments: [true, false], [true, false])
-  func `a menu disabled or emptied while open closes without a toggle and stays closed`(
-    isDisabling: Bool, isPrograms: Bool
-  ) async throws {
+  @Test(arguments: Removal.allCases, [true, false])
+  private func
+    `a menu disabled or emptied while open closes without a toggle and stays closed`(
+      removal: Removal, isPrograms: Bool
+    ) async throws
+  {
     // The program takes the menu away at fifteen rows and gives it back at fourteen.
     func app() -> MenuApp {
       let app = MenuApp()
       app.programOpen = isPrograms
       app.onResize[15] = { app in
-        app.disabled = isDisabling
-        app.items = isDisabling ? app.items : []
+        switch removal {
+        case .disabled: app.disabled = true
+        case .disabledContent: app.disablesContent = true
+        case .emptied: app.items = []
+        }
       }
       app.onResize[14] = { app in
         app.disabled = false
+        app.disablesContent = false
         app.items = MenuApp.sample
       }
       return app
@@ -782,6 +808,38 @@ struct MenuRuleTests {
     let again = app()
     #expect(isOpen(try await screen(again, back + [open])))
     #expect(again.toggles == toggles + [true])
+  }
+
+  @Test(arguments: [Removal.disabled, .disabledContent], [true, false])
+  private func
+    `a menu the program opens while disabled waits closed and shows once enabled`(
+      removal: Removal, redraws: Bool
+    ) async throws
+  {
+    // Disabled from the start, redrawn so at fifteen rows, and enabled at fourteen.
+    func app() -> MenuApp {
+      let app = MenuApp()
+      app.programOpen = true
+      app.disabled = removal == .disabled
+      app.disablesContent = removal == .disabledContent
+      app.onResize[15] = { $0.items.append(MenuItem("new", label: "New")) }
+      app.onResize[14] = { app in
+        app.disabled = false
+        app.disablesContent = false
+      }
+      return app
+    }
+    let away = redraws ? [resize(80, 15)] : []
+
+    let waiting = app()
+    let closed = try await screen(waiting, away)
+    #expect(!isOpen(closed), "\(closed)")
+    #expect(waiting.toggles.isEmpty)
+
+    let enabled = app()
+    let rows = try await screen(enabled, away + [resize(80, 14)])
+    #expect(isOpen(rows), "\(rows)")
+    #expect(enabled.toggles.isEmpty)
   }
 
   @Test
