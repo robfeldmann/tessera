@@ -819,8 +819,9 @@ extension FocusRouter {
   /// difference from the last walk's asks of focus: `nil` when it stays where it is.
   ///
   /// A view that a layer that closed had focus in, which another layer remembers or which
-  /// has focus now, gives way to the view the closed layer remembers. A new layer remembers
-  /// the view that then has focus.
+  /// has focus now, gives way to the view the closed layer remembers. A new layer under an
+  /// open one that takes the keys, as a covered screen's is when the screen is shown,
+  /// remembers what that one does; any other remembers the view that then has focus.
   private func adoptScopes(_ declared: [Targets.DeclaredScope]) -> ScopeChange? {
     guard
       !scopes.elementsEqual(
@@ -832,13 +833,23 @@ extension FocusRouter {
     let isOpen = { (scope: Scope) in declared.contains { $0.root === scope.root } }
     let focused = remaining(
       of: identity, below: former.count, among: former, isOpen: isOpen)
-    scopes = declared.map { scope in
-      let index = former.firstIndex { $0.root === scope.root }
+    func kept(_ root: RuntimeNode) -> Int? {
+      former.firstIndex { $0.root === root }
+    }
+    scopes = declared.indices.map { position in
+      let scope = declared[position]
+      let index =
+        kept(scope.root)
+        ?? declared[position...].lazy.filter { !$0.isShared }
+        .compactMap { kept($0.root) }.first
       let returnTo =
-        index.map {
-          remaining(of: former[$0].returnTo, below: $0, among: former, isOpen: isOpen)
-            .view
-        } ?? focused.view
+        if let index {
+          remaining(
+            of: former[index].returnTo, below: index, among: former, isOpen: isOpen
+          ).view
+        } else {
+          focused.view
+        }
       return Scope(
         root: scope.root, holder: scope.holder, isShared: scope.isShared,
         returnTo: returnTo)

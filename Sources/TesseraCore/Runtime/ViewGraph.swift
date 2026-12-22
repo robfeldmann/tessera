@@ -437,31 +437,22 @@ extension ViewGraph {
     node.parent ?? layers.first { $0.root === node }?.opener
   }
 
-  /// Whether an inert view holds `node`, or the opener of a layer that holds it.
-  private func isInert(_ node: RuntimeNode) -> Bool {
-    isHeld(node) { ($0 as? any _InertView)?.isInert == true }
-  }
-
-  /// Whether a covered screen holds `node`, or the opener of a layer that holds it.
-  private func isOnCoveredScreen(_ node: RuntimeNode) -> Bool {
-    isHeld(node) { ($0 as? any _ScreenView)?.isCovered == true }
-  }
-
-  /// Whether `matches` is true of the view of `node` or of a node around it, those around
-  /// the opener of a layer that holds it included.
-  private func isHeld(_ node: RuntimeNode, by matches: (any View) -> Bool) -> Bool {
+  /// Whether an inert view, and whether a covered screen, holds `node` or the opener of a
+  /// layer that holds it: one walk answers both.
+  private func holders(of node: RuntimeNode) -> (isInert: Bool, isCovered: Bool) {
+    var isInert = false
+    var isCovered = false
     var ancestor: RuntimeNode? = node
     while let next = ancestor {
-      if matches(next.view) {
-        return true
-      }
+      isInert = isInert || (next.view as? any _InertView)?.isInert == true
+      isCovered = isCovered || (next.view as? any _ScreenView)?.isCovered == true
       ancestor = parentAcrossLayers(of: next)
     }
-    return false
+    return (isInert, isCovered)
   }
 
   /// Whether `node`, whose view took the press being held, can hold it still: it is not
-  /// hidden or inert, and its view asks for presses.
+  /// hidden, inert or on a covered screen, and its view asks for presses.
   private func canHoldPress(_ node: RuntimeNode) -> Bool {
     guard !node.isHidden, let view = node.view as? any DescribedView,
       !view.pointerInterest(in: node.environment)
@@ -469,7 +460,8 @@ extension ViewGraph {
     else {
       return false
     }
-    return !isInert(node)
+    let held = holders(of: node)
+    return !held.isInert && !held.isCovered
   }
 
   /// The view that owns `layer`: the nearest described view around its opener that is no
@@ -3129,8 +3121,7 @@ extension ViewGraph {
     var targets = InputTargets()
     scrollSettler.beginCollection()
     for index in layers.indices {
-      layers[index].isInert = isInert(layers[index].opener)
-      layers[index].isCovered = isOnCoveredScreen(layers[index].opener)
+      (layers[index].isInert, layers[index].isCovered) = holders(of: layers[index].opener)
     }
     let top = exclusiveLayerIndex
     collectInputTargets(rootNode, into: &targets, reach: top == nil ? .full : .covered)

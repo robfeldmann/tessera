@@ -28,6 +28,7 @@ private final class Model {
   /// when asked to close it.
   var openLayers: Set<String> = []
   var keepsLayers = false
+  var leadsDialogs = false
   var besideWidth: Int?
 }
 
@@ -119,19 +120,25 @@ private struct Opener: DescribedView {
   }
 }
 
-/// The field in a screen's layer, which opens a menu of its own.
+/// The field in a screen's layer, which opens a menu of its own, under another field when
+/// the model leads its dialogs with one.
 private struct Dialog: View {
   let name: String
   let model: Model
 
   var body: some View {
-    Field(name: "\(name) dialog", model: model)
-      .layer(
-        isOpen: model.openLayers.contains("\(name) menu"),
-        policy: .exclusive,
-        placement: .screen(.center),
-        closeEvent: { _ in DescribedEvent(name: "close") },
-        content: { Field(name: "\(name) menu", model: model) })
+    VStack(spacing: 0) {
+      if model.leadsDialogs {
+        Field(name: "\(name) title", model: model)
+      }
+      Field(name: "\(name) dialog", model: model)
+        .layer(
+          isOpen: model.openLayers.contains("\(name) menu"),
+          policy: .exclusive,
+          placement: .screen(.center),
+          closeEvent: { _ in DescribedEvent(name: "close") },
+          content: { Field(name: "\(name) menu", model: model) })
+    }
   }
 }
 
@@ -761,6 +768,40 @@ struct `Navigation stack focus` {
     step(graph) { model.path = [] }
 
     #expect(focused(graph, model) == "network")
+  }
+
+  @Test
+  func `a menu in a dialog gives focus back to its opener after the screen above pops`() {
+    let model = Model()
+    model.keepsLayers = true
+    model.leadsDialogs = true
+    let graph = laidOut { Screens(model: model) }
+    step(graph) { model.openLayers = ["network"] }
+    step(graph) { model.path = [.network] }
+    step(graph) { model.path = [] }
+    send(tab, to: graph)
+    #expect(focused(graph, model) == "network dialog")
+
+    step(graph) { model.openLayers.insert("network menu") }
+    step(graph) { model.openLayers.remove("network menu") }
+
+    #expect(focused(graph, model) == "network dialog")
+  }
+
+  @Test
+  func `a dialog shown again under a newer one gives focus back where that one would`() {
+    let model = Model()
+    model.keepsLayers = true
+    let graph = laidOut { Screens(model: model) }
+    step(graph) { model.openLayers = ["network"] }
+    step(graph) { model.path = [.network] }
+    step(graph) { model.openLayers = ["network", "address"] }
+    step(graph) { model.besideWidth = 12 }
+    #expect(focused(graph, model) == "address dialog")
+
+    step(graph) { model.openLayers = [] }
+
+    #expect(focused(graph, model) == "address")
   }
 
   @Test
