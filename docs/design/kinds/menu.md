@@ -1,6 +1,6 @@
 ---
 kind: view
-status: sketch
+status: wireframed
 wire: menu
 swift: Menu
 page: Lists
@@ -24,6 +24,1089 @@ props:
 
 # Menu
 
-A button that opens a dropdown of commands: icons, keys, checks, radio groups, submenus, rich two-line rows.
+A button that opens a menu of commands: icons, keys, checks, radio groups and submenus.
 
 TSP reference: `elements/lists.md#menu`.
+
+## Anatomy
+
+- **Trigger**: a [Button](button.md) in every way, in its `default`, `primary` or `quiet` look. With neither `text` nor `icon` it is `▐⋯▌`. `caret` adds `▾` after the label. While its menu is open it is drawn pressed, `accent` on `faint(accent)`. Like a button it never takes focus.
+- **Menu**: the open menu of [Menubar](menubar.md), in the same ring and rows. It opens [where every layer opens](overlay.md#placement), its left edge on the trigger's first cell, or its right edge on the trigger's last cell with `align: end`.
+- **Row**: the bar's cell, a blank, the mark column, a blank, the label, and at the right edge the row's keys, or `▸` for a submenu, two cells clear of the label. The mark column is there when any row has an icon or a mark. It shows the icon, and in a row that is `checked` the check in place of it: `✔`, or `●` in a radio group.
+- **Detail**: in `default`, a second line under the label, part of the same row; in `dense`, after the label on the same line. A disabled row's reason is drawn as its detail, since a phone has no pointer to hover with.
+- **Separator** `├─┤`, and a **header** in `secondary`. The cursor skips both, and disabled rows.
+
+## Opening it by key
+
+The trigger takes no focus, so Tab does not reach it. Give it a key with `keyboardShortcut`; the trigger shows the key as a button does, and the key opens the menu with the cursor on its first enabled row. A trigger with no key can still be opened by the program, through `open`.
+
+## The layer rule
+
+[The rule for every layer](overlay.md#the-layer-rule), with no departure: open, the menu has every key but Ctrl-C; Escape closes it, a submenu first; a press outside closes the whole menu, submenus too, and goes no further. Focus goes back to the view that had it, not to the trigger.
+
+## States
+
+The page is a settings form; the menu lies over it and the rest of the page keeps its colours.
+
+### more
+
+The menu closed. Its trigger stands at the end of the title row, so the menu has `align: end`.
+
+```wireframe 80x15 id=more-80
+Settings  acme-api                                                      ▐≡ More▌
+
+Name        acme-api
+
+Region      eu-west-1            ▾
+
+Owner       platform
+
+Timeout     30 s
+
+Notify      #deploys             ▾
+
+Log level   info                 ▾
+
+▐Save  ⌃s▌   Discard
+```
+
+```text
+── chars ──
+Settings  acme-api                                                      ▐≡ More▌
+
+Name        acme-api
+
+Region      eu-west-1            ▾
+
+Owner       platform
+
+Timeout     30 s
+
+Notify      #deploys             ▾
+
+Log level   info                 ▾
+
+▐Save  ⌃s▌   Discard
+── style ──
+bbbbbbbb..dddddddd......................................................cVuuuuuc
+
+...........uuuuuuuuuuuuuuuuuuuuuuuu
+
+...........uuuuuuuuuuuuuuuuuuuuuuvu
+
+...........uuuuuuuuuuuuuuuuuuuuuuuu
+
+...........uuuuuuuuuuuuuuuuuuuuuuuu
+
+...........uuuuuuuuuuuuuuuuuuuuuuvu
+
+...........uuuuuuuuuuuuuuuuuuuuuuvu
+
+APPPPQQQQA
+── legend ──
+.  default
+d  fg=secondary -- keys, details, headers and captions
+b  fg=primary bold -- a title
+u  fg=primary bg=surface -- a field at rest, or the label of a raised control
+v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
+V  fg=accent bg=surface -- an icon on a raised control
+c  fg=surface -- the caps of a raised control, in its fill
+A  fg=accent -- the caps of a primary button
+P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
+Q  fg=contrast bg=accent -- the key of a primary button
+```
+
+```wireframe 40x15 id=more-40
+Settings  acme-api              ▐≡ More▌
+
+Name        acme-api
+
+Region      eu-west-1            ▾
+
+Owner       platform
+
+Timeout     30 s
+
+Notify      #deploys             ▾
+
+Log level   info                 ▾
+
+▐Save  ⌃s▌   Discard
+```
+
+### more-step-1
+
+Open, with the cursor on `Export`, whose submenu opens with it. `Copy URL`, `Bookmark service` and `Open file` have icons with no glyph in text, so their mark column is blank. `Tail output` is checked, so its check stands in place of its icon. `⌘` keys are the catalogue's sample data; a terminal delivers them only under the kitty keyboard protocol.
+
+```wireframe 80x20 id=more-open-80
+Settings  acme-api                                                      ▐≡ More▌
+                                                        ╭──────────────────────╮
+Name        acme-api                                    │  Deployment          │
+                                                        │  ≡ Open logs      ⌘L │
+Region      eu-west-1            ▾                      │  ✔ Tail output       │
+                                                        ├──────────────────────┤
+Owner       platform                                    │    Copy URL      ⌘⇧C │
+                                                        │  ⇩ Send preview      │
+Timeout     30 s                                        │    Expires in 7 days │
+                                                        │    Bookmark service  │
+Notify      #deploys             ▾     ╭───────────────╮│    Needs a sidebar   │
+                                       │  JSON         ││▌ ⇩ Export          ▸ │
+Log level   info                 ▾     │  CSV          │├──────────────────────┤
+                                       │  Spreadsheet  ││    Mute alerts       │
+Replicas    3                          │  Logs text    ││  ⌫ Delete...         │
+                                       ╰───────────────╯│    Open file         │
+                                                        ╰──────────────────────╯
+
+
+▐Save  ⌃s▌   Discard
+```
+
+```text
+Callouts (80x20, 0-based):
+1. r0 c72-c79       Trigger -- drawn pressed while the menu is open
+2. r1-r16 c56-c79   Menu -- ring in `border`, right edge on the trigger's last cell; the page around it is unchanged
+3. r2 c57-c78       Header -- not a row: the cursor skips it
+4. r3 c57-c78       Menu row -- icon, label, keys at the right
+5. r7-r8 c57-c78    Rich row -- two lines, one row: the bar and the fill cover both
+6. r9-r10 c57-c78   Disabled row -- with its reason as the detail
+7. r11 c57-c78      Submenu row -- current: `▌` in `accent` and the fill to the ring; `▸` says it opens another menu
+8. r10-r15 c39-c55  Submenu -- first line level with its row; on the left here, since the right has no room
+9. r1-r16 c0-c38    Outside -- any cell of neither menu
+```
+
+```text
+── chars ──
+Settings  acme-api                                                      ▐≡ More▌
+                                                        ╭──────────────────────╮
+Name        acme-api                                    │  Deployment          │
+                                                        │  ≡ Open logs      ⌘L │
+Region      eu-west-1            ▾                      │  ✔ Tail output       │
+                                                        ├──────────────────────┤
+Owner       platform                                    │    Copy URL      ⌘⇧C │
+                                                        │  ⇩ Send preview      │
+Timeout     30 s                                        │    Expires in 7 days │
+                                                        │    Bookmark service  │
+Notify      #deploys             ▾     ╭───────────────╮│    Needs a sidebar   │
+                                       │  JSON         ││▌ ⇩ Export          ▸ │
+Log level   info                 ▾     │  CSV          │├──────────────────────┤
+                                       │  Spreadsheet  ││    Mute alerts       │
+Replicas    3                          │  Logs text    ││  ⌫ Delete...         │
+                                       ╰───────────────╯│    Open file         │
+                                                        ╰──────────────────────╯
+
+
+▐Save  ⌃s▌   Discard
+── style ──
+bbbbbbbb..dddddddd......................................................oOOOOOOo
+........................................................LLLLLLLLLLLLLLLLLLLLLLLL
+...........uuuuuuuuuuuuuuuuuuuuuuuu.....................L..dddddddddd..........L
+........................................................L..k................dd.L
+...........uuuuuuuuuuuuuuuuuuuuuuvu.....................L..k...................L
+........................................................LLLLLLLLLLLLLLLLLLLLLLLL
+...........uuuuuuuuuuuuuuuuuuuuuuuu.....................L..................ddd.L
+........................................................L..k...................L
+...........uuuuuuuuuuuuuuuuuuuuuuuu.....................L....ddddddd.dd.d.dddd.L
+........................................................L....xxxxxxxx.xxxxxxx..L
+...........uuuuuuuuuuuuuuuuuuuuuuvu....LLLLLLLLLLLLLLLLLL....xxxxx.x.xxxxxxx...L
+.......................................L...............LLBSBSSSSSSSSSSSSSSSSSTSL
+...........uuuuuuuuuuuuuuuuuuuuuuvu....L...............LLLLLLLLLLLLLLLLLLLLLLLLL
+.......................................L..ddddddddddd..LL....xxxx.xxxxxx.......L
+...........uuuuuuuuuuuuuuuuuuuuuuuu....L...............LL..r.rrrrrrrrr.........L
+.......................................LLLLLLLLLLLLLLLLLL......................L
+........................................................LLLLLLLLLLLLLLLLLLLLLLLL
+
+
+APPPPQQQQA
+── legend ──
+.  default
+L  fg=border -- rings and rules
+k  fg=accent -- icons, checks and scroll thumbs
+d  fg=secondary -- keys, details, headers and captions
+b  fg=primary bold -- a title
+B  fg=accent bg=selection.fill -- the selection bar, and an icon or mark on the current row
+S  bg=selection.fill -- the current row: the fill runs to the ring
+T  fg=secondary bg=selection.fill -- keys and details on the current row
+u  fg=primary bg=surface -- a field at rest, or the label of a raised control
+v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
+A  fg=accent -- the caps of a primary button
+P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
+Q  fg=contrast bg=accent -- the key of a primary button
+o  fg=faint(accent) -- the caps of a pressed button or an active choice
+O  fg=accent bg=faint(accent) -- a pressed button or an active choice
+x  fg=disabled -- a disabled row or control
+r  fg=destructive -- a danger row
+```
+
+At 40 columns there is no room beside the menu, so the submenu lies over it, inside its ring and next to its row: above the row here, since there are more lines above it than below. The row stays in sight. Here → has moved the cursor into it, and `Export` is drawn as the current row of a part without focus.
+
+```wireframe 40x20 id=more-open-40
+Settings  acme-api              ▐≡ More▌
+                ╭──────────────────────╮
+Name        acme│  Deployment          │
+                │  ≡ Open logs      ⌘L │
+Region      eu-w│  ✔ Tail output       │
+                ├────╭───────────────╮─┤
+Owner       plat│    │▌ JSON         │ │
+                │  ⇩ │  CSV          │ │
+Timeout     30 s│    │  Spreadsheet  │ │
+                │    │  Logs text    │ │
+Notify      #dep│    ╰───────────────╯ │
+                │▌ ⇩ Export          ▸ │
+Log level   info├──────────────────────┤
+                │    Mute alerts       │
+Replicas    3   │  ⌫ Delete...         │
+                │    Open file         │
+                ╰──────────────────────╯
+
+
+▐Save  ⌃s▌   Discard
+```
+
+```text
+── chars ──
+Settings  acme-api              ▐≡ More▌
+                ╭──────────────────────╮
+Name        acme│  Deployment          │
+                │  ≡ Open logs      ⌘L │
+Region      eu-w│  ✔ Tail output       │
+                ├────╭───────────────╮─┤
+Owner       plat│    │▌ JSON         │ │
+                │  ⇩ │  CSV          │ │
+Timeout     30 s│    │  Spreadsheet  │ │
+                │    │  Logs text    │ │
+Notify      #dep│    ╰───────────────╯ │
+                │▌ ⇩ Export          ▸ │
+Log level   info├──────────────────────┤
+                │    Mute alerts       │
+Replicas    3   │  ⌫ Delete...         │
+                │    Open file         │
+                ╰──────────────────────╯
+
+
+▐Save  ⌃s▌   Discard
+── style ──
+bbbbbbbb..dddddddd..............oOOOOOOo
+................LLLLLLLLLLLLLLLLLLLLLLLL
+...........uuuuuL..dddddddddd..........L
+................L..k................dd.L
+...........uuuuuL..k...................L
+................LLLLLLLLLLLLLLLLLLLLLLLL
+...........uuuuuL....LBSSSSSSSSSSSSSSL.L
+................L..k.L...............L.L
+...........uuuuuL....L..ddddddddddd..L.L
+................L....L...............L.L
+...........uuuuuL....LLLLLLLLLLLLLLLLL.L
+................LIiIiiiiiiiiiiiiiiiiiIiL
+...........uuuuuLLLLLLLLLLLLLLLLLLLLLLLL
+................L....xxxx.xxxxxx.......L
+...........uuuuuL..r.rrrrrrrrr.........L
+................L......................L
+................LLLLLLLLLLLLLLLLLLLLLLLL
+
+
+APPPPQQQQA
+── legend ──
+.  default
+L  fg=border -- rings and rules
+k  fg=accent -- icons, checks and scroll thumbs
+d  fg=secondary -- keys, details, headers and captions
+b  fg=primary bold -- a title
+B  fg=accent bg=selection.fill -- the selection bar, and an icon or mark on the current row
+S  bg=selection.fill -- the current row: the fill runs to the ring
+u  fg=primary bg=surface -- a field at rest, or the label of a raised control
+A  fg=accent -- the caps of a primary button
+P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
+Q  fg=contrast bg=accent -- the key of a primary button
+o  fg=faint(accent) -- the caps of a pressed button or an active choice
+O  fg=accent bg=faint(accent) -- a pressed button or an active choice
+i  bg=selection.inactive -- the current row while another part has focus
+I  fg=secondary bg=selection.inactive -- its bar, details and facts while another part has focus
+x  fg=disabled -- a disabled row or control
+r  fg=destructive -- a danger row
+```
+
+At 34 columns, the narrowest width a settings form is used at:
+
+```wireframe 34x20 id=more-open-34
+Settings  acme-api        ▐≡ More▌
+          ╭──────────────────────╮
+Name      │  Deployment          │
+          │▌ ≡ Open logs      ⌘L │
+Region    │  ✔ Tail output       │
+          ├──────────────────────┤
+Owner     │    Copy URL      ⌘⇧C │
+          │  ⇩ Send preview      │
+Timeout   │    Expires in 7 days │
+          │    Bookmark service  │
+Notify    │    Needs a sidebar   │
+          │  ⇩ Export          ▸ │
+Log level ├──────────────────────┤
+          │    Mute alerts       │
+Replicas  │  ⌫ Delete...         │
+          │    Open file         │
+          ╰──────────────────────╯
+
+
+▐Save  ⌃s▌   Discard
+```
+
+### sort
+
+A `dense` menu with a radio group and a check group. Choosing a radio row turns the others of its group off.
+
+```wireframe 80x15 id=sort-80
+Settings  acme-api                                                      ▐≡ Sort▌
+                                                         ╭─────────────────────╮
+Name        acme-api                                     │  Sort by            │
+                                                         │  ● Name             │
+Region      eu-west-1            ▾                       │    Last run       d │
+                                                         │▌   Size             │
+Owner       platform                                     ├─────────────────────┤
+                                                         │  Show               │
+Timeout     30 s                                         │  ✔ Hidden hosts  ⇧H │
+                                                         │    Archived         │
+Notify      #deploys             ▾                       ╰─────────────────────╯
+
+Log level   info                 ▾
+
+▐Save  ⌃s▌   Discard
+```
+
+```text
+── chars ──
+Settings  acme-api                                                      ▐≡ Sort▌
+                                                         ╭─────────────────────╮
+Name        acme-api                                     │  Sort by            │
+                                                         │  ● Name             │
+Region      eu-west-1            ▾                       │    Last run       d │
+                                                         │▌   Size             │
+Owner       platform                                     ├─────────────────────┤
+                                                         │  Show               │
+Timeout     30 s                                         │  ✔ Hidden hosts  ⇧H │
+                                                         │    Archived         │
+Notify      #deploys             ▾                       ╰─────────────────────╯
+
+Log level   info                 ▾
+
+▐Save  ⌃s▌   Discard
+── style ──
+bbbbbbbb..dddddddd......................................................oOOOOOOo
+.........................................................LLLLLLLLLLLLLLLLLLLLLLL
+...........uuuuuuuuuuuuuuuuuuuuuuuu......................L..dddd.dd............L
+.........................................................L..k..................L
+...........uuuuuuuuuuuuuuuuuuuuuuvu......................L...................d.L
+.........................................................LBSSSSSSSSSSSSSSSSSSSSL
+...........uuuuuuuuuuuuuuuuuuuuuuuu......................LLLLLLLLLLLLLLLLLLLLLLL
+.........................................................L..dddd...............L
+...........uuuuuuuuuuuuuuuuuuuuuuuu......................L..k...............dd.L
+.........................................................L.....................L
+...........uuuuuuuuuuuuuuuuuuuuuuvu......................LLLLLLLLLLLLLLLLLLLLLLL
+
+...........uuuuuuuuuuuuuuuuuuuuuuvu
+
+APPPPQQQQA
+── legend ──
+.  default
+L  fg=border -- rings and rules
+k  fg=accent -- icons, checks and scroll thumbs
+d  fg=secondary -- keys, details, headers and captions
+b  fg=primary bold -- a title
+B  fg=accent bg=selection.fill -- the selection bar, and an icon or mark on the current row
+S  bg=selection.fill -- the current row: the fill runs to the ring
+u  fg=primary bg=surface -- a field at rest, or the label of a raised control
+v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
+A  fg=accent -- the caps of a primary button
+P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
+Q  fg=contrast bg=accent -- the key of a primary button
+o  fg=faint(accent) -- the caps of a pressed button or an active choice
+O  fg=accent bg=faint(accent) -- a pressed button or an active choice
+```
+
+```wireframe 40x15 id=sort-40
+Settings  acme-api              ▐≡ Sort▌
+                 ╭─────────────────────╮
+Name        acme-│  Sort by            │
+                 │  ● Name             │
+Region      eu-we│    Last run       d │
+                 │▌   Size             │
+Owner       platf├─────────────────────┤
+                 │  Show               │
+Timeout     30 s │  ✔ Hidden hosts  ⇧H │
+                 │    Archived         │
+Notify      #depl╰─────────────────────╯
+
+Log level   info                 ▾
+
+▐Save  ⌃s▌   Discard
+```
+
+### triggers
+
+The looks of a trigger: `default` with a caret, `primary`, `quiet` with an icon only, and two disabled ones.
+
+```wireframe 80x13 id=triggers-80
+▐⇑ Release  ▾▌  ▐Run▌  ≡  [◉ Pin]  [Archive]
+
+Name        acme-api
+
+Region      eu-west-1            ▾
+
+Owner       platform
+
+Timeout     30 s
+
+Notify      #deploys             ▾
+
+▐Save  ⌃s▌   Discard
+```
+
+```text
+── chars ──
+▐⇑ Release  ▾▌  ▐Run▌  ≡  [◉ Pin]  [Archive]
+
+Name        acme-api
+
+Region      eu-west-1            ▾
+
+Owner       platform
+
+Timeout     30 s
+
+Notify      #deploys             ▾
+
+▐Save  ⌃s▌   Discard
+── style ──
+cVuuuuuuuuvvvc..APPPA..k..xx.xxxx..xxxxxxxxx
+
+...........uuuuuuuuuuuuuuuuuuuuuuuu
+
+...........uuuuuuuuuuuuuuuuuuuuuuvu
+
+...........uuuuuuuuuuuuuuuuuuuuuuuu
+
+...........uuuuuuuuuuuuuuuuuuuuuuuu
+
+...........uuuuuuuuuuuuuuuuuuuuuuvu
+
+APPPPQQQQA
+── legend ──
+.  default
+k  fg=accent -- icons, checks and scroll thumbs
+u  fg=primary bg=surface -- a field at rest, or the label of a raised control
+v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
+V  fg=accent bg=surface -- an icon on a raised control
+c  fg=surface -- the caps of a raised control, in its fill
+A  fg=accent -- the caps of a primary button
+P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
+Q  fg=contrast bg=accent -- the key of a primary button
+x  fg=disabled -- a disabled row or control
+```
+
+```wireframe 40x13 id=triggers-40
+▐⇑ Release  ▾▌  ▐Run▌  ≡  [◉ Pin]
+[Archive]
+Name        acme-api
+
+Region      eu-west-1            ▾
+
+Owner       platform
+
+Timeout     30 s
+
+Notify      #deploys             ▾
+
+▐Save  ⌃s▌   Discard
+```
+
+The menu of `Release`, whose rows have a sentence each:
+
+```wireframe 80x13 id=triggers-release-80
+▐⇑ Release  ▾▌  ▐Run▌  ≡  [◉ Pin]  [Archive]
+╭──────────────────────────────╮
+│▌ ⇑ Promote                   │
+│▌   Promote the staging build │
+│  ↶ Roll back                 │ ▾
+│    Go back one release       │
+│  ◉ Pause canary              │
+│    Hold after 25% of hosts   │
+╰──────────────────────────────╯
+
+Notify      #deploys             ▾
+
+▐Save  ⌃s▌   Discard
+```
+
+```text
+── chars ──
+▐⇑ Release  ▾▌  ▐Run▌  ≡  [◉ Pin]  [Archive]
+╭──────────────────────────────╮
+│▌ ⇑ Promote                   │
+│▌   Promote the staging build │
+│  ↶ Roll back                 │ ▾
+│    Go back one release       │
+│  ◉ Pause canary              │
+│    Hold after 25% of hosts   │
+╰──────────────────────────────╯
+
+Notify      #deploys             ▾
+
+▐Save  ⌃s▌   Discard
+── style ──
+oOOOOOOOOOOOOo..APPPA..k..xx.xxxx..xxxxxxxxx
+LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+LBSBSSSSSSSSSSSSSSSSSSSSSSSSSSSLuuu
+LBSSSTTTTTTTTTTTTTTTTTTTTTTTTTSL
+L..k...........................Luvu
+L....dd.dddd.ddd.ddddddd.......L
+L..k...........................Luuu
+L....dddd.ddddd.ddd.dd.ddddd...L
+LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLuuu
+
+...........uuuuuuuuuuuuuuuuuuuuuuvu
+
+APPPPQQQQA
+── legend ──
+.  default
+L  fg=border -- rings and rules
+k  fg=accent -- icons, checks and scroll thumbs
+d  fg=secondary -- keys, details, headers and captions
+B  fg=accent bg=selection.fill -- the selection bar, and an icon or mark on the current row
+S  bg=selection.fill -- the current row: the fill runs to the ring
+T  fg=secondary bg=selection.fill -- keys and details on the current row
+u  fg=primary bg=surface -- a field at rest, or the label of a raised control
+v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
+A  fg=accent -- the caps of a primary button
+P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
+Q  fg=contrast bg=accent -- the key of a primary button
+o  fg=faint(accent) -- the caps of a pressed button or an active choice
+O  fg=accent bg=faint(accent) -- a pressed button or an active choice
+x  fg=disabled -- a disabled row or control
+```
+
+```wireframe 40x13 id=triggers-release-40
+▐⇑ Release  ▾▌  ▐Run▌  ≡  [◉ Pin]
+╭──────────────────────────────╮
+│▌ ⇑ Promote                   │
+│▌   Promote the staging build │
+│  ↶ Roll back                 │ ▾
+│    Go back one release       │
+│  ◉ Pause canary              │
+│    Hold after 25% of hosts   │
+╰──────────────────────────────╯
+
+Notify      #deploys             ▾
+
+▐Save  ⌃s▌   Discard
+```
+
+The menu of `Run`, which is `dense`, so each sentence is on its row's line:
+
+```wireframe 80x13 id=triggers-run-80
+▐⇑ Release  ▾▌  ▐Run▌  ≡  [◉ Pin]  [Archive]
+                ╭────────────────────────────────╮
+Name        acme│  ϟ Run now  On this laptop  ⌘⏎ │
+                │  ↺ Schedule  Weekdays at 06:15 │
+Region      eu-w├────────────────────────────────┤
+                │▌ ⌫ Clear queue  3 jobs waiting │
+Owner       plat╰────────────────────────────────╯
+
+Timeout     30 s
+
+Notify      #deploys             ▾
+
+▐Save  ⌃s▌   Discard
+```
+
+```text
+── chars ──
+▐⇑ Release  ▾▌  ▐Run▌  ≡  [◉ Pin]  [Archive]
+                ╭────────────────────────────────╮
+Name        acme│  ϟ Run now  On this laptop  ⌘⏎ │
+                │  ↺ Schedule  Weekdays at 06:15 │
+Region      eu-w├────────────────────────────────┤
+                │▌ ⌫ Clear queue  3 jobs waiting │
+Owner       plat╰────────────────────────────────╯
+
+Timeout     30 s
+
+Notify      #deploys             ▾
+
+▐Save  ⌃s▌   Discard
+── style ──
+cVuuuuuuuuvvvc..oOOOo..k..xx.xxxx..xxxxxxxxx
+................LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+...........uuuuuL..k..........dd.dddd.dddddd..dd.L
+................L..k...........dddddddd.dd.ddddd.L
+...........uuuuuLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+................LBSRSRRRRRRRRRRRTTTTTTTTTTTTTTTTSL
+...........uuuuuLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+
+...........uuuuuuuuuuuuuuuuuuuuuuuu
+
+...........uuuuuuuuuuuuuuuuuuuuuuvu
+
+APPPPQQQQA
+── legend ──
+.  default
+L  fg=border -- rings and rules
+k  fg=accent -- icons, checks and scroll thumbs
+d  fg=secondary -- keys, details, headers and captions
+B  fg=accent bg=selection.fill -- the selection bar, and an icon or mark on the current row
+S  bg=selection.fill -- the current row: the fill runs to the ring
+T  fg=secondary bg=selection.fill -- keys and details on the current row
+R  fg=destructive bg=selection.fill -- a danger row that is current
+u  fg=primary bg=surface -- a field at rest, or the label of a raised control
+v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
+V  fg=accent bg=surface -- an icon on a raised control
+c  fg=surface -- the caps of a raised control, in its fill
+A  fg=accent -- the caps of a primary button
+P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
+Q  fg=contrast bg=accent -- the key of a primary button
+o  fg=faint(accent) -- the caps of a pressed button or an active choice
+O  fg=accent bg=faint(accent) -- a pressed button or an active choice
+x  fg=disabled -- a disabled row or control
+```
+
+```wireframe 40x13 id=triggers-run-40
+▐⇑ Release  ▾▌  ▐Run▌  ≡  [◉ Pin]
+[Archi╭────────────────────────────────╮
+Name  │  ϟ Run now  On this laptop  ⌘⏎ │
+      │  ↺ Schedule  Weekdays at 06:15 │
+Region├────────────────────────────────┤
+      │▌ ⌫ Clear queue  3 jobs waiting │
+Owner ╰────────────────────────────────╯
+
+Timeout     30 s
+
+Notify      #deploys             ▾
+
+▐Save  ⌃s▌   Discard
+```
+
+### preview
+
+Four triggers in a row, with the view options open.
+
+```wireframe 80x13 id=preview-80
+▐⇑ Release  ▾▌  ▐Run▌  ▐≡▌  [◉ Pin]
+                       ╭─────────────────╮
+Name        acme-api   │▌   Compact rows │
+                       │  ✔ Wrap labels  │
+Region      eu-west-1  ╰─────────────────╯
+
+Owner       platform
+
+Timeout     30 s
+
+Notify      #deploys             ▾
+
+▐Save  ⌃s▌   Discard
+```
+
+```wireframe 40x13 id=preview-40
+▐⇑ Release  ▾▌  ▐Run▌  ▐≡▌  [◉ Pin]
+                     ╭─────────────────╮
+Name        acme-api │▌   Compact rows │
+                     │  ✔ Wrap labels  │
+Region      eu-west-1╰─────────────────╯
+
+Owner       platform
+
+Timeout     30 s
+
+Notify      #deploys             ▾
+
+▐Save  ⌃s▌   Discard
+```
+
+### No room below
+
+The trigger is in the dock, so its menu opens above it.
+
+```wireframe 80x15 id=above-80
+Settings  acme-api
+
+Name        acme-api
+
+Region      eu-west-1            ▾
+
+╭──────────────────────────────╮
+│▌ ⇑ Promote                   │
+│▌   Promote the staging build │
+│  ↶ Roll back                 │
+│    Go back one release       │ ▾
+│  ◉ Pause canary              │
+│    Hold after 25% of hosts   │ ▾
+╰──────────────────────────────╯
+▐⇑ Release  r ▾▌   Discard
+```
+
+```text
+── chars ──
+Settings  acme-api
+
+Name        acme-api
+
+Region      eu-west-1            ▾
+
+╭──────────────────────────────╮
+│▌ ⇑ Promote                   │
+│▌   Promote the staging build │
+│  ↶ Roll back                 │
+│    Go back one release       │ ▾
+│  ◉ Pause canary              │
+│    Hold after 25% of hosts   │ ▾
+╰──────────────────────────────╯
+▐⇑ Release  r ▾▌   Discard
+── style ──
+bbbbbbbb..dddddddd
+
+...........uuuuuuuuuuuuuuuuuuuuuuuu
+
+...........uuuuuuuuuuuuuuuuuuuuuuvu
+
+LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLuuu
+LBSBSSSSSSSSSSSSSSSSSSSSSSSSSSSL
+LBSSSTTTTTTTTTTTTTTTTTTTTTTTTTSLuuu
+L..k...........................L
+L....dd.dddd.ddd.ddddddd.......Luvu
+L..k...........................L
+L....dddd.ddddd.ddd.dd.ddddd...Luvu
+LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+oOOOOOOOOOOOOOOo
+── legend ──
+.  default
+L  fg=border -- rings and rules
+k  fg=accent -- icons, checks and scroll thumbs
+d  fg=secondary -- keys, details, headers and captions
+b  fg=primary bold -- a title
+B  fg=accent bg=selection.fill -- the selection bar, and an icon or mark on the current row
+S  bg=selection.fill -- the current row: the fill runs to the ring
+T  fg=secondary bg=selection.fill -- keys and details on the current row
+u  fg=primary bg=surface -- a field at rest, or the label of a raised control
+v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
+o  fg=faint(accent) -- the caps of a pressed button or an active choice
+O  fg=accent bg=faint(accent) -- a pressed button or an active choice
+```
+
+```wireframe 40x15 id=above-40
+Settings  acme-api
+
+Name        acme-api
+
+Region      eu-west-1            ▾
+
+╭──────────────────────────────╮
+│▌ ⇑ Promote                   │
+│▌   Promote the staging build │
+│  ↶ Roll back                 │
+│    Go back one release       │ ▾
+│  ◉ Pause canary              │
+│    Hold after 25% of hosts   │ ▾
+╰──────────────────────────────╯
+▐⇑ Release  r ▾▌   Discard
+```
+
+### Longer than the window
+
+The menu takes the rows there are and scrolls. The thumb replaces part of the right edge.
+
+```wireframe 80x12 id=scroll-80
+Settings  acme-api                                                      ▐≡ More▌
+                                                        ╭──────────────────────╮
+Name        acme-api                                    │    Copy URL      ⌘⇧C │
+                                                        │  ⇩ Send preview      │
+Region      eu-west-1            ▾                      │    Expires in 7 days │
+                                                        │    Bookmark service  █
+Owner       platform                                    │    Needs a sidebar   █
+                                                        │▌ ⇩ Export          ▸ █
+Timeout     30 s                                        ├──────────────────────█
+                                                        │    Mute alerts       │
+                                                        ╰──────────────────────╯
+▐Save  ⌃s▌   Discard
+```
+
+```text
+── chars ──
+Settings  acme-api                                                      ▐≡ More▌
+                                                        ╭──────────────────────╮
+Name        acme-api                                    │    Copy URL      ⌘⇧C │
+                                                        │  ⇩ Send preview      │
+Region      eu-west-1            ▾                      │    Expires in 7 days │
+                                                        │    Bookmark service  █
+Owner       platform                                    │    Needs a sidebar   █
+                                                        │▌ ⇩ Export          ▸ █
+Timeout     30 s                                        ├──────────────────────█
+                                                        │    Mute alerts       │
+                                                        ╰──────────────────────╯
+▐Save  ⌃s▌   Discard
+── style ──
+bbbbbbbb..dddddddd......................................................oOOOOOOo
+........................................................LLLLLLLLLLLLLLLLLLLLLLLL
+...........uuuuuuuuuuuuuuuuuuuuuuuu.....................L..................ddd.L
+........................................................L..k...................L
+...........uuuuuuuuuuuuuuuuuuuuuuvu.....................L....ddddddd.dd.d.dddd.L
+........................................................L....xxxxxxxx.xxxxxxx..k
+...........uuuuuuuuuuuuuuuuuuuuuuuu.....................L....xxxxx.x.xxxxxxx...k
+........................................................LBSBSSSSSSSSSSSSSSSSSTSk
+...........uuuuuuuuuuuuuuuuuuuuuuuu.....................LLLLLLLLLLLLLLLLLLLLLLLk
+........................................................L....xxxx.xxxxxx.......L
+........................................................LLLLLLLLLLLLLLLLLLLLLLLL
+APPPPQQQQA
+── legend ──
+.  default
+L  fg=border -- rings and rules
+k  fg=accent -- icons, checks and scroll thumbs
+d  fg=secondary -- keys, details, headers and captions
+b  fg=primary bold -- a title
+B  fg=accent bg=selection.fill -- the selection bar, and an icon or mark on the current row
+S  bg=selection.fill -- the current row: the fill runs to the ring
+T  fg=secondary bg=selection.fill -- keys and details on the current row
+u  fg=primary bg=surface -- a field at rest, or the label of a raised control
+v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
+A  fg=accent -- the caps of a primary button
+P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
+Q  fg=contrast bg=accent -- the key of a primary button
+o  fg=faint(accent) -- the caps of a pressed button or an active choice
+O  fg=accent bg=faint(accent) -- a pressed button or an active choice
+x  fg=disabled -- a disabled row or control
+```
+
+```wireframe 40x12 id=scroll-40
+Settings  acme-api              ▐≡ More▌
+                ╭──────────────────────╮
+Name        acme│    Copy URL      ⌘⇧C │
+                │  ⇩ Send preview      │
+Region      eu-w│    Expires in 7 days │
+                │    Bookmark service  █
+Owner       plat│    Needs a sidebar   █
+                │▌ ⇩ Export          ▸ █
+Timeout     30 s├──────────────────────█
+                │    Mute alerts       │
+                ╰──────────────────────╯
+▐Save  ⌃s▌   Discard
+```
+
+## ASCII
+
+Rows have no icons, only `x` for a check and `*` for a radio; `>` is the cursor on the left and a submenu on the right.
+
+```wireframe 80x20 id=ascii-80
+Settings  acme-api                                                        [More]
+                                                    +--------------------------+
+Name        acme-api                                |  Deployment              |
+                                                    |    Open logs       cmd-l |
+Region      eu-west-1            v                  |  x Tail output           |
+                                                    +--------------------------+
+Owner       platform                                |    Copy URL  cmd-shift-c |
+                                                    |    Send preview          |
+Timeout     30 s                                    |    Expires in 7 days     |
+                                                    |    Bookmark service      |
+Notify      #deploys             v +---------------+|    Needs a sidebar       |
+                                   |  JSON         ||>   Export              > |
+Log level   info                 v |  CSV          |+--------------------------+
+                                   |  Spreadsheet  ||    Mute alerts           |
+Replicas    3                      |  Logs text    ||    Delete...             |
+                                   +---------------+|    Open file             |
+                                                    +--------------------------+
+
+
+[Save  ctrl-s]   Discard
+```
+
+```wireframe 40x15 id=ascii-40
+Settings  acme-api                [Sort]
+            +--------------------------+
+Name        |  Sort by                 |
+            |  * Name                  |
+Region      |    Last run            d |
+            |>   Size                  |
+Owner       +--------------------------+
+            |  Show                    |
+Timeout     |  x Hidden hosts  shift-h |
+            |    Archived              |
+Notify      +--------------------------+
+
+Log level   info                 v
+
+[Save  ctrl-s]   Discard
+```
+
+## Without colour
+
+The current row keeps its `▌` and is reverse video after it; a disabled row is dim. A danger row looks like any other, so its label must say what it does.
+
+```wireframe 80x20 id=mono-80
+Settings  acme-api                                                      ▐≡ More▌
+                                                        ╭──────────────────────╮
+Name       │acme-api              │                     │  Deployment          │
+                                                        │  ≡ Open logs      ⌘L │
+Region     │eu-west-1            ▾│                     │  ✔ Tail output       │
+                                                        ├──────────────────────┤
+Owner      │platform              │                     │    Copy URL      ⌘⇧C │
+                                                        │  ⇩ Send preview      │
+Timeout    │30 s                  │                     │    Expires in 7 days │
+                                                        │    Bookmark service  │
+Notify     │#deploys             ▾│    ╭───────────────╮│    Needs a sidebar   │
+                                       │  JSON         ││▌ ⇩ Export          ▸ │
+Log level  │info                 ▾│    │  CSV          │├──────────────────────┤
+                                       │  Spreadsheet  ││    Mute alerts       │
+Replicas   │3                     │    │  Logs text    ││  ⌫ Delete...         │
+                                       ╰───────────────╯│    Open file         │
+                                                        ╰──────────────────────╯
+
+
+▐Save  ⌃s▌   Discard
+```
+
+```text
+── chars ──
+Settings  acme-api                                                      ▐≡ More▌
+                                                        ╭──────────────────────╮
+Name       │acme-api              │                     │  Deployment          │
+                                                        │  ≡ Open logs      ⌘L │
+Region     │eu-west-1            ▾│                     │  ✔ Tail output       │
+                                                        ├──────────────────────┤
+Owner      │platform              │                     │    Copy URL      ⌘⇧C │
+                                                        │  ⇩ Send preview      │
+Timeout    │30 s                  │                     │    Expires in 7 days │
+                                                        │    Bookmark service  │
+Notify     │#deploys             ▾│    ╭───────────────╮│    Needs a sidebar   │
+                                       │  JSON         ││▌ ⇩ Export          ▸ │
+Log level  │info                 ▾│    │  CSV          │├──────────────────────┤
+                                       │  Spreadsheet  ││    Mute alerts       │
+Replicas   │3                     │    │  Logs text    ││  ⌫ Delete...         │
+                                       ╰───────────────╯│    Open file         │
+                                                        ╰──────────────────────╯
+
+
+▐Save  ⌃s▌   Discard
+── style ──
+KKKKKKKK.................................................................ZZZZZZ
+
+
+
+
+
+
+
+
+.............................................................qqqqqqqq.qqqqqqq
+.............................................................qqqqq.q.qqqqqqq
+..........................................................Z.ZZZZZZZZZZZZZZZZZZZ
+
+.............................................................qqqq.qqqqqq
+
+
+
+
+
+.ZZZZZZZZ
+── legend ──
+.  default
+K  bold -- the title, a match, or the edges of a focused field
+q  dim -- a page behind a modal layer, or a disabled row
+Z  reverse -- the current row after its bar, or a raised button
+```
+
+## Key table
+
+The trigger's own key is declared while the menu is closed. The others hold while it is open.
+
+| Key               | Precondition            | Effect                                                         | Consumed |
+| ----------------- | ----------------------- | -------------------------------------------------------------- | -------- |
+| the trigger's key | closed, trigger enabled | opens the menu: `toggle` with `open: true`                     | yes      |
+| the trigger's key | open                    | closes it: `toggle` with `open: false`                         | yes      |
+| ↓, ↑              | open                    | next or previous enabled row, round from the last to the first | yes      |
+| Home, End         | open                    | first or last enabled row                                      | yes      |
+| PgUp, PgDn        | open, the menu scrolls  | a page, landing on an enabled row                              | yes      |
+| →, Enter          | on a submenu row        | moves into the submenu, onto its first enabled row             | yes      |
+| ←                 | in a submenu            | closes it and goes back to its row                             | yes      |
+| Enter, Space      | on a command            | `action` with the row's id, then closes                        | yes      |
+| Enter, Space      | on a check or radio row | `action` with the row's id and its new `checked`, then closes  | yes      |
+| a row's keys      | open, the row enabled   | chooses that row                                               | yes      |
+| a row's keys      | closed                  | none; the program binds them                                   | no       |
+| Escape            | in a submenu            | closes the submenu                                             | yes      |
+| Escape            | in the menu             | closes the menu                                                | yes      |
+| any other key     | open                    | nothing                                                        | yes      |
+
+## Mouse table
+
+Regions are the callouts of `more-open-80`.
+
+| Event      | Region       | Precondition                        | Effect                                                        | Consumed |
+| ---------- | ------------ | ----------------------------------- | ------------------------------------------------------------- | -------- |
+| click      | Trigger      | enabled                             | opens the menu, or closes it                                  | yes      |
+| click      | Trigger      | disabled                            | nothing                                                       | yes      |
+| move       | Menu row     | enabled                             | moves the cursor to it; an open submenu of another row closes | yes      |
+| click      | Menu row     | let go on the row it was pressed on | chooses it, as Enter does                                     | yes      |
+| click      | Rich row     | either line                         | chooses it                                                    | yes      |
+| move       | Submenu row  | always                              | opens its submenu; the cursor stays on the row                | yes      |
+| click      | Submenu row  | always                              | opens its submenu and moves into it; again, closes it         | yes      |
+| click      | Disabled row | always                              | nothing; the menu stays open                                  | yes      |
+| click      | Header       | always                              | nothing; the menu stays open                                  | yes      |
+| click      | Outside      | always                              | closes the menu and its submenus; the press goes no further   | yes      |
+| wheel-up   | Menu         | it scrolls                          | scrolls the menu, not the cursor                              | yes      |
+| wheel-down | Menu         | it scrolls                          | scrolls the menu, not the cursor                              | yes      |
+| wheel-down | Outside      | always                              | nothing                                                       | yes      |
+
+### Touch
+
+A tap is a press and its release on one row. A finger that moves before it lifts scrolls the menu and chooses nothing, which is why a row acts on the release. There is no hover, so a submenu opens by a tap, and a disabled row's reason is on the row. Rows are one line high; a menu made for a phone is better with details, whose rows are two.
+
+## What it reports
+
+- `toggle` with `open`: when a person opens or closes the menu, not when the program does.
+- `action` with the menu's id and `act`, the row's id; for a check or radio row also `checked`, its new value. It is sent before the `toggle` that closes the menu.
+
+A check or radio turns at once on screen and stays so until the program sends another value.
+
+## State model
+
+| State        | Owner                                   | Type           | Reset or clamp rule                                                                                                                             |
+| ------------ | --------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `open`       | program, or the person until it changes | `Bool`         | [a person's close holds](overlay.md#the-layer-rule) until `open` changes                                                                        |
+| cursor       | kind                                    | row id         | on opening: the row `active` names, else the first enabled row; a change of `active` moves it; a row that goes moves it to the next enabled one |
+| submenu path | kind                                    | row ids        | empty on opening; the rows that lead to `active`                                                                                                |
+| `checked`    | program, or the person until it changes | `Bool` per row | a new value from the program wins                                                                                                               |
+| offset       | kind                                    | lines          | keeps the cursor in sight after a key; clamped on resize                                                                                        |
+
+A menu with no enabled row opens and has no cursor. A menu with no rows does not open.
+
+## Sizing
+
+| Proposal     | Result                 | Rule                                                                        |
+| ------------ | ---------------------- | --------------------------------------------------------------------------- |
+| the trigger  | as [Button](button.md) | the menu never moves the page                                               |
+| width        | the widest row         | at most the window's; then a label is cut with `…`, and the keys stay whole |
+| height       | every row              | at most the rows on the side it opens; then it scrolls                      |
+| 34 columns   | the same               | a submenu lies over its menu                                                |
+| under 5 rows | one row and the ring   | scrolls by one                                                              |
+
+## Colour
+
+| Part                                           | Role                                                      |
+| ---------------------------------------------- | --------------------------------------------------------- |
+| trigger                                        | as [Button](button.md); open: `accent` on `faint(accent)` |
+| ring, separator                                | `border`                                                  |
+| label                                          | `primary`                                                 |
+| icon, check, radio                             | `accent`                                                  |
+| keys, detail, header, `▸`                      | `secondary`                                               |
+| current row                                    | `▌` in `accent`, `selection.fill` to the ring             |
+| current row while the cursor is in its submenu | `▌` in `secondary`, `selection.inactive`                  |
+| danger row                                     | `destructive`                                             |
+| disabled row and its reason                    | `disabled`                                                |
+| scroll thumb                                   | `accent`                                                  |
+
+## Degradation
+
+- ASCII and no colour: drawn above.
+- No pointer: every row has a key path; a trigger with no key is opened by the program.
+- A menu over a menu never goes deeper than the window is wide: from the second level on, each submenu lies over its parent when neither side has room.
+
+## Open questions
+
+- **The key that opens it.** The trigger's `keyboardShortcut`, drawn on it. The alternative keeps the reference's way: the program binds a key and sets `open`, and the trigger can only show it by hand.
+- **When a row acts.** On release, so a finger can scroll. The rows of [Menubar](menubar.md) act on the press today; one of the two should change so that all menus are alike. The alternative is the press everywhere, and a long menu then scrolls by the wheel and keys only.
+- **`dense`.** One line for every row, the detail after the label. The alternative is the reference's: `dense` keeps two lines and differs from `default` in nothing a cell can show.
+- **One mark column.** Shared by icon and check, as the reference has it. The alternative is Menubar's two columns, which keep the icon of a checked row and are two cells wider.
