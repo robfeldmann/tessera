@@ -631,6 +631,22 @@ struct `Toast drawing` {
     }
   }
 
+  @Test(arguments: [(rows: 9, free: 8), (rows: 5, free: 4)])
+  func `a button beside a message that wraps stays beside it, inside the ring`(
+    rows: Int, free: Int
+  ) {
+    let toast = Toast("Region changed to us-east-1").onAction("undo") {}
+
+    let lines = drawnText(toast, columns: 30, rows: rows)
+      .split(separator: "\n", omittingEmptySubsequences: false)
+
+    // The notice ends on the window's last row, and takes four of the free ones.
+    #expect(lines.count == rows)
+    #expect(lines.suffix(4).first?.contains("╭") == true)
+    #expect(lines.dropLast(2).last?.contains("▐Undo▌ │") == true)
+    #expect(lines.last?.contains("╯") == true)
+  }
+
   @Test
   func `a button wider than the whole notice is cut`() {
     let toast = Toast("Saved").onAction("undo", label: "Restore previous region") {}

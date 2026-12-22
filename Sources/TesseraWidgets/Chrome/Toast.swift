@@ -368,9 +368,14 @@ private struct ToastLayout: Layout, Equatable {
         && room - lead - tail < min(Self.minMessageWidth, natural.columns)
       let beside = isButtonUnder ? 0 : tail
       let messageRoom = max(room - lead - beside, 1)
+      // Beside a button the message keeps its least columns, so that the size given here,
+      // offered again, leaves the button where it is.
+      let least =
+        isButtonUnder || buttonSize == nil
+        ? 0 : min(Self.minMessageWidth, natural.columns)
       var wrapped = message.sizeThatFits(ProposedSize(width: messageRoom, height: nil))
       wrapped = TerminalSize(
-        columns: min(wrapped.columns, messageRoom), rows: wrapped.rows)
+        columns: max(min(wrapped.columns, messageRoom), least), rows: wrapped.rows)
       var columns = lead + max(wrapped.columns + beside, min(detailWidth, room - lead))
       var rows = wrapped.rows + (detail == nil ? 0 : 1)
       if isButtonUnder, let buttonSize {
