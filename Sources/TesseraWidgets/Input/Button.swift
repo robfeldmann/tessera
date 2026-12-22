@@ -69,7 +69,8 @@ import TesseraTerminalInput
       ButtonKeys(
         button: drawn, help: environment.commonProps.help, charset: environment.charset
       ) {
-        (environment.hidesButtonKeys ? drawn.setting(\.keys, []) : drawn).cells(in: environment)
+        (environment.hidesButtonKeys ? drawn.setting(\.keys, []) : drawn).cells(
+          in: environment)
       }
     }
   }
