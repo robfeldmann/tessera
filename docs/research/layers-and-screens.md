@@ -99,14 +99,15 @@ extension View {
 }
 ```
 
-A layer's **owner** is the described view that carries the modifier, or the nearest one above it: a close is an event, and only a described view receives one (`ViewGraph.swift:881`). A menubar draws its titles as parts of one leaf, so `besideOwner` can name the part to open beside.
+A layer's **owner** is the nearest described view around the modifier, which is the kind whose body it is written in: a close is an event, and only a described view receives one (`ViewGraph.swift:881`). A menubar draws its titles as parts of one leaf, so `besideOwner` can name the part to open beside.
 
 While `isOpen` is true the graph builds `content` as a root node and keeps it in its own list:
 
 ```swift
 // In ViewGraph
 private struct Layer {
-  let owner: RuntimeNode
+  /// The node of the modifier, which gives the layer its content.
+  let opener: RuntimeNode
   var root: RuntimeNode
   var policy: LayerPolicy
   var placement: LayerPlacement
@@ -119,6 +120,7 @@ private struct Layer {
 private var layers: [Layer] = []
 ```
 
+- **The list holds the opener, not the owner.** The graph finds the owner by climbing from the opener when a walk needs it, because an owner is not complete while its body is being built. A modifier with no described view around it is a programming error and traps.
 - **The root has no `parent`.** Marking a node for layout or drawing, the focus chain, the hit chain and the reveal through scroll ports all climb `parent` (`Sources/TesseraCore/Runtime/RuntimeNode.swift:148`, `:181`; `ViewGraph.swift:2394`, `:3297`, `:3780`). Each stops at the layer's root. So typing in a dialog's field measures no view of the page, no key is offered to the page's views, and no port of the page scrolls to show a view it does not hold.
 - **The root is not among the owner's `children`.** Measuring, placing, drawing, hit testing, the focus order and key collection go down through `children`, so none of them meets a layer.
 - **It still belongs to the owner.** Identity and environment are handed down when a node is built (`ViewGraph.swift:643`), so the root gets the owner's, with its own slot name in the identity and with `isFocused` and `hasScrollEdgeHost` cleared. When the owner goes, its layers go.
@@ -127,8 +129,8 @@ private var layers: [Layer] = []
 What stops at the root must be asked for at the root:
 
 - **Pending layout.** `private var layoutIsPending: Bool { rootNode.needsLayout || layers.contains { $0.root.needsLayout } }` takes the place of `rootNode.needsLayout` at its ten reads (`ViewGraph.swift:194`, `:270`, `:277`, `:280`, `:344`, `:2135`, `:2168`, `:2256`, `:2741`, `:3850`). `needsRender` (`:189`) does the same with the roots' own flags.
-- **A change of focus inside a layer.** `markNeedsFocusUpdate` climbs `parent` so that the next update reaches the view (`ViewGraph.swift:2003`), and in a layer it ends at the root. An owner that is unchanged is passed over (`:694`), and its layer with it. So `update` and `reevaluateRoot`, after reconciling the page, reconcile in place each layer whose root has `needsFocusUpdate`.
-- **Depth.** `depth(of:)` (`ViewGraph.swift:313`) adds the owner's depth for a node in a layer, so an owner is always brought up to date before its layer.
+- **A change of focus inside a layer.** `markNeedsFocusUpdate` climbs `parent` so that the next update reaches the view (`ViewGraph.swift:2003`), and in a layer it ends at the root. An owner that is unchanged is passed over (`:694`), and its layer with it. So one function, `reconcileRoot`, evaluates the page and then reconciles in place each layer whose root has `needsFocusUpdate`. `update`, `reevaluateRoot` and the reveal step all use it.
+- **Depth.** `depth(of:)` (`ViewGraph.swift:313`) goes on from a layer's root to its opener, so an owner is always brought up to date before its layer.
 - **A layer that goes.** Its cells and its keys were not the owner's, so nothing else says that anything changed: closing marks the owner for drawing and sets `inputTargetsAreStale`, which runs the walk that gives focus back.
 
 The walks that go down from the page's root add the layers, each once:
@@ -257,15 +259,14 @@ mutating func noteLayer()
 
 ```swift
 // In FocusRouter.Targets
-/// What the walk collects next belongs to the layer with this root. `holder` is its owner,
-/// and `traps` is true when Tab cannot leave it.
-mutating func beginScope(_ root: RuntimeNode, holder: RuntimeNode, traps: Bool)
+/// Declares the open layer with this root, which takes focus and keys from everything
+/// declared before it. `holder` is its owner.
+mutating func beginScope(_ root: RuntimeNode, holder: RuntimeNode)
 
 // In FocusRouter
 private struct Scope {
   let root: RuntimeNode
   let holder: RuntimeNode
-  let traps: Bool
   /// The view focus goes back to.
   var returnTo: NodeIdentity?
 }
@@ -277,17 +278,18 @@ func remember(in region: NodeIdentity)
 func restore(in region: NodeIdentity, cause: FocusChange.Cause)
 ```
 
-- **What `adopt` does.** Closes come first, from the lowest up, each passing on the view it remembered. Then opens: a new scope remembers the view that was passed on if anything closed in this `adopt`, else the view that has focus now. Then one change of focus, with the cause `layerClosed` or `layerOpened`. This one rule covers a layer closed and another opened in the same pass, a layer closed in the middle, and several closed at once.
-- **Scopes are compared by their root node** with `===`. The node is held, not its `ObjectIdentifier`, because a freed node's address can be used again by the layer that opens in the same update.
+- **What `adopt` does.** Closes come first, from the lowest up, each passing on the view it remembered. Then opens: a new scope remembers the view still being passed on, one that no open layer above the closed one took, else the view that has focus now. Then one change of focus, with the cause `layerClosed` or `layerOpened`. This one rule covers a layer closed and another opened in the same pass, a layer closed in the middle, and several closed at once.
+- **Scopes are compared by their root node** with `===`. The node is held, not its `ObjectIdentifier`, because a freed node's address can be used again by the layer that opens in the same update. Their identities would not do either: a layer built again in one update has the identity of the one it replaces, and must take focus as a new layer.
 - **Views under the topmost exclusive layer** are walked with the `inert: true` the walk already has (`ViewGraph.swift:2989`), so they are in no focus order, capture or pointer interest and keep their hit bounds.
-- **Default focus is per scope.** `beginScope` starts a new set of the three candidates that `Targets` holds.
+- **Default focus is the topmost scope's.** Every view under it is walked as inert and offers no candidate, so the three candidates that `Targets` holds are its own. A `shared` layer leaves the page live, so `beginScope` must then start a new set for each scope; that comes with the policy in step L6, as does telling `adopt` which scopes Tab can leave.
 - **An owner that holds the keys keeps focus** though it is not in the layer's order. Without that rule `adopt` would move focus away as `removed` (`ViewGraph.swift:2691-2723`).
-- **A view to go back to may be scrolled out of sight.** `collectUnseen` keeps the focused view (`ViewGraph.swift:3057`), and also keeps each view that a scope remembers; else a close could not tell it from one that is gone.
+- **A view to go back to may be scrolled out of sight.** `collectUnseen` keeps the focused view (`ViewGraph.swift:3057`), and also keeps each view that a scope remembers; else a close could not tell it from one that is gone. It keeps the view remembered in a region being restored for the same reason.
+- **`remember` under a layer** takes the view in the region that a layer gives focus back to, since the focused view is then in the layer. **`restore` under a layer** waits until no layer covers the region. A region with no view that can take focus leaves focus to the rules for a view that is gone.
 
-**Routing takes two more arguments.** `route`, `keyOffers` and `keyDeclarations` are given `root:`, which is the root of the topmost exclusive layer, or the page's when there is none.
+**What routing reads.** `route`, `keyOffers` and `keyDeclarations` are given `root:`, which is the root of the topmost exclusive layer, or the page's when there is none. The rest is:
 
-- **`chainEnd: RuntimeNode?`** is the last view the focus chain offers a key to. When the owner holds the keys it is the owner, so the page's views above it are not asked. When focus is inside a `shared` layer it is the owner too, added after the layer's root, so the overlay's own Escape is reached. When the owner is not under `root`, `keyDeclarations` adds its keys to those of the layer.
-- **`above: [RuntimeNode]`** is the roots over `root` that share the keys with it: `shared` layers, whose views join the focus order and the declared keys. It comes with that policy in step L6.
+- **`chainEnd: RuntimeNode?`**, which `FocusRouter` works out from its scopes, is the last view the focus chain offers a key to. When the owner holds the keys it is the owner, so the page's views above it are not asked. When focus is inside a `shared` layer it is the owner too, added after the layer's root, so the overlay's own Escape is reached. The owner is not under `root`, so `keyDeclarations` puts its keys before those of the layer.
+- **`above: [RuntimeNode]`**, one more argument, is the roots over `root` that share the keys with it: `shared` layers, whose views join the focus order and the declared keys. It comes with that policy in step L6.
 - **A `companion` layer's keys** must come before the field's and before Tab. That needs a stage before Tab in `FocusRouter.route`, which text editing needs too, so the two share one.
 
 `FocusChange.Cause` (`Focus.swift:15-32`) gains `layerOpened`, `layerClosed`, `screenShown` and `screenReturned`. `DispatchStage` (`Focus.swift:54-83`) gains `layer`, for a key or press that a layer closed on or swallowed.
@@ -532,14 +534,14 @@ Each step is one commit series that passes its own checks. The layer's steps nee
 
 **L2. Scopes, seen through a graph.** Scopes exist only through a walk, so this step brings the smallest layer that a walk can meet: a bare view in the list, exclusive, laid out over the whole surface.
 
-- Files: `Core/Runtime/FocusRouter.swift`, `Core/Runtime/ViewGraph.swift`, `Core/Runtime/RuntimeNode.swift`, `Core/Input/Focus.swift`, `Core/Views/Layer.swift` (new: the modifier), `Tests/TesseraRuntimeTests/LayerFocusTests.swift` (new).
-- Delivers: the list of layers and the root without a parent, built and destroyed with its owner and laid out in the page's pass loop; `Targets.beginScope`, `Scope`, the comparison in `adopt`, `chainEnd`, `remember` and `restore`; the causes `layerOpened` and `layerClosed`.
-- Check: `swift test --filter LayerFocusTests`: opener gone, opener scrolled away, a middle layer closed, several closed at once, one closed and another opened in the same update, open in the first frame, an owner that holds the keys.
+- Files: `Core/Runtime/FocusRouter.swift`, `Core/Runtime/ViewGraph.swift`, `Core/Runtime/RuntimeNode.swift`, `Core/Input/Focus.swift`, `Core/Views/Layer.swift` (new: the modifier), `Harness/Trace/Trace.swift` (the names of the two causes), `Tests/TesseraRuntimeTests/LayerFocusTests.swift` (new), `Tests/TesseraCoreTests/FocusRegionTests.swift` (new: `remember` and `restore`, which no view calls yet).
+- Delivers: the list of layers and the root without a parent, built and destroyed with its owner and laid out in the page's pass loop, also when only a layer changed or the surface was resized (`layoutIsPending`); layers brought up to date after a change of focus in them, and after their owners; `Targets.beginScope`, `Scope`, the comparison in `adopt`, `chainEnd`, `remember` and `restore`; the causes `layerOpened` and `layerClosed`.
+- Check: `swift test --filter LayerFocusTests`: opener gone, opener scrolled away, a middle layer closed, several closed at once, one closed and another opened in the same update, open in the first frame, an owner that holds the keys, a layer built again with the same identity, a move of focus in a layer whose owner did not change. Then `swift test --filter FocusRegionTests`.
 
 **L3. The exclusive layer.**
 
 - Files: `Core/Runtime/ViewGraph.swift`, `Core/Runtime/PointerRouter.swift`, `Core/Views/Layer.swift`, `Core/Input/Focus.swift`, `Tests/TesseraRuntimeTests/LayerTests.swift` (new).
-- Delivers: `layoutIsPending`, so that a layer is laid out when only it changed; the layers in every walk of the table above; L1's placement in the pass loop; drawing, with the page in `disabled`; `closeEvent` for Escape, a press outside and a hidden control; the choice of surface for the pointer; the stage `layer`.
+- Delivers: the layers in every walk of the table above that does not have them yet; a close that marks the owner for drawing; L1's placement in the pass loop; drawing, with the page in `disabled`; `closeEvent` for Escape, a press outside and a hidden control; the choice of surface for the pointer; the stage `layer`.
 - Check: `swift test --filter LayerTests`: no key reaches the page or `apply`; a press outside closes and does not reach the page; a press on a dialog's blank cell does not close it; a button in a dialog acts on its release; Tab in a layer draws the new focus when the owner did not change; a layer in a layer; a resize places a layer again; typing in a layer measures no view of the page; a control that goes out of sight sends one close. The corpus passes with equal traces and counts.
 
 **L4. The harness.**
@@ -588,7 +590,7 @@ S1 and S3 do not need a layer. S2 needs only L2, so the stack can be built besid
 
 ## Not verified
 
-- Nothing here was run in a graph. The public shapes, `layer(…)` and the two modifiers were compiled as stubs with Swift 6.3.3 on a Mac, not on Linux or Windows. The additions to `FocusRouter`, `PointerRouter` and `ViewGraph` were not compiled, because the two routers are made in slice 3.0a; their names follow that slice's design.
+- Only the exclusive layer's focus and keys (step L2) were run in a graph, on a Mac and not on Linux or Windows. The public shapes and the two modifiers were compiled as stubs with Swift 6.3.3. The additions to `PointerRouter`, and those the later steps make to `FocusRouter` and `ViewGraph`, were not compiled.
 - That no phone golden moves with A, and that traces without a layer stay equal, are expectations with a check in the steps above.
 - How the Tern host fills the `layer` and `dock` regions, and turns an anchor's name into a node id, was not designed.
 - What the `disabled` pass over a large page costs while a modal layer is open was not measured.

@@ -63,7 +63,9 @@ Non-key events: `.resize` is never routed. The host calls `resize(to:)` and then
 
 Routing is for the cells surface. On a described surface the host turns the graph's input routing off, so `dispatch` answers every event `.ignored` and the step hands each input to `Application.apply`: no Tab handling, no focused or declaring view takes it, no view declares a key to a legend, and `isFocused` stays false.
 
-The graph records what it did for the tooling: per node whether it is focusable and focused, the focus order, the keys the visible views declare with the routing stage each is offered at, each dispatch's disposition with the node that took it and every view offered it in order, and each focus change with its cause (`tab`, `click`, `removed`, `programmatic`, `defaultFocus`, which a trace writes `default`).
+**An open layer keeps focus and keys.** While a layer that takes focus is open, the focus order is that of the topmost one, and a key or a paste is routed from its root, so no view and no `keyBinding` of the page is offered one. Opening it moves focus to the view in it that has focus by default, or, when none can take focus, to the view that owns the layer, which then has the layer's keys though it may not be focusable. Closing it gives focus back to the view that had it, even one scrolled out of sight, which is then revealed; when that view is gone, to the default focus of what is below.
+
+The graph records what it did for the tooling: per node whether it is focusable and focused, the focus order, the keys the visible views declare with the routing stage each is offered at, each dispatch's disposition with the node that took it and every view offered it in order, and each focus change with its cause (`tab`, `click`, `removed`, `programmatic`, `defaultFocus`, which a trace writes `default`, and `layerOpened` and `layerClosed`, which it writes `layer opened` and `layer closed`).
 
 ## Handler modifiers and `ResponderContext`
 
