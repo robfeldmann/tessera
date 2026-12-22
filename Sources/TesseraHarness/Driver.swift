@@ -321,11 +321,15 @@ final class Driver<App: Application> {
     return disposition
   }
 
-  /// Whether the node at `identity` describes itself as holding a secret, so that a value
-  /// sent to it may be one.
+  /// Whether the node at `identity` describes itself as holding a secret, as a field
+  /// marked `secret` or a code with a `mask` does, so that a value sent to it may be one.
   private func holdsSecret(_ identity: NodeIdentity) -> Bool {
     graph.describedNodes().contains {
-      $0.identity == identity && $0.viewDescription?.props["secret"] == .bool(true)
+      guard $0.identity == identity, let props = $0.viewDescription?.props else {
+        return false
+      }
+      return props["secret"] == .bool(true)
+        || (props["mask"] ?? .name("none")) != .name("none")
     }
   }
 
