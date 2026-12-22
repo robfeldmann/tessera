@@ -1,3 +1,4 @@
+import InlineSnapshotTesting
 import TesseraCore
 import TesseraHarness
 import TesseraLayout
@@ -361,7 +362,6 @@ struct `Breadcrumb kind` {
     #expect(tab == .handled)
     #expect(unrelated == .handled)
     #expect(app.applied.isEmpty)
-    #expect(graph.focusedIdentity == list)
 
     _ = send(press(.enter))
     #expect(app.selected.count == 1)
@@ -554,7 +554,6 @@ struct `Breadcrumb kind` {
     _ = send(press(.down))
     let unrelated = send(.key(Key(code: .character("q"))))
 
-    #expect(bar.capturesKeys == false)
     #expect(model.isFoldOpen(BreadcrumbState()) == false)
     #expect(bar.keyBindings.isEmpty)
     #expect(bar.describedEvent(for: pointer) == nil)
@@ -768,5 +767,35 @@ struct `Breadcrumb kind` {
     #expect(plan.folded == 1..<4)
     #expect(plan.size.columns <= 25)
     #expect(plan.entries.map { $0.parts.map(\.text).joined() }.last == "prod-eu")
+  }
+}
+
+@MainActor
+@Suite
+struct `Breadcrumb in a scroll view` {
+  @Test
+  func `an open menu in a scroll view shows whole`() async throws {
+    let picture = try await drawnPicture(
+      VStack(alignment: .leading, spacing: 0) {
+        ScrollView {
+          Breadcrumb(BreadcrumbFixtures.clusters(icons: false)).max(3).open().active(
+            "infra")
+        }
+        .frame(height: 1)
+        ForEach(0..<7, id: \.self) { _ in Text(String(repeating: ".", count: 50)) }
+      }, columns: 50, rows: 8)
+
+    assertInlineSnapshot(of: picture.rows.joined(separator: "\n"), as: .lines) {
+      """
+      acme › ▐…▌ › clusters › prod-eu
+      .......╭────────╮.................................
+      .......│▌ infra │.................................
+      .......│  k8s   │.................................
+      .......╰────────╯.................................
+      ..................................................
+      ..................................................
+      ..................................................
+      """
+    }
   }
 }

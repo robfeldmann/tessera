@@ -30,15 +30,19 @@ extension ListsPage {
       KindState("menu", "triggers") { menuTriggers() },
       KindState("menu", "preview") { menuPreview() },
 
-      KindState("menubar", "strip") { stripMenubar(open: "view", active: "zoom-out") },
-      KindState("menubar", "strip-step-1", contentCharacters: "…") {
+      // A menu is a layer over the screen and adds nothing to its bar's height, so a state
+      // with an open menu says how many rows hold both.
+      KindState("menubar", "strip", rows: 10) {
+        stripMenubar(open: "view", active: "zoom-out")
+      },
+      KindState("menubar", "strip-step-1", rows: 8, contentCharacters: "…") {
         stripMenubar(open: "file", active: "open")
       },
       KindState("menubar", "pill") { pillMenubar(open: nil, active: nil) },
-      KindState("menubar", "pill-step-1", contentCharacters: "…") {
+      KindState("menubar", "pill-step-1", rows: 10, contentCharacters: "…") {
         pillMenubar(open: "services", active: "degraded")
       },
-      KindState("menubar", "dock", contentCharacters: "…") { dockMenubar() },
+      KindState("menubar", "dock", rows: 8, contentCharacters: "…") { dockMenubar() },
       KindState("menubar", "preview") { menubarPreview() },
 
       KindState("tabs", "default") { underlineTabs(selection: "files") },
@@ -46,13 +50,15 @@ extension ListsPage {
       KindState("tabs", "segmented") { segmentedTabs() },
       KindState("tabs", "preview") { tabsPreview() },
 
-      KindState("nav", "pills") { pillsNav(active: "production", open: "deploys") },
+      KindState("nav", "pills", rows: 7) {
+        pillsNav(active: "production", open: "deploys")
+      },
       KindState("nav", "pills-step-1") { pillsNav(active: "usage", open: nil) },
-      KindState("nav", "links") { linksNav() },
+      KindState("nav", "links", rows: 8) { linksNav() },
       KindState("nav", "preview") { navPreview() },
 
       KindState("breadcrumb", "chevron") { chevronBreadcrumbs() },
-      KindState("breadcrumb", "fold") { foldedBreadcrumbs() },
+      KindState("breadcrumb", "fold", rows: 7) { foldedBreadcrumbs() },
       KindState("breadcrumb", "long") { longBreadcrumb() },
       KindState("breadcrumb", "preview") { breadcrumbPreview() },
 
@@ -511,9 +517,10 @@ extension ListsPage {
   }
 
   /// The section `menubar dock`: a strip with two menus, the first open, as the reference
-  /// docks it; the dock is the surface's, so the bar draws as it does in the main region.
+  /// docks it, on the last rows of the screen, so its menu opens above it.
   @ViewBuilder
   private static func dockMenubar() -> some View {
+    Spacer()
     Menubar([
       MenubarMenu(
         "File", id: "file",

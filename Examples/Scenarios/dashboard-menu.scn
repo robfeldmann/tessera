@@ -71,7 +71,8 @@ expect text "│▌ ⇑ Promote     p │"
 click role=menuTitle label=Deploy
 expect text 0 " Service  Deploy  View  Help"
 click role=menuTitle label=Deploy
-click role=treeRow label=eu-west-1c
+# The row of eu-west-1c is under the menu's layer, so the press is aimed at its cell.
+click 4,18
 expect text 0 " Service  Deploy  View  Help"
 expect text 5 "────────────━━━━━━━━━───────────────────────────────────────────────────────────"
 click role=menuTitle label=Deploy

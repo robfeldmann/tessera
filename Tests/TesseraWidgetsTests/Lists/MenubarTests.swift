@@ -1,3 +1,4 @@
+import InlineSnapshotTesting
 import TesseraCore
 import TesseraHarness
 import TesseraLayout
@@ -328,7 +329,13 @@ private func state(_ id: String) -> AnyView {
   case "pill": AnyView(MenubarFixtures.pillMenubar(open: nil, active: nil))
   case "pill-step-1":
     AnyView(MenubarFixtures.pillMenubar(open: "services", active: "degraded"))
-  case "dock": AnyView(MenubarFixtures.dockMenubar())
+  case "dock":
+    // A docked bar is the last thing on the screen, so its menu opens above it.
+    AnyView(
+      VStack(alignment: .leading, spacing: 0) {
+        Spacer()
+        MenubarFixtures.dockMenubar()
+      })
   default:
     AnyView(
       VStack(alignment: .leading, spacing: 1) { MenubarFixtures.menubarPreview() })
@@ -711,12 +718,15 @@ struct `Menubar kind` {
     let bar = Menubar(MenubarFixtures.stripMenus).open("edit")
 
     // The ring spans columns 6 to 19 and rows 2 to 7: its top border, `Undo`, a separator,
-    // `Copy`, the disabled `Paste`, and its bottom border.
+    // `Copy`, the disabled `Paste`, and its bottom border. Its layer starts on the row
+    // above, which it leaves undrawn.
+    let edit = try #require(MenubarFixtures.stripMenus.first { $0.id == "edit" })
+    let menu = bar.popover(of: edit, dismiss: OwnedMenuEvent.consume.described)
     for (column, row) in [(10, 2), (10, 4), (10, 6), (6, 5), (10, 7)] {
       let pointer = PointerEvent(
-        kind: .press(.left), position: TerminalPosition(column: column, row: row),
-        size: TerminalSize(columns: 80, rows: 10), charset: .unicode)
-      #expect(bar.describedEvent(for: pointer)?.name == "consume", "\(column) \(row)")
+        kind: .press(.left), position: TerminalPosition(column: column - 6, row: row - 1),
+        size: TerminalSize(columns: 14, rows: 7), charset: .unicode)
+      #expect(menu.describedEvent(for: pointer)?.name == "consume", "\(column) \(row)")
     }
     for (column, row) in [(10, 2), (10, 4), (10, 6), (6, 5), (10, 7)] {
       let result = Step.run(
@@ -773,7 +783,6 @@ struct `Menubar kind` {
     #expect(tab == .handled)
     #expect(unrelated == .handled)
     #expect(app.applied.isEmpty)
-    #expect(graph.focusedIdentity == list)
 
     _ = send(press(.enter))
     #expect(app.acted == ["open"])
@@ -923,18 +932,15 @@ struct `Menubar kind` {
 @Suite
 struct `Menubar over content` {
   @Test
-  func `an open menu covers the content beneath its ring and moves none of it`()
+  func `an open menu covers what is beneath its ring and pushes nothing down`()
     async throws
   {
     let picture = try await drawnPicture(
-      ZStack(alignment: .topLeading) {
-        VStack(alignment: .leading, spacing: 0) {
-          ForEach(0..<10, id: \.self) { index in
-            Text("c\(index)" + String(repeating: "c", count: 38))
-          }
-        }
-        .padding(EdgeInsets(top: 2, leading: 0, bottom: 0, trailing: 0))
+      VStack(alignment: .leading, spacing: 0) {
         Menubar(MenubarFixtures.stripMenus).open("file")
+        ForEach(0..<10, id: \.self) { index in
+          Text("c\(index)" + String(repeating: "c", count: 38))
+        }
       }, columns: 40, rows: 10)
 
     // The bar's two rows and the ring's five cover rows 0 to 7, and no `c` shows inside
@@ -942,9 +948,37 @@ struct `Menubar over content` {
     for row in picture.rows[0..<8] {
       #expect(!row.prefix(21).contains("c"), "\(row)")
     }
-    // Below the ring the content is where it was without the menu: row 2 holds `c0`.
+    // Below and beside the ring the content is where it is without the menu: row 2 holds
+    // `c0`, under the two rows of the bar.
     #expect(picture.rows[8].hasPrefix("c6c"))
     #expect(picture.rows[9].hasPrefix("c7c"))
     #expect(picture.rows[2].dropFirst(21).hasPrefix("c"))
+  }
+
+  @Test
+  func `an open menu in a scroll view shows whole`() async throws {
+    let picture = try await drawnPicture(
+      VStack(alignment: .leading, spacing: 0) {
+        ScrollView {
+          Menubar(MenubarFixtures.stripMenus).open("file")
+        }
+        .frame(height: 2)
+        ForEach(0..<8, id: \.self) { _ in Text(String(repeating: ".", count: 30)) }
+      }, columns: 30, rows: 10)
+
+    assertInlineSnapshot(of: picture.rows.joined(separator: "\n"), as: .lines) {
+      """
+      ▐File▌ Edit  View  Go  Help
+      ──────────────────────────────
+      ╭───────────────────╮.........
+      │▌ New terminal  ⌘n │.........
+      │  Open…         ⌘o │.........
+      ├───────────────────┤.........
+      │  Close         ⌘w │.........
+      ╰───────────────────╯.........
+      ..............................
+      ..............................
+      """
+    }
   }
 }

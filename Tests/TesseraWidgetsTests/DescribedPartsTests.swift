@@ -81,17 +81,18 @@ struct DescribedPartsTests {
 
   @Test
   func `a menu title and the rows of the open menu are parts`() {
+    let edit = MenubarMenu(
+      "Edit", id: "edit",
+      items: [
+        MenuItem("undo", label: "Undo").keyboardShortcut("cmd", "z"),
+        MenuItem("paste", label: "Paste").disabled(reason: "Clipboard is empty"),
+        MenuItem("find", label: "Find").submenu([MenuItem("next", label: "Next")]),
+      ])
     let bar = Menubar([
       MenubarMenu(
         "File", id: "file",
         items: [MenuItem("new", label: "New"), "-", MenuItem("open", label: "Open…")]),
-      MenubarMenu(
-        "Edit", id: "edit",
-        items: [
-          MenuItem("undo", label: "Undo").keyboardShortcut("cmd", "z"),
-          MenuItem("paste", label: "Paste").disabled(reason: "Clipboard is empty"),
-          MenuItem("find", label: "Find").submenu([MenuItem("next", label: "Next")]),
-        ]),
+      edit,
     ])
     .variant(.strip).open("edit")
     assertInlineSnapshot(of: parts(of: bar, widths: [40, 16], rows: 8), as: .lines) {
@@ -99,15 +100,19 @@ struct DescribedPartsTests {
       40 columns
       menuTitle File 0,0 6x1 @3,0 -> toggle {key: "file", open: true}
       menuTitle Edit 6,0 6x1 @9,0 -> toggle {key: "edit", open: false}
-      menuRow Undo 7,3 12x1 @13,3 -> select "undo"
-      menuRow Paste 7,4 12x1 @13,4 -> consume
-      menuRow Find 7,5 12x1 @13,5 -> select "find"
       16 columns
       menuTitle File 0,0 6x1 @3,0 -> toggle {key: "file", open: true}
       menuTitle Edit 6,0 6x1 @9,0 -> toggle {key: "edit", open: false}
-      menuRow Undo 3,3 12x1 @9,3 -> select "undo"
-      menuRow Paste 3,4 12x1 @9,4 -> consume
-      menuRow Find 3,5 12x1 @9,5 -> select "find"
+      """
+    }
+    // The rows are the parts of the menu in its layer, whose cells are its own.
+    let menu = bar.popover(of: edit, dismiss: OwnedMenuEvent.consume.described)
+    assertInlineSnapshot(of: parts(of: menu, widths: [14], rows: 7), as: .lines) {
+      """
+      14 columns
+      menuRow Undo 1,2 12x1 @7,2 -> select "undo"
+      menuRow Paste 1,3 12x1 @7,3 -> consume
+      menuRow Find 1,4 12x1 @7,4 -> select "find"
       """
     }
   }
@@ -216,7 +221,7 @@ struct DescribedPartsTests {
   }
 
   @Test
-  func `a nav pill and the sub-items of the open group are parts`() {
+  func `a nav pill and the sub-items of the open group are parts`() throws {
     let nav = Nav(
       [
         NavItem("Overview", id: "overview"),
@@ -233,13 +238,18 @@ struct DescribedPartsTests {
       60 columns
       navPill Overview 0,0 10x1 @5,0 -> select "overview"
       navPill Deploys 10,0 11x1 @15,0 -> toggle {key: "deploys", open: false}
-      navItem Production 11,2 13x1 @17,2 -> select "production"
-      navItem History 11,3 13x1 @17,3 -> select "history"
       24 columns
       navPill Overview 0,0 10x1 @5,0 -> select "overview"
       navPill Deploys 10,0 11x1 @15,0 -> toggle {key: "deploys", open: false}
-      navItem Production 10,2 13x1 @16,2 -> select "production"
-      navItem History 10,3 13x1 @16,3 -> select "history"
+      """
+    }
+    let group = try #require(nav.menu.openGroup(nav.viewState))
+    let menu = nav.popover(of: group, dismiss: OwnedMenuEvent.consume.described)
+    assertInlineSnapshot(of: parts(of: menu, widths: [15], rows: 5), as: .lines) {
+      """
+      15 columns
+      navItem Production 1,1 13x1 @7,1 -> select "production"
+      navItem History 1,2 13x1 @7,2 -> select "history"
       """
     }
   }

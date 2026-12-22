@@ -38,51 +38,36 @@ extension BreadcrumbModel {
     guard isOpen == true, !isPath, let laidOut else {
       return []
     }
-    return Array(drawnFold(laidOut))
-  }
-
-  /// The crumbs the menu draws when the program holds the fold open and the trail was laid
-  /// out as `laidOut`: the fold of the plan at the width and in the charset it was drawn in.
-  private func drawnFold(_ laidOut: LaidOutGeometry) -> Range<Int> {
-    let plan = BreadcrumbPlan(
-      self, state: BreadcrumbState(), width: laidOut.size.columns, roles: StyleRoles(),
-      charset: laidOut.charset)
-    return plan.isOpen ? plan.folded : 1..<1
+    return Array(menuFold(state, laidOut: laidOut))
   }
 
   /// Whether the fold's menu shows in `state`: a person's choice once there is one, else
   /// the program's, and only in a trail with a fold to open. A trail that folds nothing at
   /// the size it was laid out in draws no menu, so it takes no key and no click.
   func isFoldOpen(_ state: BreadcrumbState, laidOut: LaidOutGeometry? = nil) -> Bool {
-    guard !isPath, !domain(state, laidOut: laidOut).isEmpty else {
-      return false
-    }
-    return state.hasOpened ? state.isOpen : isOpen == true
+    wantsFold(state) && !domain(state, laidOut: laidOut).isEmpty
   }
 
-  /// Whether the breadcrumb takes every key, which cannot depend on where it was laid out:
-  /// a person's open fold, or the program's on a trail `max` folds whatever its width.
-  func capturesKeys(_ state: BreadcrumbState) -> Bool {
-    guard !isPath else {
-      return false
-    }
-    if state.hasOpened {
-      return state.isOpen && !state.folded.isEmpty
-    }
-    return isOpen == true && !maxFolded.isEmpty
+  /// Whether the fold is asked to be open, whatever the width folds.
+  func wantsFold(_ state: BreadcrumbState) -> Bool {
+    !isPath && (state.hasOpened ? state.isOpen : isOpen == true)
   }
 
-  /// Whether the breadcrumb asks for the pointer's moves and outside presses, which cannot
-  /// depend on where it was laid out: a person's open fold, or the program's on a trail
-  /// with crumbs between its first and last that the width might fold.
-  func wantsMenuPointer(_ state: BreadcrumbState) -> Bool {
-    guard !isPath else {
-      return false
+  /// The crumbs the fold's menu draws where the trail was laid out: none while the fold is
+  /// closed, or before the first layout.
+  func menuFold(_ state: BreadcrumbState, laidOut: LaidOutGeometry?) -> Range<Int> {
+    openPlan(state, laidOut: laidOut)?.folded ?? 1..<1
+  }
+
+  /// The trail where it was laid out, while its fold's menu is open.
+  func openPlan(_ state: BreadcrumbState, laidOut: LaidOutGeometry?) -> BreadcrumbPlan? {
+    guard wantsFold(state), let laidOut else {
+      return nil
     }
-    if state.hasOpened {
-      return state.isOpen && !state.folded.isEmpty
-    }
-    return isOpen == true && items.count >= 3
+    let plan = BreadcrumbPlan(
+      self, state: state, width: laidOut.size.columns, roles: StyleRoles(),
+      charset: laidOut.charset)
+    return plan.isOpen ? plan : nil
   }
 
   /// Whether `item` is the crumb the program points at.
@@ -345,10 +330,6 @@ struct BreadcrumbPlan: Equatable {
     case crumb(Int)
     /// The fold.
     case fold
-    /// The row of the open menu for the crumb at this index.
-    case row(Int)
-    /// The open menu's ring or a cell inside it that is no row.
-    case menu
     /// Nothing a pointer acts on.
     case none
   }
@@ -366,10 +347,6 @@ struct BreadcrumbPlan: Equatable {
   /// Whether the open menu is drawn: a person's choice once there is one, else the
   /// program's, in a trail that folds a crumb at this width.
   var isOpen = false
-  /// The open menu's ring, where its top-left cell is, and the index of the crumb it holds
-  /// the cursor on.
-  var popover: Popover?
-  var popoverColumn = 0
   var size = TerminalSize(columns: 0, rows: 0)
 
   init(
@@ -448,23 +425,12 @@ struct BreadcrumbPlan: Equatable {
       separate()
       place(.crumb(index), parts: crumbs[index])
     }
-    var content = column
-    var ringHeight = 0
     isOpen =
       !model.isPath && !folded.isEmpty
       && (state.hasOpened ? state.isOpen : model.isOpen == true)
-    if isOpen, let fold = entries.first(where: { $0.slot == .fold }) {
-      let ring = Self.ring(
-        model: model, folded: folded, state: state, limit: proposed, roles: roles,
-        charset: charset)
-      popover = ring
-      let limit = proposed ?? Swift.max(content, fold.columns.lowerBound + ring.width)
-      popoverColumn = Swift.min(fold.columns.lowerBound, Swift.max(limit - ring.width, 0))
-      content = Swift.max(content, popoverColumn + ring.width)
-      ringHeight = ring.height
-    }
+    let content = column
     size = TerminalSize(
-      columns: proposed.map { Swift.min(content, $0) } ?? content, rows: 1 + ringHeight)
+      columns: proposed.map { Swift.min(content, $0) } ?? content, rows: 1)
   }
 
   private static func width(of parts: [Part]) -> Int {
@@ -522,7 +488,7 @@ struct BreadcrumbPlan: Equatable {
   }
 
   /// The ring of the folded crumbs: icon and label, the label cut to what `limit` leaves.
-  private static func ring(
+  static func ring(
     model: BreadcrumbModel, folded: Range<Int>, state: BreadcrumbState, limit: Int?,
     roles: StyleRoles, charset: Charset
   ) -> Popover {
@@ -569,27 +535,15 @@ struct BreadcrumbPlan: Equatable {
 extension BreadcrumbPlan {
   /// What lies at `column`, `row` of the breadcrumb.
   func hit(column: Int, row: Int) -> Hit {
-    if row == 0 {
-      guard let entry = entries.first(where: { $0.columns.contains(column) }) else {
-        return .none
-      }
-      switch entry.slot {
-      case .crumb(let index): return .crumb(index)
-      case .fold: return model.isPath ? .none : .fold
-      case .separator: return .none
-      }
-    }
-    guard let popover else {
+    guard row == 0, let entry = entries.first(where: { $0.columns.contains(column) })
+    else {
       return .none
     }
-    let line = row - 2
-    guard popover.rows.indices.contains(line),
-      (popoverColumn + 1)..<(popoverColumn + 1 + popover.innerWidth) ~= column
-    else {
-      return popover.covers(column: column, row: row, origin: (popoverColumn, 1))
-        ? .menu : .none
+    switch entry.slot {
+    case .crumb(let index): return .crumb(index)
+    case .fold: return model.isPath ? .none : .fold
+    case .separator: return .none
     }
-    return .row(folded.lowerBound + line)
   }
 }
 
@@ -612,10 +566,6 @@ extension BreadcrumbPlan {
         drawCrumb(
           entry, index: index, isHovered: index == hovered, in: &canvas, roles: roles)
       }
-    }
-    if let popover {
-      popover.draw(
-        in: &canvas, column: popoverColumn, row: 1, roles: roles, charset: charset)
     }
     return canvas
   }

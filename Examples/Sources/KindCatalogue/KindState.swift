@@ -33,7 +33,8 @@ public struct KindState: Sendable {
   /// The state `name` of `kind`, showing `content`.
   ///
   /// - Parameters:
-  ///   - rows: The rows to draw the state in, for a view that fills any height.
+  ///   - rows: The rows to draw the state in, for a view that fills any height or opens a
+  ///     layer past its own rows.
   ///   - contentCharacters: The non-ASCII characters of the state's own content.
   public init<Content: View & SendableMetatype>(
     _ kind: String,

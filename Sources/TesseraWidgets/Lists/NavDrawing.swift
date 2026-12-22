@@ -41,8 +41,8 @@ extension NavModel {
 
 // MARK: - Plan
 
-/// Where a nav puts its items and its open menu, for a width and a charset: the one layout
-/// the drawing and the pointer share.
+/// Where a nav puts its items, for a width and a charset: the one layout the drawing and
+/// the pointer share.
 struct NavPlan {
   /// A part of an item's cells.
   struct Part: Equatable {
@@ -69,7 +69,7 @@ struct NavPlan {
     var isGroupOpen: Bool
   }
 
-  /// What lies at a cell of the nav.
+  /// What a pointer acts on at a cell of the nav.
   enum Hit: Equatable {
     /// A group's item.
     case group(String)
@@ -77,26 +77,12 @@ struct NavPlan {
     case item(String)
     /// The `More` item.
     case more
-    /// The row of the open menu with this id.
-    case row(String)
-    /// The open menu's ring or a cell inside it that is no row.
-    case menu
-    /// Nothing a pointer acts on.
-    case none
   }
 
   var variant: NavVariant
   var entries: [Entry] = []
   /// The indices of the items `More` holds, in order; empty when every item shows.
   var hidden: [Int] = []
-  /// The open group's item or `More`, among `entries`.
-  var openEntry: Entry?
-  /// The rows of the open menu, in order.
-  var menuRows: [NavMenuRow] = []
-  /// The open menu's ring, where its top-left cell is.
-  var popover: Popover?
-  var popoverColumn = 0
-  var popoverRow = 0
   /// The row of the links' hairline.
   var hairlineRow: Int?
   var size = TerminalSize(columns: 0, rows: 0)
@@ -149,42 +135,13 @@ struct NavPlan {
           index: nil, columns: columns, parts: moreParts, isActive: false,
           isGroupOpen: isMoreOpen))
     }
-    openEntry = entries.first(where: \.isGroupOpen)
-    var content = columns.last?.upperBound ?? 0
-    if let openEntry {
-      if isMoreOpen {
-        menuRows = hidden.map { index in
-          let item = nav.items[index]
-          return NavMenuRow(
-            id: item.id, icon: item.icon,
-            label: item.label ?? item.id,
-            detail: item.count?.drawnText)
-        }
-      } else if let open {
-        menuRows = open.items.map { sub in
-          NavMenuRow(
-            id: sub.id, icon: sub.icon,
-            label: sub.label ?? sub.id,
-            detail: sub.detail?.drawnText)
-        }
-      }
-      let ring = Popover.navMenu(
-        menuRows, cursor: menu.activeRow(state), limit: proposed, roles: roles,
-        charset: charset)
-      popover = ring
-      popoverColumn = ring.column(under: openEntry.columns.lowerBound, limit: proposed)
-      content = max(content, popoverColumn + ring.width)
-    }
-    let ringHeight = popover?.height ?? 0
+    let content = columns.last?.upperBound ?? 0
     switch variant {
     case .pills:
-      popoverRow = 1
-      size = TerminalSize(
-        columns: min(content, proposed ?? content), rows: 1 + ringHeight)
+      size = TerminalSize(columns: min(content, proposed ?? content), rows: 1)
     case .links:
       hairlineRow = 1
-      popoverRow = 2
-      size = TerminalSize(columns: proposed ?? content, rows: 2 + ringHeight)
+      size = TerminalSize(columns: proposed ?? content, rows: 2)
     }
   }
 
@@ -240,38 +197,50 @@ extension OwnedMenuModel {
   }
 }
 
+// MARK: - Menu
+
+extension NavModel {
+  /// The rows of the menu of `group`: a group's sub-items, or the items `More` holds.
+  func menuRows(of group: OwnedMenuModel.Group) -> [NavMenuRow] {
+    guard !group.isMore else {
+      return group.rows.compactMap { id in
+        items.first { $0.id == id }.map { item in
+          NavMenuRow(
+            id: item.id, icon: item.icon, label: item.label ?? item.id,
+            detail: item.count?.drawnText)
+        }
+      }
+    }
+    return items.first { $0.id == group.id }?.items.map { sub in
+      NavMenuRow(
+        id: sub.id, icon: sub.icon, label: sub.label ?? sub.id,
+        detail: sub.detail?.drawnText)
+    } ?? []
+  }
+}
+
 // MARK: - Hits
 
 extension NavPlan {
   /// What lies at `column`, `row` of the nav.
-  func hit(column: Int, row: Int, nav: NavModel) -> Hit {
-    if row == 0,
+  func hit(column: Int, row: Int, nav: NavModel) -> Hit? {
+    guard row == 0,
       let entry = entries.first(where: { $0.columns.contains(column) })
-    {
-      guard let index = entry.index else {
-        return .more
-      }
-      let item = nav.items[index]
-      return item.items.isEmpty ? .item(item.id) : .group(item.id)
-    }
-    guard let popover, openEntry != nil else {
-      return .none
-    }
-    let line = row - popoverRow - 1
-    guard popover.rows.indices.contains(line),
-      (popoverColumn + 1..<popoverColumn + 1 + popover.innerWidth).contains(column)
     else {
-      return popover.covers(column: column, row: row, origin: (popoverColumn, popoverRow))
-        ? .menu : .none
+      return nil
     }
-    return .row(menuRows[line].id)
+    guard let index = entry.index else {
+      return .more
+    }
+    let item = nav.items[index]
+    return item.items.isEmpty ? .item(item.id) : .group(item.id)
   }
 }
 
 // MARK: - Cells
 
 extension NavPlan {
-  /// The canvas of the plan: the items, the hairline, and the open menu. `hovered` holds
+  /// The canvas of the plan: the items and the hairline. `hovered` holds
   /// the index of the entry the pointer rests on, `nil` inside it for `More`.
   func canvas(
     hovered: Int??, roles: StyleRoles, charset: Charset, looks: KindLooks
@@ -300,11 +269,6 @@ extension NavPlan {
           looks: looks)
       case .links: drawLink(entry, isHovered: isHovered, in: &canvas, roles: roles)
       }
-    }
-    if let popover {
-      popover.draw(
-        in: &canvas, column: popoverColumn, row: popoverRow, roles: roles,
-        charset: charset)
     }
     return canvas
   }

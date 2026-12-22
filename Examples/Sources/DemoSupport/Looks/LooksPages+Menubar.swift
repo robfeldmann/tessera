@@ -11,7 +11,10 @@ extension LooksPages {
       sentence:
         "The title of the open menu on a surface of its own, or tinted like the pill's."
     ) {
+      // The open menu is a layer over the page, so the sample holds its rows under the
+      // bar, clear of the other look.
       LooksPages.sample(kind: "menubar", state: "strip-step-1")
+        .frame(height: 8, alignment: .topLeading)
     }
   ]
 

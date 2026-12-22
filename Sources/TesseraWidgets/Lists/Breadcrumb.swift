@@ -7,8 +7,8 @@ import TesseraTerminalInput
 ///
 /// The program's `open` opens the fold; a person can always close it, with Esc, a press
 /// outside or a choice, and the close holds until the program gives `open` another value.
-/// Put the trail in a `ZStack` over the content: an open fold is drawn over what is below
-/// it, and in a `VStack` it would push the content down instead.
+/// An open fold's menu is a layer beside the fold, drawn over the page: it takes no room
+/// in the layout, so the trail can lie in a `VStack` with the content under it.
 @_spi(Kinds) public struct Breadcrumb: InteractiveKind, SizeAwareView {
   package static var role: String { "breadcrumb" }
 
@@ -42,15 +42,27 @@ import TesseraTerminalInput
   package var laidOut: LaidOutGeometry?
 
   public var body: some View {
+    let model = model
+    let plan = model.openPlan(viewState, laidOut: laidOut)
+    let folded = plan?.folded ?? 1..<1
+    // A trail too narrow to show its fold hangs the menu under what it does show.
+    let showsFold =
+      plan.map { plan in
+        plan.entries.contains {
+          $0.slot == .fold && $0.columns.lowerBound < plan.size.columns
+        }
+      } ?? false
+    let close = BreadcrumbEvent.toggle(open: false).described
     BreadcrumbCells(model: model, state: viewState)
+      .layer(
+        isOpen: !folded.isEmpty, policy: .exclusive,
+        placement: .besideOwner(part: showsFold ? foldLabel(folded.count) : nil, .below),
+        closeEvent: { _ in close }, content: { popover(of: folded) })
   }
 
-  /// Whether the fold's menu is open, which takes every key until it closes. A fold the
-  /// program opens takes every key only on a trail `max` folds; where only the width folds,
-  /// the menu declares its keys, which the graph reads once it knows the width, and leaves
-  /// the rest to their kinds.
-  package var capturesKeys: Bool {
-    model.capturesKeys(viewState)
+  /// The layer's rows depend on which crumbs the width folded while the fold is open.
+  package var bodyReadsLaidOutSize: Bool {
+    model.wantsFold(viewState)
   }
 
   /// The keys of the open fold, and none while it is closed or before the trail was laid
@@ -80,11 +92,9 @@ import TesseraTerminalInput
     return declarations
   }
 
-  /// Presses, the crumb under the pointer and, while the fold is open, the pointer's moves
-  /// and the presses outside.
+  /// Presses and the crumb under the pointer.
   package var pointerEvents: PointerInterest {
-    model.wantsMenuPointer(viewState)
-      ? [.hover, .motion, .outsidePresses, .presses] : [.hover, .presses]
+    [.hover, .presses]
   }
 
   /// What the breadcrumb keeps for itself, whether a person opened its fold and the crumb
@@ -159,22 +169,10 @@ import TesseraTerminalInput
       case .fold where !model.isPath:
         parts.append(
           DescribedPart(
-            role: "foldChip", label: "\(plan.folded.count) folded", rect: rect,
+            role: "foldChip", label: foldLabel(plan.folded.count), rect: rect,
             props: ["open": .bool(plan.isOpen)]))
       case .fold, .separator:
         break
-      }
-    }
-    if let popover = plan.popover {
-      for line in popover.rows.indices {
-        let item = items[plan.folded.lowerBound + line]
-        parts.append(
-          DescribedPart(
-            role: "foldRow", label: item.label ?? String(describing: item.id),
-            rect: Rect(
-              column: plan.popoverColumn + 1, row: 2 + line, columns: popover.innerWidth,
-              rows: 1),
-            props: ["id": .string(String(describing: item.id))]))
       }
     }
     return parts
@@ -199,22 +197,13 @@ import TesseraTerminalInput
     case (.press(.left), .fold):
       event = .toggle(
         open: !isOpen, folded: isOpen ? [] : plan.folded.map { items[$0].id })
-    case (.press(.left), .row(let index)):
-      event = .select(items[index].id)
-    case (.move, .row(let index)):
-      event = .point(items[index].id)
-    case (.press(.left), .menu):
-      event = .consume
-    case (.press(.left), .none) where isOpen:
-      event = .toggle(open: false)
     default:
       event = nil
     }
     return event?.described
   }
 
-  /// The index of the crumb under the pointer. A row of the open fold is none: the menu's
-  /// own cursor follows the pointer there.
+  /// The index of the crumb under the pointer.
   package func hoverPart(at pointer: PointerEvent) -> Int? {
     let plan = BreadcrumbPlan(
       model, state: viewState, width: pointer.size.columns, roles: StyleRoles(),
@@ -256,9 +245,29 @@ import TesseraTerminalInput
     }
     return .handled
   }
+
+  /// The name of the fold that holds `count` crumbs, which its menu opens from.
+  private func foldLabel(_ count: Int) -> String {
+    "\(count) folded"
+  }
+
+  /// The layer's rows for the crumbs at `folded`, which the pointer moves to and chooses.
+  private func popover(of folded: Range<Int>) -> MenuPopover {
+    let lines = folded.map { index in
+      let id = items[index].id
+      let name = String(describing: id)
+      return MenuLine(
+        label: items[index].label ?? name, props: ["id": .string(name)],
+        point: BreadcrumbEvent.point(id).described,
+        select: BreadcrumbEvent.select(id).described)
+    }
+    return MenuPopover(
+      role: "foldRow", label: foldLabel(folded.count),
+      rows: .breadcrumb(model, folded: folded, state: viewState), lines: lines)
+  }
 }
 
-/// The cells of a breadcrumb: its trail, and its open fold's menu.
+/// The cells of a breadcrumb: its trail.
 private struct BreadcrumbCells: Equatable, LeafView {
   typealias Body = Never
 

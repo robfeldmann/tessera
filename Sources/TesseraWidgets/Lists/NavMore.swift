@@ -164,15 +164,6 @@ extension Popover {
     }
     return Popover(rows: rows, innerWidth: inner)
   }
-
-  /// The first column of this ring hung under an item that starts at `anchor`: the item's
-  /// column, moved left so the ring ends within `limit` cells when there is a limit.
-  func column(under anchor: Int, limit: Int?) -> Int {
-    guard let limit else {
-      return anchor
-    }
-    return min(anchor, max(limit - width, 0))
-  }
 }
 
 extension OwnedMenuModel {

@@ -92,7 +92,7 @@ struct GoldenTests {
     for width in Self.widths {
       let size = try Self.size(of: state, width: width)
       try await registry.withHeadlessHost(name, at: .custom(size)) { host in
-        let errors = Checker.run(CheckRule.allCases, on: host.projection).filter {
+        let errors = host.violations(of: CheckRule.allCases).filter {
           $0.severity == CheckRule.Severity.error.rawValue
         }
         #expect(errors.isEmpty, "\(name) at \(width) columns: \(errors.map(\.text))")

@@ -4,8 +4,10 @@ import Tessera
 // MARK: - The page
 
 extension DashboardDemo {
-  /// The menubar strip over the content, so an open menu is drawn over the page and pushes
-  /// nothing down, and the dock under both.
+  /// The menubar strip on the content's first two rows, and the dock under both. The strip
+  /// comes after the content in a `ZStack` so that the footer lists the page's keys before
+  /// the menubar's: the legend lists keys in the order their views come. An open menu is a
+  /// layer over the page and asks for no order.
   var body: some View {
     Col(alignment: .stretch, spacing: .none) {
       ZStack(alignment: .topLeading) {
@@ -497,11 +499,10 @@ extension DashboardDemo {
 // MARK: - Config
 
 extension DashboardDemo {
-  /// The nav over the page, as the menubar is over the content: an open group's menu is
-  /// drawn over the rows under it and pushes nothing down, and the page leaves the nav's
-  /// one closed row free. Edit sits under the facts while the tab holds them all; on a
-  /// shorter tab it sits on the section's title row, so it stays in sight while the facts
-  /// under it scroll.
+  /// The nav on the page's first row, which the page leaves free. The nav comes after the
+  /// page in a `ZStack`, so Tab and the legend reach the page's views before it. Edit sits
+  /// under the facts while the tab holds them all; on a shorter tab it sits on the
+  /// section's title row, so it stays in sight while the facts under it scroll.
   private var configView: some View {
     let section = ConfigSection.section(configSection)
     let gap = configPadded ? 1 : 0
