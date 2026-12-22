@@ -30,6 +30,42 @@ package struct TextEditBinding: Equatable, Sendable {
 /// Escape, and the application's own chords go to whatever holds the field. So do Up and Down
 /// in a field of one row, and Enter where the rules give it nothing to do.
 package enum TextEditKeys {
+  /// The keys of a code, whose whole text is a few cells every key can reach.
+  private static let codeBindings: [TextEditBinding] = [
+    TextEditBinding(
+      KeyPattern(.left), label: "back", command: .move(.characterBack, extending: false)),
+    TextEditBinding(
+      KeyPattern(.right), label: "forward",
+      command: .move(.characterForward, extending: false)),
+    TextEditBinding(
+      KeyPattern(.home), label: "start", command: .move(.textStart, extending: false)),
+    TextEditBinding(
+      KeyPattern(.character("a"), modifiers: .control), label: "start",
+      command: .move(.textStart, extending: false)),
+    TextEditBinding(
+      KeyPattern(.end), label: "end", command: .move(.textEnd, extending: false)),
+    TextEditBinding(
+      KeyPattern(.character("e"), modifiers: .control), label: "end",
+      command: .move(.textEnd, extending: false)),
+    TextEditBinding(
+      KeyPattern(.backspace), label: "delete back", command: .delete(.characterBack)),
+    TextEditBinding(
+      KeyPattern(.delete), label: "delete", command: .delete(.characterForward)),
+    TextEditBinding(
+      KeyPattern(.backspace, modifiers: .alt), label: "delete to start",
+      command: .delete(.textStart)),
+    TextEditBinding(
+      KeyPattern(.character("u"), modifiers: .control), label: "delete to start",
+      command: .delete(.textStart)),
+    TextEditBinding(
+      KeyPattern(.character("w"), modifiers: .control), label: "delete to start",
+      command: .delete(.textStart)),
+    TextEditBinding(
+      KeyPattern(.character("k"), modifiers: .control), label: "delete to end",
+      command: .delete(.textEnd)),
+  ]
+
+  /// The keys of a text that delete.
   private static let deletionBindings: [TextEditBinding] = [
     TextEditBinding(
       KeyPattern(.backspace), label: "delete back", command: .delete(.characterBack)),
@@ -66,13 +102,24 @@ package enum TextEditKeys {
 
   /// The keys of a field with `rules`, no key twice.
   package static func bindings(for rules: TextEditRules) -> [TextEditBinding] {
-    enterBindings(for: rules) + movementBindings(for: rules) + deletionBindings
+    rules.codeLength == nil
+      ? enterBindings(for: rules) + movementBindings(for: rules) + deletionBindings
+      : codeBindings
   }
 
   /// The command `key` gives a field with `rules`: that of its binding, or the insertion of
   /// the character it types. `nil` when the key is not the field's, or is released.
   package static func command(for key: Key, rules: TextEditRules) -> TextEditCommand? {
-    if let binding = bindings(for: rules).first(where: { $0.key.matches(key) }) {
+    var chord = key
+    // A terminal without the kitty keyboard protocol sends a control letter as one byte,
+    // which says nothing of its case and arrives as a capital.
+    if key.modifiers.contains(.control), case .character(let letter) = key.code,
+      let ascii = letter.asciiValue,
+      (UInt8(ascii: "A")...UInt8(ascii: "Z")).contains(ascii)
+    {
+      chord.code = .character(Character(Unicode.Scalar(ascii | 0x20)))
+    }
+    if let binding = bindings(for: rules).first(where: { $0.key.matches(chord) }) {
       return binding.command
     }
     let typing: Modifiers = [.capsLock, .numLock, .shift]
@@ -92,30 +139,34 @@ package enum TextEditKeys {
 
   private static func enterBindings(for rules: TextEditRules) -> [TextEditBinding] {
     let lineBreak = TextEditCommand.insert("\n")
+    var bindings: [TextEditBinding] = []
     switch rules.enter {
     case .bubbles:
-      return []
+      break
+    case .insertsLineBreak where rules.lines == .single:
+      break
     case .insertsLineBreak:
-      return rules.lines == .single
-        ? []
-        : [TextEditBinding(KeyPattern(.enter), label: "new line", command: lineBreak)]
+      bindings.append(
+        TextEditBinding(KeyPattern(.enter), label: "new line", command: lineBreak))
     case .submits:
-      let submit = TextEditBinding(
-        KeyPattern(.enter), label: "submit", command: .submit, isListed: true)
-      guard rules.lines != .single else {
-        return [submit]
-      }
-      // A terminal without the kitty keyboard protocol sends Shift-Enter as Enter, so the
-      // legend names the chord every terminal sends.
-      return [
-        submit,
+      bindings.append(
         TextEditBinding(
-          KeyPattern(.enter, modifiers: .alt), label: "new line", command: lineBreak,
-          isListed: true),
-        TextEditBinding(
-          KeyPattern(.enter, modifiers: .shift), label: "new line", command: lineBreak),
-      ]
+          KeyPattern(.enter), label: "submit", command: .submit, isListed: true))
     }
+    guard rules.lines != .single else {
+      return bindings
+    }
+    // A terminal without the kitty keyboard protocol sends Shift-Enter as Enter, so where
+    // Enter submits the legend names the chord every terminal sends.
+    return bindings + [
+      TextEditBinding(
+        KeyPattern(.character("j"), modifiers: .control), label: "new line",
+        command: lineBreak, isListed: rules.enter == .submits),
+      TextEditBinding(
+        KeyPattern(.enter, modifiers: .alt), label: "new line", command: lineBreak),
+      TextEditBinding(
+        KeyPattern(.enter, modifiers: .shift), label: "new line", command: lineBreak),
+    ]
   }
 
   private static func movementBindings(for rules: TextEditRules) -> [TextEditBinding] {
@@ -137,14 +188,19 @@ package enum TextEditKeys {
       movements.append((.up, [], "up", .rowUp))
       movements.append((.down, [], "down", .rowDown))
     }
-    let letters:
-      [(letter: Character, modifiers: Modifiers, label: String, to: TextEditMovement)] =
+    // The keys that only move, with no Shift of their own to select by.
+    var plain:
+      [(code: KeyCode, modifiers: Modifiers, label: String, to: TextEditMovement)] =
         [
-          ("a", .control, "line start", .lineStart),
-          ("e", .control, "line end", .lineEnd),
-          ("b", .alt, "word back", .wordBack),
-          ("f", .alt, "word forward", .wordForward),
+          (.character("a"), .control, "row start", .rowStart),
+          (.character("e"), .control, "row end", .rowEnd),
+          (.character("b"), .alt, "word back", .wordBack),
+          (.character("f"), .alt, "word forward", .wordForward),
         ]
+    if rules.lines != .single {
+      plain.append((.pageUp, [], "page up", .pageUp))
+      plain.append((.pageDown, [], "page down", .pageDown))
+    }
     return movements.flatMap { code, modifiers, label, movement in
       [
         TextEditBinding(
@@ -155,9 +211,9 @@ package enum TextEditKeys {
           command: .move(movement, extending: true)),
       ]
     }
-      + letters.map { letter, modifiers, label, movement in
+      + plain.map { code, modifiers, label, movement in
         TextEditBinding(
-          KeyPattern(.character(letter), modifiers: modifiers), label: label,
+          KeyPattern(code, modifiers: modifiers), label: label,
           command: .move(movement, extending: false))
       }
   }

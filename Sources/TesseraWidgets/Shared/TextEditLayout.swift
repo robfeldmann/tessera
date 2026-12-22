@@ -64,19 +64,23 @@ package struct TextEditLine: Equatable, Sendable {
   }
 
   /// Lays out `source`, one source line without its line break, which takes `breakBytes`.
-  fileprivate init(_ source: Substring, breakBytes: Int, lines: TextEditLines) {
+  /// Every character draws as `mask` when there is one.
+  fileprivate init(
+    _ source: Substring, breakBytes: Int, lines: TextEditLines, mask: Character? = nil
+  ) {
     var drawn = ""
     var stops: [Stop] = []
     var offset = 0
     var cell = 0
     var followsSpaces = false
-    for character in source {
+    for sourceCharacter in source {
+      let character = mask ?? sourceCharacter
       // A mark that stood apart after a tab would join the space drawn for the tab.
       if followsSpaces, " \(character)".count == 1 {
         drawn.append("\u{200B}")
       }
       stops.append(Stop(offset: offset, drawnOffset: drawn.utf8.count, cell: cell))
-      offset += character.utf8.count
+      offset += sourceCharacter.utf8.count
       if character == "\t" || character.isLineFeed {
         let width = character == "\t" ? Self.tabWidth : 1
         drawn.append(contentsOf: repeatElement(" ", count: width))
@@ -151,15 +155,26 @@ package struct TextEditLine: Equatable, Sendable {
   /// The offset on `row` nearest to `column`: before a character when the column is in its
   /// first half, after it when it is in the second, and never inside it.
   package func offset(nearest column: Int, row: Int) -> Int {
+    let (start, end, cell) = character(at: column, row: row)
+    return (cell - start.cell) * 2 >= end.cell - start.cell ? end.offset : start.offset
+  }
+
+  /// The offset of the character of `row` drawn at `column`, or of the row's end when the
+  /// column is past it.
+  fileprivate func offset(at column: Int, row: Int) -> Int {
+    let (start, end, cell) = character(at: column, row: row)
+    return cell < end.cell ? start.offset : end.offset
+  }
+
+  /// The stops around `column` on `row`, and the column as a cell of the line. The two are one
+  /// before the first character, and they are those of the last one after it.
+  private func character(at column: Int, row: Int) -> (start: Stop, end: Stop, cell: Int)
+  {
     let row = rows[row]
     let cell = stops[row.drawn.lowerBound].cell + max(column, 0)
     let next = stops[row.characters].partitioningIndex { $0.cell > cell }
-    guard next > row.drawn.lowerBound else {
-      return stops[row.drawn.lowerBound].offset
-    }
-    let start = stops[next - 1]
-    let end = stops[next]
-    return (cell - start.cell) * 2 >= end.cell - start.cell ? end.offset : start.offset
+    let start = max(next - 1, row.drawn.lowerBound)
+    return (stops[start], stops[max(next, row.drawn.lowerBound)], cell)
   }
 
   /// The first column at or after `column` on `row` where a character starts or the row ends.
@@ -185,7 +200,9 @@ package struct TextEditLine: Equatable, Sendable {
 ///
 /// A layout is derived from the text it was made for and can be made again at any time. One
 /// that is kept and given each new text by ``update(to:)`` measures and wraps only the source
-/// lines that changed.
+/// lines that changed. Each of those is laid out whole, so the cost of a key grows with the
+/// length of its line: a line of ten thousand characters takes milliseconds, and one of a
+/// hundred thousand most of the time between two repeats of a held key.
 package struct TextEditLayout: Equatable, Sendable {
   /// The cells of one row that show through a viewport.
   package struct VisibleRow: Equatable {
@@ -206,26 +223,41 @@ package struct TextEditLayout: Equatable, Sendable {
   package private(set) var rowCount = 0
   /// The cells of the widest row.
   package private(set) var width = 0
+  /// The character every one of the text's draws as, when the text is a secret.
+  private let mask: Character?
   private var sourceLines: [TextEditLine]
 
   /// Lays out all of `text`.
   package init(_ text: String, lines: TextEditLines) {
+    self.init(text, lines: lines, mask: nil)
+  }
+
+  /// Lays out `text` as one row that draws `mask` for each character and tells nothing of it
+  /// but their number. A masked text has one row, so the caret never moves between rows it
+  /// draws differently.
+  package init(masking text: String, with mask: Character) {
+    self.init(text, lines: .single, mask: mask)
+  }
+
+  private init(_ text: String, lines: TextEditLines, mask: Character?) {
     self.text = text
     self.lines = lines
-    sourceLines = Self.lay(out: text, bytes: 0..<text.utf8.count, lines: lines)
+    self.mask = mask
+    sourceLines = Self.lay(
+      out: text, bytes: 0..<text.utf8.count, lines: lines, mask: mask)
     measure()
   }
 
   /// Lays out the source lines whose bytes are `bytes`, which end after a line break or at
   /// the end of the text.
   private static func lay(
-    out text: String, bytes: Range<Int>, lines: TextEditLines
+    out text: String, bytes: Range<Int>, lines: TextEditLines, mask: Character?
   ) -> [TextEditLine] {
     var laidOut: [TextEditLine] = []
     var start = bytes.lowerBound
     while start < bytes.upperBound || (start == text.utf8.count && laidOut.isEmpty) {
       let line = lines.sourceLine(at: start, in: text)
-      laidOut.append(TextEditLine(line, in: text, lines: lines))
+      laidOut.append(TextEditLine(line, in: text, lines: lines, mask: mask))
       guard line.next > line.end else {
         return laidOut
       }
@@ -266,7 +298,7 @@ package struct TextEditLayout: Equatable, Sendable {
     end += sourceLines[last].byteCount
     let bytes = start..<(end + text.utf8.count - self.text.utf8.count)
     let isLastLine = last == sourceLines.count - 1
-    var laidOut = Self.lay(out: text, bytes: bytes, lines: lines)
+    var laidOut = Self.lay(out: text, bytes: bytes, lines: lines, mask: mask)
     if !isLastLine, bytes.upperBound == text.utf8.count {
       // The empty line after the text's last line break is one of the lines kept.
       laidOut.removeLast()
@@ -292,6 +324,13 @@ package struct TextEditLayout: Equatable, Sendable {
     return TerminalPosition(
       column: line.column(of: place.offset, row: place.row),
       row: place.firstRow + place.row)
+  }
+
+  /// The first row of the source line at `index`, counted from zero, or of the last one when
+  /// there are fewer.
+  package func firstRow(ofLine index: Int) -> Int {
+    sourceLines.prefix(min(max(index, 0), sourceLines.count - 1))
+      .reduce(0) { $0 + $1.rowCount }
   }
 
   /// The characters of `row` that show in `columns` cells after the first `reveal` ones.
@@ -322,17 +361,16 @@ package struct TextEditLayout: Equatable, Sendable {
       range: (start + stops[first].offset)..<(start + stops[last].offset))
   }
 
-  /// The offset in the text nearest to `position`, and whether it is the end of a row that
-  /// goes on, which is the start of the next row as well.
-  package func offset(nearest position: TerminalPosition) -> (
-    offset: Int, holdsRowEnd: Bool
-  ) {
+  /// The offset in the text of the character drawn at `position`, or of its row's end when it
+  /// is past it, and whether that is the end of a row that goes on, which is the start of the
+  /// next row as well. A position past the last row is on the last one.
+  package func offset(at position: TerminalPosition) -> (offset: Int, holdsRowEnd: Bool) {
     var start = 0
     var rest = max(position.row, 0)
     for (index, line) in sourceLines.enumerated() {
       if rest < line.rowCount || index == sourceLines.count - 1 {
         let row = min(rest, line.rowCount - 1)
-        let offset = line.offset(nearest: position.column, row: row)
+        let offset = line.offset(at: position.column, row: row)
         return (start + offset, line.row(of: offset, holdsRowEnd: false) != row)
       }
       rest -= line.rowCount
@@ -341,11 +379,27 @@ package struct TextEditLayout: Equatable, Sendable {
     return (start, false)
   }
 
+  /// The scroll nearest to `reveal` that a viewport of `size` allows: never past the last row,
+  /// or past the cell after the widest row. A viewport with no cells keeps `reveal`.
+  package func clamped(
+    _ reveal: TerminalPosition, in size: TerminalSize
+  ) -> TerminalPosition {
+    guard size.columns > 0, size.rows > 0 else {
+      return reveal
+    }
+    let row = min(max(reveal.row, 0), max(rowCount - size.rows, 0))
+    if case .wrapped = lines {
+      return TerminalPosition(column: 0, row: row)
+    }
+    let column = min(max(reveal.column, 0), max(width + 1 - size.columns, 0))
+    return TerminalPosition(column: column, row: row)
+  }
+
   /// The least change of `reveal` that shows the caret of `state` in a viewport of `size`.
   ///
-  /// The viewport never scrolls past the last row or past the cell after the widest row, and
-  /// its leading edge is always where a character of the caret's row starts. A viewport with
-  /// no cells reveals nothing and keeps `reveal`.
+  /// The viewport scrolls no further than ``clamped(_:in:)`` allows, and its leading edge is
+  /// always where a character of the caret's row starts. A viewport with no cells reveals
+  /// nothing and keeps `reveal`.
   package func reveal(
     _ reveal: TerminalPosition, showing state: TextEditState, in size: TerminalSize
   ) -> TerminalPosition {
@@ -356,15 +410,15 @@ package struct TextEditLayout: Equatable, Sendable {
     let place = place(of: state)
     let line = sourceLines[place.line]
     let caret = position(of: state)
-    var row = min(max(reveal.row, 0), max(rowCount - size.rows, 0))
-    row = min(max(row, caret.row - size.rows + 1), caret.row)
-    guard line.caretLimit == .max else {
+    let clamped = clamped(reveal, in: size)
+    let row = min(max(clamped.row, caret.row - size.rows + 1), caret.row)
+    if case .wrapped = lines {
       return TerminalPosition(column: 0, row: row)
     }
 
     let under = min(line.cells(under: place.offset, row: place.row), size.columns)
-    var column = min(max(reveal.column, 0), max(width + 1 - size.columns, 0))
-    column = min(max(column, caret.column + under - size.columns), caret.column)
+    let column = min(
+      max(clamped.column, caret.column + under - size.columns), caret.column)
     return TerminalPosition(
       column: line.columnOfBoundary(atOrAfter: column, row: place.row), row: row)
   }
@@ -416,11 +470,12 @@ extension TextEditLines {
 extension TextEditLine {
   /// Lays out the line of `text` that ``TextEditLines/sourceLine(at:in:)`` found.
   package init(
-    _ line: (start: Int, end: Int, next: Int), in text: String, lines: TextEditLines
+    _ line: (start: Int, end: Int, next: Int), in text: String, lines: TextEditLines,
+    mask: Character? = nil
   ) {
     self.init(
       text[text.index(atUTF8: line.start)..<text.index(atUTF8: line.end)],
-      breakBytes: line.next - line.end, lines: lines)
+      breakBytes: line.next - line.end, lines: lines, mask: mask)
   }
 }
 

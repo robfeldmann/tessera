@@ -7,6 +7,10 @@ package enum TextEditMovement: Equatable, Sendable {
   case characterForward
   case lineEnd
   case lineStart
+  /// Down by the rows the field shows less one.
+  case pageDown
+  /// Up by the rows the field shows less one.
+  case pageUp
   case rowDown
   case rowEnd
   case rowStart
@@ -27,8 +31,8 @@ package enum TextEditCommand: Equatable, Sendable {
   case insert(String)
   /// Moves the caret; `extending` keeps the other end of the selection where it is.
   case move(TextEditMovement, extending: Bool)
-  /// Puts pasted text in place of the selection, or at the caret. A field that overwrites
-  /// takes a paste as its whole text.
+  /// Puts pasted text in place of the selection, or at the caret. A code takes a paste as
+  /// its whole text.
   case paste(String)
   /// Hands the text to the application as finished. It changes neither text nor caret.
   case submit
@@ -40,8 +44,9 @@ package enum TextEditOutcome: Equatable, Sendable {
   case edited
   /// The command was the field's to handle, and the text is as it was.
   case handled
-  /// The command had nothing to do, so its key belongs to whatever holds the field: a caret
-  /// on the first row told to go up, a deletion with nothing to delete.
+  /// The command had nowhere to go, so its key belongs to whatever holds the field: a caret
+  /// on the first row told to go up, a page of a text that shows whole. A deletion with
+  /// nothing to delete is handled, so a held Backspace never turns into the application's.
   case ignored
   /// The text is submitted.
   case submitted
@@ -50,7 +55,8 @@ package enum TextEditOutcome: Equatable, Sendable {
 /// A number of characters a field is made for, counted as a reader counts them: an emoji
 /// family, a flag, or a letter with its accents is one.
 package enum TextEditLimit: Equatable, Sendable {
-  /// The field takes no more than this many: what an insertion holds past them is dropped.
+  /// The field takes no more than this many, counted in the text an insertion results in:
+  /// what is inserted past them is dropped.
   case caps(Int)
   /// The field takes any number, and says how the text stands to this one.
   case counts(Int)
@@ -65,13 +71,14 @@ package enum TextEditLimit: Equatable, Sendable {
 
 /// What a kind of field allows, and how it is divided into rows.
 package struct TextEditRules: Equatable, Sendable {
-  /// What Enter does.
+  /// What Enter does. In a field of several rows, Ctrl-J and Enter with Shift or Alt break
+  /// the line whatever this is.
   package enum Enter: Equatable, Sendable {
     /// Nothing: the key goes to whatever holds the field.
     case bubbles
     /// It breaks the line, in a field with several.
     case insertsLineBreak
-    /// It submits, and with Shift or Alt breaks the line of a field with several.
+    /// It submits.
     case submits
   }
 
@@ -82,22 +89,29 @@ package struct TextEditRules: Equatable, Sendable {
   package var limit: TextEditLimit?
   /// What Enter does.
   package var enter: Enter
-  /// Whether typing replaces the character the caret stands on, as in a code of fixed length.
+  /// How many rows of a text of several the field shows, which is what a page is measured by.
+  /// `nil` for a field as tall as its text, which has no page to move by.
+  package var visibleRows: Int?
+  /// The cells of a field that takes a code and not a text, at least one.
   ///
-  /// Backspace then deletes the character the caret stands on, or the one before it at the
-  /// end of the text.
-  package var overwrites: Bool
+  /// A code is letters and digits, one to a cell, and anything else typed or pasted is
+  /// dropped. The caret stands on a cell, from the first to the first empty one or the last,
+  /// and what is typed replaces the character there. Nothing is selected, words mean nothing,
+  /// and Enter is not the field's. The other rules do not apply.
+  package var codeLength: Int?
 
   /// Creates rules.
   package init(
     lines: TextEditLines = .single,
     limit: TextEditLimit? = nil,
     enter: Enter = .bubbles,
-    overwrites: Bool = false
+    visibleRows: Int? = nil,
+    codeLength: Int? = nil
   ) {
     self.lines = lines
     self.limit = limit
     self.enter = enter
-    self.overwrites = overwrites
+    self.visibleRows = visibleRows
+    self.codeLength = codeLength
   }
 }

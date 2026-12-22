@@ -9,8 +9,6 @@ struct TextEditStateTests {
   private static let family = "👩‍👩‍👧"
   private static let accented = "e\u{301}"
   private static let several = TextEditRules(lines: .multiple)
-  private static let code = TextEditRules(
-    limit: .caps(6), enter: .submits, overwrites: true)
 
   // MARK: Insertion and deletion
 
@@ -67,12 +65,14 @@ struct TextEditStateTests {
     ("|ab", TextEditMovement.characterBack), ("ab|", .characterForward), ("|", .wordBack),
     ("", .characterBack),
   ])
-  func `a deletion with nothing to delete is left to the field's container`(
+  func `a deletion with nothing to delete is the field's and changes nothing`(
     before: String, movement: TextEditMovement
   ) {
     var field = MarkedText(before)
+    let marked = field.marked
     field.perform(.delete(movement))
-    #expect(field.outcome == .ignored)
+    #expect(field.outcome == .handled)
+    #expect(field.marked == marked)
   }
 
   // MARK: Movement
@@ -188,17 +188,19 @@ struct TextEditStateTests {
     #expect(over.performing(.delete(.characterBack)) == "ab|defg")
   }
 
-  @Test
-  func `a field that overwrites replaces the character under the caret`() {
-    var field = MarkedText("12|34", rules: Self.code)
-    field.perform(.insert("9"))
-    #expect(field.marked == "129|4")
-    #expect(field.performing(.delete(.characterBack)) == "129|")
-    #expect(
-      MarkedText("129|", rules: Self.code).performing(.delete(.characterBack)) == "12|")
-    #expect(field.performing(.paste("5550001234\n")) == "555000|")
-    #expect(MarkedText("123456|", rules: Self.code).performing(.insert("7")) == "123456|")
-    #expect(MarkedText("12345|6", rules: Self.code).performing(.insert("7")) == "123457|")
+  @Test(arguments: [
+    ("🇩|", "🇪", "🇩🇪|"),
+    ("👍|", "🏽", "👍🏽|"),
+    ("e|", "\u{301}", "e\u{301}|"),
+    ("|\u{301}", "e", "e\u{301}|"),
+    ("e|", "\u{301}x", "e\u{301}|"),
+    ("a|", "b", "a|"),
+  ])
+  func `a cap counts what joins the character beside it as part of that character`(
+    before: String, typed: String, after: String
+  ) {
+    let field = MarkedText(before, rules: TextEditRules(limit: .caps(1)))
+    #expect(field.performing(.insert(typed)) == after)
   }
 
   @Test
@@ -224,6 +226,16 @@ struct TextEditStateTests {
     ("ab\(accented)|c", "ABE\u{301}C", "ABE\u{301}|C"),
     ("hello|, world", "bye", "bye|"),
     ("\(family)a|bc", "🇺🇸🇬🇧🇫🇷🇩🇪", "🇺🇸🇬🇧|🇫🇷🇩🇪"),
+    // Groups the application puts in or takes out leave it after the same digit.
+    ("12349| 5678", "1234 9567 8", "1234 9|567 8"),
+    ("1234 90|567 8", "1234 9056 78", "1234 90|56 78"),
+    ("1234 5|67", "123 4567", "123 45|67"),
+    ("(|555) 1", "+1 555", "+|1 555"),
+    ("--|5", "56 78", "|56 78"),
+    // One of a run of equal characters taken out is the one before the caret.
+    ("111|1", "111", "11|1"),
+    ("aXbXb|Xb", "aXbXb", "aXb|Xb"),
+    ("1111|", "111", "111|"),
     // The selection's two ends follow the text apart.
     ("a^bc|d", "a--bc--d", "a^--bc--|d"),
     // One letter spelled two ways is two texts.
@@ -247,5 +259,18 @@ struct TextEditStateTests {
     #expect(state.cursor == text.utf8.count)
     state.select(anchor: -4, cursor: 0, in: text)
     #expect(state.selection.isEmpty)
+  }
+
+  @Test
+  func `a count of characters is a position in the text and back`() {
+    let text = "a\(Self.family)\(Self.accented)b"
+    let offsets = (0...4).map { TextEditState.offset(ofCharacter: $0, in: text) }
+    let family = Self.family.utf8.count
+    #expect(offsets == [0, 1, 1 + family, 4 + family, 5 + family])
+    #expect(
+      offsets.map { TextEditState.characters(before: $0, in: text) } == [0, 1, 2, 3, 4])
+    #expect(TextEditState.offset(ofCharacter: -1, in: text) == 0)
+    #expect(TextEditState.offset(ofCharacter: 9, in: text) == text.utf8.count)
+    #expect(TextEditState.characters(before: 999, in: text) == 4)
   }
 }

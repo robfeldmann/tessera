@@ -128,6 +128,53 @@ struct TextEditLayoutTests {
   }
 
   @Test
+  func `selecting across a short row keeps the wanted column`() {
+    var field = MarkedText("abcd|ef\nx\nabcdef", rules: TextEditRules(lines: .multiple))
+    let marked = [
+      "abcd^ef\nx|\nabcdef", "abcd^ef\nx\nabcd|ef", "abcd^ef\nx\nabcdef|",
+      "abcd^ef\nx|\nabcdef", "abcd|ef\nx\nabcdef", "|abcd^ef\nx\nabcdef",
+      "abcd^ef\nx|\nabcdef",
+    ]
+    let movements: [TextEditMovement] = [
+      .rowDown, .rowDown, .rowDown, .rowUp, .rowUp, .rowUp, .rowDown,
+    ]
+    for (movement, expected) in zip(movements, marked) {
+      field.perform(.move(movement, extending: true))
+      #expect(field.marked == expected)
+      #expect(field.outcome == .handled)
+    }
+  }
+
+  @Test
+  func `a page is the rows shown less one, and goes to the last row there is`() {
+    let rules = TextEditRules(lines: .multiple, visibleRows: 3)
+    var field = MarkedText("ab|c\n1\n234\n5\n678\n9", rules: rules)
+    let pages: [(TextEditMovement, String)] = [
+      (.pageDown, "abc\n1\n23|4\n5\n678\n9"), (.pageDown, "abc\n1\n234\n5\n67|8\n9"),
+      (.pageDown, "abc\n1\n234\n5\n678\n9|"), (.pageDown, "abc\n1\n234\n5\n678\n9|"),
+      (.pageUp, "abc\n1\n234\n5|\n678\n9"), (.pageUp, "abc\n1|\n234\n5\n678\n9"),
+      (.pageUp, "ab|c\n1\n234\n5\n678\n9"),
+    ]
+    for (movement, expected) in pages {
+      field.perform(.move(movement, extending: false))
+      #expect(field.marked == expected)
+      #expect(field.outcome == .handled)
+    }
+  }
+
+  @Test
+  func `a page of a text that shows whole is not the field's`() {
+    for rules in [
+      TextEditRules(lines: .multiple), TextEditRules(lines: .multiple, visibleRows: 3),
+    ] {
+      var field = MarkedText("a|\nb\nc", rules: rules)
+      field.perform(.move(.pageDown, extending: false))
+      #expect(field.outcome == .ignored)
+      #expect(field.marked == "a|\nb\nc")
+    }
+  }
+
+  @Test
   func `the end of a wrapped row and the start of the next are one place on two rows`() {
     var field = MarkedText("ab|cdefgh", rules: Self.wrapped(5))
     field.perform(.move(.rowEnd, extending: false))
@@ -146,7 +193,7 @@ struct TextEditLayoutTests {
   // MARK: Pointer
 
   @Test
-  func `a click goes to the nearest place between characters`() {
+  func `a click goes to the character pressed, on any of its cells`() {
     let text = "a你\tb"
     let layout = TextEditLayout(text, lines: .single)
     var state = TextEditState(text: text)
@@ -154,17 +201,92 @@ struct TextEditLayoutTests {
       state.place(at: TerminalPosition(column: column, row: 0), in: layout)
       return state.cursor
     }
-    #expect(offsets == [0, 1, 4, 4, 4, 5, 5, 5, 6, 6])
+    #expect(offsets == [0, 1, 1, 4, 4, 4, 4, 5, 6, 6])
   }
 
   @Test
-  func `a click past the rows goes to the last one and an extending click selects`() {
+  func `a click past a row goes to its end, and one past the rows to the last`() {
     let layout = TextEditLayout("abcdefgh", lines: .wrapped(columns: 5))
     var state = TextEditState(text: layout.text)
     state.place(at: TerminalPosition(column: 9, row: 0), in: layout)
     #expect(layout.position(of: state) == TerminalPosition(column: 4, row: 0))
-    state.place(at: TerminalPosition(column: 1, row: 9), in: layout, extending: true)
-    #expect(state.selection == 4..<5)
+    state.place(at: TerminalPosition(column: 1, row: 9), in: layout)
+    #expect(state.cursor == 5)
+    #expect(state.selection.isEmpty)
+  }
+
+  // MARK: Scroll
+
+  @Test
+  func `the wheel scrolls the rows to either end and leaves the caret`() {
+    let text = "a\nb\nc\nd\ne"
+    let layout = TextEditLayout(text, lines: .multiple)
+    let size = TerminalSize(columns: 4, rows: 2)
+    var state = TextEditState(text: text)
+    state.revealCaret(in: layout, size: size)
+    var shown: [Int] = []
+    let moved = [3, -2, -2, -2].map { rows in
+      let moved = state.scroll(byRows: rows, in: layout, size: size)
+      shown.append(state.reveal.row)
+      return moved
+    }
+    #expect(moved == [false, true, true, false])
+    #expect(shown == [3, 1, 0, 0])
+    #expect(state.cursor == text.utf8.count)
+    #expect(state.caret(in: layout, size: size) == nil)
+  }
+
+  @Test
+  func `a field scrolled away stays there until the caret moves`() {
+    var field = MarkedText("a\nb\nc\nd\ne|", rules: TextEditRules(lines: .multiple))
+    var layout = TextEditLayout(field.text, lines: .multiple)
+    let size = TerminalSize(columns: 4, rows: 2)
+    field.state.scroll(toRow: 0, in: layout, size: size)
+    field.state.revealCaret(in: layout, size: size)
+    #expect(field.state.reveal.row == 0)
+    #expect(field.state.isScrolledAway)
+
+    // What the application writes does not bring it back; it keeps to the rows there are.
+    field.state.scroll(toRow: 99, in: layout, size: size)
+    #expect(field.state.reveal.row == 3)
+    field.state.follow("a\nb\nc", from: field.text)
+    field.text = "a\nb\nc"
+    layout.update(to: field.text)
+    field.state.revealCaret(in: layout, size: size)
+    #expect(field.state.reveal.row == 1)
+    #expect(field.state.isScrolledAway)
+
+    field.state.scroll(toRow: 0, in: layout, size: size)
+    field.perform(.move(.characterBack, extending: false))
+    field.state.revealCaret(in: layout, size: size)
+    #expect(field.state.reveal.row == 1)
+    #expect(!field.state.isScrolledAway)
+  }
+
+  @Test
+  func `the first row of a source line counts the rows wrapped before it`() {
+    let layout = TextEditLayout("abcdefgh\nb\n\nc", lines: .wrapped(columns: 5))
+    let rows = (-1...5).map { layout.firstRow(ofLine: $0) }
+    #expect(rows == [0, 0, 2, 3, 4, 4, 4])
+  }
+
+  // MARK: Secrets
+
+  @Test
+  func `a secret is laid out as its mask and tells only its length`() {
+    var field = MarkedText("p你\t\(Self.family)|x")
+    var layout = TextEditLayout(masking: field.text, with: "•")
+    let row = layout.visible(row: 0, reveal: 0, columns: 10)
+    #expect(row.content == "•••••")
+    #expect(layout.width == 5)
+    #expect(layout.position(of: field.state).column == 4)
+
+    field.state.place(at: TerminalPosition(column: 2, row: 0), in: layout)
+    #expect(field.marked == "p你|\t\(Self.family)x")
+    field.perform(.insert("好\n"))
+    layout.update(to: field.text)
+    #expect(layout == TextEditLayout(masking: field.text, with: "•"))
+    #expect(layout.position(of: field.state).column == 4)
   }
 
   // MARK: Reveal

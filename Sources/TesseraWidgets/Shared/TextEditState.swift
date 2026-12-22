@@ -9,6 +9,11 @@ import TesseraTerminalCore
 ///
 /// Positions are counts of UTF-8 bytes, which find their place in a text at once however long
 /// it is, and always stand between two characters as a reader counts them.
+/// ``offset(ofCharacter:in:)`` and ``characters(before:in:)`` turn a count of characters into
+/// a position and back.
+///
+/// A move by a word or between wrapped rows reads the source lines it crosses whole, so its
+/// cost grows with the length of a line and not with that of the text.
 package struct TextEditState: Equatable, Sendable {
   /// Where a movement takes the caret.
   private struct Target {
@@ -26,6 +31,9 @@ package struct TextEditState: Equatable, Sendable {
   /// Whether the caret stands at the end of a wrapped row and not at the start of the next,
   /// which is the same place in the text.
   package private(set) var holdsRowEnd = false
+  /// Whether the field was scrolled since the caret last moved, so the caret may be out of
+  /// sight.
+  package private(set) var isScrolledAway = false
   /// The column the caret goes back to on a row long enough, while it moves up and down.
   private var wantedColumn: Int?
 
@@ -36,6 +44,19 @@ package struct TextEditState: Equatable, Sendable {
   package init(text: String) {
     cursor = text.utf8.count
     anchor = cursor
+  }
+
+  /// The position after `count` characters of `text`, or the end of the text when it has
+  /// fewer.
+  package static func offset(ofCharacter count: Int, in text: String) -> Int {
+    let index = text.index(
+      text.startIndex, offsetBy: max(count, 0), limitedBy: text.endIndex)
+    return text.offset(of: index ?? text.endIndex)
+  }
+
+  /// The number of characters of `text` before the position `offset`.
+  package static func characters(before offset: Int, in text: String) -> Int {
+    text[text.range(0..<min(offset, text.utf8.count))].count
   }
 
   /// Puts the caret at `cursor` and the other end of the selection at `anchor`, each moved to
@@ -54,24 +75,16 @@ package struct TextEditState: Equatable, Sendable {
   package mutating func perform(
     _ command: TextEditCommand, on text: inout String, rules: TextEditRules
   ) -> TextEditOutcome {
+    if let length = rules.codeLength {
+      return performOnCode(command, on: &text, length: length)
+    }
     switch command {
     case .delete(let movement):
       return delete(movement, from: &text, rules: rules)
-    case .insert(let typed):
-      return insert(typed, into: &text, rules: rules)
+    case .insert(let inserted), .paste(let inserted):
+      return insert(inserted, into: &text, rules: rules)
     case .move(let movement, let extending):
       return move(movement, extending: extending, in: text, rules: rules)
-    case .paste(let pasted):
-      if rules.overwrites {
-        var whole = Self(text: text)
-        whole.anchor = 0
-        let outcome = whole.insert(pasted, into: &text, rules: rules)
-        if outcome == .edited {
-          place(at: whole.cursor)
-        }
-        return outcome
-      }
-      return insert(pasted, into: &text, rules: rules)
     case .submit:
       return .submitted
     }
@@ -81,21 +94,23 @@ package struct TextEditState: Equatable, Sendable {
     _ inserted: String, into text: inout String, rules: TextEditRules
   ) -> TextEditOutcome {
     var inserted = rules.lines.normalizingBreaks(in: inserted)
-    var replaced = selection
-    if rules.overwrites, replaced.isEmpty {
-      let start = text.index(atUTF8: cursor)
-      let end = text.index(start, offsetBy: inserted.count, limitedBy: text.endIndex)
-      replaced = cursor..<text.offset(of: end ?? text.endIndex)
-    }
     if case .caps(let limit) = rules.limit {
-      let kept = text.count - text[text.range(replaced)].count
-      inserted = String(inserted.prefix(max(limit - kept, 0)))
+      let replaced = text.range(selection)
+      let head = text[..<replaced.lowerBound]
+      let tail = text[replaced.upperBound...]
+      // An accent or half a flag joins the character beside it, so what is inserted can add
+      // up to two characters fewer than it holds, one at each end.
+      let room = limit - head.count - tail.count + 2
+      inserted = String(inserted.prefix(max(room, 0)))
+      while !inserted.isEmpty, (head + inserted + tail).count > limit {
+        inserted.removeLast()
+      }
     }
     guard !inserted.isEmpty else {
       return .handled
     }
 
-    replace(replaced, in: &text, with: inserted)
+    replace(selection, in: &text, with: inserted)
     return .edited
   }
 
@@ -104,14 +119,12 @@ package struct TextEditState: Equatable, Sendable {
   ) -> TextEditOutcome {
     var deleted = selection
     if deleted.isEmpty {
-      let standsOnCharacter = rules.overwrites && cursor < text.utf8.count
-      let movement =
-        movement == .characterBack && standsOnCharacter ? .characterForward : movement
-      let target = target(of: movement, in: text, lines: rules.lines)?.offset ?? cursor
+      let target =
+        target(of: movement, extending: false, in: text, rules: rules)?.offset ?? cursor
       deleted = min(cursor, target)..<max(cursor, target)
     }
     guard !deleted.isEmpty else {
-      return .ignored
+      return .handled
     }
 
     replace(deleted, in: &text, with: "")
@@ -134,7 +147,9 @@ package struct TextEditState: Equatable, Sendable {
         break
       }
     }
-    guard let target = target(of: movement, in: text, lines: rules.lines) else {
+    guard
+      let target = target(of: movement, extending: extending, in: text, rules: rules)
+    else {
       return .ignored
     }
     let anchor = anchor
@@ -154,19 +169,23 @@ package struct TextEditState: Equatable, Sendable {
     place(at: text.boundary(atOrAfter: range.lowerBound + inserted.utf8.count))
   }
 
-  private mutating func place(at offset: Int, holdsRowEnd: Bool = false) {
+  /// Puts the caret at `offset`, with nothing selected.
+  mutating func place(at offset: Int, holdsRowEnd: Bool = false) {
     cursor = offset
     anchor = offset
     self.holdsRowEnd = holdsRowEnd
     wantedColumn = nil
+    isScrolledAway = false
   }
 
   // MARK: Movement
 
-  /// Where `movement` takes the caret, or `nil` when there is no row that way.
+  /// Where `movement` takes the caret, or `nil` when there is no row that way. A selection
+  /// that extends past the first or the last row goes to that end of the text.
   private func target(
-    of movement: TextEditMovement, in text: String, lines: TextEditLines
+    of movement: TextEditMovement, extending: Bool, in text: String, rules: TextEditRules
   ) -> Target? {
+    let lines = rules.lines
     let caret = text.index(atUTF8: cursor)
     switch movement {
     case .characterBack:
@@ -180,10 +199,33 @@ package struct TextEditState: Equatable, Sendable {
       return Target(offset: lines.sourceLine(at: cursor, in: text).end)
     case .lineStart:
       return Target(offset: lines.sourceLine(at: cursor, in: text).start)
+    case .pageDown, .pageUp:
+      guard let visibleRows = rules.visibleRows,
+        lines.hasRows(moreThan: visibleRows, in: text)
+      else {
+        return nil
+      }
+      let rows = max(visibleRows - 1, 1)
+      let (target, isOnSameRow) = rowTarget(
+        by: movement == .pageDown ? rows : -rows, in: text, lines: lines)
+      return isOnSameRow
+        ? Target(offset: cursor, holdsRowEnd: holdsRowEnd, wantedColumn: wantedColumn)
+        : target
     case .rowDown, .rowUp:
-      return rowTarget(down: movement == .rowDown, in: text, lines: lines)
+      let isDown = movement == .rowDown
+      let (target, isOnSameRow) = rowTarget(by: isDown ? 1 : -1, in: text, lines: lines)
+      guard isOnSameRow else {
+        return target
+      }
+      return extending
+        ? Target(
+          offset: isDown ? text.utf8.count : 0, wantedColumn: target.wantedColumn)
+        : nil
     case .rowEnd, .rowStart:
       let source = lines.sourceLine(at: cursor, in: text)
+      guard case .wrapped = lines else {
+        return Target(offset: movement == .rowStart ? source.start : source.end)
+      }
       let line = TextEditLine(source, in: text, lines: lines)
       let row = line.row(of: cursor - source.start, holdsRowEnd: holdsRowEnd)
       let offsets = line.offsets(ofRow: row)
@@ -202,27 +244,36 @@ package struct TextEditState: Equatable, Sendable {
     }
   }
 
-  /// The place on the next or the previous row nearest to the wanted column. Only the caret's
-  /// source line, and the one beside it when the row is there, are laid out.
-  private func rowTarget(down: Bool, in text: String, lines: TextEditLines) -> Target? {
-    var source = lines.sourceLine(at: cursor, in: text)
+  /// The place nearest to the wanted column `rows` rows down, or up when negative, and on the
+  /// last row that way when there are fewer; and whether that is the row the caret is on.
+  ///
+  /// The source lines from the caret's to the target's are each laid out once.
+  private func rowTarget(
+    by rows: Int, in text: String, lines: TextEditLines
+  ) -> (target: Target, isOnSameRow: Bool) {
+    let caretLine = lines.sourceLine(at: cursor, in: text)
+    var source = caretLine
     var line = TextEditLine(source, in: text, lines: lines)
-    let row = line.row(of: cursor - source.start, holdsRowEnd: holdsRowEnd)
-    let column = wantedColumn ?? line.column(of: cursor - source.start, row: row)
-    var next = down ? row + 1 : row - 1
-    if !(0..<line.rowCount).contains(next) {
-      guard down ? source.next > source.end : source.start > 0 else {
-        return nil
-      }
-      source = lines.sourceLine(at: down ? source.next : source.start - 1, in: text)
+    let caretRow = line.row(of: cursor - source.start, holdsRowEnd: holdsRowEnd)
+    let column = wantedColumn ?? line.column(of: cursor - source.start, row: caretRow)
+    var row = caretRow + rows
+    while row < 0, source.start > 0 {
+      source = lines.sourceLine(at: source.start - 1, in: text)
       line = TextEditLine(source, in: text, lines: lines)
-      next = down ? 0 : line.rowCount - 1
+      row += line.rowCount
     }
-    let offset = line.offset(nearest: column, row: next)
-    return Target(
+    while row >= line.rowCount, source.next > source.end {
+      row -= line.rowCount
+      source = lines.sourceLine(at: source.next, in: text)
+      line = TextEditLine(source, in: text, lines: lines)
+    }
+    row = min(max(row, 0), line.rowCount - 1)
+    let offset = line.offset(nearest: column, row: row)
+    let target = Target(
       offset: source.start + offset,
-      holdsRowEnd: line.row(of: offset, holdsRowEnd: false) != next,
+      holdsRowEnd: line.row(of: offset, holdsRowEnd: false) != row,
       wantedColumn: column)
+    return (target, source.start == caretLine.start && row == caretRow)
   }
 
   // MARK: Words
@@ -261,41 +312,73 @@ package struct TextEditState: Equatable, Sendable {
   /// Keeps the caret and the selection in place when the application made `old` into `text`.
   ///
   /// What stands before the first difference stays, and what stands after the last one moves
-  /// with the text around it. A caret inside the part that changed stays as many characters
-  /// into it, or goes to its end when it is shorter now, so a field that turns what is typed
-  /// into capitals keeps the caret where it was. A caret at the end of the text stays at the
-  /// end.
+  /// with the text around it. A caret inside the part that changed keeps as many letters and
+  /// digits of it before it, so a field that turns what is typed into capitals, or groups the
+  /// digits of a number, keeps the caret where it was. A part with fewer of them now keeps
+  /// the caret as many characters into it, or at its end. A caret at the end of the text
+  /// stays at the end. A field scrolled away from its caret stays so.
   package mutating func follow(_ text: String, from old: String) {
-    let change = TextEditChange(from: old, to: text)
+    let change = TextEditChange(from: old, to: text).endingDeletion(at: cursor, in: old)
     guard !change.isEmpty else {
       return
     }
     let cursor = change.offset(cursor, from: old, to: text)
     let anchor = change.offset(anchor, from: old, to: text)
+    let isScrolledAway = isScrolledAway
     place(at: cursor)
     self.anchor = anchor
+    self.isScrolledAway = isScrolledAway
   }
 
   // MARK: Pointer and scroll
 
-  /// Places the caret at the place in `layout` nearest to a cell of the field, the cell at
-  /// the field's top leading corner being the origin.
-  package mutating func place(
-    at cell: TerminalPosition, in layout: TextEditLayout, extending: Bool = false
-  ) {
-    let anchor = anchor
+  /// Places the caret at the character of `layout` drawn on a cell of the field, or at the end
+  /// of its row when the cell is past it. The cell at the field's top leading corner is the
+  /// origin.
+  package mutating func place(at cell: TerminalPosition, in layout: TextEditLayout) {
     let place = layout.offset(
-      nearest: TerminalPosition(
+      at: TerminalPosition(
         column: reveal.column + cell.column, row: reveal.row + cell.row))
     self.place(at: place.offset, holdsRowEnd: place.holdsRowEnd)
-    if extending {
-      self.anchor = anchor
-    }
   }
 
   /// Scrolls by the least that shows the caret in a field of `size`.
+  ///
+  /// Call it whenever the text, the caret or the size changed. After ``scroll(byRows:in:size:)``
+  /// or ``scroll(toRow:in:size:)`` it only keeps the scroll within the text, until the caret
+  /// moves or an edit is made.
   package mutating func revealCaret(in layout: TextEditLayout, size: TerminalSize) {
-    reveal = layout.reveal(reveal, showing: self, in: size)
+    reveal =
+      isScrolledAway
+      ? layout.clamped(reveal, in: size) : layout.reveal(reveal, showing: self, in: size)
+  }
+
+  /// Scrolls down by `rows`, or up when negative, and leaves the caret where it is in the
+  /// text. Returns whether anything moved: at the first or the last row nothing does, and the
+  /// wheel belongs to whatever holds the field.
+  package mutating func scroll(
+    byRows rows: Int, in layout: TextEditLayout, size: TerminalSize
+  ) -> Bool {
+    let scrolled = layout.clamped(
+      TerminalPosition(column: reveal.column, row: reveal.row + rows), in: size)
+    guard scrolled.row != reveal.row else {
+      return false
+    }
+    reveal = scrolled
+    isScrolledAway = true
+    return true
+  }
+
+  /// Makes `row` the first one shown, or the nearest to it that leaves no row blank after the
+  /// text. ``TextEditLayout/firstRow(ofLine:)`` gives the row of a source line.
+  ///
+  /// A field whose scroll the application owns calls this, and one that does not follow its
+  /// caret calls it with the row it shows, where another calls ``revealCaret(in:size:)``.
+  package mutating func scroll(
+    toRow row: Int, in layout: TextEditLayout, size: TerminalSize
+  ) {
+    reveal = layout.clamped(TerminalPosition(column: reveal.column, row: row), in: size)
+    isScrolledAway = true
   }
 
   /// The cell of a field of `size` that the caret stands on, or `nil` when none shows it.
@@ -313,6 +396,19 @@ package struct TextEditState: Equatable, Sendable {
 }
 
 extension TextEditLines {
+  /// Whether `text` takes more than `count` rows. No more of it is laid out than those take.
+  fileprivate func hasRows(moreThan count: Int, in text: String) -> Bool {
+    var rows = 0
+    var line = sourceLine(at: 0, in: text)
+    while true {
+      rows += TextEditLine(line, in: text, lines: self).rowCount
+      guard rows <= count, line.next > line.end else {
+        return rows > count
+      }
+      line = sourceLine(at: line.next, in: text)
+    }
+  }
+
   /// `text` with each line break as a field of these rows holds it: a line feed, or a space
   /// where there is one row.
   fileprivate func normalizingBreaks(in text: String) -> String {
@@ -328,105 +424,5 @@ extension TextEditLines {
         character == "\n" || character == "\r\n" || character == "\r"
           ? lineBreak : character
       })
-  }
-}
-
-/// The part of a text that differs from the text it was: `old` in the one, `new` in the other.
-///
-/// The texts are compared as bytes. Two spellings of one accented letter are equal as strings,
-/// and a caret after the letter stands at a different byte of each.
-struct TextEditChange {
-  let old: Range<Int>
-  let new: Range<Int>
-
-  /// Whether the two texts are the same bytes.
-  var isEmpty: Bool { old.isEmpty && new.isEmpty }
-
-  init(from old: String, to new: String) {
-    // A string that is contiguous already, as every native one is, is not copied.
-    var old = old
-    var new = new
-    (self.old, self.new) = old.withUTF8 { old in
-      new.withUTF8 { new in
-        let shorter = min(old.count, new.count)
-        var prefix = 0
-        while prefix < shorter, old[prefix] == new[prefix] {
-          prefix += 1
-        }
-        var suffix = 0
-        while suffix < shorter - prefix,
-          old[old.count - suffix - 1] == new[new.count - suffix - 1]
-        {
-          suffix += 1
-        }
-        return (prefix..<(old.count - suffix), prefix..<(new.count - suffix))
-      }
-    }
-  }
-
-  /// Where a caret at `offset` of the old text stands in the new one.
-  func offset(_ offset: Int, from oldText: String, to newText: String) -> Int {
-    if offset >= oldText.utf8.count {
-      return newText.utf8.count
-    }
-    if offset <= old.lowerBound {
-      return newText.boundary(atOrAfter: offset)
-    }
-    if offset >= old.upperBound {
-      return newText.boundary(atOrAfter: offset - old.upperBound + new.upperBound)
-    }
-    // The change may start inside a character that both texts begin alike.
-    let start = min(
-      oldText.boundary(atOrBefore: old.lowerBound),
-      newText.boundary(atOrBefore: new.lowerBound))
-    let characters = oldText[oldText.range(start..<offset)].count
-    let place = newText.index(
-      newText.index(atUTF8: start), offsetBy: characters, limitedBy: newText.endIndex)
-    let end = newText.boundary(atOrAfter: new.upperBound)
-    return min(place.map(newText.offset(of:)) ?? end, end)
-  }
-}
-
-extension String {
-  /// The count of UTF-8 bytes before `index`.
-  fileprivate func offset(of index: Index) -> Int {
-    utf8.distance(from: startIndex, to: index)
-  }
-
-  /// The indices of a range of UTF-8 bytes.
-  fileprivate func range(_ bytes: Range<Int>) -> Range<Index> {
-    index(atUTF8: bytes.lowerBound)..<index(atUTF8: bytes.upperBound)
-  }
-
-  /// `offset`, or the end of the character it falls inside.
-  fileprivate func boundary(atOrAfter offset: Int) -> Int {
-    guard offset < utf8.count else {
-      return utf8.count
-    }
-    let position = index(atUTF8: max(offset, 0))
-    return Index(position, within: self) == nil
-      ? self.offset(of: index(after: position)) : self.offset(of: position)
-  }
-
-  /// `offset`, or the start of the character it falls inside.
-  fileprivate func boundary(atOrBefore offset: Int) -> Int {
-    let after = boundary(atOrAfter: offset)
-    return after == offset ? offset : self.offset(of: index(before: index(atUTF8: after)))
-  }
-
-  /// The words among the UTF-8 bytes in `bytes`, by the word boundaries Unicode defines.
-  ///
-  /// What stands between two boundaries is a word unless it is only space, punctuation and
-  /// ASCII signs: `don't` and `3.14` are one word each, an emoji is one, and `-->` is none.
-  fileprivate func words(in bytes: Range<Int>) -> [Range<Int>] {
-    let line = self[range(bytes)]
-    let boundaries = line.matches(of: /\b/).map(\.range.lowerBound)
-    return zip(boundaries, boundaries.dropFirst()).compactMap { start, end in
-      let isWord = line[start..<end].contains { character in
-        !character.isWhitespace && !character.isPunctuation
-          && !(character.isASCII && character.isSymbol)
-      }
-      return isWord ? offset(of: start)..<offset(of: end) : nil
-    }
   }
 }

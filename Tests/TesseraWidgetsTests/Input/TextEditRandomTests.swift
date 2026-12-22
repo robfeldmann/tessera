@@ -260,6 +260,36 @@ struct TextEditRandomTests {
     }
   }
 
+  @Test(arguments: 81...92)
+  func `a page goes where as many single rows go`(seed: UInt64) {
+    var generator = Generator(state: seed)
+    for _ in 0..<40 {
+      let text = Self.text(30, using: &generator)
+      let shown = Int.random(in: 1...5, using: &generator)
+      let rules = TextEditRules(lines: .wrapped(columns: 6), visibleRows: shown)
+      var paged = TextEditState(text: text)
+      let place = Int.random(in: 0...text.utf8.count, using: &generator)
+      paged.select(anchor: place, cursor: place, in: text)
+      var stepped = paged
+      var edited = text
+      for _ in 0..<4 {
+        let isDown = Bool.random(using: &generator)
+        let outcome = paged.perform(
+          .move(isDown ? .pageDown : .pageUp, extending: false), on: &edited, rules: rules
+        )
+        guard outcome == .handled else {
+          break
+        }
+        for _ in 0..<max(shown - 1, 1) {
+          _ = stepped.perform(
+            .move(isDown ? .rowDown : .rowUp, extending: false), on: &edited, rules: rules
+          )
+        }
+        #expect(paged == stepped, "\(text.debugDescription) by \(shown)")
+      }
+    }
+  }
+
   @Test(arguments: 41...52)
   func `an editor wraps text where text itself does`(seed: UInt64) {
     var generator = Generator(state: seed)
