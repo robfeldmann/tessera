@@ -49,17 +49,25 @@ struct `Control note layout` {
   }
 
   @Test
-  func `a code in a row field stays put under a long reason`() async throws {
-    let plain = Field("Code", variant: .row) { Otp("48", length: 4).disabled() }
-    let reasoned = Field("Code", variant: .row) {
-      Otp("48", length: 4).disabled(reason: Self.reason)
+  func `a code in a row field stays put under a hint, a verdict or a reason`()
+    async throws
+  {
+    let code = Otp("48", length: 4)
+    let hinted = code.hint("Sent to the phone that ends in 17")
+    func field(_ code: Otp) async throws -> [String] {
+      try await lines(Field("Code", variant: .row) { code })
     }
 
-    let bare = try await lines(plain)
-    let noted = try await lines(reasoned)
+    let bare = try await field(code)
+    let changed = [
+      try await field(hinted),
+      try await field(hinted.state(.error)),
+      try await field(code.disabled(reason: Self.reason)),
+    ]
 
-    #expect(noted[0..<3] == bare[0..<3])
-    #expect(noted[3].hasSuffix("Locked during a"))
+    for lines in changed {
+      #expect(lines[0..<3] == bare[0..<3])
+    }
   }
 
   @Test(arguments: [60, 80])

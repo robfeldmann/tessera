@@ -71,8 +71,9 @@ import TesseraTerminalInput
         in: environment, isFocused: environment.isFocused || environment.drawsAsFocused)
       // A reason takes the hint's place: what the code waits for is what matters now.
       let reason = ControlNote(disabled: drawn.disabled)
-      // A reason wraps within the cells; a hint keeps its line.
-      ControlNoteLayout(wrapsAtControlWidth: reason != nil) {
+      // A reason wraps within the cells. A hint keeps its line, save in a row field, where
+      // a code that grew with it would move from the value's column.
+      ControlNoteLayout(wrapsAtControlWidth: reason != nil || environment.isInRowField) {
         OtpCells(model: model)
         if let reason {
           ControlNoteLine(note: reason)

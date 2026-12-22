@@ -40,7 +40,7 @@ The cells show how much is left to type. For text of any length use an [`Input`]
 - **Characters** are `primary` and bold. `mask` draws `•`, or a character the program picks, in the place of each; the mark is `secondary`.
 - **Active cell.** The one the next key goes to: heavy, in `focus`, with the terminal's caret in it. It draws only while the code has focus; a code at rest shows no active cell. It is never past the last cell, so in a full code the last one is active and the next key replaces its character.
 - **Hover.** The cells have no hover look. (owner to weigh)
-- **Hint.** One line under the cells in `secondary`, wrapped when it is longer than the width.
+- **Hint.** One line under the cells in `secondary`, wrapped when it is longer than the width. In a `row` [`Field`](field.md) it wraps at the code's width, so the cells stay in the value's column whatever the hint says.
 - **State.** `error` draws the rings and the hint in `error` with `✘` before the hint, `success` in `success` with `✔`. The mark and the hint's words carry the state without colour, so give either state a hint.
 - **In a field.** While the [`Field`](field.md) around it has an error, a code draws as `error` does, whatever its own state. The field draws the message, so the code needs no hint.
 - **One-cell form.** Where the look does not fit, every look draws `4 8 1 – _ _ _`: a character or `_` to a cell, one blank between them, 13 wide for six.
