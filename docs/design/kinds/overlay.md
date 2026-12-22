@@ -74,17 +74,17 @@ A layer is never wider than the window: at 40 columns every size below is the fu
 
 ## Sizing
 
-| Proposal   | Result                                                           | Rule                                                              |
-| ---------- | ---------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `sm`       | 40 columns                                                       | The default beside a node or a caret                              |
-| `md`       | 60 columns; a side sheet 50; a drawer half the rows              | The default elsewhere                                             |
-| `lg`       | 90 columns; a side sheet 70; a drawer three quarters of the rows | At 80 columns a card is the full 80                               |
-| `full`     | The whole window, ring on its outermost cells                    | Docked, it reads as `md`                                          |
-| A fraction | That part of the window, rounded                                 | Docked only; anything else reads as `md`                          |
-| Height     | The content's rows, at most the window's                         | A side sheet is always the full height                            |
-| 34 columns | Everything is 34 columns wide                                    | Below 20 columns the foot's keys go first, then its buttons stack |
+| Proposal   | Result                                                           | Rule                                                             |
+| ---------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `sm`       | 40 columns                                                       | The default beside a node or a caret                             |
+| `md`       | 60 columns; a side sheet 50; a drawer half the rows              | The default elsewhere                                            |
+| `lg`       | 90 columns; a side sheet 70; a drawer three quarters of the rows | At 80 columns a card is the full 80                              |
+| `full`     | The whole window, ring on its outermost cells                    | Docked, it reads as `md`                                         |
+| A fraction | That part of the window, rounded                                 | Docked only; anything else reads as `md`                         |
+| Height     | The content's rows, at most the window's                         | A side sheet is always the full height                           |
+| 34 columns | Everything is 34 columns wide                                    | A foot that does not fit drops its keys, then stacks its buttons |
 
-A side sheet leaves four columns of the page in sight while the window is wider than 60; at 60 and below it covers the window.
+A side sheet leaves four columns of the page in sight while the window is wider than 60; at 60 and below it covers the window. An inset one stands clear from 61, with its margin on top of the four.
 
 ## States
 
@@ -538,7 +538,7 @@ Settings  acme-api
 
 #### at a caret
 
-The editor is on the last row, so the card opens above it. Its rows are a [List](list.md); their text starts under the typed text where there is room. The caret stays in the editor, so the list does not hold focus and its current row is on `selection.inactive`, as [List](list.md) draws it unfocused.
+The editor is on the last row, so the card opens above it. Its rows are a [List](list.md); their text starts under the typed text where there is room. The caret stays in the editor.
 
 ```wireframe 80x15 id=anchor-caret-80
 Settings  acme-api
@@ -550,11 +550,11 @@ Settings  acme-api
        Owner   platform
 
      Timeout   30 s
-     ╭──────────────────────────────────────╮
-     │▌ /review  check the working tree     │                                 ▾
-     │  /revert  discard the last change    │
-   Lo│  /rename  retitle the session        │                                 ▾
-─────╰──────────────────────────────────────╯───────────────────────────────────
+╭──────────────────────────────────────╮
+│▌ /review  check the working tree     │                                      ▾
+│  /revert  discard the last change    │
+│  /rename  retitle the session        │                                      ▾
+╰──────────────────────────────────────╯────────────────────────────────────────
 > /re▏
 ```
 
@@ -569,11 +569,11 @@ Settings  acme-api
        Owner   platform
 
      Timeout   30 s
-     ╭──────────────────────────────────────╮
-     │▌ /review  check the working tree     │                                 ▾
-     │  /revert  discard the last change    │
-   Lo│  /rename  retitle the session        │                                 ▾
-─────╰──────────────────────────────────────╯───────────────────────────────────
+╭──────────────────────────────────────╮
+│▌ /review  check the working tree     │                                      ▾
+│  /revert  discard the last change    │
+│  /rename  retitle the session        │                                      ▾
+╰──────────────────────────────────────╯────────────────────────────────────────
 > /re▏
 ── style ──
 bbbbbbbb..dddddddd
@@ -585,20 +585,20 @@ bbbbbbbb..dddddddd
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
-.....LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-.....LdiiiiiiiiiiIIIIIIIIIIIIIIIIIIIIIIiiiiiLuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
-.....L...........ddddddd.ddd.dddd.dddddd....L
-.....L...........ddddddd.ddd.ddddddd........Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
+LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+LkSSSSSSSSSSTTTTTTTTTTTTTTTTTTTTTTSSSSSLuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
+L...........ddddddd.ddd.dddd.dddddd....L
+L...........ddddddd.ddd.ddddddd........Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 k....C
 ── legend ──
 .  default
 L  fg=border -- rings and rules
-k  fg=accent -- icons, checks and scroll thumbs
+k  fg=accent -- icons, checks, scroll thumbs and the selection bar
 d  fg=secondary -- keys, details, headers and captions
 b  fg=primary bold -- a title
-i  bg=selection.inactive -- the current row while another part has focus: the fill runs to the ring
-I  fg=secondary bg=selection.inactive -- its bar and details
+S  bg=selection.fill -- the current row: the fill runs to the ring
+T  fg=secondary bg=selection.fill -- keys and details on the current row
 u  fg=primary bg=surface -- a field at rest, or the label of a raised control
 v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
 C  fg=focus -- the caret, a stand-in for the terminal's own cursor
@@ -1146,9 +1146,9 @@ Only the topmost layer is alive: the card under it goes to `disabled` with the p
 
 ```wireframe 80x15 id=nested-80
 Settings  acme-api
-          ╭─ Edit service ─────────────────────────────────────── ✘ ─╮
-        Na│         Name   api-gateway                               │
-          │                                                          │
+
+        Na╭─ Edit service ─────────────────────────────────────── ✘ ─╮
+          │         Name   api-gateway                               │
       Regi│                                                          │        ▾
           │       Re╭─ Discard changes? ───────────────────╮         │
        Own│         │ 2 fields changed.                    │         │
@@ -1165,9 +1165,9 @@ Settings  acme-api
 ```text
 ── chars ──
 Settings  acme-api
-          ╭─ Edit service ─────────────────────────────────────── ✘ ─╮
-        Na│         Name   api-gateway                               │
-          │                                                          │
+
+        Na╭─ Edit service ─────────────────────────────────────── ✘ ─╮
+          │         Name   api-gateway                               │
       Regi│                                                          │        ▾
           │       Re╭─ Discard changes? ───────────────────╮         │
        Own│         │ 2 fields changed.                    │         │
@@ -1181,9 +1181,9 @@ Settings  acme-api
 ▐Save  ⌃s▌   Discard
 ── style ──
 DDDDDDDD..DDDDDDDD
-..........DD.DDDD.DDDDDDD.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.D.DD
-........DDD.........DDDD...DDDDDDDDDDD...............................D
-..........D..........................................................D
+
+........DDDD.DDDD.DDDDDDD.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.D.DD
+..........D.........DDDD...DDDDDDDDDDD...............................D
 ......DDDDD..........................................................D........D
 ..........D.......DDLL.bbbbbbb.bbbbbbbb.LLLLLLLLLLLLLLLLLLLL.........D
 .......DDDD.........L......................................L.........D
@@ -1289,7 +1289,7 @@ Settings  acme-api
 
 ## Without colour
 
-The same cells as [center](#center). The page behind is `dim`, its fields with the `│` edges they have [without colour](input.md#degradation), the title bold, `Delete` keeps its caps and is reverse video. A terminal with neither colour nor dim shows the ring as the only edge, which is why every layer has one.
+The same cells as [center](#center). The page behind is `dim`, its fields with the `│` edges they have [without colour](input.md#degradation), the title bold, `Delete` draws between ASCII brackets, without reverse video. A terminal with neither colour nor dim shows the ring as the only edge, which is why every layer has one.
 
 ```wireframe 80x15 id=mono-80
 Settings  acme-api
@@ -1412,7 +1412,8 @@ One event of its own: `action` with the id `close`, sent once when Escape or a p
 | inside                    | the terminal's background       |
 | title                     | `primary` bold                  |
 | icon                      | its default role, else `accent` |
-| meta, close button        | `secondary`                     |
+| meta                      | `secondary`                     |
+| close button              | `accent`, as a quiet icon       |
 | scroll thumb              | `accent`                        |
 | page behind a modal layer | `disabled`, no fills            |
 

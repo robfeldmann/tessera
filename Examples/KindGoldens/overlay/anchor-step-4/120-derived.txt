@@ -7,9 +7,9 @@ Target
 
 
 
-    ╭──────────────────────────────────────╮
-    │▌ /review  check the working tree     │
-    │  /revert  discard the last change    │
-    │  /rename  retitle the session        │
-    ╰──────────────────────────────────────╯
+╭──────────────────────────────────────╮
+│▌ /review  check the working tree     │
+│  /revert  discard the last change    │
+│  /rename  retitle the session        │
+╰──────────────────────────────────────╯
 ┃/re                                                                                                                   ┃

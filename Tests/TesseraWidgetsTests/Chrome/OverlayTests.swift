@@ -71,8 +71,8 @@ private func cells<Layered: View>(
           line(String(repeating: "─", count: size.columns))
           HStack(spacing: 0) {
             line("> /re")
-            CaretMark().overlayAnchor("editor")
-          }
+            CaretMark()
+          }.overlayAnchor("editor")
         }.dock()
       }
     }, columns: size.columns, rows: size.rows, profile: profile)
@@ -281,6 +281,27 @@ struct `Overlay cells` {
   }
 
   @Test
+  func `a drawer and a sheet lie over the dock`() async throws {
+    let drawer = try await cells(
+      Overlay("Logs", side: .bottom) { line("GET /health") }, rows: 13...14,
+      columns: 0...39, in: narrow)
+    let sheet = try await cells(
+      Overlay("Filters", side: .right) { line("Owner") }, rows: 13...14,
+      columns: 0...39, in: narrow)
+
+    #expect(
+      drawer == """
+        ── Logs ────────────────────────────────
+         GET /health
+        """)
+    #expect(
+      sheet == """
+        │
+        │
+        """)
+  }
+
+  @Test
   func `a drawer is as tall as the part of the window it asks for`() async throws {
     let drawn = try await cells(
       Overlay("Logs", meta: "api-gateway", side: .bottom, size: .fraction(0.55)) {
@@ -385,6 +406,284 @@ struct `Overlay cells` {
   }
 }
 
+// MARK: - The caret card
+
+@MainActor
+@Suite
+struct `Overlay at a caret` {
+  private var completions: some View {
+    List(selection: "review") {
+      Item("/review").id("review")
+      Item("/revert").id("revert")
+    }
+  }
+
+  /// A field holding `value`, its caret named, and a card at it holding `held`.
+  private func picture(
+    _ value: String, @ViewBuilder held: () -> some View
+  ) async throws -> DrawnPicture {
+    try await drawnPicture(
+      VStack(alignment: .leading, spacing: 0) {
+        Overlay(anchor: .caret("draft")) { held() }
+        line("> \(value)")
+          .overlayAnchor("caret line")
+        HStack(spacing: 0) {
+          line("> \(value)")
+          CaretMark()
+        }.overlayAnchor("draft")
+        Spacer()
+      }, columns: 60, rows: 8)
+  }
+
+  @Test
+  func `it stays where it opened while a person types`() async throws {
+    let short = try await picture("/re") { completions }
+    let long = try await picture("/review the tree") { completions }
+
+    #expect(short.rows[2].hasPrefix("╭"))
+    #expect(long.rows[2].hasPrefix("╭"))
+  }
+
+  @Test
+  func `its list's current row draws focused, as the keys go to it`() async throws {
+    let drawn = try await picture("/re") { completions }
+
+    #expect(drawn.styles.contains("bg=selection.fill"))
+    #expect(!drawn.styles.contains("bg=selection.inactive"))
+  }
+
+  @Test
+  func `an input in it does not draw focused`() async throws {
+    let drawn = try await picture("/re") { Input("filter") }
+
+    #expect(!drawn.styles.contains("fg=focus"))
+  }
+}
+
+// MARK: - Narrow windows
+
+/// A card of the default size with the foot `foot`.
+@MainActor
+private func footed<Foot: View>(@ViewBuilder foot: () -> Foot) -> some View {
+  Overlay("Remove 3 notes?", size: .sm) {
+    line("This can't be undone.")
+  } foot: {
+    Row(spacing: .sm) { foot() }.justify(.end)
+  }.modal()
+}
+
+@MainActor
+private func threeButtons() -> some View {
+  footed {
+    Button("Don't save") {}.keyboardShortcut("d")
+    Button("Cancel") {}.variant(.quiet).keyboardShortcut("esc")
+    Button("Save") {}.variant(.primary).keyboardShortcut("enter")
+  }
+}
+
+@MainActor
+private func twoButtons() -> some View {
+  footed {
+    Button("Cancel") {}.variant(.quiet).keyboardShortcut("esc")
+    Button("Delete") {}.variant(.danger).keyboardShortcut("enter")
+  }
+}
+
+/// The rows of `overlay` that hold its card, in a window `columns` wide and `rows` tall.
+@MainActor
+private func card(
+  _ overlay: some View, columns: Int, rows: Int = 9
+) async throws -> String {
+  try await cells(
+    overlay, rows: 0...(rows - 1), columns: 0...(columns - 1),
+    in: TerminalSize(columns: columns, rows: rows)
+  ).trimmingCharacters(in: .newlines)
+}
+
+@MainActor
+@Suite
+struct `Overlay foot` {
+  @Test
+  func `a foot that does not fit drops its keys`() async throws {
+    #expect(
+      try await card(threeButtons(), columns: 40) == """
+        ╭─ Remove 3 notes? ────────────────────╮
+        │ This can't be undone.                │
+        ├──────────────────────────────────────┤
+        │         ▐Don't save▌  Cancel  ▐Save▌ │
+        ╰──────────────────────────────────────╯
+        """)
+  }
+
+  @Test
+  func `a foot still too wide without keys stacks its buttons`() async throws {
+    #expect(
+      try await card(threeButtons(), columns: 24) == """
+        ╭─ Remove 3 notes? ────╮
+        │ This can't be        │
+        │ undone.              │
+        ├──────────────────────┤
+        │         ▐Don't save▌ │
+        │               Cancel │
+        │               ▐Save▌ │
+        ╰──────────────────────╯
+        """)
+    #expect(
+      try await card(twoButtons(), columns: 18) == """
+        ╭─ Remove 3 no… ─╮
+        │ This can't be  │
+        │ undone.        │
+        ├────────────────┤
+        │         Cancel │
+        │       ▐Delete▌ │
+        ╰────────────────╯
+        """)
+  }
+
+  @Test
+  func `three buttons drop their keys at 34 columns`() async throws {
+    #expect(
+      try await card(threeButtons(), columns: 34) == """
+        ╭─ Remove 3 notes? ──────────────╮
+        │ This can't be undone.          │
+        ├────────────────────────────────┤
+        │   ▐Don't save▌  Cancel  ▐Save▌ │
+        ╰────────────────────────────────╯
+        """)
+  }
+
+  @Test
+  func `the page's two buttons drop their keys at 24 columns`() async throws {
+    #expect(
+      try await card(twoButtons(), columns: 24) == """
+        ╭─ Remove 3 notes? ────╮
+        │ This can't be        │
+        │ undone.              │
+        ├──────────────────────┤
+        │     Cancel  ▐Delete▌ │
+        ╰──────────────────────╯
+        """)
+  }
+
+  @Test
+  func `a button wider than the card is cut to it`() async throws {
+    let one = footed {
+      Button("Delete every note in this project") {}.variant(.danger)
+        .keyboardShortcut("enter")
+    }
+
+    #expect(
+      try await card(one, columns: 24) == """
+        ╭─ Remove 3 notes? ────╮
+        │ This can't be        │
+        │ undone.              │
+        ├──────────────────────┤
+        │ ▐Delete every note i │
+        ╰──────────────────────╯
+        """)
+  }
+
+  @Test
+  func `a stacked foot stays in sight and leaves the body a row`() async throws {
+    let tall = Overlay("Remove?", size: .sm) {
+      line("first")
+      line("second")
+    } foot: {
+      Button("Don't save") {}
+      Button("Cancel") {}
+      Button("Save") {}.variant(.primary)
+    }.modal()
+
+    #expect(
+      try await card(tall, columns: 16, rows: 6) == """
+        ╭─ Remove? ────╮
+        │ first        █
+        │ ▐Don't save▌ │
+        │     ▐Cancel▌ │
+        │       ▐Save▌ │
+        ╰──────────────╯
+        """)
+    // Three rows of foot and one of the body do not fit, so the foot's first is cut.
+    #expect(
+      try await card(tall, columns: 16, rows: 5) == """
+        ╭─ Remove? ────╮
+        │ first        █
+        │     ▐Cancel▌ │
+        │       ▐Save▌ │
+        ╰──────────────╯
+        """)
+  }
+
+  @Test(arguments: [1, 2])
+  func `a card too short for its head and foot keeps the foot`(rows: Int) async throws {
+    let drawn = try await card(twoButtons(), columns: 40, rows: rows)
+
+    #expect(!drawn.contains("Remove"))
+    #expect(drawn.contains("▐Delete  ⏎▌"))
+  }
+}
+
+@MainActor
+@Suite
+struct `Overlay side sheet widths` {
+  @Test(
+    arguments: [
+      (55, false, 55), (60, false, 60), (61, false, 57), (64, false, 60), (72, false, 68),
+      (55, true, 55), (60, true, 60), (61, true, 55), (62, true, 56), (63, true, 57),
+      (72, true, 66),
+    ])
+  func `a large sheet leaves four columns of a window wider than sixty`(
+    window: Int, isInset: Bool, width: Int
+  ) async throws {
+    for side in [OverlaySide.left, .right] {
+      let sheet = Overlay(
+        "Sheet", side: side, variant: isInset ? .inset : nil, size: .lg
+      ) {
+        line("x")
+      }
+      let drawn = try await drawnPicture(
+        sheet, columns: window, rows: 6, profile: .unicode)
+      let row = drawn.rows[2]
+      let margin = isInset && window >= 61 ? 1 : 0
+      let measured =
+        switch side {
+        case .right: window - margin - row.prefix { $0 == " " }.count
+        default:
+          row.lastIndex(of: "│").map {
+            row.distance(from: row.startIndex, to: $0) + 1 - margin
+          } ?? 0
+        }
+      #expect(measured == width, "\(side) at \(window), inset \(isInset)")
+    }
+  }
+
+  @Test(arguments: [(72, false, 36), (72, true, 36)])
+  func `a sheet's share is of the window`(
+    window: Int, isInset: Bool, width: Int
+  ) async throws {
+    let drawn = try await drawnPicture(
+      Overlay(
+        "Sheet", side: .right, variant: isInset ? .inset : nil, size: .fraction(0.5)
+      ) {
+        line("x")
+      }, columns: window, rows: 6, profile: .unicode)
+    let margin = isInset ? 1 : 0
+
+    #expect(window - margin - drawn.rows[2].prefix { $0 == " " }.count == width)
+  }
+
+  @Test(arguments: [55, 60])
+  func `a sheet of the default size covers a window of sixty or less`(window: Int)
+    async throws
+  {
+    let drawn = try await drawnPicture(
+      Overlay("Sheet", side: .right) { line("x") },
+      columns: window, rows: 6, profile: .unicode)
+
+    #expect(drawn.rows[2].hasPrefix("│ x"))
+  }
+}
+
 // MARK: - Interaction
 
 /// A page of rows that take focus, under an overlay that `o` opens.
@@ -392,6 +691,9 @@ private final class PageApp: Application {
   var isOpen = false
   var isNestedOpen = false
   var hasCancel = false
+  var isModal = true
+  var keepsClosed = false
+  var hasEnd = false
   var selection = "alpha"
   var presses: [String] = []
   var closes: [String] = []
@@ -415,6 +717,13 @@ private final class PageApp: Application {
             }
           }
           ForEach(1..<31, id: \.self) { index in line("replica \(index)") }
+        } end: {
+          if hasEnd {
+            Button(icon: .x) { [self] in
+              presses.append("end")
+              isOpen = false
+            }.variant(.quiet)
+          }
         } foot: {
           if hasCancel {
             Button("Cancel") { [self] in presses.append("cancel") }
@@ -426,9 +735,38 @@ private final class PageApp: Application {
           }
           .keyboardShortcut("enter")
         }
-        .modal()
+        .modal(isModal)
         .onClose { [self] in
           closes.append("outer")
+          isOpen = keepsClosed
+        }
+      }
+    }
+    .keyBinding("o", label: "open") { [self] in isOpen = true }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// A page whose dialog, which `o` opens, holds a menubar.
+private final class MenuDialogApp: Application {
+  var isOpen = false
+  var closes = 0
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      line("page")
+      if isOpen {
+        Overlay("Settings", size: .sm) {
+          Menubar([
+            MenubarMenu(
+              "View", id: "view", items: [MenuItem("zoom-in", label: "Zoom in")])
+          ])
+          line("body")
+        }
+        .modal()
+        .onClose { [self] in
+          closes += 1
           isOpen = false
         }
       }
@@ -558,6 +896,98 @@ struct `Overlay closing` {
   }
 
   @Test
+  func `a card that is not modal leaves the page its presses and stays open`() {
+    let app = PageApp()
+    app.isModal = false
+    let graph = makeGraph(for: app, columns: 80)
+    send(openKey, to: app, graph: graph)
+
+    // The "Open" button, left of the card.
+    for event in click(column: 1, row: 2) {
+      send(event, to: app, graph: graph)
+    }
+
+    #expect(app.presses == ["open"])
+    #expect(app.closes.isEmpty)
+    #expect(screen(graph, TerminalSize(columns: 80, rows: 12)).contains("Remove?"))
+  }
+
+  @Test
+  func `it stays closed though the program keeps it in its tree`() {
+    let app = PageApp()
+    app.keepsClosed = true
+    let graph = makeGraph(for: app)
+
+    send(openKey, press(.escape), press(.escape), press(.down), to: app, graph: graph)
+
+    #expect(app.closes == ["outer"])
+    #expect(app.selection == "beta")
+    #expect(!screen(graph, TerminalSize(columns: 60, rows: 12)).contains("Remove?"))
+  }
+
+  @Test
+  func `a second close a driver delivers reports nothing`() throws {
+    let app = PageApp()
+    app.keepsClosed = true
+    let graph = makeGraph(for: app)
+    send(openKey, to: app, graph: graph)
+    let overlay = try #require(node(role: "overlay", in: graph.describedNodes()))
+    let close = DescribedEvent(name: "action", value: .string("close"))
+
+    for _ in 1...2 {
+      try Step.deliver(
+        close, to: overlay.identity, graph: graph, isolation: MainActor.shared)
+    }
+
+    #expect(app.closes == ["outer"])
+  }
+
+  @Test
+  func `the end control of a head presses like any button`() throws {
+    let app = PageApp()
+    app.hasEnd = true
+    let graph = makeGraph(for: app)
+    send(openKey, to: app, graph: graph)
+    let drawn = screen(graph, TerminalSize(columns: 60, rows: 12))
+    let row = drawn.prefix { $0 != "\n" }
+
+    let close = try #require(row.firstIndex(of: "✘"))
+
+    for event in click(column: row.distance(from: row.startIndex, to: close), row: 0) {
+      send(event, to: app, graph: graph)
+    }
+
+    #expect(app.presses == ["end"])
+    #expect(app.closes.isEmpty)
+    #expect(!screen(graph, TerminalSize(columns: 60, rows: 12)).contains("Remove?"))
+  }
+
+  @Test
+  func `Escape in a dialog closes a menu open inside it, then the dialog`() {
+    let app = MenuDialogApp()
+    let graph = ViewGraph(
+      root: { app.body }, size: TerminalSize(columns: 60, rows: 14))
+    graph.layoutIfNeeded()
+    func send(_ event: InputEvent) {
+      Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+    }
+    var drawn: String { screen(graph, TerminalSize(columns: 60, rows: 14)) }
+
+    send(openKey)
+    send(press(.function(10)))
+    #expect(drawn.contains("Zoom in"))
+
+    send(press(.escape))
+    #expect(!drawn.contains("Zoom in"))
+    #expect(drawn.contains("Settings"))
+    #expect(app.closes == 0)
+
+    send(press(.escape))
+    #expect(!drawn.contains("Settings"))
+    #expect(app.closes == 1)
+  }
+
+  @Test
   func `the body scrolls under a head and a foot that stay`() {
     let app = PageApp()
     let graph = makeGraph(for: app)
@@ -584,6 +1014,20 @@ struct `Overlay closing` {
     let after = screen(graph, TerminalSize(columns: 50, rows: 12))
     #expect(cardColumn(after) == 5)
   }
+}
+
+/// The first of `nodes`, or of the nodes they hold, with the role `role`.
+private func node(role: String, in nodes: [DescribedNode]) -> DescribedNode? {
+  for found in nodes {
+    if found.viewDescription?.role == role {
+      return found
+    }
+    let held = found.children + found.slots.values.flatMap(\.self)
+    if let inner = node(role: role, in: held) {
+      return inner
+    }
+  }
+  return nil
 }
 
 /// The column of the card's left corner on the screen's first row.

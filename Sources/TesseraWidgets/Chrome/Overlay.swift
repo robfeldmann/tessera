@@ -79,10 +79,10 @@ public struct Overlay<Content: View, End: View, Foot: View>: KindView,
         placement: placement,
         dimsPage: isModal && !isAtCaret,
         margin: margin,
-        marginMinimumColumns: standsClear ? _overlayNarrowColumns + 1 : 0,
+        marginMinimumColumns: marginMinimumColumns,
         clearsDock: clearsDock,
         closeEvent: { _ in _overlayClose },
-        content: { frame })
+        content: { frame.environment(\.rowsDrawAsFocused, isAtCaret) })
     }
   }
 
@@ -166,8 +166,11 @@ private var _overlayClose: DescribedEvent {
   DescribedEvent(name: "action", value: .string("close"))
 }
 
-/// The widest window an inset sheet covers rather than stands clear of.
+/// The widest window a side sheet covers, and an inset one lies flush in.
 private var _overlayNarrowColumns: Int { 60 }
+
+/// The columns of the page a side sheet leaves in sight in a wider window.
+private var _overlayPageColumns: Int { 4 }
 
 // MARK: - Layer
 
@@ -209,18 +212,28 @@ extension Overlay {
     side != nil && variant == .inset
   }
 
+  /// An inset overlay's one cell of clearance, and the columns of the page a side sheet
+  /// leaves in sight. Both are margin, so the room a layer is given already counts them.
   private var margin: EdgeInsets {
-    if standsClear {
-      return EdgeInsets(1)
+    let clear = standsClear ? 1 : 0
+    var top = clear
+    var bottom = clear
+    if side == nil {
+      switch anchor {
+      case .bottom: bottom = 1
+      case .top: top = 1
+      default: break
+      }
     }
-    guard side == nil else {
-      return .zero
-    }
-    switch anchor {
-    case .bottom: return EdgeInsets(top: 0, leading: 0, bottom: 1, trailing: 0)
-    case .top: return EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0)
-    default: return .zero
-    }
+    return EdgeInsets(
+      top: top, leading: clear + (side == .right ? _overlayPageColumns : 0),
+      bottom: bottom, trailing: clear + (side == .left ? _overlayPageColumns : 0))
+  }
+
+  /// The columns the window has at least for ``margin`` to apply: a narrower one has no
+  /// room to stand clear in, so a side sheet covers it.
+  private var marginMinimumColumns: Int {
+    standsClear || side == .left || side == .right ? _overlayNarrowColumns + 1 : 0
   }
 
   private var clearsDock: Bool {
@@ -258,7 +271,7 @@ extension Overlay {
       case .sm, nil: break
       }
     }
-    sizing.coversNarrow = standsClear && !isDrawnInPlace
+    sizing.coversNarrow = (side == .left || side == .right) && !isDrawnInPlace
     if isDrawnInPlace, sizing.rows == .content {
       sizing.rows = .natural
     }
@@ -400,7 +413,7 @@ private struct _OverlaySizing: Equatable {
   /// The part of the columns offered that is asked for.
   var fraction: Double?
   var rows: Rows
-  /// Whether the whole width is taken in a window too narrow to stand clear in.
+  /// Whether the whole width is taken in a window too narrow to leave the page a part.
   var coversNarrow = false
 
   private static func part(_ fraction: Double, of whole: Int) -> Int {
@@ -501,13 +514,22 @@ private struct _OverlayFrame<End: View, Content: View, Foot: View>: View, _Scrol
       .scrollIndicatorPlacement(.border)
       _OverlayRule(shape: shape)
       _Clamped {
-        KindStack(
-          .horizontal, spacing: .sm, alignment: nil, justification: nil, wraps: false,
-          content: Slot("foot", foot))
+        // A foot too wide for the card drops its keys, then stacks its buttons.
+        ViewThatFits(in: .horizontal) {
+          footRow
+          footRow.environment(\.hidesButtonKeys, true)
+          footRow.environment(\.hidesButtonKeys, true).environment(\.stacksRows, true)
+        }
       }
       _OverlayShadow()
     }
     .environment(\.kindStackContext, nil)
+  }
+
+  private var footRow: some View {
+    KindStack(
+      .horizontal, spacing: .sm, alignment: nil, justification: nil, wraps: false,
+      content: Slot("foot", foot))
   }
 }
 
@@ -521,6 +543,8 @@ private struct _OverlayLayout: Equatable, Layout {
     var footRule: Int
     var footTop: Int
     var footRows: Int
+    /// The rows of the foot above `footTop`, which are not drawn.
+    var footCut: Int
   }
 
   let shape: _OverlayShape
@@ -595,13 +619,17 @@ private struct _OverlayLayout: Equatable, Layout {
       rows: plan.footRule)
     let footRun = bodyColumns(columns)
     let footWidth = min(footSize(columns: columns, subviews).columns, footRun)
-    put(
-      6, column: shape.bodyInsets.leading + footRun - footWidth, row: plan.footTop,
-      columns: footWidth, rows: plan.footRows)
+    let footColumn = origin.column + shape.bodyInsets.leading + footRun - footWidth
+    let footRow = origin.row + plan.footTop
+    subviews[6].place(
+      at: TerminalPosition(column: footColumn, row: footRow - plan.footCut),
+      proposal: ProposedSize(width: footWidth, height: plan.footRows + plan.footCut),
+      clip: Rect(
+        column: footColumn, row: footRow, columns: footWidth, rows: plan.footRows))
   }
 
   private func plan(columns: Int, rows: Int, _ subviews: Subviews) -> Plan {
-    let footRows = footSize(columns: columns, subviews).rows
+    var footRows = footSize(columns: columns, subviews).rows
     let ideal = subviews[4].sizeThatFits(
       ProposedSize(width: bodyColumns(columns), height: nil)
     ).rows
@@ -618,12 +646,18 @@ private struct _OverlayLayout: Equatable, Layout {
     if room < needed { footRule = 0 }
     if room < needed { headRule = 0 }
     if room < needed, shape.isSheet { headed = false }
+    // A foot taller than what is left loses its first rows, so that its last button and
+    // one row of the body still show.
+    let cut = max(footRows - max(rows - top - needed - bottom, 1), 0)
+    footRows -= cut
+    // A foot on the head's row takes it.
+    if footRows > 0, rows - bottom - footRows <= 0 { headed = false }
     let bodyTop = top + headRule
     let footTop = max(rows - bottom - footRows, 0)
     return Plan(
       headed: headed, headRule: headRule, bodyTop: bodyTop,
       bodyRows: max(footTop - footRule - bodyTop, 0), footRule: footRule,
-      footTop: footTop, footRows: footRows)
+      footTop: footTop, footRows: footRows, footCut: cut)
   }
 
   /// The columns and rows the card's shadow takes past its right and bottom edges, which
@@ -644,7 +678,8 @@ private struct _OverlayLayout: Equatable, Layout {
   }
 
   private func footSize(columns: Int, _ subviews: Subviews) -> TerminalSize {
-    let size = subviews[6].sizeThatFits(ProposedSize(width: nil, height: nil))
+    let size = subviews[6].sizeThatFits(
+      ProposedSize(width: bodyColumns(columns), height: nil))
     return size.columns > 0 ? size : TerminalSize(columns: 0, rows: 0)
   }
 }

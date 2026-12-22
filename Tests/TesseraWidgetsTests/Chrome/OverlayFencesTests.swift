@@ -296,7 +296,6 @@ private func edit() -> some View {
   Overlay("Edit service") {
     Text("        Name   api-gateway")
     Text(" ")
-    Text(" ")
     Text("      Region   eu-west-1")
     Text(" ")
     Text(" ")

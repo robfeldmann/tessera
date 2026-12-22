@@ -198,7 +198,7 @@ extension ItemRow {
     // What the pointer over the row adds to its label.
     var labelMark = Style()
     if let context, context.isSelected {
-      let isFocused = environment.isFocused
+      let isFocused = environment.isFocused || environment.rowsDrawAsFocused
       fill = roles.currentRowFill(isFocused: isFocused)
       region.write(
         String(repeating: " ", count: max(width - 1, 0)),

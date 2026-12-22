@@ -1634,7 +1634,7 @@ struct LayerPolicyTests {
   }
 
   @Test
-  func `a layer opens beside the view with its name, or at the caret there`() {
+  func `a layer opens beside the view with its name, or on the row of the caret there`() {
     let told = Told()
     told.open = ["card"]
     let beside = namedStage(told, ["p2"], placement: .beside(anchor: "here", .below))
@@ -1642,7 +1642,8 @@ struct LayerPolicyTests {
     #expect(beside.graph.layerAnchorProblems.isEmpty)
 
     let atCaret = namedStage(told, ["p2"], placement: .atCaret(anchor: "here", .above))
-    #expect(atCaret.picture() == ["p1 a**", "p2", "p3", "p4", "", ""])
+    // The caret gives the row, and the view it is named by the column.
+    #expect(atCaret.picture() == ["a**", "p2", "p3", "p4", "", ""])
     #expect(atCaret.graph.layerAnchorProblems.isEmpty)
   }
 

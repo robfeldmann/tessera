@@ -69,7 +69,7 @@ import TesseraTerminalInput
       ButtonKeys(
         button: drawn, help: environment.commonProps.help, charset: environment.charset
       ) {
-        drawn.cells(in: environment)
+        (environment.hidesButtonKeys ? drawn.setting(\.keys, []) : drawn).cells(in: environment)
       }
     }
   }
@@ -457,5 +457,20 @@ struct ButtonKeys<Content: View>: DescribedView {
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
     button.receive(event)
+  }
+}
+
+// MARK: - The environment
+
+private enum HidesButtonKeysKey: EnvironmentKey {
+  static let defaultValue = false
+}
+
+extension EnvironmentValues {
+  /// Whether the buttons of this subtree draw no keycap, as a footer too narrow for them
+  /// asks. Their keys stay bound.
+  var hidesButtonKeys: Bool {
+    get { self[HidesButtonKeysKey.self] }
+    set { self[HidesButtonKeysKey.self] = newValue }
   }
 }

@@ -146,11 +146,22 @@ private enum DrawsAsFocusedKey: EnvironmentKey {
   static let defaultValue = false
 }
 
+private enum RowsDrawAsFocusedKey: EnvironmentKey {
+  static let defaultValue = false
+}
+
 extension EnvironmentValues {
   /// Whether an input draws its focused form without having focus.
   var drawsAsFocused: Bool {
     get { self[DrawsAsFocusedKey.self] }
     set { self[DrawsAsFocusedKey.self] = newValue }
+  }
+
+  /// Whether a list draws its focused form without having focus, as the one in a card at
+  /// a caret does, which takes the keys while the field keeps focus.
+  var rowsDrawAsFocused: Bool {
+    get { self[RowsDrawAsFocusedKey.self] }
+    set { self[RowsDrawAsFocusedKey.self] = newValue }
   }
 
   /// The looks the kinds in this subtree draw.

@@ -643,7 +643,13 @@ extension ViewGraph {
     var isPart: ((DescribedPart) -> Bool)?
     switch layer.options.placement {
     case .atCaret(let name, _):
-      return view(named: name, for: layer).flatMap(caret)
+      // The view's columns on the caret's row, so the layer stays put while a person types.
+      guard let node = view(named: name, for: layer), let cell = caret(in: node) else {
+        return nil
+      }
+      return Rect(
+        column: node.clip.origin.column, row: cell.origin.row,
+        columns: node.clip.size.columns, rows: 1)
     case .beside(let name, _):
       return view(named: name, for: layer)?.clip
     case .alongsideOwner(let id, _, _, _):

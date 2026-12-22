@@ -50,7 +50,9 @@ extension ChromePage {
       },
       KindState("overlay", "anchor-step-2", rows: 15) { overlayAnchorAbove() },
       KindState("overlay", "anchor-step-3", rows: 15) { overlayAnchorBelow() },
-      KindState("overlay", "anchor-step-4", rows: 15) { overlayAnchorCaret() },
+      KindState("overlay", "anchor-step-4", rows: 15, coversScreen: true) {
+        overlayAnchorCaret()
+      },
       KindState("overlay", "sheet", rows: 15, coversScreen: true) { overlaySheetRight() },
       KindState("overlay", "sheet-step-1", rows: 15, coversScreen: true) {
         overlaySheetLeft()

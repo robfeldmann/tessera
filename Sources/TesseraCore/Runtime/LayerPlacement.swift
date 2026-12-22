@@ -26,7 +26,9 @@ package enum LayerPlacement: Hashable, Sendable {
   ///   - inset: The cells by which a layer above or below the part ends short of the
   ///     part's trailing edge.
   case alongsideOwner(id: String, clearance: Int = 0, raised: Int = 0, inset: Int = 0)
-  /// Beside the caret of the view of this name, trying this side first.
+  /// Beside the row of the caret in the view of this name, at that view's leading edge,
+  /// trying this side first. With no view of the name, or none of its cells showing a
+  /// caret, the layer is not drawn.
   case atCaret(anchor: String, LayerSide)
   /// Beside the view of this name, trying this side first.
   case beside(anchor: String, LayerSide)
