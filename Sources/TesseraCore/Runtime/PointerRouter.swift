@@ -147,6 +147,9 @@ final class PointerRouter {
   // swiftformat:sort:begin
   /// The press being held and the view that took it, or `nil` when no press is held.
   private var capture: PointerCapture?
+  /// The first event a view declined on the chain, or under the capture, of the mouse event
+  /// being routed; `nil` between events.
+  private var declined: (event: DescribedEvent, node: RuntimeNode)?
   private let focus: FocusRouter
   /// The part of a view the pointer rests on, or `nil` when it rests on none.
   private var hovered: HoveredPart?
@@ -454,12 +457,16 @@ extension PointerRouter {
   func route(
     _ event: InputEvent, _ mouse: MouseEvent, at time: Duration?,
     on surface: PointerSurface,
-    receive: EventReceiver
+    receive: EventReceiver,
+    handDown: LayerHandDown
   ) -> DispatchRecord {
     let isWheel = if case .scroll = mouse.kind { true } else { false }
     let chain = hitChain(at: mouse.position, on: surface, wheel: isWheel)
     // After the event, which can begin or end a held press.
-    defer { follow(mouse, along: chain, on: surface) }
+    defer {
+      declined = nil
+      follow(mouse, along: chain, on: surface)
+    }
     var record = DispatchRecord(
       event: event, disposition: .ignored, hitPath: chain.map(\.identity))
     switch mouse.kind {
@@ -490,7 +497,7 @@ extension PointerRouter {
         }
         taker = routePress(
           mouse, button: button, clicks: clicks ?? .single, along: chain, to: &record,
-          on: surface, receive: receive)
+          on: surface, receive: receive, handDown: handDown)
       }
       if let time, let taker {
         let count = (clicks ?? .single).count(for: taker)
@@ -514,6 +521,7 @@ extension PointerRouter {
       offerCaptured(
         mouse, clickCount: capture.clickCount, following: true,
         isOnPressedView: isOnPressedView, to: &record, receive: receive)
+      handDownDeclined(to: &record, with: handDown)
       if case .release = mouse.kind, lastPress?.taker === capture.node,
         activates(capture.node, by: record)
       {
@@ -525,6 +533,7 @@ extension PointerRouter {
       }
     case .move:
       offer(mouse, along: chain, asking: .motion, to: &record, receive: receive)
+      handDownDeclined(to: &record, with: handDown)
       if record.disposition == .ignored, interest.contains(.hover), !programReadsMoves {
         record.disposition = .handled
         record.stage = .hover
@@ -535,6 +544,7 @@ extension PointerRouter {
         to: &record, receive: receive)
       if outside == nil, case .scroll(let direction) = mouse.kind {
         offerWheel(mouse, direction, along: chain, to: &record, receive: receive)
+        handDownDeclined(to: &record, with: handDown)
       }
       if record.disposition == .handled {
         scrolling.noteWheelTurn()
@@ -545,7 +555,7 @@ extension PointerRouter {
 
   /// Whether `node` took the event `record` dispatched and acted for the app by it.
   private func activates(_ node: RuntimeNode, by record: DispatchRecord) -> Bool {
-    guard record.disposition == .handled, record.handler == node.identity,
+    guard record.disposition == .handled,
       let event = record.describedEvent, let view = node.view as? any DescribedView
     else {
       return false
@@ -560,7 +570,7 @@ extension PointerRouter {
   private func routePress(
     _ mouse: MouseEvent, button: MouseButton, clicks: ClickCount,
     along chain: [RuntimeNode], to record: inout DispatchRecord,
-    on surface: PointerSurface, receive: EventReceiver
+    on surface: PointerSurface, receive: EventReceiver, handDown: LayerHandDown
   ) -> RuntimeNode? {
     if let taker = offerOutside(
       mouse, clicks: clicks, skipping: chain, on: surface, asking: .outsidePresses,
@@ -586,6 +596,9 @@ extension PointerRouter {
         chain = near.chain
       }
     }
+    if taker == nil {
+      taker = handDownDeclined(to: &record, with: handDown)
+    }
     if let taker {
       capture = PointerCapture(
         node: taker, button: button, clickCount: clicks.count(for: taker),
@@ -593,6 +606,26 @@ extension PointerRouter {
     }
     focusOnPress(button: button, taker: taker, along: chain, to: &record)
     return taker
+  }
+
+  /// When no view took the event, hands the first one declined to the owner of the layer
+  /// that holds its view, and answers that view when the owner took it: it took the press
+  /// for what follows it.
+  @discardableResult
+  private func handDownDeclined(
+    to record: inout DispatchRecord, with handDown: LayerHandDown
+  ) -> RuntimeNode? {
+    guard record.disposition == .ignored, let declined,
+      let owner = handDown(declined.event, declined.node)
+    else {
+      return nil
+    }
+    record.disposition = .handled
+    record.handler = owner.identity
+    record.stage = .layer
+    record.describedEvent = declined.event
+    record.path.append(owner.identity)
+    return declined.node
   }
 
   /// Focuses the innermost focusable view on `chain` with the cause `click` after a
@@ -659,9 +692,13 @@ extension PointerRouter {
       offered += 1
       let pointer = Self.pointerEvent(
         mouse, at: node, clickCount: clicks.count(for: node))
-      guard let described = view.describedEvent(for: pointer),
-        receive(described, node, view) == .handled
-      else {
+      guard let described = view.describedEvent(for: pointer) else {
+        continue
+      }
+      guard receive(described, node, view) == .handled else {
+        if declined == nil {
+          declined = (described, node)
+        }
         continue
       }
       record.disposition = .handled
@@ -728,9 +765,11 @@ extension PointerRouter {
     let pointer = Self.pointerEvent(
       mouse, at: node, clickCount: clickCount, following: following ? capture : nil,
       isOnPressedView: isOnPressedView)
-    guard let described = view.describedEvent(for: pointer),
-      receive(described, node, view) == .handled
-    else {
+    guard let described = view.describedEvent(for: pointer) else {
+      return nil
+    }
+    guard receive(described, node, view) == .handled else {
+      declined = (described, node)
       return nil
     }
     record.disposition = .handled

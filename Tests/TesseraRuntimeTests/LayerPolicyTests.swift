@@ -36,6 +36,8 @@ private struct Pad: DescribedView {
   var takes: [KeyCode] = []
   /// The keys the view declares.
   var declares: [KeyCode] = []
+  /// Whether the view declines every event but a paste, which names the focused view.
+  var declines = false
 
   var viewDescription: ViewDescription {
     ViewDescription(role: "pad", label: name)
@@ -87,7 +89,7 @@ private struct Pad: DescribedView {
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
     told.lines.append("\(name): \(event.name)")
-    return .handled
+    return declines && event.name != "paste" ? .ignored : .handled
   }
 
   private func shown(focused: Bool, hovered: Bool) -> String {
@@ -891,6 +893,61 @@ struct LayerPolicyTests {
 
     #expect(!stage.graph.needsLayout)
     #expect(stage.picture() == ["hint....", "one", "two", "a**"])
+  }
+
+  /// A focused field over the owner of a layer of `policy`, whose view `row` declines what
+  /// it is told, and under the layer a view of the page that declares `x`.
+  private func declining(_ told: Told, _ policy: LayerPolicy) -> Stage<some View> {
+    told.open = ["card"]
+    return Stage(told, columns: 12) {
+      VStack(alignment: .leading, spacing: 0) {
+        Pad(name: "p1", told: told, takes: [.enter])
+        Host(name: "card", told: told, policy: policy, takesFocus: true) {
+          Text("owner")
+        } layered: {
+          Pad(name: "row", told: told, takes: [.character("x"), .enter], declines: true)
+        }
+        Pad(name: "p2", told: told, takesFocus: false, declares: [.character("x")])
+      }
+    }
+  }
+
+  @Test(arguments: [LayerPolicy.companion, .passive, .shared])
+  func `a press a view in a layer declines goes to the owner of the layer`(
+    policy: LayerPolicy
+  ) {
+    let told = Told()
+    let stage = declining(told, policy)
+
+    #expect(stage.send(mouse(.press(.left), 1, 2)) == [.handled])
+
+    #expect(told.take() == ["row: press", "card: press"])
+    #expect(stage.graph.lastDispatch?.stage == .layer)
+  }
+
+  @Test
+  func `a key a shared layer declines goes to its owner before the page`() {
+    let told = Told()
+    let stage = declining(told, .shared)
+    stage.send(tab, tab, tab)
+    #expect(stage.focused == "row")
+
+    #expect(stage.send(x) == [.handled])
+
+    #expect(told.take() == ["row: character(\"x\")", "card: character(\"x\")"])
+    #expect(stage.graph.lastDispatch?.stage == .layer)
+  }
+
+  @Test
+  func `a key a companion layer declines goes to its owner before the focused view`() {
+    let told = Told()
+    let stage = declining(told, .companion)
+
+    #expect(stage.send(enter) == [.handled])
+
+    #expect(told.take() == ["row: enter", "card: enter"])
+    #expect(stage.graph.lastDispatch?.stage == .layer)
+    #expect(stage.focused == "p1")
   }
 
   // MARK: Passive

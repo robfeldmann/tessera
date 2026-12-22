@@ -225,6 +225,15 @@ package protocol DescribedView: View {
   /// the view, which only turns it into a described event that arrives here, so a surface
   /// that sends events itself reaches the same code. An event the kind does not take, by
   /// name or by value, is answered ``EventDisposition/ignored`` and changes nothing.
+  ///
+  /// A view in a layer is not under the layer's owner, so no event goes up to it on its
+  /// own. When a view of a layer makes an event and no view up to the layer's root takes
+  /// it, the graph hands the event to the owner's `receive`, and to no view around the
+  /// owner: so a row of a menu drawn in a layer chooses, though the kind that opened the
+  /// menu keeps its state. The key or the mouse event itself goes no further than the
+  /// layer. An owner in an inert view, or one that takes no input, as a disabled kind, is
+  /// handed nothing. Of the two views, the one that made the event says whether it
+  /// ``activates(by:)``.
   func receive(_ event: DescribedEvent) -> EventDisposition
 
   /// The described event `input` sends to this view while it is focused or holds the

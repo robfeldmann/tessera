@@ -1394,6 +1394,35 @@ extension ViewGraph {
     return typed
   }
 
+  /// Hands `event`, which the view of `node` declined, to the owner of the layer that holds
+  /// the node, and answers the owner when it took it.
+  ///
+  /// The owner alone is asked, not the views around it, so nothing a layer declines reaches
+  /// the page. A node of the page has no such owner. An owner in an inert view is handed
+  /// nothing, nor is one that takes no focus, declares no key and asks for no pointer
+  /// input, as a disabled kind does.
+  private func handDown(_ event: DescribedEvent, from node: RuntimeNode) -> RuntimeNode? {
+    guard !layers.isEmpty else {
+      return nil
+    }
+    var root = node
+    while let parent = root.parent {
+      root = parent
+    }
+    guard let layer = layers.first(where: { $0.root === root }) else {
+      return nil
+    }
+    let owner = owner(of: layer)
+    guard !isInert(owner), let view = owner.view as? any DescribedView,
+      view.isFocusable || !view.declaredKeys.isEmpty
+        || !view.pointerInterest(in: owner.environment).isEmpty,
+      receive(event, at: owner, view: view) == .handled
+    else {
+      return nil
+    }
+    return owner
+  }
+
   /// Hands `event` to `view`, the view of `node`, and answers whether it took it.
   ///
   /// When the view is a ``StatefulView`` whose state the event changed, the node holds
@@ -2845,8 +2874,8 @@ extension ViewGraph {
 
   /// Offers `event` to the views, after laying out, and records what became of it; only a
   /// key, a paste, or a mouse event is offered: a key or a paste as
-  /// ``FocusRouter/route(_:key:in:receive:)`` says, and a mouse event as
-  /// ``PointerRouter/route(_:_:at:on:receive:)`` does. While a layer that takes the keys
+  /// ``FocusRouter/route(_:key:in:receive:handDown:)`` says, and a mouse event as
+  /// ``PointerRouter/route(_:_:at:on:receive:handDown:)`` does. While a layer that takes the keys
   /// is open, what no view takes of them goes no further, but for Ctrl-C, and Escape
   /// closes the layer.
   ///
@@ -2877,7 +2906,8 @@ extension ViewGraph {
       pointerRouter.endRevealHold()
     }
     let record = focusRouter.route(
-      event, key: key, in: keyReach, receive: receive(_:at:view:))
+      event, key: key, in: keyReach, receive: receive(_:at:view:),
+      handDown: handDown(_:from:))
     guard record.disposition == .ignored, let top = exclusiveLayerIndex else {
       return record
     }
@@ -2936,7 +2966,8 @@ extension ViewGraph {
       break
     }
     let record = pointerRouter.route(
-      event, mouse, at: time, on: reach.surface, receive: receive(_:at:view:))
+      event, mouse, at: time, on: reach.surface, receive: receive(_:at:view:),
+      handDown: handDown(_:from:))
     guard record.disposition == .ignored else {
       return record
     }

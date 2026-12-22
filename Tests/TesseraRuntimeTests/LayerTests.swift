@@ -34,6 +34,7 @@ private struct Pad: DescribedView {
   /// The one key the view takes.
   var takes: KeyCode?
   var takesRelease = true
+  var declines = false
 
   var viewDescription: ViewDescription {
     ViewDescription(role: "pad", label: name)
@@ -88,7 +89,7 @@ private struct Pad: DescribedView {
     if case .string(let text)? = event.value {
       told.text += text
     }
-    return .handled
+    return declines ? .ignored : .handled
   }
 
   private func rows(filledWith fill: String) -> String {
@@ -125,6 +126,7 @@ private struct Host<Page: View, Layered: View>: DescribedView {
   var dimsPage = false
   var takesFocus = false
   var takesPresses = false
+  var declines = false
   /// The rect of the part named `part`, in the view's own cells.
   var part: Rect?
   @ViewBuilder var page: Page
@@ -166,7 +168,7 @@ private struct Host<Page: View, Layered: View>: DescribedView {
     if !told.stubborn.contains(name) {
       told.open.remove(name)
     }
-    return .handled
+    return declines ? .ignored : .handled
   }
 }
 
@@ -1208,5 +1210,91 @@ struct LayerTests {
     #expect(stage.picture(columns: 11) == ["one***", "row 2", "row 3", "row 4"])
     stage.send(key("x"))
     #expect(stage.app.applied == [key("x")])
+  }
+
+  /// A page under the layer of `menu`, which holds the view `row`; both take what they are
+  /// told unless they decline it, and the menu stays open.
+  private func menuStage(
+    _ told: Told, rowDeclines: Bool = true, menuDeclines: Bool = false,
+    menuTakesPresses: Bool = true
+  ) -> Stage<some View> {
+    told.open = ["menu"]
+    told.stubborn = ["menu"]
+    return Stage {
+      Host(
+        name: "menu", told: told, takesPresses: menuTakesPresses, declines: menuDeclines
+      ) {
+        Text("page")
+      } layered: {
+        Pad(name: "row", told: told, declines: rowDeclines)
+      }
+    }
+  }
+
+  @Test
+  func `an event no view in a layer takes goes to the owner of the layer alone`() {
+    let told = Told()
+    let stage = menuStage(told)
+
+    #expect(stage.send(mouse(.press(.left), 18, 4)) == [.handled])
+    #expect(stage.graph.lastDispatch?.stage == .layer)
+    #expect(stage.graph.lastDispatch?.handler == stage.graph.lastDispatch?.path.last)
+    #expect(told.lines == ["row: press", "menu: press"])
+    #expect(stage.send(mouse(.release(.left), 18, 4)) == [.handled])
+    #expect(told.lines == ["row: press", "menu: press", "row: release", "menu: release"])
+    #expect(stage.app.applied.isEmpty)
+  }
+
+  @Test
+  func `an event neither a layer nor its owner takes reaches nothing else`() {
+    let told = Told()
+    let stage = menuStage(told, menuDeclines: true)
+
+    #expect(stage.send(mouse(.press(.left), 18, 4)) == [.handled])
+    #expect(told.lines == ["row: press", "menu: press"])
+    #expect(stage.app.applied.isEmpty)
+  }
+
+  @Test
+  func `an event a view in a layer takes is not handed to the owner`() {
+    let told = Told()
+    let stage = menuStage(told, rowDeclines: false)
+    stage.send(mouse(.press(.left), 18, 4))
+
+    #expect(told.lines == ["row: press"])
+  }
+
+  @Test
+  func `an owner that takes no input is handed nothing by its layer`() {
+    let told = Told()
+    let stage = menuStage(told, menuTakesPresses: false)
+    stage.send(mouse(.press(.left), 18, 4))
+
+    #expect(told.lines == ["row: press"])
+  }
+
+  @Test
+  func `a layer opened by a view in a layer hands to that view, not to the outer owner`()
+  {
+    let told = Told()
+    told.open = ["menu", "sub"]
+    told.stubborn = ["menu", "sub"]
+    let stage = Stage {
+      Host(name: "menu", told: told, takesPresses: true) {
+        Text("page")
+      } layered: {
+        Host(
+          name: "sub", told: told, placement: .screen(.top), takesPresses: true,
+          declines: true
+        ) {
+          Text("inner")
+        } layered: {
+          Pad(name: "row", told: told, declines: true)
+        }
+      }
+    }
+    stage.send(mouse(.press(.left), 18, 0))
+
+    #expect(told.lines == ["row: press", "sub: press"])
   }
 }

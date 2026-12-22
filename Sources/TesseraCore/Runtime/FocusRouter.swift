@@ -5,6 +5,10 @@ import TesseraTerminalInput
 typealias EventReceiver = (DescribedEvent, RuntimeNode, any DescribedView) ->
   EventDisposition
 
+/// Hands an event that the view of a node declined to the owner of the layer that holds the
+/// node, and answers the owner when it took it; `nil` for a node of the page.
+typealias LayerHandDown = (DescribedEvent, RuntimeNode) -> RuntimeNode?
+
 /// A node of a view that holds the program's keys.
 private typealias ProgramKeyNode = (node: RuntimeNode, view: any _ProgramKeyView)
 
@@ -805,12 +809,17 @@ extension FocusRouter {
   ///
   /// A view that captures input gets every paste, and every key but Ctrl-C, and ends the
   /// routing whether or not it takes it. Otherwise a companion layer is offered its keys,
-  /// as ``forEachCompanionCandidate(of:in:_:)`` says, and then Tab and Shift-Tab move focus
+  /// as ``forEachCompanionCandidate(of:in:leave:_:)`` says, and then Tab and Shift-Tab move focus
   /// while the focus order holds a view. Anything else goes to the views in the order of
-  /// ``forEachRouteCandidate(of:key:chain:in:_:)``, a paste only along the focus chain,
-  /// until one takes it.
+  /// ``forEachRouteCandidate(of:key:chain:in:leave:_:)``, a paste only along the focus
+  /// chain, until one takes it.
+  ///
+  /// As the routing leaves a surface, `handDown` is given the first event a view of it
+  /// declined, so that the owner of a layer takes what its layer did not before a view
+  /// outside the layer is offered the key.
   func route(
-    _ event: InputEvent, key: Key?, in reach: KeyReach, receive: EventReceiver
+    _ event: InputEvent, key: Key?, in reach: KeyReach, receive: EventReceiver,
+    handDown: LayerHandDown
   ) -> DispatchRecord {
     if key.map({ !Self.isReservedFromCapture($0) }) ?? true, let capturer,
       let view = capturer.view as? any DescribedView
@@ -830,10 +839,40 @@ extension FocusRouter {
     // the heap for every key.
     var path: [NodeIdentity] = []
     var taken: DispatchRecord?
+    var declined: (event: DescribedEvent, node: RuntimeNode)?
+    func receiveNoting(
+      _ sent: DescribedEvent, _ node: RuntimeNode, _ view: any DescribedView
+    ) -> EventDisposition {
+      let disposition = receive(sent, node, view)
+      // The owner of a companion layer is offered its keys when no view in the layer takes
+      // focus; it is in the surface below, and what it declines is not the layer's.
+      if disposition == .ignored, declined == nil, node !== reach.companion?.closing.owner
+      {
+        declined = (sent, node)
+      }
+      return disposition
+    }
+    /// Hands down what the surface being left declined, and answers whether the routing
+    /// goes on, which it does not when a layer's owner took it.
+    func leaveSurface() -> Bool {
+      guard let pending = declined else {
+        return true
+      }
+      declined = nil
+      guard let owner = handDown(pending.event, pending.node) else {
+        return true
+      }
+      path.append(owner.identity)
+      taken = DispatchRecord(
+        event: event, disposition: .handled, handler: owner.identity, stage: .layer,
+        describedEvent: pending.event, path: path)
+      return false
+    }
     if let key, let companion = reach.companion {
-      _ = forEachCompanionCandidate(of: key, in: companion) { node, view, sent, stage in
+      _ = forEachCompanionCandidate(of: key, in: companion, leave: leaveSurface) {
+        node, view, sent, stage in
         taken = Self.offer(
-          sent, of: event, to: node, view, at: stage, path: &path, receive: receive)
+          sent, of: event, to: node, view, at: stage, path: &path, receive: receiveNoting)
         return taken == nil
       }
       if let taken {
@@ -846,10 +885,10 @@ extension FocusRouter {
         event: event, disposition: .handled, stage: .focusMove, path: path)
     }
     forEachRouteCandidate(
-      of: event, key: key, chain: focusChain(), in: reach
+      of: event, key: key, chain: focusChain(), in: reach, leave: leaveSurface
     ) { node, view, sent, stage in
       taken = Self.offer(
-        sent, of: event, to: node, view, at: stage, path: &path, receive: receive)
+        sent, of: event, to: node, view, at: stage, path: &path, receive: receiveNoting)
       return taken == nil
     }
     return taken ?? DispatchRecord(event: event, disposition: .ignored, path: path)
@@ -872,14 +911,14 @@ extension FocusRouter {
       return true
     }
     if let companion = reach.companion {
-      _ = forEachCompanionCandidate(of: key, in: companion, note)
+      _ = forEachCompanionCandidate(of: key, in: companion, leave: { true }, note)
     }
     if !order.isEmpty, Self.focusDirection(of: key) != nil {
       offers.append(KeyOffer(node: nil, stage: .focusMove))
       return offers
     }
     forEachRouteCandidate(
-      of: .key(key), key: key, chain: focusChain(), in: reach, note)
+      of: .key(key), key: key, chain: focusChain(), in: reach, leave: { true }, note)
     return offers
   }
 
@@ -977,8 +1016,9 @@ extension FocusRouter {
   }
 
   /// Calls `body` with each view of `companion`, a layer that stands beside the focused
-  /// view, that is offered `key` before that view, until `body` answers `false`; answers
-  /// whether it never did.
+  /// view, that is offered `key` before that view, until `body` or `leave` answers `false`;
+  /// answers whether neither did. `leave` is asked once the layer's views have been offered
+  /// the key, before Escape asks the owner to close the layer.
   ///
   /// Only the up and down arrows, Enter, Tab and Escape are the layer's; `body` is not
   /// called for any other key. They go to the view that would have focus if the layer took
@@ -987,6 +1027,7 @@ extension FocusRouter {
   /// to the owner, to close the layer.
   private func forEachCompanionCandidate(
     of key: Key, in companion: (root: RuntimeNode, closing: KeyReach.Closing),
+    leave: () -> Bool,
     _ body: (RuntimeNode, any View, DescribedEvent?, DispatchStage) -> Bool
   ) -> Bool {
     guard Self.companionKeys.contains(where: { $0.matches(key) }) else {
@@ -1006,8 +1047,8 @@ extension FocusRouter {
     ) -> Bool {
       body(node, view, sent, stage == .program ? .program : .companion)
     }
-    guard
-      forEachCandidateOffChain(of: key, chain: chain, root: companion.root, offer)
+    guard forEachCandidateOffChain(of: key, chain: chain, root: companion.root, offer),
+      leave()
     else {
       return false
     }
@@ -1065,7 +1106,7 @@ extension FocusRouter {
   }
 
   /// The keys `companion` answers before the focused view, as
-  /// ``forEachCompanionCandidate(of:in:_:)`` offers them.
+  /// ``forEachCompanionCandidate(of:in:leave:_:)`` offers them.
   private func companionDeclarations(
     _ companion: (root: RuntimeNode, closing: KeyReach.Closing)
   ) -> [DeclaredKey] {
@@ -1096,19 +1137,23 @@ extension FocusRouter {
   /// Calls `body` with each view routing offers `event` to, in the order it offers them,
   /// until `body` answers `false`.
   ///
-  /// This is the one order ``route(_:key:in:receive:)`` and ``keyOffers(for:in:)`` both
-  /// follow: each view on the focus chain, the focused view first, with the event it has for
+  /// This is the one order ``route(_:key:in:receive:handDown:)`` and ``keyOffers(for:in:)``
+  /// both follow: each view on the focus chain, the focused view first, with the event it has for
   /// `event` or for the `key` it declares; the views of the surface with focus that
   /// ``forEachCandidateOffChain(of:chain:root:_:)`` visits; the owner of that surface, when
   /// it is a shared layer that `key` closes; and then those of each other surface.
   /// A chain view with no event is still visited, with `nil`, so a dispatch record's path
   /// lists it. Ctrl-C goes on from a layer that takes the keys to the views of the page off
   /// the chain.
+  ///
+  /// `leave` is asked as each surface but the last page is left, and ends the order when it
+  /// answers `false`.
   private func forEachRouteCandidate(
     of event: InputEvent,
     key: Key?,
     chain: [(node: RuntimeNode, view: any DescribedView)],
     in reach: KeyReach,
+    leave: () -> Bool,
     _ body: (RuntimeNode, any View, DescribedEvent?, DispatchStage) -> Bool
   ) {
     for (index, link) in chain.enumerated() {
@@ -1120,17 +1165,20 @@ extension FocusRouter {
         return
       }
     }
-    guard let key,
-      forEachCandidateOffChain(of: key, chain: chain, root: reach.root, body)
-    else {
+    if let key, !forEachCandidateOffChain(of: key, chain: chain, root: reach.root, body) {
+      return
+    }
+    guard leave(), let key else {
       return
     }
     if let closing = reach.closing, !offerClose(closing, for: key, body) {
       return
     }
-    for root in reach.others
-    where !forEachCandidateOffChain(of: key, chain: chain, root: root, body) {
-      return
+    for root in reach.others {
+      guard forEachCandidateOffChain(of: key, chain: chain, root: root, body), leave()
+      else {
+        return
+      }
     }
     guard let page = reach.page, Self.isReservedFromCapture(key) else {
       return
