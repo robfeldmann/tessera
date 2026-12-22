@@ -346,6 +346,31 @@ struct `Otp and its program` {
     #expect(app.text == "4812")
   }
 
+  @Test(arguments: [OtpMask.none, .dot])
+  func `a digit the program puts back keeps the cell Backspace left, or ends Delete`(
+    mask: OtpMask
+  ) {
+    /// The active cell after `keys` on `text`, which the program puts back as it was.
+    func cell(after keys: [InputEvent], on text: String) -> DescriptionValue? {
+      let app = CodeApp(text) { $0.mask(mask) }
+      app.answer = { _ in nil }
+      let session = Session(app)
+      session.send(keys)
+      #expect(app.text == text)
+      return session.cursor
+    }
+    let third = [key(.home), key(.right), key(.right)]
+
+    // A full code: its last cell, then one in the middle.
+    #expect(cell(after: [key(.backspace)], on: "481927") == .integer(5))
+    #expect(cell(after: [key(.delete)], on: "481927") == .integer(5))
+    #expect(cell(after: third + [key(.backspace)], on: "481927") == .integer(2))
+    #expect(cell(after: third + [key(.delete)], on: "481927") == .integer(3))
+    // A half-filled one: from the empty cell, and from one with a digit.
+    #expect(cell(after: [key(.backspace)], on: "481") == .integer(2))
+    #expect(cell(after: [key(.home), key(.delete)], on: "481") == .integer(1))
+  }
+
   @Test
   func `a letter the program turns into the one already there moves the active cell on`()
   {

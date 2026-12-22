@@ -79,6 +79,7 @@ extension KindLook {
 
   /// Whether a code's cell is a ring or a well.
   @_spi(Looks) public var otpCell = OtpCellLook.drawn
+
   /// How a strip menubar draws its open title.
   public var menubarOpenTitle = MenubarOpenTitle.drawn
 

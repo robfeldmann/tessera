@@ -221,13 +221,6 @@ extension Otp {
   /// Takes the program's text, and its cell when it changed since `state` last saw it.
   private func settle(_ state: inout OtpViewState) {
     entry.settle(&state.entry)
-    // A program that keeps one case answers a letter typed over the same one in the other
-    // case with the text that was there: an answer, not a refusal.
-    if let sent = state.entry.sent, sent.from == text,
-      sent.text.lowercased() == sent.from.lowercased()
-    {
-      state.entry.edit.takeCaret(of: sent.after)
-    }
     guard state.cursor != cursor else {
       return
     }
