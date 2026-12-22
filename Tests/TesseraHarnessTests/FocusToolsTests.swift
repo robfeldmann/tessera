@@ -8,7 +8,7 @@ import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
-import TesseraWidgets
+@_spi(Kinds) import TesseraWidgets
 import Testing
 
 @testable import TesseraHarness
@@ -146,10 +146,29 @@ private final class PlainApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// An app that draws what it was given.
+private final class ContentApp<Content: View>: Application {
+  private let content: () -> Content
+
+  var body: some View {
+    content()
+  }
+
+  init(content: @escaping () -> Content) {
+    self.content = content
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 @MainActor
 private func registry() -> ApplicationRegistry {
   var registry = ApplicationRegistry()
   registry.register("form", viewports: [.desktop]) { FormApp() }
+  // A menubar holds focus while its menu is open and is never a Tab stop.
+  registry.register("menu", viewports: [.desktop]) {
+    ContentApp { Menubar([MenubarMenu("File", id: "file", items: ["new"])]) }
+  }
   registry.register("plain", viewports: [.desktop]) { PlainApp() }
   registry.register("eq", viewports: [.desktop]) { EqApp() }
   registry.register("scroll", viewports: [.desktop]) { ScrollFormApp() }
@@ -158,7 +177,7 @@ private func registry() -> ApplicationRegistry {
 
 private func parse(_ source: String) throws -> Scenario {
   try ScenarioParser.parse(
-    source, file: "t.scn", knownApps: ["eq", "form", "plain", "scroll"])
+    source, file: "t.scn", knownApps: ["eq", "form", "menu", "plain", "scroll"])
 }
 
 @MainActor
@@ -261,6 +280,28 @@ struct FocusStatementPlayerTests {
       3 focus: locator `role=field` matches 3 focusable nodes; add nth=
       4 focus: locator `label="nobody"` matches no node
       5 expect focused: `root/index(0)/index(3)` (SaveButton) is not focusable: it takes no focus and Tab does not reach it
+      """
+    }
+  }
+
+  @Test
+  func `expect focused accepts the view that holds focus and is no Tab stop`()
+    async throws
+  {
+    let report = try await play(
+      """
+      app menu
+      size 30x8
+      key F10
+      expect focused role=menubar
+      key Escape
+      expect focused none
+      expect focused role=menubar
+      """)
+
+    assertInlineSnapshot(of: failures(report), as: .lines) {
+      """
+      7 expect focused: `root/index(0)` (Menubar) is not focusable: it takes no focus and Tab does not reach it
       """
     }
   }

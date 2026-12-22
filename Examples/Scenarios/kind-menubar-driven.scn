@@ -14,6 +14,7 @@ expect text 0 "▐File▌ Edit  View  Go  Help"
 key ArrowDown
 key Tab
 key q
+expect focused role=menubar
 expect text 0 "▐File▌ Edit  View  Go  Help"
 key Enter
 expect text 0 " File  Edit  View  Go  Help"

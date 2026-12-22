@@ -591,12 +591,17 @@ enum ScenarioPlayer {
   /// a kind shows in its own cells does not make the kind and its text ambiguous, and `nth`
   /// counts focusable nodes. A locator that matches no focusable node but matches another
   /// fails saying that node takes no focus. A node that asks for focus and is not visible
-  /// is not in the focus order, and is refused too, unless it is `admitted`: the focused
-  /// node, which keeps focus while it is out of sight.
+  /// is not in the focus order, and is refused too.
+  ///
+  /// `admitted`, the focused node, is a candidate as well and is accepted as it is: it keeps
+  /// focus while it is out of sight, and a view can hold focus without being a Tab stop, as
+  /// a menubar does while its menu is open.
   private static func focusableNode(
     _ locator: Locator, in projection: Projection, admitting admitted: String? = nil
   ) -> FocusTarget {
-    switch locator.resolve(in: projection, where: \.focusable) {
+    let isCandidate = { (node: Projection.Node) in node.focusable || node.path == admitted
+    }
+    switch locator.resolve(in: projection, where: isCandidate) {
     case .node(let node):
       guard node.path == admitted || projection.focus.order.contains(node.path) else {
         return .failure(
@@ -638,7 +643,7 @@ enum ScenarioPlayer {
 
   /// Why the node the graph focuses is not what `expect focused` says, or `nil` when it is:
   /// the node `locator` selects, or with `nil` no node at all. The focused node passes
-  /// while it is out of sight, where it keeps focus outside the focus order.
+  /// while it is out of sight and while it is no Tab stop.
   private static func focusDifference(_ locator: Locator?, projection: Projection)
     -> (message: String, actual: String)?
   {

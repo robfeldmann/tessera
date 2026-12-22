@@ -1,7 +1,8 @@
 # A confirm and an open menu take every key, and the view that had focus draws as unfocused
 # while they do, and as focused again once they close. Under a confirm it keeps focus; an open
-# menu holds focus itself and gives it back on close. The table of deploys, focused from launch, draws its current row in `selection.inactive`
-# under the strip, and draws it focused again after `y`, after an open menu closes, after a
+# menu holds focus itself and gives it back on close. The table of deploys, focused from
+# launch, draws its current row in `selection.inactive` under the strip, and draws it focused
+# again after `y`, after an open menu closes, after a
 # strip cancelled by a click on a row of the table, which only cancels, and after a strip
 # cancelled by Esc. The card's checks, focused by Tab, keep focus through a strip cancelled
 # by Esc and by a click on a row.
@@ -26,6 +27,7 @@ check
 
 key F10
 expect text 0 "▐Service▌ Deploy  View  Help"
+expect focused role=menubar
 expect cell 9,30 bg=selection.inactive
 key Escape
 expect focused role=table
