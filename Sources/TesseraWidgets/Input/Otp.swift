@@ -18,7 +18,7 @@ import TesseraTerminalInput
 ///
 /// A masked code is a secret: its text never enters the code's description, which says
 /// its dots, and no record of events keeps what was typed into it.
-@_spi(Kinds) public struct Otp: InteractiveKind, StatefulView {
+@_spi(Kinds) public struct Otp: InteractiveKind, SizeAwareView {
   package static var role: String { "otp" }
 
   package static var cells: KindCells { .drawn }
@@ -59,9 +59,10 @@ import TesseraTerminalInput
   /// What the program does with an edited text.
   public var onChange: ((String) -> Void)?
   /// What a press on a cell tells the program: the act `focus` and the cell now active.
-  public var onAction: ((Act, Int) -> Void)?
+  public var onAction: ((_ act: Act, _ cell: Int) -> Void)?
 
   package var viewState = OtpViewState(entry: TextEntryState(TextEntry("")))
+  package var laidOut: LaidOutGeometry?
 
   public var body: some View {
     EnvironmentReader { environment in
@@ -103,7 +104,7 @@ import TesseraTerminalInput
 
   /// This code calling `action` with `focus` and the active cell, counted from 0, when a
   /// press puts the caret in a cell.
-  public func onAction(_ action: @escaping (Act, Int) -> Void) -> Self {
+  public func onAction(_ action: @escaping (_ act: Act, _ cell: Int) -> Void) -> Self {
     setting(\.onAction, action)
   }
 
@@ -220,6 +221,13 @@ extension Otp {
   /// Takes the program's text, and its cell when it changed since `state` last saw it.
   private func settle(_ state: inout OtpViewState) {
     entry.settle(&state.entry)
+    // A program that keeps one case answers a letter typed over the same one in the other
+    // case with the text that was there: an answer, not a refusal.
+    if let sent = state.entry.sent, sent.from == text,
+      sent.text.lowercased() == sent.from.lowercased()
+    {
+      state.entry.edit.takeCaret(of: sent.after)
+    }
     guard state.cursor != cursor else {
       return
     }
@@ -302,7 +310,8 @@ extension Otp {
     guard disabled == nil else {
       return []
     }
-    var environment = EnvironmentValues()
+    // The look, and so the height of a cell, is in the environment the code is drawn in.
+    var environment = laidOut?.environment ?? EnvironmentValues()
     environment.charset = charset
     let plan = plan(width: size.columns, in: environment)
     return (0..<plan.length).map { cell in

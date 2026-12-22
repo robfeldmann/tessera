@@ -347,6 +347,80 @@ struct `Otp and its program` {
   }
 
   @Test
+  func `a letter the program turns into the one already there moves the active cell on`()
+  {
+    let app = CodeApp("ABCDEF")
+    app.answer = { $0.uppercased() }
+    let session = Session(app)
+
+    session.send([key(.home)] + typed("abx"))
+
+    #expect(app.text == "ABXDEF")
+    #expect(session.cursor == .integer(3))
+    session.send(.paste("abxdef"))
+    #expect(session.cursor == .integer(5))
+  }
+
+  @Test
+  func `the same character typed over itself moves on without a change`() {
+    let session = Session(CodeApp("ABC"))
+
+    session.send([key(.home)] + typed("AB"))
+
+    #expect(session.app.changes.isEmpty)
+    #expect(session.cursor == .integer(2))
+  }
+
+  @Test
+  func `a program that turns letters into capitals still refuses another letter`() {
+    let app = CodeApp("ABC")
+    app.answer = { $0.contains("x") ? nil : $0.uppercased() }
+    let session = Session(app)
+
+    session.send([key(.home)] + typed("x"))
+
+    #expect(app.text == "ABC")
+    #expect(session.cursor == .integer(0))
+  }
+
+  @Test
+  func `a fullwidth letter or digit is written in its plain form`() throws {
+    let session = Session(CodeApp())
+
+    session.send(typed("４Ａ"))
+    #expect(session.app.text == "4A")
+    session.send(.paste("４８１－９２７"))
+    #expect(session.app.text == "481927")
+    try session.deliver("change", .string("ａｂ１"))
+    #expect(session.app.text == "ab1")
+    try session.deliver("insert", .string("９"))
+    #expect(session.app.text == "ab19")
+  }
+
+  @Test
+  func `a character wider than a cell is not written`() throws {
+    let session = Session(CodeApp("48"))
+
+    #expect(session.send(typed("好")) == [.handled])
+    #expect(session.app.changes.isEmpty)
+    session.send(.paste("好1ア2"))
+    #expect(session.app.text == "12")
+    try session.deliver("change", .string("3好4"))
+    #expect(session.app.text == "34")
+  }
+
+  @Test
+  func `an edit keeps the change handler and writes the binding`() {
+    var seen: [String] = []
+    let session = Session(CodeApp("4") { $0.onChange { seen.append($0) } })
+
+    session.send(typed("8"))
+
+    #expect(session.app.text == "48")
+    #expect(seen == ["48"])
+  }
+
+  @Test
   func `an answer that arrives before the next key moves the active cell on`() {
     let app = CodeApp()
     app.answer = { _ in nil }
@@ -515,6 +589,62 @@ struct `Otp and its program` {
   }
 
   @Test
+  func `only a press of the left button acts`() {
+    let session = Session(CodeApp("481927"))
+
+    session.send(mouse(.press(.right), column: 1, row: 1))
+    session.send(mouse(.press(.middle), column: 1, row: 1))
+
+    #expect(session.app.acts.isEmpty)
+    #expect(session.cursor == .integer(5))
+  }
+
+  @Test
+  func `a press on the hairline two joined cells share takes the later one`() {
+    let session = Session(CodeApp("481927") { $0.variant(.joined) })
+
+    session.click(column: 2)
+
+    #expect(session.cursor == .integer(1))
+  }
+
+  @Test
+  func `a press on the blank between two underlined cells takes the first empty one`() {
+    let session = Session(CodeApp("48") { $0.variant(.underline) })
+
+    session.click(column: 3, row: 0)
+
+    #expect(session.app.acts == ["focus 2"])
+  }
+
+  @Test
+  func `a press on a blank of a code on one row takes the first empty cell`() {
+    let session = Session(CodeApp("48"), columns: 13)
+
+    session.click(column: 1, row: 0)
+
+    #expect(session.app.acts == ["focus 2"])
+  }
+
+  @Test
+  func `the parts of a code in wells are one row high and a press on one takes its cell`()
+    throws
+  {
+    let app = CodeApp("481927") { $0.hint("Resend in 0:24") }
+    app.looks.otpCell = .wells
+    let session = Session(app)
+
+    let parts = try session.parts()
+    #expect(parts.map(\.rect.size.rows) == Array(repeating: 1, count: 6))
+    let third = try #require(parts.first { $0.label == "cell 3" }).rect
+    session.click(
+      column: third.origin.column + third.size.columns / 2,
+      row: third.origin.row + third.size.rows / 2)
+
+    #expect(session.cursor == .integer(2))
+  }
+
+  @Test
   func `the parts of a code are its cells`() throws {
     let session = Session(CodeApp())
 
@@ -572,13 +702,55 @@ struct `Otp drawing` {
   }
 
   @Test
+  func `a disabled code draws its characters and hint in the disabled color`()
+    async throws
+  {
+    var registry = ApplicationRegistry()
+    registry.register("disabled", viewports: [.desktop]) {
+      LoneApp(Otp("48", length: 2).hint("Closed").disabled())
+    }
+    var grid = ""
+    try await registry.withHeadlessHost(
+      "disabled", at: .custom(TerminalSize(columns: 6, rows: 4)),
+      terminal: TerminalProfile(colors: .truecolor, theme: .probe)
+    ) { host in
+      grid = try host.screen.styledGridText()
+    }
+    assertInlineSnapshot(of: grid, as: .lines) {
+      """
+      ── chars ──
+      ╭─╮╭─╮
+      │4││8│
+      ╰─╯╰─╯
+      Closed
+      ── style ──
+      AAAAAA
+      AAAAAA
+      AAAAAA
+      AAAAAA
+      ── legend ──
+      .  default
+      A  fg=disabled
+
+      """
+    }
+  }
+
+  @Test
+  func `an empty hint adds no row`() {
+    let session = Session(CodeApp("48") { $0.hint("") })
+
+    #expect(session.node?.frame.size.rows == 3)
+  }
+
+  @Test
   func `the groups split the length, and none or the whole length draws one`()
     async throws
   {
     let five = try await rows(Otp("", length: 5).group(2).withoutCursor())
     #expect(five[0] == "╭─╮╭─╮   ╭─╮╭─╮   ╭─╮")
     #expect(five[1] == "│ ││ │ – │ ││ │ – │ │")
-    for group in [0, 3] {
+    for group in [-2, 0, 3] {
       let one = try await rows(Otp(length: 3).group(group).withoutCursor())
       #expect(one[0] == "╭─╮╭─╮╭─╮")
     }
