@@ -82,6 +82,14 @@ extension ScenarioPlayer {
         return .step(timed(events, at: time))
       }
 
+    case .move(let held, let target, let time):
+      switch resolve(target, host: host) {
+      case .failure(let message, let actual):
+        return .failure(message: message, actual: actual)
+      case .cell(let position):
+        return .step(timed([mouse(.move, at: position, held)], at: time))
+      }
+
     case .drag(let button, let held, let from, let to, let time):
       switch (resolve(from, host: host), resolve(to, host: host)) {
       case (.failure(let message, let actual), _), (_, .failure(let message, let actual)):

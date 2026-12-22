@@ -11,7 +11,7 @@ struct HitReading: Encodable, Equatable, Sendable {
     var role: String?
     var label: String?
 
-    /// The pointer input the view asks for: `presses`, `motion`, `wheel`,
+    /// The pointer input the view asks for: `presses`, `motion`, `wheel`, `hover`,
     /// `outside-presses`, `outside-wheel`.
     var asks: [String]
 

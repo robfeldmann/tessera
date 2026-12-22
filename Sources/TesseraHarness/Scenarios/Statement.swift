@@ -114,6 +114,10 @@ package enum Statement: Equatable, Sendable {
   /// `focus SEL`: move focus to the focusable view the locator selects.
   case focus(Locator)
   case key(Key)
+
+  /// `move [MODIFIERS] TARGET [at TIME]`: the pointer moves to the target with no button
+  /// held, and rests there.
+  case move(modifiers: Modifiers, target: PointerTarget, time: Duration?)
   case paste(String)
   case resize(columns: Int, rows: Int)
   case shot(name: String)
@@ -148,6 +152,7 @@ package enum Statement: Equatable, Sendable {
     case .expectWireframe: "expect wireframe"
     case .focus: "focus"
     case .key: "key"
+    case .move: "move"
     case .paste: "paste"
     case .resize: "resize"
     case .shot: "shot"

@@ -418,6 +418,8 @@ struct PointerStatementParserTests {
     case .drag(let button, let mods, let from, let to, let at):
       return
         "drag \(held(mods))\(PointerName.name(of: button)) \(from) to \(to)\(time(at))"
+    case .move(let mods, let target, let at):
+      return "move \(held(mods)) \(target)\(time(at))"
     default:
       return "\(statement)"
     }
@@ -428,7 +430,7 @@ struct PointerStatementParserTests {
   }
 
   @Test
-  func `click, double-click, wheel, and drag take a selector or a cell and a time`()
+  func `click, double-click, wheel, drag, and move take a selector or cell and a time`()
     throws
   {
     assertInlineSnapshot(
@@ -443,6 +445,8 @@ struct PointerStatementParserTests {
         statement("wheel up 3 0,0"),
         statement("drag label=go to role=pad label=other"),
         statement("drag right 0,0 to 4,1 at 10ms"),
+        statement("move label=go"),
+        statement("move Shift 3,1 at 5ms"),
       ].map(Self.spelled), as: .customDump
     ) {
       """
@@ -456,7 +460,9 @@ struct PointerStatementParserTests {
         [6]: #"wheel down 1 role=pad label="other""#,
         [7]: "wheel up 3 0,0",
         [8]: #"drag left label="go" to role=pad label="other""#,
-        [9]: "drag right 0,0 to 4,1 at 10ms"
+        [9]: "drag right 0,0 to 4,1 at 10ms",
+        [10]: #"move  label="go""#,
+        [11]: "move Shift+ 3,1 at 5ms"
       ]
       """
     }

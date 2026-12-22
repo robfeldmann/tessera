@@ -297,7 +297,7 @@ enum ScenarioPlayer {
           }
         }
 
-      case .click, .clickTwice, .wheel, .drag:
+      case .click, .clickTwice, .wheel, .drag, .move:
         switch pointerPlan(for: line.statement, host: host) {
         case .failure(let message, let actual):
           outcome.failures.append(failure(message, actual: actual))

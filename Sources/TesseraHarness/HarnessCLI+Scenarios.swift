@@ -125,12 +125,13 @@ struct RunCommand: HarnessCommand {
       event to the described node SEL selects, and `focus SEL`, which gives focus to the \
       focusable node SEL selects. The pointer statements are `click [MODIFIERS+][BUTTON] \
       TARGET`, `double-click [MODIFIERS+][BUTTON] TARGET`, `wheel [MODIFIERS+]up|down|left|\
-      right [N] TARGET`, and `drag [MODIFIERS+][BUTTON] TARGET to TARGET`, where TARGET is a \
+      right [N] TARGET`, `drag [MODIFIERS+][BUTTON] TARGET to TARGET`, and \
+      `move [MODIFIERS] TARGET`, where TARGET is a \
       cell `X,Y` (column, then row) or a selector, which means a cell of the view where a \
       press hits it, BUTTON is `left`, `middle`, or `right`, and MODIFIERS are `Ctrl`, \
       `Alt`, `Meta`, `Shift`, or `Super` joined with `+`. Each takes a trailing `at TIME` \
-      (`250ms`, `2s`), the time its events arrive on the input clock; a `click`, `wheel`, or \
-      `drag` with none passes no time, so every press is a single click. A `double-click` \
+      (`250ms`, `2s`), the time its events arrive on the input clock; a `click`, `wheel`, \
+      `drag`, or `move` with none passes no time, so every press is a single click. A `double-click` \
       passes its two clicks 100 ms apart, from `TIME` when it has one and from a time of its \
       own when it has none, so its second press is a double click either way. A selector \
       whose view no press reaches fails the step and names what covers it. \
@@ -417,7 +418,7 @@ struct HitCommand: HarnessCommand {
       where the application asks for that. That button is what the press reaches when no \
       other view takes it. Each view \
       shows its identity path, type, role, label, and the pointer input it asks for \
-      (presses, motion, wheel, outside-presses, outside-wheel). A cell on no view \
+      (presses, motion, wheel, hover, outside-presses, outside-wheel). A cell on no view \
       reaches nothing. The JSON form is {"app", "command": "hit", "exitCode", "size", \
       "position", "reaches", \
       "chain", "offered"}, where each view is {"path", "type", "role", "label", "asks"}, \

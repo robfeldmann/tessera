@@ -348,7 +348,7 @@ private struct Parse {
       }
       return .focus(try parseLocator(arguments, fail: fail))
 
-    case "click", "double-click", "wheel", "drag":
+    case "click", "double-click", "wheel", "drag", "move":
       return try parsePointer(verb, arguments, fail: fail)
 
     case "type":
@@ -479,10 +479,11 @@ private struct Parse {
     }
   }
 
-  /// The click, double click, wheel turn, or drag `arguments` spell:
+  /// The click, double click, wheel turn, drag, or move `arguments` spell:
   /// `click [MODIFIERS+][BUTTON] TARGET`, `double-click [MODIFIERS+][BUTTON] TARGET`,
-  /// `wheel [MODIFIERS+]DIRECTION [N] TARGET`, or
-  /// `drag [MODIFIERS+][BUTTON] TARGET to TARGET`, each with an optional trailing `at TIME`.
+  /// `wheel [MODIFIERS+]DIRECTION [N] TARGET`,
+  /// `drag [MODIFIERS+][BUTTON] TARGET to TARGET`, or `move [MODIFIERS] TARGET`, each with
+  /// an optional trailing `at TIME`.
   private func parsePointer(
     _ verb: String,
     _ arguments: [String],
@@ -492,11 +493,13 @@ private struct Parse {
       switch verb {
       case "wheel": "usage: wheel [MODIFIERS+]up|down|left|right [N] TARGET [at TIME]"
       case "drag": "usage: drag [MODIFIERS+][BUTTON] TARGET to TARGET [at TIME]"
+      case "move": "usage: move [MODIFIERS] TARGET [at TIME]"
       default: "usage: \(verb) [MODIFIERS+][BUTTON] TARGET [at TIME]"
       }
     let guide =
       usage + "; TARGET is X,Y (column, row) or a selector; "
-      + (verb == "wheel" ? "" : "BUTTON is \(PointerName.buttonWords); ")
+      + (verb == "wheel" || verb == "move"
+        ? "" : "BUTTON is \(PointerName.buttonWords); ")
       + "MODIFIERS are Ctrl, Alt, Meta, Shift, or Super joined with +; "
       + "TIME is 250ms or 2s, at most a day"
 
@@ -521,6 +524,9 @@ private struct Parse {
     if verb != "wheel", let first = words.first,
       let lead = PointerName.lead(first, names: PointerName.buttons)
     {
+      if verb == "move", lead.name != nil {
+        throw fail(guide)
+      }
       button = lead.name ?? .left
       modifiers = lead.modifiers
       words.removeFirst()
@@ -536,6 +542,10 @@ private struct Parse {
       return .clickTwice(
         button: button, modifiers: modifiers,
         target: try parseTarget(words, guide: guide, fail: fail),
+        time: time)
+    case "move":
+      return .move(
+        modifiers: modifiers, target: try parseTarget(words, guide: guide, fail: fail),
         time: time)
     case "drag":
       guard let split = words.firstIndex(of: "to"), words.lastIndex(of: "to") == split

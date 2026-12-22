@@ -22,7 +22,7 @@ package enum ScenarioGrammar {
   /// The statements a scenario may use, for the error that names the vocabulary.
   static let acceptedStatements =
     "app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, "
-    + "wheel, drag, shot, tree, dump, check, expect text, expect screen, expect node, "
+    + "wheel, drag, move, shot, tree, dump, check, expect text, expect screen, expect node, "
     + "expect focused, expect cost, expect cell, expect wireframe, expect hit, "
     + "expect state, expect mouse-tracking"
 
