@@ -1,8 +1,8 @@
 # ``Tessera``
 
 @Metadata {
-    @PageImage(purpose: icon, source: "tessera-icon", alt: "Tessera logo.")
-    @PageImage(purpose: card, source: "tessera-card", alt: "Tessera Swift logo card artwork.")
+    @PageImage(purpose: icon, source: "tessera-icon", alt: "Swift icon.")
+    @PageImage(purpose: card, source: "tessera-card", alt: "Mosaic of a swift in flight.")
 }
 
 A Swift foundation for terminal applications.
@@ -24,6 +24,14 @@ Import `Tessera` to explore the shared foundation. Its application-programming s
 ### Application contract
 
 - ``/TesseraRuntime``
+
+### Tern Surface Protocol
+
+- ``/TesseraTern``
+
+### Developer tools
+
+- ``/TesseraHarness``
 
 ### Test support
 

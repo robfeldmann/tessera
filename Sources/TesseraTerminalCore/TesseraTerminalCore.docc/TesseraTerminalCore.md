@@ -1,8 +1,8 @@
 # ``TesseraTerminalCore``
 
 @Metadata {
-    @PageImage(purpose: icon, source: "terminal-core-icon", alt: "Module icon.")
-    @PageImage(purpose: card, source: "terminal-core-card", alt: "Module card.")
+    @PageImage(purpose: icon, source: "terminal-core-icon", alt: "Starfish icon.")
+    @PageImage(purpose: card, source: "terminal-core-card", alt: "Mosaic of a five-armed starfish.")
 }
 
 Value types shared across terminal encoding, buffers, input, I/O, and rendering.

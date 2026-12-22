@@ -5,8 +5,10 @@ cd "$MISE_PROJECT_ROOT"
 echo "▶ Building documentation for Tessera targets..."
 base_targets=(
   TesseraCore
+  TesseraHarness
   TesseraLayout
   TesseraRuntime
+  TesseraTern
   TesseraTestSupport
   TesseraTerminalANSI
   TesseraTerminalBuffer

@@ -1,8 +1,8 @@
 # ``TesseraTerminal``
 
 @Metadata {
-    @PageImage(purpose: icon, source: "terminal-icon", alt: "Module icon.")
-    @PageImage(purpose: card, source: "terminal-card", alt: "Module card.")
+    @PageImage(purpose: icon, source: "terminal-icon", alt: "Turtle icon.")
+    @PageImage(purpose: card, source: "terminal-card", alt: "Mosaic of a sea turtle seen from above.")
 }
 
 Tessera’s terminal producer substrate.
