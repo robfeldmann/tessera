@@ -1,0 +1,13 @@
+── chars ──
+
+              ╭─────────╮
+              │ ✔ Saved │
+              ╰─────────╯
+── style ──
+
+..............AAAAAAAAAAA
+..............A.A.......A
+..............AAAAAAAAAAA
+── legend ──
+.  default
+A  fg=indexed(10)

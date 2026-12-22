@@ -1,6 +1,13 @@
 ── chars ──
-┌╌ toast ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+
+      ╭─────────────────────────╮
+      │ ⚠ Sync queued  acme-api │
+      ╰─────────────────────────╯
 ── style ──
+
+......AAAAAAAAAAAAAAAAAAAAAAAAAAA
+......A................AAAAAAAA.A
+......AAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim

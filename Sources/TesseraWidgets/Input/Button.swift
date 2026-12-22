@@ -59,6 +59,9 @@ import TesseraTerminalInput
   package var bindsKey = true
   /// Whether the button ends in a caret after its label and key, as one that opens a menu.
   package var hasCaret = false
+  /// Whether the view that holds the button answers its click.
+  private var isAnsweredByHolder = false
+  private var cutsLabel = false
 
   /// What the button does when it is clicked or its key is pressed.
   public var action: (() -> Void)?
@@ -139,6 +142,19 @@ import TesseraTerminalInput
   /// This button, when it is a `danger` one, drawn as a solid `destructive` chip.
   package func solid() -> Self {
     setting(\.isSolid, true)
+  }
+
+  /// This button showing `keys`, and leaving its click to the view that holds it.
+  package func answeredByHolder(keys: [String]) -> Self {
+    var button = self
+    button.keys = keys
+    button.isAnsweredByHolder = true
+    return button
+  }
+
+  /// This button cutting its label with `…` where it is offered fewer cells than it has.
+  package func cuttingLabel() -> Self {
+    setting(\.cutsLabel, true)
   }
 }
 
@@ -224,6 +240,9 @@ extension Button {
       return .ignored
     }
     // A busy button takes its key and runs nothing.
+    if event == Self.click, isAnsweredByHolder {
+      return .ignored
+    }
     if event == Self.click, !isBusy {
       action?()
     }
@@ -372,7 +391,8 @@ extension Button {
         ButtonRun(
           text: label,
           style: isHovered
-            ? palette.hoveredLabel : palette.label))
+            ? palette.hoveredLabel : palette.label,
+          cutMark: cutsLabel ? charset.cutMark : nil))
     }
     if !keys.isEmpty {
       let key = keyText(charset)

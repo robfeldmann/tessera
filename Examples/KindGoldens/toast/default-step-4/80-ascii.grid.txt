@@ -1,0 +1,13 @@
+── chars ──
+
+                         +---------------------------+
+                         | [!] Sync queued  acme-api |
+                         +---------------------------+
+── style ──
+
+.........................AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.........................A..................AAAAAAAA.A
+.........................AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim

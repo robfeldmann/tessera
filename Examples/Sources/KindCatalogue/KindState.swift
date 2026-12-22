@@ -13,7 +13,8 @@ public struct KindState: Sendable {
   public let name: String
 
   /// The rows the state is drawn in at every width, for a state whose view fills any height
-  /// it is offered; nil for a state drawn at its natural height.
+  /// it is offered or draws in a layer, which takes no rows; nil for a state drawn at its
+  /// natural height.
   public let rows: Int?
 
   /// Whether the state opens a layer over the whole screen. `elements`, which stacks the

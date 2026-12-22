@@ -1,2 +1,3 @@
-┌╌ toast ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+
+     ✘ Sync stalled
+       disk full: /Users/dev/acme

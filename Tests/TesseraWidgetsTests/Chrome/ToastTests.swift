@@ -1,0 +1,934 @@
+import InlineSnapshotTesting
+@_spi(Kinds) import TesseraCore
+import TesseraLayout
+import TesseraRuntime
+import TesseraTerminalCore
+import TesseraTerminalInput
+import Testing
+
+@_spi(Kinds) @testable import TesseraWidgets
+
+/// The toast page's settings form, its buttons in the dock, with `toast` in it.
+@MainActor
+private func settings(
+  columns: Int, marker: String = "▾", _ toast: some View
+) -> some View {
+  func marked(_ text: String) -> TesseraCore.Text {
+    let room = columns - text.count - 2
+    return TesseraCore.Text(text + String(repeating: " ", count: max(room, 0)) + marker)
+  }
+  return VStack(alignment: .leading, spacing: 0) {
+    TesseraCore.Text("Settings  acme-api")
+    TesseraCore.Text("")
+    TesseraCore.Text("        Name   acme-api")
+    TesseraCore.Text("")
+    marked("      Region   eu-west-1")
+    TesseraCore.Text("")
+    TesseraCore.Text("       Owner   platform")
+    TesseraCore.Text("")
+    TesseraCore.Text("     Timeout   30 s")
+    TesseraCore.Text("")
+    marked("      Notify   #deploys")
+    TesseraCore.Text("")
+    marked("   Log level   info")
+    toast
+    Spacer()
+    HStack(spacing: 3) {
+      Button("Save") {}.variant(.primary).keyboardShortcut("ctrl", "s")
+      Button("Discard") {}.variant(.quiet)
+    }
+    .dock()
+  }
+}
+
+/// A form of the page's last rows, with its buttons in the page and no dock.
+@MainActor
+private func undocked(columns: Int, _ toast: some View) -> some View {
+  VStack(alignment: .leading, spacing: 0) {
+    TesseraCore.Text("Settings  acme-api")
+    TesseraCore.Text("")
+    TesseraCore.Text("        Name   acme-api")
+    TesseraCore.Text("")
+    TesseraCore.Text("      Region   eu-west-1")
+    TesseraCore.Text("")
+    TesseraCore.Text("       Owner   platform")
+    TesseraCore.Text("")
+    TesseraCore.Text("     Timeout   30 s")
+    TesseraCore.Text("")
+    HStack(spacing: 3) {
+      Button("Save") {}.variant(.primary).keyboardShortcut("ctrl", "s")
+      Button("Discard") {}.variant(.quiet)
+    }
+    toast
+  }
+}
+
+@MainActor
+private var errorToast: Toast {
+  Toast("Sync stalled", sub: "disk full: /Users/dev/acme")
+}
+
+/// The characters of `picture`, each line's trailing spaces trimmed.
+private func characters(_ picture: DrawnPicture) -> String {
+  picture.rows
+    .map { String($0.reversed().drop { $0 == " " }.reversed()) }
+    .joined(separator: "\n")
+}
+
+@MainActor
+@Suite
+struct `Toast drawing` {
+  @Test
+  func `a success toast rings its mark and message above the dock`() async throws {
+    let picture = try await drawnPicture(
+      settings(columns: 80, Toast("Saved")), columns: 80, rows: 15)
+
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
+      """
+      ── chars ──
+      Settings  acme-api
+
+              Name   acme-api
+
+            Region   eu-west-1                                                      ▾
+
+             Owner   platform
+
+           Timeout   30 s
+
+            Notify   #deploys                                                       ▾
+                                        ╭─────────╮
+         Log level   info               │ ✔ Saved │                                 ▾
+                                        ╰─────────╯
+      ▐Save  ⌃ s▌   Discard
+      ── style ──
+
+
+
+
+
+
+
+
+
+
+
+      ..................................AAAAAAAAAAA
+      ..................................A.A.BBBBB.A
+      ..................................AAAAAAAAAAA
+      CDDDDEEEEEC...BBBBBBB
+      ── legend ──
+      .  default
+      A  fg=success
+      B  fg=primary
+      C  fg=accent
+      D  fg=contrast bg=accent bold
+      E  fg=contrast bg=accent
+
+      """
+    }
+  }
+
+  @Test
+  func `the toast is centred in a narrow window`() async throws {
+    let narrow = try await drawnPicture(
+      settings(columns: 40, Toast("Saved")), columns: 40, rows: 15)
+    let narrower = try await drawnPicture(
+      settings(columns: 34, Toast("Saved")), columns: 34, rows: 15)
+
+    assertInlineSnapshot(of: characters(narrow), as: .lines) {
+      """
+      Settings  acme-api
+
+              Name   acme-api
+
+            Region   eu-west-1              ▾
+
+             Owner   platform
+
+           Timeout   30 s
+
+            Notify   #deploys               ▾
+                    ╭─────────╮
+         Log level  │ ✔ Saved │             ▾
+                    ╰─────────╯
+      ▐Save  ⌃ s▌   Discard
+      """
+    }
+    // At 34 columns the ring lies over the end of the label `Log level`.
+    #expect(narrower.rows[11].prefix(22) == "           ╭─────────╮")
+    #expect(narrower.rows[12].dropFirst(11).hasPrefix("│ ✔ Saved │"))
+    #expect(narrower.rows[13].prefix(22) == "           ╰─────────╯")
+  }
+
+  @Test
+  func `an error toast draws its detail after the message`() async throws {
+    let picture = try await drawnPicture(
+      settings(columns: 80, errorToast.tone(.error)), columns: 80, rows: 15)
+
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
+      """
+      ── chars ──
+      Settings  acme-api
+
+              Name   acme-api
+
+            Region   eu-west-1                                                      ▾
+
+             Owner   platform
+
+           Timeout   30 s
+
+            Notify   #deploys                                                       ▾
+                       ╭────────────────────────────────────────────╮
+         Log level   in│ ✘ Sync stalled  disk full: /Users/dev/acme │               ▾
+                       ╰────────────────────────────────────────────╯
+      ▐Save  ⌃ s▌   Discard
+      ── style ──
+
+
+
+
+
+
+
+
+
+
+
+      .................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      .................A.A.BBBBBBBBBBBB..CCCCCCCCCCCCCCCCCCCCCCCCCC.A
+      .................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      DEEEEFFFFFD...BBBBBBB
+      ── legend ──
+      .  default
+      A  fg=error
+      B  fg=primary
+      C  fg=secondary
+      D  fg=accent
+      E  fg=contrast bg=accent bold
+      F  fg=contrast bg=accent
+
+      """
+    }
+  }
+
+  @Test
+  func `a detail that does not fit beside the message goes under it`() async throws {
+    let picture = try await drawnPicture(
+      settings(columns: 40, errorToast.tone(.error)), columns: 40, rows: 15)
+
+    assertInlineSnapshot(of: characters(picture), as: .lines) {
+      """
+      Settings  acme-api
+
+              Name   acme-api
+
+            Region   eu-west-1              ▾
+
+             Owner   platform
+
+           Timeout   30 s
+
+          ╭──────────────────────────────╮  ▾
+          │ ✘ Sync stalled               │
+         L│   disk full: /Users/dev/acme │  ▾
+          ╰──────────────────────────────╯
+      ▐Save  ⌃ s▌   Discard
+      """
+    }
+  }
+
+  @Test
+  func `a detail too long for its own row is cut`() async throws {
+    let toast = Toast("Sync stalled", sub: "disk full: /Users/dev/acme/api")
+    let picture = try await drawnPicture(
+      settings(columns: 34, toast.tone(.error)), columns: 34, rows: 15)
+
+    assertInlineSnapshot(of: characters(picture), as: .lines) {
+      """
+      Settings  acme-api
+
+              Name   acme-api
+
+            Region   eu-west-1        ▾
+
+             Owner   platform
+
+           Timeout   30 s
+
+      ╭────────────────────────────────╮
+      │ ✘ Sync stalled                 │
+      │   disk full: /Users/dev/acme/… │
+      ╰────────────────────────────────╯
+      ▐Save  ⌃ s▌   Discard
+      """
+    }
+  }
+
+  @Test(
+    arguments: [
+      (Tone.info, "ℹ Build passed", "info"),
+      (.accent, "ℹ Build passed", "accent"),
+      (.warning, "⚠ Build passed", "warning"),
+      (.error, "✘ Build passed", "error"),
+      (.success, "✔ Build passed", "success"),
+    ])
+  func `the tone gives the mark and the colour of the ring`(
+    tone: Tone, row: String, role: String
+  ) async throws {
+    let picture = try await drawnPicture(
+      Toast("Build passed").tone(tone), columns: 20, rows: 4)
+
+    #expect(picture.rows[2].contains(row))
+    let styles = picture.styles.split(separator: "\n", omittingEmptySubsequences: false)
+    #expect(styles.contains { $0.hasSuffix("fg=\(role)") })
+  }
+
+  @Test
+  func `a toast with an action draws a button with the shortcut hint`() async throws {
+    let toast = Toast("Region changed").onAction("undo") {}.shortcutHint("ctrl", "z")
+    let wide = try await drawnPicture(
+      settings(columns: 80, toast), columns: 80, rows: 15)
+    let narrow = try await drawnPicture(
+      settings(columns: 40, toast), columns: 40, rows: 15)
+
+    assertInlineSnapshot(of: wide.styles, as: .lines) {
+      """
+      ── chars ──
+      Settings  acme-api
+
+              Name   acme-api
+
+            Region   eu-west-1                                                      ▾
+
+             Owner   platform
+
+           Timeout   30 s
+
+            Notify   #deploys                                                       ▾
+                             ╭───────────────────────────────╮
+         Log level   info    │ ✔ Region changed  ▐Undo  ⌃ z▌ │                      ▾
+                             ╰───────────────────────────────╯
+      ▐Save  ⌃ s▌   Discard
+      ── style ──
+
+
+
+
+
+
+
+
+
+
+
+      .......................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      .......................A.A.BBBBBBBBBBBBBB..CDDDDEEEEEC.A
+      .......................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      FGGGGHHHHHF...BBBBBBB
+      ── legend ──
+      .  default
+      A  fg=success
+      B  fg=primary
+      C  fg=surface
+      D  fg=primary bg=surface
+      E  fg=secondary bg=surface
+      F  fg=accent
+      G  fg=contrast bg=accent bold
+      H  fg=contrast bg=accent
+
+      """
+    }
+    assertInlineSnapshot(of: characters(narrow), as: .lines) {
+      """
+      Settings  acme-api
+
+              Name   acme-api
+
+            Region   eu-west-1              ▾
+
+             Owner   platform
+
+           Timeout   30 s
+
+            Notify   #deploys               ▾
+         ╭───────────────────────────────╮
+         │ ✔ Region changed  ▐Undo  ⌃ z▌ │  ▾
+         ╰───────────────────────────────╯
+      ▐Save  ⌃ s▌   Discard
+      """
+    }
+  }
+
+  @Test
+  func `a toast lies over buttons that are not in a dock`() async throws {
+    let wide = try await drawnPicture(
+      undocked(columns: 80, Toast("Settings saved")), columns: 80, rows: 11)
+    let narrow = try await drawnPicture(
+      undocked(columns: 40, Toast("Settings saved")), columns: 40, rows: 11)
+
+    assertInlineSnapshot(of: characters(wide), as: .lines) {
+      """
+      Settings  acme-api
+
+              Name   acme-api
+
+            Region   eu-west-1
+
+             Owner   platform
+
+           Timeout   30 s           ╭──────────────────╮
+                                    │ ✔ Settings saved │
+      ▐Save  ⌃ s▌   Discard         ╰──────────────────╯
+      """
+    }
+    assertInlineSnapshot(of: characters(narrow), as: .lines) {
+      """
+      Settings  acme-api
+
+              Name   acme-api
+
+            Region   eu-west-1
+
+             Owner   platform
+
+           Timeo╭──────────────────╮
+                │ ✔ Settings saved │
+      ▐Save  ⌃ s╰──────────────────╯
+      """
+    }
+  }
+
+  @Test
+  func `ASCII spells the mark, the ring and the key in ASCII`() async throws {
+    let wide = try await drawnPicture(
+      settings(columns: 80, marker: "v", errorToast.tone(.error)),
+      columns: 80, rows: 15, profile: .ascii)
+    let narrow = try await drawnPicture(
+      settings(columns: 40, marker: "v", errorToast.tone(.error)),
+      columns: 40, rows: 15, profile: .ascii)
+
+    assertInlineSnapshot(of: characters(wide), as: .lines) {
+      """
+      Settings  acme-api
+
+              Name   acme-api
+
+            Region   eu-west-1                                                      v
+
+             Owner   platform
+
+           Timeout   30 s
+
+            Notify   #deploys                                                       v
+                     +-----------------------------------------------+
+         Log level   | [!!] Sync stalled  disk full: /Users/dev/acme |              v
+                     +-----------------------------------------------+
+      [Save  ctrl-s]   Discard
+      """
+    }
+    assertInlineSnapshot(of: characters(narrow), as: .lines) {
+      """
+      Settings  acme-api
+
+              Name   acme-api
+
+            Region   eu-west-1              v
+
+             Owner   platform
+
+           Timeout   30 s
+
+        +---------------------------------+ v
+        | [!!] Sync stalled               |
+        |      disk full: /Users/dev/acme | v
+        +---------------------------------+
+      [Save  ctrl-s]   Discard
+      """
+    }
+  }
+
+  @Test
+  func `without colour the ring and the mark remain`() async throws {
+    let picture = try await drawnPicture(
+      settings(columns: 80, errorToast.tone(.error)), columns: 80, rows: 15,
+      profile: .noColor)
+
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
+      """
+      ── chars ──
+      Settings  acme-api
+
+              Name   acme-api
+
+            Region   eu-west-1                                                      ▾
+
+             Owner   platform
+
+           Timeout   30 s
+
+            Notify   #deploys                                                       ▾
+                       ╭────────────────────────────────────────────╮
+         Log level   in│ ✘ Sync stalled  disk full: /Users/dev/acme │               ▾
+                       ╰────────────────────────────────────────────╯
+      ▐Save  ⌃ s▌   Discard
+      ── style ──
+
+
+
+
+
+
+
+
+
+
+
+      .................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      .................A.................AAAAAAAAAAAAAAAAAAAAAAAAAA.A
+      .................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      .BBBBBBBBB
+      ── legend ──
+      .  default
+      A  dim
+      B  bold reverse
+
+      """
+    }
+  }
+
+  @Test
+  func `a message wraps to three rows at most, and the detail goes under it`() {
+    let toast = Toast(
+      "The deploy of the acme-api service to the whole fleet failed because the build"
+        + " cache was lost and zero files could be restored from the last snapshot",
+      sub: "exit 1")
+
+    assertInlineSnapshot(of: drawnText(toast, columns: 40, rows: 8), as: .lines) {
+      """
+
+
+      ╭──────────────────────────────────────╮
+      │ ✔ The deploy of the acme-api service │
+      │   to the whole fleet failed because  │
+      │   the build cache was lost and zero… │
+      │   exit 1                             │
+      ╰──────────────────────────────────────╯
+      """
+    }
+  }
+
+  @Test
+  func `the notice is at most 70 columns wide`() throws {
+    let graph = ViewGraph(
+      root: { Toast(String(repeating: "x", count: 200)) },
+      size: TerminalSize(columns: 100, rows: 12))
+    graph.layoutIfNeeded()
+
+    #expect(try #require(graph.openLayers.first?.frame).size.columns == 70)
+  }
+
+  @Test
+  func `with no rows for a ring the notice is its content alone`() {
+    #expect(drawnText(Toast("Saved"), columns: 20, rows: 2) == "\n      ✔ Saved")
+  }
+
+  @Test
+  func `only the first line of a detail is drawn`() {
+    let text = drawnText(
+      Toast("Failed", sub: "exit 1\nsecond line"), columns: 40, rows: 3)
+
+    #expect(text.contains("Failed  exit 1"))
+    #expect(!text.contains("second"))
+  }
+
+  @Test
+  func `the notice goes to the top when the focused view is under it`() async throws {
+    let picture = try await drawnPicture(
+      VStack(alignment: .leading, spacing: 0) {
+        TesseraCore.Text("Settings  acme-api")
+        Spacer()
+        Field()
+        Toast("Saved")
+      }, columns: 40, rows: 8)
+
+    assertInlineSnapshot(of: characters(picture), as: .lines) {
+      """
+      Settings  acme-api
+                    ╭─────────╮
+                    │ ✔ Saved │
+                    ╰─────────╯
+
+
+
+      field: a row as wide as the window is
+      """
+    }
+  }
+
+  @Test
+  func `an empty detail draws nothing`() {
+    #expect(
+      drawnText(Toast("Saved", sub: ""), columns: 40, rows: 5)
+        == drawnText(Toast("Saved"), columns: 40, rows: 5))
+  }
+
+  @Test(arguments: [(rows: 4, dock: true), (rows: 3, dock: true), (rows: 3, dock: false)])
+  func `in a short window the notice stands without its ring directly above the dock`(
+    rows: Int, dock: Bool
+  ) {
+    let lines = drawnText(
+      VStack(alignment: .leading, spacing: 0) {
+        Spacer()
+        if dock {
+          TesseraCore.Text("dock").dock()
+        }
+        Toast("Saved")
+      }, columns: 20, rows: rows
+    )
+    .split(separator: "\n", omittingEmptySubsequences: false)
+
+    // The row above the dock, or the window's last.
+    #expect(lines[rows - (dock ? 2 : 1)].contains("✔ Saved"))
+    #expect(!lines.contains { $0.contains("╭") })
+  }
+
+  @Test
+  func `a button that leaves the message too little goes under it`() async throws {
+    let toast = Toast("Region changed")
+      .onAction("undo", label: "Restore previous region") {}.shortcutHint("ctrl", "z")
+    let picture = try await drawnPicture(
+      settings(columns: 40, toast), columns: 40, rows: 15)
+
+    assertInlineSnapshot(of: characters(picture), as: .lines) {
+      """
+      Settings  acme-api
+
+              Name   acme-api
+
+            Region   eu-west-1              ▾
+
+             Owner   platform
+
+           Timeout   30 s
+
+         ╭────────────────────────────────╮ ▾
+         │ ✔ Region changed               │
+         │ ▐Restore previous region  ⌃ z▌ │ ▾
+         ╰────────────────────────────────╯
+      ▐Save  ⌃ s▌   Discard
+      """
+    }
+  }
+
+  @Test
+  func `a button wider than the whole notice is cut`() {
+    let toast = Toast("Saved").onAction("undo", label: "Restore previous region") {}
+
+    assertInlineSnapshot(
+      of: drawnText(toast, columns: 24, rows: 6), as: .lines
+    ) {
+      """
+
+
+      ╭──────────────────────╮
+      │ ✔ Saved              │
+      │ ▐Restore previous …▌ │
+      ╰──────────────────────╯
+      """
+    }
+  }
+
+  @Test
+  func `a toast in each of two views of which one is drawn shows`() {
+    let text = drawnText(
+      ViewThatFits {
+        VStack(alignment: .leading, spacing: 0) {
+          TesseraCore.Text("wide")
+          Toast("Saved")
+        }
+        VStack(alignment: .leading, spacing: 0) {
+          TesseraCore.Text("n")
+          Toast("Saved")
+        }
+      }, columns: 40, rows: 8)
+
+    #expect(text.contains("Saved"))
+  }
+
+  @Test
+  func `the node takes no cells of the page`() {
+    let text = drawnText(
+      VStack(alignment: .leading, spacing: 0) {
+        Toast("Saved")
+        TesseraCore.Text("first")
+      }, columns: 20, rows: 6)
+
+    #expect(text.hasPrefix("first\n"))
+  }
+}
+
+/// A row that takes focus.
+private struct Field: InteractiveKind {
+  static var role: String { "field-row" }
+
+  static var cells: KindCells { .drawn }
+
+  static var props: [KindProp<Self>] {
+    []
+  }
+
+  var takesFocus: Bool { true }
+
+  var body: some View {
+    TesseraCore.Text("field: a row as wide as the window is")
+  }
+}
+
+/// A page with a field and a button at the top and along the bottom, where a toast lies.
+private final class NotingApp: Application {
+  var message = "Saved"
+  var detail: String?
+  var tone: Tone?
+  var label = "Undo"
+  var newer: String?
+  var shows = true
+  var hasAction = false
+  var pressed = 0
+  var undone = 0
+  var quits = 0
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Field()
+      Spacer()
+      Field()
+      Button("A button along the bottom row") { [self] in pressed += 1 }
+      if shows {
+        if hasAction {
+          Toast(message, sub: detail).onAction("undo", label: label) { [self] in
+            undone += 1
+          }
+          .tone(tone)
+        } else {
+          Toast(message, sub: detail).tone(tone)
+        }
+      }
+      if let newer {
+        Toast(newer).tone(.error)
+      }
+    }
+    .keyBinding("q", label: "quit") { [self] in quits += 1 }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+private let windowSize = TerminalSize(columns: 40, rows: 10)
+
+@MainActor
+private func makeGraph(for app: NotingApp) -> ViewGraph {
+  let graph = ViewGraph(root: { app.body }, size: windowSize)
+  graph.layoutIfNeeded()
+  return graph
+}
+
+@MainActor
+private func send(_ events: InputEvent..., to app: NotingApp, graph: ViewGraph) {
+  for event in events {
+    Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+    graph.layoutIfNeeded()
+  }
+}
+
+private func press(_ code: KeyCode) -> InputEvent {
+  .key(Key(code: code, modifiers: []))
+}
+
+/// A press and a release of the left button on one cell.
+@MainActor
+private func click(column: Int, row: Int, in app: NotingApp, graph: ViewGraph) {
+  let position = TerminalPosition(column: column, row: row)
+  send(
+    .mouse(MouseEvent(kind: .press(.left), position: position)),
+    .mouse(MouseEvent(kind: .release(.left), position: position)),
+    to: app, graph: graph)
+}
+
+/// The row each open notice starts on.
+@MainActor
+private func noticeRows(_ graph: ViewGraph) -> [Int] {
+  graph.openLayers.compactMap(\.frame?.origin.row)
+}
+
+@MainActor
+@Suite
+struct `Toast behaviour` {
+  @Test
+  func `a press on the notice takes it down and does not reach the page`() {
+    let app = NotingApp()
+    let graph = makeGraph(for: app)
+
+    click(column: 20, row: 9, in: app, graph: graph)
+    let afterFirst = (noticeRows(graph), app.pressed)
+    click(column: 20, row: 9, in: app, graph: graph)
+
+    #expect(afterFirst.0.isEmpty)
+    #expect(afterFirst.1 == 0)
+    #expect(app.pressed == 1)
+  }
+
+  @Test
+  func `a press beside the notice reaches the page and leaves the notice`() {
+    let app = NotingApp()
+    let graph = makeGraph(for: app)
+
+    click(column: 2, row: 9, in: app, graph: graph)
+
+    #expect(app.pressed == 1)
+    #expect(noticeRows(graph) == [7])
+  }
+
+  @Test
+  func `a press on the button runs the action once and takes the notice down`() throws {
+    let app = NotingApp()
+    app.hasAction = true
+    let graph = makeGraph(for: app)
+    let button = try #require(
+      graph.diagnostics.nodes.first {
+        $0.viewDescription?.props["title"] == .string("Undo")
+      })
+
+    click(
+      column: button.frame.origin.column + 1, row: button.frame.origin.row, in: app,
+      graph: graph)
+
+    #expect(app.undone == 1)
+    #expect(app.pressed == 0)
+    #expect(noticeRows(graph).isEmpty)
+  }
+
+  @Test
+  func `keys go to the page while the notice shows, Escape among them`() {
+    let app = NotingApp()
+    let graph = makeGraph(for: app)
+
+    send(press(.escape), press(.character("q")), to: app, graph: graph)
+
+    #expect(app.quits == 1)
+    #expect(noticeRows(graph) == [7])
+  }
+
+  @Test
+  func `a notice taken down returns when what it shows changes`() {
+    let app = NotingApp()
+    let graph = makeGraph(for: app)
+    click(column: 20, row: 8, in: app, graph: graph)
+
+    send(press(.character("x")), to: app, graph: graph)
+    let unchanged = noticeRows(graph)
+    app.message = "Saved again"
+    send(press(.character("x")), to: app, graph: graph)
+
+    #expect(unchanged.isEmpty)
+    #expect(noticeRows(graph) == [7])
+  }
+
+  @Test
+  func `a notice taken down returns when its node is added again`() {
+    let app = NotingApp()
+    let graph = makeGraph(for: app)
+    click(column: 20, row: 8, in: app, graph: graph)
+
+    app.shows = false
+    send(press(.character("x")), to: app, graph: graph)
+    app.shows = true
+    send(press(.character("x")), to: app, graph: graph)
+
+    #expect(noticeRows(graph) == [7])
+  }
+
+  @Test
+  func `a notice taken down returns when its detail, tone or button label changes`() {
+    let app = NotingApp()
+    app.hasAction = true
+    let graph = makeGraph(for: app)
+
+    let changes = [
+      { app.detail = "exit 1" }, { app.tone = .error }, { app.label = "Revert" },
+    ]
+    for (index, change) in changes.enumerated() {
+      for row in noticeRows(graph) {
+        click(column: 20, row: row, in: app, graph: graph)
+      }
+      #expect(noticeRows(graph).isEmpty, "change \(index)")
+      change()
+      send(press(.character("x")), to: app, graph: graph)
+      #expect(!noticeRows(graph).isEmpty, "change \(index)")
+    }
+  }
+
+  @Test
+  func `a toast that changes while it shows is as new as one that returns with it`()
+    throws
+  {
+    let app = NotingApp()
+    let graph = makeGraph(for: app)
+    app.newer = "Sync stalled"
+    send(press(.character("x")), to: app, graph: graph)
+
+    // The first toast returns as the second changes: the later in reading order stays.
+    app.message = "Saved again"
+    app.newer = "Sync resumed"
+    send(press(.character("x")), to: app, graph: graph)
+
+    let notice = try #require(graph.openLayers.compactMap(\.frame).first)
+    #expect(graph.openLayers.compactMap(\.frame).count == 1)
+    #expect(notice.size.columns == "Sync resumed".count + 6)
+  }
+
+  @Test
+  func `a toast that changes is placed afresh`() {
+    let app = NotingApp()
+    let graph = makeGraph(for: app)
+    // On to the field under the notice, and back to the one at the top.
+    send(press(.tab), press(.tab), to: app, graph: graph)
+    let kept = noticeRows(graph)
+
+    app.message = "Saved again"
+    send(press(.character("x")), to: app, graph: graph)
+
+    #expect(kept == [1])
+    #expect(noticeRows(graph) == [7])
+  }
+
+  @Test
+  func `a newer toast takes the place of the one that shows`() throws {
+    let app = NotingApp()
+    let graph = makeGraph(for: app)
+
+    app.newer = "Sync stalled"
+    send(press(.character("x")), to: app, graph: graph)
+
+    let notice = try #require(graph.openLayers.first?.frame)
+    #expect(graph.openLayers.count == 1)
+    // The mark, a blank, the message, and two columns of ring and blank a side.
+    #expect(notice.size.columns == "Sync stalled".count + 6)
+  }
+
+  @Test
+  func `the notice goes to the second row when focus moves under it, and stays`() {
+    let app = NotingApp()
+    let graph = makeGraph(for: app)
+    let atFirst = noticeRows(graph)
+
+    send(press(.tab), to: app, graph: graph)
+    let underFocus = noticeRows(graph)
+    send(press(.tab), to: app, graph: graph)
+
+    #expect(atFirst == [7])
+    #expect(underFocus == [1])
+    #expect(noticeRows(graph) == [1])
+  }
+}

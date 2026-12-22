@@ -178,6 +178,9 @@ struct ButtonPalette: Equatable {
 struct ButtonRun: Equatable {
   var text: String
   var style: Style
+  /// The mark the text ends with where its button is cut, or `nil` for a run that stays
+  /// whole.
+  var cutMark: String?
 
   /// The cells the text takes.
   var width: Int {
@@ -186,7 +189,8 @@ struct ButtonRun: Equatable {
 }
 
 /// A button's cells: runs of text on one row, as wide as they are however wide the button is
-/// offered, so a row that is too narrow clips a button and never narrows it.
+/// offered, so a row that is too narrow clips a button and never narrows it. A run with a
+/// cut mark is the exception: the button narrows by cutting it.
 ///
 /// A button after the first of a joined group leads with its divider. Offered no more than
 /// its cells without it, the button leaves the divider out: it is the first the group kept.
@@ -203,12 +207,19 @@ struct ButtonCells: Equatable, LeafView {
     runs.reduce(0) { $0 + $1.width }
   }
 
+  private var isCuttable: Bool {
+    runs.contains { $0.cutMark != nil }
+  }
+
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
   ) -> TerminalSize {
     let natural = naturalWidth
     if dividerWidth > 0, let width = proposal.width, width <= natural - dividerWidth {
       return TerminalSize(columns: natural - dividerWidth, rows: 1)
+    }
+    if isCuttable, let width = proposal.width, width < natural {
+      return TerminalSize(columns: max(width, 0), rows: 1)
     }
     return TerminalSize(columns: natural, rows: 1)
   }
@@ -226,10 +237,15 @@ struct ButtonCells: Equatable, LeafView {
       if index == 0, withdrawsDivider {
         continue
       }
+      var text = run.text
+      if let mark = run.cutMark, region.bounds.size.columns < naturalWidth {
+        let limit = run.width - (naturalWidth - region.bounds.size.columns)
+        text = CellText.cut(text, to: limit, mark: mark)
+      }
       region.write(
-        run.text, at: TerminalPosition(column: column, row: 0),
+        text, at: TerminalPosition(column: column, row: 0),
         style: base.merging(run.style))
-      column += run.width
+      column += cellWidth(of: text)
     }
   }
 }

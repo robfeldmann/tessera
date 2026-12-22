@@ -15,19 +15,19 @@ extension ChromePage {
 
       KindState("seg", "tones") { segTones() },
 
-      KindState("toast", "default") {
+      KindState("toast", "default", rows: 4) {
         toast("Saved", tone: .success, ttl: 2_000)
       },
-      KindState("toast", "default-step-1") {
+      KindState("toast", "default-step-1", rows: 4) {
         toast("Sync stalled", sub: "disk full: /Users/dev/acme", tone: .error)
       },
-      KindState("toast", "default-step-2") {
+      KindState("toast", "default-step-2", rows: 4) {
         toast("Build passed", tone: .info, ttl: 1_500)
       },
-      KindState("toast", "default-step-3") {
+      KindState("toast", "default-step-3", rows: 4) {
         toast("Link copied", tone: .accent)
       },
-      KindState("toast", "default-step-4") {
+      KindState("toast", "default-step-4", rows: 4) {
         toast("Sync queued", sub: "acme-api", tone: .warning)
       },
 
@@ -487,6 +487,57 @@ extension ChromePage {
     private func closed() {
       closes += 1
       card = nil
+    }
+  }
+}
+
+// MARK: - Toast, driven
+
+extension ChromePage {
+  /// A page that saves and takes the save back, with a toast for each.
+  ///
+  /// The first line says what the program holds. `ctrl-s` or a press on `Save` saves,
+  /// `ctrl-z` or a press on the toast's `Undo` takes the last save back, and a press on
+  /// the toast takes it down.
+  @MainActor
+  package final class DrivenToast: Application {
+    private var saved = 0
+    private var undone = 0
+    private var isUndone = false
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        Text("saved: \(saved) undone: \(undone)")
+        Button("Save") {
+          self.saved += 1
+          self.isUndone = false
+        }
+        .keyboardShortcut("ctrl", "s")
+        if isUndone {
+          Toast("Save undone").tone(.info)
+        } else if saved > 0 {
+          Toast("Saved", sub: "save \(saved)")
+            .onAction("undo") { self.undo() }
+            .shortcutHint("ctrl", "z")
+        }
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {
+      guard case .key(let key) = event, key.kind != .release, key.modifiers == .control,
+        key.code == .character("z")
+      else { return }
+      undo()
+    }
+
+    private func undo() {
+      guard saved > 0, !isUndone else {
+        return
+      }
+      undone += 1
+      isUndone = true
     }
   }
 }

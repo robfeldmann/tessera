@@ -61,6 +61,9 @@ public enum Demos {
     registry.register("kinds/tree/driven", viewports: [.mobile]) {
       DataPage.DrivenTree()
     }
+    registry.register("kinds/toast/driven", viewports: [.mobile]) {
+      ChromePage.DrivenToast()
+    }
     registry.register("kinds/switch/driven", viewports: [.mobile]) {
       InputPage.DrivenSwitch()
     }

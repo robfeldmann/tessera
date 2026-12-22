@@ -37,6 +37,8 @@ let chromeTable: [KindTableRow] = [
     props: [
       TableProp("text", "text", .string),
       TableProp("sub", "sub", .string),
+      TableProp("action", "action", .name, names: spelled("copy", "open")),
+      TableProp("label", "label", .string),
       TableProp("ttl", "ttl", .integer),
     ],
     common: ["tone"]
@@ -89,6 +91,7 @@ private var samples: [any View] {
     Seg("main", icon: .folder, side: .right, priority: 3) { Text("a") },
     Seg(icon: .terminal),
     Toast("Saved", sub: "disk full")
+      .onAction(.copy, label: "Copy") {}
       .ttl(1_500),
     Overlay(
       "Delete 3 notes?",
@@ -136,7 +139,7 @@ struct `Chrome kinds` {
 
   @Test
   func `the Chrome page's fallback count is the kinds that do not draw`() {
-    #expect(fallbackCount(ChromeKinds.kinds) == 1)
+    #expect(fallbackCount(ChromeKinds.kinds) == 0)
   }
 
   @Test

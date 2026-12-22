@@ -193,8 +193,9 @@ struct DecodedPropsTests {
       """
       [
         [0]: #"toast {sub: "just now", text: "Saved", ttl: 5}"#,
-        [1]: #"seg {icon: name(bell), priority: 2.0, side: name(right), text: spans("main")}"#,
-        [2]: "row {alignment: name(top), spacing: cells(0)}"
+        [1]: "toastLayer {}",
+        [2]: #"seg {icon: name(bell), priority: 2.0, side: name(right), text: spans("main")}"#,
+        [3]: "row {alignment: name(top), spacing: cells(0)}"
       ]
       """
     }

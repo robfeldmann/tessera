@@ -1,12 +1,12 @@
 ---
 kind: view
-status: wireframed
+status: implemented
 wire: toast
 swift: Toast
 page: Chrome
 group: chrome
 milestone: 3
-cells: fallback
+cells: drawn
 described: true
 props:
 - action
@@ -28,8 +28,8 @@ A toast says that something the person did has worked, or has not, when the effe
 
 A rounded ring in the tone's colour around one row: the tone's mark, a blank, the message, two blanks, the detail (`sub`) in `secondary`, and two blanks and a button when there is an `action`. One blank stands inside each edge.
 
-- **Where.** Centred, its last row on the row above the dock, or on the window's last row when there is no dock. When the view with focus is under that place, the toast goes to the window's second row, so it does not cover the caret when it moves; at the top it stays, even if focus follows. A toast that shows moves there at once when focus moves under it, so it moves at most once and its time does not start again.
-- **How wide.** Its content, at most 70 columns and never wider than the window. A `sub` that does not fit on the row goes under the message, one line, cut with `…`. A message that does not fit wraps to at most three rows.
+- **Where.** Centred, its last row on the row above the dock, or on the window's last row when there is no dock. When the view with focus is under that place, the toast goes to the window's second row, so it does not cover the caret when it moves; at the top it stays, even if focus follows. A toast that shows moves there at once when focus moves under it, so it moves at most once and its time does not start again. A short window takes its ring and not the row it keeps clear above itself, so it stands without the ring directly above the dock.
+- **How wide.** Its content, at most 70 columns and never wider than the window. A `sub` that does not fit on the row goes under the message, one line, cut with `…`. A message that does not fit wraps to at most three rows. A button that would leave the message less than 16 columns, or less than all of a shorter one, goes under the message and its detail, at the right, so a label is cut only when the button is wider than the whole notice. (owner to weigh) The alternative keeps the button on the row and cuts its label.
 - **Over the page.** [As every layer](overlay.md#over-the-page): the terminal's own background, no shadow, the page unchanged around it. It is drawn over an open menu or dialog.
 - **One at a time.** A new toast takes the place of the one that shows, at once. None waits.
 
@@ -55,7 +55,7 @@ The page is a settings form with its buttons in the dock.
 
 `Saved`, success, 2 s.
 
-```wireframe 80x15 id=default-80
+```wireframe 80x15 id=default-80 waits=field
 Settings  acme-api
 
         Name   acme-api
@@ -70,7 +70,7 @@ Settings  acme-api
                                   ╭─────────╮
    Log level   info               │ ✔ Saved │                                 ▾
                                   ╰─────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
@@ -98,7 +98,7 @@ Settings  acme-api
                                   ╭─────────╮
    Log level   info               │ ✔ Saved │                                 ▾
                                   ╰─────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
@@ -114,7 +114,7 @@ bbbbbbbb..dddddddd
 ..................................ggggggggggg
 ..............uuuuuuuuuuuuuuuuuuuug.g.......guuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 ..................................ggggggggggg
-APPPPQQQQA
+APPPPQQQQQA
 ── legend ──
 .  default
 d  fg=secondary -- keys, details, headers and captions
@@ -127,7 +127,7 @@ Q  fg=contrast bg=accent -- the key of a primary button
 g  fg=success -- the success tone
 ```
 
-```wireframe 40x15 id=default-40
+```wireframe 40x15 id=default-40 waits=field
 Settings  acme-api
 
         Name   acme-api
@@ -142,10 +142,10 @@ Settings  acme-api
               ╭─────────╮
    Log level  │ ✔ Saved │             ▾
               ╰─────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
-```wireframe 34x15 id=default-34
+```wireframe 34x15 id=default-34 waits=field
 Settings  acme-api
 
         Name   acme-api
@@ -160,14 +160,14 @@ Settings  acme-api
            ╭─────────╮
    Log leve│ ✔ Saved │          ▾
            ╰─────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ### default-step-1
 
 An error with a detail. At 40 columns the detail goes under the message; at 34 it is cut.
 
-```wireframe 80x15 id=error-80
+```wireframe 80x15 id=error-80 waits=field
 Settings  acme-api
 
         Name   acme-api
@@ -182,7 +182,7 @@ Settings  acme-api
                  ╭────────────────────────────────────────────╮
    Log level   in│ ✘ Sync stalled  disk full: /Users/dev/acme │               ▾
                  ╰────────────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
@@ -201,7 +201,7 @@ Settings  acme-api
                  ╭────────────────────────────────────────────╮
    Log level   in│ ✘ Sync stalled  disk full: /Users/dev/acme │               ▾
                  ╰────────────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
@@ -217,7 +217,7 @@ bbbbbbbb..dddddddd
 .................eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
 ..............uuue.e...............dddd.ddddd.ddddddddddddddd.euuuuuuuuuuuuuuuvu
 .................eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-APPPPQQQQA
+APPPPQQQQQA
 ── legend ──
 .  default
 d  fg=secondary -- keys, details, headers and captions
@@ -230,7 +230,7 @@ Q  fg=contrast bg=accent -- the key of a primary button
 e  fg=error -- the error tone
 ```
 
-```wireframe 40x15 id=error-40
+```wireframe 40x15 id=error-40 waits=field
 Settings  acme-api
 
         Name   acme-api
@@ -245,7 +245,7 @@ Settings  acme-api
     │ ✘ Sync stalled               │
    L│   disk full: /Users/dev/acme │  ▾
     ╰──────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
@@ -264,7 +264,7 @@ Settings  acme-api
     │ ✘ Sync stalled               │
    L│   disk full: /Users/dev/acme │  ▾
     ╰──────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
@@ -280,7 +280,7 @@ bbbbbbbb..dddddddd
 ....e.e............................e
 ....e...dddd.ddddd.ddddddddddddddd.euuvu
 ....eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-APPPPQQQQA
+APPPPQQQQQA
 ── legend ──
 .  default
 d  fg=secondary -- keys, details, headers and captions
@@ -293,7 +293,7 @@ Q  fg=contrast bg=accent -- the key of a primary button
 e  fg=error -- the error tone
 ```
 
-```wireframe 34x15 id=error-34
+```wireframe 34x15 id=error-34 waits=field
 Settings  acme-api
 
         Name   acme-api
@@ -308,14 +308,14 @@ Settings  acme-api
 │ ✘ Sync stalled                 │
 │   disk full: /Users/dev/acme/… │
 ╰────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ### default-step-2
 
 An info toast, 1.5 s.
 
-```wireframe 80x15 id=info-80
+```wireframe 80x15 id=info-80 waits=field
 Settings  acme-api
 
         Name   acme-api
@@ -330,7 +330,7 @@ Settings  acme-api
                                ╭────────────────╮
    Log level   info            │ ℹ Build passed │                             ▾
                                ╰────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
@@ -349,7 +349,7 @@ Settings  acme-api
                                ╭────────────────╮
    Log level   info            │ ℹ Build passed │                             ▾
                                ╰────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
@@ -365,7 +365,7 @@ bbbbbbbb..dddddddd
 ...............................nnnnnnnnnnnnnnnnnn
 ..............uuuuuuuuuuuuuuuuun.n..............nuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 ...............................nnnnnnnnnnnnnnnnnn
-APPPPQQQQA
+APPPPQQQQQA
 ── legend ──
 .  default
 d  fg=secondary -- keys, details, headers and captions
@@ -378,7 +378,7 @@ Q  fg=contrast bg=accent -- the key of a primary button
 n  fg=info -- the info tone
 ```
 
-```wireframe 40x15 id=info-40
+```wireframe 40x15 id=info-40 waits=field
 Settings  acme-api
 
         Name   acme-api
@@ -393,14 +393,14 @@ Settings  acme-api
            ╭────────────────╮
    Log leve│ ℹ Build passed │         ▾
            ╰────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ### default-step-3
 
 The accent tone: the info toast in `accent`.
 
-```wireframe 80x15 id=accent-80
+```wireframe 80x15 id=accent-80 waits=field
 Settings  acme-api
 
         Name   acme-api
@@ -415,7 +415,7 @@ Settings  acme-api
                                ╭───────────────╮
    Log level   info            │ ℹ Link copied │                              ▾
                                ╰───────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
@@ -434,7 +434,7 @@ Settings  acme-api
                                ╭───────────────╮
    Log level   info            │ ℹ Link copied │                              ▾
                                ╰───────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
@@ -450,7 +450,7 @@ bbbbbbbb..dddddddd
 ...............................kkkkkkkkkkkkkkkkk
 ..............uuuuuuuuuuuuuuuuuk.k.............kuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 ...............................kkkkkkkkkkkkkkkkk
-APPPPQQQQA
+APPPPQQQQQA
 ── legend ──
 .  default
 k  fg=accent -- icons, checks and scroll thumbs
@@ -463,7 +463,7 @@ P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
 Q  fg=contrast bg=accent -- the key of a primary button
 ```
 
-```wireframe 40x15 id=accent-40
+```wireframe 40x15 id=accent-40 waits=field
 Settings  acme-api
 
         Name   acme-api
@@ -478,14 +478,14 @@ Settings  acme-api
            ╭───────────────╮
    Log leve│ ℹ Link copied │          ▾
            ╰───────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ### default-step-4
 
 A warning with a detail.
 
-```wireframe 80x15 id=warning-80
+```wireframe 80x15 id=warning-80 waits=field
 Settings  acme-api
 
         Name   acme-api
@@ -500,7 +500,7 @@ Settings  acme-api
                           ╭─────────────────────────╮
    Log level   info       │ ⚠ Sync queued  acme-api │                         ▾
                           ╰─────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
@@ -519,7 +519,7 @@ Settings  acme-api
                           ╭─────────────────────────╮
    Log level   info       │ ⚠ Sync queued  acme-api │                         ▾
                           ╰─────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
@@ -535,7 +535,7 @@ bbbbbbbb..dddddddd
 ..........................wwwwwwwwwwwwwwwwwwwwwwwwwww
 ..............uuuuuuuuuuuuw.w..............dddddddd.wuuuuuuuuuuuuuuuuuuuuuuuuuvu
 ..........................wwwwwwwwwwwwwwwwwwwwwwwwwww
-APPPPQQQQA
+APPPPQQQQQA
 ── legend ──
 .  default
 d  fg=secondary -- keys, details, headers and captions
@@ -548,7 +548,7 @@ Q  fg=contrast bg=accent -- the key of a primary button
 w  fg=warning -- the warning tone
 ```
 
-```wireframe 40x15 id=warning-40
+```wireframe 40x15 id=warning-40 waits=field
 Settings  acme-api
 
         Name   acme-api
@@ -563,14 +563,14 @@ Settings  acme-api
       ╭─────────────────────────╮
    Log│ ⚠ Sync queued  acme-api │     ▾
       ╰─────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ### With an action
 
 `label` names a button and `action` is the id it sends. The key on it is one the program binds, since a toast takes none; without a key the button is for the pointer only, so the same action must be somewhere on the page.
 
-```wireframe 80x15 id=action-80
+```wireframe 80x15 id=action-80 waits=field
 Settings  acme-api
 
         Name   acme-api
@@ -582,10 +582,10 @@ Settings  acme-api
      Timeout   30 s
 
       Notify   #deploys                                                       ▾
-                        ╭──────────────────────────────╮
-   Log level   info     │ ✔ Region changed  ▐Undo  ⌃z▌ │                      ▾
-                        ╰──────────────────────────────╯
-▐Save  ⌃s▌   Discard
+                       ╭───────────────────────────────╮
+   Log level   info    │ ✔ Region changed  ▐Undo  ⌃ z▌ │                      ▾
+                       ╰───────────────────────────────╯
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
@@ -601,10 +601,10 @@ Settings  acme-api
      Timeout   30 s
 
       Notify   #deploys                                                       ▾
-                        ╭──────────────────────────────╮
-   Log level   info     │ ✔ Region changed  ▐Undo  ⌃z▌ │                      ▾
-                        ╰──────────────────────────────╯
-▐Save  ⌃s▌   Discard
+                       ╭───────────────────────────────╮
+   Log level   info    │ ✔ Region changed  ▐Undo  ⌃ z▌ │                      ▾
+                       ╰───────────────────────────────╯
+▐Save  ⌃ s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
@@ -617,10 +617,10 @@ bbbbbbbb..dddddddd
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
-........................gggggggggggggggggggggggggggggggg
-..............uuuuuuuuuug.g.................cuuuuvvvvc.guuuuuuuuuuuuuuuuuuuuuuvu
-........................gggggggggggggggggggggggggggggggg
-APPPPQQQQA
+.......................ggggggggggggggggggggggggggggggggg
+..............uuuuuuuuug.g.................cuuuuvvvvvc.guuuuuuuuuuuuuuuuuuuuuuvu
+.......................ggggggggggggggggggggggggggggggggg
+APPPPQQQQQA
 ── legend ──
 .  default
 d  fg=secondary -- keys, details, headers and captions
@@ -634,7 +634,7 @@ Q  fg=contrast bg=accent -- the key of a primary button
 g  fg=success -- the success tone
 ```
 
-```wireframe 40x15 id=action-40
+```wireframe 40x15 id=action-40 waits=field
 Settings  acme-api
 
         Name   acme-api
@@ -646,17 +646,37 @@ Settings  acme-api
      Timeout   30 s
 
       Notify   #deploys               ▾
-    ╭──────────────────────────────╮
-   L│ ✔ Region changed  ▐Undo  ⌃z▌ │  ▾
-    ╰──────────────────────────────╯
-▐Save  ⌃s▌   Discard
+   ╭───────────────────────────────╮
+   │ ✔ Region changed  ▐Undo  ⌃ z▌ │  ▾
+   ╰───────────────────────────────╯
+▐Save  ⌃ s▌   Discard
+```
+
+A label too long to leave the message its 16 columns puts the button on a row of its own.
+
+```wireframe 40x15 id=action-long-40 waits=field
+Settings  acme-api
+
+        Name   acme-api
+
+      Region   eu-west-1              ▾
+
+       Owner   platform
+
+     Timeout   30 s
+
+   ╭────────────────────────────────╮ ▾
+   │ ✔ Region changed               │
+   │ ▐Restore previous region  ⌃ z▌ │ ▾
+   ╰────────────────────────────────╯
+▐Save  ⌃ s▌   Discard
 ```
 
 ### Several toasts
 
 `Saved` shows, then a sync fails. The second takes the first one's place in one frame, with its own width and its own time. Nothing is kept of the first.
 
-```wireframe 80x15 id=several-first-80
+```wireframe 80x15 id=several-first-80 waits=field
 Settings  acme-api
 
         Name   acme-api
@@ -671,10 +691,10 @@ Settings  acme-api
                                   ╭─────────╮
    Log level   info               │ ✔ Saved │                                 ▾
                                   ╰─────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
-```wireframe 80x15 id=several-second-80
+```wireframe 80x15 id=several-second-80 waits=field
 Settings  acme-api
 
         Name   acme-api
@@ -689,10 +709,10 @@ Settings  acme-api
                          ╭───────────────────────────╮
    Log level   info      │ ✘ Sync stalled  disk full │                        ▾
                          ╰───────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
-```wireframe 40x15 id=several-second-40
+```wireframe 40x15 id=several-second-40 waits=field
 Settings  acme-api
 
         Name   acme-api
@@ -707,14 +727,14 @@ Settings  acme-api
      ╭───────────────────────────╮
    Lo│ ✘ Sync stalled  disk full │    ▾
      ╰───────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ### Over a button
 
 This page has its buttons in the page and no dock, so the toast takes the last rows. At 80 columns it misses the buttons; at 40 it lies on `Discard`. A press on a covered cell takes the toast down and does not press the button; the next press does, and the button's key works all along. Put a form's buttons in the dock and this never happens.
 
-```wireframe 80x11 id=over-80
+```wireframe 80x11 id=over-80 waits=field
 Settings  acme-api
 
         Name   acme-api
@@ -725,7 +745,7 @@ Settings  acme-api
 
      Timeout   30 s           ╭──────────────────╮
                               │ ✔ Settings saved │
-▐Save  ⌃s▌   Discard          ╰──────────────────╯
+▐Save  ⌃ s▌   Discard         ╰──────────────────╯
 ```
 
 ```text
@@ -740,7 +760,7 @@ Settings  acme-api
 
      Timeout   30 s           ╭──────────────────╮
                               │ ✔ Settings saved │
-▐Save  ⌃s▌   Discard          ╰──────────────────╯
+▐Save  ⌃ s▌   Discard         ╰──────────────────╯
 ── style ──
 bbbbbbbb..dddddddd
 
@@ -752,7 +772,7 @@ bbbbbbbb..dddddddd
 
 ..............uuuuuuuuuuuuuuuugggggggggggggggggggguuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 ..............................g.g................g
-APPPPQQQQA....................gggggggggggggggggggg
+APPPPQQQQQA...................gggggggggggggggggggg
 ── legend ──
 .  default
 d  fg=secondary -- keys, details, headers and captions
@@ -765,7 +785,7 @@ Q  fg=contrast bg=accent -- the key of a primary button
 g  fg=success -- the success tone
 ```
 
-```wireframe 40x11 id=over-40
+```wireframe 40x11 id=over-40 waits=field
 Settings  acme-api
 
         Name   acme-api
@@ -776,14 +796,14 @@ Settings  acme-api
 
      Timeo╭──────────────────╮
           │ ✔ Settings saved │
-▐Save  ⌃s▌╰──────────────────╯
+▐Save  ⌃ s╰──────────────────╯
 ```
 
 ### At the top
 
 The field with focus is where the toast would lie, so the toast is at the top.
 
-```wireframe 80x11 id=top-80
+```wireframe 80x11 id=top-80 waits=field
 Settings  acme-api
                                   ╭─────────╮
         Name   acme-api           │ ✔ Saved │
@@ -794,7 +814,7 @@ Settings  acme-api
 
      Timeout  ┃30 s                                                            ┃
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
@@ -809,7 +829,7 @@ Settings  acme-api
 
      Timeout  ┃30 s                                                            ┃
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 ..................................ggggggggggg
@@ -821,7 +841,7 @@ bbbbbbbb..dddddddd
 
 .....HHHHHHH..H................................................................H
 
-APPPPQQQQA
+APPPPQQQQQA
 ── legend ──
 .  default
 H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
@@ -835,7 +855,7 @@ Q  fg=contrast bg=accent -- the key of a primary button
 g  fg=success -- the success tone
 ```
 
-```wireframe 40x11 id=top-40
+```wireframe 40x11 id=top-40 waits=field
 Settings  acme-api
               ╭─────────╮
         Name  │ ✔ Saved │
@@ -846,12 +866,12 @@ Settings  acme-api
 
      Timeout  ┃30 s                    ┃
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ## ASCII
 
-```wireframe 80x15 id=ascii-80
+```wireframe 80x15 id=ascii-80 waits=field
 Settings  acme-api
 
         Name   acme-api
@@ -869,7 +889,7 @@ Settings  acme-api
 [Save  ctrl-s]   Discard
 ```
 
-```wireframe 40x15 id=ascii-40
+```wireframe 40x15 id=ascii-40 waits=field
 Settings  acme-api
 
         Name   acme-api
@@ -891,7 +911,7 @@ Settings  acme-api
 
 The ring and the mark remain. The detail is told from the message by the two blanks between them.
 
-```wireframe 80x15 id=mono-80
+```wireframe 80x15 id=mono-80 waits=field
 Settings  acme-api
 
         Name  │acme-api                                                        │
@@ -906,7 +926,7 @@ Settings  acme-api
                  ╭────────────────────────────────────────────╮
    Log level  │in│ ✘ Sync stalled  disk full: /Users/dev/acme │               ▾│
                  ╰────────────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
@@ -925,7 +945,7 @@ Settings  acme-api
                  ╭────────────────────────────────────────────╮
    Log level  │in│ ✘ Sync stalled  disk full: /Users/dev/acme │               ▾│
                  ╰────────────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
 KKKKKKKK
 
@@ -981,6 +1001,7 @@ Nothing when it shows, ends or is taken down. The button sends `action` with the
 | State                      | Owner                       | Type                        | Reset or clamp rule                                                     |
 | -------------------------- | --------------------------- | --------------------------- | ----------------------------------------------------------------------- |
 | `text`, `sub`, tone, `ttl` | program                     | props                       | a change to any of them shows the toast again and starts its time again |
+| `action`, `label`, key     | program                     | props                       | the same: a change to any of them makes it a new toast                  |
 | showing                    | runtime, one for the window | a node's id and an end time | cleared by time, by a press, by the node leaving, or by a newer toast   |
 | already shown              | kind                        | the props last shown        | reset when the node leaves: added again, it shows again                 |
 
@@ -988,13 +1009,13 @@ Scrolling the node away and back does not show it again.
 
 ## Sizing
 
-| Proposal        | Result                  | Rule                                                                               |
-| --------------- | ----------------------- | ---------------------------------------------------------------------------------- |
-| the node itself | 0 by 0                  | the notice is in the layer, so the page never moves                                |
-| 80 columns      | its content, at most 70 | centred                                                                            |
-| 40 columns      | its content, at most 40 | `sub` goes under the message first                                                 |
-| 34 columns      | its content, at most 34 | then `sub` is cut                                                                  |
-| under 5 rows    | not drawn over the dock | it takes the rows above the dock, without its ring when there are fewer than three |
+| Proposal        | Result                  | Rule                                                                       |
+| --------------- | ----------------------- | -------------------------------------------------------------------------- |
+| the node itself | 0 by 0                  | the notice is in the layer, so the page never moves                        |
+| 80 columns      | its content, at most 70 | centred                                                                    |
+| 40 columns      | its content, at most 40 | `sub` goes under the message first                                         |
+| 34 columns      | its content, at most 34 | then `sub` is cut                                                          |
+| under 5 rows    | not drawn over the dock | it leaves the first row clear, with no ring when fewer than three are left |
 
 ## Colour
 
@@ -1016,5 +1037,42 @@ Scrolling the node away and back does not show it again.
 
 - **One toast or a stack.** Proposed: one, as the reference has it. (owner to weigh) The alternative stacks up to three upward from the dock, the newest at the bottom, each with its own time; it keeps an error on screen when a success follows, and covers up to nine rows.
 - **Focus moving under a toast.** Proposed: the toast moves to the second row at once. (owner to weigh) The alternative leaves it where it is, which moves nothing under a reader's eye but can hide the caret until it goes.
-- **The ring's colour.** Proposed: the tone. (owner to weigh) The alternative is `border` for all, with only the mark in the tone, which is quieter and leaves an error less plain.
-- **Without a ring.** Proposed: always a ring, though three rows for one line is a lot in a short window. (owner to weigh) The alternative is one row on `surface` between caps, `▐✔ Saved▌`, as a [Badge](badge.md) is drawn; it covers less, and looks like a button.
+- **The ring's colour.** A success over an error. Proposed: the ring in the tone's colour. (owner to weigh) In `looks`, the page `looks/toast-ring-color`.
+
+```text
+╭─────────╮                        both rows of the ring are green with the ✔
+│ ✔ Saved │
+╰─────────╯
+╭───────────────────────────╮      and red with the ✘
+│ ✘ Sync stalled  disk full │
+╰───────────────────────────╯
+```
+
+The alternative draws every ring in `border`, with only the mark in the tone, which is quieter and leaves an error less plain.
+
+```text
+╭─────────╮                        ring in border, ✔ green
+│ ✔ Saved │
+╰─────────╯
+╭───────────────────────────╮      ring in border, ✘ red
+│ ✘ Sync stalled  disk full │
+╰───────────────────────────╯
+```
+
+- **Without a ring.** The same two notices. Proposed: always a ring, though three rows for one line is a lot in a short window. (owner to weigh) In `looks`, the page `looks/toast-shape`.
+
+```text
+╭─────────╮
+│ ✔ Saved │
+╰─────────╯
+╭───────────────────────────╮
+│ ✘ Sync stalled  disk full │
+╰───────────────────────────╯
+```
+
+The alternative is one row on `surface` between caps, as a [Badge](badge.md) is drawn; it covers less, and looks like a button. Where nothing paints the fill the caps are `[` and `]`.
+
+```text
+▐✔ Saved▌
+▐✘ Sync stalled  disk full▌
+```

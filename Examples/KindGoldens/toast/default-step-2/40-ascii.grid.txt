@@ -1,0 +1,13 @@
+── chars ──
+
+          +------------------+
+          | (i) Build passed |
+          +------------------+
+── style ──
+
+..........AAAAAAAAAAAAAAAAAAAA
+..........A..................A
+..........AAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim
