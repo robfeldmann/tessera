@@ -766,7 +766,7 @@ Callouts (80x2, 0-based):
 Locked while a deploy runs
 ── style ──
 yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
-rrrrrrrrrrrrrrrrrrrrrrrrrr
+rrrrrr.rrrrr.r.rrrrrr.rrrr
 ── legend ──
 .  default
 y  fg=disabled bg=surface -- a disabled input, on its fill

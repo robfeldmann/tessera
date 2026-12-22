@@ -223,7 +223,7 @@ struct `Input states` {
       Locked while deploying
       ── style ──
       AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-      BBBBBBBBBBBBBBBBBBBBBB
+      BBBBBB.BBBBB.BBBBBBBBB
       ── legend ──
       .  default
       A  fg=disabled bg=surface
@@ -238,7 +238,7 @@ struct `Input states` {
       Locked while deploying
       ── style ──
       AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-      BBBBBBBBBBBBBBBBBBBBBB
+      BBBBBB.BBBBB.BBBBBBBBB
       ── legend ──
       .  default
       A  dim
@@ -253,7 +253,7 @@ struct `Input states` {
       Locked while deploying
       ── style ──
       AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-      BBBBBBBBBBBBBBBBBBBBBB
+      BBBBBB.BBBBB.BBBBBBBBB
       ── legend ──
       .  default
       A  fg=disabled bg=surface
@@ -276,7 +276,7 @@ struct `Input states` {
       deploying
       ── style ──
       AAAAAAAAAAAAAA
-      BBBBBBBBBBBB
+      BBBBBB.BBBBB
       BBBBBBBBB
       ── legend ──
       .  default
@@ -341,7 +341,7 @@ struct `Input states` {
       ── style ──
       AAAA
       BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-      CCCCCCCCCCCCCCCCCCCCCC
+      CCCCCC.CCCCC.CCCCCCCCC
       AAAAAAAAAAAAAAAAA
       ── legend ──
       .  default
@@ -368,7 +368,7 @@ struct `Input states` {
       ── style ──
       AAAAAAAAAAAAAAAAAAAA
       AAAAAAAAAAAAAAAAAAAA
-      BBBBBBBBBBBBBBB
+      BBBBBBB.BBBBBBB
       ── legend ──
       .  default
       A  fg=disabled bg=surface
@@ -385,7 +385,7 @@ struct `Input states` {
       ── style ──
       AAAAAAAAAAAAAAAAAAAA
       AAAAAAAAAAAAAAAAAAAA
-      BBBBBBBBBBBBBBB
+      BBBBBBB.BBBBBBB
       ── legend ──
       .  default
       A  dim
