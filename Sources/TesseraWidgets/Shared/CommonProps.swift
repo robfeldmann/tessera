@@ -364,12 +364,6 @@ extension View {
     setting(\.help, text)
   }
 
-  /// This view with `label` as its accessible name, unless a modifier nearer to it gave it
-  /// one; `nil` gives none.
-  func labelled(_ label: String?) -> some View {
-    setting(\.accessibilityLabel, label, keepsUnset: true)
-  }
-
   /// This view with `label` as its accessible name, for a view that shows no text.
   @_spi(Kinds)
   public func accessibilityLabel(_ label: String) -> some View {

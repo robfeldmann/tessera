@@ -274,6 +274,7 @@ private func looksSample() -> some View {
     Field("Service") { Well("api-gateway") }.error("Already taken")
     Field("Service") { Well("api-gateway").typing() }.error("Already taken")
     Field("Service") { Well("api-gateway").disabled() }.hint("Set by your admin")
+      .environment(\.isEnabled, false)
   }
 }
 
@@ -376,6 +377,60 @@ private final class FieldApp: @MainActor Application {
       _ = Step.run(self, graph: graph, event: event, isolation: MainActor.shared)
     }
     graph.layoutIfNeeded()
+  }
+}
+
+/// A field under `above` rows of a scroll view, whose value the program finds wrong on `e`.
+@MainActor
+private final class FailingApp: @MainActor Application {
+  private let above: Int
+  /// Whether the program scrolls the port to its own place as it finds the value wrong.
+  private let scrollsAway: Bool
+  private var isFailing = false
+  private var offset = TerminalPosition(column: 0, row: 0)
+
+  var body: some View {
+    let field = Field("Port", variant: .row) { Switch(isOn: false) }
+    return ScrollView(offset: Binding(get: { self.offset }, set: { self.offset = $0 })) {
+      Col {
+        ForEach(0..<above, id: \.self) { TesseraCore.Text("above \($0)") }
+        isFailing ? field.error("Taken") : field
+        ForEach(0..<20, id: \.self) { TesseraCore.Text("below \($0)") }
+      }
+    }
+  }
+
+  init(above: Int, scrollsAway: Bool = false) {
+    self.above = above
+    self.scrollsAway = scrollsAway
+  }
+
+  func apply(_ event: InputEvent) {
+    if case .key(let key) = event, key.code == .character("e") {
+      isFailing = true
+      if scrollsAway {
+        offset = TerminalPosition(column: 0, row: 10)
+      }
+    }
+  }
+
+  func makeGraph(rows: Int) -> ViewGraph {
+    let graph = ViewGraph(
+      root: { self.body }, size: TerminalSize(columns: 40, rows: rows))
+    graph.layoutIfNeeded()
+    send(tab, graph)
+    return graph
+  }
+
+  func send(_ event: InputEvent, _ graph: ViewGraph) {
+    _ = Step.run(self, graph: graph, event: event, isolation: MainActor.shared)
+    graph.layoutIfNeeded()
+  }
+
+  /// The row of the screen the field's first row is on.
+  func fieldRow(_ graph: ViewGraph) -> Int? {
+    graph.diagnostics.nodes.first { $0.viewDescription?.role == "field" }?.frame.origin
+      .row
   }
 }
 
@@ -682,39 +737,36 @@ struct `Field kind` {
   }
 
   @Test
-  func `a field of disabled controls writes its words disabled and takes no press`()
+  func `a field that is not enabled writes its words disabled and takes no press`()
     async throws
   {
     let app = FieldApp { app in
-      Field("Sync") { app.toggle(0).disabled() }.hint("Every hour")
+      Field("Sync") { app.toggle(0) }.hint("Every hour").environment(\.isEnabled, false)
     }
     let graph = app.makeGraph()
 
     app.click(column: 0, row: 0, graph)
     #expect(app.asked.isEmpty)
-    #expect(graph.focusedIdentity == nil)
 
     let enabled = try await shown(rows: 3) {
-      Field("Sync") { Switch(isOn: false) }.hint("Every hour").inert()
+      Field("Sync") { Switch(isOn: false) }.required().hint("Every hour").inert()
     }
     let disabled = try await shown(rows: 3) {
-      Field("Sync") { Switch(isOn: false).disabled() }.hint("Every hour")
+      Field("Sync") { Switch(isOn: false) }.required().hint("Every hour")
+        .environment(\.isEnabled, false)
     }
     #expect(disabled.textRows.first == enabled.textRows.first)
     #expect(disabled.rows[0] != enabled.rows[0])
     #expect(disabled.rows[2] != enabled.rows[2])
+    // The required mark is disabled like the label, not the colour of an error.
+    #expect(disabled.rows[0][5].cell.foreground == disabled.rows[0][0].cell.foreground)
 
-    // One control that still takes input keeps the words as they are.
-    let mixed = try await shown(rows: 3) {
-      Field("Sync") {
-        Switch(isOn: false).disabled()
-        Switch(isOn: false)
-      }
-      .hint("Every hour")
-      .inert()
+    // What the controls say of themselves does not disable the field's words.
+    let off = try await shown(rows: 3) {
+      Field("Sync") { Switch(isOn: false).disabled() }.required().hint("Every hour")
     }
-    #expect(mixed.rows[0] == enabled.rows[0])
-    #expect(mixed.rows[2] == enabled.rows[2])
+    #expect(off.rows[0] == enabled.rows[0])
+    #expect(off.rows[2] == enabled.rows[2])
   }
 
   // MARK: Controls
@@ -735,6 +787,105 @@ struct `Field kind` {
     graph.layoutIfNeeded()
 
     #expect(switchNames(in: graph) == [#"string("One")"#, "-", "-", #"string("own")"#])
+  }
+
+  @Test
+  func `text beside the only control leaves it the field's name`() {
+    let graph = ViewGraph(
+      root: {
+        Field("Size") {
+          Switch(isOn: false)
+          TesseraCore.Text("GB")
+        }
+      }, size: TerminalSize(columns: 40, rows: 8))
+    graph.layoutIfNeeded()
+
+    #expect(switchNames(in: graph) == [#"string("Size")"#])
+  }
+
+  // MARK: Widths
+
+  @Test
+  func `a row or grid field offered no width measures as it is drawn`() async throws {
+    let screen = try await shown(rows: 6) {
+      ScrollView(.horizontal) {
+        VStack(alignment: .leading, spacing: 0) {
+          Field("On", variant: .row) { Switch(isOn: false) }.hint("first")
+          Field("Go", variant: .grid) { Switch(isOn: false) }.hint("second")
+          TesseraCore.Text("after")
+        }
+      }
+    }
+    let rows = screen.textRows.map { $0.trimmingCharacters(in: .whitespaces) }
+
+    #expect(rows[1] == "first")
+    #expect(rows[3] == "second")
+    #expect(rows[4] == "after")
+  }
+
+  // MARK: Presses on words
+
+  @Test
+  func `the blank cells left of a grid label do nothing`() {
+    let app = FieldApp { app in
+      Field("On", variant: .grid) { app.toggle(0) }
+    }
+    let graph = app.makeGraph()
+
+    app.click(column: 0, row: 0, graph)
+    app.click(column: 9, row: 0, graph)
+    #expect(app.asked.isEmpty)
+
+    app.click(column: 10, row: 0, graph)
+    #expect(app.asked == ["0:true"])
+  }
+
+  // MARK: A message that appears
+
+  @Test(
+    arguments: [
+      // The whole field comes in where the port has room for it.
+      (3, 4, 3, 2),
+      // Else the control is what stays, with the message below the port.
+      (0, 1, 0, 0),
+    ])
+  func `an error that appears under a focused control is brought into sight`(
+    above: Int, port: Int, before: Int, after: Int
+  ) {
+    let app = FailingApp(above: above)
+    let graph = app.makeGraph(rows: port)
+    #expect(app.fieldRow(graph) == before)
+
+    app.send(listKey(.character("e")), graph)
+
+    #expect(app.fieldRow(graph) == after)
+  }
+
+  @Test
+  func `a page scrolled away from its control stays put when an error appears`() throws {
+    let app = FailingApp(above: 3)
+    let graph = app.makeGraph(rows: 4)
+    let wheel = MouseEvent(
+      kind: .scroll(.down), position: TerminalPosition(column: 0, row: 0))
+    for _ in 0..<5 {
+      app.send(.mouse(wheel), graph)
+    }
+    let row = try #require(app.fieldRow(graph))
+    #expect(row < 0)
+
+    app.send(listKey(.character("e")), graph)
+
+    #expect(app.fieldRow(graph) == row)
+  }
+
+  @Test
+  func `a port the program scrolls as an error appears stays where it put it`() {
+    let app = FailingApp(above: 3, scrollsAway: true)
+    let graph = app.makeGraph(rows: 4)
+
+    app.send(listKey(.character("e")), graph)
+
+    #expect(app.fieldRow(graph) == -7)
   }
 
   @Test
