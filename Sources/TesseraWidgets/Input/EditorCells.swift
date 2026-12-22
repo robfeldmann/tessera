@@ -25,6 +25,7 @@ struct EditorCells: Equatable, LeafView {
   ) {
     let size = region.bounds.size
     let plan = plan(width: size.columns, height: size.rows, rows: &state)
+    state.endRound()
     let look = TextEntryLook(model.status, in: environment)
     let base = environment.defaultStyle
     func write(_ text: String, _ column: Int, _ row: Int, _ style: Style) {
@@ -73,7 +74,7 @@ struct EditorCells: Equatable, LeafView {
   }
 
   private func plan(width: Int?, height: Int?, rows: inout EditorRows) -> EditorPlan {
-    rows.adopt(model.rows)
+    rows.adopt(model.rows, of: model.surface.text)
     return EditorPlan(model, width: width, height: height, cache: &rows)
   }
 

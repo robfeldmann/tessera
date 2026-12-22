@@ -1,17 +1,28 @@
 /// The rows of an editor's text, kept from one drawing or event to the next, so that a key
 /// in a long text lays out only the lines it changed.
 ///
-/// A layout is kept for each way the text was last divided into rows: an editor that fills
-/// up wraps one cell narrower, for its scroll indicator, than the same editor before.
+/// A layout is kept for each way the text was divided into rows: an editor that fills up
+/// wraps one cell narrower, for its scroll indicator, than the same editor before, and a
+/// stack asks an editor beside another view for several widths in one layout pass.
+///
+/// The number kept is the most one round ever asked for, so none a pass needs is laid out
+/// again at the next one. A round ends when the editor draws or scrolls to its caret. The
+/// layouts share their lines' characters, and each adds only where its rows end.
 struct EditorRows: Equatable, Sendable {
-  private static let limit = 3
+  private struct Kept: Sendable {
+    var layout: TextEditLayout
+    /// The last round that asked for the layout.
+    var round: Int
+  }
 
   /// The number of source lines laid out since the rows were made.
   private(set) var linesLaidOut = 0
   /// The layouts, the one asked for last at the end.
-  private var layouts: [TextEditLayout] = []
+  private var kept: [Kept] = []
+  private var round = 0
+  private var capacity = 1
 
-  /// Rows that laid out as many lines hold the same layouts, so two states are compared
+  /// Rows that laid out as many lines hold the same text's rows, so two states are compared
   /// without reading a long text's rows.
   static func == (lhs: Self, rhs: Self) -> Bool {
     lhs.linesLaidOut == rhs.linesLaidOut
@@ -19,32 +30,50 @@ struct EditorRows: Equatable, Sendable {
 
   /// `text` divided into `lines`, laid out anew where it differs from what was kept.
   mutating func layout(of text: String, lines: TextEditLines) -> TextEditLayout {
-    if let index = layouts.lastIndex(where: { $0.lines == lines }) {
-      var layout = layouts.remove(at: index)
-      linesLaidOut += layout.update(to: text)
-      keep(layout)
+    if let index = kept.lastIndex(where: { $0.layout.lines == lines }) {
+      var entry = kept.remove(at: index)
+      linesLaidOut += entry.layout.update(to: text)
+      entry.round = round
+      kept.append(entry)
     } else {
-      let layout = TextEditLayout(text, lines: lines)
+      let layout =
+        kept.last { $0.layout.text == text }?.layout.rewrapped(to: lines)
+        ?? TextEditLayout(text, lines: lines)
       linesLaidOut += layout.lineCount
-      keep(layout)
+      keep(Kept(layout: layout, round: round))
     }
-    return layouts[layouts.count - 1]
+    return kept[kept.count - 1].layout
   }
 
-  /// Takes the layouts of `other`, which another owner of the same text laid out, so that
+  /// Ends the round, after which the layouts it did not ask for may make room for others.
+  mutating func endRound() {
+    capacity = max(capacity, kept.count { $0.round == round })
+    round += 1
+  }
+
+  /// Takes the layouts of `other`, which another owner of the same `text` laid out, so that
   /// they are not laid out again here.
-  mutating func adopt(_ other: Self) {
-    for layout in other.layouts {
-      layouts.removeAll { $0.lines == layout.lines }
-      keep(layout)
+  mutating func adopt(_ other: Self, of text: String) {
+    capacity = max(capacity, other.capacity)
+    for entry in other.kept {
+      let lines = entry.layout.lines
+      if let index = kept.lastIndex(where: { $0.layout.lines == lines }) {
+        if kept[index].layout.text != text {
+          kept[index].layout = entry.layout
+        }
+      } else {
+        keep(Kept(layout: entry.layout, round: round - 1))
+      }
     }
   }
 
-  private mutating func keep(_ layout: TextEditLayout) {
-    if layouts.count == Self.limit {
-      layouts.removeFirst()
+  /// Adds `entry` in the place of the layout asked for longest ago among those this round
+  /// has not asked for, once as many are kept as a round has needed.
+  private mutating func keep(_ entry: Kept) {
+    if kept.count >= capacity, let stale = kept.firstIndex(where: { $0.round != round }) {
+      kept.remove(at: stale)
     }
-    layouts.append(layout)
+    kept.append(entry)
   }
 }
 

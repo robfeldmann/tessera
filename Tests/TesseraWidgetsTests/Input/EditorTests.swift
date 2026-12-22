@@ -424,6 +424,23 @@ struct `Editor editing` {
     #expect(state.rows.linesLaidOut == 10_001)
   }
 
+  @Test
+  func `a key in a long text beside another view lays out only the line it changes`()
+    async throws
+  {
+    let app = BesideApp()
+    try await host(app, columns: 60, rows: 12) { host in
+      let first = app.count.lines
+      try await host.send(key(.character("x")))
+      // Once for each width the stack asked for, and never the whole text again.
+      #expect(
+        (1...8).contains(app.count.lines - first),
+        "\(app.count.lines - first) of \(first)")
+      try await host.send(key(.character("x")))
+      #expect((1...16).contains(app.count.lines - first))
+    }
+  }
+
   @Test(arguments: [1, 2, 3, 4] as [UInt64])
   func `random edits agree with a plain model, the caret on the cell it stands before`(
     seed: UInt64
@@ -487,6 +504,73 @@ struct `Editor editing` {
           "seed \(seed), step \(step):\n\(host.screenRows.joined(separator: "\n"))")
       }
     }
+  }
+}
+
+/// The cells of an editor over a program's text, which note what they have laid out.
+private struct CountedCells: Equatable, LeafView {
+  typealias Body = Never
+
+  final class Count {
+    var lines = 0
+  }
+
+  let cells: EditorCells
+  let count: Count
+
+  init(_ text: String, count: Count) {
+    let entry = TextEntry(text)
+    cells = EditorCells(
+      model: EditorModel(
+        entry: entry, state: TextEntryState(entry),
+        surface: EditorSurface(text, decorations: [], ghost: ""),
+        status: TextEntryStatus()))
+    self.count = count
+  }
+
+  static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs.cells == rhs.cells
+  }
+
+  func makeState() -> EditorRows {
+    cells.makeState()
+  }
+
+  func sizeThatFits(
+    _ proposal: ProposedSize, state: inout EditorRows, environment: EnvironmentValues
+  ) -> TerminalSize {
+    defer { count.lines = state.linesLaidOut }
+    return cells.sizeThatFits(proposal, state: &state, environment: environment)
+  }
+
+  func render(
+    in region: inout RenderRegion, state: inout EditorRows, environment: EnvironmentValues
+  ) {
+    cells.render(in: &region, state: &state, environment: environment)
+    count.lines = state.linesLaidOut
+  }
+}
+
+/// An editor's text beside another view, which a key lengthens.
+@MainActor
+private final class BesideApp: @MainActor Application {
+  var text = Array(
+    repeating: "a line of words that wraps once in a narrow editor", count: 1_000
+  ).joined(separator: "\n")
+  let count = CountedCells.Count()
+
+  var body: some View {
+    VStack {
+      HStack {
+        CountedCells(text, count: count)
+        Text("beside")
+      }
+      Text("under")
+    }
+  }
+
+  func apply(_ event: InputEvent) {
+    text += "x"
   }
 }
 

@@ -48,7 +48,7 @@ package struct TextEditLine: Equatable, Sendable {
   fileprivate let stops: [Stop]
   fileprivate var rows: [Row]
   /// The most cells a caret may stand from the start of a row.
-  fileprivate let caretLimit: Int
+  fileprivate var caretLimit: Int
 
   /// The number of rows the line takes, at least one.
   package var rowCount: Int { rows.count }
@@ -98,6 +98,13 @@ package struct TextEditLine: Equatable, Sendable {
     byteCount = offset + breakBytes
     self.drawn = drawn
     self.stops = stops
+    rows = []
+    caretLimit = .max
+    wrap(to: lines)
+  }
+
+  /// Divides the line's characters into the rows of `lines`.
+  fileprivate mutating func wrap(to lines: TextEditLines) {
     let characters = 0..<(stops.count - 1)
     guard case .wrapped(let columns) = lines else {
       caretLimit = .max
@@ -106,7 +113,7 @@ package struct TextEditLine: Equatable, Sendable {
     }
 
     caretLimit = max(columns - 1, 1)
-    guard cell > caretLimit else {
+    guard stops[stops.count - 1].cell > caretLimit else {
       rows = [Row(characters: characters, drawn: characters)]
       return
     }
@@ -218,7 +225,7 @@ package struct TextEditLayout: Equatable, Sendable {
   /// The text the rows were made for.
   package private(set) var text: String
   /// How the text is divided into rows.
-  package let lines: TextEditLines
+  package private(set) var lines: TextEditLines
   /// The number of rows, at least one.
   package private(set) var rowCount = 0
   /// The cells of the widest row.
@@ -270,6 +277,21 @@ package struct TextEditLayout: Equatable, Sendable {
       laidOut.append(TextEditLine("", breakBytes: 0, lines: lines))
     }
     return laidOut
+  }
+
+  /// This text in the rows of `lines`, its lines' characters shared with this layout, which
+  /// reads none of them again. Nothing when the two differ in more than where rows end.
+  package func rewrapped(to lines: TextEditLines) -> Self? {
+    guard mask == nil, self.lines != .single, lines != .single else {
+      return nil
+    }
+    var layout = self
+    layout.lines = lines
+    for index in layout.sourceLines.indices {
+      layout.sourceLines[index].wrap(to: lines)
+    }
+    layout.measure()
+    return layout
   }
 
   /// Makes the rows those of `text`, laying out only the source lines the change touches.

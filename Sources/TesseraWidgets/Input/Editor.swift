@@ -309,6 +309,7 @@ extension Editor {
     let model = model(
       in: laidOut.environment, state: state, isFocused: state.entry.isFocused)
     let plan = plan(model, size: laidOut.size, rows: &state.rows)
+    state.rows.endRound()
     guard state.entry.isFocused || topline != nil else {
       return
     }
