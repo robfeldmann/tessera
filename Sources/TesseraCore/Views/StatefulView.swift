@@ -61,7 +61,9 @@ package protocol StatefulView: DescribedView {
   ///
   /// This is what the graph calls for a stateful view. A kind that asks something of the
   /// host implements this in place of ``receive(_:state:)``; by default it calls
-  /// ``receive(_:state:)`` and asks nothing.
+  /// ``receive(_:state:)`` and asks nothing. A stateful view's
+  /// ``DescribedView/receive(_:asking:)`` is never called: ``receive(_:state:)`` comes
+  /// between the two and has no request to pass on.
   func receive(
     _ event: DescribedEvent, state: inout ViewState, asking host: inout HostRequests
   ) -> EventDisposition

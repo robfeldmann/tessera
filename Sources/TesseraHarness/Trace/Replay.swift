@@ -278,7 +278,7 @@ extension TraceRecord.Copied? {
     guard let self else {
       return "(nothing copied)"
     }
-    return self.text.map { "\"\($0)\"" } ?? "(text left out of the record)"
+    return self.text.map(Tokenizer.quoted) ?? "(text left out of the record)"
   }
 }
 

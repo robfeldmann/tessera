@@ -268,6 +268,10 @@ package protocol DescribedView: View {
   /// it to the host when a key, a press, a drag or a release brought the event about, or
   /// when the host sent the event to the view itself; a movement of the pointer, a turn of
   /// the wheel, a paste, and focus arriving put nothing on the clipboard.
+  ///
+  /// A ``StatefulView`` implements ``StatefulView/receive(_:state:asking:)`` instead: the
+  /// graph calls that one and never this one, because ``StatefulView/receive(_:state:)``,
+  /// which it calls by default, has no request to pass on.
   func receive(
     _ event: DescribedEvent, asking host: inout HostRequests
   ) -> EventDisposition

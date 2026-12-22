@@ -453,7 +453,9 @@ enum ScenarioPlayer {
       case .expectClipboard(let text):
         if let difference = clipboardDifference(text, records: host.records) {
           outcome.failures.append(
-            failure(difference.message, expected: text, actual: difference.actual))
+            failure(
+              difference.message, expected: Tokenizer.quoted(text),
+              actual: difference.actual))
         }
 
       case .expectCell(let row, let column, let words):
@@ -747,14 +749,17 @@ enum ScenarioPlayer {
         return nil
       }
       let denial = copies.last.map { ", and the last copy was not sent: \($0.result)" }
-      return ("nothing was copied to the clipboard" + (denial ?? ""), "")
+      return (
+        "nothing was copied to the clipboard" + (denial ?? ""), Tokenizer.quoted("")
+      )
     }
     guard let text = sent.text else {
       return (
         "the text copied may be a secret, so no record holds it", "(text left out)"
       )
     }
-    return text == expected ? nil : ("the text copied to the clipboard differs", text)
+    return text == expected
+      ? nil : ("the text copied to the clipboard differs", Tokenizer.quoted(text))
   }
 
   /// The first row where `rows` is not `expected`, once both lose their trailing spaces and

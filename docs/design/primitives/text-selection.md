@@ -47,7 +47,7 @@ Normative requirement names are intentionally deferred until the selection state
 
 ## Degradation
 
-Selection must remain geometrically correct without color and must not depend on [OSC 52](../../spec/phase-3/slice-09-osc-52-clipboard.md) availability. When clipboard output is unavailable or denied by session policy, the selected semantic range and its visible highlight remain valid; the copy action is not told, as [copying from a view](../../spec/phase-3/slice-09-osc-52-clipboard.md#copying-from-a-view) says. ASCII-only presentation must use an accepted shared token rather than altering selected text.
+Selection must remain geometrically correct without color and must not depend on [OSC 52](../../spec/phase-3/slice-09-osc-52-clipboard.md) availability. When clipboard output is unavailable or denied by session policy, the selected semantic range and its visible highlight remain valid; the copy action is told that the text was refused, so a cut leaves it in place, as [copying from a view](../../spec/phase-3/slice-09-osc-52-clipboard.md#copying-from-a-view) says. ASCII-only presentation must use an accepted shared token rather than altering selected text.
 
 ## Open questions
 

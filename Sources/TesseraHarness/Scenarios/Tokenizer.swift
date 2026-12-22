@@ -18,6 +18,28 @@ enum Tokenizer {
   /// The escapes a double-quoted string accepts, for the error that names them.
   static let escapes = #"\n \t \" \\ \xHH"#
 
+  /// `text` in double quotes with the escapes ``words(in:)`` reads, so a report prints no
+  /// control character and its text can be pasted into a statement.
+  ///
+  /// A control character above ASCII is written as `\xHH` too, which ``words(in:)`` refuses,
+  /// because a terminal may act on the character itself.
+  static func quoted(_ text: String) -> String {
+    var result = "\""
+    for scalar in text.unicodeScalars {
+      switch scalar {
+      case "\"": result += "\\\""
+      case "\\": result += "\\\\"
+      case "\n": result += "\\n"
+      case "\t": result += "\\t"
+      case "\0"..."\u{1F}", "\u{7F}"..."\u{9F}":
+        let digits = String(scalar.value, radix: 16)
+        result += digits.count == 1 ? "\\x0\(digits)" : "\\x\(digits)"
+      default: result.unicodeScalars.append(scalar)
+      }
+    }
+    return result + "\""
+  }
+
   static func words(in line: String) throws -> [Word] {
     try wordsWithEnds(in: line).map(\.word)
   }

@@ -138,12 +138,19 @@ public final class ViewGraph {
   private var baseEnvironment: EnvironmentValues
   /// Whether the environment the root reads was replaced since the last update.
   private var baseEnvironmentIsStale = false
+  /// The most UTF-8 bytes of a text the host puts on the clipboard for a view, or `nil`,
+  /// the default, when it puts none there. A host with a clipboard says so before it sends
+  /// the first event; ``HostRequests/copy(_:)`` answers by it.
+  package var clipboardLimit: Int?
   /// What a view asked the host to put on the clipboard while it took the latest event,
   /// until ``takeCopyRequest()`` hands it over or the next event forgets it.
   private var copyRequest: CopyRequest?
   /// The printed name of each key path an environment override has named, kept because
   /// printing a key path symbolicates its accessors.
   private var environmentOverrideNames: [AnyKeyPath: String] = [:]
+  /// Whether the event being taken is a deliberate act of the user, so that what a view
+  /// asks of the host while it takes it counts.
+  private var eventMayCopy = false
   /// Whether an update changed whether a view is focusable, or the pointer input it asks
   /// for, since the focus order, the pointer interest, and the hit targets were collected.
   private var inputTargetsAreStale = false
@@ -950,10 +957,9 @@ extension ViewGraph {
   /// no time every press is a single click.
   package func dispatch(_ event: InputEvent, at time: Duration?) -> EventDisposition {
     copyRequest = nil
+    eventMayCopy = event.mayCopy
+    defer { eventMayCopy = false }
     let record = route(event, at: time)
-    if copyRequest != nil, !event.mayCopy {
-      copyRequest = nil
-    }
     lastDispatch = record
     scrollSettler.noteDispatch(record, focused: focusRouter.identity)
     return record.disposition
@@ -1066,6 +1072,8 @@ extension ViewGraph {
       switch reach.found[0] {
       case .view(let node, let view):
         copyRequest = nil
+        eventMayCopy = true
+        defer { eventMayCopy = false }
         return receive(event, at: node, view: view)
       case .cells:
         throw .notDescribed(identity, .cells)
@@ -1519,11 +1527,12 @@ extension ViewGraph {
   private func receive(
     _ event: DescribedEvent, at node: RuntimeNode, view: any DescribedView
   ) -> EventDisposition {
-    var host = HostRequests()
+    var host = HostRequests(
+      node: node.identity, copyLimit: eventMayCopy ? clipboardLimit : nil)
     var disposition = EventDisposition.ignored
     defer {
-      if disposition == .handled, let text = host.copiedText {
-        copyRequest = CopyRequest(node: node.identity, text: text)
+      if eventMayCopy, disposition == .handled, let request = host.copyRequest {
+        copyRequest = request.replacing(copyRequest)
       }
     }
     guard node.holdsViewState, let stateful = view as? any StatefulView else {
@@ -2903,11 +2912,12 @@ extension ViewGraph {
   }
 
   /// Sends the events the last layout brought about, and answers whether a view took one,
-  /// which ran the program. Nobody pressed anything for these events, so what a view asks
-  /// of the host while it takes one is dropped.
+  /// which ran the program. Nobody pressed anything for these events, so a view that takes
+  /// one can put nothing on the clipboard.
   private func sendOwedEvents() -> Bool {
-    let asked = copyRequest
-    defer { copyRequest = asked }
+    let mayCopy = eventMayCopy
+    eventMayCopy = false
+    defer { eventMayCopy = mayCopy }
     let arrivalTaken = sendFocusArrival()
     return sendAnchorLosses() || arrivalTaken
   }

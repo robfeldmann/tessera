@@ -16,8 +16,9 @@ import Testing
 
 // MARK: Fixtures
 
-/// A view that copies its text on `c` and two texts on `2`, and hides itself on `x` as it
-/// copies.
+/// A view that copies its text on `c`, two texts on `2` and one too long to write on `l`,
+/// copies its text and changes whether it is secret on `s`, and cuts itself out on `x` when
+/// its text is accepted.
 private struct Copier: DescribedView {
   let app: CopierApp
 
@@ -40,6 +41,8 @@ private struct Copier: DescribedView {
     switch character {
     case "2": return DescribedEvent(name: "copyTwice")
     case "c": return DescribedEvent(name: "copy")
+    case "l": return DescribedEvent(name: "copyLong")
+    case "s": return DescribedEvent(name: "copyAndTurn")
     case "x": return DescribedEvent(name: "cut")
     default: return nil
     }
@@ -51,12 +54,18 @@ private struct Copier: DescribedView {
     switch event.name {
     case "copy":
       host.copy(app.text)
+    case "copyAndTurn":
+      host.copy(app.text)
+      app.secrecy = app.laterSecrecy
+    case "copyLong":
+      host.copy(tooLong)
     case "copyTwice":
       host.copy("first")
       host.copy("second")
     case "cut":
-      host.copy(app.text)
-      app.isGone = true
+      if host.copy(app.text) {
+        app.isGone = true
+      }
     default:
       return .ignored
     }
@@ -64,12 +73,13 @@ private struct Copier: DescribedView {
   }
 }
 
-/// A view that says it holds a secret, around whatever is in it.
+/// A view that says by its props whether it holds a secret, around whatever is in it.
 private struct Vault<Content: View>: DescribedView {
+  let props: [String: DescriptionValue]
   @ViewBuilder var content: Content
 
   var viewDescription: ViewDescription {
-    ViewDescription(role: "vault", label: "vault", props: ["secret": .bool(true)])
+    ViewDescription(role: "vault", label: "vault", props: props)
   }
 
   var body: some View {
@@ -77,28 +87,39 @@ private struct Vault<Content: View>: DescribedView {
   }
 }
 
+/// The props of a view that holds a secret.
+private let secret: [String: DescriptionValue] = ["secret": .bool(true)]
+
+/// A text one byte over what the default policy lets a view copy.
+private let tooLong = String(repeating: "x", count: 65_537)
+
 /// An app around a ``Copier`` that counts the keys the view leaves, so each redraws.
 private final class CopierApp: Application {
   var count = 0
   var isGone = false
-  let isSecret: Bool
+  let laterSecrecy: [String: DescriptionValue]
+  var secrecy: [String: DescriptionValue]
   let text: String
 
   var body: some View {
     VStack(spacing: 0) {
       Text("Count: \(count)")
       if isGone {
-        Text("gone")
-      } else if isSecret {
-        Vault { Copier(app: self) }
-      } else {
+        Text("away")
+      } else if secrecy.isEmpty, laterSecrecy.isEmpty {
         Copier(app: self)
+      } else {
+        Vault(props: secrecy) { Copier(app: self) }
       }
     }
   }
 
-  init(text: String = "hello", isSecret: Bool = false) {
-    self.isSecret = isSecret
+  init(
+    text: String = "hello", secrecy: [String: DescriptionValue] = [:],
+    laterSecrecy: [String: DescriptionValue] = [:]
+  ) {
+    self.laterSecrecy = laterSecrecy
+    self.secrecy = secrecy
     self.text = text
   }
 
@@ -122,9 +143,10 @@ private func registry(_ make: @escaping @MainActor () -> CopierApp = { CopierApp
   return registry
 }
 
-/// What a driver over a session did: the clipboard writes the terminal received, in order,
-/// and the driver's records.
+/// What a driver over a session did: everything the terminal received, the clipboard writes
+/// among it, in order, and the driver's records.
 private struct Run {
+  var output = ""
   var records: [TraceRecord] = []
   var writes: [String] = []
 }
@@ -193,9 +215,11 @@ struct ClipboardWriteTests {
       try await scope(session)
       await device.closeInput()
     }
+    let bytes = await device.bytes
     return Run(
+      output: String(bytes: bytes, encoding: .utf8) ?? "",
       records: records,
-      writes: writes(in: await device.bytes, of: [app.text, "first", "second"]))
+      writes: writes(in: bytes, of: [app.text, "first", "second"]))
   }
 
   @Test
@@ -231,6 +255,62 @@ struct ClipboardWriteTests {
   }
 
   @Test
+  func `a copy the session refuses leaves an accepted one of the same step standing`()
+    async throws
+  {
+    let run = try await run(CopierApp()) { driver in
+      try await driver.step(key("c"), queued: [key("l")])
+    }
+
+    expectNoDifference(run.writes, ["hello"])
+    expectNoDifference(
+      run.records.last?.copied, TraceRecord.Copied(text: "hello", result: "sent"))
+  }
+
+  @Test
+  func `the clipboard is written after the frame that shows what the key did`()
+    async throws
+  {
+    let run = try await run(CopierApp()) { try await $0.step(key("x")) }
+
+    let frame = try #require(run.output.range(of: "away"))
+    let write = try #require(run.output.range(of: "\u{1B}]52;"))
+    #expect(frame.lowerBound < write.lowerBound)
+  }
+
+  @Test
+  func `a cut deletes its text only where the session's policy accepts it`() async throws
+  {
+    func isGone(
+      _ text: String = "hello", writing mode: ClipboardWriteMode = .enabled(.default),
+      in environment: [String: String] = [:]
+    ) async throws -> Bool {
+      let app = CopierApp(text: text)
+      _ = try await run(app, writing: mode, environment: environment) {
+        try await $0.step(key("x"))
+      }
+      return app.isGone
+    }
+    let tmux = ["TMUX": "/tmp/tmux"]
+
+    #expect(try await isGone())
+    #expect(try await isGone(String(tooLong.dropLast())))
+    #expect(try await !isGone(tooLong), "one byte over the limit")
+    #expect(try await !isGone(writing: .disabled), "writing is off")
+    #expect(try await !isGone(in: tmux), "a nested terminal the policy does not allow")
+  }
+
+  @Test
+  func `launch writes the clipboard, in a nested terminal too`() async throws {
+    let run = try await run(
+      CopierApp(), writing: HarnessCLI.launchConfiguration.clipboardWriting,
+      environment: ["TMUX": "/tmp/tmux"]
+    ) { try await $0.step(key("c")) }
+
+    expectNoDifference(run.writes, ["hello"])
+  }
+
+  @Test
   func `an event sent to the view itself copies too`() async throws {
     let run = try await run(CopierApp()) { driver in
       let node = try #require(
@@ -253,9 +333,7 @@ struct ClipboardWriteTests {
     let nested = try await run(CopierApp(), environment: ["TMUX": "/tmp/tmux"]) {
       try await $0.step(key("c"))
     }
-    let long = try await run(CopierApp(text: String(repeating: "x", count: 65_537))) {
-      try await $0.step(key("c"))
-    }
+    let long = try await run(CopierApp()) { try await $0.step(key("l")) }
 
     #expect(app.count == 1)
     expectNoDifference([disabled, nested, long].map(\.writes), [[], [], []])
@@ -301,24 +379,52 @@ struct ClipboardWriteTests {
   // MARK: Records
 
   @Test
-  func `no record holds the text of a view that is, or is in, a secret one, or is gone`()
+  func `no record holds the text of a view that is secret before or after the step`()
     async throws
   {
-    let secret = try await run(CopierApp(isSecret: true)) { try await $0.step(key("c")) }
-    let gone = try await run(CopierApp()) { try await $0.step(key("x")) }
+    let masked: [String: DescriptionValue] = ["mask": .name("dots")]
+    let open: [String: DescriptionValue] = ["secret": .bool(false)]
+    let runs = [
+      "secret": try await run(CopierApp(secrecy: secret)) {
+        try await $0.step(key("c"))
+      },
+      "masked": try await run(CopierApp(secrecy: masked)) {
+        try await $0.step(key("c"))
+      },
+      "secret and gone": try await run(CopierApp(secrecy: secret)) {
+        try await $0.step(key("x"))
+      },
+      "secret before": try await run(CopierApp(secrecy: secret, laterSecrecy: open)) {
+        try await $0.step(key("s"))
+      },
+      "secret after": try await run(CopierApp(secrecy: open, laterSecrecy: secret)) {
+        try await $0.step(key("s"))
+      },
+    ]
 
-    expectNoDifference([secret, gone].map(\.writes), [["hello"], ["hello"]])
-    for run in [secret, gone] {
+    for (name, run) in runs {
+      expectNoDifference(run.writes, ["hello"], name)
       expectNoDifference(
-        run.records.last?.copied, TraceRecord.Copied(text: nil, result: "sent"))
-      #expect(!TraceFile.text(of: run.records).contains("hello"))
+        run.records.last?.copied, TraceRecord.Copied(text: nil, result: "sent"), name)
+      #expect(!TraceFile.text(of: run.records).contains("hello"), "\(name)")
     }
+  }
+
+  @Test
+  func `a record keeps the text of a view that closed as it copied`() async throws {
+    let app = CopierApp()
+
+    let run = try await run(app) { try await $0.step(key("x")) }
+
+    #expect(app.isGone)
+    expectNoDifference(
+      run.records.last?.copied, TraceRecord.Copied(text: "hello", result: "sent"))
   }
 
   @Test
   func `no record holds a value sent to a secret view inside another view`() async throws
   {
-    let run = try await run(CopierApp(isSecret: true)) { driver in
+    let run = try await run(CopierApp(secrecy: secret)) { driver in
       let node = try #require(
         driver.graph.diagnostics.nodes.first { $0.viewDescription?.role == "vault" })
       try await driver.deliver(
@@ -372,22 +478,42 @@ struct ClipboardStatementTests {
       expect clipboard "other"
       expect clipboard ""
       """)
-    let long = try await failures("app copier\nkey c\nexpect clipboard \"x\"") {
-      CopierApp(text: String(repeating: "x", count: 65_537))
-    }
-    let secret = try await failures("app copier\nkey c\nexpect clipboard \"hello\"") {
-      CopierApp(isSecret: true)
+    let long = try await failures("app copier\nkey l\nexpect clipboard \"x\"")
+    let hidden = try await failures("app copier\nkey c\nexpect clipboard \"hello\"") {
+      CopierApp(secrecy: secret)
     }
 
-    assertInlineSnapshot(of: [plain, long, secret].joined(separator: "\n"), as: .lines) {
+    assertInlineSnapshot(of: [plain, long, hidden].joined(separator: "\n"), as: .lines) {
       """
-      2 expect clipboard: nothing was copied to the clipboard [hello] []
-      4 expect clipboard: the text copied to the clipboard differs [other] [hello]
-      5 expect clipboard: the text copied to the clipboard differs [] [hello]
-      3 expect clipboard: nothing was copied to the clipboard, and the last copy was not sent: payloadTooLarge [x] []
-      3 expect clipboard: the text copied may be a secret, so no record holds it [hello] [(text left out)]
+      2 expect clipboard: nothing was copied to the clipboard ["hello"] [""]
+      4 expect clipboard: the text copied to the clipboard differs ["other"] ["hello"]
+      5 expect clipboard: the text copied to the clipboard differs [""] ["hello"]
+      3 expect clipboard: nothing was copied to the clipboard, and the last copy was not sent: payloadTooLarge ["x"] [""]
+      3 expect clipboard: the text copied may be a secret, so no record holds it ["hello"] [(text left out)]
       """
     }
+  }
+
+  @Test
+  func `a failure prints a text as a statement reads it, with no control character`()
+    async throws
+  {
+    let controls = String(
+      String.UnicodeScalarView((0..<0x20).compactMap(Unicode.Scalar.init)))
+    let text = controls + "\r\n\u{7F}\u{1B}[31m \"é\" \\ 'a'"
+    let make: @MainActor () -> CopierApp = { CopierApp(text: text) }
+
+    let failure = try await failures(
+      "app copier\nkey c\nexpect clipboard \"\"", make: make)
+
+    let actual = try #require(
+      failure.components(separatedBy: "[\"\"] [").last?.dropLast())
+    #expect(actual.contains(#"\x0d\n\x7f\x1b[31m \"é\" \\ 'a'""#))
+    #expect(
+      actual.unicodeScalars.allSatisfy { $0.properties.generalCategory != .control })
+    let readBack = try await failures(
+      "app copier\nkey c\nexpect clipboard \(actual)", make: make)
+    expectNoDifference(readBack, "")
   }
 
   @Test
@@ -428,5 +554,39 @@ struct ClipboardStatementTests {
       other.failures.map(\.message),
       ["the text the step asked to put on the clipboard differs from the recording"])
     expectNoDifference(other.failures.map(\.actual), ["\"other\""])
+
+    let control = await replay(text) { CopierApp(text: "\u{1B}[31m\u{9B}m") }
+    expectNoDifference(control.failures.map(\.actual), [#""\x1b[31m\x9bm""#])
+  }
+
+  @Test
+  func `a recording that could hold no copied text replays an application that copies`()
+    async throws
+  {
+    var records: [TraceRecord] = []
+    try await registry().withHeadlessHost("copier", at: .desktop) { host in
+      try await host.send(key("c"))
+      records = host.records
+    }
+    for index in records.indices {
+      records[index].copied = nil
+    }
+    let current = TraceFile.text(of: records)
+    let old = current.replacing(#""version":6"#, with: #""version":5"#)
+    try #require(old != current)
+
+    var failures: [[String]] = []
+    for text in [current, old] {
+      let report = await Replayer.replay(
+        text: text, file: "run.trace.jsonl", app: "copier", registry: registry())
+      failures.append(report.failures.map(\.message))
+    }
+
+    expectNoDifference(
+      failures,
+      [
+        ["the text the step asked to put on the clipboard differs from the recording"],
+        [],
+      ])
   }
 }

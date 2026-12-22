@@ -38,9 +38,9 @@ import TesseraTerminalInput
 ///
 /// When a view asked for text to be put on the clipboard while it took an event, the driver
 /// writes it through the session once, after the frame, as the act of the user that the
-/// event was. The session's configuration decides whether the terminal is sent it. A write
-/// that is denied or fails stops nothing and is not told to the application; the step's
-/// record says what became of it.
+/// event was. The session's policy decides whether the terminal is sent it, and the driver
+/// tells the graph what that policy accepts, so a view knows as it asks. A write that is
+/// denied or fails stops nothing; the step's record says what became of it.
 ///
 /// The driver has no quit key and no focus policy. It stops being useful when the application
 /// reports ``isFinished``, and the host decides what to do about that.
@@ -182,6 +182,7 @@ final class Driver<App: Application> {
     trackingFloor = await session.mouseTracking
     graph.programReadsMoves = trackingFloor == .anyEvent
     tracking = trackingFloor
+    graph.clipboardLimit = await session.clipboardWriteLimit
     await refreshColors()
     Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
     try await present()
@@ -236,7 +237,7 @@ final class Driver<App: Application> {
       moves += focusChanges()
       let time = times.isEmpty ? nil : times[index]
       apply(event, at: time, noting: &dispatches)
-      copy = graph.takeCopyRequest() ?? copy
+      copy = graph.takeCopyRequest()?.replacing(copy) ?? copy
       rest.append(traced(event, at: time, by: dispatches.last))
     }
     let drew = graph.needsRender
@@ -421,10 +422,13 @@ final class Driver<App: Application> {
       state: TraceRecord.StateChange.changes(from: nodesBefore, to: nodes))
     record.queued = queued.isEmpty ? nil : queued
     record.copied = copied.map { copied in
-      // A view that has left the graph can no longer say whether it held a secret.
+      // The step may have closed the view, or changed whether it holds a secret, and a view
+      // that is in neither tree cannot say.
       let node = copied.request.node
+      let trees = [nodesBefore, nodes]
       let isClear =
-        nodes.contains { $0.identity == node } && !Self.holdsSecret(node, in: nodes)
+        trees.contains { $0.contains { $0.identity == node } }
+        && !trees.contains { Self.holdsSecret(node, in: $0) }
       return TraceRecord.Copied(
         text: isClear ? copied.request.text : nil, result: copied.result)
     }

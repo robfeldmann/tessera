@@ -612,19 +612,6 @@ enum FocusCoverage {
     let isPlain =
       !value.isEmpty
       && value.allSatisfy { !$0.isWhitespace && !"\"'#\\".contains($0) }
-    guard !isPlain else {
-      return value
-    }
-    var result = "\""
-    for character in value {
-      switch character {
-      case "\"": result += "\\\""
-      case "\\": result += "\\\\"
-      case "\n": result += "\\n"
-      case "\t": result += "\\t"
-      default: result.append(character)
-      }
-    }
-    return result + "\""
+    return isPlain ? value : Tokenizer.quoted(value)
   }
 }

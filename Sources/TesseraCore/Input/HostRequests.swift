@@ -9,21 +9,39 @@ import TesseraTerminalInput
 /// the event, with ``ViewGraph/takeCopyRequest()``, and carries it out in its own way: a
 /// terminal host writes to the terminal, and a host with a clipboard of its own sets that.
 package struct HostRequests {
-  /// The text to put on the clipboard, or `nil` when the view asked for none.
-  package private(set) var copiedText: String?
+  /// What the view asked to put on the clipboard, or `nil` when it asked for nothing.
+  private(set) var copyRequest: CopyRequest?
 
-  package init() {}
+  private let node: NodeIdentity
+  /// The most UTF-8 bytes a copied text may have, or `nil` when no text is accepted.
+  private let copyLimit: Int?
 
-  /// Asks the host to put `text` on the clipboard, in place of any text asked for before.
+  /// The requests of the view at `node`, which may copy a text of up to `copyLimit` UTF-8
+  /// bytes, or none when that is `nil`.
+  init(node: NodeIdentity, copyLimit: Int?) {
+    self.node = node
+    self.copyLimit = copyLimit
+  }
+
+  /// Asks the host to put `text` on the clipboard, in place of any text asked for before,
+  /// and answers whether the host accepts it.
   ///
-  /// An empty `text` asks for nothing, so a view with nothing selected leaves the clipboard
-  /// as it is. The view is told neither whether the host can write its clipboard nor
-  /// whether it did. A view that holds a secret must not hand its text over.
-  package mutating func copy(_ text: String) {
+  /// A view that cuts deletes its text only when this answers `true`. It answers `false`
+  /// for a text that is empty or longer than the host takes, for a host that writes no
+  /// clipboard, and for an event that is no deliberate act of the user, and the clipboard
+  /// then stays as it is. `true` says that the host will write the text, not that it
+  /// arrived: a terminal may ignore a write without a word. The view must then answer
+  /// ``EventDisposition/handled``, or the request is dropped. A view that holds a secret
+  /// must not hand its text over.
+  @discardableResult
+  package mutating func copy(_ text: String) -> Bool {
     guard !text.isEmpty else {
-      return
+      return false
     }
-    copiedText = text
+    let isAccepted = copyLimit.map { text.utf8.count <= $0 } ?? false
+    copyRequest = CopyRequest(node: node, text: text, isAccepted: isAccepted)
+      .replacing(copyRequest)
+    return isAccepted
   }
 }
 
@@ -35,6 +53,19 @@ package struct CopyRequest: Equatable, Sendable {
 
   /// The text, which is never empty.
   package var text: String
+
+  /// Whether the view was told that the host accepts the text. A host is handed a refused
+  /// one so that it can say why it was refused.
+  package var isAccepted: Bool
+
+  /// The request that stands when this one is made after `earlier`: this one, unless it was
+  /// refused and `earlier` was accepted, whose view may have deleted the text since.
+  package func replacing(_ earlier: Self?) -> Self {
+    guard let earlier, earlier.isAccepted, !isAccepted else {
+      return self
+    }
+    return earlier
+  }
 }
 
 extension InputEvent {

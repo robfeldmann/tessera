@@ -322,6 +322,18 @@ public actor TerminalSession {
     }
   }
 
+  /// The most raw bytes the policy lets the user write to the terminal's clipboard, or
+  /// `nil` when it denies every write. It stays the same while the session is open.
+  package var clipboardWriteLimit: Int? {
+    guard
+      case .enabled(let policy) = clipboardWriting,
+      clipboardDenial(of: 0, to: .clipboard, intent: .userInitiated) == nil
+    else {
+      return nil
+    }
+    return policy.maximumPayloadBytes
+  }
+
   private var isNestedClipboardTerminal: Bool {
     capabilities.isNested
       || capabilities.identity.kind == .tmux
@@ -600,35 +612,45 @@ public actor TerminalSession {
     intent: ClipboardUserIntent?
   ) async throws -> ClipboardWriteResult {
     try checkOpen()
-    guard case .enabled(let policy) = clipboardWriting else {
-      return .denied(.disabledByConfiguration)
-    }
-
-    guard intent != nil else {
-      return .denied(.missingUserIntent)
-    }
-
-    if isNestedClipboardTerminal && !policy.allowsNestedTerminalPassthrough {
-      return .denied(.nestedTerminalRequiresExplicitPassthrough(capabilities.identity))
-    }
-
-    if write.selection.targets.contains(where: { !policy.allowedTargets.contains($0) }) {
-      return .denied(.selectionNotAllowed(write.selection))
-    }
-
-    if write.bytes.count > policy.maximumPayloadBytes {
-      return .denied(
-        .payloadTooLarge(
-          actualBytes: write.bytes.count,
-          maximumBytes: policy.maximumPayloadBytes
-        )
-      )
+    if let reason = clipboardDenial(
+      of: write.bytes.count, to: write.selection, intent: intent)
+    {
+      return .denied(reason)
     }
 
     let bytes = ControlSequence.copyToClipboard(write).bytes
     await io.write(bytes)
     try await io.flush()
     return .sent(bytesWritten: bytes.count)
+  }
+
+  /// Why the policy denies a write of `byteCount` raw bytes to `selection`, or `nil` when
+  /// it allows the write.
+  private func clipboardDenial(
+    of byteCount: Int, to selection: ClipboardSelection, intent: ClipboardUserIntent?
+  ) -> ClipboardWriteDenialReason? {
+    guard case .enabled(let policy) = clipboardWriting else {
+      return .disabledByConfiguration
+    }
+
+    guard intent != nil else {
+      return .missingUserIntent
+    }
+
+    if isNestedClipboardTerminal && !policy.allowsNestedTerminalPassthrough {
+      return .nestedTerminalRequiresExplicitPassthrough(capabilities.identity)
+    }
+
+    if selection.targets.contains(where: { !policy.allowedTargets.contains($0) }) {
+      return .selectionNotAllowed(selection)
+    }
+
+    if byteCount > policy.maximumPayloadBytes {
+      return .payloadTooLarge(
+        actualBytes: byteCount, maximumBytes: policy.maximumPayloadBytes)
+    }
+
+    return nil
   }
 
   /// Changes this session's cursor style at runtime through the mode lifecycle.

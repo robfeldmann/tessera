@@ -8,10 +8,17 @@ import Testing
 
 // MARK: Fixtures
 
+/// What ``Asker`` was told of each text it asked for, in order.
+private final class Answers {
+  var values: [Bool] = []
+}
+
 /// A view that asks for a copy on every event it takes: a key asks for its character, `2`
 /// for two texts, `0` for an empty one, and `i` for one it then ignores. Anything else asks
 /// for the name of the event.
 private struct Asker: DescribedView {
+  var answers = Answers()
+
   var focusEvent: DescribedEvent? {
     DescribedEvent(name: "arrived")
   }
@@ -60,17 +67,16 @@ private struct Asker: DescribedView {
   {
     switch event.value {
     case .string("2"):
-      host.copy("first")
-      host.copy("second")
+      answers.values += [host.copy("first"), host.copy("second")]
     case .string("0"):
-      host.copy("")
+      answers.values.append(host.copy(""))
     case .string("i"):
-      host.copy("ignored")
+      answers.values.append(host.copy("ignored"))
       return .ignored
     case .string(let text):
-      host.copy(text)
+      answers.values.append(host.copy(text))
     default:
-      host.copy(event.name)
+      answers.values.append(host.copy(event.name))
     }
     return .handled
   }
@@ -115,8 +121,10 @@ private func mouse(_ kind: MouseEventKind) -> InputEvent {
 
 private let size = TerminalSize(columns: 8, rows: 1)
 
-private func drawnGraph(_ root: some View) -> ViewGraph {
+/// A drawn graph whose host takes a text of up to `limit` bytes, or none when that is `nil`.
+private func drawnGraph(_ root: some View, limit: Int? = 100) -> ViewGraph {
   let graph = ViewGraph(root: { root }, size: size)
+  graph.clipboardLimit = limit
   _ = withTestFrame(size: size) { graph.render(into: $0) }
   return graph
 }
@@ -131,7 +139,8 @@ struct HostRequestsTests {
     #expect(graph.dispatch(key("a")) == .handled)
     let node = graph.diagnostics.nodes.first { $0.viewDescription?.role == "asker" }
     expectNoDifference(
-      graph.takeCopyRequest(), node.map { CopyRequest(node: $0.identity, text: "a") })
+      graph.takeCopyRequest(),
+      node.map { CopyRequest(node: $0.identity, text: "a", isAccepted: true) })
     #expect(graph.takeCopyRequest() == nil)
 
     graph.update()
@@ -181,8 +190,11 @@ struct HostRequestsTests {
   @Test
   func `a key, a press, a drag and a release copy, and nothing the user only passes by`()
   {
-    let graph = drawnGraph(Asker())
+    let answers = Answers()
+    let graph = drawnGraph(Asker(answers: answers))
     #expect(graph.takeCopyRequest() == nil, "focus arrived at the view")
+    expectNoDifference(answers.values, [false], "focus arrived at the view")
+    answers.values = []
 
     let events: [InputEvent] = [
       mouse(.press(.left)), mouse(.drag(.left)), mouse(.release(.left)),
@@ -194,6 +206,59 @@ struct HostRequestsTests {
     }
 
     expectNoDifference(copies, ["press", "drag", "release", nil, nil, nil])
+    expectNoDifference(answers.values, [true, true, true, false, false, false])
+  }
+
+  @Test
+  func `a view is told whether the host takes its text, counted in bytes`() {
+    let answers = Answers()
+    let graph = drawnGraph(Asker(answers: answers), limit: 2)
+    answers.values = []
+
+    for character in ["a", "é", "€", "0"] as [Character] {
+      _ = graph.dispatch(key(character))
+    }
+
+    expectNoDifference(answers.values, [true, true, false, false])
+  }
+
+  @Test
+  func `a graph no host has told accepts nothing, and hands over what it refused`() {
+    let answers = Answers()
+    let graph = ViewGraph(root: { Asker(answers: answers) }, size: size)
+    _ = withTestFrame(size: size) { graph.render(into: $0) }
+    answers.values = []
+
+    _ = graph.dispatch(key("a"))
+
+    expectNoDifference(answers.values, [false])
+    expectNoDifference(graph.takeCopyRequest()?.isAccepted, false)
+  }
+
+  @Test
+  func `a refused copy leaves an accepted one of the same event standing`() {
+    let answers = Answers()
+    let graph = drawnGraph(Asker(answers: answers), limit: 5)
+    answers.values = []
+
+    _ = graph.dispatch(key("2"))
+
+    expectNoDifference(answers.values, [true, false])
+    expectNoDifference(graph.takeCopyRequest()?.text, "first")
+  }
+
+  @Test
+  func `an event the host sends to the view itself is accepted as a key is`() throws {
+    let answers = Answers()
+    let graph = drawnGraph(Asker(answers: answers))
+    let node = try #require(
+      graph.diagnostics.nodes.first { $0.viewDescription?.role == "asker" })
+    answers.values = []
+
+    _ = try graph.deliver(DescribedEvent(name: "sent"), to: node.identity)
+
+    expectNoDifference(answers.values, [true])
+    expectNoDifference(graph.takeCopyRequest()?.text, "sent")
   }
 
   @Test

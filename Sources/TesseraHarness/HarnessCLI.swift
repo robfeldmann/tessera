@@ -30,23 +30,22 @@ import TesseraTerminal
 public enum HarnessCLI {
   /// Runs the command in the process's arguments and exits with its status.
   ///
-  /// `launch` lets the application write the terminal's clipboard under
-  /// ``/TesseraTerminal/ClipboardWritePolicy/default``, where a session is otherwise
-  /// configured to write none: a view copies only when the user presses a key or the mouse
-  /// to do it, and a copy that did nothing would look like one that worked.
+  /// `launch` lets the application write the terminal's clipboard, where a session is
+  /// otherwise configured to write none: a view copies only when the user presses a key or
+  /// the mouse to do it. It writes in a nested terminal too, which
+  /// ``/TesseraTerminal/ClipboardWritePolicy/default`` denies, and its help names what the
+  /// user sets in tmux. A terminal may ignore the write, and nothing tells the application.
   ///
   /// - Parameter registry: The applications the commands can list, launch, and run
   ///   scenarios against.
   @MainActor
   public static func main(registry: ApplicationRegistry) async -> Never {
-    var configuration = TerminalApplicationConfiguration.default
-    configuration.clipboardWriting = .enabled(.default)
     let output = await run(
       arguments: Array(CommandLine.arguments.dropFirst()),
       registry: registry,
       inputIsTerminal: StandardStreams.inputIsTerminal,
       outputIsTerminal: StandardStreams.outputIsTerminal,
-      configuration: configuration,
+      configuration: launchConfiguration,
       environment: ProcessInfo.processInfo.environment,
       executableName: ProcessInfo.processInfo.processName,
       columns: nil
@@ -97,6 +96,15 @@ extension HarnessCLI {
       try container.encode(exitCode, forKey: .exitCode)
       try container.encode(message, forKey: .message)
     }
+  }
+
+  /// The configuration `launch` opens its terminal session with.
+  static var launchConfiguration: TerminalApplicationConfiguration {
+    var policy = ClipboardWritePolicy.default
+    policy.allowsNestedTerminalPassthrough = true
+    var configuration = TerminalApplicationConfiguration.default
+    configuration.clipboardWriting = .enabled(policy)
+    return configuration
   }
 
   static let commands: [any HarnessCommand.Type] = [

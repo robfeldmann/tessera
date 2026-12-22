@@ -182,6 +182,11 @@ struct LaunchCommand: HarnessCommand {
       Runs the named application at the terminal's size, until the application finishes. \
       The harness has no quit key of its own: the application decides which key quits.
 
+      A copy in the application is sent to the terminal's clipboard with OSC 52. Inside \
+      tmux it arrives only after `set -s set-clipboard on`. A terminal may ignore a copy \
+      without a word: Terminal.app does, and iTerm2 does until its setting that lets \
+      applications access the clipboard is on.
+
       Exits 2 for an unknown name, and 3 for a duplicate registration or when standard \
       input or output is not a terminal.
 

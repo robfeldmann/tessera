@@ -349,8 +349,8 @@ package struct TraceRecord: Codable, Equatable, Sendable {
   /// What a view asked the host to put on the clipboard, and what became of it.
   package struct Copied: Codable, Equatable, Sendable {
     /// The text, as a paste keeps its own; absent when the view that asked, or one that
-    /// holds it, describes itself as holding a secret, and when that view has left the
-    /// graph, which can then not say.
+    /// holds it, describes itself as holding a secret before or after the step, and when
+    /// that view is in the tree at neither time, which can then not say.
     package var text: String?
 
     /// `sent` when the terminal was sent the text, which is all a host can know: a terminal
@@ -416,7 +416,7 @@ package struct TraceRecord: Codable, Equatable, Sendable {
 
   /// What the step put on the clipboard, or was kept from putting there; absent when no view
   /// asked. A step that delivered several events holds the last text asked for, which is the
-  /// one written.
+  /// one written; one the session refuses never replaces one it accepts.
   package var copied: Copied?
 
   /// Whether the step drew a frame; a step that leaves the graph clean draws none.

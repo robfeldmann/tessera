@@ -714,6 +714,38 @@ func `clipboard payload at limit sends and one byte over limit is denied`() asyn
   #expect(!deniedHasFlush)
 }
 
+@Test(.timeLimit(.minutes(1)))
+func `clipboard write limit is the policy's, and none where it denies every write`()
+  async throws
+{
+  let modes: [ClipboardWriteMode] = [
+    .disabled,
+    .enabled(ClipboardWritePolicy(maximumPayloadBytes: 3)),
+    .enabled(ClipboardWritePolicy(maximumPayloadBytes: 3, allowedTargets: [.primary])),
+    .enabled(
+      ClipboardWritePolicy(maximumPayloadBytes: 3, allowsNestedTerminalPassthrough: true)),
+  ]
+  func limits(in environment: [String: String]) async throws -> [Int?] {
+    var limits: [Int?] = []
+    for mode in modes {
+      let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
+      let limit = try await TerminalSession.withApplicationTerminal(
+        configuration: TerminalApplicationConfiguration(clipboardWriting: mode),
+        io: PlatformIO(terminalDevice: await device.terminalDevice),
+        environment: environment
+      ) { await $0.clipboardWriteLimit }
+      limits.append(limit)
+    }
+    return limits
+  }
+
+  let plain = try await limits(in: [:])
+  let nested = try await limits(in: ["TMUX": "/private/tmp/tmux-501/default,123,0"])
+
+  expectNoDifference(plain, [nil, 3, nil, 3])
+  expectNoDifference(nested, [nil, nil, nil, 3])
+}
+
 @Test(.timeLimit(.minutes(1)), arguments: clipboardNestedTerminalCases)
 private func `nested clipboard writes require explicit passthrough`(
   _ testCase: ClipboardNestedTerminalCase
