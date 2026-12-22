@@ -1,6 +1,8 @@
 ── chars ──
-┌╌ input ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+┃Search rows                           ┃
 ── style ──
+ABBBBBBBBBBB...........................A
 ── legend ──
 .  default
+A  bold
+B  dim

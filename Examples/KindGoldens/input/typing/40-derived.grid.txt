@@ -1,0 +1,8 @@
+── chars ──
+┃al                                   ⊗┃
+── style ──
+A....................................BBA
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b

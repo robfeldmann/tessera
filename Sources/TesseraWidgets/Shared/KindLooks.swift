@@ -66,6 +66,17 @@ extension KindLook {
   /// The divider between the buttons of a `buttons` group.
   @_spi(Looks) public var buttonsDivider = ButtonsDivider.drawn
 
+  /// Whether an input is a well or a ring when it does not say.
+  @_spi(Looks) public var inputFrame = InputFrameLook.drawn
+  /// The mark of a focused input.
+  @_spi(Looks) public var inputFocus = InputFocusLook.drawn
+  /// How a disabled input reads.
+  @_spi(Looks) public var inputDisabled = InputDisabledLook.drawn
+  /// What shows and hides a secret.
+  @_spi(Looks) public var inputReveal = InputRevealLook.drawn
+  /// The end of a value too long for an input at rest.
+  @_spi(Looks) public var inputLongValue = InputLongValueLook.drawn
+
   /// How a strip menubar draws its open title.
   public var menubarOpenTitle = MenubarOpenTitle.drawn
 
@@ -98,7 +109,17 @@ private enum KindLooksKey: EnvironmentKey {
   static let defaultValue = KindLooks()
 }
 
+private enum DrawsAsFocusedKey: EnvironmentKey {
+  static let defaultValue = false
+}
+
 extension EnvironmentValues {
+  /// Whether an input draws its focused form without having focus.
+  var drawsAsFocused: Bool {
+    get { self[DrawsAsFocusedKey.self] }
+    set { self[DrawsAsFocusedKey.self] = newValue }
+  }
+
   /// The looks the kinds in this subtree draw.
   @_spi(Looks) public var kindLooks: KindLooks {
     get { self[KindLooksKey.self] }
@@ -131,6 +152,12 @@ extension View {
     case .ascii:
       environment(\.charset, .ascii)
     }
+  }
+
+  /// Draws the inputs of this subtree as if each had focus, which a sample that takes none
+  /// needs to show a look of the focused form.
+  @_spi(Looks) public func kindLooksFocused() -> some View {
+    environment(\.drawsAsFocused, true)
   }
 }
 

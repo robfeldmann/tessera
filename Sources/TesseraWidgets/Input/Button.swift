@@ -54,6 +54,9 @@ import TesseraTerminalInput
   /// Whether a `danger` button draws as a solid `destructive` chip, as a `primary` one
   /// draws a solid accent chip, where it is the one button that makes the change.
   package var isSolid = false
+  /// Whether the button binds the key it shows. One in a field does not: the field binds it,
+  /// while the field has focus.
+  package var bindsKey = true
 
   /// What the button does when it is clicked or its key is pressed.
   public var action: (() -> Void)?
@@ -184,7 +187,7 @@ extension Button {
   /// is, which `charset` decides. A busy button still declares its key, which it takes and
   /// answers with nothing, and the legend does not list it, whether or not the key is drawn.
   func keyBindings(help: String?, charset: Charset) -> [KeyDeclaration] {
-    guard disabled == nil, let pattern = KeyPattern(chord: keys) else {
+    guard bindsKey, disabled == nil, let pattern = KeyPattern(chord: keys) else {
       return []
     }
     return [
@@ -247,6 +250,11 @@ extension Button {
   /// Whether the button shows its key: it does unless the spinner takes its cells.
   private func drawsKey(in charset: Charset) -> Bool {
     !(isBusy && !drawsIcon(in: charset))
+  }
+
+  /// The number of cells the button takes in `environment`, which holds its tooltip.
+  func width(in environment: EnvironmentValues) -> Int {
+    cells(in: environment).runs.reduce(0) { $0 + $1.width }
   }
 
   /// The cells the button draws in `environment`.

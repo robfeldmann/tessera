@@ -86,14 +86,16 @@ struct DecodedPropsTests {
   @Test
   func `the input kinds' props reach their fields`() async throws {
     let result = try await describedProps([
-      #"{"id":"main/input","k":"input","p":{"text":"abc","cursor":2,"placeholder":"Type","prompt":">","readonly":true,"variant":"well","anchor":1,"ghost":"abc","mode":"shell","lang":"swift","sendable":true,"keys":["Enter"],"icon":"bell","mono":true,"clear":true,"prefix":"$","suffix":"kg","unit":"kg","stepper":true,"secret":true}}"#
+      #"{"id":"main/input","k":"input","p":{"text":"abc","cursor":2,"placeholder":"Type","prompt":">","readonly":true,"variant":"well","anchor":1,"ghost":"abc","mode":"shell","lang":"swift","sendable":true,"keys":["Enter"],"icon":"bell","mono":true,"clear":true,"prefix":"$","suffix":"kg","unit":"kg","stepper":true}}"#,
+      #"{"id":"main/secret","k":"input","p":{"text":"abc","ghost":"abcd","secret":true}}"#,
     ])
 
     #expect(result.findings.isEmpty, "\(result.findings)")
     assertInlineSnapshot(of: result.props, as: .customDump) {
       """
       [
-        [0]: #"input {anchor: 1, clear: true, cursor: 2, ghost: "abc", icon: name(bell), keyboardShortcut: ["Enter"], language: "swift", mode: "shell", mono: true, placeholder: spans("Type"), prefix: "$", prompt: spans(">"), readonly: true, secret: true, sendable: true, stepper: true, suffix: "kg", text: "abc", unit: "kg", variant: name(well)}"#
+        [0]: #"input {anchor: 1, clear: true, cursor: 2, ghost: "abc", icon: name(bell), keyboardShortcut: ["Enter"], language: "swift", mode: "shell", mono: true, placeholder: spans("Type"), prefix: "$", prompt: spans(">"), readonly: true, sendable: true, stepper: true, suffix: "kg", text: "abc", unit: "kg", variant: name(well)}"#,
+        [1]: #"input {ghost: "••••", secret: true, text: "•••"}"#
       ]
       """
     }

@@ -463,7 +463,7 @@ struct `Input kinds` {
 
   @Test
   func `the Input page's fallback count is the kinds that do not draw`() {
-    #expect(fallbackCount(InputKinds.kinds) == 6)
+    #expect(fallbackCount(InputKinds.kinds) == 5)
   }
 
   @Test
@@ -479,15 +479,13 @@ struct `Input kinds` {
   }
 
   @Test
-  func
-    `a field's fallback box holds its name, its control and the control's name at 80 columns`()
-  {
+  func `a field's fallback box holds its name and its control at 80 columns`() {
     assertInlineSnapshot(of: drawnText(signIn, columns: 80, rows: 5), as: .lines) {
       """
-      ┌╌ field · Email address for your account sign in ╌┐
-      ╎┌╌ input ╌┐                                       ╎
-      ╎└╌╌╌╌╌╌╌╌╌┘                                       ╎
-      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+      ┌╌ field · Email address for your account sign in ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+      ╎┃rob@example.com                                                             ┃╎
+      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
 
       """
     }
@@ -498,9 +496,9 @@ struct `Input kinds` {
     assertInlineSnapshot(of: drawnText(signIn, columns: 40, rows: 5), as: .lines) {
       """
       ┌╌ field · Email address for your acc…╌┐
-      ╎┌╌ input ╌┐                           ╎
-      ╎└╌╌╌╌╌╌╌╌╌┘                           ╎
+      ╎┃rob@example.com                     ┃╎
       └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
 
       """
     }

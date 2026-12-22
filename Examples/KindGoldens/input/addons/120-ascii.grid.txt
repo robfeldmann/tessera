@@ -1,0 +1,37 @@
+── chars ──
++----------------------------------------------------------------------------------------------------------------------+
+|[/] alice                                                                                                            x|
++----------------------------------------------------------------------------------------------------------------------+
+
+|4096                                                                                                     bytes | ^ | v|
+
+|https://|& deploy.acme                                                                                  |.com| [^ Open]
+
+|**************                                                                                       | Show| [Copy key]
+
+|sk-live-4f9a2c                                                                                                  | Hide|
+
+|Summarize the logs                                      | [Send  enter] [!!] [Stop  esc] [Save] [Fast] [| Run] [Delete]
+
+|[/] Search                                                                                                         esc|
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+ABBBB................................................................................................................BBA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+B........................................................................................................BBBBBB.B...B..B
+
+BBBBBBBBBBBB.............................................................................................BBBBBB..A
+
+B.....................................................................................................B.....B
+
+B................................................................................................................B.....B
+
+B........................................................B.ACCCCCCCCCCCA.AAAA......BBBBB..BBBBBB........ACCCCCA.BBBBBBBB
+
+BBBBBBBBBBB........................................................................................................BBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse

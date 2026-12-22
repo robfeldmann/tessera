@@ -1,8 +1,11 @@
 ── chars ──
-┌╌ questions ╌┐
-╎┌╌ input ╌┐  ╎
-╎└╌╌╌╌╌╌╌╌╌┘  ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ questions ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+╎┃Describe it…                        ┃╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ── style ──
+
+.ABBBBBBBBBBBB........................A
 ── legend ──
 .  default
+A  bold
+B  dim

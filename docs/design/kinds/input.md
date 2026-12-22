@@ -1,12 +1,12 @@
 ---
 kind: view
-status: wireframed
+status: implemented
 wire: input
 swift: Input
 page: Input
 group: fields
 milestone: 3
-cells: fallback
+cells: drawn
 described: true
 props:
 - anchor
@@ -65,11 +65,12 @@ Callouts (44x1, 0-based):
 ── chars ──
  https://│⛓ deploy.acme    │.com ⊗  ▐↗ Open▌
 ── style ──
-sddddddddbddpppppppppppssssbdddddds.cppppppc
+sddddddddbddpppppppppppssssbdddddds.cipppppc
 ── legend ──
 .  default
 s  bg=surface -- the well
 p  fg=primary bg=surface -- the value
+i  fg=accent bg=surface -- the icon of a default button
 d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
 b  fg=border bg=surface -- a divider in the well
 c  fg=surface -- the caps of a default button
@@ -129,7 +130,7 @@ Around the text line, from the start: `prefix`, `icon`, `prompt`; from its end: 
 
 When the program changes the text, for example to group the digits of a number, the cursor stays after the letter or digit it stood after, and a cursor at the end stays at the end.
 
-The program hears of an edit by its binding changing, and of everything else by an event: `submit` for Enter, and `action` with `clear`, `inc`, `dec` or a button's own name. Clearing and stepping write nothing themselves: the program sets the text, since only it knows what an empty or a next value is.
+The program hears of an edit by its binding changing, or by `onChange(_:)` with the new text, and the input draws what the program holds after it. It hears of everything else by an event: `submit` for Enter, and `action` with `clear`, `inc`, `dec` or a button's own name. Clearing and stepping write nothing themselves: the program sets the text, since only it knows what an empty or a next value is.
 
 ## States
 
@@ -253,25 +254,26 @@ spppppsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssdds
 
 sppppssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssddddddsbpppbpps
 
-sddddddddbddpppppppppppssssssssssssssssssssssssssssssssssssssssssbdddds.cppppppc
+sddddddddbddpppppppppppssssssssssssssssssssssssssssssssssssssssssbdddds.cipppppc
 
-sppppppppppppppssssssssssssssssssssssssssssssssssssssssssssssssssssssbppppps.cpc
+sppppppppppppppssssssssssssssssssssssssssssssssssssssssssssssssssssssbppppps.cic
 
 sppppppppppppppssssssssssssssssssssssssssssssssssssssssssssssssssssssssssbppppps
 
-sppppppppppppppppppsssssssssss.ACCCCKKKA...rDDDDDDDDDr.xxxxxx.cppppc.ACCCCCA.xxx
+sppppppppppppppppppsssssssssss.ACCCCKKKA.A.rDDDDDDDDDr.xxxxxx.cppppc.AKKCCCA.xxx
 
 sddddddssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssdddds
 ── legend ──
 .  default
 s  bg=surface -- the well
 p  fg=primary bg=surface -- the value
+i  fg=accent bg=surface -- the icon of a default button
 d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
 b  fg=border bg=surface -- a divider in the well
 x  fg=disabled -- everything in a disabled control
 A  fg=accent -- caps, icons and marks in `accent`
 C  fg=contrast bg=accent bold -- the label of a primary button
-K  fg=contrast bg=accent -- its key
+K  fg=contrast bg=accent -- its key and spinner
 c  fg=surface -- the caps of a default button
 D  fg=destructive bg=faint(destructive) -- the label of a danger button
 r  fg=faint(destructive) -- the caps of a danger button
@@ -495,13 +497,14 @@ sppppssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssddddddsbpppbpps
 
 sppppppppppppppssssssssssssssssssssssssssssssssssssssssssssssssssssssssssbppppps
 
-sddddddddbpppppppppppssssssssssssssssssssssssssssssssssssssssssssbdddds.cppppppc
+sddddddddbpppppppppppssssssssssssssssssssssssssssssssssssssssssssbdddds.cipppppc
 
 sppppppppppppppppppssssssssssssssssssssssssssssssssssssssssssss.ACCCCKKKA.rDDDDr
 ── legend ──
 .  default
 s  bg=surface -- the well
 p  fg=primary bg=surface -- the value
+i  fg=accent bg=surface -- the icon of a default button
 d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
 b  fg=border bg=surface -- a divider in the well
 A  fg=accent -- caps, icons and marks in `accent`
@@ -861,6 +864,8 @@ Callouts (40x5, 0-based):
 ### Secret
 
 Empty, hidden, shown and disabled. The dots count characters, so the cursor moves over a hidden value as it does over a shown one.
+
+The input's description says a secret's text as its dots, shown or hidden, and a trace leaves out what was typed or pasted into it. Shown, the text is on the screen, so a picture of the screen holds it.
 
 At 80 columns:
 
@@ -1253,6 +1258,8 @@ Callouts (40x15, 0-based):
 - **Undo and yank.** There is no history: Ctrl-z and Ctrl-y pass on. A history would be the node's, since losing it loses no text.
 - **Clipboard.** Text comes in by paste. Copying a selection belongs to [text selection](../primitives/text-selection.md).
 - **Selecting with the pointer.** A drag and a double-click are left to the terminal.
+- **Keeping focus elsewhere.** A press on Reveal or the Stepper gives the input focus, as a press anywhere in a view that takes focus does.
+- **Scrolling to the cursor.** An input scrolled out of sight keeps focus and takes what is typed, with no cursor on the screen, and typing does not scroll it back.
 
 ## Open questions
 
