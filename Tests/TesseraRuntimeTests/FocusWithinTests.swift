@@ -12,6 +12,7 @@ private final class Told {
   var disabled = false
   var showsControl = true
   var capturing = false
+  var isMenuOpen = false
 }
 
 /// A control that takes focus, and captures input when it is told to.
@@ -34,6 +35,26 @@ private struct Control: DescribedView {
 
   var body: some View {
     Text(name)
+  }
+}
+
+/// A control with a menu that it opens in a layer over the page.
+private struct Menu: DescribedView {
+  let told: Told
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "menu")
+  }
+
+  var isFocusable: Bool {
+    true
+  }
+
+  var body: some View {
+    Text("menu").layer(
+      isOpen: told.isMenuOpen, policy: .exclusive, placement: .screen(.center),
+      closeEvent: { _ in DescribedEvent(name: "close", value: .string("now")) },
+      content: { Control(name: "item") })
   }
 }
 
@@ -230,5 +251,28 @@ struct FocusWithinTests {
     }
 
     #expect(seen == [true, false, true])
+  }
+
+  @Test
+  func `a group keeps focus within while its control's own menu is open`() throws {
+    let told = Told()
+    let graph = ViewGraph(
+      root: {
+        VStack(spacing: 0) {
+          Group(name: "group", told: told) {
+            Menu(told: told)
+          }
+          Control(name: "other")
+        }
+      }, size: size)
+    graph.layoutIfNeeded()
+    let control = try #require(graph.focusedIdentity)
+
+    told.isMenuOpen = true
+    graph.update()
+    graph.layoutIfNeeded()
+
+    #expect(graph.focusedIdentity != control)
+    #expect(told.within["group"] == true)
   }
 }

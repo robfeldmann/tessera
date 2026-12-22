@@ -138,6 +138,10 @@ package protocol DescribedView: View {
   /// room, and reads this from the view's current value after each update.
   var isFocusable: Bool { get }
 
+  /// Whether the view is a control, one a person drives, whether or not it takes anything
+  /// now: a disabled button is one, and a line of text is none.
+  var isControl: Bool { get }
+
   /// The keys the view handles, each with its key legend label and the described event it
   /// sends to ``receive(_:)``.
   ///
@@ -293,6 +297,11 @@ extension DescribedView {
   /// A view that takes no focus.
   package var isFocusable: Bool {
     false
+  }
+
+  /// A view that takes focus or presses as it is now.
+  package var isControl: Bool {
+    isFocusable || pointerInterest.contains(.presses)
   }
 
   /// A view that captures no input.

@@ -107,9 +107,48 @@ private func click(_ column: Int, _ row: Int, in graph: ViewGraph) -> DispatchSt
   return stage
 }
 
+/// A view with an open menu in a layer over the middle of the screen.
+private struct Menu: DescribedView {
+  let told: Told
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "menu")
+  }
+
+  var body: some View {
+    Text("menu").layer(
+      isOpen: true, policy: .exclusive, placement: .screen(.center),
+      closeEvent: { _ in DescribedEvent(name: "close", value: .string("now")) },
+      content: { Text("item") })
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    told.lines.append("menu: \(event.name)")
+    return .handled
+  }
+}
+
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
 struct PressLabelTests {
+  @Test
+  func `a press on a label with a menu open only closes the menu`() {
+    let told = Told()
+    let graph = makeGraph {
+      VStack(spacing: 0) {
+        VStack(spacing: 0) {
+          Tag(text: "Label")
+          Control(name: "a", told: told)
+        }
+        Menu(told: told)
+      }
+    }
+
+    _ = click(0, 0, in: graph)
+
+    #expect(told.lines == ["menu: close"])
+  }
+
   @Test
   func `a press on a label goes to the first view beside it, at its first cell`() {
     let told = Told()
@@ -167,26 +206,42 @@ struct PressLabelTests {
   }
 
   @Test
-  func `a view that takes nothing is passed by, and with none the press goes on`() {
+  func `a label asks the first control alone, and nothing when that one takes nothing`() {
     let told = Told()
     let graph = makeGraph {
-      Slot(
-        VStack(spacing: 0) {
-          Tag(text: "First")
-          Control(name: "off", told: told, isOff: true)
-          Control(name: "on", told: told)
-          VStack(spacing: 0) {
-            Tag(text: "Second")
-            Control(name: "dead", told: told, isOff: true)
-          }
-        })
+      VStack(spacing: 0) {
+        Tag(text: "Label")
+        Control(name: "off", told: told, isOff: true)
+        Control(name: "on", told: told)
+      }
     }
 
-    let first = click(0, 0, in: graph)
-    let second = click(0, 3, in: graph)
+    let before = focused(in: graph)
+    let stage = click(0, 0, in: graph)
 
-    #expect(first == .label && second == nil)
-    #expect(told.lines == ["on: press 0,0 label", "on: release 0,-2 label on"])
+    #expect(stage == nil)
+    #expect(focused(in: graph) == before)
+    #expect(told.lines.isEmpty)
+  }
+
+  @Test
+  func `a label takes no press of another button`() {
+    let told = Told()
+    let graph = makeGraph {
+      VStack(spacing: 0) {
+        Tag(text: "Label")
+        Control(name: "a", told: told)
+      }
+    }
+
+    let before = focused(in: graph)
+    _ = graph.dispatch(pointer(.press(.right), 0, 0))
+    _ = graph.dispatch(pointer(.release(.right), 0, 0))
+    _ = graph.dispatch(pointer(.press(.middle), 0, 0))
+    _ = graph.dispatch(pointer(.release(.middle), 0, 0))
+
+    #expect(told.lines.isEmpty)
+    #expect(focused(in: graph) == before)
   }
 
   @Test

@@ -591,11 +591,10 @@ extension PointerRouter {
         pressEvent: record.describedEvent)
       return taker
     }
-    if button == .left, let label = chain.first, isLabel(label, under: label.parent),
-      let labelled = label.parent,
+    if button == .left, let label = chain.first, let holder = label.parent,
+      labelsPress(label, at: mouse.position),
       let taker = pressLabelled(
-        mouse, clicks: clicks, holder: labelled, under: labelled, to: &record,
-        receive: receive)
+        mouse, clicks: clicks, holder: holder, to: &record, receive: receive)
     {
       return taker
     }
@@ -651,52 +650,59 @@ extension PointerRouter {
     holder != nil && node.parent === holder && node.view is any _PressLabelView
   }
 
-  /// Offers the primary press `mouse`, on a label `holder` holds, to the views under
-  /// `node` in document order, as ``_PressLabelView`` says; answers the node of the view
-  /// that took the press or that the press is for the focus of, `nil` when there is none.
+  /// Whether `node` is a label whose cell at `position`, on the screen, takes a press.
+  private func labelsPress(_ node: RuntimeNode, at position: TerminalPosition) -> Bool {
+    guard let label = node.view as? any _PressLabelView else {
+      return false
+    }
+    let cell = TerminalPosition(
+      column: position.column - node.frame.origin.column,
+      row: position.row - node.frame.origin.row)
+    return label.labelsPress(
+      at: cell, size: node.frame.size, environment: node.environment)
+  }
+
+  /// Offers the primary press `mouse`, on a label `holder` holds, to the first control
+  /// under `holder`, as ``_PressLabelView`` says; answers its node when it took the press
+  /// or the press is for its focus, and `nil` when there is none or it cannot act.
   private func pressLabelled(
-    _ mouse: MouseEvent, clicks: ClickCount, holder: RuntimeNode, under node: RuntimeNode,
+    _ mouse: MouseEvent, clicks: ClickCount, holder: RuntimeNode,
     to record: inout DispatchRecord, receive: EventReceiver
   ) -> RuntimeNode? {
-    for child in node.children
-    where !child.isHidden && (child.view as? any _InertView)?.isInert != true {
-      if let view = child.view as? any DescribedView, !child.clip.isEmpty {
-        if view.pointerInterest.contains(.presses) {
-          record.path.append(child.identity)
-          var press = mouse
-          press.position = child.frame.origin
-          let count = clicks.count(for: child)
-          let pointer = Self.pointerEvent(
-            press, at: child, clickCount: count, isFromLabel: true)
-          if let described = view.describedEvent(for: pointer),
-            receive(described, child, view) == .handled
-          {
-            record.disposition = .handled
-            record.handler = child.identity
-            record.stage = .label
-            record.describedEvent = described
-            capture = PointerCapture(
-              node: child, button: .left, clickCount: count, pressEvent: described,
-              labelled: holder)
-            focusOnPress(
-              button: .left, taker: child,
-              along: Array(sequence(first: child, next: \.parent)), to: &record)
-            return child
-          }
-        } else if focus.isInOrder(child) {
-          focusOnPress(
-            button: .left, taker: nil,
-            along: Array(sequence(first: child, next: \.parent)), to: &record)
-          return child
-        }
-      }
-      if let taker = pressLabelled(
-        mouse, clicks: clicks, holder: holder, under: child, to: &record, receive: receive
-      ) {
-        return taker
-      }
+    guard let control = Self.firstControl(under: holder),
+      Self.isInReach(control, under: holder),
+      let view = control.view as? any DescribedView
+    else {
+      return nil
     }
-    return nil
+    let chain = Array(sequence(first: control, next: \.parent))
+    guard view.pointerInterest.contains(.presses) else {
+      guard focus.isInOrder(control) else {
+        return nil
+      }
+      focusOnPress(button: .left, taker: nil, along: chain, to: &record)
+      return control
+    }
+    record.path.append(control.identity)
+    var press = mouse
+    press.position = control.frame.origin
+    let count = clicks.count(for: control)
+    let pointer = Self.pointerEvent(
+      press, at: control, clickCount: count, isFromLabel: true)
+    guard let described = view.describedEvent(for: pointer),
+      receive(described, control, view) == .handled
+    else {
+      return nil
+    }
+    record.disposition = .handled
+    record.handler = control.identity
+    record.stage = .label
+    record.describedEvent = described
+    capture = PointerCapture(
+      node: control, button: .left, clickCount: count, pressEvent: described,
+      labelled: holder)
+    focusOnPress(button: .left, taker: control, along: chain, to: &record)
+    return control
   }
 
   /// Focuses the innermost focusable view on `chain` with the cause `click` after a
@@ -880,6 +886,28 @@ extension PointerRouter {
 }
 
 extension PointerRouter {
+  /// The first control under `node`, in document order.
+  private static func firstControl(under node: RuntimeNode) -> RuntimeNode? {
+    for child in node.children {
+      if (child.view as? any DescribedView)?.isControl == true {
+        return child
+      }
+      if let control = firstControl(under: child) {
+        return control
+      }
+    }
+    return nil
+  }
+
+  /// Whether `node`, below `holder`, is in sight, with neither it nor a view between them
+  /// hidden or inert.
+  private static func isInReach(_ node: RuntimeNode, under holder: RuntimeNode) -> Bool {
+    !node.clip.isEmpty
+      && !sequence(first: node, next: \.parent).prefix { $0 !== holder }.contains {
+        $0.isHidden || ($0.view as? any _InertView)?.isInert == true
+      }
+  }
+
   /// `mouse` as the view at `node` meets it: its position relative to the node's frame,
   /// for a drag or a release, the press it follows from `capture`, for a release, whether
   /// a press there would go to the node's view, `isOnPressedView`, and for a press from a
