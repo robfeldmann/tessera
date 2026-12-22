@@ -233,6 +233,56 @@ struct `Input editing` {
   }
 
   @Test
+  func `an event that submits is not taken when the program does not say how`() throws {
+    let plain = Session(InputApp("a"))
+    let submitting = Session(
+      InputApp("a") { app, input in input.onSubmit { app.submits += 1 } })
+
+    #expect(try plain.deliver("submit") == .ignored)
+    #expect(try submitting.deliver("submit") == .handled)
+    #expect(submitting.app.submits == 1)
+    func offersEnter(_ session: Session) -> Bool {
+      session.graph.keyDeclarations().contains {
+        $0.node == session.node?.identity && $0.declaration.key.matches(Key(code: .enter))
+      }
+    }
+    #expect(!offersEnter(plain))
+    #expect(offersEnter(submitting))
+  }
+
+  @Test
+  func `a key of the field is the field's when a button names it too`() {
+    let session = Session(
+      InputApp("4") { _, input in
+        input.stepper().buttons([
+          EditorButton("history", text: "History").keyboardShortcut("up")
+        ])
+      })
+
+    #expect(session.send(key(.up)) == [.handled])
+    #expect(session.app.acts == ["inc"])
+    let labels = session.graph.keyDeclarations()
+      .filter { $0.declaration.key.matches(Key(code: .up)) }
+      .map(\.declaration.label)
+    expectNoDifference(labels, ["increase"])
+  }
+
+  @Test
+  func `the caret moves over the text that shows and typing keeps what is hidden`() {
+    let session = Session(
+      InputApp("!git status") { _, input in
+        input.decor([EditorDecor(from: 0, to: 1, .hide)])
+      })
+
+    session.send([key(.home)] + typed("x"))
+    #expect(session.app.text == "!xgit status")
+    session.click(1)
+    #expect(session.cursor == .integer(1))
+    session.click(4)
+    #expect(session.cursor == .integer(4))
+  }
+
+  @Test
   func `Escape clears a field with a mark and text and is the program's otherwise`() {
     let session = Session(InputApp("a") { _, input in input.clear() })
     #expect(session.send(key(.escape)) == [.handled])
@@ -286,6 +336,19 @@ struct `Input editing` {
     #expect(session.app.presses == 1)
     #expect(session.app.text == "abc")
     #expect(session.app.acts.isEmpty)
+  }
+
+  @Test
+  func `a read-only field takes no event that would change its text`() throws {
+    let session = Session(InputApp("abc") { _, input in input.readonly().clear() })
+
+    #expect(try session.deliver("insert", .string("x")) == .ignored)
+    #expect(try session.deliver("change", .string("x")) == .ignored)
+    #expect(try session.deliver("action", .name("clear")) == .ignored)
+    #expect(session.app.text == "abc")
+    #expect(session.app.acts.isEmpty)
+    let parts = try session.graph.describedParts()[#require(session.node).identity] ?? []
+    #expect(!parts.contains { $0.label == "clear" })
   }
 
   @Test
@@ -390,6 +453,18 @@ struct `Input pointer` {
   }
 }
 
+/// A field whose text runs past its cells, with a counter after them.
+@MainActor
+private final class CountedApp: @MainActor Application {
+  var text = "0123456789abcdef"
+
+  var body: some View {
+    Input(Binding(get: { self.text }, set: { self.text = $0 })).characterLimit(100)
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 /// A field above text in a scroll view two rows tall, over a button on `q`.
 @MainActor
 private final class ScrolledApp: @MainActor Application {
@@ -442,6 +517,51 @@ struct `Input on a screen` {
       try await host.send(key(.end), queued: [key(.tab)])
       #expect(host.screenRows[0] == "│012345678…│")
     }
+  }
+
+  @Test
+  func `a caret that moves within the cells beside a counter scrolls nothing`()
+    async throws
+  {
+    try await host(CountedApp(), columns: 14, rows: 1) { host in
+      try await host.send(key(.end), queued: [])
+      let atEnd = host.screenRows[0]
+      #expect(atEnd.contains("f  84"))
+      for _ in 0..<3 {
+        try await host.send(key(.left), queued: [])
+        #expect(host.screenRows[0] == atEnd)
+      }
+    }
+  }
+
+  @Test
+  func `an empty field names its keys until a person is in it`() async throws {
+    try await host(
+      InputApp { _, input in input.keyboardShortcut("/") }, columns: 20, rows: 3
+    ) { host in
+      #expect(!host.screenRows[0].contains("/"))
+      try await host.send(key(.tab), queued: [])
+      #expect(host.screenRows[0].contains("/"))
+      try await host.send(key(.tab, .shift), queued: [])
+      #expect(!host.screenRows[0].contains("/"))
+    }
+  }
+
+  @Test
+  func `a suffix leaves the row rather than leave the text under eight cells`()
+    async throws
+  {
+    func row(columns: Int) async throws -> String {
+      var row = ""
+      try await host(
+        InputApp("0123456789") { _, input in input.suffix("ms") }, columns: columns,
+        rows: 3
+      ) { row = $0.screenRows[0] }
+      return row
+    }
+
+    #expect(try await row(columns: 14).contains("ms"))
+    #expect(try await !row(columns: 13).contains("ms"))
   }
 
   /// Whether the terminal was last told to show its cursor.

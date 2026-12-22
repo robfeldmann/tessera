@@ -93,13 +93,18 @@ struct InputCells: Equatable, LeafView {
       }
     }
     for run in plan.runs {
-      write(
-        run.text, run.column, row,
-        look.fill.merging(style(of: run.ink, look, environment)))
+      var style = look.fill.merging(style(of: run.ink, look, environment))
+      if let part = run.target?.hoverPart, part == environment.hoveredPart,
+        !model.status.isDisabled, run.isMark
+      {
+        style = style.merging(Style(underlineStyle: .single))
+      }
+      write(run.text, run.column, row, style)
     }
-    writeText(look, plan: plan, environment: environment) { write($0, $1, row, $2) }
-    let drawing = TextEntryDrawing(
-      model.entry, state: model.state, size: plan.textSize, mask: model.mask)
+    let drawing = model.drawing(in: plan.textSize)
+    writeText(drawing, look, plan: plan, environment: environment) {
+      write($0, $1, row, $2)
+    }
     if let caret = drawing.caret, !plan.text.isEmpty {
       region.requestCursor(
         at: TerminalPosition(column: plan.text.lowerBound + caret.column, row: row))
@@ -117,20 +122,15 @@ struct InputCells: Equatable, LeafView {
   }
 
   private func writeText(
-    _ look: TextEntryLook, plan: InputPlan, environment: EnvironmentValues,
+    _ drawing: TextEntryDrawing, _ look: TextEntryLook, plan: InputPlan,
+    environment: EnvironmentValues,
     write: (String, Int, Style) -> Void
   ) {
     let roles = environment.styleRoles
-    let drawing = TextEntryDrawing(
-      model.entry, state: model.state, size: plan.textSize, mask: model.mask)
-    let decorations =
-      model.status.isDisabled
-      ? []
-      : model.decorations.map {
-        TextEntryDrawing.Decoration(
-          range: $0.from..<max($0.to, $0.from),
-          style: TextSpan("", tokens: $0.style).resolvedStyle(in: roles))
-      }
+    let decorations = model.decorated.styles.map {
+      TextEntryDrawing.Decoration(
+        range: $0.range, style: TextSpan("", tokens: $0.tokens).resolvedStyle(in: roles))
+    }
     let runs = drawing.runs(
       row: 0, styles: look.text,
       cutMark: environment.kindLooks.inputLongValue == .marked

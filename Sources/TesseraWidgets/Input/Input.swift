@@ -314,8 +314,13 @@ extension Input {
   private var entry: TextEntry {
     var entry = TextEntry(text ?? "")
     entry.rules = TextEditRules(enter: onSubmit == nil ? .bubbles : .submits)
-    entry.access =
-      mode.map { $0 != Self.insertMode } ?? false ? .none : isReadonly ? .reads : .edits
+    if disabled != nil {
+      entry.access = .disabled
+    } else if let mode, mode != Self.insertMode {
+      entry.access = .none
+    } else {
+      entry.access = isReadonly ? .reads : .edits
+    }
     entry.cursor = cursor
     entry.anchor = anchor
     entry.ghost = isSecret ? nil : ghost
@@ -328,6 +333,16 @@ extension Input {
     var described = entry.stateDescription(viewState)
     described["disabled"] = disabled?.descriptionValue
     return described
+  }
+
+  /// The text as it draws: less the ranges its decorations hide, and with no styles while
+  /// the input is disabled. A masked text has no decorations, which would tell of it.
+  private func decorated(_ entry: TextEntry, _ state: TextEntryState) -> DecoratedText {
+    DecoratedText(
+      entry.text,
+      decorations: entry.isMasked(state)
+        ? []
+        : disabled == nil ? decorations : decorations.filter { $0.style.contains(.hide) })
   }
 
   package func makeViewState() -> TextEntryState {
@@ -344,11 +359,9 @@ extension Input {
     guard state.isFocused, let laidOut else {
       return
     }
-    var environment = EnvironmentValues()
-    environment.charset = laidOut.charset
-    let model = model(in: environment, state: state, isFocused: true)
+    let model = model(in: laidOut.environment, state: state, isFocused: true)
     let plan = InputPlan(model, width: laidOut.size.columns)
-    entry.revealCaret(&state, size: plan.textSize)
+    model.entry.revealCaret(&state, size: plan.textSize, over: model.decorated)
   }
 }
 
@@ -362,7 +375,9 @@ extension Input {
 
   package var isFocusable: Bool { disabled == nil }
 
-  package var pointerInterest: PointerInterest { disabled == nil ? .presses : [] }
+  package var pointerInterest: PointerInterest {
+    disabled == nil ? [.hover, .presses] : []
+  }
 
   package var declaredKeys: [KeyDeclaration] {
     guard disabled == nil else {
@@ -420,7 +435,7 @@ extension Input {
         return isOffered(target)
           ? DescribedEvent(name: Self.press, value: .name(name)) : nil
       }
-      return entry.place(place(at: target, plan: plan, model: model))
+      return place(at: target, plan: plan, model: model)
     case .release(.left), .release(nil):
       guard let target, let name = target.name, isOffered(target),
         pointer.isOnPressedView,
@@ -443,16 +458,29 @@ extension Input {
     }
   }
 
-  /// The character a press on `target` puts the caret before.
+  /// The part of the well a press under the pointer would act on: the clear mark, the word
+  /// that reveals a secret, or a half of the stepper.
+  package func hoverPart(at pointer: PointerEvent) -> Int? {
+    let model = model(in: pointer.environment, isFocused: viewState.isFocused)
+    let plan = InputPlan(model, width: pointer.size.columns)
+    return plan.target(at: pointer.position).flatMap {
+      isOffered($0) ? $0.hoverPart : nil
+    }
+  }
+
+  /// The event of a press on `target`, which puts the caret before the character there.
   private func place(
     at target: InputPlan.Target, plan: InputPlan, model: InputModel
-  ) -> Int {
-    guard case .text(let cell) = target else {
-      return target == .end ? model.entry.text.count : 0
-    }
-    let drawing = TextEntryDrawing(
-      model.entry, state: model.state, size: plan.textSize, mask: model.mask)
-    return drawing.character(at: TerminalPosition(column: cell, row: 0)).place
+  ) -> DescribedEvent {
+    let place =
+      switch target {
+      case .text(let cell):
+        model.drawing(in: plan.textSize)
+          .character(at: TerminalPosition(column: cell, row: 0)).place
+      case .end: model.decorated.text.count
+      default: 0
+      }
+    return model.entry.place(place, in: model.decorated)
   }
 
   package func receive(_ event: DescribedEvent, state: inout TextEntryState)
@@ -471,7 +499,9 @@ extension Input {
     default:
       break
     }
-    switch entry.receive(event, state: &state) {
+    let entry = entry
+    let outcome = entry.receive(event, state: &state) { decorated(entry, $0) }
+    switch outcome {
     case .changed(let text):
       onChange?(text)
       return .handled
@@ -503,7 +533,7 @@ extension Input {
     guard disabled == nil else {
       return []
     }
-    var environment = EnvironmentValues()
+    var environment = laidOut?.environment ?? EnvironmentValues()
     environment.charset = charset
     let plan = InputPlan(
       model(in: environment, isFocused: viewState.isFocused), width: size.columns)
@@ -539,7 +569,8 @@ extension Input {
     var model = InputModel(
       entry: entry, state: state, status: status,
       placeholder: (placeholder?.runs ?? []).drawnAsText(in: charset),
-      prompt: (prompt?.runs ?? []).drawnAsText(in: charset), decorations: decorations,
+      prompt: (prompt?.runs ?? []).drawnAsText(in: charset),
+      decorated: decorated(entry, state),
       buttonWidths: buttons.map { button in
         var props = CommonProps()
         props.help = button.help
@@ -562,10 +593,11 @@ extension Input {
       model.clearMark = IconName.xCircle.glyph(in: charset).text
     }
     if isSecret {
-      let eye = state.isRevealed ? IconName.eyeOff : .eye
+      let isShown = !entry.isMasked(state)
+      let eye = isShown ? IconName.eyeOff : .eye
       let mark =
         environment.kindLooks.inputReveal == .eye ? eye.glyph(in: charset) : .none
-      model.revealWord = mark.isNone ? (state.isRevealed ? "Hide" : "Show") : mark.text
+      model.revealWord = mark.isNone ? (isShown ? "Hide" : "Show") : mark.text
     }
     if hasStepper {
       model.steps = charset == .ascii ? ("^", "v") : ("˄", "˅")

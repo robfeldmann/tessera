@@ -43,7 +43,7 @@ struct `Input alternative looks` {
   private func grid(
     _ input: Input, isFocused: Bool = false, columns: Int = 40, rows: Int = 1,
     glyphs: TerminalGlyphs = .unicode,
-    colors: TerminalColors = .truecolor,
+    colors: TerminalColors = .truecolor, pointerAt column: Int? = nil,
     _ change: (inout KindLooks) -> Void
   ) async throws -> String {
     var looks = KindLooks()
@@ -59,6 +59,11 @@ struct `Input alternative looks` {
         : TerminalProfile(colors: colors, glyphs: glyphs, theme: .probe),
       make: make
     ) { host in
+      if let column {
+        let position = TerminalPosition(column: column, row: 0)
+        try await host.send(
+          .mouse(MouseEvent(kind: .move, position: position)), queued: [])
+      }
       grid = try host.screen.styledGridText()
     }
     return grid
@@ -131,6 +136,65 @@ struct `Input alternative looks` {
     }
 
     #expect(shown == focused)
+  }
+
+  @Test
+  func `a disabled input draws no decoration`() async throws {
+    let decorated = Input("api-gateway").decor([EditorDecor(from: 0, to: 3, .strong)])
+
+    let plain = try await grid(Input("api-gateway").disabled()) { _ in }
+    let disabled = try await grid(decorated.disabled()) { _ in }
+    let enabled = try await grid(decorated) { _ in }
+
+    #expect(disabled == plain)
+    #expect(enabled.contains("bold"))
+  }
+
+  @Test
+  func `the mark under the pointer is underlined, and nothing else is`() async throws {
+    let input = Input("4").stepper().clear().onAction { _ in }
+    let rest = try await grid(input, isFocused: true) { _ in }
+    let overText = try await grid(input, isFocused: true, pointerAt: 1) { _ in }
+    let overClear = try await grid(input, isFocused: true, pointerAt: 30) { _ in }
+    let overUp = try await grid(input, isFocused: true, pointerAt: 34) { _ in }
+    let disabled = try await grid(input.disabled(), isFocused: true, pointerAt: 34) { _ in
+    }
+
+    #expect(!rest.contains("underline"))
+    #expect(overText == rest)
+    #expect(!disabled.contains("underline"))
+    assertInlineSnapshot(of: overClear, as: .lines) {
+      """
+      ── chars ──
+      ┃4                            ⊗ │ ˄ │ ˅┃
+      ── style ──
+      AB...........................CD.EBBBEBBA
+      ── legend ──
+      .  default
+      A  fg=focus bold
+      B  fg=primary
+      C  fg=secondary
+      D  fg=secondary underline
+      E  fg=border
+
+      """
+    }
+    assertInlineSnapshot(of: overUp, as: .lines) {
+      """
+      ── chars ──
+      ┃4                            ⊗ │ ˄ │ ˅┃
+      ── style ──
+      AB...........................CC.DBEBDBBA
+      ── legend ──
+      .  default
+      A  fg=focus bold
+      B  fg=primary
+      C  fg=secondary
+      D  fg=border
+      E  fg=primary underline
+
+      """
+    }
   }
 
   @Test

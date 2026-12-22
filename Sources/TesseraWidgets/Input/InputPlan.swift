@@ -11,7 +11,8 @@ struct InputModel: Equatable {
   var status: TextEntryStatus
   var placeholder: [TextSpan]
   var prompt: [TextSpan]
-  var decorations: [EditorDecor]
+  /// The text as it draws.
+  var decorated: DecoratedText
   var icon = ""
   var keys = ""
   var prefix = ""
@@ -33,7 +34,7 @@ struct InputModel: Equatable {
   static func == (lhs: Self, rhs: Self) -> Bool {
     lhs.entry == rhs.entry && lhs.state == rhs.state && lhs.status == rhs.status
       && lhs.placeholder == rhs.placeholder && lhs.prompt == rhs.prompt
-      && lhs.decorations == rhs.decorations && lhs.icon == rhs.icon
+      && lhs.decorated == rhs.decorated && lhs.icon == rhs.icon
       && lhs.keys == rhs.keys
       && lhs.prefix == rhs.prefix && lhs.suffix == rhs.suffix && lhs.unit == rhs.unit
       && lhs.mode == rhs.mode && lhs.remaining == rhs.remaining
@@ -41,6 +42,12 @@ struct InputModel: Equatable {
       && lhs.steps?.up == rhs.steps?.up && lhs.steps?.down == rhs.steps?.down
       && lhs.buttonWidths == rhs.buttonWidths && lhs.line == rhs.line
       && lhs.mask == rhs.mask
+  }
+
+  /// The text that shows, in the `size` a plan has for it.
+  func drawing(in size: TerminalSize) -> TextEntryDrawing {
+    let (entry, state) = entry.shown(state, as: decorated)
+    return TextEntryDrawing(entry, state: state, size: size, mask: mask)
   }
 }
 
@@ -68,6 +75,17 @@ struct InputPlan {
       case .end, .start, .text: nil
       }
     }
+
+    /// The number of the part under the pointer; `nil` for one that draws nothing there.
+    var hoverPart: Int? {
+      switch self {
+      case .clear: 0
+      case .decrement: 1
+      case .increment: 2
+      case .reveal: 3
+      case .end, .start, .text: nil
+      }
+    }
   }
 
   /// The ink of a run beside the text.
@@ -89,6 +107,8 @@ struct InputPlan {
     var target: Target?
 
     var width: Int { cellWidth(of: text) }
+    /// Whether the cells hold a glyph or a word, and not the gap or the divider before it.
+    var isMark: Bool { ink != .divider && text != " " }
   }
 
   /// The parts that leave a row too narrow for them, the first to go first.
@@ -210,7 +230,8 @@ struct InputPlan {
     if let word = model.revealWord, !dropped.contains(.reveal) {
       runs += [
         blank, Run(text: model.line, ink: .divider, target: .reveal),
-        Run(text: " \(word)", ink: .value, target: .reveal),
+        Run(text: " ", ink: .value, target: .reveal),
+        Run(text: word, ink: .value, target: .reveal),
       ]
     }
     if let steps = model.steps, !dropped.contains(.stepper) {

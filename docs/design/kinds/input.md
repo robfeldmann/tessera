@@ -101,7 +101,7 @@ Around the text line, from the start: `prefix`, `icon`, `prompt`; from its end: 
 - **Too narrow.** The text line keeps at least eight cells. Buttons go first, to rows of their own under the well, right-aligned, wrapping between whole buttons. Then parts drop in this order: `keys`, `icon`, `suffix`, `prefix`, `unit`, the stepper, the reveal word. Each dropped part still has its key. The least width an input is useful at is 12 cells.
 - **Ring.** `variant = "field"` frames the line in a rounded ring of three rows and no fill, and focus turns the ring heavy. The default and `well` are the one-row well. An addon does not bring the ring with it.
 - **Copying** an input writes its text; a hidden secret writes its dots, and a `copy` button writes the text itself.
-- `lang`, `decor` and `mode` draw as they do in an [Editor](editor.md). `mono` changes nothing in a terminal. `sendable` and `typeahead` draw nothing.
+- `decor` and `mode` draw as they do in an [Editor](editor.md). A range `decor` hides is not on the line: the cursor steps over it, and an edit keeps it. A hidden secret and a disabled input draw no decoration. `lang` draws nothing, as it does in [Code](code.md). `mono` changes nothing in a terminal. `sendable` and `typeahead` draw nothing.
 
 ### Sizing
 
@@ -129,6 +129,8 @@ Around the text line, from the start: `prefix`, `icon`, `prompt`; from its end: 
 | count           | derived     | `Int`, characters  | the text's length in user-perceived characters, recomputed on every render                                      |
 
 When the program changes the text, for example to group the digits of a number, the cursor stays after the letter or digit it stood after, and a cursor at the end stays at the end.
+
+The program owns the text, and its answer to an edit is due before the next event, which is how the runtime works: every event runs the program's update before the next one is read. An edit the program has not taken by then is refused. The cursor and the selection go back to where they were, and the next edit builds on the text the program gives. When the text of the last edit arrives later, and the person did nothing in between, the cursor goes where that edit left it.
 
 The program hears of an edit by its binding changing, or by `onChange(_:)` with the new text, and the input draws what the program holds after it. It hears of everything else by an event: `submit` for Enter, and `action` with `clear`, `inc`, `dec` or a button's own name. Clearing and stepping write nothing themselves: the program sets the text, since only it knows what an empty or a next value is.
 
@@ -863,9 +865,9 @@ Callouts (40x5, 0-based):
 
 ### Secret
 
-Empty, hidden, shown and disabled. The dots count characters, so the cursor moves over a hidden value as it does over a shown one.
+Empty, hidden, shown and disabled. The dots count characters, so the cursor moves over a hidden value as it does over a shown one. The dots show no words, so a key that moves or deletes by a word takes the text to its start or its end. A disabled secret is always dots.
 
-The input's description says a secret's text as its dots, shown or hidden, and a trace leaves out what was typed or pasted into it. Shown, the text is on the screen, so a picture of the screen holds it.
+The input's description says a secret's text as its dots, shown or hidden, and a trace leaves out what was typed or pasted into it, and the release of a key that was, wherever focus went by then. Shown, the text is on the screen, so a picture of the screen holds it.
 
 At 80 columns:
 
@@ -1126,7 +1128,7 @@ A read-only input is a focus stop: it shows its cursor and moves and selects as 
 
 ## Paste-input contract
 
-A paste goes to the focused input as one edit. Each line break in it, `\r\n` counted once, becomes one space; then the text replaces the selection or goes in at the cursor, and the cursor ends after it. A paste never submits. A read-only input passes it on. Text from an input method or dictation arrives as typed characters.
+A paste goes to the focused input as one edit. Each line break in it, `\r\n` counted once, becomes one space; then the text replaces the selection or goes in at the cursor, and the cursor ends after it. A paste never submits. A read-only input passes it on, except that a read-only secret takes it and does nothing, so that no trace holds it. Text from an input method or dictation arrives as typed characters.
 
 ## Mouse table
 
@@ -1136,8 +1138,8 @@ A paste goes to the focused input as one edit. Each line break in it, `\r\n` cou
 | click        | Edge, Prefix, Icon | enabled                            | the graph moves focus here; moves cursor to the start or, at the end of the well, to the end | yes      |
 | click        | Suffix, Unit       | enabled                            | the graph moves focus here; moves cursor to the end                                          | yes      |
 | click        | Clear              | drawn                              | the graph moves focus here; sends `action` `clear`                                           | yes      |
-| click        | Reveal             | enabled                            | flips shown; focus stays where it is                                                         | yes      |
-| click        | Stepper            | enabled, not read-only             | sends `action` `inc` on the `˄` half, `dec` on the `˅` half; focus stays where it is         | yes      |
+| click        | Reveal             | enabled                            | the graph moves focus here; flips shown                                                      | yes      |
+| click        | Stepper            | enabled, not read-only             | the graph moves focus here; sends `action` `inc` on the `˄` half, `dec` on the `˅` half      | yes      |
 | click        | Buttons            | as [Button](button.md#mouse-table) | sends `action` with the button's name                                                        | yes      |
 | click        | Well               | disabled                           | none                                                                                         | no       |
 | double-click | Text line          | enabled                            | none beyond the two clicks                                                                   | no       |
@@ -1258,6 +1260,7 @@ Callouts (40x15, 0-based):
 - **Undo and yank.** There is no history: Ctrl-z and Ctrl-y pass on. A history would be the node's, since losing it loses no text.
 - **Clipboard.** Text comes in by paste. Copying a selection belongs to [text selection](../primitives/text-selection.md).
 - **Selecting with the pointer.** A drag and a double-click are left to the terminal.
+- **Colours of a language.** `lang` waits for the highlighter that [Code](code.md) waits for, and will draw as it does.
 - **Keeping focus elsewhere.** A press on Reveal or the Stepper gives the input focus, as a press anywhere in a view that takes focus does.
 - **Scrolling to the cursor.** An input scrolled out of sight keeps focus and takes what is typed, with no cursor on the screen, and typing does not scroll it back.
 
