@@ -145,7 +145,9 @@ struct RunCommand: HarnessCommand {
       selects, or the button SEL selects from the blank row beside it), `expect state SEL KEY VALUE` (the node SEL selects holds the state KEY of \
       its view with VALUE, written as `tree` prints it), \
       `expect mouse-tracking none|buttons|motion` (the pointer reporting the \
-      views on screen ask the terminal for), and `check [RULE...]`. A statement outside this list is a parse error.
+      views on screen ask the terminal for), `expect clipboard "text"` (the last text the \
+      application copied, in the run so far, or `""` for none), and `check [RULE...]`. \
+      A statement outside this list is a parse error.
 
       Exit codes: 0 every scenario passed, 1 an expectation failed, 2 a scenario did not \
       parse or a path is not a scenario, 3 a harness error. When several apply, the \

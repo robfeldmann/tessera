@@ -834,7 +834,7 @@ struct FocusTraceTests {
       key x
       """)
 
-    #expect(records.map(\.version) == [5, 5, 5, 5])
+    #expect(records.map(\.version) == [6, 6, 6, 6])
     assertInlineSnapshot(of: records.map(\.dispatch), as: .customDump) {
       """
       [

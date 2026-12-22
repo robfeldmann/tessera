@@ -138,6 +138,9 @@ public final class ViewGraph {
   private var baseEnvironment: EnvironmentValues
   /// Whether the environment the root reads was replaced since the last update.
   private var baseEnvironmentIsStale = false
+  /// What a view asked the host to put on the clipboard while it took the latest event,
+  /// until ``takeCopyRequest()`` hands it over or the next event forgets it.
+  private var copyRequest: CopyRequest?
   /// The printed name of each key path an environment override has named, kept because
   /// printing a key path symbolicates its accessors.
   private var environmentOverrideNames: [AnyKeyPath: String] = [:]
@@ -946,10 +949,29 @@ extension ViewGraph {
   /// within ``multiClickInterval`` of each other count as a double or a triple click. With
   /// no time every press is a single click.
   package func dispatch(_ event: InputEvent, at time: Duration?) -> EventDisposition {
+    copyRequest = nil
     let record = route(event, at: time)
+    if copyRequest != nil, !event.mayCopy {
+      copyRequest = nil
+    }
     lastDispatch = record
     scrollSettler.noteDispatch(record, focused: focusRouter.identity)
     return record.disposition
+  }
+
+  /// Hands over what a view asked the host to put on the clipboard while it took the latest
+  /// event, or `nil` when none did.
+  ///
+  /// A request is handed over once: a second call answers `nil`, whatever was updated or
+  /// drawn between the two. A host calls this after each event it dispatches or delivers,
+  /// because the next event forgets a request that was not taken. When several views asked
+  /// during one event, the request is the last one's.
+  package func takeCopyRequest() -> CopyRequest? {
+    guard let request = copyRequest else {
+      return nil
+    }
+    copyRequest = nil
+    return request
   }
 
   /// Returns a deterministic, value-free textual projection of the runtime tree.
@@ -1043,6 +1065,7 @@ extension ViewGraph {
     case 1:
       switch reach.found[0] {
       case .view(let node, let view):
+        copyRequest = nil
         return receive(event, at: node, view: view)
       case .cells:
         throw .notDescribed(identity, .cells)
@@ -1496,11 +1519,20 @@ extension ViewGraph {
   private func receive(
     _ event: DescribedEvent, at node: RuntimeNode, view: any DescribedView
   ) -> EventDisposition {
-    guard node.holdsViewState, let stateful = view as? any StatefulView else {
-      return view.receive(event)
-    }
+    var host = HostRequests()
     var disposition = EventDisposition.ignored
-    guard let changed = stateful._receiving(event, disposition: &disposition) else {
+    defer {
+      if disposition == .handled, let text = host.copiedText {
+        copyRequest = CopyRequest(node: node.identity, text: text)
+      }
+    }
+    guard node.holdsViewState, let stateful = view as? any StatefulView else {
+      disposition = view.receive(event, asking: &host)
+      return disposition
+    }
+    guard
+      let changed = stateful._receiving(event, disposition: &disposition, asking: &host)
+    else {
       return disposition
     }
     if changed.isFocusable != view.isFocusable
@@ -2871,8 +2903,11 @@ extension ViewGraph {
   }
 
   /// Sends the events the last layout brought about, and answers whether a view took one,
-  /// which ran the program.
+  /// which ran the program. Nobody pressed anything for these events, so what a view asks
+  /// of the host while it takes one is dropped.
   private func sendOwedEvents() -> Bool {
+    let asked = copyRequest
+    defer { copyRequest = asked }
     let arrivalTaken = sendFocusArrival()
     return sendAnchorLosses() || arrivalTaken
   }

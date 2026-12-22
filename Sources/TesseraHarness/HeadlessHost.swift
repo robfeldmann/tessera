@@ -250,11 +250,12 @@ final class HeadlessHost<App: Application>: ScenarioHost {
     let terminal = VirtualTerminal.ghosttyOrUnavailable(
       cols: size.columns, rows: size.rows)
     // No terminal modes and no synchronized output: a headless frame is plain cells.
-    let configuration = TerminalApplicationConfiguration(
+    var configuration = TerminalApplicationConfiguration(
       modes: [],
       synchronizedOutput: .disabled,
       colorCapability: profile.colors.override
     )
+    configuration.clipboardWriting = .enabled(.default)
 
     // The session's scope hands this function value, not the generic driver, to the main
     // actor, so the application's conformance never crosses out of it.

@@ -24,7 +24,7 @@ package enum ScenarioGrammar {
     "app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, "
     + "wheel, drag, move, shot, tree, dump, check, expect text, expect screen, expect node, "
     + "expect focused, expect cost, expect cell, expect wireframe, expect hit, "
-    + "expect state, expect mouse-tracking"
+    + "expect state, expect mouse-tracking, expect clipboard"
 
   /// The refusal for a form that is named and not supported.
   static func refusal(_ form: String) -> String {

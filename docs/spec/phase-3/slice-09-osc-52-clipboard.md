@@ -136,9 +136,31 @@ Tests cover encoder exact bytes, selection validation, base64 safety for arbitra
 
 `Phase3ProtocolsDemo` includes a clipboard panel. It never copies on startup or during a plain draw. It copies only in response to an explicit keypress while the clipboard UI is active, passes `intent: .userInitiated`, shows the last `ClipboardWriteResult`, shows the active policy, and warns that `.sent` means bytes were flushed rather than acknowledged by the host clipboard.
 
+## Copying from a view
+
+A view reaches the clipboard without knowing that a terminal is there. The view that takes a described event is handed an empty request, `HostRequests`, and asks with `host.copy(text)`; the graph keeps what it asked for the host that sent the event, and the host carries it out in its own way.
+
+```swift
+func receive(
+  _ event: DescribedEvent, state: inout ViewState, asking host: inout HostRequests
+) -> EventDisposition
+```
+
+A view with no state of its own has the same method without `state`. The rules are:
+
+1. A request belongs to the event that caused it. It counts only when the view answers `.handled`, and only for a key, a press, a drag, a release, or an event the host sent to the view itself. A movement of the pointer, a turn of the wheel, a paste, and focus arriving put nothing on the clipboard.
+2. The host takes the request once, with `ViewGraph.takeCopyRequest()`, after each event it dispatches or delivers. No update or redraw loses it or makes it again. The next event forgets a request the host left.
+3. The last request wins, of two in one event and of two events in one step. An empty text asks for nothing, so copying with nothing selected leaves the clipboard alone.
+4. The view is not told what became of the request. A selection and its highlight are the same whether the write was sent, denied, or failed.
+5. A view that holds a secret does not ask. The graph and the host cannot tell a secret from other text.
+
+A terminal host writes the text once per step, after the frame, with `copyToClipboard(_:selection:intent:)`, the normal clipboard, and `intent: .userInitiated`, which rule 1 makes true. A denied write and a write that throws both leave the application running. The step's trace record holds the result; the user is shown nothing. The bytes of a write the terminal did not take stay in the output buffer, so they can go out with a later frame. A host that is not a terminal takes the same request and sets its own clipboard, so no OSC 52 type appears in the graph.
+
+`ClipboardWriteMode` is `.disabled` by default for a session, also for one that hosts views. `HarnessCLI.main(registry:)`, the headless host, and the scenarios enable it with the default policy; an executable that opens a session of its own sets `clipboardWriting` itself.
+
 ## Non-goals
 
-Do not add clipboard reads, OSC 52 read/query probes, pasteboard-native APIs, terminal-specific clipboard probes, auto-detected tmux/screen passthrough wrappers, Phase 4 view-layer copy widgets, or Sixel.
+Do not add clipboard reads, OSC 52 read/query probes, pasteboard-native APIs, terminal-specific clipboard probes, auto-detected tmux/screen passthrough wrappers, a public copy widget, or Sixel.
 
 ## End of Slice 9
 

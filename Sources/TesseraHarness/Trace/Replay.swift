@@ -9,9 +9,10 @@ import TesseraTerminalCore
 /// step the replay compares its own record with the recorded one on what the recording
 /// promises to hold on any terminal: which queued events the step delivered, who each key
 /// went to, how focus moved, why the frame was drawn, which nodes and rows changed, which
-/// state the kinds that own it changed, and what the step cost. The bytes a frame wrote are
-/// left out, because they depend on the terminal the recording ran on. A step that differs
-/// is a `replay` failure, and the run goes on to report the rest.
+/// state the kinds that own it changed, what text the step asked to put on the clipboard,
+/// and what the step cost. The bytes a frame wrote and what became of the text are left
+/// out, because they depend on the terminal the recording ran on. A step that differs is a
+/// `replay` failure, and the run goes on to report the rest.
 ///
 /// A mouse event replays at the cell, button, modifiers, and time the recording kept, so a
 /// press that continued a click in the recording continues it in the replay. A trace that
@@ -223,6 +224,15 @@ enum Replayer {
         JSONText.string(for: replayed.state ?? [])
       )
     }
+    if expected.version >= 6,
+      (expected.copied == nil) != (replayed.copied == nil)
+        || expected.copied?.text != replayed.copied?.text
+    {
+      return (
+        "the text the step asked to put on the clipboard differs from the recording",
+        expected.copied.summary, replayed.copied.summary
+      )
+    }
     if expected.drew != replayed.drew {
       return (
         "the recording \(expected.drew ? "drew a frame" : "drew none") and the replay "
@@ -259,6 +269,16 @@ enum Replayer {
       )
     }
     return nil
+  }
+}
+
+extension TraceRecord.Copied? {
+  /// The text asked for in quotes, or that there was none or that the record leaves it out.
+  fileprivate var summary: String {
+    guard let self else {
+      return "(nothing copied)"
+    }
+    return self.text.map { "\"\($0)\"" } ?? "(text left out of the record)"
   }
 }
 

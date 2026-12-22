@@ -55,6 +55,16 @@ package protocol StatefulView: DescribedView {
   /// The graph keeps a changed `state` whatever the answer. Unless the view says
   /// otherwise this calls ``DescribedView/receive(_:)`` and changes nothing.
   func receive(_ event: DescribedEvent, state: inout ViewState) -> EventDisposition
+
+  /// Takes a described event as ``receive(_:state:)`` does, and may ask something of the
+  /// host, as ``DescribedView/receive(_:asking:)`` says.
+  ///
+  /// This is what the graph calls for a stateful view. A kind that asks something of the
+  /// host implements this in place of ``receive(_:state:)``; by default it calls
+  /// ``receive(_:state:)`` and asks nothing.
+  func receive(
+    _ event: DescribedEvent, state: inout ViewState, asking host: inout HostRequests
+  ) -> EventDisposition
 }
 
 extension StatefulView {
@@ -79,6 +89,13 @@ extension StatefulView {
     receive(event)
   }
 
+  /// Hands the event to ``receive(_:state:)`` and asks nothing of the host.
+  package func receive(
+    _ event: DescribedEvent, state: inout ViewState, asking host: inout HostRequests
+  ) -> EventDisposition {
+    receive(event, state: &state)
+  }
+
   /// This value holding the state of `old` when it is a value of the same view, or a new
   /// state otherwise.
   func _adoptingViewState(from old: (any View)?) -> Self {
@@ -100,14 +117,15 @@ extension StatefulView {
     return copy
   }
 
-  /// Hands `event` to ``receive(_:state:)`` with the current state, and answers this
+  /// Hands `event` to ``receive(_:state:asking:)`` with the current state, and answers this
   /// value holding the new state, or `nil` when the state did not change.
   func _receiving(
     _ event: DescribedEvent,
-    disposition: inout EventDisposition
+    disposition: inout EventDisposition,
+    asking host: inout HostRequests
   ) -> (any StatefulView)? {
     var state = viewState
-    disposition = receive(event, state: &state)
+    disposition = receive(event, state: &state, asking: &host)
     guard state != viewState else {
       return nil
     }

@@ -47,7 +47,7 @@ Normative requirement names are intentionally deferred until the selection state
 
 ## Degradation
 
-Selection must remain geometrically correct without color and must not depend on [OSC 52](../../spec/phase-3/slice-09-osc-52-clipboard.md) availability. When clipboard output is unavailable or denied by session policy, the selected semantic range and its visible highlight remain valid; the copy action reports or ignores denial according to the future responder contract. ASCII-only presentation must use an accepted shared token rather than altering selected text.
+Selection must remain geometrically correct without color and must not depend on [OSC 52](../../spec/phase-3/slice-09-osc-52-clipboard.md) availability. When clipboard output is unavailable or denied by session policy, the selected semantic range and its visible highlight remain valid; the copy action is not told, as [copying from a view](../../spec/phase-3/slice-09-osc-52-clipboard.md#copying-from-a-view) says. ASCII-only presentation must use an accepted shared token rather than altering selected text.
 
 ## Open questions
 
@@ -62,7 +62,6 @@ Every question below is deferred to plan 032 step 11.3, which answers it in the 
 - Are double-click word selection, triple-click line selection, select-all, and shift-extended keyboard selection required for 1.0?
 - How does application-owned selection coexist with the terminal emulator's native selection modifier while mouse tracking is effective?
 - Does copy preserve source newlines and spacing, or reconstruct visual rows after layout?
-- Which operation authorizes OSC 52, and what observable result represents policy denial?
 - Can `TextField` reuse the same range and highlight model without violating its controlled-value boundary?
 - Which immutable diagnostics are safe to expose without leaking selected text content?
 - Can a subtree opt out of selection, as omp2's `noselect` marks chrome (key B15), and is that a scope boundary or a per-fragment flag?

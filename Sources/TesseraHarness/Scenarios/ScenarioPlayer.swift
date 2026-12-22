@@ -450,6 +450,12 @@ enum ScenarioPlayer {
               expected: "\(expected)", actual: actual))
         }
 
+      case .expectClipboard(let text):
+        if let difference = clipboardDifference(text, records: host.records) {
+          outcome.failures.append(
+            failure(difference.message, expected: text, actual: difference.actual))
+        }
+
       case .expectCell(let row, let column, let words):
         let screen = host.screen
         guard screen.rows.indices.contains(row), screen.rows[row].indices.contains(column)
@@ -728,6 +734,27 @@ enum ScenarioPlayer {
     }
     return rows.contains { $0.contains(text) }
       ? nil : ("no screen row contains the text", "(not found in \(rows.count) rows)")
+  }
+
+  /// Why the last text `records` say the terminal was sent for its clipboard is not
+  /// `expected`, or `nil` when it is; an empty `expected` is that it was sent none.
+  private static func clipboardDifference(_ expected: String, records: [TraceRecord])
+    -> (message: String, actual: String)?
+  {
+    let copies = records.lazy.compactMap(\.copied)
+    guard let sent = copies.last(where: { $0.result == TraceRecord.Copied.sent }) else {
+      guard !expected.isEmpty else {
+        return nil
+      }
+      let denial = copies.last.map { ", and the last copy was not sent: \($0.result)" }
+      return ("nothing was copied to the clipboard" + (denial ?? ""), "")
+    }
+    guard let text = sent.text else {
+      return (
+        "the text copied may be a secret, so no record holds it", "(text left out)"
+      )
+    }
+    return text == expected ? nil : ("the text copied to the clipboard differs", text)
   }
 
   /// The first row where `rows` is not `expected`, once both lose their trailing spaces and

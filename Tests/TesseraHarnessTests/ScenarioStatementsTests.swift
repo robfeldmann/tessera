@@ -145,7 +145,7 @@ struct NewStatementParserTests {
   func `the unknown statement error lists the new statements`() {
     assertInlineSnapshot(of: message("blink"), as: .customDump) {
       """
-      "unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, wheel, drag, move, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe, expect hit, expect state, expect mouse-tracking"
+      "unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, wheel, drag, move, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe, expect hit, expect state, expect mouse-tracking, expect clipboard"
       """
     }
   }
@@ -414,7 +414,7 @@ struct NewStatementPlayerTests {
         seconds: [],
         trace: [
           [0]: TraceRecord(
-            version: 5,
+            version: 6,
             seq: 0,
             event: TraceEvent(
               type: "resize",
@@ -436,6 +436,7 @@ struct NewStatementPlayerTests {
             dispatch: nil,
             focus: nil,
             state: nil,
+            copied: nil,
             drew: true,
             reasons: [
               [0]: "renderRequested",
@@ -504,7 +505,7 @@ struct NewStatementPlayerTests {
         seconds: [],
         trace: [
           [0]: TraceRecord(
-            version: 5,
+            version: 6,
             seq: 0,
             event: TraceEvent(
               type: "resize",
@@ -526,6 +527,7 @@ struct NewStatementPlayerTests {
             dispatch: nil,
             focus: nil,
             state: nil,
+            copied: nil,
             drew: true,
             reasons: [
               [0]: "renderRequested",

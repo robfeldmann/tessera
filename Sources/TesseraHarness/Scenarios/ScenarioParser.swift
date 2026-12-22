@@ -418,7 +418,8 @@ private struct Parse {
           + "expect node SEL visible|clipped | "
           + "expect focused SEL|none | expect cost NAME<=N… | expect cell ROW,COL SPEC… | "
           + "expect wireframe PATH REF [at SEL] | expect hit X,Y SEL | "
-          + "expect state SEL KEY VALUE | expect mouse-tracking none|buttons|motion")
+          + "expect state SEL KEY VALUE | expect mouse-tracking none|buttons|motion | "
+          + "expect clipboard \"…\"")
     }
     let rest = Array(arguments.dropFirst())
     switch kind {
@@ -467,6 +468,12 @@ private struct Parse {
       }
       return .expectMouseTracking(tracking)
 
+    case "clipboard":
+      guard rest.count == 1 else {
+        throw fail("usage: expect clipboard \"…\"")
+      }
+      return .expectClipboard(rest[0])
+
     default:
       if ScenarioGrammar.notYetExpressible.contains(where: { $0.form == "expect \(kind)" }
       ) {
@@ -474,7 +481,7 @@ private struct Parse {
       }
       throw fail(
         "unknown expectation `\(kind)`; accepted: text, screen, node, focused, cost, cell, "
-          + "wireframe, hit, state, mouse-tracking"
+          + "wireframe, hit, state, mouse-tracking, clipboard"
       )
     }
   }

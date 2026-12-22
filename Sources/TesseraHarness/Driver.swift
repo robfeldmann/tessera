@@ -36,6 +36,12 @@ import TesseraTerminalInput
 /// views ask for no pointer input leaves the terminal's own text selection alone, and one
 /// whose list asks for the wheel gets wheel events while the list is on screen.
 ///
+/// When a view asked for text to be put on the clipboard while it took an event, the driver
+/// writes it through the session once, after the frame, as the act of the user that the
+/// event was. The session's configuration decides whether the terminal is sent it. A write
+/// that is denied or fails stops nothing and is not told to the application; the step's
+/// record says what became of it.
+///
 /// The driver has no quit key and no focus policy. It stops being useful when the application
 /// reports ``isFinished``, and the host decides what to do about that.
 @MainActor
@@ -151,6 +157,22 @@ final class Driver<App: Application> {
     return rank(requested) >= rank(floor) ? requested : floor
   }
 
+  /// Whether the node at `identity`, or one of `nodes` that holds it, describes itself as
+  /// holding a secret, as a field marked `secret` or a code with a `mask` does, so that a
+  /// value sent to it or copied from it may be one.
+  private static func holdsSecret(_ identity: NodeIdentity, in nodes: [NodeDiagnostics])
+    -> Bool
+  {
+    nodes.contains {
+      guard let props = $0.viewDescription?.props, $0.identity.isPrefix(of: identity)
+      else {
+        return false
+      }
+      return props["secret"] == .bool(true)
+        || (props["mask"] ?? .name("none")) != .name("none")
+    }
+  }
+
   /// Tells the application its starting size and draws the first frame.
   ///
   /// The size reaches the application as a resize event, through the same step as every
@@ -201,6 +223,7 @@ final class Driver<App: Application> {
     var dispatches: [TracedDispatch] = []
     var moves: [FocusChange] = []
     let disposition = apply(event, at: time, noting: &dispatches)
+    var copy = graph.takeCopyRequest()
     let first = traced(event, at: time, by: dispatches.last)
     var rest: [TraceEvent] = []
     // The graph resets its statistics at every update, so the batch keeps its own sum.
@@ -213,6 +236,7 @@ final class Driver<App: Application> {
       moves += focusChanges()
       let time = times.isEmpty ? nil : times[index]
       apply(event, at: time, noting: &dispatches)
+      copy = graph.takeCopyRequest() ?? copy
       rest.append(traced(event, at: time, by: dispatches.last))
     }
     let drew = graph.needsRender
@@ -220,11 +244,12 @@ final class Driver<App: Application> {
       try await present()
     }
     try await syncMouseTracking()
+    let copied = await write(copy)
     statistics.add(graph.statistics)
     moves += focusChanges()
     await record(
       first, queued: rest, statistics: statistics, drew: drew, dispatch: dispatches,
-      focus: moves)
+      focus: moves, copied: copied)
     return disposition
   }
 
@@ -306,31 +331,33 @@ final class Driver<App: Application> {
     await refreshColors()
     var traced = event
     if onRecord != nil {
-      traced.isSecret = traced.isSecret || holdsSecret(identity)
+      traced.isSecret =
+        traced.isSecret || Self.holdsSecret(identity, in: graph.diagnostics.nodes)
     }
     let disposition = try Step.deliver(
       event, to: identity, graph: graph, isolation: MainActor.shared)
+    let copy = graph.takeCopyRequest()
     let drew = graph.needsRender
     if drew {
       try await present()
     }
     try await syncMouseTracking()
+    let copied = await write(copy)
     await record(
       TraceEvent(traced, node: identity), statistics: graph.statistics, drew: drew,
-      focus: focusChanges())
+      focus: focusChanges(), copied: copied)
     return disposition
   }
 
-  /// Whether the node at `identity` describes itself as holding a secret, as a field
-  /// marked `secret` or a code with a `mask` does, so that a value sent to it may be one.
-  private func holdsSecret(_ identity: NodeIdentity) -> Bool {
-    graph.describedNodes().contains {
-      guard $0.identity == identity, let props = $0.viewDescription?.props else {
-        return false
-      }
-      return props["secret"] == .bool(true)
-        || (props["mask"] ?? .name("none")) != .name("none")
+  /// Asks the session to put the text of `request` on the terminal's clipboard, as the act
+  /// of the user that made the step, and answers what became of it, or `nil` when there is
+  /// no request.
+  private func write(_ request: CopyRequest?) async -> TracedCopy? {
+    guard let request else {
+      return nil
     }
+    let result = try? await session.copyToClipboard(request.text, intent: .userInitiated)
+    return TracedCopy(request: request, result: result)
   }
 
   /// Asks the session for the mouse tracking the graph needs, at least the configured
@@ -366,7 +393,8 @@ final class Driver<App: Application> {
   /// Records the step that has just finished, whose work is `statistics`.
   private func record(
     _ event: TraceEvent, queued: [TraceEvent] = [], statistics: GraphStatistics,
-    drew: Bool, dispatch: [TracedDispatch] = [], focus: [FocusChange] = []
+    drew: Bool, dispatch: [TracedDispatch] = [], focus: [FocusChange] = [],
+    copied: TracedCopy? = nil
   ) async {
     guard let onRecord else {
       return
@@ -392,6 +420,14 @@ final class Driver<App: Application> {
       focus: focus.map(TraceRecord.FocusMove.init),
       state: TraceRecord.StateChange.changes(from: nodesBefore, to: nodes))
     record.queued = queued.isEmpty ? nil : queued
+    record.copied = copied.map { copied in
+      // A view that has left the graph can no longer say whether it held a secret.
+      let node = copied.request.node
+      let isClear =
+        nodes.contains { $0.identity == node } && !Self.holdsSecret(node, in: nodes)
+      return TraceRecord.Copied(
+        text: isClear ? copied.request.text : nil, result: copied.result)
+    }
     nodesBefore = nodes
     rowsBefore = rows
     bytesBefore = bytesDrawn
@@ -405,6 +441,13 @@ final class Driver<App: Application> {
 private struct TracedDispatch {
   var record: DispatchRecord
   var isSecret: Bool
+}
+
+/// What a view asked to put on the clipboard and what the session answered, `nil` when the
+/// write failed.
+private struct TracedCopy {
+  var request: CopyRequest
+  var result: ClipboardWriteResult?
 }
 
 /// The keys whose release would say what was typed into a secret.

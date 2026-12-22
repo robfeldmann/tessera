@@ -1,5 +1,6 @@
 import Foundation
 import TesseraCore
+import TesseraTerminal
 import TesseraTerminalCore
 import TesseraTerminalInput
 
@@ -345,6 +346,20 @@ package struct TraceRecord: Codable, Equatable, Sendable {
     package var to: String?
   }
 
+  /// What a view asked the host to put on the clipboard, and what became of it.
+  package struct Copied: Codable, Equatable, Sendable {
+    /// The text, as a paste keeps its own; absent when the view that asked, or one that
+    /// holds it, describes itself as holding a secret, and when that view has left the
+    /// graph, which can then not say.
+    package var text: String?
+
+    /// `sent` when the terminal was sent the text, which is all a host can know: a terminal
+    /// may ignore it. Otherwise why it was not: `disabledByConfiguration`,
+    /// `missingUserIntent`, `nestedTerminal`, `payloadTooLarge`, or `selectionNotAllowed`
+    /// when the session's policy denied it, and `failed` when the write itself failed.
+    package var result: String
+  }
+
   /// The nodes a step changed, by identity path.
   package struct NodeChanges: Codable, Equatable, Sendable {
     /// Nodes that did not exist before the step.
@@ -361,8 +376,9 @@ package struct TraceRecord: Codable, Equatable, Sendable {
   /// version 1 reader would take a step's first event for all of its events; it refuses
   /// this version instead. A version 2 record has no ``dispatch`` and no ``focus``. A
   /// version 3 record keeps a mouse event as `other`, with no cell, button, or time, so it
-  /// cannot be replayed. A version 4 record has no ``state``.
-  package static let currentVersion = 5
+  /// cannot be replayed. A version 4 record has no ``state``, and a version 5 record has no
+  /// ``copied``.
+  package static let currentVersion = 6
 
   /// The schema versions a trace file is read in: a version 1 trace reads as one in which
   /// no step delivered queued events.
@@ -397,6 +413,11 @@ package struct TraceRecord: Codable, Equatable, Sendable {
   /// none. A node the step added or removed is in ``nodes`` and not here.
   package var state: [StateChange]?
   // swiftlint:enable discouraged_optional_collection
+
+  /// What the step put on the clipboard, or was kept from putting there; absent when no view
+  /// asked. A step that delivered several events holds the last text asked for, which is the
+  /// one written.
+  package var copied: Copied?
 
   /// Whether the step drew a frame; a step that leaves the graph clean draws none.
   package var drew: Bool
@@ -451,6 +472,27 @@ extension TraceRecord.Dispatch {
       return "\(event.name) \(DescriptionText.text(value))"
     }
     path = record.path.map(\.description)
+  }
+}
+
+extension TraceRecord.Copied {
+  /// The ``result`` of a text the terminal was sent.
+  static let sent = "sent"
+
+  /// The copy of `text`, `nil` for one a record leaves out, that the session answered with
+  /// `result`, `nil` for a write that failed.
+  init(text: String?, result: ClipboardWriteResult?) {
+    self.text = text
+    self.result =
+      switch result {
+      case .sent: Self.sent
+      case .denied(.disabledByConfiguration): "disabledByConfiguration"
+      case .denied(.missingUserIntent): "missingUserIntent"
+      case .denied(.nestedTerminalRequiresExplicitPassthrough): "nestedTerminal"
+      case .denied(.payloadTooLarge): "payloadTooLarge"
+      case .denied(.selectionNotAllowed): "selectionNotAllowed"
+      case nil: "failed"
+      }
   }
 }
 

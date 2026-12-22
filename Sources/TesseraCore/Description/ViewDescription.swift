@@ -259,6 +259,19 @@ package protocol DescribedView: View {
   /// ``activates(by:)``.
   func receive(_ event: DescribedEvent) -> EventDisposition
 
+  /// Takes a described event as ``receive(_:)`` does, and may ask something of the host,
+  /// such as to put text on the clipboard.
+  ///
+  /// This is what the graph calls. A kind that asks something of the host implements this in
+  /// place of ``receive(_:)``; by default it calls ``receive(_:)`` and asks nothing. What
+  /// the view asks counts only when it answers ``EventDisposition/handled``. The graph hands
+  /// it to the host when a key, a press, a drag or a release brought the event about, or
+  /// when the host sent the event to the view itself; a movement of the pointer, a turn of
+  /// the wheel, a paste, and focus arriving put nothing on the clipboard.
+  func receive(
+    _ event: DescribedEvent, asking host: inout HostRequests
+  ) -> EventDisposition
+
   /// The described event `input` sends to this view while it is focused or holds the
   /// focused view, or `nil` when it sends none.
   ///
@@ -372,6 +385,13 @@ extension DescribedView {
   /// A view that takes no event, such as a stack.
   package func receive(_ event: DescribedEvent) -> EventDisposition {
     .ignored
+  }
+
+  /// A view that asks nothing of the host.
+  package func receive(
+    _ event: DescribedEvent, asking host: inout HostRequests
+  ) -> EventDisposition {
+    receive(event)
   }
 
   /// A view whose only keys are the ones it declares.

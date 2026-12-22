@@ -82,6 +82,10 @@ package enum Statement: Equatable, Sendable {
   /// `expect cell ROW,COL SPEC...`: the cell at `row`, `column` has every token of `style`,
   /// each `fg=ROLE`, `bg=ROLE`, or an attribute.
   case expectCell(row: Int, column: Int, style: [String])
+
+  /// `expect clipboard "TEXT"`: the last text the application had the terminal sent for its
+  /// clipboard, in the run so far, is `TEXT`; `""` when it had none sent.
+  case expectClipboard(String)
   case expectCost([CostBound])
   /// `expect focused SEL` or `expect focused none`: the node the locator selects holds
   /// focus, or (with `nil`) no node does.
@@ -141,6 +145,7 @@ package enum Statement: Equatable, Sendable {
     case .dump: "dump"
     case .event: "event"
     case .expectCell: "expect cell"
+    case .expectClipboard: "expect clipboard"
     case .expectCost: "expect cost"
     case .expectFocused: "expect focused"
     case .expectHit: "expect hit"

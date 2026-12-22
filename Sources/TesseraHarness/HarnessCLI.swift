@@ -30,16 +30,23 @@ import TesseraTerminal
 public enum HarnessCLI {
   /// Runs the command in the process's arguments and exits with its status.
   ///
+  /// `launch` lets the application write the terminal's clipboard under
+  /// ``/TesseraTerminal/ClipboardWritePolicy/default``, where a session is otherwise
+  /// configured to write none: a view copies only when the user presses a key or the mouse
+  /// to do it, and a copy that did nothing would look like one that worked.
+  ///
   /// - Parameter registry: The applications the commands can list, launch, and run
   ///   scenarios against.
   @MainActor
   public static func main(registry: ApplicationRegistry) async -> Never {
+    var configuration = TerminalApplicationConfiguration.default
+    configuration.clipboardWriting = .enabled(.default)
     let output = await run(
       arguments: Array(CommandLine.arguments.dropFirst()),
       registry: registry,
       inputIsTerminal: StandardStreams.inputIsTerminal,
       outputIsTerminal: StandardStreams.outputIsTerminal,
-      configuration: .default,
+      configuration: configuration,
       environment: ProcessInfo.processInfo.environment,
       executableName: ProcessInfo.processInfo.processName,
       columns: nil

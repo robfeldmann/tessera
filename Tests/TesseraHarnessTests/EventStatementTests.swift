@@ -402,7 +402,7 @@ struct EventStatementPlayerTests {
     }
     assertInlineSnapshot(of: report.trace[1].line, as: .lines) {
       #"""
-      {"cost":{"bodies":1,"bytes":31,"measures":20,"placements":14,"renders":5},"drew":true,"event":{"name":"select","node":"root/index(0)/index(0)","type":"event","value":"\"c\""},"nodes":{"added":[],"changed":[],"removed":[]},"reasons":["layoutViewChanged","renderRequested","renderViewChanged","updateRequested"],"rows":[0,2,4],"seq":1,"version":5}
+      {"cost":{"bodies":1,"bytes":31,"measures":20,"placements":14,"renders":5},"drew":true,"event":{"name":"select","node":"root/index(0)/index(0)","type":"event","value":"\"c\""},"nodes":{"added":[],"changed":[],"removed":[]},"reasons":["layoutViewChanged","renderRequested","renderViewChanged","updateRequested"],"rows":[0,2,4],"seq":1,"version":6}
       """#
     }
   }
