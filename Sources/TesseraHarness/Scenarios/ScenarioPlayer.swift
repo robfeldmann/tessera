@@ -590,8 +590,9 @@ enum ScenarioPlayer {
   /// The focusable node `locator` selects. Only focusable nodes are candidates, so the label
   /// a kind shows in its own cells does not make the kind and its text ambiguous, and `nth`
   /// counts focusable nodes. A locator that matches no focusable node but matches another
-  /// fails saying that node takes no focus. A node that asks for focus and is not visible
-  /// is not in the focus order, and is refused too.
+  /// fails saying that node takes no focus. A node that asks for focus and is not in the
+  /// focus order, as a hidden one is not, is refused too. One a scroll view has scrolled away
+  /// is in the order.
   ///
   /// `admitted`, the focused node, is a candidate as well and is accepted as it is: it keeps
   /// focus while it is out of sight, and a view can hold focus without being a Tab stop, as
@@ -958,6 +959,9 @@ enum ScenarioPlayer {
     }
     if node.focusable {
       line += " focusable"
+    }
+    if node.outOfSight == true {
+      line += " out-of-sight"
     }
     if node.focused {
       line += " focused"

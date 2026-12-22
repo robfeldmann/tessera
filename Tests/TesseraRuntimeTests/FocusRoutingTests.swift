@@ -1024,7 +1024,7 @@ struct FocusRoutingTests {
     let backward = label(graph.focusedIdentity, in: graph)
 
     #expect(focusedWhenShown == "away")
-    #expect(order == ["top", "below"])
+    #expect(order == ["top", "away", "below"])
     #expect(changes.isEmpty)
     #expect(kept == "away")
     #expect(declared == ["away", "visible"])

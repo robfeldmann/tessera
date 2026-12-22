@@ -135,7 +135,8 @@ package protocol DescribedView: View {
   /// is reached by the key it declares.
   ///
   /// The graph leaves a focusable view out of the focus order while it is hidden or has no
-  /// room, and reads this from the view's current value after each update.
+  /// room, though one a scroll view only has scrolled away stays in it, and reads this from
+  /// the view's current value after each update.
   var isFocusable: Bool { get }
 
   /// Whether the view is a control, one a person drives, whether or not it takes anything

@@ -108,9 +108,14 @@ package struct Projection: Encodable, Equatable, Sendable {
     var environmentOverrides: [String]
     var handlerKinds: [String]
 
-    /// Whether the node's view asks to be in the focus order. A view that asks and is not
-    /// visible, or is in a layer that takes no focus, is not in ``Projection/Focus/order``.
+    /// Whether the node's view asks to be in the focus order. A view that asks and shows no
+    /// cell is in ``Projection/Focus/order`` only when a scroll view holds it out of sight,
+    /// and one in a layer that takes no focus is not in it.
     var focusable = false
+
+    /// `true` for a focusable node whose frame, cut by its clip, shows no cell, as one a
+    /// scroll view has scrolled away; absent otherwise.
+    var outOfSight: Bool?  // swiftlint:disable:this discouraged_optional_boolean
 
     /// Whether the node's view holds focus.
     var focused = false
@@ -705,6 +710,9 @@ extension Projection.Node {
     focusable = node.isFocusable
     focused = node.isFocused
     inert = node.isInert ? true : nil
+    outOfSight =
+      node.isFocusable && (node.frame.intersection(node.clip)?.isEmpty ?? true)
+      ? true : nil
     requirements = Projection.names(node.requestedTerminalRequirements)
     text = nil
     role =

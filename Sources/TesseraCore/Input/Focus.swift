@@ -16,8 +16,8 @@ package struct FocusChange: Equatable, Sendable {
     /// A click on a focusable view.
     case click
     /// No view had focus and a view that takes focus is on screen, as at launch, so the
-    /// graph gave focus to the view that has it by default: the first view in the focus
-    /// order that prefers default focus, or else the first view in the focus order. A view
+    /// graph gave focus to the view that has it by default: the first view on screen, in
+    /// document order, that prefers default focus, or else the first one. A view
     /// held by a scroll view the user moved last is passed over, so a view the user scrolls
     /// into sight takes focus only from Tab or a click.
     case defaultFocus

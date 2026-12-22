@@ -107,9 +107,10 @@ package enum CheckRule: String, CaseIterable, Sendable {
   case siblingsDisjoint = "siblings-disjoint"
 
   /// The focus order Tab cycles through is not a cycle of distinct focusable views that show
-  /// a cell, or the focused view is not one of them. While an exclusive layer is open the
-  /// order is the layer's, and an owner that holds its keys and asks for no focus is not a
-  /// focused view.
+  /// a cell, or that a scroll view holds out of sight and brings in when Tab reaches them,
+  /// or the focused view is not one of them. While an exclusive layer is open the order is
+  /// the layer's, and an owner that holds its keys and asks for no focus is not a focused
+  /// view.
   case tabCycleTerminates = "tab-cycle-terminates"
 
   /// Two children of one collection carry the same id.
@@ -451,11 +452,12 @@ private struct CheckContext {
   }
 
   /// A focus order Tab cannot cycle through: an entry listed twice, an entry that is not a
-  /// focusable node, an entry that shows no cell, or a focused view that shows a cell and is
-  /// outside the order. Tab moves to the next entry of the order and wraps from the last to
-  /// the first, so an order of distinct, visible, focusable views that holds the focused view
-  /// is a cycle that returns to where it started after one press for each view. A focused
-  /// view scrolled out of sight is left out of the order and Tab moves on from it.
+  /// focusable node, an entry that shows no cell and is in no scroll view, or a focused view
+  /// that shows a cell and is outside the order. Tab moves to the next entry of the order
+  /// and wraps from the last to the first, so an order of distinct focusable views that
+  /// holds the focused view is a cycle that returns to where it started after one press for
+  /// each view. An entry a scroll view holds out of sight shows its cells once Tab brings it
+  /// in, so it is a stop as any other; one with an empty frame never shows any.
   func tabCycleTerminates() -> [Violation] {
     let order = projection.focus.order
     var violations: [Violation] = []
@@ -476,7 +478,8 @@ private struct CheckContext {
             .tabCycleTerminates, node,
             "is in the focus order and its view does not ask for focus"))
       } else if !copies.contains(where: {
-        $0.focusable && !(visible($0)?.isEmpty ?? true)
+        $0.focusable
+          && (!(visible($0)?.isEmpty ?? true) || !$0.frame.isEmpty && isScrolled($0))
       }) {
         violations.append(
           violation(

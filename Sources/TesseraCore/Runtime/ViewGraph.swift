@@ -854,7 +854,7 @@ extension ViewGraph {
   ///    in document order, takes the declared event in its `receive`. A view that takes
   ///    focus is never offered a key here, only while it is focused or holds the focused
   ///    view. A view is visible when it is not hidden and its own clip is not empty, as for
-  ///    the focus order. The focused view is offered keys even while it is scrolled out of
+  ///    a press. The focused view is offered keys even while it is scrolled out of
   ///    sight, since it keeps focus there. After every visible view, each button a scroll
   ///    view has scrolled wholly out of sight is offered the key in document order. While a
   ///    shared layer is open, the surface with focus goes through this step and the next
@@ -938,7 +938,7 @@ extension ViewGraph {
         + "renders=\(statistics.renderedNodes)"
     )
     lines.append("requirements requested=\(requirements) effective=unavailable")
-    if !focusRouter.order.isEmpty {
+    if !focusRouter.tabOrder.isEmpty {
       lines.append(
         "focus order=\(focusOrder.map(\.description)) "
           + "focused=\(focusedIdentity?.description ?? "none")")
@@ -2502,12 +2502,13 @@ extension ViewGraph {
 extension ViewGraph {
   /// The identity of the view that holds focus, or `nil` when none does.
   ///
-  /// While any view in ``focusOrder`` routes input, one has focus: the first layout gives
-  /// it to the view that has it by default, the first in the order that prefers default
-  /// focus (`prefersDefaultFocus()`) or else the first in the order, and when the focused
-  /// view leaves the order, focus goes to that view again. Focus moves with Tab and
-  /// Shift-Tab, a click, and ``focus(_:)`` and ``advanceFocus(_:)``. It is `nil` only
-  /// while no view on screen takes focus, or in a graph that routes no input. Reading it
+  /// While any focusable view is visible and routes input, one has focus: the first layout
+  /// gives it to the view that has it by default, the first visible one in
+  /// ``focusOrder`` that prefers default focus (`prefersDefaultFocus()`) or else the first
+  /// visible one, and when the focused view stops taking focus, focus goes to that view
+  /// again. Focus moves with Tab and Shift-Tab, a click, and ``focus(_:)`` and
+  /// ``advanceFocus(_:)``. It is `nil` only while no view on screen takes focus and none
+  /// was given it, or in a graph that routes no input. Reading it
   /// lays the graph out first when layout is pending, so it answers for the views as they
   /// will be drawn. A focus change that layout makes is drawn in the frame that layout is
   /// for; any other is drawn from the next ``update()``.
@@ -2520,19 +2521,20 @@ extension ViewGraph {
   /// through.
   ///
   /// A view is in the order when it is a described view that says it is focusable and it
-  /// is visible: its last layout placed it and its clip keeps room, so the graph draws it.
-  /// A view the layout did not place, such as a hidden kind or a
-  /// candidate a `ViewThatFits` did not choose, is left out, as is one inside a zero-height
-  /// or zero-width frame and one clipped out of sight, such as a row a scroll view has
-  /// scrolled away. Views that share an identity, as duplicate `ForEach` ids give, appear
-  /// once, as the first of them. Reading the order lays the graph out first when layout is
-  /// pending.
+  /// is visible, or only a scroll view holds it out of sight. A view is visible when its
+  /// last layout placed it and its clip keeps room, so the graph draws it. A view a scroll
+  /// view has scrolled away is brought into sight when it takes focus; until then it takes
+  /// no press and no focus by default. A view the layout did not place, such as a hidden
+  /// kind or a candidate a `ViewThatFits` did not choose, is left out, as is one inside a
+  /// zero-height or zero-width frame and one clipped out of sight by something that does
+  /// not scroll. Views that share an identity, as duplicate `ForEach` ids give, appear
+  /// once. Reading the order lays the graph out first when layout is pending.
   ///
-  /// A focused view clipped out of sight keeps focus though it is not in the order: Tab
-  /// and Shift-Tab move on from where it stands in document order.
+  /// A focused view that leaves the order and stays focusable, as one clipped away does,
+  /// keeps focus: Tab and Shift-Tab move on from where it stands in document order.
   package var focusOrder: [NodeIdentity] {
     layoutIfNeeded()
-    return focusRouter.order.map(\.identity)
+    return focusRouter.tabOrder.map(\.identity)
   }
 
   /// The focus changes made since the current step began, oldest first.
@@ -2654,7 +2656,8 @@ extension ViewGraph {
   /// The graph lays out first when layout is pending. A view that is not in
   /// ``focusOrder`` does not take focus, and focus stays where it was. The change is
   /// recorded with the cause ``FocusChange/Cause/programmatic``, and the views draw it
-  /// from the next ``update()``.
+  /// from the next ``update()``, which brings a view a scroll view had scrolled away into
+  /// sight.
   @discardableResult
   package func focus(_ identity: NodeIdentity) -> Bool {
     layoutIfNeeded()
@@ -2662,7 +2665,8 @@ extension ViewGraph {
   }
 
   /// Moves focus to the next or the previous view of ``focusOrder``, wrapping at its
-  /// ends; with nothing focused, forward focuses the first view and backward the last.
+  /// ends; with nothing focused, forward focuses the first visible view and backward the
+  /// last, or of the whole order when none is visible.
   ///
   /// The graph lays out first when layout is pending. The change is recorded with the
   /// cause ``FocusChange/Cause/programmatic``.
@@ -3331,10 +3335,13 @@ extension ViewGraph {
   /// collected of it, which leaves only the hit targets of its drawn text unless it is
   /// `full`, and `userScrolled` whether a scroll port above it was moved by the user last,
   /// which keeps default focus off it when that move brought it into the focus order.
+  /// `portRoom` is the room of `node`'s parent with the clips of the scroll ports above it
+  /// undone, or `nil` when no scroll port holds `node`; a view out of sight with room in it
+  /// is held there by a scroll port alone.
   @discardableResult
   private func collectInputTargets(
     _ node: RuntimeNode, into targets: inout InputTargets, preferring: Bool = false,
-    reach: InputReach = .full, userScrolled: Bool = false
+    reach: InputReach = .full, userScrolled: Bool = false, portRoom: Rect? = nil
   ) -> Rect? {
     walkVisits += 1
     let preferring =
@@ -3384,7 +3391,9 @@ extension ViewGraph {
         isTarget = true
       }
     } else if reach == .full {
-      focusRouter.collectUnseen(node, into: &targets.focus)
+      focusRouter.collectUnseen(
+        node, isScrolledAway: portRoom != nil && !node.room(in: portRoom).isEmpty,
+        into: &targets.focus)
       targets.pointer.collectUnseen(node)
     } else if reach == .pointer {
       targets.pointer.collectUnseen(node)
@@ -3400,10 +3409,11 @@ extension ViewGraph {
       targets.pointer.noteWheel()
     }
     let userScrolled = userScrolled || (node.holdsScrollPort && node.isScrolledByUser)
+    let childRoom = node.childRoom(room: node.room(in: portRoom), portRoom: portRoom)
     for child in node.children {
       if let childBounds = collectInputTargets(
         child, into: &targets, preferring: preferring, reach: reach,
-        userScrolled: userScrolled)
+        userScrolled: userScrolled, portRoom: childRoom)
       {
         bounds = bounds.map { $0.union(childBounds) } ?? childBounds
       }

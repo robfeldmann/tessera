@@ -330,7 +330,7 @@ struct FocusStatementPlayerTests {
   }
 
   @Test
-  func `expect focused passes on the focused view out of sight, and focus refuses it`()
+  func `focus takes a view scrolled out of sight, though the program keeps the offset`()
     async throws
   {
     let report = try await play(
@@ -341,14 +341,11 @@ struct FocusStatementPlayerTests {
       key PageDown
       expect text "f4"
       expect focused label=f0
-      focus label=f0
+      focus label=f1
+      expect focused label=f1
       """)
 
-    assertInlineSnapshot(of: failures(report), as: .lines) {
-      """
-      7 focus: `root/index(0)/index(0)/index(0)/index(0)/id(0)/index(0)` asks for focus and is not visible, so it is not in the focus order
-      """
-    }
+    expectNoDifference(failures(report), "")
   }
 
   @Test

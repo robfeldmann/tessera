@@ -366,7 +366,8 @@ struct TreeCommand: HarnessCommand {
       Prints the node tree of the registered application, one line per node with its \
       identity, type, frame, and clip; a container with a layout algorithm shows it in \
       parentheses, as `_LayoutContainer(_FrameLayout)`. A node that asks for focus is marked \
-      `focusable`, the one that holds it `focused`, and a last line gives the focus order. \
+      `focusable`, with `out-of-sight` too when it shows no cell, the one that holds it \
+      `focused`, and a last line gives the focus order. \
       The JSON form is {"app", \
       "command": "tree", "exitCode", "lines", "size"}. The tree's text is for reading and \
       is not promised to stay as it is. Errors are those of `shot`.

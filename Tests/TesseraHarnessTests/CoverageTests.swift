@@ -320,20 +320,18 @@ private final class NoisyApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
-/// Ten fields in a three-row scroll view that the application scrolls on `n` and `p`
-/// without declaring either key, so only a field in sight takes Tab.
-private final class ScrollFieldsApp: Application {
-  var row = 0
+/// Ten fields in a column that does not scroll, which the application turns three fields on
+/// with `n` and back with `p` without declaring either key, so on a screen three rows high
+/// only the first three take Tab.
+private final class TurnedFieldsApp: Application {
+  var first = 0
 
   var body: some View {
-    ScrollView(
-      offset: Binding(get: { TerminalPosition(column: 0, row: self.row) }, set: { _ in })
-    ) {
-      VStack(alignment: .leading, spacing: 0) {
-        ForEach(Array(0..<10), id: \.self) { CoverageField(name: "s\($0)") }
+    VStack(alignment: .leading, spacing: 0) {
+      ForEach((0..<10).map { ($0 + first) % 10 }, id: \.self) {
+        CoverageField(name: "s\($0)")
       }
     }
-    .frame(height: 3)
   }
 
   func apply(_ event: InputEvent) {
@@ -341,8 +339,8 @@ private final class ScrollFieldsApp: Application {
       return
     }
     switch key.code {
-    case .character("n"): row = min(row + 3, 9)
-    case .character("p"): row = max(row - 3, 0)
+    case .character("n"): first = (first + 3) % 10
+    case .character("p"): first = (first + 7) % 10
     default: break
     }
   }
@@ -415,7 +413,7 @@ private func registry() -> ApplicationRegistry {
   registry.register("shifting", viewports: [.desktop]) { ShiftingTwinsApp() }
   registry.register("many", viewports: [.desktop]) { ManyFieldsApp() }
   registry.register("noisy", viewports: [.desktop]) { NoisyApp() }
-  registry.register("scroll", viewports: [.desktop]) { ScrollFieldsApp() }
+  registry.register("turned", viewports: [.desktop]) { TurnedFieldsApp() }
   registry.register("hidden", viewports: [.desktop]) { HiddenModeApp() }
   registry.register("inert", viewports: [.desktop]) { InertSampleApp() }
   return registry
@@ -642,7 +640,7 @@ struct CoverageTests {
   func `a view behind a key the application handles without declaring is unreachable`()
     async throws
   {
-    let plain = try await coverage("scroll", "30x8")
+    let plain = try await coverage("turned", "30x3")
     #expect(plain.exitCode == 1)
     #expect(
       plain.views.map(\.status)
@@ -650,7 +648,7 @@ struct CoverageTests {
         + Array(repeating: "unreachable", count: 7))
     #expect(plain.bound("states") == (false, 200))
 
-    let keyed = try await coverage("scroll", "30x8", "--key", "n")
+    let keyed = try await coverage("turned", "30x3", "--key", "n")
     #expect(keyed.exitCode == 0)
     #expect(keyed.views.count == 10)
     #expect(keyed.views.allSatisfy { $0.status == "reached" })
@@ -663,9 +661,9 @@ struct CoverageTests {
   }
 
   @Test func `a key given twice, or one already tried, is pressed once`() async throws {
-    let once = try await coverage("scroll", "30x8", "--key", "n")
+    let once = try await coverage("turned", "30x3", "--key", "n")
     let twice = try await coverage(
-      "scroll", "30x8", "--key", "n", "--key", "n", "--key", "Tab")
+      "turned", "30x3", "--key", "n", "--key", "n", "--key", "Tab")
     #expect(twice.json["states"] as? Int == once.json["states"] as? Int)
     #expect(twice.json["launches"] as? Int == once.json["launches"] as? Int)
     #expect(twice.views.map(\.route) == once.views.map(\.route))
