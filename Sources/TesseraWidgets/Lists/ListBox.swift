@@ -209,23 +209,13 @@ struct ListBox<Content: View>: _LayoutView {
     environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
-    let hovered = environment.hoveredPart.flatMap {
-      rows.indices.contains($0) ? rows[$0].id : nil
-    }
-    // Each row hears in its context whether the pointer rests on it, and none reads the
-    // list's own part. A move from one row to another evaluates every row built again, as
-    // choosing another row does; a move within a row evaluates none.
-    var environment = environment
-    if environment.hoveredPart != nil {
-      environment.hoveredPart = nil
-    }
     ListScan.visit(
       content, in: environment, environmentOverrides: environmentOverrides,
       window: overflows ? built : nil
     ) { child, info in
       var child = ListScan.listed(child)
       child.environment.listRow = ListRowContext(
-        isSelected: info.id == selection, isHovered: info.id == hovered, filter: filter)
+        isSelected: info.id == selection, filter: filter)
       child.environmentOverrides.append(.keyPath(\EnvironmentValues.listRow))
       visit(child)
     }

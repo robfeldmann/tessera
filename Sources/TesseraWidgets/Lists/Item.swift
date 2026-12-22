@@ -9,8 +9,8 @@ import TesseraTerminalCore
 /// a disabled row is drawn in `disabled` throughout. A `tone` colours the icon, or the
 /// label when the icon has no glyph in the charset or there is no icon. In a list the list
 /// marks the selected row and takes the keys and the clicks, and the row takes none of its
-/// own; outside a list the row is not selected and is no focus stop, and a click on it
-/// reports to the action of ``onSelect(_:)``.
+/// own but draws the pointer over it; outside a list the row is not selected and is no
+/// focus stop, and a click on it reports to the action of ``onSelect(_:)``.
 @_spi(Kinds) public struct Item: InteractiveKind {
   package static var role: String { "item" }
 
@@ -43,10 +43,10 @@ import TesseraTerminalCore
   /// What a click on a row outside a list does.
   private var selectAction: (() -> Void)?
 
-  /// A press and the pointer over the row, for an item that a click chooses: a list takes
-  /// both for the items it holds.
+  /// The pointer over the row, and a press for an item with an action of its own: a list
+  /// takes the presses on the items it holds.
   package var pointerEvents: PointerInterest {
-    selectAction == nil ? [] : [.hover, .presses]
+    selectAction == nil ? .hover : [.hover, .presses]
   }
 
   public var body: some View {
@@ -54,7 +54,7 @@ import TesseraTerminalCore
       row: ItemRow(
         label: label, detail: detail, value: value, icon: icon, hint: hint,
         isDisabled: isDisabled),
-      takesPointer: selectAction != nil && !isDisabled)
+      isEnabled: !isDisabled)
   }
 
   /// A row reading `label`.
@@ -103,8 +103,9 @@ import TesseraTerminalCore
 /// The row drawn by ``ItemRow``.
 private struct ItemRowLeaf: Equatable, LeafView {
   var row: ItemRow
-  /// Whether the item itself takes the pointer, so the part under it is this row.
-  var takesPointer: Bool
+  /// Whether the item asks for the pointer, so a part under it is this row and not one of a
+  /// view around it.
+  var isEnabled: Bool
 
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
@@ -115,18 +116,22 @@ private struct ItemRowLeaf: Equatable, LeafView {
   func render(
     in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
   ) {
-    let context = environment.listRow
     row.draw(
-      in: &region, context: context,
-      isHovered: takesPointer
-        ? environment.hoveredPart != nil : context?.isHovered == true,
-      environment: environment)
+      in: &region, context: environment.listRow,
+      isHovered: isEnabled && environment.hoveredPart != nil, environment: environment)
   }
 }
 
 extension Item {
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
     pointer.kind == .press(.left) ? DescribedEvent(name: "select") : nil
+  }
+
+  /// A row draws the pointer over it where a press on it acts: in a list that shows its
+  /// rows' hover, and outside one with an action of its own. The row and not the list asks,
+  /// so a move from one row to another evaluates those two rows and no other.
+  package func drawsHover(in environment: EnvironmentValues) -> Bool {
+    environment.listRow == nil ? selectAction != nil : environment.rowHover
   }
 
   /// The whole row is one part.

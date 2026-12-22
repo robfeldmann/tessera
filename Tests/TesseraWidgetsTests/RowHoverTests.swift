@@ -164,6 +164,36 @@ struct RowHoverTests {
   }
 
   @Test
+  func `crossing a row of a long list evaluates the two rows it is between`() {
+    let app = SwitchApp { _ in
+      List {
+        ForEach(0..<1_000, id: \.self) { Item("row\($0)") }
+      }
+    }
+    let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 24, rows: 6))
+    graph.layoutIfNeeded()
+    Step.run(app, graph: graph, event: move(2, 1), isolation: MainActor.shared)
+
+    Step.run(app, graph: graph, event: move(2, 2), isolation: MainActor.shared)
+
+    #expect(graph.statistics.bodyEvaluations == 2)
+  }
+
+  @Test
+  func `a list row the program does not select stays lit while a press on it is held`()
+    async throws
+  {
+    let taken = try await screens(
+      { SwitchApp { _ in RowKind.list.view } }, after: move(2, 1),
+      .mouse(
+        MouseEvent(kind: .press(.left), position: TerminalPosition(column: 2, row: 1))))
+
+    // The press gives the list focus, which the selected row draws.
+    #expect(taken[1].grid.contains("bg=hover"))
+    #expect(taken[2].grid.contains("bg=hover"))
+  }
+
+  @Test
   func `a table whose rows take no press shows no hover and asks for no movements`()
     async throws
   {

@@ -154,7 +154,7 @@ extension List {
   }
 
   package var pointerEvents: PointerInterest {
-    [.hover, .presses, .wheel]
+    [.presses, .wheel]
   }
 
   package var stateDescription: [String: DescriptionValue] {
@@ -261,15 +261,6 @@ extension List {
     let activates =
       pointer.clickCount == 2 && pointer.environment.rowActivation == .secondPress
     return DescribedEvent(name: activates ? "activate" : "select", value: id)
-  }
-
-  package func drawsHover(in environment: EnvironmentValues) -> Bool {
-    environment.rowHover
-  }
-
-  /// The index of the enabled row under the pointer.
-  package func hoverPart(at pointer: PointerEvent) -> Int? {
-    enabledRow(at: pointer)
   }
 
   /// The enabled row drawn where `pointer` is, outside the scroll mark's column.

@@ -64,6 +64,18 @@ private final class ListedClickApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// The pointer input each item of `root` asks for, in document order.
+@MainActor
+private func itemInterests<Root: View>(
+  @ViewBuilder _ root: @escaping () -> Root
+) -> [PointerInterest] {
+  let graph = ViewGraph(root: root, size: TerminalSize(columns: 20, rows: 4))
+  graph.layoutIfNeeded()
+  return graph.diagnostics.nodes
+    .filter { $0.viewDescription?.role == "item" }
+    .map(\.pointerInterest)
+}
+
 @MainActor
 @Suite
 struct `Item kind` {
@@ -170,16 +182,33 @@ struct `Item kind` {
   }
 
   @Test
-  func `an item inside a list under an id takes no action of its own either`() {
+  func `an item inside a list under an id asks for hover and leaves the presses to it`() {
     let app = ListedClickApp()
-    let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 20, rows: 2))
-    graph.layoutIfNeeded()
-    let items = graph.diagnostics.nodes.filter { $0.viewDescription?.role == "item" }
 
-    #expect(items.count == 2)
-    for item in items {
-      #expect(item.pointerInterest.isEmpty)
-    }
+    #expect(itemInterests { app.body } == [.hover, .hover])
+  }
+
+  @Test
+  func `an item asks for no pointer input where a press on it does nothing`() {
+    #expect(itemInterests { Item("Roll back") } == [[]])
+    #expect(itemInterests { Item("Stop").disabled().onSelect {} } == [[]])
+    #expect(itemInterests { List { Item("Stop").disabled() } } == [[]])
+    #expect(itemInterests { List { Item("Deploy") }.rowHover(false) } == [[]])
+  }
+
+  @Test
+  func `a list whose rows draw no hover asks for no movements`() {
+    let graph = ViewGraph(
+      root: {
+        List {
+          Text("Services")
+          Item("catalog").disabled()
+          Text("2 more are hidden")
+        }
+      }, size: TerminalSize(columns: 20, rows: 3))
+    graph.layoutIfNeeded()
+
+    #expect(graph.pointerTracking == .buttons)
   }
 
   @Test

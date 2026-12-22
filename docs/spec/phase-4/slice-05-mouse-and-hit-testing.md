@@ -81,15 +81,15 @@ The graph records what it did for the tooling: per node the pointer input its vi
 
 ## Hover
 
-A view that draws what is under the pointer asks for `hover` and names its parts by number in `hoverPart(at:)`: a list its rows, a menubar its titles, a button itself. The view's body reads the part the pointer rests on from the environment, as `hoveredPart`, and reads `nil` while the pointer rests on none of its parts. Hover changes how a view looks and never its size. `drawsHover(in:)` answers `false` where the view's environment turns its hover off, and the view then asks for nothing.
+A view that draws what is under the pointer asks for `hover` and names its parts by number in `hoverPart(at:)`: a table its rows, a menubar its titles, a button itself. The view's body reads the part the pointer rests on from the environment, as `hoveredPart`, and reads `nil` while the pointer rests on none of its parts. Hover changes how a view looks and never its size. `drawsHover(in:)` answers `false` where the view's environment turns its hover off, and the view then asks for nothing.
 
 The view hovered is found through the hit test a press uses, so what draws as hovered is what a press would act on:
 
 - The innermost view under the pointer that asks for `hover` and names a part, or that asks for `presses`, settles it. A card draws nothing while the pointer is on a button inside it.
 - While a view that is not under the pointer asks for `outsidePresses`, nothing is hovered, since a press would only close that view.
-- While a press is held only the view holding it can be hovered: a button keeps its look while the pointer is on it and loses it when the pointer leaves, where a release does nothing.
+- While a press is held only the view holding it can be hovered, or a view in it that leaves its presses to it, as a row of a list does: a button keeps its look while the pointer is on it and loses it when the pointer leaves, where a release does nothing.
 
-Hover is found again after each move, press, drag and release, and after each layout, so it follows a row that is removed, scrolled away, covered or resized from under a still pointer. A turn of the wheel moves no pointer. The pointer's position is known from its first move on, and is forgotten on `focusLost` and when no view asks for `hover` any more: terminals report no pointer leaving. Moving within one part evaluates no body and draws nothing; moving between two parts brings only the views they belong to up to date.
+Hover is found again after each move, press, drag and release, and after each layout, so it follows a row that is removed, scrolled away, covered or resized from under a still pointer. A turn of the wheel moves no pointer. The pointer's position is known from its first move on, and is forgotten on `focusLost` and when no view asks for `hover` any more: terminals report no pointer leaving. Moving within one part evaluates no body and draws nothing; moving between two parts brings only the views they belong to up to date. A row of a list asks for `hover` itself, so moving from one row to another evaluates the bodies of those two rows, however many the list holds; the rows of a table and of a tree are parts of one view, which draws them again.
 
 A move that no view takes goes on to the program only when the program itself configured the session to report every movement; otherwise it reached the graph only for hover, and the graph keeps it.
 

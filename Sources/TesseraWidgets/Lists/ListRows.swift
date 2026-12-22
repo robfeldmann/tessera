@@ -5,20 +5,16 @@ import TesseraTerminalCore
 // MARK: - What a list tells its rows
 
 /// What a list tells the row it holds, as the row draws it: whether it is the selected one,
-/// whether the pointer rests on it, and the query whose first match in its label it marks.
+/// and the query whose first match in its label it marks.
 package struct ListRowContext: Equatable, Sendable {
   /// Whether the row is the list's selected row.
   package var isSelected: Bool
 
-  /// Whether the pointer rests on the row.
-  package var isHovered: Bool
-
   /// The query the list marks in each label.
   package var filter: String?
 
-  package init(isSelected: Bool, isHovered: Bool = false, filter: String?) {
+  package init(isSelected: Bool, filter: String?) {
     self.isSelected = isSelected
-    self.isHovered = isHovered
     self.filter = filter
   }
 }
