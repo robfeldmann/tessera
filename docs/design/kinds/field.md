@@ -1311,7 +1311,9 @@ When focus comes to a control in a [Scroll](scroll.md), the whole field is broug
 | wheel-up   | Field                      | the control does not take it | none; the view around it scrolls                                                                     | no            |
 | wheel-down | Field                      | the control does not take it | none; the view around it scrolls                                                                     | no            |
 
-On a phone this makes a stacked field two or three rows tall under a finger where its control alone is one. A press on the label of an input puts the cursor at the end of its text. A control where the place pressed says something, such as a slider or a calendar, takes the focus and changes nothing. The control answers as on its own cells, so a switch flips when the finger lets go. A press on text of the label or the note never selects it; [text selection](../primitives/text-selection.md) is the terminal's.
+On a phone this makes a stacked field two or three rows tall under a finger where its control alone is one. A control where the place pressed says something, such as a text input, a one-time code, a slider or a calendar, takes the focus and changes nothing. A control the press acts on answers as on its own cells, so a switch flips when the finger lets go. A press on text of the label or the note never selects it; [text selection](../primitives/text-selection.md) is the terminal's.
+
+`disabledContent()` disables a field, a form or one control, and everything in it. A scroll view inside it is inert too and does not scroll; `ScrollView { form.disabledContent() }` does.
 
 A field has no hover look: the pointer over the label or the note changes nothing, and the control follows its own page. (owner to weigh) The alternative underlines the label, since a press on it acts.
 

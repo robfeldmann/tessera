@@ -92,6 +92,11 @@ import TesseraTerminalCore
     .presses
   }
 
+  /// A press does the same wherever it lands, so one on the label is one here.
+  package var actsOnLabelPress: Bool {
+    true
+  }
+
   package var keyBindings: [KeyDeclaration] {
     var keys = [
       KeyDeclaration(

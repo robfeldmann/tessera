@@ -172,6 +172,11 @@ extension Button {
     isBusy || (variant == .danger && !isPressed) ? .presses : [.hover, .presses]
   }
 
+  /// A press does the same wherever it lands, so one on the label is one here.
+  package var actsOnLabelPress: Bool {
+    true
+  }
+
   /// The whole button is one part.
   package func hoverPart(at pointer: PointerEvent) -> Int? {
     0

@@ -49,6 +49,11 @@ import TesseraTerminalCore
     selectAction == nil ? .hover : [.hover, .presses]
   }
 
+  /// A press does the same wherever it lands, so one on the label is one here.
+  package var actsOnLabelPress: Bool {
+    true
+  }
+
   public var body: some View {
     ItemRowLeaf(
       row: ItemRow(

@@ -406,6 +406,44 @@ private final class FieldApp: @MainActor Application {
   }
 }
 
+/// A control under a label, where a press there says which value or does one thing.
+private enum LabelledControlCase: CaseIterable {
+  case button
+  case calendar
+  case list
+  case slider
+
+  /// What a press on the label asks the program for.
+  var asked: [String] {
+    self == .button ? ["save"] : []
+  }
+
+  @MainActor
+  func view(in app: FieldApp) -> AnyView {
+    let ask = { (what: String) in app.asked.append(what) }
+    return switch self {
+    case .button:
+      AnyView(Button("Save") { ask("save") })
+    case .calendar:
+      AnyView(
+        CalendarView(.day("2026-03-14"))
+          .variant(.week)
+          .presets([CalendarPreset("week", label: "This week")])
+          .onChange { ask("\($0)") }
+          .onSelect(ask))
+    case .list:
+      AnyView(
+        List(selection: "1") {
+          Item("One")
+          Item("Two")
+        }
+        .onSelect(ask))
+    case .slider:
+      AnyView(Slider(value: 4, in: 0...10).onChange { ask("\($0)") })
+    }
+  }
+}
+
 /// A row that takes a turn of the wheel, as a control that the wheel steps does.
 private struct Dial: DescribedView {
   let isTurned: Binding<Bool>
@@ -949,6 +987,20 @@ struct `Field kind` {
 
     app.click(column: 10, row: 0, graph)
     #expect(app.asked == ["0:true"])
+  }
+
+  @Test(arguments: LabelledControlCase.allCases)
+  private func `a press on a label sets no value that its place would choose`(
+    control: LabelledControlCase
+  ) {
+    let app = FieldApp { app in
+      Field("Label") { control.view(in: app) }
+    }
+    let graph = app.makeGraph(rows: 12)
+
+    app.click(column: 0, row: 0, graph)
+
+    #expect(app.asked == control.asked)
   }
 
   // MARK: A message that appears

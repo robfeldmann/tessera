@@ -197,6 +197,15 @@ package protocol DescribedView: View {
   /// this from the view's current value after each update.
   var pointerInterest: PointerInterest { get }
 
+  /// Whether a press on the view's label, as on a field's, is one on the view: see
+  /// ``_PressLabelView``.
+  ///
+  /// `true` for a view a press does the same to wherever it lands, as a button, a switch or
+  /// a row that is one thing. `false`, the default, for a view where the place pressed says
+  /// something, as a text input, a slider, a calendar, a list or a strip of tabs: its label
+  /// gives it the focus and sends it nothing.
+  var actsOnLabelPress: Bool { get }
+
   /// The described event the view sends itself when focus arrives at it, or `nil` when it
   /// sends none, as a list with no chosen row sends the choice of its first.
   ///
@@ -266,6 +275,7 @@ package protocol DescribedView: View {
   /// to date only when the answer changes, so a move inside one part costs nothing. What
   /// hover draws must not change the size of anything. By default the view has no part.
   func hoverPart(at pointer: PointerEvent) -> Int?
+
   /// Whether a view that asks for ``PointerInterest/hover`` draws it in `environment`, its
   /// own; where it does not, the graph takes it as not asking. `true` unless the view says
   /// otherwise, as a table does where the program turned its rows' hover off.
@@ -327,6 +337,11 @@ extension DescribedView {
   /// A view that asks for no pointer input.
   package var pointerInterest: PointerInterest {
     []
+  }
+
+  /// A view its label only gives the focus.
+  package var actsOnLabelPress: Bool {
+    false
   }
 
   /// A view that sends nothing when focus arrives.

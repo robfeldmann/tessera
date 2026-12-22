@@ -68,13 +68,13 @@ package enum PointerTracking: Equatable, Sendable {
 
 /// A view that labels what its parent holds beside it, as a field's label and note do.
 ///
-/// A primary press on it goes to the first control under its parent, in document order, by
-/// the rules of a press on that view: one that asks for presses is sent the press at its
-/// first cell with ``PointerEvent/isFromLabel`` set, holds the capture and takes the focus,
-/// and a focusable one that asks for none takes the focus. The label does nothing when that
-/// control cannot act: it is out of sight, hidden, inert or disabled. The press then goes on
-/// as one on any view does. The release counts as on the pressed view over any label under
-/// that parent too, and the drags between reach no view.
+/// A primary press on it goes to the first control under its parent, in document order. One
+/// that asks for presses and ``DescribedView/actsOnLabelPress`` is sent the press at its
+/// first cell, holds the capture and takes the focus.
+/// Any other focusable one takes the focus and is sent nothing. The label does nothing when
+/// that control cannot act: it is out of sight, hidden, inert or disabled. The press then
+/// goes on as one on any view does. The release counts as on the pressed view over any label
+/// under that parent too, and the drags between reach no view.
 package protocol _PressLabelView {
   /// Whether a primary press on `cell`, in the view's own cells, is one on the label: not
   /// on a blank cell beside its text, nor while what it labels is off.
@@ -149,12 +149,6 @@ package struct PointerEvent {
   /// ``isInside``. `false` for every other event.
   package var isOnPressedView: Bool
 
-  /// Whether the press, or for a release the press it follows, landed on a
-  /// ``_PressLabelView`` rather than on the view. The press's position is then the view's
-  /// first cell, which the user did not point at: a view where the place says something
-  /// takes such a press for the focus and changes nothing by it.
-  package var isFromLabel: Bool
-
   /// Whether `position` falls on the view.
   package var isInside: Bool {
     (0..<size.columns).contains(position.column) && (0..<size.rows).contains(position.row)
@@ -170,8 +164,7 @@ package struct PointerEvent {
     charset: Charset,
     environment: EnvironmentValues = EnvironmentValues(),
     pressEvent: DescribedEvent? = nil,
-    isOnPressedView: Bool = false,
-    isFromLabel: Bool = false
+    isOnPressedView: Bool = false
   ) {
     self.kind = kind
     self.position = position
@@ -182,6 +175,5 @@ package struct PointerEvent {
     self.environment = environment
     self.pressEvent = pressEvent
     self.isOnPressedView = isOnPressedView
-    self.isFromLabel = isFromLabel
   }
 }

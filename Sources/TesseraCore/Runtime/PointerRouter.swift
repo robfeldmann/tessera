@@ -450,7 +450,7 @@ extension PointerRouter {
     if let capture, capture.node !== control || capture.labelled !== holder {
       return nil
     }
-    guard let view = control.view as? any DescribedView,
+    guard let view = control.view as? any DescribedView, view.actsOnLabelPress,
       view.pointerInterest(in: control.environment).contains(.hover),
       let part = view.hoverPart(
         at: Self.pointerEvent(
@@ -682,7 +682,7 @@ extension PointerRouter {
       let control = Self.firstControl(under: holder),
       Self.isInReach(control, under: holder),
       let view = control.view as? any DescribedView,
-      view.pointerInterest.contains(.presses) || focus.isInOrder(control)
+      Self.isPressedByLabel(view) || focus.isInOrder(control)
     else {
       return nil
     }
@@ -712,11 +712,15 @@ extension PointerRouter {
       return nil
     }
     let chain = Array(sequence(first: control, next: \.parent))
-    guard view.pointerInterest.contains(.presses) else {
+    guard Self.isPressedByLabel(view) else {
       guard focus.isInOrder(control) else {
         return nil
       }
-      focusOnPress(button: .left, taker: nil, along: chain, to: &record)
+      if control.identity != focus.identity {
+        focus.move(to: control, cause: .click)
+        record.disposition = .handled
+        record.stage = .focusMove
+      }
       return control
     }
     record.path.append(control.identity)
@@ -724,7 +728,7 @@ extension PointerRouter {
     press.position = control.frame.origin
     let count = clicks.count(for: control)
     let pointer = Self.pointerEvent(
-      press, at: control, clickCount: count, isFromLabel: true)
+      press, at: control, clickCount: count)
     guard let described = view.describedEvent(for: pointer),
       receive(described, control, view) == .handled
     else {
@@ -950,6 +954,11 @@ extension PointerRouter {
     return first
   }
 
+  /// Whether a press on `view`'s label is sent to it.
+  private static func isPressedByLabel(_ view: any DescribedView) -> Bool {
+    view.actsOnLabelPress && view.pointerInterest.contains(.presses)
+  }
+
   /// Whether `node`, below `holder`, is in sight, with neither it nor a view between them
   /// hidden or inert.
   private static func isInReach(_ node: RuntimeNode, under holder: RuntimeNode) -> Bool {
@@ -960,13 +969,11 @@ extension PointerRouter {
   }
 
   /// `mouse` as the view at `node` meets it: its position relative to the node's frame,
-  /// for a drag or a release, the press it follows from `capture`, for a release, whether
-  /// a press there would go to the node's view, `isOnPressedView`, and for a press from a
-  /// label, `isFromLabel`.
+  /// for a drag or a release, the press it follows from `capture`, and for a release, whether
+  /// a press there would go to the node's view, `isOnPressedView`.
   private static func pointerEvent(
     _ mouse: MouseEvent, at node: RuntimeNode, clickCount: Int = 1,
-    following capture: PointerCapture? = nil, isOnPressedView: Bool = false,
-    isFromLabel: Bool = false
+    following capture: PointerCapture? = nil, isOnPressedView: Bool = false
   ) -> PointerEvent {
     func local(_ position: TerminalPosition) -> TerminalPosition {
       TerminalPosition(
@@ -982,8 +989,7 @@ extension PointerRouter {
       charset: node.environment.charset,
       environment: capture?.environment ?? node.environment,
       pressEvent: capture?.pressEvent,
-      isOnPressedView: isOnPressedView,
-      isFromLabel: isFromLabel || capture?.labelled != nil)
+      isOnPressedView: isOnPressedView)
   }
 }
 

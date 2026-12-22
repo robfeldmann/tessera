@@ -34,6 +34,7 @@ private struct Control: DescribedView {
   var takesFocus = true
   /// Whether the view takes nothing, as a disabled one.
   var isOff = false
+  var actsOnLabelPress = true
 
   var viewDescription: ViewDescription {
     ViewDescription(role: "control", label: name)
@@ -61,9 +62,6 @@ private struct Control: DescribedView {
       case .scroll: "scroll"
       }
     var place = "\(pointer.position.column),\(pointer.position.row)"
-    if pointer.isFromLabel {
-      place += " label"
-    }
     if pointer.kind == .release(.left) {
       place += pointer.isOnPressedView ? " on" : " off"
     }
@@ -86,8 +84,10 @@ private func pointer(_ kind: MouseEventKind, _ column: Int, _ row: Int) -> Input
 /// A one-row control that draws `>` before its name while the pointer rests on it.
 private struct Lit: DescribedView {
   var isOff = false
+  var actsOnLabelPress = true
+  var takesFocus = true
   var viewDescription: ViewDescription { ViewDescription(role: "lit", label: "lit") }
-  var isFocusable: Bool { !isOff }
+  var isFocusable: Bool { takesFocus && !isOff }
   var pointerInterest: PointerInterest { isOff ? [] : [.presses, .hover] }
 
   var body: some View {
@@ -107,7 +107,7 @@ private struct Lit: DescribedView {
 
 /// A pressable card around a label and the control under it, drawing hover as `Lit` does.
 private struct Around: DescribedView {
-  var isOff = false
+  var lit = Lit()
   var viewDescription: ViewDescription { ViewDescription(role: "card", label: "card") }
   var pointerInterest: PointerInterest { [.presses, .hover] }
 
@@ -118,7 +118,7 @@ private struct Around: DescribedView {
       }
       VStack(alignment: .leading, spacing: 0) {
         Tag(text: "Label")
-        Lit(isOff: isOff)
+        lit
       }
     }
   }
@@ -245,8 +245,8 @@ struct PressLabelTests {
     #expect(focused(in: graph) == "a")
     #expect(
       told.lines == [
-        "a: press 0,0 label", "a: release 3,-1 label on",
-        "a: press 0,0 label", "a: release 2,1 label on",
+        "a: press 0,0", "a: release 3,-1 on",
+        "a: press 0,0", "a: release 2,1 on",
       ])
   }
 
@@ -272,8 +272,8 @@ struct PressLabelTests {
 
     #expect(
       told.lines == [
-        "a: press 0,0 label", "a: release 1,1 label off",
-        "a: press 0,0 label", "a: release 0,0 label on",
+        "a: press 0,0", "a: release 1,1 off",
+        "a: press 0,0", "a: release 0,0 on",
       ])
   }
 
@@ -338,7 +338,7 @@ struct PressLabelTests {
     told.lines = []
     _ = graph.dispatch(pointer(.press(.left), 0, 0))
     _ = graph.dispatch(pointer(.release(.left), 0, 2))
-    #expect(told.lines == ["x: press 0,0 label", "x: release 0,1 label off"])
+    #expect(told.lines == ["x: press 0,0", "x: release 0,1 off"])
   }
 
   @Test
@@ -359,6 +359,27 @@ struct PressLabelTests {
 
     #expect(stage == .focusMove)
     #expect(focused(in: graph) == "keys")
+    #expect(told.lines.isEmpty)
+  }
+
+  @Test
+  func `a label gives a view that acts on no label press its focus and nothing else`() {
+    let told = Told()
+    let graph = makeGraph {
+      VStack(spacing: 0) {
+        Control(name: "first", told: told)
+        VStack(spacing: 0) {
+          Tag(text: "Label")
+          Control(name: "value", told: told, actsOnLabelPress: false)
+          Control(name: "next", told: told)
+        }
+      }
+    }
+
+    let stage = click(0, 1, in: graph)
+
+    #expect(stage == .focusMove)
+    #expect(focused(in: graph) == "value")
     #expect(told.lines.isEmpty)
   }
 
@@ -389,11 +410,24 @@ struct PressLabelTests {
 
   @Test(arguments: [(false, ">lit"), (true, ">card")])
   func `a label lights what a press on it would act on`(isOff: Bool, expected: String) {
-    let graph = makeGraph { Around(isOff: isOff) }
+    let graph = makeGraph { Around(lit: Lit(isOff: isOff)) }
 
     _ = graph.dispatch(pointer(.move, 1, 1))
 
     #expect(lit(graph).first == expected)
+  }
+
+  @Test(arguments: [(true, []), (false, [">card"])])
+  func `a label of a view that acts on no label press lights nothing of it`(
+    takesFocus: Bool, expected: [String]
+  ) {
+    let graph = makeGraph {
+      Around(lit: Lit(actsOnLabelPress: false, takesFocus: takesFocus))
+    }
+
+    _ = graph.dispatch(pointer(.move, 1, 1))
+
+    #expect(lit(graph) == expected)
   }
 
   @Test
