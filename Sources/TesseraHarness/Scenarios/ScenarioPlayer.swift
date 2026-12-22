@@ -919,7 +919,21 @@ enum ScenarioPlayer {
         "focus order=[\(projection.focus.order.joined(separator: ", "))] "
           + "focused=\(projection.focus.focused ?? "none")")
     }
+    lines += projection.layers.enumerated().map { layerLine($1, number: $0 + 1) }
     return lines
+  }
+
+  private static func layerLine(_ layer: Projection.Layer, number: Int) -> String {
+    var line =
+      "layer \(number) \(layer.policy) owner=\(layer.owner) root=\(layer.root) "
+      + "frame=\(layer.frame?.text ?? "not drawn")"
+    if let keyHolder = layer.keyHolder {
+      line += " keys=\(keyHolder)"
+    }
+    if let returnTo = layer.returnTo {
+      line += " returns=\(returnTo)"
+    }
+    return line
   }
 
   private static func treeLine(_ node: Projection.Node) -> String {

@@ -99,6 +99,10 @@ package struct Projection: Encodable, Equatable, Sendable {
     var measured: Extent?
     var frame: Box
     var clip: Box
+
+    /// The number of the open layer whose tree holds the node, as ``Projection/layers``
+    /// lists them from 1; absent for a node of the page.
+    var layer: Int?
     var needsLayout: Bool
     var needsRender: Bool
     var environmentOverrides: [String]
@@ -168,6 +172,59 @@ package struct Projection: Encodable, Equatable, Sendable {
 
     var isLeaf: Bool {
       children.isEmpty
+    }
+  }
+
+  /// One open layer, drawn above the page and above the layers listed before it.
+  struct Layer: Encodable, Equatable, Sendable {
+    /// The identity path of the root of the layer's views, a tree apart from the page's.
+    var root: String
+
+    /// The identity path of the view that owns the layer.
+    var owner: String
+
+    /// `companion`, `exclusive`, `passive`, or `shared`.
+    var policy: String
+
+    /// Where the layer is drawn; absent when it is not drawn.
+    var frame: Box?
+
+    /// The identity path of the view that holds the layer's keys, a view in the layer or
+    /// its owner; absent for a layer that does not have the keys.
+    var keyHolder: String?
+
+    /// The identity path of the view focus goes back to when the layer closes; absent for
+    /// a layer that takes no keys, or when no view had focus as it opened.
+    var returnTo: String?
+
+    init(
+      root: String, owner: String, policy: String, frame: Box? = nil,
+      keyHolder: String? = nil, returnTo: String? = nil
+    ) {
+      self.root = root
+      self.owner = owner
+      self.policy = policy
+      self.frame = frame
+      self.keyHolder = keyHolder
+      self.returnTo = returnTo
+    }
+
+    /// The graph's open layers, in the order it draws them.
+    static func open(in graph: ViewGraph) -> [Self] {
+      graph.openLayers.map { layer in
+        let policy =
+          switch layer.policy {
+          case .companion: "companion"
+          case .exclusive: "exclusive"
+          case .passive: "passive"
+          case .shared: "shared"
+          }
+        return Self(
+          root: layer.root.description, owner: layer.owner.description, policy: policy,
+          frame: layer.frame.map(Box.init),
+          keyHolder: layer.holdsKeys ? graph.focusedIdentity?.description : nil,
+          returnTo: layer.returnTo?.description)
+      }
     }
   }
 
@@ -333,7 +390,7 @@ package struct Projection: Encodable, Equatable, Sendable {
   }
 
   /// The schema version the JSON carries.
-  package static let currentVersion = 5
+  package static let currentVersion = 6
 
   var version = Self.currentVersion
 
@@ -341,7 +398,12 @@ package struct Projection: Encodable, Equatable, Sendable {
   /// scenario delivers adds one. A projection is only taken between steps, after the pass has
   /// laid out and drawn, which is why a node that is still dirty is a finding.
   var pass: Int
+
+  /// The nodes of the graph in the order they are drawn: the page's, then each layer's.
   var nodes: [Node]
+
+  /// The open layers, in the order they are drawn; empty while none is open.
+  var layers: [Layer] = []
 
   /// The parts of the nodes' views that a tool can address, such as a tab or a table row,
   /// each a node of type `part` whose `owner` is the node that draws it. They are listed
@@ -376,10 +438,11 @@ package struct Projection: Encodable, Equatable, Sendable {
   init(
     pass: Int, nodes: [Node], requirements: Requirements, screen: Screen,
     statistics: Statistics, focus: Focus = Focus(), legend: [LegendKey] = [],
-    declarations: [Declaration] = [], parts: [Node] = []
+    declarations: [Declaration] = [], parts: [Node] = [], layers: [Layer] = []
   ) {
     self.pass = pass
     self.nodes = nodes
+    self.layers = layers
     self.parts = parts
     self.focus = focus
     self.legend = legend
@@ -389,13 +452,14 @@ package struct Projection: Encodable, Equatable, Sendable {
     self.statistics = statistics
   }
 
-  /// Projects `diagnostics` and the screen drawn by the same pass, with `focus`, `legend`
-  /// and `declarations` as the graph answers them, and, when `pressEvent` is given, each
+  /// Projects `diagnostics` and the screen drawn by the same pass, with `focus`, `legend`,
+  /// `declarations` and `layers` as the graph answers them, and, when `pressEvent` is given, each
   /// press's event as it answers it for a cell and the view it is sent to. `typeNames`
   /// names each node's reflected type.
   init(
     diagnostics: GraphDiagnostics, screen grid: ScreenGrid, pass: Int,
     focus: Focus = Focus(), legend: [LegendKey] = [], declarations: [Declaration] = [],
+    layers: [Layer] = [],
     describedParts: [NodeIdentity: [DescribedPart]] = [:],
     pressEvent: ((TerminalPosition, NodeIdentity) -> DescribedEvent?)? = nil,
     typeNames: (String) -> TypeName.Names = TypeName.Names.init
@@ -407,6 +471,7 @@ package struct Projection: Encodable, Equatable, Sendable {
         node, names: typeNames(node.viewType), depth: depths[index],
         paintOrder: orders[index])
     }
+    Self.numberLayers(of: &nodes)
     for (index, node) in diagnostics.nodes.enumerated()
     where pressEvent != nil && node.pointerInterest.contains(.presses)
       && !nodes[index].clip.isEmpty
@@ -451,7 +516,21 @@ package struct Projection: Encodable, Equatable, Sendable {
             row: $0.row, column: $0.column, columns: $0.columns, style: $0.style)
         }),
       statistics: Statistics(diagnostics.statistics), focus: focus, legend: legend,
-      declarations: declarations, parts: parts)
+      declarations: declarations, parts: parts, layers: layers)
+  }
+
+  /// Numbers the nodes of each layer's tree. The page's tree is first and each layer's
+  /// follows it, each starting at a node with no parent.
+  private static func numberLayers(of nodes: inout [Node]) {
+    var layer = 0
+    for index in nodes.indices.dropFirst() {
+      if nodes[index].parent == nil {
+        layer += 1
+      }
+      if layer > 0 {
+        nodes[index].layer = layer
+      }
+    }
   }
 
   private static func depths(of nodes: [NodeDiagnostics]) -> [Int] {
@@ -584,6 +663,7 @@ extension Projection.Node {
         clip: shown
           ?? Projection.Box(column: frame.column, row: frame.row, columns: 0, rows: 0))
       node.label = part.label
+      node.layer = owner.layer
       return node
     }
   }

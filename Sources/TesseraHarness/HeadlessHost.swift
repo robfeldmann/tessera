@@ -122,12 +122,13 @@ extension ScenarioHost {
     try await send(event, queued: [])
   }
 
-  /// The violations of `rules` in the host's projection, which carries press events when
-  /// the rules include `presses-have-keys`.
+  /// The violations of `rules` in the host's projection, which carries press events and
+  /// declared keys when a rule reads them.
   func violations(of rules: [CheckRule]) -> [Violation] {
-    Checker.run(
-      rules,
-      on: rules.contains(.pressesHaveKeys) ? projectionWithPressEvents : projection)
+    let readsDeclarations =
+      rules.contains(.layerHasWayOut) || rules.contains(.pressesHaveKeys)
+    return Checker.run(
+      rules, on: readsDeclarations ? projectionWithPressEvents : projection)
   }
 }
 
@@ -361,6 +362,7 @@ final class HeadlessHost<App: Application>: ScenarioHost {
       pass: driver.lastRecord?.seq ?? 0, focus: Projection.Focus(graph),
       legend: Projection.LegendKey.listed(by: graph),
       declarations: pressesParts ? Projection.Declaration.declared(by: graph) : [],
+      layers: Projection.Layer.open(in: graph),
       describedParts: graph.describedParts(),
       pressEvent: pressesParts ? { graph.pressEvent(at: $0, to: $1) } : nil,
       typeNames: typeNames(of:))

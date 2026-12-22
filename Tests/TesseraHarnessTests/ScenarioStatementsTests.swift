@@ -54,7 +54,7 @@ struct NewStatementParserTests {
     ) {
       """
       [
-        [0]: "unknown check rule `no-such-rule`; accepted: no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, scroll-offset-within-content, exactly-one-focus, focus-resolves, focused-visible, selection-visible, tab-cycle-terminates, legend-keys-handled, unique-collection-ids, presses-have-keys",
+        [0]: "unknown check rule `no-such-rule`; accepted: no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, scroll-offset-within-content, exactly-one-focus, focus-resolves, focused-visible, selection-visible, tab-cycle-terminates, legend-keys-handled, layer-has-way-out, unique-collection-ids, presses-have-keys",
         [1]: "check rule `siblings-disjoint` is named twice"
       ]
       """
@@ -215,7 +215,7 @@ struct NewStatementPlayerTests {
           verb: "check",
           name: nil,
           lines: [
-            [0]: "ran no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, scroll-offset-within-content, exactly-one-focus, focus-resolves, focused-visible, selection-visible, tab-cycle-terminates, legend-keys-handled, unique-collection-ids, presses-have-keys"
+            [0]: "ran no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, scroll-offset-within-content, exactly-one-focus, focus-resolves, focused-visible, selection-visible, tab-cycle-terminates, legend-keys-handled, layer-has-way-out, unique-collection-ids, presses-have-keys"
           ],
           projection: nil
         )
@@ -257,7 +257,7 @@ struct NewStatementPlayerTests {
           verb: "check",
           name: nil,
           lines: [
-            [0]: "ran no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, scroll-offset-within-content, exactly-one-focus, focus-resolves, focused-visible, selection-visible, tab-cycle-terminates, legend-keys-handled, unique-collection-ids, presses-have-keys"
+            [0]: "ran no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, scroll-offset-within-content, exactly-one-focus, focus-resolves, focused-visible, selection-visible, tab-cycle-terminates, legend-keys-handled, layer-has-way-out, unique-collection-ids, presses-have-keys"
           ],
           projection: nil
         )
@@ -404,7 +404,7 @@ struct NewStatementPlayerTests {
             verb: "check",
             name: nil,
             lines: [
-              [0]: "ran no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, scroll-offset-within-content, exactly-one-focus, focus-resolves, focused-visible, selection-visible, tab-cycle-terminates, legend-keys-handled, unique-collection-ids, presses-have-keys",
+              [0]: "ran no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, scroll-offset-within-content, exactly-one-focus, focus-resolves, focused-visible, selection-visible, tab-cycle-terminates, legend-keys-handled, layer-has-way-out, unique-collection-ids, presses-have-keys",
               [1]: "warning frame-inside-clip root/index(0)/index(0)/index(0)/index(0): frame 0,0,12x1 is clipped to 0,0,4x1 (visible text `wide`)"
             ],
             projection: nil
@@ -588,12 +588,13 @@ struct NewStatementPlayerTests {
       JSONSerialization.jsonObject(with: Data(report.json.utf8)) as? [String: Any])
     let observations = try #require(json["observations"] as? [[String: Any]])
     let dumped = try #require(observations.first?["projection"] as? [String: Any])
-    #expect(dumped["version"] as? Int == 5)
+    #expect(dumped["version"] as? Int == 6)
     #expect((dumped["nodes"] as? [Any])?.count == projection.nodes.count)
     expectNoDifference(
       dumped.keys.sorted(),
       [
-        "declarations", "focus", "legend", "nodes", "parts", "pass", "requirements",
+        "declarations", "focus", "layers", "legend", "nodes", "parts", "pass",
+        "requirements",
         "screen",
         "statistics",
         "version",

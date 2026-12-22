@@ -400,7 +400,10 @@ struct HitCommand: HarnessCommand {
     var exitCode: Int32 = 0
     var size: String
     var position: String
+    var layer: Int?
     var reaches: HitReading.Entry?
+    var closes: HitReading.Entry?
+    var covers: [HitReading.Entry]
     var chain: [HitReading.Entry]
     var offered: [HitReading.Entry]
   }
@@ -419,9 +422,12 @@ struct HitCommand: HarnessCommand {
       other view takes it. Each view \
       shows its identity path, type, role, label, and the pointer input it asks for \
       (presses, motion, wheel, hover, outside-presses, outside-wheel). A cell on no view \
-      reaches nothing. The JSON form is {"app", "command": "hit", "exitCode", "size", \
-      "position", "reaches", \
-      "chain", "offered"}, where each view is {"path", "type", "role", "label", "asks"}, \
+      reaches nothing. While a layer is open, the reading also says which layer the cell \
+      is in, numbered from 1 as `tree` lists them. A press outside an exclusive layer that \
+      no view takes asks the layer's owner to close it and reaches nothing; the reading \
+      then lists the views of the page under the cell, which the layer covers. The JSON \
+      form is {"app", "command": "hit", "exitCode", "size", "position", "layer", \
+      "reaches", "closes", "covers", "chain", "offered"}, where each view is {"path", "type", "role", "label", "asks"}, \
       and a button beside the cell has "near": true. \
       A cell outside the screen is a usage error (exit 2); other errors are those of \
       `shot`. A scenario's `expect hit` statement checks the same reading after its input.
@@ -486,11 +492,23 @@ struct HitCommand: HarnessCommand {
         exitCode: 0,
         stdout: HarnessCLI.encode(
           Result(
-            app: name, size: extent, position: cell, reaches: reading.reaches,
+            app: name, size: extent, position: cell, layer: reading.layer,
+            reaches: reading.reaches, closes: reading.closes, covers: reading.covers,
             chain: reading.chain, offered: reading.offered)) + "\n")
     }
     var lines = ["hit \(name) at \(cell) on \(extent)"]
-    lines.append("reaches: \(reading.reaches?.line ?? "nothing")")
+    if let layer = reading.layer {
+      lines.append("layer: \(layer)")
+    }
+    if let closes = reading.closes {
+      lines.append("closes \(closes.layerName), reaches nothing: \(closes.line)")
+    } else {
+      lines.append("reaches: \(reading.reaches?.line ?? "nothing")")
+    }
+    if !reading.covers.isEmpty {
+      lines.append("covers:")
+      lines += reading.covers.map { "  \($0.line)" }
+    }
     if !reading.chain.isEmpty {
       lines.append("chain, innermost first:")
       lines += reading.chain.map { "  \($0.line)" }

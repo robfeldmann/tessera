@@ -221,7 +221,12 @@ extension ScenarioPlayer {
   private static func covering(
     _ position: TerminalPosition, named cell: String, host: any ScenarioHost
   ) -> String {
-    guard let top = HitReading.read(at: position, in: host).under else {
+    let reading = HitReading.read(at: position, in: host)
+    if let closes = reading.closes {
+      return "a press at \(position.column),\(position.row), \(cell), closes "
+        + "\(closes.layerName) and reaches nothing"
+    }
+    guard let top = reading.under else {
       return "nothing is hit at \(position.column),\(position.row)"
     }
     return "at \(position.column),\(position.row), \(cell), \(top.named) covers it"
@@ -268,7 +273,8 @@ extension ScenarioPlayer {
     let reading = HitReading.read(
       at: TerminalPosition(column: column, row: row), in: host)
     guard let reached = reading.reaches else {
-      return ("a press at \(column),\(row) reaches no view", "nothing")
+      let closing = reading.closes.map { "closes \($0.layerName) and " } ?? ""
+      return ("a press at \(column),\(row) \(closing)reaches no view", "nothing")
     }
     guard reached.path == (node.owner ?? node.path) else {
       return (

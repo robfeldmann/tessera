@@ -24,6 +24,11 @@ struct HitReading: Encodable, Equatable, Sendable {
       "`\(path)` (\(type)\(label.map { " \"\($0)\"" } ?? ""))"
     }
 
+    /// The name of the layer the view owns: its role, or its type when it has none.
+    var layerName: String {
+      "`\(role ?? type)`"
+    }
+
     /// The entry as one line: the path, then the type and role, then what it asks for.
     var line: String {
       var parts = ["\(path) (\(type)\(role.map { ", role \($0)" } ?? ""))"]
@@ -43,6 +48,10 @@ struct HitReading: Encodable, Equatable, Sendable {
   var column: Int
   var row: Int
 
+  /// The number of the open layer drawn at the cell, as ``Projection/layers`` lists them
+  /// from 1; absent for a cell of the page.
+  var layer: Int?
+
   /// The views that hold the cell, innermost first: the deepest hit target, then each
   /// ancestor. Empty when the cell is on no view.
   var chain: [Entry]
@@ -60,6 +69,15 @@ struct HitReading: Encodable, Equatable, Sendable {
   /// has an event for a press at the cell, and a view that asks for presses outside itself
   /// is held to take every one.
   var reaches: Entry?
+
+  /// The owner of the exclusive layer a press at the cell asks to close, because the cell
+  /// is outside that layer and no view takes the press; absent when a press closes none.
+  var closes: Entry?
+
+  /// The described views a press that closes a layer does not reach: those of the page and
+  /// of the layers under it that hold the cell, the last drawn first. Empty when a press
+  /// closes no layer.
+  var covers: [Entry]
 
   /// The view the cell belongs to: the innermost view on the chain that the projection
   /// describes, as it does every kind, or the innermost view when none is described.
@@ -91,6 +109,22 @@ struct HitReading: Encodable, Equatable, Sendable {
         asks: names.filter { asked.contains($0.0) }.map(\.1))
     }
 
+    // As the graph does, take the topmost layer whose frame holds the cell for what is
+    // drawn there, and the topmost exclusive one above it for the one a press is outside.
+    var layer: Int?
+    var outsideOf: (number: Int, layer: Projection.Layer)?
+    for (index, open) in projection.layers.enumerated().reversed() {
+      if open.frame?.rect.contains(position) == true {
+        layer = index + 1
+        break
+      }
+      if outsideOf == nil, open.policy == "exclusive" {
+        outsideOf = (index + 1, open)
+      }
+    }
+    // Under an exclusive layer only the topmost one's views take input, and a press or a
+    // turn of the wheel outside it is offered to none outside itself.
+    let keyLayer = projection.layers.lastIndex { $0.policy == "exclusive" }.map { $0 + 1 }
     let hit = host.hitPath(at: position)
     let paths = hit.map(\.description)
     let onChain = Set(paths)
@@ -99,10 +133,15 @@ struct HitReading: Encodable, Equatable, Sendable {
     // the same set from the diagnostics' node list, so it relies on two facts of the
     // graph: a hidden view has an empty clip, which is the test used here for "visible",
     // and that list is in document order, the order the graph walks.
-    let outside = interests.reversed().filter { node in
-      node.pointerInterest.contains(.outsidePresses) && !node.clip.isEmpty
-        && !onChain.contains(node.identity.description)
-    }.map { entry($0.identity.description) }
+    let outside =
+      outsideOf == nil
+      ? interests.reversed().filter { node in
+        let path = node.identity.description
+        return node.pointerInterest.contains(.outsidePresses) && !node.clip.isEmpty
+          && !onChain.contains(path)
+          && (keyLayer == nil || nodes[path]?.layer == keyLayer)
+      }.map { entry($0.identity.description) }
+      : []
     let presses = paths.filter { interest[$0]?.contains(.presses) == true }.map(entry)
     let described = Set(projection.nodes.filter { $0.props != nil }.map(\.path))
     let chain = paths.map(entry)
@@ -111,9 +150,22 @@ struct HitReading: Encodable, Equatable, Sendable {
     near?.near = true
     let isTaken =
       !outside.isEmpty || hit.contains { host.pressEvent(at: position, to: $0) != nil }
+    var reaches = isTaken ? under : near ?? under
+    var closes: Entry?
+    var covers: [Entry] = []
+    // Outside an exclusive layer a press reaches the layer's owner, when it is on the
+    // owner's cells and the owner takes it, and otherwise only closes the layer.
+    if let outsideOf, !isTaken {
+      reaches = nil
+      closes = entry(outsideOf.layer.owner)
+      covers = projection.nodes.reversed().filter { node in
+        described.contains(node.path) && (node.layer ?? 0) < outsideOf.number
+          && node.frame.rect.contains(position) && node.clip.rect.contains(position)
+      }.map { entry($0.path) }
+    }
     return Self(
-      column: position.column, row: position.row, chain: chain,
-      offered: outside + presses + (near.map { [$0] } ?? []),
-      reaches: isTaken ? under : near ?? under, under: under)
+      column: position.column, row: position.row, layer: layer, chain: chain,
+      offered: outside + presses + (near.map { [$0] } ?? []), reaches: reaches,
+      closes: closes, covers: covers, under: under)
   }
 }

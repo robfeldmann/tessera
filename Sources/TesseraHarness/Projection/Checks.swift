@@ -10,7 +10,8 @@ import TesseraTerminalCore
 /// cannot fail an app's CI with a rule the app never asked for.
 package enum CheckRule: String, CaseIterable, Sendable {
   /// More than one node is focused, or the node that is focused is not the graph's focused
-  /// identity.
+  /// identity. The owner of a layer that holds the layer's keys and asks for no focus, as
+  /// a menu's trigger may, is not a focused view.
   case exactlyOneFocus = "exactly-one-focus"
 
   /// The focused node shows no cell: its frame cut by its clip is empty. A focused view
@@ -24,6 +25,13 @@ package enum CheckRule: String, CaseIterable, Sendable {
 
   /// A leaf's content is placed outside its clip.
   case frameInsideClip = "frame-inside-clip"
+
+  /// An exclusive layer is open and Escape is declared nowhere in it, by the layer itself
+  /// or by a view in it, so no key leaves it.
+  ///
+  /// The layer that has the keys is judged. A layer declares Escape unless a view in it
+  /// captures input, and then only that view's declaration counts.
+  case layerHasWayOut = "layer-has-way-out"
 
   /// A key the key legend lists is not handled by the view it names: the graph takes it itself
   /// by moving focus, or routing offers it first to another view.
@@ -63,6 +71,9 @@ package enum CheckRule: String, CaseIterable, Sendable {
   /// the capturing view declares the button's key and sends it under its own event name, as
   /// a confirm does with its buttons' keys. Parts of one view of one role whose press
   /// sends one event are reported once, on the view.
+  /// While an exclusive layer is open, a press on the page it covers needs no key, as it
+  /// closes the layer, and neither does one on the layer's owner unless the owner holds the
+  /// layer's keys.
   case pressesHaveKeys = "presses-have-keys"
 
   /// A terminal requirement does not roll up from the node that asks for it to the graph.
@@ -91,7 +102,9 @@ package enum CheckRule: String, CaseIterable, Sendable {
   case siblingsDisjoint = "siblings-disjoint"
 
   /// The focus order Tab cycles through is not a cycle of distinct focusable views that show
-  /// a cell, or the focused view is not one of them.
+  /// a cell, or the focused view is not one of them. While an exclusive layer is open the
+  /// order is the layer's, and an owner that holds its keys and asks for no focus is not a
+  /// focused view.
   case tabCycleTerminates = "tab-cycle-terminates"
 
   /// Two children of one collection carry the same id.
@@ -113,7 +126,7 @@ package enum CheckRule: String, CaseIterable, Sendable {
     .noDirtyAfterPass, .frameInsideClip, .measuredWithinProposal, .siblingsDisjoint,
     .requirementsAggregate, .scrollOffsetWithinContent, .exactlyOneFocus, .focusResolves,
     .focusedVisible, .selectionVisible, .tabCycleTerminates, .legendKeysHandled,
-    .uniqueCollectionIds, .pressesHaveKeys,
+    .layerHasWayOut, .uniqueCollectionIds, .pressesHaveKeys,
   ]
 
   /// The rule ids, in the order bare `check` runs them, for the error that names the
@@ -131,7 +144,7 @@ package enum CheckRule: String, CaseIterable, Sendable {
   package var severity: Severity {
     switch self {
     case .focusedVisible, .frameInsideClip, .pressesHaveKeys, .selectionVisible: .warning
-    case .exactlyOneFocus, .focusResolves, .legendKeysHandled,
+    case .exactlyOneFocus, .focusResolves, .layerHasWayOut, .legendKeysHandled,
       .measuredWithinProposal, .noDirtyAfterPass, .requirementsAggregate,
       .scrollOffsetWithinContent, .siblingsDisjoint, .tabCycleTerminates,
       .uniqueCollectionIds:
@@ -204,10 +217,34 @@ private struct CheckContext {
   let projection: Projection
   let byPath: [String: Projection.Node]
 
-  /// The focused node: the one flagged focused, or the graph's focused identity.
+  /// The layer that has the keys: the topmost exclusive one.
+  private var keyLayer: Projection.Layer? {
+    projection.layers.last { $0.policy == "exclusive" }
+  }
+
+  /// The owner of the layer that has the keys, when it holds them itself and its view asks
+  /// for no focus, as a menu's trigger may: then no view is focused.
+  private var keyOwner: String? {
+    guard let layer = keyLayer, projection.focus.focused == layer.owner,
+      byPath[layer.owner]?.focusable == false
+    else {
+      return nil
+    }
+    return layer.owner
+  }
+
+  /// The owner of the layer that has the keys, when it does not hold them itself. A press
+  /// still reaches it, unlike the rest of the page the layer covers, and needs no key while
+  /// the layer has the keys.
+  private var coveredOwner: String? {
+    keyLayer.flatMap { $0.owner == projection.focus.focused ? nil : $0.owner }
+  }
+
+  /// The focused node: the one flagged focused, or the graph's focused identity unless
+  /// that is the ``keyOwner``.
   private var focusedNode: Projection.Node? {
     projection.nodes.first(where: \.focused)
-      ?? projection.focus.focused.flatMap { byPath[$0] }
+      ?? projection.focus.focused.flatMap { $0 == keyOwner ? nil : byPath[$0] }
   }
 
   init(_ projection: Projection) {
@@ -267,7 +304,9 @@ private struct CheckContext {
           "is focused, but the graph's focused view is "
             + "\(projection.focus.focused ?? "none")"))
     }
-    if flagged.isEmpty, let path = projection.focus.focused, let node = byPath[path] {
+    if flagged.isEmpty, let path = projection.focus.focused, path != keyOwner,
+      let node = byPath[path]
+    {
       violations.append(
         violation(
           .exactlyOneFocus, node,
@@ -436,7 +475,7 @@ private struct CheckContext {
           ))
       }
     }
-    if let path = projection.focus.focused, let node = byPath[path],
+    if let path = projection.focus.focused, path != keyOwner, let node = byPath[path],
       !order.contains(path),
       !(visible(node)?.isEmpty ?? true)
     {
@@ -474,6 +513,24 @@ private struct CheckContext {
     }
   }
 
+  /// The layer that has the keys, when no declaration of Escape is in it or on its owner.
+  func layerHasWayOut() -> [Violation] {
+    guard let layer = keyLayer,
+      !projection.declarations.contains(where: {
+        $0.key == "Escape" && ($0.node == layer.owner || isWithin($0.node, layer.root))
+      })
+    else {
+      return []
+    }
+    return [
+      Violation(
+        rule: CheckRule.layerHasWayOut.rawValue,
+        severity: CheckRule.layerHasWayOut.severity.rawValue, node: layer.owner,
+        detail: "owns an open exclusive layer and Escape is declared nowhere in it, "
+          + "so no key leaves it")
+    ]
+  }
+
   /// A part, or a view that draws no parts, that a press acts on and no key reaches; see
   /// ``CheckRule/pressesHaveKeys``. The keys the program declares on or around the view
   /// are named in the detail, as the rule cannot see what their code does.
@@ -481,6 +538,7 @@ private struct CheckContext {
     let focusStops = Set(projection.focus.order)
     let capturer = projection.declarations.first { $0.stage == "inputCapture" }?.node
     let owners = Set(projection.parts.compactMap(\.owner))
+    let covered = coveredOwner
     var groups:
       [(view: String, kind: String, event: String, targets: [Projection.Node])] =
         []
@@ -490,7 +548,7 @@ private struct CheckContext {
       }
       let view = target.owner ?? target.path
       guard let event = target.pressEvent, event != "consume", !focusStops.contains(view),
-        capturer.map({ isWithin(view, $0) }) ?? true,
+        view != covered, capturer.map({ isWithin(view, $0) }) ?? true,
         !projection.declarations.contains(where: { reaches($0, event, view) })
       else {
         continue
@@ -747,6 +805,7 @@ package enum Checker {
       case .tabCycleTerminates: context.tabCycleTerminates()
       case .noDirtyAfterPass: context.noDirtyAfterPass()
       case .frameInsideClip: context.frameInsideClip()
+      case .layerHasWayOut: context.layerHasWayOut()
       case .legendKeysHandled: context.legendKeysHandled()
       case .measuredWithinProposal: context.measuredWithinProposal()
       case .siblingsDisjoint: context.siblingsDisjoint()
