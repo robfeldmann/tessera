@@ -604,15 +604,16 @@ The icon-to-label gap is one cell in every kind: the blank cell after a Nerd Fon
 
 ### Marks
 
-| Token                                | Nerd Font | Unicode   | ASCII     | Used by                                              |
-| ------------------------------------ | --------- | --------- | --------- | ---------------------------------------------------- |
-| `cursor`                             | U+F054    | `❯`       | `>`       | Form, Stepper host, Picker, TabView rows             |
-| `selection.bar`                      | `▌`       | `▌`       | `>`       | List, Table, Outline, Tree, Menubar, Breadcrumb, Nav |
-| `selection.member`                   | `●`       | `●`       | `*`       | Table                                                |
-| `disclosure.expanded` / `.collapsed` | `▾` / `▸` | `▾` / `▸` | `-` / `+` | Section, Outline                                     |
-| `dropdown`                           | `▾`       | `▾`       | `v`       | Form, Picker, MultiPicker                            |
-| `sort.ascending` / `.descending`     | `↑` / `↓` | `↑` / `↓` | `^` / `v` | Table                                                |
-| `truncation.mark`                    | `…`       | `…`       | `~`       | every truncating text                                |
+| Token                                | Nerd Font       | Unicode   | ASCII         | Used by                                              |
+| ------------------------------------ | --------------- | --------- | ------------- | ---------------------------------------------------- |
+| `box.checked` / `.empty`             | U+F14A / U+F096 | `☑` / `☐` | `[x]` / `[ ]` | Switch, MultiPicker                                  |
+| `cursor`                             | U+F054          | `❯`       | `>`           | Form, Stepper host, Picker, TabView rows             |
+| `selection.bar`                      | `▌`             | `▌`       | `>`           | List, Table, Outline, Tree, Menubar, Breadcrumb, Nav |
+| `selection.member`                   | `●`             | `●`       | `*`           | Table                                                |
+| `disclosure.expanded` / `.collapsed` | `▾` / `▸`       | `▾` / `▸` | `-` / `+`     | Section, Outline                                     |
+| `dropdown`                           | `▾`             | `▾`       | `v`           | Form, Picker, MultiPicker                            |
+| `sort.ascending` / `.descending`     | `↑` / `↓`       | `↑` / `↓` | `^` / `v`     | Table                                                |
+| `truncation.mark`                    | `…`             | `…`       | `~`           | every truncating text                                |
 
 `dropdown` is the open marker after a collapsed value in a host row. It is a separate token from `disclosure.*`: it marks a value that opens a menu, not a section that expands, so its ASCII is `v` and it draws in `secondary`.
 

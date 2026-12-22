@@ -37,9 +37,9 @@ A switch draws the state the program gives it (`on`) and asks for the other one.
 - **Mark.** `☑` in `accent` while on, `☐` in `secondary` while off. The two glyphs differ in shape, so the state never rests on colour. The Nerd Font charset draws U+F14A and U+F096, each with a blank after it as its second cell ([Nerd Font cells](../tokens.md#nerd-font-cells)).
 - **Label.** `primary`. It wraps, and the mark stays on its first row; in `compact`, wrapped rows start under the label's first column.
 - **Hint.** Under the label in `secondary`, wrapped the same way. `segment` draws none, since the names of its sides say what they do.
-- **Sides.** `segment` is the [segmented control](../tokens.md#text-roles): each side has one blank on each side of its word, and the chosen one is `solid(accent)` between caps, so the width never changes. `labels` names the sides, off first; `Off` and `On` stand in when it is absent. The other looks ignore it.
+- **Sides.** `segment` is the [segmented control](../tokens.md#text-roles): each side has one blank on each side of its word, and the chosen one is `solid(accent)` between caps, so the width never changes. A row that does not hold both sides draws the chosen one alone ([Degradation](#degradation)). `labels` names the sides, off first; `Off` and `On` stand in when it is absent. The other looks ignore it.
 - **In a field.** With no label of its own inside a [`Field`](field.md), and in a bool row of a [form](../widgets/form.md), a switch draws the word `true` in `success` or `false` in `secondary`: the label is drawn beside it, and the value column holds words. A `variant` set on the switch wins over the word.
-- **Without a label** the mark or the sides stand alone, as wide as their content. While focused the mark, like the word, is in `focus`, bold.
+- **Without a label** the mark or the sides stand alone, as wide as their content. While focused the mark, like the word, is in `focus`, bold, and a side standing alone underlines its name. (owner to weigh)
 - **Hover.** A switch has no hover look. (owner to weigh)
 - **Disabled.** Every cell is in `disabled`, and the mark still says which state holds. A reason is the switch's tooltip, as a [button](button.md)'s is; it draws nothing in the row.
 - **Invalid.** A switch has no invalid look: either state is a value. A message about it belongs to the [field](field.md) that holds it.
@@ -246,7 +246,7 @@ Y  fg=disabled reverse -- the chosen side, disabled
 
 ### narrow
 
-At 20 columns a label wraps and segments drop under their label. Below the width of the longest word, two blanks and the mark, words break between characters; nothing is cut.
+At 20 columns a label wraps and segments drop under their label. Below the width of the longest word, two blanks and the mark, words break between characters; no word of a label or a hint is cut.
 
 ```wireframe 20x7 id=narrow-20
 Wrap long lines    ☑
@@ -289,6 +289,41 @@ a  fg=accent -- an on mark
 c  fg=accent -- the chosen side's caps
 p  fg=primary -- a label
 s  fg=secondary bg=surface -- the other side, on the well
+```
+
+### long names
+
+A `segment` whose row does not hold both names draws the chosen one alone, between its caps, beside the label or under it as the two sides would stand. A name wider than the row ends in the truncation mark. A press or a key still asks for the other side. (owner to weigh)
+
+```wireframe 40x4 id=long-names-40
+Theme                ▐Follow the system▌
+
+Sleep
+▐Only while the computer is plugged in…▌
+```
+
+```text
+Callouts (40x4, 0-based):
+1. r0 c21-c39  Chosen side -- alone: the row does not hold `Follow the system` beside `Always use the dark theme`
+2. r2-r3 c0-c39  Switch -- the chosen name takes the row under the label and ends in `…`
+```
+
+```text
+── chars ──
+Theme                ▐Follow the system▌
+
+Sleep
+▐Only while the computer is plugged in…▌
+── style ──
+ppppp................cAAAAAAAAAAAAAAAAAc
+
+ppppp
+cAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAc
+── legend ──
+.  default
+A  fg=contrast bg=accent bold -- the chosen side, `solid(accent)`
+c  fg=accent -- the chosen side's caps
+p  fg=primary -- a label
 ```
 
 ### focused
@@ -809,6 +844,7 @@ A disabled switch takes no focus, so no key reaches it. The left and right arrow
 | drag  | Switch                             | pressed      | off the switch and let go there: sends nothing                        | yes      |
 
 - A click is a press and its release on the same switch, as on a [button](../guide.md#letting-go-on-a-button), so a drag off it takes the press back.
+- **A side alone.** Where the row draws one side, a click on it is a click on the switch: it asks for the other side.
 - **Touch.** The mark is one cell wide and never the target: every cell of the switch answers, the blank cells between label and mark and the hint's row included. A `compact` switch is as wide as its label, so give it a label where a finger is to reach it. On `segment` a press on the label or the blank cells flips it, so a side a few cells wide need not be hit.
 - Two switches one row apart leave a blank row between them that answers to neither.
 
@@ -830,6 +866,7 @@ The program sets `on` in answer, or leaves it to refuse. Nothing is sent when th
 | 80 x nil, `Auto-scroll`, `compact`    | 13x1   | hugs its content                                                            |
 | 20 x nil, `Send telemetry`, `segment` | 20x2   | the sides go under the label when the row does not hold both and two blanks |
 | 9 x nil, `segment`, no label          | 9x1    | `Off` and `On` with their blanks: the floor of the look                     |
+| 40 x nil, `segment`, two long names   | 40x1   | the row does not hold both: the chosen side alone, cut where too wide       |
 | 1 x 1, no label                       | 1x1    | the mark alone; ASCII needs three columns                                   |
 
 ## Colour
@@ -849,7 +886,7 @@ The program sets `on` in answer, or leaves it to refuse. Nothing is sent when th
 
 - **`NO_COLOR`.** Marks and words keep their shapes. The chosen side is reversed and stands between its caps. A disabled switch that is off looks like an enabled one in its mark alone; its dim label tells them apart.
 - **ASCII.** The mark is `[x]` or `[ ]`, two cells wider, and the caps are `[` and `]`. The words `true` and `false` need no other form.
-- **Narrow.** Labels and hints wrap; segments drop under their label. Below nine columns a `segment` draws the mark instead of its sides.
+- **Narrow.** Labels and hints wrap; segments drop under their label. A `segment` whose row does not hold both names draws the chosen one alone, cut with `…` (`~` in ASCII) where that is still too wide; below nine columns it draws the mark instead.
 
 ## Open questions
 
@@ -858,7 +895,6 @@ The program sets `on` in answer, or leaves it to refuse. Nothing is sent when th
 ```text
 mark      Wrap text                      ☑     Clock on lines                 ☐
 track     Wrap text                   ━━━●     Clock on lines              ○───
-word      Wrap text                     on     Clock on lines               off
 ```
 
 - **Where the mark sits.** Proposed: at the right edge, so a column of settings lines its marks up with the other controls' values. In a row 80 columns wide it is far from its label, so a page keeps a settings column to about 60 columns. The alternative puts it before the label at every width, as `compact` does. (owner to weigh)

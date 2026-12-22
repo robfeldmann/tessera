@@ -27,14 +27,6 @@ import TesseraTerminalCore
   case before
 }
 
-/// Whether a ``Switch`` shows its state as a mark or as a word.
-@_spi(Looks) public enum SwitchWordLook: KindLook {
-  /// The mark, as the design page draws.
-  case mark
-  /// The word `on` or `off` in the mark's place.
-  case word
-}
-
 /// A setting that is on or off and takes effect at once (`switch`): a settings row, a
 /// compact mark with its label, or two named sides.
 ///
@@ -42,9 +34,10 @@ import TesseraTerminalCore
 /// or `☐`, at the right edge; the label wraps and the mark stays on its first row. The
 /// `compact` look is the mark, a blank cell and the label, as wide as its content. The
 /// `segment` look draws both sides, ``labels(off:on:)`` or `Off` and `On`, the chosen one
-/// solid between caps; the sides take the row under a label they do not fit beside, and a
-/// width that holds no sides draws the mark. It draws no hint. Without a label the mark or
-/// the sides stand alone. Inside a field, a switch with no label and no variant of its own
+/// solid between caps; the sides take the row under a label they do not fit beside. A
+/// width that does not hold both sides draws the chosen one alone, its name cut where it is
+/// too wide, and a width below nine cells draws the mark. The look draws no hint. Without a
+/// label the mark or the sides stand alone. Inside a field, a switch with no label and no variant of its own
 /// draws the word `true` or `false`.
 ///
 /// A switch takes focus, which its label shows, or its mark or word when it has no label.
@@ -222,21 +215,6 @@ extension Switch {
   }
 }
 
-// MARK: - The environment
-
-private enum IsInFieldKey: EnvironmentKey {
-  static let defaultValue = false
-}
-
-extension EnvironmentValues {
-  /// Whether a field holds this place and draws the label beside it, so a switch with no
-  /// label of its own draws its word.
-  package var isInField: Bool {
-    get { self[IsInFieldKey.self] }
-    set { self[IsInFieldKey.self] = newValue }
-  }
-}
-
 // MARK: - Layout
 
 /// What a switch draws of its own values.
@@ -258,7 +236,10 @@ private struct SwitchFace: Equatable {
 /// sizing, the drawing and the pointer share.
 private struct SwitchPlan {
   enum Control: Equatable {
-    /// The mark, or the `on` or `off` that stands in its place.
+    /// The chosen side of a segment alone, its cells: what a row that does not hold both
+    /// sides draws.
+    case chosenSide(Int)
+    /// The mark that shows the state: a box, or a track.
     case mark(Glyph)
     /// The two sides of a segment, each its cells: a word and a cell on each side of it.
     case sides(off: Int, on: Int)
@@ -267,6 +248,7 @@ private struct SwitchPlan {
 
     var columns: Int {
       switch self {
+      case .chosenSide(let columns): columns
       case .mark(let glyph): glyph.cells
       case .sides(let off, let on): off + on
       case .word(let word): word.count
@@ -276,6 +258,10 @@ private struct SwitchPlan {
 
   /// The cells between a label and a control after it.
   private static let gap = 2
+
+  /// The narrowest row a segment draws a side in: both of the default sides. In a narrower
+  /// one it draws the mark.
+  private static let sideFloor = 9
 
   private(set) var control: Control
   private(set) var controlColumn = 0
@@ -298,11 +284,14 @@ private struct SwitchPlan {
       return
     }
     let naturalLabel = Self.size(of: label, width: nil, environment: environment)
-    if case .sides = control {
+    switch control {
+    case .chosenSide, .sides:
       placeSides(
         beside: label, naturalColumns: naturalLabel.columns, width: width,
         environment: environment)
       return
+    case .mark, .word:
+      break
     }
     // A segment draws no hint, with its sides or with the mark that stands in for them.
     if face.variant != .segment {
@@ -335,14 +324,15 @@ private struct SwitchPlan {
       size = TerminalSize(columns: columns, rows: 1)
       return
     }
-    labelRows = Self.size(of: label, width: textWidth, environment: environment).rows
+    labelRows = Self.rows(of: label, width: textWidth, environment: environment)
     if let hint {
-      hintRows = Self.size(of: hint, width: textWidth, environment: environment).rows
+      hintRows = Self.rows(of: hint, width: textWidth, environment: environment)
     }
     size = TerminalSize(columns: columns, rows: max(labelRows + hintRows, 1))
   }
 
-  /// The control `face` draws: its sides where they fit, the word of a field, or the mark.
+  /// The control `face` draws: its sides where they fit, else the chosen one, the word of
+  /// a field, or the mark.
   private static func control(
     for face: SwitchFace, width: Int?, environment: EnvironmentValues
   ) -> Control {
@@ -350,8 +340,11 @@ private struct SwitchPlan {
       let words = face.sideWords
       let off = cellWidth(of: words.off) + 2
       let on = cellWidth(of: words.on) + 2
-      if off + on <= width ?? off + on {
+      guard let width, off + on > width else {
         return .sides(off: off, on: on)
+      }
+      if width >= sideFloor {
+        return .chosenSide(min(face.isOn ? on : off, width))
       }
     } else if face.variant == nil, face.label == nil, environment.isInField {
       return .word(face.isOn ? "true" : "false")
@@ -361,17 +354,10 @@ private struct SwitchPlan {
 
   private static func mark(isOn: Bool, environment: EnvironmentValues) -> Glyph {
     let charset = environment.charset
-    let looks = environment.kindLooks
-    if looks.switchWord == .word {
-      return Glyph(isOn ? " on" : "off")
-    }
-    switch looks.switchMark {
+    switch environment.kindLooks.switchMark {
     case .box:
-      let row =
-        isOn
-        ? GlyphRow(nerdFont: "\u{F14A}", "☑", ascii: "[x]")
-        : GlyphRow(nerdFont: "\u{F096}", "☐", ascii: "[ ]")
-      return row.glyph(in: charset)
+      let mark: GlyphMark = isOn ? .boxChecked : .boxEmpty
+      return mark.glyph(in: charset)
     case .track:
       let row =
         isOn
@@ -401,6 +387,18 @@ private struct SwitchPlan {
       ProposedSize(width: width, height: nil), state: &state, environment: environment)
   }
 
+  /// The rows `text` takes in a column of `width` cells. Where a character is wider than
+  /// the column the text takes one row, so the cut mark draws once and not once a row.
+  private static func rows(
+    of text: String, width: Int, environment: EnvironmentValues
+  ) -> Int {
+    // No character is wider than two cells.
+    if width < 2, text.contains(where: { cellWidth(of: String($0)) > width }) {
+      return 1
+    }
+    return size(of: text, width: width, environment: environment).rows
+  }
+
   /// `rows` rows of the text column from `row` down.
   func textRect(row: Int, rows: Int) -> Rect {
     Rect(
@@ -418,7 +416,7 @@ private struct SwitchPlan {
     let columns = width ?? naturalColumns + Self.gap + sidesWidth
     let isStacked = naturalColumns + Self.gap + sidesWidth > columns
     textWidth = isStacked ? columns : columns - Self.gap - sidesWidth
-    labelRows = Self.size(of: label, width: textWidth, environment: environment).rows
+    labelRows = Self.rows(of: label, width: textWidth, environment: environment)
     controlColumn = max(columns - sidesWidth, 0)
     controlRow = isStacked ? labelRows : 0
     size = TerminalSize(columns: columns, rows: max(controlRow + 1, labelRows))
@@ -478,6 +476,12 @@ private struct SwitchLeaf: Equatable, LeafView {
         word, at: position,
         style: carriesFocus
           ? roles[.focus] : style(face.isOn ? .success : .secondary, in: roles))
+    case .chosenSide(let columns):
+      let words = face.sideWords
+      // With no label and no other side, the name is what shows the focus.
+      drawSide(
+        face.isOn ? words.on : words.off, width: columns, isChosen: true,
+        isUnderlined: carriesFocus, at: position, in: &region, environment: environment)
     case .sides(let off, let on):
       let words = face.sideWords
       drawSide(
@@ -526,10 +530,11 @@ private struct SwitchLeaf: Equatable, LeafView {
   }
 
   /// One side of a segment, `width` cells from `position`: solid between caps when chosen,
-  /// and else on the well.
+  /// and else on the well. A chosen name the side does not hold ends in the cut mark.
   private func drawSide(
-    _ word: String, width: Int, isChosen: Bool, at position: TerminalPosition,
-    in region: inout RenderRegion, environment: EnvironmentValues
+    _ word: String, width: Int, isChosen: Bool, isUnderlined: Bool = false,
+    at position: TerminalPosition, in region: inout RenderRegion,
+    environment: EnvironmentValues
   ) {
     let roles = environment.styleRoles
     let isDisabled = face.disabled != nil
@@ -558,7 +563,17 @@ private struct SwitchLeaf: Equatable, LeafView {
       capStyle = solid.chipCaps ?? capStyle
     }
     region.write(blank, at: position, style: solid)
-    region.write(word, at: wordPosition, style: solid)
+    var wordStyle = solid
+    if isUnderlined {
+      wordStyle.underlineStyle = .single
+    }
+    region.with(
+      Rect(origin: wordPosition, size: TerminalSize(columns: width - 2, rows: 1))
+    ) { region in
+      var state: Void = ()
+      TesseraCore.Text(word, style: wordStyle).render(
+        in: &region, state: &state, environment: environment)
+    }
     region.write(
       capText(caps.leading, style: capStyle).content, at: position, style: capStyle)
     region.write(

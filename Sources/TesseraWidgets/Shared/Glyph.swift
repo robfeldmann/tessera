@@ -102,6 +102,10 @@ extension Tone {
 /// core's own line and keeps its own glyphs. A truncation mark is the one `Text` draws when
 /// it cuts, and is not a mark here.
 package enum GlyphMark: CaseIterable, Sendable {
+  /// `☑`, `[x]` in ASCII: a ticked box.
+  case boxChecked
+  /// `☐`, `[ ]` in ASCII: an empty box.
+  case boxEmpty
   /// `❯`, `>` in ASCII: the cursor of a form, picker, or tab row.
   case cursor
   /// `▸`, `+` in ASCII: a closed disclosure, in `secondary`.
@@ -131,6 +135,8 @@ package enum GlyphMark: CaseIterable, Sendable {
 
   private var row: GlyphRow {
     switch self {
+    case .boxChecked: GlyphRow(nerdFont: "\u{F14A}", "☑", ascii: "[x]")
+    case .boxEmpty: GlyphRow(nerdFont: "\u{F096}", "☐", ascii: "[ ]")
     case .cursor: GlyphRow(nerdFont: "\u{F054}", "❯", ascii: ">")
     case .disclosureCollapsed: GlyphRow("▸", ascii: "+")
     case .disclosureExpanded: GlyphRow("▾", ascii: "-")

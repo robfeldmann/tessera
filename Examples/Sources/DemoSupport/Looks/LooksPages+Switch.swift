@@ -30,15 +30,5 @@ extension LooksPages {
     ) {
       Switch("Wrap text", isOn: true).hint("Fold lines to fit the pane")
     },
-    LooksPage(
-      id: "switchWord", \.switchWord, kind: "switch", title: "A mark or a word",
-      sentence: "A switch shows its state as a box, or as the word on or off.",
-      showsModes: true
-    ) {
-      VStack(alignment: .leading) {
-        Switch("Wrap text", isOn: true)
-        Switch("Clock on lines", isOn: false)
-      }
-    },
   ]
 }

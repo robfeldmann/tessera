@@ -57,31 +57,6 @@ struct `Switch looks` {
   }
 
   @Test
-  func `a word stands where the box does, and a segment with words keeps its sides`()
-    async throws
-  {
-    let words = try await drawing(turned(\.switchWord), rows: 2) {
-      Col {
-        Switch("Wrap text", isOn: true)
-        Switch("Clock on lines", isOn: false)
-      }
-    }
-    assertInlineSnapshot(of: words, as: .lines) {
-      """
-      Wrap text                             on
-      Clock on lines                       off
-      """
-    }
-
-    func sides(_ looks: KindLooks) async throws -> String {
-      try await drawing(looks, rows: 1) {
-        Switch("Theme", isOn: true).variant(.segment).labels(off: "Light", on: "Dark")
-      }
-    }
-    #expect(try await sides(turned(\.switchWord)) == (try await sides(KindLooks())))
-  }
-
-  @Test
   func `a mark before its label leads the row, and a compact switch already leads`()
     async throws
   {

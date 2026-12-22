@@ -39,8 +39,6 @@ extension KindLook {
   public var switchReason = SwitchReasonLook.drawn
   /// Which side of its label a switch's mark stands on.
   public var switchSide = SwitchSideLook.drawn
-  /// Whether a switch shows a mark or a word.
-  public var switchWord = SwitchWordLook.drawn
 
   /// The mark of a row of tabs' active tab.
   public var tabsMark = TabsMarkLook.drawn

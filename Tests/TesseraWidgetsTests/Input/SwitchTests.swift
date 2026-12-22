@@ -19,6 +19,8 @@ private final class SwitchApp: @MainActor Application {
   let hint: String?
   let label: String?
   let isDisabled: Bool
+  /// Whether the sides are named past what a narrow row holds.
+  let hasLongNames: Bool
   /// Whether the program sets `isOn` to what the switch asks for.
   let answers: Bool
 
@@ -29,6 +31,9 @@ private final class SwitchApp: @MainActor Application {
     }
     if let hint {
       control = control.hint(hint)
+    }
+    if hasLongNames {
+      control = control.labels(off: longNames.off, on: longNames.on)
     }
     let asking = control.onChange {
       self.asked.append($0)
@@ -45,7 +50,8 @@ private final class SwitchApp: @MainActor Application {
 
   init(
     _ label: String? = "Wrap text", isOn: Bool = false, variant: SwitchVariant? = nil,
-    hint: String? = nil, isDisabled: Bool = false, answers: Bool = true
+    hint: String? = nil, isDisabled: Bool = false, answers: Bool = true,
+    hasLongNames: Bool = false
   ) {
     self.label = label
     self.isOn = isOn
@@ -53,6 +59,7 @@ private final class SwitchApp: @MainActor Application {
     self.hint = hint
     self.isDisabled = isDisabled
     self.answers = answers
+    self.hasLongNames = hasLongNames
   }
 
   func apply(_ event: InputEvent) {
@@ -60,6 +67,7 @@ private final class SwitchApp: @MainActor Application {
   }
 }
 
+private let longNames = (off: "Follow the system", on: "Always use the dark theme")
 private let space = listKey(" ")
 private let tab = listKey(.tab)
 
@@ -386,6 +394,120 @@ struct `Switch kind` {
     #expect(screen.textRows == ["☑"])
   }
 
+  // MARK: A side alone
+
+  @Test
+  func `a row that does not hold both names draws the chosen one, cut where too wide`()
+    async throws
+  {
+    let difference = try await difference(
+      from: Wireframe.fence("docs/design/kinds/switch.md", "long-names-40"), columns: 40
+    ) {
+      Col(spacing: .sm) {
+        Switch("Theme", isOn: false).variant(.segment)
+          .labels(off: longNames.off, on: longNames.on).inert()
+        Switch("Sleep", isOn: true).variant(.segment)
+          .labels(off: "Never", on: "Only while the computer is plugged into power")
+          .inert()
+      }
+    }
+
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test(arguments: [(9, "▐Always…▌"), (8, "☑")])
+  func `long names are cut down to nine columns, and below them the mark draws`(
+    columns: Int, row: String
+  ) async throws {
+    let screen = try await listScreen(
+      of: {
+        ListViewApp {
+          Switch(isOn: true).variant(.segment)
+            .labels(off: longNames.off, on: longNames.on)
+        }
+      }, columns: columns, rows: 1)
+
+    #expect(screen.textRows == [row])
+  }
+
+  @Test
+  func `a press or a key on a side alone asks for the other side`() {
+    let app = SwitchApp("Theme", variant: .segment, hasLongNames: true)
+    let graph = makeGraph(for: app, columns: 20)
+
+    // The chosen side stands alone on the second row.
+    click(column: 10, row: 1, app, graph)
+    click(column: 10, row: 1, app, graph)
+    send(space, to: app, graph)
+
+    #expect(app.asked == [true, false, true])
+  }
+
+  @Test
+  func `a side alone with no label underlines its name while focused`() async throws {
+    let alone = Switch(isOn: true).variant(.segment)
+      .labels(off: longNames.off, on: longNames.on)
+    // The only switch of a screen has the focus, and an inert one never does.
+    let focused = try await listScreen(
+      of: { ListViewApp { alone } }, columns: 20, rows: 1)
+    let unfocused = try await listScreen(
+      of: { ListViewApp { alone.inert() } }, columns: 20, rows: 1)
+
+    #expect(focused.textRows == unfocused.textRows)
+    #expect(focused.rows != unfocused.rows)
+  }
+
+  // MARK: A field
+
+  @Test(arguments: [SwitchVariant.default, .compact])
+  func `a variant set on a switch in a field wins over the word`(variant: SwitchVariant)
+    async throws
+  {
+    let screen = try await listScreen(
+      of: {
+        ListViewApp {
+          Switch(isOn: true).variant(variant).environment(\.isInField, true)
+        }
+      }, columns: 6, rows: 1)
+
+    #expect(screen.textRows == ["☑"])
+  }
+
+  @Test
+  func `a label of its own in a field draws the mark`() async throws {
+    let screen = try await listScreen(
+      of: {
+        ListViewApp { Switch("Wrap", isOn: true).environment(\.isInField, true) }
+      }, columns: 8, rows: 1)
+
+    #expect(screen.textRows == ["Wrap   ☑"])
+  }
+
+  // MARK: Wide characters
+
+  @Test
+  func `a side of wide characters takes the cells they draw in`() async throws {
+    let screen = try await listScreen(
+      of: {
+        ListViewApp {
+          Switch("Theme", isOn: true).variant(.segment).labels(off: "開", on: "關")
+        }
+      }, columns: 20, rows: 1)
+
+    #expect(screen.textRows == ["Theme        開 ▐關▌"])
+  }
+
+  @Test(arguments: [(SwitchVariant.default, 4, "…  ☑"), (.compact, 3, "☑ …")])
+  func `a wide label with one cell to wrap in draws one cut mark`(
+    variant: SwitchVariant, columns: Int, row: String
+  ) async throws {
+    let screen = try await listScreen(
+      of: { ListViewApp { Switch("漢字漢字", isOn: true).variant(variant) } },
+      columns: columns, rows: 3)
+
+    #expect(screen.textRows == [row, "", ""])
+  }
+
   // MARK: Keys
 
   @Test(arguments: [listKey(" "), listKey(.enter)])
@@ -511,6 +633,26 @@ struct `Switch kind` {
   }
 
   @Test
+  func `a click on the label over a side flips the switch`() {
+    let app = SwitchApp("Send telemetry", variant: .segment)
+    let graph = makeGraph(for: app, columns: 20)
+    // The label's row, over the columns `Off` takes on the row under it.
+    click(column: 12, row: 0, app, graph)
+
+    #expect(app.asked == [true])
+  }
+
+  @Test
+  func `a release that names no button ends the click`() {
+    let app = SwitchApp()
+    let graph = makeGraph(for: app)
+    send(mouse(.press(.left), column: 3, row: 0), to: app, graph)
+    send(mouse(.release(nil), column: 3, row: 0), to: app, graph)
+
+    #expect(app.asked == [true])
+  }
+
+  @Test
   func `a click on a side under the label asks for that side`() {
     let app = SwitchApp("Send telemetry", variant: .segment)
     let graph = makeGraph(for: app, columns: 20)
@@ -536,6 +678,36 @@ struct `Switch kind` {
       send(mouse(.press(.left), column: 38, row: 0), to: app, graph) == .ignored)
     send(mouse(.release(.left), column: 38, row: 0), to: app, graph)
     #expect(app.asked.isEmpty)
+  }
+
+  @Test
+  func `a change sent to a disabled switch is ignored`() throws {
+    let app = SwitchApp(isDisabled: true)
+    let graph = makeGraph(for: app)
+    let node = try switchNode(in: graph)
+    let disposition = try Step.deliver(
+      DescribedEvent(name: "change", value: .bool(true)), to: node.identity,
+      graph: graph, isolation: MainActor.shared)
+
+    #expect(disposition == .ignored)
+    #expect(app.asked.isEmpty)
+  }
+
+  @Test
+  func `a disabled switch in a focused pane draws unfocused`() async throws {
+    func drawing(isFocused: Bool) async throws -> ScreenGrid {
+      try await listScreen(
+        of: {
+          ListViewApp {
+            Switch("Wrap text", isOn: true).disabled()
+              .environment(\.isFocused, isFocused)
+          }
+        }, columns: 20, rows: 1)
+    }
+    let inFocusedPane = try await drawing(isFocused: true)
+    let elsewhere = try await drawing(isFocused: false)
+
+    #expect(inFocusedPane.rows == elsewhere.rows)
   }
 
   // MARK: Keys, clicks and described events end in equal models

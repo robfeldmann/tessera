@@ -244,6 +244,8 @@ private func expectHolds(_ glyph: Glyph, in charset: Charset, _ name: String) {
       as: .lines
     ) {
       """
+      boxChecked | U+F14A (2) | ☑(1) | [x](3)
+      boxEmpty | U+F096 (2) | ☐(1) | [ ](3)
       cursor | U+F054 (2) | ❯(1) | >(1)
       disclosureCollapsed | ▸(1) | ▸(1) | +(1)
       disclosureExpanded | ▾(1) | ▾(1) | -(1)
