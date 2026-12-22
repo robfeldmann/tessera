@@ -16,6 +16,8 @@ private final class Told {
   /// The names of the views left out of the page.
   var hidden: Set<String> = []
   var scrollRow = 0
+  /// The row a field that reveals one holds in sight.
+  var revealRow: Int?
   var rebuilt = false
   var policy = LayerPolicy.exclusive
 }
@@ -27,6 +29,7 @@ private struct Field: DescribedView {
   var takesFocus = true
   var keys: [Character: String] = [:]
   var captures = false
+  var revealRow: Int?
   var token: Token?
 
   var viewDescription: ViewDescription {
@@ -39,6 +42,10 @@ private struct Field: DescribedView {
 
   var capturesInput: Bool {
     captures
+  }
+
+  var revealRect: Rect? {
+    revealRow.map { Rect(column: 0, row: $0, columns: 1, rows: 1) }
   }
 
   var declaredKeys: [KeyDeclaration] {
@@ -333,6 +340,49 @@ struct LayerFocusTests {
     #expect(causes(graph) == [.layerClosed])
     #expect(told.focusDrawn["a\nb\nc"] == true)
     #expect(told.scrollRow == 3)
+  }
+
+  @Test
+  func
+    `the reveal rectangle that moves as a layer's owner hands focus back keeps a scroll`()
+  {
+    let told = Told()
+    told.revealRow = 0
+    let offset = Binding(
+      get: { TerminalPosition(column: 0, row: told.scrollRow) },
+      set: { told.scrollRow = $0.row })
+    let graph = laidOut {
+      VStack(spacing: 0) {
+        ScrollView(offset: offset) {
+          VStack(spacing: 0) {
+            Field(name: "a\nb\nc", told: told, revealRow: told.revealRow)
+            Text("r3")
+            Text("r4")
+            Text("r5")
+            Text("r6")
+            Text("r7")
+          }
+        }
+        .frame(height: 4)
+        Owner(name: "menu", told: told, keys: ["s": "select"]) {
+          Text("menu")
+        } layered: {
+          Text("rows")
+        }
+      }
+    }
+    _ = graph.dispatch(tab)
+    step(graph) { told.open = ["menu"] }
+    // What a row of the menu made of the page, which its owner's event then closes.
+    step(graph) { told.scrollRow = 4 }
+    step(graph) {
+      _ = graph.dispatch(key("s"))
+      told.revealRow = 1
+      told.open = []
+    }
+
+    #expect(told.lines == ["menu: select"])
+    #expect(told.scrollRow == 4)
   }
 
   @Test

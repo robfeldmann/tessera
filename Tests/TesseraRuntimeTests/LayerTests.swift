@@ -1216,7 +1216,7 @@ struct LayerTests {
   /// told unless they decline it, and the menu stays open.
   private func menuStage(
     _ told: Told, rowDeclines: Bool = true, menuDeclines: Bool = false,
-    menuTakesPresses: Bool = true
+    menuTakesPresses: Bool = true, rowTakes: KeyCode? = nil
   ) -> Stage<some View> {
     told.open = ["menu"]
     told.stubborn = ["menu"]
@@ -1226,7 +1226,7 @@ struct LayerTests {
       ) {
         Text("page")
       } layered: {
-        Pad(name: "row", told: told, declines: rowDeclines)
+        Pad(name: "row", told: told, takes: rowTakes, declines: rowDeclines)
       }
     }
   }
@@ -1243,6 +1243,42 @@ struct LayerTests {
     #expect(stage.send(mouse(.release(.left), 18, 4)) == [.handled])
     #expect(told.lines == ["row: press", "menu: press", "row: release", "menu: release"])
     #expect(stage.app.applied.isEmpty)
+  }
+
+  @Test
+  func `a key and a turn of the wheel a layer declines go to its owner`() {
+    let told = Told()
+    let stage = menuStage(told, rowTakes: .enter)
+
+    #expect(stage.send(.key(Key(code: .enter))) == [.handled])
+    #expect(stage.graph.lastDispatch?.stage == .layer)
+    #expect(stage.send(mouse(.scroll(.down), 18, 4)) == [.handled])
+    #expect(stage.graph.lastDispatch?.stage == .layer)
+    #expect(told.lines == ["row: key", "menu: key", "row: scroll", "menu: scroll"])
+    #expect(stage.app.applied.isEmpty)
+  }
+
+  @Test
+  func `a press held in a layer ends when its owner is made inert`() {
+    let told = Told()
+    told.open = ["menu"]
+    told.stubborn = ["menu"]
+    let stage = Stage {
+      VStack(alignment: .leading, spacing: 0) {
+        Pad(name: "page", told: told, takesFocus: false)
+        Host(name: "menu", told: told, takesPresses: true) {
+          Text("owner")
+        } layered: {
+          Pad(name: "row", told: told, declines: true)
+        }
+        .inert(told.isHidden)
+      }
+    }
+    stage.send(mouse(.press(.left), 18, 4))
+    stage.change { told.isHidden = true }
+    stage.send(mouse(.release(.left), 18, 4))
+
+    #expect(told.lines == ["row: press", "menu: press"])
   }
 
   @Test
