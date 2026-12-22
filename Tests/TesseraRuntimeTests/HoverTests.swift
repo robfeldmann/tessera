@@ -1,0 +1,463 @@
+import Tessera
+import TesseraCore
+import TesseraTerminalBuffer
+import TesseraTerminalCore
+import TesseraTerminalInput
+import Testing
+
+/// What the fixture views did, and what the app shows.
+private final class Page {
+  var bodies = 0
+  var applied: [InputEvent] = []
+  var showsRows = true
+  var hovers = true
+  var isCovered = false
+  var showsMenu = false
+  var rowCount = 3
+}
+
+/// Rows drawn as one leaf, two lines each and five cells wide, which mark the one the
+/// pointer rests on with `>`. The last two cells of a row belong to no part.
+private struct Rows: DescribedView {
+  let page: Page
+  var hovers = true
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "rows", label: "rows")
+  }
+
+  var pointerInterest: PointerInterest {
+    hovers ? [.presses, .hover] : .presses
+  }
+
+  var body: some View {
+    page.bodies += 1
+    return EnvironmentReader { environment in
+      Text(
+        (0..<page.rowCount).map { row in
+          let mark = row == environment.hoveredPart ? ">" : " "
+          return "\(mark)r\(row)  \n     "
+        }.joined(separator: "\n"))
+    }
+  }
+
+  func hoverPart(at pointer: PointerEvent) -> Int? {
+    pointer.position.column < 3 ? pointer.position.row / 2 : nil
+  }
+
+  func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    DescribedEvent(name: "pointer")
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    .handled
+  }
+}
+
+/// A one-row view that takes presses, and those outside it as an open menu does when
+/// `isMenu`.
+private struct Cover: DescribedView {
+  var isMenu = false
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "cover", label: "cover")
+  }
+
+  var pointerInterest: PointerInterest {
+    isMenu ? [.presses, .outsidePresses] : .presses
+  }
+
+  var body: some View {
+    Text("cover")
+  }
+
+  func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    DescribedEvent(name: "pointer")
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    .handled
+  }
+}
+
+/// A view that draws hover as a whole, on its first line, and holds a ``Cover`` on its
+/// second.
+private struct Card: DescribedView {
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "card", label: "card")
+  }
+
+  var pointerInterest: PointerInterest {
+    [.presses, .hover]
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      EnvironmentReader { environment in
+        Text(environment.hoveredPart == nil ? " card" : ">card")
+      }
+      Cover()
+      Text("end")
+    }
+  }
+
+  func hoverPart(at pointer: PointerEvent) -> Int? {
+    0
+  }
+
+  func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    DescribedEvent(name: "pointer")
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    .handled
+  }
+}
+
+private final class PageApp: Application {
+  let page: Page
+
+  var body: some View {
+    ZStack(alignment: .topLeading) {
+      if page.showsRows {
+        Rows(page: page, hovers: page.hovers)
+      }
+      if page.isCovered {
+        Cover().padding(EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
+      }
+      if page.showsMenu {
+        Cover(isMenu: true).padding(
+          EdgeInsets(top: 7, leading: 0, bottom: 0, trailing: 0))
+      }
+    }
+  }
+
+  init(page: Page) {
+    self.page = page
+  }
+
+  func apply(_ event: InputEvent) {
+    page.applied.append(event)
+  }
+}
+
+private func mouse(_ kind: MouseEventKind, _ column: Int, _ row: Int) -> InputEvent {
+  .mouse(
+    MouseEvent(kind: kind, position: TerminalPosition(column: column, row: row)))
+}
+
+/// The rows drawn as under the pointer, each by its first three cells, `>r1`, on a screen of
+/// `rows` rows, which is what the graph is laid out in.
+@MainActor
+private func marks(_ graph: ViewGraph, rows: Int = 8) -> [String] {
+  let size = TerminalSize(columns: 12, rows: rows)
+  var buffer = Buffer(size: size)
+  var cursorPosition: TerminalPosition?
+  withUnsafeMutablePointer(to: &buffer) { bufferStorage in
+    withUnsafeMutablePointer(to: &cursorPosition) { cursorStorage in
+      graph.render(into: Frame(buffer: bufferStorage, cursorPosition: cursorStorage))
+    }
+  }
+  var found: [String] = []
+  for row in 0..<size.rows {
+    let line = (0..<size.columns).map { column -> String in
+      if case .grapheme(let text) = buffer[row, column].content {
+        return text
+      }
+      return " "
+    }
+    for column in line.indices where line[column] == ">" {
+      found.append(line[column...].prefix(3).joined())
+    }
+  }
+  return found
+}
+
+@MainActor
+private func makeGraph<Root: View>(
+  columns: Int = 12, rows: Int = 8, @ViewBuilder _ root: @escaping () -> Root
+) -> ViewGraph {
+  let graph = ViewGraph(root: root, size: TerminalSize(columns: columns, rows: rows))
+  graph.layoutIfNeeded()
+  return graph
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct HoverTests {
+  /// An app over `page` and its graph, sent `events`.
+  private func run(_ page: Page, _ events: InputEvent...) -> (PageApp, ViewGraph) {
+    let app = PageApp(page: page)
+    let graph = makeGraph { app.body }
+    for event in events {
+      Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+    }
+    return (app, graph)
+  }
+
+  @Test
+  func `only a view that draws hover has the terminal asked for every movement`() {
+    let page = Page()
+    page.hovers = false
+    let (_, graph) = run(page)
+
+    let without = graph.pointerTracking
+    page.hovers = true
+    graph.update()
+    let with = graph.pointerTracking
+    page.showsRows = false
+    graph.update()
+
+    #expect(without == .buttons)
+    #expect(with == .motion)
+    #expect(graph.pointerTracking == .none)
+  }
+
+  @Test
+  func `a view scrolled out of sight goes on asking, so scrolling changes no mode`() {
+    let page = Page()
+    let graph = makeGraph(rows: 2) {
+      ScrollView(offset: .constant(TerminalPosition(column: 0, row: 3))) {
+        VStack(spacing: 0) {
+          Rows(page: page).frame(height: 2)
+          Text("a\nb\nc\nd\ne")
+        }
+      }
+    }
+
+    #expect(graph.pointerTracking == .motion)
+  }
+
+  @Test
+  func `a move no view draws hover for reaches the app, and one for hover does not`() {
+    let page = Page()
+    page.hovers = false
+    let (app, graph) = run(page, mouse(.move, 1, 0))
+    #expect(page.applied == [mouse(.move, 1, 0)])
+
+    page.hovers = true
+    graph.update()
+    Step.run(app, graph: graph, event: mouse(.move, 1, 2), isolation: MainActor.shared)
+    #expect(page.applied == [mouse(.move, 1, 0)])
+
+    // An app that asked its host for every movement itself still gets them.
+    graph.programReadsMoves = true
+    Step.run(app, graph: graph, event: mouse(.move, 1, 4), isolation: MainActor.shared)
+    #expect(page.applied == [mouse(.move, 1, 0), mouse(.move, 1, 4)])
+    #expect(marks(graph) == [">r2"])
+  }
+
+  @Test
+  func `a move inside one part evaluates no body and leaves nothing to draw`() {
+    let page = Page()
+    let (app, graph) = run(page, mouse(.move, 1, 0))
+    #expect(marks(graph) == [">r0"])
+    let bodies = page.bodies
+
+    for (column, row) in [(2, 0), (0, 1), (2, 1)] {
+      Step.run(
+        app, graph: graph, event: mouse(.move, column, row), isolation: MainActor.shared)
+      #expect(!graph.needsLayout)
+      #expect(!graph.needsRender)
+      #expect(graph.statistics.bodyEvaluations == 0)
+      #expect(graph.statistics.nodesUpdated == 0)
+    }
+    #expect(page.bodies == bodies)
+
+    Step.run(app, graph: graph, event: mouse(.move, 1, 2), isolation: MainActor.shared)
+    #expect(page.bodies == bodies + 1)
+    #expect(marks(graph) == [">r1"])
+  }
+
+  @Test
+  func `hover ends where the pointer leaves the part or the view`() {
+    let page = Page()
+    let (app, graph) = run(page, mouse(.move, 1, 0))
+
+    Step.run(app, graph: graph, event: mouse(.move, 4, 0), isolation: MainActor.shared)
+    #expect(marks(graph).isEmpty)
+    Step.run(app, graph: graph, event: mouse(.move, 1, 0), isolation: MainActor.shared)
+    #expect(marks(graph) == [">r0"])
+    Step.run(app, graph: graph, event: mouse(.move, 11, 7), isolation: MainActor.shared)
+    #expect(marks(graph).isEmpty)
+  }
+
+  @Test
+  func `hover ends when the terminal loses focus, until the pointer moves again`() {
+    let page = Page()
+    let (app, graph) = run(page, mouse(.move, 1, 0), .focusLost)
+    #expect(marks(graph).isEmpty)
+
+    Step.run(app, graph: graph, event: .focusGained, isolation: MainActor.shared)
+    #expect(marks(graph).isEmpty)
+    Step.run(app, graph: graph, event: mouse(.move, 1, 2), isolation: MainActor.shared)
+    #expect(marks(graph) == [">r1"])
+  }
+
+  @Test
+  func `hover ends when the row or its view goes away under a still pointer`() {
+    let page = Page()
+    let (_, graph) = run(page, mouse(.move, 1, 4))
+    #expect(marks(graph) == [">r2"])
+
+    page.rowCount = 2
+    graph.update()
+    #expect(marks(graph).isEmpty)
+    page.rowCount = 3
+    graph.update()
+    #expect(marks(graph) == [">r2"])
+
+    page.showsRows = false
+    graph.update()
+    #expect(marks(graph).isEmpty)
+    // The view that comes back is another one, and the terminal reported no movement
+    // since, so where the pointer is now is not known.
+    page.showsRows = true
+    graph.update()
+    #expect(marks(graph).isEmpty)
+  }
+
+  @Test
+  func `a hovered view that went away is not evaluated again`() {
+    let gone = Page()
+    let kept = Page()
+    let graph = makeGraph {
+      VStack(alignment: .leading, spacing: 0) {
+        if gone.showsRows {
+          Rows(page: gone).frame(height: 2)
+        }
+        Rows(page: kept)
+      }
+    }
+    _ = graph.dispatch(mouse(.move, 1, 0))
+    graph.updateHover()
+    let bodies = gone.bodies
+
+    gone.showsRows = false
+    graph.update()
+
+    #expect(marks(graph) == [">r0"])
+    #expect(kept.bodies == 3)
+    #expect(gone.bodies == bodies)
+  }
+
+  @Test
+  func `hover ends when a view that takes presses covers the row, and comes back after`()
+  {
+    // The cover lies over the row's second line, so the line with the mark stays in sight.
+    let page = Page()
+    let (_, graph) = run(page, mouse(.move, 1, 1))
+
+    page.isCovered = true
+    graph.update()
+    #expect(marks(graph).isEmpty)
+    page.isCovered = false
+    graph.update()
+    #expect(marks(graph) == [">r0"])
+  }
+
+  @Test
+  func `a view that holds another is not hovered where that one takes the presses`() {
+    let graph = makeGraph { Card() }
+    func move(_ row: Int) -> [String] {
+      _ = graph.dispatch(mouse(.move, 1, row))
+      graph.updateHover()
+      return marks(graph)
+    }
+
+    #expect(move(0) == [">ca"])
+    #expect(move(1).isEmpty)
+    #expect(move(2) == [">ca"])
+  }
+
+  @Test
+  func `nothing outside an open menu is hovered, since a press there only closes it`() {
+    let page = Page()
+    let (app, graph) = run(page, mouse(.move, 1, 0))
+
+    page.showsMenu = true
+    graph.update()
+    #expect(marks(graph).isEmpty)
+    Step.run(app, graph: graph, event: mouse(.move, 1, 2), isolation: MainActor.shared)
+    #expect(marks(graph).isEmpty)
+    page.showsMenu = false
+    graph.update()
+    #expect(marks(graph) == [">r1"])
+  }
+
+  @Test
+  func `a scroll under a still pointer moves hover to the row that comes under it`() {
+    let page = Page()
+    var offset = TerminalPosition(column: 0, row: 0)
+    let graph = makeGraph(rows: 4) {
+      ScrollView(offset: Binding(get: { offset }, set: { offset = $0 })) {
+        VStack(alignment: .leading, spacing: 0) {
+          Rows(page: page)
+          Text("a\nb\nc\nd\ne\nf")
+        }
+      }
+    }
+    _ = graph.dispatch(mouse(.move, 1, 0))
+    graph.updateHover()
+    #expect(marks(graph, rows: 4) == [">r0"])
+
+    offset = TerminalPosition(column: 0, row: 2)
+    graph.update()
+    #expect(marks(graph, rows: 4) == [">r1"])
+    offset = TerminalPosition(column: 0, row: 7)
+    graph.update()
+    #expect(marks(graph, rows: 4).isEmpty)
+  }
+
+  @Test
+  func `a resize that moves the rows settles hover in the same frame`() {
+    let page = Page()
+    let graph = makeGraph {
+      VStack(alignment: .leading, spacing: 0) {
+        Spacer()
+        Rows(page: page)
+      }
+    }
+    _ = graph.dispatch(mouse(.move, 1, 2))
+    graph.updateHover()
+    #expect(marks(graph) == [">r0"])
+
+    graph.resize(to: TerminalSize(columns: 12, rows: 6))
+    #expect(marks(graph, rows: 6) == [">r1"])
+    graph.resize(to: TerminalSize(columns: 12, rows: 12))
+    #expect(marks(graph, rows: 12).isEmpty)
+  }
+
+  @Test
+  func `while a press is held only the view that holds it is hovered`() {
+    let left = Page()
+    let right = Page()
+    let graph = makeGraph {
+      HStack(alignment: .top, spacing: 0) {
+        Rows(page: left)
+        Rows(page: right)
+      }
+    }
+    func send(_ kind: MouseEventKind, _ column: Int) -> [String] {
+      _ = graph.dispatch(mouse(kind, column, 0))
+      graph.update()
+      return marks(graph)
+    }
+
+    #expect(send(.move, 1) == [">r0"])
+    #expect(send(.press(.left), 1) == [">r0"])
+    #expect(send(.drag(.left), 6).isEmpty)
+    #expect(send(.drag(.left), 1) == [">r0"])
+    #expect(send(.drag(.left), 6).isEmpty)
+    #expect(send(.release(.left), 6) == [">r0"])
+  }
+
+  @Test
+  func `a press with no movement before it hovers nothing`() {
+    // A terminal that reports no movement would leave the row drawn as hovered for good.
+    let page = Page()
+    let (_, graph) = run(page, mouse(.press(.left), 1, 0), mouse(.release(.left), 1, 0))
+
+    #expect(marks(graph).isEmpty)
+  }
+}
