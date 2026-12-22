@@ -271,8 +271,11 @@ extension NavPlan {
 // MARK: - Cells
 
 extension NavPlan {
-  /// The canvas of the plan: the items, the hairline, and the open menu.
-  func canvas(roles: StyleRoles, charset: Charset, looks: KindLooks) -> CellCanvas {
+  /// The canvas of the plan: the items, the hairline, and the open menu. `hovered` holds
+  /// the index of the entry the pointer rests on, `nil` inside it for `More`.
+  func canvas(
+    hovered: Int??, roles: StyleRoles, charset: Charset, looks: KindLooks
+  ) -> CellCanvas {
     var canvas = CellCanvas(columns: size.columns, rows: size.rows)
     if variant == .links, let hairlineRow {
       let border = roles[.border]
@@ -289,10 +292,13 @@ extension NavPlan {
       }
     }
     for entry in entries {
+      let isHovered = hovered.map { $0 == entry.index } ?? false
       switch variant {
       case .pills:
-        drawPill(entry, in: &canvas, roles: roles, charset: charset, looks: looks)
-      case .links: drawLink(entry, in: &canvas, roles: roles)
+        drawPill(
+          entry, isHovered: isHovered, in: &canvas, roles: roles, charset: charset,
+          looks: looks)
+      case .links: drawLink(entry, isHovered: isHovered, in: &canvas, roles: roles)
       }
     }
     if let popover {
@@ -303,9 +309,11 @@ extension NavPlan {
     return canvas
   }
 
+  /// The pill of `entry`. The active one keeps its fill under the pointer, as a selected
+  /// row does.
   private func drawPill(
-    _ entry: Entry, in canvas: inout CellCanvas, roles: StyleRoles, charset: Charset,
-    looks: KindLooks
+    _ entry: Entry, isHovered: Bool, in canvas: inout CellCanvas, roles: StyleRoles,
+    charset: Charset, looks: KindLooks
   ) {
     let start = entry.columns.lowerBound
     if entry.isActive {
@@ -332,7 +340,8 @@ extension NavPlan {
       return
     }
     let well = roles[.primary].merging(roles[.surface])
-    canvas.put(" ", column: start, row: 0, style: well)
+    let blank = isHovered ? roles.hovered(well) : well
+    canvas.put(" ", column: start, row: 0, style: blank)
     var column = start + 1
     for part in entry.parts {
       let style: Style
@@ -341,14 +350,20 @@ extension NavPlan {
       case .count: style = roles[.secondary].merging(roles[.surface])
       case .chevron, .gap, .label: style = well
       }
-      canvas.put(part.text, column: column, row: 0, style: style)
+      canvas.put(
+        part.text, column: column, row: 0,
+        style: isHovered ? roles.hovered(style, isLabel: part.kind == .label) : style)
       column += cellWidth(of: part.text)
     }
-    canvas.put(" ", column: column, row: 0, style: well)
+    canvas.put(" ", column: column, row: 0, style: blank)
   }
 
-  private func drawLink(_ entry: Entry, in canvas: inout CellCanvas, roles: StyleRoles) {
-    if entry.index == nil {
+  private func drawLink(
+    _ entry: Entry, isHovered: Bool, in canvas: inout CellCanvas, roles: StyleRoles
+  ) {
+    if isHovered {
+      canvas.blank(entry.columns, row: 0, style: roles.hovered(Style()))
+    } else if entry.index == nil {
       // `More` drawn over the end of an item cut where it starts.
       canvas.blank(entry.columns, row: 0, style: Style())
     }
@@ -361,7 +376,9 @@ extension NavPlan {
       case .count, .chevron: style = roles[.secondary]
       case .gap, .label: style = entry.isActive ? strong : Style()
       }
-      canvas.put(part.text, column: column, row: 0, style: style)
+      canvas.put(
+        part.text, column: column, row: 0,
+        style: isHovered ? roles.hovered(style, isLabel: part.kind == .label) : style)
       column += cellWidth(of: part.text)
     }
   }

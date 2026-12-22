@@ -155,6 +155,26 @@ struct RowLine: Equatable, Sendable {
     }
   }
 
+  /// This row with `change` merged over the style of every cell from `column` on.
+  func restyled(_ change: Style, from column: Int) -> Self {
+    var used = 0
+    return Self(
+      cells: cells.map { cell in
+        defer { used += cell.width }
+        guard used >= column else {
+          return cell
+        }
+        return RowCell(character: cell.character, style: cell.style.merging(change))
+      })
+  }
+
+  /// This row, `width` cells of it, on the fill of the row under the pointer; where the
+  /// fill does not draw, as it is, its label being underlined.
+  func hovered(to width: Int, roles: StyleRoles) -> Self {
+    let fill = roles.hovered(Style())
+    return fill == Style() ? self : filled(fill, from: 0, to: width)
+  }
+
   /// This row with `fill` under every cell from `column` on, and blanks in the fill up to
   /// `width` cells.
   func filled(_ fill: Style, from column: Int, to width: Int) -> Self {

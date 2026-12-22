@@ -162,8 +162,15 @@ extension Button {
     []
   }
 
+  /// Presses, and the pointer over a button that a click runs. A `danger` button and a busy
+  /// one look the same under it: `destructive` never underlines.
   package var pointerEvents: PointerInterest {
-    .presses
+    isBusy || (variant == .danger && !isPressed) ? .presses : [.hover, .presses]
+  }
+
+  /// The whole button is one part.
+  package func hoverPart(at pointer: PointerEvent) -> Int? {
+    0
   }
 
   /// Whether the button takes a press on the blank row beside it, which `environment` alone
@@ -343,7 +350,12 @@ extension Button {
       }
     }
     if let label {
-      runs.append(ButtonRun(text: label, style: palette.label))
+      let isHovered = environment.hoveredPart != nil && pointerInterest.contains(.hover)
+      runs.append(
+        ButtonRun(
+          text: label,
+          style: isHovered
+            ? palette.hoveredLabel : palette.label))
     }
     if !keys.isEmpty {
       let key = keyText(charset)

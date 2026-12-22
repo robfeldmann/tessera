@@ -437,10 +437,11 @@ extension MenubarPlan {
 // MARK: - Cells
 
 extension MenubarPlan {
-  /// The canvas of the plan: the titles, the hairline or the pill's ring, and the open menu.
+  /// The canvas of the plan: the titles, the pointer on that of the menu at `hovered`, the
+  /// hairline or the pill's ring, and the open menu.
   func canvas(
-    for menubar: MenubarModel, state: OwnedMenuState, roles: StyleRoles, charset: Charset,
-    looks: KindLooks
+    for menubar: MenubarModel, state: OwnedMenuState, hovered: Int?, roles: StyleRoles,
+    charset: Charset, looks: KindLooks
   ) -> CellCanvas {
     var canvas = CellCanvas(columns: size.columns, rows: size.rows)
     let border = roles[.border]
@@ -462,7 +463,8 @@ extension MenubarPlan {
         canvas.put(markGlyph, column: markColumn, row: titleRow, style: roles[.accent])
       }
     }
-    drawTitles(in: &canvas, roles: roles, charset: charset, looks: looks)
+    drawTitles(
+      in: &canvas, hovered: hovered, roles: roles, charset: charset, looks: looks)
     if let popover {
       popover.draw(
         in: &canvas, column: popoverColumn, row: popoverRow, roles: roles,
@@ -485,14 +487,22 @@ extension MenubarPlan {
   }
 
   private func drawTitles(
-    in canvas: inout CellCanvas, roles: StyleRoles, charset: Charset, looks: KindLooks
+    in canvas: inout CellCanvas, hovered: Int?, roles: StyleRoles, charset: Charset,
+    looks: KindLooks
   ) {
     let caps = CapShape.squared.caps(in: charset)
     for title in titles {
       let start = title.columns.lowerBound
       guard title.index == openTitle?.index else {
+        guard title.index == hovered else {
+          canvas.put(
+            " " + title.label + " ", column: start, row: titleRow, style: roles[.primary])
+          continue
+        }
+        canvas.blank(title.columns, row: titleRow, style: roles.hovered(roles[.primary]))
         canvas.put(
-          " " + title.label + " ", column: start, row: titleRow, style: roles[.primary])
+          title.label, column: start + 1, row: titleRow,
+          style: roles.hovered(roles[.primary], isLabel: true))
         continue
       }
       let fill: Style

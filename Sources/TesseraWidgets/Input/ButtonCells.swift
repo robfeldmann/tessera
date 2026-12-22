@@ -42,6 +42,11 @@ struct ButtonPalette: Equatable {
   /// The divider before a button in a group, and its blank cells.
   var divider: Style
 
+  /// The label of a button under the pointer.
+  var hoveredLabel: Style {
+    label.merging(Style(underlineStyle: .single))
+  }
+
   /// The palette of `look`, on the plain page or, with `group`, inside a group's fill.
   static func make(
     _ look: ButtonLook, group: ButtonGroupContext?, roles: StyleRoles

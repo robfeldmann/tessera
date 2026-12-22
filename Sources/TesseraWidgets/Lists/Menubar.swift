@@ -105,9 +105,11 @@ import TesseraTerminalInput
     return declarations
   }
 
-  /// Presses and, while a menu is open, the pointer's moves and the presses outside.
+  /// Presses, the title under the pointer and, while a menu is open, the pointer's moves
+  /// and the presses outside.
   package var pointerEvents: PointerInterest {
-    model.openMenu(viewState) == nil ? .presses : [.presses, .motion, .outsidePresses]
+    model.openMenu(viewState) == nil
+      ? [.hover, .presses] : [.hover, .motion, .outsidePresses, .presses]
   }
 
   /// The cursor the menubar keeps for itself; the graph holds it per node.
@@ -237,6 +239,16 @@ import TesseraTerminalInput
     return event?.described
   }
 
+  /// The index of the menu whose title is under the pointer. A row of an open menu is none:
+  /// the menu's own cursor follows the pointer there.
+  package func hoverPart(at pointer: PointerEvent) -> Int? {
+    let plan = hitPlan(width: pointer.size.columns, charset: pointer.charset)
+    guard pointer.position.row == plan.titleRow else {
+      return nil
+    }
+    return plan.titles.first { $0.columns.contains(pointer.position.column) }?.index
+  }
+
   /// Choosing a menu's row acts for the app; opening or closing a menu does not.
   package func activates(by event: DescribedEvent) -> Bool {
     if case .select? = OwnedMenuEvent(event) {
@@ -293,8 +305,9 @@ private struct MenubarCells: Equatable, LeafView {
   ) {
     let plan = plan(region.bounds.size.columns, environment)
     plan.canvas(
-      for: model, state: self.state, roles: environment.styleRoles,
-      charset: environment.charset, looks: environment.kindLooks
+      for: model, state: self.state, hovered: environment.hoveredPart,
+      roles: environment.styleRoles, charset: environment.charset,
+      looks: environment.kindLooks
     ).render(in: &region, base: environment.defaultStyle)
   }
 

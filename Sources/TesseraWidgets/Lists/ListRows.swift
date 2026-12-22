@@ -5,16 +5,20 @@ import TesseraTerminalCore
 // MARK: - What a list tells its rows
 
 /// What a list tells the row it holds, as the row draws it: whether it is the selected one,
-/// and the query whose first match in its label it marks.
+/// whether the pointer rests on it, and the query whose first match in its label it marks.
 package struct ListRowContext: Equatable, Sendable {
   /// Whether the row is the list's selected row.
   package var isSelected: Bool
 
+  /// Whether the pointer rests on the row.
+  package var isHovered: Bool
+
   /// The query the list marks in each label.
   package var filter: String?
 
-  package init(isSelected: Bool, filter: String?) {
+  package init(isSelected: Bool, isHovered: Bool = false, filter: String?) {
     self.isSelected = isSelected
+    self.isHovered = isHovered
     self.filter = filter
   }
 }
@@ -173,10 +177,11 @@ extension ItemRow {
   }
 
   /// Draws the row across `region`: the gutter and the selection fill when it is the
-  /// selected row of a list, then the icon, the label, the detail, and the value and the
-  /// hint at the right edge, one cell in from it.
+  /// selected row of a list, or the hover fill when the pointer rests on another, then the
+  /// icon, the label, the detail, and the value and the hint at the right edge, one cell in
+  /// from it.
   func draw(
-    in region: inout RenderRegion, context: ListRowContext?,
+    in region: inout RenderRegion, context: ListRowContext?, isHovered: Bool,
     environment: EnvironmentValues
   ) {
     let roles = environment.styleRoles
@@ -190,6 +195,8 @@ extension ItemRow {
     let mark = charset == .ascii ? "~" : "…"
 
     var fill = Style()
+    // What the pointer over the row adds to its label.
+    var labelMark = Style()
     if let context, context.isSelected {
       let isFocused = environment.isFocused
       fill = roles.currentRowFill(isFocused: isFocused)
@@ -200,6 +207,12 @@ extension ItemRow {
         GlyphMark.selectionBar.glyph(in: charset).text,
         at: TerminalPosition(column: 0, row: 0),
         style: roles.currentRowBar(isFocused: isFocused))
+    } else if isHovered {
+      labelMark = roles.hovered(Style(), isLabel: true)
+      fill = roles.hovered(Style())
+      region.write(
+        String(repeating: " ", count: width), at: TerminalPosition(column: 0, row: 0),
+        style: fill)
     }
     func put(_ text: String, at column: Int, _ style: Style) {
       region.write(
@@ -295,6 +308,9 @@ extension ItemRow {
       }
     }
     label = label.truncated(to: room, mark: mark)
+    if labelMark != Style() {
+      label.restyle(Array(label.cells.indices), by: labelMark)
+    }
     put(label, at: column)
     if let detailLine {
       put(detailLine, at: column + label.width + 2)

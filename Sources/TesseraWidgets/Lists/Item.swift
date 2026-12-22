@@ -43,15 +43,18 @@ import TesseraTerminalCore
   /// What a click on a row outside a list does.
   private var selectAction: (() -> Void)?
 
+  /// A press and the pointer over the row, for an item that a click chooses: a list takes
+  /// both for the items it holds.
   package var pointerEvents: PointerInterest {
-    selectAction == nil ? [] : .presses
+    selectAction == nil ? [] : [.hover, .presses]
   }
 
   public var body: some View {
     ItemRowLeaf(
       row: ItemRow(
         label: label, detail: detail, value: value, icon: icon, hint: hint,
-        isDisabled: isDisabled))
+        isDisabled: isDisabled),
+      takesPointer: selectAction != nil && !isDisabled)
   }
 
   /// A row reading `label`.
@@ -100,6 +103,8 @@ import TesseraTerminalCore
 /// The row drawn by ``ItemRow``.
 private struct ItemRowLeaf: Equatable, LeafView {
   var row: ItemRow
+  /// Whether the item itself takes the pointer, so the part under it is this row.
+  var takesPointer: Bool
 
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
@@ -110,13 +115,23 @@ private struct ItemRowLeaf: Equatable, LeafView {
   func render(
     in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
   ) {
-    row.draw(in: &region, context: environment.listRow, environment: environment)
+    let context = environment.listRow
+    row.draw(
+      in: &region, context: context,
+      isHovered: takesPointer
+        ? environment.hoveredPart != nil : context?.isHovered == true,
+      environment: environment)
   }
 }
 
 extension Item {
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
     pointer.kind == .press(.left) ? DescribedEvent(name: "select") : nil
+  }
+
+  /// The whole row is one part.
+  package func hoverPart(at pointer: PointerEvent) -> Int? {
+    0
   }
 
   /// Choosing the item acts for the app, as a menu item does.

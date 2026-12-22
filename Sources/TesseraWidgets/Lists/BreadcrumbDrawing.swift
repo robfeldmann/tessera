@@ -596,8 +596,9 @@ extension BreadcrumbPlan {
 // MARK: - Cells
 
 extension BreadcrumbPlan {
-  /// The canvas of the plan: the trail, and the open menu below it.
-  func canvas(roles: StyleRoles, charset: Charset) -> CellCanvas {
+  /// The canvas of the plan: the trail, the pointer on the crumb at `hovered`, and the open
+  /// menu below it.
+  func canvas(hovered: Int?, roles: StyleRoles, charset: Charset) -> CellCanvas {
     var canvas = CellCanvas(columns: size.columns, rows: size.rows)
     let secondary = roles[.secondary]
     for entry in entries {
@@ -608,7 +609,8 @@ extension BreadcrumbPlan {
       case .fold:
         drawFold(entry, in: &canvas, roles: roles, charset: charset)
       case .crumb(let index):
-        drawCrumb(entry, index: index, in: &canvas, roles: roles)
+        drawCrumb(
+          entry, index: index, isHovered: index == hovered, in: &canvas, roles: roles)
       }
     }
     if let popover {
@@ -643,7 +645,8 @@ extension BreadcrumbPlan {
   }
 
   private func drawCrumb(
-    _ entry: Entry, index: Int, in canvas: inout CellCanvas, roles: StyleRoles
+    _ entry: Entry, index: Int, isHovered: Bool, in canvas: inout CellCanvas,
+    roles: StyleRoles
   ) {
     let item = model.items[index]
     let isCurrent = index == model.items.count - 1
@@ -662,6 +665,8 @@ extension BreadcrumbPlan {
         style = style.merging(roles[.primary]).merging(hover)
           .merging(Style(underlineStyle: .single))
       }
+    } else if isHovered {
+      style = roles.hovered(style, isLabel: true)
     }
     var column = entry.columns.lowerBound
     for part in entry.parts {

@@ -27,12 +27,23 @@ private enum RowActivationKey: EnvironmentKey {
   static let defaultValue = RowActivation.secondPress
 }
 
+private enum RowHoverKey: EnvironmentKey {
+  static let defaultValue = true
+}
+
 extension EnvironmentValues {
   /// Which press on a row of a table, a list or a tree activates it. The default is
   /// ``RowActivation/secondPress``.
   package var rowActivation: RowActivation {
     get { self[RowActivationKey.self] }
     set { self[RowActivationKey.self] = newValue }
+  }
+
+  /// Whether the row of a table, a list or a tree under the pointer draws as hovered. The
+  /// default is `true`.
+  package var rowHover: Bool {
+    get { self[RowHoverKey.self] }
+    set { self[RowHoverKey.self] = newValue }
   }
 }
 
@@ -60,5 +71,25 @@ extension View {
   @_spi(Kinds)
   public func rowActivates(on activation: RowActivation) -> some View {
     environment(\.rowActivation, activation)
+  }
+
+  /// Sets whether each table, list and tree in this view draws the row under the pointer
+  /// as hovered.
+  ///
+  /// They do without it: the row the pointer rests on shows the hover fill, or an underline
+  /// where fills do not draw. The terminal then reports every movement of the pointer while
+  /// such a view is on the page. With `false` the rows look the same under the pointer and
+  /// ask for no movements, which suits a slow connection. The nearest `rowHover(_:)` above
+  /// a view decides, and no view but a table, a list and a tree reads it.
+  ///
+  /// ```swift
+  /// Table(columns: columns, rows: rows)
+  ///   .rowHover(false)
+  /// ```
+  ///
+  /// - Parameter isEnabled: Whether the row under the pointer draws as hovered.
+  @_spi(Kinds)
+  public func rowHover(_ isEnabled: Bool) -> some View {
+    environment(\.rowHover, isEnabled)
   }
 }

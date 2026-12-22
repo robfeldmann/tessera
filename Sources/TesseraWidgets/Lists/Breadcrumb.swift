@@ -80,9 +80,11 @@ import TesseraTerminalInput
     return declarations
   }
 
-  /// Presses and, while the fold is open, the pointer's moves and the presses outside.
+  /// Presses, the crumb under the pointer and, while the fold is open, the pointer's moves
+  /// and the presses outside.
   package var pointerEvents: PointerInterest {
-    model.wantsMenuPointer(viewState) ? [.presses, .motion, .outsidePresses] : .presses
+    model.wantsMenuPointer(viewState)
+      ? [.hover, .motion, .outsidePresses, .presses] : [.hover, .presses]
   }
 
   /// What the breadcrumb keeps for itself, whether a person opened its fold and the crumb
@@ -211,6 +213,21 @@ import TesseraTerminalInput
     return event?.described
   }
 
+  /// The index of the crumb under the pointer. A row of the open fold is none: the menu's
+  /// own cursor follows the pointer there.
+  package func hoverPart(at pointer: PointerEvent) -> Int? {
+    let plan = BreadcrumbPlan(
+      model, state: viewState, width: pointer.size.columns, roles: StyleRoles(),
+      charset: pointer.charset)
+    guard
+      case .crumb(let index) = plan.hit(
+        column: pointer.position.column, row: pointer.position.row)
+    else {
+      return nil
+    }
+    return index
+  }
+
   /// Choosing a crumb acts for the app; opening or closing the fold's menu does not.
   package func activates(by event: DescribedEvent) -> Bool {
     if case .select? = BreadcrumbEvent(event) {
@@ -258,7 +275,10 @@ private struct BreadcrumbCells: Equatable, LeafView {
     in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
   ) {
     plan(region.bounds.size.columns, environment)
-      .canvas(roles: environment.styleRoles, charset: environment.charset)
+      .canvas(
+        hovered: environment.hoveredPart, roles: environment.styleRoles,
+        charset: environment.charset
+      )
       .render(in: &region, base: environment.defaultStyle)
   }
 

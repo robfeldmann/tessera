@@ -104,7 +104,7 @@ import TesseraTerminalInput
   }
 
   package var pointerEvents: PointerInterest {
-    [.presses, .wheel]
+    [.hover, .presses, .wheel]
   }
 
   /// The choice of the first row that can be chosen, sent as focus arrives while the
@@ -356,6 +356,20 @@ import TesseraTerminalInput
         .described
     }
     return TableEvent.pressed(hit, pointer: pointer, table: self, state: state)?.described
+  }
+
+  package func drawsHover(in environment: EnvironmentValues) -> Bool {
+    environment.rowHover
+  }
+
+  /// The index of the enabled row under the pointer, whichever of its cells the pointer is
+  /// on, outside the scroll mark's column.
+  package func hoverPart(at pointer: PointerEvent) -> Int? {
+    var environment = EnvironmentValues()
+    environment.charset = pointer.charset
+    let row = TableDrawing(self, state: viewState, isFocused: true)
+      .row(at: pointer.position, in: pointer.size, environment: environment)
+    return row.flatMap { rows[$0].disabled == nil ? $0 : nil }
   }
 
   /// Activating a row acts for the app; choosing, picking, sorting and the buttons do

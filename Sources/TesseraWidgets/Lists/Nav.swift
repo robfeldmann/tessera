@@ -135,10 +135,11 @@ import TesseraTerminalInput
     ]
   }
 
-  /// Presses and, while a group is open, the pointer's moves and the presses outside.
+  /// Presses, the item under the pointer and, while a group is open, the pointer's moves
+  /// and the presses outside.
   package var pointerEvents: PointerInterest {
     menu.openGroup(viewState) == nil
-      ? .presses : [.presses, .motion, .outsidePresses]
+      ? [.hover, .presses] : [.hover, .motion, .outsidePresses, .presses]
   }
 
   /// What the nav keeps for itself, the open group a person chose, the items an open
@@ -274,6 +275,18 @@ import TesseraTerminalInput
     return event?.described
   }
 
+  /// The index of the item under the pointer, one past the last for `More`. A row of an
+  /// open menu is none: the menu's own cursor follows the pointer there.
+  package func hoverPart(at pointer: PointerEvent) -> Int? {
+    guard pointer.position.row == 0 else {
+      return nil
+    }
+    let plan = hitPlan(
+      width: pointer.size.columns, state: viewState, charset: pointer.charset)
+    return plan.entries.first { $0.columns.contains(pointer.position.column) }
+      .map { $0.index ?? items.count }
+  }
+
   /// Choosing an item acts for the app; opening or closing a group does not.
   package func activates(by event: DescribedEvent) -> Bool {
     if case .select? = OwnedMenuEvent(event) {
@@ -326,6 +339,9 @@ private struct NavCells: Equatable, LeafView {
   ) {
     let plan = plan(region.bounds.size.columns, environment)
     plan.canvas(
+      hovered: environment.hoveredPart.map {
+        model.items.indices.contains($0) ? $0 : nil
+      },
       roles: environment.styleRoles, charset: environment.charset,
       looks: environment.kindLooks
     ).render(in: &region, base: environment.defaultStyle)

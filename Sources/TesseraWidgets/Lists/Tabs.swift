@@ -142,6 +142,19 @@ extension Tabs {
     .map { select(items[$0.index]) }
   }
 
+  /// The index of the tab under the pointer; a chevron is none.
+  package func hoverPart(at pointer: PointerEvent) -> Int? {
+    guard pointer.position.row == 0 else {
+      return nil
+    }
+    return TabsPlan(
+      items, selection: selection, width: pointer.size.columns, charset: pointer.charset
+    )
+    .placements.first {
+      $0.part == .tab && $0.columns.contains(pointer.position.column)
+    }?.index
+  }
+
   package func receive(_ event: DescribedEvent) -> EventDisposition {
     guard event.name == "select", case .string(let id)? = event.value,
       items.contains(where: { $0.id == id })
@@ -351,9 +364,10 @@ private struct TabsLeaf: Equatable, LeafView {
         continue
       }
       guard items[placed.index].id == selection else {
+        let isHovered = placed.index == environment.hoveredPart
         writeLabel(
-          placed, base: roles[.secondary], flat: false, environment: environment,
-          in: &region)
+          placed, base: roles[isHovered ? .primary : .secondary], flat: false,
+          environment: environment, in: &region)
         continue
       }
       active = placed.columns
@@ -398,8 +412,10 @@ private struct TabsLeaf: Equatable, LeafView {
       let blank = String(repeating: " ", count: placed.columns.count)
       guard items[placed.index].id == selection else {
         region.write(blank, at: position, style: well)
+        let isHovered = placed.index == environment.hoveredPart
         writeLabel(
-          placed, base: well, flat: false, environment: environment, in: &region)
+          placed, base: isHovered ? roles[.primary].merging(roles[.surface]) : well,
+          flat: false, environment: environment, in: &region)
         continue
       }
       let capStyle = caps.inFill ? solid.chipCaps : roles[.accent]
