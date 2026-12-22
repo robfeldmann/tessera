@@ -166,6 +166,32 @@ private struct Opener: DescribedView {
   }
 }
 
+/// A one-row view that takes no pointer input and owns an open dialog under it, which holds
+/// an ``Opener`` that takes none either, for a menu over the views that follow, and the
+/// rows of `rows`.
+private struct DialogOpener: DescribedView {
+  let rows: Page
+  let menu: Page
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "opener", label: "dialog")
+  }
+
+  var body: some View {
+    Text("dialog")
+      .layer(
+        isOpen: true, policy: .exclusive, placement: .besideOwner(.below),
+        closeEvent: { _ in DescribedEvent(name: "close") },
+        content: {
+          VStack(alignment: .leading, spacing: 0) {
+            Opener(dialog: menu, takesPointer: false)
+            Rows(page: rows)
+          }
+        }
+      )
+  }
+}
+
 /// A view that draws hover and takes no presses.
 private struct Hoverer: DescribedView {
   var viewDescription: ViewDescription { ViewDescription(role: "hoverer", label: "h") }
@@ -690,6 +716,27 @@ struct HoverTests {
     #expect(send(mouse(.move, 1, 1), to: graph).isEmpty)
     #expect(tracking(isOpen: false, page: true, dialog: false) == .motion)
     #expect(marks(graph) == [">r0"])
+  }
+
+  @Test
+  func `a dialog that draws hover asks for every movement under a menu that draws none`()
+  {
+    let rows = Page()
+    let menu = Page()
+    menu.hovers = false
+    menu.rowCount = 1
+    menu.showsRows = false
+    let graph = makeGraph { DialogOpener(rows: rows, menu: menu) }
+    #expect(send(mouse(.move, 1, 2), to: graph) == [">r0"])
+
+    menu.showsRows = true
+    graph.update()
+    #expect(graph.pointerTracking == .motion)
+    #expect(send(mouse(.move, 1, 5), to: graph).isEmpty)
+
+    menu.showsRows = false
+    graph.update()
+    #expect(marks(graph) == [">r1"])
   }
 
   @Test
