@@ -105,14 +105,14 @@ package struct TextEditState: Equatable, Sendable {
     self.anchor = text.boundary(atOrAfter: anchor)
   }
 
-  /// This state with the caret and the other end of the selection where `position` puts
-  /// them, and everything else as it is: the state of the same field over a text that
-  /// differs from its own by what it leaves out or adds.
-  package func mapping(_ position: (Int) -> Int) -> Self {
-    var mapped = self
-    mapped.cursor = position(cursor)
-    mapped.anchor = position(anchor)
-    return mapped
+  /// This state with the caret at `cursor` and the other end of the selection at `anchor`,
+  /// and everything else as it is: the state of the same field over a text that differs
+  /// from its own by what it leaves out or adds.
+  package func placed(cursor: Int, anchor: Int) -> Self {
+    var placed = self
+    placed.cursor = cursor
+    placed.anchor = anchor
+    return placed
   }
 
   // MARK: Commands
