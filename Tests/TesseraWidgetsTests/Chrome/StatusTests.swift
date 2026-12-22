@@ -949,6 +949,7 @@ private struct Toasting<Strip: View>: DescribedView {
     }
     .layer(
       isOpen: true, policy: .passive, placement: .screen(.bottom),
+      margin: EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0), clearsDock: true,
       closeEvent: { _ in DescribedEvent(name: "close") },
       content: { TesseraCore.Text("Saved") })
   }

@@ -86,6 +86,8 @@ package struct OpenLayer: Equatable, Sendable {
 package protocol _LayerView: View {
   /// Whether the layer stays clear of the focused view.
   var avoidsFocus: Bool { get }
+  /// Whether a layer on an edge of the screen stays off the window's dock.
+  var clearsDock: Bool { get }
   /// Makes the event that asks the layer's owner to close it.
   var closeEvent: (LayerCloseReason) -> DescribedEvent { get }
   /// Whether the layer lies over its control when neither side of it has the rows.
@@ -94,6 +96,8 @@ package protocol _LayerView: View {
   var layerContent: (any View)? { get }
   /// Whether everything below the layer is drawn as disabled.
   var dimsPage: Bool { get }
+  /// The cells a layer on the screen keeps free of the surface's edges.
+  var margin: EdgeInsets { get }
   /// Where the layer opens.
   var placement: LayerPlacement { get }
   /// How the layer shares focus, keys and presses.
@@ -111,6 +115,8 @@ struct LayerView<Content: View, Layered: View>: _LayerView, _StructuralView {
   var coversAnchorWhenShort: Bool
   var avoidsFocus: Bool
   var dimsPage: Bool
+  var margin: EdgeInsets
+  var clearsDock: Bool
   var closeEvent: (LayerCloseReason) -> DescribedEvent
 
   var layerContent: (any View)? {
@@ -165,8 +171,9 @@ extension View {
   /// this view, as on a screen under another: it then takes no input until this view is
   /// shown, and starts at its default focus again.
   ///
-  /// A `passive` layer on the bottom edge stays above the window's dock, and one that stays
-  /// clear of the focused view goes to the second row and stays there.
+  /// A `screen` placement covers the whole surface, edges and dock included, unless
+  /// `margin` or `clearsDock` says otherwise. A layer on the bottom edge that stays clear
+  /// of the focused view goes to the top one and stays there.
   ///
   /// - Parameters:
   ///   - isOpen: Whether the layer is open. The content of a closed layer is not built.
@@ -178,6 +185,15 @@ extension View {
   ///     cover the focused view.
   ///   - dimsPage: Whether everything below the layer is drawn in the `disabled` role,
   ///     without its fills, while the layer is open.
+  ///   - margin: The cells a layer with a `screen` placement keeps free of each edge of
+  ///     the surface. They are no part of the layer, so a press there is a press outside
+  ///     it. The bottom margin counts from the window's dock where the layer clears it,
+  ///     else from the edge. A surface too small for the margins and one row or column of
+  ///     the layer takes it from the margins, the bottom and trailing ones first. A layer
+  ///     that opens beside a control or at a caret has no margin.
+  ///   - clearsDock: Whether a layer with a `screen` placement stays off the window's dock,
+  ///     which a view marks with ``dock()``. Without it the layer covers the dock. A dock
+  ///     that takes every row is covered all the same, as is one the layer itself holds.
   ///   - closeEvent: Makes the event the owner receives when the layer asks to be closed.
   ///   - content: What the layer holds.
   package func layer<Content: View>(
@@ -187,6 +203,8 @@ extension View {
     coversAnchorWhenShort: Bool = false,
     avoidsFocus: Bool = false,
     dimsPage: Bool = false,
+    margin: EdgeInsets = .zero,
+    clearsDock: Bool = false,
     closeEvent: @escaping (LayerCloseReason) -> DescribedEvent,
     @ViewBuilder content: () -> Content
   ) -> some View {
@@ -198,6 +216,8 @@ extension View {
       coversAnchorWhenShort: coversAnchorWhenShort,
       avoidsFocus: avoidsFocus,
       dimsPage: dimsPage,
+      margin: margin,
+      clearsDock: clearsDock,
       closeEvent: closeEvent
     )
   }

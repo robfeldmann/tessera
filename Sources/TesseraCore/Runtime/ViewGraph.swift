@@ -36,15 +36,19 @@ private struct Layer {
   /// What the view that opens the layer says of it, apart from its content.
   struct Options: Equatable {
     var avoidsFocus: Bool
+    var clearsDock: Bool
     var coversAnchorWhenShort: Bool
     var dimsPage: Bool
+    var margin: EdgeInsets
     var placement: LayerPlacement
     var policy: LayerPolicy
 
     init(_ view: any _LayerView) {
       avoidsFocus = view.avoidsFocus
+      clearsDock = view.clearsDock
       coversAnchorWhenShort = view.coversAnchorWhenShort
       dimsPage = view.dimsPage
+      margin = view.margin
       placement = view.placement
       policy = view.policy
     }
@@ -739,24 +743,35 @@ extension ViewGraph {
     }
   }
 
-  /// The cells `layer` may cover: the surface, or for a passive layer on the bottom edge,
-  /// as a toast is, the rows from the second to the last one above the window's dock.
+  /// The cells `layer` may cover. A layer on the screen gives up its margin and, when it
+  /// clears the dock, the rows from the window's dock down; any other has the surface.
   ///
-  /// A surface or a dock that leaves no such row gives the layer the first one, and a dock
-  /// over the whole surface is no dock to stay clear of.
+  /// Margins that would leave no row or column give way, the bottom and trailing ones
+  /// first. A dock over the whole surface is no dock to stay clear of.
   private func room(for layer: Layer) -> Rect {
-    guard layer.isPassive, layer.options.placement == .screen(.bottom) else {
+    let options = layer.options
+    guard case .screen = options.placement,
+      options.clearsDock || options.margin != .zero
+    else {
       return surface
     }
     var end = surface.maxRow
-    for mark in layerMarks
-    where mark.view is any _DockView && mark.clip.maxRow == surface.maxRow
-      && surfaceRoot(of: mark) !== layer.root && mark.clip.origin.row > 0
-    {
-      end = min(end, mark.clip.origin.row)
+    if options.clearsDock {
+      for mark in layerMarks
+      where mark.view is any _DockView && mark.clip.maxRow == surface.maxRow
+        && surfaceRoot(of: mark) !== layer.root && mark.clip.origin.row > 0
+      {
+        end = min(end, mark.clip.origin.row)
+      }
     }
-    let start = end > 1 ? 1 : 0
-    return Rect(column: 0, row: start, columns: size.columns, rows: end - start)
+    let margin = options.margin
+    let top = min(margin.top, max(end - 1, 0))
+    let bottom = min(margin.bottom, max(end - top - 1, 0))
+    let leading = min(margin.leading, max(size.columns - 1, 0))
+    let trailing = min(margin.trailing, max(size.columns - leading - 1, 0))
+    return Rect(
+      column: leading, row: top, columns: size.columns - leading - trailing,
+      rows: end - top - bottom)
   }
 
   /// Whether focus moved since `layer`, which stays clear of the focused view, was placed.

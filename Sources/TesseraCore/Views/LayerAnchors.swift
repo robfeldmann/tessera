@@ -51,7 +51,8 @@ private struct NamedView<Content: View>: _NamedView, _StructuralView {
 }
 
 extension View {
-  /// Marks this view as the window's dock, which a toast stays above.
+  /// Marks this view as the window's dock, which a toast stays above, as does any layer
+  /// that clears the dock.
   ///
   /// It is the dock while its last row is the window's last row. A `Status` and a
   /// `Confirm` are docks without the mark.

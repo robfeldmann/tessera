@@ -120,6 +120,22 @@ private struct CaretMark: LeafView {
   }
 }
 
+/// The margin a toast gives its layer, which also stays off the first row.
+private let belowTheFirstRow = EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0)
+
+/// Blank cells over all the room it is offered.
+private struct Fill: LeafView {
+  func sizeThatFits(
+    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+  ) -> TerminalSize {
+    TerminalSize(columns: proposal.width ?? 1, rows: proposal.height ?? 1)
+  }
+
+  func render(
+    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+  ) {}
+}
+
 /// The owner of a layer: it draws `page` and holds `layered` in a layer while `told.open`
 /// has its name.
 private struct Host<Page: View, Layered: View>: DescribedView {
@@ -127,6 +143,9 @@ private struct Host<Page: View, Layered: View>: DescribedView {
   let told: Told
   let policy: LayerPolicy
   var placement = LayerPlacement.besideOwner(.below)
+  var margin = EdgeInsets.zero
+  var clearsDock = false
+  var avoidsFocus = true
   var takesFocus = false
   /// Whether the view declines the event that asks it to close its layer, which it closes
   /// all the same.
@@ -158,7 +177,8 @@ private struct Host<Page: View, Layered: View>: DescribedView {
   var body: some View {
     page.layer(
       isOpen: told.open.contains(name), policy: policy, placement: placement,
-      avoidsFocus: placement == .screen(.bottom),
+      avoidsFocus: avoidsFocus && placement == .screen(.bottom), margin: margin,
+      clearsDock: clearsDock,
       closeEvent: { DescribedEvent(name: "close \($0)") }, content: layered)
   }
 
@@ -1312,11 +1332,17 @@ struct LayerPolicyTests {
 
   /// The row of a layer on the bottom edge, one row high, over a page of `rows` rows. The
   /// last `dockHeight` of them hold a view that is `docked` or not.
-  private func toastRow(rows: Int, docked: Bool, dockHeight: Int = 1) -> Int? {
+  private func layerRow(
+    rows: Int, docked: Bool, dockHeight: Int = 1, policy: LayerPolicy = .passive,
+    margin: EdgeInsets = belowTheFirstRow, clearsDock: Bool = true
+  ) -> Int? {
     let told = Told()
     told.open = ["toast"]
     let stage = Stage(told, rows: rows) {
-      Host(name: "toast", told: told, policy: .passive, placement: .screen(.bottom)) {
+      Host(
+        name: "toast", told: told, policy: policy, placement: .screen(.bottom),
+        margin: margin, clearsDock: clearsDock, avoidsFocus: policy == .passive
+      ) {
         VStack(alignment: .leading, spacing: 0) {
           if rows > dockHeight {
             Text(
@@ -1338,24 +1364,123 @@ struct LayerPolicyTests {
   }
 
   @Test
-  func `a passive layer is on the row above the dock, else on the last`() {
-    #expect(toastRow(rows: 6, docked: true) == 4)
-    #expect(toastRow(rows: 6, docked: true, dockHeight: 3) == 2)
-    #expect(toastRow(rows: 6, docked: false) == 5)
+  func `a layer that clears the dock is on the row above it, else on the last`() {
+    #expect(layerRow(rows: 6, docked: true) == 4)
+    #expect(layerRow(rows: 6, docked: true, dockHeight: 3) == 2)
+    #expect(layerRow(rows: 6, docked: false) == 5)
   }
 
   @Test
-  func `a dock that leaves no row above it, or one, gives a passive layer that is there`()
+  func
+    `a dock that leaves no row above it, or one, gives a layer that clears it that row`()
   {
-    #expect(toastRow(rows: 3, docked: true, dockHeight: 2) == 0)
-    #expect(toastRow(rows: 3, docked: true, dockHeight: 3) == 2)
+    #expect(layerRow(rows: 3, docked: true, dockHeight: 2) == 0)
+    #expect(layerRow(rows: 3, docked: true, dockHeight: 3) == 2)
+  }
+
+  @Test
+  func `a layer covers the dock unless it clears it, whatever its policy`() {
+    #expect(layerRow(rows: 6, docked: true, clearsDock: false) == 5)
+    #expect(layerRow(rows: 6, docked: true, policy: .exclusive) == 4)
+    #expect(layerRow(rows: 6, docked: true, policy: .exclusive, clearsDock: false) == 5)
+  }
+
+  @Test
+  func `the bottom margin counts from the dock a layer clears, else from the edge`() {
+    let margin = EdgeInsets(top: 0, leading: 0, bottom: 1, trailing: 0)
+    #expect(layerRow(rows: 6, docked: true, margin: margin) == 3)
+    #expect(layerRow(rows: 6, docked: true, margin: margin, clearsDock: false) == 4)
+    #expect(layerRow(rows: 6, docked: false, margin: margin) == 4)
+  }
+
+  /// The frame of an exclusive layer that takes all the room it is offered, on the edge
+  /// of a surface of 8 columns and `rows` rows, with `margin` on every edge.
+  private func filledFrame(rows: Int, margin: Int, edge: LayerEdge = .bottom) -> Rect? {
+    let told = Told()
+    told.open = ["sheet"]
+    let stage = Stage(told, columns: 8, rows: rows) {
+      Host(
+        name: "sheet", told: told, policy: .exclusive, placement: .screen(edge),
+        margin: EdgeInsets(margin)
+      ) {
+        Text("page")
+      } layered: {
+        Fill()
+      }
+    }
+    return stage.graph.openLayers.first?.frame
+  }
+
+  @Test
+  func `the margin keeps a layer on the screen off each edge`() {
+    #expect(
+      filledFrame(rows: 6, margin: 1) == Rect(column: 1, row: 1, columns: 6, rows: 4))
+    #expect(
+      filledFrame(rows: 6, margin: 1, edge: .top)
+        == Rect(column: 1, row: 1, columns: 6, rows: 4))
+  }
+
+  @Test
+  func `the margins give way before the layer loses its last row or column`() {
+    #expect(
+      filledFrame(rows: 3, margin: 1) == Rect(column: 1, row: 1, columns: 6, rows: 1))
+    // The bottom margin goes first, and then the top one.
+    #expect(
+      filledFrame(rows: 2, margin: 1) == Rect(column: 1, row: 1, columns: 6, rows: 1))
+    #expect(
+      filledFrame(rows: 1, margin: 1) == Rect(column: 1, row: 0, columns: 6, rows: 1))
+    #expect(
+      filledFrame(rows: 3, margin: 9) == Rect(column: 7, row: 2, columns: 1, rows: 1))
+  }
+
+  @Test
+  func `a press on a cell of the margin is a press outside the layer`() {
+    let told = Told()
+    told.open = ["sheet"]
+    let stage = Stage(told, rows: 5) {
+      Host(
+        name: "sheet", told: told, policy: .exclusive, placement: .screen(.bottom),
+        margin: EdgeInsets(top: 0, leading: 0, bottom: 1, trailing: 0)
+      ) {
+        Text("page")
+      } layered: {
+        Pad(name: "ok", told: told)
+      }
+    }
+    stage.send(mouse(.press(.left), 4, 4), mouse(.release(.left), 4, 4))
+
+    #expect(told.take() == ["sheet: close outsidePress"])
+  }
+
+  @Test
+  func `a layer beside a control has no margin and no dock to clear`() {
+    let told = Told()
+    told.open = ["menu"]
+    let stage = Stage(told, rows: 2) {
+      VStack(alignment: .leading, spacing: 0) {
+        Host(
+          name: "menu", told: told, policy: .shared, margin: EdgeInsets(1),
+          clearsDock: true
+        ) {
+          Text("page")
+        } layered: {
+          Text("item")
+        }
+        Text("dock").dock()
+      }
+    }
+    #expect(
+      stage.graph.openLayers.first?.frame == Rect(column: 0, row: 1, columns: 4, rows: 1))
   }
 
   @Test
   func `a passive layer that holds a dock does not stay clear of it`() {
     let told = Told()
     let stage = Stage(told, rows: 4) {
-      Host(name: "toast", told: told, policy: .passive, placement: .screen(.bottom)) {
+      Host(
+        name: "toast", told: told, policy: .passive, placement: .screen(.bottom),
+        clearsDock: true
+      ) {
         Text("page")
       } layered: {
         Text(told.isChanged ? "later" : "saved").dock()
@@ -1372,7 +1497,10 @@ struct LayerPolicyTests {
     let told = Told()
     told.open = ["toast"]
     let stage = Stage(told, rows: 5) {
-      Host(name: "toast", told: told, policy: .passive, placement: .screen(.bottom)) {
+      Host(
+        name: "toast", told: told, policy: .passive, placement: .screen(.bottom),
+        margin: belowTheFirstRow, clearsDock: true
+      ) {
         VStack(alignment: .leading, spacing: 0) {
           Text("page")
           if !told.hidden.contains("rows") {
@@ -1394,7 +1522,10 @@ struct LayerPolicyTests {
   func `a passive layer over the focused view goes to the second row and stays there`() {
     let told = Told()
     let stage = Stage(told, rows: 6) {
-      Host(name: "toast", told: told, policy: .passive, placement: .screen(.bottom)) {
+      Host(
+        name: "toast", told: told, policy: .passive, placement: .screen(.bottom),
+        margin: belowTheFirstRow, clearsDock: true
+      ) {
         VStack(alignment: .leading, spacing: 0) {
           Pad(name: "p1", told: told, width: 8)
           Pad(name: "p2", told: told, width: 8)
@@ -1424,7 +1555,8 @@ struct LayerPolicyTests {
     let stage = Stage(told, rows: 5) {
       Host(
         name: "toast", told: told, policy: .passive,
-        placement: .screen(told.isChanged ? .center : .bottom)
+        placement: .screen(told.isChanged ? .center : .bottom),
+        margin: belowTheFirstRow, clearsDock: true
       ) {
         VStack(alignment: .leading, spacing: 0) {
           Text("1\n2\n3\n4")
