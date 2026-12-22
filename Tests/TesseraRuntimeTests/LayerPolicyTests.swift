@@ -238,6 +238,38 @@ private struct Shy: View {
   }
 }
 
+/// A passive layer of the group a ``Notice`` is in, whose content opens a layer of `inner`
+/// on the top row. It keeps its layer when it is asked to close it.
+private struct Wrapper: DescribedView {
+  let name: String
+  let told: Told
+  let inner: LayerPolicy
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "wrapper", label: name)
+  }
+
+  var body: some View {
+    EmptyView().layer(
+      isOpen: told.open.contains(name), policy: .passive, placement: .screen(.bottom),
+      group: "notice", closeEvent: { DescribedEvent(name: "close \($0)") },
+      content: {
+        Host(
+          name: "inner", told: told, policy: inner, placement: .screen(.top)
+        ) {
+          Text(name)
+        } layered: {
+          Text("inside")
+        }
+      })
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    told.lines.append("\(name): \(event.name)")
+    return .handled
+  }
+}
+
 /// An app that shows `page` and records the input it applied.
 private final class PageApp<Page: View>: Application {
   private(set) var applied: [InputEvent] = []
@@ -261,7 +293,7 @@ private final class PageApp<Page: View>: Application {
 private final class Stage<Page: View> {
   let app: PageApp<Page>
   let graph: ViewGraph
-  private let size: TerminalSize
+  private var size: TerminalSize
   private let told: Told
 
   /// The name of the view a paste reaches, which is the focused one.
@@ -299,6 +331,12 @@ private final class Stage<Page: View> {
     graph.beginStep()
     change()
     graph.update()
+    graph.layoutIfNeeded()
+  }
+
+  func resize(rows: Int) {
+    size = TerminalSize(columns: size.columns, rows: rows)
+    graph.resize(to: size)
     graph.layoutIfNeeded()
   }
 
@@ -1812,7 +1850,7 @@ struct LayerPolicyTests {
   }
 
   @Test
-  func `a short bottom layer moved off the focused view stays off it`() {
+  func `a short bottom layer moved off the focused view leaves it its presses`() throws {
     let told = Told()
     told.open = ["toast"]
     let stage = Stage(told, rows: 3) {
@@ -1821,12 +1859,9 @@ struct LayerPolicyTests {
         margin: belowTheFirstRow
       ) {
         VStack(alignment: .leading, spacing: 0) {
+          Pad(name: "title", told: told)
           Spacer()
-          Host(name: "field", told: told, policy: .passive, takesFocus: true) {
-            Text("field")
-          } layered: {
-            EmptyView()
-          }
+          Pad(name: "field", told: told)
         }
       } layered: {
         ViewThatFits(in: .vertical) {
@@ -1835,10 +1870,50 @@ struct LayerPolicyTests {
         }
       }
     }
+    stage.send(backTab)
+    #expect(stage.focused == "field")
 
-    let picture = stage.picture()
-    #expect(picture[1].contains("z"))
-    #expect(picture[2] == "field")
+    let column = try #require(stage.graph.openLayers.first?.frame).origin.column
+    #expect(stage.picture()[1].contains("z"))
+    stage.send(mouse(.press(.left), column, 2))
+    #expect(told.take() == ["field: press"])
+
+    // It went to the top, so it stays there once focus is elsewhere.
+    stage.send(tab)
+    #expect(stage.focused == "title")
+    #expect(stage.picture()[1].contains("z"))
+  }
+
+  @Test
+  func
+    `a layer at the top that takes fewer rows in a shorter window frees those under it`()
+    throws
+  {
+    let told = Told()
+    told.open = ["toast"]
+    let stage = Stage(told, rows: 6) {
+      Host(
+        name: "toast", told: told, policy: .passive, placement: .screen(.bottom),
+        margin: belowTheFirstRow
+      ) {
+        VStack(alignment: .leading, spacing: 0) {
+          Spacer()
+          Pad(name: "field", told: told)
+        }
+      } layered: {
+        ViewThatFits(in: .vertical) {
+          Text("a\nb\nc")
+          Text("z")
+        }
+      }
+    }
+    #expect(stage.picture()[1].contains("a"))
+
+    stage.resize(rows: 3)
+    let column = try #require(stage.graph.openLayers.first?.frame).origin.column
+    #expect(stage.picture()[1].contains("z"))
+    stage.send(mouse(.press(.left), column, 2))
+    #expect(told.take() == ["field: press"])
   }
 
   @Test
@@ -2071,6 +2146,43 @@ struct LayerPolicyTests {
 
     stage.change { told.hidden = [] }
     #expect(stage.picture().joined().contains("early"))
+  }
+
+  @Test
+  func `a layer that lost its place and moves to another group shows again`() {
+    let told = Told()
+    told.open = ["early"]
+    let stage = Stage(told, rows: 6) {
+      VStack(alignment: .leading, spacing: 0) {
+        Notice(
+          name: "early", told: told, obeys: false,
+          group: told.isChanged ? "other" : "notice")
+        Notice(name: "newer", told: told, obeys: false)
+      }
+    }
+    stage.change { told.open.insert("newer") }
+    #expect(stage.graph.openLayers.compactMap(\.frame).count == 1)
+
+    stage.change { told.isChanged = true }
+    #expect(stage.graph.openLayers.compactMap(\.frame).count == 2)
+  }
+
+  @Test(arguments: [LayerPolicy.passive, .exclusive])
+  func `a layer opened inside one that loses its place goes with it`(inner: LayerPolicy) {
+    let told = Told()
+    told.open = ["early", "inner"]
+    let stage = Stage(told, rows: 6) {
+      VStack(alignment: .leading, spacing: 0) {
+        Wrapper(name: "early", told: told, inner: inner)
+        Notice(name: "newer", told: told, obeys: false)
+      }
+    }
+    #expect(stage.picture().joined().contains("inside"))
+
+    stage.change { told.open.insert("newer") }
+    #expect(!stage.picture().joined().contains("inside"))
+    stage.change {}
+    #expect(!stage.picture().joined().contains("inside"))
   }
 
   @Test

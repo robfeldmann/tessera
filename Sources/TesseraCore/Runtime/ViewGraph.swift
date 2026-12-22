@@ -589,9 +589,13 @@ extension ViewGraph {
       layOutLayer(at: index)
     }
     // Only now is it known which newcomers of a group are in sight. Those they replace are
-    // laid out again, so that none of them is drawn.
+    // laid out again, so that none of them is drawn, and then every layer: one opened
+    // inside those goes out of sight with them, and may come before them in the list.
     if replaceGroupedLayers() {
       for index in layers.indices where layers[index].isReplaced {
+        layOutLayer(at: index)
+      }
+      for index in layers.indices {
         layOutLayer(at: index)
       }
     }
@@ -645,18 +649,20 @@ extension ViewGraph {
           proposal: ProposedSize(
             width: rect.size.columns < asked.columns ? rect.size.columns : size.columns,
             height: rect.size.rows < asked.rows ? rect.size.rows : size.rows))
-        // One on the bottom edge keeps its last row there, however few rows it then takes,
-        // unless that puts it on the cells it went to the top to stay off.
-        if placement == .screen(.bottom), rect.maxRow == basis.room.maxRow,
+        // One placed on the bottom edge that takes fewer rows has the cells of those
+        // alone. They are the last rows, unless that puts it on the cells it stays off or
+        // it has moved to the top for them; then they are the first.
+        if layer.options.placement == .screen(.bottom), rect.maxRow == basis.room.maxRow,
           taken.rows < rect.size.rows
         {
           let lowest = Rect(
             column: rect.origin.column, row: rect.maxRow - taken.rows,
             columns: rect.size.columns, rows: taken.rows)
-          if basis.avoiding.flatMap({ lowest.intersection($0) }) == nil {
-            rect = lowest
-            frame = LayerFrame(rect: rect, side: nil)
-          }
+          let keepsLastRow =
+            placement == .screen(.bottom)
+            && basis.avoiding.flatMap { lowest.intersection($0) } == nil
+          rect = keepsLastRow ? lowest : Rect(origin: rect.origin, size: lowest.size)
+          frame = LayerFrame(rect: rect, side: nil)
         }
       }
       place(root, in: rect, clip: rect, requestedClip: nil)
