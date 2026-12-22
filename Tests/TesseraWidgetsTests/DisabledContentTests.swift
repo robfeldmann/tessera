@@ -189,6 +189,20 @@ struct `Disabled content` {
     let ownSlider = try await screen { Slider("CPU", value: 4).disabled() }
     #expect(slider.rows == ownSlider.rows)
 
+    let input = try await screen {
+      Input("query").clear().prefix("/").disabledContent()
+    }
+    let ownInput = try await screen { Input("query").clear().prefix("/").disabled() }
+    #expect(input.rows == ownInput.rows)
+
+    let code = try await screen {
+      Otp("12", length: 6).hint("Sent to your phone").disabledContent()
+    }
+    let ownCode = try await screen {
+      Otp("12", length: 6).hint("Sent to your phone").disabled()
+    }
+    #expect(code.rows == ownCode.rows)
+
     // Unlocked content is as though nothing were around it.
     let enabled = try await screen { Switch("Wrap text", isOn: true) }
     let unlocked = try await screen {

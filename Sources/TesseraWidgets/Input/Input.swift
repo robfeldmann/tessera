@@ -19,7 +19,7 @@ import TesseraTerminalInput
 /// says what it does, and Escape is unless there is text and a clear mark to clear it.
 ///
 /// A secret's text never enters the input's description, which says its dots.
-@_spi(Kinds) public struct Input: InteractiveKind, SizeAwareView {
+@_spi(Kinds) public struct Input: Disablable, InteractiveKind, SizeAwareView {
   package static var role: String { "input" }
 
   package static var cells: KindCells { .drawn }
@@ -113,7 +113,8 @@ import TesseraTerminalInput
 
   public var body: some View {
     EnvironmentReader { environment in
-      let model = model(
+      let drawn = disabled(in: environment)
+      let model = drawn.model(
         in: environment, isFocused: environment.isFocused || environment.drawsAsFocused)
       InputLayout(model: model) {
         InputCells(model)
@@ -121,7 +122,7 @@ import TesseraTerminalInput
           InputMode(label: mode, status: model.status)
         }
         ForEach(buttons.indices, id: \.self) { index in
-          button(at: index)
+          drawn.button(at: index)
         }
       }
     }
@@ -530,11 +531,11 @@ extension Input {
 
   package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
   {
-    guard disabled == nil else {
-      return []
-    }
     var environment = laidOut?.environment ?? EnvironmentValues()
     environment.charset = charset
+    guard disabled(in: environment).disabled == nil else {
+      return []
+    }
     let plan = InputPlan(
       model(in: environment, isFocused: viewState.isFocused), width: size.columns)
     let targets: [InputPlan.Target] = [.clear, .reveal, .increment, .decrement]

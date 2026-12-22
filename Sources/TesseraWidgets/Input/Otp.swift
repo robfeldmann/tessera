@@ -18,7 +18,7 @@ import TesseraTerminalInput
 ///
 /// A masked code is a secret: its text never enters the code's description, which says
 /// its dots, and no record of events keeps what was typed into it.
-@_spi(Kinds) public struct Otp: InteractiveKind, SizeAwareView {
+@_spi(Kinds) public struct Otp: Disablable, InteractiveKind, SizeAwareView {
   package static var role: String { "otp" }
 
   package static var cells: KindCells { .drawn }
@@ -66,7 +66,8 @@ import TesseraTerminalInput
 
   public var body: some View {
     EnvironmentReader { environment in
-      let model = model(
+      let drawn = disabled(in: environment)
+      let model = drawn.model(
         in: environment, isFocused: environment.isFocused || environment.drawsAsFocused)
       VStack(alignment: .leading, spacing: 0) {
         OtpCells(model: model)
@@ -74,7 +75,7 @@ import TesseraTerminalInput
           TesseraCore.Text(
             words(
               of: marked(hint, verdict: model.verdict, charset: environment.charset),
-              in: environment.styleRoles[hintRole(verdict: model.verdict)]))
+              in: environment.styleRoles[drawn.hintRole(verdict: model.verdict)]))
         }
       }
     }

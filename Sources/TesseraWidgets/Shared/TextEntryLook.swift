@@ -115,16 +115,3 @@ package struct TextEntryLook {
     }
   }
 }
-
-private enum IsFieldInvalidKey: EnvironmentKey {
-  static let defaultValue = false
-}
-
-extension EnvironmentValues {
-  /// Whether the field around a control refused its value, which draws in the control's
-  /// edges. The control has no error of its own.
-  package var isFieldInvalid: Bool {
-    get { self[IsFieldInvalidKey.self] }
-    set { self[IsFieldInvalidKey.self] = newValue }
-  }
-}

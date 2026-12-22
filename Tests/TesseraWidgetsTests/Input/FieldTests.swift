@@ -410,7 +410,9 @@ private final class FieldApp: @MainActor Application {
 private enum LabelledControlCase: CaseIterable {
   case button
   case calendar
+  case code
   case list
+  case secretInput
   case slider
 
   /// What a press on the label asks the program for.
@@ -431,6 +433,11 @@ private enum LabelledControlCase: CaseIterable {
           .presets([CalendarPreset("week", label: "This week")])
           .onChange { ask("\($0)") }
           .onSelect(ask))
+    case .code:
+      AnyView(
+        Otp("12", length: 4)
+          .onChange(ask)
+          .onAction { act, cell in ask("\(act) \(cell)") })
     case .list:
       AnyView(
         List(selection: "1") {
@@ -438,6 +445,13 @@ private enum LabelledControlCase: CaseIterable {
           Item("Two")
         }
         .onSelect(ask))
+    case .secretInput:
+      AnyView(
+        Input("hunter2")
+          .secret()
+          .reveal()
+          .onChange(ask)
+          .onAction { ask("\($0)") })
     case .slider:
       AnyView(Slider(value: 4, in: 0...10).onChange { ask("\($0)") })
     }
@@ -993,14 +1007,36 @@ struct `Field kind` {
   private func `a press on a label sets no value that its place would choose`(
     control: LabelledControlCase
   ) {
+    // Focus starts on the switch, so the press has it to move.
     let app = FieldApp { app in
-      Field("Label") { control.view(in: app) }
+      Col {
+        app.toggle(0)
+        Field("Label") { control.view(in: app) }
+      }
     }
-    let graph = app.makeGraph(rows: 12)
+    let graph = app.makeGraph(rows: 14)
+    let before = graph.focusedIdentity
 
-    app.click(column: 0, row: 0, graph)
+    app.click(column: 0, row: 1, graph)
 
     #expect(app.asked == control.asked)
+    // A button takes no focus from a press.
+    #expect((graph.focusedIdentity != before) == (control != .button))
+  }
+
+  @Test
+  func `a press on a label leaves an input's caret where it was`() {
+    let app = FieldApp { app in
+      Field("Name") {
+        Input("abc").onChange { app.asked.append($0) }
+      }
+    }
+    let graph = app.makeGraph()
+
+    app.click(column: 0, row: 0, graph)
+    _ = Step.run(app, graph: graph, event: listKey("x"), isolation: MainActor.shared)
+
+    #expect(app.asked == ["abcx"])
   }
 
   // MARK: A message that appears
