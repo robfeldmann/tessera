@@ -285,7 +285,7 @@ struct `Otp editing` {
   }
 
   @Test
-  func `a masked code declares no key that shows its characters`() {
+  func `a masked code declares no key that shows its characters`() throws {
     let session = Session(CodeApp("48") { $0.mask(.dot) })
 
     let names = session.graph.keyDeclarations()
@@ -294,6 +294,7 @@ struct `Otp editing` {
 
     #expect(names.contains("delete"))
     #expect(!names.contains("reveal"))
+    #expect(try session.deliver("reveal") == .ignored)
   }
 
   @Test
@@ -307,6 +308,8 @@ struct `Otp editing` {
     try session.deliver("move", .name("textStart"))
     try session.deliver("delete", .name("characterForward"))
     #expect(session.app.text == "81927")
+    try session.deliver("change", .string("12-34 5678 90"))
+    #expect(session.app.text == "123456")
     #expect(try session.deliver("submit") == .ignored)
     #expect(try session.deliver("reveal") == .ignored)
   }
@@ -366,6 +369,35 @@ struct `Otp and its program` {
 
     #expect(app.text == "08")
     #expect(session.cursor == .integer(1))
+  }
+
+  @Test
+  func `an answer that comes late leaves the cell pressed since`() {
+    let app = CodeApp("48")
+    app.answer = { _ in nil }
+    let session = Session(app)
+
+    session.send(typed("1"))
+    session.click(column: 1)
+    app.text = "481"
+    session.update()
+
+    #expect(session.cursor == .integer(0))
+  }
+
+  @Test
+  func `an answer that comes late leaves the cell the program gave since`() {
+    let app = CodeApp("48")
+    app.answer = { _ in nil }
+    let session = Session(app)
+
+    session.send(typed("1"))
+    app.cursor = 0
+    session.update()
+    app.text = "481"
+    session.update()
+
+    #expect(session.cursor == .integer(0))
   }
 
   @Test

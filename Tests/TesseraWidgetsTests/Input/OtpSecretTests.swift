@@ -47,6 +47,8 @@ struct `Otp secrets` {
         host.diagnostics.nodes.first { $0.viewDescription?.role == "otp" })
       try await host.deliver(
         DescribedEvent(name: "paste", value: .string("vwzqxk")), to: node.identity)
+      try await host.deliver(
+        DescribedEvent(name: "change", value: .string("kq-zxwv jj")), to: node.identity)
       try await body(host)
     }
   }
@@ -61,7 +63,9 @@ struct `Otp secrets` {
       let screen = host.screenRows.joined(separator: "\n")
       let bytes = try #require(await String(bytes: host.writtenBytes(), encoding: .utf8))
 
-      let secrets = ["xkvwzq", "vwzqxk", "\"z\"", "\"q\"", "\"j\"", "insert z"]
+      let secrets = [
+        "xkvwzq", "vwzqxk", "kq-zxwv", "kqzxwv", "\"z\"", "\"q\"", "\"j\"", "insert z",
+      ]
       let outputs = [
         ("trace", trace), ("tree", projection), ("screen", screen), ("bytes", bytes),
       ]
@@ -81,7 +85,7 @@ struct `Otp secrets` {
   @Test
   func `a code that shows its characters says them in its description`() async throws {
     try await entry(.none) { host in
-      #expect(JSONText.string(for: host.projection).contains("vwzqxk"))
+      #expect(JSONText.string(for: host.projection).contains("kqzxwv"))
     }
   }
 }

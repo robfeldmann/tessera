@@ -190,7 +190,10 @@ extension Otp {
   private var entry: TextEntry {
     var entry = TextEntry(text ?? "")
     entry.rules = TextEditRules(codeLength: cellCount)
+    entry.access = disabled == nil ? .edits : .disabled
     entry.isSecret = isSecret
+    // A code has no key and no event that shows its secret.
+    entry.allowsReveal = false
     return entry
   }
 
@@ -227,6 +230,8 @@ extension Otp {
   }
 
   private func activate(_ cell: Int, in state: inout OtpViewState) {
+    // An edit still unanswered no longer says where the caret goes.
+    state.entry.sent = nil
     state.entry.edit.activate(cell: max(cell, 0), in: text ?? "", length: cellCount)
   }
 
@@ -245,17 +250,11 @@ extension Otp {
   package var pointerEvents: PointerInterest { .presses }
 
   package var keyBindings: [KeyDeclaration] {
-    // A code has no key that shows its secret.
-    entry.keys.filter { $0.event.name != "reveal" }
+    entry.keys
   }
 
   package func describedEvent(for input: InputEvent) -> DescribedEvent? {
-    guard disabled == nil,
-      let event = entry.event(for: input, state: viewState.entry), event.name != "reveal"
-    else {
-      return nil
-    }
-    return event
+    entry.event(for: input, state: viewState.entry)
   }
 
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
@@ -273,7 +272,7 @@ extension Otp {
   package func receive(
     _ event: DescribedEvent, state: inout OtpViewState
   ) -> EventDisposition {
-    guard disabled == nil, event.name != "reveal" else {
+    guard disabled == nil else {
       return .ignored
     }
     settle(&state)
