@@ -127,6 +127,8 @@ Around the text line, from the start: `prefix`, `icon`, `prompt`; from its end: 
 | character limit | Environment | `Int?`             | read on every render from `.characterLimit(_:)`; nil draws no counter                                           |
 | count           | derived     | `Int`, characters  | the text's length in user-perceived characters, recomputed on every render                                      |
 
+When the program changes the text, for example to group the digits of a number, the cursor stays after the letter or digit it stood after, and a cursor at the end stays at the end.
+
 The program hears of an edit by its binding changing, and of everything else by an event: `submit` for Enter, and `action` with `clear`, `inc`, `dec` or a button's own name. Clearing and stepping write nothing themselves: the program sets the text, since only it knows what an empty or a next value is.
 
 ## States
@@ -1088,26 +1090,32 @@ Callouts (40x9, 0-based):
 
 A focused input gets a key before the program does. Tab and Shift-Tab are the graph's and never reach it: they move focus. A key with no row here goes on to the views around the input and then to the program. A disabled input has no focus, so it takes no key.
 
-| Key                          | Precondition                                | Effect                                                                                          | Consumed |
-| ---------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------- | -------- |
-| printable character, Space   | focused, not read-only                      | writes text via binding: replaces the selection, or inserts at the cursor; moves cursor past it | yes      |
-| Backspace                    | focused, not read-only                      | writes text via binding without the selection, or without the character before the cursor       | yes      |
-| Delete                       | focused, not read-only                      | writes text via binding without the selection, or without the character at the cursor           | yes      |
-| ←, →                         | focused                                     | moves cursor by one character; with a selection, to its start or end; clears anchor             | yes      |
-| →                            | focused, cursor at the end, ghost given     | writes text via binding with the ghost added; moves cursor to the end                           | yes      |
-| Alt-←, Alt-→, Ctrl-←, Ctrl-→ | focused                                     | moves cursor by one word; clears anchor                                                         | yes      |
-| Home, End, Ctrl-a, Ctrl-e    | focused                                     | moves cursor to the start or the end; clears anchor                                             | yes      |
-| Shift with ←, →, Home or End | focused                                     | sets anchor if nil, then moves cursor                                                           | yes      |
-| Ctrl-w, Alt-Backspace        | focused, not read-only                      | writes text via binding without the word before the cursor                                      | yes      |
-| Ctrl-u, Ctrl-k               | focused, not read-only                      | writes text via binding without what is before, or after, the cursor                            | yes      |
-| Ctrl-r                       | focused, `secret`                           | flips shown                                                                                     | yes      |
-| ↑, ↓                         | focused, `stepper`, not read-only           | sends `action` `inc` or `dec`                                                                   | yes      |
-| ↑, ↓                         | focused, no `stepper`                       | none; a list under a filter can take them                                                       | no       |
-| Enter                        | focused, `onSubmit` given                   | calls `onSubmit`; the text is not changed                                                       | yes      |
-| Enter                        | focused, no `onSubmit`                      | none; the form around it can submit                                                             | no       |
-| Esc                          | focused, `clear`, not read-only, text given | sends `action` `clear`                                                                          | yes      |
-| Esc                          | focused, otherwise                          | none; the screen can close                                                                      | no       |
-| Tab, Shift-Tab               | always                                      | the graph moves focus                                                                           | yes      |
+| Key                            | Precondition                                | Effect                                                                                                  | Consumed |
+| ------------------------------ | ------------------------------------------- | ------------------------------------------------------------------------------------------------------- | -------- |
+| printable character, Space     | focused, not read-only                      | writes text via binding: replaces the selection, or inserts at the cursor; moves cursor past it         | yes      |
+| Backspace                      | focused, not read-only                      | writes text via binding without the selection, or without the character before the cursor               | yes      |
+| Delete                         | focused, not read-only                      | writes text via binding without the selection, or without the character at the cursor                   | yes      |
+| ←, →                           | focused                                     | moves cursor by one character; with a selection, to its start or end; clears anchor                     | yes      |
+| →                              | focused, cursor at the end, ghost given     | writes text via binding with the ghost added; moves cursor to the end                                   | yes      |
+| Alt-←, Alt-→, Ctrl-←, Ctrl-→   | focused                                     | moves cursor by one word; clears anchor                                                                 | yes      |
+| Home, End, Ctrl-a, Ctrl-e      | focused                                     | moves cursor to the start or the end; clears anchor                                                     | yes      |
+| Shift with ←, →, Home or End   | focused                                     | sets anchor if nil, then moves cursor                                                                   | yes      |
+| Ctrl-w, Alt-Backspace          | focused, not read-only                      | writes text via binding without the word before the cursor                                              | yes      |
+| Ctrl-u, Ctrl-k                 | focused, not read-only                      | writes text via binding without what is before, or after, the cursor                                    | yes      |
+| Shift with Alt- or Ctrl-←, →   | focused                                     | sets anchor if nil, then moves cursor by one word (owner to weigh)                                      | yes      |
+| Alt-b, Alt-f                   | focused                                     | as Alt-← and Alt-→ (owner to weigh)                                                                     | yes      |
+| Ctrl-Home, Ctrl-End            | focused                                     | moves cursor to the start or the end of the text; with Shift, sets anchor if nil first (owner to weigh) | yes      |
+| Shift-Backspace                | focused, not read-only                      | as Backspace (owner to weigh)                                                                           | yes      |
+| Ctrl-Backspace                 | focused, not read-only                      | as Alt-Backspace (owner to weigh)                                                                       | yes      |
+| Alt-d, Alt-Delete, Ctrl-Delete | focused, not read-only                      | writes text via binding without the word after the cursor (owner to weigh)                              | yes      |
+| Ctrl-r                         | focused, `secret`                           | flips shown                                                                                             | yes      |
+| ↑, ↓                           | focused, `stepper`, not read-only           | sends `action` `inc` or `dec`                                                                           | yes      |
+| ↑, ↓                           | focused, no `stepper`                       | none; a list under a filter can take them                                                               | no       |
+| Enter                          | focused, `onSubmit` given                   | calls `onSubmit`; the text is not changed                                                               | yes      |
+| Enter                          | focused, no `onSubmit`                      | none; the form around it can submit                                                                     | no       |
+| Esc                            | focused, `clear`, not read-only, text given | sends `action` `clear`                                                                                  | yes      |
+| Esc                            | focused, otherwise                          | none; the screen can close                                                                              | no       |
+| Tab, Shift-Tab                 | always                                      | the graph moves focus                                                                                   | yes      |
 
 A read-only input is a focus stop: it shows its cursor and moves and selects as any other does, and the keys that edit go on to the program. The keys its buttons declare are the [buttons'](button.md#keys) and are offered while the input or a view inside it has focus. Backspace at the start and Delete at the end are taken and change nothing, so a held key never turns into the program's.
 

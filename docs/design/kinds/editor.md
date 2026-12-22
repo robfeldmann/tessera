@@ -98,7 +98,7 @@ K  fg=contrast bg=accent -- its key
 | mode chip        | `mode` as given: `INSERT` `secondary`, any other `accent`                               | `mode`                                     |
 | buttons          | [Buttons](button.md) one cell apart, right-aligned                                      | always                                     |
 
-- **Wrapping.** A line wraps between words, at one cell less than the row, so the cursor after a full row has a cell to be on and focus never reflows the text. The blanks at a break are not drawn. A word longer than a row fills what is left of its row and breaks between characters. `nowrap` cuts each line at the row's end instead and scrolls all rows sideways with the cursor.
+- **Wrapping.** A line wraps between words, at one cell less than the row, so the cursor after a full row has a cell to be on and focus never reflows the text. The blanks at a break are not drawn. A word longer than a row starts a row of its own and breaks between characters, as [Text](text.md) wraps it. `nowrap` cuts each line at the row's end instead and scrolls all rows sideways with the cursor.
 - **Height.** An editor is as tall as its text and at least one row. `maxLines` caps it; it then shows the rows around the cursor, moving by the fewest rows that keep it in sight, and gives one column to the scroll indicator. A height given by a frame does the same.
 - **Whose scroll it is.** With `topline` the program says which line is first and the cursor moves nothing. With `followCursor = false` and no `topline` the rows stay where they are until the wheel moves them.
 - **The row under the well** holds the mode chip and the buttons, and is drawn only when there is one of them. Buttons wider than the row wrap between whole buttons. They stay outside the well so a default button keeps its `surface` caps apart from the fill.
@@ -121,6 +121,8 @@ K  fg=contrast bg=accent -- its key
 | focused       | Environment | `Bool`             | read from the graph                                                                                                     |
 | enabled       | Environment | `Bool`             | false, or the `disabled` prop, draws the disabled look and takes the editor out of the focus order                      |
 | invalid       | Environment | `Bool`             | set by the [Field](field.md) around it while it has an error                                                            |
+
+When the program changes the text, for example to group the digits of a number, the cursor stays after the letter or digit it stood after, and a cursor at the end stays at the end.
 
 The program hears of an edit by its binding changing, and by an event of `submit` for the key that sends and `action` for a button. An editor has no other data of its own.
 
@@ -690,26 +692,29 @@ A path with no blank to break at.
 
 At 80 columns:
 
-```wireframe 80x3 id=preview-long-unbroken-path-80
-┃Open /Users/example/projects/greeting-service/packages/core/src/templates/loc ┃
-┃alized/ja/welcome-message-template-with-a-very-long-name.json                 ┃
+```wireframe 80x4 id=preview-long-unbroken-path-80
+┃Open                                                                          ┃
+┃/Users/example/projects/greeting-service/packages/core/src/templates/localize ┃
+┃d/ja/welcome-message-template-with-a-very-long-name.json                      ┃
                                                                               ⏎
 ```
 
 ```text
-Callouts (80x3, 0-based):
-1. r0 c1-c11 Text -- the path starts beside `Open` and breaks between characters
-2. r1 Text -- the end of the path
+Callouts (80x4, 0-based):
+1. r1 Text -- the path starts a row of its own and breaks between characters
+2. r2 Text -- the end of the path
 ```
 
 ```text
 ── chars ──
-┃Open /Users/example/projects/greeting-service/packages/core/src/templates/loc ┃
-┃alized/ja/welcome-message-template-with-a-very-long-name.json                 ┃
+┃Open                                                                          ┃
+┃/Users/example/projects/greeting-service/packages/core/src/templates/localize ┃
+┃d/ja/welcome-message-template-with-a-very-long-name.json                      ┃
                                                                               ⏎
 ── style ──
 F..............................................................................F
-F.............................................................X................F
+F..............................................................................F
+F........................................................X.....................F
 .............................................................................ppp
 ── legend ──
 .  default
@@ -720,18 +725,19 @@ X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
 
 At 40 columns:
 
-```wireframe 40x5 id=preview-long-unbroken-path-40
-┃Open /Users/example/projects/greeting ┃
-┃-service/packages/core/src/templates/ ┃
-┃localized/ja/welcome-message-template ┃
-┃-with-a-very-long-name.json           ┃
+```wireframe 40x6 id=preview-long-unbroken-path-40
+┃Open                                  ┃
+┃/Users/example/projects/greeting-serv ┃
+┃ice/packages/core/src/templates/local ┃
+┃ized/ja/welcome-message-template-with ┃
+┃-a-very-long-name.json                ┃
                                       ⏎
 ```
 
 ```text
-Callouts (40x5, 0-based):
-1. r0 c1-c11 Text -- the path starts beside `Open` and breaks between characters
-2. r3 Text -- the end of the path
+Callouts (40x6, 0-based):
+1. r1 Text -- the path starts a row of its own and breaks between characters
+2. r4 Text -- the end of the path
 ```
 
 ### preview-readonly
@@ -1327,23 +1333,24 @@ Callouts (16x9, 0-based):
 
 The rows of an [Input](input.md#key-table) that move by character and by word, select, delete and paste hold here too, over line breaks as over any character; the rows below are the editor's own or replace an input's. A focused editor gets a key before the program does. Tab and Shift-Tab are the graph's and move focus, so an editor never types a tab. A key with no row goes on to the views around it and then to the program.
 
-| Key                            | Precondition                                 | Effect                                                                             | Consumed |
-| ------------------------------ | -------------------------------------------- | ---------------------------------------------------------------------------------- | -------- |
-| Enter                          | focused, not read-only, no `onSubmit`        | writes text via binding with a line break at the cursor                            | yes      |
-| Enter                          | focused, `onSubmit` given                    | calls `onSubmit`; the text is not changed                                          | yes      |
-| Shift-Enter, Alt-Enter, Ctrl-j | focused, not read-only                       | writes text via binding with a line break at the cursor                            | yes      |
-| ↑, ↓                           | focused, a row above, or below, the cursor's | moves cursor to the goal column of that row; clears anchor                         | yes      |
-| ↑                              | focused, the cursor on the first row         | none; the program can recall an earlier message                                    | no       |
-| ↓                              | focused, the cursor on the last row          | none                                                                               | no       |
-| Shift-↑, Shift-↓               | focused                                      | sets anchor if nil, then moves cursor by a row, or to the start or end of the text | yes      |
-| Home, End, Ctrl-a, Ctrl-e      | focused                                      | moves cursor to the start or the end of its row; clears anchor                     | yes      |
-| Ctrl-Home, Ctrl-End            | focused                                      | moves cursor to the start or the end of the text; clears anchor                    | yes      |
-| PgUp, PgDn                     | focused, more rows than are shown            | moves cursor by the rows shown less one; reveal offset follows                     | yes      |
-| PgUp, PgDn                     | focused, every row shown                     | none; the view around it scrolls                                                   | no       |
-| Ctrl-u, Ctrl-k                 | focused, not read-only                       | writes text via binding without the cursor's line before, or after, the cursor     | yes      |
-| →                              | focused, cursor at the end, ghost given      | writes text via binding with the ghost added; moves cursor to the end              | yes      |
-| any key                        | focused, `mode` given and not `INSERT`       | none; the program runs the mode and its commands, and moves the cursor by its prop | no       |
-| Tab, Shift-Tab                 | always                                       | the graph moves focus                                                              | yes      |
+| Key                             | Precondition                                 | Effect                                                                                     | Consumed |
+| ------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------ | -------- |
+| Enter                           | focused, not read-only, no `onSubmit`        | writes text via binding with a line break at the cursor                                    | yes      |
+| Enter                           | focused, `onSubmit` given                    | calls `onSubmit`; the text is not changed                                                  | yes      |
+| Shift-Enter, Alt-Enter, Ctrl-j  | focused, not read-only                       | writes text via binding with a line break at the cursor                                    | yes      |
+| ↑, ↓                            | focused, a row above, or below, the cursor's | moves cursor to the goal column of that row; clears anchor                                 | yes      |
+| ↑                               | focused, the cursor on the first row         | none; the program can recall an earlier message                                            | no       |
+| ↓                               | focused, the cursor on the last row          | none                                                                                       | no       |
+| Shift-↑, Shift-↓                | focused                                      | sets anchor if nil, then moves cursor by a row, or to the start or end of the text         | yes      |
+| Home, End, Ctrl-a, Ctrl-e       | focused                                      | moves cursor to the start or the end of its row; clears anchor                             | yes      |
+| Ctrl-Home, Ctrl-End             | focused                                      | moves cursor to the start or the end of the text; clears anchor                            | yes      |
+| Ctrl-Shift-Home, Ctrl-Shift-End | focused                                      | sets anchor if nil, then moves cursor to the start or the end of the text (owner to weigh) | yes      |
+| PgUp, PgDn                      | focused, more rows than are shown            | moves cursor by the rows shown less one; reveal offset follows                             | yes      |
+| PgUp, PgDn                      | focused, every row shown                     | none; the view around it scrolls                                                           | no       |
+| Ctrl-u, Ctrl-k                  | focused, not read-only                       | writes text via binding without the cursor's line before, or after, the cursor             | yes      |
+| →                               | focused, cursor at the end, ghost given      | writes text via binding with the ghost added; moves cursor to the end                      | yes      |
+| any key                         | focused, `mode` given and not `INSERT`       | none; the program runs the mode and its commands, and moves the cursor by its prop         | no       |
+| Tab, Shift-Tab                  | always                                       | the graph moves focus                                                                      | yes      |
 
 Ctrl-j is the one line-break chord every terminal sends; Shift-Enter arrives only from a terminal with the kitty keyboard protocol, and elsewhere is Enter. A program that sends on Enter names Ctrl-j or Alt-Enter in its hint.
 
