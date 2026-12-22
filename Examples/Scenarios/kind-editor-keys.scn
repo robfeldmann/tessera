@@ -1,0 +1,38 @@
+# A draft typed, broken into lines, moved in by row, selected, pasted into and sent by keys
+# alone. The well grows to three rows and then scrolls; a wide character is two cells and a
+# joined emoji is one character. Enter sends the draft and Ctrl-J breaks the line, and the
+# letter `q` goes to the text and not to the button that has it as its key.
+app kinds/editor/driven
+size 40x10
+term colors=true theme=probe
+
+expect focused role=editor
+type "café"
+key Ctrl+j
+type "日本qq"
+expect state role=editor cursor 9
+expect text 3 "text: café|日本qq"
+key ArrowUp
+expect state role=editor cursor 4
+key ArrowDown
+expect state role=editor cursor 9
+key Home
+expect state role=editor cursor 5
+key Shift+ArrowRight
+key Shift+ArrowRight
+expect state role=editor anchor 5
+expect state role=editor cursor 7
+shot selected
+paste "👨‍👩‍👧\nthree\nfour"
+expect state role=editor cursor 17
+expect text 4 "text: café|👨‍👩‍👧|three|fourqq"
+shot scrolled
+key Ctrl+Home
+expect state role=editor cursor 0
+key Ctrl+End
+key Ctrl+u
+expect text 4 "text: café|👨‍👩‍👧|three|"
+type "4"
+key Enter
+expect text 5 "sent: café|👨‍👩‍👧|three|4"
+check

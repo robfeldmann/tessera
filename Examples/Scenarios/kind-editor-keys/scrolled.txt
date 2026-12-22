@@ -1,0 +1,7 @@
+┃👨‍👩‍👧                                   │┃
+┃three                                █┃
+┃fourqq                               █┃
+                                  ▐Send▌
+text: café|👨‍👩‍👧|three|fourqq
+sent:
+▐Quit 0  q▌

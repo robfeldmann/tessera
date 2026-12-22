@@ -1,0 +1,16 @@
+── chars ──
+|Open                                  |
+|/Users/example/projects/greeting-serv |
+|ice/packages/core/src/templates/local |
+|ized/ja/welcome-message-template-with |
+|-a-very-long-name.json                |
+                                  enter
+── style ──
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+── legend ──
+.  default
+A  bold

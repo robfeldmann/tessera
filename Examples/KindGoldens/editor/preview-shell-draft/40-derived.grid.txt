@@ -1,0 +1,10 @@
+── chars ──
+┃git status --short                    ┃
+                                      ⏎
+── style ──
+A......................................A
+.....................................BBB
+── legend ──
+.  default
+A  bold
+B  bg=#2d2d2d

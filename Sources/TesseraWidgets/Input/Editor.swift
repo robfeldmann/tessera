@@ -1,14 +1,24 @@
 import TesseraCore
+import TesseraTerminalCore
+import TesseraTerminalInput
 
 /// A multi-line text field the program owns (`editor`): a composer, a note, a code buffer,
 /// a shell line.
 ///
-/// Its text, caret and selection are the program's; the surface draws them and reports the
-/// user's edits.
-@_spi(Kinds) public struct Editor: KindView {
+/// The text is the program's. An edit writes it through the binding the editor was made
+/// with, or calls `onChange(_:)`, and the editor draws whatever text the program gives it
+/// next. The editor keeps the caret, the selection and the scroll; `cursor`, `anchor` and
+/// `topline` move them when they change. Lines wrap at the width unless `nowrap`, and the
+/// editor is as tall as its rows until `maxLines` or the room it is given makes it scroll.
+///
+/// While the editor has focus it takes the keys that edit a text, the letters a person
+/// types and a paste before the program sees them. Enter breaks the line unless
+/// `onSubmit(_:)` is given; then Ctrl-J and Enter with Shift or Alt break it. Up on the
+/// first row and Down on the last go to the program, and so does Escape.
+@_spi(Kinds) public struct Editor: InteractiveKind, SizeAwareView {
   package static var role: String { "editor" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -79,13 +89,73 @@ import TesseraCore
   /// The buttons attached to the editor, in order.
   public var buttons: [EditorButton] = []
 
+  /// Whether the editor is dimmed and inert, and why.
+  public var disabled: Disabling?
+  /// What the program does with an edited text.
+  public var onChange: ((String) -> Void)?
+  /// What Enter does.
+  public var onSubmit: (() -> Void)?
+  /// What the buttons do.
+  public var onAction: ((Act) -> Void)?
+
+  package var viewState = EditorState(entry: TextEntryState(TextEntry("")))
+  package var laidOut: LaidOutGeometry?
+
   public var body: some View {
-    FallbackBox(Self.role) {}
+    EnvironmentReader { environment in
+      let model = model(
+        in: environment, isFocused: environment.isFocused || environment.drawsAsFocused)
+      EditorLayout(model: model) {
+        EditorCells(model: model)
+        if !model.modeAtEnd, let mode = model.chip {
+          EditorModeChip(label: mode, isDisabled: model.status.isDisabled)
+        }
+        ForEach(buttons.indices, id: \.self) { index in
+          button(at: index)
+        }
+      }
+    }
   }
 
   /// An editor holding `text`.
   public init(_ text: String? = nil) {
     self.text = text
+  }
+
+  /// An editor that edits the text of `binding`.
+  public init(_ binding: Binding<String>) {
+    text = binding.wrappedValue
+    onChange = { binding.wrappedValue = $0 }
+  }
+
+  /// This editor calling `action` with the text an edit made, after the binding is written
+  /// when it has one.
+  public func onChange(_ action: @escaping (String) -> Void) -> Self {
+    let write = onChange
+    return setting(\.onChange) {
+      write?($0)
+      action($0)
+    }
+  }
+
+  /// This editor calling `action` on Enter, which breaks the line without it.
+  public func onSubmit(_ action: @escaping () -> Void) -> Self {
+    setting(\.onSubmit, action)
+  }
+
+  /// This editor calling `action` with a button's act when the button is pressed.
+  public func onAction(_ action: @escaping (Act) -> Void) -> Self {
+    setting(\.onAction, action)
+  }
+
+  /// This editor dimmed and inert when `disabled` is true.
+  public func disabled(_ disabled: Bool = true) -> Self {
+    setting(\.disabled, disabled ? .yes : nil)
+  }
+
+  /// This editor dimmed and inert, with `reason` as its reason.
+  public func disabled(reason: String) -> Self {
+    setting(\.disabled, .reason(reason))
   }
 
   /// This editor using the program's own decoration colors when `highlight` is false.
@@ -187,5 +257,306 @@ import TesseraCore
   /// This editor with `buttons` attached, in order.
   public func buttons(_ buttons: [EditorButton]) -> Self {
     setting(\.buttons, buttons)
+  }
+}
+
+// MARK: - The text
+
+/// What an editor's node keeps between one value of the view and the next.
+package struct EditorState: Equatable, Sendable {
+  var entry: TextEntryState
+  var rows = EditorRows()
+}
+
+extension Editor {
+  /// The text and what a person may do to it.
+  private var entry: TextEntry {
+    var entry = TextEntry(text ?? "")
+    entry.rules = TextEditRules(
+      lines: .multiple, enter: onSubmit == nil ? .insertsLineBreak : .submits)
+    entry.access =
+      disabled != nil
+      ? .disabled
+      : mode.map { $0 != Input.insertMode } ?? false
+        ? .none : isReadonly ? .reads : .edits
+    entry.cursor = cursor
+    entry.anchor = anchor
+    entry.ghost = ghost
+    return entry
+  }
+
+  package var stateDescription: [String: DescriptionValue] {
+    var described = entry.stateDescription(viewState.entry)
+    described["disabled"] = disabled?.descriptionValue
+    return described
+  }
+
+  package func makeViewState() -> EditorState {
+    EditorState(entry: TextEntryState(entry))
+  }
+
+  package func reconcile(_ state: inout EditorState, isFocused: Bool) {
+    entry.reconcile(&state.entry, isFocused: isFocused)
+    reveal(&state)
+  }
+
+  /// Lays the text out as the editor was last laid out, and scrolls to the program's
+  /// `topline`, or by the least that shows the caret while the editor has focus.
+  private func reveal(_ state: inout EditorState) {
+    guard let laidOut else {
+      return
+    }
+    let model = model(
+      in: laidOut.environment, state: state, isFocused: state.entry.isFocused)
+    let plan = plan(model, size: laidOut.size, rows: &state.rows)
+    guard state.entry.isFocused || topline != nil else {
+      return
+    }
+    var drawn = model.drawnEdit
+    plan.reveal(&drawn, in: model)
+    state.entry.edit = drawn.placed(
+      cursor: state.entry.edit.cursor, anchor: state.entry.edit.anchor)
+  }
+
+  /// How the well of an editor of `size` divides, the rows under it taken off.
+  private func plan(
+    _ model: EditorModel, size: TerminalSize, rows: inout EditorRows
+  ) -> EditorPlan {
+    let under = EditorControls(model, columns: size.columns).rowsUnder
+    return EditorPlan(
+      model, width: size.columns, height: max(size.rows - under, 0), cache: &rows)
+  }
+}
+
+// MARK: - Interaction
+
+extension Editor {
+  /// The name of the event that runs a button.
+  private static let action = "action"
+  /// The name of the event of a turn of the wheel, in rows.
+  private static let scroll = "scroll"
+
+  package var isFocusable: Bool { disabled == nil }
+
+  package var pointerInterest: PointerInterest {
+    disabled == nil ? [.presses, .wheel] : []
+  }
+
+  package var declaredKeys: [KeyDeclaration] {
+    guard disabled == nil else {
+      return []
+    }
+    let keys = entry.keys
+    // The editor's own keys win over a button's.
+    let taken = keys.map(\.key)
+    return keys
+      + ButtonEntry.keyBindings(of: buttonEntries).filter { !taken.contains($0.key) }
+  }
+
+  private var buttonEntries: [ButtonEntry] {
+    buttons.map { button in
+      ButtonEntry(button: kind(of: button), help: button.help)
+    }
+  }
+
+  package func describedEvent(for input: InputEvent) -> DescribedEvent? {
+    disabled == nil ? entry.event(for: input, state: viewState.entry) : nil
+  }
+
+  package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    guard disabled == nil else {
+      return nil
+    }
+    switch pointer.kind {
+    case .press(.left):
+      let model = model(in: pointer.environment, isFocused: viewState.entry.isFocused)
+      var rows = viewState.rows
+      let plan = plan(model, size: pointer.size, rows: &rows)
+      var shown = model.drawnEdit
+      plan.reveal(&shown, in: model)
+      return press(at: pointer.position, shown: shown, plan: plan, model: model)
+    case .scroll(.down):
+      return DescribedEvent(name: Self.scroll, value: .integer(ListScroll.wheelRows))
+    case .scroll(.up):
+      return DescribedEvent(name: Self.scroll, value: .integer(-ListScroll.wheelRows))
+    default:
+      return nil
+    }
+  }
+
+  /// The event of a press at `position`: the caret goes to the character pressed, to the
+  /// end of the row past it, and to the row's start in the gutter and the leading edge.
+  private func press(
+    at position: TerminalPosition, shown: TextEditState, plan: EditorPlan,
+    model: EditorModel
+  ) -> DescribedEvent? {
+    guard (0..<plan.rows).contains(position.row),
+      (0..<plan.columns).contains(position.column)
+    else {
+      return nil
+    }
+    let row = min(max(position.row - plan.textTop, 0), max(plan.textRows - 1, 0))
+    let cell = position.column - plan.textLeft
+    let column =
+      cell < 0
+      ? 0
+      : cell >= plan.textColumns ? plan.layout.width + 1 : shown.reveal.column + cell
+    let place = plan.layout.offset(
+      at: TerminalPosition(column: column, row: shown.reveal.row + row))
+    return entry.place(
+      TextEditState.characters(before: place.offset, in: model.surface.text),
+      holdsRowEnd: place.holdsRowEnd, in: model.surface.decorated)
+  }
+
+  package func receive(_ event: DescribedEvent, state: inout EditorState)
+    -> EventDisposition
+  {
+    guard disabled == nil else {
+      return .ignored
+    }
+    switch (event.name, event.value) {
+    case (Self.action, .name(let name)?), (Self.action, .string(let name)?):
+      guard let button = buttons.first(where: { $0.act.name == name }) else {
+        return .ignored
+      }
+      return kind(of: button).receive(Button.click)
+    case (Button.click.name, _):
+      return ButtonEntry.press(event, in: buttonEntries)
+    case (Self.scroll, .integer(let turn)?):
+      return scroll(byRows: turn, state: &state)
+    default:
+      break
+    }
+    switch receiveText(event, state: &state) {
+    case .changed(let text):
+      // The scroll follows the typing before the program answers with the text.
+      var typed = self
+      typed.text = state.entry.text
+      typed.ghost = nil
+      typed.reveal(&state)
+      onChange?(text)
+      return .handled
+    case .handled:
+      reveal(&state)
+      return .handled
+    case .ignored:
+      return .ignored
+    case .submitted:
+      onSubmit?()
+      return onSubmit == nil ? .ignored : .handled
+    }
+  }
+
+  /// Does what `event` says to the text, its moves by row over the rows the editor draws.
+  private func receiveText(
+    _ event: DescribedEvent, state: inout EditorState
+  ) -> TextEntry.Outcome {
+    var entry = entry
+    guard case .edit(.move) = TextEntryEvent(event), let laidOut else {
+      return entry.receive(event, state: &state.entry)
+    }
+    entry.reconcile(&state.entry, isFocused: state.entry.isFocused)
+    let model = model(
+      in: laidOut.environment, state: state, isFocused: state.entry.isFocused)
+    let plan = plan(model, size: laidOut.size, rows: &state.rows)
+    entry.rules.lines = plan.layout.lines
+    entry.rules.visibleRows = plan.textRows
+    // A caret never stops inside hidden text, so it moves over the text that shows.
+    return entry.receive(event, state: &state.entry) { _ in model.surface.decorated }
+  }
+
+  /// Turns the wheel: the text scrolls and the caret stays where it is. A wheel that
+  /// cannot move the text belongs to whatever holds the editor.
+  private func scroll(byRows turn: Int, state: inout EditorState) -> EventDisposition {
+    guard topline == nil, let laidOut else {
+      return .ignored
+    }
+    let model = model(
+      in: laidOut.environment, state: state, isFocused: state.entry.isFocused)
+    let plan = plan(model, size: laidOut.size, rows: &state.rows)
+    var shown = model.drawnEdit
+    plan.reveal(&shown, in: model)
+    guard shown.scroll(byRows: turn, in: plan.layout, size: plan.textSize) else {
+      return .ignored
+    }
+    state.entry.edit = shown.placed(
+      cursor: state.entry.edit.cursor, anchor: state.entry.edit.anchor)
+    return .handled
+  }
+}
+
+// MARK: - Drawing
+
+extension Editor {
+  /// What the editor draws in `environment`.
+  private func model(
+    in environment: EnvironmentValues, state: EditorState? = nil, isFocused: Bool
+  ) -> EditorModel {
+    let charset = environment.charset
+    var state = state ?? viewState
+    let entry = entry
+    entry.reconcile(&state.entry, isFocused: isFocused)
+    var status = TextEntryStatus()
+    status.isFocused = isFocused && disabled == nil
+    status.isInvalid = environment.isFieldInvalid
+    status.isDisabled = disabled != nil
+    status.isReadonly = isReadonly
+    status.isRinged =
+      variant.map { $0 == .field } ?? (environment.kindLooks.inputFrame == .ring)
+    // The ghost follows a caret at the end of the text, a selection behind it or not.
+    let showsGhost =
+      status.isFocused && state.entry.edit.cursor == entry.text.utf8.count
+      && entry.access == .edits
+    let surface = EditorSurface(
+      entry.text, decorations: decorations, ghost: showsGhost ? ghost ?? "" : "")
+    var model = EditorModel(
+      entry: entry, state: state.entry, surface: surface, status: status)
+    model.rows = state.rows
+    model.placeholder = (placeholder?.runs ?? []).drawnAsText(in: charset)
+    model.prompt = (prompt?.runs ?? []).drawnAsText(in: charset)
+    model.gutter = gutter
+    model.gutterColumns = gutter.reduce(0) { widest, spans in
+      max(
+        widest,
+        spans.runs.drawnAsText(in: charset).reduce(0) { $0 + cellWidth(of: $1.content) })
+    }
+    model.virtualText = virtualText
+    model.mode = mode
+    model.buttonWidths = buttons.map { button in
+      var props = CommonProps()
+      props.help = button.help
+      var environment = environment
+      environment.nodeProps = props
+      return kind(of: button).width(in: environment)
+    }
+    model.maxLines = maxLines
+    model.topline = topline
+    model.followsCursor = followsCursor != false
+    model.isNowrap = isNowrap
+    model.buttonsInside = environment.kindLooks.editorButtonPlace == .inside
+    model.modeAtEnd = environment.kindLooks.editorMode == .lastRow
+    return model
+  }
+
+  /// The kind `Button` of `button`, whose key the editor binds.
+  private func kind(of button: EditorButton) -> Button {
+    var kind = Button(icon: button.icon ?? .x) { onAction?(button.act) }
+    kind.icon = button.icon
+    kind.title = button.text
+    kind.keys = button.keys
+    kind.variant = button.variant
+    kind.disabled = button.disabled
+    kind.isBusy = button.isBusy
+    return kind
+  }
+
+  @ViewBuilder
+  private func button(at index: Int) -> some View {
+    let kind = kind(of: buttons[index]).setting(\.bindsKey, false)
+    if let help = buttons[index].help {
+      kind.help(help)
+    } else {
+      kind
+    }
   }
 }

@@ -58,6 +58,9 @@ public enum Demos {
     registry.register("kinds/slider/driven", viewports: [.mobile]) {
       InputPage.DrivenSlider()
     }
+    registry.register("kinds/editor/driven", viewports: [.mobile]) {
+      InputPage.DrivenEditor()
+    }
     registry.register("kinds/input/driven", viewports: [.mobile]) {
       InputPage.DrivenInput()
     }

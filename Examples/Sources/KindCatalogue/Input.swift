@@ -8,7 +8,7 @@ extension InputPage {
   /// The states of the Input page's kinds.
   public static var states: [KindState] {
     [
-      KindState("editor", "default") { editorDefault() },
+      KindState("editor", "default", rows: 27) { editorDefault() },
       KindState("editor", "typing") { editorTyping(step: 0) },
       KindState("editor", "typing-step-1") { editorTyping(step: 1) },
       KindState("editor", "typing-step-2") { editorTyping(step: 2) },
@@ -34,6 +34,9 @@ extension InputPage {
       KindState("editor", "preview-long-unbroken-path") {
         composer(draft(longPath))
       },
+      KindState("editor", "preview-disabled") {
+        composer(draft("Rename greet to welcome").disabled())
+      },
       KindState("editor", "preview-readonly") {
         composer(draft("Rename greet to welcome").readonly())
       },
@@ -52,7 +55,9 @@ extension InputPage {
             .decor([EditorDecor(from: 8, to: 21, .accent, .strong)])
         )
       },
-      KindState("editor", "preview-non-latin") {
+      KindState(
+        "editor", "preview-non-latin", contentCharacters: "日本語で挨拶する関数を追加して🚀é"
+      ) {
         composer(draft("日本語で挨拶する関数を追加して 🚀 cafe\u{301}"))
       },
       KindState("editor", "preview-shell-draft") {
@@ -128,7 +133,6 @@ extension InputPage {
   /// The Input states the kinds cannot show yet.
   public static var gaps: [KindGap] {
     [
-      KindGap("editor", "preview-disabled", lacks: "the prop `disabled`"),
       KindGap(
         "editor", "preview-vim-normal",
         lacks: "the document's focus on the editor: the reference draws the program's "
@@ -172,7 +176,7 @@ extension InputPage {
         .anchor(25)
         .ghost(" and tag it")
         .decor([EditorDecor(from: 25, to: 32, .accent)])
-        .prompt([span("› ", .muted)])
+        .prompt([span("> ", .muted)])
         .maxLines(6)
         .sendable()
         .role("demo.draft")
@@ -180,7 +184,7 @@ extension InputPage {
         .tone(.accent)
         .grow(1)
       Editor()
-        .placeholder([span("Write a reply, Enter to send", .em)])
+        .placeholder("Write a reply, Enter to send")
         .variant(.field)
         .buttons([
           EditorButton("attach", icon: .plus).help("Attach file"),
@@ -193,7 +197,7 @@ extension InputPage {
         .highlight(false)
         .cursor(6)
         .decor([EditorDecor(from: 6, to: 11, .accent, effect: .pulse)])
-        .gutter(["1 │ ", "2 │ ", "3 │ "])
+        .gutter(["1 | ", "2 | ", "3 | "])
         .virtualText(["  : integer", "", ""])
         .nowrap()
         .maxLines(2)
@@ -215,8 +219,8 @@ extension InputPage {
         .accessibilityLabel("Generated summary")
         .frame(minWidth: .characters(30), maxHeight: .lines(6))
       Editor("Old draft").tone(.warning).hidden()
+      composerDock()
     }
-    composerDock()
   }
 
   /// The dock of the section `editor`: a composer with a prompt, a copy button, a stop
@@ -225,7 +229,7 @@ extension InputPage {
     Editor("Summarize the failing test")
       .variant(.field)
       .cursor(26)
-      .prompt([span("› ", .muted)])
+      .prompt([span("> ", .muted)])
       .buttons([
         EditorButton("attach", icon: .plus).help("Attach file"),
         EditorButton("copy", icon: .copy).variant(.quiet).help("Copy draft"),
@@ -270,7 +274,7 @@ extension InputPage {
   {
     Col {
       Row(alignment: .start, spacing: .sm) {
-        editor
+        editor.grow(1)
       }
       .role("omp.composer.line")
       Row(alignment: .center, spacing: .sm) {
@@ -403,6 +407,43 @@ extension InputPage {
     }
 
     package init() {}
+
+    package func apply(_ event: InputEvent) {}
+  }
+}
+
+// MARK: - A driven editor
+
+extension InputPage {
+  /// A draft the program owns, over the text it holds and the last one it was sent, a row
+  /// of each written with `|` between its lines. Enter and the button under the editor send
+  /// it, and Ctrl-J breaks the line. The well grows to three rows and then scrolls. The
+  /// button at the end is on the letter `q`, which a person typing does not press.
+  @MainActor
+  package final class DrivenEditor: Application {
+    private var text = ""
+    private var sent = ""
+    private var quits = 0
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        Editor(Binding(get: { self.text }, set: { self.text = $0 }))
+          .placeholder("Write a reply")
+          .maxLines(3)
+          .buttons([EditorButton("send", text: "Send").variant(.primary)])
+          .onSubmit { self.sent = self.text }
+          .onAction { _ in self.sent = self.text }
+        Text("text: \(Self.line(text))")
+        Text("sent: \(Self.line(sent))")
+        Button("Quit \(quits)") { self.quits += 1 }.keyboardShortcut("q")
+      }
+    }
+
+    package init() {}
+
+    private static func line(_ text: String) -> String {
+      text.split(separator: "\n", omittingEmptySubsequences: false).joined(separator: "|")
+    }
 
     package func apply(_ event: InputEvent) {}
   }

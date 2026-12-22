@@ -1,7 +1,9 @@
 ── chars ──
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+┃What are we cooking?                                                          ┃
                                                                               ⏎
 ── style ──
+ABBBBBBBBBBBBBBBBBBBB..........................................................A
 ── legend ──
 .  default
+A  bold
+B  dim

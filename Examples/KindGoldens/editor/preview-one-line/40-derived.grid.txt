@@ -1,0 +1,12 @@
+── chars ──
+┃Rename greet to welcome in            ┃
+┃src/greet.py                          ┃
+                                      ⏎
+── style ──
+A......................................A
+A......................................A
+.....................................BBB
+── legend ──
+.  default
+A  bold
+B  bg=#2d2d2d

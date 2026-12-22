@@ -1,0 +1,28 @@
+── chars ──
+┃four                                 │┃
+┃five                                 │┃
+┃six                                  █┃
+                                  ▐Send▌
+text: one two three four five six seven
+eight nine ten|four|five|six
+sent:
+▐Quit 0  q▌
+── style ──
+ABBBB.................................CA
+ABBBB.................................CA
+ABBB..................................DA
+..................................DEEEED
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBB
+FGGGGGGHHHF
+── legend ──
+.  default
+A  fg=focus bold
+B  fg=primary
+C  fg=border
+D  fg=accent
+E  fg=contrast bg=accent bold underline
+F  fg=surface
+G  fg=primary bg=surface
+H  fg=secondary bg=surface

@@ -1,0 +1,245 @@
+import TesseraCore
+import TesseraLayout
+import TesseraTerminalBuffer
+import TesseraTerminalCore
+
+/// Everything an editor draws, with its caret, keys and buttons already in the glyphs and
+/// widths of its environment, so its cells, its layout and its pointer handling divide its
+/// rows alike.
+struct EditorModel: Equatable {
+  /// The program's text, what a person may do to it, and what Enter does.
+  var entry: TextEntry
+  /// The node's state, brought up to date with `entry`.
+  var state: TextEntryState
+  var surface: EditorSurface
+  var status: TextEntryStatus
+  var placeholder: [TextSpan] = []
+  var prompt: [TextSpan] = []
+  /// One entry a source line.
+  var gutter: [Spans] = []
+  /// The cells of the widest entry of `gutter`.
+  var gutterColumns = 0
+  /// One entry a source line.
+  var virtualText: [Spans] = []
+  var mode: String?
+  /// The layouts the node kept of this text.
+  var rows = EditorRows()
+  /// The cells of each button.
+  var buttonWidths: [Int] = []
+  var maxLines: Int?
+  var topline: Int?
+  var followsCursor = true
+  var isNowrap = false
+  /// Whether the buttons stand in the well's last rows and not under it.
+  var buttonsInside = false
+  /// Whether the mode chip stands at the end of the last row and not under the well.
+  var modeAtEnd = false
+
+  /// The mode's label while it has one.
+  var chip: String? {
+    mode.flatMap { $0.isEmpty ? nil : $0 }
+  }
+
+  /// The cells of an editor no width is proposed to.
+  var idealColumns: Int {
+    EditorPlan.narrowColumns + leadColumns(in: EditorPlan.narrowColumns)
+  }
+
+  /// The node's caret and selection as places in the drawn text.
+  var drawnEdit: TextEditState {
+    state.edit.placed(
+      cursor: surface.decorated.drawn(state.edit.cursor),
+      anchor: surface.decorated.drawn(state.edit.anchor))
+  }
+
+  /// The cells before the text in an editor `columns` wide: the gutter's, or the prompt's
+  /// where there is no gutter, and none in a narrow one.
+  func leadColumns(in columns: Int) -> Int {
+    guard columns >= EditorPlan.narrowColumns else {
+      return 0
+    }
+    return gutter.isEmpty
+      ? prompt.reduce(0) { $0 + cellWidth(of: $1.content) } : gutterColumns
+  }
+}
+
+/// Where the mode chip and the buttons stand: in rows under the well, or with the
+/// alternative looks in its last rows.
+struct EditorControls: Equatable {
+  /// The place of the mode chip under the well; `nil` when it has none there.
+  private(set) var mode: TerminalPosition?
+  /// The place of each button, rows counted from the first row the controls take.
+  private(set) var buttons: [TerminalPosition] = []
+  /// The rows the chip and the buttons take under the well.
+  private(set) var rowsUnder = 0
+  /// The rows the buttons take inside the well.
+  private(set) var rowsInside = 0
+
+  /// Places the controls of `model` in an editor `columns` wide: right-aligned, one cell
+  /// apart, whole buttons to a row, and the chip at the start of the first.
+  init(_ model: EditorModel, columns: Int) {
+    let chip = model.modeAtEnd ? nil : model.chip
+    if let chip, !chip.isEmpty {
+      mode = TerminalPosition(column: 0, row: 0)
+    }
+    let inside = model.buttonsInside && columns > 3
+    let end = inside ? columns - 1 : columns
+    let room = inside ? columns - 2 : columns
+    var free = room - (inside ? 0 : chip.map { 2 + cellWidth(of: $0) } ?? 0)
+    var row: [Int] = []
+    var line = 0
+    func placeRow() {
+      var column = end - row.reduce(-1) { $0 + $1 + 1 }
+      for width in row {
+        buttons.append(TerminalPosition(column: max(column, 0), row: line))
+        column += width + 1
+      }
+    }
+    for width in model.buttonWidths {
+      let taken = row.reduce(0) { $0 + $1 + 1 }
+      if taken + width > free, !row.isEmpty || free < room {
+        placeRow()
+        line += 1
+        row = []
+        free = room
+      }
+      row.append(width)
+    }
+    let count = model.buttonWidths.isEmpty ? 0 : line + 1
+    placeRow()
+    if inside {
+      rowsInside = count
+      rowsUnder = mode == nil ? 0 : 1
+    } else {
+      rowsUnder = max(count, mode == nil ? 0 : 1)
+    }
+  }
+}
+
+/// How an editor's well divides the width and the height it is given.
+struct EditorPlan {
+  /// The width under which the gutter and the prompt give their cells to the text.
+  static let narrowColumns = 24
+
+  /// The cells of the well, its edges included.
+  let columns: Int
+  /// Whether the well has room for its edges.
+  let hasEdges: Bool
+  /// The first row of the text, under a ring's top.
+  let textTop: Int
+  /// The first column of the text.
+  let textLeft: Int
+  /// The cells before the text that the gutter or the prompt takes.
+  let leadColumns: Int
+  /// The text laid out in the cells it has.
+  let layout: TextEditLayout
+  /// The cells of one row of text, the caret's included.
+  let textColumns: Int
+  /// The rows of text shown.
+  let textRows: Int
+  /// Whether the text has more rows than are shown, which takes a column for the scroll
+  /// indicator.
+  let isOverflowing: Bool
+  /// The rows of the well, a ring's and the buttons inside it included.
+  let rows: Int
+
+  var textSize: TerminalSize {
+    TerminalSize(columns: textColumns, rows: textRows)
+  }
+
+  /// Divides a well `width` cells wide, or as wide as `model` wants when `nil`, into at
+  /// most `height` rows, taking the text's rows from `cache`.
+  init(_ model: EditorModel, width: Int?, height: Int?, cache: inout EditorRows) {
+    let columns = max(width ?? model.idealColumns, 0)
+    let controls = EditorControls(model, columns: columns)
+    let hasEdges = columns > 3
+    let ringRows = model.status.isRinged && hasEdges ? 1 : 0
+    let inner = hasEdges ? columns - 2 : columns
+    let lead = min(model.leadColumns(in: columns), max(inner - 1, 0))
+    let area = inner - lead
+    let chrome = 2 * ringRows + controls.rowsInside
+    let limit = max(
+      min(model.maxLines ?? .max, height.map { $0 - chrome } ?? .max), 1)
+
+    func lay(_ cells: Int) -> TextEditLayout {
+      cache.layout(
+        of: model.surface.text,
+        lines: model.isNowrap ? .multiple : .wrapped(columns: cells))
+    }
+    // A text with more lines than fit overflows however it wraps, so a long one is laid
+    // out at the narrow width alone.
+    let wide = model.surface.lineCount <= limit ? lay(area) : nil
+    let fits = wide.map { $0.rowCount <= limit } ?? false
+    let textColumns = fits ? area : max(area - 1, 0)
+    let layout: TextEditLayout
+    if let wide, fits {
+      layout = wide
+    } else {
+      layout = lay(textColumns)
+    }
+
+    self.columns = columns
+    self.hasEdges = hasEdges
+    textTop = ringRows
+    textLeft = (hasEdges ? 1 : 0) + lead
+    leadColumns = lead
+    self.layout = layout
+    self.textColumns = textColumns
+    textRows = min(layout.rowCount, limit)
+    isOverflowing = !fits
+    rows = textRows + chrome
+  }
+
+  /// Scrolls `edit`, a caret and selection in the drawn text, to where the editor shows
+  /// it: to the program's `topline`; no further than the text reaches when the editor is
+  /// not focused or the program does not follow the caret; and otherwise by the least that
+  /// shows the caret.
+  func reveal(_ edit: inout TextEditState, in model: EditorModel) {
+    if let topline = model.topline {
+      let line = model.surface.drawnLine(ofSource: topline)
+      edit.scroll(toRow: layout.firstRow(ofLine: line), in: layout, size: textSize)
+    } else if !model.followsCursor || !model.status.isFocused {
+      edit.scroll(toRow: edit.reveal.row, in: layout, size: textSize)
+    } else {
+      edit.revealCaret(in: layout, size: textSize)
+    }
+  }
+}
+
+/// Places an editor's well, and the mode chip and the buttons under it or in it.
+struct EditorLayout: Equatable, Layout {
+  var model: EditorModel
+
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    let columns = max(proposal.width ?? model.idealColumns, 0)
+    let under = EditorControls(model, columns: columns).rowsUnder
+    let well = subviews[0].sizeThatFits(
+      ProposedSize(width: columns, height: proposal.height.map { max($0 - under, 0) }))
+    return TerminalSize(columns: columns, rows: well.rows + under)
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    let columns = bounds.size.columns
+    let controls = EditorControls(model, columns: columns)
+    let proposed = ProposedSize(
+      width: columns, height: max(bounds.size.rows - controls.rowsUnder, 0))
+    let wellRows = subviews[0].sizeThatFits(proposed).rows
+    subviews[0].place(at: bounds.origin, proposal: proposed)
+    let ringRows = model.status.isRinged && columns > 3 ? 1 : 0
+    let buttonTop =
+      controls.rowsInside > 0 ? wellRows - ringRows - controls.rowsInside : wellRows
+    var places = controls.buttons.map { place in
+      TerminalPosition(column: place.column, row: buttonTop + place.row)
+    }
+    if let mode = controls.mode {
+      places.insert(
+        TerminalPosition(column: mode.column, row: wellRows + mode.row), at: 0)
+    }
+    for (subview, place) in zip(subviews.dropFirst(), places) {
+      subview.place(
+        at: TerminalPosition(
+          column: bounds.origin.column + place.column, row: bounds.origin.row + place.row),
+        proposal: ProposedSize(width: nil, height: 1))
+    }
+  }
+}

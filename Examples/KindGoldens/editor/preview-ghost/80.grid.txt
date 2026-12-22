@@ -1,7 +1,9 @@
 ── chars ──
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+┃/git-sync [base branch]                                                       ┃
                                                                               ⏎
 ── style ──
+A..........BBBBBBBBBBBBB.......................................................A
 ── legend ──
 .  default
+A  bold
+B  dim

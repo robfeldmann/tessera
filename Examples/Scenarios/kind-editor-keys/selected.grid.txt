@@ -1,0 +1,24 @@
+── chars ──
+┃café                                  ┃
+┃日本qq                                ┃
+                                  ▐Send▌
+text: café|日本qq
+sent:
+▐Quit 0  q▌
+── style ──
+ABBBB..................................A
+ACCCCBB................................A
+..................................DEEEED
+BBBBBBBBBBBBBBBBB
+BBBBBB
+FGGGGGGHHHF
+── legend ──
+.  default
+A  fg=focus bold
+B  fg=primary
+C  fg=primary bg=selection.fill
+D  fg=accent
+E  fg=contrast bg=accent bold
+F  fg=surface
+G  fg=primary bg=surface
+H  fg=secondary bg=surface

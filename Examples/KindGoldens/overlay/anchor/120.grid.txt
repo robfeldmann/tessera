@@ -1,11 +1,14 @@
 ── chars ──
 Anchors place the card in turn.
 Target
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+┃/re                                                                                                                   ┃
 ┌╌ overlay · Top ╌╌┐
 ╎24 px from the top╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ── style ──
+
+
+A......................................................................................................................A
 ── legend ──
 .  default
+A  bold

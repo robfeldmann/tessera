@@ -1,8 +1,7 @@
 ── chars ──
 Anchors place the card in turn.
 Target
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+┃/re                                   ┃
 ┌╌ overlay ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
 ╎▌ /review  check the working tree     ╎
 ╎  /revert  discard the last change    ╎
@@ -11,15 +10,12 @@ Target
 ── style ──
 
 
+A......................................A
 
-
-
-.ABBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCBBBBB
-............DDDDDDDDDDDDDDDDDDDDDDD
-............DDDDDDDDDDDDDDDDDDD
+.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+............BBBBBBBBBBBBBBBBBBBBBBB
+............BBBBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
 A  bold
-B  reverse
-C  dim reverse
-D  dim
+B  dim

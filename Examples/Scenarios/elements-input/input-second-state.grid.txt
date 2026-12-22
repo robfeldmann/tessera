@@ -3,24 +3,24 @@ elements · Input · page 6 of 9
 Layout Text Data Lists Motion [Input] Chrome Work El
 ────────────────────────────────────────────────────────────────────────────────
 editor/typing
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+│Post the changelog                                                            │
 
 editor/typing-step-1
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+│Post the changelog after @review                                              │
 
 editor/typing-step-2
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+│Post the changelog after @review.                                             │
 
 editor/preview-empty
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+│What are we cooking?                                                          │
                                                                               ⏎
 
 editor/preview-ghost
-┌╌ editor ╌┐
+│/git-sync                                                                     │
+                                                                              ⏎
+
+editor/preview-one-line
+│Rename greet to welcome in src/greet.py                                       │
 ────────────────────────────────────────────────────────────────────────────────
 [ ] page  ↑↓ jk state  Home top  q quit
 ── style ──
@@ -28,24 +28,24 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 
 AAAAAAAAAAAAA
+B..............................................................................B
 
+AAAAAAAAAAAAAAAAAAAA
+B..............................................................................B
+
+AAAAAAAAAAAAAAAAAAAA
+B..............................................................................B
+
+AAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBB..........................................................B
 
 
 AAAAAAAAAAAAAAAAAAAA
+B..............................................................................B
 
 
-
-AAAAAAAAAAAAAAAAAAAA
-
-
-
-AAAAAAAAAAAAAAAAAAAA
-
-
-
-
-AAAAAAAAAAAAAAAAAAAA
-
+AAAAAAAAAAAAAAAAAAAAAAA
+B..............................................................................B
 
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ── legend ──

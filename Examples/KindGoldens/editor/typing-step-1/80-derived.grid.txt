@@ -1,0 +1,8 @@
+── chars ──
+┃Post the changelog after @review and tag it                                   ┃
+── style ──
+A................................BBBBBBBBBBB...................................A
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b

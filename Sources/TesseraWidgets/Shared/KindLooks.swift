@@ -66,7 +66,12 @@ extension KindLook {
   /// The divider between the buttons of a `buttons` group.
   @_spi(Looks) public var buttonsDivider = ButtonsDivider.drawn
 
-  /// Whether an input is a well or a ring when it does not say.
+  /// Where an editor's buttons stand.
+  @_spi(Looks) public var editorButtonPlace = EditorButtonPlaceLook.drawn
+  /// Where an editor's mode chip stands.
+  @_spi(Looks) public var editorMode = EditorModeLook.drawn
+
+  /// Whether an input or an editor is a well or a ring when it does not say.
   @_spi(Looks) public var inputFrame = InputFrameLook.drawn
   /// The mark of a focused input.
   @_spi(Looks) public var inputFocus = InputFocusLook.drawn

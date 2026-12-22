@@ -1,0 +1,71 @@
+── chars ──
+┃> Post the changelog after @review    ┃
+┃  and tag it                          ┃
+
+╭──────────────────────────────────────╮
+│Write a reply, Enter to send          │
+╰──────────────────────────────────────╯
+                           ▐+▌ ▐Send  ⏎▌
+
+ 2 | print(total)                     │
+ 3 |                                  █
+
+ Ship the notes to the teamm.
+
+ $ pnpm test
+
+ git status
+ INSERT
+
+ git status
+ NORMAL
+
+ Two files changed, one test added.
+
+╭──────────────────────────────────────╮
+│> Summarize the failing test          │
+╰──────────────────────────────────────╯
+             ▐+▌ ❐ [✘] ▐⠋ Run▌ ▐Send  ⏎▌
+── style ──
+ABB.........................CCCCCCC....A
+A..BBBBBBBBBB..........................A
+
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+DBBBBBBBBBBBBBBBBBBBBBBBBBBBB..........D
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+...........................EFE.GHHHHIIIG
+
+JKKKKJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJLJ
+JKKKKJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJFJ
+
+JJJJJJJJJJJJJJJJJJJJJJJMMMMMJJJJJJJJJJJJ
+
+JKKJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ
+
+JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ
+BBBBBBB
+
+JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ
+GGGGGGG
+
+
+
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+DBB....................................D
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+.............EFE.G.DDD.GIIHHHG.GHHHHIIIG
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  bg=#194242
+D  fg=#707070
+E  fg=#2d2d2d
+F  fg=indexed(14) bg=#2d2d2d
+G  fg=indexed(14)
+H  fg=#1e1e1e bg=indexed(14) bold
+I  fg=#1e1e1e bg=indexed(14)
+J  bg=#2d2d2d
+K  fg=#8b8b8b bg=#2d2d2d
+L  fg=#707070 bg=#2d2d2d
+M  bg=#2d2d2d underline

@@ -1,3 +1,2 @@
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+┃git status --short                    ┃
                                       ⏎

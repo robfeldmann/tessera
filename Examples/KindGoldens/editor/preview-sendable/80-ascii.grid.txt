@@ -1,0 +1,8 @@
+── chars ──
+|Rename greet to welcome                                                       |
+                                                                          enter
+── style ──
+A..............................................................................A
+── legend ──
+.  default
+A  bold

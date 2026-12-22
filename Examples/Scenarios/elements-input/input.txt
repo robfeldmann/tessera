@@ -2,23 +2,23 @@ elements · Input · page 6 of 9
 Layout Text Data Lists Motion [Input] Chrome Work El
 ────────────────────────────────────────────────────────────────────────────────
 editor/default
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+│> Post the changelog after @review                                            │
 
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+╭──────────────────────────────────────────────────────────────────────────────╮
+│Write a reply, Enter to send                                                  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+                                                                   [+] ▐Send  ⏎▌
 
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+│2 | print(total)                                                             ││
+│3 |                                                                          █│
 
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+│Ship the notes to the teamm.                                                  │
 
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+│$ pnpm test                                                                   │
 
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+│git status                                                                    │
+ INSERT
 
+│git status                                                                    │
 ────────────────────────────────────────────────────────────────────────────────
 [ ] page  ↑↓ jk state  Home top  q quit

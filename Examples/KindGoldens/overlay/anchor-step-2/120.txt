@@ -1,7 +1,6 @@
 Anchors place the card in turn.
 Target
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+┃/re                                                                                                                   ┃
 ┌╌ overlay ╌╌╌╌╌╌┐
 ╎above the target╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘

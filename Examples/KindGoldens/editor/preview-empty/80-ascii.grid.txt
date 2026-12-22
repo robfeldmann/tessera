@@ -1,0 +1,9 @@
+── chars ──
+|What are we cooking?                                                          |
+                                                                          enter
+── style ──
+ABBBBBBBBBBBBBBBBBBBB..........................................................A
+── legend ──
+.  default
+A  bold
+B  dim

@@ -1,12 +1,12 @@
 ---
 kind: view
-status: wireframed
+status: implemented
 wire: editor
 swift: Editor
 page: Input
 group: fields
 milestone: 3
-cells: fallback
+cells: drawn
 described: true
 props:
 - actions
@@ -217,7 +217,7 @@ Fhh.........................SSSSSSSXhhhhhhhhhh.................................F
 llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
 lhhhhhhhhhhhhhhhhhhhhhhhhhhhh..................................................l
 llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
-...................................................................cpc.ACCCCKKKA
+...................................................................cac.ACCCCKKKA
 
 sddddppppppppppppsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssbs
 sddddsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssas
@@ -237,7 +237,7 @@ AAAAAAA
 llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
 lhh............................................................................l
 llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
-.....................................................cpc...xxx.ACCCCCA.ACCCCKKKA
+.....................................................cac.A.xxx.AKKCCCA.ACCCCKKKA
 ── legend ──
 .  default
 s  bg=surface -- the well
@@ -1452,7 +1452,7 @@ Callouts (40x17, 0-based):
 +--------------------------------------+
 |> Summarize the failing test          |
 +--------------------------------------+
-           [+] Copy draft [Stop] [| Run]
+           [+] Copy draft [[!!]] [| Run]
                            [Send  enter]
 ```
 
@@ -1475,12 +1475,13 @@ Callouts (40x28, 0-based):
                           ▐+▌ ▐Send  ⏎▌
 ── style ──
 sppppppppppppppppppppppppppsssssssssssss
-sssssssssssssssssssssssssscpcsACCCCKKKAs
+sssssssssssssssssssssssssscBcsACCCCKKKAs
 ── legend ──
 .  default
 s  bg=surface -- the well
 p  fg=primary bg=surface -- the value
 A  fg=accent -- caps, icons and marks in `accent`
+B  fg=accent bg=surface -- the icon of a button
 C  fg=contrast bg=accent bold -- the label of a primary button
 K  fg=contrast bg=accent -- its key
 c  fg=surface -- the caps of a default button

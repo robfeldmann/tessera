@@ -1,7 +1,8 @@
 ── chars ──
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+┃Explain @src/greet.py to me                                                   ┃
                                                                               ⏎
 ── style ──
+A........AAAAAAAAAAAAA.........................................................A
 ── legend ──
 .  default
+A  bold

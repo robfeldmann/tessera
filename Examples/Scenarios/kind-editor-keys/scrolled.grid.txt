@@ -1,0 +1,26 @@
+── chars ──
+┃👨‍👩‍👧                                   │┃
+┃three                                █┃
+┃fourqq                               █┃
+                                  ▐Send▌
+text: café|👨‍👩‍👧|three|fourqq
+sent:
+▐Quit 0  q▌
+── style ──
+ABB...................................CA
+ABBBBB................................DA
+ABBBBBB...............................DA
+..................................DEEEED
+BBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBB
+FGGGGGGHHHF
+── legend ──
+.  default
+A  fg=focus bold
+B  fg=primary
+C  fg=border
+D  fg=accent
+E  fg=contrast bg=accent bold
+F  fg=surface
+G  fg=primary bg=surface
+H  fg=secondary bg=surface

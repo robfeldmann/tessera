@@ -1,0 +1,508 @@
+import CustomDump
+import TesseraCore
+import TesseraLayout
+import TesseraRuntime
+import TesseraTerminalCore
+import TesseraTerminalInput
+import Testing
+
+@testable import TesseraHarness
+@_spi(Kinds) @testable import TesseraWidgets
+
+/// A composer over a button on `q`, with a field to move focus to.
+@MainActor
+private final class EditorApp: @MainActor Application {
+  var text: String
+  var submits = 0
+  var acts: [String] = []
+  var presses = 0
+  /// What the program makes of an edited text; `nil` refuses the edit.
+  var answer: (String) -> String? = \.self
+  /// The editor with the props a test gives it.
+  var configured: (EditorApp, Editor) -> Editor
+  private(set) var applied: [InputEvent] = []
+
+  var editor: Editor {
+    let binding = Binding(
+      get: { self.text },
+      set: { text in
+        if let answer = self.answer(text) {
+          self.text = answer
+        }
+      })
+    return configured(self, Editor(binding).onAction { self.acts.append($0.name) })
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      editor
+      Button("Quit") { self.presses += 1 }.keyboardShortcut("q")
+      Input("other")
+    }
+  }
+
+  init(
+    _ text: String = "", _ configured: @escaping (EditorApp, Editor) -> Editor = { $1 }
+  ) {
+    self.text = text
+    self.configured = configured
+  }
+
+  func apply(_ event: InputEvent) {
+    applied.append(event)
+  }
+}
+
+/// An `EditorApp` in a graph, driven event by event.
+@MainActor
+private struct Session {
+  let app: EditorApp
+  let graph: ViewGraph
+
+  var node: NodeDiagnostics? {
+    graph.diagnostics.nodes.first { $0.viewDescription?.role == "editor" }
+  }
+
+  /// The caret, counted in characters.
+  var cursor: DescriptionValue? { node?.viewState["cursor"] }
+
+  var anchor: DescriptionValue? { node?.viewState["anchor"] }
+
+  var isFocused: Bool { graph.focusedIdentity == node?.identity }
+
+  init(_ app: EditorApp, columns: Int = 40, rows: Int = 12) {
+    self.app = app
+    graph = ViewGraph(
+      root: { app.body }, size: TerminalSize(columns: columns, rows: rows))
+    graph.layoutIfNeeded()
+  }
+
+  @discardableResult
+  func send(_ events: InputEvent...) -> [EventDisposition] {
+    send(events)
+  }
+
+  @discardableResult
+  func send(_ events: [InputEvent]) -> [EventDisposition] {
+    events.map { event in
+      let disposition = Step.run(
+        app, graph: graph, event: event, isolation: MainActor.shared)
+      graph.layoutIfNeeded()
+      return disposition
+    }
+  }
+
+  @discardableResult
+  func deliver(_ name: String, _ value: DescriptionValue? = nil) throws
+    -> EventDisposition
+  {
+    let disposition = try Step.deliver(
+      DescribedEvent(name: name, value: value), to: #require(node).identity, graph: graph,
+      isolation: MainActor.shared)
+    graph.layoutIfNeeded()
+    return disposition
+  }
+}
+
+private func mouse(
+  _ kind: MouseEventKind, column: Int, row: Int = 0
+) -> InputEvent {
+  .mouse(MouseEvent(kind: kind, position: TerminalPosition(column: column, row: row)))
+}
+
+private func click(column: Int, row: Int = 0) -> [InputEvent] {
+  [
+    mouse(.press(.left), column: column, row: row),
+    mouse(.release(.left), column: column, row: row),
+  ]
+}
+
+private func key(_ code: KeyCode, _ modifiers: Modifiers = []) -> InputEvent {
+  .key(Key(code: code, modifiers: modifiers))
+}
+
+private func typed(_ text: String) -> [InputEvent] {
+  text.map { key(.character($0)) }
+}
+
+@MainActor
+private func host<App: Application>(
+  _ make: @autoclosure @escaping @MainActor () -> App, columns: Int, rows: Int,
+  _ body: @escaping @MainActor (any ScenarioHost) async throws -> Void
+) async throws {
+  var registry = ApplicationRegistry()
+  registry.register("editor", viewports: [.desktop]) { make() }
+  try await registry.withHeadlessHost(
+    "editor", at: .custom(TerminalSize(columns: columns, rows: rows)), body)
+}
+
+private func lines(_ count: Int) -> String {
+  (1...count).map { "line \($0)" }.joined(separator: "\n")
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct `Editor editing` {
+  @Test
+  func `keys, the pointer and described events end in the same text and caret`() throws {
+    let byKey = Session(EditorApp("one\ntwo"))
+    let byPointer = Session(EditorApp("one\ntwo"))
+    let byEvent = Session(EditorApp("one\ntwo"))
+
+    byKey.send(key(.up))
+    byPointer.send(mouse(.press(.left), column: 4))
+    try byEvent.deliver("place", .integer(3))
+    for session in [byKey, byPointer, byEvent] {
+      #expect(session.cursor == .integer(3))
+    }
+
+    let edits =
+      typed("x") + [key(.enter), .paste("a\r\nb")] + [
+        key(.left, .shift), key(.backspace),
+      ]
+    byKey.send(edits)
+    byPointer.send(edits)
+    try byEvent.deliver("insert", .string("x"))
+    try byEvent.deliver("insert", .string("\n"))
+    try byEvent.deliver("paste", .string("a\r\nb"))
+    try byEvent.deliver("select", .name("characterBack"))
+    try byEvent.deliver("delete", .name("characterBack"))
+
+    for session in [byKey, byPointer, byEvent] {
+      expectNoDifference(session.app.text, "onex\na\n\ntwo")
+      #expect(session.cursor == .integer(7))
+      #expect(session.app.applied.isEmpty)
+    }
+  }
+
+  @Test
+  func `Enter breaks the line, and with onSubmit sends where its chords break`() {
+    let note = Session(EditorApp("ab"))
+    let composer = Session(
+      EditorApp("ab") { app, editor in editor.onSubmit { app.submits += 1 } })
+
+    note.send(key(.enter))
+    composer.send(key(.enter))
+    #expect(note.app.text == "ab\n")
+    #expect(composer.app.text == "ab")
+    #expect(composer.app.submits == 1)
+
+    composer.send(
+      key(.character("j"), .control), key(.enter, .shift), key(.enter, .alt))
+    #expect(composer.app.text == "ab\n\n\n")
+    #expect(composer.app.submits == 1)
+  }
+
+  @Test
+  func `letters go to the editor and not to the shortcut of a button`() {
+    let session = Session(EditorApp())
+
+    session.send(typed("quit"))
+
+    #expect(session.app.text == "quit")
+    #expect(session.app.presses == 0)
+  }
+
+  @Test
+  func `Up on the first row, Down on the last and Escape go to the program`() {
+    let session = Session(EditorApp("one\ntwo"))
+
+    session.send(key(.down), key(.escape))
+    #expect(session.cursor == .integer(7))
+    session.send(key(.up))
+    #expect(session.cursor == .integer(3))
+    session.send(key(.up))
+
+    expectNoDifference(session.app.applied, [key(.down), key(.escape), key(.up)])
+  }
+
+  @Test
+  func `Tab moves focus and types nothing`() {
+    let session = Session(EditorApp("ab"))
+    #expect(session.isFocused)
+
+    session.send(key(.tab))
+
+    #expect(!session.isFocused)
+    #expect(session.app.text == "ab")
+  }
+
+  @Test
+  func `an edit the program does not answer changes nothing`() {
+    let session = Session(EditorApp("ab\ncd"))
+    session.app.answer = { _ in nil }
+    session.send(key(.home, .control), key(.right))
+
+    session.send(typed("x") + [key(.enter), .paste("y"), key(.backspace)])
+
+    #expect(session.app.text == "ab\ncd")
+    #expect(session.cursor == .integer(1))
+  }
+
+  @Test
+  func `a mode other than INSERT leaves every key to the program`() {
+    let vim = Session(EditorApp("ab") { _, editor in editor.mode("NORMAL") })
+    let insert = Session(EditorApp("ab") { _, editor in editor.mode("INSERT") })
+    let keys = [key(.character("j")), key(.left), key(.backspace), key(.enter)]
+
+    vim.send(keys)
+    insert.send(typed("j"))
+
+    #expect(vim.app.text == "ab")
+    expectNoDifference(vim.app.applied, keys)
+    #expect(insert.app.text == "abj")
+  }
+
+  @Test
+  func `a read-only editor moves and selects and does not change`() {
+    let session = Session(EditorApp("ab\ncd") { _, editor in editor.readonly() })
+
+    session.send(key(.home, .control), key(.right, .shift))
+    session.send(typed("x") + [key(.enter), .paste("y"), key(.backspace)])
+
+    #expect(session.app.text == "ab\ncd")
+    #expect(session.cursor == .integer(1))
+    #expect(session.anchor == .integer(0))
+  }
+
+  @Test
+  func `Right at the end takes the ghost, and nowhere else`() {
+    let session = Session(
+      EditorApp("he") { app, editor in
+        app.text == "he" ? editor.ghost("llo") : editor
+      })
+
+    session.send(key(.left), key(.right))
+    #expect(session.app.text == "he")
+    session.send(key(.right))
+
+    #expect(session.app.text == "hello")
+    #expect(session.cursor == .integer(5))
+  }
+
+  @Test
+  func `a press past the end of a wrapped row keeps the caret on that row`()
+    async throws
+  {
+    try await host(EditorApp("abcd efghij"), columns: 12, rows: 6) { host in
+      #expect(host.screenRows[0] == "┃abcd      ┃")
+      try await host.send(mouse(.press(.left), column: 8), queued: [])
+      #expect(host.screen.cursor.row == 0)
+      #expect(host.screen.cursor.column == 6)
+    }
+  }
+
+  @Test
+  func `a press on the gutter or an edge goes to an end of the row`() {
+    let session = Session(
+      EditorApp("one\ntwo") { _, editor in
+        editor.gutter([Spans([TextSpan("1 ")]), Spans([TextSpan("2 ")])])
+      })
+
+    session.send(click(column: 1, row: 1))
+    #expect(session.cursor == .integer(4))
+    session.send(click(column: 39, row: 1))
+    #expect(session.cursor == .integer(7))
+    session.send(click(column: 0, row: 0))
+    #expect(session.cursor == .integer(0))
+  }
+
+  @Test
+  func `the wheel scrolls the text and leaves the caret, until the text ends`()
+    async throws
+  {
+    let app = EditorApp(lines(6)) { _, editor in editor.maxLines(2).cursor(0) }
+    try await host(app, columns: 12, rows: 6) { host in
+      #expect(host.screenRows[0] == "┃line 1   █┃")
+      try await host.send(mouse(.scroll(.down), column: 2), queued: [])
+      #expect(host.screenRows[0].contains("line 4"))
+      try await host.send(mouse(.scroll(.down), column: 2), queued: [])
+      #expect(host.screenRows[0].contains("line 5"))
+      try await host.send(mouse(.scroll(.up), column: 2), queued: [])
+      #expect(host.screenRows[0].contains("line 2"))
+      #expect(app.text == lines(6))
+      // The next key brings the caret's row back into sight.
+      try await host.send(key(.right), queued: [])
+      #expect(host.screenRows[0].contains("line 1"))
+    }
+
+    let session = Session(app)
+    #expect(session.send(mouse(.scroll(.up), column: 2)) == [.ignored])
+    #expect(session.cursor == .integer(0))
+  }
+
+  @Test
+  func `the program's topline holds the scroll against the caret and the wheel`()
+    async throws
+  {
+    let app = EditorApp(lines(6)) { _, editor in editor.maxLines(2).topline(2) }
+    try await host(app, columns: 12, rows: 6) { host in
+      #expect(host.screenRows[0].contains("line 3"))
+      try await host.send(key(.home, .control), queued: [])
+      #expect(host.screenRows[0].contains("line 3"))
+      try await host.send(mouse(.scroll(.down), column: 2), queued: [])
+      #expect(host.screenRows[0].contains("line 3"))
+    }
+  }
+
+  @Test
+  func `an editor told not to follow its caret keeps its scroll`() async throws {
+    let app = EditorApp(lines(6)) { _, editor in
+      editor.maxLines(2).followCursor(false)
+    }
+    try await host(app, columns: 12, rows: 6) { host in
+      let first = host.screenRows[0]
+      try await host.send(key(.home, .control), queued: [])
+      #expect(host.screenRows[0] == first)
+    }
+  }
+
+  @Test
+  func `the caret steps over the text a range hides`() {
+    let session = Session(
+      EditorApp("a **b** c") { app, editor in
+        app.text.hasPrefix("a **b")
+          ? editor.decor([
+            EditorDecor(from: 2, to: 4, .hide),
+            EditorDecor(
+              from: app.text.utf16.count - 4, to: app.text.utf16.count - 2, .hide),
+          ])
+          : editor
+      })
+    session.send(key(.home, .control))
+
+    var places: [DescriptionValue?] = []
+    for _ in 0..<5 {
+      session.send(key(.right))
+      places.append(session.cursor)
+    }
+
+    expectNoDifference(places, [1, 4, 7, 8, 9].map { .integer($0) })
+  }
+
+  @Test
+  func `a button sends its act by a click and by its key`() {
+    let session = Session(
+      EditorApp("ab") { _, editor in
+        editor.buttons([
+          EditorButton("send", text: "Send").keyboardShortcut("ctrl", "enter")
+        ])
+      })
+
+    session.send(key(.enter, .control))
+    session.send(click(column: 36, row: 1))
+
+    expectNoDifference(session.app.acts, ["send", "send"])
+    #expect(session.app.text == "ab")
+  }
+
+  @Test
+  func `a key in a long text lays out only the line it changes`() {
+    let text = Array(
+      repeating: "a line of words that wraps once in a narrow editor", count: 10_000
+    ).joined(separator: "\n")
+    var written = text
+    var editor = Editor(text).onChange { written = $0 }
+    var state = editor.makeViewState()
+    let size = TerminalSize(columns: 40, rows: 12)
+    editor.laidOut = LaidOutGeometry(
+      size: size, visible: Rect(origin: TerminalPosition(column: 0, row: 0), size: size),
+      charset: .unicode)
+    editor.reconcile(&state, isFocused: true)
+    #expect(state.rows.linesLaidOut == 10_000)
+
+    _ = editor.receive(
+      DescribedEvent(name: "insert", value: .string("x")), state: &state)
+    editor.text = written
+    editor.reconcile(&state, isFocused: true)
+
+    #expect(written == text + "x")
+    #expect(state.rows.linesLaidOut == 10_001)
+
+    _ = editor.receive(
+      DescribedEvent(name: "move", value: .name("rowUp")), state: &state)
+    #expect(state.rows.linesLaidOut == 10_001)
+  }
+
+  @Test(arguments: [1, 2, 3, 4] as [UInt64])
+  func `random edits agree with a plain model, the caret on the cell it stands before`(
+    seed: UInt64
+  ) async throws {
+    let app = EditorApp("") { _, editor in editor.maxLines(4) }
+    let pieces = ["a", "b", " ", " ", "word", "好", "e\u{301}", "\n"]
+    try await host(app, columns: 12, rows: 8) { host in
+      var random = Generator(seed: seed)
+      var model: [Character] = []
+      var caret = 0
+      for step in 0..<150 {
+        let event: InputEvent
+        switch random.next() % 10 {
+        case 0, 1, 2, 3:
+          let piece = pieces[Int(random.next() % UInt64(pieces.count))]
+          event = .paste(piece)
+          model.insert(contentsOf: piece, at: caret)
+          caret += piece.count
+        case 4:
+          event = key(.backspace)
+          if caret > 0 {
+            caret -= 1
+            model.remove(at: caret)
+          }
+        case 5:
+          event = key(.delete)
+          if caret < model.count {
+            model.remove(at: caret)
+          }
+        case 6:
+          event = key(.left)
+          caret = max(caret - 1, 0)
+        case 7:
+          event = key(.right)
+          caret = min(caret + 1, model.count)
+        case 8:
+          event = key(.home, .control)
+          caret = 0
+        default:
+          event = key(.end, .control)
+          caret = model.count
+        }
+        try await host.send(event, queued: [])
+
+        try #require(app.text == String(model), "seed \(seed), step \(step)")
+        // A wrapped row drops the spaces that start a line before a word wider than the
+        // row, as `Text` does, so a caret among them has no cell of its own.
+        if caret < model.count, model[caret] == " ",
+          model[..<caret].reversed().prefix(while: { $0 != "\n" }).allSatisfy({
+            $0 == " "
+          })
+        {
+          continue
+        }
+        let cursor = host.screen.cursor
+        let under = host.screen.rows[cursor.row][cursor.column].cell.character
+        let expected: Character =
+          caret < model.count && model[caret] != "\n" ? model[caret] : " "
+        try #require(
+          under == expected,
+          "seed \(seed), step \(step):\n\(host.screenRows.joined(separator: "\n"))")
+      }
+    }
+  }
+}
+
+/// A repeatable source of choices.
+private struct Generator {
+  private var state: UInt64
+
+  init(seed: UInt64) {
+    state = seed &* 0x9E37_79B9_7F4A_7C15
+  }
+
+  mutating func next() -> UInt64 {
+    state &+= 0x9E37_79B9_7F4A_7C15
+    var value = state
+    value = (value ^ (value >> 30)) &* 0xBF58_476D_1CE4_E5B9
+    value = (value ^ (value >> 27)) &* 0x94D0_49BB_1331_11EB
+    return value ^ (value >> 31)
+  }
+}
