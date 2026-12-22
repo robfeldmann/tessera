@@ -11,7 +11,20 @@ The kind library: one Tessera view for each kind of the Tern Surface Protocol (T
 
 A kind is an ordinary Tessera view with two outputs. Its `body` draws it in cells, from Tessera's own primitives, so it runs in any terminal. Its description, a neutral role and props, says what the view is rather than how it looks; `TesseraTern` reads the descriptions and sends them to a terminal that draws the kinds itself. The kinds are SPI, which `@_spi(Kinds) import TesseraWidgets` brings in. ``NavigationStack``, ``ScrollView``, ``SplitView``, ``KeyLegend`` and ``ScrollIndicator`` are public views.
 
-A ``NavigationStack`` shows one screen at a time from a path the program holds: its root, then the screen for each element. The screens under the top one keep their state, and Esc goes back. On a page with room for two, ``NavigationStack/topScreenBeside(width:)`` shows the top screen beside the one under it.
+A ``NavigationStack`` shows one screen at a time from a path the program holds: its root, then the screen for each element. The screens under the top one keep their state, and Esc goes back. A page with room for two views lays them out itself: it keeps the stack around the first, so a resize keeps that view's state, leaves the path empty, and draws the second beside it.
+
+```swift
+Row {
+  NavigationStack(path: isWide ? .constant([]) : $path) {
+    deployTable
+  } destination: { _ in
+    deployCard
+  }
+  if isWide {
+    deployCard.frame(width: 40)
+  }
+}
+```
 
 A kind takes the names swift-tern-sdk gives its builder, and its props and slots from the reference.
 

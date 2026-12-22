@@ -14,7 +14,7 @@ acme › checkout-api › production  eu-west-1      ▐canary at 50%▌  ▐↻
   v2.12.8  Add Apple Pa  ● replaced    Fri │  │ ▌ ✔ Smoke tests        passed  │
   v2.12.7  Log slow que  ● replaced    Fri │  ╰────────────────────────────────╯
 ────────────────────────────────────────────────────────────────────────────────
- ↑↓  move   ⏎  open   [/]  view   F10  menus   q  quit   J/K  scroll
+ ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit   J/K  scroll
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -23,12 +23,12 @@ BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC..BBBBBBBBB......DEEEEEEEEEEEEED..FGHHHHHHHHIIIF
 DDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ..BBBBBBB..BBBBBB........BBBBB........BBBB....AA.CCCCCCC.AAAAA.DJJEEEEEEEJJJD.AA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..A................................D
-BKKKKKKKKKKKKKKKKKKKKKKKKLKKKKKKKKKKKKKKKKKD..A.BBBBBB.........................D
+DKKKKKKKKKKKKKKKKKKKKKKKKLKKKKKKKKKKKKKKKKKD..A.BBBBBB.........................D
 .........................M.................A..A.BBBBBB.........................D
 .........................N.................A..A.BBBB...........................D
 .........................B.................A..A.BBBB...........................A
 .........................B.................A..A................................A
-.........................B.................A..A.DOPOOOOOOOOOOOOOOOOOOOOQQQQQQO.A
+.........................B.................A..A.BOPOOOOOOOOOOOOOOOOOOOOQQQQQQO.A
 .........................B.................A..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 HHHHBBBBB..HHHBBBBB..HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB..HHHHHBBBBBBB
@@ -44,10 +44,10 @@ G  fg=indexed(14) bg=#2d2d2d
 H  bg=#2d2d2d
 I  fg=#8b8b8b bg=#2d2d2d
 J  fg=#1e1e1e bg=indexed(14)
-K  bg=#3b3b3b
-L  fg=indexed(14) bg=#3b3b3b
+K  bg=#194242
+L  fg=indexed(14) bg=#194242
 M  fg=indexed(10)
 N  fg=#ff8080
-O  bg=#194242
-P  fg=indexed(10) bg=#194242
-Q  fg=#8b8b8b bg=#194242
+O  bg=#3b3b3b
+P  fg=indexed(10) bg=#3b3b3b
+Q  fg=#8b8b8b bg=#3b3b3b

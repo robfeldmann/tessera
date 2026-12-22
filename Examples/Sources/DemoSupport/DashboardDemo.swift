@@ -88,7 +88,7 @@ final class DashboardDemo: @MainActor Demo {
   static let baseEvents = FeedEvent.base.count
 
   var size = TerminalSize(columns: 80, rows: 24) {
-    didSet { forgetGoneCard() }
+    didSet { forgetRemadeCard(wasCompact: oldValue.columns < 80) }
   }
   var tab = "deploys" {
     // The new tab's scroll view reports its own rows to scroll; the same tab's has
@@ -150,6 +150,14 @@ final class DashboardDemo: @MainActor Demo {
 
   private func forgetGoneCard() {
     if showsPageAlone {
+      cardMaximum = 0
+    }
+  }
+
+  /// A deploy's or a pod's card is one view beside its page and another as a screen, so a
+  /// resize between the two widths leaves the number of the view that went.
+  private func forgetRemadeCard(wasCompact: Bool) {
+    if isCompact != wasCompact, tab == "deploys" || tab == "pods" {
       cardMaximum = 0
     }
   }

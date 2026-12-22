@@ -223,12 +223,67 @@ private enum DashboardScreen: Hashable {
 }
 
 extension DashboardDemo {
-  /// The card stands on the wide page, beside its table or tree, and on the narrow one
-  /// while it is asked for.
   private var cardPath: Binding<[DashboardScreen]> {
     Binding(
-      get: { !self.isCompact || self.showsCardScreen ? [.card] : [] },
+      get: { self.showsCardScreen ? [.card] : [] },
       set: { $0.isEmpty ? self.back() : self.showCard() })
+  }
+
+  /// A tab's table or tree with its row's card: beside it on the wide page, and on the
+  /// narrow one a screen over it, there while it is asked for. The stack holds the table
+  /// or tree at every width, so a resize keeps it.
+  private func withCard(
+    @ViewBuilder page: () -> some View, @ViewBuilder card: () -> some View
+  ) -> some View {
+    let page = page()
+    let card = card()
+    return DashboardAside(asideWidth: cardWidth) {
+      NavigationStack(path: cardPath) {
+        page
+      } destination: { _ in
+        card
+      }
+      if !isCompact {
+        card
+      }
+    }
+  }
+}
+
+/// A main view and an aside: with `asideWidth`, side by side, the aside that many columns
+/// wide, as tall as its content and held to the page; without, the main view alone.
+private struct DashboardAside: Layout {
+  var asideWidth: Int?
+
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    let width = proposal.width ?? 80
+    func rows(_ index: Int, _ width: Int) -> Int {
+      subviews[index].sizeThatFits(ProposedSize(width: width, height: nil)).rows
+    }
+    var natural: Int {
+      guard let asideWidth else {
+        return rows(0, width)
+      }
+      return max(rows(0, max(width - asideWidth - 2, 0)), rows(1, asideWidth))
+    }
+    return TerminalSize(columns: width, rows: proposal.height ?? natural)
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    let height = bounds.size.rows
+    let mainWidth = asideWidth.map { max(bounds.size.columns - $0 - 2, 0) }
+    subviews[0].place(
+      at: bounds.origin,
+      proposal: ProposedSize(width: mainWidth ?? bounds.size.columns, height: height))
+    guard let asideWidth, let mainWidth else {
+      return
+    }
+    let card = subviews[1]
+    let rows = card.sizeThatFits(ProposedSize(width: asideWidth, height: nil)).rows
+    card.place(
+      at: TerminalPosition(
+        column: bounds.origin.column + mainWidth + 2, row: bounds.origin.row),
+      proposal: ProposedSize(width: asideWidth, height: min(rows, height)))
   }
 }
 
@@ -236,12 +291,11 @@ extension DashboardDemo {
 
 extension DashboardDemo {
   private var deploysView: some View {
-    NavigationStack(path: cardPath) {
+    withCard {
       deployTable
-    } destination: { _ in
-      self.deployCard
+    } card: {
+      deployCard
     }
-    .topScreenBeside(width: cardWidth)
     .keyBinding("p", label: "promote", priority: 1, isEnabled: cardKeysOnPage) {
       self.askPromote()
     }
@@ -419,12 +473,11 @@ extension DashboardDemo {
 
 extension DashboardDemo {
   private var podsView: some View {
-    NavigationStack(path: cardPath) {
+    withCard {
       podTree
-    } destination: { _ in
-      self.podCard
+    } card: {
+      podCard
     }
-    .topScreenBeside(width: cardWidth)
     .keyBinding("S", label: "restart", priority: 1, isEnabled: podKeysOnPage) {
       self.askRestart()
     }

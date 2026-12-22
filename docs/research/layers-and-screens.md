@@ -19,7 +19,7 @@ File and line references are to commit `a912057c`. `ViewGraph.swift`, `Focus.swi
 - **Focus gets scopes.** The page is one scope and each open layer that takes focus is another on top. The walk that collects input targets declares them, and focus settles their opening and closing in one place. A scope remembers which view to give focus back to. The screen stack uses the same "remember and give back" operation for its screens, without a scope.
 - **A person closes a layer through an event to its owner,** so the kind changes its own state the way it does for every other event.
 - **The six kinds need two public modifiers beside themselves:** a name for a control, so an overlay can open beside it, and a mark for the dock, so a toast stays above it.
-- **The stack is a view that takes the path as a `Binding`,** with SwiftUI's name `NavigationStack`, a root, and a closure from a path element to its screen. A modifier shows the top screen beside the one under it, which is what the dashboard's wide page needs.
+- **The stack is a view that takes the path as a `Binding`,** with SwiftUI's name `NavigationStack`, a root, and a closure from a path element to its screen. It shows one screen at a time; a wide page that shows two views at once lays them out in the program.
 - **Build order:** focus scopes, then the layer with the menubar's menus as its first user, then the harness, then the two modifiers and the remaining policies, then the stack and the dashboard on it.
 
 ## Findings
@@ -396,7 +396,7 @@ A toast's time (`ttl`) needs a clock that wakes the loop. There is none in the g
 
 - **The program holds the state.** The view reads it and, on the way back, writes it. It keeps none of its own but the focus each screen had.
 - **Screens under the top one stay mounted and hidden,** so their cursor, scroll and focus are there on return. A screen that is popped is removed with its state. Screens are matched by depth and value, so changing the top element makes a new screen and leaves those below alone.
-- **Focus.** Pushing remembers the focus of the screen that is covered and gives the new one its default focus. A push takes focus from a view outside the stack too (owner to weigh). A screen shown beside the top one is not covered, so nothing moves. If nothing on the new screen can take focus yet, a view outside the stack takes it (owner to weigh); with none, nothing has focus until something is scrolled into sight, which the dashboard's 40x14 card relies on. Going back focuses the view that last had focus on that screen, which is the control that opened the next one unless focus moved there beside it; if it is gone, the screen's default. Replacing the whole path does the same once, for the screen now on top.
+- **Focus.** Pushing remembers the focus of the screen that is covered and gives the new one its default focus. A push takes focus from a view outside the stack too (owner to weigh). If nothing on the new screen can take focus yet, a view outside the stack takes it (owner to weigh); with none, nothing has focus until something is scrolled into sight, which the dashboard's 40x14 card relies on. Going back focuses the view that last had focus on that screen, which is the control that opened the next one; if it is gone, the screen's default. Replacing the whole path does the same once, for the screen now on top.
 - **Way back.** Escape is declared as "back" at priority 4.5 while a covered screen exists, so it comes after a view on the screen that declares Escape, or a `keyBinding` around the focused view, and shows in the legend. It beats an Escape `keyBinding` on a view without focus (owner to weigh). An open layer or menu closes first. The stack draws no title bar and no Back button; a screen puts a `Button("Back", icon: .back)` where it has room, as the dashboard does in its card's head.
 - **No scope.** Hidden views take no events, so the screens need no trap; menus, docks and program keys around the stack keep working.
 - **No `dismiss`** (owner to weigh). It would need an environment wrapper that views can read, which is a feature of its own. The screen's Back button calls the program, which removes the last element.
@@ -410,8 +410,6 @@ public struct NavigationStack<Element: Hashable, Root: View, Destination: View>:
     @ViewBuilder root: () -> Root,
     @ViewBuilder destination: @escaping (Element) -> Destination
   )
-  /// Shows the top screen `width` columns wide beside the one under it; `nil` shows it alone.
-  public func topScreenBeside(width: Int?) -> Self
   public var body: some View { get }
 }
 ```
@@ -423,7 +421,7 @@ enum DashboardScreen: Hashable { case card }
 
 var cardPath: Binding<[DashboardScreen]> {
   Binding(
-    get: { !self.isCompact || self.cardScreens.contains(self.tab) ? [.card] : [] },
+    get: { self.isCompact && self.cardScreens.contains(self.tab) ? [.card] : [] },
     set: { $0.isEmpty ? self.back() : self.showCard() })
 }
 
@@ -433,7 +431,6 @@ var deploysView: some View {
   } destination: { _ in
     self.deployCard
   }
-  .topScreenBeside(width: cardWidth)
 }
 
 var podsView: some View {
@@ -442,11 +439,10 @@ var podsView: some View {
   } destination: { _ in
     self.podCard
   }
-  .topScreenBeside(width: cardWidth)
 }
 ```
 
-**For:** any depth; the whole navigation is one value a program can save, test and set, such as "open the deploy of this event"; it reads as SwiftUI's does. **Against:** the destination is a closure of the stack where SwiftUI registers it with `navigationDestination(for:)`; a program with several kinds of screen writes one enum and a `switch`; showing two screens side by side is an addition SwiftUI's stack does not have.
+**For:** any depth; the whole navigation is one value a program can save, test and set, such as "open the deploy of this event"; it reads as SwiftUI's does. **Against:** the destination is a closure of the stack where SwiftUI registers it with `navigationDestination(for:)`; a program with several kinds of screen writes one enum and a `switch`; showing two views side by side is the program's own layout.
 
 The path's element is `.card` and not the deploy's version: the table's cursor changes the deploy while the wide page shows both, and a new element would build a new card for each row and lose its state.
 
@@ -555,9 +551,7 @@ The dashboard writes this once for each tab, with a binding that gives `[.table]
 
 **A.** It is the only shape that is a stack the program holds, cannot be emptied, and grows from the dashboard's two screens to a settings form with pages inside pages. B can be added later as its own view if a second program wants two columns. The public names are the owner's, in the last section.
 
-`topScreenBeside(width:)` is part of the recommendation because the wide page has to be the same view as the narrow one: a program that swapped a stack for a row at 80 columns would build the card again and lose the focused check. It places the two as `DashboardAside` does: two columns apart, the lower screen as tall as the page, the top one as tall as its content. A width of zero or less, or a stack with no column left for the lower screen, shows the top screen alone, so no screen nobody sees holds focus and Escape goes back.
-
-One difference from the dashboard's own swap: on the narrow page a card that is not shown is removed, where today it is hidden. The card's scroll offset and chosen check are held by the program, so its phone goldens should not move **[INFERENCE]**; step S3 checks it.
+The wide page is not the stack's to lay out. The dashboard keeps a stack around the table or tree at every width, leaves the path empty on the wide page, and draws the card beside it. The table keeps its cursor, scroll and focus through a resize. The card is another view on each side of the breakpoint: the program holds its scroll offset and chosen check, so those stay, but focus in the card does not, and goes back to the table when the page widens.
 
 ## Order of work
 
@@ -621,16 +615,16 @@ The six kinds then use it in slice 3.4: `select` and `menu` first (`besideOwner`
 
 **S3. The dashboard on the stack.**
 
-- Files: `Widgets/Layout/NavigationStack.swift`, `Examples/Sources/DemoSupport/DashboardPages.swift` and `DashboardDemo.swift`.
-- Delivers: `topScreenBeside(width:)`; `CardScreen` and `DashboardAside` deleted.
-- Check: `mise run dev:run Examples/Scenarios/dashboard-phone-deploys.scn`, which holds the resize from 40x20 to 80x16 with the focused check. Then every other `dashboard-phone-*` scenario and the wide dashboard's pass with no golden changed.
+- Files: `Examples/Sources/DemoSupport/DashboardPages.swift` and `DashboardDemo.swift`.
+- Delivers: the dashboard's pages on the stack, with the card beside the table laid out by the demo.
+- Check: `mise run dev:run Examples/Scenarios/dashboard-phone-deploys.scn`, which holds the resize from 40x20 to 80x16. Then every other `dashboard-*` scenario.
 
 S1 and S3 do not need a layer. S2 needs only L2, so the stack can be built beside L3 to L6.
 
 ## Not verified
 
 - Only the exclusive layer's focus and keys (step L2) were run in a graph, on a Mac and not on Linux or Windows. The public shapes and the two modifiers were compiled as stubs with Swift 6.3.3. The additions to `PointerRouter`, and those the later steps make to `FocusRouter` and `ViewGraph`, were not compiled.
-- That no phone golden moves with A, and that traces without a layer stay equal, are expectations with a check in the steps above.
+- That traces without a layer stay equal is an expectation with a check in the steps above.
 - How the Tern host fills the `layer` and `dock` regions, and turns an anchor's name into a node id, was not designed.
 - What the `disabled` pass over a large page costs while a modal layer is open was not measured.
 
@@ -692,44 +686,20 @@ My pick is **(a)**.
 
 ### 2. How does a program show the card beside the table on a wide window?
 
-**(a) A modifier on the stack:** a width puts the top screen beside the one under it, `nil` shows it alone. Recommended.
+The program lays it out itself (the owner's decision): the stack stays around the table at every width, and the wide page draws the card beside it.
 
 ```swift
-NavigationStack(path: cardPath) {
-  deployTable
-} destination: { _ in
-  self.deployCard
-}
-.topScreenBeside(width: isCompact ? nil : 40)
-```
-
-For: one view at every width, so the chosen row, the scroll and the focus survive a resize. Against: SwiftUI's stack has no such thing, and the wide page must keep the card in its path.
-
-**(b) A second view for two columns,** the one SwiftUI has for this.
-
-```swift
-NavigationSplitView(preferredCompactColumn: column, detailWidth: isCompact ? nil : 40) {
-  deployTable
-} detail: {
-  deployCard
+Row {
+  NavigationStack(path: isCompact ? cardPath : .constant([])) {
+    deployTable
+  } destination: { _ in
+    self.deployCard
+  }
+  if !isCompact { deployCard.frame(width: 40) }
 }
 ```
 
-For: SwiftUI's name for "two columns, one at a time when narrow", and the dashboard needs nothing more. Against: a second public view to build now; the dashboard would then not use the stack at all, so the stack would have no demo until the settings form.
-
-**(c) The program swaps a row for the stack itself.**
-
-```swift
-if isCompact {
-  NavigationStack(path: cardPath) { deployTable } destination: { _ in self.deployCard }
-} else {
-  Row { deployTable.grow(); deployCard }
-}
-```
-
-For: no extra API. Against: the views are built again at 80 columns, so a resize loses the focused check, which a phone scenario pins today.
-
-My pick is **(a)**. If you prefer another word, `topScreenBeside` is the only name to change.
+For: no extra API, and the table keeps its cursor, scroll and focus through a resize. Against: the card is built again at the breakpoint, so focus in it is lost, and nothing lets a program give focus back to it.
 
 ### 3. What are the two small modifiers called?
 
