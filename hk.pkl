@@ -42,6 +42,21 @@ local swiftFormat = new Step {
     fix = "scripts/swift-format.sh format --configuration .swift-format --in-place {{files}}"
 }
 
+local requireSwiftFormat = "command -v swiftformat >/dev/null || { echo \"Missing SwiftFormat. Run 'mise install' first.\" >&2; exit 1; }"
+
+// nicklockwood's SwiftFormat, a second tool beside swift-format, sorts the declarations
+// between `// swiftformat:sort:begin` and `:end` and does nothing else. Naming its
+// configuration with `--config` makes it read no `.swiftformat` in this folder, below it,
+// or above it, and `.swiftformat` enables the `sortDeclarations` rule alone.
+local swiftformat = "swiftformat --config .swiftformat --cache ignore --quiet"
+
+local sortDeclarations = new Step {
+    glob = swiftFiles
+    depends = "swift-format"
+    check = "\(requireSwiftFormat) && \(swiftformat) --lint {{files}}"
+    fix = "\(requireSwiftFormat) && \(swiftformat) {{files}}"
+}
+
 local requirePrettier = "test -x node_modules/.bin/prettier || { echo \"Missing local markup tools. Run 'npm ci' first.\" >&2; exit 1; }"
 
 // Prettier formats what `.prettierignore` leaves it: YAML and JSON, plus the few script
@@ -126,6 +141,7 @@ local targetImports = new Step {
 local formatSteps = new Mapping<String, Step | Group> {
     ["swiftlint"] = swiftlint
     ["swift-format"] = swiftFormat
+    ["sort-declarations"] = sortDeclarations
     ["prettier"] = prettier
     ["rumdl"] = rumdl
     ["iwe"] = iwe

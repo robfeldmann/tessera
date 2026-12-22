@@ -88,6 +88,29 @@ checksum_source = "mise-versions"
 url = "https://github.com/iwe-org/iwe/releases/download/iwe-v0.37.0/iwe-v0.37.0-aarch64-apple-darwin.tar.gz"
 url_api = "https://api.github.com/repos/iwe-org/iwe/releases/assets/817980954"
 
+[[tools."github:nicklockwood/SwiftFormat"]]
+version = "0.64.8"
+backend = "github:nicklockwood/SwiftFormat"
+specifiers = ["0.64.8"]
+
+[tools."github:nicklockwood/SwiftFormat"."platforms.linux-arm64"]
+checksum = "sha256:ea69b64331f3ea01a508198fee2eb62c1888ac2af1e20e07a3b85458428db996"
+checksum_source = "mise-versions"
+url = "https://github.com/nicklockwood/SwiftFormat/releases/download/0.64.8/swiftformat_linux_aarch64.zip"
+url_api = "https://api.github.com/repos/nicklockwood/SwiftFormat/releases/assets/842326359"
+
+[tools."github:nicklockwood/SwiftFormat"."platforms.linux-x64"]
+checksum = "sha256:948ceac1e546861725c884027d67af936ceeea0e28ef52d269893e625559ce32"
+checksum_source = "mise-versions"
+url = "https://github.com/nicklockwood/SwiftFormat/releases/download/0.64.8/swiftformat_linux.zip"
+url_api = "https://api.github.com/repos/nicklockwood/SwiftFormat/releases/assets/842326350"
+
+[tools."github:nicklockwood/SwiftFormat"."platforms.macos-arm64"]
+checksum = "sha256:0e72c4bbd35c795723fcb1d9baf672eecac1a9569fed1bd8afc2f79f0c0ce67b"
+checksum_source = "mise-versions"
+url = "https://github.com/nicklockwood/SwiftFormat/releases/download/0.64.8/swiftformat.zip"
+url_api = "https://api.github.com/repos/nicklockwood/SwiftFormat/releases/assets/842326351"
+
 [[tools.hk]]
 version = "2.8.0"
 backend = "packslip:github.com/jdx/hk"

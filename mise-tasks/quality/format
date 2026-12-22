@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="Apply every fix in one order: SwiftLint corrections, swift-format, Prettier (YAML, JSON), rumdl (Markdown), codespell"
+#MISE description="Apply every fix in one order: SwiftLint corrections, swift-format, sorting of marked declarations, Prettier (YAML, JSON), rumdl (Markdown), codespell"
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
 hk fix --all
