@@ -51,8 +51,9 @@ final class FocusRouter {
     var closing: Closing?
     /// The roots of the other surfaces whose keys count, in the order they are drawn.
     var others: [RuntimeNode] = []
-    /// The root of the page, which Ctrl-C goes on to from a layer.
-    var page: RuntimeNode
+    /// The root of the page, which Ctrl-C goes on to from a layer that takes the keys;
+    /// `nil` when there is none, and the page is among the surfaces above.
+    var page: RuntimeNode?
   }
 
   /// What one walk over the current frames collects for focus and keys.
@@ -76,6 +77,8 @@ final class FocusRouter {
       let root: RuntimeNode
       let holder: RuntimeNode
       let isShared: Bool
+      /// How many views of the order stand before those of a shared layer.
+      var slot: Int
       var candidates = Candidates()
     }
 
@@ -114,20 +117,30 @@ final class FocusRouter {
     ///
     /// A layer that is not `isShared` takes focus and keys from everything declared before
     /// it: the walk collects nothing of what is below the topmost one. The views of a shared
-    /// layer join the order after the last view in `anchor`, the control the layer follows,
-    /// or at its end when there is none.
+    /// layer join the order where `anchor` stands, the control the layer follows: after the
+    /// last view in it, or at the end of the order when it follows none.
     mutating func beginScope(
       _ root: RuntimeNode, holder: RuntimeNode, isShared: Bool, after anchor: RuntimeNode?
     ) {
       endScope()
-      scopes.append(DeclaredScope(root: root, holder: holder, isShared: isShared))
-      if isShared, let anchor,
-        let index = order.lastIndex(where: { $0.isWithin(anchor) })
-      {
+      let slot = anchor.map(slot(after:)) ?? order.count
+      scopes.append(
+        DeclaredScope(root: root, holder: holder, isShared: isShared, slot: slot))
+      if slot < order.count {
         place = Place(
-          index: index + 1, start: order.count, returnableCount: returnable.count,
+          index: slot, start: order.count, returnableCount: returnable.count,
           hadKeptFocus: keptFocus != nil)
       }
+    }
+
+    /// How many views of the order stand before what follows `anchor`: those up to the last
+    /// one in it, or, when it holds none, up to the next one on its surface.
+    private func slot(after anchor: RuntimeNode) -> Int {
+      if let last = order.lastIndex(where: { $0.isWithin(anchor) }) {
+        return last + 1
+      }
+      return order.firstIndex { $0.follows(anchor) }
+        ?? order.lastIndex { anchor.follows($0) }.map { $0 + 1 } ?? order.count
     }
 
     /// Moves the views collected since a shared layer was declared to their place in the
@@ -152,6 +165,9 @@ final class FocusRouter {
       for index in returnable.indices {
         returnable[index].slot = moved(
           returnable[index].slot, isOfLayer: index >= place.returnableCount)
+      }
+      for index in scopes.indices.dropLast() {
+        scopes[index].slot = moved(scopes[index].slot, isOfLayer: false)
       }
     }
 
@@ -214,9 +230,9 @@ final class FocusRouter {
   /// The nodes a walk over the input targets moved focus between, which are brought up to
   /// date in place so they draw their focus in the frame that walk is for.
   private var settlingNodes: [RuntimeNode] = []
-  /// Where in ``order`` the focused view would stand while it is out of sight, so Tab and
-  /// Shift-Tab move on from it to its neighbours: the number of focusable nodes before it.
-  /// `nil` when the focused view is in the order or none is focused.
+  /// Where in ``order`` the focused view would stand while it is not in it, out of sight or
+  /// the owner of a shared layer that no view takes focus in, so Tab and Shift-Tab move on
+  /// from it to its neighbours: the number of focusable nodes before it.
   private var slot: Int?
   /// The focus changes made since ``beginStep()``, oldest first.
   private(set) var stepChanges: [FocusChange] = []
@@ -301,13 +317,9 @@ extension FocusRouter {
   /// While a layer has focus, that is the view in the region that focus goes back to when
   /// the layer closes. A region that is destroyed is forgotten.
   func remember(in region: NodeIdentity) {
-    var view = identity
-    let isOnPage = scopes.allSatisfy(\.isShared) && node.map(isInOrder) == true
-    if !isOnPage || identity.map(region.isPrefix) != true,
-      let returning = scopes.lazy.compactMap(\.returnTo).first(where: region.isPrefix)
-    {
-      view = returning
-    }
+    let view = remaining(of: identity, below: scopes.count, among: scopes) { scope in
+      scope.root.identity.isPrefix(of: region)
+    }.view
     regionFocus[region] = view.flatMap { region.isPrefix(of: $0) ? $0 : nil }
   }
 
@@ -596,27 +608,25 @@ extension FocusRouter {
     // While no view has focus, or only a layer's owner has the layer's keys, a view the
     // user scrolled into sight takes it only from Tab or a click; when the focused view
     // goes, focus returns to the view that has it by default.
-    let holding = identity.flatMap { identity in
-      scopes.lastIndex { $0.holder.identity == identity }
-    }
-    let isUnplaced = identity == nil || holding != nil
+    let isUnplaced = identity == nil || scopes.contains { $0.holder.identity == identity }
     let placed =
       placingDefault
       ? defaultFocus(
-        of: holding ?? surface(of: identity), in: targets, passingScrolled: isUnplaced)
+        of: surface(of: identity), in: targets, passingScrolled: isUnplaced)
       : nil
     return settle(
       on: placed, cause: isUnplaced ? .defaultFocus : .removed, in: targets)
   }
 
-  /// Which of ``scopes`` the view `identity` names is in: `nil` for the page, and the
-  /// topmost one for no view.
+  /// Which of ``scopes`` the view `identity` names is in, or has the keys of as its owner:
+  /// `nil` for the page, and the topmost one for no view.
   private func surface(of identity: NodeIdentity?) -> Int? {
     guard let identity else {
       return scopes.indices.last
     }
     return scopes.lastIndex { scope in
       !scope.isShared || scope.root.identity.isPrefix(of: identity)
+        || scope.holder.identity == identity
     }
   }
 
@@ -647,7 +657,9 @@ extension FocusRouter {
   ) -> Bool {
     defer {
       if let placed {
-        slot = targets.returnable.first { $0.node === placed }?.slot
+        slot =
+          targets.returnable.first { $0.node === placed }?.slot
+          ?? targets.scopes.last { $0.isShared && $0.holder === placed }?.slot
       }
     }
     guard placed?.identity != identity else {
@@ -686,13 +698,15 @@ extension FocusRouter {
       return nil
     }
     let former = scopes
+    let isOpen = { (scope: Scope) in declared.contains { $0.root === scope.root } }
     let focused = remaining(
-      of: identity, below: former.count, among: former, in: declared)
+      of: identity, below: former.count, among: former, isOpen: isOpen)
     scopes = declared.map { scope in
       let index = former.firstIndex { $0.root === scope.root }
       let returnTo =
         index.map {
-          remaining(of: former[$0].returnTo, below: $0, among: former, in: declared).view
+          remaining(of: former[$0].returnTo, below: $0, among: former, isOpen: isOpen)
+            .view
         } ?? focused.view
       return Scope(
         root: scope.root, holder: scope.holder, isShared: scope.isShared,
@@ -705,34 +719,34 @@ extension FocusRouter {
   }
 
   /// The view that stands for `view`, which had focus above the first `count` of `former`,
-  /// once those of them that are not in `declared` have closed, and whether it is another.
+  /// once those of them that are not `isOpen` have closed, and whether it is another.
   ///
   /// From the topmost down, each closed layer that `view` was in gives the view it
   /// remembers in its place. A view above a layer that takes the keys was in that layer; a
-  /// view above a shared one may be elsewhere, and then stays.
+  /// view above a shared one may be elsewhere, and then stays. A layer that is still open
+  /// and that `view` is in, or whose owner it is, keeps it, whatever closed below.
   private func remaining(
     of view: NodeIdentity?, below count: Int, among former: [Scope],
-    in declared: [Targets.DeclaredScope]
+    isOpen: (Scope) -> Bool
   ) -> (view: NodeIdentity?, isOther: Bool) {
     var view = view
     var isOther = false
     for scope in former[..<count].reversed() {
-      if declared.contains(where: { $0.root === scope.root }) {
-        guard scope.isShared else {
-          break
-        }
-        continue
-      }
+      let isOpen = isOpen(scope)
       let wasIn =
         view.map { view in
           !scope.isShared || scope.root.identity.isPrefix(of: view)
             || (scope.holder.identity == view
-              && !order.contains { $0.identity == view })
+              && (isOpen || !order.contains { $0.identity == view }))
         } ?? true
-      if wasIn {
-        view = scope.returnTo
-        isOther = true
+      guard wasIn else {
+        continue
       }
+      if isOpen {
+        break
+      }
+      view = scope.returnTo
+      isOther = true
     }
     return (view, isOther)
   }
@@ -1104,10 +1118,7 @@ extension FocusRouter {
     where !forEachCandidateOffChain(of: key, chain: chain, root: root, body) {
       return
     }
-    let page = reach.page
-    guard Self.isReservedFromCapture(key), reach.root !== page,
-      !reach.others.contains(where: { $0 === page })
-    else {
+    guard let page = reach.page, Self.isReservedFromCapture(key) else {
       return
     }
     _ = forEachCandidateOffChain(of: key, chain: chain, root: page, body)
@@ -1425,6 +1436,39 @@ extension FocusRouter {
 }
 
 extension RuntimeNode {
+  /// How many nodes are above this one.
+  private var depth: Int {
+    var depth = 0
+    var node = parent
+    while let current = node {
+      depth += 1
+      node = current.parent
+    }
+    return depth
+  }
+
+  /// Whether this node comes after `other` in document order, on the same surface and with
+  /// neither inside the other.
+  fileprivate func follows(_ other: RuntimeNode) -> Bool {
+    var (node, other) = (self, other)
+    var levels = node.depth - other.depth
+    while levels > 0, let parent = node.parent {
+      node = parent
+      levels -= 1
+    }
+    while levels < 0, let parent = other.parent {
+      other = parent
+      levels += 1
+    }
+    while node !== other, let parent = node.parent, let otherParent = other.parent {
+      if parent === otherParent {
+        return parent.children.first { $0 === node || $0 === other } === other
+      }
+      (node, other) = (parent, otherParent)
+    }
+    return false
+  }
+
   /// Whether this node is `ancestor` or below it.
   fileprivate func isWithin(_ ancestor: RuntimeNode) -> Bool {
     var node: RuntimeNode? = self

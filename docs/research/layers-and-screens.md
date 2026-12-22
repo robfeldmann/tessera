@@ -220,7 +220,7 @@ Stages 1 to 4 are `FocusRouter.route`. Stages 5 and 6 are in `ViewGraph.route`, 
 
 The program's `keyBinding`s on the page are not offered while an exclusive layer is open, `q` to quit included. A kind that captures input, such as `Confirm`, captures only within its own scope.
 
-**A layer in an inert view** is drawn and takes no part in input, whatever its policy. It opens no scope, so focus and keys stay below it; a press on it reaches no view, and one outside it goes on as though it were closed. Its owner is not asked to close it, for want of a place either, until the view is inert no more. The walk over the input targets notes which layers these are, by climbing from each opener.
+**A layer in an inert view** is drawn and takes no part in input, whatever its policy. It opens no scope, so focus and keys stay below it; a press on it reaches no view and closes no `companion` layer under it, and one outside it goes on as though it were closed. Its owner is not asked to close it, for want of a place either, until the view is inert no more. The walk over the input targets notes which layers these are, by climbing from each opener.
 
 ### Nested layers
 
@@ -288,8 +288,8 @@ mutating func noteLayer()
 ```swift
 // In FocusRouter.Targets
 /// Declares the open layer with this root, which takes focus. `holder` is its owner. The
-/// views of a shared layer join the order after the last view in `anchor`, the control the
-/// layer follows, or at its end.
+/// views of a shared layer join the order where `anchor` stands, the control the layer
+/// follows: after the last view in it, or at the end of the order when it follows none.
 mutating func beginScope(
   _ root: RuntimeNode, holder: RuntimeNode, isShared: Bool, after anchor: RuntimeNode?)
 
@@ -316,7 +316,7 @@ func restore(in region: NodeIdentity, cause: FocusChange.Cause)
 - **Default focus is each surface's own.** `Targets` holds a set of candidates for the page and one for each scope. A layer that opens gives focus to its own default. Focus that is lost goes to the default of the surface it was on, so a view removed from a `shared` layer leaves focus in it.
 - **An owner that holds the keys keeps focus** though it is not in the layer's order. Without that rule `adopt` would move focus away as `removed` (`ViewGraph.swift:2691-2723`).
 - **A view to go back to may be scrolled out of sight.** `collectUnseen` keeps the focused view (`ViewGraph.swift:3057`), and also keeps each view that a scope remembers; else a close could not tell it from one that is gone. It keeps the view remembered in a region being restored for the same reason.
-- **Tab leaves a `shared` layer** because its views are in one order with those below it, after the control it follows, or last for a layer on the screen's edge. When it closes while focus is elsewhere, focus stays where it is.
+- **Tab leaves a `shared` layer** because its views are in one order with those below it, after the control it follows, or last for a layer on the screen's edge. When no view in it takes focus, its owner has the keys, and Tab and Shift-Tab go on from the layer's place in that order. When a layer closes while focus is elsewhere, focus stays where it is; so does focus in a `shared` layer that is still open when an exclusive layer under it closes.
 - **`remember` under a layer** takes the view in the region that a layer gives focus back to, since the focused view is then in the layer. **`restore` under a layer** waits until no layer covers the region. A region with no view that can take focus leaves focus to the rules for a view that is gone.
 
 **What routing reads.** `route`, `keyOffers` and `keyDeclarations` are given a `KeyReach`, which `ViewGraph` makes from its list of layers. It names the surfaces in the order they are asked: the `companion` layer above the surface with focus, the root of the surface with focus, then the page or topmost exclusive layer and the `shared` layers above it. The rest is:

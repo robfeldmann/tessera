@@ -11,6 +11,8 @@ private final class Told {
   var open: Set<String> = []
   /// The names of the views left out of the page.
   var hidden: Set<String> = []
+  /// Whether the layers that have another policy or place to change to have changed.
+  var isChanged = false
 
   /// The lines since the last call.
   func take() -> [String] {
@@ -28,6 +30,8 @@ private struct Pad: DescribedView {
   var width = 6
   var takesFocus = true
   var takesPresses = true
+  /// Whether the view asks for the presses outside it too, and takes them.
+  var asksOutside = false
   /// The keys the view takes while it is offered them.
   var takes: [KeyCode] = []
   /// The keys the view declares.
@@ -42,7 +46,8 @@ private struct Pad: DescribedView {
   }
 
   var pointerInterest: PointerInterest {
-    takesPresses ? [.presses, .hover, .wheel] : []
+    let inside: PointerInterest = takesPresses ? [.presses, .hover, .wheel] : []
+    return asksOutside ? inside.union(.outsidePresses) : inside
   }
 
   var declaredKeys: [KeyDeclaration] {
@@ -113,11 +118,16 @@ private struct Host<Page: View, Layered: View>: DescribedView {
   let told: Told
   let policy: LayerPolicy
   var placement = LayerPlacement.besideOwner(.below)
+  var takesFocus = false
   @ViewBuilder var page: Page
   @ViewBuilder var layered: () -> Layered
 
   var viewDescription: ViewDescription {
     ViewDescription(role: "host", label: name)
+  }
+
+  var isFocusable: Bool {
+    takesFocus
   }
 
   var body: some View {
@@ -336,6 +346,310 @@ struct LayerPolicyTests {
     #expect(stage.focused == "b")
   }
 
+  @Test(arguments: [false, true])
+  func `Tab from a shared layer that has no view to focus goes on from its control`(
+    takesFocus: Bool
+  ) {
+    let told = Told()
+    let stage = Stage(told, columns: 12) {
+      VStack(alignment: .leading, spacing: 0) {
+        Pad(name: "p1", told: told)
+        Host(name: "card", told: told, policy: .shared) {
+          Pad(name: "p2", told: told, takesFocus: takesFocus)
+        } layered: {
+          Text("a note")
+        }
+        Pad(name: "p3", told: told)
+        Pad(name: "p4", told: told)
+      }
+    }
+    var focused: [String?] = []
+    for key in [tab, backTab] {
+      stage.change { told.open = ["card"] }
+      stage.send(key)
+      focused.append(stage.focused)
+      stage.change { told.open = [] }
+    }
+
+    #expect(focused == ["p3", takesFocus ? "p2" : "p1"])
+  }
+
+  @Test
+  func `a shared layer beside a control that takes no focus is where the control is`() {
+    let told = Told()
+    let stage = Stage(told, columns: 12) {
+      VStack(alignment: .leading, spacing: 0) {
+        Pad(name: "p1", told: told)
+        Host(name: "card", told: told, policy: .shared) {
+          Text("label")
+        } layered: {
+          Pad(name: "a", told: told)
+        }
+        Pad(name: "p3", told: told)
+      }
+    }
+    stage.change { told.open = ["card"] }
+    var focused = [stage.focused]
+    for key in [tab, tab, tab, backTab] {
+      stage.send(key)
+      focused.append(stage.focused)
+    }
+
+    #expect(focused == ["a", "p3", "p1", "a", "p1"])
+  }
+
+  @Test
+  func `a shared layer beside the last text of another stands before the page goes on`() {
+    let told = Told()
+    let stage = Stage(told, columns: 12) {
+      VStack(alignment: .leading, spacing: 0) {
+        Host(name: "outer", told: told, policy: .shared) {
+          Pad(name: "p1", told: told)
+        } layered: {
+          VStack(spacing: 0) {
+            Pad(name: "a", told: told)
+            Host(name: "inner", told: told, policy: .shared) {
+              Text("label")
+            } layered: {
+              Pad(name: "b", told: told)
+            }
+          }
+        }
+        Pad(name: "p2", told: told)
+      }
+    }
+    stage.change { told.open = ["outer"] }
+    stage.change { told.open = ["outer", "inner"] }
+    var focused = [stage.focused]
+    for key in [tab, tab, tab] {
+      stage.send(key)
+      focused.append(stage.focused)
+    }
+
+    #expect(focused == ["b", "p2", "p1", "a"])
+  }
+
+  @Test
+  func `shared layers beside two controls stand in the order of the controls`() {
+    let told = Told()
+    let stage = Stage(told, columns: 12) {
+      VStack(alignment: .leading, spacing: 0) {
+        Host(name: "first", told: told, policy: .shared) {
+          Pad(name: "p1", told: told)
+        } layered: {
+          Pad(name: "a", told: told)
+        }
+        Host(name: "second", told: told, policy: .shared) {
+          Text("label")
+        } layered: {
+          Pad(name: "b", told: told)
+        }
+        Pad(name: "p2", told: told)
+      }
+    }
+    stage.change { told.open = ["first"] }
+    stage.change { told.open = ["first", "second"] }
+    var focused = [stage.focused]
+    for key in [tab, tab, tab] {
+      stage.send(key)
+      focused.append(stage.focused)
+    }
+
+    #expect(focused == ["b", "p2", "p1", "a"])
+  }
+
+  @Test
+  func `a shared layer with no view to focus keeps its place as another opens before it`()
+  {
+    let told = Told()
+    let stage = Stage(told, columns: 12) {
+      VStack(alignment: .leading, spacing: 0) {
+        Host(name: "card", told: told, policy: .shared) {
+          Pad(name: "p1", told: told)
+        } layered: {
+          Pad(name: "a", told: told)
+        }
+        Host(name: "note", told: told, policy: .shared) {
+          Text("label")
+        } layered: {
+          Text("a note")
+        }
+        Pad(name: "p2", told: told)
+        Host(
+          name: "dialog", told: told, policy: .exclusive, placement: .screen(.bottom)
+        ) {
+          Text("")
+        } layered: {
+          Pad(name: "d", told: told)
+        }
+      }
+    }
+    stage.change { told.open = ["note"] }
+    stage.change { told.open = ["note", "dialog"] }
+    stage.change { told.open = ["note", "dialog", "card"] }
+    stage.send(tab)
+    #expect(stage.focused == "d")
+
+    // The dialog gives focus back to the note, while the card opened since stays.
+    stage.change { told.open = ["note", "card"] }
+    stage.send(tab)
+    #expect(stage.focused == "p2")
+  }
+
+  @Test
+  func
+    `an exclusive layer that closes leaves focus on the owner of a shared layer above it`()
+  {
+    let told = Told()
+    let stage = Stage(told, columns: 12) {
+      VStack(alignment: .leading, spacing: 0) {
+        Pad(name: "p1", told: told)
+        Host(
+          name: "dialog", told: told, policy: .exclusive, placement: .screen(.bottom)
+        ) {
+          Text("")
+        } layered: {
+          Pad(name: "d", told: told)
+        }
+        Host(name: "card", told: told, policy: .shared, takesFocus: true) {
+          Text("owner")
+        } layered: {
+          Text("a note")
+        }
+      }
+    }
+    stage.change { told.open = ["dialog"] }
+    stage.change { told.open = ["dialog", "card"] }
+    stage.change { told.open = ["card"] }
+
+    #expect(stage.graph.focusedIdentity == stage.graph.focusOrder.last)
+  }
+
+  @Test
+  func `an exclusive layer below another closes and leaves focus where it is`() {
+    let told = Told()
+    let stage = Stage(told, columns: 12) {
+      VStack(alignment: .leading, spacing: 0) {
+        Pad(name: "p1", told: told)
+        ForEach(["lower", "upper"], id: \.self) { name in
+          Host(name: name, told: told, policy: .exclusive) {
+            Text("owner")
+          } layered: {
+            HStack(spacing: 0) {
+              Pad(name: "a", told: told)
+              Pad(name: "b", told: told)
+            }
+          }
+        }
+      }
+    }
+    stage.change { told.open = ["lower"] }
+    stage.change { told.open = ["lower", "upper"] }
+    stage.send(tab)
+    stage.change { told.open = ["upper"] }
+    #expect(stage.focused == "b")
+    stage.change { told.open = [] }
+    #expect(stage.focused == "p1")
+  }
+
+  @Test
+  func `the keys a shared layer declares count while another has focus`() {
+    let told = Told()
+    let stage = Stage(told, columns: 12) {
+      VStack(alignment: .leading, spacing: 0) {
+        Host(name: "first", told: told, policy: .shared) {
+          Text("owner")
+        } layered: {
+          Pad(name: "a", told: told, takesFocus: false, declares: [.character("x")])
+        }
+        Host(name: "second", told: told, policy: .shared, placement: .screen(.bottom)) {
+          Text("owner")
+        } layered: {
+          Pad(name: "b", told: told)
+        }
+      }
+    }
+    stage.change { told.open = ["first"] }
+    stage.change { told.open = ["first", "second"] }
+    #expect(stage.focused == "b")
+
+    stage.send(x)
+    #expect(told.take() == ["a: character(\"x\") declared"])
+  }
+
+  @Test
+  func `a view of the page is offered Control-C once while a shared layer has focus`() {
+    let told = Told()
+    let control = Key(code: .character("c"), modifiers: .control)
+    let stage = Stage(told, columns: 12) {
+      Host(name: "card", told: told, policy: .shared) {
+        Text("owner")
+      } layered: {
+        Pad(name: "a", told: told)
+      }
+      .keyBinding("ctrl", "c", label: "quit") {}
+    }
+    stage.change { told.open = ["card"] }
+    #expect(stage.focused == "a")
+
+    #expect(stage.graph.keyOffers(for: control).count { $0.stage == .program } == 1)
+  }
+
+  /// A page with the field `p1` that opens an exclusive layer, `dialog`, with the field `d`,
+  /// and a shared layer, `card`, with the field `a`, opened by the page or by the dialog.
+  private func dialogAndCard(
+    _ told: Told, inDialog: Bool
+  ) -> Stage<some View> {
+    func card() -> some View {
+      Host(name: "card", told: told, policy: .shared) {
+        Text("owner")
+      } layered: {
+        Pad(name: "a", told: told)
+      }
+    }
+    return Stage(told, columns: 12) {
+      VStack(alignment: .leading, spacing: 0) {
+        Pad(name: "p0", told: told)
+        Pad(name: "p1", told: told)
+        Host(
+          name: "dialog", told: told, policy: .exclusive, placement: .screen(.bottom)
+        ) {
+          Text("")
+        } layered: {
+          VStack(spacing: 0) {
+            Pad(name: "d", told: told)
+            if inDialog {
+              card()
+            }
+          }
+        }
+        if !inDialog {
+          card()
+        }
+      }
+    }
+  }
+
+  @Test(arguments: [false, true])
+  func
+    `an exclusive layer that closes leaves focus in a shared layer that stays above it`(
+      inDialog: Bool
+    )
+  {
+    let told = Told()
+    let stage = dialogAndCard(told, inDialog: inDialog)
+    stage.send(tab)
+    stage.change { told.open = ["dialog"] }
+    stage.change { told.open = ["dialog", "card"] }
+    #expect(stage.focused == "a")
+
+    // A layer the dialog's own view opened closes with it.
+    stage.change { told.open = ["card"] }
+    #expect(stage.focused == (inDialog ? "p1" : "a"))
+    stage.change { told.open = [] }
+    #expect(stage.focused == "p1")
+  }
+
   // MARK: Companion
 
   @Test
@@ -409,6 +723,114 @@ struct LayerPolicyTests {
     #expect(stage.focused == "p1")
     #expect(told.open == ["card"])
     #expect(stage.app.applied.isEmpty)
+  }
+
+  @Test(arguments: [false, true])
+  func `a companion layer answers keys before a shared one only when it is above it`(
+    isAbove: Bool
+  ) {
+    let told = Told()
+    let stage = Stage(told, columns: 12) {
+      VStack(alignment: .leading, spacing: 0) {
+        Host(name: "hints", told: told, policy: .companion) {
+          Text("owner")
+        } layered: {
+          Pad(name: "a", told: told, takes: [.enter])
+        }
+        Host(name: "card", told: told, policy: .shared, placement: .screen(.bottom)) {
+          Text("owner")
+        } layered: {
+          Pad(name: "b", told: told, takes: [.enter])
+        }
+      }
+    }
+    stage.change { told.open = [isAbove ? "card" : "hints"] }
+    stage.change { told.open = ["card", "hints"] }
+    stage.send(enter, escape)
+
+    #expect(
+      told.take()
+        == (isAbove
+          ? ["a: enter", "hints: close escape"] : ["b: enter", "card: close escape"]))
+  }
+
+  @Test
+  func `a companion layer with nothing to show leaves Escape to the program`() {
+    let told = Told()
+    told.open = ["card"]
+    let stage = Stage(told) {
+      Host(name: "card", told: told, policy: .companion) {
+        Pad(name: "p1", told: told)
+      } layered: {
+        EmptyView()
+      }
+    }
+
+    #expect(stage.send(escape) == [.ignored])
+    #expect(told.take().isEmpty)
+  }
+
+  @Test
+  func `a press while another button is held closes no companion layer`() {
+    let told = Told()
+    told.open = ["card"]
+    let stage = cardStage(told, .companion)
+    stage.send(mouse(.press(.left), 4, 2), mouse(.press(.right), 1, 0))
+
+    #expect(!told.lines.contains { $0.contains("close") })
+    #expect(told.open == ["card"])
+  }
+
+  @Test
+  func `a press beside companion layers closes the topmost first and is not theirs`() {
+    let told = Told()
+    let stage = Stage(told, columns: 12) {
+      VStack(alignment: .leading, spacing: 0) {
+        Pad(name: "p1", told: told)
+        ForEach(["lower", "upper"], id: \.self) { name in
+          Host(name: name, told: told, policy: .companion, placement: .screen(.bottom)) {
+            Text("owner")
+          } layered: {
+            Pad(name: "a", told: told, asksOutside: true)
+          }
+        }
+      }
+    }
+    stage.change { told.open = ["lower"] }
+    stage.change { told.open = ["lower", "upper"] }
+    stage.send(mouse(.press(.left), 1, 0))
+
+    #expect(
+      told.take()
+        == ["upper: close outsidePress", "lower: close outsidePress", "p1: press"])
+  }
+
+  @Test(arguments: [false, true])
+  func `a press on an inert layer closes only the companion layers above it`(
+    isCompanionAbove: Bool
+  ) {
+    let told = Told()
+    let stage = Stage(told, columns: 12) {
+      VStack(alignment: .leading, spacing: 0) {
+        Host(name: "hint", told: told, policy: .companion) {
+          Pad(name: "p1", told: told)
+        } layered: {
+          Text("hint")
+        }
+        Host(name: "cover", told: told, policy: .shared, placement: .screen(.bottom)) {
+          Text("owner")
+        } layered: {
+          Text("cover")
+        }
+        .inert()
+      }
+    }
+    let first = isCompanionAbove ? "cover" : "hint"
+    stage.change { told.open = [first] }
+    stage.change { told.open = ["cover", "hint"] }
+
+    stage.send(mouse(.press(.left), 4, 5))
+    #expect(told.take() == (isCompanionAbove ? ["hint: close outsidePress"] : []))
   }
 
   // MARK: Passive
@@ -495,6 +917,55 @@ struct LayerPolicyTests {
     #expect(stage.focused == "page")
   }
 
+  @Test
+  func
+    `a view of a passive layer is hovered though a view asks for the presses beside it`()
+  {
+    let told = Told()
+    told.open = ["toast"]
+    let stage = Stage(told, rows: 3) {
+      Host(name: "toast", told: told, policy: .passive, placement: .screen(.bottom)) {
+        Pad(name: "menu", told: told, asksOutside: true)
+      } layered: {
+        Pad(name: "undo", told: told)
+      }
+    }
+    stage.send(mouse(.move, 2, 2), mouse(.press(.left), 2, 2))
+
+    #expect(stage.picture()[2].contains("undo>>"))
+    #expect(told.take() == ["undo: press"])
+  }
+
+  @Test
+  func
+    `a layer that becomes passive goes above the others, and below when it no longer is`()
+  {
+    let told = Told()
+    let stage = Stage(told, rows: 2) {
+      VStack(spacing: 0) {
+        ForEach(["card", "toast"], id: \.self) { name in
+          Host(
+            name: name, told: told,
+            policy: name == "toast" || told.isChanged ? .passive : .companion,
+            placement: .screen(.bottom)
+          ) {
+            Text("")
+          } layered: {
+            Text(name == "card" ? "card." : "toast")
+          }
+        }
+      }
+    }
+    stage.change { told.open = ["toast", "card"] }
+    var shown = [stage.picture()[1]]
+    for isChanged in [true, false] {
+      stage.change { told.isChanged = isChanged }
+      shown.append(stage.picture()[1])
+    }
+
+    #expect(shown.map { $0.filter { $0 != " " } } == ["toast", "card.", "toast"])
+  }
+
   // MARK: Dock
 
   /// The row of a layer on the bottom edge, one row high, over a page of `rows` rows. The
@@ -505,7 +976,10 @@ struct LayerPolicyTests {
     let stage = Stage(told, rows: rows) {
       Host(name: "toast", told: told, policy: .passive, placement: .screen(.bottom)) {
         VStack(alignment: .leading, spacing: 0) {
-          Text(Array(repeating: "page", count: rows - dockHeight).joined(separator: "\n"))
+          if rows > dockHeight {
+            Text(
+              Array(repeating: "page", count: rows - dockHeight).joined(separator: "\n"))
+          }
           let strip = Text(
             Array(repeating: "dock", count: dockHeight).joined(separator: "\n"))
           if docked {
@@ -526,6 +1000,29 @@ struct LayerPolicyTests {
     #expect(toastRow(rows: 6, docked: true) == 4)
     #expect(toastRow(rows: 6, docked: true, dockHeight: 3) == 2)
     #expect(toastRow(rows: 6, docked: false) == 5)
+  }
+
+  @Test
+  func `a dock that leaves no row above it, or one, gives a passive layer that is there`()
+  {
+    #expect(toastRow(rows: 3, docked: true, dockHeight: 2) == 0)
+    #expect(toastRow(rows: 3, docked: true, dockHeight: 3) == 2)
+  }
+
+  @Test
+  func `a passive layer that holds a dock does not stay clear of it`() {
+    let told = Told()
+    let stage = Stage(told, rows: 4) {
+      Host(name: "toast", told: told, policy: .passive, placement: .screen(.bottom)) {
+        Text("page")
+      } layered: {
+        Text(told.isChanged ? "later" : "saved").dock()
+      }
+    }
+    stage.change { told.open = ["toast"] }
+    stage.change { told.isChanged = true }
+
+    #expect(stage.picture()[3].contains("later"))
   }
 
   @Test
@@ -577,6 +1074,31 @@ struct LayerPolicyTests {
     stage.send(backTab)
     #expect(stage.focused == "p2")
     #expect(stage.picture() == ["p1......", "saved in", "3", "4", "p5......", "dock"])
+  }
+
+  @Test
+  func `a passive layer that went to the second row goes where its new placement says`() {
+    let told = Told()
+    let stage = Stage(told, rows: 5) {
+      Host(
+        name: "toast", told: told, policy: .passive,
+        placement: .screen(told.isChanged ? .center : .bottom)
+      ) {
+        VStack(alignment: .leading, spacing: 0) {
+          Text("1\n2\n3\n4")
+          Pad(name: "p5", told: told, width: 8)
+        }
+      } layered: {
+        Text("saved")
+      }
+    }
+    func row() -> Int? {
+      stage.picture().firstIndex { $0.contains("saved") }
+    }
+    stage.change { told.open = ["toast"] }
+    #expect(row() == 1)
+    stage.change { told.isChanged = true }
+    #expect(row() == 2)
   }
 
   // MARK: Named views
@@ -650,6 +1172,25 @@ struct LayerPolicyTests {
 
     stage.graph.beginStep()
     #expect(stage.graph.layerAnchorProblems.isEmpty)
+  }
+
+  @Test
+  func `a layer does not open beside a name only its own view has`() {
+    let told = Told()
+    let stage = Stage(told) {
+      Host(
+        name: "card", told: told, policy: .exclusive,
+        placement: .beside(anchor: "here", .below)
+      ) {
+        Text("page")
+      } layered: {
+        Text("a").overlayAnchor("here")
+      }
+    }
+    stage.change { told.open = ["card"] }
+
+    #expect(stage.graph.layerAnchorProblems.map(\.kind) == [.missing])
+    #expect(told.take() == ["card: close anchorHidden"])
   }
 
   // MARK: Caret

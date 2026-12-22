@@ -198,7 +198,7 @@ struct HitReading: Encodable, Equatable, Sendable {
       covers = covered(byLayer: inertLayer.number)
     }
     // A press closes the companions above the layer it is on or outside of.
-    let above = max(inertLayer == nil ? layer ?? 0 : 0, outsideOf?.number ?? 0)
+    let above = outsideOf?.number ?? layer ?? 0
     let closesBeside = projection.layers.dropFirst(above).reversed()
       .filter { $0.policy == "companion" && $0.inert != true && $0.frame != nil }
       .map { entry($0.owner) }

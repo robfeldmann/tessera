@@ -194,6 +194,35 @@ private final class LayerApp<Content: View>: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// Open layers of `policies`, each above the ones before it: a shared one is inert and at the
+/// bottom of the screen, and any other at the top.
+private final class StackedLayers: Application {
+  private let isOpen = Layered()
+  private let policies: [LayerPolicy]
+
+  var body: some View {
+    VStack(spacing: 0) {
+      ForEach(policies.indices, id: \.self) { [isOpen, policies] index in
+        let isShared = policies[index] == .shared
+        Trigger(
+          layer: isOpen, takesFocus: false, policy: policies[index],
+          placement: .screen(isShared ? .bottom : .top)
+        ) {
+          Text("layer")
+        }
+        .inert(isShared)
+      }
+    }
+  }
+
+  init(policies: [LayerPolicy]) {
+    isOpen.isOpen = true
+    self.policies = policies
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 private let size = TerminalSize(columns: 17, rows: 5)
 private let openKey = InputEvent.key(Key(code: .character("o")))
 
@@ -664,6 +693,24 @@ struct LayerToolsTests {
           "reaches page row three...", "closes nothing", "beside []", "open",
         ],
       ])
+  }
+
+  @Test(arguments: [
+    ([LayerPolicy.companion, .shared], []), ([.shared, .companion], [1]),
+    ([.shared, .companion, .companion], [2, 1]),
+  ])
+  func `hit on an inert layer names the companion layers above it that a press closes`(
+    policies: [LayerPolicy], closed: [Int]
+  ) async throws {
+    var registry = ApplicationRegistry()
+    registry.register("app", viewports: [.desktop]) { StackedLayers(policies: policies) }
+    try await registry.withHeadlessHost("app", at: .custom(size)) { host in
+      let reading = HitReading.read(at: TerminalPosition(column: 7, row: 4), in: host)
+      let owners = host.projection.layers.map(\.owner)
+      expectNoDifference(
+        reading.blockedBy?.path, policies.firstIndex(of: .shared).map { owners[$0] })
+      expectNoDifference(reading.closesBeside.map(\.path), closed.map { owners[$0] })
+    }
   }
 
   @Test(arguments: [LayerPolicy.companion, .passive, .shared])

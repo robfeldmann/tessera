@@ -98,6 +98,9 @@ private struct Layer {
 private struct PointerReach {
   /// The views the event can reach.
   var surface: PointerSurface
+  /// Where in the graph's layers the layer drawn at the position is, whether or not it takes
+  /// the pointer there.
+  var drawn: Int?
   /// Where in the graph's layers the topmost layer that takes the keys is, when the position is
   /// outside it.
   var outside: Int?
@@ -728,8 +731,7 @@ extension ViewGraph {
     }
     var end = surface.maxRow
     for mark in layerMarks
-    where mark.isVisible && mark.view is any _DockView
-      && mark.clip.maxRow == surface.maxRow
+    where mark.view is any _DockView && mark.clip.maxRow == surface.maxRow
       && surfaceRoot(of: mark) !== layer.root && mark.clip.origin.row > 0
     {
       end = min(end, mark.clip.origin.row)
@@ -2515,7 +2517,8 @@ extension ViewGraph {
   private var keyReach: FocusRouter.KeyReach {
     let bottom = exclusiveLayerIndex
     let bottomRoot = bottom.map { layers[$0].root } ?? rootNode
-    var reach = FocusRouter.KeyReach(root: bottomRoot, page: rootNode)
+    var reach = FocusRouter.KeyReach(
+      root: bottomRoot, page: bottom == nil ? nil : rootNode)
     guard layers.count > (bottom ?? -1) + 1 else {
       return reach
     }
@@ -2909,7 +2912,7 @@ extension ViewGraph {
       }
       isFree = pointerRouter.heldButton.map { $0 == button } ?? true
       if isFree {
-        closeCompanions(above: max(reach.holder ?? -1, reach.outside ?? -1))
+        closeCompanions(above: reach.outside ?? reach.drawn ?? -1)
       }
       if isFree, let outside = reach.outside, case .covered = reach.surface {
         pointerRouter.dropPress()
@@ -2992,15 +2995,17 @@ extension ViewGraph {
         return PointerReach(surface: .views(root))
       }
       if layers[drawn].isInert {
-        return PointerReach(surface: .covered)
+        return PointerReach(surface: .covered, drawn: drawn)
       }
       return PointerReach(
-        surface: layers[drawn].isPassive ? .passive(root) : .views(root), holder: drawn)
+        surface: layers[drawn].isPassive ? .passive(root) : .views(root), drawn: drawn,
+        holder: drawn)
     }
     let owner = owner(of: layers[outside])
     let isOnOwner =
       owner.isVisible && owner.clip.contains(position) && surfaceRoot(of: owner) === root
-    return PointerReach(surface: isOnOwner ? .owner(owner) : .covered, outside: outside)
+    return PointerReach(
+      surface: isOnOwner ? .owner(owner) : .covered, drawn: drawn, outside: outside)
   }
 
   /// Sends the owner of `layer` the event that asks it to close the layer, and answers

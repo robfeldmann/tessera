@@ -38,14 +38,17 @@ private struct Walked {
       environment: EnvironmentValues(), environmentOverrides: [])
   }
 
-  /// Walks a page of `items`, with a layer that has the root `layer` above it when there is one,
-  /// which leaves the page inert, and answers the focused view.
+  /// Walks a page of `items`, and answers the focused view. There can be a shared layer that
+  /// has the root `card`, opened by the first item, and above it a layer that has the root
+  /// `layer`, which leaves the page inert.
   @discardableResult
-  func walk(_ items: [Item], layer: RuntimeNode? = nil) -> NodeIdentity? {
+  func walk(
+    _ items: [Item], card: RuntimeNode? = nil, layer: RuntimeNode? = nil
+  ) -> NodeIdentity? {
     var targets = FocusRouter.Targets()
+    let nodes = items.map { Self.node($0.path) }
     if layer == nil {
-      for item in items {
-        let node = Self.node(item.path)
+      for (item, node) in zip(items, nodes) {
         if item.isSeen {
           router.collect(
             node, Control(), isFocusable: true, preferring: item.preferring,
@@ -53,6 +56,14 @@ private struct Walked {
         } else {
           router.collectUnseen(node, into: &targets)
         }
+      }
+    }
+    if let card, let opener = nodes.first {
+      targets.beginScope(card, holder: opener, isShared: true, after: opener)
+      if layer == nil {
+        router.collect(
+          card, Control(), isFocusable: true, preferring: false, userScrolled: false,
+          into: &targets)
       }
     }
     if let layer {
@@ -116,5 +127,45 @@ struct FocusRegionTests {
     let focused = page.walk([.init(path: "one/a"), .init(path: "one/b")])
     #expect(focused == Walked.identity("one/b"))
     #expect(page.router.stepChanges.last?.cause == .programmatic)
+  }
+
+  @Test
+  func `a region whose shared layer has focus remembers the view focus goes back to`() {
+    let page = Walked()
+    let items: [Walked.Item] = [.init(path: "one/a"), .init(path: "one/b")]
+    page.walk(items)
+    _ = page.router.focus(Walked.identity("one/b"))
+    let card = Walked.node("one/a/layer")
+    #expect(page.walk(items, card: card) == card.identity)
+    page.router.remember(in: Walked.identity("one"))
+
+    page.walk([.init(path: "two/c")])
+    page.router.restore(in: Walked.identity("one"), cause: .programmatic)
+    #expect(page.walk(items) == Walked.identity("one/b"))
+  }
+
+  @Test(arguments: [FocusDirection.forward, .backward], [1, 2])
+  func
+    `a view out of sight that focus goes back to stands after a shared layer before it`(
+      direction: FocusDirection, walks: Int
+    )
+  {
+    let page = Walked()
+    let items: [Walked.Item] = [
+      .init(path: "a"), .init(path: "b", isSeen: false), .init(path: "c"),
+    ]
+    let card = Walked.node("a/layer")
+    page.walk([.init(path: "a"), .init(path: "b"), .init(path: "c")], card: card)
+    _ = page.router.focus(Walked.identity("b"))
+    page.walk(items, card: card, layer: Walked.node("dialog"))
+
+    // The first walk gives focus back to it, and in the next it keeps focus.
+    for _ in 0..<walks {
+      #expect(page.walk(items, card: card) == Walked.identity("b"))
+    }
+    page.router.advance(direction, cause: .programmatic)
+    #expect(
+      page.router.identity
+        == (direction == .forward ? Walked.identity("c") : card.identity))
   }
 }
