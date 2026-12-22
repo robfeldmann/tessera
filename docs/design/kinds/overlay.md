@@ -25,7 +25,7 @@ A floating card in `layer`: a popup beside a control, a dialog, an edge sheet or
 
 TSP reference: `elements/chrome.md#overlay`.
 
-This page also holds what every layer shares: [who has the keys](#the-layer-rule), [where a layer opens](#placement) and [how it looks over the page](#over-the-page). [Picker](picker.md), [Menu](menu.md), [Select](select.md), [Toast](toast.md) and the open menus of [Menubar](menubar.md) follow them.
+This page also holds what every layer shares: [who has the keys](#the-layer-rule), [where a layer opens](#placement) and [how it looks over the page](#over-the-page). [Picker](picker.md), [Menu](menu.md), [Select](select.md), [Date](date.md), [Toast](toast.md) and the open menus of [Menubar](menubar.md) follow them.
 
 ## The layer rule
 
@@ -35,14 +35,15 @@ This page also holds what every layer shares: [who has the keys](#the-layer-rule
 4. **A press outside closes the topmost layer and goes no further.** What was under the press does not act, so a press that closes a menu never also saves the form. The wheel outside does nothing.
 5. **A person can always close a layer.** The kind stops drawing it at once and tells the program; it stays closed until the program closes it too and opens it again, whatever the program does with the event.
 
-A kind departs from the rule only here:
+A kind departs from the rule, or from [the placement](#placement), only here:
 
-| Kind                        | Departure                                                                                                                                         | Why                                                   |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| Overlay with `modal: false` | The page stays live. A press outside goes to the page and moves focus there, and the overlay stays open; Escape closes it only while it has focus | The person works on both: a list beside its inspector |
-| Overlay at a caret          | Focus stays in the field. The card takes ↑, ↓, Enter, Tab and Escape; every other key goes to the field. A press outside closes it and goes on    | The person is still typing                            |
-| Menu, Select, Picker        | None                                                                                                                                              |                                                       |
-| Toast                       | Takes no focus and no key. Presses beside it reach the page; a press on it takes it down                                                          | It must never interrupt                               |
+| Kind                        | Departure                                                                                                                                         | Why                                                           |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Overlay with `modal: false` | The page stays live. A press outside goes to the page and moves focus there, and the overlay stays open; Escape closes it only while it has focus | The person works on both: a list beside its inspector         |
+| Overlay at a caret          | Focus stays in the field. The card takes ↑, ↓, Enter, Tab and Escape; every other key goes to the field. A press outside closes it and goes on    | The person is still typing                                    |
+| Menu, Select, Picker        | None                                                                                                                                              |                                                               |
+| Date                        | With room neither below nor above, its calendar is not cut shorter: it lies over its field, whole, moved up until its last row is in the window   | Every week stays in reach of a finger, with nothing to scroll |
+| Toast                       | Takes no focus and no key. Presses beside it reach the page; a press on it takes it down                                                          | It must never interrupt                                       |
 
 ## Placement
 
@@ -95,17 +96,17 @@ A modal dialog, `sm`, in the middle of the window.
 ```wireframe 80x15 id=center-80
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
                     ╭─ ⌫ Remove 3 notes?  in acme-api ─ ✘ ─╮
-Owner       platform│ This can't be undone.                │
+       Owner   platf│ This can't be undone.                │
                     ├──────────────────────────────────────┤
-Timeout     30 s    │             Cancel  esc  ▐Delete  ⏎▌ │
+     Timeout   30 s │             Cancel  esc  ▐Delete  ⏎▌ │
                     ╰──────────────────────────────────────╯
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
 
-Log level   info                 ▾
+   Log level   info                                                           ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -125,33 +126,33 @@ Callouts (80x15, 0-based):
 ── chars ──
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
                     ╭─ ⌫ Remove 3 notes?  in acme-api ─ ✘ ─╮
-Owner       platform│ This can't be undone.                │
+       Owner   platf│ This can't be undone.                │
                     ├──────────────────────────────────────┤
-Timeout     30 s    │             Cancel  esc  ▐Delete  ⏎▌ │
+     Timeout   30 s │             Cancel  esc  ▐Delete  ⏎▌ │
                     ╰──────────────────────────────────────╯
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
 
-Log level   info                 ▾
+   Log level   info                                                           ▾
 
 ▐Save  ⌃s▌   Discard
 ── style ──
 DDDDDDDD..DDDDDDDD
 
-DDDD........DDDDDDDD
+........DDDD...DDDDDDDD
 
-DDDDDD......DDDDDDDDD............D
+......DDDDDD...DDDDDDDDD......................................................D
 ....................LL.k.bbbbbb.b.bbbbbb..dd.dddddddd.L.d.LL
-DDDDD.......DDDDDDDDL.dddd.ddddd.dd.ddddddd................L
+.......DDDDD...DDDDDL.dddd.ddddd.dd.ddddddd................L
 ....................LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-DDDDDDD.....DD.D....L.....................ddd..jJJJJJJJJJj.L
+.....DDDDDDD...DD.D.L.....................ddd..jJJJJJJJJJj.L
 ....................LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-DDDDDD......DDDDDDDD.............D
+......DDDDDD...DDDDDDDD.......................................................D
 
-DDD.DDDDD...DDDD.................D
+...DDD.DDDDD...DDDD...........................................................D
 
 DDDDD..DDD...DDDDDDD
 ── legend ──
@@ -168,17 +169,17 @@ D  fg=disabled -- the page behind a modal layer
 ```wireframe 40x15 id=center-40
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1              ▾
 ╭─ ⌫ Remove 3 notes?  in acme-api ─ ✘ ─╮
 │ This can't be undone.                │
 ├──────────────────────────────────────┤
 │             Cancel  esc  ▐Delete  ⏎▌ │
 ╰──────────────────────────────────────╯
-Notify      #deploys             ▾
+      Notify   #deploys               ▾
 
-Log level   info                 ▾
+   Log level   info                   ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -187,33 +188,33 @@ Log level   info                 ▾
 ── chars ──
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1              ▾
 ╭─ ⌫ Remove 3 notes?  in acme-api ─ ✘ ─╮
 │ This can't be undone.                │
 ├──────────────────────────────────────┤
 │             Cancel  esc  ▐Delete  ⏎▌ │
 ╰──────────────────────────────────────╯
-Notify      #deploys             ▾
+      Notify   #deploys               ▾
 
-Log level   info                 ▾
+   Log level   info                   ▾
 
 ▐Save  ⌃s▌   Discard
 ── style ──
 DDDDDDDD..DDDDDDDD
 
-DDDD........DDDDDDDD
+........DDDD...DDDDDDDD
 
-DDDDDD......DDDDDDDDD............D
+......DDDDDD...DDDDDDDDD..............D
 LL.k.bbbbbb.b.bbbbbb..dd.dddddddd.L.d.LL
 L.dddd.ddddd.dd.ddddddd................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 L.....................ddd..jJJJJJJJJJj.L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-DDDDDD......DDDDDDDD.............D
+......DDDDDD...DDDDDDDD...............D
 
-DDD.DDDDD...DDDD.................D
+...DDD.DDDDD...DDDD...................D
 
 DDDDD..DDD...DDDDDDD
 ── legend ──
@@ -232,17 +233,17 @@ At 34 columns, the narrowest width a settings form is used at, `meta` has gone a
 ```wireframe 34x15 id=center-34
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1           ▾
+      Region   eu-west-1        ▾
 ╭─ ⌫ Remove 3 notes? ──────── ✘ ─╮
 │ This can't be undone.          │
 ├────────────────────────────────┤
 │       Cancel  esc  ▐Delete  ⏎▌ │
 ╰────────────────────────────────╯
-Notify      #deploys            ▾
+      Notify   #deploys         ▾
 
-Log level   info                ▾
+   Log level   info             ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -254,13 +255,13 @@ Log level   info                ▾
 ```wireframe 80x11 id=size-small-80
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-╭─ Small ──────────────────────────────╮
+      Region   eu-we╭─ Small ──────────────────────────────╮                  ▾
                     │ 320 px wide                          │
-Owner       platform╰──────────────────────────────────────╯
+       Owner   platf╰──────────────────────────────────────╯
 
-Timeout     30 s
+     Timeout   30 s
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -268,13 +269,13 @@ Timeout     30 s
 ```wireframe 80x11 id=size-medium-80
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region    ╭─ Medium ─────────────────────────────────────────────────╮
+      Regi╭─ Medium ─────────────────────────────────────────────────╮        ▾
           │ 480 px wide                                              │
-Owner     ╰──────────────────────────────────────────────────────────╯
+       Own╰──────────────────────────────────────────────────────────╯
 
-Timeout     30 s
+     Timeout   30 s
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -283,25 +284,25 @@ Timeout     30 s
 ── chars ──
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region    ╭─ Medium ─────────────────────────────────────────────────╮
+      Regi╭─ Medium ─────────────────────────────────────────────────╮        ▾
           │ 480 px wide                                              │
-Owner     ╰──────────────────────────────────────────────────────────╯
+       Own╰──────────────────────────────────────────────────────────╯
 
-Timeout     30 s
+     Timeout   30 s
 
 ▐Save  ⌃s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-..........LL.bbbbbb.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+..........LL.bbbbbb.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLuuuuuuuuvu
 ..........L..........................................................L
-..........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+..........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
 APPPPQQQQA
 ── legend ──
@@ -310,6 +311,7 @@ L  fg=border -- rings and rules
 d  fg=secondary -- keys, details, headers and captions
 b  fg=primary bold -- a title
 u  fg=primary bg=surface -- a field at rest, or the label of a raised control
+v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
 A  fg=accent -- the caps of a primary button
 P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
 Q  fg=contrast bg=accent -- the key of a primary button
@@ -318,13 +320,13 @@ Q  fg=contrast bg=accent -- the key of a primary button
 ```wireframe 80x11 id=size-large-80
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
 ╭─ Large ──────────────────────────────────────────────────────────────────────╮
 │ 600 px wide                                                                  │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
-Timeout     30 s
+     Timeout   30 s
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -348,13 +350,13 @@ At 40 columns the first three are the same card.
 ```wireframe 40x11 id=size-medium-40
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
 ╭─ Medium ─────────────────────────────╮
 │ 480 px wide                          │
 ╰──────────────────────────────────────╯
 
-Timeout     30 s
+     Timeout   30 s
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -382,17 +384,17 @@ On the top and bottom anchors the card keeps one row clear of that edge or of th
 ```wireframe 80x15 id=anchor-top-80
 Settings  acme-api
                     ╭─ Top ────────────────────────────────╮
-Name        acme-api│ 24 px from the top                   │
+        Name   acme-│ 24 px from the top                   │
                     ╰──────────────────────────────────────╯
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
 
-Log level   info                 ▾
+   Log level   info                                                           ▾
 ────────────────────────────────────────────────────────────────────────────────
 > /re▏
 ```
@@ -402,15 +404,15 @@ Settings  acme-api
 ╭─ Top ────────────────────────────────╮
 │ 24 px from the top                   │
 ╰──────────────────────────────────────╯
-Region      eu-west-1            ▾
+      Region   eu-west-1              ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys               ▾
 
-Log level   info                 ▾
+   Log level   info                   ▾
 ────────────────────────────────────────
 > /re▏
 ```
@@ -420,17 +422,17 @@ Log level   info                 ▾
 ```wireframe 80x15 id=anchor-bottom-80
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
           ╭─ Bottom ─────────────────────────────────────────────────╮
-Notify    │ 12 px from the bottom                                    │
+      Noti│ 12 px from the bottom                                    │        ▾
           ╰──────────────────────────────────────────────────────────╯
-Log level   info                 ▾
+   Log level   info                                                           ▾
 ────────────────────────────────────────────────────────────────────────────────
 > /re▏
 ```
@@ -438,39 +440,39 @@ Log level   info                 ▾
 ```wireframe 40x15 id=anchor-bottom-40
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1              ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 ╭─ Bottom ─────────────────────────────╮
 │ 12 px from the bottom                │
 ╰──────────────────────────────────────╯
-Log level   info                 ▾
+   Log level   info                   ▾
 ────────────────────────────────────────
 > /re▏
 ```
 
 #### above a node
 
-The target is the Timeout field, `r8 c11-c34`. The card has no head, so its edge is plain. At 40 columns the card has moved left to column 0.
+The target is the Timeout field, `r8 c14-c79`. The card has no head, so its edge is plain. At 40 columns the card has moved left to column 0.
 
 ```wireframe 80x15 id=anchor-above-80
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
-           ╭──────────────────────────────────────╮
-Owner      │ above the target                     │
-           ╰──────────────────────────────────────╯
-Timeout     30 s
+      Region   eu-west-1                                                      ▾
+              ╭──────────────────────────────────────╮
+       Owner  │ above the target                     │
+              ╰──────────────────────────────────────╯
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
 
-Log level   info                 ▾
+   Log level   info                                                           ▾
 ────────────────────────────────────────────────────────────────────────────────
 > /re▏
 ```
@@ -478,17 +480,17 @@ Log level   info                 ▾
 ```wireframe 40x15 id=anchor-above-40
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1              ▾
 ╭──────────────────────────────────────╮
 │ above the target                     │
 ╰──────────────────────────────────────╯
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys               ▾
 
-Log level   info                 ▾
+   Log level   info                   ▾
 ────────────────────────────────────────
 > /re▏
 ```
@@ -498,17 +500,17 @@ Log level   info                 ▾
 ```wireframe 80x15 id=anchor-below-80
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
-           ╭─ Below ──────────────────────────────╮
-Notify     │ below the target                     │
-           ╰──────────────────────────────────────╯
-Log level   info                 ▾
+     Timeout   30 s
+              ╭─ Below ──────────────────────────────╮
+      Notify  │ below the target                     │                        ▾
+              ╰──────────────────────────────────────╯
+   Log level   info                                                           ▾
 ────────────────────────────────────────────────────────────────────────────────
 > /re▏
 ```
@@ -516,17 +518,17 @@ Log level   info                 ▾
 ```wireframe 40x15 id=anchor-below-40
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1              ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 ╭─ Below ──────────────────────────────╮
 │ below the target                     │
 ╰──────────────────────────────────────╯
-Log level   info                 ▾
+   Log level   info                   ▾
 ────────────────────────────────────────
 > /re▏
 ```
@@ -538,17 +540,17 @@ The editor is on the last row, so the card opens above it. Its rows are a [List]
 ```wireframe 80x15 id=anchor-caret-80
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 ╭──────────────────────────────────────╮
-│▌ /review  check the working tree     │
+│▌ /review  check the working tree     │                                      ▾
 │  /revert  discard the last change    │
-│  /rename  retitle the session        │
+│  /rename  retitle the session        │                                      ▾
 ╰──────────────────────────────────────╯────────────────────────────────────────
 > /re▏
 ```
@@ -557,33 +559,33 @@ Timeout     30 s
 ── chars ──
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 ╭──────────────────────────────────────╮
-│▌ /review  check the working tree     │
+│▌ /review  check the working tree     │                                      ▾
 │  /revert  discard the last change    │
-│  /rename  retitle the session        │
+│  /rename  retitle the session        │                                      ▾
 ╰──────────────────────────────────────╯────────────────────────────────────────
 > /re▏
 ── style ──
 bbbbbbbb..dddddddd
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-LBSSSSSSSSSSTTTTTTTTTTTTTTTTTTTTTTSSSSSL
+LBSSSSSSSSSSTTTTTTTTTTTTTTTTTTTTTTSSSSSLuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 L...........ddddddd.ddd.dddd.dddddd....L
-L...........ddddddd.ddd.ddddddd........L
+L...........ddddddd.ddd.ddddddd........Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 k....C
 ── legend ──
@@ -603,13 +605,13 @@ C  fg=focus -- the caret, a stand-in for the terminal's own cursor
 ```wireframe 40x15 id=anchor-caret-40
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1              ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 ╭──────────────────────────────────────╮
 │▌ /review  check the working tree     │
 │  /revert  discard the last change    │
@@ -627,17 +629,17 @@ Timeout     30 s
 ```wireframe 80x15 id=sheet-right-80
 Settings  │ Inspector                                                         ✘
           ├─────────────────────────────────────────────────────────────────────
-Name      │ service   api-gateway
+        Na│ service   api-gateway
           │ replicas  3
-Region    │
+      Regi│
           │
-Owner     │
+       Own│
           │
-Timeout   │
+     Timeo│
           │
-Notify    │
+      Noti│
           │
-Log level │
+   Log lev│
           ├─────────────────────────────────────────────────────────────────────
 ▐Save  ⌃s▌│                                             Cancel  esc  ▐Apply  ⏎▌
 ```
@@ -646,33 +648,33 @@ Log level │
 ── chars ──
 Settings  │ Inspector                                                         ✘
           ├─────────────────────────────────────────────────────────────────────
-Name      │ service   api-gateway
+        Na│ service   api-gateway
           │ replicas  3
-Region    │
+      Regi│
           │
-Owner     │
+       Own│
           │
-Timeout   │
+     Timeo│
           │
-Notify    │
+      Noti│
           │
-Log level │
+   Log lev│
           ├─────────────────────────────────────────────────────────────────────
 ▐Save  ⌃s▌│                                             Cancel  esc  ▐Apply  ⏎▌
 ── style ──
 DDDDDDDD..L.bbbbbbbbb.........................................................d
 ..........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-DDDD......L.ddddddd
+........DDL.ddddddd
 ..........L.dddddddd
-DDDDDD....L
+......DDDDL
 ..........L
-DDDDD.....L
+.......DDDL
 ..........L
-DDDDDDD...L
+.....DDDDDL
 ..........L
-DDDDDD....L
+......DDDDL
 ..........L
-DDD.DDDDD.L
+...DDD.DDDL
 ..........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 DDDDD..DDDL.....................................................ddd..APPPPPQQQA
 ── legend ──
@@ -713,15 +715,15 @@ D  fg=disabled -- the page behind a modal layer
 ───────────────────────────────────────┤
  api-gateway  4                        │
  billing      2                        │
+                                       │                                      ▾
                                        │
                                        │
                                        │
                                        │
                                        │
+                                       │                                      ▾
                                        │
-                                       │
-                                       │
-                                       │
+                                       │                                      ▾
                                        │
                                        │
 ```
@@ -732,31 +734,31 @@ D  fg=disabled -- the page behind a modal layer
 ───────────────────────────────────────┤
  api-gateway  4                        │
  billing      2                        │
+                                       │                                      ▾
                                        │
                                        │
                                        │
                                        │
                                        │
+                                       │                                      ▾
                                        │
-                                       │
-                                       │
-                                       │
+                                       │                                      ▾
                                        │
                                        │
 ── style ──
 .k.bbbbbbbb..........................d.L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-.bbbbbbbbbbb..d........................L
+.bbbbbbbbbbb..d........................Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 .......................................L
+.......................................Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 .......................................L
+.......................................Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 .......................................L
+.......................................Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 .......................................L
+.......................................Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 .......................................L
-.......................................L
-.......................................L
-.......................................L
-.......................................L
-.......................................L
+.......................................Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 .......................................L
 .......................................L
 ── legend ──
@@ -765,6 +767,8 @@ L  fg=border -- rings and rules
 k  fg=accent -- icons, checks and scroll thumbs
 d  fg=secondary -- keys, details, headers and captions
 b  fg=primary bold -- a title
+u  fg=primary bg=surface -- a field at rest, or the label of a raised control
+v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
 ```
 
 ```wireframe 40x15 id=sheet-left-40
@@ -792,11 +796,11 @@ A drawer of 0.55 of the rows. Its top edge is a rule across the window.
 ```wireframe 80x15 id=sheet-bottom-80
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 ── Logs  api-gateway ────────────────────────────────────────────────────── ✘ ──
  GET /health  200
  GET /search  503
@@ -811,11 +815,11 @@ Owner       platform
 ── chars ──
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 ── Logs  api-gateway ────────────────────────────────────────────────────── ✘ ──
  GET /health  200
  GET /search  503
@@ -827,11 +831,11 @@ Owner       platform
 ── style ──
 bbbbbbbb..dddddddd
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 LL.bbbb..ddddddddddd.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.d.LL
 .ddd.ddddddd..ggg
 .ddd.ddddddd..eee
@@ -854,11 +858,11 @@ g  fg=success -- the success tone
 ```wireframe 40x15 id=sheet-bottom-40
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1              ▾
 
-Owner       platform
+       Owner   platform
 ── Logs  api-gateway ────────────── ✘ ──
  GET /health  200
  GET /search  503
@@ -876,17 +880,17 @@ Owner       platform
 ```wireframe 80x15 id=sheet-inset-80
 Settings  acme-api
                                                ╭─ Inset sheet ────────────────╮
-Name        acme-api                           │ floats 8 px off the edges    │
+        Name   acme-api                        │ floats 8 px off the edges    │
                                                │                              │
-Region      eu-west-1            ▾             │                              │
+      Region   eu-west-1                       │                              │
                                                │                              │
-Owner       platform                           │                              │
+       Owner   platform                        │                              │
                                                │                              │
-Timeout     30 s                               │                              │
+     Timeout   30 s                            │                              │
                                                │                              │
-Notify      #deploys             ▾             │                              │
+      Notify   #deploys                        │                              │
                                                ├──────────────────────────────┤
-Log level   info                 ▾             │                      ▐Apply▌ │
+   Log level   info                            │                      ▐Apply▌ │
                                                ╰──────────────────────────────╯
 ▐Save  ⌃s▌   Discard
 ```
@@ -895,33 +899,33 @@ Log level   info                 ▾             │                      ▐App
 ── chars ──
 Settings  acme-api
                                                ╭─ Inset sheet ────────────────╮
-Name        acme-api                           │ floats 8 px off the edges    │
+        Name   acme-api                        │ floats 8 px off the edges    │
                                                │                              │
-Region      eu-west-1            ▾             │                              │
+      Region   eu-west-1                       │                              │
                                                │                              │
-Owner       platform                           │                              │
+       Owner   platform                        │                              │
                                                │                              │
-Timeout     30 s                               │                              │
+     Timeout   30 s                            │                              │
                                                │                              │
-Notify      #deploys             ▾             │                              │
+      Notify   #deploys                        │                              │
                                                ├──────────────────────────────┤
-Log level   info                 ▾             │                      ▐Apply▌ │
+   Log level   info                            │                      ▐Apply▌ │
                                                ╰──────────────────────────────╯
 ▐Save  ⌃s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 ...............................................LL.bbbbb.bbbbb.LLLLLLLLLLLLLLLLL
-...........uuuuuuuuuuuuuuuuuuuuuuuu............L..............................L
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuL..............................Lu
 ...............................................L..............................L
-...........uuuuuuuuuuuuuuuuuuuuuuvu............L..............................L
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuL..............................Lu
 ...............................................L..............................L
-...........uuuuuuuuuuuuuuuuuuuuuuuu............L..............................L
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuL..............................Lu
 ...............................................L..............................L
-...........uuuuuuuuuuuuuuuuuuuuuuuu............L..............................L
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuL..............................Lu
 ...............................................L..............................L
-...........uuuuuuuuuuuuuuuuuuuuuuvu............L..............................L
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuL..............................Lu
 ...............................................LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-...........uuuuuuuuuuuuuuuuuuuuuuvu............L......................APPPPPA.L
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuL......................APPPPPA.Lu
 ...............................................LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 APPPPQQQQA
 ── legend ──
@@ -930,7 +934,6 @@ L  fg=border -- rings and rules
 d  fg=secondary -- keys, details, headers and captions
 b  fg=primary bold -- a title
 u  fg=primary bg=surface -- a field at rest, or the label of a raised control
-v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
 A  fg=accent -- the caps of a primary button
 P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
 Q  fg=contrast bg=accent -- the key of a primary button
@@ -959,17 +962,17 @@ Q  fg=contrast bg=accent -- the key of a primary button
 ```wireframe 80x15 id=sheet-drawer-80
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
  ╭─ ↻ Restart acme-api? ──────────────────────────────────────────────────────╮
-N│ Running requests end.                                                      │
+ │ Running requests end.                                                      │
  ├────────────────────────────────────────────────────────────────────────────┤
-L│                                                  Cancel  esc  ▐Restart  ⏎▌ │
+ │                                                  Cancel  esc  ▐Restart  ⏎▌ │
  ╰────────────────────────────────────────────────────────────────────────────╯
 ▐Save  ⌃s▌   Discard
 ```
@@ -978,33 +981,33 @@ L│                                                  Cancel  esc  ▐Restart  �
 ── chars ──
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
  ╭─ ↻ Restart acme-api? ──────────────────────────────────────────────────────╮
-N│ Running requests end.                                                      │
+ │ Running requests end.                                                      │
  ├────────────────────────────────────────────────────────────────────────────┤
-L│                                                  Cancel  esc  ▐Restart  ⏎▌ │
+ │                                                  Cancel  esc  ▐Restart  ⏎▌ │
  ╰────────────────────────────────────────────────────────────────────────────╯
 ▐Save  ⌃s▌   Discard
 ── style ──
 DDDDDDDD..DDDDDDDD
 
-DDDD........DDDDDDDD
+........DDDD...DDDDDDDD
 
-DDDDDD......DDDDDDDDD............D
+......DDDDDD...DDDDDDDDD......................................................D
 
-DDDDD.......DDDDDDDD
+.......DDDDD...DDDDDDDD
 
-DDDDDDD.....DD.D
+.....DDDDDDD...DD.D
 .LL.k.bbbbbbb.bbbbbbbbb.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-DL............................................................................L
+.L............................................................................L
 .LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-DL..........................................................ddd..jJJJJJJJJJJj.L
+.L..........................................................ddd..jJJJJJJJJJJj.L
 .LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 DDDDD..DDD...DDDDDDD
 ── legend ──
@@ -1021,13 +1024,13 @@ D  fg=disabled -- the page behind a modal layer
 ```wireframe 40x15 id=sheet-drawer-40
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1              ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
 ╭─ ↻ Restart acme-api? ────────────────╮
 │ Running requests end.                │
@@ -1043,17 +1046,17 @@ A body of forty lines. The head and the foot stay; the body scrolls between them
 ```wireframe 80x15 id=preview-sheet-80
 Settings  acme-api            │ Inspector
                               ├─────────────────────────────────────────────────
-Name        acme-api          │ replica 1: healthy                             █
+        Name   acme-api       │ replica 1: healthy                             █
                               │ replica 2: healthy                             █
-Region      eu-west-1         │ replica 3: healthy                             █
+      Region   eu-west-1      │ replica 3: healthy                             █
                               │ replica 4: healthy                             │
-Owner       platform          │ replica 5: healthy                             │
+       Owner   platform       │ replica 5: healthy                             │
                               │ replica 6: healthy                             │
-Timeout     30 s              │ replica 7: healthy                             │
+     Timeout   30 s           │ replica 7: healthy                             │
                               │ replica 8: healthy                             │
-Notify      #deploys          │ replica 9: healthy                             │
+      Notify   #deploys       │ replica 9: healthy                             │
                               │ replica 10: healthy                            │
-Log level   info              │ replica 11: healthy                            │
+   Log level   info           │ replica 11: healthy                            │
                               ├─────────────────────────────────────────────────
 ▐Save  ⌃s▌   Discard          │                                         ▐Apply▌
 ```
@@ -1062,33 +1065,33 @@ Log level   info              │ replica 11: healthy                           
 ── chars ──
 Settings  acme-api            │ Inspector
                               ├─────────────────────────────────────────────────
-Name        acme-api          │ replica 1: healthy                             █
+        Name   acme-api       │ replica 1: healthy                             █
                               │ replica 2: healthy                             █
-Region      eu-west-1         │ replica 3: healthy                             █
+      Region   eu-west-1      │ replica 3: healthy                             █
                               │ replica 4: healthy                             │
-Owner       platform          │ replica 5: healthy                             │
+       Owner   platform       │ replica 5: healthy                             │
                               │ replica 6: healthy                             │
-Timeout     30 s              │ replica 7: healthy                             │
+     Timeout   30 s           │ replica 7: healthy                             │
                               │ replica 8: healthy                             │
-Notify      #deploys          │ replica 9: healthy                             │
+      Notify   #deploys       │ replica 9: healthy                             │
                               │ replica 10: healthy                            │
-Log level   info              │ replica 11: healthy                            │
+   Log level   info           │ replica 11: healthy                            │
                               ├─────────────────────────────────────────────────
 ▐Save  ⌃s▌   Discard          │                                         ▐Apply▌
 ── style ──
 bbbbbbbb..dddddddd............L.bbbbbbbbb
 ..............................LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-...........uuuuuuuuuuuuuuuuuuuL................................................k
+..............uuuuuuuuuuuuuuuuL................................................k
 ..............................L................................................k
-...........uuuuuuuuuuuuuuuuuuuL................................................k
+..............uuuuuuuuuuuuuuuuL................................................k
 ..............................L................................................L
-...........uuuuuuuuuuuuuuuuuuuL................................................L
+..............uuuuuuuuuuuuuuuuL................................................L
 ..............................L................................................L
-...........uuuuuuuuuuuuuuuuuuuL................................................L
+..............uuuuuuuuuuuuuuuuL................................................L
 ..............................L................................................L
-...........uuuuuuuuuuuuuuuuuuuL................................................L
+..............uuuuuuuuuuuuuuuuL................................................L
 ..............................L................................................L
-...........uuuuuuuuuuuuuuuuuuuL................................................L
+..............uuuuuuuuuuuuuuuuL................................................L
 ..............................LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 APPPPQQQQA....................L.........................................cuuuuuc
 ── legend ──
@@ -1141,17 +1144,17 @@ Only the topmost layer is alive: the card under it goes to `disabled` with the p
 ```wireframe 80x15 id=nested-80
 Settings  acme-api
 
-Name      ╭─ Edit service ─────────────────────────────────────── ✘ ─╮
-          │ Name      api-gateway                                    │
-Region    │                                                          │
-          │ Region  ╭─ Discard changes? ───────────────────╮         │
-Owner     │         │ 2 fields changed.                    │         │
+        Na╭─ Edit service ─────────────────────────────────────── ✘ ─╮
+          │         Name   api-gateway                               │
+      Regi│                                                          │        ▾
+          │       Re╭─ Discard changes? ───────────────────╮         │
+       Own│         │ 2 fields changed.                    │         │
           │         ├──────────────────────────────────────┤         │
-Timeout   │         │              Keep  esc  ▐Discard  ⏎▌ │         │
+     Timeo│         │              Keep  esc  ▐Discard  ⏎▌ │         │
           │         ╰──────────────────────────────────────╯         │
-Notify    ├──────────────────────────────────────────────────────────┤
+      Noti├──────────────────────────────────────────────────────────┤        ▾
           │                                  Cancel  esc  ▐Apply  ⏎▌ │
-Log level ╰──────────────────────────────────────────────────────────╯
+   Log lev╰──────────────────────────────────────────────────────────╯        ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -1160,33 +1163,33 @@ Log level ╰──────────────────────�
 ── chars ──
 Settings  acme-api
 
-Name      ╭─ Edit service ─────────────────────────────────────── ✘ ─╮
-          │ Name      api-gateway                                    │
-Region    │                                                          │
-          │ Region  ╭─ Discard changes? ───────────────────╮         │
-Owner     │         │ 2 fields changed.                    │         │
+        Na╭─ Edit service ─────────────────────────────────────── ✘ ─╮
+          │         Name   api-gateway                               │
+      Regi│                                                          │        ▾
+          │       Re╭─ Discard changes? ───────────────────╮         │
+       Own│         │ 2 fields changed.                    │         │
           │         ├──────────────────────────────────────┤         │
-Timeout   │         │              Keep  esc  ▐Discard  ⏎▌ │         │
+     Timeo│         │              Keep  esc  ▐Discard  ⏎▌ │         │
           │         ╰──────────────────────────────────────╯         │
-Notify    ├──────────────────────────────────────────────────────────┤
+      Noti├──────────────────────────────────────────────────────────┤        ▾
           │                                  Cancel  esc  ▐Apply  ⏎▌ │
-Log level ╰──────────────────────────────────────────────────────────╯
+   Log lev╰──────────────────────────────────────────────────────────╯        ▾
 
 ▐Save  ⌃s▌   Discard
 ── style ──
 DDDDDDDD..DDDDDDDD
 
-DDDD......DD.DDDD.DDDDDDD.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.D.DD
-..........D.DDDD......DDDDDDDDDDD....................................D
-DDDDDD....D..........................................................D
-..........D.DDDDDD..LL.bbbbbbb.bbbbbbbb.LLLLLLLLLLLLLLLLLLLL.........D
-DDDDD.....D.........L......................................L.........D
+........DDDD.DDDD.DDDDDDD.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.D.DD
+..........D.........DDDD...DDDDDDDDDDD...............................D
+......DDDDD..........................................................D........D
+..........D.......DDLL.bbbbbbb.bbbbbbbb.LLLLLLLLLLLLLLLLLLLL.........D
+.......DDDD.........L......................................L.........D
 ..........D.........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.........D
-DDDDDDD...D.........L....................ddd..jJJJJJJJJJJj.L.........D
+.....DDDDDD.........L....................ddd..jJJJJJJJJJJj.L.........D
 ..........D.........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.........D
-DDDDDD....DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+......DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD........D
 ..........D..................................DDDDDD..DDD..DDDDDD..DD.D
-DDD.DDDDD.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+...DDD.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD........D
 
 DDDDD..DDD...DDDDDDD
 ── legend ──
@@ -1206,17 +1209,17 @@ The ring is `+-|`, a button's caps are `[ ]`, the close button is `x`, the keys 
 ```wireframe 80x15 id=ascii-80
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            v
+      Region   eu-west-1                                                      v
                     +- Remove 3 notes?  in acme-api --- x -+
-Owner       platform| This can't be undone.                |
+       Owner   platf| This can't be undone.                |
                     +--------------------------------------+
-Timeout     30 s    |         Cancel  esc  [Delete  enter] |
+     Timeout   30 s |         Cancel  esc  [Delete  enter] |
                     +--------------------------------------+
-Notify      #deploys             v
+      Notify   #deploys                                                       v
 
-Log level   info                 v
+   Log level   info                                                           v
 
 [Save  ctrl-s]   Discard
 ```
@@ -1225,33 +1228,33 @@ Log level   info                 v
 ── chars ──
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            v
+      Region   eu-west-1                                                      v
                     +- Remove 3 notes?  in acme-api --- x -+
-Owner       platform| This can't be undone.                |
+       Owner   platf| This can't be undone.                |
                     +--------------------------------------+
-Timeout     30 s    |         Cancel  esc  [Delete  enter] |
+     Timeout   30 s |         Cancel  esc  [Delete  enter] |
                     +--------------------------------------+
-Notify      #deploys             v
+      Notify   #deploys                                                       v
 
-Log level   info                 v
+   Log level   info                                                           v
 
 [Save  ctrl-s]   Discard
 ── style ──
 DDDDDDDD..DDDDDDDD
 
-DDDD........DDDDDDDD
+........DDDD...DDDDDDDD
 
-DDDDDD......DDDDDDDDD............D
+......DDDDDD...DDDDDDDDD......................................................D
 ....................LL.bbbbbb.b.bbbbbb..dd.dddddddd.LLL.d.LL
-DDDDD.......DDDDDDDDL.dddd.ddddd.dd.ddddddd................L
+.......DDDDD...DDDDDL.dddd.ddddd.dd.ddddddd................L
 ....................LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-DDDDDDD.....DD.D....L.................ddd..jJJJJJJJJJJJJJj.L
+.....DDDDDDD...DD.D.L.................ddd..jJJJJJJJJJJJJJj.L
 ....................LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-DDDDDD......DDDDDDDD.............D
+......DDDDDD...DDDDDDDD.......................................................D
 
-DDD.DDDDD...DDDD.................D
+...DDD.DDDDD...DDDD...........................................................D
 
 DDDDD..DDDDDDD...DDDDDDD
 ── legend ──
@@ -1267,17 +1270,17 @@ D  fg=disabled -- the page behind a modal layer
 ```wireframe 40x15 id=ascii-40
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            v
+      Region   eu-west-1              v
 +- Remove 3 notes?  in acme-api --- x -+
 | This can't be undone.                |
 +--------------------------------------+
 |         Cancel  esc  [Delete  enter] |
 +--------------------------------------+
-Notify      #deploys             v
+      Notify   #deploys               v
 
-Log level   info                 v
+   Log level   info                   v
 
 [Save  ctrl-s]   Discard
 ```
@@ -1289,17 +1292,17 @@ The same cells as [center](#center). The page behind is `dim`, its fields with t
 ```wireframe 80x15 id=mono-80
 Settings  acme-api
 
-Name       │acme-api              │
+        Name  │acme-api                                                        │
 
-Region     │eu-west-1            ▾│
+      Region  │eu-west-1                                                      ▾│
                     ╭─ ⌫ Remove 3 notes?  in acme-api ─ ✘ ─╮
-Owner      │platform│ This can't be undone.                │
+       Owner  │platf│ This can't be undone.                │                   │
                     ├──────────────────────────────────────┤
-Timeout    │30 s    │             Cancel  esc  ▐Delete  ⏎▌ │
+     Timeout  │30 s │             Cancel  esc  ▐Delete  ⏎▌ │                   │
                     ╰──────────────────────────────────────╯
-Notify     │#deploys             ▾│
+      Notify  │#deploys                                                       ▾│
 
-Log level  │info                 ▾│
+   Log level  │info                                                           ▾│
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -1308,38 +1311,38 @@ Log level  │info                 ▾│
 ── chars ──
 Settings  acme-api
 
-Name       │acme-api              │
+        Name  │acme-api                                                        │
 
-Region     │eu-west-1            ▾│
+      Region  │eu-west-1                                                      ▾│
                     ╭─ ⌫ Remove 3 notes?  in acme-api ─ ✘ ─╮
-Owner      │platform│ This can't be undone.                │
+       Owner  │platf│ This can't be undone.                │                   │
                     ├──────────────────────────────────────┤
-Timeout    │30 s    │             Cancel  esc  ▐Delete  ⏎▌ │
+     Timeout  │30 s │             Cancel  esc  ▐Delete  ⏎▌ │                   │
                     ╰──────────────────────────────────────╯
-Notify     │#deploys             ▾│
+      Notify  │#deploys                                                       ▾│
 
-Log level  │info                 ▾│
+   Log level  │info                                                           ▾│
 
 ▐Save  ⌃s▌   Discard
 ── style ──
 qqqqqqqq..qqqqqqqq
 
-qqqq.......qqqqqqqqq..............q
+........qqqq..qqqqqqqqq........................................................q
 
-qqqqqq.....qqqqqqqqqq............qq
+......qqqqqq..qqqqqqqqqq......................................................qq
 .........................KKKKKK.K.KKKKKK
-qqqqq......qqqqqqqqq
+.......qqqqq..qqqqqq...........................................................q
 
-qqqqqqq....qqq.q................................ZZZZZZZZZ
+.....qqqqqqq..qqq.q.............................ZZZZZZZZZ......................q
 
-qqqqqq.....qqqqqqqqq.............qq
+......qqqqqq..qqqqqqqqq.......................................................qq
 
-qqq.qqqqq..qqqqq.................qq
+...qqq.qqqqq..qqqqq...........................................................qq
 
 qqqqq..qqq...qqqqqqq
 ── legend ──
 .  default
-K  bold -- the title, a match, or the edges of a focused field
+K  bold -- the title, a match, or a focused field: its edges and its label
 q  dim -- a page behind a modal layer, or a disabled row
 Z  reverse -- the current row after its bar, or a raised button
 ```
@@ -1379,9 +1382,11 @@ Regions are the callouts of `center-80`.
 | wheel-down | Outside     | modal                         | nothing                                                            | yes      |
 | move       | Page behind | modal                         | no control lights up                                               | yes      |
 
+The card, its head and its body have no hover look. The foot's buttons and the end control underline as a [Button](button.md#mouse-table) does, and the children follow their own pages. (owner to weigh) The alternative brightens the ring under the pointer, which says nothing a press could use.
+
 ### Touch
 
-A tap is a press and its release in one cell, or in a cell beside it when that cell is blank ([Button](button.md)). A finger that moves over the body scrolls it. The foot's buttons are one row high and stand two cells apart, so a tap between two of them runs neither. On a phone a card covers the width, so "outside" is the rows above and below it; a card that covers the whole window has no outside, and needs a close button or a Cancel button.
+A tap runs a button on the button's own cells; [`buttonPressArea(_:)`](../guide.md#pressing-a-button-from-the-row-beside-it) applies as on any button. A swipe over the body scrolls it. The foot's buttons are one row high and stand two cells apart, so a tap between two of them runs neither. On a phone a card covers the width, so "outside" is the rows above and below it; a card that covers the whole window has no outside, and needs a close button or a Cancel button.
 
 ## What it reports
 
@@ -1418,6 +1423,6 @@ One event of its own: `action` with the id `close`, sent once when Escape or a p
 
 ## Open questions
 
-- **The page behind a modal layer.** It turns `disabled`. The alternative is to leave it as it was, so only the ring and the missing focus say that it is off.
-- **A press outside a modal dialog.** It closes the dialog, one rule for every layer. The alternative is the reference's: the press does nothing, and a dialog closes by Escape or its buttons only.
-- **Shadow.** None. The alternative is a `surface` shadow one cell right and below.
+- **The page behind a modal layer.** Proposed: it turns `disabled`. (owner to weigh) The alternative is to leave it as it was, so only the ring and the missing focus say that it is off.
+- **A press outside a modal dialog.** Proposed: it closes the dialog, one rule for every layer. (owner to weigh) The alternative is the reference's: the press does nothing, and a dialog closes by Escape or its buttons only.
+- **Shadow.** Proposed: none. (owner to weigh) The alternative is a `surface` shadow one cell right and below.

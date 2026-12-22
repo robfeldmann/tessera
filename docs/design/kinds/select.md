@@ -35,7 +35,7 @@ Use it for one value out of more than four. For two to four that fit on a row, `
 
 ## Anatomy
 
-- **Trigger, `field`** (the default): one row, the width its [Field](field.md) gives it, else 24 columns. The `label` in `secondary`, the value, and `▾` at the right. It is the well of an [Input](input.md), so a form reads as one: a `surface` fill at rest; the heavy edges `┃ ┃` in `focus` and no fill with focus; the edges `│ │` in `error` when invalid; brackets, all in `disabled`, when it takes no input. `sm` is the same row, as wide as its value.
+- **Trigger, `field`** (the default): one row, the width its [Field](field.md) gives it, which in a form is the rest of the row, else 24 columns. The `label` in `secondary`, the value, and `▾` at the right. It is the well of an [Input](input.md), so a form reads as one: a `surface` fill at rest; the heavy edges `┃ ┃` in `focus` and no fill with focus; the edges `│ │` in `error` when invalid, and `┃ ┃` in `error` with no fill when it has focus too; brackets, all in `disabled`, when it takes no input. `sm` is the same row, as wide as its value.
 - **Trigger, `quiet`**: as wide as its value, with no fill. Focus and errors draw the same edges, in the blank cell it keeps on each side.
 - **Menu**: the menu of [Menubar](menubar.md): one ring, `▌` and a fill for the current row. It is at least as wide as the trigger. It opens on the row after the trigger, [as every layer does](overlay.md#placement), and shows at most ten lines at a time.
 - **Option**: a mark column, the label, and the `detail` at the right edge in `secondary`. The value has `✔` in the mark column in place of its icon; the trigger shows the icon of the value. A `group` draws a header over its first option.
@@ -47,7 +47,7 @@ Use it for one value out of more than four. For two to four that fit on a row, `
 
 ## Looks
 
-```wireframe 80x11 id=looks-80
+```wireframe 80x13 id=looks-80
              field                           quiet
 
 At rest      eu-west-1            ▾          eu-west-1 ▾
@@ -55,6 +55,8 @@ At rest      eu-west-1            ▾          eu-west-1 ▾
 Focus       ┃eu-west-1            ▾┃        ┃eu-west-1 ▾┃
 
 Invalid     │eu-west-1            ▾│        │eu-west-1 ▾│
+             Pick another region
+  focused   ┃eu-west-1            ▾┃        ┃eu-west-1 ▾┃
              Pick another region
 Disabled    [eu-west-1            ▾]        [eu-west-1 ▾]
 
@@ -71,6 +73,8 @@ Focus       ┃eu-west-1            ▾┃        ┃eu-west-1 ▾┃
 
 Invalid     │eu-west-1            ▾│        │eu-west-1 ▾│
              Pick another region
+  focused   ┃eu-west-1            ▾┃        ┃eu-west-1 ▾┃
+             Pick another region
 Disabled    [eu-west-1            ▾]        [eu-west-1 ▾]
 
 sm           eu-west-1 ▾
@@ -81,14 +85,18 @@ dd.dddd.....uuuuuuuuuuuuuuuuuuuuuuvu...................d
 
 ddddd.......H.....................dH........H..........dH
 
-ddddddd.....e.....................de........e..........de
+ddddddd.....yuuuuuuuuuuuuuuuuuuuuuvy........e..........de
+.............eeee.eeeeeee.eeeeee
+..ddddddd...Y.....................dY........Y..........dY
 .............eeee.eeeeeee.eeeeee
 dddddddd....xxxxxxxxxx............xx........xxxxxxxxxx.xx
 
 dd..........uuuuuuuuuuuvu
 ── legend ──
 .  default
-H  fg=focus bold -- the heavy ring of the control that has focus
+H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
+y  fg=error bg=surface -- the edges of an invalid field
+Y  fg=error bold -- the edges of an invalid field that has focus
 d  fg=secondary -- keys, details, headers and captions
 u  fg=primary bg=surface -- a field at rest, or the label of a raised control
 v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
@@ -96,7 +104,7 @@ x  fg=disabled -- a disabled row or control
 e  fg=error -- the error tone
 ```
 
-```wireframe 40x11 id=looks-40
+```wireframe 40x13 id=looks-40
           field
 
 At rest    eu-west-1            ▾
@@ -104,6 +112,8 @@ At rest    eu-west-1            ▾
 Focus     ┃eu-west-1            ▾┃
 
 Invalid   │eu-west-1            ▾│
+           Pick another region
+  focused ┃eu-west-1            ▾┃
            Pick another region
 Disabled  [eu-west-1            ▾]
 
@@ -121,17 +131,17 @@ A value with a label, a placeholder in `sm`, and a disabled select.
 ```wireframe 80x15 id=default-80
 Settings  acme-api
 
-Review      Model  Heron 4.5     ▾
+      Review   Model  Heron 4.5                                               ▾
 
-Zone        Select a zone… ▾
+        Zone   Select a zone… ▾
 
-Fallback   [haiku                ▾]
+    Fallback  [haiku                                                          ▾]
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
 
-Log level   info                 ▾
+   Log level   info                                                           ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -140,33 +150,33 @@ Log level   info                 ▾
 ── chars ──
 Settings  acme-api
 
-Review      Model  Heron 4.5     ▾
+      Review   Model  Heron 4.5                                               ▾
 
-Zone        Select a zone… ▾
+        Zone   Select a zone… ▾
 
-Fallback   [haiku                ▾]
+    Fallback  [haiku                                                          ▾]
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
 
-Log level   info                 ▾
+   Log level   info                                                           ▾
 
 ▐Save  ⌃s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
-...........uvvvvvuuuuuuuuuuuuuuuuvu
+..............uvvvvvuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
-...........uvvvvvvvvvvvvvvuvu
+..............uvvvvvvvvvvvvvvuvu
 
-...........xxxxxx................xx
+..............xxxxxx..........................................................xx
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
 APPPPQQQQA
 ── legend ──
@@ -184,17 +194,17 @@ x  fg=disabled -- a disabled row or control
 ```wireframe 40x15 id=default-40
 Settings  acme-api
 
-Review      Model  Heron 4.5     ▾
+      Review   Model  Heron 4.5       ▾
 
-Zone        Select a zone… ▾
+        Zone   Select a zone… ▾
 
-Fallback   [haiku                ▾]
+    Fallback  [haiku                  ▾]
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys               ▾
 
-Log level   info                 ▾
+   Log level   info                   ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -206,69 +216,69 @@ The `field` look, open, with the cursor on another option than the value.
 ```wireframe 80x15 id=menu-80
 Settings  acme-api
 
-Review     ┃Model  Heron 4.5     ▾┃
-           ╭────────────────────────╮
-Region     │  Anthropic             │
-           │  ✔ Heron 4.5  $3 / $15 │
-Owner      │▌   Opus 4.1  $15 / $75 │
-           │    Haiku 4.5   $1 / $5 │
-Timeout    │    Sonnet 3    retired │
-           ├────────────────────────┤
-Notify     │    auto                │
-           ╰────────────────────────╯
-Log level   info                 ▾
+      Review  ┃Model  Heron 4.5                                               ▾┃
+              ╭────────────────────────────────────────────────────────────────╮
+      Region  │  Anthropic                                                     │
+              │  ✔ Heron 4.5                                          $3 / $15 │
+       Owner  │▌   Opus 4.1                                          $15 / $75 │
+              │    Haiku 4.5                                           $1 / $5 │
+     Timeout  │    Sonnet 3                                            retired │
+              ├────────────────────────────────────────────────────────────────┤
+      Notify  │    auto                                                        │
+              ╰────────────────────────────────────────────────────────────────╯
+   Log level   info                                                           ▾
 
 ▐Save  ⌃s▌   Discard
 ```
 
 ```text
 Callouts (80x15, 0-based):
-1. r2 c11-c34      Trigger -- the field, with the heavy edges of focus; it keeps the value until another is chosen
-2. r3-r11 c11-c36  Menu -- on the next row, its left edge on the field's; at least as wide as the field
-3. r4 c12-c35      Group -- a header: the cursor skips it
-4. r5 c14          Check -- the value; the cursor is somewhere else
-5. r6 c12-c35      Option -- current: label at the left, detail at the right
-6. r8 c12-c35      Disabled option -- shown, never current
-7. r3-r11 c0-c10   Outside -- every cell that is not the trigger's or the menu's
+1. r2 c14-c79      Trigger -- the field, with the heavy edges of focus; it keeps the value until another is chosen
+2. r3-r11 c14-c79  Menu -- on the next row, its left edge on the field's; at least as wide as the field
+3. r4 c15-c78      Group -- a header: the cursor skips it
+4. r5 c17          Check -- the value; the cursor is somewhere else
+5. r6 c15-c78      Option -- current: label at the left, detail at the right
+6. r8 c15-c78      Disabled option -- shown, never current
+7. r3-r11 c0-c13   Outside -- every cell that is not the trigger's or the menu's
 ```
 
 ```text
 ── chars ──
 Settings  acme-api
 
-Review     ┃Model  Heron 4.5     ▾┃
-           ╭────────────────────────╮
-Region     │  Anthropic             │
-           │  ✔ Heron 4.5  $3 / $15 │
-Owner      │▌   Opus 4.1  $15 / $75 │
-           │    Haiku 4.5   $1 / $5 │
-Timeout    │    Sonnet 3    retired │
-           ├────────────────────────┤
-Notify     │    auto                │
-           ╰────────────────────────╯
-Log level   info                 ▾
+      Review  ┃Model  Heron 4.5                                               ▾┃
+              ╭────────────────────────────────────────────────────────────────╮
+      Region  │  Anthropic                                                     │
+              │  ✔ Heron 4.5                                          $3 / $15 │
+       Owner  │▌   Opus 4.1                                          $15 / $75 │
+              │    Haiku 4.5                                           $1 / $5 │
+     Timeout  │    Sonnet 3                                            retired │
+              ├────────────────────────────────────────────────────────────────┤
+      Notify  │    auto                                                        │
+              ╰────────────────────────────────────────────────────────────────╯
+   Log level   info                                                           ▾
 
 ▐Save  ⌃s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
-...........Hddddd................dH
-...........LLLLLLLLLLLLLLLLLLLLLLLLLL
-...........L..ddddddddd.............L
-...........L..k............dd.d.ddd.L
-...........LBSSSSSSSSSSSSSTTTTTTTTTSL
-...........L................dd.d.dd.L
-...........L....xxxxxx.x....xxxxxxx.L
-...........LLLLLLLLLLLLLLLLLLLLLLLLLL
-...........L........................L
-...........LLLLLLLLLLLLLLLLLLLLLLLLLL
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+......HHHHHH..Hddddd..........................................................dH
+..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+..............L..ddddddddd.....................................................L
+..............L..k....................................................dd.d.ddd.L
+..............LBSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSTTTTTTTTTSL
+..............L........................................................dd.d.dd.L
+..............L....xxxxxx.x............................................xxxxxxx.L
+..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+..............L................................................................L
+..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
 APPPPQQQQA
 ── legend ──
 .  default
 L  fg=border -- rings and rules
-H  fg=focus bold -- the heavy ring of the control that has focus
+H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
 k  fg=accent -- icons, checks and scroll thumbs
 d  fg=secondary -- keys, details, headers and captions
 b  fg=primary bold -- a title
@@ -286,17 +296,17 @@ x  fg=disabled -- a disabled row or control
 ```wireframe 40x15 id=menu-40
 Settings  acme-api
 
-Review     ┃Model  Heron 4.5     ▾┃
-           ╭────────────────────────╮
-Region     │  Anthropic             │
-           │  ✔ Heron 4.5  $3 / $15 │
-Owner      │▌   Opus 4.1  $15 / $75 │
-           │    Haiku 4.5   $1 / $5 │
-Timeout    │    Sonnet 3    retired │
-           ├────────────────────────┤
-Notify     │    auto                │
-           ╰────────────────────────╯
-Log level   info                 ▾
+      Review  ┃Model  Heron 4.5       ▾┃
+              ╭────────────────────────╮
+      Region  │  Anthropic             │
+              │  ✔ Heron 4.5  $3 / $15 │
+       Owner  │▌   Opus 4.1  $15 / $75 │
+              │    Haiku 4.5   $1 / $5 │
+     Timeout  │    Sonnet 3    retired │
+              ├────────────────────────┤
+      Notify  │    auto                │
+              ╰────────────────────────╯
+   Log level   info                   ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -306,17 +316,17 @@ At 34 columns the menu has moved left until it fits, so its edge is no longer un
 ```wireframe 34x15 id=menu-34
 Settings  acme-api
 
-Review     ┃Model  Heron 4.5    ▾┃
+      Review  ┃Model  Heron 4.5 ▾┃
         ╭────────────────────────╮
-Region  │  Anthropic             │
+      Re│  Anthropic             │
         │  ✔ Heron 4.5  $3 / $15 │
-Owner   │▌   Opus 4.1  $15 / $75 │
+       O│▌   Opus 4.1  $15 / $75 │
         │    Haiku 4.5   $1 / $5 │
-Timeout │    Sonnet 3    retired │
+     Tim│    Sonnet 3    retired │
         ├────────────────────────┤
-Notify  │    auto                │
+      No│    auto                │
         ╰────────────────────────╯
-Log level   info                ▾
+   Log level   info             ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -326,17 +336,17 @@ The `quiet` look, open. Its menu is the same: the value has a check here too, wh
 ```wireframe 80x15 id=menu-quiet-80
 Settings  acme-api
 
-Review     ┃Model  Heron 4.5 ▾┃
-           ╭────────────────────────╮
-Region     │  Anthropic             │
-           │  ✔ Heron 4.5  $3 / $15 │
-Owner      │    Opus 4.1  $15 / $75 │
-           │▌   Haiku 4.5   $1 / $5 │
-Timeout    │    Sonnet 3    retired │
-           ├────────────────────────┤
-Notify     │    auto                │
-           ╰────────────────────────╯
-Log level   info                 ▾
+      Review  ┃Model  Heron 4.5 ▾┃
+              ╭────────────────────────╮
+      Region  │  Anthropic             │                                      ▾
+              │  ✔ Heron 4.5  $3 / $15 │
+       Owner  │    Opus 4.1  $15 / $75 │
+              │▌   Haiku 4.5   $1 / $5 │
+     Timeout  │    Sonnet 3    retired │
+              ├────────────────────────┤
+      Notify  │    auto                │                                      ▾
+              ╰────────────────────────╯
+   Log level   info                                                           ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -345,39 +355,39 @@ Log level   info                 ▾
 ── chars ──
 Settings  acme-api
 
-Review     ┃Model  Heron 4.5 ▾┃
-           ╭────────────────────────╮
-Region     │  Anthropic             │
-           │  ✔ Heron 4.5  $3 / $15 │
-Owner      │    Opus 4.1  $15 / $75 │
-           │▌   Haiku 4.5   $1 / $5 │
-Timeout    │    Sonnet 3    retired │
-           ├────────────────────────┤
-Notify     │    auto                │
-           ╰────────────────────────╯
-Log level   info                 ▾
+      Review  ┃Model  Heron 4.5 ▾┃
+              ╭────────────────────────╮
+      Region  │  Anthropic             │                                      ▾
+              │  ✔ Heron 4.5  $3 / $15 │
+       Owner  │    Opus 4.1  $15 / $75 │
+              │▌   Haiku 4.5   $1 / $5 │
+     Timeout  │    Sonnet 3    retired │
+              ├────────────────────────┤
+      Notify  │    auto                │                                      ▾
+              ╰────────────────────────╯
+   Log level   info                                                           ▾
 
 ▐Save  ⌃s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
-...........Hddddd............dH
-...........LLLLLLLLLLLLLLLLLLLLLLLLLL
-...........L..ddddddddd.............L
-...........L..k............dd.d.ddd.L
-...........L..............ddd.d.ddd.L
-...........LBSSSSSSSSSSSSSSSTTTTTTTSL
-...........L....xxxxxx.x....xxxxxxx.L
-...........LLLLLLLLLLLLLLLLLLLLLLLLLL
-...........L........................L
-...........LLLLLLLLLLLLLLLLLLLLLLLLLL
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+......HHHHHH..Hddddd............dH
+..............LLLLLLLLLLLLLLLLLLLLLLLLLL
+..............L..ddddddddd.............Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
+..............L..k............dd.d.ddd.L
+..............L..............ddd.d.ddd.Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+..............LBSSSSSSSSSSSSSSSTTTTTTTSL
+..............L....xxxxxx.x....xxxxxxx.Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+..............LLLLLLLLLLLLLLLLLLLLLLLLLL
+..............L........................Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
+..............LLLLLLLLLLLLLLLLLLLLLLLLLL
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
 APPPPQQQQA
 ── legend ──
 .  default
 L  fg=border -- rings and rules
-H  fg=focus bold -- the heavy ring of the control that has focus
+H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
 k  fg=accent -- icons, checks and scroll thumbs
 d  fg=secondary -- keys, details, headers and captions
 b  fg=primary bold -- a title
@@ -395,39 +405,39 @@ x  fg=disabled -- a disabled row or control
 ```wireframe 40x15 id=menu-quiet-40
 Settings  acme-api
 
-Review     ┃Model  Heron 4.5 ▾┃
-           ╭────────────────────────╮
-Region     │  Anthropic             │
-           │  ✔ Heron 4.5  $3 / $15 │
-Owner      │    Opus 4.1  $15 / $75 │
-           │▌   Haiku 4.5   $1 / $5 │
-Timeout    │    Sonnet 3    retired │
-           ├────────────────────────┤
-Notify     │    auto                │
-           ╰────────────────────────╯
-Log level   info                 ▾
+      Review  ┃Model  Heron 4.5 ▾┃
+              ╭────────────────────────╮
+      Region  │  Anthropic             │
+              │  ✔ Heron 4.5  $3 / $15 │
+       Owner  │    Opus 4.1  $15 / $75 │
+              │▌   Haiku 4.5   $1 / $5 │
+     Timeout  │    Sonnet 3    retired │
+              ├────────────────────────┤
+      Notify  │    auto                │
+              ╰────────────────────────╯
+   Log level   info                   ▾
 
 ▐Save  ⌃s▌   Discard
 ```
 
 ### menu-step-1
 
-`Opus 4.1` has been chosen: the menu is closed, the value is new, and the first trigger has its focus back.
+`Opus 4.1` has been chosen: the menu is closed, the program has answered `change` with the new value, and the first trigger has its focus back.
 
 ```wireframe 80x15 id=menu-chosen-80
 Settings  acme-api
 
-Review     ┃Model  Opus 4.1      ▾┃
+      Review  ┃Model  Opus 4.1                                                ▾┃
 
-Draft       Model  Opus 4.1 ▾
+       Draft   Model  Opus 4.1 ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
 
-Log level   info                 ▾
+   Log level   info                                                           ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -435,17 +445,17 @@ Log level   info                 ▾
 ```wireframe 40x15 id=menu-chosen-40
 Settings  acme-api
 
-Review     ┃Model  Opus 4.1      ▾┃
+      Review  ┃Model  Opus 4.1        ▾┃
 
-Draft       Model  Opus 4.1 ▾
+       Draft   Model  Opus 4.1 ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys               ▾
 
-Log level   info                 ▾
+   Log level   info                   ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -457,15 +467,15 @@ The query is `son`. The program gives the options that match and `total`, so the
 ```wireframe 80x13 id=search-80
 Settings  acme-api
 
-Model      ┃son▏           3 of 24┃
-           ╭──────────────────────╮
-Region     │  Anthropic           │
-           │▌ ✔ Heron 4.5    200k │
-Owner      │    Sonnet 4     200k │
-           │  Perplexity          │
-Timeout    │    Sonar Pro    200k │
-           ╰──────────────────────╯
-Notify      #deploys             ▾
+       Model  ┃son▏                                                     3 of 24┃
+              ╭────────────────────────────────────────────────────────────────╮
+      Region  │  Anthropic                                                     │
+              │▌ ✔ Heron 4.5                                              200k │
+       Owner  │    Sonnet 4                                               200k │
+              │  Perplexity                                                    │
+     Timeout  │    Sonar Pro                                              200k │
+              ╰────────────────────────────────────────────────────────────────╯
+      Notify   #deploys                                                       ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -474,35 +484,35 @@ Notify      #deploys             ▾
 ── chars ──
 Settings  acme-api
 
-Model      ┃son▏           3 of 24┃
-           ╭──────────────────────╮
-Region     │  Anthropic           │
-           │▌ ✔ Heron 4.5    200k │
-Owner      │    Sonnet 4     200k │
-           │  Perplexity          │
-Timeout    │    Sonar Pro    200k │
-           ╰──────────────────────╯
-Notify      #deploys             ▾
+       Model  ┃son▏                                                     3 of 24┃
+              ╭────────────────────────────────────────────────────────────────╮
+      Region  │  Anthropic                                                     │
+              │▌ ✔ Heron 4.5                                              200k │
+       Owner  │    Sonnet 4                                               200k │
+              │  Perplexity                                                    │
+     Timeout  │    Sonar Pro                                              200k │
+              ╰────────────────────────────────────────────────────────────────╯
+      Notify   #deploys                                                       ▾
 
 ▐Save  ⌃s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
-...........H...C...........d.dd.ddH
-...........LLLLLLLLLLLLLLLLLLLLLLLL
-...........L..ddddddddd...........L
-...........LBSBSSSSSSSSSSSSSSTTTTSL
-...........L....mmm..........dddd.L
-...........L..dddddddddd..........L
-...........L....mmm..........dddd.L
-...........LLLLLLLLLLLLLLLLLLLLLLLL
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+.......HHHHH..H...C.....................................................d.dd.ddH
+..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+..............L..ddddddddd.....................................................L
+..............LBSBSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSTTTTSL
+..............L....mmm....................................................dddd.L
+..............L..dddddddddd....................................................L
+..............L....mmm....................................................dddd.L
+..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
 APPPPQQQQA
 ── legend ──
 .  default
 L  fg=border -- rings and rules
-H  fg=focus bold -- the heavy ring of the control that has focus
+H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
 d  fg=secondary -- keys, details, headers and captions
 b  fg=primary bold -- a title
 B  fg=accent bg=selection.fill -- the selection bar, and an icon or mark on the current row
@@ -520,15 +530,15 @@ C  fg=focus -- the caret, a stand-in for the terminal's own cursor
 ```wireframe 40x13 id=search-40
 Settings  acme-api
 
-Model      ┃son▏           3 of 24┃
-           ╭──────────────────────╮
-Region     │  Anthropic           │
-           │▌ ✔ Heron 4.5    200k │
-Owner      │    Sonnet 4     200k │
-           │  Perplexity          │
-Timeout    │    Sonar Pro    200k │
-           ╰──────────────────────╯
-Notify      #deploys             ▾
+       Model  ┃son▏             3 of 24┃
+              ╭────────────────────────╮
+      Region  │  Anthropic             │
+              │▌ ✔ Heron 4.5      200k │
+       Owner  │    Sonnet 4       200k │
+              │  Perplexity            │
+     Timeout  │    Sonar Pro      200k │
+              ╰────────────────────────╯
+      Notify   #deploys               ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -538,15 +548,15 @@ A `quiet` select with an empty query: the query line heads the menu and shows it
 ```wireframe 80x13 id=search-quiet-80
 Settings  acme-api
 
-Project    ┃Repo  Select… ▾┃
-           ╭──────────────────────╮
-Region     │ ▏Find a project…   3 │
-           ├──────────────────────┤
-Owner      │▌ acme-api            │
-           │  acme-web            │
-Timeout    │  acme-docs           │
-           ╰──────────────────────╯
-Notify      #deploys             ▾
+     Project  ┃Repo  Select… ▾┃
+              ╭──────────────────────╮
+      Region  │ ▏Find a project…   3 │                                        ▾
+              ├──────────────────────┤
+       Owner  │▌ acme-api            │
+              │  acme-web            │
+     Timeout  │  acme-docs           │
+              ╰──────────────────────╯
+      Notify   #deploys                                                       ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -555,35 +565,35 @@ Notify      #deploys             ▾
 ── chars ──
 Settings  acme-api
 
-Project    ┃Repo  Select… ▾┃
-           ╭──────────────────────╮
-Region     │ ▏Find a project…   3 │
-           ├──────────────────────┤
-Owner      │▌ acme-api            │
-           │  acme-web            │
-Timeout    │  acme-docs           │
-           ╰──────────────────────╯
-Notify      #deploys             ▾
+     Project  ┃Repo  Select… ▾┃
+              ╭──────────────────────╮
+      Region  │ ▏Find a project…   3 │                                        ▾
+              ├──────────────────────┤
+       Owner  │▌ acme-api            │
+              │  acme-web            │
+     Timeout  │  acme-docs           │
+              ╰──────────────────────╯
+      Notify   #deploys                                                       ▾
 
 ▐Save  ⌃s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
-...........Hdddd..ddddddd.dH
-...........LLLLLLLLLLLLLLLLLLLLLLLL
-...........L.Cdddd.d.dddddddd...d.L
-...........LLLLLLLLLLLLLLLLLLLLLLLL
-...........LBSSSSSSSSSSSSSSSSSSSSSL
-...........L......................L
-...........L......................L
-...........LLLLLLLLLLLLLLLLLLLLLLLL
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+.....HHHHHHH..Hdddd..ddddddd.dH
+..............LLLLLLLLLLLLLLLLLLLLLLLL
+..............L.Cdddd.d.dddddddd...d.Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
+..............LLLLLLLLLLLLLLLLLLLLLLLL
+..............LBSSSSSSSSSSSSSSSSSSSSSLuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+..............L......................L
+..............L......................Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+..............LLLLLLLLLLLLLLLLLLLLLLLL
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
 APPPPQQQQA
 ── legend ──
 .  default
 L  fg=border -- rings and rules
-H  fg=focus bold -- the heavy ring of the control that has focus
+H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
 d  fg=secondary -- keys, details, headers and captions
 b  fg=primary bold -- a title
 B  fg=accent bg=selection.fill -- the selection bar, and an icon or mark on the current row
@@ -599,15 +609,15 @@ C  fg=focus -- the caret, a stand-in for the terminal's own cursor
 ```wireframe 40x13 id=search-quiet-40
 Settings  acme-api
 
-Project    ┃Repo  Select… ▾┃
-           ╭──────────────────────╮
-Region     │ ▏Find a project…   3 │
-           ├──────────────────────┤
-Owner      │▌ acme-api            │
-           │  acme-web            │
-Timeout    │  acme-docs           │
-           ╰──────────────────────╯
-Notify      #deploys             ▾
+     Project  ┃Repo  Select… ▾┃
+              ╭──────────────────────╮
+      Region  │ ▏Find a project…   3 │▾
+              ├──────────────────────┤
+       Owner  │▌ acme-api            │
+              │  acme-web            │
+     Timeout  │  acme-docs           │
+              ╰──────────────────────╯
+      Notify   #deploys               ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -617,15 +627,15 @@ No matches: the menu stays, with the `empty` text in place of its options, so th
 ```wireframe 80x13 id=search-none-80
 Settings  acme-api
 
-Model      ┃gpt-9▏         0 of 24┃
-           ╭──────────────────────╮
-Region     │ Nothing found        │
-           ╰──────────────────────╯
-Owner       platform
+       Model  ┃gpt-9▏                                                   0 of 24┃
+              ╭────────────────────────────────────────────────────────────────╮
+      Region  │ Nothing found                                                  │
+              ╰────────────────────────────────────────────────────────────────╯
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -634,35 +644,35 @@ Notify      #deploys             ▾
 ── chars ──
 Settings  acme-api
 
-Model      ┃gpt-9▏         0 of 24┃
-           ╭──────────────────────╮
-Region     │ Nothing found        │
-           ╰──────────────────────╯
-Owner       platform
+       Model  ┃gpt-9▏                                                   0 of 24┃
+              ╭────────────────────────────────────────────────────────────────╮
+      Region  │ Nothing found                                                  │
+              ╰────────────────────────────────────────────────────────────────╯
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
 
 ▐Save  ⌃s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
-...........H.....C.........d.dd.ddH
-...........LLLLLLLLLLLLLLLLLLLLLLLL
-...........L.ddddddd.ddddd........L
-...........LLLLLLLLLLLLLLLLLLLLLLLL
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+.......HHHHH..H.....C...................................................d.dd.ddH
+..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+..............L.ddddddd.ddddd..................................................L
+..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
 APPPPQQQQA
 ── legend ──
 .  default
 L  fg=border -- rings and rules
-H  fg=focus bold -- the heavy ring of the control that has focus
+H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
 d  fg=secondary -- keys, details, headers and captions
 b  fg=primary bold -- a title
 u  fg=primary bg=surface -- a field at rest, or the label of a raised control
@@ -676,15 +686,15 @@ C  fg=focus -- the caret, a stand-in for the terminal's own cursor
 ```wireframe 40x13 id=search-none-40
 Settings  acme-api
 
-Model      ┃gpt-9▏         0 of 24┃
-           ╭──────────────────────╮
-Region     │ Nothing found        │
-           ╰──────────────────────╯
-Owner       platform
+       Model  ┃gpt-9▏           0 of 24┃
+              ╭────────────────────────╮
+      Region  │ Nothing found          │
+              ╰────────────────────────╯
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys               ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -696,17 +706,17 @@ A long value, cut with `…` before the caret when the row ends; a disabled `qui
 ```wireframe 80x15 id=states-80
 Settings  acme-api
 
-Branch      Branch  feature/very-long-branch-name-for-the-release-train ▾
+      Branch   Branch  feature/very-long-branch-name-for-the-release-train ▾
 
-Effort     [Effort  high ▾]
+      Effort  [Effort  high ▾]
 
-Base        ⎇ main ▾
+        Base   ⎇ main ▾
 
-Host        Pick a host ▾
+        Host   Pick a host ▾
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
 
-Log level   info                 ▾
+   Log level   info                                                           ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -715,33 +725,33 @@ Log level   info                 ▾
 ── chars ──
 Settings  acme-api
 
-Branch      Branch  feature/very-long-branch-name-for-the-release-train ▾
+      Branch   Branch  feature/very-long-branch-name-for-the-release-train ▾
 
-Effort     [Effort  high ▾]
+      Effort  [Effort  high ▾]
 
-Base        ⎇ main ▾
+        Base   ⎇ main ▾
 
-Host        Pick a host ▾
+        Host   Pick a host ▾
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
 
-Log level   info                 ▾
+   Log level   info                                                           ▾
 
 ▐Save  ⌃s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
-...........uvvvvvvuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
+..............uvvvvvvuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
-...........xxxxxxx..xxxx.xx
+..............xxxxxxx..xxxx.xx
 
-............k......d
+...............k......d
 
-............dddd.d.dddd.d
+...............dddd.d.dddd.d
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
 APPPPQQQQA
 ── legend ──
@@ -760,17 +770,17 @@ x  fg=disabled -- a disabled row or control
 ```wireframe 40x15 id=states-40
 Settings  acme-api
 
-Branch      Branch  feature/very-lon… ▾
+      Branch   Branch  feature/very-… ▾
 
-Effort     [Effort  high ▾]
+      Effort  [Effort  high ▾]
 
-Base        ⎇ main ▾
+        Base   ⎇ main ▾
 
-Host        Pick a host ▾
+        Host   Pick a host ▾
 
-Notify      #deploys             ▾
+      Notify   #deploys               ▾
 
-Log level   info                 ▾
+   Log level   info                   ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -780,13 +790,13 @@ With no options the menu still opens, and says so.
 ```wireframe 80x11 id=empty-80
 Settings  acme-api
 
-Host       ┃Pick a host ▾┃
-           ╭─────────────╮
-Region     │ No options  │       ▾
-           ╰─────────────╯
-Owner       platform
+        Host  ┃Pick a host ▾┃
+              ╭─────────────╮
+      Region  │ No options  │                                                 ▾
+              ╰─────────────╯
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -794,13 +804,13 @@ Timeout     30 s
 ```wireframe 40x11 id=empty-40
 Settings  acme-api
 
-Host       ┃Pick a host ▾┃
-           ╭─────────────╮
-Region     │ No options  │       ▾
-           ╰─────────────╯
-Owner       platform
+        Host  ┃Pick a host ▾┃
+              ╭─────────────╮
+      Region  │ No options  │         ▾
+              ╰─────────────╯
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -810,17 +820,17 @@ Timeout     30 s
 ```wireframe 80x15 id=preview-80
 Settings  acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Review      Model  Sonnet 4.5 ▾
+      Review   Model  Sonnet 4.5 ▾
 
-Model      ┃Sonnet 4.5           ▾┃
-           ╭────────────────────────╮
-Timeout    │  ✔ Sonnet 4.5  default │
-           │▌   Opus 4.1       deep │
-Notify     │    Haiku 4.5      fast │
-           ╰────────────────────────╯
-Log level   info                 ▾
+       Model  ┃Sonnet 4.5                                                     ▾┃
+              ╭────────────────────────────────────────────────────────────────╮
+     Timeout  │  ✔ Sonnet 4.5                                          default │
+              │▌   Opus 4.1                                               deep │
+      Notify  │    Haiku 4.5                                              fast │
+              ╰────────────────────────────────────────────────────────────────╯
+   Log level   info                                                           ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -828,17 +838,17 @@ Log level   info                 ▾
 ```wireframe 40x15 id=preview-40
 Settings  acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1              ▾
 
-Review      Model  Sonnet 4.5 ▾
+      Review   Model  Sonnet 4.5 ▾
 
-Model      ┃Sonnet 4.5           ▾┃
-           ╭────────────────────────╮
-Timeout    │  ✔ Sonnet 4.5  default │
-           │▌   Opus 4.1       deep │
-Notify     │    Haiku 4.5      fast │
-           ╰────────────────────────╯
-Log level   info                 ▾
+       Model  ┃Sonnet 4.5             ▾┃
+              ╭────────────────────────╮
+     Timeout  │  ✔ Sonnet 4.5  default │
+              │▌   Opus 4.1       deep │
+      Notify  │    Haiku 4.5      fast │
+              ╰────────────────────────╯
+   Log level   info                   ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -850,19 +860,19 @@ Twenty-four regions. The menu opens with the value in sight and scrolls; the thu
 ```wireframe 80x16 id=long-80
 Settings  acme-api
 
-Region     ┃eu-west-1            ▾┃
-           ╭──────────────────────╮
-Zone       │    ca-central-1      │
-           │    eu-central-1      │
-Owner      │    eu-north-1        │
-           │    eu-south-1        █
-Timeout    │▌ ✔ eu-west-1         █
-           │    eu-west-2         █
-Notify     │    eu-west-3         █
-           │    il-central-1      │
-Log level  │    me-central-1      │
-           │    me-south-1        │
-           ╰──────────────────────╯
+      Region  ┃eu-west-1                                                      ▾┃
+              ╭────────────────────────────────────────────────────────────────╮
+        Zone  │    ca-central-1                                                │
+              │    eu-central-1                                                │
+       Owner  │    eu-north-1                                                  │
+              │    eu-south-1                                                  █
+     Timeout  │▌ ✔ eu-west-1                                                   █
+              │    eu-west-2                                                   █
+      Notify  │    eu-west-3                                                   █
+              │    il-central-1                                                │
+   Log level  │    me-central-1                                                │
+              │    me-south-1                                                  │
+              ╰────────────────────────────────────────────────────────────────╯
 ▐Save  ⌃s▌   Discard
 ```
 
@@ -870,41 +880,41 @@ Log level  │    me-central-1      │
 ── chars ──
 Settings  acme-api
 
-Region     ┃eu-west-1            ▾┃
-           ╭──────────────────────╮
-Zone       │    ca-central-1      │
-           │    eu-central-1      │
-Owner      │    eu-north-1        │
-           │    eu-south-1        █
-Timeout    │▌ ✔ eu-west-1         █
-           │    eu-west-2         █
-Notify     │    eu-west-3         █
-           │    il-central-1      │
-Log level  │    me-central-1      │
-           │    me-south-1        │
-           ╰──────────────────────╯
+      Region  ┃eu-west-1                                                      ▾┃
+              ╭────────────────────────────────────────────────────────────────╮
+        Zone  │    ca-central-1                                                │
+              │    eu-central-1                                                │
+       Owner  │    eu-north-1                                                  │
+              │    eu-south-1                                                  █
+     Timeout  │▌ ✔ eu-west-1                                                   █
+              │    eu-west-2                                                   █
+      Notify  │    eu-west-3                                                   █
+              │    il-central-1                                                │
+   Log level  │    me-central-1                                                │
+              │    me-south-1                                                  │
+              ╰────────────────────────────────────────────────────────────────╯
 ▐Save  ⌃s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
-...........H.....................dH
-...........LLLLLLLLLLLLLLLLLLLLLLLL
-...........L......................L
-...........L......................L
-...........L......................L
-...........L......................k
-...........LBSBSSSSSSSSSSSSSSSSSSSk
-...........L......................k
-...........L......................k
-...........L......................L
-...........L......................L
-...........L......................L
-...........LLLLLLLLLLLLLLLLLLLLLLLL
+......HHHHHH..H...............................................................dH
+..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+..............L................................................................L
+..............L................................................................L
+..............L................................................................L
+..............L................................................................k
+..............LBSBSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSk
+..............L................................................................k
+..............L................................................................k
+..............L................................................................L
+..............L................................................................L
+..............L................................................................L
+..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 APPPPQQQQA
 ── legend ──
 .  default
 L  fg=border -- rings and rules
-H  fg=focus bold -- the heavy ring of the control that has focus
+H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
 k  fg=accent -- icons, checks and scroll thumbs
 d  fg=secondary -- keys, details, headers and captions
 b  fg=primary bold -- a title
@@ -918,19 +928,19 @@ Q  fg=contrast bg=accent -- the key of a primary button
 ```wireframe 40x16 id=long-40
 Settings  acme-api
 
-Region     ┃eu-west-1            ▾┃
-           ╭──────────────────────╮
-Zone       │    ca-central-1      │
-           │    eu-central-1      │
-Owner      │    eu-north-1        │
-           │    eu-south-1        █
-Timeout    │▌ ✔ eu-west-1         █
-           │    eu-west-2         █
-Notify     │    eu-west-3         █
-           │    il-central-1      │
-Log level  │    me-central-1      │
-           │    me-south-1        │
-           ╰──────────────────────╯
+      Region  ┃eu-west-1              ▾┃
+              ╭────────────────────────╮
+        Zone  │    ca-central-1        │
+              │    eu-central-1        │
+       Owner  │    eu-north-1          │
+              │    eu-south-1          █
+     Timeout  │▌ ✔ eu-west-1           █
+              │    eu-west-2           █
+      Notify  │    eu-west-3           █
+              │    il-central-1        │
+   Log level  │    me-central-1        │
+              │    me-south-1          │
+              ╰────────────────────────╯
 ▐Save  ⌃s▌   Discard
 ```
 
@@ -941,15 +951,15 @@ The field stands low in the window, so the menu's last row is the row above it.
 ```wireframe 80x13 id=above-80
 Settings  acme-api
 
-Name        acme-api
-           ╭──────────────────────╮
-Region     │    #alerts           │
-           │▌ ✔ #deploys          │
-Owner      │    #incidents        │
-           │    #random           │
-Timeout    │    nobody            │
-           ╰──────────────────────╯
-Notify     ┃#deploys             ▾┃
+        Name   acme-api
+              ╭────────────────────────────────────────────────────────────────╮
+      Region  │    #alerts                                                     │
+              │▌ ✔ #deploys                                                    │
+       Owner  │    #incidents                                                  │
+              │    #random                                                     │
+     Timeout  │    nobody                                                      │
+              ╰────────────────────────────────────────────────────────────────╯
+      Notify  ┃#deploys                                                       ▾┃
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -958,35 +968,35 @@ Notify     ┃#deploys             ▾┃
 ── chars ──
 Settings  acme-api
 
-Name        acme-api
-           ╭──────────────────────╮
-Region     │    #alerts           │
-           │▌ ✔ #deploys          │
-Owner      │    #incidents        │
-           │    #random           │
-Timeout    │    nobody            │
-           ╰──────────────────────╯
-Notify     ┃#deploys             ▾┃
+        Name   acme-api
+              ╭────────────────────────────────────────────────────────────────╮
+      Region  │    #alerts                                                     │
+              │▌ ✔ #deploys                                                    │
+       Owner  │    #incidents                                                  │
+              │    #random                                                     │
+     Timeout  │    nobody                                                      │
+              ╰────────────────────────────────────────────────────────────────╯
+      Notify  ┃#deploys                                                       ▾┃
 
 ▐Save  ⌃s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
-...........LLLLLLLLLLLLLLLLLLLLLLLL
-...........L......................L
-...........LBSBSSSSSSSSSSSSSSSSSSSL
-...........L......................L
-...........L......................L
-...........L......................L
-...........LLLLLLLLLLLLLLLLLLLLLLLL
-...........H.....................dH
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+..............L................................................................L
+..............LBSBSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSL
+..............L................................................................L
+..............L................................................................L
+..............L................................................................L
+..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+......HHHHHH..H...............................................................dH
 
 APPPPQQQQA
 ── legend ──
 .  default
 L  fg=border -- rings and rules
-H  fg=focus bold -- the heavy ring of the control that has focus
+H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
 d  fg=secondary -- keys, details, headers and captions
 b  fg=primary bold -- a title
 B  fg=accent bg=selection.fill -- the selection bar, and an icon or mark on the current row
@@ -1000,15 +1010,15 @@ Q  fg=contrast bg=accent -- the key of a primary button
 ```wireframe 40x13 id=above-40
 Settings  acme-api
 
-Name        acme-api
-           ╭──────────────────────╮
-Region     │    #alerts           │
-           │▌ ✔ #deploys          │
-Owner      │    #incidents        │
-           │    #random           │
-Timeout    │    nobody            │
-           ╰──────────────────────╯
-Notify     ┃#deploys             ▾┃
+        Name   acme-api
+              ╭────────────────────────╮
+      Region  │    #alerts             │
+              │▌ ✔ #deploys            │
+       Owner  │    #incidents          │
+              │    #random             │
+     Timeout  │    nobody              │
+              ╰────────────────────────╯
+      Notify  ┃#deploys               ▾┃
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -1018,17 +1028,17 @@ Notify     ┃#deploys             ▾┃
 ```wireframe 80x15 id=ascii-closed-80
 Settings  acme-api
 
-Review      Model  Heron 4.5     v
+      Review   Model  Heron 4.5                                               v
 
-Zone        Select a zone... v
+        Zone   Select a zone... v
 
-Fallback   [haiku                v]
+    Fallback  [haiku                                                          v]
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             v
+      Notify   #deploys                                                       v
 
-Log level   info                 v
+   Log level   info                                                           v
 
 [Save  ctrl-s]   Discard
 ```
@@ -1036,17 +1046,17 @@ Log level   info                 v
 ```wireframe 40x15 id=ascii-open-40
 Settings  acme-api
 
-Review     |Model  Heron 4.5     v|
-           +------------------------+
-Region     |  Anthropic             |
-           |  x Heron 4.5  $3 / $15 |
-Owner      |>   Opus 4.1  $15 / $75 |
-           |    Haiku 4.5   $1 / $5 |
-Timeout    |    Sonnet 3    retired |
-           +------------------------+
-Notify     |    auto                |
-           +------------------------+
-Log level   info                 v
+      Review  |Model  Heron 4.5       v|
+              +------------------------+
+      Region  |  Anthropic             |
+              |  x Heron 4.5  $3 / $15 |
+       Owner  |>   Opus 4.1  $15 / $75 |
+              |    Haiku 4.5   $1 / $5 |
+     Timeout  |    Sonnet 3    retired |
+              +------------------------+
+      Notify  |    auto                |
+              +------------------------+
+   Log level   info                   v
 
 [Save  ctrl-s]   Discard
 ```
@@ -1054,15 +1064,15 @@ Log level   info                 v
 ```wireframe 40x13 id=ascii-search-40
 Settings  acme-api
 
-Model      |son|           3 of 24|
-           +----------------------+
-Region     |  Anthropic           |
-           |> x Heron 4.5    200k |
-Owner      |    Sonnet 4     200k |
-           |  Perplexity          |
-Timeout    |    Sonar Pro    200k |
-           +----------------------+
-Notify      #deploys             v
+       Model  |son|             3 of 24|
+              +------------------------+
+      Region  |  Anthropic             |
+              |> x Heron 4.5      200k |
+       Owner  |    Sonnet 4       200k |
+              |  Perplexity            |
+     Timeout  |    Sonar Pro      200k |
+              +------------------------+
+      Notify   #deploys               v
 
 [Save  ctrl-s]   Discard
 ```
@@ -1074,17 +1084,17 @@ A field at rest has no fill, so its edges are `│`, as [Input](input.md#degrada
 ```wireframe 80x15 id=mono-80
 Settings  acme-api
 
-Review     ┃Model  Heron 4.5     ▾┃
-           ╭────────────────────────╮
-Region     │  Anthropic             │
-           │  ✔ Heron 4.5  $3 / $15 │
-Owner      │▌   Opus 4.1  $15 / $75 │
-           │    Haiku 4.5   $1 / $5 │
-Timeout    │    Sonnet 3    retired │
-           ├────────────────────────┤
-Notify     │    auto                │
-           ╰────────────────────────╯
-Log level  │info                 ▾│
+      Review  ┃Model  Heron 4.5                                               ▾┃
+              ╭────────────────────────────────────────────────────────────────╮
+      Region  │  Anthropic                                                     │
+              │  ✔ Heron 4.5                                          $3 / $15 │
+       Owner  │▌   Opus 4.1                                          $15 / $75 │
+              │    Haiku 4.5                                           $1 / $5 │
+     Timeout  │    Sonnet 3                                            retired │
+              ├────────────────────────────────────────────────────────────────┤
+      Notify  │    auto                                                        │
+              ╰────────────────────────────────────────────────────────────────╯
+   Log level  │info                                                           ▾│
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -1093,29 +1103,29 @@ Log level  │info                 ▾│
 ── chars ──
 Settings  acme-api
 
-Review     ┃Model  Heron 4.5     ▾┃
-           ╭────────────────────────╮
-Region     │  Anthropic             │
-           │  ✔ Heron 4.5  $3 / $15 │
-Owner      │▌   Opus 4.1  $15 / $75 │
-           │    Haiku 4.5   $1 / $5 │
-Timeout    │    Sonnet 3    retired │
-           ├────────────────────────┤
-Notify     │    auto                │
-           ╰────────────────────────╯
-Log level  │info                 ▾│
+      Review  ┃Model  Heron 4.5                                               ▾┃
+              ╭────────────────────────────────────────────────────────────────╮
+      Region  │  Anthropic                                                     │
+              │  ✔ Heron 4.5                                          $3 / $15 │
+       Owner  │▌   Opus 4.1                                          $15 / $75 │
+              │    Haiku 4.5                                           $1 / $5 │
+     Timeout  │    Sonnet 3                                            retired │
+              ├────────────────────────────────────────────────────────────────┤
+      Notify  │    auto                                                        │
+              ╰────────────────────────────────────────────────────────────────╯
+   Log level  │info                                                           ▾│
 
 ▐Save  ⌃s▌   Discard
 ── style ──
 KKKKKKKK
 
-...........K......................K
+......KKKKKK..K................................................................K
 
 
 
-.............ZZZZZZZZZZZZZZZZZZZZZZZ
+................ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ
 
-................qqqqqq.q....qqqqqqq
+...................qqqqqq.q............................................qqqqqqq
 
 
 
@@ -1124,7 +1134,7 @@ KKKKKKKK
 .ZZZZZZZZ
 ── legend ──
 .  default
-K  bold -- the title, a match, or the edges of a focused field
+K  bold -- the title, a match, or a focused field: its edges and its label
 q  dim -- a page behind a modal layer, or a disabled row
 Z  reverse -- the current row after its bar, or a raised button
 ```
@@ -1154,32 +1164,34 @@ A select takes focus, as every field does: Tab reaches it.
 
 Regions are the callouts of `menu-80`.
 
-| Event      | Region                                         | Precondition                           | Effect                                             | Consumed |
-| ---------- | ---------------------------------------------- | -------------------------------------- | -------------------------------------------------- | -------- |
-| click      | Trigger, or the label of its [Field](field.md) | closed, enabled                        | takes focus and opens the menu                     | yes      |
-| click      | Trigger                                        | open, no `search`                      | closes it without choosing                         | yes      |
-| click      | Trigger                                        | open, `search`                         | puts the caret there; the menu stays open          | yes      |
-| click      | Trigger                                        | disabled                               | nothing; focus stays where it is                   | yes      |
-| move       | Option                                         | enabled                                | moves the cursor to it                             | yes      |
-| click      | Option                                         | let go on the option it was pressed on | chooses it, as Enter does                          | yes      |
-| click      | Disabled option                                | always                                 | nothing; the menu stays open                       | yes      |
-| click      | Group                                          | always                                 | nothing; the menu stays open                       | yes      |
-| wheel-up   | Menu                                           | it scrolls                             | scrolls the options, not the cursor                | yes      |
-| wheel-down | Menu                                           | it scrolls                             | scrolls the options, not the cursor                | yes      |
-| wheel-down | Trigger                                        | closed                                 | scrolls the page; a wheel never changes a value    | no       |
-| click      | Outside                                        | open                                   | closes without choosing; the press goes no further | yes      |
+| Event      | Region                                         | Precondition      | Effect                                             | Consumed |
+| ---------- | ---------------------------------------------- | ----------------- | -------------------------------------------------- | -------- |
+| click      | Trigger, or the label of its [Field](field.md) | closed, enabled   | takes focus and opens the menu                     | yes      |
+| click      | Trigger                                        | open, no `search` | closes it without choosing                         | yes      |
+| click      | Trigger                                        | open, `search`    | puts the caret there; the menu stays open          | yes      |
+| click      | Trigger                                        | disabled          | nothing; focus stays where it is                   | no       |
+| move       | Option                                         | enabled           | draws it hovered; the cursor stays                 | yes      |
+| click      | Option                                         | enabled           | chooses it on the press, as Enter does             | yes      |
+| click      | Disabled option                                | always            | nothing; the menu stays open                       | yes      |
+| click      | Group                                          | always            | nothing; the menu stays open                       | yes      |
+| wheel-up   | Menu                                           | it scrolls        | scrolls the options, not the cursor                | yes      |
+| wheel-down | Menu                                           | it scrolls        | scrolls the options, not the cursor                | yes      |
+| wheel-down | Trigger                                        | closed            | scrolls the page; a wheel never changes a value    | no       |
+| click      | Outside                                        | open              | closes without choosing; the press goes no further | yes      |
+
+The option under the pointer takes the `hover` fill, without colour an underline on its label; the current option keeps its selection fill, a disabled one shows nothing, and the cursor does not follow the pointer. The trigger and the query have no hover look. (owner to weigh) The alternative moves the cursor with the pointer, so one row is ever lit, but a hand resting on the mouse then changes what Enter chooses.
 
 ### Touch
 
-A tap on the field opens the menu and a tap on an option chooses it. A finger that moves scrolls the options and chooses nothing. The phone's keyboard makes the window shorter; the menu is placed again, above the field if that side now has more room. With `search` the field has the terminal's cursor, so the keyboard stays up.
+A tap on the field opens the menu and a tap on an option chooses it. A swipe scrolls the options, which the terminal sends as wheel events, and chooses nothing. The phone's keyboard makes the window shorter; the menu is placed again, above the field if that side now has more room. With `search` the field has the terminal's cursor, so the keyboard stays up.
 
 ## What it reports
 
 - `change` with the new `value`, when a person chooses another option. Choosing the value again sends none.
 - `toggle` with `open`, when a person opens or closes the menu; after `change` when both are sent.
-- `edit`, as [Input](input.md) sends it, for each change of the query.
+- `edit` with the query's text and its caret, a character offset into that text, for each change a person makes to the query.
 
-The choice shows at once and stays until the program sends another `value`. Moving the cursor is not reported.
+The field shows the program's `value` and nothing else: a choice shows when the program answers `change` with it, and a program that ignores `change` keeps the old value on the screen. Moving the cursor is not reported.
 
 ## Filtering
 
@@ -1189,8 +1201,9 @@ The kind matches the query with each option's label, letter case ignored, and sh
 
 | State          | Owner                                   | Type             | Reset or clamp rule                                                                                 |
 | -------------- | --------------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------- |
-| `value`        | program, or the person until it changes | option value     | a value with no option shows as itself                                                              |
+| `value`        | program                                 | option value     | moves only when the program answers `change`; a value with no option shows as itself                |
 | `open`         | program, or the person until it changes | `Bool`           | [a person's close holds](overlay.md#the-layer-rule) until `open` changes; losing focus closes it    |
+| hover          | kind                                    | option value     | gone when the pointer leaves the menu or it closes                                                  |
 | cursor         | kind                                    | option value     | on opening: `active`, else the value, else the first enabled option; after a query: the first match |
 | `query`, caret | program when it sets them, else kind    | `String`, offset | empty on opening                                                                                    |
 | offset         | kind                                    | lines            | keeps the cursor in sight after a key; clamped when options or window change                        |
@@ -1212,16 +1225,18 @@ The kind matches the query with each option's label, letter case ignored, and sh
 | --------------------------------- | ------------------------------------------------- |
 | field at rest                     | `primary` on `surface`; `▾` and label `secondary` |
 | focus                             | edges in `focus` bold, no fill                    |
-| invalid                           | edges in `error`, no fill                         |
+| invalid                           | edges `│` in `error`, the `surface` fill stays    |
+| invalid with focus                | edges `┃` in `error` bold, no fill                |
 | disabled                          | `disabled`, no fill                               |
 | placeholder, count, detail, group | `secondary`                                       |
 | ring, rules                       | `border`                                          |
 | current option                    | `▌` in `accent`, `selection.fill` to the ring     |
+| option under the pointer          | `hover`                                           |
 | check, icon, thumb                | `accent`                                          |
 | match                             | `accent` bold                                     |
 | disabled option                   | `disabled`                                        |
 
-An invalid select that has focus draws the edges of focus; the message of its [Field](field.md) stays and says what is wrong.
+An invalid `quiet` trigger has no fill at rest either, so only its edges change.
 
 ## Degradation
 
@@ -1231,6 +1246,7 @@ An invalid select that has focus draws the edges of focus; the message of its [F
 
 ## Open questions
 
-- **Escape with a query.** It closes the menu at once. The alternative clears the query first and closes on the second Escape, as [the guide](../guide.md#keyboard) has it for the filter of a page.
-- **Where the query is typed.** In the field itself, as the reference has it, so the eye does not move. The alternative keeps the value in the field and heads every menu with the query, as `quiet` does.
-- **The menu's edge.** Its own ring, one row under the field. The alternative joins the two, the field's edges running into the menu's, which makes them one object and needs a drawing of its own above and below.
+- **Escape with a query.** Proposed: it closes the menu at once. (owner to weigh) The alternative clears the query first and closes on the second Escape, as [the guide](../guide.md#keyboard) has it for the filter of a page.
+- **Where the query is typed.** Proposed: in the field itself, as the reference has it, so the eye does not move. (owner to weigh) The alternative keeps the value in the field and heads every menu with the query, as `quiet` does.
+- **The menu's edge.** Proposed: its own ring, one row under the field. (owner to weigh) The alternative joins the two, the field's edges running into the menu's, which makes them one object and needs a drawing of its own above and below.
+- **What a press on an option does.** Proposed: it chooses at once, as every menu row does. (owner to weigh) The alternative chooses when the pointer is let go on the option it pressed, as a [Button](button.md) does, so dragging off takes the press back.

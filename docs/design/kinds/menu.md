@@ -55,17 +55,17 @@ The menu closed. Its trigger stands at the end of the title row, so the menu has
 ```wireframe 80x15 id=more-80
 Settings  acme-api                                                      ▐≡ More▌
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
 
-Log level   info                 ▾
+   Log level   info                                                           ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -74,33 +74,33 @@ Log level   info                 ▾
 ── chars ──
 Settings  acme-api                                                      ▐≡ More▌
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
 
-Log level   info                 ▾
+   Log level   info                                                           ▾
 
 ▐Save  ⌃s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd......................................................cVuuuuuc
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
 APPPPQQQQA
 ── legend ──
@@ -119,17 +119,17 @@ Q  fg=contrast bg=accent -- the key of a primary button
 ```wireframe 40x15 id=more-40
 Settings  acme-api              ▐≡ More▌
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1              ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys               ▾
 
-Log level   info                 ▾
+   Log level   info                   ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -141,19 +141,19 @@ Open, with the cursor on `Export`, whose submenu opens with it. `Copy URL`, `Boo
 ```wireframe 80x20 id=more-open-80
 Settings  acme-api                                                      ▐≡ More▌
                                                         ╭──────────────────────╮
-Name        acme-api                                    │  Deployment          │
+        Name   acme-api                                 │  Deployment          │
                                                         │  ≡ Open logs      ⌘L │
-Region      eu-west-1            ▾                      │  ✔ Tail output       │
+      Region   eu-west-1                                │  ✔ Tail output       │
                                                         ├──────────────────────┤
-Owner       platform                                    │    Copy URL      ⌘⇧C │
+       Owner   platform                                 │    Copy URL      ⌘⇧C │
                                                         │  ⇩ Send preview      │
-Timeout     30 s                                        │    Expires in 7 days │
+     Timeout   30 s                                     │    Expires in 7 days │
                                                         │    Bookmark service  │
-Notify      #deploys             ▾     ╭───────────────╮│    Needs a sidebar   │
+      Notify   #deploys                ╭───────────────╮│    Needs a sidebar   │
                                        │  JSON         ││▌ ⇩ Export          ▸ │
-Log level   info                 ▾     │  CSV          │├──────────────────────┤
+   Log level   info                    │  CSV          │├──────────────────────┤
                                        │  Spreadsheet  ││    Mute alerts       │
-Replicas    3                          │  Logs text    ││  ⌫ Delete...         │
+    Replicas   3                       │  Logs text    ││  ⌫ Delete...         │
                                        ╰───────────────╯│    Open file         │
                                                         ╰──────────────────────╯
 
@@ -178,19 +178,19 @@ Callouts (80x20, 0-based):
 ── chars ──
 Settings  acme-api                                                      ▐≡ More▌
                                                         ╭──────────────────────╮
-Name        acme-api                                    │  Deployment          │
+        Name   acme-api                                 │  Deployment          │
                                                         │  ≡ Open logs      ⌘L │
-Region      eu-west-1            ▾                      │  ✔ Tail output       │
+      Region   eu-west-1                                │  ✔ Tail output       │
                                                         ├──────────────────────┤
-Owner       platform                                    │    Copy URL      ⌘⇧C │
+       Owner   platform                                 │    Copy URL      ⌘⇧C │
                                                         │  ⇩ Send preview      │
-Timeout     30 s                                        │    Expires in 7 days │
+     Timeout   30 s                                     │    Expires in 7 days │
                                                         │    Bookmark service  │
-Notify      #deploys             ▾     ╭───────────────╮│    Needs a sidebar   │
+      Notify   #deploys                ╭───────────────╮│    Needs a sidebar   │
                                        │  JSON         ││▌ ⇩ Export          ▸ │
-Log level   info                 ▾     │  CSV          │├──────────────────────┤
+   Log level   info                    │  CSV          │├──────────────────────┤
                                        │  Spreadsheet  ││    Mute alerts       │
-Replicas    3                          │  Logs text    ││  ⌫ Delete...         │
+    Replicas   3                       │  Logs text    ││  ⌫ Delete...         │
                                        ╰───────────────╯│    Open file         │
                                                         ╰──────────────────────╯
 
@@ -199,19 +199,19 @@ Replicas    3                          │  Logs text    ││  ⌫ Delete...  
 ── style ──
 bbbbbbbb..dddddddd......................................................oOOOOOOo
 ........................................................LLLLLLLLLLLLLLLLLLLLLLLL
-...........uuuuuuuuuuuuuuuuuuuuuuuu.....................L..dddddddddd..........L
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuL..dddddddddd..........L
 ........................................................L..k................dd.L
-...........uuuuuuuuuuuuuuuuuuuuuuvu.....................L..k...................L
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuL..k...................L
 ........................................................LLLLLLLLLLLLLLLLLLLLLLLL
-...........uuuuuuuuuuuuuuuuuuuuuuuu.....................L..................ddd.L
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuL..................ddd.L
 ........................................................L..k...................L
-...........uuuuuuuuuuuuuuuuuuuuuuuu.....................L....ddddddd.dd.d.dddd.L
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuL....ddddddd.dd.d.dddd.L
 ........................................................L....xxxxxxxx.xxxxxxx..L
-...........uuuuuuuuuuuuuuuuuuuuuuvu....LLLLLLLLLLLLLLLLLL....xxxxx.x.xxxxxxx...L
+..............uuuuuuuuuuuuuuuuuuuuuuuuuLLLLLLLLLLLLLLLLLL....xxxxx.x.xxxxxxx...L
 .......................................L...............LLBSBSSSSSSSSSSSSSSSSSTSL
-...........uuuuuuuuuuuuuuuuuuuuuuvu....L...............LLLLLLLLLLLLLLLLLLLLLLLLL
+..............uuuuuuuuuuuuuuuuuuuuuuuuuL...............LLLLLLLLLLLLLLLLLLLLLLLLL
 .......................................L..ddddddddddd..LL....xxxx.xxxxxx.......L
-...........uuuuuuuuuuuuuuuuuuuuuuuu....L...............LL..r.rrrrrrrrr.........L
+..............uuuuuuuuuuuuuuuuuuuuuuuuuL...............LL..r.rrrrrrrrr.........L
 .......................................LLLLLLLLLLLLLLLLLL......................L
 ........................................................LLLLLLLLLLLLLLLLLLLLLLLL
 
@@ -227,7 +227,6 @@ B  fg=accent bg=selection.fill -- the selection bar, and an icon or mark on the 
 S  bg=selection.fill -- the current row: the fill runs to the ring
 T  fg=secondary bg=selection.fill -- keys and details on the current row
 u  fg=primary bg=surface -- a field at rest, or the label of a raised control
-v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
 A  fg=accent -- the caps of a primary button
 P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
 Q  fg=contrast bg=accent -- the key of a primary button
@@ -242,19 +241,19 @@ At 40 columns there is no room beside the menu, so the submenu lies over it, ins
 ```wireframe 40x20 id=more-open-40
 Settings  acme-api              ▐≡ More▌
                 ╭──────────────────────╮
-Name        acme│  Deployment          │
+        Name   a│  Deployment          │
                 │  ≡ Open logs      ⌘L │
-Region      eu-w│  ✔ Tail output       │
+      Region   e│  ✔ Tail output       │
                 ├────╭───────────────╮─┤
-Owner       plat│    │▌ JSON         │ │
+       Owner   p│    │▌ JSON         │ │
                 │  ⇩ │  CSV          │ │
-Timeout     30 s│    │  Spreadsheet  │ │
+     Timeout   3│    │  Spreadsheet  │ │
                 │    │  Logs text    │ │
-Notify      #dep│    ╰───────────────╯ │
+      Notify   #│    ╰───────────────╯ │
                 │▌ ⇩ Export          ▸ │
-Log level   info├──────────────────────┤
+   Log level   i├──────────────────────┤
                 │    Mute alerts       │
-Replicas    3   │  ⌫ Delete...         │
+    Replicas   3│  ⌫ Delete...         │
                 │    Open file         │
                 ╰──────────────────────╯
 
@@ -266,19 +265,19 @@ Replicas    3   │  ⌫ Delete...         │
 ── chars ──
 Settings  acme-api              ▐≡ More▌
                 ╭──────────────────────╮
-Name        acme│  Deployment          │
+        Name   a│  Deployment          │
                 │  ≡ Open logs      ⌘L │
-Region      eu-w│  ✔ Tail output       │
+      Region   e│  ✔ Tail output       │
                 ├────╭───────────────╮─┤
-Owner       plat│    │▌ JSON         │ │
+       Owner   p│    │▌ JSON         │ │
                 │  ⇩ │  CSV          │ │
-Timeout     30 s│    │  Spreadsheet  │ │
+     Timeout   3│    │  Spreadsheet  │ │
                 │    │  Logs text    │ │
-Notify      #dep│    ╰───────────────╯ │
+      Notify   #│    ╰───────────────╯ │
                 │▌ ⇩ Export          ▸ │
-Log level   info├──────────────────────┤
+   Log level   i├──────────────────────┤
                 │    Mute alerts       │
-Replicas    3   │  ⌫ Delete...         │
+    Replicas   3│  ⌫ Delete...         │
                 │    Open file         │
                 ╰──────────────────────╯
 
@@ -287,19 +286,19 @@ Replicas    3   │  ⌫ Delete...         │
 ── style ──
 bbbbbbbb..dddddddd..............oOOOOOOo
 ................LLLLLLLLLLLLLLLLLLLLLLLL
-...........uuuuuL..dddddddddd..........L
+..............uuL..dddddddddd..........L
 ................L..k................dd.L
-...........uuuuuL..k...................L
+..............uuL..k...................L
 ................LLLLLLLLLLLLLLLLLLLLLLLL
-...........uuuuuL....LBSSSSSSSSSSSSSSL.L
+..............uuL....LBSSSSSSSSSSSSSSL.L
 ................L..k.L...............L.L
-...........uuuuuL....L..ddddddddddd..L.L
+..............uuL....L..ddddddddddd..L.L
 ................L....L...............L.L
-...........uuuuuL....LLLLLLLLLLLLLLLLL.L
+..............uuL....LLLLLLLLLLLLLLLLL.L
 ................LIiIiiiiiiiiiiiiiiiiiIiL
-...........uuuuuLLLLLLLLLLLLLLLLLLLLLLLL
+..............uuLLLLLLLLLLLLLLLLLLLLLLLL
 ................L....xxxx.xxxxxx.......L
-...........uuuuuL..r.rrrrrrrrr.........L
+..............uuL..r.rrrrrrrrr.........L
 ................L......................L
 ................LLLLLLLLLLLLLLLLLLLLLLLL
 
@@ -330,19 +329,19 @@ At 34 columns, the narrowest width a settings form is used at:
 ```wireframe 34x20 id=more-open-34
 Settings  acme-api        ▐≡ More▌
           ╭──────────────────────╮
-Name      │  Deployment          │
+        Na│  Deployment          │
           │▌ ≡ Open logs      ⌘L │
-Region    │  ✔ Tail output       │
+      Regi│  ✔ Tail output       │
           ├──────────────────────┤
-Owner     │    Copy URL      ⌘⇧C │
+       Own│    Copy URL      ⌘⇧C │
           │  ⇩ Send preview      │
-Timeout   │    Expires in 7 days │
+     Timeo│    Expires in 7 days │
           │    Bookmark service  │
-Notify    │    Needs a sidebar   │
+      Noti│    Needs a sidebar   │
           │  ⇩ Export          ▸ │
-Log level ├──────────────────────┤
+   Log lev├──────────────────────┤
           │    Mute alerts       │
-Replicas  │  ⌫ Delete...         │
+    Replic│  ⌫ Delete...         │
           │    Open file         │
           ╰──────────────────────╯
 
@@ -352,22 +351,22 @@ Replicas  │  ⌫ Delete...         │
 
 ### sort
 
-A `dense` menu with a radio group and a check group. Choosing a radio row turns the others of its group off.
+A `dense` menu with a radio group and a check group. Choosing a radio row reports it; the program turns it on and the others of its group off.
 
 ```wireframe 80x15 id=sort-80
 Settings  acme-api                                                      ▐≡ Sort▌
                                                          ╭─────────────────────╮
-Name        acme-api                                     │  Sort by            │
+        Name   acme-api                                  │  Sort by            │
                                                          │  ● Name             │
-Region      eu-west-1            ▾                       │    Last run       d │
+      Region   eu-west-1                                 │    Last run       d │
                                                          │▌   Size             │
-Owner       platform                                     ├─────────────────────┤
+       Owner   platform                                  ├─────────────────────┤
                                                          │  Show               │
-Timeout     30 s                                         │  ✔ Hidden hosts  ⇧H │
+     Timeout   30 s                                      │  ✔ Hidden hosts  ⇧H │
                                                          │    Archived         │
-Notify      #deploys             ▾                       ╰─────────────────────╯
+      Notify   #deploys                                  ╰─────────────────────╯
 
-Log level   info                 ▾
+   Log level   info                                                           ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -376,33 +375,33 @@ Log level   info                 ▾
 ── chars ──
 Settings  acme-api                                                      ▐≡ Sort▌
                                                          ╭─────────────────────╮
-Name        acme-api                                     │  Sort by            │
+        Name   acme-api                                  │  Sort by            │
                                                          │  ● Name             │
-Region      eu-west-1            ▾                       │    Last run       d │
+      Region   eu-west-1                                 │    Last run       d │
                                                          │▌   Size             │
-Owner       platform                                     ├─────────────────────┤
+       Owner   platform                                  ├─────────────────────┤
                                                          │  Show               │
-Timeout     30 s                                         │  ✔ Hidden hosts  ⇧H │
+     Timeout   30 s                                      │  ✔ Hidden hosts  ⇧H │
                                                          │    Archived         │
-Notify      #deploys             ▾                       ╰─────────────────────╯
+      Notify   #deploys                                  ╰─────────────────────╯
 
-Log level   info                 ▾
+   Log level   info                                                           ▾
 
 ▐Save  ⌃s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd......................................................oOOOOOOo
 .........................................................LLLLLLLLLLLLLLLLLLLLLLL
-...........uuuuuuuuuuuuuuuuuuuuuuuu......................L..dddd.dd............L
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuL..dddd.dd............L
 .........................................................L..k..................L
-...........uuuuuuuuuuuuuuuuuuuuuuvu......................L...................d.L
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuL...................d.L
 .........................................................LBSSSSSSSSSSSSSSSSSSSSL
-...........uuuuuuuuuuuuuuuuuuuuuuuu......................LLLLLLLLLLLLLLLLLLLLLLL
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuLLLLLLLLLLLLLLLLLLLLLLL
 .........................................................L..dddd...............L
-...........uuuuuuuuuuuuuuuuuuuuuuuu......................L..k...............dd.L
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuL..k...............dd.L
 .........................................................L.....................L
-...........uuuuuuuuuuuuuuuuuuuuuuvu......................LLLLLLLLLLLLLLLLLLLLLLL
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuLLLLLLLLLLLLLLLLLLLLLLL
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
 APPPPQQQQA
 ── legend ──
@@ -425,17 +424,17 @@ O  fg=accent bg=faint(accent) -- a pressed button or an active choice
 ```wireframe 40x15 id=sort-40
 Settings  acme-api              ▐≡ Sort▌
                  ╭─────────────────────╮
-Name        acme-│  Sort by            │
+        Name   ac│  Sort by            │
                  │  ● Name             │
-Region      eu-we│    Last run       d │
+      Region   eu│    Last run       d │
                  │▌   Size             │
-Owner       platf├─────────────────────┤
+       Owner   pl├─────────────────────┤
                  │  Show               │
-Timeout     30 s │  ✔ Hidden hosts  ⇧H │
+     Timeout   30│  ✔ Hidden hosts  ⇧H │
                  │    Archived         │
-Notify      #depl╰─────────────────────╯
+      Notify   #d╰─────────────────────╯
 
-Log level   info                 ▾
+   Log level   info                   ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -447,15 +446,15 @@ The looks of a trigger: `default` with a caret, `primary`, `quiet` with an icon 
 ```wireframe 80x13 id=triggers-80
 ▐⇑ Release  ▾▌  ▐Run▌  ≡  [◉ Pin]  [Archive]
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -464,29 +463,29 @@ Notify      #deploys             ▾
 ── chars ──
 ▐⇑ Release  ▾▌  ▐Run▌  ≡  [◉ Pin]  [Archive]
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
 
 ▐Save  ⌃s▌   Discard
 ── style ──
 cVuuuuuuuuvvvc..APPPA..k..xx.xxxx..xxxxxxxxx
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
 APPPPQQQQA
 ── legend ──
@@ -505,15 +504,15 @@ x  fg=disabled -- a disabled row or control
 ```wireframe 40x13 id=triggers-40
 ▐⇑ Release  ▾▌  ▐Run▌  ≡  [◉ Pin]
 [Archive]
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1              ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys               ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -525,13 +524,13 @@ The menu of `Release`, whose rows have a sentence each:
 ╭──────────────────────────────╮
 │▌ ⇑ Promote                   │
 │▌   Promote the staging build │
-│  ↶ Roll back                 │ ▾
+│  ↶ Roll back                 │                                              ▾
 │    Go back one release       │
 │  ◉ Pause canary              │
 │    Hold after 25% of hosts   │
 ╰──────────────────────────────╯
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -542,27 +541,27 @@ Notify      #deploys             ▾
 ╭──────────────────────────────╮
 │▌ ⇑ Promote                   │
 │▌   Promote the staging build │
-│  ↶ Roll back                 │ ▾
+│  ↶ Roll back                 │                                              ▾
 │    Go back one release       │
 │  ◉ Pause canary              │
 │    Hold after 25% of hosts   │
 ╰──────────────────────────────╯
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
 
 ▐Save  ⌃s▌   Discard
 ── style ──
 oOOOOOOOOOOOOo..APPPA..k..xx.xxxx..xxxxxxxxx
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-LBSBSSSSSSSSSSSSSSSSSSSSSSSSSSSLuuu
+LBSBSSSSSSSSSSSSSSSSSSSSSSSSSSSLuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 LBSSSTTTTTTTTTTTTTTTTTTTTTTTTTSL
-L..k...........................Luvu
+L..k...........................Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 L....dd.dddd.ddd.ddddddd.......L
-L..k...........................Luuu
+L..k...........................Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 L....dddd.ddddd.ddd.dd.ddddd...L
-LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLuuu
+LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
 APPPPQQQQA
 ── legend ──
@@ -588,13 +587,13 @@ x  fg=disabled -- a disabled row or control
 ╭──────────────────────────────╮
 │▌ ⇑ Promote                   │
 │▌   Promote the staging build │
-│  ↶ Roll back                 │ ▾
+│  ↶ Roll back                 │      ▾
 │    Go back one release       │
 │  ◉ Pause canary              │
 │    Hold after 25% of hosts   │
 ╰──────────────────────────────╯
 
-Notify      #deploys             ▾
+      Notify   #deploys               ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -604,15 +603,15 @@ The menu of `Run`, which is `dense`, so each sentence is on its row's line:
 ```wireframe 80x13 id=triggers-run-80
 ▐⇑ Release  ▾▌  ▐Run▌  ≡  [◉ Pin]  [Archive]
                 ╭────────────────────────────────╮
-Name        acme│  ϟ Run now  On this laptop  ⌘⏎ │
+        Name   a│  ϟ Run now  On this laptop  ⌘⏎ │
                 │  ↺ Schedule  Weekdays at 06:15 │
-Region      eu-w├────────────────────────────────┤
+      Region   e├────────────────────────────────┤                            ▾
                 │▌ ⌫ Clear queue  3 jobs waiting │
-Owner       plat╰────────────────────────────────╯
+       Owner   p╰────────────────────────────────╯
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -621,29 +620,29 @@ Notify      #deploys             ▾
 ── chars ──
 ▐⇑ Release  ▾▌  ▐Run▌  ≡  [◉ Pin]  [Archive]
                 ╭────────────────────────────────╮
-Name        acme│  ϟ Run now  On this laptop  ⌘⏎ │
+        Name   a│  ϟ Run now  On this laptop  ⌘⏎ │
                 │  ↺ Schedule  Weekdays at 06:15 │
-Region      eu-w├────────────────────────────────┤
+      Region   e├────────────────────────────────┤                            ▾
                 │▌ ⌫ Clear queue  3 jobs waiting │
-Owner       plat╰────────────────────────────────╯
+       Owner   p╰────────────────────────────────╯
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
 
 ▐Save  ⌃s▌   Discard
 ── style ──
 cVuuuuuuuuvvvc..oOOOo..k..xx.xxxx..xxxxxxxxx
 ................LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-...........uuuuuL..k..........dd.dddd.dddddd..dd.L
+..............uuL..k..........dd.dddd.dddddd..dd.Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 ................L..k...........dddddddd.dd.ddddd.L
-...........uuuuuLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+..............uuLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 ................LBSRSRRRRRRRRRRRTTTTTTTTTTTTTTTTSL
-...........uuuuuLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+..............uuLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
 APPPPQQQQA
 ── legend ──
@@ -670,15 +669,15 @@ x  fg=disabled -- a disabled row or control
 ```wireframe 40x13 id=triggers-run-40
 ▐⇑ Release  ▾▌  ▐Run▌  ≡  [◉ Pin]
 [Archi╭────────────────────────────────╮
-Name  │  ϟ Run now  On this laptop  ⌘⏎ │
+      │  ϟ Run now  On this laptop  ⌘⏎ │
       │  ↺ Schedule  Weekdays at 06:15 │
-Region├────────────────────────────────┤
+      ├────────────────────────────────┤
       │▌ ⌫ Clear queue  3 jobs waiting │
-Owner ╰────────────────────────────────╯
+      ╰────────────────────────────────╯
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys               ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -690,15 +689,15 @@ Four triggers in a row, with the view options open.
 ```wireframe 80x13 id=preview-80
 ▐⇑ Release  ▾▌  ▐Run▌  ▐≡▌  [◉ Pin]
                        ╭─────────────────╮
-Name        acme-api   │▌   Compact rows │
+        Name   acme-api│▌   Compact rows │
                        │  ✔ Wrap labels  │
-Region      eu-west-1  ╰─────────────────╯
+      Region   eu-west-╰─────────────────╯                                    ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -706,15 +705,15 @@ Notify      #deploys             ▾
 ```wireframe 40x13 id=preview-40
 ▐⇑ Release  ▾▌  ▐Run▌  ▐≡▌  [◉ Pin]
                      ╭─────────────────╮
-Name        acme-api │▌   Compact rows │
+        Name   acme-a│▌   Compact rows │
                      │  ✔ Wrap labels  │
-Region      eu-west-1╰─────────────────╯
+      Region   eu-wes╰─────────────────╯
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys               ▾
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -726,17 +725,17 @@ The trigger is in the dock, so its menu opens above it.
 ```wireframe 80x15 id=above-80
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
 ╭──────────────────────────────╮
 │▌ ⇑ Promote                   │
 │▌   Promote the staging build │
 │  ↶ Roll back                 │
-│    Go back one release       │ ▾
+│    Go back one release       │                                              ▾
 │  ◉ Pause canary              │
-│    Hold after 25% of hosts   │ ▾
+│    Hold after 25% of hosts   │                                              ▾
 ╰──────────────────────────────╯
 ▐⇑ Release  r ▾▌   Discard
 ```
@@ -745,33 +744,33 @@ Region      eu-west-1            ▾
 ── chars ──
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
 ╭──────────────────────────────╮
 │▌ ⇑ Promote                   │
 │▌   Promote the staging build │
 │  ↶ Roll back                 │
-│    Go back one release       │ ▾
+│    Go back one release       │                                              ▾
 │  ◉ Pause canary              │
-│    Hold after 25% of hosts   │ ▾
+│    Hold after 25% of hosts   │                                              ▾
 ╰──────────────────────────────╯
 ▐⇑ Release  r ▾▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
-LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLuuu
+LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 LBSBSSSSSSSSSSSSSSSSSSSSSSSSSSSL
-LBSSSTTTTTTTTTTTTTTTTTTTTTTTTTSLuuu
+LBSSSTTTTTTTTTTTTTTTTTTTTTTTTTSLuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 L..k...........................L
-L....dd.dddd.ddd.ddddddd.......Luvu
+L....dd.dddd.ddd.ddddddd.......Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 L..k...........................L
-L....dddd.ddddd.ddd.dd.ddddd...Luvu
+L....dddd.ddddd.ddd.dd.ddddd...Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 oOOOOOOOOOOOOOOo
 ── legend ──
@@ -792,17 +791,17 @@ O  fg=accent bg=faint(accent) -- a pressed button or an active choice
 ```wireframe 40x15 id=above-40
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1              ▾
 
 ╭──────────────────────────────╮
 │▌ ⇑ Promote                   │
 │▌   Promote the staging build │
 │  ↶ Roll back                 │
-│    Go back one release       │ ▾
+│    Go back one release       │      ▾
 │  ◉ Pause canary              │
-│    Hold after 25% of hosts   │ ▾
+│    Hold after 25% of hosts   │      ▾
 ╰──────────────────────────────╯
 ▐⇑ Release  r ▾▌   Discard
 ```
@@ -814,13 +813,13 @@ The menu takes the rows there are and scrolls. The thumb replaces part of the ri
 ```wireframe 80x12 id=scroll-80
 Settings  acme-api                                                      ▐≡ More▌
                                                         ╭──────────────────────╮
-Name        acme-api                                    │    Copy URL      ⌘⇧C │
+        Name   acme-api                                 │    Copy URL      ⌘⇧C │
                                                         │  ⇩ Send preview      │
-Region      eu-west-1            ▾                      │    Expires in 7 days │
+      Region   eu-west-1                                │    Expires in 7 days │
                                                         │    Bookmark service  █
-Owner       platform                                    │    Needs a sidebar   █
+       Owner   platform                                 │    Needs a sidebar   █
                                                         │▌ ⇩ Export          ▸ █
-Timeout     30 s                                        ├──────────────────────█
+     Timeout   30 s                                     ├──────────────────────█
                                                         │    Mute alerts       │
                                                         ╰──────────────────────╯
 ▐Save  ⌃s▌   Discard
@@ -830,26 +829,26 @@ Timeout     30 s                                        ├───────
 ── chars ──
 Settings  acme-api                                                      ▐≡ More▌
                                                         ╭──────────────────────╮
-Name        acme-api                                    │    Copy URL      ⌘⇧C │
+        Name   acme-api                                 │    Copy URL      ⌘⇧C │
                                                         │  ⇩ Send preview      │
-Region      eu-west-1            ▾                      │    Expires in 7 days │
+      Region   eu-west-1                                │    Expires in 7 days │
                                                         │    Bookmark service  █
-Owner       platform                                    │    Needs a sidebar   █
+       Owner   platform                                 │    Needs a sidebar   █
                                                         │▌ ⇩ Export          ▸ █
-Timeout     30 s                                        ├──────────────────────█
+     Timeout   30 s                                     ├──────────────────────█
                                                         │    Mute alerts       │
                                                         ╰──────────────────────╯
 ▐Save  ⌃s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd......................................................oOOOOOOo
 ........................................................LLLLLLLLLLLLLLLLLLLLLLLL
-...........uuuuuuuuuuuuuuuuuuuuuuuu.....................L..................ddd.L
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuL..................ddd.L
 ........................................................L..k...................L
-...........uuuuuuuuuuuuuuuuuuuuuuvu.....................L....ddddddd.dd.d.dddd.L
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuL....ddddddd.dd.d.dddd.L
 ........................................................L....xxxxxxxx.xxxxxxx..k
-...........uuuuuuuuuuuuuuuuuuuuuuuu.....................L....xxxxx.x.xxxxxxx...k
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuL....xxxxx.x.xxxxxxx...k
 ........................................................LBSBSSSSSSSSSSSSSSSSSTSk
-...........uuuuuuuuuuuuuuuuuuuuuuuu.....................LLLLLLLLLLLLLLLLLLLLLLLk
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuLLLLLLLLLLLLLLLLLLLLLLLk
 ........................................................L....xxxx.xxxxxx.......L
 ........................................................LLLLLLLLLLLLLLLLLLLLLLLL
 APPPPQQQQA
@@ -863,7 +862,6 @@ B  fg=accent bg=selection.fill -- the selection bar, and an icon or mark on the 
 S  bg=selection.fill -- the current row: the fill runs to the ring
 T  fg=secondary bg=selection.fill -- keys and details on the current row
 u  fg=primary bg=surface -- a field at rest, or the label of a raised control
-v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
 A  fg=accent -- the caps of a primary button
 P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
 Q  fg=contrast bg=accent -- the key of a primary button
@@ -875,13 +873,13 @@ x  fg=disabled -- a disabled row or control
 ```wireframe 40x12 id=scroll-40
 Settings  acme-api              ▐≡ More▌
                 ╭──────────────────────╮
-Name        acme│    Copy URL      ⌘⇧C │
+        Name   a│    Copy URL      ⌘⇧C │
                 │  ⇩ Send preview      │
-Region      eu-w│    Expires in 7 days │
+      Region   e│    Expires in 7 days │
                 │    Bookmark service  █
-Owner       plat│    Needs a sidebar   █
+       Owner   p│    Needs a sidebar   █
                 │▌ ⇩ Export          ▸ █
-Timeout     30 s├──────────────────────█
+     Timeout   3├──────────────────────█
                 │    Mute alerts       │
                 ╰──────────────────────╯
 ▐Save  ⌃s▌   Discard
@@ -894,19 +892,19 @@ Rows have no icons, only `x` for a check and `*` for a radio; `>` is the cursor 
 ```wireframe 80x20 id=ascii-80
 Settings  acme-api                                                        [More]
                                                     +--------------------------+
-Name        acme-api                                |  Deployment              |
+        Name   acme-api                             |  Deployment              |
                                                     |    Open logs       cmd-l |
-Region      eu-west-1            v                  |  x Tail output           |
+      Region   eu-west-1                            |  x Tail output           |
                                                     +--------------------------+
-Owner       platform                                |    Copy URL  cmd-shift-c |
+       Owner   platform                             |    Copy URL  cmd-shift-c |
                                                     |    Send preview          |
-Timeout     30 s                                    |    Expires in 7 days     |
+     Timeout   30 s                                 |    Expires in 7 days     |
                                                     |    Bookmark service      |
-Notify      #deploys             v +---------------+|    Needs a sidebar       |
+      Notify   #deploys            +---------------+|    Needs a sidebar       |
                                    |  JSON         ||>   Export              > |
-Log level   info                 v |  CSV          |+--------------------------+
+   Log level   info                |  CSV          |+--------------------------+
                                    |  Spreadsheet  ||    Mute alerts           |
-Replicas    3                      |  Logs text    ||    Delete...             |
+    Replicas   3                   |  Logs text    ||    Delete...             |
                                    +---------------+|    Open file             |
                                                     +--------------------------+
 
@@ -917,17 +915,17 @@ Replicas    3                      |  Logs text    ||    Delete...             |
 ```wireframe 40x15 id=ascii-40
 Settings  acme-api                [Sort]
             +--------------------------+
-Name        |  Sort by                 |
+        Name|  Sort by                 |
             |  * Name                  |
-Region      |    Last run            d |
+      Region|    Last run            d |
             |>   Size                  |
-Owner       +--------------------------+
+       Owner+--------------------------+
             |  Show                    |
-Timeout     |  x Hidden hosts  shift-h |
+     Timeout|  x Hidden hosts  shift-h |
             |    Archived              |
-Notify      +--------------------------+
+      Notify+--------------------------+
 
-Log level   info                 v
+   Log level   info                   v
 
 [Save  ctrl-s]   Discard
 ```
@@ -939,19 +937,19 @@ The current row keeps its `▌` and is reverse video after it; a disabled row is
 ```wireframe 80x20 id=mono-80
 Settings  acme-api                                                      ▐≡ More▌
                                                         ╭──────────────────────╮
-Name       │acme-api              │                     │  Deployment          │
+        Name  │acme-api                                 │  Deployment          │
                                                         │  ≡ Open logs      ⌘L │
-Region     │eu-west-1            ▾│                     │  ✔ Tail output       │
+      Region  │eu-west-1                                │  ✔ Tail output       │
                                                         ├──────────────────────┤
-Owner      │platform              │                     │    Copy URL      ⌘⇧C │
+       Owner  │platform                                 │    Copy URL      ⌘⇧C │
                                                         │  ⇩ Send preview      │
-Timeout    │30 s                  │                     │    Expires in 7 days │
+     Timeout  │30 s                                     │    Expires in 7 days │
                                                         │    Bookmark service  │
-Notify     │#deploys             ▾│    ╭───────────────╮│    Needs a sidebar   │
+      Notify  │#deploys                ╭───────────────╮│    Needs a sidebar   │
                                        │  JSON         ││▌ ⇩ Export          ▸ │
-Log level  │info                 ▾│    │  CSV          │├──────────────────────┤
+   Log level  │info                    │  CSV          │├──────────────────────┤
                                        │  Spreadsheet  ││    Mute alerts       │
-Replicas   │3                     │    │  Logs text    ││  ⌫ Delete...         │
+    Replicas  │3                       │  Logs text    ││  ⌫ Delete...         │
                                        ╰───────────────╯│    Open file         │
                                                         ╰──────────────────────╯
 
@@ -963,19 +961,19 @@ Replicas   │3                     │    │  Logs text    ││  ⌫ Delete.
 ── chars ──
 Settings  acme-api                                                      ▐≡ More▌
                                                         ╭──────────────────────╮
-Name       │acme-api              │                     │  Deployment          │
+        Name  │acme-api                                 │  Deployment          │
                                                         │  ≡ Open logs      ⌘L │
-Region     │eu-west-1            ▾│                     │  ✔ Tail output       │
+      Region  │eu-west-1                                │  ✔ Tail output       │
                                                         ├──────────────────────┤
-Owner      │platform              │                     │    Copy URL      ⌘⇧C │
+       Owner  │platform                                 │    Copy URL      ⌘⇧C │
                                                         │  ⇩ Send preview      │
-Timeout    │30 s                  │                     │    Expires in 7 days │
+     Timeout  │30 s                                     │    Expires in 7 days │
                                                         │    Bookmark service  │
-Notify     │#deploys             ▾│    ╭───────────────╮│    Needs a sidebar   │
+      Notify  │#deploys                ╭───────────────╮│    Needs a sidebar   │
                                        │  JSON         ││▌ ⇩ Export          ▸ │
-Log level  │info                 ▾│    │  CSV          │├──────────────────────┤
+   Log level  │info                    │  CSV          │├──────────────────────┤
                                        │  Spreadsheet  ││    Mute alerts       │
-Replicas   │3                     │    │  Logs text    ││  ⌫ Delete...         │
+    Replicas  │3                       │  Logs text    ││  ⌫ Delete...         │
                                        ╰───────────────╯│    Open file         │
                                                         ╰──────────────────────╯
 
@@ -1004,7 +1002,7 @@ KKKKKKKK.................................................................ZZZZZZ
 .ZZZZZZZZ
 ── legend ──
 .  default
-K  bold -- the title, a match, or the edges of a focused field
+K  bold -- the title, a match, or a focused field: its edges and its label
 q  dim -- a page behind a modal layer, or a disabled row
 Z  reverse -- the current row after its bar, or a raised button
 ```
@@ -1034,32 +1032,33 @@ The trigger's own key is declared while the menu is closed. The others hold whil
 
 Regions are the callouts of `more-open-80`.
 
-| Event      | Region       | Precondition                        | Effect                                                        | Consumed |
-| ---------- | ------------ | ----------------------------------- | ------------------------------------------------------------- | -------- |
-| click      | Trigger      | enabled                             | opens the menu, or closes it                                  | yes      |
-| click      | Trigger      | disabled                            | nothing                                                       | yes      |
-| move       | Menu row     | enabled                             | moves the cursor to it; an open submenu of another row closes | yes      |
-| click      | Menu row     | let go on the row it was pressed on | chooses it, as Enter does                                     | yes      |
-| click      | Rich row     | either line                         | chooses it                                                    | yes      |
-| move       | Submenu row  | always                              | opens its submenu; the cursor stays on the row                | yes      |
-| click      | Submenu row  | always                              | opens its submenu and moves into it; again, closes it         | yes      |
-| click      | Disabled row | always                              | nothing; the menu stays open                                  | yes      |
-| click      | Header       | always                              | nothing; the menu stays open                                  | yes      |
-| click      | Outside      | always                              | closes the menu and its submenus; the press goes no further   | yes      |
-| wheel-up   | Menu         | it scrolls                          | scrolls the menu, not the cursor                              | yes      |
-| wheel-down | Menu         | it scrolls                          | scrolls the menu, not the cursor                              | yes      |
-| wheel-down | Outside      | always                              | nothing                                                       | yes      |
+| Event      | Region       | Precondition | Effect                                                                                      | Consumed |
+| ---------- | ------------ | ------------ | ------------------------------------------------------------------------------------------- | -------- |
+| click      | Trigger      | enabled      | opens the menu, or closes it, when the pointer is let go on it, as on a [Button](button.md) | yes      |
+| click      | Trigger      | disabled     | nothing                                                                                     | no       |
+| move       | Menu row     | enabled      | draws it hovered; the cursor and an open submenu stay                                       | yes      |
+| click      | Menu row     | enabled      | chooses it on the press, as Enter does                                                      | yes      |
+| click      | Rich row     | either line  | chooses it                                                                                  | yes      |
+| click      | Submenu row  | always       | opens its submenu on the press and moves into it, closing another; again, closes it         | yes      |
+| click      | Disabled row | always       | nothing; the menu stays open                                                                | yes      |
+| click      | Header       | always       | nothing; the menu stays open                                                                | yes      |
+| click      | Outside      | always       | closes the menu and its submenus; the press goes no further                                 | yes      |
+| wheel-up   | Menu         | it scrolls   | scrolls the menu, not the cursor                                                            | yes      |
+| wheel-down | Menu         | it scrolls   | scrolls the menu, not the cursor                                                            | yes      |
+| wheel-down | Outside      | always       | nothing                                                                                     | yes      |
+
+The row under the pointer takes the `hover` fill, without colour an underline on its label; the current row keeps its selection fill, a disabled row shows nothing, and the cursor does not follow the pointer. The trigger underlines as a [Button](button.md#mouse-table) does. (owner to weigh) The alternative moves the cursor with the pointer, which opens a submenu by hovering, but a hand resting on the mouse then changes what Enter chooses.
 
 ### Touch
 
-A tap is a press and its release on one row. A finger that moves before it lifts scrolls the menu and chooses nothing, which is why a row acts on the release. There is no hover, so a submenu opens by a tap, and a disabled row's reason is on the row. Rows are one line high; a menu made for a phone is better with details, whose rows are two.
+A tap on a row chooses it. A swipe scrolls the menu, which the terminal sends as wheel events, and chooses nothing. There is no hover, so a submenu opens by a tap, and a disabled row's reason is on the row. Rows are one line high; a menu made for a phone is better with details, whose rows are two.
 
 ## What it reports
 
 - `toggle` with `open`: when a person opens or closes the menu, not when the program does.
 - `action` with the menu's id and `act`, the row's id; for a check or radio row also `checked`, its new value. It is sent before the `toggle` that closes the menu.
 
-A check or radio turns at once on screen and stays so until the program sends another value.
+A check or radio shows the program's `checked` and nothing else: it turns when the program answers `action` with the new value.
 
 ## State model
 
@@ -1068,7 +1067,8 @@ A check or radio turns at once on screen and stays so until the program sends an
 | `open`       | program, or the person until it changes | `Bool`         | [a person's close holds](overlay.md#the-layer-rule) until `open` changes                                                                        |
 | cursor       | kind                                    | row id         | on opening: the row `active` names, else the first enabled row; a change of `active` moves it; a row that goes moves it to the next enabled one |
 | submenu path | kind                                    | row ids        | empty on opening; the rows that lead to `active`                                                                                                |
-| `checked`    | program, or the person until it changes | `Bool` per row | a new value from the program wins                                                                                                               |
+| `checked`    | program                                 | `Bool` per row | moves only when the program answers `action`                                                                                                    |
+| hover        | kind                                    | row id         | gone when the pointer leaves the menu or it closes                                                                                              |
 | offset       | kind                                    | lines          | keeps the cursor in sight after a key; clamped on resize                                                                                        |
 
 A menu with no enabled row opens and has no cursor. A menu with no rows does not open.
@@ -1093,6 +1093,7 @@ A menu with no enabled row opens and has no cursor. A menu with no rows does not
 | icon, check, radio                             | `accent`                                                  |
 | keys, detail, header, `▸`                      | `secondary`                                               |
 | current row                                    | `▌` in `accent`, `selection.fill` to the ring             |
+| row under the pointer                          | `hover`                                                   |
 | current row while the cursor is in its submenu | `▌` in `secondary`, `selection.inactive`                  |
 | danger row                                     | `destructive`                                             |
 | disabled row and its reason                    | `disabled`                                                |
@@ -1106,7 +1107,7 @@ A menu with no enabled row opens and has no cursor. A menu with no rows does not
 
 ## Open questions
 
-- **The key that opens it.** The trigger's `keyboardShortcut`, drawn on it. The alternative keeps the reference's way: the program binds a key and sets `open`, and the trigger can only show it by hand.
-- **When a row acts.** On release, so a finger can scroll. The rows of [Menubar](menubar.md) act on the press today; one of the two should change so that all menus are alike. The alternative is the press everywhere, and a long menu then scrolls by the wheel and keys only.
-- **`dense`.** One line for every row, the detail after the label. The alternative is the reference's: `dense` keeps two lines and differs from `default` in nothing a cell can show.
-- **One mark column.** Shared by icon and check, as the reference has it. The alternative is Menubar's two columns, which keep the icon of a checked row and are two cells wider.
+- **The key that opens it.** Proposed: the trigger's `keyboardShortcut`, drawn on it. (owner to weigh) The alternative keeps the reference's way: the program binds a key and sets `open`, and the trigger can only show it by hand.
+- **When a row acts.** Proposed: on the press, as the rows of [Menubar](menubar.md) and [every menu](../guide.md#letting-go-on-a-button) do. (owner to weigh) The alternative acts when the pointer is let go on the row it pressed, as a button does, so dragging off takes the press back; every menu would then change.
+- **`dense`.** Proposed: one line for every row, the detail after the label. (owner to weigh) The alternative is the reference's: `dense` keeps two lines and differs from `default` in nothing a cell can show.
+- **One mark column.** Proposed: shared by icon and check, as the reference has it. (owner to weigh) The alternative is Menubar's two columns, which keep the icon of a checked row and are two cells wider.

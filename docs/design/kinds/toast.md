@@ -28,7 +28,7 @@ A toast says that something the person did has worked, or has not, when the effe
 
 A rounded ring in the tone's colour around one row: the tone's mark, a blank, the message, two blanks, the detail (`sub`) in `secondary`, and two blanks and a button when there is an `action`. One blank stands inside each edge.
 
-- **Where.** Centred, its last row on the row above the dock, or on the window's last row when there is no dock. When the view with focus is under that place, the toast goes to the window's second row, so it never covers the caret.
+- **Where.** Centred, its last row on the row above the dock, or on the window's last row when there is no dock. When the view with focus is under that place, the toast goes to the window's second row, so it never covers the caret. A toast that shows moves there at once when focus moves under it, and stays there until it goes, so it moves at most once and its time does not start again.
 - **How wide.** Its content, at most 70 columns and never wider than the window. A `sub` that does not fit on the row goes under the message, one line, cut with `…`. A message that does not fit wraps to at most three rows.
 - **Over the page.** [As every layer](overlay.md#over-the-page): the terminal's own background, no shadow, the page unchanged around it. It is drawn over an open menu or dialog.
 - **One at a time.** A new toast takes the place of the one that shows, at once. None waits.
@@ -58,17 +58,17 @@ The page is a settings form with its buttons in the dock.
 ```wireframe 80x15 id=default-80
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
                                   ╭─────────╮
-Log level   info                 ▾│ ✔ Saved │
+   Log level   info               │ ✔ Saved │                                 ▾
                                   ╰─────────╯
 ▐Save  ⌃s▌   Discard
 ```
@@ -86,33 +86,33 @@ Callouts (80x15, 0-based):
 ── chars ──
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
                                   ╭─────────╮
-Log level   info                 ▾│ ✔ Saved │
+   Log level   info               │ ✔ Saved │                                 ▾
                                   ╰─────────╯
 ▐Save  ⌃s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 ..................................ggggggggggg
-...........uuuuuuuuuuuuuuuuuuuuuuvg.g.......g
+..............uuuuuuuuuuuuuuuuuuuug.g.......guuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 ..................................ggggggggggg
 APPPPQQQQA
 ── legend ──
@@ -130,17 +130,17 @@ g  fg=success -- the success tone
 ```wireframe 40x15 id=default-40
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1              ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys               ▾
               ╭─────────╮
-Log level   in│ ✔ Saved │        ▾
+   Log level  │ ✔ Saved │             ▾
               ╰─────────╯
 ▐Save  ⌃s▌   Discard
 ```
@@ -148,17 +148,17 @@ Log level   in│ ✔ Saved │        ▾
 ```wireframe 34x15 id=default-34
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1           ▾
+      Region   eu-west-1        ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys            ▾
+      Notify   #deploys         ▾
            ╭─────────╮
-Log level  │ ✔ Saved │          ▾
+   Log leve│ ✔ Saved │          ▾
            ╰─────────╯
 ▐Save  ⌃s▌   Discard
 ```
@@ -170,17 +170,17 @@ An error with a detail. At 40 columns the detail goes under the message; at 34 i
 ```wireframe 80x15 id=error-80
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
                  ╭────────────────────────────────────────────╮
-Log level   info │ ✘ Sync stalled  disk full: /Users/dev/acme │
+   Log level   in│ ✘ Sync stalled  disk full: /Users/dev/acme │               ▾
                  ╰────────────────────────────────────────────╯
 ▐Save  ⌃s▌   Discard
 ```
@@ -189,33 +189,33 @@ Log level   info │ ✘ Sync stalled  disk full: /Users/dev/acme │
 ── chars ──
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
                  ╭────────────────────────────────────────────╮
-Log level   info │ ✘ Sync stalled  disk full: /Users/dev/acme │
+   Log level   in│ ✘ Sync stalled  disk full: /Users/dev/acme │               ▾
                  ╰────────────────────────────────────────────╯
 ▐Save  ⌃s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 .................eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-...........uuuuuue.e...............dddd.ddddd.ddddddddddddddd.e
+..............uuue.e...............dddd.ddddd.ddddddddddddddd.euuuuuuuuuuuuuuuvu
 .................eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
 APPPPQQQQA
 ── legend ──
@@ -233,17 +233,17 @@ e  fg=error -- the error tone
 ```wireframe 40x15 id=error-40
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1              ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Noti╭──────────────────────────────╮
+    ╭──────────────────────────────╮  ▾
     │ ✘ Sync stalled               │
-Log │   disk full: /Users/dev/acme │
+   L│   disk full: /Users/dev/acme │  ▾
     ╰──────────────────────────────╯
 ▐Save  ⌃s▌   Discard
 ```
@@ -252,33 +252,33 @@ Log │   disk full: /Users/dev/acme │
 ── chars ──
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1              ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Noti╭──────────────────────────────╮
+    ╭──────────────────────────────╮  ▾
     │ ✘ Sync stalled               │
-Log │   disk full: /Users/dev/acme │
+   L│   disk full: /Users/dev/acme │  ▾
     ╰──────────────────────────────╯
 ▐Save  ⌃s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuvu
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuu
 
-....eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+....eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeuuvu
 ....e.e............................e
-....e...dddd.ddddd.ddddddddddddddd.e
+....e...dddd.ddddd.ddddddddddddddd.euuvu
 ....eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
 APPPPQQQQA
 ── legend ──
@@ -296,13 +296,13 @@ e  fg=error -- the error tone
 ```wireframe 34x15 id=error-34
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1           ▾
+      Region   eu-west-1        ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
 ╭────────────────────────────────╮
 │ ✘ Sync stalled                 │
@@ -318,17 +318,17 @@ An info toast, 1.5 s.
 ```wireframe 80x15 id=info-80
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
                                ╭────────────────╮
-Log level   info               │ ℹ Build passed │
+   Log level   info            │ ℹ Build passed │                             ▾
                                ╰────────────────╯
 ▐Save  ⌃s▌   Discard
 ```
@@ -337,33 +337,33 @@ Log level   info               │ ℹ Build passed │
 ── chars ──
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
                                ╭────────────────╮
-Log level   info               │ ℹ Build passed │
+   Log level   info            │ ℹ Build passed │                             ▾
                                ╰────────────────╯
 ▐Save  ⌃s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 ...............................nnnnnnnnnnnnnnnnnn
-...........uuuuuuuuuuuuuuuuuuuun.n..............n
+..............uuuuuuuuuuuuuuuuun.n..............nuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 ...............................nnnnnnnnnnnnnnnnnn
 APPPPQQQQA
 ── legend ──
@@ -381,17 +381,17 @@ n  fg=info -- the info tone
 ```wireframe 40x15 id=info-40
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1              ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys               ▾
            ╭────────────────╮
-Log level  │ ℹ Build passed │    ▾
+   Log leve│ ℹ Build passed │         ▾
            ╰────────────────╯
 ▐Save  ⌃s▌   Discard
 ```
@@ -403,17 +403,17 @@ The accent tone: the info toast in `accent`.
 ```wireframe 80x15 id=accent-80
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
                                ╭───────────────╮
-Log level   info               │ ℹ Link copied │
+   Log level   info            │ ℹ Link copied │                              ▾
                                ╰───────────────╯
 ▐Save  ⌃s▌   Discard
 ```
@@ -422,33 +422,33 @@ Log level   info               │ ℹ Link copied │
 ── chars ──
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
                                ╭───────────────╮
-Log level   info               │ ℹ Link copied │
+   Log level   info            │ ℹ Link copied │                              ▾
                                ╰───────────────╯
 ▐Save  ⌃s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 ...............................kkkkkkkkkkkkkkkkk
-...........uuuuuuuuuuuuuuuuuuuuk.k.............k
+..............uuuuuuuuuuuuuuuuuk.k.............kuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 ...............................kkkkkkkkkkkkkkkkk
 APPPPQQQQA
 ── legend ──
@@ -466,17 +466,17 @@ Q  fg=contrast bg=accent -- the key of a primary button
 ```wireframe 40x15 id=accent-40
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1              ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys               ▾
            ╭───────────────╮
-Log level  │ ℹ Link copied │     ▾
+   Log leve│ ℹ Link copied │          ▾
            ╰───────────────╯
 ▐Save  ⌃s▌   Discard
 ```
@@ -488,17 +488,17 @@ A warning with a detail.
 ```wireframe 80x15 id=warning-80
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
                           ╭─────────────────────────╮
-Log level   info          │ ⚠ Sync queued  acme-api │
+   Log level   info       │ ⚠ Sync queued  acme-api │                         ▾
                           ╰─────────────────────────╯
 ▐Save  ⌃s▌   Discard
 ```
@@ -507,33 +507,33 @@ Log level   info          │ ⚠ Sync queued  acme-api │
 ── chars ──
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
                           ╭─────────────────────────╮
-Log level   info          │ ⚠ Sync queued  acme-api │
+   Log level   info       │ ⚠ Sync queued  acme-api │                         ▾
                           ╰─────────────────────────╯
 ▐Save  ⌃s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 ..........................wwwwwwwwwwwwwwwwwwwwwwwwwww
-...........uuuuuuuuuuuuuuuw.w..............dddddddd.w
+..............uuuuuuuuuuuuw.w..............dddddddd.wuuuuuuuuuuuuuuuuuuuuuuuuuvu
 ..........................wwwwwwwwwwwwwwwwwwwwwwwwwww
 APPPPQQQQA
 ── legend ──
@@ -551,17 +551,17 @@ w  fg=warning -- the warning tone
 ```wireframe 40x15 id=warning-40
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1              ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys               ▾
       ╭─────────────────────────╮
-Log le│ ⚠ Sync queued  acme-api │▾
+   Log│ ⚠ Sync queued  acme-api │     ▾
       ╰─────────────────────────╯
 ▐Save  ⌃s▌   Discard
 ```
@@ -573,17 +573,17 @@ Log le│ ⚠ Sync queued  acme-api │▾
 ```wireframe 80x15 id=action-80
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
                         ╭──────────────────────────────╮
-Log level   info        │ ✔ Region changed  ▐Undo  ⌃z▌ │
+   Log level   info     │ ✔ Region changed  ▐Undo  ⌃z▌ │                      ▾
                         ╰──────────────────────────────╯
 ▐Save  ⌃s▌   Discard
 ```
@@ -592,33 +592,33 @@ Log level   info        │ ✔ Region changed  ▐Undo  ⌃z▌ │
 ── chars ──
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
                         ╭──────────────────────────────╮
-Log level   info        │ ✔ Region changed  ▐Undo  ⌃z▌ │
+   Log level   info     │ ✔ Region changed  ▐Undo  ⌃z▌ │                      ▾
                         ╰──────────────────────────────╯
 ▐Save  ⌃s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 ........................gggggggggggggggggggggggggggggggg
-...........uuuuuuuuuuuuug.g.................cuuuuvvvvc.g
+..............uuuuuuuuuug.g.................cuuuuvvvvc.guuuuuuuuuuuuuuuuuuuuuuvu
 ........................gggggggggggggggggggggggggggggggg
 APPPPQQQQA
 ── legend ──
@@ -637,17 +637,17 @@ g  fg=success -- the success tone
 ```wireframe 40x15 id=action-40
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1              ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys               ▾
     ╭──────────────────────────────╮
-Log │ ✔ Region changed  ▐Undo  ⌃z▌ │
+   L│ ✔ Region changed  ▐Undo  ⌃z▌ │  ▾
     ╰──────────────────────────────╯
 ▐Save  ⌃s▌   Discard
 ```
@@ -659,17 +659,17 @@ Log │ ✔ Region changed  ▐Undo  ⌃z▌ │
 ```wireframe 80x15 id=several-first-80
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
                                   ╭─────────╮
-Log level   info                 ▾│ ✔ Saved │
+   Log level   info               │ ✔ Saved │                                 ▾
                                   ╰─────────╯
 ▐Save  ⌃s▌   Discard
 ```
@@ -677,17 +677,17 @@ Log level   info                 ▾│ ✔ Saved │
 ```wireframe 80x15 id=several-second-80
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys                                                       ▾
                          ╭───────────────────────────╮
-Log level   info         │ ✘ Sync stalled  disk full │
+   Log level   info      │ ✘ Sync stalled  disk full │                        ▾
                          ╰───────────────────────────╯
 ▐Save  ⌃s▌   Discard
 ```
@@ -695,17 +695,17 @@ Log level   info         │ ✘ Sync stalled  disk full │
 ```wireframe 40x15 id=several-second-40
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1              ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             ▾
+      Notify   #deploys               ▾
      ╭───────────────────────────╮
-Log l│ ✘ Sync stalled  disk full │
+   Lo│ ✘ Sync stalled  disk full │    ▾
      ╰───────────────────────────╯
 ▐Save  ⌃s▌   Discard
 ```
@@ -717,13 +717,13 @@ This page has its buttons in the page and no dock, so the toast takes the last r
 ```wireframe 80x11 id=over-80
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s              ╭──────────────────╮
+     Timeout   30 s           ╭──────────────────╮
                               │ ✔ Settings saved │
 ▐Save  ⌃s▌   Discard          ╰──────────────────╯
 ```
@@ -732,25 +732,25 @@ Timeout     30 s              ╭───────────────�
 ── chars ──
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s              ╭──────────────────╮
+     Timeout   30 s           ╭──────────────────╮
                               │ ✔ Settings saved │
 ▐Save  ⌃s▌   Discard          ╰──────────────────╯
 ── style ──
 bbbbbbbb..dddddddd
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuugggggggggggggggggggg
+..............uuuuuuuuuuuuuuuugggggggggggggggggggguuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 ..............................g.g................g
 APPPPQQQQA....................gggggggggggggggggggg
 ── legend ──
@@ -768,13 +768,13 @@ g  fg=success -- the success tone
 ```wireframe 40x11 id=over-40
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1              ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout   ╭──────────────────╮
+     Timeo╭──────────────────╮
           │ ✔ Settings saved │
 ▐Save  ⌃s▌╰──────────────────╯
 ```
@@ -786,13 +786,13 @@ The field with focus is where the toast would lie, so the toast is at the top.
 ```wireframe 80x11 id=top-80
 Settings  acme-api
                                   ╭─────────╮
-Name        acme-api              │ ✔ Saved │
+        Name   acme-api           │ ✔ Saved │
                                   ╰─────────╯
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout    ┃30 s                  ┃
+     Timeout  ┃30 s                                                            ┃
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -801,30 +801,30 @@ Timeout    ┃30 s                  ┃
 ── chars ──
 Settings  acme-api
                                   ╭─────────╮
-Name        acme-api              │ ✔ Saved │
+        Name   acme-api           │ ✔ Saved │
                                   ╰─────────╯
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout    ┃30 s                  ┃
+     Timeout  ┃30 s                                                            ┃
 
 ▐Save  ⌃s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 ..................................ggggggggggg
-...........uuuuuuuuuuuuuuuuuuuuuuug.g.......g
+..............uuuuuuuuuuuuuuuuuuuug.g.......guuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 ..................................ggggggggggg
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........H......................H
+.....HHHHHHH..H................................................................H
 
 APPPPQQQQA
 ── legend ──
 .  default
-H  fg=focus bold -- the heavy ring of the control that has focus
+H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
 d  fg=secondary -- keys, details, headers and captions
 b  fg=primary bold -- a title
 u  fg=primary bg=surface -- a field at rest, or the label of a raised control
@@ -838,13 +838,13 @@ g  fg=success -- the success tone
 ```wireframe 40x11 id=top-40
 Settings  acme-api
               ╭─────────╮
-Name        ac│ ✔ Saved │
+        Name  │ ✔ Saved │
               ╰─────────╯
-Region      eu-west-1            ▾
+      Region   eu-west-1              ▾
 
-Owner       platform
+       Owner   platform
 
-Timeout    ┃30 s                  ┃
+     Timeout  ┃30 s                    ┃
 
 ▐Save  ⌃s▌   Discard
 ```
@@ -854,17 +854,17 @@ Timeout    ┃30 s                  ┃
 ```wireframe 80x15 id=ascii-80
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            v
+      Region   eu-west-1                                                      v
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-Notify      #deploys             v
+      Notify   #deploys                                                       v
                +-----------------------------------------------+
-Log level   inf| [!!] Sync stalled  disk full: /Users/dev/acme |
+   Log level   | [!!] Sync stalled  disk full: /Users/dev/acme |              v
                +-----------------------------------------------+
 [Save  ctrl-s]   Discard
 ```
@@ -872,17 +872,17 @@ Log level   inf| [!!] Sync stalled  disk full: /Users/dev/acme |
 ```wireframe 40x15 id=ascii-40
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            v
+      Region   eu-west-1              v
 
-Owner       platform
+       Owner   platform
 
-Timeout     30 s
+     Timeout   30 s
 
-No+---------------------------------+
+  +---------------------------------+ v
   | [!!] Sync stalled               |
-Lo|      disk full: /Users/dev/acme |
+  |      disk full: /Users/dev/acme | v
   +---------------------------------+
 [Save  ctrl-s]   Discard
 ```
@@ -894,17 +894,17 @@ The ring and the mark remain. The detail is told from the message by the two bla
 ```wireframe 80x15 id=mono-80
 Settings  acme-api
 
-Name       │acme-api              │
+        Name  │acme-api                                                        │
 
-Region     │eu-west-1            ▾│
+      Region  │eu-west-1                                                      ▾│
 
-Owner      │platform              │
+       Owner  │platform                                                        │
 
-Timeout    │30 s                  │
+     Timeout  │30 s                                                            │
 
-Notify     │#deploys             ▾│
+      Notify  │#deploys                                                       ▾│
                  ╭────────────────────────────────────────────╮
-Log level  │info │ ✘ Sync stalled  disk full: /Users/dev/acme │
+   Log level  │in│ ✘ Sync stalled  disk full: /Users/dev/acme │               ▾│
                  ╰────────────────────────────────────────────╯
 ▐Save  ⌃s▌   Discard
 ```
@@ -913,17 +913,17 @@ Log level  │info │ ✘ Sync stalled  disk full: /Users/dev/acme │
 ── chars ──
 Settings  acme-api
 
-Name       │acme-api              │
+        Name  │acme-api                                                        │
 
-Region     │eu-west-1            ▾│
+      Region  │eu-west-1                                                      ▾│
 
-Owner      │platform              │
+       Owner  │platform                                                        │
 
-Timeout    │30 s                  │
+     Timeout  │30 s                                                            │
 
-Notify     │#deploys             ▾│
+      Notify  │#deploys                                                       ▾│
                  ╭────────────────────────────────────────────╮
-Log level  │info │ ✘ Sync stalled  disk full: /Users/dev/acme │
+   Log level  │in│ ✘ Sync stalled  disk full: /Users/dev/acme │               ▾│
                  ╰────────────────────────────────────────────╯
 ▐Save  ⌃s▌   Discard
 ── style ──
@@ -944,7 +944,7 @@ KKKKKKKK
 .ZZZZZZZZ
 ── legend ──
 .  default
-K  bold -- the title, a match, or the edges of a focused field
+K  bold -- the title, a match, or a focused field: its edges and its label
 Z  reverse -- the current row after its bar, or a raised button
 ```
 
@@ -966,9 +966,11 @@ Regions are the callouts of `default-80`.
 | wheel-up   | Toast  | always                 | goes to the page                          | no       |
 | wheel-down | Toast  | always                 | goes to the page                          | no       |
 
+The toast has no hover look; its button underlines as a [Button](button.md#mouse-table) does. (owner to weigh) The alternative stops the toast's time while the pointer is on it, so a long message can be read.
+
 ### Touch
 
-A tap anywhere on the three rows takes it down. A tap on the button is a press and its release on the button's cells; a tap on a blank cell beside the button runs the button too, as on every [Button](button.md).
+A tap on the toast takes it down, and a tap on the button's own cells runs the button; [`buttonPressArea(_:)`](../guide.md#pressing-a-button-from-the-row-beside-it) applies as on any button, and the ring above and below is not blank, so a press there still takes the toast down.
 
 ## What it reports
 
@@ -1012,6 +1014,7 @@ Scrolling the node away and back does not show it again.
 
 ## Open questions
 
-- **One toast or a stack.** One, as the reference has it. The alternative stacks up to three upward from the dock, the newest at the bottom, each with its own time; it keeps an error on screen when a success follows, and covers up to nine rows.
-- **The ring's colour.** The tone. The alternative is `border` for all, with only the mark in the tone, which is quieter and leaves an error less plain.
-- **Without a ring.** Three rows for one line is a lot in a short window. The alternative is one row on `surface` between caps, `▐✔ Saved▌`, as a [Badge](badge.md) is drawn; it covers less, and looks like a button.
+- **One toast or a stack.** Proposed: one, as the reference has it. (owner to weigh) The alternative stacks up to three upward from the dock, the newest at the bottom, each with its own time; it keeps an error on screen when a success follows, and covers up to nine rows.
+- **Focus moving under a toast.** Proposed: the toast moves to the second row at once. (owner to weigh) The alternative leaves it where it is, which moves nothing under a reader's eye but can hide the caret until it goes.
+- **The ring's colour.** Proposed: the tone. (owner to weigh) The alternative is `border` for all, with only the mark in the tone, which is quieter and leaves an error less plain.
+- **Without a ring.** Proposed: always a ring, though three rows for one line is a lot in a short window. (owner to weigh) The alternative is one row on `surface` between caps, `▐✔ Saved▌`, as a [Badge](badge.md) is drawn; it covers less, and looks like a button.

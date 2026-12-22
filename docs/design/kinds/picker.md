@@ -86,19 +86,19 @@ The page behind is a settings form.
 ```wireframe 80x18 id=models-80
 Settings  acme-api
 
-Name      ╭─ ✦ Model  Used for this session ─────────────────────────╮
+        Na╭─ ✦ Model  Used for this session ─────────────────────────╮
           │ cl▏                                             4 of 140 │
-Region    ├──────────────────────────────────────────────────────────┤
+      Regi├──────────────────────────────────────────────────────────┤        ▾
           │  Anthropic 3                             Context     $/M │
-Owner     │▌   anthropic/claude-sonnet ▐new▌            200k      $3 │
+       Own│▌   anthropic/claude-sonnet ▐new▌            200k      $3 │
           │  ✔ anthropic/claude-opus ▐current▌          200k     $15 │
-Timeout   │  ✦ anthropic/claude-haiku ●  Not on th…     200k      $1 │
+     Timeo│  ✦ anthropic/claude-haiku ●  Not on th…     200k      $1 │
           │  Local 1                                                 │
-Notify    │  ● ollama/llama3  ollama is not running     8.2k    free │
+      Noti│  ● ollama/llama3  ollama is not running     8.2k    free │        ▾
           ├──────────────────────────────────────────────────────────┤
-Log level │                                    Cancel  esc  ▐Use  ⏎▌ │
+   Log lev│                                    Cancel  esc  ▐Use  ⏎▌ │        ▾
           ╰──────────────────────────────────────────────────────────╯
-Replicas    3
+    Replicas   3
 
 
 ▐Save  ⌃s▌   Discard
@@ -122,38 +122,38 @@ Callouts (80x18, 0-based):
 ── chars ──
 Settings  acme-api
 
-Name      ╭─ ✦ Model  Used for this session ─────────────────────────╮
+        Na╭─ ✦ Model  Used for this session ─────────────────────────╮
           │ cl▏                                             4 of 140 │
-Region    ├──────────────────────────────────────────────────────────┤
+      Regi├──────────────────────────────────────────────────────────┤        ▾
           │  Anthropic 3                             Context     $/M │
-Owner     │▌   anthropic/claude-sonnet ▐new▌            200k      $3 │
+       Own│▌   anthropic/claude-sonnet ▐new▌            200k      $3 │
           │  ✔ anthropic/claude-opus ▐current▌          200k     $15 │
-Timeout   │  ✦ anthropic/claude-haiku ●  Not on th…     200k      $1 │
+     Timeo│  ✦ anthropic/claude-haiku ●  Not on th…     200k      $1 │
           │  Local 1                                                 │
-Notify    │  ● ollama/llama3  ollama is not running     8.2k    free │
+      Noti│  ● ollama/llama3  ollama is not running     8.2k    free │        ▾
           ├──────────────────────────────────────────────────────────┤
-Log level │                                    Cancel  esc  ▐Use  ⏎▌ │
+   Log lev│                                    Cancel  esc  ▐Use  ⏎▌ │        ▾
           ╰──────────────────────────────────────────────────────────╯
-Replicas    3
+    Replicas   3
 
 
 ▐Save  ⌃s▌   Discard
 ── style ──
 DDDDDDDD..DDDDDDDD
 
-DDDD......LL.k.bbbbb..dddd.ddd.dddd.ddddddd.LLLLLLLLLLLLLLLLLLLLLLLLLL
+........DDLL.k.bbbbb..dddd.ddd.dddd.ddddddd.LLLLLLLLLLLLLLLLLLLLLLLLLL
 ..........L...C.............................................d.dd.ddd.L
-DDDDDD....LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+......DDDDLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL........D
 ..........L..ddddddddd.d.............................ddddddd.....ddd.L
-DDDDD.....LBSSSTTTTTTTTTTMMSSSSSSSSSSSSAPPPASSSSSSSSSSSSTTTTSSSSSSTTSL
+.......DDDLBSSSTTTTTTTTTTMMSSSSSSSSSSSSAPPPASSSSSSSSSSSSTTTTSSSSSSTTSL
 ..........L..k.ddddddddddmm..........oOOOOOOOo..........dddd.....ddd.L
-DDDDDDD...L..x.xxxxxxxxxxxxxxxxxxxxxx.w..xxx.xx.xxx.....xxxx......xx.L
+.....DDDDDL..x.xxxxxxxxxxxxxxxxxxxxxx.w..xxx.xx.xxx.....xxxx......xx.L
 ..........L..ddddd.d.................................................L
-DDDDDD....L..x.xxxxxxxxxxxxx..xxxxxx.xx.xxx.xxxxxxx.....xxxx....xxxx.L
+......DDDDL..x.xxxxxxxxxxxxx..xxxxxx.xx.xxx.xxxxxxx.....xxxx....xxxx.L........D
 ..........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-DDD.DDDDD.L............................................ddd..APPPQQQA.L
+...DDD.DDDL............................................ddd..APPPQQQA.L........D
 ..........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-DDDDDDDD....D
+....DDDDDDDD...D
 
 
 DDDDD..DDD...DDDDDDD
@@ -194,7 +194,7 @@ Settings  acme-api
 ├──────────────────────────────────────┤
 │                Cancel  esc  ▐Use  ⏎▌ │
 ╰──────────────────────────────────────╯
-Replicas    3
+    Replicas   3
 
 
 ▐Save  ⌃s▌   Discard
@@ -217,7 +217,7 @@ Settings  acme-api
 ├────────────────────────────────┤
 │          Cancel  esc  ▐Use  ⏎▌ │
 ╰────────────────────────────────╯
-Replicas    3
+    Replicas   3
 
 
 ▐Save  ⌃s▌   Discard
@@ -228,19 +228,19 @@ The cursor on a disabled row: it can be selected, so its reason can be read, and
 ```wireframe 80x18 id=models-disabled-80
 Settings  acme-api
 
-Name      ╭─ ✦ Model  Used for this session ─────────────────────────╮
+        Na╭─ ✦ Model  Used for this session ─────────────────────────╮
           │ cl▏                                             4 of 140 │
-Region    ├──────────────────────────────────────────────────────────┤
+      Regi├──────────────────────────────────────────────────────────┤        ▾
           │  Anthropic 3                             Context     $/M │
-Owner     │    anthropic/claude-sonnet ▐new▌            200k      $3 │
+       Own│    anthropic/claude-sonnet ▐new▌            200k      $3 │
           │  ✔ anthropic/claude-opus ▐current▌          200k     $15 │
-Timeout   │▌ ✦ anthropic/claude-haiku ●  Not on th…     200k      $1 │
+     Timeo│▌ ✦ anthropic/claude-haiku ●  Not on th…     200k      $1 │
           │  Local 1                                                 │
-Notify    │  ● ollama/llama3  ollama is not running     8.2k    free │
+      Noti│  ● ollama/llama3  ollama is not running     8.2k    free │        ▾
           ├──────────────────────────────────────────────────────────┤
-Log level │ Not on this plan                   Cancel  esc  [Use  ⏎] │
+   Log lev│ Not on this plan                   Cancel  esc  [Use  ⏎] │        ▾
           ╰──────────────────────────────────────────────────────────╯
-Replicas    3
+    Replicas   3
 
 
 ▐Save  ⌃s▌   Discard
@@ -261,7 +261,7 @@ Settings  acme-api
 ├──────────────────────────────────────┤
 │ Not on this plan            [Use  ⏎] │
 ╰──────────────────────────────────────╯
-Replicas    3
+    Replicas   3
 
 
 ▐Save  ⌃s▌   Discard
@@ -272,19 +272,19 @@ No matches. `Clear search` empties the query, as Ctrl-u does.
 ```wireframe 80x18 id=models-none-80
 Settings  acme-api
 
-Name      ╭─ ✦ Model  Used for this session ─────────────────────────╮
+        Na╭─ ✦ Model  Used for this session ─────────────────────────╮
           │ mistral▏                                        0 of 140 │
-Region    ├──────────────────────────────────────────────────────────┤
+      Regi├──────────────────────────────────────────────────────────┤        ▾
           │ No models match mistral                                  │
-Owner     │ ▐Clear search▌                                           │
+       Own│ ▐Clear search▌                                           │
           │                                                          │
-Timeout   │                                                          │
+     Timeo│                                                          │
           │                                                          │
-Notify    │                                                          │
+      Noti│                                                          │        ▾
           ├──────────────────────────────────────────────────────────┤
-Log level │                                    Cancel  esc  [Use  ⏎] │
+   Log lev│                                    Cancel  esc  [Use  ⏎] │        ▾
           ╰──────────────────────────────────────────────────────────╯
-Replicas    3
+    Replicas   3
 
 
 ▐Save  ⌃s▌   Discard
@@ -294,38 +294,38 @@ Replicas    3
 ── chars ──
 Settings  acme-api
 
-Name      ╭─ ✦ Model  Used for this session ─────────────────────────╮
+        Na╭─ ✦ Model  Used for this session ─────────────────────────╮
           │ mistral▏                                        0 of 140 │
-Region    ├──────────────────────────────────────────────────────────┤
+      Regi├──────────────────────────────────────────────────────────┤        ▾
           │ No models match mistral                                  │
-Owner     │ ▐Clear search▌                                           │
+       Own│ ▐Clear search▌                                           │
           │                                                          │
-Timeout   │                                                          │
+     Timeo│                                                          │
           │                                                          │
-Notify    │                                                          │
+      Noti│                                                          │        ▾
           ├──────────────────────────────────────────────────────────┤
-Log level │                                    Cancel  esc  [Use  ⏎] │
+   Log lev│                                    Cancel  esc  [Use  ⏎] │        ▾
           ╰──────────────────────────────────────────────────────────╯
-Replicas    3
+    Replicas   3
 
 
 ▐Save  ⌃s▌   Discard
 ── style ──
 DDDDDDDD..DDDDDDDD
 
-DDDD......LL.k.bbbbb..dddd.ddd.dddd.ddddddd.LLLLLLLLLLLLLLLLLLLLLLLLLL
+........DDLL.k.bbbbb..dddd.ddd.dddd.ddddddd.LLLLLLLLLLLLLLLLLLLLLLLLLL
 ..........L........C........................................d.dd.ddd.L
-DDDDDD....LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+......DDDDLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL........D
 ..........L.dd.dddddd.ddddd..........................................L
-DDDDD.....L.cuuuuuuuuuuuuc...........................................L
+.......DDDL.cuuuuuuuuuuuuc...........................................L
 ..........L..........................................................L
-DDDDDDD...L..........................................................L
+.....DDDDDL..........................................................L
 ..........L..........................................................L
-DDDDDD....L..........................................................L
+......DDDDL..........................................................L........D
 ..........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-DDD.DDDDD.L............................................ddd..xxxx..xx.L
+...DDD.DDDL............................................ddd..xxxx..xx.L........D
 ..........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-DDDDDDDD....D
+....DDDDDDDD...D
 
 
 DDDDD..DDD...DDDDDDD
@@ -357,7 +357,7 @@ Settings  acme-api
 ├──────────────────────────────────────┤
 │                Cancel  esc  [Use  ⏎] │
 ╰──────────────────────────────────────╯
-Replicas    3
+    Replicas   3
 
 
 ▐Save  ⌃s▌   Discard
@@ -370,19 +370,19 @@ The program has added `openai/gpt-4o`, dropped `ollama/llama3` and moved the sel
 ```wireframe 80x18 id=models-step-1-80
 Settings  acme-api
 
-Name      ╭─ ✦ Model  Used for this session ─────────────────────────╮
+        Na╭─ ✦ Model  Used for this session ─────────────────────────╮
           │ cl▏                                             4 of 141 │
-Region    ├──────────────────────────────────────────────────────────┤
+      Regi├──────────────────────────────────────────────────────────┤        ▾
           │  Anthropic 3                             Context     $/M │
-Owner     │    anthropic/claude-sonnet ▐new▌            200k      $3 │
+       Own│    anthropic/claude-sonnet ▐new▌            200k      $3 │
           │  ✔ anthropic/claude-opus ▐current▌          200k     $15 │
-Timeout   │  ✦ anthropic/claude-haiku ●  Not on th…     200k      $1 │
+     Timeo│  ✦ anthropic/claude-haiku ●  Not on th…     200k      $1 │
           │  OpenAI 1                                                │
-Notify    │▌   openai/gpt-4o                            128k      $5 │
+      Noti│▌   openai/gpt-4o                            128k      $5 │        ▾
           ├──────────────────────────────────────────────────────────┤
-Log level │                                    Cancel  esc  ▐Use  ⏎▌ │
+   Log lev│                                    Cancel  esc  ▐Use  ⏎▌ │        ▾
           ╰──────────────────────────────────────────────────────────╯
-Replicas    3
+    Replicas   3
 
 
 ▐Save  ⌃s▌   Discard
@@ -403,7 +403,7 @@ Settings  acme-api
 ├──────────────────────────────────────┤
 │                Cancel  esc  ▐Use  ⏎▌ │
 ╰──────────────────────────────────────╯
-Replicas    3
+    Replicas   3
 
 
 ▐Save  ⌃s▌   Discard
@@ -482,7 +482,7 @@ L.....................L................................................L........
 L.....................L................................................L...............................................L
 L.....................L................................................L...............................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-L.ddddddd..oOOOOOOOOo.cyuuuuuc.........................................................................................L
+L.ddddddd..oOOOOOOOOo.cluuuuuc.........................................................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 DDDDD..DDD...DDDDDDD
 ── legend ──
@@ -508,7 +508,7 @@ D  fg=disabled -- the page behind a modal layer
 a  fg=faint(secondary) -- the caps of an avatar or a quiet chip
 N  fg=secondary bg=faint(secondary) -- an avatar's initials, or a quiet chip
 z  fg=contrast bg=warning bold -- a warning badge
-y  fg=warning bg=surface -- a dot on a chip
+l  fg=warning bg=surface -- a dot on a chip
 ```
 
 ```wireframe 80x22 id=sessions-80
@@ -580,13 +580,13 @@ L..............................................................................L
 L..............................................................................L
 L..............................................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-L.ddddddd..oOOOOOOOOo.cyuuuuuc.................................................L
+L.ddddddd..oOOOOOOOOo.cluuuuuc.................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 DDDDD..DDD...DDDDDDD
 ── legend ──
 .  default
 L  fg=border -- rings and rules
-H  fg=focus bold -- the heavy ring of the control that has focus
+H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
 k  fg=accent -- icons, checks and scroll thumbs
 d  fg=secondary -- keys, details, headers and captions
 u  fg=primary bg=surface -- a field at rest, or the label of a raised control
@@ -608,7 +608,7 @@ N  fg=secondary bg=faint(secondary) -- an avatar's initials, or a quiet chip
 z  fg=contrast bg=warning bold -- a warning badge
 f  fg=contrast bg=error bold -- an error badge
 t  fg=contrast bg=info bold -- an info badge
-y  fg=warning bg=surface -- a dot on a chip
+l  fg=warning bg=surface -- a dot on a chip
 ```
 
 ```wireframe 40x22 id=sessions-40
@@ -709,13 +709,13 @@ L..............................................................................L
 L..............................................................................L
 L..............................................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-L.ddddddd..oOOOOOOOOo.cyuuuuuc.................................................L
+L.ddddddd..oOOOOOOOOo.cluuuuuc.................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 DDDDD..DDD...DDDDDDD
 ── legend ──
 .  default
 L  fg=border -- rings and rules
-H  fg=focus bold -- the heavy ring of the control that has focus
+H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
 k  fg=accent -- icons, checks and scroll thumbs
 d  fg=secondary -- keys, details, headers and captions
 u  fg=primary bg=surface -- a field at rest, or the label of a raised control
@@ -737,7 +737,7 @@ N  fg=secondary bg=faint(secondary) -- an avatar's initials, or a quiet chip
 z  fg=contrast bg=warning bold -- a warning badge
 f  fg=contrast bg=error bold -- an error badge
 t  fg=contrast bg=info bold -- an info badge
-y  fg=warning bg=surface -- a dot on a chip
+l  fg=warning bg=surface -- a dot on a chip
 ```
 
 ```wireframe 40x22 id=sessions-step-1-40
@@ -1022,7 +1022,7 @@ DDDDD..DDD...DDDDDDD
 ── legend ──
 .  default
 L  fg=border -- rings and rules
-H  fg=focus bold -- the heavy ring of the control that has focus
+H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
 k  fg=accent -- icons, checks and scroll thumbs
 d  fg=secondary -- keys, details, headers and captions
 b  fg=primary bold -- a title
@@ -1059,15 +1059,15 @@ Loading: eight skeleton rows, and `…` after the title.
 ```wireframe 80x14 id=states-80
 Settings  acme-api
 
-Name      ╭─ Services  … ─────────────────────────────────────── esc ╮
+        Na╭─ Services  … ─────────────────────────────────────── esc ╮
           │  ██████████████                                          │
-Region    │  █████████████████████                                   │
+      Regi│  █████████████████████                                   │        ▾
           │  ███████████████                                         │
-Owner     │  ██████████████████████                                  │
+       Own│  ██████████████████████                                  │
           │  ████████████████                                        │
-Timeout   │  ███████████████████████                                 │
+     Timeo│  ███████████████████████                                 │
           │  █████████████████                                       │
-Notify    │  ████████████████████████                                │
+      Noti│  ████████████████████████                                │        ▾
           ╰──────────────────────────────────────────────────────────╯
 
 ▐Save  ⌃s▌   Discard
@@ -1077,30 +1077,30 @@ Notify    │  █████████████████████�
 ── chars ──
 Settings  acme-api
 
-Name      ╭─ Services  … ─────────────────────────────────────── esc ╮
+        Na╭─ Services  … ─────────────────────────────────────── esc ╮
           │  ██████████████                                          │
-Region    │  █████████████████████                                   │
+      Regi│  █████████████████████                                   │        ▾
           │  ███████████████                                         │
-Owner     │  ██████████████████████                                  │
+       Own│  ██████████████████████                                  │
           │  ████████████████                                        │
-Timeout   │  ███████████████████████                                 │
+     Timeo│  ███████████████████████                                 │
           │  █████████████████                                       │
-Notify    │  ████████████████████████                                │
+      Noti│  ████████████████████████                                │        ▾
           ╰──────────────────────────────────────────────────────────╯
 
 ▐Save  ⌃s▌   Discard
 ── style ──
 DDDDDDDD..DDDDDDDD
 
-DDDD......LL.bbbbbbbb..b.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.ddd.L
+........DDLL.bbbbbbbb..b.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.ddd.L
 ..........L..hhhhhhhhhhhhhh..........................................L
-DDDDDD....L..hhhhhhhhhhhhhhhhhhhhh...................................L
+......DDDDL..hhhhhhhhhhhhhhhhhhhhh...................................L........D
 ..........L..hhhhhhhhhhhhhhh.........................................L
-DDDDD.....L..hhhhhhhhhhhhhhhhhhhhhh..................................L
+.......DDDL..hhhhhhhhhhhhhhhhhhhhhh..................................L
 ..........L..hhhhhhhhhhhhhhhh........................................L
-DDDDDDD...L..hhhhhhhhhhhhhhhhhhhhhhh.................................L
+.....DDDDDL..hhhhhhhhhhhhhhhhhhhhhhh.................................L
 ..........L..hhhhhhhhhhhhhhhhh.......................................L
-DDDDDD....L..hhhhhhhhhhhhhhhhhhhhhhhh................................L
+......DDDDL..hhhhhhhhhhhhhhhhhhhhhhhh................................L........D
 ..........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 
 DDDDD..DDD...DDDDDDD
@@ -1137,13 +1137,13 @@ The load failed: the message in place of the rows, and no query line, since ther
 ```wireframe 80x12 id=states-step-1-80
 Settings  acme-api
 
-Name      ╭─ Services ───────────────────────────────────────────────╮
+        Na╭─ Services ───────────────────────────────────────────────╮
           │ ✘ Could not load services: timeout                       │
-Region    │                                                          │
+      Regi│                                                          │        ▾
           │                                                          │
-Owner     ├──────────────────────────────────────────────────────────┤
+       Own├──────────────────────────────────────────────────────────┤
           │                                   Close  esc  ▐Retry  ⏎▌ │
-Timeout   ╰──────────────────────────────────────────────────────────╯
+     Timeo╰──────────────────────────────────────────────────────────╯
 
 
 ▐Save  ⌃s▌   Discard
@@ -1153,26 +1153,26 @@ Timeout   ╰──────────────────────�
 ── chars ──
 Settings  acme-api
 
-Name      ╭─ Services ───────────────────────────────────────────────╮
+        Na╭─ Services ───────────────────────────────────────────────╮
           │ ✘ Could not load services: timeout                       │
-Region    │                                                          │
+      Regi│                                                          │        ▾
           │                                                          │
-Owner     ├──────────────────────────────────────────────────────────┤
+       Own├──────────────────────────────────────────────────────────┤
           │                                   Close  esc  ▐Retry  ⏎▌ │
-Timeout   ╰──────────────────────────────────────────────────────────╯
+     Timeo╰──────────────────────────────────────────────────────────╯
 
 
 ▐Save  ⌃s▌   Discard
 ── style ──
 DDDDDDDD..DDDDDDDD
 
-DDDD......LL.bbbbbbbb.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+........DDLL.bbbbbbbb.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ..........L.e..........................eeeeeee.......................L
-DDDDDD....L..........................................................L
+......DDDDL..........................................................L........D
 ..........L..........................................................L
-DDDDD.....LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+.......DDDLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ..........L..........................................ddd..APPPPPQQQA.L
-DDDDDDD...LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+.....DDDDDLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 
 
 DDDDD..DDD...DDDDDDD
@@ -1210,13 +1210,13 @@ Loaded, with nothing in it.
 ```wireframe 80x12 id=states-step-2-80
 Settings  acme-api
 
-Name      ╭─ Services ───────────────────────────────────────────────╮
+        Na╭─ Services ───────────────────────────────────────────────╮
           │ ▏Search services…                                      0 │
-Region    ├──────────────────────────────────────────────────────────┤
+      Regi├──────────────────────────────────────────────────────────┤        ▾
           │ No services yet                                          │
-Owner     │                                                          │
+       Own│                                                          │
           ├──────────────────────────────────────────────────────────┤
-Timeout   │                              Close  esc  ▐New host  tab▌ │
+     Timeo│                              Close  esc  ▐New host  tab▌ │
           ╰──────────────────────────────────────────────────────────╯
 
 ▐Save  ⌃s▌   Discard
@@ -1388,7 +1388,7 @@ L..............................................................................L
 L..............................................................................L
 L..............................................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-L.dddd..oOOOOOo.HYuuuuuuuH.....................................................L
+L.dddd..oOOOOOo.HFuuuuuuuH.....................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 L.................................ddd..oOOOOOOOOo..xxxxxxx..jJJJJJJj..APPPQQQA.L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
@@ -1396,7 +1396,7 @@ DDDDD..DDD...DDDDDDD
 ── legend ──
 .  default
 L  fg=border -- rings and rules
-H  fg=focus bold -- the heavy ring of the control that has focus
+H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
 k  fg=accent -- icons, checks and scroll thumbs
 d  fg=secondary -- keys, details, headers and captions
 b  fg=primary bold -- a title
@@ -1412,7 +1412,7 @@ x  fg=disabled -- a disabled row or control
 r  fg=destructive -- a danger row
 g  fg=success -- the success tone
 D  fg=disabled -- the page behind a modal layer
-Y  fg=error bg=surface -- a dot on a chip
+F  fg=error bg=surface -- a dot on a chip
 ```
 
 ```wireframe 40x16 id=actions-40
@@ -1647,17 +1647,17 @@ Not modal: a small ring over the line being typed, with no head and no query of 
 ```wireframe 80x15 id=preview-mention-palette-80
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
 ╭──────────────────────────────────────╮
 │  src/fields.rs  4 KB                 │
-│  docs/fieldwork.md  2 KB             │
+│  docs/fieldwork.md  2 KB             │                                      ▾
 │▌ docs/field.md  9 KB                 │
-╰──────────────────────────────────────╯
+╰──────────────────────────────────────╯                                      ▾
 ────────────────────────────────────────────────────────────────────────────────
 > Review @fie▏
 ```
@@ -1666,33 +1666,33 @@ Owner       platform
 ── chars ──
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1                                                      ▾
 
-Owner       platform
+       Owner   platform
 
 ╭──────────────────────────────────────╮
 │  src/fields.rs  4 KB                 │
-│  docs/fieldwork.md  2 KB             │
+│  docs/fieldwork.md  2 KB             │                                      ▾
 │▌ docs/field.md  9 KB                 │
-╰──────────────────────────────────────╯
+╰──────────────────────────────────────╯                                      ▾
 ────────────────────────────────────────────────────────────────────────────────
 > Review @fie▏
 ── style ──
 bbbbbbbb..dddddddd
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-...........uuuuuuuuuuuuuuuuuuuuuuvu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
-...........uuuuuuuuuuuuuuuuuuuuuuuu
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 L..ddddmmm........d.dd.................L
-L..dddddmmm...........d.dd.............L
+L..dddddmmm...........d.dd.............Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 LBSTTTTTMMMSSSSSSSTTTTSSSSSSSSSSSSSSSSSL
-LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 k............C
 ── legend ──
@@ -1714,11 +1714,11 @@ C  fg=focus -- the caret, a stand-in for the terminal's own cursor
 ```wireframe 40x15 id=preview-mention-palette-40
 Settings  acme-api
 
-Name        acme-api
+        Name   acme-api
 
-Region      eu-west-1            ▾
+      Region   eu-west-1              ▾
 
-Owner       platform
+       Owner   platform
 
 ╭──────────────────────────────────────╮
 │  src/fields.rs  4 KB                 │
@@ -1734,19 +1734,19 @@ Owner       platform
 ```wireframe 80x18 id=ascii-80
 Settings  acme-api
 
-Name      +- Model  Used for this session ---------------------------+
+        Na+- Model  Used for this session ---------------------------+
           | cl|                                             4 of 140 |
-Region    +----------------------------------------------------------+
+      Regi+----------------------------------------------------------+        v
           |  Anthropic 3                             Context     $/M |
-Owner     |>   anthropic/claude-sonnet [new]            200k      $3 |
+       Own|>   anthropic/claude-sonnet [new]            200k      $3 |
           |  x anthropic/claude-opus [current]          200k     $15 |
-Timeout   |    anthropic/claude-haiku  Not on this~     200k      $1 |
+     Timeo|    anthropic/claude-haiku  Not on this~     200k      $1 |
           |  Local 1                                                 |
-Notify    |    ollama/llama3  ollama is not running     8.2k    free |
+      Noti|    ollama/llama3  ollama is not running     8.2k    free |        v
           +----------------------------------------------------------+
-Log level |                                Cancel  esc  [Use  enter] |
+   Log lev|                                Cancel  esc  [Use  enter] |        v
           +----------------------------------------------------------+
-Replicas    3
+    Replicas   3
 
 
 [Save  ctrl-s]   Discard
@@ -1767,7 +1767,7 @@ Settings  acme-api
 +--------------------------------------+
 |            Cancel  esc  [Use  enter] |
 +--------------------------------------+
-Replicas    3
+    Replicas   3
 
 
 [Save  ctrl-s]   Discard
@@ -1777,22 +1777,22 @@ Replicas    3
 
 The page behind is `dim`, the selected row is reverse video after its `▌`, a match is bold, and a disabled row is `dim`. The part with focus keeps its heavy edges.
 
-```wireframe 80x18 id=mono-80
+```wireframe 40x18 id=mono-40
 Settings  acme-api
 
-Name      ╭─ ✦ Model  Used for this session ─────────────────────────╮
-          │ cl▏                                             4 of 140 │
-Region    ├──────────────────────────────────────────────────────────┤
-          │  Anthropic 3                             Context     $/M │
-Owner     │▌   anthropic/claude-sonnet ▐new▌            200k      $3 │
-          │  ✔ anthropic/claude-opus ▐current▌          200k     $15 │
-Timeout   │  ✦ anthropic/claude-haiku ●  Not on th…     200k      $1 │
-          │  Local 1                                                 │
-Notify    │  ● ollama/llama3  ollama is not running     8.2k    free │
-          ├──────────────────────────────────────────────────────────┤
-Log level │                                    Cancel  esc  ▐Use  ⏎▌ │
-          ╰──────────────────────────────────────────────────────────╯
-Replicas   │3                     │
+╭─ ✦ Model ────────────────────────────╮
+│ cl▏                         4 of 140 │
+├──────────────────────────────────────┤
+│  Anthropic 3         Context     $/M │
+│▌   a…/claude-sonnet     200k      $3 │
+│  ✔ ant…/claude-opus     200k     $15 │
+│  ✦ an…/claude-haiku     200k      $1 │
+│  Local 1                             │
+│  ● ollama/llama3        8.2k    free │
+├──────────────────────────────────────┤
+│                Cancel  esc  ▐Use  ⏎▌ │
+╰──────────────────────────────────────╯
+    Replicas  │3                       │
 
 
 ▐Save  ⌃s▌   Discard
@@ -1802,44 +1802,44 @@ Replicas   │3                     │
 ── chars ──
 Settings  acme-api
 
-Name      ╭─ ✦ Model  Used for this session ─────────────────────────╮
-          │ cl▏                                             4 of 140 │
-Region    ├──────────────────────────────────────────────────────────┤
-          │  Anthropic 3                             Context     $/M │
-Owner     │▌   anthropic/claude-sonnet ▐new▌            200k      $3 │
-          │  ✔ anthropic/claude-opus ▐current▌          200k     $15 │
-Timeout   │  ✦ anthropic/claude-haiku ●  Not on th…     200k      $1 │
-          │  Local 1                                                 │
-Notify    │  ● ollama/llama3  ollama is not running     8.2k    free │
-          ├──────────────────────────────────────────────────────────┤
-Log level │                                    Cancel  esc  ▐Use  ⏎▌ │
-          ╰──────────────────────────────────────────────────────────╯
-Replicas   │3                     │
+╭─ ✦ Model ────────────────────────────╮
+│ cl▏                         4 of 140 │
+├──────────────────────────────────────┤
+│  Anthropic 3         Context     $/M │
+│▌   a…/claude-sonnet     200k      $3 │
+│  ✔ ant…/claude-opus     200k     $15 │
+│  ✦ an…/claude-haiku     200k      $1 │
+│  Local 1                             │
+│  ● ollama/llama3        8.2k    free │
+├──────────────────────────────────────┤
+│                Cancel  esc  ▐Use  ⏎▌ │
+╰──────────────────────────────────────╯
+    Replicas  │3                       │
 
 
 ▐Save  ⌃s▌   Discard
 ── style ──
 qqqqqqqq..qqqqqqqq
 
-qqqq...........KKKKK
+.....KKKKK
 
-qqqqqq
 
-qqqqq.......ZZZZZZZZZZZZZZZZZZZZZZZZZZZ.ZZZ.ZZZZZZZZZZZZZZZZZZZZZZZZZ
-.........................KK...........ZZZZZZZ
-qqqqqqq......q.qqqqqqqqqqqqqqqqqqqqqq....qqq.qq.qqq.....qqqq......qq
 
-qqqqqq.......q.qqqqqqqqqqqqq..qqqqqq.qq.qqq.qqqqqqq.....qqqq....qqqq
+..ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ
+..........KK
+...q.qqqqqqqqqqqqqqqq.....qqqq......qq
 
-qqq.qqqqq....................................................ZZZZZZ
+...q.qqqqqqqqqqqqq........qqqq....qqqq
 
-qqqqqqqq...qq.....................q
+...............................ZZZZZZ
+
+....qqqqqqqq..qq.......................q
 
 
 qqqqq..qqq...qqqqqqq
 ── legend ──
 .  default
-K  bold -- the title, a match, or the edges of a focused field
+K  bold -- the title, a match, or a focused field: its edges and its label
 q  dim -- a page behind a modal layer, or a disabled row
 Z  reverse -- the current row after its bar, or a raised button
 ```
@@ -1848,14 +1848,14 @@ Z  reverse -- the current row after its bar, or a raised button
 
 | Key                           | Precondition                                                                                    | Effect                                                                      | Consumed |
 | ----------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | -------- |
-| text, Backspace, ←, →, Ctrl-u | rows have focus, a query line                                                                   | edits the query, as in [Input](input.md)                                    | yes      |
+| text, Backspace, ←, →, Ctrl-u | rows have focus, a query line                                                                   | edits the query, with the keys of an [Input](input.md)                      | yes      |
 | a letter or a digit           | another part has focus                                                                          | an action's own key; else into the query, and focus goes to the rows        | yes      |
 | ↑, ↓                          | rows have focus                                                                                 | previous or next row, disabled ones too, headers skipped; stops at the ends | yes      |
 | PgUp, PgDn                    | rows have focus                                                                                 | a page                                                                      | yes      |
 | Ctrl-Home, Ctrl-End           | rows have focus                                                                                 | first or last row; Home and End alone when there is no query line           | yes      |
 | →, ←                          | `tree`, the query empty                                                                         | opens the folder, or goes into it; closes it, or goes to its parent         | yes      |
 | Enter                         | rows have focus, an enabled row                                                                 | `activate`, and the bar's Enter action                                      | yes      |
-| Enter                         | rows have focus, a disabled row or none                                                         | nothing                                                                     | yes      |
+| Enter                         | rows have focus, a disabled row or none, and no enabled action has Enter                        | nothing                                                                     | yes      |
 | Tab, Shift-Tab                | no action has the key                                                                           | next or previous part, round from the last to the first                     | yes      |
 | ↑, ↓                          | scopes have focus                                                                               | previous or next enabled scope                                              | yes      |
 | ←, →                          | tabs or strip have focus                                                                        | previous or next tab; previous or next chip                                 | yes      |
@@ -1873,35 +1873,39 @@ Z  reverse -- the current row after its bar, or a raised button
 
 Regions are the callouts of `models-80` and the parts of `sessions-120`. A press gives its part focus.
 
-| Event      | Region                                | Precondition                           | Effect                                                                                                                 | Consumed |
-| ---------- | ------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------- |
-| click      | Row                                   | always                                 | selects it, then activates it as [Activating a row](../guide.md#activating-a-row) says: by default on the second press | yes      |
-| click      | Disabled row                          | always                                 | selects it; never activates                                                                                            | yes      |
-| click      | Group                                 | always                                 | nothing                                                                                                                | yes      |
-| click      | a folder's `▾` `▸`                    | `tree`                                 | opens or closes the folder; the selection stays                                                                        | yes      |
-| click      | Query                                 | always                                 | puts the caret there                                                                                                   | yes      |
-| click      | a scope, a tab, a chip                | enabled                                | chooses it; the chip turns on or off                                                                                   | yes      |
-| click      | the scope control in the head         | always                                 | opens the scopes as a menu                                                                                             | yes      |
-| click      | a button of the bar, or of a question | let go on the button it was pressed on | that action                                                                                                            | yes      |
-| click      | `esc`                                 | always                                 | closes the sheet                                                                                                       | yes      |
-| click      | Outside                               | always                                 | closes the sheet; the press goes no further                                                                            | yes      |
-| move       | Row                                   | always                                 | nothing: the selection drives the preview, so it does not follow the pointer                                           | yes      |
-| wheel-up   | the rows, or the preview              | it scrolls                             | scrolls what is under the pointer, not the selection                                                                   | yes      |
-| wheel-down | the rows, or the preview              | it scrolls                             | scrolls what is under the pointer, not the selection                                                                   | yes      |
-| wheel-down | Outside                               | always                                 | nothing                                                                                                                | yes      |
+| Event      | Region                                | Precondition                           | Effect                                                                                                                                               | Consumed |
+| ---------- | ------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| click      | Row                                   | always                                 | selects it on the press; the second press of a click activates it, and under [`.firstPress`](../guide.md#activating-a-row) the first press does both | yes      |
+| click      | Disabled row                          | always                                 | selects it; never activates                                                                                                                          | yes      |
+| click      | Group                                 | always                                 | nothing                                                                                                                                              | yes      |
+| click      | a folder's `▾` `▸`                    | `tree`                                 | opens or closes the folder; the selection stays                                                                                                      | yes      |
+| click      | Query                                 | always                                 | puts the caret there                                                                                                                                 | yes      |
+| click      | a scope, a tab, a chip                | enabled                                | chooses it; the chip turns on or off                                                                                                                 | yes      |
+| click      | the scope control in the head         | always                                 | opens the scopes as a menu                                                                                                                           | yes      |
+| click      | a button of the bar, or of a question | let go on the button it was pressed on | that action                                                                                                                                          | yes      |
+| click      | `esc`                                 | always                                 | closes the sheet                                                                                                                                     | yes      |
+| click      | Outside                               | always                                 | closes the sheet; the press goes no further                                                                                                          | yes      |
+| move       | Row                                   | enabled                                | draws it hovered; the selection stays, since it drives the preview                                                                                   | yes      |
+| wheel-up   | the rows, or the preview              | it scrolls                             | scrolls what is under the pointer, not the selection                                                                                                 | yes      |
+| wheel-down | the rows, or the preview              | it scrolls                             | scrolls what is under the pointer, not the selection                                                                                                 | yes      |
+| wheel-down | Outside                               | always                                 | nothing                                                                                                                                              | yes      |
+
+Rows and scopes under the pointer take the `hover` fill, without colour an underline on the label; the selected one keeps its selection fill, and a disabled one shows nothing. The buttons of the bar and of a question underline as a [Button](button.md#mouse-table) does. The query, tabs and chips have no hover look. (owner to weigh) The alternative gives the hover look to the rows only.
 
 ### Touch
 
-A finger that moves scrolls the rows and activates nothing. On a phone the program sets `.firstPress`, so one tap chooses, and `esc` or `Cancel` is the way out by tap; a press outside is not there when the sheet is as wide as the window. The query has the terminal's cursor, so the keyboard stays up; the sheet then takes the rows that are left, and gives up the preview first, then the strip.
+A swipe scrolls the rows, which the terminal sends as wheel events, and activates nothing. On a phone the program sets `.firstPress`, so one tap chooses, and `esc` or `Cancel` is the way out by tap; a press outside is not there when the sheet is as wide as the window. The query has the terminal's cursor, so the keyboard stays up; the sheet then takes the rows that are left, and gives up the preview first, then the strip.
 
 ## What it reports
 
-- `edit` with the query, as [Input](input.md) sends it.
-- `select` with the row's id, when the selection moves. When rows change under a new query the first match is selected and reported.
+- `edit` with the query's text and its caret, a character offset into that text, for each change a person makes to the query.
+- `select` with the row's id, when a person moves the selection. When rows change under a new query, or the selected row goes, it is sent for the row that should be selected instead: the first match, the next row, else the one before.
 - `activate` with the row's id, for Enter and a press that activates. An action bound to Enter sends its `action` in place of it.
 - `action` with the action's id, or a question's `ok` and `cancel`, or `clear` for `Clear search`.
 - `scope`, `tab` and `toggle` with the id a person chose; `toggle` for a chip and for a folder.
 - `action` with the id of the action bound to Escape, else `close`, when a person closes the sheet. The sheet closes at once.
+
+The selection, the scope, the tab and the chips show what the program says and nothing else: each moves when the program answers its event with a new value.
 
 ## Filtering
 
@@ -1909,15 +1913,16 @@ When the program sends `total` or `hits` it does the matching: the sheet lists t
 
 ## State model
 
-| State                 | Owner                                    | Type             | Reset or clamp rule                                                                                 |
-| --------------------- | ---------------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------- |
-| `selected`            | program, or the person until it changes  | row id           | a row that goes moves it to the next one, else the one before                                       |
-| `query`, caret        | program when it sets them, else kind     | `String`, offset | a new `query` from the program wins                                                                 |
-| `scope`, `tab`, chips | program, or the person until they change | ids              | a new value from the program wins                                                                   |
-| `focus`               | program, or the person until it changes  | part             | a part that goes gives focus to the rows                                                            |
-| open folders          | program, or the person until they change | `Bool` per row   | a new value from the program wins                                                                   |
-| closed                | kind                                     | `Bool`           | [a person's close holds](overlay.md#the-layer-rule) until the program shows another picker          |
-| offsets               | kind                                     | lines            | keep the selected row in sight after a key; clamped on resize; the preview's is zero on another row |
+| State                 | Owner                                | Type             | Reset or clamp rule                                                                                 |
+| --------------------- | ------------------------------------ | ---------------- | --------------------------------------------------------------------------------------------------- |
+| `selected`            | program                              | row id           | moves only when the program answers `select`; with no such row, none is selected                    |
+| hover                 | kind                                 | row or scope     | gone when the pointer leaves the rows or the sheet closes                                           |
+| `query`, caret        | program when it sets them, else kind | `String`, offset | a new `query` from the program wins                                                                 |
+| `scope`, `tab`, chips | program                              | ids              | move only when the program answers `scope`, `tab` or `toggle`                                       |
+| `focus`               | program when it sets it, else kind   | part             | a part that goes gives focus to the rows                                                            |
+| open folders          | program when it sets them, else kind | `Bool` per row   | a person's open or close holds until the program sends another value                                |
+| closed                | kind                                 | `Bool`           | [a person's close holds](overlay.md#the-layer-rule) until the program shows another picker          |
+| offsets               | kind                                 | lines            | keep the selected row in sight after a key; clamped on resize; the preview's is zero on another row |
 
 `itemsAdd`, `itemsDel` and `order` change the rows without sending them all again. The selected row stays on its line when rows come or go above it.
 
@@ -1943,6 +1948,7 @@ When the program sends `total` or `hits` it does the matching: the sheet lists t
 | subtitle, placeholder, count, heads, details, facts | `secondary`                                                                                      |
 | selected row                                        | `▌` in `accent`, `selection.fill` to the ring; `selection.inactive` while another part has focus |
 | icon, check, thumb, the parent's guide              | `accent`                                                                                         |
+| row or scope under the pointer                      | `hover`                                                                                          |
 | match                                               | `accent` bold                                                                                    |
 | part with focus                                     | edges in `focus` bold                                                                            |
 | active tab                                          | `solid(accent)`                                                                                  |
@@ -1960,10 +1966,11 @@ When the program sends `total` or `hits` it does the matching: the sheet lists t
 
 ## Open questions
 
-- **Tab.** It moves between the parts, and an action may take the key. The alternative is one key for each part, which needs a legend on the sheet.
-- **A press outside.** It closes the sheet, as with every layer. The alternative is the reference's: a modal sheet ignores it, and only Escape and the bar close it.
-- **The check in place of the icon.** One lead column, as in [Menu](menu.md). The alternative keeps the icon and adds a column of its own for the check, two cells wider.
-- **The preview under 60 columns.** Left out. The alternative shows it in place of the rows after Tab, which hides the row it belongs to.
+- **What a press on a row does.** Proposed: the first press selects, the second activates, both on the press, so the preview can be read before choosing. (owner to weigh) The alternative chooses on the first press, as a menu does, which is what `.firstPress` asks for on a phone.
+- **Tab.** Proposed: it moves between the parts, and an action may take the key. (owner to weigh) The alternative is one key for each part, which needs a legend on the sheet.
+- **A press outside.** Proposed: it closes the sheet, as with every layer. (owner to weigh) The alternative is the reference's: a modal sheet ignores it, and only Escape and the bar close it.
+- **The check in place of the icon.** Proposed: one lead column, as in [Menu](menu.md). (owner to weigh) The alternative keeps the icon and adds a column of its own for the check, two cells wider.
+- **The preview under 60 columns.** Proposed: left out. (owner to weigh) The alternative shows it in place of the rows after Tab, which hides the row it belongs to.
 
 ## The Picker widget
 
