@@ -373,9 +373,10 @@ extension PointerRouter {
   /// nothing while the pointer is on a button or a field in it. While a view that is not
   /// under the pointer asks for the presses outside it, as an open menu does, a press only
   /// closes that view, so nothing is hovered. While a press is held, everything the pointer
-  /// does goes to the view that took it, so only that view can be hovered: a button keeps
-  /// its look while the pointer is on it and loses it when the pointer leaves, which is when
-  /// a release would do nothing.
+  /// does goes to the view that took it, so only that view can be hovered, or one in it
+  /// that leaves its presses to it, as a list's row does: a button keeps its look while the
+  /// pointer is on it and loses it when the pointer leaves, which is when a release would
+  /// do nothing.
   private func hoverTarget(
     at position: TerminalPosition, along chain: [RuntimeNode]
   ) -> HoveredPart? {
@@ -395,8 +396,13 @@ extension PointerRouter {
         let part = view.hoverPart(
           at: Self.pointerEvent(MouseEvent(kind: .move, position: position), at: node))
       {
-        guard capture == nil || capture?.node === node else {
-          return nil
+        if let capture {
+          let taker = chain.first {
+            ($0.view as? any DescribedView)?.pointerInterest.contains(.presses) == true
+          }
+          guard taker === capture.node else {
+            return nil
+          }
         }
         return HoveredPart(node: node, part: part)
       }

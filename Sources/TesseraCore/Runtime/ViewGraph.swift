@@ -2108,7 +2108,7 @@ extension ViewGraph {
       frame: node.frame,
       clip: node.clip,
       environmentOverrides: node.environmentOverrides.map(name),
-      handlerKinds: inert ? [] : Self.handlerKinds(of: node.view),
+      handlerKinds: inert ? [] : Self.handlerKinds(of: node),
       requestedTerminalRequirements: node.terminalRequirements,
       needsLayout: node.needsLayout,
       needsRender: node.needsRender
@@ -2118,7 +2118,7 @@ extension ViewGraph {
     diagnostics.isFocusable = described?.isFocusable == true
     diagnostics.isFocused = node === focusRouter.node
     diagnostics.isInert = inert
-    diagnostics.pointerInterest = described?.pointerInterest ?? []
+    diagnostics.pointerInterest = described?.pointerInterest(in: node.environment) ?? []
     if node.holdsViewState {
       diagnostics.viewState = (node.view as? any StatefulView)?.stateDescription ?? [:]
     }
@@ -2172,7 +2172,7 @@ extension ViewGraph {
         + "measured=\(measured) frame=\(Self.describe(node.frame)) "
         + "clip=\(Self.describe(node.clip)) dirty=[layout:\(node.needsLayout),render:\(node.needsRender)] "
         + "environment=\(node.environmentOverrides.map(name)) "
-        + "handlers=\(Self.handlerKinds(of: node.view)) "
+        + "handlers=\(Self.handlerKinds(of: node)) "
         + "requirements=\(node.terminalRequirements)"
     )
     for child in node.children {
@@ -2311,13 +2311,13 @@ extension ViewGraph {
     }
   }
 
-  /// The kinds of input `view` handles, for diagnostics: `focus` when it takes focus and
-  /// `key` when it declares keys.
-  private static func handlerKinds(of view: any View) -> [String] {
-    if let program = view as? any _ProgramKeyView {
+  /// The kinds of input the view of `node` handles, for diagnostics: `focus` when it takes
+  /// focus, `key` when it declares keys and `pointer` when it asks for pointer input.
+  private static func handlerKinds(of node: RuntimeNode) -> [String] {
+    if let program = node.view as? any _ProgramKeyView {
       return program.programKeys.isEmpty ? [] : ["key"]
     }
-    guard let described = view as? any DescribedView else {
+    guard let described = node.view as? any DescribedView else {
       return []
     }
     var kinds: [String] = []
@@ -2327,7 +2327,7 @@ extension ViewGraph {
     if !described.declaredKeys.isEmpty {
       kinds.append("key")
     }
-    if !described.pointerInterest.isEmpty {
+    if !described.pointerInterest(in: node.environment).isEmpty {
       kinds.append("pointer")
     }
     return kinds

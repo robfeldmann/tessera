@@ -166,6 +166,38 @@ private struct Opener: DescribedView {
   }
 }
 
+/// A view that draws hover and takes no presses.
+private struct Hoverer: DescribedView {
+  var viewDescription: ViewDescription { ViewDescription(role: "hoverer", label: "h") }
+
+  var pointerInterest: PointerInterest { .hover }
+
+  var body: some View {
+    EnvironmentReader { environment in
+      Text(environment.hoveredPart == nil ? " h " : ">h ")
+    }
+  }
+
+  func hoverPart(at pointer: PointerEvent) -> Int? { 0 }
+}
+
+/// A view that takes the presses on what it holds and draws no hover.
+private struct Holder<Content: View>: DescribedView {
+  @ViewBuilder let content: Content
+
+  var viewDescription: ViewDescription { ViewDescription(role: "holder", label: "") }
+
+  var pointerInterest: PointerInterest { .presses }
+
+  var body: some View { content }
+
+  func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    DescribedEvent(name: "pointer")
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition { .handled }
+}
+
 private final class PageApp: Application {
   let page: Page
 
@@ -703,6 +735,27 @@ struct HoverTests {
   }
 
   // MARK: Presses
+
+  @Test
+  func `a view that leaves its presses to the one around it is hovered while that holds`()
+  {
+    let graph = makeGraph {
+      HStack(alignment: .top, spacing: 0) {
+        Holder { Hoverer() }
+        Holder { Hoverer() }
+      }
+    }
+    func send(_ kind: MouseEventKind, _ column: Int) -> [String] {
+      _ = graph.dispatch(mouse(kind, column, 0))
+      graph.update()
+      return marks(graph)
+    }
+
+    #expect(send(.move, 1) == [">h "])
+    #expect(send(.press(.left), 1) == [">h "])
+    #expect(send(.drag(.left), 4).isEmpty)
+    #expect(send(.release(.left), 4) == [">h "])
+  }
 
   @Test
   func `a press with no movement before it hovers nothing`() {

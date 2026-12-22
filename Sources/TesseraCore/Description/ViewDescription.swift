@@ -255,7 +255,7 @@ package protocol DescribedView: View {
   func hoverPart(at pointer: PointerEvent) -> Int?
   /// Whether a view that asks for ``PointerInterest/hover`` draws it in `environment`, its
   /// own; where it does not, the graph takes it as not asking. `true` unless the view says
-  /// otherwise, as a list does where the program turned its rows' hover off.
+  /// otherwise, as a table does where the program turned its rows' hover off.
   func drawsHover(in environment: EnvironmentValues) -> Bool
 
   /// Whether `event`, which a press or its release sent this view, acts for the app, as a
