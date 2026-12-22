@@ -72,6 +72,34 @@ private struct Field: DescribedView {
   }
 }
 
+/// An element that prints like every other.
+private struct Item: CustomStringConvertible, Hashable {
+  let id: Int
+
+  var description: String {
+    "item"
+  }
+}
+
+/// A field that opens a layer of its own.
+private struct Opener: DescribedView {
+  let model: Model
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "opener")
+  }
+
+  var body: some View {
+    Field(name: "network", model: model)
+      .layer(
+        isOpen: model.opensLayer,
+        policy: .exclusive,
+        placement: .screen(.center),
+        closeEvent: { _ in DescribedEvent(name: "close") },
+        content: { Field(name: "dialog", model: model) })
+  }
+}
+
 /// A menu beside a stack of screens, and a layer above both that the program opens.
 private struct Pages: DescribedView {
   let model: Model
@@ -396,12 +424,12 @@ struct `Navigation stack focus` {
 
     step(graph) { model.besideWidth = nil }
 
-    #expect(focused(graph, model) == "address")
+    #expect(focused(graph, model) == "proxy")
     #expect(causes(graph) == [.screenReturned])
 
     step(graph) { model.besideWidth = 12 }
 
-    #expect(focused(graph, model) == "address")
+    #expect(focused(graph, model) == "proxy")
     #expect(causes(graph).isEmpty)
 
     step(graph) { model.path = [] }
@@ -483,5 +511,79 @@ struct `Navigation stack focus` {
       other.path = []
     }
     #expect(focused(graph, model) == "left")
+  }
+
+  @Test
+  func `back gives the view that last had focus on a screen beside another`() {
+    let model = Model()
+    model.besideWidth = 12
+    let graph = laidOut { Pages(model: model, hasMenu: false) }
+    send(tab, to: graph)
+    step(graph) { model.path = [.network] }
+    send(tab, to: graph)
+    #expect(focused(graph, model) == "address")
+
+    step(graph) { model.path = [] }
+
+    #expect(focused(graph, model) == "network")
+  }
+
+  @Test
+  func `screens of an equal element at two depths keep their own focus`() {
+    let model = Model()
+    let graph = laidOut { Pages(model: model, hasMenu: false) }
+    step(graph) { model.path = [.network] }
+    send(tab, to: graph)
+    #expect(focused(graph, model) == "proxy")
+
+    step(graph) { model.path = [.network, .network] }
+    #expect(focused(graph, model) == "address")
+    step(graph) { model.path = [.network] }
+
+    #expect(focused(graph, model) == "proxy")
+  }
+
+  @Test
+  func `elements that print alike do not share a screen's focus`() {
+    let model = Model()
+    var path = [Item(id: 1)]
+    let graph = laidOut {
+      NavigationStack(path: Binding(get: { path }, set: { path = $0 })) {
+        Field(name: "root", model: model)
+      } destination: { item in
+        Field(name: "\(item.id).x", model: model)
+        Field(name: "\(item.id).y", model: model)
+      }
+    }
+    send(tab, to: graph)
+    #expect(focused(graph, model) == "1.y")
+
+    step(graph) { path = [Item(id: 2)] }
+
+    #expect(focused(graph, model) == "2.x")
+  }
+
+  @Test
+  func `a screen covered under its own layer remembers where the layer gives focus back`()
+  {
+    let model = Model()
+    let graph = laidOut {
+      NavigationStack(path: Binding(get: { model.path }, set: { model.path = $0 })) {
+        Field(name: "general", model: model)
+        Opener(model: model)
+      } destination: { _ in
+        Field(name: "server", model: model)
+      }
+    }
+    send(tab, to: graph)
+    step(graph) { model.opensLayer = true }
+    #expect(focused(graph, model) == "dialog")
+    step(graph) { model.path = [.dns] }
+    step(graph) { model.opensLayer = false }
+    #expect(focused(graph, model) == "server")
+
+    step(graph) { model.path = [] }
+
+    #expect(focused(graph, model) == "network")
   }
 }

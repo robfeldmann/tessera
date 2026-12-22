@@ -3203,6 +3203,12 @@ extension ViewGraph {
     } else if node.barsScrollEdge, environment.hasScrollEdgeHost {
       environment.hasScrollEdgeHost = false
     }
+    if view is any _ScreenStackView {
+      let isNarrow = focusRouter.isNarrow(node)
+      if environment.isScreenStackNarrow != isNarrow {
+        environment.isScreenStackNarrow = isNarrow
+      }
+    }
     if let reader = view as? any _DeclaredKeysReading {
       node.keyReading = reader._reading(of: declaredKeySnapshot)
       var inner = environment

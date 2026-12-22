@@ -324,6 +324,19 @@ extension EnvironmentValues {
   }
 }
 
+package enum _ScreenStackNarrowKey: EnvironmentKey {
+  package static var defaultValue: Bool { false }
+}
+
+extension EnvironmentValues {
+  /// Whether the nearest screen stack above has no room for the screens it would show
+  /// side by side, as ``_ScreenStackView/_isNarrow(columns:)`` said at its last layout.
+  package var isScreenStackNarrow: Bool {
+    get { self[_ScreenStackNarrowKey.self] }
+    set { self[_ScreenStackNarrowKey.self] = newValue }
+  }
+}
+
 /// A view that shows some of its screens and covers the others, and moves focus with them.
 ///
 /// Its screens are the ``_ScreenView``s nearest below it, in document order, the last on
@@ -331,7 +344,12 @@ extension EnvironmentValues {
 /// the graph remembers which view had focus on a screen it keeps, and gives focus to the
 /// view the top screen remembers, else to that screen's default. While the screen with
 /// focus stays in sight, focus stays where it is.
-package protocol _ScreenStackView: View {}
+package protocol _ScreenStackView: View {
+  /// Whether a stack `columns` wide has no room for the screens it would show side by
+  /// side. The graph asks after each layout and, when the answer changed, builds the
+  /// stack's content again with ``EnvironmentValues/isScreenStackNarrow``.
+  func _isNarrow(columns: Int) -> Bool
+}
 
 /// One screen of a ``_ScreenStackView``.
 package protocol _ScreenView: View {

@@ -130,6 +130,38 @@ private func key(_ code: KeyCode) -> InputEvent {
 private let add = key(.character("+"))
 private let escape = key(.escape)
 
+/// `count` rows of `text`, one under the other.
+@MainActor
+private func lines(_ text: String, _ count: Int) -> some View {
+  ForEach(0..<count, id: \.self) { _ in
+    TesseraCore.Text(text)
+  }
+}
+
+/// What a stack offered no size draws, a mark after it on each axis.
+@MainActor
+private func natural(under: Int, over: Int, beside: Int?) -> [String] {
+  let graph = ViewGraph(
+    root: {
+      ScrollView([.horizontal, .vertical]) {
+        VStack(alignment: .leading, spacing: 0) {
+          HStack(alignment: .top, spacing: 0) {
+            NavigationStack(path: .constant([Page.about])) {
+              lines("uuu", under)
+            } destination: { _ in
+              lines("ttt", over)
+            }
+            .topScreenBeside(width: beside)
+            TesseraCore.Text("|")
+          }
+          TesseraCore.Text("end")
+        }
+      }
+    }, size: TerminalSize(columns: columns, rows: rows))
+  graph.layoutIfNeeded()
+  return screen(of: graph)
+}
+
 /// The rows the graph draws, without trailing blanks and without the empty rows at the
 /// end.
 @MainActor
@@ -460,5 +492,113 @@ struct `Navigation stack` {
 
     #expect(app.cancels == 1)
     #expect(app.path == [.network])
+  }
+
+  @Test
+  func `a stack as large as what it shows takes its screens' rows and the gap`() {
+    #expect(
+      natural(under: 1, over: 3, beside: 5) == [
+        "uuu  ttt  |", "     ttt", "     ttt", "end",
+      ])
+    #expect(
+      natural(under: 3, over: 1, beside: 5) == ["uuu  ttt  |", "uuu", "uuu", "end"])
+    #expect(natural(under: 1, over: 3, beside: nil) == ["ttt|", "ttt", "ttt", "end"])
+    // A screen under that asks for no column still has one, so the two stay beside.
+    #expect(
+      natural(under: 0, over: 3, beside: 5) == [
+        "   ttt  |", "   ttt", "   ttt", "end",
+      ])
+  }
+
+  @Test
+  func `the screen beside is as tall as its content, up to the stack's height`() {
+    func drawn<Top: View>(@ViewBuilder _ top: @escaping () -> Top) -> [String] {
+      let graph = ViewGraph(
+        root: {
+          NavigationStack(path: .constant([Page.about])) {
+            TesseraCore.Text("under")
+          } destination: { _ in
+            top()
+          }
+          .topScreenBeside(width: 5)
+        }, size: TerminalSize(columns: columns, rows: rows))
+      graph.layoutIfNeeded()
+      return screen(of: graph)
+    }
+
+    #expect(
+      drawn {
+        VStack(spacing: 0) {
+          TesseraCore.Text("t")
+          Spacer()
+          TesseraCore.Text("z")
+        }
+      } == ["under                    t", "                         z"])
+    #expect(
+      drawn { ScrollView { VStack(spacing: 0) { lines("t", 9) } } } == [
+        "under                    t   █",
+        "                         t   █",
+        "                         t   █",
+        "                         t   █",
+        "                         t   │",
+        "                         t   │",
+      ])
+  }
+
+  @Test
+  func `a stack too narrow for two screens shows the top one, which Esc leaves`() {
+    let app = SettingsApp()
+    let graph = makeGraph(for: app)
+    app.besideWidth = columns - 3
+    show([.network], of: app, in: graph)
+
+    #expect(head(of: graph) == "r  network 0")
+    #expect(!legend(of: graph).contains("back"))
+
+    app.besideWidth = columns - 2
+    show([.network], of: app, in: graph)
+
+    #expect(head(of: graph) == "network 0")
+    #expect(legend(of: graph).contains("back"))
+
+    send(add, to: app, in: graph)
+
+    #expect(head(of: graph) == "network 1")
+
+    send(escape, to: app, in: graph)
+
+    #expect(app.path.isEmpty)
+  }
+
+  @Test
+  func `a width of zero shows one screen`() {
+    let app = SettingsApp()
+    app.besideWidth = 0
+    let graph = makeGraph(for: app)
+
+    show([.network], of: app, in: graph)
+
+    #expect(head(of: graph) == "network 0")
+    #expect(legend(of: graph).contains("back"))
+  }
+
+  @Test
+  func `back stays in a narrow legend before keys of a lower priority`() {
+    let graph = ViewGraph(
+      root: {
+        VStack(alignment: .leading, spacing: 0) {
+          NavigationStack(path: .constant([Page.about])) {
+            TesseraCore.Text("root")
+          } destination: { _ in
+            TesseraCore.Text("top")
+              .keyBinding("a", label: "approve everything", priority: 4) {}
+              .keyBinding("b", label: "bless", priority: 5) {}
+          }
+          KeyLegend()
+        }
+      }, size: TerminalSize(columns: columns, rows: rows))
+    graph.layoutIfNeeded()
+
+    #expect(screen(of: graph).last == "b bless · esc back")
   }
 }

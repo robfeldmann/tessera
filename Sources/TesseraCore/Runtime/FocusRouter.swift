@@ -36,8 +36,18 @@ final class FocusRouter {
 
   /// One screen of a screen stack, as one walk met it.
   fileprivate struct StackScreen: Equatable {
-    let identity: NodeIdentity
+    /// The screen's node, which tells apart two screens whose elements print alike and
+    /// so share an identity.
+    let node: RuntimeNode
     let isCovered: Bool
+
+    var identity: NodeIdentity {
+      node.identity
+    }
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+      lhs.node === rhs.node && lhs.isCovered == rhs.isCovered
+    }
   }
 
   /// What the difference between the scopes of two walks asks of focus.
@@ -223,6 +233,8 @@ final class FocusRouter {
   private var changesSinceUpdate = 0
   /// The identity of the view that holds focus, or `nil` when none does.
   private(set) var identity: NodeIdentity?
+  /// The screen stacks too narrow at their last layout to show screens side by side.
+  private var narrowStacks: Set<ObjectIdentifier> = []
   /// The node that holds focus, or `nil` when none does or the update just destroyed it,
   /// until the next layout finds the node that now has the focused identity.
   private(set) var node: RuntimeNode?
@@ -232,7 +244,8 @@ final class FocusRouter {
   /// The identities in ``order`` when the user first moved a scroll port since the last
   /// walk over the input targets, which tells from them what the move brought into sight.
   private var orderBeforeUserScroll: Set<NodeIdentity> = []
-  /// The view that had focus in each region that ``remember(in:)`` was asked about.
+  /// The view that had focus in each region that ``remember(in:)`` was asked about, such
+  /// as the one that last had it on each screen of a stack.
   private var regionFocus: [NodeIdentity: NodeIdentity] = [:]
   /// The region the next walk gives focus back to, and the cause it records.
   private var restoring: (region: NodeIdentity, cause: FocusChange.Cause)?
@@ -327,6 +340,15 @@ extension FocusRouter {
     if !regionFocus.isEmpty {
       regionFocus[node.identity] = nil
     }
+    if !narrowStacks.isEmpty {
+      narrowStacks.remove(ObjectIdentifier(node))
+    }
+  }
+
+  /// Whether the screen stack at `node` was too narrow at its last layout to show screens
+  /// side by side.
+  func isNarrow(_ node: RuntimeNode) -> Bool {
+    narrowStacks.contains(ObjectIdentifier(node))
   }
 
   /// Remembers which view in `region` has focus, for when the region is shown again.
@@ -354,37 +376,30 @@ extension FocusRouter {
   ///
   /// The walk declares a stack before it enters its screens, so that a view the top screen
   /// goes back to is collected though it is out of sight. Of two stacks that change at once,
-  /// the one with focus moves it.
+  /// the one with focus moves it. A stack that became narrow, or stopped being so, is left
+  /// to be brought up to date.
   func collectScreenStack(_ node: RuntimeNode, into targets: inout Targets) {
+    settleWidth(of: node)
     var screens: [StackScreen] = []
     Self.collectScreens(below: node, into: &screens)
     targets.screenStacks[node.identity] = screens
     guard let former = screenStacks[node.identity], former != screens,
-      let formerTop = former.last?.identity, let top = screens.last?.identity
+      let formerTop = former.last, let top = screens.last
     else {
       return
     }
-    func isHeld(_ screen: NodeIdentity) -> Bool {
-      screens.contains { $0.identity == screen }
-    }
-    func isShown(_ screen: NodeIdentity, in screens: [StackScreen]) -> Bool {
-      screens.contains { $0.identity == screen && !$0.isCovered }
+    func isShown(_ screen: StackScreen, in screens: [StackScreen]) -> Bool {
+      screens.contains { $0.node === screen.node && !$0.isCovered }
     }
     // The view that has focus, or gets it back when the open layers close.
     let focused =
       scopes.lazy.compactMap(\.returnTo).first(where: node.identity.isPrefix) ?? identity
     let focusedScreen = focused.flatMap { focused in
-      former.first { $0.identity.isPrefix(of: focused) }?.identity
-    }
-    if formerTop != top, isHeld(formerTop) {
-      remember(in: formerTop)
+      former.first { $0.identity.isPrefix(of: focused) }
     }
     if let focusedScreen {
       guard !isShown(focusedScreen, in: screens) else {
         return
-      }
-      if focusedScreen != formerTop, isHeld(focusedScreen) {
-        remember(in: focusedScreen)
       }
     } else {
       // Focus is off the stack: it moves only where one screen took another's place.
@@ -397,8 +412,27 @@ extension FocusRouter {
     {
       return
     }
-    let isHeldBefore = former.contains { $0.identity == top }
-    restore(in: top, cause: isHeldBefore ? .screenReturned : .screenShown)
+    let isHeldBefore = former.contains { $0.node === top.node }
+    restore(in: top.identity, cause: isHeldBefore ? .screenReturned : .screenShown)
+  }
+
+  /// Notes whether the screen stack at `node` is narrow at the width it was laid out at,
+  /// and leaves it to be brought up to date when that changed.
+  private func settleWidth(of node: RuntimeNode) {
+    guard let stack = node.view as? any _ScreenStackView else {
+      return
+    }
+    let isNarrow = stack._isNarrow(columns: node.frame.size.columns)
+    guard isNarrow != self.isNarrow(node) else {
+      return
+    }
+    if isNarrow {
+      narrowStacks.insert(ObjectIdentifier(node))
+    } else {
+      narrowStacks.remove(ObjectIdentifier(node))
+    }
+    node.needsFocusUpdate = true
+    settlingNodes.append(node)
   }
 
   /// Whether `node` is in the focus order.
@@ -468,7 +502,20 @@ extension FocusRouter {
     self.node = node
     slot = nil
     arrival = cause == .click ? nil : node?.identity
+    rememberOnScreens()
     return true
+  }
+
+  /// Notes the focused view on each screen that holds it, for the way back to the screen.
+  private func rememberOnScreens() {
+    guard let identity else {
+      return
+    }
+    for screens in screenStacks.values {
+      for screen in screens where screen.identity.isPrefix(of: identity) {
+        remember(in: screen.identity)
+      }
+    }
   }
 
   /// Marks the focused view, and no view around it, to be brought up to date in place, so
@@ -541,8 +588,7 @@ extension FocusRouter {
   ) {
     for child in node.children {
       if let screen = child.view as? any _ScreenView {
-        screens.append(
-          StackScreen(identity: child.identity, isCovered: screen.isCovered))
+        screens.append(StackScreen(node: child, isCovered: screen.isCovered))
       } else {
         collectScreens(below: child, into: &screens)
       }

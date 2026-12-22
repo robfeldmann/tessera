@@ -17,9 +17,12 @@ import TesseraTerminalCore
 /// }
 /// ```
 ///
-/// Each screen keeps its focus. A screen pushed over the one with focus gets its default
-/// focus, and going back gives focus to the view that had it, such as the control that
-/// opened the screen, or to the screen's default when that view is gone. While the screen
+/// Each screen keeps its focus. A pushed screen that covers the one under it gets its
+/// default focus, whether focus was on that screen or on a view outside the stack; a
+/// screen with nothing to focus leaves a view outside the stack to take it. Going back
+/// gives focus to the view that had it last on that screen, such as the control that
+/// opened the next one, or to the screen's default when that view is gone, which includes
+/// a view of a stack on the screen whose own path changed meanwhile. While the screen
 /// with focus stays in sight, as beside the top one, focus stays where it is.
 ///
 /// A covered screen stays in the tree with its state, draws nothing, takes no room and
@@ -44,22 +47,8 @@ public struct NavigationStack<Element: Hashable, Root: View, Destination: View>:
   private var besideWidth: Int?
 
   public var body: some View {
-    let elements = path.wrappedValue
-    // The root's depth is -1.
-    let top = elements.indices.last ?? -1
-    let lowestShown = besideWidth == nil || top < 0 ? top : top - 1
-    let isRootCovered = lowestShown > -1
-    ScreensLayout(besideWidth: besideWidth) {
-      Screen(isCovered: isRootCovered) { root }
-      ForEach(
-        elements.indices.lazy.map { ScreenID(depth: $0, element: elements[$0]) },
-        id: \.self
-      ) { screen in
-        Screen(isCovered: screen.depth < lowestShown) { destination(screen.element) }
-      }
-    }
-    .keyBinding("esc", label: "back", priority: 4.5, isEnabled: isRootCovered) {
-      _ = path.wrappedValue.popLast()
+    EnvironmentReader { environment in
+      screens(besideWidth: environment.isScreenStackNarrow ? nil : besideWidth)
     }
   }
 
@@ -79,6 +68,10 @@ public struct NavigationStack<Element: Hashable, Root: View, Destination: View>:
     self.destination = destination
   }
 
+  package func _isNarrow(columns: Int) -> Bool {
+    besideWidth.map { columns - ScreensLayout.gap <= $0 } ?? false
+  }
+
   /// Shows the top screen beside the one under it, while the path holds an element.
   ///
   /// The top screen takes the trailing `width` columns and is as tall as its content, held
@@ -86,11 +79,34 @@ public struct NavigationStack<Element: Hashable, Root: View, Destination: View>:
   /// one. Neither covers the other. Every screen keeps its place in the tree, so its focus
   /// and its state survive a change between one screen and two.
   ///
-  /// - Parameter width: The top screen's width; `nil` shows it alone.
+  /// A stack too narrow to leave the one under it a column shows the top screen alone,
+  /// covering the others.
+  ///
+  /// - Parameter width: The top screen's width; `nil`, and zero or less, shows it alone.
   public func topScreenBeside(width: Int?) -> Self {
     var stack = self
-    stack.besideWidth = width
+    stack.besideWidth = width.flatMap { $0 > 0 ? $0 : nil }
     return stack
+  }
+
+  private func screens(besideWidth: Int?) -> some View {
+    let elements = path.wrappedValue
+    // The root's depth is -1.
+    let top = elements.indices.last ?? -1
+    let lowestShown = besideWidth == nil || top < 0 ? top : top - 1
+    let isRootCovered = lowestShown > -1
+    return ScreensLayout(besideWidth: besideWidth) {
+      Screen(isCovered: isRootCovered) { root }
+      ForEach(
+        elements.indices.lazy.map { ScreenID(depth: $0, element: elements[$0]) },
+        id: \.self
+      ) { screen in
+        Screen(isCovered: screen.depth < lowestShown) { destination(screen.element) }
+      }
+    }
+    .keyBinding("esc", label: "back", priority: 4.5, isEnabled: isRootCovered) {
+      _ = path.wrappedValue.popLast()
+    }
   }
 }
 
@@ -124,10 +140,10 @@ private struct Screen<Content: View>: View, _ScreenView {
 /// with a width, puts the last screen beside the one before it. With no offer along an
 /// axis, the stack is as large as what it shows.
 private struct ScreensLayout: Equatable, Layout {
+  static let gap = 2
+
   /// The last screen's columns beside the one before it; `nil` gives each the whole room.
   var besideWidth: Int?
-
-  private let gap = 2
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     if let columns = proposal.width, let rows = proposal.height {
@@ -136,14 +152,14 @@ private struct ScreensLayout: Equatable, Layout {
     var columns = 0
     var rows = 0
     if let besideWidth, subviews.count > 1 {
-      let aside = max(min(besideWidth, proposal.width ?? besideWidth), 0)
       let main = subviews[subviews.count - 2].sizeThatFits(
         ProposedSize(
-          width: proposal.width.map { max($0 - aside - gap, 0) },
+          width: proposal.width.map { max($0 - besideWidth - Self.gap, 0) },
           height: proposal.height))
       let top = subviews[subviews.count - 1].sizeThatFits(
-        ProposedSize(width: aside, height: nil))
-      columns = main.columns + gap + aside
+        ProposedSize(width: besideWidth, height: nil))
+      // At least a column of the screen under, or a stack sized by it would be narrow.
+      columns = max(main.columns, 1) + Self.gap + besideWidth
       rows = max(main.rows, top.rows)
     } else {
       for subview in subviews {
@@ -169,17 +185,17 @@ private struct ScreensLayout: Equatable, Layout {
     for subview in subviews.dropLast(2) {
       subview.place(at: bounds.origin, proposal: room)
     }
-    let aside = max(min(besideWidth, size.columns), 0)
+    // A narrow stack is laid out once before it is built to show one screen.
     subviews[subviews.count - 2].place(
       at: bounds.origin,
       proposal: ProposedSize(
-        width: max(size.columns - aside - gap, 0), height: size.rows))
+        width: max(size.columns - besideWidth - Self.gap, 0), height: size.rows))
     let top = subviews[subviews.count - 1]
     let rows = min(
-      top.sizeThatFits(ProposedSize(width: aside, height: nil)).rows, size.rows)
+      top.sizeThatFits(ProposedSize(width: besideWidth, height: nil)).rows, size.rows)
     top.place(
       at: TerminalPosition(
-        column: bounds.origin.column + size.columns - aside, row: bounds.origin.row),
-      proposal: ProposedSize(width: aside, height: rows))
+        column: bounds.origin.column + size.columns - besideWidth, row: bounds.origin.row),
+      proposal: ProposedSize(width: besideWidth, height: rows))
   }
 }
