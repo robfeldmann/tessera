@@ -27,11 +27,29 @@ extension TextEntry {
     var entry = self
     entry.text = decorated.text
     state.text = decorated.text
-    state.edit = state.edit.placed(
-      cursor: decorated.drawn(state.edit.cursor),
-      anchor: decorated.drawn(state.edit.anchor)
-    )
+    state.edit = state.edit.drawn(as: decorated)
     return (entry, state)
+  }
+
+  /// The place in the program's text past what `command` deletes from `edit` with nothing
+  /// selected, in the direction it deletes; `nil` for any other command, and for one that
+  /// takes a code's active cell and leaves the caret there.
+  func pastDeletion(
+    _ command: TextEditCommand?, from edit: TextEditState, over decorated: DecoratedText?
+  ) -> Int? {
+    guard case .delete(let movement)? = command, let decorated else {
+      return nil
+    }
+    let shown = edit.drawn(as: decorated)
+    guard shown.selection.isEmpty else {
+      return nil
+    }
+    let deleted = shown.deletion(by: movement, in: decorated.text, rules: rules)
+    let isForward = deleted.upperBound > shown.cursor
+    guard isForward || rules.codeLength == nil else {
+      return nil
+    }
+    return decorated.source(isForward ? deleted.upperBound : deleted.lowerBound)
   }
 
   /// The event of a press before the character at `place` of the text that shows.
@@ -62,7 +80,7 @@ extension TextEntry {
     }
     state.sent = nil
     guard case .move = command else {
-      return edit(&state) {
+      return edit(&state, by: command, over: decorated) {
         $0.perform(command, on: &$1, shownAs: decorated, rules: rules)
       }
     }
@@ -86,13 +104,18 @@ extension TextEntry {
 }
 
 extension TextEditState {
+  /// This state over the text `decorated` shows of the program's.
+  fileprivate func drawn(as decorated: DecoratedText) -> Self {
+    placed(cursor: decorated.drawn(cursor), anchor: decorated.drawn(anchor))
+  }
+
   /// Does `command`, which edits, to the part of `text` that `decorated` shows of it.
   fileprivate mutating func perform(
     _ command: TextEditCommand, on text: inout String, shownAs decorated: DecoratedText,
     rules: TextEditRules
   ) -> TextEditOutcome {
     let before = self
-    let shown = placed(cursor: decorated.drawn(cursor), anchor: decorated.drawn(anchor))
+    let shown = drawn(as: decorated)
     if case .delete(let movement) = command {
       let deleted = shown.deletion(by: movement, in: decorated.text, rules: rules)
       guard !deleted.isEmpty else {

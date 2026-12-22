@@ -14,8 +14,9 @@ import TesseraTerminalInput
 /// the text the program gives, never on one it did not take. When that is the text from
 /// before the edit:
 ///
-/// - after a deletion with nothing selected, the caret goes where the deletion left it, so
-///   Backspace steps over a separator the program puts back;
+/// - after a deletion with nothing selected, the caret goes past what the deletion took, in
+///   the direction it took it, so Backspace and Delete step over a separator the program
+///   puts back;
 /// - after an edit that changed only the case of letters, the caret goes on, since a program
 ///   that keeps one case answers so;
 /// - after any other edit, the edit is refused, and the caret and the selection go back to
@@ -211,9 +212,8 @@ package struct TextEntry: Equatable {
     } else if let sent = state.sent, Self.isSame(sent.from, text),
       Self.isSame(sent.text, state.text)
     {
-      if sent.isPutBack {
-        state.edit.select(
-          anchor: sent.after.anchor, cursor: sent.after.cursor, in: text)
+      if let caret = sent.caretPutBack {
+        state.edit.select(anchor: caret, cursor: caret, in: text)
       } else {
         state.edit.takeCaret(of: sent.before)
       }
@@ -346,7 +346,9 @@ package struct TextEntry: Equatable {
       return edit(&state) { $0.replaceAll(of: &$1, with: new, rules: rules) }
     case .edit(let command):
       let command = isMasked(state) ? maskedCommand(command) : command
-      return edit(&state) { $0.perform(command, on: &$1, rules: rules) }
+      return edit(&state, by: command, over: DecoratedText(text, decorations: [])) {
+        $0.perform(command, on: &$1, rules: rules)
+      }
     }
   }
 
@@ -365,8 +367,10 @@ package struct TextEntry: Equatable {
   }
 
   /// Runs `change` on the program's text, and remembers the text it makes as the last sent.
+  /// `command` is what it does to the text that shows, `decorated`; a whole text has none.
   func edit(
-    _ state: inout TextEntryState,
+    _ state: inout TextEntryState, by command: TextEditCommand? = nil,
+    over decorated: DecoratedText? = nil,
     _ change: (inout TextEditState, inout String) -> TextEditOutcome
   ) -> Outcome {
     let before = state.edit
@@ -374,7 +378,8 @@ package struct TextEntry: Equatable {
     switch change(&state.edit, &new) {
     case .edited:
       state.sent = TextEntryState.Sent(
-        from: text, text: new, before: before, after: state.edit)
+        from: text, text: new, before: before, after: state.edit,
+        pastDeletion: pastDeletion(command, from: before, over: decorated))
       state.unanswered.ask(new)
       state.text = new
       return .changed(new)
@@ -409,11 +414,21 @@ package struct TextEntryState: Equatable, Sendable {
     var before: TextEditState
     var after: TextEditState
 
-    /// Whether a program that answers with ``from`` put back what the edit took, and did not
-    /// refuse it: the edit deleted with nothing selected, or changed only the case.
-    var isPutBack: Bool {
-      before.selection.isEmpty && TextEditChange(from: from, to: text).new.isEmpty
+    /// The place in ``from`` past what a key deleted with nothing selected, in the direction
+    /// it deleted; `nil` for every other edit.
+    var pastDeletion: Int?
+
+    /// Where the caret goes when the program answers with ``from``, having put back what
+    /// the edit took; `nil` when that answer refuses the edit. An edit is put back when it
+    /// deleted with nothing selected, or changed only the case.
+    var caretPutBack: Int? {
+      if let pastDeletion {
+        return pastDeletion
+      }
+      let isPutBack =
+        before.selection.isEmpty && TextEditChange(from: from, to: text).new.isEmpty
         || text.lowercased() == from.lowercased()
+      return isPutBack ? after.cursor : nil
     }
   }
 

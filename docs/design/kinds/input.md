@@ -132,7 +132,7 @@ When the program changes the text, for example to group the digits of a number, 
 
 The program owns the text, and its answer to an edit is due before the next event, which is how the runtime works: every event runs the program's update before the next one is read. The next edit builds on the text the program gives. When that is still the text from before the edit:
 
-- after a deletion with nothing selected, the cursor goes where the deletion left it, so Backspace steps over a comma the program puts back;
+- after a deletion with nothing selected, the cursor goes past what the deletion took, in the direction it took it, so Backspace and Delete step over a comma the program puts back;
 - after an edit that changed only the case of letters, the cursor goes on, since a program that keeps capitals answers so;
 - after any other edit, the edit is refused, and the cursor and the selection go back to where they were.
 

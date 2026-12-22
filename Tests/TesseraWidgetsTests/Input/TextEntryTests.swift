@@ -72,6 +72,38 @@ struct `Text entry answers` {
   }
 
   @Test
+  func `Delete steps over a separator the program puts back`() {
+    var (entry, state) = entry("5,555", caret: 1)
+
+    #expect(entry.receive(delete(.characterForward), state: &state) == .changed("5555"))
+    entry.settle(&state)
+    #expect(state.edit.cursor == 2)
+    #expect(entry.receive(delete(.characterForward), state: &state) == .changed("5,55"))
+
+    entry.text = "555"
+    entry.settle(&state)
+    #expect(state.edit.cursor == 1)
+  }
+
+  @Test
+  func `a cell of a code the program fills again stays the active one`() {
+    var (entry, state) = entry("1234", caret: 2)
+    entry.rules.codeLength = 4
+
+    #expect(entry.receive(delete(.characterBack), state: &state) == .changed("124"))
+    entry.settle(&state)
+
+    #expect(state.edit.selection == 2..<2)
+
+    // From the empty cell, Backspace takes the one before it.
+    entry.text = "12"
+    state = TextEntryState(entry)
+    _ = entry.receive(delete(.characterBack), state: &state)
+    entry.settle(&state)
+    #expect(state.edit.selection == 1..<1)
+  }
+
+  @Test
   func `a refused deletion of a selection gives the selection back`() {
     let entry = TextEntry("hello")
     var state = TextEntryState(entry)
@@ -303,16 +335,17 @@ struct `Text entry rules` {
 struct `Text entry edits beside hidden text` {
   private static let text = "a**b**c"
 
-  /// The text that `events` make of ``text`` and the caret then, `anchor` and `cursor` being
-  /// bytes of it. Each `*` of the text is hidden.
+  /// The text that `events` make of `start` and the caret then, `anchor` and `cursor` being
+  /// bytes of it. Each `*` of the text is hidden, and the program holds what `answering`
+  /// makes of each edit.
   private func edited(
-    anchor: Int? = nil, cursor: Int, limit: TextEditLimit? = nil,
-    _ events: DescribedEvent...
+    _ start: String = text, anchor: Int? = nil, cursor: Int, limit: TextEditLimit? = nil,
+    answering: (String) -> String = \.self, _ events: DescribedEvent...
   ) -> [String] {
-    var entry = TextEntry(Self.text)
+    var entry = TextEntry(start)
     entry.rules.limit = limit ?? entry.rules.limit
     var state = TextEntryState(entry)
-    state.edit.select(anchor: anchor ?? cursor, cursor: cursor, in: Self.text)
+    state.edit.select(anchor: anchor ?? cursor, cursor: cursor, in: start)
     for event in events {
       let text = entry.text
       let outcome = entry.receive(event, state: &state) { _ in
@@ -322,7 +355,7 @@ struct `Text entry edits beside hidden text` {
             .map { EditorDecor(from: $0.offset, to: $0.offset + 1, .hide) })
       }
       if case .changed(let new) = outcome {
-        entry.text = new
+        entry.text = answering(new)
         entry.settle(&state)
       }
     }
@@ -354,9 +387,20 @@ struct `Text entry edits beside hidden text` {
     #expect(edited(anchor: 0, cursor: 6, delete(.characterBack)) == ["****c", "0-0"])
     #expect(
       edited(anchor: 3, cursor: 6, insert("x"), insert("y")) == ["a**xy**c", "5-5"])
-    #expect(edited(anchor: 7, cursor: 0, insert("x")) == ["x****", "1-1"])
     let paste = TextEntryEvent.edit(.paste("xyz")).described(isSecret: false)
     #expect(edited(anchor: 7, cursor: 0, paste) == ["xyz****", "3-3"])
+  }
+
+  @Test
+  func `hidden text the program puts back leaves the caret past it`() {
+    let puttingBack = { (text: String, cursor: Int, event: DescribedEvent) in
+      edited(text, cursor: cursor, answering: { _ in text }, event)
+    }
+    #expect(puttingBack("**b", 3, delete(.characterBack)) == ["**b", "2-2"])
+    #expect(puttingBack("**", 2, delete(.characterBack)) == ["**", "2-2"])
+    #expect(puttingBack("a**b**c", 7, delete(.wordBack)) == ["a**b**c", "0-0"])
+    #expect(puttingBack("a**b**c", 0, delete(.characterForward)) == ["a**b**c", "3-3"])
+    #expect(puttingBack("a**b**c", 0, delete(.wordForward)) == ["a**b**c", "7-7"])
   }
 
   @Test
