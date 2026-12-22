@@ -434,9 +434,8 @@ package struct TraceRecord: Codable, Equatable, Sendable {
 }
 
 extension TraceRecord.Dispatch {
-  /// The dispatch of `input` that `record` describes.
-  init(_ record: DispatchRecord) {
-    let isSecret = record.describedEvent?.isSecret == true
+  /// The dispatch that `record` describes, without what was typed when it `isSecret`.
+  init(_ record: DispatchRecord, isSecret: Bool) {
     event = TraceEvent(record.event, isSecret: isSecret).summary
     disposition =
       switch record.disposition {

@@ -63,6 +63,7 @@ final class Driver<App: Application> {
   private var nodesBefore: [NodeDiagnostics] = []
   private var rowsBefore: [String] = []
   private var bytesBefore = 0
+  private var secretKeys = SecretKeys()
   /// The tracking the session was configured with, which the driver never goes below.
   private var trackingFloor: MouseTrackingMode = .disabled
   /// The tracking the driver last asked the session for.
@@ -197,7 +198,7 @@ final class Driver<App: Application> {
     precondition(
       times.isEmpty || times.count == queued.count, "Every queued event needs its time.")
     await refreshColors()
-    var dispatches: [DispatchRecord] = []
+    var dispatches: [TracedDispatch] = []
     var moves: [FocusChange] = []
     let disposition = apply(event, at: time, noting: &dispatches)
     let first = traced(event, at: time, by: dispatches.last)
@@ -230,9 +231,9 @@ final class Driver<App: Application> {
   /// The record of `event`, which leaves out what was typed when `dispatch`, the last one of
   /// the step, says that this event carried a secret.
   private func traced(
-    _ event: InputEvent, at time: Duration?, by dispatch: DispatchRecord?
+    _ event: InputEvent, at time: Duration?, by dispatch: TracedDispatch?
   ) -> TraceEvent {
-    let isSecret = dispatch?.event == event && dispatch?.describedEvent?.isSecret == true
+    let isSecret = dispatch?.record.event == event && dispatch?.isSecret == true
     return TraceEvent(event, at: time, isSecret: isSecret)
   }
 
@@ -240,12 +241,14 @@ final class Driver<App: Application> {
   /// routes to its views, notes how the graph routed it.
   @discardableResult
   private func apply(
-    _ event: InputEvent, at time: Duration?, noting dispatches: inout [DispatchRecord]
+    _ event: InputEvent, at time: Duration?, noting dispatches: inout [TracedDispatch]
   ) -> EventDisposition {
     let disposition = apply(event, at: time)
     if onRecord != nil, let routed = graph.lastDispatch {
       switch event {
-      case .key, .mouse, .paste: dispatches.append(routed)
+      case .key, .mouse, .paste:
+        dispatches.append(
+          TracedDispatch(record: routed, isSecret: secretKeys.isSecret(routed)))
       default: break
       }
     }
@@ -359,7 +362,7 @@ final class Driver<App: Application> {
   /// Records the step that has just finished, whose work is `statistics`.
   private func record(
     _ event: TraceEvent, queued: [TraceEvent] = [], statistics: GraphStatistics,
-    drew: Bool, dispatch: [DispatchRecord] = [], focus: [FocusChange] = []
+    drew: Bool, dispatch: [TracedDispatch] = [], focus: [FocusChange] = []
   ) async {
     guard let onRecord else {
       return
@@ -379,7 +382,9 @@ final class Driver<App: Application> {
       nodes: TraceRecord.NodeChanges(from: nodesBefore, to: nodes),
       rowsBefore: rowsBefore,
       rowsAfter: rows,
-      dispatch: dispatch.map(TraceRecord.Dispatch.init),
+      dispatch: dispatch.map {
+        TraceRecord.Dispatch($0.record, isSecret: $0.isSecret)
+      },
       focus: focus.map(TraceRecord.FocusMove.init),
       state: TraceRecord.StateChange.changes(from: nodesBefore, to: nodes))
     record.queued = queued.isEmpty ? nil : queued
@@ -389,6 +394,42 @@ final class Driver<App: Application> {
     steps += 1
     lastRecord = record
     onRecord(record)
+  }
+}
+
+/// A dispatch and whether its event says something of a secret.
+private struct TracedDispatch {
+  var record: DispatchRecord
+  var isSecret: Bool
+}
+
+/// The keys whose release would say what was typed into a secret.
+///
+/// A letter's release goes to the view that has focus then, which after a Tab is not the
+/// secret its press was typed into.
+private struct SecretKeys {
+  private var hasTypedSecret = false
+  /// The letters held down whose press the trace has.
+  private var clear: Set<Character> = []
+
+  /// Whether `dispatch`, the next one, says something of a secret: it is one itself, or the
+  /// release of a letter whose press the trace does not have, once a secret was typed.
+  mutating func isSecret(_ dispatch: DispatchRecord) -> Bool {
+    let isSecret = dispatch.describedEvent?.isSecret == true
+    guard case .key(let key) = dispatch.event, case .character(let letter) = key.code
+    else {
+      return isSecret
+    }
+    if key.kind == .release {
+      return clear.remove(letter) == nil && hasTypedSecret || isSecret
+    }
+    if isSecret {
+      hasTypedSecret = true
+      clear.remove(letter)
+    } else {
+      clear.insert(letter)
+    }
+    return isSecret
   }
 }
 

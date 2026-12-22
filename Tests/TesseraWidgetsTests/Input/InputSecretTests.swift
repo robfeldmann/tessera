@@ -125,6 +125,21 @@ struct `Input secrets` {
   }
 
   @Test
+  func `a letter let go after focus left the secret is in no record`() async throws {
+    let trace = try await trace(
+      isReadonly: false,
+      of: [
+        .key(Key(code: .character("z"))), .key(Key(code: .tab)),
+        .key(Key(code: .character("z"), kind: .release)),
+        .key(Key(code: .character("x"))),
+        .key(Key(code: .character("x"), kind: .release)),
+      ])
+
+    #expect(!trace.contains("\"z\""))
+    #expect(trace.contains("\"x\""))
+  }
+
+  @Test
   func `a paste into a secret that cannot be edited is in no record`() async throws {
     let trace = try await trace(isReadonly: true, of: [.paste("swordfish")])
 
