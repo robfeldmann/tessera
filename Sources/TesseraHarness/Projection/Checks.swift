@@ -191,14 +191,20 @@ private let overlappingContainers: Set<String> = ["TesseraLayout.ZStack"]
 /// The library's layouts whose children overlap by contract, by module-qualified name: a
 /// border's ring is drawn over the whole of its bounds, a box's ring is drawn under its
 /// content and behind its titles, and a background or overlay layer is drawn over the view it
-/// decorates, a row's cut column draws its mark over the column's own cells, and an overlay's
-/// title row and body thumb stand on its edges. A layout
+/// decorates, and a row's cut column draws its mark over the column's own cells. A layout
 /// is keyed by the module of the container that holds it, `TesseraLayout`, not the one that
 /// declares it.
 private let overlappingLayouts: Set<String> = [
   "TesseraLayout._BorderLayout", "TesseraLayout._BoxLayout",
   "TesseraLayout._LayeredLayout", "TesseraLayout._CutMarkLayout",
-  "TesseraLayout._OverlayLayout",
+]
+
+/// The library's views that lie under or over their siblings by contract, by module-qualified
+/// name: an overlay's title row and body thumb stand on its edges, its head over the blank
+/// that sets it off, and its shadow under it all. Its other parts are held to disjoint cells.
+private let overlappingParts: Set<String> = [
+  "TesseraWidgets._OverlayEdges", "TesseraWidgets._OverlayBlank",
+  "TesseraWidgets._OverlayShadow",
 ]
 
 /// The library's containers whose descendants are clipped on purpose, by module-qualified
@@ -759,10 +765,10 @@ private struct CheckContext {
       }
       let children = parent.children.compactMap { byPath[$0] }
       for (index, later) in children.enumerated() {
-        guard let shown = visible(later) else {
+        guard !later.isOne(of: overlappingParts), let shown = visible(later) else {
           continue
         }
-        for earlier in children[..<index] {
+        for earlier in children[..<index] where !earlier.isOne(of: overlappingParts) {
           guard let other = visible(earlier), other.intersection(shown) != nil else {
             continue
           }
