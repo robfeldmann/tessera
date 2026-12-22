@@ -68,6 +68,7 @@ e  fg=error -- the error
 | `row`              | at the start of the control's row                    | at the end; its own width, 24 cells for a well | under both, the field's width          |
 | `grid`             | right-aligned in `labelWidth`, 12 cells if not given | after two blank cells, the rest of the width   | under the control, on its first column |
 
+- **The layout of a form.** Every field is `grid` with no `labelWidth`. The label is right-aligned in 12 cells, c0-c11, then come two blank cells, and the control and its note start at c14. A well takes the rest of the width, c14 to the last column: 66 cells at 80 columns, 26 at 40. A [Date](date.md) is 24 cells at any width, and a [Switch](switch.md) or an [OTP](otp.md) keeps the width of its own page. [A settings form](#a-settings-form) draws it.
 - **One note.** An error replaces a warning and a warning replaces the hint, in the same place, so a field that starts to fail gains rows only where the message is longer than the hint was. A field with none, or with an empty message, has no note row.
 - **A flag.** `error` or `warning` with no message draws its mark after the label and leaves the hint standing.
 - **Wrapping.** The label and the note are content: they wrap between words, are never cut, and the field grows. A note's later rows start under its words, not under its mark. The required mark stays on the row of the label's last word.
@@ -111,7 +112,7 @@ Port
 ✘ Enter a valid port number
 
 Region
- eu-west-1                                                                   ▾
+ eu-west-1                                                                    ▾
 ⚠ eu-west-1 is nearly at capacity
 
 Token ✘
@@ -152,7 +153,7 @@ Port
 ✘ Enter a valid port number
 
 Region
- eu-west-1                                                                   ▾
+ eu-west-1                                                                    ▾
 ⚠ eu-west-1 is nearly at capacity
 
 Token ✘
@@ -174,7 +175,7 @@ EpppppsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssE
 eeeeeeeeeeeeeeeeeeeeeeeeeee
 
 
-spppppppppsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssdss
+spppppppppssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssds
 wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
 
 eeeeeee
@@ -212,7 +213,7 @@ Port
 ✘ Enter a valid port number
 
 Region
- eu-west-1                           ▾
+ eu-west-1                            ▾
 ⚠ eu-west-1 is nearly at capacity
 
 Token ✘
@@ -249,7 +250,7 @@ The label at the start, the control at the end, a hairline between fields.
 At 80 columns:
 
 ```wireframe 80x13 id=row-80
-Auto-update                                              daily               ▾
+Auto-update                                              daily                ▾
 Check daily, install on restart
 ────────────────────────────────────────────────────────────────────────────────
 Retries                                                  3              │ ˄ │ ˅
@@ -278,7 +279,7 @@ Callouts (80x13, 0-based):
 
 ```text
 ── chars ──
-Auto-update                                              daily               ▾
+Auto-update                                              daily                ▾
 Check daily, install on restart
 ────────────────────────────────────────────────────────────────────────────────
 Retries                                                  3              │ ˄ │ ˅
@@ -292,7 +293,7 @@ Start acme-api when you sign in
 Telemetry                                                                  false
 ✘ Turned off by your admin
 ── style ──
-........................................................spppppsssssssssssssssdss
+........................................................spppppssssssssssssssssds
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
 ........................................................spssssssssssssssbpppbpps
@@ -321,7 +322,7 @@ t  fg=success -- `true`
 At 40 columns:
 
 ```wireframe 40x13 id=row-40
-Auto-update        daily             ▾
+Auto-update        daily              ▾
 Check daily, install on restart
 ────────────────────────────────────────
 Retries            3            │ ˄ │ ˅
@@ -357,7 +358,7 @@ At 80 columns:
 ```wireframe 80x12 id=grid-80
           Name   users
 
-        Region   eu-west-1                                                   ▾
+        Region   eu-west-1                                                    ▾
                 ⚠ Almost at its limit
 
                 Replicas  │3                                                   │
@@ -382,7 +383,7 @@ Callouts (80x12, 0-based):
 ── chars ──
           Name   users
 
-        Region   eu-west-1                                                   ▾
+        Region   eu-west-1                                                    ▾
                 ⚠ Almost at its limit
 
                 Replicas  │3                                                   │
@@ -395,7 +396,7 @@ Callouts (80x12, 0-based):
 ── style ──
 ................spppppssssssssssssssssssssssssssssssssssssssssssssssssssssssssss
 
-................spppppppppsssssssssssssssssssssssssssssssssssssssssssssssssssdss
+................spppppppppssssssssssssssssssssssssssssssssssssssssssssssssssssds
 ................wwwwwwwwwwwwwwwwwwwww
 
 ................eeeeeeee..EpsssssssssssssssssssssssssssssssssssssssssssssssssssE
@@ -422,7 +423,7 @@ At 40 columns:
 ```wireframe 40x14 id=grid-40
           Name   users
 
-        Region   eu-west-1           ▾
+        Region   eu-west-1            ▾
                 ⚠ Almost at its limit
 
     Replicas  │3                       │
@@ -599,10 +600,10 @@ Port
 ✘ Must be 1–65535
 
 Region
- eu-west-1                                                                   ▾
+ eu-west-1                                                                    ▾
 ⚠ Near its quota
 
-Auto-update                                              Daily               ▾
+Auto-update                                              Daily                ▾
 Check daily, install on quit
 
 Launch at login                                                             true
@@ -614,7 +615,7 @@ Telemetry                                                                  false
     Replicas  │3                                                               │
               ✘ Quota allows 2 replicas
 
-         Due   Oct 30, 2026                                                  ▾
+         Due   Oct 30, 2026         ▾
 ```
 
 ```text
@@ -638,10 +639,10 @@ Port
 ✘ Must be 1–65535
 
 Region
- eu-west-1                                                                   ▾
+ eu-west-1                                                                    ▾
 ⚠ Near its quota
 
-Auto-update                                              Daily               ▾
+Auto-update                                              Daily                ▾
 Check daily, install on quit
 
 Launch at login                                                             true
@@ -653,7 +654,7 @@ Telemetry                                                                  false
     Replicas  │3                                                               │
               ✘ Quota allows 2 replicas
 
-         Due   Oct 30, 2026                                                  ▾
+         Due   Oct 30, 2026         ▾
 ── style ──
 ............ee
 spppppppppppssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss
@@ -664,10 +665,10 @@ EpppppsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssE
 eeeeeeeeeeeeeeeee
 
 
-spppppppppsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssdss
+spppppppppssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssds
 wwwwwwwwwwwwwwww
 
-........................................................spppppsssssssssssssssdss
+........................................................spppppssssssssssssssssds
 hhhhhhhhhhhhhhhhhhhhhhhhhhhh
 
 ............................................................................tttt
@@ -679,7 +680,7 @@ eeeeeeeeeeeeeeeeeeeeeeeeeeeeee
 ....eeeeeeee..EpsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssE
 ..............eeeeeeeeeeeeeeeeeeeeeeeee
 
-..............sppppppppppppssssssssssssssssssssssssssssssssssssssssssssssssssdss
+..............sppppppppppppsssssssssds
 ── legend ──
 .  default
 s  bg=surface -- the well
@@ -704,10 +705,10 @@ Port
 ✘ Must be 1–65535
 
 Region
- eu-west-1                           ▾
+ eu-west-1                            ▾
 ⚠ Near its quota
 
-Auto-update        Daily             ▾
+Auto-update        Daily              ▾
 Check daily, install on quit
 
 Launch at login                     true
@@ -719,7 +720,7 @@ Telemetry                          false
     Replicas  │3                       │
               ✘ Quota allows 2 replicas
 
-         Due   Oct 30, 2026          ▾
+         Due   Oct 30, 2026         ▾
 ```
 
 ```text
@@ -996,7 +997,7 @@ At 80 columns:
   Escalation  │oncall@example                                                  │
    address *  ✘ Enter a whole address, such as oncall@example.com
 
-Keep logs after a failed deploy                          30 days             ▾
+Keep logs after a failed deploy                          30 days              ▾
 Older logs are deleted at midnight and cannot be brought back
 ```
 
@@ -1012,13 +1013,13 @@ Callouts (80x5, 0-based):
   Escalation  │oncall@example                                                  │
    address *  ✘ Enter a whole address, such as oncall@example.com
 
-Keep logs after a failed deploy                          30 days             ▾
+Keep logs after a failed deploy                          30 days              ▾
 Older logs are deleted at midnight and cannot be brought back
 ── style ──
 ..eeeeeeeeee..EppppppppppppppssssssssssssssssssssssssssssssssssssssssssssssssssE
 ...eeeeeeeee..eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
 
-........................................................spppppppsssssssssssssdss
+........................................................spppppppssssssssssssssds
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 ── legend ──
 .  default
@@ -1038,7 +1039,7 @@ At 40 columns:
                 such as
                 oncall@example.com
 
-Keep logs after    30 days           ▾
+Keep logs after    30 days            ▾
 a failed deploy
 Older logs are deleted at midnight and
 cannot be brought back
@@ -1064,7 +1065,7 @@ At 80 columns:
        Email  ┃rob@example.com                                                 ┃
               Where alerts go
 
-      Region   eu-west-1                                                     ▾
+      Region   eu-west-1                                                      ▾
 
      Retries   3                                                        │ ˄ │ ˅
 
@@ -1082,7 +1083,7 @@ Callouts (80x15, 0-based):
 3. r1 c14-c27 Error -- under the control, on its first column
 4. r3 c7-c11 Label -- `focus`, bold: focus is in its control
 5. r4 c14-c28 Hint -- `secondary`
-6. r6 c77 Control -- a [Select](select.md), closed
+6. r6 c78 Control -- a [Select](select.md), closed
 7. r12 c14-c17 Control -- a [Switch](switch.md) with no label of its own draws its word
 8. r14-r14 c14-c79 Control -- an [Editor](editor.md); the label stands beside its first row
 ```
@@ -1095,7 +1096,7 @@ Callouts (80x15, 0-based):
        Email  ┃rob@example.com                                                 ┃
               Where alerts go
 
-      Region   eu-west-1                                                     ▾
+      Region   eu-west-1                                                      ▾
 
      Retries   3                                                        │ ˄ │ ˅
 
@@ -1111,7 +1112,7 @@ Callouts (80x15, 0-based):
 .......LLLLL..F...............X................................................F
 ..............hhhhhhhhhhhhhhh
 
-..............spppppppppsssssssssssssssssssssssssssssssssssssssssssssssssssssdss
+..............spppppppppssssssssssssssssssssssssssssssssssssssssssssssssssssssds
 
 ..............spssssssssssssssssssssssssssssssssssssssssssssssssssssssssbpppbpps
 
@@ -1144,7 +1145,7 @@ At 40 columns:
        Email  ┃rob@example.com         ┃
               Where alerts go
 
-      Region   eu-west-1             ▾
+      Region   eu-west-1              ▾
 
      Retries   3                │ ˄ │ ˅
 
@@ -1163,7 +1164,7 @@ Callouts (40x16, 0-based):
 3. r1 c14-c27 Error -- under the control, on its first column
 4. r3 c7-c11 Label -- `focus`, bold: focus is in its control
 5. r4 c14-c28 Hint -- `secondary`
-6. r6 c37 Control -- a [Select](select.md), closed
+6. r6 c38 Control -- a [Select](select.md), closed
 7. r12 c14-c17 Control -- a [Switch](switch.md) with no label of its own draws its word
 8. r14-r15 c14-c39 Control -- an [Editor](editor.md); the label stands beside its first row
 ```
@@ -1176,7 +1177,7 @@ Callouts (40x16, 0-based):
        Email  ┃rob@example.com         ┃
               Where alerts go
 
-      Region   eu-west-1             ▾
+      Region   eu-west-1              ▾
 
      Retries   3                │ ˄ │ ˅
 
@@ -1193,7 +1194,7 @@ Callouts (40x16, 0-based):
 .......LLLLL..F...............X........F
 ..............hhhhhhhhhhhhhhh
 
-..............spppppppppsssssssssssssdss
+..............spppppppppssssssssssssssds
 
 ..............spssssssssssssssssbpppbpps
 
@@ -1225,7 +1226,7 @@ t  fg=success -- `true`
        Email  ┃rob@example.com   ┃
               Where alerts go
 
-      Region   eu-west-1       ▾
+      Region   eu-west-1        ▾
 
      Retries   3          │ ˄ │ ˅
 
@@ -1245,7 +1246,7 @@ Callouts (34x17, 0-based):
 3. r1 c14-c27 Error -- under the control, on its first column
 4. r3 c7-c11 Label -- `focus`, bold: focus is in its control
 5. r4 c14-c28 Hint -- `secondary`
-6. r6 c31 Control -- a [Select](select.md), closed
+6. r6 c32 Control -- a [Select](select.md), closed
 7. r12 c14-c17 Control -- a [Switch](switch.md) with no label of its own draws its word
 8. r14-r16 c14-c33 Control -- an [Editor](editor.md); the label stands beside its first row
 ```
@@ -1262,7 +1263,7 @@ Email
 Where alerts go
 
 Region
- eu-west-1           ▾
+ eu-west-1            ▾
 
 Retries
  3              │ ˄ │ ˅
@@ -1309,7 +1310,9 @@ When focus comes to a control in a [Scroll](scroll.md), the whole field is broug
 | wheel-up   | Field                      | the control does not take it | none; the view around it scrolls                                                                     | no            |
 | wheel-down | Field                      | the control does not take it | none; the view around it scrolls                                                                     | no            |
 
-On a phone this makes a stacked field two or three rows tall under a finger where its control alone is one. A press on the label of an input puts the cursor at the end of its text. A press on text of the label or the note never selects it; [text selection](../primitives/text-selection.md) is the terminal's.
+On a phone this makes a stacked field two or three rows tall under a finger where its control alone is one. A press on the label of an input puts the cursor at the end of its text. The control answers as on its own cells, so a switch flips when the finger lets go. A press on text of the label or the note never selects it; [text selection](../primitives/text-selection.md) is the terminal's.
+
+A field has no hover look: the pointer over the label or the note changes nothing, and the control follows its own page. (owner to weigh) The alternative underlines the label, since a press on it acts.
 
 ## Colour
 
@@ -1333,7 +1336,7 @@ On a phone this makes a stacked field two or three rows tall under a finger wher
        Email  ┃rob@example.com         ┃
               Where alerts go
 
-      Region  │eu-west-1             ▾ │
+      Region  │eu-west-1              ▾│
 
      Retries  │3                │ ˄ │ ˅│
 
@@ -1363,7 +1366,7 @@ Port
 [!!] Enter a valid port number
 
 Region
- eu-west-1                           v
+ eu-west-1                            v
 [!] eu-west-1 is nearly at capacity
 
 Token [!!]
@@ -1385,7 +1388,7 @@ Callouts (40x21, 0-based):
 ```
 
 ```wireframe 40x13 id=row-ascii-40
-Auto-update        daily             v
+Auto-update        daily              v
 Check daily, install on restart
 ----------------------------------------
 Retries            3            | ^ | v
@@ -1450,11 +1453,11 @@ e  fg=error -- the error
 ```text standalone
 ── chars ──
 Name           acme-api
-Region         eu-west-1                 ▾
+Region         eu-west-1                  ▾
 Alerts        true
 ── style ──
 ..............sppppppppsssssssssssssssssssss
-..............spppppppppsssssssssssssssssdss
+..............spppppppppssssssssssssssssssds
 ..............tttt
 ── legend ──
 .  default
@@ -1470,13 +1473,13 @@ t  fg=success -- `true`
 ── chars ──
 Name                                 acme-api
 ────────────────────────────────────────────────────────────
-Region                               eu-west-1           ▾
+Region                               eu-west-1            ▾
 ────────────────────────────────────────────────────────────
 Alerts                                                  true
 ── style ──
 ....................................sppppppppsssssssssssssss
 llllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
-....................................spppppppppsssssssssssdss
+....................................spppppppppssssssssssssds
 llllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
 ........................................................tttt
 ── legend ──
@@ -1488,14 +1491,32 @@ l  fg=border -- a hairline or divider
 t  fg=success -- `true`
 ```
 
+- **How wide a well is in `grid`.** Proposed: the rest of the width, which gives a URL or a path room and ends every well on one column. (owner to weigh) The alternative is 24 cells for each, as in `row`, which keeps a wide screen quiet and lines up with a [Date](date.md), but cuts long values:
+
+```text standalone
+── chars ──
+      Region   eu-west-1            ▾
+    Endpoint   https://ci.example.c…
+         Due   Oct 30, 2026         ▾
+── style ──
+..............sppppppppsssssssssssssds
+..............spppppppppppppppppppppps
+..............sppppppppppppsssssssssds
+── legend ──
+.  default
+s  bg=surface -- the well
+p  fg=primary bg=surface -- the value
+d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
+```
+
 - **A warning's edges.** Proposed: none; the words under the control are in `warning` and the control stays at rest, so only what must be put right marks the control. (owner to weigh) The alternative is the reference's, the edges in `warning` too:
 
 ```text standalone
 ── chars ──
-      Region  │eu-west-1                 ▾ │
+      Region  │eu-west-1                  ▾│
               ⚠ Almost at its limit
 ── style ──
-..............WpppppppppsssssssssssssssssdsW
+..............WpppppppppssssssssssssssssssdW
 ..............wwwwwwwwwwwwwwwwwwwww
 ── legend ──
 .  default

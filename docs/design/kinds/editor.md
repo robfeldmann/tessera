@@ -1365,6 +1365,8 @@ A paste goes in as one edit with its line breaks kept, `\r\n` and `\r` each writ
 | wheel-down | Well      | otherwise                               | none; the view around it scrolls                                                                        | no       |
 | drag       | Text      | always                                  | none                                                                                                    | no       |
 
+The well, its gutter and the mode chip have no hover look; the buttons under it underline as a [Button](button.md#mouse-table) does. (owner to weigh) The alternative is the [Input's](input.md#mouse-table), the `hover` fill on the well.
+
 The next key that moves the cursor or edits brings its row back into sight. On a phone a tap puts the cursor where the finger lands, a swipe the terminal sends as the wheel scrolls the text and then, at its end, the form around it, and the row under the well is what a finger presses to send, since the phone's return key may type a line break.
 
 ## Colour

@@ -1132,6 +1132,10 @@ A paste goes to the focused input as one edit. Each line break in it, `\r\n` cou
 | wheel-up     | Well               | always                             | none; the view around it scrolls                                                             | no       |
 | wheel-down   | Well               | always                             | none; the view around it scrolls                                                             | no       |
 
+Clear, Reveal and Stepper act when the pointer is let go on the part it pressed, as [buttons](../guide.md#letting-go-on-a-button) do, so dragging off takes the press back; the press on Clear moves focus. Everywhere else in the well the press acts.
+
+The well has no hover look. The buttons after it, and Clear, Reveal and Stepper in it, underline as a [Button](button.md#mouse-table) does. (owner to weigh) The alternative gives the well the `hover` fill, which without colour is an underline along the whole text.
+
 On a phone a tap is a click. The whole row takes it, so a finger that lands on an edge or an affix still starts editing. The clear mark is pressed through its glyph and the blank cell each side of it, the stepper's halves are three cells each, and the reveal word is six. Opening the phone's keyboard is the terminal app's to do; the terminal's cursor in the text line is what tells it where typing goes. The row above and below an input is not part of it, whatever `buttonPressArea(_:)` says.
 
 ## Colour
@@ -1308,7 +1312,7 @@ p  fg=primary bg=surface -- the value
 b  fg=border bg=surface -- a divider in the well
 ```
 
-- **The end of a long value.** Proposed: `…` at rest, none while editing. The alternative draws no mark at rest either, as the reference does; a cut URL then looks complete.
+- **The end of a long value.** Proposed: `…` at rest, none while editing. (owner to weigh) The alternative draws no mark at rest either, as the reference does; a cut URL then looks complete.
 - **Ctrl chords.** Proposed: Ctrl-a, Ctrl-e, Ctrl-u, Ctrl-k and Ctrl-w edit, as every shell does, so a program cannot use them while an input has focus. (owner to weigh) The alternative takes only Ctrl-u and Ctrl-w, which [Picker's](picker.md) draft line uses.
 - **Ctrl-r for a secret.** Proposed, since the reveal word is otherwise the pointer's alone. (owner to weigh) The alternative makes the word a focus stop after the input, one more Tab in every form with a secret.
 - **Esc clears.** Proposed: while `clear` is set and there is text, the first Esc clears and the next closes the screen. (owner to weigh) The alternative leaves Esc to the screen and clears with Ctrl-u.
