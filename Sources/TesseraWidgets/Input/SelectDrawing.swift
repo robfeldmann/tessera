@@ -83,23 +83,36 @@ struct SelectTrigger: Equatable, LeafView {
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
   ) -> TerminalSize {
-    let columns: Int
-    if face.isQuiet || face.isSmall {
-      var natural = 4 + cellWidth(of: face.value)
-      natural += face.label.map { cellWidth(of: $0) + 2 } ?? 0
-      natural += cellWidth(of: iconText(environment.charset))
-      columns = min(natural, proposal.width ?? natural)
-    } else {
-      columns = proposal.width ?? Self.fieldColumns
+    var columns = proposal.width ?? Self.fieldColumns
+    var rows = 1
+    let note = ControlNote(hint: nil, disabled: face.disabled)
+    if let hugging = huggingColumns(environment.charset) {
+      // The reason under a trigger as narrow as its value may run past it.
+      let widest = max(hugging, note.map { cellWidth(of: $0.text) + 1 } ?? 0)
+      columns = min(widest, proposal.width ?? widest)
     }
-    let rows = ControlNote(hint: nil, disabled: face.disabled) == nil ? 1 : 2
+    if note != nil {
+      rows = 2
+    }
     return TerminalSize(columns: columns, rows: min(rows, proposal.height ?? rows))
+  }
+
+  /// The cells of a trigger that is as wide as its value, the `quiet` and the `sm` ones;
+  /// `nil` for one that fills the width it is offered.
+  private func huggingColumns(_ charset: Charset) -> Int? {
+    guard face.isQuiet || face.isSmall else {
+      return nil
+    }
+    var columns = 4 + cellWidth(of: face.value)
+    columns += face.label.map { cellWidth(of: $0) + 2 } ?? 0
+    return columns + cellWidth(of: iconText(charset))
   }
 
   func render(
     in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
   ) {
-    let columns = region.bounds.size.columns
+    let width = region.bounds.size.columns
+    let columns = min(huggingColumns(environment.charset) ?? width, width)
     guard columns > 1 else {
       return
     }
@@ -154,7 +167,7 @@ struct SelectTrigger: Equatable, LeafView {
       region.bounds.size.rows > 1
     {
       region.write(
-        CellText.cut(note.text, to: columns - 1, mark: charset.truncationMark),
+        CellText.cut(note.text, to: width - 1, mark: charset.truncationMark),
         at: TerminalPosition(column: 1, row: 1), style: note.style(in: roles))
     }
   }

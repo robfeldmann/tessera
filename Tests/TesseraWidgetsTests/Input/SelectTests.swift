@@ -16,6 +16,7 @@ private final class SelectApp: @MainActor Application {
   var isSearchable = false
   var variant: SelectVariant?
   var isDisabled = false
+  var reason: String?
   /// Whether the select stands on the last row of the screen.
   var isAtBottom = false
   var isInField = false
@@ -31,6 +32,9 @@ private final class SelectApp: @MainActor Application {
       .disabled(isDisabled)
     if let variant {
       control = control.variant(variant)
+    }
+    if let reason {
+      control = control.disabled(reason: reason)
     }
     return
       control
@@ -280,6 +284,15 @@ struct SelectTests {
     let rows = try await screen(app, [tab, enter] + click(column: 5, row: 0))
     #expect(!isOpen(rows))
     #expect(app.reports.isEmpty)
+  }
+
+  @Test
+  func `a quiet select draws the reason it is disabled in full`() async throws {
+    let app = SelectApp()
+    app.variant = .quiet
+    app.reason = "Locked by the plan"
+    let rows = try await screen(app, [])
+    #expect(rows[1].contains("Locked by the plan"))
   }
 
   @Test

@@ -35,7 +35,7 @@ Use it for one value out of more than four. For two to four that fit on a row, `
 
 ## Anatomy
 
-- **Trigger, `field`** (the default): one row, the width its [Field](field.md) gives it, which in a form is the rest of the row, else 24 columns. The `label` in `secondary`, the value, and `▾` at the right. It is the well of an [Input](input.md), so a form reads as one: a `surface` fill at rest; the heavy edges `┃ ┃` in `focus` and no fill with focus; the edges `│ │` in `error` when invalid, and `┃ ┃` in `error` with no fill when it has focus too; brackets, all in `disabled`, when it takes no input. `sm` is the same row, as wide as its value.
+- **Trigger, `field`** (the default): one row, the width its [Field](field.md) gives it, which in a form is the rest of the row, else 24 columns. The `label` in `secondary`, the value, and `▾` at the right. It is the well of an [Input](input.md), so a form reads as one: a `surface` fill at rest; the heavy edges `┃ ┃` in `focus` and no fill with focus; the edges `│ │` in `error` when invalid, and `┃ ┃` in `error` with no fill when it has focus too. When it takes no input it keeps its fill and greys its text, and the reason for that, when it has one, stands in italic on the row under it. `sm` is the same row, as wide as its value.
 - **Trigger, `quiet`**: as wide as its value, with no fill. Focus and errors draw the same edges, in the blank cell it keeps on each side.
 - **Menu**: the menu of [Menubar](menubar.md): one ring, `▌` and a fill for the current row. It is at least as wide as the trigger. It opens on the row after the trigger, [as every layer does](overlay.md#placement), and shows at most ten lines at a time.
 - **Option**: a mark column, the label, and the `detail` at the right edge in `secondary`. The value has `✔` in the mark column in place of its icon; the trigger shows the icon of the value. A `group` draws a header over its first option.
@@ -58,7 +58,7 @@ Invalid     │eu-west-1            ▾│        │eu-west-1 ▾│
              Pick another region
   focused   ┃eu-west-1            ▾┃        ┃eu-west-1 ▾┃
              Pick another region
-Disabled    [eu-west-1            ▾]        [eu-west-1 ▾]
+Disabled     eu-west-1            ▾          eu-west-1 ▾
 
 sm           eu-west-1 ▾
 ```
@@ -75,21 +75,21 @@ Invalid     │eu-west-1            ▾│        │eu-west-1 ▾│
              Pick another region
   focused   ┃eu-west-1            ▾┃        ┃eu-west-1 ▾┃
              Pick another region
-Disabled    [eu-west-1            ▾]        [eu-west-1 ▾]
+Disabled     eu-west-1            ▾          eu-west-1 ▾
 
 sm           eu-west-1 ▾
 ── style ──
 .............ddddd...........................ddddd
 
-dd.dddd.....uuuuuuuuuuuuuuuuuuuuuuvu...................d
+ddddddd.....uuuuuuuuuuuuuuuuuuuuuuvu...................d
 
 ddddd.......H.....................dH........H..........dH
 
 ddddddd.....yuuuuuuuuuuuuuuuuuuuuuvy........e..........de
-.............eeee.eeeeeee.eeeeee
-..ddddddd...Y.....................dY........Y..........dY
-.............eeee.eeeeeee.eeeeee
-dddddddd....xxxxxxxxxx............xx........xxxxxxxxxx.xx
+.............eeeeeeeeeeeeeeeeeee
+ddddddddd...Y.....................dY........Y..........dY
+.............eeeeeeeeeeeeeeeeeee
+dddddddd....wwwwwwwwwwuuuuuuuuuuuuww........xxxxxxxxxx.xx
 
 dd..........uuuuuuuuuuuvu
 ── legend ──
@@ -101,11 +101,12 @@ d  fg=secondary -- keys, details, headers and captions
 u  fg=primary bg=surface -- a field at rest, or the label of a raised control
 v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
 x  fg=disabled -- a disabled row or control
+w  fg=disabled bg=surface -- a disabled field
 e  fg=error -- the error tone
 ```
 
 ```wireframe 40x13 id=looks-40
-          field
+           field
 
 At rest    eu-west-1            ▾
 
@@ -115,7 +116,7 @@ Invalid   │eu-west-1            ▾│
            Pick another region
   focused ┃eu-west-1            ▾┃
            Pick another region
-Disabled  [eu-west-1            ▾]
+Disabled   eu-west-1            ▾
 
 sm         eu-west-1 ▾
 ```
@@ -135,7 +136,7 @@ Settings  acme-api
 
         Zone   Select a zone… ▾
 
-    Fallback  [haiku                                                          ▾]
+    Fallback   haiku                                                          ▾
 
      Timeout   30 s
 
@@ -143,7 +144,7 @@ Settings  acme-api
 
    Log level   info                                                           ▾
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
@@ -154,7 +155,7 @@ Settings  acme-api
 
         Zone   Select a zone… ▾
 
-    Fallback  [haiku                                                          ▾]
+    Fallback   haiku                                                          ▾
 
      Timeout   30 s
 
@@ -162,7 +163,7 @@ Settings  acme-api
 
    Log level   info                                                           ▾
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
@@ -170,7 +171,7 @@ bbbbbbbb..dddddddd
 
 ..............uvvvvvvvvvvvvvvuvu
 
-..............xxxxxx..........................................................xx
+..............wwwwwwuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuww
 
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
@@ -178,7 +179,7 @@ bbbbbbbb..dddddddd
 
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
-APPPPQQQQA
+APPPPQQQQQA
 ── legend ──
 .  default
 d  fg=secondary -- keys, details, headers and captions
@@ -188,7 +189,7 @@ v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
 A  fg=accent -- the caps of a primary button
 P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
 Q  fg=contrast bg=accent -- the key of a primary button
-x  fg=disabled -- a disabled row or control
+w  fg=disabled bg=surface -- a disabled field
 ```
 
 ```wireframe 40x15 id=default-40
@@ -198,7 +199,7 @@ Settings  acme-api
 
         Zone   Select a zone… ▾
 
-    Fallback  [haiku                  ▾]
+    Fallback   haiku                  ▾
 
      Timeout   30 s
 
@@ -206,7 +207,7 @@ Settings  acme-api
 
    Log level   info                   ▾
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ### menu
@@ -228,7 +229,7 @@ Settings  acme-api
               ╰────────────────────────────────────────────────────────────────╯
    Log level   info                                                           ▾
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
@@ -258,23 +259,23 @@ Settings  acme-api
               ╰────────────────────────────────────────────────────────────────╯
    Log level   info                                                           ▾
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
 ......HHHHHH..Hddddd..........................................................dH
 ..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ..............L..ddddddddd.....................................................L
-..............L..k....................................................dd.d.ddd.L
+..............L..kk...................................................dddddddd.L
 ..............LBSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSTTTTTTTTTSL
-..............L........................................................dd.d.dd.L
-..............L....xxxxxx.x............................................xxxxxxx.L
+..............L........................................................ddddddd.L
+..............L....xxxxxxxx............................................xxxxxxx.L
 ..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ..............L................................................................L
 ..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
-APPPPQQQQA
+APPPPQQQQQA
 ── legend ──
 .  default
 L  fg=border -- rings and rules
@@ -308,7 +309,7 @@ Settings  acme-api
               ╰────────────────────────╯
    Log level   info                   ▾
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 At 34 columns the menu has moved left until it fits, so its edge is no longer under the field's.
@@ -328,7 +329,7 @@ Settings  acme-api
         ╰────────────────────────╯
    Log level   info             ▾
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 The `quiet` look, open. Its menu is the same: the value has a check here too, where the reference only tints it, because a tint is lost without colour.
@@ -348,7 +349,7 @@ Settings  acme-api
               ╰────────────────────────╯
    Log level   info                                                           ▾
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
@@ -367,23 +368,23 @@ Settings  acme-api
               ╰────────────────────────╯
    Log level   info                                                           ▾
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
 ......HHHHHH..Hddddd............dH
 ..............LLLLLLLLLLLLLLLLLLLLLLLLLL
 ..............L..ddddddddd.............Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
-..............L..k............dd.d.ddd.L
-..............L..............ddd.d.ddd.Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+..............L..kk...........dddddddd.L
+..............L..............ddddddddd.Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 ..............LBSSSSSSSSSSSSSSSTTTTTTTSL
-..............L....xxxxxx.x....xxxxxxx.Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+..............L....xxxxxxxx....xxxxxxx.Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 ..............LLLLLLLLLLLLLLLLLLLLLLLLLL
 ..............L........................Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 ..............LLLLLLLLLLLLLLLLLLLLLLLLLL
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
-APPPPQQQQA
+APPPPQQQQQA
 ── legend ──
 .  default
 L  fg=border -- rings and rules
@@ -417,7 +418,7 @@ Settings  acme-api
               ╰────────────────────────╯
    Log level   info                   ▾
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ### menu-step-1
@@ -439,7 +440,7 @@ Settings  acme-api
 
    Log level   info                                                           ▾
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```wireframe 40x15 id=menu-chosen-40
@@ -457,7 +458,7 @@ Settings  acme-api
 
    Log level   info                   ▾
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ### search
@@ -477,7 +478,7 @@ Settings  acme-api
               ╰────────────────────────────────────────────────────────────────╯
       Notify   #deploys                                                       ▾
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
@@ -494,21 +495,21 @@ Settings  acme-api
               ╰────────────────────────────────────────────────────────────────╯
       Notify   #deploys                                                       ▾
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
-.......HHHHH..H...C.....................................................d.dd.ddH
+.......HHHHH..H...C.....................................................dddddddH
 ..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ..............L..ddddddddd.....................................................L
-..............LBSBSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSTTTTSL
+..............LBSBBSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSTTTTSL
 ..............L....mmm....................................................dddd.L
 ..............L..dddddddddd....................................................L
 ..............L....mmm....................................................dddd.L
 ..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
-APPPPQQQQA
+APPPPQQQQQA
 ── legend ──
 .  default
 L  fg=border -- rings and rules
@@ -540,56 +541,56 @@ Settings  acme-api
               ╰────────────────────────╯
       Notify   #deploys               ▾
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
-A `quiet` select with an empty query: the query line heads the menu and shows its placeholder.
+A `quiet` select with an empty query: the trigger keeps its value, and the query line heads the menu and shows its placeholder, with the terminal's cursor on the first letter.
 
 ```wireframe 80x13 id=search-quiet-80
 Settings  acme-api
 
-     Project  ┃Repo  Select… ▾┃
-              ╭──────────────────────╮
-      Region  │ ▏Find a project…   3 │                                        ▾
-              ├──────────────────────┤
-       Owner  │▌ acme-api            │
-              │  acme-web            │
-     Timeout  │  acme-docs           │
-              ╰──────────────────────╯
+     Project  ┃Repo  acme-api ▾┃
+              ╭─────────────────────╮
+      Region  │ Find a project…   3 │                                         ▾
+              ├─────────────────────┤
+       Owner  │▌ ✔ acme-api         │
+              │    acme-web         │
+     Timeout  │    acme-docs        │
+              ╰─────────────────────╯
       Notify   #deploys                                                       ▾
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
 ── chars ──
 Settings  acme-api
 
-     Project  ┃Repo  Select… ▾┃
-              ╭──────────────────────╮
-      Region  │ ▏Find a project…   3 │                                        ▾
-              ├──────────────────────┤
-       Owner  │▌ acme-api            │
-              │  acme-web            │
-     Timeout  │  acme-docs           │
-              ╰──────────────────────╯
+     Project  ┃Repo  acme-api ▾┃
+              ╭─────────────────────╮
+      Region  │ Find a project…   3 │                                         ▾
+              ├─────────────────────┤
+       Owner  │▌ ✔ acme-api         │
+              │    acme-web         │
+     Timeout  │    acme-docs        │
+              ╰─────────────────────╯
       Notify   #deploys                                                       ▾
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
-.....HHHHHHH..Hdddd..ddddddd.dH
-..............LLLLLLLLLLLLLLLLLLLLLLLL
-..............L.Cdddd.d.dddddddd...d.Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
-..............LLLLLLLLLLLLLLLLLLLLLLLL
-..............LBSSSSSSSSSSSSSSSSSSSSSLuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
-..............L......................L
-..............L......................Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
-..............LLLLLLLLLLLLLLLLLLLLLLLL
+.....HHHHHHH..Hdddd...........dH
+..............LLLLLLLLLLLLLLLLLLLLLLL
+..............L.ddddddddddddddd...d.Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
+..............LLLLLLLLLLLLLLLLLLLLLLL
+..............LBSBBSSSSSSSSSSSSSSSSSLuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+..............L.....................L
+..............L.....................Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+..............LLLLLLLLLLLLLLLLLLLLLLL
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
-APPPPQQQQA
+APPPPQQQQQA
 ── legend ──
 .  default
 L  fg=border -- rings and rules
@@ -603,23 +604,22 @@ v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
 A  fg=accent -- the caps of a primary button
 P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
 Q  fg=contrast bg=accent -- the key of a primary button
-C  fg=focus -- the caret, a stand-in for the terminal's own cursor
 ```
 
 ```wireframe 40x13 id=search-quiet-40
 Settings  acme-api
 
-     Project  ┃Repo  Select… ▾┃
-              ╭──────────────────────╮
-      Region  │ ▏Find a project…   3 │▾
-              ├──────────────────────┤
-       Owner  │▌ acme-api            │
-              │  acme-web            │
-     Timeout  │  acme-docs           │
-              ╰──────────────────────╯
+     Project  ┃Repo  acme-api ▾┃
+              ╭─────────────────────╮
+      Region  │ Find a project…   3 │ ▾
+              ├─────────────────────┤
+       Owner  │▌ ✔ acme-api         │
+              │    acme-web         │
+     Timeout  │    acme-docs        │
+              ╰─────────────────────╯
       Notify   #deploys               ▾
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 No matches: the menu stays, with the `empty` text in place of its options, so the form does not jump as the person types.
@@ -637,7 +637,7 @@ Settings  acme-api
 
       Notify   #deploys                                                       ▾
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
@@ -654,13 +654,13 @@ Settings  acme-api
 
       Notify   #deploys                                                       ▾
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
-.......HHHHH..H.....C...................................................d.dd.ddH
+.......HHHHH..H.....C...................................................dddddddH
 ..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-..............L.ddddddd.ddddd..................................................L
+..............L.ddddddddddddd..................................................L
 ..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
@@ -668,7 +668,7 @@ bbbbbbbb..dddddddd
 
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
-APPPPQQQQA
+APPPPQQQQQA
 ── legend ──
 .  default
 L  fg=border -- rings and rules
@@ -696,19 +696,20 @@ Settings  acme-api
 
       Notify   #deploys               ▾
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ### states
 
-A long value, cut with `…` before the caret when the row ends; a disabled `quiet` select; an icon; and a placeholder.
+A long value, cut with `…` before the caret when the row ends; a disabled `quiet` select with its reason under it; an icon; and a placeholder.
 
-```wireframe 80x15 id=states-80
+```wireframe 80x16 id=states-80
 Settings  acme-api
 
       Branch   Branch  feature/very-long-branch-name-for-the-release-train ▾
 
-      Effort  [Effort  high ▾]
+      Effort   Effort  high ▾
+               Locked by the plan
 
         Base   ⎇ main ▾
 
@@ -718,7 +719,7 @@ Settings  acme-api
 
    Log level   info                                                           ▾
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
@@ -727,7 +728,8 @@ Settings  acme-api
 
       Branch   Branch  feature/very-long-branch-name-for-the-release-train ▾
 
-      Effort  [Effort  high ▾]
+      Effort   Effort  high ▾
+               Locked by the plan
 
         Base   ⎇ main ▾
 
@@ -737,23 +739,24 @@ Settings  acme-api
 
    Log level   info                                                           ▾
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
 ..............uvvvvvvuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
 ..............xxxxxxx..xxxx.xx
+...............jjjjjjjjjjjjjjjjjj
 
-...............k......d
+...............kk.....d
 
-...............dddd.d.dddd.d
+...............ddddddddddd.d
 
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
-APPPPQQQQA
+APPPPQQQQQA
 ── legend ──
 .  default
 k  fg=accent -- icons, checks and scroll thumbs
@@ -765,14 +768,16 @@ A  fg=accent -- the caps of a primary button
 P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
 Q  fg=contrast bg=accent -- the key of a primary button
 x  fg=disabled -- a disabled row or control
+j  fg=disabled italic -- the reason a control is disabled
 ```
 
-```wireframe 40x15 id=states-40
+```wireframe 40x16 id=states-40
 Settings  acme-api
 
       Branch   Branch  feature/very-… ▾
 
-      Effort  [Effort  high ▾]
+      Effort   Effort  high ▾
+               Locked by the plan
 
         Base   ⎇ main ▾
 
@@ -782,7 +787,7 @@ Settings  acme-api
 
    Log level   info                   ▾
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 With no options the menu still opens, and says so.
@@ -798,7 +803,7 @@ Settings  acme-api
 
      Timeout   30 s
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```wireframe 40x11 id=empty-40
@@ -812,7 +817,7 @@ Settings  acme-api
 
      Timeout   30 s
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ### preview
@@ -832,7 +837,7 @@ Settings  acme-api
               ╰────────────────────────────────────────────────────────────────╯
    Log level   info                                                           ▾
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```wireframe 40x15 id=preview-40
@@ -850,7 +855,7 @@ Settings  acme-api
               ╰────────────────────────╯
    Log level   info                   ▾
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ### More than ten options
@@ -865,15 +870,15 @@ Settings  acme-api
         Zone  │    ca-central-1                                                │
               │    eu-central-1                                                │
        Owner  │    eu-north-1                                                  │
-              │    eu-south-1                                                  █
+              │    eu-south-1                                                  │
      Timeout  │▌ ✔ eu-west-1                                                   █
               │    eu-west-2                                                   █
       Notify  │    eu-west-3                                                   █
-              │    il-central-1                                                │
+              │    il-central-1                                                █
    Log level  │    me-central-1                                                │
               │    me-south-1                                                  │
               ╰────────────────────────────────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
@@ -885,15 +890,15 @@ Settings  acme-api
         Zone  │    ca-central-1                                                │
               │    eu-central-1                                                │
        Owner  │    eu-north-1                                                  │
-              │    eu-south-1                                                  █
+              │    eu-south-1                                                  │
      Timeout  │▌ ✔ eu-west-1                                                   █
               │    eu-west-2                                                   █
       Notify  │    eu-west-3                                                   █
-              │    il-central-1                                                │
+              │    il-central-1                                                █
    Log level  │    me-central-1                                                │
               │    me-south-1                                                  │
               ╰────────────────────────────────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
@@ -902,15 +907,15 @@ bbbbbbbb..dddddddd
 ..............L................................................................L
 ..............L................................................................L
 ..............L................................................................L
-..............L................................................................k
-..............LBSBSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSk
-..............L................................................................k
-..............L................................................................k
 ..............L................................................................L
+..............LBSBBSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSk
+..............L................................................................k
+..............L................................................................k
+..............L................................................................k
 ..............L................................................................L
 ..............L................................................................L
 ..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-APPPPQQQQA
+APPPPQQQQQA
 ── legend ──
 .  default
 L  fg=border -- rings and rules
@@ -933,15 +938,15 @@ Settings  acme-api
         Zone  │    ca-central-1        │
               │    eu-central-1        │
        Owner  │    eu-north-1          │
-              │    eu-south-1          █
+              │    eu-south-1          │
      Timeout  │▌ ✔ eu-west-1           █
               │    eu-west-2           █
       Notify  │    eu-west-3           █
-              │    il-central-1        │
+              │    il-central-1        █
    Log level  │    me-central-1        │
               │    me-south-1          │
               ╰────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ### No room below
@@ -961,7 +966,7 @@ Settings  acme-api
               ╰────────────────────────────────────────────────────────────────╯
       Notify  ┃#deploys                                                       ▾┃
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
@@ -978,21 +983,21 @@ Settings  acme-api
               ╰────────────────────────────────────────────────────────────────╯
       Notify  ┃#deploys                                                       ▾┃
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
 
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 ..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ..............L................................................................L
-..............LBSBSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSL
+..............LBSBBSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSL
 ..............L................................................................L
 ..............L................................................................L
 ..............L................................................................L
 ..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ......HHHHHH..H...............................................................dH
 
-APPPPQQQQA
+APPPPQQQQQA
 ── legend ──
 .  default
 L  fg=border -- rings and rules
@@ -1020,7 +1025,7 @@ Settings  acme-api
               ╰────────────────────────╯
       Notify  ┃#deploys               ▾┃
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ## ASCII
@@ -1030,7 +1035,7 @@ Settings  acme-api
 
       Review   Model  Heron 4.5                                               v
 
-        Zone   Select a zone... v
+        Zone   Select a zone… v
 
     Fallback  [haiku                                                          v]
 
@@ -1096,7 +1101,7 @@ Settings  acme-api
               ╰────────────────────────────────────────────────────────────────╯
    Log level  │info                                                           ▾│
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
@@ -1115,27 +1120,29 @@ Settings  acme-api
               ╰────────────────────────────────────────────────────────────────╯
    Log level  │info                                                           ▾│
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
-KKKKKKKK
+KKKKKKKK..qqqqqqqq
 
-......KKKKKK..K................................................................K
+......KKKKKK..Kqqqqq..........................................................qK
+..............qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
+..............q..qqqqqqqqq.....................................................q
+..............q..KK...................................................qqqqqqqq.q
+..............qKZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZTTTTTTTTTZq
+..............q........................................................qqqqqqq.q
+..............q....qqqqqqqq............................................qqqqqqq.q
+..............qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
+..............q................................................................q
+..............qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
+..............q...............................................................qq
 
-
-
-................ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ
-
-...................qqqqqq.q............................................qqqqqqq
-
-
-
-
-
-.ZZZZZZZZ
+.BBBBBBBBB
 ── legend ──
 .  default
 K  bold -- the title, a match, or a focused field: its edges and its label
-q  dim -- a page behind a modal layer, or a disabled row
+q  dim -- rings, rules, secondary text, and a disabled row
+T  dim reverse -- details on the current row
+B  bold reverse -- the label and key of the primary button
 Z  reverse -- the current row after its bar, or a raised button
 ```
 
@@ -1164,20 +1171,20 @@ A select takes focus, as every field does: Tab reaches it.
 
 Regions are the callouts of `menu-80`.
 
-| Event      | Region                                         | Precondition      | Effect                                             | Consumed |
-| ---------- | ---------------------------------------------- | ----------------- | -------------------------------------------------- | -------- |
-| click      | Trigger, or the label of its [Field](field.md) | closed, enabled   | takes focus and opens the menu                     | yes      |
-| click      | Trigger                                        | open, no `search` | closes it without choosing                         | yes      |
-| click      | Trigger                                        | open, `search`    | puts the caret there; the menu stays open          | yes      |
-| click      | Trigger                                        | disabled          | nothing; focus stays where it is                   | no       |
-| move       | Option                                         | enabled           | moves the cursor to it                             | yes      |
-| click      | Option                                         | enabled           | chooses it on the press, as Enter does             | yes      |
-| click      | Disabled option                                | always            | nothing; the menu stays open                       | yes      |
-| click      | Group                                          | always            | nothing; the menu stays open                       | yes      |
-| wheel-up   | Menu                                           | it scrolls        | scrolls the options, not the cursor                | yes      |
-| wheel-down | Menu                                           | it scrolls        | scrolls the options, not the cursor                | yes      |
-| wheel-down | Trigger                                        | closed            | scrolls the page; a wheel never changes a value    | no       |
-| click      | Outside                                        | open              | closes without choosing; the press goes no further | yes      |
+| Event      | Region                                         | Precondition                | Effect                                             | Consumed |
+| ---------- | ---------------------------------------------- | --------------------------- | -------------------------------------------------- | -------- |
+| click      | Trigger, or the label of its [Field](field.md) | closed, enabled             | takes focus and opens the menu                     | yes      |
+| click      | Trigger                                        | open, no query in the field | closes it without choosing                         | yes      |
+| click      | Trigger                                        | open, query in the field    | puts the caret there; the menu stays open          | yes      |
+| click      | Trigger                                        | disabled                    | nothing; focus stays where it is                   | no       |
+| move       | Option                                         | enabled                     | moves the cursor to it                             | yes      |
+| click      | Option                                         | enabled                     | chooses it on the press, as Enter does             | yes      |
+| click      | Disabled option                                | always                      | nothing; the menu stays open                       | yes      |
+| click      | Group                                          | always                      | nothing; the menu stays open                       | yes      |
+| wheel-up   | Menu                                           | it scrolls                  | scrolls the options, not the cursor                | yes      |
+| wheel-down | Menu                                           | it scrolls                  | scrolls the options, not the cursor                | yes      |
+| wheel-down | Trigger                                        | closed                      | scrolls the page; a wheel never changes a value    | no       |
+| click      | Outside                                        | open                        | closes without choosing; the press goes no further | yes      |
 
 The cursor follows the pointer, as in [Menubar](menubar.md#mouse-table), so one option is lit and it is the one Enter chooses; a disabled option is never lit. The trigger and the query have no hover look. (owner to weigh) The alternative leaves the cursor where the keys put it and gives the option under the pointer the `hover` fill, without colour an underline on its label, so two options can be lit.
 
@@ -1226,7 +1233,8 @@ The kind matches the query with each option's label, letter case ignored, and sh
 | focus                             | edges in `focus` bold, no fill                    |
 | invalid                           | edges `│` in `error`, the `surface` fill stays    |
 | invalid with focus                | edges `┃` in `error` bold, no fill                |
-| disabled                          | `disabled`, no fill                               |
+| disabled                          | `disabled`; the `surface` fill stays              |
+| the reason it is disabled         | `disabled` italic                                 |
 | placeholder, count, detail, group | `secondary`                                       |
 | ring, rules                       | `border`                                          |
 | current option                    | `▌` in `accent`, `selection.fill` to the ring     |
@@ -1238,13 +1246,11 @@ An invalid `quiet` trigger has no fill at rest either, so only its edges change.
 
 ## Degradation
 
-- ASCII and no colour: drawn above.
+- ASCII and no colour: drawn above, and a disabled trigger has `[ ]` for edges. Where `surface` has no colour, a disabled field has `│ │`.
 - Provider logos have no glyph, so an option with one draws no icon and the column is there only when another option needs it.
-- A disabled select does not show its reason itself; the Field's description does. There is no read-only select: a value a person cannot change is a [Field](field.md) with a read-only input.
+- There is no read-only select: a value a person cannot change is a [Field](field.md) with a read-only input.
 
 ## Open questions
 
-- **Escape with a query.** Proposed: it closes the menu at once. (owner to weigh) The alternative clears the query first and closes on the second Escape, as [the guide](../guide.md#keyboard) has it for the filter of a page.
 - **Where the query is typed.** Proposed: in the field itself, as the reference has it, so the eye does not move. (owner to weigh) The alternative keeps the value in the field and heads every menu with the query, as `quiet` does.
 - **The menu's edge.** Proposed: its own ring, one row under the field. (owner to weigh) The alternative joins the two, the field's edges running into the menu's, which makes them one object and needs a drawing of its own above and below.
-- **What a press on an option does.** Proposed: it chooses at once, as every menu row does. (owner to weigh) The alternative chooses when the pointer is let go on the option it pressed, as a [Button](button.md) does, so dragging off takes the press back.
