@@ -1229,6 +1229,7 @@ private final class HoldApp: @MainActor Application {
   var isInert = false
   var isShown = true
   var asks = false
+  var opensMenu = false
   let area: ButtonPressArea
   var log: [String] = []
 
@@ -1248,6 +1249,10 @@ private final class HoldApp: @MainActor Application {
       if asks {
         Confirm("Sure?", action: "Go").onCancel { self.log.append("cancel") }
       }
+      Menubar([
+        MenubarMenu("File", id: "file", items: [MenuItem("new", label: "New")])
+      ])
+      .open(opensMenu ? "file" : nil)
     }
     .buttonPressArea(area)
   }
@@ -1386,6 +1391,15 @@ struct `Button acting on the release` {
   @Test
   func `a confirm that opens while a button is held keeps the release from it`() {
     #expect(log([press(1), release(1)]) { $0.asks = true }.isEmpty)
+  }
+
+  @Test(arguments: [0, 1])
+  func `a menu that opens while a button is held keeps the release from it`(row: Int) {
+    let heard = log(
+      [press(1), release(row)], area: .adjacentRows
+    ) { $0.opensMenu = true }
+
+    #expect(heard.isEmpty)
   }
 
   @Test

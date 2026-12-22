@@ -1,4 +1,5 @@
 import TesseraCore
+import TesseraHarness
 import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
@@ -576,5 +577,134 @@ struct `Focus brings what it shows into sight` {
     #expect(scrolled == nil)
     #expect(scrolls(in: graph) == [0])
     #expect(graph.focusedIdentity == lists(in: graph).first)
+  }
+}
+
+// MARK: - While a press is held
+
+/// A list, which has focus first, above a table of `rows` rows with a button in each, in a
+/// page taller than the terminal; the table starts on row 6. A button heads the page, a row
+/// above the list, when `showsButton`.
+@MainActor
+private final class TablePageApp: @MainActor Application {
+  var log: [String] = []
+  var showsButton = false
+
+  var body: some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 0) {
+        if showsButton {
+          Button("Top") { self.log.append("top") }
+        }
+        List(selection: "h") { Item("head").id("h") }.onSelect { _ in }
+        Text("1\n2\n3\n4\n5")
+        table
+      }
+    }
+    .scrollIndicators(.hidden)
+  }
+
+  private var table: some View {
+    Table(
+      columns: [TableColumn("name", head: "Name", grow: 1), TableColumn("act")],
+      rows: (0..<5).map {
+        TableRow(
+          "r\($0)",
+          cells: ["name": "row \($0)", "act": .button(TableButton("Go", act: "go"))])
+      }
+    )
+    .selectable()
+    .onSelect { self.log.append("select \($0)") }
+    .onAction { act, rows in self.log.append("\(act.name) \(rows)") }
+  }
+
+  func apply(_: InputEvent) {}
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct `A held press keeps the page still` {
+  // The table's `r0` is on row 8 and its button ends at column 39.
+
+  private func mouse(_ kind: MouseEventKind, column: Int = 37, row: Int = 8) -> InputEvent
+  {
+    .mouse(MouseEvent(kind: kind, position: TerminalPosition(column: column, row: row)))
+  }
+
+  /// Runs `event`, and lays out the frame a host would draw for it when `drawn`.
+  private func run(
+    _ event: InputEvent, _ app: TablePageApp, _ graph: ViewGraph, drawn: Bool = true
+  ) {
+    Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+    if drawn {
+      graph.layoutIfNeeded()
+    }
+  }
+
+  @Test(arguments: [true, false])
+  func
+    `a click that focuses a table partly out of sight presses its button, then shows it`(
+      drawn: Bool
+    )
+  {
+    let app = TablePageApp()
+    let graph = graph(of: app, columns: 40, rows: 10)
+
+    run(mouse(.press(.left)), app, graph, drawn: drawn)
+    run(mouse(.release(.left)), app, graph)
+
+    #expect(app.log == [#"go ["r0"]"#])
+    #expect(scrolls(in: graph) == [3])
+  }
+
+  @Test
+  func `a release that runs nothing shows the focused view in its own step's frame`()
+    async throws
+  {
+    let app = TablePageApp()
+    var registry = ApplicationRegistry()
+    registry.register("page", viewports: [.desktop]) { app }
+    try await registry.withHeadlessHost(
+      "page", at: .custom(TerminalSize(columns: 40, rows: 10))
+    ) { host in
+      try await host.send(mouse(.press(.left)), queued: [])
+      let held = host.screenRows
+      try await host.send(mouse(.release(.left), row: 3), queued: [])
+      let shown = host.screenRows
+
+      #expect(held[9].contains("row 1"))
+      #expect(shown[9].contains("row 4"))
+      #expect(app.log.isEmpty)
+    }
+  }
+
+  @Test
+  func `a hold that ends with the pressed view gone shows the view that has focus`() {
+    let app = TablePageApp()
+    app.showsButton = true
+    let graph = graph(of: app, columns: 40, rows: 10)
+
+    run(mouse(.press(.left), column: 2, row: 0), app, graph)
+    #expect(graph.pointerCaptureIdentity != nil)
+    #expect(graph.focusOrder.last.map { graph.focus($0) } == true)
+    graph.update()
+    #expect(scrolls(in: graph) == [0])
+    app.showsButton = false
+    graph.update()
+
+    #expect(scrolls(in: graph) == [3])
+    #expect(graph.pointerCaptureIdentity == nil)
+  }
+
+  @Test
+  func `a key shows the focused view though the release never came`() {
+    let app = TablePageApp()
+    let graph = graph(of: app, columns: 40, rows: 10)
+
+    run(mouse(.press(.left)), app, graph)
+    press(app, graph, .down)
+
+    #expect(app.log == ["select r0"])
+    #expect(scrolls(in: graph) == [3])
   }
 }

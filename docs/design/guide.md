@@ -136,7 +136,7 @@ A row of a [`Table`](kinds/table.md), a [`List`](kinds/list.md) or a [`Tree`](ki
 
 A [`Button`](kinds/button.md), a member of a [`Buttons`](kinds/buttons.md) group, a [`Confirm`](widgets/confirm.md)'s two buttons, and a [`Table`](kinds/table.md)'s buttons, in its cells and its selection bar, `Clear` included, act when the pointer is let go on them, not when it is pressed.
 
-- A press takes the pointer, moves focus as any press there does, and runs nothing. It is taken back by dragging off the button before letting go; dragging off and back still acts.
+- A press takes the pointer, moves focus as any press there does, and runs nothing. When focus lands on a view partly out of sight, the page scrolls to show it once the pointer is let go, so the button stays under it. The press is taken back by dragging off the button before letting go; dragging off and back still acts.
 - The release acts only on the button that was pressed. Letting go on another button, as on the neighbour in a group, runs neither, and a press elsewhere let go on a button runs nothing.
 - A button that is disabled, busy, hidden, `inert()` or gone when the pointer is let go runs nothing, and neither does one that was busy at the press. A menu or a confirm that opened over the page in between keeps the release from the button.
 - A button is the same one while its place in the view tree is the same: when its label or action changed during the press, the release runs the action it has then, so a label that counts loses no click. Give a button that must not take over another's press an `id` or a branch of its own. A table's button is known by its row, its column or its place in the bar, and its act, so a cell whose act changed runs nothing.

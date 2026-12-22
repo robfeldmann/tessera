@@ -167,6 +167,9 @@ public final class ViewGraph {
   /// The observer nodes the last walk over the input targets gave a scroll view, so a
   /// later scroll view of the same observer is not its nearest.
   private var observedScrollPortObservers: Set<ObjectIdentifier> = []
+  /// Whether a layout left the reveal step undone because a press was held, as
+  /// ``revealFocus()`` says, so the end of the hold runs it.
+  private var revealIsOwed = false
   /// The nodes of each ``_ScrollPortObserver`` whose scroll view the last walk over the
   /// input targets found at a port other than the one last given it, with that port, in
   /// document order.
@@ -268,9 +271,12 @@ extension ViewGraph {
       refreshInputTargets()
       _ = settleFocusMove()
     }
-    // Nothing is revealed here: a change of focus changes the environment of the views it
-    // moves between and a moved chosen row changes its view, so either lays out again,
-    // and the layout reveals.
+    // Only a reveal a held press put off runs here, from the frames of the last layout: a
+    // change of focus changes the environment of the views it moves between and a moved
+    // chosen row changes its view, so either lays out again, and the layout reveals.
+    if revealIsOwed, !rootNode.needsLayout {
+      _ = revealFocus()
+    }
     if !rootNode.needsLayout {
       // Evaluating the root again settles everything below this.
       if sendFocusArrival() {
@@ -318,18 +324,18 @@ extension ViewGraph {
   ///
   /// When a view reads the keys the visible views declare, as the key legend does, and
   /// what it reads changes with this layout, the graph builds that view's content again
-  /// and lays out again. When a scroll view that a view observes laid out a port other than
-  /// the one last given that view, the graph gives it the port, and when the program ran
-  /// anything for it, evaluates the root again, so what the program changed shows in the
-  /// frame this layout is for, and lays out again. When the focused view's rectangle does
-  /// not show, the graph moves the scroll ports that hold it and lays out again before it
-  /// reports any port. It takes up to three passes in all, not counting one laid out again
-  /// for a change of focus and one for a reveal, and reports nothing after the last: a
-  /// port the last pass laid out is reported when something next lays the view out, and
-  /// until then
-  /// ``GraphStatistics/unreportedScrollGeometries`` counts it. When focus has arrived at a
-  /// view, settling can send that view the event it sends as focus arrives, which runs the
-  /// program, and evaluate the root again.
+  /// and lays out again. When a scroll view that a view observes laid out a port other
+  /// than the one last given that view, the graph gives it the port, and when the program
+  /// ran anything for it, evaluates the root again, so what the program changed shows in
+  /// the frame this layout is for, and lays out again. When the focused view's rectangle
+  /// does not show, the graph moves the scroll ports that hold it and lays out again
+  /// before it reports any port; while a press is held that waits for the end of the
+  /// hold. It takes up to three passes in all, not counting one laid out again for a
+  /// change of focus and one for a reveal, and reports nothing after the last: a port the
+  /// last pass laid out is reported when something next lays the view out, and until then
+  /// ``GraphStatistics/unreportedScrollGeometries`` counts it. When focus has arrived at
+  /// a view, settling can send that view the event it sends as focus arrives, which runs
+  /// the program, and evaluate the root again.
   public func layoutIfNeeded() {
     if !stateChangedNodes.isEmpty {
       reconcileChangedViewStates()
@@ -477,9 +483,11 @@ extension ViewGraph {
     if case .mouse(let mouse) = event, case .scroll = mouse.kind {
       focusTookInput = false
     } else {
-      focusTookInput =
+      let tookInput =
         record.disposition == .handled && record.handler != nil
         && record.handler == focusIdentity
+      // A reveal a held press put off is still for the event the view took then.
+      focusTookInput = tookInput || (revealIsOwed && focusTookInput)
     }
     return record.disposition
   }
@@ -2399,10 +2407,11 @@ extension ViewGraph {
   /// mouse event is offered, and a mouse event as ``routePointer(_:_:at:)`` says.
   ///
   /// A view that captures input gets every paste, and every key but Ctrl-C, and ends the
-  /// routing whether or not it takes it. Otherwise Tab and Shift-Tab move focus while any
-  /// view is focusable. Anything else goes to the views in the order of
+  /// routing whether or not it takes it. Otherwise Tab and Shift-Tab move focus while
+  /// the focus order holds a view. Anything else goes to the views in the order of
   /// ``forEachRouteCandidate(of:key:chain:_:)``, a paste only along the focus chain, until
-  /// one takes it. A held press changes none of this.
+  /// one takes it. A held press changes none of this, but a key or a paste ends its hold on
+  /// the reveal of the focused view, as ``revealFocus()`` says.
   private func route(_ event: InputEvent, at time: Duration?) -> DispatchRecord {
     guard routesInput else {
       return DispatchRecord(event: event, disposition: .ignored)
@@ -2419,6 +2428,7 @@ extension ViewGraph {
       return DispatchRecord(event: event, disposition: .ignored)
     }
     layoutIfNeeded()
+    pointerCapture?.holdsReveal = false
 
     if key.map({ !Self.isReservedFromCapture($0) }) ?? true, let capturer = inputCapturer,
       let view = capturer.view as? any DescribedView
@@ -2805,7 +2815,7 @@ extension ViewGraph {
 // MARK: - Pointer routing and hit testing
 
 /// A press being held: the view that took it, which receives what follows until the
-/// release of its button.
+/// release of its button, or until the view leaves the graph.
 private struct PointerCapture {
   /// The node of the view that took the press.
   let node: RuntimeNode
@@ -2819,6 +2829,9 @@ private struct PointerCapture {
   /// The taker's environment as it was at the press, which the drags and the release
   /// that follow carry, so a value the taker reads from it is the press's.
   let environment: EnvironmentValues
+  /// Whether the press keeps the focused view from being brought into sight: until the
+  /// user turns to the keyboard, as ``ViewGraph/revealFocus()`` says.
+  var holdsReveal = true
 
   /// The capture of a press of `button` by `node` with `clickCount`, which sent the node
   /// `pressEvent`.
@@ -2927,8 +2940,9 @@ extension ViewGraph {
   }
 
   /// The view that took the press being held, which receives what follows until the
-  /// release, or `nil` when no press is held. The capture stays until the release even
-  /// when the view has left the graph.
+  /// release, or `nil` when no press is held. A view that is hidden keeps the hold; the
+  /// hold ends without a release when the view leaves the graph, or when no visible view
+  /// asks for pointer input.
   package var pointerCaptureIdentity: NodeIdentity? {
     pointerCapture?.node.identity
   }
@@ -3303,7 +3317,8 @@ extension ViewGraph {
   /// reach no view. The held button's release, or a release that names no button, ends the
   /// hold, and so does another press of that button, whose release was lost, which is then
   /// routed as a new press. A new press reaches no view when it continues a click whose
-  /// taker was under the pointer, acted, and no longer is; otherwise ``routePress`` routes
+  /// taker was under the pointer, acted for the app as ``DescribedView/activates(by:)``
+  /// says (a button's click does not), and no longer is; otherwise ``routePress`` routes
   /// it. A move goes to the views under the pointer, innermost first, and a turn of the
   /// wheel first to the views that ask for it outside them, then to those under the
   /// pointer; a held press changes neither.
@@ -3329,10 +3344,11 @@ extension ViewGraph {
         if let continued, let time, continued.wasUnder, continued.activated,
           !chain.contains(where: { $0 === continued.taker })
         {
-          // The press continues a click whose taker acted and is no longer under it, as
-          // when the first press of a double press opened a card over the row: what is
-          // under it now was not pressed, so the press reaches no view, and a later press
-          // of the same click neither.
+          // The press continues a click whose taker was under it, acted for the app as
+          // `activates(by:)` says (a button's click does not), and no longer is, as when
+          // the first press of a double press opened a card over the row: what is under it
+          // now was not pressed, so the press reaches no view, and a later press of the
+          // same click neither.
           lastPress = PressRecord(
             button: button, position: mouse.position, time: time, taker: continued.taker,
             clickCount: continued.clickCount + 1, wasUnder: true, activated: true)
@@ -3672,11 +3688,24 @@ extension ViewGraph {
   /// moved last nor the program moved since; and when the rectangle showed at the last
   /// layout and does not now, as after a resize, through those same ports. Otherwise, as
   /// after a scroll by the user or the program, it moves nothing.
+  ///
+  /// While a press is held the step moves nothing and is owed: the press can move focus,
+  /// and scrolling the view then would take what was pressed from under the pointer, so
+  /// its release would land on something else. It runs once the hold ends, in the same
+  /// step even when nothing else changed: at the release, when the view that took the
+  /// press leaves the graph, or when no visible view asks for pointer input. A key or a
+  /// paste during the hold ends the wait too, so that the keyboard keeps showing what it
+  /// moves after a release the terminal never reported.
   private func revealFocus() -> Bool {
+    revealIsOwed = false
     guard routesInput, focusIdentity != nil else {
       lastReveal = nil
       wheelTurnedSinceReveal = false
       focusTookInput = false
+      return false
+    }
+    guard pointerCapture?.holdsReveal != true else {
+      revealIsOwed = true
       return false
     }
     // An update that rebuilt the focused view leaves no node until the next layout.
