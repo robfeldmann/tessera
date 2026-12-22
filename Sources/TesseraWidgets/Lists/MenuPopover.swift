@@ -121,7 +121,7 @@ struct MenuPopover: DescribedView, Equatable {
   func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart] {
     lines.indices.compactMap { index in
       let row = gap.rowsOver + 1 + index
-      guard let label = lines[index].label, row < size.rows, size.columns > 2 else {
+      guard let label = lines[index].label, size.columns > 2 else {
         return nil
       }
       return DescribedPart(

@@ -957,6 +957,38 @@ struct `Menubar kind` {
 @Suite
 struct `Menubar over content` {
   @Test
+  func `a press on the bar's row under a menu's title closes the menu`() {
+    let app = BarApp()
+    app.open = "file"
+    let graph = makeGraph(for: app)
+
+    Step.run(
+      app, graph: graph, event: click(column: 2, row: 1), isolation: MainActor.shared)
+
+    #expect(app.toggles == ["file false"])
+  }
+
+  @Test
+  func `a docked menubar opens its menu above it with room below`() throws {
+    let graph = ViewGraph(
+      root: {
+        VStack(alignment: .leading, spacing: 0) {
+          ForEach(0..<10, id: \.self) { _ in Text("") }
+          MenubarFixtures.dockMenubar()
+          ForEach(0..<12, id: \.self) { _ in Text("") }
+        }
+      }, size: TerminalSize(columns: 60, rows: 26))
+    graph.layoutIfNeeded()
+
+    let nodes = graph.diagnostics.nodes
+    let bar = try #require(nodes.first { $0.viewDescription?.role == "menubar" }).frame
+    let menu = try #require(nodes.first { $0.viewDescription?.role == "menuPopover" })
+      .frame
+
+    #expect(menu.origin.row < bar.origin.row, "\(menu) \(bar)")
+  }
+
+  @Test
   func `an open menu covers what is beneath its ring and pushes nothing down`()
     async throws
   {
