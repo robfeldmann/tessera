@@ -182,8 +182,7 @@ package struct CalendarState: Equatable, Sendable {
   var month: CalendarMonth?
   var cursor: CalendarDay?
   var firstEnd: CalendarDay?
-  /// The values sent that the program has not answered with, oldest first.
-  var sent: [CalendarValue] = []
+  var unanswered = Unanswered<CalendarValue>()
   var seen: Seen?
   var isFocused = false
 }
@@ -325,10 +324,7 @@ extension CalendarView {
     if seen.value != previous.value {
       // A value the calendar sent, coming back, is old news to the person, who may have
       // gone on since. Any other is the program's own, and overrides what is still unanswered.
-      if let answered = seen.value.flatMap(state.sent.firstIndex) {
-        state.sent.removeFirst(answered + 1)
-      } else {
-        state.sent = []
+      if !state.unanswered.answers(seen.value) {
         state.firstEnd = nil
         follow(valueDays, shownIsFixed: seen.month != nil, in: &state)
       }
@@ -672,13 +668,9 @@ extension CalendarView {
     send(.range(min(first, day).text, max(first, day).text), state: &state)
   }
 
-  /// Sends `value` to the program and keeps it until the program answers with it. A program
-  /// that never answers leaves only the last few.
+  /// Sends `value` to the program and keeps it until the program answers with it.
   private func send(_ value: CalendarValue, state: inout CalendarState) {
-    if state.sent.count == 8 {
-      state.sent.removeFirst()
-    }
-    state.sent.append(value)
+    state.unanswered.ask(value)
     changeAction?(value)
   }
 }

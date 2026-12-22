@@ -905,6 +905,23 @@ struct `Calendar kind` {
   }
 
   @Test
+  func `repeats of one pick keep the older answers expected`() {
+    let app = CalendarApp(.day("2026-10-13"), answers: false)
+    app.keyed = { $0.value = $0.picked.first }
+    let driven = Driven(app)
+    driven.send([.right, .enter, .right])
+    for _ in 0..<8 {
+      driven.send([.enter])
+    }
+    driven.send([.pageDown])
+
+    driven.send(listKey("x"))
+
+    #expect(driven.month == "2026-11")
+    #expect(driven.cursor == "2026-11-15")
+  }
+
+  @Test
   func `answers that come in turn move neither the cursor nor the page`() {
     let app = CalendarApp(.day("2026-10-13"), answers: false)
     app.keyed = { $0.value = $0.picked.removeFirst() }
