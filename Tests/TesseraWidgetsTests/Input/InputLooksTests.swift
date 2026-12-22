@@ -151,6 +151,25 @@ struct `Input alternative looks` {
   }
 
   @Test
+  func `a read-only input draws no clear mark and lights no half of its stepper`()
+    async throws
+  {
+    let input = Input("4").stepper().clear().onAction { _ in }
+    let editable = try await grid(input, isFocused: true) { _ in }
+    let rest = try await grid(input.readonly(), isFocused: true) { _ in }
+
+    #expect(editable.contains("⊗"))
+    #expect(!rest.contains("⊗"))
+    #expect(rest.contains("˄"))
+    for column in [34, 38] {
+      let hovered = try await grid(
+        input.readonly(), isFocused: true, pointerAt: column
+      ) { _ in }
+      #expect(hovered == rest, "column \(column)")
+    }
+  }
+
+  @Test
   func `the mark under the pointer is underlined, and nothing else is`() async throws {
     let input = Input("4").stepper().clear().onAction { _ in }
     let rest = try await grid(input, isFocused: true) { _ in }
