@@ -1,0 +1,846 @@
+import TesseraCore
+import TesseraHarness
+import TesseraLayout
+import TesseraRuntime
+import TesseraTerminalCore
+import TesseraTerminalInput
+import Testing
+
+@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
+
+private let presets = [
+  CalendarPreset("today", label: "Today"),
+  CalendarPreset("yesterday", label: "Yesterday"),
+  CalendarPreset("7d", label: "Past week"),
+  CalendarPreset("30d", label: "Past month"),
+  CalendarPreset("custom", label: "Custom…"),
+]
+
+private let deployMarks = [
+  CalendarMark("2026-10-08"), CalendarMark("2026-10-14", tone: .warning),
+]
+
+/// One calendar whose program holds its value, its preset and its month, and takes every
+/// event the calendar sends unless it is told to answer none.
+@MainActor
+private final class CalendarApp: @MainActor Application {
+  var value: CalendarValue?
+  var preset: String?
+  var month: String?
+  var picked: [CalendarValue] = []
+  var chosenPresets: [String] = []
+  var months: [String] = []
+  let answers: Bool
+  let isReadOnly: Bool
+  let looks: KindLooks
+  /// Whether another calendar stands above this one and so has the focus at first.
+  let isSecond: Bool
+  var keyed: (@MainActor (CalendarApp) -> Void)?
+  private let shape: @MainActor (CalendarView) -> CalendarView
+
+  var body: some View {
+    Col(spacing: .md) {
+      if isSecond {
+        CalendarView(.day("2026-10-01")).variant(.week).onChange { _ in }
+      }
+      shape(calendar)
+    }
+    .environment(\.kindLooks, looks)
+  }
+
+  private var calendar: CalendarView {
+    var calendar = CalendarView(value).preset(preset)
+    if let month {
+      calendar = calendar.month(month)
+    }
+    guard !isReadOnly else {
+      return calendar
+    }
+    return
+      calendar
+      .onChange {
+        self.picked.append($0)
+        if self.answers {
+          self.value = $0
+        }
+      }
+      .onSelect {
+        self.chosenPresets.append($0)
+        if self.answers {
+          self.preset = $0
+        }
+      }
+      .onMonth { self.months.append($0) }
+  }
+
+  init(
+    _ value: CalendarValue? = .range("2026-10-12", "2026-10-16"),
+    preset: String? = nil,
+    month: String? = nil,
+    answers: Bool = true,
+    isReadOnly: Bool = false,
+    looks: KindLooks = KindLooks(),
+    isSecond: Bool = false,
+    shape: @escaping @MainActor (CalendarView) -> CalendarView = {
+      $0.today("2026-10-30")
+    }
+  ) {
+    self.value = value
+    self.preset = preset
+    self.month = month
+    self.answers = answers
+    self.isReadOnly = isReadOnly
+    self.looks = looks
+    self.isSecond = isSecond
+    self.shape = shape
+  }
+
+  /// A key the calendar does not take reaches the program, which changes a prop.
+  func apply(_ event: InputEvent) {
+    keyed?(self)
+  }
+}
+
+/// The page's two calendars side by side: a range, and a single day with limits, marks and a
+/// note.
+@MainActor
+private final class PairApp: @MainActor Application {
+  var first: CalendarValue = .range("2026-10-12", "2026-10-16")
+  var firstMonth = "2026-10"
+  var second: CalendarValue = .day("2026-10-21")
+  private let isAtRest: Bool
+
+  var body: some View {
+    let range = CalendarView(first).range().month(firstMonth).today("2026-10-30")
+    let day = CalendarView(second)
+      .earliest("2026-10-06")
+      .latest("2026-10-27")
+      .weekStart(.sun)
+      .marks(deployMarks)
+      .note("Builds run Mon–Wed · 3 queued")
+    Row(spacing: .lg) {
+      if isAtRest {
+        range
+        day
+      } else {
+        range.onChange { self.first = $0 }
+        day.onChange { self.second = $0 }
+      }
+    }
+  }
+
+  init(isAtRest: Bool = false) {
+    self.isAtRest = isAtRest
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+@MainActor
+private func weekCalendar(_ calendar: CalendarView) -> CalendarView {
+  calendar.variant(.week).range().presets(presets).note("7 days · 1,052 runs")
+}
+
+/// The page's week state: a range waiting for its end, a week with presets and a strip alone.
+@MainActor
+private var weekState: some View {
+  Col(spacing: .md) {
+    CalendarView(.range("2026-10-12", nil))
+      .range()
+      .month("2026-10")
+      .today("2026-10-12")
+      .marks([CalendarMark("2026-10-19", tone: .success)])
+    weekCalendar(CalendarView(.range("2026-10-24", "2026-10-30")).preset("7d"))
+    CalendarView(.day("2026-10-27")).variant(.week).today("2026-10-30")
+  }
+}
+
+/// The page's preview: a month with a range, one with limits and marks, and a week.
+@MainActor
+private var preview: some View {
+  Col(spacing: .md) {
+    CalendarView(.range("2026-10-12", "2026-10-16")).range().today("2026-10-30")
+      .month("2026-10")
+    CalendarView(.day("2026-10-21"))
+      .earliest("2026-10-06")
+      .latest("2026-10-27")
+      .weekStart(.sun)
+      .today("2026-10-30")
+      .marks(deployMarks)
+      .note("Deploys run Tue–Thu · 3 scheduled")
+    CalendarView(.range("2026-10-24", "2026-10-30"))
+      .variant(.week)
+      .range()
+      .today("2026-10-30")
+      .preset("7d")
+      .presets([
+        CalendarPreset("today", label: "Today"),
+        CalendarPreset("7d", label: "Last 7 days"),
+        CalendarPreset("30d", label: "Last 30 days"),
+      ])
+      .note("7 days · 1,284 runs")
+  }
+}
+
+/// A row of the page's sizing table: what a calendar is, what it is offered, and what it
+/// takes.
+struct SizeRow: Sendable {
+  var variant: CalendarVariant?
+  var presets: [CalendarPreset] = []
+  var note: String?
+  var width: Int?
+  let size: (Int, Int)
+}
+
+// MARK: - Wireframes
+
+/// From the 16th, where the focus puts the cursor, five days on to the 21st.
+private let toTheTwentyFirst: [KeyCode] = [.tab, .right, .right, .right, .right, .right]
+
+/// The calendar of the ASCII and no colour frames: a range, limits and marks.
+@MainActor
+private var degradedApp: CalendarApp {
+  CalendarApp {
+    $0.range().today("2026-10-30").earliest("2026-10-06").marks(deployMarks)
+  }
+}
+
+/// The difference between what `app` shows after `keys` and `wireframe`, or `nil` when they
+/// are the same cell for cell.
+@MainActor
+private func difference(
+  from wireframe: Wireframe, columns: Int, profile: TerminalProfile = listProbe,
+  keys: [KeyCode] = [], app: @escaping @MainActor () -> CalendarApp
+) async throws -> String? {
+  let screen = try await listScreen(
+    of: app, columns: columns, rows: wireframe.rowCount, profile: profile,
+    keys: keys.map { listKey($0) })
+  return wireframe.difference(from: screen, column: 0, row: 0, isWholeScreen: true)
+    .map { "\($0)" }
+}
+
+// MARK: - Driving
+
+/// A calendar app's graph, and the events it is given one at a time.
+@MainActor
+private struct Driven {
+  let app: CalendarApp
+  let graph: ViewGraph
+
+  /// The first row of the calendar under test.
+  private var top: Int {
+    node?.frame.origin.row ?? 0
+  }
+
+  private var node: NodeDiagnostics? {
+    graph.diagnostics.nodes.last { $0.viewDescription?.role == "calendarView" }
+  }
+
+  var identity: NodeIdentity? { node?.identity }
+
+  var month: String? { state("month") }
+  var cursor: String? { state("cursor") }
+  var firstEnd: String? { state("firstEnd") }
+  var isFocused: Bool { node?.isFocused == true }
+
+  init(_ app: CalendarApp, columns: Int = 40, rows: Int = 14) {
+    self.app = app
+    graph = ViewGraph(
+      root: { app.body }, size: TerminalSize(columns: columns, rows: rows))
+    graph.layoutIfNeeded()
+  }
+
+  @discardableResult
+  func send(_ event: InputEvent) -> EventDisposition {
+    let disposition = Step.run(
+      app, graph: graph, event: event, isolation: MainActor.shared)
+    graph.layoutIfNeeded()
+    return disposition
+  }
+
+  func send(_ codes: [KeyCode]) {
+    for code in codes {
+      send(listKey(code))
+    }
+  }
+
+  /// Presses the left button on one of the calendar's own cells.
+  @discardableResult
+  func press(column: Int, row: Int) -> EventDisposition {
+    send(listClick(column: column, row: top + row))
+  }
+
+  /// Presses and releases the left button on one cell.
+  func click(column: Int, row: Int) {
+    press(column: column, row: row)
+    release(column: column, row: row)
+  }
+
+  func drag(column: Int, row: Int) {
+    send(pointer(.drag(.left), column: column, row: row))
+  }
+
+  func release(column: Int, row: Int) {
+    send(pointer(.release(.left), column: column, row: row))
+  }
+
+  private func pointer(_ kind: MouseEventKind, column: Int, row: Int) -> InputEvent {
+    .mouse(
+      MouseEvent(kind: kind, position: TerminalPosition(column: column, row: top + row)))
+  }
+
+  private func state(_ name: String) -> String? {
+    guard case .string(let text)? = node?.viewState[name] else {
+      return nil
+    }
+    return text
+  }
+
+  /// The `selection` prop the calendar was last drawn with.
+  func value(_ prop: String) -> DescriptionValue? {
+    node?.viewDescription?.props[prop]
+  }
+
+  /// The `selection` prop a calendar of `value` states.
+  func value(_ prop: String, of value: CalendarValue) throws -> DescriptionValue? {
+    try describedRoot(CalendarView(value)).viewDescription?.props[prop]
+  }
+}
+
+/// The cell of the two digits of the `index`th cell of a month grid's weeks, counting blanks.
+private func cell(_ index: Int) -> (column: Int, row: Int) {
+  (index % 7 * 4 + 1, 2 + index / 7)
+}
+
+/// The cell of a day of October 2026 in a grid that starts on Monday.
+private func october(_ day: Int) -> (column: Int, row: Int) {
+  cell(day + 2)
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct `Calendar kind` {
+  // MARK: The page's wireframes
+
+  @Test(arguments: [("default-80", 80), ("default-40", 40)])
+  func `the default state is the page's wireframe`(id: String, columns: Int) async throws
+  {
+    let difference = try await listDifference(
+      kind: "calendar", id: id, columns: columns, keys: [listKey(.tab)]
+    ) { PairApp() }
+
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test(arguments: [("default-step-1-80", 80), ("default-step-1-40", 40)])
+  func `a month and a day the program moved are drawn at rest`(
+    id: String, columns: Int
+  ) async throws {
+    let difference = try await listDifference(
+      kind: "calendar", id: id, columns: columns
+    ) {
+      let app = PairApp(isAtRest: true)
+      app.first = .range("2026-11-02", "2026-11-06")
+      app.firstMonth = "2026-11"
+      app.second = .day("2026-10-22")
+      return app
+    }
+
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test(arguments: [("week-80", 80), ("week-40", 40)])
+  func `the week state is the page's wireframe`(id: String, columns: Int) async throws {
+    let difference = try await listDifference(
+      kind: "calendar", id: id, columns: columns
+    ) { weekState }
+
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test(arguments: [("preview-80", 80), ("preview-40", 40)])
+  func `the preview is the page's wireframe`(id: String, columns: Int) async throws {
+    let difference = try await listDifference(
+      kind: "calendar", id: id, columns: columns
+    ) { preview }
+
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test
+  func `the cursor moved off a range leaves the range drawn`() async throws {
+    let difference = try await listDifference(
+      kind: "calendar", id: "focused-28", columns: 28,
+      keys: [listKey(.tab), listKey(.down), listKey(.left), listKey(.left)]
+    ) { CalendarApp { $0.range().today("2026-10-30") } }
+
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test
+  func `the focused week is the page's wireframe`() async throws {
+    let wireframe = try Wireframe.fence(
+      "docs/design/kinds/calendar.md", "focused-week-80")
+
+    let difference = try await difference(
+      from: wireframe, columns: 80, keys: [.tab]
+    ) {
+      CalendarApp(.range("2026-10-24", "2026-10-30"), preset: "7d", shape: weekCalendar)
+    }
+
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test
+  func `a range being picked runs from its first end to the cursor`() async throws {
+    // From the 16th: four days on to the 20th, pick it, then nine days on to the 29th.
+    let keys: [KeyCode] = [
+      .tab, .right, .right, .right, .right, .enter, .down, .right, .right,
+    ]
+    let difference = try await listDifference(
+      kind: "calendar", id: "picking-28", columns: 28, keys: keys.map { listKey($0) }
+    ) { CalendarApp { $0.range().today("2026-10-30") } }
+
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test
+  func `a month in 28 columns is the page's wireframe`() async throws {
+    let wireframe = try Wireframe.fence("docs/design/kinds/calendar.md", "narrow-28")
+
+    let difference = try await difference(from: wireframe, columns: 28) {
+      CalendarApp(.day("2026-10-21"), isReadOnly: true)
+    }
+
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test
+  func `the calendar in ASCII is the page's wireframe`() async throws {
+    let wireframe = try Wireframe.fence("docs/design/kinds/calendar.md", "ascii-28")
+
+    let difference = try await difference(
+      from: wireframe, columns: 28, profile: listProbeASCII, keys: toTheTwentyFirst
+    ) { degradedApp }
+
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test
+  func `the calendar without colour is the page's wireframe`() async throws {
+    let wireframe = try Wireframe.fence("docs/design/kinds/calendar.md", "no-colour-28")
+
+    let difference = try await difference(
+      from: wireframe, columns: 28, profile: listNoColour, keys: toTheTwentyFirst
+    ) { degradedApp }
+
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test(
+    arguments: [
+      SizeRow(width: nil, size: (28, 8)),
+      SizeRow(width: 80, size: (28, 8)),
+      SizeRow(width: 20, size: (28, 8)),
+      SizeRow(note: "A short note", size: (28, 9)),
+      SizeRow(note: "Builds run Mon–Wed · 3 queued", size: (30, 9)),
+      SizeRow(note: "Builds run Mon–Wed · 3 queued", width: 28, size: (28, 10)),
+      SizeRow(note: "Builds run Mon–Wed · 3 queued", width: 20, size: (30, 9)),
+      SizeRow(variant: .week, size: (28, 3)),
+      SizeRow(variant: .week, note: "7 days · 1,052 runs", size: (28, 4)),
+      SizeRow(variant: .week, presets: presets, size: (43, 5)),
+      SizeRow(variant: .week, presets: presets, width: 40, size: (28, 9)),
+      SizeRow(
+        variant: .week, presets: presets, note: "7 days · 1,052 runs", width: 40,
+        size: (28, 10)),
+    ])
+  func `a calendar takes the size the page's sizing table gives`(row: SizeRow) {
+    let layout = CalendarLayout(
+      variant: row.variant, presets: row.presets, note: row.note, tallWeeks: false,
+      width: row.width)
+
+    #expect(layout.size == TerminalSize(columns: row.size.0, rows: row.size.1))
+  }
+
+  // MARK: Keys
+
+  @Test
+  func `the cursor starts on the value's last day and moves a day and a week`() {
+    let driven = Driven(CalendarApp())
+    #expect(driven.cursor == "2026-10-16")
+
+    driven.send([.right, .right, .left])
+    #expect(driven.cursor == "2026-10-17")
+    driven.send([.down, .down, .up])
+    #expect(driven.cursor == "2026-10-24")
+    #expect(driven.app.picked.isEmpty)
+  }
+
+  @Test
+  func `a key past the end of a month turns the page and reports the month`() {
+    let driven = Driven(CalendarApp(.day("2026-10-31")))
+
+    driven.send([.right])
+    #expect(driven.cursor == "2026-11-01")
+    #expect(driven.month == "2026-11")
+    driven.send([.up])
+    #expect(driven.cursor == "2026-10-25")
+    #expect(driven.month == "2026-10")
+    #expect(driven.app.months == ["2026-11", "2026-10"])
+  }
+
+  @Test
+  func `page keys keep the day of the month, or its last day`() {
+    let driven = Driven(CalendarApp(.day("2026-10-31")))
+
+    driven.send([.pageDown])
+    #expect(driven.cursor == "2026-11-30")
+    #expect(driven.month == "2026-11")
+    driven.send([.pageDown])
+    #expect(driven.cursor == "2026-12-30")
+    driven.send([.pageDown, .pageDown])
+    #expect(driven.cursor == "2027-02-28")
+    driven.send([.pageUp])
+    #expect(driven.cursor == "2027-01-28")
+    #expect(driven.app.months.last == "2027-01")
+  }
+
+  @Test
+  func `keys stop at the limits and are still consumed`() {
+    let driven = Driven(
+      CalendarApp(.day("2026-10-07")) {
+        $0.earliest("2026-10-06").latest("2026-10-27")
+      })
+
+    driven.send([.left])
+    #expect(driven.cursor == "2026-10-06")
+    #expect(driven.send(listKey(.left)) == .handled)
+    #expect(driven.send(listKey(.pageUp)) == .handled)
+    #expect(driven.send(listKey(.pageDown)) == .handled)
+    #expect(driven.cursor == "2026-10-06")
+    #expect(driven.month == "2026-10")
+    // A week from the 27th would be past the limit, so it stops on the 27th.
+    driven.send([.down, .down, .down, .down])
+    #expect(driven.cursor == "2026-10-27")
+    #expect(driven.app.months.isEmpty)
+  }
+
+  @Test
+  func `a page turn into a month the limit cuts clamps the cursor`() {
+    let driven = Driven(
+      CalendarApp(.day("2026-10-31")) {
+        $0.latest("2026-11-10")
+      })
+
+    driven.send([.pageDown])
+    #expect(driven.cursor == "2026-11-10")
+    #expect(driven.month == "2026-11")
+  }
+
+  @Test(
+    arguments: [
+      (CalendarWeekStart.mon, "2026-10-12", "2026-10-18"),
+      (CalendarWeekStart.sun, "2026-10-11", "2026-10-17"),
+    ])
+  func `Home and End go to the ends of the cursor's week`(
+    start: CalendarWeekStart, first: String, last: String
+  ) {
+    let driven = Driven(CalendarApp(.day("2026-10-14")) { $0.weekStart(start) })
+
+    driven.send([.home])
+    #expect(driven.cursor == first)
+    driven.send([.end])
+    #expect(driven.cursor == last)
+  }
+
+  @Test
+  func `Home and End stay in the month`() {
+    let driven = Driven(CalendarApp(.day("2026-10-01")))
+
+    driven.send([.home])
+    #expect(driven.cursor == "2026-10-01")
+    #expect(driven.month == "2026-10")
+  }
+
+  @Test(arguments: [KeyCode.enter, .character(" ")])
+  func `Enter and Space pick the day under the cursor`(code: KeyCode) {
+    let driven = Driven(CalendarApp(.day("2026-10-12")))
+
+    driven.send([.right, code])
+    #expect(driven.app.picked == [.day("2026-10-13")])
+  }
+
+  @Test
+  func `the value drawn moves only when the program sets it`() throws {
+    let driven = Driven(CalendarApp(.day("2026-10-12"), answers: false))
+    driven.send([.right, .enter])
+
+    #expect(driven.app.picked == [.day("2026-10-13")])
+    let held = try driven.value("selection", of: .day("2026-10-12"))
+    #expect(driven.value("selection") == held)
+  }
+
+  @Test
+  func `a range waits for its second end and sends both, earlier first`() {
+    let driven = Driven(CalendarApp { $0.range() })
+
+    driven.send([.down, .enter])
+    #expect(driven.firstEnd == "2026-10-23")
+    #expect(driven.app.picked.isEmpty)
+
+    driven.send([.up, .up, .enter])
+    #expect(driven.firstEnd == nil)
+    #expect(driven.app.picked == [.range("2026-10-09", "2026-10-23")])
+  }
+
+  @Test
+  func `a range with one end from the program takes the next pick as its other`() {
+    let driven = Driven(CalendarApp(.range("2026-10-12", nil)) { $0.range() })
+
+    driven.send([.right, .right, .enter])
+    #expect(driven.app.picked == [.range("2026-10-12", "2026-10-14")])
+  }
+
+  @Test
+  func `Escape forgets a first end, and is the program's without one`() {
+    let driven = Driven(CalendarApp { $0.range() })
+    driven.send([.enter])
+    #expect(driven.firstEnd != nil)
+
+    #expect(driven.send(listKey(.escape)) == .handled)
+    #expect(driven.firstEnd == nil)
+    #expect(driven.app.picked.isEmpty)
+    #expect(driven.send(listKey(.escape)) == .ignored)
+  }
+
+  @Test
+  func `a first end is forgotten when the focus leaves`() {
+    let driven = Driven(CalendarApp(isSecond: true) { $0.range() })
+    driven.send([.tab, .enter])
+    #expect(driven.firstEnd != nil)
+
+    driven.send([.tab])
+    #expect(!driven.isFocused)
+    #expect(driven.firstEnd == nil)
+  }
+
+  @Test
+  func `a week's arrows stay on the strip and choose presets`() {
+    let driven = Driven(
+      CalendarApp(.range("2026-10-24", "2026-10-30"), preset: "7d", shape: weekCalendar),
+      columns: 80)
+    #expect(driven.cursor == "2026-10-30")
+
+    driven.send([.right])
+    #expect(driven.cursor == "2026-10-30")
+    driven.send(Array(repeating: KeyCode.left, count: 9))
+    #expect(driven.cursor == "2026-10-24")
+    driven.send([.end])
+    #expect(driven.cursor == "2026-10-30")
+
+    driven.send([.down, .down, .down])
+    #expect(driven.app.chosenPresets == ["30d", "custom"])
+    #expect(driven.app.preset == "custom")
+    driven.send([.up])
+    #expect(driven.app.chosenPresets.last == "30d")
+    #expect(driven.app.months.isEmpty)
+  }
+
+  @Test(arguments: [(KeyCode.down, "today"), (KeyCode.up, "custom")])
+  func `with no preset active an arrow chooses from that end`(code: KeyCode, id: String) {
+    let driven = Driven(
+      CalendarApp(.range("2026-10-24", "2026-10-30"), shape: weekCalendar), columns: 80)
+
+    driven.send([code])
+    #expect(driven.app.chosenPresets == [id])
+  }
+
+  @Test
+  func `a month the program sets turns the page and keeps the day`() {
+    let app = CalendarApp(.day("2026-10-21"), month: "2026-10")
+    app.keyed = { $0.month = "2026-12" }
+    let driven = Driven(app)
+
+    driven.send(listKey("x"))
+    #expect(driven.month == "2026-12")
+    #expect(driven.cursor == "2026-12-21")
+  }
+
+  @Test
+  func `a value the program moves out of the month turns the page to it`() {
+    let app = CalendarApp(.day("2026-10-21"))
+    app.keyed = { $0.value = .day("2027-03-05") }
+    let driven = Driven(app)
+
+    driven.send(listKey("x"))
+    #expect(driven.month == "2027-03")
+    #expect(driven.cursor == "2027-03-05")
+  }
+
+  @Test
+  func `a calendar with no change handler takes no focus, key or press`() {
+    let driven = Driven(CalendarApp(isReadOnly: true))
+
+    #expect(!driven.isFocused)
+    #expect(driven.send(listKey(.right)) == .ignored)
+    #expect(driven.press(column: 1, row: 4) == .ignored)
+    #expect(driven.cursor == "2026-10-16")
+    let calendar = CalendarView(.day("2026-10-16"))
+    #expect(!calendar.takesFocus)
+    #expect(calendar.keyBindings.isEmpty)
+  }
+
+  // MARK: Pointer
+
+  @Test
+  func `a press moves the cursor and the release picks`() {
+    let driven = Driven(CalendarApp(.day("2026-10-16"), isSecond: true))
+    let day = october(8)
+    #expect(!driven.isFocused)
+
+    driven.press(column: day.column, row: day.row)
+    #expect(driven.isFocused)
+    #expect(driven.cursor == "2026-10-08")
+    #expect(driven.app.picked.isEmpty)
+
+    driven.release(column: day.column, row: day.row)
+    #expect(driven.app.picked == [.day("2026-10-08")])
+  }
+
+  @Test
+  func `a drag carries the cursor and the release picks where it ends`() {
+    let driven = Driven(CalendarApp(.day("2026-10-16")))
+    let start = october(8)
+    let end = october(22)
+
+    driven.press(column: start.column, row: start.row)
+    driven.drag(column: end.column, row: end.row)
+    #expect(driven.cursor == "2026-10-22")
+    driven.release(column: end.column, row: end.row)
+    #expect(driven.app.picked == [.day("2026-10-22")])
+  }
+
+  @Test
+  func `a release off the weeks picks nothing and leaves the cursor`() {
+    let driven = Driven(CalendarApp(.day("2026-10-16")))
+    let day = october(8)
+
+    driven.press(column: day.column, row: day.row)
+    driven.drag(column: day.column, row: 1)
+    driven.release(column: day.column, row: 1)
+    #expect(driven.app.picked.isEmpty)
+    #expect(driven.cursor == "2026-10-08")
+  }
+
+  @Test
+  func `a press that starts off the days picks nothing when it ends on one`() {
+    let driven = Driven(CalendarApp(.day("2026-10-16")))
+    let day = october(8)
+
+    driven.press(column: 1, row: 0)
+    driven.drag(column: day.column, row: day.row)
+    driven.release(column: day.column, row: day.row)
+    #expect(driven.cursor == "2026-10-16")
+    #expect(driven.app.picked.isEmpty)
+  }
+
+  @Test
+  func `a day outside the limits takes the focus and nothing else`() {
+    let driven = Driven(
+      CalendarApp(.day("2026-10-16"), isSecond: true) { $0.earliest("2026-10-06") })
+    let day = october(5)
+    #expect(!driven.isFocused)
+
+    driven.click(column: day.column, row: day.row)
+    #expect(driven.isFocused)
+    #expect(driven.cursor == "2026-10-16")
+    #expect(driven.app.picked.isEmpty)
+  }
+
+  @Test
+  func `two clicks pick a range, the later day first or last`() {
+    let driven = Driven(CalendarApp { $0.range() })
+
+    for day in [23, 9] {
+      let target = october(day)
+      driven.click(column: target.column, row: target.row)
+    }
+    #expect(driven.app.picked == [.range("2026-10-09", "2026-10-23")])
+  }
+
+  @Test
+  func `a press on a step turns the page at once, unless no day is open there`() {
+    let driven = Driven(
+      CalendarApp(.day("2026-10-31")) { $0.earliest("2026-10-06") })
+
+    // The steps take four cells each at the end of the title's row.
+    driven.press(column: 20, row: 0)
+    #expect(driven.month == "2026-10")
+    driven.press(column: 24, row: 0)
+    #expect(driven.month == "2026-11")
+    #expect(driven.cursor == "2026-11-30")
+    driven.release(column: 24, row: 0)
+    driven.press(column: 23, row: 0)
+    #expect(driven.month == "2026-10")
+    #expect(driven.app.months == ["2026-11", "2026-10"])
+    #expect(driven.app.picked.isEmpty)
+  }
+
+  @Test
+  func `a press on a preset's row chooses it`() {
+    let driven = Driven(
+      CalendarApp(
+        .range("2026-10-24", "2026-10-30"), preset: "7d", isSecond: true,
+        shape: weekCalendar),
+      columns: 80, rows: 20)
+    #expect(!driven.isFocused)
+
+    driven.click(column: 3, row: 1)
+    #expect(driven.isFocused)
+    #expect(driven.app.chosenPresets == ["yesterday"])
+    // The active preset sends nothing again.
+    driven.click(column: 3, row: 1)
+    #expect(driven.app.chosenPresets == ["yesterday"])
+  }
+
+  @Test
+  func `the title, the weekdays and the note take a press and do nothing`() {
+    let driven = Driven(CalendarApp(.day("2026-10-16")) { $0.note("A note") })
+
+    for (column, row) in [(1, 0), (1, 1), (1, 8)] {
+      driven.click(column: column, row: row)
+    }
+    #expect(driven.isFocused)
+    #expect(driven.cursor == "2026-10-16")
+    #expect(driven.app.picked.isEmpty)
+    #expect(driven.app.months.isEmpty)
+  }
+
+  // MARK: Keys and described events
+
+  @Test
+  func `keys and the described events they send end in the same model`() throws {
+    let keyed = Driven(CalendarApp { $0.range() })
+    keyed.send([.pageDown, .enter, .right, .enter])
+
+    let described = Driven(CalendarApp { $0.range() })
+    let identity = try #require(described.identity)
+    for event in [
+      DescribedEvent(
+        name: "action",
+        value: .record(["act": .name("month"), "value": .string("2026-11")])),
+      DescribedEvent(name: "pick", value: .string("2026-11-16")),
+      DescribedEvent(name: "pick", value: .string("2026-11-17")),
+    ] {
+      try Step.deliver(
+        event, to: identity, graph: described.graph, isolation: MainActor.shared)
+      described.graph.layoutIfNeeded()
+    }
+
+    #expect(keyed.app.picked == [.range("2026-11-16", "2026-11-17")])
+    #expect(described.app.picked == keyed.app.picked)
+    #expect(described.app.months == keyed.app.months)
+    #expect(described.cursor == keyed.cursor)
+    #expect(described.month == keyed.month)
+  }
+}

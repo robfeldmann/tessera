@@ -1,0 +1,13 @@
+# The calendar kind's `default` state: a range beside a calendar with limits, marks, and a
+# note, cell for cell with the page at 80 and 40 columns. Both are read-only, so the second
+# draws the cursor the program gives it.
+app kinds/calendar/default
+size 80x9
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/calendar.md default-80
+check
+
+resize 40x9
+expect wireframe docs/design/kinds/calendar.md default-40
+check

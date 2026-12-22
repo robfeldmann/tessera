@@ -1,0 +1,12 @@
+# The calendar kind's `week` state: a range waiting for its last day, presets beside their
+# strip at 80 columns and above it at 40, and a strip alone.
+app kinds/calendar/week
+size 80x18
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/calendar.md week-80
+check
+
+resize 40x23
+expect wireframe docs/design/kinds/calendar.md week-40
+check

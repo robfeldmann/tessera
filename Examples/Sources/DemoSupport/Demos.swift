@@ -28,6 +28,9 @@ public enum Demos {
     register(Workspace.self, into: &registry)
     register(ZStackDemo.self, into: &registry)
     KindStateApp.registerCatalogue(into: &registry)
+    registry.register("kinds/calendar/driven", viewports: [.mobile]) {
+      InputPage.DrivenCalendar()
+    }
     registry.register("kinds/list/driven", viewports: [.mobile]) {
       ListsPage.DrivenFileList()
     }

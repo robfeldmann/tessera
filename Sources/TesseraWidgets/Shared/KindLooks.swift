@@ -19,6 +19,22 @@ extension KindLook {
   }
 }
 
+/// How a calendar marks what is chosen and what is today.
+@_spi(Looks) public enum CalendarEndsLook: KindLook {
+  /// Caps outside a chosen day or a range, and today in parens, as the design page draws.
+  case caps
+  /// Brackets around each chosen day, and today underlined only.
+  case brackets
+}
+
+/// How tall a week of a calendar's month is.
+@_spi(Looks) public enum CalendarWeekLook: KindLook {
+  /// One row, as the design page draws.
+  case oneRow
+  /// Its row and a blank one under it that takes a press for it.
+  case twoRows
+}
+
 /// The kinds' open looks, one property for each: every kind with an open look reads its
 /// property and draws the one look or the other, so the `looks` program can draw both side
 /// by side on the same data. A look is added here when a design page leaves it undecided
@@ -62,6 +78,10 @@ extension KindLook {
   /// How a table draws a button in a cell.
   public var tableButton = TableButtonLook.drawn
 
+  /// How a calendar marks its chosen days and today.
+  public var calendarEnds = CalendarEndsLook.drawn
+  /// How tall a week of a calendar's month is.
+  public var calendarWeek = CalendarWeekLook.drawn
   /// Looks that draw the first look of every question.
   public init() {}
 }

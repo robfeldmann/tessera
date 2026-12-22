@@ -1,12 +1,12 @@
 ---
 kind: view
-status: wireframed
+status: implemented
 wire: calendar
 swift: CalendarView
 page: Input
 group: choices
 milestone: 3
-cells: fallback
+cells: drawn
 described: true
 props:
 - cursor
@@ -1071,7 +1071,7 @@ The first end of a range is not an event. A program that ignores `action` still 
 | nil x nil, a month and a note   | 28x9   | a longer note widens the calendar where there is room      |
 | 28 x nil, a note of 29 cells    | 28x10  | the note wraps                                             |
 | nil x nil, a week, no presets   | 28x3   | a title, the weekdays, the strip; a note adds a row        |
-| nil x nil, a week, five presets | 42x5   | presets, three blank cells, the strip                      |
+| nil x nil, a week, five presets | 43x5   | presets, three blank cells, the strip                      |
 | 40 x nil, a week, five presets  | 28x10  | the strip goes under the presets, one row apart            |
 | 20 x nil                        | 28x8   | the floor; cut at the edge                                 |
 

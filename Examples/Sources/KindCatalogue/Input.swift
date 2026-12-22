@@ -83,10 +83,12 @@ extension InputPage {
       KindState("select", "states") { selectStates() },
       KindState("select", "preview") { selectPreview() },
 
-      KindState("calendar", "default") { calendar(step: 0) },
-      KindState("calendar", "default-step-1") { calendar(step: 1) },
-      KindState("calendar", "week") { calendarWeek() },
-      KindState("calendar", "preview") { calendarPreview() },
+      KindState("calendar", "default", contentCharacters: "–·") { calendar(step: 0) },
+      KindState("calendar", "default-step-1", contentCharacters: "–·") {
+        calendar(step: 1)
+      },
+      KindState("calendar", "week", contentCharacters: "·…") { calendarWeek() },
+      KindState("calendar", "preview", contentCharacters: "–·") { calendarPreview() },
 
       KindState("date", "default") { date() },
       KindState("date", "open") { dateOpen(step: 0) },
@@ -646,28 +648,66 @@ extension InputPage {
   /// presets.
   @ViewBuilder
   private static func calendarPreview() -> some View {
-    CalendarView(.range("2026-10-12", "2026-10-16"))
-      .range()
-      .today("2026-10-30")
-      .month("2026-10")
-    CalendarView(.day("2026-10-21"))
-      .earliest("2026-10-06")
-      .latest("2026-10-27")
-      .weekStart(.sun)
-      .today("2026-10-30")
-      .marks(deployMarks)
-      .note("Deploys run Tue–Thu · 3 scheduled")
-    CalendarView(.range("2026-10-24", "2026-10-30"))
-      .variant(.week)
-      .range()
-      .today("2026-10-30")
-      .preset("7d")
-      .presets([
-        CalendarPreset("today", label: "Today"),
-        CalendarPreset("7d", label: "Last 7 days"),
-        CalendarPreset("30d", label: "Last 30 days"),
-      ])
-      .note("7 days · 1,284 runs")
+    Col(spacing: .md) {
+      CalendarView(.range("2026-10-12", "2026-10-16"))
+        .range()
+        .today("2026-10-30")
+        .month("2026-10")
+      CalendarView(.day("2026-10-21"))
+        .earliest("2026-10-06")
+        .latest("2026-10-27")
+        .weekStart(.sun)
+        .today("2026-10-30")
+        .marks(deployMarks)
+        .note("Deploys run Tue–Thu · 3 scheduled")
+      CalendarView(.range("2026-10-24", "2026-10-30"))
+        .variant(.week)
+        .range()
+        .today("2026-10-30")
+        .preset("7d")
+        .presets([
+          CalendarPreset("today", label: "Today"),
+          CalendarPreset("7d", label: "Last 7 days"),
+          CalendarPreset("30d", label: "Last 30 days"),
+        ])
+        .note("7 days · 1,284 runs")
+    }
+  }
+}
+
+// MARK: - Driven by a program
+
+extension InputPage {
+  /// The `calendar` default state's range with the program owning the value and the month,
+  /// and two rows under the calendar that tell what the program holds.
+  @MainActor
+  package final class DrivenCalendar: Application {
+    private var value = CalendarValue.range("2026-10-12", "2026-10-16")
+    private var month = "2026-10"
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        CalendarView(value)
+          .range()
+          .month(month)
+          .today("2026-10-30")
+          .onChange { self.value = $0 }
+          .onMonth { self.month = $0 }
+        Text(held)
+        Text("month: \(month)")
+      }
+    }
+
+    private var held: String {
+      switch value {
+      case .day(let day): day
+      case .range(let first, let last): "\(first) to \(last ?? "none")"
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
   }
 }
 
