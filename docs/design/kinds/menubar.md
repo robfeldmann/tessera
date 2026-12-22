@@ -693,6 +693,7 @@ The rows for an open menu, from Menu row on, hold for every kind that draws this
 | Event | Region       | Precondition | Effect                                                     | Consumed |
 | ----- | ------------ | ------------ | ---------------------------------------------------------- | -------- |
 | click | Title        | always       | sends `toggle` with the title's id                         | yes      |
+| move  | Title        | no menu open | the `hover` fill under the pointer                         | no       |
 | move  | Title        | a menu open  | sends `toggle` with that title's id                        | yes      |
 | move  | Menu row     | enabled      | moves the kind's own cursor to the row, no event           | yes      |
 | click | Menu row     | enabled      | sends `action` with the row's id, then `toggle` to close   | yes      |
@@ -708,6 +709,7 @@ The rows for an open menu, from Menu row on, hold for every kind that draws this
 | disabled row         | `disabled`                                           |
 | danger row           | `destructive`                                        |
 | hairline, ring, rule | `border`                                             |
+| hovered title        | `primary` on `hover`                                 |
 | icon                 | its default role; `warn` in `warning`                |
 | keys, header         | `secondary`                                          |
 | mark                 | `accent`                                             |

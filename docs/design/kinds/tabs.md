@@ -513,7 +513,7 @@ The strip is no focus stop; it declares its keys, which reach it after the focus
 | click | Hairline | always       | none                                                | no       |
 | click | Chevron  | tabs cut     | sends `select` for the nearest tab cut on its side  | yes      |
 
-The `move` row is specified and not yet built: a strip draws no hover and asks for no pointer motion, so a move over a tab changes nothing.
+The active tab and the selected segment look the same under the pointer, and so do the chevrons.
 
 ## Colour
 
@@ -524,6 +524,7 @@ The `move` row is specified and not yet built: a strip draws no hover and asks f
 | active underline            | `accent`                          |
 | chevron                     | `secondary`                       |
 | hairline                    | `border`                          |
+| hovered label               | `primary`                         |
 | segment well                | `secondary` on `surface`          |
 | selected segment            | `solid(accent)`; caps in `accent` |
 

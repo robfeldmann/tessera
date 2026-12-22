@@ -818,6 +818,7 @@ A pager is no focus stop and declares no keys, so it has no key table rows. The 
 | count                  | `primary`, bold                   |
 | current page           | `solid(accent)`; caps in `accent` |
 | hairline               | `border`                          |
+| hovered part           | its role on `hover`               |
 | more chip              | `primary` on `surface`            |
 | page, gap, words, left | `secondary`                       |
 | spinner                | `accent`                          |

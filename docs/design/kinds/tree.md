@@ -51,10 +51,6 @@ The tree keeps a row offset, the first row in view, and draws the rows from it.
 - **Resizes.** When the frame shrinks, or rows fold or unfold above the window, the rows scroll the least distance that shows the cursor, unless the wheel moved them last and left the cursor out of view: a resize never hides the cursor, and never brings back one the reader scrolled away.
 - **The program's cursor.** When the program moves `cursor`, the rows scroll at the next layout to show the new cursor.
 
-### Left out
-
-- **Hover.** The `hover` fill behind a row is not drawn: a move over a row changes nothing.
-
 ## States
 
 The catalogue's states, drawn at 80 and at 40 columns at their natural height, the `bounded` state in a frame six lines high. Icons draw their Unicode glyphs from the [icon catalog](../tokens.md#icon-catalog). The default state draws a focused tree, the preview and the tone state unfocused ones.
@@ -484,7 +480,7 @@ The keys reach the tree while it has focus; it takes focus as a single stop. One
 | wheel-down, wheel-up | Rows    | the rows overflow the frame, a row further that way     | the rows scroll three rows that way, clamped; the cursor stays                                                                                                                     | yes      |
 | wheel-down, wheel-up | Rows    | the rows fit the frame, or the rows already at that end | none; the wheel goes on to the view behind the tree                                                                                                                                | no       |
 
-The `move` row is specified and not yet built (see Left out): a tree draws no hover and asks for no pointer motion, so a move over a row changes nothing.
+The cursor row keeps its selection fill under the pointer. [`rowHover(false)`](../tokens.md#fill-roles) on the tree or a view around it turns the look off, and with it the request for the pointer's movements.
 
 ## Colour
 

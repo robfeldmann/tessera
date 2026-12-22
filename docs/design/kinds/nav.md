@@ -571,7 +571,7 @@ The rows from Menu row on are the [Menubar menu](menubar.md#mouse-table)'s rows;
 | click | Disabled row | always       | none; the menu stays open                            | yes      |
 | click | Outside      | a menu open  | closes the menu, no event; the click goes no further | yes      |
 
-The `move` row on an item is specified and not yet built: a nav never draws item hover, and with a group open it acts on motion only over the menu rows. The `move` row on a menu row is built.
+The `hover` fill shows under an item, a group and `More`, with a menu open or closed, and under the active link; the active pill keeps its own fill.
 
 ## Colour
 
