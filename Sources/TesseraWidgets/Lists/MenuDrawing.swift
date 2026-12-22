@@ -46,12 +46,20 @@ enum MenuEvent {
 
 /// The lines inside a menu's ring, and the row each one belongs to.
 struct MenuSheet: Equatable {
-  struct Line: Equatable {
+  struct Line: Equatable, RowRingLine {
     var row: PopoverRow
     /// The row the line is of, `nil` for a header or a separator.
     var facts: MenuRowFacts?
     /// Whether the line is the first of its row.
     var isFirst = true
+
+    var rowID: String? {
+      facts?.id
+    }
+
+    var isEnabled: Bool {
+      facts?.isDisabled == false
+    }
   }
 
   /// What one mark column shows.
@@ -175,17 +183,6 @@ struct MenuSheet: Equatable {
       innerWidth,
       Popover.gutter + row.leftWidth + (right > 0 ? 2 + right + 1 : trailing))
   }
-
-  /// The lines in view when `scroll` shows `visible` lines of them.
-  func view(at scroll: ListScroll, visible: Int) -> Range<Int> {
-    let offset = scroll.clamped(count: lines.count, visible: visible).offset
-    return offset..<min(offset + visible, lines.count)
-  }
-
-  /// The line the row with id `id` starts on.
-  func line(of id: String?) -> Int? {
-    id.flatMap { id in lines.firstIndex { $0.facts?.id == id } }
-  }
 }
 
 // MARK: - Ring
@@ -198,19 +195,6 @@ struct MenuSheet: Equatable {
 /// scrolls, keeps the cursor in sight after a move of the cursor, and draws its thumb over
 /// the right edge.
 struct MenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
-  struct Position: Equatable, Sendable {
-    /// What the scroll last brought into view, and after which key.
-    struct Sight: Equatable, Sendable {
-      var row: String?
-      var keyMoves: Int
-    }
-
-    var scroll = ListScroll()
-    var revealed: Sight?
-    /// The lines there was room for, so that a smaller window can bring the row back.
-    var visible = 0
-  }
-
   /// The name of what opened the ring: the menu's, or the row's of a submenu.
   var label: String
   /// This ring, then each submenu open from it.
@@ -218,7 +202,7 @@ struct MenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
   var isDense: Bool
   var marks: MenuMarksLook
 
-  var viewState = Position()
+  var viewState = RowRing.Position()
   var laidOut: LaidOutGeometry?
 
   private var level: MenuLevel {
@@ -242,15 +226,13 @@ struct MenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
 
   /// The page keys, while this ring scrolls and the cursor is in it.
   var declaredKeys: [KeyDeclaration] {
-    let rows =
-      visibleLines.map { page(of: sheet(charset: .unicode), viewState.scroll, $0) } ?? 0
-    guard rows > 0 else {
+    guard level.cursor != nil, !level.isCursorInSubmenu, let visible = visibleLines
+    else {
       return []
     }
-    return [
-      KeyDeclaration(KeyPattern(.pageUp), label: "page", event: MenuEvent.page(-rows)),
-      KeyDeclaration(KeyPattern(.pageDown), label: "page", event: MenuEvent.page(rows)),
-    ]
+    return RowRing.pageKeys(
+      RowRing.page(sheet(charset: .unicode).lines, at: viewState.scroll, visible: visible)
+    )
   }
 
   var body: some View {
@@ -294,47 +276,17 @@ struct MenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
       level, isDense: isDense, marks: marks, roles: StyleRoles(), charset: charset)
   }
 
-  /// The rows a page of this ring moves, the enabled rows wholly in view and at least one;
-  /// `0` while the ring does not scroll or the cursor is not in it.
-  private func page(of sheet: MenuSheet, _ scroll: ListScroll, _ visible: Int) -> Int {
-    let lines = sheet.lines
-    guard level.cursor != nil, !level.isCursorInSubmenu, lines.count > visible else {
-      return 0
-    }
-    let view = sheet.view(at: scroll, visible: visible)
-    let rows = view.count { index in
-      guard lines[index].isFirst, let facts = lines[index].facts, !facts.isDisabled else {
-        return false
-      }
-      return index + 1 == lines.count || lines[index + 1].isFirst
-        || view.contains(index + 1)
-    }
-    return max(rows, 1)
-  }
-
-  func reconcile(_ state: inout Position, isFocused: Bool) {
+  func reconcile(_ state: inout RowRing.Position, isFocused: Bool) {
     guard let visible = visibleLines else {
       return
     }
-    let sheet = sheet(charset: .unicode)
-    let count = sheet.lines.count
-    let sight = Position.Sight(row: level.cursor, keyMoves: level.keyMoves)
-    let hasShrunk = visible < state.visible
-    state.visible = visible
-    if state.revealed != sight || hasShrunk, let first = sheet.line(of: level.cursor) {
-      state.revealed = sight
-      // The last line of the row first, so a ring too short for both keeps the first.
-      let last = sheet.lines.lastIndex { $0.facts?.id == level.cursor } ?? first
-      state.scroll = state.scroll
-        .revealing(last, count: count, visible: visible)
-        .revealing(first, count: count, visible: visible)
-    } else {
-      state.scroll = state.scroll.clamped(count: count, visible: visible)
-    }
+    state.reconcile(
+      sheet(charset: .unicode).lines, cursor: level.cursor, keyMoves: level.keyMoves,
+      visible: visible)
   }
 
   func receive(
-    _ event: DescribedEvent, state: inout Position
+    _ event: DescribedEvent, state: inout RowRing.Position
   ) -> EventDisposition {
     guard event.name == "scroll", case .integer(let rows)? = event.value,
       let visible = visibleLines
@@ -355,56 +307,26 @@ struct MenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
   }
 
   func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
-    guard pointer.isInside else {
-      return nil
-    }
-    let sheet = sheet(charset: pointer.charset)
-    let visible = max(pointer.size.rows - 2, 0)
-    let offset =
-      viewState.scroll.clamped(count: sheet.lines.count, visible: visible).offset
-    let row = pointer.position.row - 1
-    let index = offset + row
-    let facts =
-      (1..<pointer.size.columns - 1).contains(pointer.position.column)
-        && (0..<visible).contains(row) && sheet.lines.indices.contains(index)
-      ? sheet.lines[index].facts : nil
-    let target = facts.flatMap { $0.isDisabled ? nil : $0.id }
-    switch pointer.kind {
-    case .move:
-      return target.map { OwnedMenuEvent.point($0).described }
-    case .press(.left):
-      return (target.map(OwnedMenuEvent.select) ?? .consume).described
-    case .scroll(let direction):
-      let rows = direction == .down ? ListScroll.wheelRows : -ListScroll.wheelRows
-      return direction == .down || direction == .up ? MenuEvent.scroll(rows) : nil
-    default:
-      return nil
-    }
+    RowRing.describedEvent(
+      for: pointer, sheet(charset: pointer.charset).lines, at: viewState.scroll)
   }
 
   func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart] {
     guard size.columns > 2 else {
       return []
     }
-    let sheet = sheet(charset: charset)
-    let lines = sheet.lines
-    let view = sheet.view(at: viewState.scroll, visible: max(size.rows - 2, 0))
-    // One part a row, over the lines of it in view.
-    return view.compactMap { index in
-      guard index == view.lowerBound || lines[index].isFirst,
-        let facts = lines[index].facts
-      else {
+    let lines = sheet(charset: charset).lines
+    let view = RowRing.view(
+      of: lines.count, at: viewState.scroll, visible: max(size.rows - 2, 0))
+    return RowRing.rows(lines, in: view).compactMap { range in
+      guard let facts = lines[range.lowerBound].facts else {
         return nil
-      }
-      var end = index + 1
-      while view.contains(end), !lines[end].isFirst {
-        end += 1
       }
       return DescribedPart(
         role: "menuRow", label: facts.label,
         rect: Rect(
-          column: 1, row: index - view.lowerBound + 1, columns: size.columns - 2,
-          rows: end - index),
+          column: 1, row: range.lowerBound - view.lowerBound + 1,
+          columns: size.columns - 2, rows: range.count),
         props: ["id": .string(facts.id), "disabled": .bool(facts.isDisabled)])
     }
   }
@@ -436,22 +358,16 @@ private struct MenuRingCells: Equatable, LeafView {
     let size = region.bounds.size
     let lines = sheet(environment).lines
     let visible = max(size.rows - 2, 0)
-    let offset = scroll.clamped(count: lines.count, visible: visible).offset
-    let shown = lines[offset..<min(offset + visible, lines.count)].map(\.row)
+    let view = RowRing.view(of: lines.count, at: scroll, visible: visible)
+    let shown = lines[view].map(\.row)
     let ring = Popover(rows: shown, innerWidth: max(size.columns - 2, 0))
     var canvas = CellCanvas(columns: ring.width, rows: ring.height)
     let roles = environment.styleRoles
     ring.draw(
       in: &canvas, column: 0, row: 0, roles: roles, charset: environment.charset)
-    if lines.count > visible {
-      let thumb = ScrollThumb(
-        track: visible, content: lines.count, viewport: visible, offset: offset)
-      for row in thumb.start..<thumb.start + thumb.length {
-        canvas.put(
-          environment.charset == .ascii ? "#" : "█", column: ring.width - 1, row: row + 1,
-          style: roles[.accent])
-      }
-    }
+    RowRing.drawThumb(
+      in: &canvas, column: ring.width - 1, row: 1, count: lines.count, visible: visible,
+      offset: view.lowerBound, style: roles[.accent], charset: environment.charset)
     canvas.render(in: &region, base: environment.defaultStyle)
   }
 
