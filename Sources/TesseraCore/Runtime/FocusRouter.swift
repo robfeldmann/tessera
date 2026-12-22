@@ -330,6 +330,14 @@ extension FocusRouter {
       && (capturer == nil || capturer === node)
   }
 
+  /// Whether `node` or a view below it has focus and draws it, as ``drawsFocus(_:)`` says.
+  func isFocusWithin(_ node: RuntimeNode) -> Bool {
+    guard let identity, node.identity.isPrefix(of: identity) else {
+      return false
+    }
+    return capturer == nil || capturer === self.node
+  }
+
   /// Lets go of `node`, which leaves the graph; the next layout finds the node that then
   /// has the focused identity.
   func forget(_ node: RuntimeNode) {

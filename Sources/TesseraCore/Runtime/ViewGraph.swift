@@ -189,6 +189,8 @@ public final class ViewGraph {
   // swiftformat:sort:begin
   /// The declared keys the readers of them last read.
   private var declaredKeySnapshot: [DeclaredKey] = []
+  /// The nodes of the ``_FocusWithinView``s, which a move of focus can turn.
+  private var focusWithinViews: [RuntimeNode] = []
   /// The nodes that hold a ``DeclaredKeysReader``, oldest first. Without one, settling
   /// costs nothing.
   private var keyReaders: [RuntimeNode] = []
@@ -1058,6 +1060,9 @@ extension ViewGraph {
     if node.isLayerMark {
       layerMarks.append(node)
     }
+    if view is any _FocusWithinView {
+      focusWithinViews.append(node)
+    }
 
     if node.leafStorage != nil {
       return node
@@ -1639,6 +1644,9 @@ extension ViewGraph {
     }
     if node.isLayerMark {
       layerMarks.removeAll { $0 === node }
+    }
+    if node.view is any _FocusWithinView {
+      focusWithinViews.removeAll { $0 === node }
     }
     for child in node.children {
       destroy(child)
@@ -3175,10 +3183,16 @@ extension ViewGraph {
   ///
   /// Only those views' bodies are evaluated again, an ancestor before a view it holds.
   private func settleFocusMove() -> Bool {
-    guard focusRouter.hasSettlingNodes else {
+    let turned = focusWithinViews.filter {
+      focusRouter.isFocusWithin($0) != $0.holdsFocusWithin
+    }
+    guard focusRouter.hasSettlingNodes || !turned.isEmpty else {
       return false
     }
-    reconcileInPlace(focusRouter.takeSettlingNodes())
+    for node in turned {
+      node.needsFocusUpdate = true
+    }
+    reconcileInPlace(focusRouter.takeSettlingNodes() + turned)
     return layoutIsPending
   }
 
@@ -3213,6 +3227,10 @@ extension ViewGraph {
       environment.hasScrollEdgeHost = true
     } else if node.barsScrollEdge, environment.hasScrollEdgeHost {
       environment.hasScrollEdgeHost = false
+    }
+    if view is any _FocusWithinView {
+      node.holdsFocusWithin = focusRouter.isFocusWithin(node)
+      environment.isFocusWithin = node.holdsFocusWithin
     }
     if let reader = view as? any _DeclaredKeysReading {
       node.keyReading = reader._reading(of: declaredKeySnapshot)

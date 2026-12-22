@@ -401,7 +401,27 @@ package enum _IsFocusedKey: EnvironmentKey {
   package static var defaultValue: Bool { false }
 }
 
+/// A view the graph tells whether it holds the focused view, as a field does to draw its
+/// label for the control in it. What its body holds reads
+/// ``EnvironmentValues/isFocusWithin``. A move of focus evaluates it again only when the
+/// answer changes, so none while focus moves between two views it holds.
+package protocol _FocusWithinView: View {}
+
+package enum _IsFocusWithinKey: EnvironmentKey {
+  package static var defaultValue: Bool { false }
+}
+
 extension EnvironmentValues {
+  /// Whether the nearest ``_FocusWithinView`` that holds this place holds the focused
+  /// view, somewhere below it, which draws its focus.
+  ///
+  /// Everything below reads it, so a view passes `false` on to content that does not draw
+  /// it, which then stays as it is when the answer changes.
+  package var isFocusWithin: Bool {
+    get { self[_IsFocusWithinKey.self] }
+    set { self[_IsFocusWithinKey.self] = newValue }
+  }
+
   /// Whether the nearest focusable view that holds this place, the view itself included,
   /// has focus.
   ///
