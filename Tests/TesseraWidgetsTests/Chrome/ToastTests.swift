@@ -286,6 +286,15 @@ struct `Toast drawing` {
   }
 
   @Test
+  func `a bold page does not make the notice bold`() async throws {
+    let plain = try await drawnPicture(Toast("Saved"), columns: 20, rows: 4)
+    let bold = try await drawnPicture(
+      VStack { Toast("Saved") }.bold(), columns: 20, rows: 4)
+
+    #expect(bold.styles == plain.styles)
+  }
+
+  @Test
   func `a toast with an action draws a button with the shortcut hint`() async throws {
     let toast = Toast("Region changed").onAction("undo") {}.shortcutHint("ctrl", "z")
     let wide = try await drawnPicture(
@@ -693,6 +702,7 @@ private final class NotingApp: Application {
   var tone: Tone?
   var label = "Undo"
   var newer: String?
+  var ttl: Int?
   var shows = true
   var hasAction = false
   var pressed = 0
@@ -707,7 +717,7 @@ private final class NotingApp: Application {
       Button("A button along the bottom row") { [self] in pressed += 1 }
       if shows {
         if hasAction {
-          Toast(message, sub: detail).onAction("undo", label: label) { [self] in
+          Toast(message, sub: detail).ttl(ttl).onAction("undo", label: label) { [self] in
             undone += 1
           }
           .tone(tone)
@@ -720,6 +730,23 @@ private final class NotingApp: Application {
       }
     }
     .keyBinding("q", label: "quit") { [self] in quits += 1 }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// A page whose toast the layout hides while `title` is wider than the window.
+private final class HiddenToastApp: Application {
+  var title = String(repeating: "w", count: 50)
+
+  var body: some View {
+    ViewThatFits {
+      VStack(alignment: .leading, spacing: 0) {
+        TesseraCore.Text(title)
+        Toast("Saved")
+      }
+      TesseraCore.Text("narrow")
+    }
   }
 
   func apply(_ event: InputEvent) {}
@@ -850,13 +877,15 @@ struct `Toast behaviour` {
   }
 
   @Test
-  func `a notice taken down returns when its detail, tone or button label changes`() {
+  func `a notice taken down returns when its detail, tone, label or time limit changes`()
+  {
     let app = NotingApp()
     app.hasAction = true
     let graph = makeGraph(for: app)
 
     let changes = [
       { app.detail = "exit 1" }, { app.tone = .error }, { app.label = "Revert" },
+      { app.ttl = 500 },
     ]
     for (index, change) in changes.enumerated() {
       for row in noticeRows(graph) {
@@ -867,6 +896,20 @@ struct `Toast behaviour` {
       send(press(.character("x")), to: app, graph: graph)
       #expect(!noticeRows(graph).isEmpty, "change \(index)")
     }
+  }
+
+  @Test
+  func `a toast that opens out of sight shows when it comes into sight`() {
+    let app = HiddenToastApp()
+    let graph = ViewGraph(root: { app.body }, size: windowSize)
+    graph.layoutIfNeeded()
+    #expect(noticeRows(graph).isEmpty)
+
+    app.title = "w"
+    _ = Step.run(
+      app, graph: graph, event: press(.character("x")), isolation: MainActor.shared)
+    graph.layoutIfNeeded()
+    #expect(noticeRows(graph).count == 1)
   }
 
   @Test
