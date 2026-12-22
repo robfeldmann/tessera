@@ -415,6 +415,9 @@ extension PointerRouter {
     guard !isHeldOff else {
       return nil
     }
+    if let (control, holder) = labelledControl(along: chain, at: position) {
+      return labelHover(control, holder: holder)
+    }
     for node in chain where node.isDescribed {
       guard let view = node.view as? any DescribedView else {
         continue
@@ -439,6 +442,23 @@ extension PointerRouter {
       }
     }
     return nil
+  }
+
+  /// What the pointer lights on a label of `holder`: `control`, which a press there acts
+  /// on, as at its first cell, and never a view around the label.
+  private func labelHover(_ control: RuntimeNode, holder: RuntimeNode) -> HoveredPart? {
+    if let capture, capture.node !== control || capture.labelled !== holder {
+      return nil
+    }
+    guard let view = control.view as? any DescribedView,
+      view.pointerInterest(in: control.environment).contains(.hover),
+      let part = view.hoverPart(
+        at: Self.pointerEvent(
+          MouseEvent(kind: .move, position: control.frame.origin), at: control))
+    else {
+      return nil
+    }
+    return HoveredPart(node: control, part: part)
   }
 }
 
@@ -591,10 +611,11 @@ extension PointerRouter {
         pressEvent: record.describedEvent)
       return taker
     }
-    if button == .left, let label = chain.first, let holder = label.parent,
-      labelsPress(label, at: mouse.position),
+    if button == .left,
+      let (control, holder) = labelledControl(along: chain, at: mouse.position),
       let taker = pressLabelled(
-        mouse, clicks: clicks, holder: holder, to: &record, receive: receive)
+        mouse, clicks: clicks, control: control, holder: holder, to: &record,
+        receive: receive)
     {
       return taker
     }
@@ -650,6 +671,24 @@ extension PointerRouter {
     holder != nil && node.parent === holder && node.view is any _PressLabelView
   }
 
+  /// The control a press at `position` goes to from the label innermost on `chain`, with
+  /// the view that holds both: the first control under it, while that one is in reach and
+  /// takes presses or focus. `nil` anywhere else, where the press is the views' around.
+  private func labelledControl(
+    along chain: [RuntimeNode], at position: TerminalPosition
+  ) -> (control: RuntimeNode, holder: RuntimeNode)? {
+    guard let label = chain.first, let holder = label.parent,
+      labelsPress(label, at: position),
+      let control = Self.firstControl(under: holder),
+      Self.isInReach(control, under: holder),
+      let view = control.view as? any DescribedView,
+      view.pointerInterest.contains(.presses) || focus.isInOrder(control)
+    else {
+      return nil
+    }
+    return (control, holder)
+  }
+
   /// Whether `node` is a label whose cell at `position`, on the screen, takes a press.
   private func labelsPress(_ node: RuntimeNode, at position: TerminalPosition) -> Bool {
     guard let label = node.view as? any _PressLabelView else {
@@ -662,17 +701,14 @@ extension PointerRouter {
       at: cell, size: node.frame.size, environment: node.environment)
   }
 
-  /// Offers the primary press `mouse`, on a label `holder` holds, to the first control
-  /// under `holder`, as ``_PressLabelView`` says; answers its node when it took the press
-  /// or the press is for its focus, and `nil` when there is none or it cannot act.
+  /// Offers the primary press `mouse`, on a label `holder` holds, to `control`, as
+  /// ``_PressLabelView`` says; answers `control` when it took the press or the press is for
+  /// its focus, and `nil` when it did not act.
   private func pressLabelled(
-    _ mouse: MouseEvent, clicks: ClickCount, holder: RuntimeNode,
+    _ mouse: MouseEvent, clicks: ClickCount, control: RuntimeNode, holder: RuntimeNode,
     to record: inout DispatchRecord, receive: EventReceiver
   ) -> RuntimeNode? {
-    guard let control = Self.firstControl(under: holder),
-      Self.isInReach(control, under: holder),
-      let view = control.view as? any DescribedView
-    else {
+    guard let view = control.view as? any DescribedView else {
       return nil
     }
     let chain = Array(sequence(first: control, next: \.parent))

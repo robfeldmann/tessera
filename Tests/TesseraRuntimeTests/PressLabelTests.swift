@@ -83,6 +83,78 @@ private func pointer(_ kind: MouseEventKind, _ column: Int, _ row: Int) -> Input
   .mouse(MouseEvent(kind: kind, position: TerminalPosition(column: column, row: row)))
 }
 
+/// A one-row control that draws `>` before its name while the pointer rests on it.
+private struct Lit: DescribedView {
+  var isOff = false
+  var viewDescription: ViewDescription { ViewDescription(role: "lit", label: "lit") }
+  var isFocusable: Bool { !isOff }
+  var pointerInterest: PointerInterest { isOff ? [] : [.presses, .hover] }
+
+  var body: some View {
+    EnvironmentReader { environment in
+      Text(environment.hoveredPart == nil ? " lit" : ">lit")
+    }
+  }
+
+  func hoverPart(at pointer: PointerEvent) -> Int? { 0 }
+
+  func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    DescribedEvent(name: "pointer")
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition { .handled }
+}
+
+/// A pressable card around a label and the control under it, drawing hover as `Lit` does.
+private struct Around: DescribedView {
+  var isOff = false
+  var viewDescription: ViewDescription { ViewDescription(role: "card", label: "card") }
+  var pointerInterest: PointerInterest { [.presses, .hover] }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      EnvironmentReader { environment in
+        Text(environment.hoveredPart == nil ? " card" : ">card")
+      }
+      VStack(alignment: .leading, spacing: 0) {
+        Tag(text: "Label")
+        Lit(isOff: isOff)
+      }
+    }
+  }
+
+  func hoverPart(at pointer: PointerEvent) -> Int? { 0 }
+
+  func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    DescribedEvent(name: "pointer")
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition { .handled }
+}
+
+/// The lines of `graph`'s screen that start with `>`.
+@MainActor
+private func lit(_ graph: ViewGraph) -> [String] {
+  graph.update()
+  let size = TerminalSize(columns: 20, rows: 8)
+  var buffer = Buffer(size: size)
+  var cursorPosition: TerminalPosition?
+  withUnsafeMutablePointer(to: &buffer) { bufferStorage in
+    withUnsafeMutablePointer(to: &cursorPosition) { cursorStorage in
+      graph.render(into: Frame(buffer: bufferStorage, cursorPosition: cursorStorage))
+    }
+  }
+  return (0..<size.rows).compactMap { row in
+    let line = (0..<size.columns).map { column -> String in
+      if case .grapheme(let text) = buffer[row, column].content {
+        return text
+      }
+      return " "
+    }.joined()
+    return line.hasPrefix(">") ? line.trimmingCharacters(in: .whitespaces) : nil
+  }
+}
+
 @MainActor
 private func makeGraph<Root: View>(@ViewBuilder _ root: @escaping () -> Root) -> ViewGraph
 {
@@ -313,5 +385,30 @@ struct PressLabelTests {
     _ = click(0, 1, in: graph)
 
     #expect(told.lines.isEmpty)
+  }
+
+  @Test(arguments: [(false, ">lit"), (true, ">card")])
+  func `a label lights what a press on it would act on`(isOff: Bool, expected: String) {
+    let graph = makeGraph { Around(isOff: isOff) }
+
+    _ = graph.dispatch(pointer(.move, 1, 1))
+
+    #expect(lit(graph).first == expected)
+  }
+
+  @Test
+  func `a press held from a label lights its control there and nothing from elsewhere`() {
+    let graph = makeGraph { Around() }
+
+    _ = graph.dispatch(pointer(.move, 1, 1))
+    _ = graph.dispatch(pointer(.press(.left), 1, 1))
+    _ = graph.dispatch(pointer(.drag(.left), 2, 1))
+    let fromLabel = lit(graph)
+    _ = graph.dispatch(pointer(.release(.left), 2, 1))
+    _ = graph.dispatch(pointer(.press(.left), 1, 2))
+    _ = graph.dispatch(pointer(.drag(.left), 1, 1))
+
+    #expect(fromLabel == [">lit"])
+    #expect(lit(graph).isEmpty)
   }
 }
