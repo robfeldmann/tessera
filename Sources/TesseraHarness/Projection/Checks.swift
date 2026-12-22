@@ -77,7 +77,8 @@ package enum CheckRule: String, CaseIterable, Sendable {
   /// sends one event are reported once, on the view.
   /// While an exclusive layer is open, a press on the page it covers needs no key, as it
   /// closes the layer, and neither does one on the layer's owner unless the owner holds the
-  /// layer's keys.
+  /// layer's keys. A press on what a layer holds is also reached by a key the layer's owner
+  /// declares under the press's event name, as a menu's Enter reaches its rows.
   case pressesHaveKeys = "presses-have-keys"
 
   /// A terminal requirement does not roll up from the node that asks for it to the graph.
@@ -567,9 +568,14 @@ private struct CheckContext {
         continue
       }
       let view = target.owner ?? target.path
+      // A layer's keys route on to its owner, which answers for what the layer holds.
+      let layerOwners = projection.layers.filter { isWithin(view, $0.root) }.map(\.owner)
       guard let event = target.pressEvent, event != "consume", !focusStops.contains(view),
         view != covered, capturer.map({ isWithin(view, $0) }) ?? true,
-        !projection.declarations.contains(where: { reaches($0, event, view) })
+        !projection.declarations.contains(where: {
+          reaches($0, event, view)
+            || ($0.event == event && layerOwners.contains($0.node))
+        })
       else {
         continue
       }

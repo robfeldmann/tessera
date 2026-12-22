@@ -99,6 +99,83 @@ private final class OpenMenuApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// The owner of an open layer of one row, which declares Enter for `entered` alone.
+private struct RowMenu: DescribedView {
+  let entered: String
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "rowMenu")
+  }
+
+  var isFocusable: Bool {
+    true
+  }
+
+  var declaredKeys: [KeyDeclaration] {
+    [
+      KeyDeclaration(
+        KeyPattern(.enter), label: "enter", event: DescribedEvent(name: entered))
+    ]
+  }
+
+  var body: some View {
+    Text("menu").layer(
+      isOpen: true, policy: .exclusive, placement: .screen(.center),
+      closeEvent: { _ in DescribedEvent(name: "close") }, content: { Row() })
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    .handled
+  }
+}
+
+/// A row a press selects, with no key of its own.
+private struct Row: DescribedView {
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "row", label: "Promote")
+  }
+
+  var pointerInterest: PointerInterest {
+    .presses
+  }
+
+  var body: some View {
+    Text("Promote")
+  }
+
+  func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    DescribedEvent(name: "select")
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    .handled
+  }
+}
+
+/// An app of one ``RowMenu``.
+private final class RowMenuApp: Application {
+  private let entered: String
+
+  var body: some View {
+    RowMenu(entered: entered)
+  }
+
+  init(entered: String) {
+    self.entered = entered
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// A menubar with its menu open, whose rows show no shortcut.
+private final class PlainMenuApp: Application {
+  var body: some View {
+    Menubar([MenubarMenu("File", id: "file", items: ["new", "quit"])]).open("file")
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 @MainActor
 @Suite
 struct PressesHaveKeysTests {
@@ -160,6 +237,24 @@ struct PressesHaveKeysTests {
     #expect(found.count == 2)
     #expect(found.contains { $0.contains(#"tab "Activity""#) })
     #expect(found.contains { $0.contains("2 tabArrow parts") })
+  }
+
+  @Test
+  func `a key a layer's owner declares reaches the rows of the layer`() async throws {
+    let menubar = try await violations { PlainMenuApp() }
+    let entered = try await violations { RowMenuApp(entered: "select") }
+
+    #expect(menubar.isEmpty, "\(menubar)")
+    #expect(entered.isEmpty, "\(entered)")
+  }
+
+  @Test
+  func `a row of a layer whose owner has no key for its press is reported`() async throws
+  {
+    let found = try await violations { RowMenuApp(entered: "close") }
+
+    #expect(found.count == 1)
+    #expect(found.first?.contains(#"row "Promote""#) == true)
   }
 
   @Test
