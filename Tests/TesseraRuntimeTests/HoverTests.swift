@@ -21,6 +21,7 @@ private final class Page {
 private struct Rows: DescribedView {
   let page: Page
   var hovers = true
+  var name = "r"
 
   var viewDescription: ViewDescription {
     ViewDescription(role: "rows", label: "rows")
@@ -36,7 +37,7 @@ private struct Rows: DescribedView {
       Text(
         (0..<page.rowCount).map { row in
           let mark = row == environment.hoveredPart ? ">" : " "
-          return "\(mark)r\(row)  \n     "
+          return "\(mark)\(name)\(row)  \n     "
         }.joined(separator: "\n"))
     }
   }
@@ -111,6 +112,57 @@ private struct Card: DescribedView {
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
     .handled
+  }
+}
+
+/// A one-row view that draws hover as a whole and owns a layer under it, over the views
+/// that follow, which holds the rows of `dialog`, named `d`, and a line that says whether
+/// the layer was told that the pointer rests on its owner. A press outside closes it.
+private struct Opener: DescribedView {
+  let dialog: Page
+  var policy = LayerPolicy.exclusive
+  /// Whether the layer stays open when it is asked to close.
+  var isStubborn = false
+  var takesPointer = true
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "opener", label: "opener")
+  }
+
+  var pointerInterest: PointerInterest {
+    guard takesPointer else {
+      return []
+    }
+    return dialog.hovers ? [.presses, .hover] : .presses
+  }
+
+  var body: some View {
+    EnvironmentReader { environment in
+      Text(environment.hoveredPart == nil ? " open" : ">open")
+    }
+    .layer(
+      isOpen: dialog.showsRows, policy: policy, placement: .besideOwner(.below),
+      closeEvent: { _ in DescribedEvent(name: "close") },
+      content: {
+        VStack(alignment: .leading, spacing: 0) {
+          Rows(page: dialog, hovers: dialog.hovers, name: "d")
+          EnvironmentReader { environment in
+            Text(environment.hoveredPart == nil ? " told" : ">told")
+          }
+        }
+      }
+    )
+  }
+
+  func hoverPart(at pointer: PointerEvent) -> Int? {
+    0
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    if !isStubborn {
+      dialog.showsRows = false
+    }
+    return .handled
   }
 }
 
@@ -451,6 +503,206 @@ struct HoverTests {
     #expect(send(.drag(.left), 6).isEmpty)
     #expect(send(.release(.left), 6) == [">r0"])
   }
+
+  // MARK: Layers
+
+  /// An opener on the first row and the page's rows under it: with one row in `dialog` its
+  /// layer covers rows 1 to 3, which are `r0` and the first line of `r1`.
+  private func makeLayerGraph(
+    page: Page, dialog: Page, policy: LayerPolicy = .exclusive, isStubborn: Bool = false,
+    isInert: Bool = false
+  ) -> ViewGraph {
+    dialog.rowCount = 1
+    dialog.showsRows = false
+    return makeGraph {
+      VStack(alignment: .leading, spacing: 0) {
+        Opener(dialog: dialog, policy: policy, isStubborn: isStubborn).inert(isInert)
+        Rows(page: page, hovers: page.hovers)
+      }
+    }
+  }
+
+  /// Sends `events` as an app's steps do, and answers what is then drawn as hovered.
+  private func send(_ events: InputEvent..., to graph: ViewGraph) -> [String] {
+    for event in events {
+      _ = graph.dispatch(event)
+      if graph.lastDispatch?.stage == .hover {
+        graph.updateHover()
+      } else {
+        graph.update()
+      }
+    }
+    return marks(graph)
+  }
+
+  @Test
+  func `a layer that opens under a still pointer takes hover, and gives it back`() {
+    let page = Page()
+    let dialog = Page()
+    let graph = makeLayerGraph(page: page, dialog: dialog)
+    #expect(send(mouse(.move, 1, 1), to: graph) == [">r0"])
+
+    dialog.showsRows = true
+    graph.update()
+    #expect(marks(graph) == [">d0"])
+    dialog.showsRows = false
+    graph.update()
+    #expect(marks(graph) == [">r0"])
+  }
+
+  @Test
+  func `a layout that moves a part of a layer under the pointer is finished with it`() {
+    let page = Page()
+    let dialog = Page()
+    let graph = makeLayerGraph(page: page, dialog: dialog)
+    dialog.showsRows = true
+    graph.update()
+    #expect(send(mouse(.move, 1, 3), to: graph).isEmpty)
+
+    dialog.rowCount = 2
+    graph.update()
+    graph.layoutIfNeeded()
+    #expect(!graph.needsLayout)
+    #expect(marks(graph) == [">d1"])
+  }
+
+  @Test
+  func `nothing of the page is hovered under a layer that takes focus`() {
+    let page = Page()
+    let dialog = Page()
+    let graph = makeLayerGraph(page: page, dialog: dialog)
+    dialog.showsRows = true
+    graph.update()
+
+    #expect(send(mouse(.move, 1, 1), to: graph) == [">d0"])
+    // Beside the layer's part, on its line that draws no hover, and outside it.
+    #expect(send(mouse(.move, 4, 1), to: graph).isEmpty)
+    #expect(send(mouse(.move, 1, 3), to: graph).isEmpty)
+    #expect(send(mouse(.move, 1, 5), to: graph).isEmpty)
+    // A press on the owner's own cells goes to the owner, and its hover stays its own.
+    #expect(send(mouse(.move, 1, 0), to: graph) == [">op"])
+  }
+
+  @Test
+  func `a move inside a layer brings up to date only what it came to and left`() {
+    let page = Page()
+    let dialog = Page()
+    let graph = makeLayerGraph(page: page, dialog: dialog)
+    dialog.showsRows = true
+    graph.update()
+    _ = send(mouse(.move, 4, 1), to: graph)
+    let bodies = (page: page.bodies, dialog: dialog.bodies)
+
+    _ = graph.dispatch(mouse(.move, 1, 1))
+    graph.updateHover()
+    #expect(marks(graph) == [">d0"])
+    #expect(page.bodies == bodies.page)
+    #expect(dialog.bodies == bodies.dialog + 1)
+  }
+
+  @Test
+  func `a press outside a layer says where the pointer is when it closes or stays`() {
+    let page = Page()
+    let dialog = Page()
+    let closing = makeLayerGraph(page: page, dialog: dialog)
+    dialog.showsRows = true
+    closing.update()
+    #expect(send(mouse(.move, 1, 1), to: closing) == [">d0"])
+    #expect(send(mouse(.press(.left), 1, 5), to: closing) == [">r2"])
+
+    let staying = makeLayerGraph(page: page, dialog: dialog, isStubborn: true)
+    dialog.showsRows = true
+    staying.update()
+    #expect(send(mouse(.move, 1, 1), to: staying) == [">d0"])
+    #expect(send(mouse(.press(.left), 1, 5), to: staying).isEmpty)
+  }
+
+  @Test(arguments: [LayerPolicy.exclusive, .passive])
+  func `a layer that takes no input is not hovered and hides what is under it`(
+    policy: LayerPolicy
+  ) {
+    let page = Page()
+    let dialog = Page()
+    let graph = makeLayerGraph(
+      page: page, dialog: dialog, policy: policy, isInert: policy == .exclusive)
+    #expect(send(mouse(.move, 1, 1), to: graph) == [">r0"])
+
+    dialog.showsRows = true
+    graph.update()
+    #expect(marks(graph).isEmpty)
+    #expect(graph.dispatch(mouse(.press(.left), 1, 1)) == .ignored)
+    #expect(send(mouse(.move, 1, 5), to: graph) == [">r2"])
+    #expect(send(mouse(.move, 1, 1), to: graph).isEmpty)
+  }
+
+  @Test
+  func `an open layer asks for every movement only when it or the page draws hover`() {
+    let page = Page()
+    let dialog = Page()
+    page.hovers = false
+    dialog.hovers = false
+    let graph = makeLayerGraph(page: page, dialog: dialog)
+    func tracking(isOpen: Bool, page pageHovers: Bool, dialog dialogHovers: Bool)
+      -> PointerTracking
+    {
+      page.hovers = pageHovers
+      dialog.hovers = dialogHovers
+      dialog.showsRows = isOpen
+      graph.update()
+      return graph.pointerTracking
+    }
+
+    #expect(tracking(isOpen: true, page: false, dialog: false) == .buttons)
+    // The page goes on asking, so it is hovered again once the layer closes.
+    #expect(tracking(isOpen: true, page: true, dialog: false) == .motion)
+    #expect(send(mouse(.move, 1, 1), to: graph).isEmpty)
+    #expect(tracking(isOpen: false, page: true, dialog: false) == .motion)
+    #expect(marks(graph) == [">r0"])
+  }
+
+  @Test
+  func `views that take no input ask for no movement`() {
+    let dialog = Page()
+    let inPassiveLayer = makeGraph {
+      Opener(dialog: dialog, policy: .passive, takesPointer: false)
+    }
+    let inInertView = makeGraph {
+      VStack(alignment: .leading, spacing: 0) {
+        Opener(dialog: dialog, takesPointer: false)
+        Rows(page: dialog).inert()
+      }
+    }
+    let open = inInertView.pointerTracking
+    dialog.hovers = false
+    inInertView.update()
+
+    #expect(inPassiveLayer.pointerTracking == .none)
+    #expect(open == .motion)
+    // The rows on the page still draw hover, and are inert.
+    #expect(inInertView.pointerTracking == .buttons)
+  }
+
+  @Test
+  func `the terminal reports every movement only while a layer that draws hover is open`()
+  {
+    let dialog = Page()
+    dialog.showsRows = false
+    let graph = makeGraph {
+      Opener(dialog: dialog, takesPointer: false)
+    }
+    let before = graph.pointerTracking
+    dialog.showsRows = true
+    graph.update()
+    let open = graph.pointerTracking
+    dialog.showsRows = false
+    graph.update()
+
+    #expect(before == .none)
+    #expect(open == .motion)
+    #expect(graph.pointerTracking == .none)
+  }
+
+  // MARK: Presses
 
   @Test
   func `a press with no movement before it hovers nothing`() {

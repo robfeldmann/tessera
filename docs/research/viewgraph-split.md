@@ -74,7 +74,8 @@ It stores the press being held (`capture`), the last press (`lastPress`), what t
 | `endRevealHold()`                                                                              | `route`, for a paste or a key that is not a release                                |
 | `forget(_:)`                                                                                   | `destroy`                                                                          |
 | `Targets.collect(_:asking:)`, `Targets.noteWheel()`, `Targets.noteLayer()`                     | the walk                                                                           |
-| `adopt(_:)`                                                                                    | `refreshInputTargets`; drops the held press when no view asks for pointer input    |
+| `follow(_:)`                                                                                   | `route`, for a press outside a layer, which no view gets                           |
+| `adopt(_:surface:)`                                                                            | `refreshInputTargets`; drops the held press when no view asks for pointer input    |
 | `interest`, `captureIdentity`, `hitPath(at:on:)`, `pressEvent(at:to:on:)`, `nearPress(at:on:)` | the package members for the same questions, which lay out first where they need to |
 
 A `PointerSurface` says what an event at one cell can reach: the views under one root, the owner of an open layer alone, or none. `ViewGraph` chooses it in `pointerSurface(at:)`, so the router knows no layers.
@@ -128,7 +129,7 @@ Revealing the focused view and reporting ports share no stored property. They ar
 
 ## Hover
 
-`PointerRouter` holds what the pointer rests on: a node, and the number its view gives the part under the pointer, since many kinds draw their rows or titles in one leaf. It also holds the pointer's last position. `route` sets both from the chain it finds for the event; `adopt(_:root:)` finds the chain again after a layout, which can move a view from under a pointer that did not move; `forget(_:)` drops the node when it is destroyed. The root is an argument each time, so nothing here knows which surface it reads.
+`PointerRouter` holds what the pointer rests on: a node, and the number its view gives the part under the pointer, since many kinds draw their rows or titles in one leaf. It also holds the pointer's last position. `route` sets both from the chain it finds for the event; `adopt(_:surface:)` finds the chain again after a layout, which can move a view from under a pointer that did not move, or open a layer over it; `forget(_:)` drops the node when it is destroyed. The position stays private: `adopt` takes a function from a position to a `PointerSurface`, which `ViewGraph` answers from `pointerSurface(at:)` and which is asked only while there is a position. So nothing here knows about layers, and the view a press would reach is the one that is hovered.
 
 The nodes whose drawing changes go to the graph the way focus hands over its own: `takeSettlingNodes()`, which `ViewGraph.settleHover()` drains and brings up to date in place. `childEnvironment` asks `pointerRouter.hoveredPart(of:)` beside `focusRouter.drawsFocus(_:)`. Until the pointer has moved over a tree that asks for hover there is no position, so a layout finds nothing again and `inputWalkVisits` counts nothing more. A move no view and no program takes runs `updateHover()` instead of `update()`: the root is not evaluated.
 

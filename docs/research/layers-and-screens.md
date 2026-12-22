@@ -303,7 +303,7 @@ func restore(in region: NodeIdentity, cause: FocusChange.Cause)
 
 - **What `adopt` does.** Closes come first, from the lowest up, each passing on the view it remembered. Then opens: a new scope remembers the view still being passed on, one that no open layer above the closed one took, else the view that has focus now. Then one change of focus, with the cause `layerClosed` or `layerOpened`. This one rule covers a layer closed and another opened in the same pass, a layer closed in the middle, and several closed at once.
 - **Scopes are compared by their root node** with `===`. The node is held, not its `ObjectIdentifier`, because a freed node's address can be used again by the layer that opens in the same update. Their identities would not do either: a layer built again in one update has the identity of the one it replaces, and must take focus as a new layer.
-- **Views under the topmost exclusive layer** are walked with the `inert: true` the walk already has (`ViewGraph.swift:2989`), so they are in no focus order, capture or pointer interest and keep their hit bounds.
+- **Views under the topmost exclusive layer** are walked with the reach `covered`, so they are in no focus order or capture and keep their hit bounds. Of the pointer they still ask for one thing, `hover`, so where the pointer is stays known until the layer closes. Views in a layer that takes no input ask for nothing, as an inert view's do.
 - **Default focus is the topmost scope's.** Every view under it is walked as inert and offers no candidate, so the three candidates that `Targets` holds are its own. A `shared` layer leaves the page live, so `beginScope` must then start a new set for each scope; that comes with the policy in step L6, as does telling `adopt` which scopes Tab can leave.
 - **An owner that holds the keys keeps focus** though it is not in the layer's order. Without that rule `adopt` would move focus away as `removed` (`ViewGraph.swift:2691-2723`).
 - **A view to go back to may be scrolled out of sight.** `collectUnseen` keeps the focused view (`ViewGraph.swift:3057`), and also keeps each view that a scope remembers; else a close could not tell it from one that is gone. It keeps the view remembered in a region being restored for the same reason.
@@ -319,13 +319,14 @@ func restore(in region: NodeIdentity, cause: FocusChange.Cause)
 
 ### Hover
 
-Hover is not part of this work and needs no change for layers if it is built to three rules:
+What is hovered is what a press at the pointer would reach, so hover has no rule of its own for layers:
 
-1. The hovered view is found only through the function that finds the hit chain for a press, with the root as an argument. After a layout it is found again in `adopt(_:root:)`, never from a stored root.
-2. `PointerRouter.forget(_:)` clears it when its node is destroyed.
-3. The views whose drawing changes are handed to the graph as focus hands its own.
+1. The hovered view is found only through the function that finds the hit chain for a press, on the `PointerSurface` that `ViewGraph` chooses for the position. After a layout it is found again in `adopt(_:surface:)`, never from a stored root. So a layer that opens under a pointer that does not move takes the hover, and closing it gives the hover to what is then under the pointer.
+2. A covered page gives an empty chain, so nothing on it is hovered. The owner of the open layer is the exception, on its own cells, since a press there goes to it.
+3. The cells of an inert layer, or of one that does not take focus, hover nothing, neither in the layer nor under it.
+4. A press outside a layer reaches no view, but says where the pointer is (`follow(_:)`).
 
-A layer then only changes which root `ViewGraph` passes. A covered page gives an empty chain, so nothing on it stays hovered.
+The content of a layer is not told what is hovered in its owner. `PointerRouter.forget(_:)` clears the hovered view when its node is destroyed, and the views whose drawing changes are handed to the graph as focus hands its own.
 
 ### What the harness shows
 

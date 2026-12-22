@@ -114,8 +114,9 @@ final class PointerRouter {
       }
     }
 
-    /// Collects `node`, which a scroll view or a frame clips away entirely: a view that
-    /// draws what is under the pointer asks for its movements wherever it is.
+    /// Collects `node`, which a scroll view or a frame clips away entirely or an open layer
+    /// keeps from input: a view that draws what is under the pointer asks for its movements
+    /// all the same, so where the pointer is stays known until the view is in reach again.
     mutating func collectUnseen(_ node: RuntimeNode) {
       if node.isDescribed, let view = node.view as? any DescribedView,
         view.pointerInterest(in: node.environment).contains(.hover)
@@ -203,10 +204,12 @@ final class PointerRouter {
 }
 
 extension PointerRouter {
-  /// Takes `targets`, what a walk over the input targets at and below `root` collected, and
-  /// finds again what the pointer rests on, since the layout may have moved another view
-  /// under it.
-  func adopt(_ targets: Targets, root: RuntimeNode) {
+  /// Takes `targets`, what a walk over the input targets collected, and finds again what
+  /// the pointer rests on, since the layout may have moved another view under it.
+  ///
+  /// `surface` says which views an event at a position can reach. It is asked only where
+  /// the pointer is, and not at all while that is not known.
+  func adopt(_ targets: Targets, surface: (TerminalPosition) -> PointerSurface) {
     interest = targets.interest
     outside = targets.outside
     if targets.interest.isEmpty {
@@ -217,7 +220,7 @@ extension PointerRouter {
       // The terminal may report no movement from now on, so where the pointer is grows old.
       pointer = nil
     }
-    settleHover(root: root)
+    settleHover(surface: surface)
   }
 
   /// Ends the held press's hold on the reveal of the focused view; the press stays held.
@@ -304,6 +307,11 @@ extension PointerRouter {
     hover(nil)
   }
 
+  /// Notes where `mouse`, which an open layer keeps from every view, puts the pointer.
+  func follow(_ mouse: MouseEvent) {
+    follow(mouse, along: [])
+  }
+
   /// Notes where `mouse` puts the pointer, and finds what it rests on now along `chain`,
   /// the hit chain there.
   ///
@@ -326,13 +334,13 @@ extension PointerRouter {
     hover(hoverTarget(at: mouse.position, along: chain))
   }
 
-  /// Finds what the pointer rests on again, among the views at and below `root`.
-  private func settleHover(root: RuntimeNode) {
+  /// Finds what the pointer rests on again, among the views `surface` says are in reach.
+  private func settleHover(surface: (TerminalPosition) -> PointerSurface) {
     guard let pointer else {
       hover(nil)
       return
     }
-    hover(hoverTarget(at: pointer, along: hitChain(at: pointer, on: .views(root))))
+    hover(hoverTarget(at: pointer, along: hitChain(at: pointer, on: surface(pointer))))
   }
 
   /// Takes `target` as what the pointer rests on, and marks the views it came to and left

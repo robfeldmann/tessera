@@ -1051,7 +1051,8 @@ extension ViewGraph {
   /// Opens, brings up to date, or closes the layer of `opener`, as its view says.
   ///
   /// The content is given the opener's environment, less what the views around the opener
-  /// say of themselves: whether one has focus, and whether one draws a scroll view's edge.
+  /// say of themselves: whether one has focus, which part of one the pointer rests on, and
+  /// whether one draws a scroll view's edge.
   private func updateLayer(of opener: RuntimeNode) {
     guard let view = opener.view as? any _LayerView else {
       return
@@ -1069,6 +1070,9 @@ extension ViewGraph {
     }
     if environment.hasScrollEdgeHost {
       environment.hasScrollEdgeHost = false
+    }
+    if environment.hoveredPart != nil {
+      environment.hoveredPart = nil
     }
     guard let index else {
       // The content can open layers of its own, which belong above this one.
@@ -2656,6 +2660,7 @@ extension ViewGraph {
       isFree = pointerRouter.heldButton.map { $0 == button } ?? true
       if isFree, let outside, case .covered = surface {
         pointerRouter.dropPress()
+        pointerRouter.follow(mouse)
         return sendClose(
           of: layers[outside], for: .outsidePress,
           after: DispatchRecord(event: event, disposition: .ignored))
@@ -2690,9 +2695,9 @@ extension ViewGraph {
   /// topmost layer that takes the keys is when the position is outside it.
   ///
   /// The page, or the topmost layer whose frame holds the position, is what is drawn
-  /// there. An inert layer keeps its cells from what is under it and takes no event there.
-  /// Under a layer that takes the keys its views are out of reach, but for that layer's
-  /// owner on its own cells, which count as inside the layer.
+  /// there. A layer that is inert or does not take focus keeps its cells from what is under
+  /// it and takes no event there. Under a layer that takes the keys its views are out of
+  /// reach, but for that layer's owner on its own cells, which count as inside the layer.
   private func pointerSurface(
     at position: TerminalPosition
   ) -> (surface: PointerSurface, outside: Int?) {
@@ -2701,7 +2706,7 @@ extension ViewGraph {
     var root = rootNode
     for index in layers.indices.reversed() {
       if layers[index].frame?.rect.contains(position) == true {
-        isCovered = layers[index].isInert
+        isCovered = !layers[index].isExclusive
         root = layers[index].root
         break
       }
@@ -2761,16 +2766,18 @@ extension ViewGraph {
       layers[index].isInert = isInert(layers[index].opener)
     }
     let top = exclusiveLayerIndex
-    collectInputTargets(rootNode, into: &targets, inert: top != nil)
+    collectInputTargets(rootNode, into: &targets, reach: top == nil ? .full : .covered)
     for (index, layer) in layers.enumerated() {
       if layer.isExclusive {
         targets.focus.beginScope(layer.root, holder: owner(of: layer))
         targets.pointer.noteLayer()
       }
-      collectInputTargets(layer.root, into: &targets, inert: index != top)
+      let reach: InputReach =
+        index == top ? .full : layer.isExclusive ? .covered : .inert
+      collectInputTargets(layer.root, into: &targets, reach: reach)
     }
     inputTargetsAreStale = false
-    pointerRouter.adopt(targets.pointer, root: rootNode)
+    pointerRouter.adopt(targets.pointer) { pointerSurface(at: $0).surface }
     // A graph that routes no input moves no focus: the terminal owns it.
     if focusRouter.adopt(targets.focus, placingDefault: routesInput) {
       statistics.focusChanges += 1
@@ -2858,6 +2865,16 @@ private struct InputTargets {
   var pointer = PointerRouter.Targets()
 }
 
+/// What the walk over the input targets collects of what a view asks for.
+private enum InputReach {
+  /// Only that it draws what is under the pointer: an open layer takes its input until the
+  /// layer closes.
+  case covered
+  case full
+  /// Nothing: the view or one above it is inert, or is in a layer that takes no input.
+  case inert
+}
+
 extension ViewGraph {
   /// The longest time between two presses of one button on one cell that makes the
   /// second continue the first as a double click.
@@ -2866,9 +2883,9 @@ extension ViewGraph {
   /// The pointer input the visible views ask for, together.
   ///
   /// The graph lays out first when layout is pending. A view is visible as for
-  /// ``focusOrder``, so a view scrolled out of sight asks for nothing but
-  /// ``PointerInterest/hover``. The value is collected with the focus order, so reading it
-  /// walks no tree. A graph that routes no input asks for none.
+  /// ``focusOrder``, so a view scrolled out of sight, or under a layer that takes focus,
+  /// asks for nothing but ``PointerInterest/hover``. The value is collected with the focus
+  /// order, so reading it walks no tree. A graph that routes no input asks for none.
   package var pointerInterest: PointerInterest {
     guard routesInput else {
       return []
@@ -2902,20 +2919,20 @@ extension ViewGraph {
   /// Visibility is decided as in the walk of ``FocusRouter`` over the visible views: a
   /// hidden subtree is skipped, and a child is visited even when `node`'s own clip is
   /// empty. A node that is not hidden and reads its geometry is told it first; a hidden one
-  /// keeps the last it was told. `preferring` says whether the nearest view above `node` that says whether
-  /// what it holds prefers default focus says it does, `inert` whether a view above it is
-  /// inert, which leaves only the hit targets of its drawn text, and `userScrolled` whether
-  /// a scroll port above it was moved by the user last, which keeps default focus off it
-  /// when that move brought it into the focus order.
+  /// keeps the last it was told. `preferring` says whether the nearest view above `node`
+  /// that says whether what it holds prefers default focus says it does, `reach` what is
+  /// collected of it, which leaves only the hit targets of its drawn text unless it is
+  /// `full`, and `userScrolled` whether a scroll port above it was moved by the user last,
+  /// which keeps default focus off it when that move brought it into the focus order.
   @discardableResult
   private func collectInputTargets(
     _ node: RuntimeNode, into targets: inout InputTargets, preferring: Bool = false,
-    inert: Bool = false, userScrolled: Bool = false
+    reach: InputReach = .full, userScrolled: Bool = false
   ) -> Rect? {
     walkVisits += 1
     let preferring =
       (node.view as? any _DefaultFocusPreferring)?.prefersDefaultFocus ?? preferring
-    let inert = inert || (node.view as? any _InertView)?.isInert == true
+    let reach = (node.view as? any _InertView)?.isInert == true ? .inert : reach
     guard !node.isHidden else {
       node.isHitTarget = false
       node.hitBounds = nil
@@ -2939,7 +2956,7 @@ extension ViewGraph {
       }
     }
     if node.isVisible {
-      if !inert, let view = node.view as? any DescribedView {
+      if reach == .full, let view = node.view as? any DescribedView {
         let interest = view.pointerInterest(in: node.environment)
         let isFocusable = view.isFocusable
         focusRouter.collect(
@@ -2951,19 +2968,22 @@ extension ViewGraph {
       if let leafStorage = node.leafStorage, !leafStorage.isBlank {
         isTarget = true
       }
-    } else if !inert {
+    } else if reach == .full {
       focusRouter.collectUnseen(node, into: &targets.focus)
       targets.pointer.collectUnseen(node)
     }
+    if reach == .covered {
+      targets.pointer.collectUnseen(node)
+    }
     node.isHitTarget = isTarget
-    var bounds = isTarget || (!inert && node.takesWheel) ? node.clip : nil
+    var bounds = isTarget || (reach == .full && node.takesWheel) ? node.clip : nil
     if bounds != nil, !isTarget {
       targets.pointer.noteWheel()
     }
     let userScrolled = userScrolled || (node.holdsScrollPort && node.isScrolledByUser)
     for child in node.children {
       if let childBounds = collectInputTargets(
-        child, into: &targets, preferring: preferring, inert: inert,
+        child, into: &targets, preferring: preferring, reach: reach,
         userScrolled: userScrolled)
       {
         bounds = bounds.map { $0.union(childBounds) } ?? childBounds
