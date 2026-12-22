@@ -98,6 +98,8 @@ package protocol _LayerView: View {
   var dimsPage: Bool { get }
   /// The cells a layer on the screen keeps free of the surface's edges.
   var margin: EdgeInsets { get }
+  /// The columns the surface has at least for the margin to apply.
+  var marginMinimumColumns: Int { get }
   /// Where the layer opens.
   var placement: LayerPlacement { get }
   /// How the layer shares focus, keys and presses.
@@ -116,6 +118,7 @@ struct LayerView<Content: View, Layered: View>: _LayerView, _StructuralView {
   var avoidsFocus: Bool
   var dimsPage: Bool
   var margin: EdgeInsets
+  var marginMinimumColumns: Int
   var clearsDock: Bool
   var closeEvent: (LayerCloseReason) -> DescribedEvent
 
@@ -191,6 +194,8 @@ extension View {
   ///     else from the edge. A surface too small for the margins and one row or column of
   ///     the layer takes it from the margins, the bottom and trailing ones first. A layer
   ///     that opens beside a control or at a caret has no margin.
+  ///   - marginMinimumColumns: The columns the surface has at least for `margin` to apply;
+  ///     on a narrower one the layer has no margin. It leaves `clearsDock` as it is.
   ///   - clearsDock: Whether a layer with a `screen` placement stays off the window's dock,
   ///     which a view marks with ``dock()``. Without it the layer covers the dock. A dock
   ///     that takes every row is covered all the same, as is one the layer itself holds.
@@ -204,6 +209,7 @@ extension View {
     avoidsFocus: Bool = false,
     dimsPage: Bool = false,
     margin: EdgeInsets = .zero,
+    marginMinimumColumns: Int = 0,
     clearsDock: Bool = false,
     closeEvent: @escaping (LayerCloseReason) -> DescribedEvent,
     @ViewBuilder content: () -> Content
@@ -217,6 +223,7 @@ extension View {
       avoidsFocus: avoidsFocus,
       dimsPage: dimsPage,
       margin: margin,
+      marginMinimumColumns: marginMinimumColumns,
       clearsDock: clearsDock,
       closeEvent: closeEvent
     )

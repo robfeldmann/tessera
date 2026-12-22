@@ -40,6 +40,7 @@ private struct Layer {
     var coversAnchorWhenShort: Bool
     var dimsPage: Bool
     var margin: EdgeInsets
+    var marginMinimumColumns: Int
     var placement: LayerPlacement
     var policy: LayerPolicy
 
@@ -49,6 +50,7 @@ private struct Layer {
       coversAnchorWhenShort = view.coversAnchorWhenShort
       dimsPage = view.dimsPage
       margin = view.margin
+      marginMinimumColumns = view.marginMinimumColumns
       placement = view.placement
       policy = view.policy
     }
@@ -764,7 +766,7 @@ extension ViewGraph {
         end = min(end, mark.clip.origin.row)
       }
     }
-    let margin = options.margin
+    let margin = size.columns < options.marginMinimumColumns ? .zero : options.margin
     let top = min(margin.top, max(end - 1, 0))
     let bottom = min(margin.bottom, max(end - top - 1, 0))
     let leading = min(margin.leading, max(size.columns - 1, 0))
