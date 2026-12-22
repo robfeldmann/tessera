@@ -214,16 +214,34 @@ extension DashboardDemo {
   }
 }
 
+// MARK: - The card beside its page, or over it
+
+/// The one screen over a tab's table or tree: the card of the row under the cursor, the
+/// same screen whichever the row, so what the card holds stays as the cursor moves.
+private enum DashboardScreen: Hashable {
+  case card
+}
+
+extension DashboardDemo {
+  /// The card stands on the wide page, beside its table or tree, and on the narrow one
+  /// while it is asked for.
+  private var cardPath: Binding<[DashboardScreen]> {
+    Binding(
+      get: { !self.isCompact || self.showsCardScreen ? [.card] : [] },
+      set: { $0.isEmpty ? self.back() : self.showCard() })
+  }
+}
+
 // MARK: - Deploys
 
 extension DashboardDemo {
   private var deploysView: some View {
-    CardScreen(
-      asideWidth: cardWidth, showsCard: showsCardScreen,
-      back: { self.back() },
-      page: { deployTable },
-      card: { deployCard }
-    )
+    NavigationStack(path: cardPath) {
+      deployTable
+    } destination: { _ in
+      self.deployCard
+    }
+    .topScreenBeside(width: cardWidth)
     .keyBinding("p", label: "promote", priority: 1, isEnabled: cardKeysOnPage) {
       self.askPromote()
     }
@@ -401,12 +419,12 @@ extension DashboardDemo {
 
 extension DashboardDemo {
   private var podsView: some View {
-    CardScreen(
-      asideWidth: cardWidth, showsCard: showsCardScreen,
-      back: { self.back() },
-      page: { podTree },
-      card: { podCard }
-    )
+    NavigationStack(path: cardPath) {
+      podTree
+    } destination: { _ in
+      self.podCard
+    }
+    .topScreenBeside(width: cardWidth)
     .keyBinding("S", label: "restart", priority: 1, isEnabled: podKeysOnPage) {
       self.askRestart()
     }
@@ -628,74 +646,6 @@ extension DashboardDemo {
     _ title: String, scrolling id: String, @ViewBuilder content: () -> Content
   ) -> some View {
     card(title, scrolling: id, content: content) {}
-  }
-}
-
-/// A page and a card: side by side while the page is wide, `asideWidth` columns given to
-/// the card; on the narrow page, one in the other's place, the card while `showsCard`,
-/// with Esc and its Back going back to the page. The page out of sight stays in the tree,
-/// hidden, so its cursor and its scroll come back with it, and both arrangements keep
-/// every view in the same place of the tree, so a focus and a state survive a resize.
-///
-/// The first draft of the library's screen stack (slice 3.3a), which replaces it.
-private struct CardScreen<Page: View, Card: View>: View {
-  /// The card's width beside the page; `nil` on the narrow page.
-  var asideWidth: Int?
-  /// Narrow: whether the card shows in the page's place.
-  var showsCard: Bool
-  /// Going back from the card to the page.
-  var back: () -> Void
-  @ViewBuilder var page: Page
-  @ViewBuilder var card: Card
-
-  var body: some View {
-    let swaps = asideWidth == nil
-    DashboardAside(asideWidth: asideWidth) {
-      page.hidden(swaps && showsCard)
-      card.hidden(swaps && !showsCard)
-    }
-    .keyBinding("esc", label: "back", priority: 4.5, isEnabled: swaps && showsCard) {
-      back()
-    }
-  }
-}
-
-/// A main view and an aside: side by side, the aside `asideWidth` columns wide, the main
-/// view as tall as the page offers and the aside as tall as its content, held to the
-/// page; with no width, each takes the whole of it, the one hidden taking none.
-private struct DashboardAside: Layout {
-  var asideWidth: Int?
-
-  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
-    let width = proposal.width ?? 80
-    func rows(_ index: Int, _ width: Int) -> Int {
-      subviews[index].sizeThatFits(ProposedSize(width: width, height: nil)).rows
-    }
-    let natural =
-      asideWidth.map { aside in max(rows(0, max(width - aside - 2, 0)), rows(1, aside)) }
-      ?? max(rows(0, width), rows(1, width))
-    return TerminalSize(columns: width, rows: proposal.height ?? natural)
-  }
-
-  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
-    let height = bounds.size.rows
-    guard let asideWidth else {
-      for subview in subviews {
-        subview.place(
-          at: bounds.origin,
-          proposal: ProposedSize(width: bounds.size.columns, height: height))
-      }
-      return
-    }
-    let mainWidth = max(bounds.size.columns - asideWidth - 2, 0)
-    subviews[0].place(
-      at: bounds.origin, proposal: ProposedSize(width: mainWidth, height: height))
-    let asideRows = min(
-      subviews[1].sizeThatFits(ProposedSize(width: asideWidth, height: nil)).rows, height)
-    subviews[1].place(
-      at: TerminalPosition(
-        column: bounds.origin.column + mainWidth + 2, row: bounds.origin.row),
-      proposal: ProposedSize(width: asideWidth, height: asideRows))
   }
 }
 

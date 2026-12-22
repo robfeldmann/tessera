@@ -26,6 +26,6 @@ click role=button label=Cancel
 expect text "checkout-7d9f-4nvx"
 shot cancelled
 key S
-click role=button label=Restart nth=1
+click role=button label=Restart
 expect text "checkout-7d9f-9hrc"
 check
