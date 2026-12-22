@@ -24,6 +24,6 @@ key ArrowLeft
 expect text 0 "wrap: on theme: light x5"
 key ArrowRight
 expect text 0 "wrap: on theme: dark x6"
-expect text 1 "Wrap text                              ☑"
+expect text 1 "Wrap text                            ▐✓▌"
 expect text 3 "Theme                       Light ▐Dark▌"
 check

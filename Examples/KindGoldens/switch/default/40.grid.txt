@@ -1,18 +1,20 @@
 ── chars ──
-Wrap text                              ☑
+Wrap text                            [✓]
 Fold lines to fit the pane
 
-Clock on lines                         ☐
+Clock on lines                       [ ]
 
-Sync preferences                       ☑
+Sync preferences                     [✓]
+Managed by your team
 
-Offline mode                           ☐
+Offline mode                         [ ]
 
-☑ Auto-scroll
+[✓] Auto-scroll
 
-☐ Show dotfiles
+[ ] Show dotfiles
 
-☑ Group by owner
+[✓] Group by owner
+    Locked
 
 Telemetry                      ▐Off▌ On
 
@@ -23,25 +25,28 @@ Mode                         ▐dry▌ live
 
 AAAA.AAAAA.AA.AAA.AAA.AAAA
 
-.......................................A
+.....................................A.A
 
-AAAA.AAAAAAAAAAA.......................A
+AAAA.AAAAAAAAAAA.....................AAA
+BBBBBBB.BB.BBBB.BBBB
 
-AAAAAAA.AAAA...........................A
+AAAAAAA.AAAA.........................A.A
 
 
 
-A
+A.A
 
-A.AAAAA.AA.AAAAA
+AAA.AAAAA.AA.AAAAA
+....BBBBBB
 
-................................BBB..AA
+................................CCC..AA
 
-............................AAAAA..BBBB
+............................AAAAA..CCCC
 
-AAAA.........................ACCCA.AAAA
+AAAA.........................ADDDA.AAAA
 ── legend ──
 .  default
 A  dim
-B  bold reverse
-C  dim reverse
+B  dim italic
+C  bold reverse
+D  dim reverse

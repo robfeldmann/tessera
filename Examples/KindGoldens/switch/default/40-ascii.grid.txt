@@ -5,6 +5,7 @@ Fold lines to fit the pane
 Clock on lines                       [ ]
 
 Sync preferences                     [x]
+Managed by your team
 
 Offline mode                         [ ]
 
@@ -13,6 +14,7 @@ Offline mode                         [ ]
 [ ] Show dotfiles
 
 [x] Group by owner
+    Locked
 
 Telemetry                      [Off] On
 
@@ -26,6 +28,7 @@ AAAA.AAAAA.AA.AAA.AAA.AAAA
 .....................................A.A
 
 AAAA.AAAAAAAAAAA.....................AAA
+BBBBBBB.BB.BBBB.BBBB
 
 AAAAAAA.AAAA.........................A.A
 
@@ -34,14 +37,16 @@ AAAAAAA.AAAA.........................A.A
 A.A
 
 AAA.AAAAA.AA.AAAAA
+....BBBBBB
 
-................................BBB..AA
+................................CCC..AA
 
-............................AAAAA..BBBB
+............................AAAAA..CCCC
 
-AAAA.........................ACCCA.AAAA
+AAAA.........................ADDDA.AAAA
 ── legend ──
 .  default
 A  dim
-B  bold reverse
-C  dim reverse
+B  dim italic
+C  bold reverse
+D  dim reverse

@@ -13,7 +13,7 @@
                 Visible to anyone with
                 the URL
 
-                Back up daily          ☑
+                Back up daily        ▐✓▌
 ── style ──
 ..........AAAA..A......................A
 
@@ -29,7 +29,7 @@
 ................FFFFFFFFFFFFFFFFFFFFFF
 ................FFFFFFF
 
-.......................................G
+.....................................GHG
 ── legend ──
 .  default
 A  bold
@@ -39,3 +39,4 @@ D  fg=#ff8080 bg=#2d2d2d
 E  bg=#2d2d2d
 F  fg=#8b8b8b
 G  fg=indexed(14)
+H  fg=#1e1e1e bg=indexed(14) bold

@@ -106,6 +106,8 @@ package enum GlyphMark: CaseIterable, Sendable {
   case boxChecked
   /// `☐`, `[ ]` in ASCII: an empty box.
   case boxEmpty
+  /// `✓`, `x` in ASCII: the tick inside a box of three cells.
+  case boxTick
   /// `❯`, `>` in ASCII: the cursor of a form, picker, or tab row.
   case cursor
   /// `▸`, `+` in ASCII: a closed disclosure, in `secondary`.
@@ -141,6 +143,7 @@ package enum GlyphMark: CaseIterable, Sendable {
     switch self {
     case .boxChecked: GlyphRow(nerdFont: "\u{F14A}", "☑", ascii: "[x]")
     case .boxEmpty: GlyphRow(nerdFont: "\u{F096}", "☐", ascii: "[ ]")
+    case .boxTick: GlyphRow("✓", ascii: "x")
     case .cursor: GlyphRow(nerdFont: "\u{F054}", "❯", ascii: ">")
     case .disclosureCollapsed: GlyphRow("▸", ascii: "+")
     case .disclosureExpanded: GlyphRow("▾", ascii: "-")

@@ -38,7 +38,7 @@ expect focused role=switch label="Verify the signatures: confirmed"
 key Shift+Tab
 expect focused role=switch label="Rotate the keys: confirmed"
 key Space
-expect text "Rotate the keys: confirmed     ☑"
+expect text "Rotate the keys: confirmed   ▐✓▌"
 key Shift+Tab
 expect focused role=switch label="Freeze deploys: confirmed"
 key Shift+Tab

@@ -156,11 +156,11 @@ Guarding against `fill16` as well as `bg` keeps coloured text readable on the se
 
 ### Fills and labels
 
-| Function   | Rule                                                    | Notes                                                                          |
-| ---------- | ------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `faint(R)` | `mix(bg, R, 16)`, with `R` the role's resolved colour   | tinted fill; its label stays `R`, and caps are drawn in `faint(R)`             |
-| `on(F)`    | `bg` if `contrast(bg, F) >= contrast(fg, F)`, else `fg` | the `contrast` label colour on a solid fill `F`; `fg` is emitted as `.default` |
-| `solid(R)` | background `R`, foreground `on(R)`, bold; caps in `R`   | filled buttons, badges, active chips, pills and segments                       |
+| Function   | Rule                                                    | Notes                                                                                |
+| ---------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `faint(R)` | `mix(bg, R, 16)`, with `R` the role's resolved colour   | tinted fill; its label stays `R`, and caps are drawn in `faint(R)`, switch (off box) |
+| `on(F)`    | `bg` if `contrast(bg, F) >= contrast(fg, F)`, else `fg` | the `contrast` label colour on a solid fill `F`; `fg` is emitted as `.default`       |
+| `solid(R)` | background `R`, foreground `on(R)`, bold; caps in `R`   | filled buttons, badges, active chips, pills and segments, switch (on box)            |
 
 `solid(primary)` is reverse video plus bold in every tier. Reversing the default colours paints exactly an `fg` fill under a `bg` label, which is `on(fg)`, and it keeps live palette edits. `solid(focus)` is `solid(primary)` while `focus` keeps its default value ([Focus](#focus)).
 
@@ -295,6 +295,7 @@ Composite uses in the catalog:
 - **Button:** the intent colour `C` is `accent` (normal and default action), `secondary` (cancel) or `destructive`. `.filled` is `solid(C)`, `.tinted` is `faint(C)`, `.plain` draws its label in `primary` (normal) or `C`. A button takes no focus, so it has no focused look. Disabled: a button with caps of its own (filled, tinted, the default chip, or any pressed button) has no fill and draws its label, icon and key between `[` and `]` in `disabled`; an unpressed `.plain` button has no caps and draws in `disabled`; a member of a joined group draws `disabled` on the group's fill. Hovered: underline only. `destructive` never underlines. A default button, with no style given, is a neutral chip, `primary` on `surface` between caps; pressed, it is `faint(accent)`. A button whose fill is absent (`NO_COLOR`, the light `slots` tier's `surface`) ends in `[` and `]` in place of its caps, as the ASCII look draws them. Whether a hovered destructive button underlines is open: [Button](kinds/button.md) underlines every enabled button under the pointer, which this rule forbids for `destructive`.
 - **Callout:** rail, icon and body in the kind's role; the header badge is `solid(kind)`; without a kind the rail is `info` and the body `primary`.
 - **KeyLegend keycaps:** `primary` on `surface`, padded one cell each side. Where `surface` has no fill (`NO_COLOR`, slots light) the legend falls back to the plain look (owner decisions, 2026-10-10 for `NO_COLOR` and 2026-10-19 for slots light).
+- **Switch box:** three cells, the tick's cell between caps, made like a button's: `solid(accent)` while on, `faint(primary)` while off, and `surface` while disabled, the tick in `disabled`. A focused switch with neither a label nor sides is `solid(focus)`. Without colour, in ASCII, and where the fill paints nothing, the box stands between brackets ([switch](kinds/switch.md)).
 - **Picker radio group:** the selected chip is `solid(accent)` between pill caps, and underlines while the group is focused.
 - **Segmented control** (Picker's `.segmented` style; owner decision, 2026-10-19): every segment has one padding cell on each side. The selected segment is `solid(accent)`, focused or not, and colour tiers draw no underline. Unselected segments are `secondary` on `surface`; while the control is focused they brighten to `primary`. Under `NO_COLOR` the selected segment is reverse and bold, and underlines while the control is focused. Segment icons are monochrome [icon catalog](#icon-catalog) glyphs.
 - **TabView:** the active chip is `solid(focus)` while the tab view is focused, a chip in the default foreground, and `solid(accent)` otherwise; inactive titles are `secondary` with no fill.
@@ -606,7 +607,8 @@ The icon-to-label gap is one cell in every kind: the blank cell after a Nerd Fon
 
 | Token                                | Nerd Font       | Unicode   | ASCII         | Used by                                              |
 | ------------------------------------ | --------------- | --------- | ------------- | ---------------------------------------------------- |
-| `box.checked` / `.empty`             | U+F14A / U+F096 | `☑` / `☐` | `[x]` / `[ ]` | Switch, MultiPicker                                  |
+| `box.checked` / `.empty`             | U+F14A / U+F096 | `☑` / `☐` | `[x]` / `[ ]` | MultiPicker                                          |
+| `box.tick`                           | `✓`             | `✓`       | `x`           | Switch, on its filled box                            |
 | `cursor`                             | U+F054          | `❯`       | `>`           | Form, Stepper host, Picker, TabView rows             |
 | `preset.bar`                         | `▌`             | `▌`       | `\|`          | Calendar presets                                     |
 | `selection.bar`                      | `▌`             | `▌`       | `>`           | List, Table, Outline, Tree, Menubar, Breadcrumb, Nav |

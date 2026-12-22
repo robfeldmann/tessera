@@ -1,9 +1,11 @@
 ── chars ──
-Wrap text                              ☐
+Wrap text                            ▐ ▌
 Fold lines to fit the pane
 ── style ──
-.......................................A
-AAAA.AAAAA.AA.AAA.AAA.AAAA
+.....................................ABA
+CCCC.CCCCC.CC.CCC.CCC.CCCC
 ── legend ──
 .  default
-A  fg=#8b8b8b
+A  fg=#3b3b3b
+B  bg=#3b3b3b
+C  fg=#8b8b8b

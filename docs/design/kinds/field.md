@@ -119,7 +119,7 @@ Token ✘
 │Required                                                                │ Show│
 
 Sync ⚠
-Sync now                                                                       ☑
+Sync now                                                                     ▐✓▌
 
 API key
  ••••••••••••••                                                          │ Show
@@ -160,7 +160,7 @@ Token ✘
 │Required                                                                │ Show│
 
 Sync ⚠
-Sync now                                                                       ☑
+Sync now                                                                     ▐✓▌
 
 API key
  ••••••••••••••                                                          │ Show
@@ -182,7 +182,7 @@ eeeeeee
 EddddddddssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssbpppppE
 
 ....ww
-...............................................................................A
+.............................................................................AKA
 
 BBB
 sppppppppppppppssssssssssssssssssssssssssssssssssssssssssssssssssssssssssbppppps
@@ -199,6 +199,7 @@ e  fg=error -- the error
 w  fg=warning -- the warning
 A  fg=accent -- caps, icons and marks in `accent`
 B  bold -- a strong span
+K  fg=contrast bg=accent bold -- the tick of a switch's box
 ```
 
 At 40 columns:
@@ -220,7 +221,7 @@ Token ✘
 │Required                        │ Show│
 
 Sync ⚠
-Sync now                               ☑
+Sync now                             ▐✓▌
 
 API key
  ••••••••••••••                  │ Show
@@ -367,7 +368,7 @@ At 80 columns:
         Public  false
                 Visible to anyone with the URL
 
-                Back up daily                                                  ☑
+                Back up daily                                                ▐✓▌
 ```
 
 ```text
@@ -392,7 +393,7 @@ Callouts (80x12, 0-based):
         Public  false
                 Visible to anyone with the URL
 
-                Back up daily                                                  ☑
+                Back up daily                                                ▐✓▌
 ── style ──
 ................spppppssssssssssssssssssssssssssssssssssssssssssssssssssssssssss
 
@@ -405,7 +406,7 @@ Callouts (80x12, 0-based):
 ................hhhhh
 ................hhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 
-...............................................................................A
+.............................................................................AKA
 ── legend ──
 .  default
 s  bg=surface -- the well
@@ -416,6 +417,7 @@ h  fg=secondary -- secondary text off the well
 e  fg=error -- the error
 w  fg=warning -- the warning
 A  fg=accent -- caps, icons and marks in `accent`
+K  fg=contrast bg=accent bold -- the tick of a switch's box
 ```
 
 At 40 columns:
@@ -434,7 +436,7 @@ At 40 columns:
                 Visible to anyone with
                 the URL
 
-                Back up daily          ☑
+                Back up daily        ▐✓▌
 ```
 
 ```text

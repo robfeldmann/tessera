@@ -4,6 +4,7 @@ Fold lines to fit the pane
 Clock on lines                       [ ]
 
 Sync preferences                     [x]
+Managed by your team
 
 Offline mode                         [ ]
 
@@ -12,6 +13,7 @@ Offline mode                         [ ]
 [ ] Show dotfiles
 
 [x] Group by owner
+    Locked
 
 Telemetry                      [Off] On
 

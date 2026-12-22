@@ -3,44 +3,26 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// Whether a ``Switch``'s mark is a box or a track with a thumb.
-@_spi(Looks) public enum SwitchMarkLook: KindLook {
-  /// `☑` while on and `☐` while off, in one cell, as the design page draws.
-  case box
-  /// A four-cell track whose thumb stands at the right while on and at the left while off.
-  case track
-}
-
-/// Whether a disabled ``Switch`` draws the reason it is disabled.
-@_spi(Looks) public enum SwitchReasonLook: KindLook {
-  /// The reason is the switch's tooltip and draws nothing, as the design page draws.
-  case hidden
-  /// The reason draws where the hint stands while the switch is disabled.
-  case inHintPlace
-}
-
-/// Which side of its label a ``Switch``'s mark stands on in the `default` look.
-@_spi(Looks) public enum SwitchSideLook: KindLook {
-  /// At the right edge of the row, as the design page draws.
-  case after
-  /// Before the label, as in the `compact` look.
-  case before
-}
-
 /// A setting that is on or off and takes effect at once (`switch`): a settings row, a
-/// compact mark with its label, or two named sides.
+/// compact box with its label, or two named sides.
 ///
-/// The `default` look fills its row, the label and its hint at the left and the mark, `☑`
-/// or `☐`, at the right edge; the label wraps and the mark stays on its first row. The
-/// `compact` look is the mark, a blank cell and the label, as wide as its content. The
-/// `segment` look draws both sides, ``labels(off:on:)`` or `Off` and `On`, the chosen one
-/// solid between caps; the sides take the row under a label they do not fit beside. A
-/// width that does not hold both sides draws the chosen one alone, its name cut where it is
-/// too wide, and a width below nine cells draws the mark. The look draws no hint. Without a
-/// label the mark or the sides stand alone. Inside a field, a switch with no label and no variant of its own
-/// draws the word `true` or `false`.
+/// The box is three cells, a filled cell between caps: `▐✓▌` on an `accent` fill while on,
+/// and a blank cell on a grey fill while off. Without colour, in ASCII, and where the fill
+/// paints nothing it stands between brackets, `[✓]` or `[x]` and `[ ]`. A width under three
+/// cells draws the middle cell alone.
 ///
-/// A switch takes focus, which its label shows, or its mark or word when it has no label.
+/// The `default` look fills its row, the label and its hint at the left and the box at the
+/// right edge; the label wraps and the box stays on its first row. The `compact` look is
+/// the box, a blank cell and the label, as wide as its content. While the switch is
+/// disabled with a reason, the reason draws in italic in the hint's place. The `segment`
+/// look draws both sides, ``labels(off:on:)`` or `Off` and `On`, the chosen one solid
+/// between caps; the sides take the row under a label they do not fit beside. A width that
+/// does not hold both sides draws the chosen one alone, its name cut where it is too wide,
+/// and a width below nine cells draws the box. The look draws no hint and no reason.
+/// Without a label the box or the sides stand alone. Inside a field, a switch with no label
+/// and no variant of its own draws the word `true` or `false`.
+///
+/// A switch takes focus, which its label shows, or its box or word when it has no label.
 /// Space and Enter ask for the other state, and in the `segment` look Left and Right ask
 /// for the side they point to. A click, a press and its release on the switch, asks for the
 /// other state, or, on a side, for that side. Asking goes to the action of
@@ -149,7 +131,7 @@ import TesseraTerminalCore
     setting(\.disabled, disabled ? .yes : nil)
   }
 
-  /// This switch dimmed and inert, with `reason` as its tooltip.
+  /// This switch dimmed and inert, with `reason` in italic under its label.
   public func disabled(reason: String) -> Self {
     setting(\.disabled, .reason(reason))
   }
@@ -245,8 +227,8 @@ private struct SwitchPlan {
     /// The chosen side of a segment alone, its cells: what a row that does not hold both
     /// sides draws.
     case chosenSide(Int)
-    /// The mark that shows the state: a box, or a track.
-    case mark(Glyph)
+    /// The box that shows the state.
+    case box
     /// The two sides of a segment, each its cells: a word and a cell on each side of it.
     case sides(off: Int, on: Int)
     /// The `true` or `false` of a switch in a field.
@@ -255,30 +237,33 @@ private struct SwitchPlan {
     var columns: Int {
       switch self {
       case .chosenSide(let columns): columns
-      case .mark(let glyph): glyph.cells
+      case .box: boxColumns
       case .sides(let off, let on): off + on
       case .word(let word): word.count
       }
     }
   }
 
+  /// The cells of the box: a cap, the tick's cell, and a cap.
+  static let boxColumns = 3
+
   /// The cells between a label and a control after it.
   private static let gap = 2
 
   /// The narrowest row a segment draws a side in: both of the default sides. In a narrower
-  /// one it draws the mark.
+  /// one it draws the box.
   private static let sideFloor = 9
 
   private(set) var control: Control
   private(set) var controlColumn = 0
   private(set) var controlRow = 0
-  /// The first column of the label and the hint.
+  /// The first column of the label and the line under it.
   private(set) var textColumn = 0
-  /// The cells the label and the hint wrap in; zero when neither draws.
+  /// The cells the label and the line under it wrap in; zero when neither draws.
   private(set) var textWidth = 0
   private(set) var labelRows = 0
-  private(set) var hint: String?
-  private(set) var hintRows = 0
+  private(set) var note: ControlNote?
+  private(set) var noteRows = 0
   private(set) var size = TerminalSize(columns: 0, rows: 1)
 
   /// The plan of `face` in `width` cells, or in its natural width when `width` is `nil`.
@@ -296,49 +281,48 @@ private struct SwitchPlan {
         beside: label, naturalColumns: naturalLabel.columns, width: width,
         environment: environment)
       return
-    case .mark, .word:
+    case .box, .word:
       break
     }
-    // A segment draws no hint, with its sides or with the mark that stands in for them.
+    // A segment draws no line under its label, with its sides or with the box that stands
+    // in for them.
     if face.variant != .segment {
-      hint = Self.hint(of: face, environment: environment)
+      note = ControlNote(hint: face.hint, disabled: face.disabled)
     }
     var naturalText = naturalLabel.columns
-    if let hint {
+    if let note {
       naturalText = max(
-        naturalText, Self.size(of: hint, width: nil, environment: environment).columns)
+        naturalText,
+        Self.size(of: note.text, width: nil, environment: environment).columns)
     }
-    let isCompact = face.variant == .compact
     let columns: Int
-    if isCompact || environment.kindLooks.switchSide == .before {
-      var markColumns = controlWidth
-      if case .mark(let glyph) = control {
-        markColumns = cellWidth(of: glyph.beforeLabel)
-      }
-      let natural = markColumns + naturalText
-      columns = isCompact ? min(natural, width ?? natural) : width ?? natural
-      textColumn = markColumns
-      textWidth = max(columns - markColumns, 0)
+    if face.variant == .compact {
+      // The box, a blank cell, and the words.
+      let boxAndGap = controlWidth + 1
+      let natural = boxAndGap + naturalText
+      columns = min(natural, width ?? natural)
+      textColumn = boxAndGap
+      textWidth = max(columns - boxAndGap, 0)
     } else {
       columns = width ?? naturalText + Self.gap + controlWidth
       textWidth = max(columns - Self.gap - controlWidth, 0)
       controlColumn = max(columns - controlWidth, 0)
     }
     guard textWidth > 0 else {
-      // No room for a word beside the mark: the mark alone.
+      // No room for a word beside the box: the box alone.
       controlColumn = 0
       size = TerminalSize(columns: columns, rows: 1)
       return
     }
     labelRows = Self.rows(of: label, width: textWidth, environment: environment)
-    if let hint {
-      hintRows = Self.rows(of: hint, width: textWidth, environment: environment)
+    if let note {
+      noteRows = Self.rows(of: note.text, width: textWidth, environment: environment)
     }
-    size = TerminalSize(columns: columns, rows: max(labelRows + hintRows, 1))
+    size = TerminalSize(columns: columns, rows: max(labelRows + noteRows, 1))
   }
 
   /// The control `face` draws: its sides where they fit, else the chosen one, the word of
-  /// a field, or the mark.
+  /// a field, or the box.
   private static func control(
     for face: SwitchFace, width: Int?, environment: EnvironmentValues
   ) -> Control {
@@ -355,34 +339,7 @@ private struct SwitchPlan {
     } else if face.variant == nil, face.label == nil, environment.isInField {
       return .word(face.isOn ? "true" : "false")
     }
-    return .mark(mark(isOn: face.isOn, environment: environment))
-  }
-
-  private static func mark(isOn: Bool, environment: EnvironmentValues) -> Glyph {
-    let charset = environment.charset
-    switch environment.kindLooks.switchMark {
-    case .box:
-      let mark: GlyphMark = isOn ? .boxChecked : .boxEmpty
-      return mark.glyph(in: charset)
-    case .track:
-      let row =
-        isOn
-        ? GlyphRow("━━━●", ascii: "---*") : GlyphRow("○───", ascii: "o---")
-      return row.glyph(in: charset)
-    }
-  }
-
-  /// The line under the label: the hint, or, while the switch is disabled with a reason
-  /// that draws in the row, the reason.
-  private static func hint(of face: SwitchFace, environment: EnvironmentValues)
-    -> String?
-  {
-    if environment.kindLooks.switchReason == .inHintPlace,
-      case .reason(let reason)? = face.disabled
-    {
-      return reason
-    }
-    return face.hint
+    return .box
   }
 
   static func size(
@@ -458,25 +415,19 @@ private struct SwitchLeaf: Equatable, LeafView {
         label, style: style, in: plan.textRect(row: 0, rows: plan.labelRows),
         region: &region, environment: environment)
     }
-    if let hint = plan.hint, plan.textWidth > 0 {
+    if let note = plan.note, plan.textWidth > 0 {
       write(
-        hint, style: style(.secondary, in: roles),
-        in: plan.textRect(row: plan.labelRows, rows: plan.hintRows), region: &region,
+        note.text, style: note.style(in: roles),
+        in: plan.textRect(row: plan.labelRows, rows: plan.noteRows), region: &region,
         environment: environment)
     }
     let position = TerminalPosition(column: plan.controlColumn, row: plan.controlRow)
-    // With no label of its own, the mark or the word is what shows the focus.
+    // With no label of its own, the box or the word is what shows the focus.
     let carriesFocus = isFocused && face.label == nil
     switch plan.control {
-    case .mark(let glyph):
-      var mark = style(face.isOn ? accent(in: roles) : .secondary, in: roles)
-      if carriesFocus {
-        mark = roles[.focus]
-      }
-      write(
-        glyph.text, style: mark,
-        in: Rect(origin: position, size: TerminalSize(columns: glyph.cells, rows: 1)),
-        region: &region, environment: environment)
+    case .box:
+      drawBox(
+        carriesFocus: carriesFocus, at: position, in: &region, environment: environment)
     case .word(let word):
       region.write(
         word, at: position,
@@ -505,8 +456,8 @@ private struct SwitchLeaf: Equatable, LeafView {
     roles[face.disabled == nil ? role : .disabled]
   }
 
-  /// The role of an on mark and of the chosen side's caps: `accent`, and plain without
-  /// colour, where the glyphs say the state and `accent` is bold.
+  /// The role of a bracketed on box and of the chosen side's caps: `accent`, and plain
+  /// without colour, where the glyphs say the state and `accent` is bold.
   private func accent(in roles: StyleRoles) -> StyleRole {
     roles.inputs.tier == .monochrome ? .primary : .accent
   }
@@ -533,6 +484,59 @@ private struct SwitchLeaf: Equatable, LeafView {
       TesseraCore.Text(spans(text, style: style)).render(
         in: &region, state: &state, environment: environment)
     }
+  }
+
+  /// The box: the tick's cell on its fill between caps, or, without colour, in ASCII, and
+  /// where the fill paints nothing, between brackets. A row under three cells from
+  /// `position` draws the middle cell alone.
+  private func drawBox(
+    carriesFocus: Bool, at position: TerminalPosition, in region: inout RenderRegion,
+    environment: EnvironmentValues
+  ) {
+    let roles = environment.styleRoles
+    let charset = environment.charset
+    let tick = face.isOn ? GlyphMark.boxTick.glyph(in: charset).text : " "
+    let columns = min(SwitchPlan.boxColumns, region.bounds.size.columns - position.column)
+    let isWhole = columns == SwitchPlan.boxColumns
+    let row = Rect(origin: position, size: TerminalSize(columns: columns, rows: 1))
+    let middle = TerminalPosition(
+      column: position.column + (isWhole ? 1 : 0), row: position.row)
+
+    var fill: Style?
+    var ink = Style()
+    if charset != .ascii, roles.inputs.tier != .monochrome {
+      if face.disabled != nil {
+        fill = roles[.surface]
+        ink = roles[.disabled].merging(roles[.surface])
+      } else {
+        ink =
+          carriesFocus
+          ? roles.solid(.focus)
+          : face.isOn ? roles.solid(.accent) : roles.faint(.primary)
+        fill = ink
+      }
+    }
+    guard let capStyle = fill?.chipCaps else {
+      var mark = style(face.isOn ? accent(in: roles) : .secondary, in: roles)
+      if carriesFocus {
+        mark = roles[.focus]
+        mark.underlineStyle = .single
+      }
+      write(
+        isWhole ? "[\(tick)]" : tick, style: mark, in: row, region: &region,
+        environment: environment)
+      return
+    }
+    region.write(tick, at: middle, style: ink)
+    guard isWhole else {
+      return
+    }
+    let caps = CapShape.squared.caps(in: charset)
+    region.write(caps.leading, at: position, style: capStyle)
+    region.write(
+      caps.trailing,
+      at: TerminalPosition(column: position.column + 2, row: position.row),
+      style: capStyle)
   }
 
   /// One side of a segment, `width` cells from `position`: solid between caps when chosen,

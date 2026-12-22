@@ -12,4 +12,4 @@
                 Visible to anyone with
                 the URL
 
-                Back up daily          ☑
+                Back up daily        [✓]

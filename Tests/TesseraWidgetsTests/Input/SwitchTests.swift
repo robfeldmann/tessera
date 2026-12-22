@@ -128,11 +128,11 @@ private func defaultSample() -> some View {
   Col(spacing: .sm) {
     Switch("Wrap text", isOn: true).hint("Fold lines to fit the pane")
     Switch("Clock on lines", isOn: false)
-    Switch("Sync preferences", isOn: true).disabled()
+    Switch("Sync preferences", isOn: true).disabled(reason: "Managed by your team")
     Switch("Offline mode", isOn: false).disabled()
     Switch("Auto-scroll", isOn: true).variant(.compact)
     Switch("Show dotfiles", isOn: false).variant(.compact)
-    Switch("Group by owner", isOn: true).variant(.compact).disabled()
+    Switch("Group by owner", isOn: true).variant(.compact).disabled(reason: "Locked")
     Switch("Telemetry", isOn: false).variant(.segment)
     Switch("Theme", isOn: true).variant(.segment).labels(off: "Light", on: "Dark")
     Switch("Mode", isOn: false).variant(.segment).labels(off: "dry", on: "live")
@@ -169,6 +169,8 @@ private func asciiSample() -> some View {
     Switch("Auto-scroll", isOn: true).variant(.compact)
     Switch("Show dotfiles", isOn: false).variant(.compact)
     Switch("Theme", isOn: true).variant(.segment).labels(off: "Light", on: "Dark")
+    Switch("Sync preferences", isOn: true).disabled(reason: "Managed by your team")
+    Switch("Offline mode", isOn: false).disabled()
   }
 }
 
@@ -233,7 +235,7 @@ struct `Switch kind` {
     ("flip-80", 80, false), ("flip-40", 40, false), ("flip-step-1-80", 80, true),
     ("flip-step-1-40", 40, true),
   ])
-  func `a flip turns only the mark`(id: String, columns: Int, isOn: Bool) async throws {
+  func `a flip turns only the box`(id: String, columns: Int, isOn: Bool) async throws {
     let difference = try await listDifference(kind: "switch", id: id, columns: columns) {
       Switch("Wrap text", isOn: isOn).hint("Fold lines to fit the pane").inert()
     }
@@ -286,7 +288,7 @@ struct `Switch kind` {
   }
 
   @Test
-  func `ASCII draws bracket marks and bracket caps`() async throws {
+  func `ASCII draws bracket boxes and bracket caps`() async throws {
     let difference = try await difference(
       from: Wireframe.fence("docs/design/kinds/switch.md", "ascii-40"), columns: 40,
       profile: listProbeASCII
@@ -296,7 +298,7 @@ struct `Switch kind` {
   }
 
   @Test
-  func `without colour the marks keep their shapes and the focused label is underlined`()
+  func `without colour the box is brackets and the focused label is underlined`()
     async throws
   {
     let difference = try await difference(
@@ -308,7 +310,8 @@ struct `Switch kind` {
         Switch("Wrap text", isOn: true).hint("Fold lines to fit the pane")
         Switch("Clock on lines", isOn: false)
         Switch("Theme", isOn: true).variant(.segment).labels(off: "Light", on: "Dark")
-        Switch("Sync preferences", isOn: true).disabled()
+        Switch("Sync preferences", isOn: true).disabled(reason: "Managed by your team")
+        Switch("Offline mode", isOn: false).disabled()
       }
     }
 
@@ -316,7 +319,7 @@ struct `Switch kind` {
   }
 
   @Test
-  func `the Nerd Font marks take a second blank cell`() async throws {
+  func `the Nerd Font charset draws the same filled box`() async throws {
     let screen = try await listScreen(
       of: {
         ListViewApp {
@@ -328,14 +331,14 @@ struct `Switch kind` {
       }, columns: 20, rows: 2,
       profile: TerminalProfile(colors: .truecolor, glyphs: .nerdFont, theme: .probe))
 
-    #expect(screen.textRows == ["Wrap text         \u{F14A}", "\u{F096} Follow output"])
+    #expect(screen.textRows == ["Wrap text        ▐✓▌", "▐ ▌ Follow output"])
   }
 
   // MARK: Sizing
 
   @Test(arguments: [
     ("Wrap text", SwitchVariant.default, Optional("Fold lines to fit the pane"), 80, 2),
-    ("Auto-scroll", SwitchVariant.compact, nil, 13, 1),
+    ("Auto-scroll", SwitchVariant.compact, nil, 15, 1),
     ("Send telemetry", SwitchVariant.segment, nil, 20, 2),
   ])
   func `a switch is as wide as the page's sizing table says`(
@@ -350,7 +353,7 @@ struct `Switch kind` {
   }
 
   @Test
-  func `a segment with no label is nine columns, and draws the mark in eight`()
+  func `a segment with no label is nine columns, and draws the box in eight`()
     async throws
   {
     let nine = try await listScreen(
@@ -361,15 +364,176 @@ struct `Switch kind` {
       }, columns: 8, rows: 2)
 
     #expect(nine.textRows == [" Off ▐On▌"])
-    #expect(eight.textRows == ["Ok     ☑", ""])
+    #expect(eight.textRows == ["Ok   ▐✓▌", ""])
+  }
+
+  @Test(arguments: [3, 4, 5])
+  func `a row too narrow for a word beside the box shows the whole box`(columns: Int)
+    async throws
+  {
+    let screen = try await listScreen(
+      of: {
+        ListViewApp {
+          Col {
+            Switch("Wrap text", isOn: true)
+            if columns < 5 {
+              Switch("Wrap text", isOn: false).variant(.compact)
+            }
+          }
+        }
+      }, columns: columns, rows: 2)
+
+    // At five columns the row holds one cell of the label before the box.
+    #expect(screen.textRows.first?.hasSuffix("▐✓▌") == true)
+    #expect(screen.textRows.dropFirst().first == (columns < 5 ? "▐ ▌" : ""))
+  }
+
+  @Test(arguments: [(1, listProbe, "✓"), (2, listProbe, "✓"), (2, listProbeASCII, "x")])
+  func `under three columns the box is its middle cell`(
+    columns: Int, profile: TerminalProfile, row: String
+  ) async throws {
+    let screen = try await listScreen(
+      of: { ListViewApp { Switch("Wrap text", isOn: true) } }, columns: columns, rows: 1,
+      profile: profile)
+
+    #expect(screen.textRows == [row])
+  }
+
+  // MARK: The box
+
+  @Test(arguments: [false, true])
+  func `a focused switch with no label and no sides is filled in focus`(isOn: Bool)
+    async throws
+  {
+    let screen = try await listScreen(
+      of: { ListViewApp { Switch(isOn: isOn) } }, columns: 3, rows: 1)
+    let cells = screen.rows[0].map(\.cell)
+
+    #expect(screen.textRows == [isOn ? "▐✓▌" : "▐ ▌"])
+    #expect(ProbePalette.shared.name(of: cells[1].background) == "focus")
+    #expect(ProbePalette.shared.name(of: cells[0].foreground) == "focus")
+    #expect(ProbePalette.shared.name(of: cells[2].foreground) == "focus")
+  }
+
+  @Test(arguments: [(false, "[ ]"), (true, "[✓]")])
+  func `without colour a focused box with no label is bold and underlined`(
+    isOn: Bool, row: String
+  ) async throws {
+    let screen = try await listScreen(
+      of: { ListViewApp { Switch(isOn: isOn) } }, columns: 3, rows: 1,
+      profile: TerminalProfile(
+        colors: .none, theme: .probe, environment: ["NO_COLOR": "1"]))
+
+    #expect(screen.textRows == [row])
+    let cells = screen.rows[0].map(\.cell)
+    #expect(cells.map(\.bold) == [true, true, true])
+    #expect(cells.map(\.underlineStyle) == [.single, .single, .single])
   }
 
   @Test
-  func `one column holds the mark alone`() async throws {
+  func `a light terminal of 16 colours, with no grey to fill, brackets an off box`()
+    async throws
+  {
+    let light = StyleRoles(TerminalColorInputs(depth: .ansi16, colorFGBG: "0;15"))
     let screen = try await listScreen(
-      of: { ListViewApp { Switch("Wrap text", isOn: true) } }, columns: 1, rows: 1)
+      of: {
+        ListViewApp {
+          Col {
+            Switch(isOn: false).inert()
+            Switch(isOn: true).inert()
+            Switch(isOn: true).disabled()
+          }
+          .environment(\.styleRoles, light)
+        }
+      }, columns: 3, rows: 3)
 
-    #expect(screen.textRows == ["☑"])
+    // The on box's fill is the accent reversed, which paints.
+    #expect(screen.textRows == ["[ ]", "▐✓▌", "[✓]"])
+  }
+
+  // MARK: The reason
+
+  @Test
+  func `the reason a switch is disabled draws in italic where its hint stood, wrapped`()
+    async throws
+  {
+    func screen(isDisabled: Bool) async throws -> ScreenGrid {
+      try await listScreen(
+        of: {
+          ListViewApp {
+            var control = Switch("Sync", isOn: true).hint("Keeps devices alike")
+            if isDisabled {
+              control = control.disabled(reason: "Managed by your team")
+            }
+            return control.inert()
+          }
+        }, columns: 20, rows: 3)
+    }
+    let enabled = try await screen(isDisabled: false)
+    let disabled = try await screen(isDisabled: true)
+
+    #expect(
+      enabled.textRows == ["Sync             ▐✓▌", "Keeps devices", "alike"])
+    #expect(
+      disabled.textRows == ["Sync             ▐✓▌", "Managed by your", "team"])
+    for row in disabled.rows[1...2] {
+      let words = row.filter { $0.cell.character != " " }
+      #expect(!words.map(\.cell.italic).contains(false))
+    }
+    #expect(enabled.rows.joined().allSatisfy { !$0.cell.italic })
+  }
+
+  @Test
+  func `a switch greyed by disabled content draws its hint greyed and upright`()
+    async throws
+  {
+    func screen(isDisabled: Bool) async throws -> ScreenGrid {
+      try await listScreen(
+        of: {
+          ListViewApp {
+            Switch("Sync", isOn: true).hint("Keeps devices alike").inert()
+              .disabledContent(isDisabled)
+          }
+        }, columns: 20, rows: 3)
+    }
+    let enabled = try await screen(isDisabled: false)
+    let disabled = try await screen(isDisabled: true)
+
+    #expect(disabled.textRows == enabled.textRows)
+    #expect(
+      disabled.textRows == ["Sync             ▐✓▌", "Keeps devices", "alike"])
+    let label = disabled.rows[0][0].cell.foreground
+    #expect(label != enabled.rows[0][0].cell.foreground)
+    for row in disabled.rows[1...2] {
+      let words = row.filter { $0.cell.character != " " }
+      #expect(words.allSatisfy { $0.cell.foreground == label && !$0.cell.italic })
+    }
+  }
+
+  @Test(arguments: [false, true])
+  func `in a field a switch's reason draws once, between its label and the field's hint`(
+    isFieldDisabled: Bool
+  ) async throws {
+    let screen = try await listScreen(
+      of: {
+        ListViewApp {
+          Field("Backups") {
+            Switch("Sync", isOn: true).hint("Keeps devices alike")
+              .disabled(reason: "Managed by IT")
+          }
+          .hint("Every hour")
+          .disabledContent(isFieldDisabled)
+        }
+      }, columns: 20, rows: 5)
+
+    #expect(
+      screen.textRows == [
+        "Backups", "Sync             ▐✓▌", "Managed by IT", "Every hour", "",
+      ])
+    let italicRows = screen.rows.indices.filter { row in
+      screen.rows[row].contains(where: \.cell.italic)
+    }
+    #expect(italicRows == [2])
   }
 
   // MARK: A side alone
@@ -393,8 +557,8 @@ struct `Switch kind` {
     #expect(difference == nil, "\(difference ?? "")")
   }
 
-  @Test(arguments: [(9, "▐Always…▌"), (8, "☑")])
-  func `long names are cut down to nine columns, and below them the mark draws`(
+  @Test(arguments: [(9, "▐Always…▌"), (8, "▐✓▌")])
+  func `long names are cut down to nine columns, and below them the box draws`(
     columns: Int, row: String
   ) async throws {
     let screen = try await listScreen(
@@ -448,17 +612,17 @@ struct `Switch kind` {
         }
       }, columns: 6, rows: 1)
 
-    #expect(screen.textRows == ["☑"])
+    #expect(screen.textRows == ["▐✓▌"])
   }
 
   @Test
-  func `a label of its own in a field draws the mark`() async throws {
+  func `a label of its own in a field draws the box`() async throws {
     let screen = try await listScreen(
       of: {
         ListViewApp { Switch("Wrap", isOn: true).environment(\.isInField, true) }
-      }, columns: 8, rows: 1)
+      }, columns: 9, rows: 1)
 
-    #expect(screen.textRows == ["Wrap   ☑"])
+    #expect(screen.textRows == ["Wrap  ▐✓▌"])
   }
 
   // MARK: Wide characters
@@ -475,7 +639,7 @@ struct `Switch kind` {
     #expect(screen.textRows == ["Theme        開 ▐關▌"])
   }
 
-  @Test(arguments: [(SwitchVariant.default, 4, "…  ☑"), (.compact, 3, "☑ …")])
+  @Test(arguments: [(SwitchVariant.default, 6, "…  ▐✓▌"), (.compact, 5, "▐✓▌ …")])
   func `a wide label with one cell to wrap in draws one cut mark`(
     variant: SwitchVariant, columns: Int, row: String
   ) async throws {
@@ -572,6 +736,15 @@ struct `Switch kind` {
 
     #expect(app.asked == [true])
     #expect(graph.focusedIdentity == (try switchNode(in: graph).identity))
+  }
+
+  @Test(arguments: [(0, true), (1, true), (2, true), (3, false)])
+  func `a press on each cell of a box with no label flips it`(column: Int, flips: Bool) {
+    let app = SwitchApp(nil)
+    let graph = makeGraph(for: app)
+    click(column: column, app, graph)
+
+    #expect(app.asked == (flips ? [true] : []))
   }
 
   @Test

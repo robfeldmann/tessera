@@ -2,7 +2,7 @@ Key rotation       running · 0 of 4 done
 [ ] 4 Verify the signatures            │
     Check one build against it.        │
     ▐Verify  v▌                        │
-    Verify the signatures:         ☐   │
+    Verify the signatures:       ▐ ▌   │
     confirmed                          █
                                        █
 Recent rotations 9                     █

@@ -1,17 +1,19 @@
-Wrap text                              ☑
+Wrap text                            ▐✓▌
 Fold lines to fit the pane
 
-Clock on lines                         ☐
+Clock on lines                       ▐ ▌
 
-Sync preferences                       ☑
+Sync preferences                     ▐✓▌
+Managed by your team
 
-Offline mode                           ☐
+Offline mode                         ▐ ▌
 
-☑ Auto-scroll
+▐✓▌ Auto-scroll
 
-☐ Show dotfiles
+▐ ▌ Show dotfiles
 
-☑ Group by owner
+▐✓▌ Group by owner
+    Locked
 
 Telemetry                      ▐Off▌ On
 

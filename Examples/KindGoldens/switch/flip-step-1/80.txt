@@ -1,2 +1,2 @@
-Wrap text                                                                      ☑
+Wrap text                                                                    [✓]
 Fold lines to fit the pane
