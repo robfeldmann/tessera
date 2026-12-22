@@ -116,14 +116,15 @@ private func mouse(_ kind: MouseEventKind, _ column: Int, _ row: Int = 0) -> Inp
     MouseEvent(kind: kind, position: TerminalPosition(column: column, row: row)))
 }
 
-/// A slider disabled with a reason, with a label or without one.
+/// One view that stays as the program first drew it.
 @MainActor
-private final class Muted: @MainActor Application {
-  let label: String?
-  var body: some View {
-    Slider(label, value: 40).disabled(reason: "Muted by your admin")
+private final class Still<Content: View>: @MainActor Application {
+  let body: Content
+
+  init(_ body: Content) {
+    self.body = body
   }
-  init(label: String?) { self.label = label }
+
   func apply(_ event: InputEvent) {}
 }
 
@@ -584,6 +585,10 @@ struct SliderKindTests {
     try await run(Program(.range(5...5))) { host in
       try await host.send(mouse(.move, 14 + 9), queued: [])
       #expect(accented(host) == [19])
+      // On the cell the two thumbs share.
+      try await host.send(mouse(.move, 2), queued: [])
+      try await host.send(mouse(.move, 14 + 5), queued: [])
+      #expect(accented(host) == [19])
     }
   }
 
@@ -616,6 +621,55 @@ struct SliderKindTests {
   }
 
   @Test
+  func `asks for the pointer's moves only where it draws the pointer`() async throws {
+    let plain = TerminalProfile(colors: .none, theme: .probe)
+    try await run(Program()) { host in
+      #expect(host.pointerTracking == .motion)
+    }
+    try await run(Program(), terminal: plain) { host in
+      #expect(host.pointerTracking == .buttons)
+    }
+    // With no onChange it is read-only.
+    try await run(Still(Slider("Level", value: 4, in: 0...16, step: 1))) { host in
+      #expect(host.pointerTracking == .buttons)
+    }
+  }
+
+  @Test
+  func `a press on an accent slider off its track's row asks for nothing`() async throws {
+    var asked: [SliderValue] = []
+    let slider = Slider("Temperature", value: 0.6, in: 0...1, step: 0.1)
+      .variant(.accent)
+      .onChange { asked.append($0) }
+    try await run(Still(slider), rows: 3) { host in
+      for row in [0, 2] {
+        try await host.send(mouse(.press(.left), 20, row), queued: [])
+        try await host.send(mouse(.release(.left), 20, row), queued: [])
+      }
+      #expect(asked.isEmpty)
+      // The same column of the track's row does ask.
+      try await host.send(mouse(.press(.left), 20, 1), queued: [])
+      try await host.send(mouse(.release(.left), 20, 1), queued: [])
+      #expect(asked == [.single(0.5)])
+    }
+  }
+
+  @Test
+  func `unsized, widens to hold its reason on one row`() async throws {
+    let reason = "Managed by your team at work, ask them for access"
+    let row = Row {
+      Slider("Vol", value: 40).disabled(reason: reason)
+      Text("|")
+    }
+    try await run(Still(row), columns: 60, rows: 3) { host in
+      // The mark beside the slider stands past the reason's last column.
+      #expect(
+        host.screenRows.filter { !$0.isEmpty }
+          == ["Vol           ━━━━━━━━━━●───────────────       40|", reason])
+    }
+  }
+
+  @Test
   func `without colour the pointer changes nothing`() async throws {
     let plain = TerminalProfile(colors: .none, theme: .probe)
     try await run(Program(), terminal: plain) { host in
@@ -625,26 +679,43 @@ struct SliderKindTests {
     }
   }
 
-  @Test(arguments: [
-    (
-      "Volume", 40, ["Volume        ━━━━━━●──────────       40", "Muted by your admin"],
-      [1]
-    ),
-    (
-      "Volume", 20,
-      ["Volume            40", "Muted by your admin", "━━━━━━━━●───────────"], [1]
-    ),
-    ("Volume", 12, ["Volume    40", "Muted by", "your admin", "━━━━●───────"], [1, 2]),
-    (nil, 40, ["━━━━━━━━━━━━●──────────────────       40", "Muted by your admin"], [1]),
-    (
-      nil, 20, ["                  40", "━━━━━━━━●───────────", "Muted by your admin"],
-      [2]
-    ),
-  ])
+  @Test(
+    arguments: [
+      (
+        "Volume", .default, 40,
+        ["Volume        ━━━━━━●──────────       40", "Muted by your admin"], [1]
+      ),
+      (
+        "Volume", .default, 20,
+        ["Volume            40", "Muted by your admin", "━━━━━━━━●───────────"], [1]
+      ),
+      (
+        "Volume", .default, 12,
+        ["Volume    40", "Muted by", "your admin", "━━━━●───────"], [1, 2]
+      ),
+      (
+        nil, .default, 40,
+        ["━━━━━━━━━━━━●──────────────────       40", "Muted by your admin"], [1]
+      ),
+      (
+        nil, .default, 20,
+        ["                  40", "━━━━━━━━●───────────", "Muted by your admin"], [2]
+      ),
+      (
+        nil, .accent, 20,
+        [
+          "                  40", "━━━━━━━━●───────────", "0                100",
+          "Muted by your admin",
+        ],
+        [3]
+      ),
+    ] as [(String?, SliderVariant, Int, [String], [Int])])
   func `a reason stands in italic under the label, or under the track without one`(
-    label: String?, columns: Int, rows: [String], reason: [Int]
+    label: String?, variant: SliderVariant, columns: Int, rows: [String], reason: [Int]
   ) async throws {
-    try await run(Muted(label: label), columns: columns, rows: 5) { host in
+    let slider = Slider(label, value: 40).variant(variant).disabled(
+      reason: "Muted by your admin")
+    try await run(Still(slider), columns: columns, rows: 5) { host in
       #expect(host.screenRows.filter { !$0.isEmpty } == rows)
       let italic = host.screen.styleRuns.filter { $0.style.contains("italic") }
       #expect(Set(italic.map(\.row)) == Set(reason))

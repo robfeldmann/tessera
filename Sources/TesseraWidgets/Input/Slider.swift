@@ -249,6 +249,11 @@ extension Slider {
     return SliderEvent.press(cell: cell, width: track.width).described
   }
 
+  /// Without colour no thumb has a hovered look.
+  package func drawsHover(in environment: EnvironmentValues) -> Bool {
+    environment.styleRoles.inputs.tier != .monochrome
+  }
+
   /// The thumb a press where the pointer rests would move, `0` for the low one and `1` for
   /// the high one, and none off the track. From two thumbs on one cell, which a press on
   /// that cell leaves for the drag to tell apart, it is the one the keys move.
