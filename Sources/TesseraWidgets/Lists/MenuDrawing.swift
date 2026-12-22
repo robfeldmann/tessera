@@ -1,4 +1,3 @@
-import Synchronization
 import TesseraCore
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -17,17 +16,6 @@ struct MenuLevel: Equatable, Sendable {
   var isCursorInSubmenu = false
   /// ``MenuState/keyMoves``: a ring brings its lit row into sight when this changes.
   var keyMoves = 0
-}
-
-/// The rows a page moves in the ring the cursor is in, `0` while it does not scroll. That
-/// ring writes it after a layout, and the menu's own ring, the only one the page keys
-/// reach, reads it.
-final class MenuPageSize: Sendable, Equatable {
-  let rows = Atomic<Int>(0)
-
-  static func == (lhs: MenuPageSize, rhs: MenuPageSize) -> Bool {
-    lhs === rhs
-  }
 }
 
 /// The events of a menu's rows that ``OwnedMenuEvent`` does not name.
@@ -221,8 +209,6 @@ struct MenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
     var revealed: Sight?
     /// The lines there was room for, so that a smaller window can bring the row back.
     var visible = 0
-    /// The menu's own ring's: see ``MenuRing/pageSize``.
-    var pageSize: MenuPageSize?
   }
 
   /// The name of what opened the ring: the menu's, or the row's of a submenu.
@@ -231,8 +217,6 @@ struct MenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
   var levels: [MenuLevel]
   var isDense: Bool
   var marks: MenuMarksLook
-  /// Shared by a menu with its submenus; `nil` on the menu's own ring, which keeps it.
-  var pageSize: MenuPageSize?
 
   var viewState = Position()
   var laidOut: LaidOutGeometry?
@@ -256,17 +240,10 @@ struct MenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
   /// A submenu's ring hands the ring it opened from what it declines, which is the menu's.
   var handsDownDeclinedEvents: Bool { true }
 
-  /// The page keys, while the ring the cursor is in scrolls. The menu's own ring declares
-  /// them for a submenu too: a companion layer is offered the arrows, Enter, Tab and
-  /// Escape alone.
+  /// The page keys, while this ring scrolls and the cursor is in it.
   var declaredKeys: [KeyDeclaration] {
-    guard pageSize == nil else {
-      return []
-    }
     let rows =
-      level.isCursorInSubmenu
-      ? viewState.pageSize?.rows.load(ordering: .relaxed) ?? 0
-      : visibleLines.map { page(of: sheet(charset: .unicode), viewState.scroll, $0) } ?? 0
+      visibleLines.map { page(of: sheet(charset: .unicode), viewState.scroll, $0) } ?? 0
     guard rows > 0 else {
       return []
     }
@@ -285,7 +262,6 @@ struct MenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
         }
         return facts
       }.first
-    let pageSize = pageSize ?? viewState.pageSize
     MenuRingCells(level: level, isDense: isDense, marks: marks, scroll: viewState.scroll)
       .layer(
         isOpen: submenu != nil, policy: .companion,
@@ -303,8 +279,7 @@ struct MenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
             AnyView(
               Self(
                 label: parent?.label ?? "", levels: submenu, isDense: isDense,
-                marks: marks,
-                pageSize: pageSize))
+                marks: marks))
           }
         })
   }
@@ -338,9 +313,6 @@ struct MenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
   }
 
   func reconcile(_ state: inout Position, isFocused: Bool) {
-    if pageSize == nil, state.pageSize == nil, level.isCursorInSubmenu {
-      state.pageSize = MenuPageSize()
-    }
     guard let visible = visibleLines else {
       return
     }
@@ -358,9 +330,6 @@ struct MenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
         .revealing(first, count: count, visible: visible)
     } else {
       state.scroll = state.scroll.clamped(count: count, visible: visible)
-    }
-    if let pageSize, level.cursor != nil, !level.isCursorInSubmenu {
-      pageSize.rows.store(page(of: sheet, state.scroll, visible), ordering: .relaxed)
     }
   }
 

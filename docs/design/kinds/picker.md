@@ -1642,7 +1642,7 @@ Settings  acme-api
 
 ### preview-mention-palette
 
-Not modal: a small ring over the line being typed, with no head and no query of its own. The editor keeps the caret and every key but ↑, ↓, Enter, Tab and Escape. It opens upward, so the best match is the row nearest the caret.
+Not modal: a small ring over the line being typed, with no head and no query of its own. The editor keeps the caret and every key but ↑, ↓, Enter, Tab and Escape, and PgUp and PgDn while the list pages. It opens upward, so the best match is the row nearest the caret.
 
 ```wireframe 80x15 id=preview-mention-palette-80
 Settings  acme-api

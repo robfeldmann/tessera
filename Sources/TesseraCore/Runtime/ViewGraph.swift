@@ -842,11 +842,13 @@ extension ViewGraph {
   ///    but Ctrl-C, which is never captured and routes on through the steps below, so the
   ///    application can quit on it. It is given the described event the input sends it, as
   ///    the focused view is, when it has one, and no other view is offered the input.
-  ///    Otherwise a companion layer above the surface with focus is offered the up and
-  ///    down arrows, Enter, Tab and Escape before the steps below: the view in it that
-  ///    would have focus and those that hold it, or the layer's owner when no view in it
-  ///    takes focus, then the others in it that declare the key; and Escape last asks the
-  ///    owner to close it.
+  ///    Otherwise the companion layers above the surface with focus are offered the up and
+  ///    down arrows, the page keys, Enter, Tab and Escape before the steps below, the
+  ///    topmost first: the view in it that would have focus and those that hold it, or the
+  ///    layer's owner when no view in it takes focus, then the others in it that declare
+  ///    the key. Escape is the topmost's alone, and last asks its owner to close it. A key
+  ///    none of them takes goes on to those steps, so a page key stays the focused view's
+  ///    unless a view in such a layer pages.
   /// 2. Tab and Shift-Tab move focus forward and back through the focus order, wrapping at
   ///    its ends, and are taken by the graph; with nothing focusable they are ordinary keys.
   /// 3. The focused view, then each described view that holds it, innermost first, is
@@ -2582,8 +2584,8 @@ extension ViewGraph {
   }
 
   /// The surfaces keys are offered to: the one with focus, the topmost layer that takes the
-  /// keys or else the page, the shared layers above that one, and the topmost companion
-  /// layer above the surface with focus.
+  /// keys or else the page, the shared layers above that one, and the companion layers
+  /// above the surface with focus.
   private var keyReach: FocusRouter.KeyReach {
     let bottom = exclusiveLayerIndex
     let bottomRoot = bottom.map { layers[$0].root } ?? rootNode
@@ -2601,7 +2603,7 @@ extension ViewGraph {
     for index in ((bottom ?? -1) + 1)..<layers.count where !layers[index].takesNoInput {
       switch layers[index].policy {
       case .companion where index > holder ?? -1 && layers[index].frame != nil:
-        reach.companion = (layers[index].root, closing(layers[index]))
+        reach.companions.insert((layers[index].root, closing(layers[index])), at: 0)
       case .shared where index != holder:
         reach.others.append(layers[index].root)
       case .companion, .exclusive, .passive, .shared:

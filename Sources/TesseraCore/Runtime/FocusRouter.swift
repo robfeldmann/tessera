@@ -65,9 +65,9 @@ final class FocusRouter {
     /// A layer whose owner is sent the event of `key`, Escape, to close it.
     typealias Closing = (owner: RuntimeNode, key: DeclaredKey)
 
-    /// The layer that answers its own keys before the focused view, and before Tab moves
-    /// focus.
-    var companion: (root: RuntimeNode, closing: Closing)?
+    /// The layers that answer their own keys before the focused view, and before Tab moves
+    /// focus, the topmost first.
+    var companions: [(root: RuntimeNode, closing: Closing)] = []
     /// The root of the views that have focus: the page's or a layer's.
     var root: RuntimeNode
     /// How Escape closes the layer of `root` before the other surfaces are asked; `nil` when
@@ -1036,22 +1036,28 @@ extension FocusRouter {
         describedEvent: pending.event, path: path)
       return false
     }
-    if let key, let companion = reach.companion {
-      _ = forEachCompanionCandidate(
-        of: key, in: companion, leave: leaveSurface
-      ) { node, view, sent, stage in
-        taken = Self.offer(
-          sent, of: event, to: node, view, at: stage, path: &path, declined: &declined,
-          receive: receive)
-        // The owner is offered the layer's keys when no view in the layer takes focus. It
-        // is in the surface below, so what it declines is not the layer's.
-        if node === companion.closing.owner {
-          declined = nil
+    if let key {
+      for companion in reach.companions {
+        _ = forEachCompanionCandidate(
+          of: key, in: companion, leave: leaveSurface
+        ) { node, view, sent, stage in
+          taken = Self.offer(
+            sent, of: event, to: node, view, at: stage, path: &path, declined: &declined,
+            receive: receive)
+          // The owner is offered the layer's keys when no view in the layer takes focus.
+          // It is in the surface below, so what it declines is not the layer's.
+          if node === companion.closing.owner {
+            declined = nil
+          }
+          return taken == nil
         }
-        return taken == nil
-      }
-      if let taken {
-        return taken
+        if let taken {
+          return taken
+        }
+        // Escape is the topmost layer's alone.
+        if Self.closesLayer(key) {
+          break
+        }
       }
     }
     if let key, !tabOrder.isEmpty, let direction = Self.focusDirection(of: key) {
@@ -1086,8 +1092,11 @@ extension FocusRouter {
       }
       return true
     }
-    if let companion = reach.companion {
+    for companion in reach.companions {
       _ = forEachCompanionCandidate(of: key, in: companion, leave: { true }, note)
+      if Self.closesLayer(key) {
+        break
+      }
     }
     if !tabOrder.isEmpty, Self.focusDirection(of: key) != nil {
       offers.append(KeyOffer(node: nil, stage: .focusMove))
@@ -1102,9 +1111,10 @@ extension FocusRouter {
   /// read from the last layout.
   ///
   /// While a view captures input only the keys it declares count, as no key but Ctrl-C
-  /// reaches another view. Otherwise the keys a companion layer answers come first, ending
-  /// with its Escape, then those of a layer's owner that has the layer's keys, then those of
-  /// each surface in the order it is asked, a shared layer's ending with its Escape.
+  /// reaches another view. Otherwise the keys the companion layers answer come first, the
+  /// topmost's ending with its Escape, then those of a layer's owner that has the layer's
+  /// keys, then those of each surface in the order it is asked, a shared layer's ending
+  /// with its Escape.
   func keyDeclarations(in reach: KeyReach) -> [DeclaredKey] {
     if let capturer, let view = capturer.view as? any DescribedView {
       return view.declaredKeys.map {
@@ -1114,7 +1124,13 @@ extension FocusRouter {
       }
     }
     let chain = focusChain()
-    var result = reach.companion.map(companionDeclarations) ?? []
+    var result: [DeclaredKey] = []
+    for (index, companion) in reach.companions.enumerated() {
+      result += companionDeclarations(companion)
+      if index == 0 {
+        result.append(companion.closing.key)
+      }
+    }
     if let chainEnd, let view = chainEnd.view as? any DescribedView {
       result += view.declaredKeys.map {
         DeclaredKey(
@@ -1196,8 +1212,9 @@ extension FocusRouter {
   /// answers whether neither did. `leave` is asked once the layer's views have been offered
   /// the key, before Escape asks the owner to close the layer.
   ///
-  /// Only the up and down arrows, Enter, Tab and Escape are the layer's; `body` is not
-  /// called for any other key. They go to the view that would have focus if the layer took
+  /// The layer is offered the up and down arrows, the page keys, Enter, Tab and Escape;
+  /// `body` is not called for any other key, and one of these that no view takes goes on.
+  /// They go to the view that would have focus if the layer took
   /// it, and to each view that holds it, or to the layer's owner when no view in the layer
   /// takes focus; then to the other views in the layer that declare the key; and Escape last
   /// to the owner, to close the layer.
@@ -1306,7 +1323,6 @@ extension FocusRouter {
       }
       return true
     }
-    result.append(companion.closing.key)
     return result
   }
 
@@ -1587,11 +1603,11 @@ extension FocusRouter {
 }
 
 extension FocusRouter {
-  /// The keys a companion layer answers before the focused view; every other is that
-  /// view's.
+  /// The keys a companion layer is offered before the focused view; every other is that
+  /// view's, and so is a page key no view in the layer takes.
   private static let companionKeys = [
-    KeyPattern(.up), KeyPattern(.down), KeyPattern(.enter), KeyPattern(.tab),
-    KeyPattern(.escape),
+    KeyPattern(.up), KeyPattern(.down), KeyPattern(.pageUp), KeyPattern(.pageDown),
+    KeyPattern(.enter), KeyPattern(.tab), KeyPattern(.escape),
   ]
 
   /// Whether `key` closes a layer that no view in it keeps open: a press of Escape alone.

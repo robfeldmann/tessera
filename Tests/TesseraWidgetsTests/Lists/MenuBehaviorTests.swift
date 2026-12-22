@@ -573,6 +573,45 @@ struct MenuRuleTests {
     #expect(lit(back).contains("Row 1"), "\(back)")
   }
 
+  // The menu hangs under its trigger, so it has eight rows in view and the submenu nine.
+  @Test(arguments: [(0, "Row 8"), (1, "Row 9")])
+  func `the page keys page a ring whose lit row shows a submenu`(
+    depth: Int, landing: String
+  ) async throws {
+    var items =
+      [MenuItem("more", label: "More").submenu([MenuItem("last", label: "Last")])]
+      + numbered(20)
+    if depth == 1 {
+      items = [MenuItem("export", label: "Export").submenu(items)]
+    }
+    let into = [open] + Array(repeating: listKey(.right), count: depth)
+
+    // A page from "More", the first row, lands as many rows below it.
+    let down = try await screen(MenuApp(items), into + [listKey(.pageDown)], rows: 11)
+    #expect(lit(down).contains(landing), "\(down)")
+  }
+
+  @Test(arguments: [1, 2])
+  func `an open submenu lists each page key once`(depth: Int) {
+    var items = numbered(20)
+    for level in 0..<depth {
+      items = [MenuItem(Act(stringLiteral: "in-\(level)"), label: "In").submenu(items)]
+    }
+    let app = MenuApp(items)
+    let graph = ViewGraph(
+      root: { app.body }, size: TerminalSize(columns: 80, rows: 11))
+    for event in [open] + Array(repeating: listKey(.right), count: depth) {
+      graph.layoutIfNeeded()
+      _ = graph.dispatch(event)
+      graph.update()
+    }
+    graph.layoutIfNeeded()
+
+    let pages = DeclaredKey.legendKeys(from: graph.keyDeclarations())
+      .filter { $0.declaration.label == "page" }
+    #expect(pages.map(\.declaration.key) == [KeyPattern(.pageUp), KeyPattern(.pageDown)])
+  }
+
   @Test
   func `a page counts rows of two lines once`() async throws {
     let rows = try await screen(

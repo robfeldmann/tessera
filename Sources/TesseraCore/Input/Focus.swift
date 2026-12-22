@@ -233,9 +233,10 @@ extension DeclaredKey {
   /// left out when a view in the layer declares an Escape that is listed or draws one.
   ///
   /// While a view captures input, only its keys are listed, as routing offers nothing else.
-  /// Otherwise only the keys of the focused view, of the views that hold it, and of the views
-  /// that routing offers a key whatever has focus are listed, as routing offers them: the
-  /// focused view first, then the views that hold it innermost first, then the rest in
+  /// Otherwise only the keys a companion layer answers, those of the focused view and of the
+  /// views that hold it, and those of the views that routing offers a key whatever has focus
+  /// are listed, as routing offers them: a companion layer's first, then the focused view's,
+  /// then those of the views that hold it innermost first, then the rest in
   /// document order, the buttons a scroll view alone has scrolled out of sight after every
   /// visible view, without a key a scroll view that holds them declares. A key a visible
   /// view draws on screen, and that routing offers the key to, is left out unless the
@@ -277,9 +278,12 @@ extension DeclaredKey {
     let others = declared.filter { $0.stage == .declared && !$0.requiresFocus }
     let program = declared.filter { $0.stage == .program }
 
+    let companion = declared.filter { $0.stage == .companion }
     var seen: [KeyPattern] = []
     var listed: [Self] = []
-    for key in focused + held.reversed().flatMap(\.self) + others + program + layer {
+    let routed =
+      companion + focused + held.reversed().flatMap(\.self) + others + program + layer
+    for key in routed {
       guard !drawn.contains(key.declaration.key), !seen.contains(key.declaration.key)
       else {
         continue

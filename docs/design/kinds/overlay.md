@@ -37,13 +37,13 @@ This page also holds what every layer shares: [who has the keys](#the-layer-rule
 
 A kind departs from the rule, or from [the placement](#placement), only here:
 
-| Kind                        | Departure                                                                                                                                         | Why                                                           |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Overlay with `modal: false` | The page stays live. A press outside goes to the page and moves focus there, and the overlay stays open; Escape closes it only while it has focus | The person works on both: a list beside its inspector         |
-| Overlay at a caret          | Focus stays in the field. The card takes ↑, ↓, Enter, Tab and Escape; every other key goes to the field. A press outside closes it and goes on    | The person is still typing                                    |
-| Menu, Select, Picker        | None                                                                                                                                              |                                                               |
-| Date                        | With room neither below nor above, its calendar is not cut shorter: it lies over its field, whole, moved up until its last row is in the window   | Every week stays in reach of a finger, with nothing to scroll |
-| Toast                       | Takes no focus and no key. Presses beside it reach the page; a press on it takes it down                                                          | It must never interrupt                                       |
+| Kind                        | Departure                                                                                                                                                                                 | Why                                                           |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Overlay with `modal: false` | The page stays live. A press outside goes to the page and moves focus there, and the overlay stays open; Escape closes it only while it has focus                                         | The person works on both: a list beside its inspector         |
+| Overlay at a caret          | Focus stays in the field. The card takes ↑, ↓, Enter, Tab and Escape, and PgUp and PgDn when a view in it pages; every other key goes to the field. A press outside closes it and goes on | The person is still typing                                    |
+| Menu, Select, Picker        | None                                                                                                                                                                                      |                                                               |
+| Date                        | With room neither below nor above, its calendar is not cut shorter: it lies over its field, whole, moved up until its last row is in the window                                           | Every week stays in reach of a finger, with nothing to scroll |
+| Toast                       | Takes no focus and no key. Presses beside it reach the page; a press on it takes it down                                                                                                  | It must never interrupt                                       |
 
 ## Placement
 
@@ -1360,6 +1360,7 @@ These rows hold while the overlay has focus. Its children come first: a field in
 | Tab, Shift-Tab              | not modal                                              | moves on through the page: the card stands after the control it is anchored to, else last | yes      |
 | ↑, ↓, PgUp, PgDn, Home, End | no child uses them and the body scrolls                | scrolls the body by a row, by a page, or to an end                                        | yes      |
 | ↑, ↓, Enter, Tab            | at a caret                                             | go to the list in the card; Enter and Tab choose the current row                          | yes      |
+| PgUp, PgDn                  | at a caret, and a view in the card pages               | move a page in the card; otherwise they are the field's                                   | yes      |
 | any other key               | modal                                                  | nothing                                                                                   | yes      |
 | any other key               | not modal, or at a caret                               | goes on to the page or to the field                                                       | no       |
 | Ctrl-C                      | always                                                 | the program's own                                                                         | no       |

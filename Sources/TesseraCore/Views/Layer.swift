@@ -6,8 +6,9 @@ import TesseraTerminalCore
 /// but for those below an `exclusive` layer. A layer an inert view holds takes no input,
 /// whatever its policy.
 package enum LayerPolicy: Hashable, Sendable {
-  /// Stands beside a view that keeps focus: the up and down arrows, Enter, Tab and Escape
-  /// go to the layer before that view, and every other key to that view alone.
+  /// Stands beside a view that keeps focus: the up and down arrows, the page keys, Enter,
+  /// Tab and Escape go to the layer before that view, a page key only while a view in the
+  /// layer takes it, and every other key to that view alone.
   case companion
   /// Takes focus and every key but Ctrl-C from what is below it until it closes.
   case exclusive

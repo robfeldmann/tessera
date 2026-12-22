@@ -277,7 +277,7 @@ A layer is what a view draws over the page with `layer(isOpen:policy:placement:c
 The other policies leave the page its input:
 
 - A `shared` layer takes focus as it opens and has the keys while focus is in it; Tab moves on to the page and back, and a press on the page goes to the page. Escape closes it while it has the keys.
-- A `companion` layer stands beside a view that keeps focus. The up and down arrows, Enter, Tab and Escape go to the layer first, at the stage `companion`, and every other key to the view. A press beside it closes it and goes on.
+- A `companion` layer stands beside a view that keeps focus. The up and down arrows, PageUp, PageDown, Enter, Tab and Escape go to the layer first, at the stage `companion`; a page key only when a view in the layer takes it, and every other key to the view. A press beside it closes it and goes on.
 - A `passive` layer takes no focus and no key and is drawn above every other. A press on it goes to the view in it that takes one, and otherwise closes it; the wheel goes to what is under it.
 
 What the harness shows of the open ones:
