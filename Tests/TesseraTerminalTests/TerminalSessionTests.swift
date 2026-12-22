@@ -733,7 +733,7 @@ func `clipboard write limit is the policy's, and none where it denies every writ
         configuration: TerminalApplicationConfiguration(clipboardWriting: mode),
         io: PlatformIO(terminalDevice: await device.terminalDevice),
         environment: environment
-      ) { await $0.clipboardWriteLimit }
+      ) { $0.clipboardWriteLimit }
       limits.append(limit)
     }
     return limits
