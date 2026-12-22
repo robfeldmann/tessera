@@ -1,0 +1,705 @@
+import TesseraTerminalCore
+import TesseraTerminalInput
+
+/// A press being held: the view that took it, which receives what follows until the
+/// release of its button, or until the view leaves the graph.
+private struct PointerCapture {
+  /// The node of the view that took the press.
+  let node: RuntimeNode
+  /// The button whose release ends the capture.
+  let button: MouseButton
+  /// The click count of the press, which the drags and the release that follow carry.
+  let clickCount: Int
+  /// The described event the press sent the taker, which the drags and the release that
+  /// follow carry, so the taker knows what was pressed whatever has moved since.
+  let pressEvent: DescribedEvent?
+  /// The taker's environment as it was at the press, which the drags and the release
+  /// that follow carry, so a value the taker reads from it is the press's.
+  let environment: EnvironmentValues
+  /// Whether the press keeps the focused view from being brought into sight: until the
+  /// user turns to the keyboard, as ``ViewGraph/revealFocus()`` says.
+  var holdsReveal = true
+
+  /// The capture of a press of `button` by `node` with `clickCount`, which sent the node
+  /// `pressEvent`.
+  init(
+    node: RuntimeNode, button: MouseButton, clickCount: Int, pressEvent: DescribedEvent?
+  ) {
+    self.node = node
+    self.button = button
+    self.clickCount = clickCount
+    self.pressEvent = pressEvent
+    self.environment = node.environment
+  }
+}
+
+/// The last press a view took, which a press of the same button on the same cell soon
+/// after continues for that view.
+private struct PressRecord {
+  let button: MouseButton
+  let position: TerminalPosition
+  let time: Duration
+  /// The node of the view that took the press; held weakly, so a view that leaves the
+  /// graph is not kept for a click that can no longer continue.
+  weak var taker: RuntimeNode?
+  /// The click count the taker received.
+  let clickCount: Int
+  /// Whether the taker was under the press, rather than a view that takes presses outside
+  /// it.
+  let wasUnder: Bool
+  /// Whether the taker acted for the app on a press of the click or its release, as
+  /// ``DescribedView/activates(by:)`` says.
+  var activated: Bool
+}
+
+/// The click count a press gives each view offered it: one more than the press it
+/// continues to the view that took that press, and 1 to every other view.
+private struct ClickCount {
+  /// A press that continues no earlier one.
+  static var single: Self { Self(taker: nil, previous: 0) }
+
+  /// The node of the view that took the press this one continues.
+  let taker: RuntimeNode?
+  /// The click count that view received for it.
+  let previous: Int
+
+  func count(for node: RuntimeNode) -> Int {
+    node === taker ? previous + 1 : 1
+  }
+}
+
+/// Holds the press being held and the pointer input the views ask for, and routes mouse
+/// events by them and by the hit targets the last layout left on the nodes.
+///
+/// It reads the tree from the root it is handed, which it never keeps, and writes nothing
+/// to it.
+final class PointerRouter {
+  /// What one walk over the current frames collects for the pointer.
+  struct Targets {
+    /// The pointer input the visible views ask for together, and the wheel for a scroll
+    /// view whose content overflows it. When empty, a held press is dropped, since the
+    /// terminal then reports no release.
+    fileprivate var interest: PointerInterest = []
+    /// The visible views that ask for presses or the wheel outside them, in document order.
+    /// Routing asks the last first, so a view drawn over another comes before it.
+    fileprivate var outside: [RuntimeNode] = []
+
+    /// Collects `node`, whose visible view asks for `interest`.
+    mutating func collect(_ node: RuntimeNode, asking interest: PointerInterest) {
+      self.interest.formUnion(interest)
+      if !interest.isDisjoint(with: [.outsidePresses, .outsideWheel]) {
+        outside.append(node)
+      }
+    }
+
+    /// Collects a scroll view that a turn of the wheel can move.
+    mutating func noteWheel() {
+      interest.insert(.wheel)
+    }
+  }
+
+  /// The longest time between two presses of one button on one cell that makes the
+  /// second continue the first as a double click.
+  static let multiClickInterval: Duration = .milliseconds(500)
+
+  // swiftformat:sort:begin
+  /// The press being held and the view that took it, or `nil` when no press is held.
+  private var capture: PointerCapture?
+  private let focus: FocusRouter
+  /// The pointer input the visible views ask for together, as of the last collection.
+  private(set) var interest: PointerInterest = []
+  /// The last press, which the next one continues as a double or triple click.
+  private var lastPress: PressRecord?
+  /// The visible views that ask for presses or the wheel outside them, in document order,
+  /// as of the last collection.
+  private var outside: [RuntimeNode] = []
+  private let scrolling: ScrollSettler
+  /// The nodes the hit test has entered.
+  private(set) var walkVisits = 0
+  // swiftformat:sort:end
+
+  /// The view that took the press being held, or `nil` when no press is held.
+  var captureIdentity: NodeIdentity? {
+    capture?.node.identity
+  }
+
+  /// Whether a held press keeps the focused view from being brought into sight.
+  var holdsReveal: Bool {
+    capture?.holdsReveal == true
+  }
+
+  /// Creates a router whose presses move `focus` and whose turns of the wheel are noted in
+  /// `focus` and `scrolling`.
+  init(focus: FocusRouter, scrolling: ScrollSettler) {
+    self.focus = focus
+    self.scrolling = scrolling
+  }
+}
+
+extension PointerRouter {
+  /// Takes `targets`, what a walk over the input targets collected.
+  func adopt(_ targets: Targets) {
+    interest = targets.interest
+    outside = targets.outside
+    if targets.interest.isEmpty {
+      // The host stops the terminal reporting the pointer, so the release never comes.
+      capture = nil
+    }
+  }
+
+  /// Ends the held press's hold on the reveal of the focused view; the press stays held.
+  func endRevealHold() {
+    capture?.holdsReveal = false
+  }
+
+  /// Lets go of a press `node`, which leaves the graph, holds.
+  func forget(_ node: RuntimeNode) {
+    if node === capture?.node {
+      capture = nil
+    }
+  }
+}
+
+// MARK: - Routing
+
+extension PointerRouter {
+  /// Offers `mouse`, the mouse event of `event`, to the views at and below `root` where the
+  /// pointer is, handing it to each with `receive`, and records what became of it.
+  ///
+  /// While a press is held, its drags, its release, and presses of other buttons go only to
+  /// the view that took it, wherever the pointer is; with none held, drags and releases
+  /// reach no view. The held button's release, or a release that names no button, ends the
+  /// hold, and so does another press of that button, whose release was lost, which is then
+  /// routed as a new press. A new press reaches no view when it continues a click whose
+  /// taker was under the pointer, acted for the app as ``DescribedView/activates(by:)``
+  /// says (a button's click does not), and no longer is; otherwise ``routePress`` routes
+  /// it. A move goes to the views under the pointer, innermost first, and a turn of the
+  /// wheel first to the views that ask for it outside them, then to those under the
+  /// pointer; a held press changes neither.
+  func route(
+    _ event: InputEvent, _ mouse: MouseEvent, at time: Duration?, root: RuntimeNode,
+    receive: EventReceiver
+  ) -> DispatchRecord {
+    let isWheel = if case .scroll = mouse.kind { true } else { false }
+    let chain = hitChain(at: mouse.position, root: root, wheel: isWheel)
+    var record = DispatchRecord(
+      event: event, disposition: .ignored, hitPath: chain.map(\.identity))
+    switch mouse.kind {
+    case .press(let button):
+      let continued = continuedPress(of: button, at: mouse.position, time: time)
+      let clicks = continued.map { ClickCount(taker: $0.taker, previous: $0.clickCount) }
+      let taker: RuntimeNode?
+      if let capture, capture.button != button {
+        taker = offerCaptured(
+          mouse, clickCount: (clicks ?? .single).count(for: capture.node), to: &record,
+          receive: receive)
+      } else {
+        // A press of the button that holds the capture means its release was lost.
+        capture = nil
+        scrolling.notePressBegan()
+        if let continued, let time, continued.wasUnder, continued.activated,
+          !chain.contains(where: { $0 === continued.taker })
+        {
+          // The press continues a click whose taker was under it, acted for the app as
+          // `activates(by:)` says (a button's click does not), and no longer is, as when
+          // the first press of a double press opened a card over the row: what is under it
+          // now was not pressed, so the press reaches no view, and a later press of the
+          // same click neither.
+          lastPress = PressRecord(
+            button: button, position: mouse.position, time: time, taker: continued.taker,
+            clickCount: continued.clickCount + 1, wasUnder: true, activated: true)
+          return record
+        }
+        taker = routePress(
+          mouse, button: button, clicks: clicks ?? .single, along: chain, to: &record,
+          root: root, receive: receive)
+      }
+      if let time, let taker {
+        let count = (clicks ?? .single).count(for: taker)
+        lastPress = PressRecord(
+          button: button, position: mouse.position, time: time, taker: taker,
+          clickCount: count, wasUnder: chain.contains { $0 === taker },
+          activated: activates(taker, by: record)
+            || (count > 1 && continued?.activated == true))
+      } else {
+        lastPress = nil
+      }
+    case .drag, .release:
+      guard let capture else {
+        return record
+      }
+      var isOnPressedView = false
+      if case .release = mouse.kind {
+        isOnPressedView = pressReaches(
+          capture.node, at: mouse.position, along: chain, root: root)
+      }
+      offerCaptured(
+        mouse, clickCount: capture.clickCount, following: true,
+        isOnPressedView: isOnPressedView, to: &record, receive: receive)
+      if case .release = mouse.kind, lastPress?.taker === capture.node,
+        activates(capture.node, by: record)
+      {
+        lastPress?.activated = true
+      }
+      if case .release(let button) = mouse.kind, button == nil || button == capture.button
+      {
+        self.capture = nil
+      }
+    case .move:
+      offer(mouse, along: chain, asking: .motion, to: &record, receive: receive)
+    case .scroll:
+      let outside = offerOutside(
+        mouse, clicks: .single, skipping: chain, asking: .outsideWheel, to: &record,
+        receive: receive)
+      if outside == nil, case .scroll(let direction) = mouse.kind {
+        offerWheel(mouse, direction, along: chain, to: &record, receive: receive)
+      }
+      if record.disposition == .handled {
+        scrolling.noteWheelTurn()
+      }
+    }
+    return record
+  }
+
+  /// Whether `node` took the event `record` dispatched and acted for the app by it.
+  private func activates(_ node: RuntimeNode, by record: DispatchRecord) -> Bool {
+    guard record.disposition == .handled, record.handler == node.identity,
+      let event = record.describedEvent, let view = node.view as? any DescribedView
+    else {
+      return false
+    }
+    return view.activates(by: event)
+  }
+
+  /// Routes a press with no press held: to the views that ask for presses outside them,
+  /// then along `chain`, then, for a primary press, to the view that takes it from the blank
+  /// row beside it; the view that takes it captures what follows, and a primary press
+  /// focuses the view it is meant for. Answers the node of the view that took the press.
+  private func routePress(
+    _ mouse: MouseEvent, button: MouseButton, clicks: ClickCount,
+    along chain: [RuntimeNode], to record: inout DispatchRecord,
+    root: RuntimeNode, receive: EventReceiver
+  ) -> RuntimeNode? {
+    if let taker = offerOutside(
+      mouse, clicks: clicks, skipping: chain, asking: .outsidePresses, to: &record,
+      receive: receive)
+    {
+      capture = PointerCapture(
+        node: taker, button: button, clickCount: clicks.count(for: taker),
+        pressEvent: record.describedEvent)
+      return taker
+    }
+    var chain = chain
+    var taker = offer(
+      mouse, clicks: clicks, along: chain, asking: .presses, to: &record,
+      receive: receive)
+    if taker == nil, button == .left,
+      let near = nearTarget(at: mouse.position, root: root)
+    {
+      taker = offer(
+        mouse, clicks: clicks, along: [near.node], asking: .presses, to: &record,
+        receive: receive)
+      if taker != nil {
+        record.stage = .near
+        chain = near.chain
+      }
+    }
+    if let taker {
+      capture = PointerCapture(
+        node: taker, button: button, clickCount: clicks.count(for: taker),
+        pressEvent: record.describedEvent)
+    }
+    focusOnPress(button: button, taker: taker, along: chain, to: &record)
+    return taker
+  }
+
+  /// Focuses the innermost focusable view on `chain` with the cause `click` after a
+  /// primary press, when it or a view inside it took the press or it asks for no presses.
+  private func focusOnPress(
+    button: MouseButton, taker: RuntimeNode?, along chain: [RuntimeNode],
+    to record: inout DispatchRecord
+  ) {
+    guard button == .left,
+      let index = chain.firstIndex(where: focus.isInOrder),
+      let target = (chain[index].view as? any DescribedView)
+    else {
+      return
+    }
+    let targetTook =
+      taker.flatMap { taker in chain.firstIndex { $0 === taker } }
+      .map { $0 <= index } ?? false
+    let asksNoPresses = !target.pointerInterest.contains(.presses)
+    guard targetTook || asksNoPresses else {
+      return
+    }
+    guard chain[index].identity != focus.identity else {
+      return
+    }
+    focus.move(to: chain[index], cause: .click)
+    if taker == nil {
+      record.disposition = .handled
+      record.stage = .focusMove
+    }
+  }
+
+  /// The press a press of `button` at `position` at `time` continues: the last press a view
+  /// took, when it was of the same button, on the same cell, and no longer than
+  /// ``multiClickInterval`` before; otherwise none, as always with no time. Its taker is
+  /// `nil` once that view has left the graph.
+  private func continuedPress(
+    of button: MouseButton, at position: TerminalPosition, time: Duration?
+  ) -> PressRecord? {
+    guard let time, let last = lastPress, last.button == button,
+      last.position == position, last.time <= time,
+      time - last.time <= Self.multiClickInterval
+    else {
+      return nil
+    }
+    return last
+  }
+
+  /// Offers `mouse` to each described view on `chain` that asks for `interest`, innermost
+  /// first, until one takes it; answers the node of the one that did.
+  @discardableResult
+  private func offer(
+    _ mouse: MouseEvent, clicks: ClickCount = .single, along chain: [RuntimeNode],
+    asking interest: PointerInterest, to record: inout DispatchRecord,
+    receive: EventReceiver
+  ) -> RuntimeNode? {
+    var offered = 0
+    for node in chain {
+      guard let view = node.view as? any DescribedView,
+        view.pointerInterest.contains(interest)
+      else {
+        continue
+      }
+      record.path.append(node.identity)
+      offered += 1
+      let pointer = Self.pointerEvent(
+        mouse, at: node, clickCount: clicks.count(for: node))
+      guard let described = view.describedEvent(for: pointer),
+        receive(described, node, view) == .handled
+      else {
+        continue
+      }
+      record.disposition = .handled
+      record.handler = node.identity
+      record.stage = offered == 1 ? .hit : .ancestor
+      record.describedEvent = described
+      return node
+    }
+    return nil
+  }
+
+  /// Offers a press or a turn of the wheel to each visible view that asks for `interest`,
+  /// the presses or the wheel outside it, and is not on `chain`, the last in document
+  /// order, drawn on top, first; answers the node of the one that took it.
+  private func offerOutside(
+    _ mouse: MouseEvent, clicks: ClickCount, skipping chain: [RuntimeNode],
+    asking interest: PointerInterest, to record: inout DispatchRecord,
+    receive: EventReceiver
+  ) -> RuntimeNode? {
+    for node in outside.reversed() where !chain.contains(where: { $0 === node }) {
+      guard let view = node.view as? any DescribedView,
+        view.pointerInterest.contains(interest)
+      else {
+        continue
+      }
+      record.path.append(node.identity)
+      let pointer = Self.pointerEvent(
+        mouse, at: node, clickCount: clicks.count(for: node))
+      guard let described = view.describedEvent(for: pointer),
+        receive(described, node, view) == .handled
+      else {
+        continue
+      }
+      record.disposition = .handled
+      record.handler = node.identity
+      record.stage = .outside
+      record.describedEvent = described
+      return node
+    }
+    return nil
+  }
+
+  /// Offers `mouse` to the view that holds the pointer capture, whatever it asks for,
+  /// while it is not hidden; otherwise the event reaches no view. `isOnPressedView` says
+  /// whether a press where a release landed would go to that view. Answers the node of the
+  /// view when it took the event.
+  @discardableResult
+  private func offerCaptured(
+    _ mouse: MouseEvent, clickCount: Int, following: Bool = false,
+    isOnPressedView: Bool = false, to record: inout DispatchRecord,
+    receive: EventReceiver
+  ) -> RuntimeNode? {
+    guard let capture, !capture.node.isHidden,
+      let view = capture.node.view as? any DescribedView
+    else {
+      return nil
+    }
+    let node = capture.node
+    record.path = [node.identity]
+    let pointer = Self.pointerEvent(
+      mouse, at: node, clickCount: clickCount, following: following ? capture : nil,
+      isOnPressedView: isOnPressedView)
+    guard let described = view.describedEvent(for: pointer),
+      receive(described, node, view) == .handled
+    else {
+      return nil
+    }
+    record.disposition = .handled
+    record.handler = node.identity
+    record.stage = .captured
+    record.describedEvent = described
+    return node
+  }
+
+  /// Offers a turn of the wheel along `chain`, innermost first, until one takes it: to
+  /// each described view that asks for the wheel, and to each scroll view, which moves
+  /// unless it is at the end the turn leads past or its binding refuses the move.
+  private func offerWheel(
+    _ mouse: MouseEvent, _ direction: MouseScrollDirection, along chain: [RuntimeNode],
+    to record: inout DispatchRecord, receive: EventReceiver
+  ) {
+    var isFirstOffer = true
+    for node in chain {
+      let offers = record.path.count
+      if node.holdsScrollPort, let scroller = node.view as? any _ScrollPortView {
+        record.path.append(node.identity)
+        if scroller.wheel(direction) == .handled {
+          focus.noteUserScroll(of: node)
+          record.disposition = .handled
+          record.handler = node.identity
+        }
+      } else {
+        offer(mouse, along: [node], asking: .wheel, to: &record, receive: receive)
+      }
+      if record.disposition == .handled {
+        record.stage = isFirstOffer ? .hit : .ancestor
+        return
+      }
+      isFirstOffer = isFirstOffer && record.path.count == offers
+    }
+  }
+}
+
+extension PointerRouter {
+  /// `mouse` as the view at `node` meets it: its position relative to the node's frame,
+  /// and for a drag or a release, the press it follows from `capture`, and for a release,
+  /// whether a press there would go to the node's view, `isOnPressedView`.
+  private static func pointerEvent(
+    _ mouse: MouseEvent, at node: RuntimeNode, clickCount: Int = 1,
+    following capture: PointerCapture? = nil, isOnPressedView: Bool = false
+  ) -> PointerEvent {
+    func local(_ position: TerminalPosition) -> TerminalPosition {
+      TerminalPosition(
+        column: position.column - node.frame.origin.column,
+        row: position.row - node.frame.origin.row)
+    }
+    return PointerEvent(
+      kind: mouse.kind,
+      position: local(mouse.position),
+      size: node.frame.size,
+      modifiers: mouse.modifiers,
+      clickCount: clickCount,
+      charset: node.environment.charset,
+      environment: capture?.environment ?? node.environment,
+      pressEvent: capture?.pressEvent,
+      isOnPressedView: isOnPressedView)
+  }
+}
+
+// MARK: - Hit testing
+
+extension PointerRouter {
+  /// The nodes at and below `root` under `position`, as ``ViewGraph/hitPath(at:)`` says.
+  func hitPath(at position: TerminalPosition, root: RuntimeNode) -> [NodeIdentity] {
+    hitChain(at: position, root: root).map(\.identity)
+  }
+
+  /// The described event a primary click at `position` would send to the view `identity`
+  /// names, as ``ViewGraph/pressEvent(at:to:)`` says.
+  func pressEvent(
+    at position: TerminalPosition, to identity: NodeIdentity, root: RuntimeNode
+  ) -> DescribedEvent? {
+    var node = hitChain(at: position, root: root).first { $0.identity == identity }
+    if node == nil, let near = nearTarget(at: position, root: root)?.node,
+      near.identity == identity
+    {
+      node = near
+    }
+    guard let node, let view = node.view as? any DescribedView,
+      view.pointerInterest.contains(.presses)
+    else {
+      return nil
+    }
+    let press = MouseEvent(kind: .press(.left), position: position)
+    guard let pressed = view.describedEvent(for: Self.pointerEvent(press, at: node))
+    else {
+      return nil
+    }
+    let release = MouseEvent(kind: .release(.left), position: position)
+    let capture = PointerCapture(
+      node: node, button: .left, clickCount: 1, pressEvent: pressed)
+    return view.describedEvent(
+      for: Self.pointerEvent(
+        release, at: node, following: capture, isOnPressedView: true)) ?? pressed
+  }
+
+  /// The view a primary press at `position` goes to from the blank row beside it, as
+  /// ``ViewGraph/nearPress(at:)`` says.
+  func nearPress(at position: TerminalPosition, root: RuntimeNode) -> NodeIdentity? {
+    guard let node = nearTarget(at: position, root: root)?.node,
+      (node.view as? any DescribedView)?.pointerInterest.contains(.presses) == true
+    else {
+      return nil
+    }
+    return node.identity
+  }
+
+  /// Whether a primary press at `position`, where `chain` is the hit chain, would be offered
+  /// to `node` with no view taking it before: in the order ``routePress(_:button:clicks:along:to:root:receive:)``
+  /// offers a press, a view taking it when it has an event for it.
+  private func pressReaches(
+    _ node: RuntimeNode, at position: TerminalPosition, along chain: [RuntimeNode],
+    root: RuntimeNode
+  ) -> Bool {
+    let press = MouseEvent(kind: .press(.left), position: position)
+    func first(of nodes: some Sequence<RuntimeNode>, asking interest: PointerInterest)
+      -> RuntimeNode?
+    {
+      nodes.first { candidate in
+        guard let view = candidate.view as? any DescribedView,
+          view.pointerInterest.contains(interest)
+        else {
+          return false
+        }
+        return candidate === node
+          || view.describedEvent(for: Self.pointerEvent(press, at: candidate)) != nil
+      }
+    }
+    let outside = self.outside.reversed().lazy.filter { candidate in
+      !chain.contains { $0 === candidate }
+    }
+    if let taker = first(of: outside, asking: .outsidePresses)
+      ?? first(of: chain, asking: .presses)
+    {
+      return taker === node
+    }
+    return nearTarget(at: position, root: root)
+      .flatMap { first(of: [$0.node], asking: .presses) } === node
+  }
+
+  /// The view on the row directly below `position`, or else above it, that takes presses on
+  /// the rows beside it, and the chain it is on, innermost first; `nil` when neither row has
+  /// one, or a cell of the pressed row across the view's visible width is not blank.
+  ///
+  /// On each row the search stops at the innermost view that takes such presses or asks for
+  /// presses of its own. The first found settles it: a disabled one, or one whose row is not
+  /// blank, leaves nothing to the other side. An inert view is on no chain, so it is not
+  /// found.
+  private func nearTarget(
+    at position: TerminalPosition, root: RuntimeNode
+  ) -> (node: RuntimeNode, chain: [RuntimeNode])? {
+    for row in [position.row + 1, position.row - 1] {
+      let chain = hitChain(
+        at: TerminalPosition(column: position.column, row: row), root: root)
+      for node in chain {
+        guard let view = node.view as? any DescribedView else {
+          continue
+        }
+        if view.takesNearPresses(in: node.environment) {
+          return isRowBlank(position.row, across: node, root: root) ? (node, chain) : nil
+        }
+        if view.pointerInterest.contains(.presses) {
+          break
+        }
+      }
+    }
+    return nil
+  }
+
+  /// Whether every cell of the screen's row `row` across the visible width of `node` is
+  /// blank: nothing is drawn there, and what is under it, if anything, holds `node`.
+  private func isRowBlank(
+    _ row: Int, across node: RuntimeNode, root: RuntimeNode
+  ) -> Bool {
+    let columns = node.clip.origin.column..<node.clip.maxColumn
+    return columns.allSatisfy { column in
+      let position = TerminalPosition(column: column, row: row)
+      guard root.hitBounds?.contains(position) == true,
+        let hit = deepestTarget(at: position, in: root, passingBlanks: true)
+      else {
+        return true
+      }
+      var holder = node.parent
+      while let current = holder, current !== hit {
+        holder = current.parent
+      }
+      return holder != nil
+    }
+  }
+
+  /// The node under `position` and every node that holds it, innermost first, less an
+  /// inert view and the nodes in it, which a pointer event passes by.
+  ///
+  /// With `wheel`, an overflowing scroll view is a hit target over its blank cells too.
+  private func hitChain(
+    at position: TerminalPosition, root: RuntimeNode, wheel: Bool = false
+  ) -> [RuntimeNode] {
+    var chain: [RuntimeNode] = []
+    var node =
+      root.hitBounds?.contains(position) == true
+      ? deepestTarget(at: position, in: root, wheel: wheel) : nil
+    while let current = node {
+      if (current.view as? any _InertView)?.isInert == true {
+        chain.removeAll(keepingCapacity: true)
+      } else {
+        chain.append(current)
+      }
+      node = current.parent
+    }
+    return chain
+  }
+
+  /// The deepest hit target below and including `node` at `position`, the last child
+  /// first, since rendering draws a later sibling over an earlier one and a child over its
+  /// parent.
+  ///
+  /// The search enters only a subtree whose hit bounds hold the position, so its cost
+  /// follows the depth of the tree rather than its size.
+  ///
+  /// With `wheel`, a scroll view whose content overflows it is a hit target over its
+  /// whole clip, blank cells included, since a turn of the wheel there moves it.
+  ///
+  /// With `passingBlanks`, a leaf that draws nothing at the position, as the ring of a
+  /// border inside its edges, is passed by for what is drawn beneath it.
+  private func deepestTarget(
+    at position: TerminalPosition, in node: RuntimeNode, wheel: Bool = false,
+    passingBlanks: Bool = false
+  ) -> RuntimeNode? {
+    walkVisits += 1
+    for child in node.children.reversed()
+    where !child.isHidden && child.hitBounds?.contains(position) == true {
+      if let hit = deepestTarget(
+        at: position, in: child, wheel: wheel, passingBlanks: passingBlanks)
+      {
+        return hit
+      }
+    }
+    let isTarget = node.isHitTarget || (wheel && node.takesWheel)
+    guard isTarget, node.clip.contains(position) else {
+      return nil
+    }
+    if passingBlanks, let leaf = node.view as? any _HollowLeafView,
+      leaf.isBlank(
+        at: TerminalPosition(
+          column: position.column - node.frame.origin.column,
+          row: position.row - node.frame.origin.row),
+        in: node.frame.size)
+    {
+      return nil
+    }
+    return node
+  }
+}
