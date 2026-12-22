@@ -608,6 +608,7 @@ The icon-to-label gap is one cell in every kind: the blank cell after a Nerd Fon
 | ------------------------------------ | --------------- | --------- | ------------- | ---------------------------------------------------- |
 | `box.checked` / `.empty`             | U+F14A / U+F096 | `☑` / `☐` | `[x]` / `[ ]` | Switch, MultiPicker                                  |
 | `cursor`                             | U+F054          | `❯`       | `>`           | Form, Stepper host, Picker, TabView rows             |
+| `preset.bar`                         | `▌`             | `▌`       | `\|`          | Calendar presets                                     |
 | `selection.bar`                      | `▌`             | `▌`       | `>`           | List, Table, Outline, Tree, Menubar, Breadcrumb, Nav |
 | `selection.member`                   | `●`             | `●`       | `*`           | Table                                                |
 | `disclosure.expanded` / `.collapsed` | `▾` / `▸`       | `▾` / `▸` | `-` / `+`     | Section, Outline                                     |

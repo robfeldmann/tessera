@@ -91,6 +91,28 @@ struct `Calendar looks` {
     }
   }
 
+  @Test(arguments: [(KindLooks(), 8, 1), (twoRows, 13, 2)])
+  func `a day's part is as tall as the look's week`(
+    looks: KindLooks, rows: Int, partRows: Int
+  ) throws {
+    let calendar = CalendarView(.day("2026-10-21")).month("2026-10")
+    let graph = ViewGraph(
+      root: { calendar.environment(\.kindLooks, looks) },
+      size: TerminalSize(columns: 28, rows: rows))
+    graph.layoutIfNeeded()
+
+    let parts = graph.describedParts().values.flatMap(\.self)
+      .filter { $0.role == "calendarDay" }
+    // The first of the third week, and the last day, on the grid's last row.
+    let day = try #require(parts.first { $0.label == "2026-10-12" })
+    let last = try #require(parts.first { $0.label == "2026-10-31" })
+
+    #expect(
+      day.rect == Rect(column: 0, row: 2 + 2 * partRows, columns: 4, rows: partRows))
+    #expect(last.rect.origin.row == 2 + 4 * partRows)
+    #expect(last.rect.size.rows == partRows)
+  }
+
   @Test
   func `a press on the blank row under a week is that week's`() {
     let layout = CalendarLayout(

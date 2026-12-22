@@ -34,15 +34,15 @@ Use it where the days are the point of the screen: a filter, a schedule. In a fo
 
 ## Anatomy
 
-| Part       | Drawing                                       | Where                                               |
-| ---------- | --------------------------------------------- | --------------------------------------------------- |
-| Title      | `October 2026`, or the range in the week form | the first row, one cell in                          |
-| Steps      | `◂` and `▸`, to the previous and next month   | the last two columns of the title's row             |
-| Weekdays   | two letters each, from `weekStart`            | the second row                                      |
-| Day        | four cells: a lead, two digits, a trail       | six rows of weeks, always, so nothing below moves   |
-| Note       | one line in `secondary`                       | under the weeks, wrapped                            |
-| Presets    | one to a row                                  | the week form: beside the strip, or above it        |
-| Week strip | a title, the weekdays and seven days          | the week form; it ends on the last day of the value |
+| Part       | Drawing                                                                          | Where                                               |
+| ---------- | -------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Title      | `October 2026`, or the range in the week form; the years too when it crosses one | the first row, one cell in                          |
+| Steps      | `◂` and `▸`, to the previous and next month                                      | the last two columns of the title's row             |
+| Weekdays   | two letters each, from `weekStart`                                               | the second row                                      |
+| Day        | four cells: a lead, two digits, a trail                                          | six rows of weeks, always, so nothing below moves   |
+| Note       | one line in `secondary`                                                          | under the weeks, wrapped                            |
+| Presets    | one to a row                                                                     | the week form: beside the strip, or above it        |
+| Week strip | a title, the weekdays and seven days                                             | the week form; it ends on the last day of the value |
 
 What a day is shows in its lead and trail as well as in its colour:
 
@@ -61,23 +61,24 @@ What a day is shows in its lead and trail as well as in its colour:
 - **Marks.** A mark without a tone is `•` in `accent`. One with a tone is the tone's own mark: `ℹ`, `✔`, `⚠` or `✘`.
 - **Weekends** draw as other days. A quieter weekend would look like a day that cannot be picked.
 - **Other months.** Days before the first and after the last are blank.
-- **A range with one end** draws it as a single chosen day. The next pick is its other end.
-- **Steps.** A step is `disabled` when `min` or `max` leaves no day to pick in the month it leads to.
+- **A range with one end** draws it as a single chosen day. The next pick is its other end, unless the limits exclude that day.
+- **Steps.** A step is `disabled` when `min` and `max` leave no day to pick anywhere that way, in the month it leads to or past it.
 - **Turning the page moves the cursor** to the same day of the new month, or to its last day when it has no such day: from October 31 to November 30. The limits then clamp it. It does so for a step, a key and a month the program sets, so the cursor is always in the month shown.
+- **The cursor follows the value.** When the program changes `value`, the cursor stays if it is on one of its ends, else goes to the last end in the month shown. A value with no end there turns the page to its last one, unless the program sets `month`.
 - **Hover.** The day under the pointer, and a preset's row, take the `hover` fill; without colour the day's digits or the preset's label are underlined. A chosen day, a day inside a range and the active preset keep their own fill, and a day outside the limits has no hover look. The steps follow a [Button](button.md). (owner to weigh)
 - **Off.** The kind has no disabled form: `min` and `max` close days one by one, and a calendar with no `change` handler is read-only and takes no focus.
 
 ## State model
 
-| State                                | Owner   | Type                                       | Reset or clamp rule                                                                                                                                     |
-| ------------------------------------ | ------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| value                                | program | a day, or a range whose ends may be absent | moves only when the program answers `change`                                                                                                            |
-| month shown                          | view    | year and month                             | `month` when the program sets it and each time that changes; else the value's month, else today's                                                       |
-| today                                | program | a day                                      | read on every draw; without one no day is today                                                                                                         |
-| limits, marks, note, presets, preset | program | optional                                   | read on every draw                                                                                                                                      |
-| cursor                               | view    | a day                                      | the value's last day, else today, else the 1st; `cursor` wins when it changes; follows the month shown; clamped to the limits; drawn only while focused |
-| first end                            | view    | a day or none                              | set by the first pick of a range; cleared by the second, by Escape, and when focus leaves                                                               |
-| focused                              | library | `Bool`                                     | one stop for Tab                                                                                                                                        |
+| State                                | Owner   | Type                                       | Reset or clamp rule                                                                                                                                                                            |
+| ------------------------------------ | ------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| value                                | program | a day, or a range whose ends may be absent | moves only when the program answers `change`                                                                                                                                                   |
+| month shown                          | view    | year and month                             | `month` when the program sets it and each time that changes; else the value's month, else today's, moved inside the limits when the calendar first shows                                       |
+| today                                | program | a day                                      | read on every draw; without one no day is today                                                                                                                                                |
+| limits, marks, note, presets, preset | program | optional                                   | read on every draw                                                                                                                                                                             |
+| cursor                               | view    | a day                                      | the value's last day, else today, else the 1st; `cursor` wins when it changes; follows the month shown and a new value; clamped to the limits, on a week's strip too; drawn only while focused |
+| first end                            | view    | a day or none                              | set by the first pick of a range; cleared by the second, by Escape, when focus leaves, when the program changes `value`, and when the limits exclude it                                        |
+| focused                              | library | `Bool`                                     | one stop for Tab                                                                                                                                                                               |
 
 ## States
 
@@ -1121,4 +1122,5 @@ one row                         two rows
 ```
 
 - **When a press picks.** Proposed: on release, under the finger. The alternative picks on press, a little faster with a mouse, and a finger that lands a row off has already picked the wrong day. (owner to weigh)
+- **The cursor and a value the program changes.** Proposed: the cursor goes to the value. The alternative leaves it on its day while a day of the value is on the page, so a program that redraws the value never moves a person's cursor. (owner to weigh)
 - **Arrows on presets.** Proposed: ↑ and ↓ choose at once, as `[` and `]` on [tabs](tabs.md) do. The alternative moves a cursor and waits for Enter, which suits a program that runs a slow query for each choice. (owner to weigh)

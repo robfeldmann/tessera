@@ -118,6 +118,8 @@ package enum GlyphMark: CaseIterable, Sendable {
   case dropdown
   /// `─`, `-` in ASCII: the hairline of a rule, repeated across its width.
   case hairline
+  /// `▌`, `|` in ASCII: the bar at the start of the active preset's row of a calendar.
+  case presetBar
   /// `│`, `|` in ASCII: the rail down a section's body, repeated down its height.
   case rail
   /// `▌`, `>` in ASCII: the bar at the start of a selected row.
@@ -143,6 +145,7 @@ package enum GlyphMark: CaseIterable, Sendable {
     case .dotHollow: GlyphRow("○", ascii: "o")
     case .dropdown: GlyphRow("▾", ascii: "v")
     case .hairline: GlyphRow("─", ascii: "-")
+    case .presetBar: GlyphRow("▌", ascii: "|")
     case .rail: GlyphRow("│", ascii: "|")
     case .selectionBar: GlyphRow("▌", ascii: ">")
     case .selectionMember: GlyphRow("●", ascii: "*")

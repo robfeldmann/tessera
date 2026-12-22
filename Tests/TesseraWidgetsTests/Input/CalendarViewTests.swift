@@ -27,6 +27,9 @@ private final class CalendarApp: @MainActor Application {
   var value: CalendarValue?
   var preset: String?
   var month: String?
+  var cursor: String?
+  var earliest: String?
+  var latest: String?
   var picked: [CalendarValue] = []
   var chosenPresets: [String] = []
   var months: [String] = []
@@ -53,6 +56,10 @@ private final class CalendarApp: @MainActor Application {
     if let month {
       calendar = calendar.month(month)
     }
+    if let cursor {
+      calendar = calendar.cursor(cursor)
+    }
+    calendar = calendar.earliest(earliest).latest(latest)
     guard !isReadOnly else {
       return calendar
     }
@@ -688,6 +695,216 @@ struct `Calendar kind` {
     let calendar = CalendarView(.day("2026-10-16"))
     #expect(!calendar.takesFocus)
     #expect(calendar.keyBindings.isEmpty)
+  }
+
+  // MARK: Limits and what the program changes
+
+  @Test(
+    arguments: [
+      (CalendarValue?.none, "2026-06", "2026-06-30"),
+      (.day("2026-10-21"), "2026-06", "2026-06-30"),
+    ])
+  func `the calendar opens on a month inside the limits`(
+    value: CalendarValue?, month: String, cursor: String
+  ) {
+    let app = CalendarApp(value) { $0.today("2026-12-22") }
+    app.latest = "2026-06-30"
+    let driven = Driven(app)
+
+    #expect(driven.month == month)
+    #expect(driven.cursor == cursor)
+  }
+
+  @Test
+  func `a step stays open while an allowed day lies anywhere that way`() {
+    let app = CalendarApp(nil, month: "2026-12")
+    app.latest = "2026-06-30"
+    let driven = Driven(app)
+
+    #expect(driven.send(listKey(.pageDown)) == .handled)
+    #expect(driven.month == "2026-12")
+
+    driven.press(column: 20, row: 0)
+
+    #expect(driven.month == "2026-11")
+
+    driven.send([.pageUp])
+
+    #expect(driven.month == "2026-10")
+  }
+
+  @Test
+  func `a step towards an earliest day ahead stays open`() {
+    let app = CalendarApp(nil, month: "2026-10")
+    app.earliest = "2027-03-01"
+    let driven = Driven(app)
+
+    driven.send([.pageUp])
+
+    #expect(driven.month == "2026-10")
+
+    driven.press(column: 24, row: 0)
+
+    #expect(driven.month == "2026-11")
+  }
+
+  @Test
+  func `a first end is forgotten when the program changes the value`() {
+    let app = CalendarApp { $0.range() }
+    app.keyed = { $0.value = .range("2026-09-10", "2026-09-11") }
+    let driven = Driven(app)
+    driven.send([.enter])
+
+    driven.send(listKey("x"))
+
+    #expect(driven.firstEnd == nil)
+
+    driven.send([.enter])
+
+    #expect(driven.firstEnd == "2026-09-11")
+    #expect(app.picked.isEmpty)
+  }
+
+  @Test
+  func `a first end the limits come to exclude is forgotten`() {
+    let app = CalendarApp(.day("2026-10-08")) { $0.range() }
+    app.keyed = { $0.earliest = "2026-10-10" }
+    let driven = Driven(app)
+    driven.send([.enter])
+
+    driven.send(listKey("x"))
+
+    #expect(driven.firstEnd == nil)
+
+    driven.send([.down, .enter])
+
+    #expect(driven.firstEnd == "2026-10-17")
+    #expect(app.picked.isEmpty)
+  }
+
+  @Test
+  func `a range end from the program outside the limits is not completed`() {
+    let app = CalendarApp(.range("2026-10-05", nil)) { $0.range() }
+    app.earliest = "2026-10-10"
+    let driven = Driven(app)
+
+    driven.send([.enter])
+
+    #expect(driven.firstEnd == "2026-10-10")
+    #expect(app.picked.isEmpty)
+  }
+
+  @Test
+  func `the cursor of a week stays inside the limits`() {
+    let app = CalendarApp(.range("2026-10-24", "2026-10-30"), shape: weekCalendar)
+    app.latest = "2026-10-28"
+    app.keyed = { $0.latest = "2026-10-26" }
+    let driven = Driven(app, columns: 80)
+
+    #expect(driven.cursor == "2026-10-28")
+
+    driven.send(listKey("x"))
+
+    #expect(driven.cursor == "2026-10-26")
+
+    driven.send([.enter])
+
+    #expect(driven.firstEnd == "2026-10-26")
+  }
+
+  @Test
+  func `limits the program moves take the cursor with them`() {
+    let app = CalendarApp(.day("2026-10-21"))
+    app.keyed = { $0.latest = "2026-10-15" }
+    let driven = Driven(app)
+
+    driven.send(listKey("x"))
+
+    #expect(driven.cursor == "2026-10-15")
+  }
+
+  @Test
+  func `a cursor the program changes moves the cursor and turns the page`() {
+    let app = CalendarApp(.day("2026-10-21"))
+    app.keyed = { $0.cursor = "2026-11-03" }
+    let driven = Driven(app)
+
+    driven.send(listKey("x"))
+
+    #expect(driven.cursor == "2026-11-03")
+    #expect(driven.month == "2026-11")
+  }
+
+  @Test
+  func `a value the program changes leaves a month the program sets`() {
+    let app = CalendarApp(.day("2026-10-21"), month: "2026-10")
+    app.keyed = { $0.value = .day("2027-03-05") }
+    let driven = Driven(app)
+
+    driven.send(listKey("x"))
+
+    #expect(driven.month == "2026-10")
+    #expect(driven.cursor == "2026-10-21")
+  }
+
+  @Test
+  func `a new value with an end on the page keeps the page`() {
+    let app = CalendarApp(.day("2026-10-12"))
+    app.keyed = { $0.value = .range("2026-10-28", "2026-11-03") }
+    let driven = Driven(app)
+
+    driven.send(listKey("x"))
+
+    #expect(driven.month == "2026-10")
+    #expect(driven.cursor == "2026-10-28")
+  }
+
+  @Test
+  func `the cursor goes to a new value in the month shown`() {
+    let app = CalendarApp(.day("2026-10-12"))
+    app.keyed = { $0.value = .day("2026-10-20") }
+    let driven = Driven(app)
+
+    driven.send(listKey("x"))
+
+    #expect(driven.cursor == "2026-10-20")
+  }
+
+  @Test
+  func `the cursor stays on an end of the new value`() {
+    let driven = Driven(CalendarApp(.day("2026-10-12")) { $0.range() })
+
+    driven.send([.down, .right, .enter, .up, .enter])
+
+    #expect(driven.app.picked == [.range("2026-10-13", "2026-10-20")])
+    #expect(driven.cursor == "2026-10-13")
+  }
+
+  @Test
+  func `End stops at the last day of the month`() {
+    let driven = Driven(CalendarApp(.day("2026-10-28")))
+
+    driven.send([.end])
+
+    #expect(driven.cursor == "2026-10-31")
+    #expect(driven.month == "2026-10")
+  }
+
+  @Test
+  func `a range the program gives backwards is the range forwards`() async throws {
+    let backwards = try await listDifference(
+      kind: "calendar", id: "default-step-1-40", columns: 40
+    ) {
+      let app = PairApp(isAtRest: true)
+      app.first = .range("2026-11-06", "2026-11-02")
+      app.firstMonth = "2026-11"
+      app.second = .day("2026-10-22")
+      return app
+    }
+    let driven = Driven(CalendarApp(.range("2026-10-16", "2026-10-12")))
+
+    #expect(backwards == nil, "\(backwards ?? "")")
+    #expect(driven.cursor == "2026-10-16")
   }
 
   // MARK: Pointer

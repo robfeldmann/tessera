@@ -37,10 +37,20 @@ struct CalendarDays: Equatable {
     (earliest.map { day >= $0 } ?? true) && (latest.map { day <= $0 } ?? true)
   }
 
-  /// Whether `month` has a day the limits leave open.
-  func hasAllowedDay(_ month: CalendarMonth) -> Bool {
-    (earliest.map { month.last >= $0 } ?? true)
-      && (latest.map { month.first <= $0 } ?? true)
+  /// Whether a day the limits leave open lies anywhere from `month` towards `other`.
+  func leads(from month: CalendarMonth, to other: CalendarMonth) -> Bool {
+    if let earliest, let latest, earliest > latest {
+      return false
+    }
+    if other < month {
+      return earliest.map { $0 < month.first } ?? true
+    }
+    return other > month && (latest.map { $0 > month.last } ?? true)
+  }
+
+  /// The month `offset` months from `month`, or `nil` when no open day lies that way.
+  func month(_ offset: Int, from month: CalendarMonth) -> CalendarMonth? {
+    month.adding(months: offset).flatMap { leads(from: month, to: $0) ? $0 : nil }
   }
 }
 
@@ -204,13 +214,17 @@ enum CalendarText {
     return lines
   }
 
-  /// The words of a week calendar's title for `span`.
+  /// The words of a week calendar's title for `span`, with the years when it crosses one.
   static func title(of span: ClosedRange<CalendarDay>, ascii: Bool) -> String {
     let first = span.lowerBound
     let last = span.upperBound
+    let dash = ascii ? " - " : " – "
     var text = "\(first.month.shortName) \(first.day)"
-    if first != last {
-      text += ascii ? " - " : " – "
+    if first.month.year != last.month.year {
+      text += ", \(first.month.year)" + dash
+      text += "\(last.month.shortName) \(last.day), \(last.month.year)"
+    } else if first != last {
+      text += dash
       if first.month != last.month {
         text += last.month.shortName + " "
       }
@@ -310,8 +324,7 @@ struct CalendarLeaf: Equatable, LeafView {
         // The bar's cell takes a fill that is a colour, and never a reversed one.
         let bar = roles.currentRowBar(isFocused: isFocused)
         region.write(
-          environment.charset == .ascii
-            ? "|" : GlyphMark.selectionBar.glyph(in: environment.charset).text,
+          GlyphMark.presetBar.glyph(in: environment.charset).text,
           at: TerminalPosition(column: 0, row: row),
           style: fill.attributes.contains(.reverse) ? bar : fill.merging(bar))
       }
@@ -345,7 +358,7 @@ struct CalendarLeaf: Equatable, LeafView {
       return
     }
     for offset in [-1, 1] {
-      let isEnabled = month.adding(months: offset).map(days.hasAllowedDay) ?? false
+      let isEnabled = days.month(offset, from: month) != nil
       let glyph = offset < 0 ? (isAscii ? "<" : "◂") : (isAscii ? ">" : "▸")
       let step = layout.position(ofStep: offset)
       region.write(

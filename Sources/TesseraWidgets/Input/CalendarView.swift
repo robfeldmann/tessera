@@ -45,7 +45,7 @@ import TesseraTerminalInput
   public var weekStart: CalendarWeekStart?
   /// The days carrying a dot.
   public var marks: [CalendarMark] = []
-  /// The day the keys are on, drawn with a focus ring.
+  /// The day the keys are on, drawn with a focus ring while the calendar has the focus.
   public var cursor: String?
   /// The presets in the week look's column; none hides the column.
   public var presets: [CalendarPreset] = []
@@ -272,30 +272,38 @@ extension CalendarView {
         follow(seen, after: previous, in: &state)
       }
     } else {
-      let day = CalendarDay(cursor) ?? valueDays.last ?? CalendarDay(today)
+      // The calendar opens on the days of its value, else on today, moved inside the limits.
+      let last = valueDays.last.map(clamped)
+      let day =
+        CalendarDay(cursor).map(clamped) ?? last ?? CalendarDay(today).map(clamped)
       state.cursor = day
       state.month =
-        CalendarMonth(month) ?? valueDays.last?.month ?? day?.month
+        CalendarMonth(month) ?? last?.month ?? day?.month
         ?? CalendarDay(earliest)?.month ?? CalendarDay(latest)?.month
     }
     state.seen = seen
     if isWeek {
       let strip = CalendarDays.week(endingOn: stripEnd).compactMap(\.self)
-      if state.cursor.map(strip.contains) != true {
-        state.cursor = strip.last
-      }
+      let day = state.cursor.flatMap { strip.contains($0) ? $0 : nil } ?? strip.last
+      state.cursor = day.map(clamped).flatMap { strip.contains($0) ? $0 : nil } ?? day
     } else if let shown = state.month {
       // The cursor is always in the month shown, inside the limits where the month has a
       // day there.
       let day = (state.cursor ?? shown.first).moved(to: shown)
-      let clamped = day.clamped(
-        earliest: CalendarDay(earliest), latest: CalendarDay(latest))
-      state.cursor = clamped.month == shown ? clamped : day
+      state.cursor = clamped(day).month == shown ? clamped(day) : day
+    }
+    if let first = state.firstEnd, clamped(first) != first {
+      state.firstEnd = nil
     }
     if !isRange || (state.isFocused && !isFocused) {
       state.firstEnd = nil
     }
     state.isFocused = isFocused
+  }
+
+  /// The day inside the limits nearest to `day`.
+  private func clamped(_ day: CalendarDay) -> CalendarDay {
+    day.clamped(earliest: CalendarDay(earliest), latest: CalendarDay(latest))
   }
 
   /// Takes the props the program changed into `state`.
@@ -306,19 +314,34 @@ extension CalendarView {
     if seen.month != previous.month, let month = CalendarMonth(seen.month) {
       state.month = month
     }
-    if seen.value != previous.value, seen.month == nil {
-      // A value that shows stays where it is; one that does not turns the page to its end.
-      let ends = valueDays
-      if let last = ends.last, !ends.contains(where: { $0.month == state.month }) {
-        state.month = last.month
-        state.cursor = last
-      }
+    if seen.value != previous.value {
+      state.firstEnd = nil
+      follow(valueDays, shownIsFixed: seen.month != nil, in: &state)
     }
     if seen.cursor != previous.cursor, let day = CalendarDay(seen.cursor) {
       state.cursor = day
       if seen.month == nil {
         state.month = day.month
       }
+    }
+  }
+
+  /// Moves the cursor after the ends of a new value. It stays on an end it is on, else it
+  /// goes to the last end the page shows. A value with no end there turns the page to its
+  /// last one, unless the program fixes the month.
+  private func follow(
+    _ ends: [CalendarDay], shownIsFixed: Bool, in state: inout CalendarState
+  ) {
+    guard let last = ends.last, state.cursor.map(ends.contains) != true else {
+      return
+    }
+    if isWeek {
+      state.cursor = last
+    } else if let shown = ends.last(where: { $0.month == state.month }) {
+      state.cursor = shown
+    } else if !shownIsFixed {
+      state.month = last.month
+      state.cursor = last
     }
   }
 }
@@ -362,8 +385,7 @@ extension CalendarView {
     ]
     if !isWeek {
       func turn(by offset: Int) -> DescribedEvent {
-        guard let month = viewState.month?.adding(months: offset),
-          days.hasAllowedDay(month)
+        guard let month = viewState.month.flatMap({ days.month(offset, from: $0) })
         else {
           return RowCursor.stay
         }
@@ -433,9 +455,17 @@ extension CalendarView {
 extension CalendarView {
   package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
   {
-    let layout = CalendarLayout(
+    // The parts have no environment to read the look of a week from: a calendar taller
+    // than one with a row to a week has two.
+    let oneRow = CalendarLayout(
       variant: variant, presets: presets, note: note, tallWeeks: false,
       width: size.columns)
+    let layout =
+      size.rows > oneRow.size.rows
+      ? CalendarLayout(
+        variant: variant, presets: presets, note: note, tallWeeks: true,
+        width: size.columns)
+      : oneRow
     let days = days(viewState)
     let isReadOnly = changeAction == nil
     func press(_ isEnabled: Bool) -> DescribedPart.Press {
@@ -452,7 +482,7 @@ extension CalendarView {
     }
     if layout.hasSteps, let month = viewState.month {
       for offset in [-1, 1] {
-        let isEnabled = month.adding(months: offset).map(days.hasAllowedDay) ?? false
+        let isEnabled = days.month(offset, from: month) != nil
         let position = layout.position(ofStep: offset)
         parts.append(
           DescribedPart(
@@ -474,7 +504,8 @@ extension CalendarView {
           role: "calendarDay", label: day.text,
           rect: Rect(
             column: position.column, row: position.row,
-            columns: CalendarLayout.dayColumns, rows: 1),
+            columns: CalendarLayout.dayColumns,
+            rows: min(layout.rowStride, layout.gridRow + layout.gridRows - position.row)),
           props: [
             "selected": .bool(days.chosen.contains(day)), "disabled": .bool(!isAllowed),
           ],
@@ -502,7 +533,7 @@ extension CalendarView {
         return DescribedEvent(name: "cursor", value: .string(day.text))
       }
       if let offset = layout.step(at: pointer.position),
-        let month = viewState.month?.adding(months: offset), days.hasAllowedDay(month)
+        let month = viewState.month.flatMap({ days.month(offset, from: $0) })
       {
         return Self.turn(to: month)
       }
@@ -556,7 +587,7 @@ extension CalendarView {
       guard !isWeek, case .record(let record)? = event.value,
         record["act"] == .name("month"),
         case .string(let text)? = record["value"], let month = CalendarMonth(text),
-        days(state).hasAllowedDay(month)
+        let shown = state.month, days(state).leads(from: shown, to: month)
       else {
         return .ignored
       }
@@ -594,7 +625,8 @@ extension CalendarView {
       changeAction?(.day(day.text))
       return
     }
-    guard let first = state.firstEnd ?? waitingEnd else {
+    let open = waitingEnd.flatMap { clamped($0) == $0 ? $0 : nil }
+    guard let first = state.firstEnd ?? open else {
       state.firstEnd = day
       return
     }

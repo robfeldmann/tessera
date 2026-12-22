@@ -252,6 +252,7 @@ private func expectHolds(_ glyph: Glyph, in charset: Charset, _ name: String) {
       dotHollow | ○(1) | ○(1) | o(1)
       dropdown | ▾(1) | ▾(1) | v(1)
       hairline | ─(1) | ─(1) | -(1)
+      presetBar | ▌(1) | ▌(1) | |(1)
       rail | │(1) | │(1) | |(1)
       selectionBar | ▌(1) | ▌(1) | >(1)
       selectionMember | ●(1) | ●(1) | *(1)

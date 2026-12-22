@@ -7,8 +7,8 @@ extension LooksPages {
     LooksPage(
       id: "calendarEnds", \.calendarEnds, kind: "calendar",
       title: "Today and chosen days",
-      sentence: "A caps a chosen range outside its ends and puts today in parens. "
-        + "B brackets each end of the range and only underlines today.",
+      sentence: "A range takes caps outside its ends and today takes parens, or each end "
+        + "takes brackets and today is only underlined.",
       showsModes: true
     ) {
       CalendarView(.range("2026-10-12", "2026-10-16"))

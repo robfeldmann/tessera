@@ -176,7 +176,7 @@ struct `Calendar days` {
   }
 
   @Test
-  func `limits close days and the months that have none open`() throws {
+  func `limits close the days outside them`() throws {
     var days = CalendarDays()
     days.earliest = try day("2026-10-06")
     days.latest = try day("2026-10-27")
@@ -185,10 +185,38 @@ struct `Calendar days` {
     #expect(try days.isAllowed(day("2026-10-06")))
     #expect(try days.isAllowed(day("2026-10-27")))
     #expect(try !days.isAllowed(day("2026-10-28")))
-    #expect(try days.hasAllowedDay(month("2026-10")))
-    #expect(try !days.hasAllowedDay(month("2026-09")))
-    #expect(try !days.hasAllowedDay(month("2026-11")))
-    #expect(try CalendarDays().hasAllowedDay(month("2026-11")))
+  }
+
+  @Test(
+    arguments: [
+      ("2026-10", "2026-09", false),
+      ("2026-10", "2026-11", false),
+      ("2026-12", "2026-11", true),
+      ("2026-12", "2027-01", false),
+      ("2026-08", "2026-07", false),
+      ("2026-08", "2026-09", true),
+    ])
+  func `a month leads on while an allowed day lies that way`(
+    from: String, to: String, leads: Bool
+  ) throws {
+    var days = CalendarDays()
+    days.earliest = try day("2026-10-06")
+    days.latest = try day("2026-10-27")
+
+    #expect(try days.leads(from: month(from), to: month(to)) == leads)
+  }
+
+  @Test
+  func `limits that cross lead nowhere and no limits lead everywhere`() throws {
+    var days = CalendarDays()
+
+    #expect(try days.leads(from: month("2026-10"), to: month("2026-11")))
+    #expect(try days.leads(from: month("2026-10"), to: month("2026-09")))
+
+    days.earliest = try day("2026-10-27")
+    days.latest = try day("2026-10-06")
+
+    #expect(try !days.leads(from: month("2026-12"), to: month("2026-11")))
   }
 
   @Test(
@@ -196,10 +224,12 @@ struct `Calendar days` {
       ("2026-10-12", "2026-10-12", false, "Oct 12"),
       ("2026-10-24", "2026-10-30", false, "Oct 24 – 30"),
       ("2026-10-28", "2026-11-03", false, "Oct 28 – Nov 3"),
-      ("2026-12-28", "2027-01-03", false, "Dec 28 – Jan 3"),
+      ("2026-12-28", "2027-01-03", false, "Dec 28, 2026 – Jan 3, 2027"),
+      ("2025-10-30", "2026-10-30", false, "Oct 30, 2025 – Oct 30, 2026"),
+      ("2026-12-28", "2027-01-03", true, "Dec 28, 2026 - Jan 3, 2027"),
       ("2026-10-24", "2026-10-30", true, "Oct 24 - 30"),
     ])
-  func `a week's title names its span`(
+  func `a week's title names its span, and the years when it crosses one`(
     from: String, to: String, ascii: Bool, title: String
   ) throws {
     let span = try day(from)...day(to)
