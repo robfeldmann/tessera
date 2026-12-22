@@ -3,8 +3,12 @@ import TesseraTerminalCore
 
 /// A ``TextEntry`` drawn less the ranges its kind hides, as a ``DecoratedText`` has it.
 ///
-/// A person moves over, selects, deletes and replaces the text that shows, and every edit
-/// keeps what is hidden. A character goes where the caret stands:
+/// A person moves over, selects, deletes and replaces the text that shows, and an edit that
+/// leaves some of it keeps what is hidden. A text of which nothing shows holds nothing once
+/// a person deletes in it: a deletion of all that shows, or one with nothing to see, empties
+/// the text, and what replaces all that shows replaces the hidden text too.
+///
+/// A character goes where the caret stands:
 ///
 /// - after a hidden range, when a move or a press put the caret where the range is;
 /// - before it, when the character typed last ends there;
@@ -116,8 +120,14 @@ extension TextEditState {
   ) -> TextEditOutcome {
     let before = self
     let shown = drawn(as: decorated)
+    let all = 0..<decorated.text.utf8.count
     if case .delete(let movement) = command {
       let deleted = shown.deletion(by: movement, in: decorated.text, rules: rules)
+      guard deleted != all else {
+        text = ""
+        place(at: 0)
+        return .edited
+      }
       guard !deleted.isEmpty else {
         return .handled
       }
@@ -129,7 +139,9 @@ extension TextEditState {
 
     var new = text
     var offset = decorated.outsideHidden(cursor)
-    if !shown.selection.isEmpty {
+    if !all.isEmpty, shown.selection == all {
+      (new, offset) = ("", 0)
+    } else if !shown.selection.isEmpty {
       (new, offset) = decorated.removing(shown.selection)
     }
     place(at: offset)

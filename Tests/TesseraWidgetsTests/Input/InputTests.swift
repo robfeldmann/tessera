@@ -283,6 +283,41 @@ struct `Input editing` {
   }
 
   @Test
+  func `a field that shows nothing holds nothing once a person deletes in it`() {
+    let link = "[label](https://internal)"
+    let hiding = { (app: InputApp, input: Input) in
+      app.text == link
+        ? input.decor([
+          EditorDecor(from: 0, to: 1, .hide), EditorDecor(from: 6, to: 25, .hide),
+        ]) : input
+    }
+    let selection = [key(.home), key(.end, .shift)]
+
+    let deleted = Session(InputApp(link, hiding))
+    deleted.send(selection + [key(.backspace)])
+    #expect(deleted.app.text.isEmpty)
+    deleted.send(typed("x"))
+    #expect(deleted.app.text == "x")
+
+    let typedOver = Session(InputApp(link, hiding))
+    typedOver.send(selection + typed("x"))
+    #expect(typedOver.app.text == "x")
+
+    let mode = Session(
+      InputApp("!l") { app, input in
+        app.text.hasPrefix("!")
+          ? input.decor([EditorDecor(from: 0, to: 1, .hide)]) : input
+      })
+    mode.send(key(.backspace))
+    #expect(mode.app.text.isEmpty)
+
+    mode.app.text = "!"
+    mode.graph.update()
+    mode.send(key(.backspace))
+    #expect(mode.app.text.isEmpty)
+  }
+
+  @Test
   func `Escape clears a field with a mark and text and is the program's otherwise`() {
     let session = Session(InputApp("a") { _, input in input.clear() })
     #expect(session.send(key(.escape)) == [.handled])

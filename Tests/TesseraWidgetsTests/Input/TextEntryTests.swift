@@ -388,7 +388,30 @@ struct `Text entry edits beside hidden text` {
     #expect(
       edited(anchor: 3, cursor: 6, insert("x"), insert("y")) == ["a**xy**c", "5-5"])
     let paste = TextEntryEvent.edit(.paste("xyz")).described(isSecret: false)
-    #expect(edited(anchor: 7, cursor: 0, paste) == ["xyz****", "3-3"])
+    #expect(edited(anchor: 6, cursor: 0, paste) == ["xyz****c", "3-3"])
+  }
+
+  @Test
+  func `a deletion that leaves nothing to see leaves nothing`() {
+    #expect(edited(anchor: 0, cursor: 7, delete(.characterBack)) == ["", "0-0"])
+    #expect(edited(cursor: 7, delete(.lineStart)) == ["", "0-0"])
+    let back = delete(.characterBack)
+    #expect(edited(cursor: 7, back, back) == ["a****", "3-3"])
+    #expect(edited(cursor: 7, back, back, back) == ["", "0-0"])
+    for movement in [TextEditMovement.characterBack, .characterForward, .wordBack] {
+      #expect(edited("**", cursor: 2, delete(movement)) == ["", "0-0"])
+    }
+  }
+
+  @Test
+  func `an edit over all that shows replaces what is hidden too`() {
+    let paste = TextEntryEvent.edit(.paste("xyz")).described(isSecret: false)
+    #expect(edited(anchor: 7, cursor: 0, insert("x")) == ["x", "1-1"])
+    #expect(edited(anchor: 7, cursor: 0, paste) == ["xyz", "3-3"])
+    #expect(
+      edited(anchor: 0, cursor: 7, delete(.characterBack), insert("x")) == ["x", "1-1"])
+    // With nothing selected, a mark that is all there is stays before what is typed.
+    #expect(edited("**", cursor: 2, insert("x")) == ["**x", "3-3"])
   }
 
   @Test

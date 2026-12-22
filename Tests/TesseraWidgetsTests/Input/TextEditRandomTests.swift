@@ -3,7 +3,7 @@ import TesseraTerminalBuffer
 import TesseraTerminalCore
 import Testing
 
-@testable import TesseraWidgets
+@_spi(Kinds) @testable import TesseraWidgets
 
 /// Long runs of random commands, held against a model that edits an array of characters and
 /// works everything out from the whole text each time.
@@ -155,6 +155,14 @@ struct TextEditRandomTests {
     }
   }
 
+  /// `text` with each `*` hidden.
+  private static func starless(_ text: String) -> DecoratedText {
+    DecoratedText(
+      text,
+      decorations: text.utf16.enumerated().filter { $0.element == 42 }
+        .map { EditorDecor(from: $0.offset, to: $0.offset + 1, .hide) })
+  }
+
   /// The characters of `content` that take cells.
   private static func stored(_ content: Substring) -> String {
     String(content.filter { isSupportedStoredGrapheme(String($0)) })
@@ -178,6 +186,58 @@ struct TextEditRandomTests {
         && state.anchor == reference.bytes(before: reference.anchor)
       guard agrees else {
         Issue.record("step \(step) \(command): \(text.debugDescription) \(state)")
+        return
+      }
+    }
+  }
+
+  @Test(arguments: 101...112)
+  func `random edits beside hidden text agree with the model of what shows`(seed: UInt64)
+  {
+    var generator = Generator(state: seed)
+    let pieces = ["a", "word", " ", ".", "你", "*", "**"]
+    let start = (0..<8).map { _ in pieces.randomElement(using: &generator) ?? "" }
+      .joined()
+    var entry = TextEntry("a" + start)
+    var state = TextEntryState(entry)
+    var hiddenCount = start.count { $0 == "*" }
+    var reference = Reference(
+      characters: Array(entry.text).filter { $0 != "*" }, cursor: 0, anchor: 0,
+      takesBreaks: false)
+    reference.perform(.move(.textEnd, extending: false))
+    for step in 0..<300 {
+      // An emptied field goes on with marks around new text.
+      if entry.text.isEmpty {
+        entry = TextEntry("*b*")
+        state = TextEntryState(entry)
+        hiddenCount = 2
+        reference = Reference(
+          characters: ["b"], cursor: 1, anchor: 1, takesBreaks: false)
+      }
+      var command = Self.command(using: &generator)
+      switch command {
+      case .insert, .paste: command = .insert(["x", "你", " "][step % 3])
+      default: break
+      }
+      let old = reference
+      reference.perform(command)
+      let event = TextEntryEvent.edit(command).described(isSecret: false)
+      let outcome = entry.receive(event, state: &state) { _ in Self.starless(entry.text) }
+      if case .changed(let text) = outcome {
+        entry.text = text
+        entry.settle(&state)
+        if reference.characters.isEmpty || old.selected.count == old.characters.count {
+          hiddenCount = 0
+        }
+      }
+      let shown = Self.starless(entry.text)
+      let agrees =
+        shown.text == reference.text
+        && shown.drawn(state.edit.cursor) == reference.bytes(before: reference.cursor)
+        && shown.drawn(state.edit.anchor) == reference.bytes(before: reference.anchor)
+        && entry.text.count { $0 == "*" } == hiddenCount
+      guard agrees else {
+        Issue.record("step \(step) \(command): \(entry.text) \(state.edit)")
         return
       }
     }

@@ -242,6 +242,15 @@ struct `Input alternative looks` {
   }
 
   @Test
+  func `a text hidden whole shows the placeholder and the clear mark`() async throws {
+    let hidden = try await grid(
+      Input("!").placeholder("Ask").clear().decor([EditorDecor(from: 0, to: 1, .hide)])
+    ) { _ in }
+
+    #expect(hidden.contains("\n Ask                                  ⊗\n"), "\(hidden)")
+  }
+
+  @Test
   func `the alternative reveal is the eye icon and the word where it has no form`()
     async throws
   {

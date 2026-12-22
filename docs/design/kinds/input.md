@@ -86,7 +86,7 @@ Around the text line, from the start: `prefix`, `icon`, `prompt`; from its end: 
 | suffix      | `│.com`, a divider, then `secondary`                | always                                        |
 | icon        | its glyph and one blank cell, `secondary`           | the charset has the glyph                     |
 | prompt      | as given, `secondary`                               | always                                        |
-| placeholder | `secondary`, in the text line                       | there is no text and no ghost                 |
+| placeholder | `secondary`, in the text line                       | nothing shows, and there is no ghost          |
 | ghost       | `secondary`, after the cursor                       | focused, the cursor at the end of the text    |
 | unit        | `bytes`, `secondary`                                | always                                        |
 | keys        | `⌘ F`, `secondary`, in the glyphs of [Kbd](kbd.md)  | at rest and there is no text                  |
@@ -101,7 +101,9 @@ Around the text line, from the start: `prefix`, `icon`, `prompt`; from its end: 
 - **Too narrow.** The text line keeps at least eight cells. Buttons go first, to rows of their own under the well, right-aligned, wrapping between whole buttons. Then parts drop in this order: `keys`, `icon`, `suffix`, `prefix`, `unit`, the stepper, the reveal word. Each dropped part still has its key. The least width an input is useful at is 12 cells.
 - **Ring.** `variant = "field"` frames the line in a rounded ring of three rows and no fill, and focus turns the ring heavy. The default and `well` are the one-row well. An addon does not bring the ring with it.
 - **Copying** an input writes its text; a hidden secret writes its dots, and a `copy` button writes the text itself.
-- `decor` and `mode` draw as they do in an [Editor](editor.md). A range `decor` hides is not on the line: the cursor steps over it, and an edit takes what shows and keeps it. What is typed over a selection goes where the first selected character on the line stood. A hidden secret and a disabled input draw no decoration. `lang` draws nothing, as it does in [Code](code.md). `mono` changes nothing in a terminal. `sendable` and `typeahead` draw nothing.
+- `decor` and `mode` draw as they do in an [Editor](editor.md). A range `decor` hides is not on the line: the cursor steps over it, and an edit that leaves something on the line keeps it. What is typed over a selection goes where the first selected character on the line stood. A hidden secret and a disabled input draw no decoration. `lang` draws nothing, as it does in [Code](code.md). `mono` changes nothing in a terminal. `sendable` and `typeahead` draw nothing.
+- **A line that shows nothing holds nothing** once a person deletes on it. A deletion that takes all that shows writes the empty text, whatever `decor` hides, and so does Backspace or Delete where nothing shows. Typing or pasting over a selection of all that shows replaces the hidden text too, so it gives what deleting first gives. With `[label](https://internal)` shown as `label`, Backspace over the whole of it writes nothing, not an address nobody sees; with `!l` shown as `l`, Backspace takes the `!` too. (owner to weigh) The alternative keeps a mark such as that `!` until one more Backspace. A program that puts the hidden text back is accepted.
+- **All of the text hidden from the start** looks like an empty input: the placeholder shows, with the cursor on its first cell, and only the clear mark, if the input has one, says there is text. Typing keeps the hidden text and goes after it; one Backspace clears it.
 
 ### Sizing
 
