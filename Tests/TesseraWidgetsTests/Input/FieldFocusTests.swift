@@ -124,3 +124,75 @@ struct `A field's focus` {
     }
   }
 }
+
+/// Miniwinter Dark, a review theme whose selection is a tint.
+private let tinted = StyleRoles(
+  TerminalColorInputs(
+    depth: .truecolor,
+    foreground: TerminalRGBColor(red: 0xD8, green: 0xD4, blue: 0xCD),
+    background: TerminalRGBColor(red: 0x11, green: 0x26, blue: 0x2D),
+    slots: [
+      6: TerminalRGBColor(red: 0x88, green: 0xD4, blue: 0xD5),
+      14: TerminalRGBColor(red: 0xA6, green: 0xE1, blue: 0xE2),
+    ]))
+
+/// A field with a text to select, and the keys that select one character of it.
+enum SelectedSample: CaseIterable, Sendable {
+  case editor, input, selectSearch
+
+  var keys: [InputEvent] {
+    func key(_ code: KeyCode, _ modifiers: Modifiers = []) -> InputEvent {
+      .key(Key(code: code, modifiers: modifiers))
+    }
+    return switch self {
+    case .input, .editor: [key(.home), key(.right, .shift)]
+    case .selectSearch: [key(.enter), .paste("us"), key(.left, .shift)]
+    }
+  }
+
+  var selected: Character {
+    switch self {
+    case .input: "a"
+    case .editor: "t"
+    case .selectSearch: "s"
+    }
+  }
+}
+
+private struct SelectedSampleView: View {
+  var sample: SelectedSample
+
+  var body: some View {
+    field.environment(\.styleRoles, tinted)
+  }
+
+  @ViewBuilder private var field: some View {
+    switch sample {
+    case .input: Input("api-gateway")
+    case .editor: Editor("one\ntwo")
+    case .selectSearch:
+      Select(["eu-west-1", "us-east-1"], selection: "eu-west-1").search()
+    }
+  }
+}
+
+@MainActor
+@Suite
+struct `A selection in a field's well` {
+  @Test(arguments: SelectedSample.allCases)
+  func `is mixed from the well, on which the fill of a list's selection is too faint`(
+    sample: SelectedSample
+  ) async throws {
+    let screen = try await listScreen(
+      of: { ListViewApp { SelectedSampleView(sample: sample) } },
+      columns: columns, rows: 10,
+      profile: TerminalProfile(colors: .truecolor, glyphs: .unicode, theme: .dark),
+      keys: sample.keys)
+
+    // `mix(surface, accent, 16)`: #21343a toward #a6e1e2.
+    let cells = screen.rows.joined().map(\.cell)
+    #expect(
+      cells.filter { $0.background == .rgb(0x36, 0x50, 0x55) }.map(\.character)
+        == [sample.selected])
+  }
+}

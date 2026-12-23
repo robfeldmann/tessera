@@ -210,6 +210,7 @@ Computed with the algorithm above from the [review themes](#review-themes). Hue 
 | `error` = `hue(1)`                             | `#fac5c7` (slot 9, q=0)  | `#5c1b24` (slot 9, q=0)  | `#f7aec2` (slot 9, q=0)  | `#b30d30` (slot 1, q=15)                          | `#b90000` (slot 1, q=10)                         |
 | `syntax.constant` = `hue(5)`                   | `#edc7e7` (slot 13, q=0) | `#442459` (slot 13, q=0) | `#f5c2e7` (slot 5, q=0)  | `#814170` (slot 5, q=45)                          | `#a400a4` (slot 5, q=20)                         |
 | `faint(accent)`, `selection.fill`              | `#29444a`                | `#b9cdd1`                | `#363f4b`                | `#cbdbdf`                                         | `#d6e7e7`                                        |
+| selection on a well                            | `#365055`                | `#adc1c4`                | `#414b58`                | `#c0d0d6`                                         | `#c5d6d6`                                        |
 | `faint(error)`                                 | `#363f46`                | `#c8c4c9`                | `#413546`                | `#e5cdd5`                                         | `#f4d6d6`                                        |
 | `faint(secondary)`                             | `#24373c`                | `#c9d0d3`                | `#2f3041`                | `#d9dbe2`                                         | `#e7e7e7`                                        |
 | `contrast on accent`                           | `#11262d` (bg, 10.8)     | `#dce4e8` (bg, 6.6)      | `#1e1e2e` (bg, 12.3)     | `#eff1f5` (bg, 5.9)                               | `#ffffff` (bg, 6.7)                              |
@@ -350,6 +351,8 @@ Borderless controls take the `focus` role on their own content. Controls may add
 | `selection.member`   | `●` before each member of a multi-selection; ASCII `*`                                                            | Table                                                |
 
 The bar's cell never takes a reverse-video fill (owner decision, 2026-10-19). Wherever `selection.fill` is reverse video (`slots`, `indexed256`, `NO_COLOR`), the bar draws on the terminal background and the fill starts at the next cell: a bar inside a reverse cell would sit on its own colour (1.0:1 for cyan on Miniwinter Dark's foreground). In `derived` the faint fill covers the bar cell too.
+
+Text selected in a field sits on its well, `surface`, where `selection.fill`, mixed from `bg`, hardly shows (1.07:1 to 1.27:1 on the [review themes](#review-themes)). So on a well with its fill, a selection that is a tint is mixed from the well instead: `mix(surface, accent, 16)`, 1.25:1 to 1.53:1 against it, with `fg` on it at 5.0:1 or more. This holds for an Input, an Editor and the query a searchable Select types in its trigger. A field with no fill, a query in a menu or a Picker, lists and tables, and every tier where `selection.fill` is reverse video keep `selection.fill`. `.tint(_:)` moves both.
 
 One look marks the current row wherever a row can be current: List, Table, Tree, and the open menu of Menubar, Breadcrumb and Nav. The current row carries `selection.bar` and `selection.fill` while its view has focus, and `selection.bar` in `secondary` with `selection.inactive` while it has not. A menu opened from a kind that takes no focus (the Menubar, a Breadcrumb's fold, a Nav group) draws the focused form while it is open, because the open menu holds the keyboard, and the view that has focus draws the unfocused form until it closes, as it does while a confirm asks; never a raw colour, and never bold alone. A row picked in a multi-selection carries `selection.member` and no bar; only the current row has the bar. In these kinds `❯`, `✔` and check boxes are neither cursor nor pick marks. A table whose left border occupies the gutter draws no bar. A List, Table or Tree whose program owns the selection and that has no row current as focus arrives, however it comes but by a press, sends the event that chooses its first enabled row, as the first ↓ does, so the bar comes with the focus; a press sends only what it presses. The view never draws a bar the program has not chosen.
 
@@ -828,6 +831,7 @@ ASCII substitutes only these shared glyph families; layout geometry never change
 - `focused filled control draws a default foreground chip` (composite styles: Button; focus)
 - `app focus colour override replaces the default foreground` (overrides; focus)
 - `selection fill is the faint accent when derived and reverse video otherwise` (fill roles: `selection.fill`)
+- `a tinted selection on a well is mixed from the well` (selection)
 - `selection bar is accent when focused and secondary when inactive` (selection: `selection.bar`)
 - `selection bar cell never takes a reverse video fill` (selection)
 - `hover fill is distinct from the stripe and the inactive selection` (fill roles: `hover`; neutral ladder)

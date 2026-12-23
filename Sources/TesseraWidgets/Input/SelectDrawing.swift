@@ -40,7 +40,7 @@ struct SelectQueryField: Equatable {
     let drawing = drawing(columns: columns)
     let styles = TextEntryDrawing.Styles(
       value: fill.merging(roles[.primary]), secondary: fill.merging(roles[.secondary]),
-      selection: roles[.primary].merging(roles[.selectionFill]))
+      selection: roles[.primary].merging(roles.selectionFill(on: fill)))
     let runs = drawing.runs(
       row: 0, styles: styles, cutMark: "",
       placeholder: placeholder.map { [TextSpan($0)] } ?? [])

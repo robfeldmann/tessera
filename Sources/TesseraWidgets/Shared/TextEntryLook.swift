@@ -72,10 +72,10 @@ package struct TextEntryLook {
     secondary = ink(.secondary)
     divider = ink(.border)
     error = ink(.error)
-    selection = roles[.primary].merging(roles[.selectionFill])
 
     let isActive = status.isFocused && !status.isDisabled
     if status.isRinged {
+      selection = roles[.primary].merging(roles[.selectionFill])
       ring = (isActive ? BorderStyle.heavy : .rounded).glyphs(in: environment.charset)
       edge = ink(status.isInvalid ? .error : isActive ? .focus : .border)
       if isActive {
@@ -90,6 +90,7 @@ package struct TextEntryLook {
     if !status.isReadonly || status.isInvalid || status.isDisabled {
       fill = roles[.surface]
     }
+    selection = roles[.primary].merging(roles.selectionFill(on: fill))
     if status.isDisabled {
       edge = roles[.disabled]
       if isAscii || roles.inputs.tier == .monochrome {

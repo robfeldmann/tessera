@@ -185,6 +185,9 @@ package struct StyleRoles: Equatable, Sendable {
   /// The colour scheme the inputs name.
   package let scheme: ColorScheme
   private var resolved: [StyleRole: Resolved] = [:]
+  /// Whether `selectionFill` is a style given by `override(_:with:)`, not one made from the
+  /// accent.
+  private var overridesSelectionFill = false
 
   /// Resolves every role from `inputs`.
   package init(_ inputs: TerminalColorInputs = TerminalColorInputs()) {
@@ -267,6 +270,21 @@ package struct StyleRoles: Equatable, Sendable {
     return style
   }
 
+  /// The selection on a field's `well`. Where the well has a fill and `selectionFill` is the
+  /// tint the roles derive, the accent is mixed into the well's colour, on which the tint of
+  /// the background is too faint; everywhere else it is `selectionFill`.
+  package func selectionFill(on well: Style) -> Style {
+    let fill = resolution(of: .selectionFill)
+    guard !overridesSelectionFill, fill.tier == .derived,
+      case .rgb(let red, let green, let blue) = well.background,
+      let accent = resolution(of: .accent).rgb
+    else {
+      return fill.style
+    }
+    let surface = TerminalRGBColor(red: red, green: green, blue: blue)
+    return Style(background: Self.color(surface.mixed(with: accent, percent: 16)))
+  }
+
   /// Replaces `role` with `style` verbatim; an `accent` override also moves the selection fill.
   package mutating func override(_ role: StyleRole, with style: Style) {
     let rgb = rgb(of: style.foreground)
@@ -275,6 +293,9 @@ package struct StyleRoles: Equatable, Sendable {
     if role == .accent {
       resolved[.selectionFill] = Resolver(inputs: inputs, scheme: scheme)
         .selectionFill(accent: resolution(of: .accent))
+      overridesSelectionFill = false
+    } else if role == .selectionFill {
+      overridesSelectionFill = true
     }
   }
 
