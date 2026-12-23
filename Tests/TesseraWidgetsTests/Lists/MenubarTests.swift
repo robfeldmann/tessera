@@ -1020,6 +1020,113 @@ struct `Menubar over content` {
   }
 
   @Test
+  func `labels line up beside an icon, an icon with no glyph and no icon`() async throws {
+    // A file has a glyph in a Nerd Font alone, and none in Unicode.
+    let menubar = Menubar([
+      MenubarMenu(
+        "Deploy", id: "deploy",
+        items: [
+          MenuItem("promote", label: "Promote", icon: .rocket),
+          MenuItem("copy", label: "Copy URL", icon: .file),
+          MenuItem("logs", label: "Logs"),
+        ])
+    ]).open("deploy")
+    let unicode = try await drawnPicture(menubar, columns: 20, rows: 7, profile: .unicode)
+    let ascii = try await drawnPicture(menubar, columns: 20, rows: 7, profile: .ascii)
+
+    assertInlineSnapshot(of: unicode.rows.joined(separator: "\n"), as: .lines) {
+      """
+      ▐Deploy▌
+      ────────────────────
+      ╭─────────────╮
+      │▌ ⇑ Promote  │
+      │    Copy URL │
+      │    Logs     │
+      ╰─────────────╯
+      """
+    }
+    // ASCII draws no icons, so no row keeps room for one.
+    assertInlineSnapshot(of: ascii.rows.joined(separator: "\n"), as: .lines) {
+      """
+      [Deploy]
+      --------------------
+      +-----------+
+      |> Promote  |
+      |  Copy URL |
+      |  Logs     |
+      +-----------+
+      """
+    }
+  }
+
+  @Test
+  func `a menu wider than its window cuts its labels and keeps its ring`() async throws {
+    let menubar = Menubar([
+      MenubarMenu(
+        "Deploy", id: "deploy",
+        items: [
+          MenuItem("promote", label: "Promote", icon: .rocket),
+          MenuItem("restart", label: "Restart all pods"),
+        ])
+    ]).open("deploy")
+    let picture = try await drawnPicture(menubar, columns: 21, rows: 6, profile: .unicode)
+
+    assertInlineSnapshot(of: picture.rows.joined(separator: "\n"), as: .lines) {
+      """
+      ▐Deploy▌
+      ─────────────────────
+      ╭───────────────────╮
+      │▌ ⇑ Promote        │
+      │    Restart all p… │
+      ╰───────────────────╯
+      """
+    }
+  }
+
+  @Test
+  func `an icon takes the accent on the current row and dims on a disabled one`()
+    async throws
+  {
+    let menubar = Menubar([
+      MenubarMenu(
+        "Alerts", id: "alerts",
+        items: [
+          MenuItem("open", label: "Open", icon: .warn),
+          MenuItem("muted", label: "Muted", icon: .warn).disabled(),
+          MenuItem("degraded", label: "Degraded", icon: .warn),
+        ])
+    ]).open("alerts")
+    let screen = try await listScreen(
+      of: { ListViewApp { menubar } }, columns: 20, rows: 7)
+
+    // The rows top first: the current one, the disabled one, and one in the icon's own role.
+    #expect(
+      styles(of: "⚠", in: screen)
+        == ["fg=accent bg=selection.fill", "fg=disabled", "fg=warning"])
+  }
+
+  @Test
+  func `a menu with no icons keeps no room for them`() async throws {
+    let menubar = Menubar([
+      MenubarMenu(
+        "Help", id: "help",
+        items: [MenuItem("keys", label: "Keys"), MenuItem("about", label: "About")])
+    ]).open("help")
+    let picture = try await drawnPicture(menubar, columns: 20, rows: 6, profile: .unicode)
+
+    assertInlineSnapshot(of: picture.rows.joined(separator: "\n"), as: .lines) {
+      """
+      ▐Help▌
+      ────────────────────
+      ╭────────╮
+      │▌ Keys  │
+      │  About │
+      ╰────────╯
+      """
+    }
+  }
+
+  @Test
   func `an open menu in a scroll view shows whole`() async throws {
     let picture = try await drawnPicture(
       VStack(alignment: .leading, spacing: 0) {

@@ -70,13 +70,14 @@ struct MenuSheet: Equatable {
   init(_ level: MenuLevel, isDense: Bool, roles: StyleRoles, charset: Charset) {
     let shapes = level.items.map(\.shape)
     // A menu with no icon that shows, check or radio leaves the mark column out.
-    let hasMarks = shapes.contains { shape in
-      guard case .row(let facts) = shape else {
-        return false
+    let hasMarks =
+      Self.hasIcons(shapes, charset: charset)
+      || shapes.contains { shape in
+        guard case .row(let facts) = shape else {
+          return false
+        }
+        return facts.checked != nil || facts.radio != nil
       }
-      return facts.checked != nil || facts.radio != nil
-        || PopoverRow.shownGlyph(facts.icon, charset: charset) != nil
-    }
     let trailing = hasMarks ? 1 : 2
     for shape in shapes {
       switch shape {
@@ -128,31 +129,47 @@ struct MenuSheet: Equatable {
   private static func mark(
     of facts: MenuRowFacts, isInactive: Bool, _ roles: StyleRoles, _ charset: Charset
   ) -> [PopoverText] {
-    let glyph: String
-    var endsInGap = false
-    var style = roles[.accent]
     if facts.checked == true {
-      glyph =
+      let glyph =
         facts.radio == nil ? charset.checkMark : charset == .ascii ? "*" : "●"
-    } else if facts.radio == nil,
-      let icon = PopoverRow.shownGlyph(facts.icon, charset: charset)
-    {
-      glyph = icon.text
-      endsInGap = icon.endsInGap
-      if facts.isDanger {
-        style = roles[.destructive]
+      return [
+        PopoverText(glyph, facts.isDisabled ? roles[.disabled] : roles[.accent]),
+        PopoverText(" ", Style()),
+      ]
+    }
+    let style =
+      if facts.isDisabled {
+        roles[.disabled]
+      } else if isInactive {
+        roles[.secondary]
+      } else {
+        facts.isDanger ? roles[.destructive] : roles[.accent]
       }
-      if isInactive {
-        style = roles[.secondary]
+    return iconCells(
+      facts.radio == nil ? facts.icon : nil, style: style, charset: charset)
+  }
+
+  /// Whether a row of `shapes` has an icon that shows, so every row keeps the icon's two
+  /// cells.
+  static func hasIcons(_ shapes: [MenuEntryShape], charset: Charset) -> Bool {
+    shapes.contains { shape in
+      guard case .row(let facts) = shape else {
+        return false
       }
-    } else {
+      return PopoverRow.shownGlyph(facts.icon, charset: charset) != nil
+    }
+  }
+
+  /// The two cells before a row's label that hold `icon`: its glyph and the gap after it,
+  /// or blanks for a row with no icon and for an icon that does not show.
+  static func iconCells(
+    _ icon: IconName?, style: Style, charset: Charset
+  ) -> [PopoverText] {
+    guard let glyph = PopoverRow.shownGlyph(icon, charset: charset) else {
       return [PopoverText("  ", Style())]
     }
-    if facts.isDisabled {
-      style = roles[.disabled]
-    }
-    let mark = PopoverText(glyph, style)
-    return endsInGap ? [mark] : [mark, PopoverText(" ", Style())]
+    let mark = PopoverText(glyph.text, style)
+    return glyph.endsInGap ? [mark] : [mark, PopoverText(" ", Style())]
   }
 
   private mutating func append(

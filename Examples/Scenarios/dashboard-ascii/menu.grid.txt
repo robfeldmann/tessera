@@ -2,7 +2,7 @@
  Service [Deploy] View  Help
 --------------------------------------------------------------------------------
 acme > ch+---------------------+  eu-west-1        [canary at 50%]  [Refresh  |]
-         |> ^ Promote        p |
+         |> Promote          p |
  Deploys |  Roll back  shift-r |Config
 =========|  Logs             l |------------------------------------------------
          +---------------------+
@@ -27,7 +27,7 @@ left previous | right next | up/down move | esc close | enter choose
 ..........AAAAAA
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..BBBBBBBBB........CCCCCCCCCCCCCCC..........BBC
-.........BCDADDDDDDDDDDDDDDDDEDB
+.........BCDDDDDDDDDDDDDDDDDDEDB
 .CCCCCCCBB.............BBBBBBB.BBBBBBB
 CCCCCCCCCB...................B.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 .........BBBBBBBBBBBBBBBBBBBBBBB

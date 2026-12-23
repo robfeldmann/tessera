@@ -25,7 +25,7 @@ key ArrowDown
 key ArrowDown
 key q
 expect text 0 " Service ▐Deploy▌ View  Help"
-expect text "│▌ Logs          l │"
+expect text "│▌   Logs        l │"
 shot deploy-open
 key Enter
 expect text 0 " Service  Deploy  View  Help"

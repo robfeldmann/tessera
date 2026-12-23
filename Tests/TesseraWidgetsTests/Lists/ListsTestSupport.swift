@@ -1,12 +1,12 @@
 import InlineSnapshotTesting
 import TesseraCore
-import TesseraHarness
 import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
+@_spi(Kinds) @testable import TesseraHarness
 @_spi(Kinds) @testable import TesseraWidgets
 
 /// A terminal that tells every role apart, as a styled wireframe needs.
@@ -60,6 +60,13 @@ func listScreen<App: Application>(
     shot.screen = host.screen
   }
   return try #require(shot.screen)
+}
+
+/// The style of each cell of `screen` that shows `glyph`, top first.
+func styles(of glyph: Character, in screen: ScreenGrid) -> [String] {
+  screen.rows.joined().filter { $0.cell.character == glyph }.map {
+    ScreenGrid.style(of: $0.cell, palette: screen.palette)
+  }
 }
 
 /// The difference between what `app` shows after `keys` and the wireframe `id` of the design

@@ -31,7 +31,7 @@ Each title is its label with one blank cell on each side, so titles sit two cell
 
 A strip pinned to the top or bottom edge of the window is a placement, not a variant: the bar takes its edge from its place in the layout. Docked at the bottom, its hairline sits above the titles and its menus open upward, their last row just above the hairline. An open menu is a [layer](overlay.md) over the page and takes no room in the layout, so the bar lies in a `VStack` above or below the content.
 
-A menu row is the bar's cell and a blank cell, a check column when any row has a check, the icon and a blank cell, the label, and the row's keys at the right edge, two cells clear of the label. Separators run the ring's width as `├─┤`; a header is `secondary`. The current row is the [current row](../tokens.md#selection) of every kind: `▌` in `accent` and `selection.fill` to the ring. A disabled row is `disabled` and the cursor skips it; a danger row is `destructive`. A `✔` shows a row's `checked` value, not the cursor. A row's keys are shown, and the program binds them while no menu is open ([key rules](../tokens.md#keys)); while one is open, a key shown on one of its enabled rows chooses that row, and the keys of a disabled row or of a row in another menu do nothing. A capital letter written without Shift reads as Shift held, so it draws `⇧r` (`shift-r` in ASCII) and the capital `R` is the key bound, by the program while no menu is open and by the menubar while that row's menu is open; `r` draws and binds the lower case one. One-letter keys draw lower case.
+A menu row is the bar's cell and a blank cell, a check column when any row has a check, an icon column when any row has an icon that shows, the label, and the row's keys at the right edge, two cells clear of the label. A menu is at most as wide as the window; there a label is cut with `…` and the keys stay whole. The icon column is the icon and a blank cell; it stays blank in a row with no icon and in one whose icon does not show, having no glyph or one wider than a cell such as `image`'s `[img]`, so the labels of a menu line up, and ASCII draws none, since an icon's name would not fit it. Separators run the ring's width as `├─┤`; a header is `secondary`. The current row is the [current row](../tokens.md#selection) of every kind: `▌` in `accent` and `selection.fill` to the ring. A disabled row is `disabled` and the cursor skips it; a danger row is `destructive`. A `✔` shows a row's `checked` value, not the cursor. A row's keys are shown, and the program binds them while no menu is open ([key rules](../tokens.md#keys)); while one is open, a key shown on one of its enabled rows chooses that row, and the keys of a disabled row or of a row in another menu do nothing. A capital letter written without Shift reads as Shift held, so it draws `⇧r` (`shift-r` in ASCII) and the capital `R` is the key bound, by the program while no menu is open and by the menubar while that row's menu is open; `r` draws and binds the lower case one. One-letter keys draw lower case.
 
 The menubar is no focus stop: Tab does not reach it. It declares F10. An open menu is a layer that holds focus and takes the keys below, and closing it gives both back. The program's `open` opens a menu: the kind sends `toggle` with a title's id and draws the menu once the program sets `open`. A person can always close it, with Esc, a press outside or a choice; the close holds until the program gives `open` another value, whatever the program does with `toggle`. The same rule holds for the [Nav](nav.md) and the [Breadcrumb](breadcrumb.md). The reference describes no event for moving among a menu's rows, so the kind keeps a cursor of its own: it starts on the row `active` names, or on the first enabled row, and the kind never writes `active`. Enter or a click on a row sends `action` with the row's id, then `toggle` to close the menu.
 
@@ -385,7 +385,7 @@ After a click on Services: its menu is open and the cursor is on `Degraded`.
             │▌ ⚠ Degraded         │
             │  ↺ Paused           │
             ├─────────────────────┤
-            │  New host…        n │
+            │    New host…      n │
             ╰─────────────────────╯
 ```
 
@@ -407,7 +407,7 @@ Callouts (80x10, 0-based):
             │▌ ⚠ Degraded         │
             │  ↺ Paused           │
             ├─────────────────────┤
-            │  New host…        n │
+            │    New host…      n │
             ╰─────────────────────╯
 ── style ──
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
@@ -442,7 +442,7 @@ m  fg=accent -- the app's mark
             │▌ ⚠ Degraded         │
             │  ↺ Paused           │
             ├─────────────────────┤
-            │  New host…        n │
+            │    New host…      n │
             ╰─────────────────────╯
 ```
 
@@ -464,7 +464,7 @@ Callouts (40x10, 0-based):
             │▌ ⚠ Degraded         │
             │  ↺ Paused           │
             ├─────────────────────┤
-            │  New host…        n │
+            │    New host…      n │
             ╰─────────────────────╯
 ── style ──
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
@@ -720,7 +720,7 @@ The rows for an open menu, from Menu row on, hold for every kind that draws this
 ## Degradation
 
 - `NO_COLOR`: the open title keeps its caps and turns reverse; the current row keeps its `▌` and its fill turns reverse video from the next cell; disabled rows are dim.
-- ASCII: rings are `+-|`, caps `[` `]`, the bar `>`, checks `x`, and a chord spells as lower-case words joined by a hyphen (`cmd-0`), as the strip's ASCII fence draws.
+- ASCII: rings are `+-|`, caps `[` `]`, the bar `>`, checks `x`, menu rows have no icons, and a chord spells as lower-case words joined by a hyphen (`cmd-0`), as the strip's ASCII fence draws.
 
 ## Open questions
 

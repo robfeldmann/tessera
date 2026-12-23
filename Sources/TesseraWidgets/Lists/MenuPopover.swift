@@ -11,7 +11,7 @@ enum MenuRows: Equatable, Sendable {
   /// A group of a nav, or its `More`, with the id of the row the cursor is on.
   case nav([NavMenuRow], cursor: String?)
 
-  /// The ring, its texts cut to `limit` cells where the kind cuts them.
+  /// The ring, no wider than `limit` cells, its texts cut to fit.
   func popover(limit: Int?, roles: StyleRoles, charset: Charset) -> Popover {
     switch self {
     case .breadcrumb(let model, let folded, let state):
@@ -19,7 +19,8 @@ enum MenuRows: Equatable, Sendable {
         model: model, folded: folded, state: state, limit: limit, roles: roles,
         charset: charset)
     case .menubar(let menu, let cursor):
-      MenubarPlan.ring(of: menu, cursor: cursor, roles: roles, charset: charset)
+      MenubarPlan.ring(
+        of: menu, cursor: cursor, limit: limit, roles: roles, charset: charset)
     case .nav(let rows, let cursor):
       Popover.navMenu(rows, cursor: cursor, limit: limit, roles: roles, charset: charset)
     }

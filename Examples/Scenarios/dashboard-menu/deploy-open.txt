@@ -3,7 +3,7 @@
 acme › ch╭──────────────────╮ion  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌
          │  ⇑ Promote     p │
  Deploys │  ↺ Roll back  ⇧r │y  Config
-━━━━━━━━━│▌ Logs          l │───────────────────────────────────────────────────
+━━━━━━━━━│▌   Logs        l │───────────────────────────────────────────────────
          ├──────────────────┤
   Version│  ↻ Refresh     r │e        When    ╭─ v2.14.0 ───── ▐⇑ Promote  p▌ ─╮
 ─────────╰──────────────────╯───────────────  │ Cache cart totals              │

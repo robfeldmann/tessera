@@ -237,11 +237,17 @@ struct MenubarPlan {
     placeRows(width: variant == .pill ? titleEnd : proposed ?? titleEnd)
   }
 
-  /// The ring of `menu`, with the cursor on the item at `cursor`.
+  /// The ring of `menu`, with the cursor on the item at `cursor`, no wider than `limit`:
+  /// there the labels are cut.
   static func ring(
-    of menu: MenubarMenu, cursor: Int?, roles: StyleRoles, charset: Charset
+    of menu: MenubarMenu, cursor: Int?, limit: Int?, roles: StyleRoles, charset: Charset
   ) -> Popover {
-    Popover(rows: rows(of: menu, cursor: cursor, roles: roles, charset: charset))
+    var ring = Popover(
+      rows: rows(of: menu, cursor: cursor, roles: roles, charset: charset))
+    if let limit {
+      ring.innerWidth = min(ring.innerWidth, max(limit - 2, 0))
+    }
+    return ring
   }
 
   /// The rows of `menu` as a popover draws them, each with its item's place in the menu.
@@ -255,6 +261,7 @@ struct MenubarPlan {
       }
       return false
     }
+    let hasIcons = MenuSheet.hasIcons(shapes, charset: charset)
     return shapes.enumerated().map { index, shape in
       switch shape {
       case .separator:
@@ -263,15 +270,15 @@ struct MenubarPlan {
         PopoverRow(left: [PopoverText(title, roles[.secondary])])
       case .row(let facts):
         Self.row(
-          facts, isCurrent: index == cursor, hasChecks: hasChecks, roles: roles,
-          charset: charset)
+          facts, isCurrent: index == cursor, hasChecks: hasChecks, hasIcons: hasIcons,
+          roles: roles, charset: charset)
       }
     }
   }
 
   private static func row(
-    _ facts: MenuRowFacts, isCurrent: Bool, hasChecks: Bool, roles: StyleRoles,
-    charset: Charset
+    _ facts: MenuRowFacts, isCurrent: Bool, hasChecks: Bool, hasIcons: Bool,
+    roles: StyleRoles, charset: Charset
   ) -> PopoverRow {
     var row = PopoverRow(isCurrent: isCurrent)
     let accent = roles[.accent]
@@ -291,17 +298,12 @@ struct MenubarPlan {
           isChecked ? (facts.isDisabled ? roles[.disabled] : accent) : Style()))
       row.left.append(PopoverText(" ", Style()))
     }
-    if let icon = facts.icon {
-      let glyph = icon.glyph(in: charset)
-      if !glyph.isNone {
-        let style =
-          facts.isDisabled
-          ? roles[.disabled] : isCurrent ? accent : roles[icon.defaultRole]
-        row.left.append(PopoverText(glyph.text, style))
-        if !glyph.endsInGap {
-          row.left.append(PopoverText(" ", Style()))
-        }
-      }
+    if hasIcons {
+      let style =
+        facts.isDisabled
+        ? roles[.disabled]
+        : isCurrent ? accent : facts.icon.map { roles[$0.defaultRole] } ?? Style()
+      row.left += MenuSheet.iconCells(facts.icon, style: style, charset: charset)
     }
     row.left.append(PopoverText(facts.label, textStyle))
     if !facts.keys.isEmpty {
