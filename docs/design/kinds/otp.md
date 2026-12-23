@@ -1165,7 +1165,7 @@ A focused code sees a key before the program does. It takes the keys of an [`Inp
 | Tab, Shift-Tab                | always                    | none; focus moves to the next or previous view, never between cells                                       | no       |
 | any other key                 | always                    | none                                                                                                      | no       |
 
-The keys of an Input that select text or move by words do nothing here: a code is one short word, and a press or an arrow reaches every cell.
+The keys of an Input that select text or move by words do nothing here: a code is one short word, and a press or an arrow reaches every cell. A code has no [undo](input.md#undo) either, and its keys go on to the program: a few characters are typed again sooner than taken back, and a code that was sent or refused should not come back.
 
 The code is one stop for Tab. It submits nothing by itself: the program sees the text reach `length` and checks it.
 

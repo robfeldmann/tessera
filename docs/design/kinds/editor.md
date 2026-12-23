@@ -121,6 +121,7 @@ r  fg=accent bg=surface
 | cursor        | NodeState   | `Int`, characters  | clamps to the text on every update, onto a character boundary; the `cursor` prop moves it when the prop changes                       |
 | anchor        | NodeState   | `Int?`, characters | clamps as the cursor does; nil when nothing is selected; a press with Shift and a drag set it, as in an [Input](input.md#state-model) |
 | goal column   | NodeState   | `Int?`, cells      | set by the first of a run of ↑ and ↓, kept over shorter lines; nil after any other key, press or edit                                 |
+| history       | NodeState   | the edits          | as an [Input's](input.md#state-model); [dropped](input.md#undo) when the text is not the one the last edit made                       |
 | reveal offset | NodeState   | `Int`, rows        | clamps on every layout to the rows there are, by the least move that shows the cursor; replaced by `topline` when given               |
 | side offset   | NodeState   | `Int`, cells       | with `nowrap`, clamps as an input's reveal offset does; 0 otherwise                                                                   |
 | rows          | derived     | `[Range<Int>]`     | the wrapped rows, recomputed when the text or the width changes; only the changed lines wrap again                                    |
@@ -1398,7 +1399,7 @@ Callouts (40x3, 0-based):
 
 ## Key table
 
-The rows of an [Input](input.md#key-table) that move by character and by word, select, copy, cut, delete and paste hold here too, over line breaks as over any character; the rows below are the editor's own or replace an input's. A focused editor gets a key before the program does. Tab and Shift-Tab are the graph's and move focus, so an editor never types a tab. A key with no row goes on to the views around it and then to the program.
+The rows of an [Input](input.md#key-table) that move by character and by word, select, copy, cut, delete, paste, [undo](input.md#undo) and redo hold here too, over line breaks as over any character; the rows below are the editor's own or replace an input's. A focused editor gets a key before the program does. Tab and Shift-Tab are the graph's and move focus, so an editor never types a tab. A key with no row goes on to the views around it and then to the program.
 
 | Key                             | Precondition                                 | Effect                                                                                     | Consumed |
 | ------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------ | -------- |
@@ -1424,6 +1425,8 @@ A copy holds `\n` between logical lines and none where a line wraps, and nothing
 Ctrl-j is the one line-break chord every terminal sends; Shift-Enter arrives only from a terminal with the kitty keyboard protocol, and elsewhere is Enter. A program that sends on Enter names Ctrl-j or Alt-Enter in its hint.
 
 A paste goes in as one edit with its line breaks kept, `\r\n` and `\r` each written as `\n`; it never submits. Esc is not the editor's.
+
+A line break is a step of its own for Ctrl-Shift-z, so a line typed after it comes back without the break. A program that clears the editor when it sends starts its history over, so undo never brings a sent message back.
 
 ## Mouse table
 

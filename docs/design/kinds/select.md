@@ -1258,22 +1258,23 @@ Z  reverse -- the current row after its bar, or a raised button
 
 A select takes focus, as every field does: Tab reaches it.
 
-| Key                                       | Precondition          | Effect                                                                        | Consumed |
-| ----------------------------------------- | --------------------- | ----------------------------------------------------------------------------- | -------- |
-| Enter, Space, ↓                           | closed                | opens the menu, the cursor on the value or the first enabled option: `toggle` | yes      |
-| a letter or a digit                       | closed, `search`      | opens the menu with it as the query                                           | yes      |
-| Tab, Shift-Tab                            | closed                | next or previous field                                                        | yes      |
-| Escape and any other key                  | closed                | goes on to the page                                                           | no       |
-| ↓, ↑                                      | open                  | next or previous enabled option, round from the last to the first             | yes      |
-| PgUp, PgDn                                | open                  | a page, landing on an enabled option                                          | yes      |
-| Home, End                                 | open, no `search`     | first or last enabled option                                                  | yes      |
-| Enter                                     | open, on an option    | chooses it: `change` when it is another value, then `toggle`                  | yes      |
-| Space                                     | open, no `search`     | chooses, as Enter does                                                        | yes      |
-| ↓, ↑, PgUp, PgDn, Home, End, Enter, Space | open, no option shows | nothing; with `search` Home, End and Space still edit the query               | yes      |
-| a letter or a digit                       | open, no `search`     | next enabled option whose label starts with it                                | yes      |
-| text, Backspace, ←, →, Home, End          | open, `search`        | edits the query, as in [Input](input.md); the cursor goes to the first match  | yes      |
-| Escape                                    | open                  | closes without choosing and drops the query: `toggle`                         | yes      |
-| Tab and any other key                     | open                  | nothing                                                                       | yes      |
+| Key                                       | Precondition          | Effect                                                                                                                                                                  | Consumed |
+| ----------------------------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| Enter, Space, ↓                           | closed                | opens the menu, the cursor on the value or the first enabled option: `toggle`                                                                                           | yes      |
+| a letter or a digit                       | closed, `search`      | opens the menu with it as the query                                                                                                                                     | yes      |
+| Tab, Shift-Tab                            | closed                | next or previous field                                                                                                                                                  | yes      |
+| Escape and any other key                  | closed                | goes on to the page                                                                                                                                                     | no       |
+| ↓, ↑                                      | open                  | next or previous enabled option, round from the last to the first                                                                                                       | yes      |
+| PgUp, PgDn                                | open                  | a page, landing on an enabled option                                                                                                                                    | yes      |
+| Home, End                                 | open, no `search`     | first or last enabled option                                                                                                                                            | yes      |
+| Enter                                     | open, on an option    | chooses it: `change` when it is another value, then `toggle`                                                                                                            | yes      |
+| Space                                     | open, no `search`     | chooses, as Enter does                                                                                                                                                  | yes      |
+| ↓, ↑, PgUp, PgDn, Home, End, Enter, Space | open, no option shows | nothing; with `search` Home, End and Space still edit the query                                                                                                         | yes      |
+| a letter or a digit                       | open, no `search`     | next enabled option whose label starts with it                                                                                                                          | yes      |
+| text, Backspace, ←, →, Home, End          | open, `search`        | edits the query, as in [Input](input.md); the cursor goes to the first match                                                                                            | yes      |
+| Ctrl-Shift-z, Ctrl-_, Ctrl-y              | open, `search`        | [takes back](input.md#undo) an edit of the query, the letter that opened the menu too, or makes it again; the cursor goes to the first match; nothing with no such edit | yes      |
+| Escape                                    | open                  | closes without choosing and drops the query: `toggle`                                                                                                                   | yes      |
+| Tab and any other key                     | open                  | nothing                                                                                                                                                                 | yes      |
 
 ## Mouse table
 
@@ -1321,7 +1322,7 @@ The kind matches the query with each option's label, letter case ignored, and sh
 | `value`        | program                                 | option value     | moves only when the program answers `change`; a value with no option shows as itself                                                                                                                                                 |
 | `open`         | program, or the person until it changes | `Bool`           | [a person's close holds](overlay.md#the-layer-rule) until `open` changes; losing focus or being disabled closes it                                                                                                                   |
 | cursor         | kind                                    | option value     | on opening: `active`, else the value, else the first enabled option; after a query: the first match; when its option can no longer be chosen it keeps its place among those that can; an `active` that has not arrived is waited for |
-| `query`, caret | program when it sets them, else kind    | `String`, offset | empty on opening; [closing drops it](#what-it-reports)                                                                                                                                                                               |
+| `query`, caret | program when it sets them, else kind    | `String`, offset | empty on opening; [closing drops it](#what-it-reports), and the edits to take back with it                                                                                                                                           |
 | offset         | kind                                    | lines            | keeps the cursor in sight after a key; clamped when options or window change                                                                                                                                                         |
 
 ## Sizing
