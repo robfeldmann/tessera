@@ -8,7 +8,7 @@ import TesseraTerminalCore
 /// right.
 struct SelectQueryField: Equatable {
   /// The fewest cells a query keeps beside its count.
-  private static let fewestColumns = 8
+  fileprivate static let fewestColumns = 8
 
   var entry: TextEntry
   var state: TextEntryState
@@ -73,7 +73,7 @@ struct SelectFace: Equatable {
   var query: SelectQueryField?
 }
 
-/// The one row of a select's trigger, and under it the reason a disabled one gives.
+/// The one row of a select's trigger.
 struct SelectTrigger: Equatable, LeafView {
   typealias Body = Never
 
@@ -95,17 +95,10 @@ struct SelectTrigger: Equatable, LeafView {
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
   ) -> TerminalSize {
     var columns = proposal.width ?? Self.fieldColumns
-    var rows = 1
-    let note = ControlNote(hint: nil, disabled: face.disabled)
     if let hugging = huggingColumns(environment.charset) {
-      // The reason under a trigger as narrow as its value may run past it.
-      let widest = max(hugging, note.map { cellWidth(of: $0.text) + 1 } ?? 0)
-      columns = min(widest, proposal.width ?? widest)
+      columns = min(hugging, proposal.width ?? hugging)
     }
-    if note != nil {
-      rows = 2
-    }
-    return TerminalSize(columns: columns, rows: min(rows, proposal.height ?? rows))
+    return TerminalSize(columns: columns, rows: min(1, proposal.height ?? 1))
   }
 
   /// The cells of a trigger that is as wide as its value, the `quiet` and the `sm` ones;
@@ -122,8 +115,7 @@ struct SelectTrigger: Equatable, LeafView {
   func render(
     in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
   ) {
-    let width = region.bounds.size.columns
-    let columns = min(huggingColumns(environment.charset) ?? width, width)
+    let columns = region.bounds.size.columns
     guard columns > 1 else {
       return
     }
@@ -139,8 +131,10 @@ struct SelectTrigger: Equatable, LeafView {
       look.fill.merging(roles[isDisabled ? .disabled : role])
     }
 
-    if look.fill != Style() {
-      write(String(repeating: " ", count: columns), 0, look.fill)
+    // A disabled well's blank cells are `disabled` as its text is, as an input's are.
+    let blank = isDisabled && !face.isQuiet ? ink(.disabled) : look.fill
+    if blank != Style() {
+      write(String(repeating: " ", count: columns), 0, blank)
     }
     write(look.edges.leading, 0, look.fill.merging(look.edge))
     write(look.edges.trailing, columns - 1, look.fill.merging(look.edge))
@@ -174,14 +168,6 @@ struct SelectTrigger: Equatable, LeafView {
       if columns > 2 {
         write(charset == .ascii ? "v" : "▾", columns - 2, ink(.secondary))
       }
-    }
-
-    if let note = ControlNote(hint: nil, disabled: face.disabled),
-      region.bounds.size.rows > 1
-    {
-      region.write(
-        CellText.cut(note.text, to: width - 1, mark: charset.truncationMark),
-        at: TerminalPosition(column: 1, row: 1), style: note.style(in: roles))
     }
   }
 
@@ -413,8 +399,10 @@ struct SelectRing: DescribedView, StatefulView, SizeAwareView, Equatable {
       inner = max(inner, cellWidth(of: emptyText) + 2)
     }
     if let head {
+      // Never narrower than what keeps the count beside a short query.
       let words = max(
-        cellWidth(of: head.entry.text), head.placeholder.map { cellWidth(of: $0) } ?? 0)
+        cellWidth(of: head.entry.text), head.placeholder.map { cellWidth(of: $0) } ?? 0,
+        SelectQueryField.fewestColumns)
       inner = max(inner, words + cellWidth(of: head.count) + 5)
     }
     return inner + 2

@@ -13,8 +13,10 @@ package struct SelectState: Equatable, Sendable {
   /// those that can be.
   var placedCursor: String?
   var cursorPlace = 0
-  /// Whether the menu closed on a query the program has not been told is gone.
-  var droppedQuery = false
+  /// The query the open menu shows.
+  var shownQuery = ""
+  /// The query a menu closed on without the program being told it is gone.
+  var droppedQuery: String?
   /// The `active` the cursor was last moved to.
   var activeProp: String?
   /// The query while the program gives none.
@@ -34,6 +36,7 @@ package struct SelectState: Equatable, Sendable {
     placedCursor = nil
     cursorPlace = 0
     query = ""
+    shownQuery = ""
     entry = TextEntryState(TextEntry(""))
   }
 }

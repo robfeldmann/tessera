@@ -3,4 +3,4 @@
  Select a zone… ▾
 
  haiku                                ▾
- Set by your plan
+Set by your plan

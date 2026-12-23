@@ -2,7 +2,8 @@
 ┃Branch  feature/very-long-branch-na… ▾┃
 
 [Effort  high ▾]
- Locked by the plan
+Locked by the
+plan
 
  ⎇ main ▾
 
@@ -11,7 +12,8 @@
 ABBBBBB...............................BA
 
 BBBBBBB..BBBB.BB
-.CCCCCCCCCCCCCCCCCC
+CCCCCC.CC.CCC
+CCCC
 
 BAA.....BB
 

@@ -4,14 +4,14 @@
 |Select a zone… v|
 
 [haiku                                                                        v]
- Set by your plan
+Set by your plan
 ── style ──
 ABBBBB........................................................................BA
 
 BBBBBBBBBBBBBBB.BB
 
-BBBBBB........................................................................BB
-.CCCCCCCCCCCCCCCC
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+CCC.CC.CCCC.CCCC
 ── legend ──
 .  default
 A  bold

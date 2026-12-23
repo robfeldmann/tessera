@@ -2,7 +2,8 @@
 ┃Branch  feature/very-long-branch-name-for-the-release-train ▾┃
 
  Effort  high ▾
- Locked by the plan
+Locked by the
+plan
 
  ⎇ main ▾
 
@@ -11,7 +12,8 @@
 ABBBBBB......................................................BA
 
 CCCCCCC..CCCC.CC
-.DDDDDDDDDDDDDDDDDD
+DDDDDD.DD.DDD
+DDDD
 
 .EE.....B
 

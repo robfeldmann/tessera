@@ -3,6 +3,7 @@ import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
+import TesseraTerminalSnapshotSupport
 import Testing
 
 @_spi(Kinds) @testable import TesseraHarness
@@ -25,11 +26,16 @@ private final class SelectApp: @MainActor Application {
   var isOpen = false
   var mirrorsOpen = true
   var active: String?
+  /// The query the program holds, mirrored from what the select reports; `nil` when it
+  /// holds none.
+  var query: String?
   var total: Int?
   var size: ControlSize?
   var width: Int?
   /// Whether a line of text stands under the select.
   var isFollowed = false
+  /// Whether a bar stands beside the select, on the right of it.
+  var isBarred = false
   var asks = false
   var disablesContent = false
   /// What the program does on each resize to more than 12 rows, in turn; disabling the
@@ -60,6 +66,9 @@ private final class SelectApp: @MainActor Application {
     if let total {
       control = control.total(total)
     }
+    if let query {
+      control = control.query(query)
+    }
     if let size {
       control = control.controlSize(size)
     }
@@ -77,7 +86,12 @@ private final class SelectApp: @MainActor Application {
           self.isOpen = $0
         }
       }
-      .onEdit { self.reports.append("edit \($0) \($1)") }
+      .onEdit {
+        self.reports.append("edit \($0) \($1)")
+        if self.query != nil {
+          self.query = $0
+        }
+      }
   }
 
   var body: some View {
@@ -89,6 +103,11 @@ private final class SelectApp: @MainActor Application {
         Field("Region") { control }
       } else if let width {
         control.frame(width: width)
+      } else if isBarred {
+        HStack(alignment: .top, spacing: 0) {
+          control
+          Text("|")
+        }
       } else {
         control.disabledContent(disablesContent)
       }
@@ -345,6 +364,32 @@ struct SelectTests {
     #expect(app.reports == ["toggle true"])
   }
 
+  @Test(
+    arguments: [
+      TerminalProfile(colors: .truecolor, theme: .probe),
+      TerminalProfile(colors: .ansi16, theme: .light),
+      TerminalProfile(colors: .truecolor, glyphs: .ascii, theme: .probe),
+      TerminalProfile(colors: .none, environment: ["NO_COLOR": "1"]),
+    ])
+  func `a disabled select stands in the well of a disabled input`(
+    profile: TerminalProfile
+  ) async throws {
+    func well<Control: View>(
+      _ control: @escaping @MainActor () -> Control
+    ) async throws -> [RenderedCell] {
+      let screen = try await listScreen(
+        of: { ListViewApp(control) }, columns: 10, rows: 1, profile: profile)
+      // Both edges and a blank cell past the text.
+      return [0, 5, 9].map { screen.rows[0][$0].cell }
+    }
+    let input = try await well { Input("api").disabled() }
+    let select = try await well {
+      Select(["api"], selection: "api").disabled()
+    }
+
+    #expect(select == input)
+  }
+
   @Test
   func `a disabled select does not open`() async throws {
     let app = SelectApp()
@@ -354,13 +399,98 @@ struct SelectTests {
     #expect(app.reports.isEmpty)
   }
 
-  @Test
-  func `a quiet select draws the reason it is disabled in full`() async throws {
+  @Test(arguments: ["quiet", "sm"])
+  func `a long reason wraps under a hugging select and does not widen it`(
+    look: String
+  ) async throws {
     let app = SelectApp()
-    app.variant = .quiet
+    app.variant = look == "quiet" ? .quiet : nil
+    app.size = look == "sm" ? .sm : nil
+    app.isDisabled = true
+    app.isBarred = true
+    let bare = try await screen(app, [])
     app.reason = "Locked by the plan"
     let rows = try await screen(app, [])
-    #expect(rows[1].contains("Locked by the plan"))
+
+    #expect(bare[0].contains("|"))
+    #expect(rows[0] == bare[0])
+    let words = rows.dropFirst().flatMap { $0.split(separator: " ") }
+    #expect(words == ["Locked", "by", "the", "plan"])
+  }
+
+  @Test(arguments: ["quiet", "sm"])
+  func `a menu under a short hugging select keeps its count beside the query`(
+    look: String
+  ) async throws {
+    let app = SelectApp(["eu", "us"], selection: "eu")
+    app.isSearchable = true
+    app.variant = look == "quiet" ? .quiet : nil
+    app.size = look == "sm" ? .sm : nil
+    let rows = try await screen(app, [tab, enter], columns: 100)
+
+    #expect(rows.dropFirst().contains { $0.contains("2") })
+  }
+
+  @Test
+  func `the cursor goes to an active option that arrives after the list is replaced`()
+    async throws
+  {
+    let app = SelectApp()
+    app.isSearchable = true
+    app.total = 24
+    app.changes = [
+      {
+        $0.active = "beta"
+        $0.options = ["x"]
+      },
+      { $0.options = ["x", "beta"] },
+    ]
+    let rows = try await screen(app, [tab, enter, listKey("b"), change(1), change(2)])
+
+    #expect(current(rows) == "beta")
+  }
+
+  @Test
+  func `the letter that opens a select puts the cursor on its first match`() async throws
+  {
+    let app = SelectApp()
+    app.isSearchable = true
+    _ = try await screen(app, [tab, listKey("a"), enter])
+
+    #expect(app.reports.contains("change alpha"))
+  }
+
+  @Test(
+    arguments: [
+      "left alone", "replaced later", "replaced as it closes", "cleared as it closes",
+    ])
+  func `a query the program holds is reported dropped only while it is unchanged`(
+    program: String
+  ) async throws {
+    let app = SelectApp()
+    app.isSearchable = true
+    app.holdsOpen = true
+    app.query = ""
+    switch program {
+    case "replaced later":
+      app.changes = [{ $0.isOpen = false }, { $0.query = "al" }]
+    case "replaced as it closes", "cleared as it closes":
+      let next = program.hasPrefix("replaced") ? "al" : ""
+      app.changes = [
+        {
+          $0.isOpen = false
+          $0.query = next
+        },
+        { _ in },
+      ]
+    default:
+      app.changes = [{ $0.isOpen = false }, { _ in }]
+    }
+    _ = try await screen(app, [tab, listKey("g"), change(1), change(2), enter])
+
+    let dropped = program == "left alone" ? ["edit  0"] : []
+    #expect(
+      app.reports == ["toggle true", "edit g 1"] + dropped + ["toggle true"])
   }
 
   @Test
@@ -509,6 +639,51 @@ struct SelectTests {
     let rows = try await screen(app, [tab, enter, change()])
 
     #expect(!rows.contains { $0.contains("gamma") })
+  }
+
+  @Test
+  func `disabled content closes a menu the program holds open under another layer`()
+    async throws
+  {
+    let app = SelectApp()
+    app.holdsOpen = true
+    app.isOpen = true
+    // The layer over the select has the focus, so closing is not a matter of losing it.
+    app.asks = true
+    app.changes = [
+      { $0.disablesContent = true },
+      {
+        $0.disablesContent = false
+        $0.asks = false
+      },
+    ]
+    let rows = try await screen(app, [change(1), change(2)])
+
+    #expect(!isOpen(rows))
+    #expect(app.reports.isEmpty)
+  }
+
+  @Test(arguments: [true, false])
+  func `an open menu declares space, home and end only without a query`(
+    isSearchable: Bool
+  ) async throws {
+    let app = SelectApp()
+    app.isSearchable = isSearchable
+    var registry = ApplicationRegistry()
+    registry.register("view", viewports: [.desktop]) { app }
+    var keys: [KeyPattern] = []
+    try await registry.withHeadlessHost(
+      "view", at: .custom(TerminalSize(columns: 30, rows: 12)), terminal: listProbe
+    ) { host in
+      try await host.send(tab, queued: [])
+      try await host.send(enter, queued: [])
+      keys = host.keyDeclarations.map(\.declaration.key)
+    }
+
+    #expect(keys.contains(KeyPattern(.up)))
+    for key in [KeyPattern(.character(" ")), KeyPattern(.home), KeyPattern(.end)] {
+      #expect(keys.contains(key) != isSearchable)
+    }
   }
 
   @Test

@@ -4,14 +4,14 @@
  Select a zone… ▾
 
  haiku                                                                                                                ▾
- Set by your plan
+Set by your plan
 ── style ──
 ABBBBB................................................................................................................BA
 
 CDDDDDDDDDDDDDDCDC
 
-EEEEEECCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCEE
-.FFFFFFFFFFFFFFFF
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+FFF.FF.FFFF.FFFF
 ── legend ──
 .  default
 A  bold

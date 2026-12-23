@@ -35,7 +35,7 @@ Use it for one value out of more than four. For two to four that fit on a row, `
 
 ## Anatomy
 
-- **Trigger, `field`** (the default): one row, the width its [Field](field.md) gives it, which in a form is the rest of the row, else 24 columns. The `label` in `secondary`, the value, and `▾` at the right. It is the well of an [Input](input.md), so a form reads as one: a `surface` fill at rest; the heavy edges `┃ ┃` in `focus` and no fill with focus; the edges `│ │` in `error` when invalid, and `┃ ┃` in `error` with no fill when it has focus too. When it takes no input it keeps its fill and greys its text, and the reason for that, when it has one, stands in italic on the row under it. `sm` is the same row, as wide as its value.
+- **Trigger, `field`** (the default): one row, the width its [Field](field.md) gives it, which in a form is the rest of the row, else 24 columns. The `label` in `secondary`, the value, and `▾` at the right. It is the well of an [Input](input.md), so a form reads as one: a `surface` fill at rest; the heavy edges `┃ ┃` in `focus` and no fill with focus; the edges `│ │` in `error` when invalid, and `┃ ┃` in `error` with no fill when it has focus too. When it takes no input it keeps its fill, everything in it is `disabled`, and the reason for that, when it has one, stands in italic under it, from its first column, wrapping at its width, so it never widens the select. `sm` is the same row, as wide as its value.
 - **Trigger, `quiet`**: as wide as its value, with no fill. Focus and errors draw the same edges, in the blank cell it keeps on each side.
 - **Menu**: the menu of [Menubar](menubar.md): one ring, `▌` and a fill for the current row. It is at least as wide as the trigger. It opens on the row after the trigger, [as every layer does](overlay.md#placement), and shows at most ten lines at a time.
 - **Option**: a mark column, the label, and the `detail` at the right edge in `secondary`. The value has `✔` in the mark column in place of its icon; the trigger shows the icon of the value. A `group` draws a header over its first option. Each option has a value of its own.
@@ -89,7 +89,7 @@ ddddddd.....yuuuuuuuuuuuuuuuuuuuuuvy........e..........de
 .............eeeeeeeeeeeeeeeeeee
 ddddddddd...Y.....................dY........Y..........dY
 .............eeeeeeeeeeeeeeeeeee
-dddddddd....wwwwwwwwwwuuuuuuuuuuuuww........xxxxxxxxxx.xx
+dddddddd....wwwwwwwwwwwwwwwwwwwwwwww........xxxxxxxxxx.xx
 
 dd..........uuuuuuuuuuuvu
 ── legend ──
@@ -171,7 +171,7 @@ bbbbbbbb..dddddddd
 
 ..............uvvvvvvvvvvvvvvuvu
 
-..............wwwwwwuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuww
+..............wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
 
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
@@ -703,13 +703,14 @@ Settings  acme-api
 
 A long value, cut with `…` before the caret when the row ends; a disabled `quiet` select with its reason under it; an icon; and a placeholder.
 
-```wireframe 80x16 id=states-80
+```wireframe 80x17 id=states-80
 Settings  acme-api
 
       Branch   Branch  feature/very-long-branch-name-for-the-release-train ▾
 
       Effort   Effort  high ▾
-               Locked by the plan
+              Locked by the
+              plan
 
         Base   ⎇ main ▾
 
@@ -729,7 +730,8 @@ Settings  acme-api
       Branch   Branch  feature/very-long-branch-name-for-the-release-train ▾
 
       Effort   Effort  high ▾
-               Locked by the plan
+              Locked by the
+              plan
 
         Base   ⎇ main ▾
 
@@ -746,7 +748,8 @@ bbbbbbbb..dddddddd
 ..............uvvvvvvuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 
 ..............xxxxxxx..xxxx.xx
-...............jjjjjjjjjjjjjjjjjj
+..............jjjjjj.jj.jjj
+..............jjjj
 
 ...............kk.....d
 
@@ -771,13 +774,14 @@ x  fg=disabled -- a disabled row or control
 j  fg=disabled italic -- the reason a control is disabled
 ```
 
-```wireframe 40x16 id=states-40
+```wireframe 40x17 id=states-40
 Settings  acme-api
 
       Branch   Branch  feature/very-… ▾
 
       Effort   Effort  high ▾
-               Locked by the plan
+              Locked by the
+              plan
 
         Base   ⎇ main ▾
 
@@ -1198,7 +1202,7 @@ A tap on the field opens the menu and a tap on an option chooses it. A swipe scr
 - `toggle` with `open`, when a person opens or closes the menu; after `change` when both are sent.
 - `edit` with the query's text and its caret, a character offset into that text, for each change a person makes to the query, and with the empty query when the menu drops it.
 
-Closing the menu drops the query. When a person closes it, the empty `edit` goes before `toggle`. A menu that closes without them, as it loses focus, is disabled or the program closes it, has nothing to send then: the empty `edit` goes as a person next opens it. A program that holds `query` keeps its own text, which the menu shows when it opens again.
+Closing the menu drops the query. When a person closes it, the empty `edit` goes before `toggle`. A menu that closes without them, as it loses focus, is disabled or the program closes it, has nothing to send then: the empty `edit` goes as a person next opens it. A program that opens it again itself is sent nothing until then. A program that holds `query` and has set another text since the menu closed keeps it, and no empty `edit` goes.
 
 The field shows the program's `value` and nothing else: a choice shows when the program answers `change` with it, and a program that ignores `change` keeps the old value on the screen. Moving the cursor is not reported.
 
@@ -1218,15 +1222,15 @@ The kind matches the query with each option's label, letter case ignored, and sh
 
 ## Sizing
 
-| Proposal              | Result                                                                           | Rule                                                                                                           |
-| --------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `field`               | the width of its Field, else 24 columns; 1 row, 2 with the reason it is disabled | the menu never moves the page                                                                                  |
-| `field` `sm`, `quiet` | label, value, `▾` and a cell at each end                                         | at most the row; then the value is cut with `…`                                                                |
-| the menu              | its widest option, at least the trigger                                          | at most the window's width: the label is cut, and a detail that would leave it no room for the `…` is dropped  |
-| the menu's height     | its lines, at most ten                                                           | fewer when neither side has room; where no option would show under the query, its rule goes and then the query |
-| the query line        | the cells between its edges                                                      | the count goes where it would leave the query fewer than 8                                                     |
-| 34 columns            | the same                                                                         | the menu moves left until it fits                                                                              |
-| under 12 columns      | the value, cut, and `▾`                                                          | the label goes first                                                                                           |
+| Proposal              | Result                                                                          | Rule                                                                                                           |
+| --------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `field`               | the width of its Field, else 24 columns; 1 row, plus its disabled reason's rows | the menu never moves the page                                                                                  |
+| `field` `sm`, `quiet` | label, value, `▾` and a cell at each end                                        | at most the row; then the value is cut with `…`                                                                |
+| the menu              | its widest option, at least the trigger                                         | at most the window's width: the label is cut, and a detail that would leave it no room for the `…` is dropped  |
+| the menu's height     | its lines, at most ten                                                          | fewer when neither side has room; where no option would show under the query, its rule goes and then the query |
+| the query line        | the cells between its edges                                                     | the count goes where it would leave the query fewer than 8                                                     |
+| 34 columns            | the same                                                                        | the menu moves left until it fits                                                                              |
+| under 12 columns      | the value, cut, and `▾`                                                         | the label goes first                                                                                           |
 
 ## Colour
 

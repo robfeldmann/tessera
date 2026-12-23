@@ -3,4 +3,4 @@
 |Select a zone… v|
 
 [haiku                                                                        v]
- Set by your plan
+Set by your plan

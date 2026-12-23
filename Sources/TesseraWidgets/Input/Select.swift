@@ -16,7 +16,8 @@ import TesseraTerminalInput
 /// ``onToggle(_:)``.
 ///
 /// Closing drops the query. ``onEdit(_:)`` is called with the empty one as a person closes
-/// the menu, or, when the menu closed without them, as they next open it.
+/// the menu, or, when the menu closed without them, as they next open it, unless the
+/// program has set another ``query(_:)`` since.
 @_spi(Kinds) public struct Select: Disablable, InteractiveKind, SizeAwareView {
   package static var role: String { "select" }
 
@@ -91,7 +92,9 @@ import TesseraTerminalInput
           closeEvent: { reason in
             reason == .escape ? MenuEvent.escape : MenuEvent.close
           },
-          content: { drawn.ring(anchorColumns: columns, in: environment) })
+          content: { drawn.ring(anchorColumns: columns, in: environment) }
+        )
+        .reasoned(drawn.disabled)
     }
   }
 
@@ -438,15 +441,19 @@ extension Select {
     if state.activeProp != active {
       state.activeProp = active
       state.highlighted = active
+      // One that has not arrived yet is waited for, wherever the cursor was before.
+      state.placedCursor = nil
     }
     queryEntry(state).reconcile(&state.entry, isFocused: true)
     keepPlace(&state)
+    state.shownQuery = queryText(state)
   }
 
   /// Closes a menu where nothing can be reported, and keeps the query it dropped to report.
   private func drop(_ state: inout SelectState) {
-    if isSearchable, !queryText(state).isEmpty {
-      state.droppedQuery = true
+    // The text the menu showed, which the program may have replaced in this same update.
+    if isSearchable, !state.shownQuery.isEmpty {
+      state.droppedQuery = state.shownQuery
     }
     state.setOpen(false, cursorOn: nil)
   }
@@ -480,6 +487,8 @@ extension Select {
         open(&state)
         if case .string(let text)? = value {
           state.query = text
+          // The cursor goes to the first match, as after any query.
+          state.highlighted = nil
           state.entry = TextEntryState(TextEntry(text))
           report(text, text.count, &state)
         }
@@ -544,14 +553,17 @@ extension Select {
   }
 
   private func report(_ query: String, _ caret: Int, _ state: inout SelectState) {
-    state.droppedQuery = false
+    state.droppedQuery = nil
+    state.shownQuery = query
     edited?(query, caret)
   }
 
   private func open(_ state: inout SelectState) {
-    if state.droppedQuery {
+    // A program that has set another query since the menu closed keeps it.
+    if let dropped = state.droppedQuery, query == nil || query == dropped {
       report("", 0, &state)
     }
+    state.droppedQuery = nil
     state.setOpen(true, cursorOn: active ?? selection)
     state.activeProp = active
     state.keyMoves &+= 1
