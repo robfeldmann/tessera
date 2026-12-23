@@ -1,6 +1,7 @@
 #if os(macOS) || os(Linux)
   import Foundation
   import Synchronization
+  import TesseraTerminalInput
 
   /// Async byte stream backed by non-blocking POSIX input.
   package enum POSIXInputLoop {
@@ -40,6 +41,7 @@
       private let isStopRequested = Atomic<Bool>(false)
       private let originalFlags: CInt
       private let pollTimeoutMilliseconds: CInt
+      private let quit: (@Sendable () -> Void)?
       private let system: POSIXSystem
 
       private init(
@@ -47,13 +49,15 @@
         cancelReadDescriptor: CInt,
         cancelWriteDescriptor: CInt,
         pollTimeoutMilliseconds: CInt,
-        system: POSIXSystem
+        system: POSIXSystem,
+        quit: (@Sendable () -> Void)?
       ) {
         self.cancelReadDescriptor = cancelReadDescriptor
         self.cancelWriteDescriptor = cancelWriteDescriptor
         self.fileDescriptor = fileDescriptor
         self.originalFlags = system.fcntlGet(fileDescriptor, F_GETFL)
         self.pollTimeoutMilliseconds = pollTimeoutMilliseconds
+        self.quit = quit
         self.system = system
         if originalFlags != -1 {
           _ = system.fcntlSet(fileDescriptor, F_SETFL, originalFlags | O_NONBLOCK)
@@ -65,10 +69,15 @@
       /// Returns `nil` when the cancellation pipe cannot be created. The stream
       /// finishes when the input ends, and cancels the source when the consumer cancels
       /// or releases it.
+      ///
+      /// With `quit`, the reader calls it on its own thread for a Ctrl-`\` that the terminal
+      /// sends as a key (``QuitKeyScanner``), before it passes the bytes on, so the key ends
+      /// a program that no longer takes its input.
       package static func start(
         fileDescriptor: CInt,
         pollTimeoutMilliseconds: CInt = 25,
-        system: POSIXSystem = .current
+        system: POSIXSystem = .current,
+        quit: (@Sendable () -> Void)? = nil
       ) -> (source: InputSource, bytes: AsyncStream<[UInt8]>)? {
         var cancelPipe: [CInt] = [-1, -1]
         guard system.pipe(&cancelPipe) == 0 else {
@@ -80,7 +89,8 @@
           cancelReadDescriptor: cancelPipe[0],
           cancelWriteDescriptor: cancelPipe[1],
           pollTimeoutMilliseconds: pollTimeoutMilliseconds,
-          system: system
+          system: system,
+          quit: quit
         )
         let (bytes, continuation) = AsyncStream<[UInt8]>.makeStream()
         continuation.onTermination = { _ in
@@ -200,7 +210,11 @@
 
       private func run(_ continuation: AsyncStream<[UInt8]>.Continuation) {
         var buffer = [UInt8](repeating: 0, count: 256)
+        var scanner = QuitKeyScanner()
         while let chunk = nextChunk(into: &buffer) {
+          if let quit, scanner.scan(chunk) {
+            quit()
+          }
           if case .terminated = continuation.yield(chunk) {
             break
           }

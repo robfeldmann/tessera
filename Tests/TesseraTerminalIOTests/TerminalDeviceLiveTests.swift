@@ -10,8 +10,21 @@ import Testing
   // Serialized because every test drives a real PTY pair (`openpty`, `tcsetattr` and
   // `TIOCSWINSZ` on the replica). The suite injects `.disabled` cleanup, so it never
   // reaches the `tessera_cleanup_*` shim.
+  /// The device over the standard handles of a child that has adopted a pty.
+  private func standardIO(readsInterruptKeys: Bool) -> PlatformIO {
+    let handles = PlatformHandles(
+      stdin: FileDescriptor(rawValue: STDIN_FILENO),
+      stdout: FileDescriptor(rawValue: STDOUT_FILENO))
+    return PlatformIO(
+      terminalDevice: .live(handles: handles, readsInterruptKeys: readsInterruptKeys),
+      cleanupRegistry: .disabled)
+  }
+
   @Suite(.serialized)
   struct TerminalDeviceLiveTests {
+    /// The key as the Kitty protocol sends it, which the device raises nothing for.
+    private static let quitKey = "\u{1B}[92;5u"
+
     @Test
     func `live terminal writes alternate screen bytes to pty`() async throws {
       let pty = try PTYFixture()
@@ -89,6 +102,49 @@ import Testing
         keys,
         "czvoy".map { .key(Key(code: .character($0), modifiers: .control)) })
       expectNoDifference(try pty.attributes, before)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `control backslash sent as a key ends a session that reads the interrupt keys`()
+      async throws
+    {
+      let pty = try PTYFixture()
+      defer { pty.closeAll() }
+      try pty.send(Array(Self.quitKey.utf8))
+
+      let hasEnded = await pty.reading {
+        await #expect(processExitsWith: .signal(SIGQUIT)) { [path = pty.path as String] in
+          try PTYFixture.adopt(path: path)
+          let io = standardIO(readsInterruptKeys: true)
+          try await io.enableRawMode()
+          // Nothing takes the events, as with a program that hangs.
+          let events = io.events
+          try await Task.sleep(for: .seconds(20))
+          withExtendedLifetime(events) {}
+        }
+      }
+      #expect(hasEnded)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `control backslash sent as a key stays a key in any other session`() async throws
+    {
+      let pty = try PTYFixture()
+      defer { pty.closeAll() }
+      try pty.send(Array(Self.quitKey.utf8))
+
+      let hasEnded = await pty.reading {
+        await #expect(processExitsWith: .success) { [path = pty.path as String] in
+          try PTYFixture.adopt(path: path)
+          let io = standardIO(readsInterruptKeys: false)
+          try await io.enableRawMode()
+          var events = io.events.makeAsyncIterator()
+          let event = await events.next()
+          try await io.disableRawMode()
+          try #require(event == .key(Key(code: .character("\\"), modifiers: .control)))
+        }
+      }
+      #expect(hasEnded)
     }
 
     @Test

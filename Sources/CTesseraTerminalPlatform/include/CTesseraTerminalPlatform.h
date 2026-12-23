@@ -41,6 +41,11 @@ void tessera_cleanup_perform_and_reraise(int signal_number);
 // device keeps Ctrl-\ (SIGQUIT), so it still ends a program that has stopped reading.
 void tessera_termios_read_interrupt_keys(struct termios *attributes);
 
+// Ends this process as Ctrl-\ does, for a terminal that sends the key as bytes, which the
+// device terminal `descriptor` raises nothing for: SIGQUIT to the foreground group, after
+// the terminal is restored. Does not return.
+void tessera_end_quit(int descriptor);
+
 // Whether stopping this process's group would hand the terminal `descriptor` back to a
 // shell: the group does not hold its session's leader, which no shell would resume, SIGTSTP
 // is not ignored, and the group is the terminal's foreground group.

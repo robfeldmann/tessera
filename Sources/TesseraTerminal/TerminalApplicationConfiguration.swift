@@ -192,7 +192,8 @@ public struct TerminalApplicationConfiguration: Equatable, Sendable {
   ///
   /// The owner of such a session ends the program on a Ctrl-C that nothing took, and pauses
   /// it with `TerminalSession.suspend()` on a Ctrl-Z that nothing took. Ctrl-\ still ends
-  /// the program from the device. A Windows console always reads both as keys.
+  /// the program: the device raises `SIGQUIT` for it, and where the terminal sends it as a
+  /// key, the input reader does. A Windows console always reads both as keys.
   package var readsInterruptKeys = false
 
   private var modeSelection: ModeSelection

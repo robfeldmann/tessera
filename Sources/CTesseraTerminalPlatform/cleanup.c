@@ -343,6 +343,18 @@ int tessera_suspend(int descriptor, const struct termios *attributes) {
   return result;
 }
 
+void tessera_end_quit(int descriptor) {
+  // The device signals its foreground group, and no one when it controls no session.
+  if (tcgetpgrp(descriptor) == getpgrp()) {
+    // This thread restores the terminal itself, so the signal it sends its group passes it
+    // by: the handler on another thread would write the restore a second time.
+    signal(SIGQUIT, SIG_IGN);
+    kill(0, SIGQUIT);
+  }
+  tessera_cleanup_perform_and_reraise(SIGQUIT);
+  _exit(128 + SIGQUIT);
+}
+
 void tessera_end_interrupted(void) {
   // The device signals its foreground group, and no one when it controls no session.
   if (tcgetpgrp(STDIN_FILENO) == getpgrp()) {

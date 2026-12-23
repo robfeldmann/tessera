@@ -38,6 +38,9 @@ extension TerminalDevice {
 
   /// The device behind `handles`.
   ///
+  /// A session that reads them is still ended by Ctrl-`\`: the device raises `SIGQUIT` for
+  /// it, and where the terminal sends it as a key, the input reader raises it.
+  ///
   /// - Parameter readsInterruptKeys: Whether raw mode hands Ctrl-C and Ctrl-Z to the reader
   ///   as bytes, in place of the signals a POSIX device sends for them. A Windows console in
   ///   raw mode always does.
@@ -56,8 +59,10 @@ extension TerminalDevice {
         try writeOnce(bytes, to: stdout)
       }
 
+      let quit: (@Sendable () -> Void)? =
+        readsInterruptKeys ? { @Sendable in tessera_end_quit(stdin) } : nil
       return Self(
-        bytes: { input.bytes(fileDescriptor: stdin) },
+        bytes: { input.bytes(fileDescriptor: stdin, quit: quit) },
         canSuspend: { tessera_can_suspend(stdin) != 0 },
         cellPixelSize: { readCellPixelSize(fileDescriptor: stdout) },
         cleanupState: PlatformCleanupState(
@@ -141,8 +146,12 @@ extension TerminalDevice {
   private final class LiveInput: Sendable {
     private let source = Mutex<POSIXInputLoop.InputSource?>(nil)
 
-    func bytes(fileDescriptor: CInt) -> AsyncStream<[UInt8]> {
-      guard let started = POSIXInputLoop.InputSource.start(fileDescriptor: fileDescriptor)
+    func bytes(fileDescriptor: CInt, quit: (@Sendable () -> Void)?) -> AsyncStream<
+      [UInt8]
+    > {
+      guard
+        let started = POSIXInputLoop.InputSource.start(
+          fileDescriptor: fileDescriptor, quit: quit)
       else {
         return AsyncStream { $0.finish() }
       }

@@ -438,6 +438,27 @@ import Testing
       expectNoDifference(works.value, 0)
     }
 
+    @Test(.timeLimit(.minutes(1)))
+    func
+      `the reader calls quit for a control backslash key while nothing takes its input`()
+      async throws
+    {
+      let input = try FileDescriptorPipe()
+      defer { input.closeAll() }
+      let (quits, continuation) = AsyncStream.makeStream(of: Void.self)
+      let started = POSIXInputLoop.InputSource.start(
+        fileDescriptor: input.readDescriptor
+      ) { continuation.yield() }
+      let reader = try #require(started)
+      defer { reader.source.cancel() }
+      var quit = quits.makeAsyncIterator()
+
+      try input.write(Array("a\u{1B}[92;".utf8))
+      try input.write(Array("5u".utf8))
+
+      #expect(await quit.next() != nil)
+    }
+
     // These helpers mirror AsyncIterator.next(): nil means stream end.
     // An empty array is a real idle chunk emitted by the input loop.
     // swiftlint:disable:next discouraged_optional_collection
