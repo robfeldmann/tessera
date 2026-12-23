@@ -254,6 +254,20 @@ struct TernHostTests {
   }
 
   @Test
+  func `two escapes read together both reach the app`() throws {
+    let app = KnobApp()
+    let host = TernHost(app: app, hello: HelloQuery(versions: [1], app: "test"))
+    _ = try host.start()
+    _ = try host.read(Wire.reply(columns: 20))
+
+    _ = try host.read([0x1B, 0x1B])
+    _ = try host.timeOut(.undecidedInput)
+
+    expectNoDifference(
+      app.applied, [.key(Key(code: .escape)), .key(Key(code: .escape))])
+  }
+
+  @Test
   func `the legend lists no key on a surface where the terminal owns focus`() throws {
     let host = TernHost(
       app: LegendStripApp(), hello: HelloQuery(versions: [1], app: "test"))

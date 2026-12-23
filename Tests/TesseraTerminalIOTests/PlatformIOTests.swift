@@ -146,6 +146,33 @@ func `events uses idle chunks to disambiguate escape`() async {
 }
 
 @Test
+func `events reports both of two escapes read together`() async {
+  let io = PlatformIO(
+    terminalDevice: TerminalDevice(
+      bytes: {
+        AsyncStream { continuation in
+          continuation.yield([0x1B, 0x1B])
+          continuation.yield([])
+          continuation.yield([0x61])
+          continuation.finish()
+        }
+      },
+      size: { TerminalSize(columns: 1, rows: 1) },
+      write: { $0.count }
+    )
+  )
+  var iterator = io.events.makeAsyncIterator()
+
+  let first = await iterator.next()
+  let second = await iterator.next()
+  let third = await iterator.next()
+
+  expectNoDifference(first, .key(Key(code: .escape)))
+  expectNoDifference(second, .key(Key(code: .escape)))
+  expectNoDifference(third, .key(Key(code: .character("a"))))
+}
+
+@Test
 func `events preserves alt keys without intervening idle chunk`() async {
   let io = PlatformIO(
     terminalDevice: TerminalDevice(

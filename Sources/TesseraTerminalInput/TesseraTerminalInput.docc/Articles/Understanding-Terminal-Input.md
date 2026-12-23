@@ -31,6 +31,8 @@ The first chunk above is the beginning of a CSI sequence and produces no event. 
 
 Escape has an unavoidable ambiguity: a lone Escape byte can be an Escape key or the first byte of an escape sequence. The parser waits for the next byte rather than emitting a key too early. When the caller knows that no continuation belongs to the current input, call ``InputParser/flush()``. It emits a pending bare Escape as ``InputEvent/key(_:)`` with ``KeyCode/escape``; other unfinished sequences become ``InputEvent/unknown(_:)``. Choosing when input has ended or when to resolve that ambiguity belongs to the byte-source owner, not to this module.
 
+An Escape byte is never taken as the continuation of another. One that follows a pending Escape reports it as a key and waits in its place, so two Escape presses read together give two keys, the second after the flush. One that cuts a CSI, SS3, or UTF-8 sequence short leaves the unfinished bytes as ``InputEvent/unknown(_:)`` and starts over.
+
 ## Recognize modern terminal reports
 
 The parser preserves state across every one of these reports, including when their bytes cross chunk boundaries:

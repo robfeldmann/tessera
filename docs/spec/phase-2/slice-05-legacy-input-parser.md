@@ -130,9 +130,11 @@ Conceptually, the parser is in one of these states:
 
 - **`.ground`** — waiting for a fresh byte. ASCII control char → emit. Printable ASCII → emit. UTF-8 leading byte → enter `.utf8`. ESC → enter `.escape`.
 - **`.utf8(expectedBytes: Int, accumulated: [UInt8])`** — assembling a multi-byte UTF-8 character. Each continuation byte advances; once complete, decode and emit as `.char(...)`.
-- **`.escape`** — saw an ESC, waiting to disambiguate. `[` → enter `.csi`. `O` → enter `.ss3` (function keys F1-F4 on some terminals). Letter → Alt+letter, emit and return to `.ground`. Anything else weird → emit Escape + the byte separately.
+- **`.escape`** — saw an ESC, waiting to disambiguate. `[` → enter `.csi`. `O` → enter `.ss3` (function keys F1-F4 on some terminals). Letter → Alt+letter, emit and return to `.ground`. A second ESC → emit the first as Escape and wait on the second in its place. Anything else weird → `.unknown`.
 - **`.csi(params: String, intermediates: String)`** — inside a CSI sequence (`\e[...`). Accumulate parameter bytes (digits + `;`), then a final byte (`A`-`Z`, `~`) triggers lookup-and-emit.
 - **`.ss3`** — saw `\eO`, expecting one letter. The letter selects a function key (`P`=F1, `Q`=F2, `R`=F3, `S`=F4).
+
+An ESC that arrives inside `.utf8`, `.csi`, or `.ss3` emits what came before it as `.unknown` and enters `.escape`.
 
 Per-state transition tables make this implementation tedious but straightforward. The trick is to keep the state machine _small_ — handle only what real terminals actually send, fall through to `.unknown` for everything else, and refine over time.
 

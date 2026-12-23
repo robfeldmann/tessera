@@ -145,6 +145,9 @@ public struct InputParser: Sendable {
 
     case .utf8(let expectedCount, var accumulated):
       guard byte.isUTF8Continuation else {
+        guard byte != 0x1B else {
+          return restartAtEscape(abandoning: accumulated)
+        }
         state = .ground
         return [.unknown(accumulated + [byte])]
       }
@@ -552,6 +555,9 @@ public struct InputParser: Sendable {
       state = .csi(accumulated: sequence)
       return []
 
+    case 0x1B:
+      return restartAtEscape(abandoning: accumulated)
+
     case 0x40...0x7E:
       state = .ground
       let parameterBytes = Array(sequence.dropFirst(2).dropLast())
@@ -601,8 +607,17 @@ public struct InputParser: Sendable {
     }
   }
 
+  /// Gives up the unfinished sequence that an ESC cut short and waits on that ESC.
+  private mutating func restartAtEscape(abandoning sequence: [UInt8]) -> [InputEvent] {
+    state = .escape
+    return [.unknown(sequence)]
+  }
+
   private mutating func parseEscape(_ byte: UInt8) -> [InputEvent] {
     switch byte {
+    case 0x1B:
+      // The pending ESC was the key, and this one waits in its place.
+      return [.key(Key(code: .escape))]
     case 0x5B:
       state = .csi(accumulated: [0x1B, byte])
       return []
@@ -692,6 +707,9 @@ public struct InputParser: Sendable {
   // swiftlint:enable cyclomatic_complexity
 
   private mutating func parseSS3(_ byte: UInt8, accumulated: [UInt8]) -> [InputEvent] {
+    guard byte != 0x1B else {
+      return restartAtEscape(abandoning: accumulated)
+    }
     state = .ground
     let sequence = accumulated + [byte]
 

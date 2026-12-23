@@ -1,3 +1,4 @@
+import CustomDump
 import Foundation
 import InlineSnapshotTesting
 import SnapshotTesting
@@ -443,6 +444,62 @@ func `parser flushes incomplete csi and ss3 sequences as unknown`() {
 
   #expect(ss3Parser.feed(contentsOf: [0x1B, 0x4F]).isEmpty)
   #expect(ss3Parser.flush() == [.unknown([0x1B, 0x4F])])
+}
+
+/// Bytes in which an Escape arrives while the parser is still in what came before it:
+/// `events` come as they are fed, and `flushed` when input then goes idle.
+struct EscapeRestartCase: Sendable {
+  var bytes: [UInt8]
+  var events: [InputEvent]
+  var flushed: [InputEvent]
+
+  init(_ bytes: [UInt8], _ events: [InputEvent], flushed: [InputEvent] = []) {
+    self.bytes = bytes
+    self.events = events
+    self.flushed = flushed
+  }
+}
+
+private let escapeKey = InputEvent.key(Key(code: .escape))
+
+private let escapeRestartCases: [EscapeRestartCase] = [
+  EscapeRestartCase([0x1B, 0x1B], [escapeKey], flushed: [escapeKey]),
+  EscapeRestartCase([0x1B, 0x1B, 0x1B], [escapeKey, escapeKey], flushed: [escapeKey]),
+  EscapeRestartCase(
+    [0x1B, 0x1B, 0x5B, 0x41], [escapeKey, .key(Key(code: .up))]),
+  EscapeRestartCase([0x1B, 0x1B, 0x5B, 0x4F], [escapeKey, .focusLost]),
+  // SS3, CSI, and UTF-8 cut short by an Escape.
+  EscapeRestartCase(
+    [0x1B, 0x4F, 0x1B], [.unknown([0x1B, 0x4F])], flushed: [escapeKey]),
+  EscapeRestartCase(
+    [0x1B, 0x5B, 0x31, 0x1B, 0x5B, 0x41],
+    [.unknown([0x1B, 0x5B, 0x31]), .key(Key(code: .up))]),
+  EscapeRestartCase([0xC3, 0x1B], [.unknown([0xC3])], flushed: [escapeKey]),
+  // An OSC reply cut short by two Escapes.
+  EscapeRestartCase(
+    [0x1B, 0x5D, 0x31, 0x1B, 0x1B],
+    [.unknown([0x1B, 0x5D, 0x31]), escapeKey],
+    flushed: [escapeKey]),
+]
+
+@Test(arguments: escapeRestartCases)
+func `parser loses no escape that arrives before the last one is read`(
+  _ testCase: EscapeRestartCase
+) {
+  var parser = InputParser()
+  let byteByByte = testCase.bytes.flatMap { parser.feed($0) }
+  expectNoDifference(byteByByte, testCase.events)
+  expectNoDifference(parser.flushPendingEscape(), testCase.flushed)
+
+  // In two reads cut at every point, one of the two being empty at either end.
+  for cut in 0...testCase.bytes.count {
+    var parser = InputParser()
+    let events =
+      parser.feed(contentsOf: testCase.bytes[..<cut])
+      + parser.feed(contentsOf: testCase.bytes[cut...])
+    expectNoDifference(events, testCase.events, "cut at \(cut)")
+    expectNoDifference(parser.flushPendingEscape(), testCase.flushed, "cut at \(cut)")
+  }
 }
 
 @Test(arguments: csiKeyCases)
