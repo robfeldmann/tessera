@@ -438,8 +438,14 @@
         return
       }
       let close = Array("\u{1B}[c".utf8)
+      // A terminal that has the Kitty keyboard protocol, with none of its flags on.
+      let kitty = Array("\u{1B}[?u".utf8)
       while let end = output.bytes[answered...].firstRange(of: close)?.upperBound {
-        try pty.send(Array(answerer.replies(to: output.bytes[answered..<end])))
+        let round = output.bytes[answered..<end]
+        if round.firstRange(of: kitty) != nil {
+          try pty.send(Array("\u{1B}[?0u".utf8))
+        }
+        try pty.send(answerer.replies(to: round))
         answered = end
       }
     }
@@ -449,6 +455,9 @@
       output.append(try pty.readAvailable())
       #expect(output.changedModes.isEmpty, sourceLocation: sourceLocation)
       #expect(try pty.attributes == before, sourceLocation: sourceLocation)
+      // The keyboard was never taken out of its legacy encoding, so Ctrl-\ stays the
+      // terminal device's.
+      #expect(!output.text.contains("\u{1B}[>"), sourceLocation: sourceLocation)
     }
   }
 #endif
