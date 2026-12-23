@@ -36,6 +36,37 @@ struct TextEditChange {
     }
   }
 
+  /// Reads `text` until all of `pattern` has been read. Returns how many of the pattern's
+  /// first bytes what was read ends with, and how many bytes were read.
+  ///
+  /// This is the search of Knuth, Morris and Pratt, so no byte of the text is read twice.
+  private static func match(
+    _ pattern: UnsafeBufferPointer<UInt8>, in text: UnsafeBufferPointer<UInt8>
+  ) -> (length: Int, end: Int) {
+    // For each start of the pattern, the longest shorter start that it ends with.
+    var fallbacks = [Int](repeating: 0, count: pattern.count)
+    var length = 0
+    func read(_ byte: UInt8) {
+      while length > 0, byte != pattern[length] {
+        length = fallbacks[length - 1]
+      }
+      if byte == pattern[length] {
+        length += 1
+      }
+    }
+    for index in 1..<pattern.count {
+      read(pattern[index])
+      fallbacks[index] = length
+    }
+    length = 0
+    var end = 0
+    while end < text.count, length < pattern.count {
+      read(text[end])
+      end += 1
+    }
+    return (length, end)
+  }
+
   /// The change as a deletion that ends at `offset` of the old text, when one makes the same
   /// new text, and the change itself otherwise.
   ///
@@ -64,14 +95,42 @@ struct TextEditChange {
       old: start..<old.upperBound + rest, new: start..<new.upperBound + rest)
   }
 
+  /// How far what is kept of the old text moved, when text went or came at both of its ends
+  /// and the middle stayed: lines a log drops from its start as it appends others, or text
+  /// put before and after the old one. `nil` for any other change.
+  ///
+  /// The change is read as one part while that keeps at least as much as it replaces, and
+  /// then this costs nothing more. Otherwise the old text is looked for whole in the new one,
+  /// and then the new text's start at the old one's end, each in one pass over both. Repeated
+  /// lines can match in several places. Taken are the first place the old text stands and the
+  /// longest end of it that starts the new text, so the least is read to have come or gone.
+  func shift(from oldText: String, to newText: String) -> Int? {
+    let kept = oldText.utf8.count - old.count
+    guard min(old.count, new.count) > kept else {
+      return nil
+    }
+    var oldText = oldText
+    var newText = newText
+    return oldText.withUTF8 { old in
+      newText.withUTF8 { new in
+        if new.count > old.count {
+          let (length, end) = Self.match(old, in: new)
+          if length == old.count {
+            return end - length
+          }
+        }
+        let tail = UnsafeBufferPointer(rebasing: old.suffix(new.count))
+        let (length, _) = Self.match(new, in: tail)
+        return length > kept ? length - old.count : nil
+      }
+    }
+  }
+
   /// Where a caret at `offset` of the old text stands in the new one.
   ///
   /// A caret directly after a letter or digit goes directly after it in the new text, on the
   /// near side of any space or sign the application put there.
   func offset(_ offset: Int, from oldText: String, to newText: String) -> Int {
-    if offset >= oldText.utf8.count {
-      return newText.utf8.count
-    }
     if offset <= old.lowerBound {
       return newText.boundary(atOrAfter: offset)
     }

@@ -137,7 +137,7 @@ A disabled input with a reason is taller by the reason's rows.
 
 The event of a press says whether it selects characters, words or all, and each drag after it extends by the same: characters from the anchor, words or all from what the press took, which the node keeps. Both move with the text when the program changes it, as the cursor does.
 
-When the program changes the text, for example to group the digits of a number, the cursor stays after the letter or digit it stood after, and a cursor at the end stays at the end.
+When the program changes the text, for example to group the digits of a number, the cursor stays after the letter or digit it stood after, and a cursor at the end with nothing selected stays at the end.
 
 The program owns the text, and its answer to an edit is due before the next event, which is how the runtime works: every event runs the program's update before the next one is read. The next edit builds on the text the program gives. When that is still the text from before the edit:
 

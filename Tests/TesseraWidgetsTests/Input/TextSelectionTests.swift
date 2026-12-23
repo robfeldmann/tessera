@@ -631,6 +631,97 @@ struct TextSelectionTests {
     #expect(session.copies == [["keep", "keep "][clicks - 1]])
   }
 
+  // "one two three": `two` starts in column 5 and `three` in column 9, and column 14 is
+  // past the end.
+  @Test(arguments: [false, true], [1, 2])
+  func `text appended during a drag that began at the end is not selected`(
+    _ isEditor: Bool, _ clicks: Int
+  ) {
+    let app = SelectionApp("one two three", isEditor: isEditor)
+    let session = Session(app)
+
+    session.press((clicks == 1 ? 14 : 10, 1), count: clicks)
+    session.send(mouse(.drag(.left), (clicks == 1 ? 9 : 6, 1)))
+    let selected = ["three", "two three"][clicks - 1]
+    #expect(session.selected == selected)
+    app.text = "one two three four"
+    session.send(key(.function(5)))
+    #expect(session.selected == selected)
+    session.send(mouse(.drag(.left), (clicks == 1 ? 9 : 6, 1)))
+    #expect(session.selected == selected)
+  }
+
+  @Test(arguments: [false, true])
+  func `a selection stays at the old end as text is appended, and a caret alone follows`(
+    _ isEditor: Bool
+  ) {
+    let app = SelectionApp("one two three", isEditor: isEditor)
+    let session = Session(app)
+
+    session.drag((9, 1), (14, 1))
+    app.text = "one two three four"
+    session.send(key(.function(5)))
+    #expect(session.selected == "three")
+
+    session.click((30, 1))
+    app.text = "one two three four five"
+    session.send(key(.function(5)))
+    #expect(session.cursor == app.text.count)
+    #expect(session.selected.isEmpty)
+  }
+
+  @Test(arguments: [1, 2])
+  func `a selection stays on its text as a log drops its first line and appends one`(
+    _ clicks: Int
+  ) {
+    let app = SelectionApp("old 1\nold 2\nkeep me here\nlast one")
+    app.configuredEditor = { $0.readonly() }
+    let session = Session(app)
+
+    session.press((1, 3), count: clicks)
+    session.send(mouse(.drag(.left), (5, 3)))
+    app.text = "old 2\nkeep me here\nlast one\nnew line"
+    session.send(key(.function(5)))
+    #expect(session.selected == ["keep", "keep "][clicks - 1])
+    session.send(mouse(.drag(.left), (5, 2)))
+    #expect(session.selected == ["keep", "keep "][clicks - 1])
+  }
+
+  @Test(arguments: [false, true])
+  func `a selection stays on its text as text is put before and after it`(
+    _ isEditor: Bool
+  ) {
+    let app = SelectionApp("alpha beta gamma", isEditor: isEditor)
+    let session = Session(app)
+
+    session.click((8, 1), count: 2)
+    app.text = "zz alpha beta gamma!"
+    session.send(key(.function(5)))
+    #expect(session.selected == "beta")
+  }
+
+  // Lines that repeat can be matched in more than one place.
+  @Test
+  func `of repeated lines the fewest are taken to have been dropped or put before`() {
+    let log = SelectionApp("go\nab\nab\n", isEditor: true)
+    let logSession = Session(log)
+
+    logSession.drag((1, 3), (3, 3))
+    log.text = "ab\nab\nend\n"
+    logSession.send(key(.function(5)))
+    #expect(logSession.selected == "ab")
+    #expect(logSession.cursor == 5)
+
+    let field = SelectionApp("ab")
+    let fieldSession = Session(field)
+
+    fieldSession.drag((1, 1), (3, 1))
+    field.text = "> ab ab <"
+    fieldSession.send(key(.function(5)))
+    #expect(fieldSession.selected == "ab")
+    #expect(fieldSession.cursor == 4)
+  }
+
   @Test
   func `a word drag turns back past the word it began on, also a changed one`() {
     let app = SelectionApp("alpha beta gamma")

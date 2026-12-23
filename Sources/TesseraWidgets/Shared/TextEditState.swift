@@ -434,18 +434,29 @@ package struct TextEditState: Equatable, Sendable {
   /// digits of it before it, so a field that turns what is typed into capitals, or groups the
   /// digits of a number, keeps the caret where it was. A part with fewer of them now keeps
   /// the caret as many characters into it, or at its end. A caret at the end of the text
-  /// stays at the end. A field scrolled away from its caret stays so.
+  /// with nothing selected stays at the end. A field scrolled away from its caret stays so.
   package mutating func follow(_ text: String, from old: String) {
     let change = TextEditChange(from: old, to: text).endingDeletion(at: cursor, in: old)
     guard !change.isEmpty else {
       return
     }
-    let cursor = change.offset(cursor, from: old, to: text)
-    let anchor = change.offset(anchor, from: old, to: text)
-    let pressed = pressed.map { pressed in
-      let start = change.offset(pressed.lowerBound, from: old, to: text)
-      let end = change.offset(pressed.upperBound, from: old, to: text)
-      return start..<max(start, end)
+    // Text can go or come at both ends at once, which one part does not tell.
+    let shift = change.shift(from: old, to: text)
+    func moved(_ offset: Int) -> Int {
+      if let shift {
+        return text.boundary(atOrAfter: offset + shift)
+      }
+      return change.offset(offset, from: old, to: text)
+    }
+    // A caret alone stays at the end as text is appended. The ends of a selection, and the
+    // word or line a drag goes on from, stay with their characters.
+    let isCaretAtEnd =
+      self.anchor == self.cursor && self.pressed == nil && self.cursor >= old.utf8.count
+    let cursor = isCaretAtEnd ? text.utf8.count : moved(self.cursor)
+    let anchor = isCaretAtEnd ? cursor : moved(self.anchor)
+    let pressed = self.pressed.map { pressed in
+      let start = moved(pressed.lowerBound)
+      return start..<max(start, moved(pressed.upperBound))
     }
     let isScrolledAway = isScrolledAway
     place(at: cursor)
