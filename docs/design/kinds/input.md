@@ -1225,7 +1225,7 @@ A clear is the program's to do. When a person asks for one and the program answe
 
 A `secret` keeps no history: a password deleted is gone, and cannot be brought back and revealed by the next person at the keyboard.
 
-These keys are not in the key legend, as the keys that move by a word are not. A program that lists its keys in a help page names them there, and one that has an undo of its own shows that in the legend while there is something to undo. (owner to weigh) The alternative lists `undo` while there is a step, which moves the legend's other entries with the first letter typed.
+These keys are not in the key legend, as the keys that move by a word are not. A program that lists its keys in a help page names them there. The legend leaves out a program's own undo on the same key while the input with focus has a step to take back, since the key then takes back that step, and lists it again when there is none. (owner to weigh) The alternative lists `undo` while there is a step, which moves the legend's other entries with the first letter typed.
 
 ## Paste-input contract
 
