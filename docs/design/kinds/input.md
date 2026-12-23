@@ -1338,7 +1338,7 @@ Callouts (40x15, 0-based):
 
 ## Deferred post-1.0
 
-- **Undo and yank.** There is no history: Ctrl-z and Ctrl-y pass on. A history would be the node's, since losing it loses no text.
+- **Undo and yank.** There is no history: Ctrl-z and Ctrl-y pass on to the program. Undo's key is Ctrl-Shift-z, or Ctrl-_ from a terminal that sends Ctrl-Shift-z as it sends Ctrl-z, and an input takes neither. A history would be the node's, since losing it loses no text.
 - **Colours of a language.** `lang` waits for the highlighter that [Code](code.md) waits for, and will draw as it does.
 - **Keeping focus elsewhere.** A press on Reveal or the Stepper gives the input focus, as a press anywhere in a view that takes focus does.
 - **Scrolling to the cursor.** An input scrolled out of sight keeps focus and takes what is typed, with no cursor on the screen, and typing does not scroll it back.

@@ -18,11 +18,11 @@ Deploys from  main                                               ▐Change  ⌃ 
               Processor use that adds a pod                                    █
                                                                                │
    API token   ••••••••••••••••                                        │ Show  │
-                       ╭───────────────────────────────╮                       │
-      Alerts   Off ▐On▌│ ✔ Settings saved  ▐Undo  ⌃ z▌ │                       │
-              An email ╰───────────────────────────────╯                       │
+                      ╭─────────────────────────────────╮                      │
+      Alerts   Off ▐On│ ✔ Settings saved  ▐Undo  ⌃ ⇧ z▌ │                      │
+              An email╰─────────────────────────────────╯                      │
 ────────────────────────────────────────────────────────────────────────────────
- ⏎  open   ⌃t  rotate token   ⌃z  undo   esc  leave   ⇟  scroll
+ ⏎  open   ⌃t  rotate token   ⌃⇧z  undo   esc  leave   ⇟  scroll
 ── style ──
 AAAAAAAAAAAAAABBBBBBBBB...BBBBBBBBBBBBBBBBB...........CDDDDEEEEEEEC..FFFFFFFFFFF
 ...............................................................................G
@@ -43,11 +43,11 @@ AAAAAAAAAAAAAABBBBBBBBB...BBBBBBBBBBBBBBBBB...........CDDDDEEEEEEEC..FFFFFFFFFFF
 ..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBB....................................G
 ...............................................................................F
 ..............DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDJDDDDDD.F
-.......................KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.......................F
-..............EEEEEGLLGK.K.................CDDDDEEEEEC.K.......................F
-..............BBBBBBBBBKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.......................F
+......................KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK......................F
+..............EEEEEGLLK.K.................CDDDDEEEEEEEC.K......................F
+..............BBBBBBBBKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK......................F
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-DDDBBBBB..DDDDBBBBBBBBBBBBB..DDDDBBBBB..DDDDDBBBBBB..DDDBBBBBBB
+DDDBBBBB..DDDDBBBBBBBBBBBBB..DDDDDBBBBB..DDDDDBBBBBB..DDDBBBBBBB
 ── legend ──
 .  default
 A  bold

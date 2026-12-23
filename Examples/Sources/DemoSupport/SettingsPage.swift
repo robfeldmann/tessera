@@ -26,7 +26,12 @@ extension SettingsDemo {
     // its own.
     .buttonPressArea(isCompact ? .adjacentRows : .drawn)
     .keyBinding("ctrl", "t", label: "rotate token") { self.askForCode() }
-    .keyBinding("ctrl", "z", label: "undo", priority: 3, isEnabled: canUndo) {
+    .keyBinding("ctrl", "shift", "z", label: "undo", priority: 3, isEnabled: canUndo) {
+      self.undo()
+    }
+    // For a terminal that sends Ctrl-Shift-Z as it sends Ctrl-Z. The legend lists the
+    // first.
+    .keyBinding("ctrl", "_", label: "undo", priority: 3, isEnabled: canUndo) {
       self.undo()
     }
     .keyBinding("esc", label: "leave", priority: 4) { self.leave() }
@@ -247,14 +252,14 @@ extension SettingsDemo {
     case .discarded:
       Toast("Changes discarded")
         .onAction("undo") { self.undo() }
-        .shortcutHint("ctrl", "z")
+        .shortcutHint("ctrl", "shift", "z")
         .tone(.info)
     // Each rotation has a toast of its own, so one follows a toast that was pressed away.
     case .rotated: Toast("Token rotated").id(rotations)
     case .saved:
       Toast("Settings saved")
         .onAction("undo") { self.undo() }
-        .shortcutHint("ctrl", "z")
+        .shortcutHint("ctrl", "shift", "z")
     case nil: EmptyView()
     }
   }

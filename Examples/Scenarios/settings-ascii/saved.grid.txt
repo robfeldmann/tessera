@@ -18,11 +18,11 @@ Deploys from  main                                            [Change  ctrl-p] #
                                                                                #
    API token  |****************                                        | Show| |
                                                                                |
-      Alerts   Off [+-------------------------------------+                    |
-              An ema| [ok] Settings saved  [Undo  ctrl-z] |                    |
-                    +-------------------------------------+                    |
+      Alerts   Of+-------------------------------------------+                 |
+              An | [ok] Settings saved  [Undo  ctrl-shift-z] |                 |
+                 +-------------------------------------------+                 |
 --------------------------------------------------------------------------------
-ctrl+t rotate token | ctrl+z undo | esc leave | pgdn scroll
+ctrl+t rotate token | ctrl+shift+z undo | esc leave | pgdn scroll
 ── style ──
 AAAAAAAAAAAAAABBBBBBBBB...BBBBBBBBBBBBBBBBB..........BBBBBBBBBB...BBBBBBBBBBBBBB
 ...............................................................................A
@@ -43,11 +43,11 @@ AAAAAAAAAAAAAABBBBBBBBB...BBBBBBBBBBBBBBBBB..........BBBBBBBBBB...BBBBBBBBBBBBBB
 ...............................................................................A
 ..............B........................................................B.....B.B
 ...............................................................................B
-...............BBB..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB....................B
-..............BBBBBBB...........................BBBBBBBB..B....................B
-....................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB....................B
+...............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.................B
+..............BBBB...........................BBBBBBBBBBBBBB..B.................B
+.................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.................B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-CCCCCCBBBBBBBBBBBBBBBBCCCCCCBBBBBBBBCCCBBBBBBBBBCCCCBBBBBBB
+CCCCCCBBBBBBBBBBBBBBBBCCCCCCCCCCCCBBBBBBBBCCCBBBBBBBBBCCCCBBBBBBB
 ── legend ──
 .  default
 A  bold

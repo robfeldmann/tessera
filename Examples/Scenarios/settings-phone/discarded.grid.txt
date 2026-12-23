@@ -24,11 +24,11 @@ Deploys from  main       ▐Change  ⌃ p▌ █
 Freeze until   No freeze            ▾  █
               No deploys before this   █
               day                      █
-  ╭──────────────────────────────────╮ █
-  │ ℹ Changes discarded  ▐Undo  ⌃ z▌ │ █
-  ╰──────────────────────────────────╯ █
+ ╭────────────────────────────────────╮█
+ │ ℹ Changes discarded  ▐Undo  ⌃ ⇧ z▌ │█
+ ╰────────────────────────────────────╯█
 ────────────────────────────────────────
- ⌃z  undo   esc  leave
+ ⌃⇧z  undo   esc  leave
 ── style ──
 AAAAAAAAAAABBBBBBBBB...............BBBBB
 ..............CDDDDEEEEEEEC..FFFFFFFFFFF
@@ -55,11 +55,11 @@ AAAAAAAAAAABBBBBBBBB...............BBBBB
 ..............DEEEEEEEEEDDDDDDDDDDDDED.G
 ..............BBBBBBBBBBBBBBBBBBBBBB...G
 ..............BBB......................G
-..JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ.G
-..J.J....................CDDDDEEEEEC.J.G
-..JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ.G
+.JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJG
+.J.J....................CDDDDEEEEEEEC.JG
+.JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJG
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-DDDDBBBBB..DDDDDBBBBBB
+DDDDDBBBBB..DDDDDBBBBBB
 ── legend ──
 .  default
 A  bold

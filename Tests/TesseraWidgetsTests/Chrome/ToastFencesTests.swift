@@ -34,7 +34,8 @@ private func fullDisk() -> some View {
 }
 
 private func regionChanged(_ label: String = "Undo") -> some View {
-  Toast("Region changed").onAction("undo", label: label) {}.shortcutHint("ctrl", "z")
+  Toast("Region changed").onAction("undo", label: label) {}.shortcutHint(
+    "ctrl", "shift", "z")
 }
 
 /// ``pinWireframe(_:profile:keys:_:)`` of `toast` in the settings form, whose buttons are

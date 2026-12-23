@@ -497,13 +497,17 @@ extension ChromePage {
   /// A page that saves and takes the save back, with a toast for each.
   ///
   /// The first line says what the program holds. `ctrl-s` or a press on `Save` saves,
-  /// `ctrl-z` or a press on the toast's `Undo` takes the last save back, and a press on
-  /// the toast takes it down.
+  /// `ctrl-shift-z`, `ctrl-_` or a press on the toast's `Undo` takes the last save back,
+  /// and a press on the toast takes it down.
   @MainActor
   package final class DrivenToast: Application {
     private var saved = 0
     private var undone = 0
     private var isUndone = false
+
+    private var canUndo: Bool {
+      saved > 0 && !isUndone
+    }
 
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
@@ -518,22 +522,24 @@ extension ChromePage {
         } else if saved > 0 {
           Toast("Saved", sub: "save \(saved)")
             .onAction("undo") { self.undo() }
-            .shortcutHint("ctrl", "z")
+            .shortcutHint("ctrl", "shift", "z")
         }
+      }
+      .keyBinding("ctrl", "shift", "z", label: "undo", isEnabled: canUndo) {
+        self.undo()
+      }
+      // For a terminal that sends Ctrl-Shift-Z as it sends Ctrl-Z.
+      .keyBinding("ctrl", "_", label: "undo", isEnabled: canUndo) {
+        self.undo()
       }
     }
 
     package init() {}
 
-    package func apply(_ event: InputEvent) {
-      guard case .key(let key) = event, key.kind != .release, key.modifiers == .control,
-        key.code == .character("z")
-      else { return }
-      undo()
-    }
+    package func apply(_ event: InputEvent) {}
 
     private func undo() {
-      guard saved > 0, !isUndone else {
+      guard canUndo else {
         return
       }
       undone += 1

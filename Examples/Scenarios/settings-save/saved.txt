@@ -17,8 +17,8 @@ Deploys from  main                                               ▐Change  ⌃ 
               Processor use that adds a pod                                    █
                                                                                │
    API token   ••••••••••••••••                                        │ Show  │
-                       ╭───────────────────────────────╮                       │
-      Alerts   Off ▐On▌│ ✔ Settings saved  ▐Undo  ⌃ z▌ │                       │
-              An email ╰───────────────────────────────╯                       │
+                      ╭─────────────────────────────────╮                      │
+      Alerts   Off ▐On│ ✔ Settings saved  ▐Undo  ⌃ ⇧ z▌ │                      │
+              An email╰─────────────────────────────────╯                      │
 ────────────────────────────────────────────────────────────────────────────────
- ⏎  open   ⌃t  rotate token   ⌃z  undo   esc  leave   ⇟  scroll
+ ⏎  open   ⌃t  rotate token   ⌃⇧z  undo   esc  leave   ⇟  scroll

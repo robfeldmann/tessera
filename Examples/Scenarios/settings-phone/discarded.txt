@@ -23,8 +23,8 @@ Deploys from  main       ▐Change  ⌃ p▌ █
 Freeze until   No freeze            ▾  █
               No deploys before this   █
               day                      █
-  ╭──────────────────────────────────╮ █
-  │ ℹ Changes discarded  ▐Undo  ⌃ z▌ │ █
-  ╰──────────────────────────────────╯ █
+ ╭────────────────────────────────────╮█
+ │ ℹ Changes discarded  ▐Undo  ⌃ ⇧ z▌ │█
+ ╰────────────────────────────────────╯█
 ────────────────────────────────────────
- ⌃z  undo   esc  leave
+ ⌃⇧z  undo   esc  leave

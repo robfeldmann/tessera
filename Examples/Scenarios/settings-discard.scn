@@ -11,7 +11,7 @@ shot menu
 key Enter
 expect text "Changes discarded"
 expect text "All changes saved"
-key Ctrl+Z
+key Ctrl+Shift+Z
 expect text "2 unsaved changes"
 expect text "api-gateway-eu"
 expect focused type=Input nth=1

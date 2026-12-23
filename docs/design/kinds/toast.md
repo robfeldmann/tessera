@@ -582,9 +582,9 @@ Settings  acme-api
      Timeout   30 s
 
       Notify   #deploys                                                       ▾
-                       ╭───────────────────────────────╮
-   Log level   info    │ ✔ Region changed  ▐Undo  ⌃ z▌ │                      ▾
-                       ╰───────────────────────────────╯
+                      ╭─────────────────────────────────╮
+   Log level   info   │ ✔ Region changed  ▐Undo  ⌃ ⇧ z▌ │                     ▾
+                      ╰─────────────────────────────────╯
 ▐Save  ⌃ s▌   Discard
 ```
 
@@ -601,9 +601,9 @@ Settings  acme-api
      Timeout   30 s
 
       Notify   #deploys                                                       ▾
-                       ╭───────────────────────────────╮
-   Log level   info    │ ✔ Region changed  ▐Undo  ⌃ z▌ │                      ▾
-                       ╰───────────────────────────────╯
+                      ╭─────────────────────────────────╮
+   Log level   info   │ ✔ Region changed  ▐Undo  ⌃ ⇧ z▌ │                     ▾
+                      ╰─────────────────────────────────╯
 ▐Save  ⌃ s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
@@ -617,9 +617,9 @@ bbbbbbbb..dddddddd
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
-.......................ggggggggggggggggggggggggggggggggg
-..............uuuuuuuuug.g.................cuuuuvvvvvc.guuuuuuuuuuuuuuuuuuuuuuvu
-.......................ggggggggggggggggggggggggggggggggg
+......................ggggggggggggggggggggggggggggggggggg
+..............uuuuuuuug.g.................cuuuuvvvvvvvc.guuuuuuuuuuuuuuuuuuuuuvu
+......................ggggggggggggggggggggggggggggggggggg
 APPPPQQQQQA
 ── legend ──
 .  default
@@ -646,9 +646,9 @@ Settings  acme-api
      Timeout   30 s
 
       Notify   #deploys               ▾
-   ╭───────────────────────────────╮
-   │ ✔ Region changed  ▐Undo  ⌃ z▌ │  ▾
-   ╰───────────────────────────────╯
+  ╭─────────────────────────────────╮
+  │ ✔ Region changed  ▐Undo  ⌃ ⇧ z▌ │ ▾
+  ╰─────────────────────────────────╯
 ▐Save  ⌃ s▌   Discard
 ```
 
@@ -665,10 +665,10 @@ Settings  acme-api
 
      Timeout   30 s
 
-   ╭────────────────────────────────╮ ▾
-   │ ✔ Region changed               │
-   │ ▐Restore previous region  ⌃ z▌ │ ▾
-   ╰────────────────────────────────╯
+  ╭──────────────────────────────────╮▾
+  │ ✔ Region changed                 │
+  │ ▐Restore previous region  ⌃ ⇧ z▌ │▾
+  ╰──────────────────────────────────╯
 ▐Save  ⌃ s▌   Discard
 ```
 

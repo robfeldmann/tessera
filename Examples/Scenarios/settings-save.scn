@@ -24,7 +24,7 @@ expect text "2 unsaved changes"
 key Ctrl+S
 expect text "Settings saved"
 shot saved
-key Ctrl+Z
+key Ctrl+Shift+Z
 expect text "2 unsaved changes"
 expect text "api-gateway-eu"
 expect focused role=select
