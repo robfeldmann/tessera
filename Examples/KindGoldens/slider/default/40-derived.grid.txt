@@ -17,7 +17,7 @@ Locked        ━━━●─────────────       20
 Top P         ━━━━━━━━━━━━━━●──      90%
 
 Latency                   200 ms – 1.2 s
-────●━━━━━━━━━━━━━━━━━━●────────────────
+ ────●━━━━━━━━━━━━━━━━━●───────────────
 ── style ──
 ..............AAAAAAAAAAAA.BBBB......AAA
 
@@ -37,7 +37,7 @@ BBBBBB........BBBBBBBBBBBBBBBBB.......BB
 ..............AAAAAAAAAAAAAA.BB......AAA
 
 ..........................AAA.AA.A.AAA.A
-BBBB.AAAAAAAAAAAAAAAAAA.BBBBBBBBBBBBBBBB
+.BBBB.AAAAAAAAAAAAAAAAA.BBBBBBBBBBBBBBB
 ── legend ──
 .  default
 A  fg=#8b8b8b

@@ -243,10 +243,13 @@ extension Slider {
       }
       return SliderEvent.release(cell: cell, width: track.width).described
     }
-    guard pointer.position.row == track.row, track.columns.contains(column) else {
+    guard pointer.position.row == track.row, track.reach.contains(column) else {
       return SliderEvent.consume.described
     }
-    return SliderEvent.press(cell: cell, width: track.width).described
+    // A press beside the track is one on its end.
+    return SliderEvent.press(
+      cell: min(max(cell, 0), track.width - 1), width: track.width
+    ).described
   }
 
   /// Without colour no thumb has a hovered look.
@@ -260,14 +263,14 @@ extension Slider {
   package func hoverPart(at pointer: PointerEvent) -> Int? {
     let column = pointer.position.column
     guard let track = plan(under: pointer).track, pointer.position.row == track.row,
-      track.columns.contains(column)
+      track.reach.contains(column)
     else {
       return nil
     }
     let scale = scale
     let thumb = scale.thumb(
-      atCell: column - track.column, width: track.width, of: scale.normalized(value),
-      active: viewState.active)
+      atCell: min(max(column - track.column, 0), track.width - 1), width: track.width,
+      of: scale.normalized(value), active: viewState.active)
     return (thumb ?? viewState.active) == .low ? 0 : 1
   }
 

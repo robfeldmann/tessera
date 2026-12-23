@@ -1,6 +1,7 @@
 import TesseraCore
 import TesseraLayout
 import TesseraRuntime
+import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
@@ -136,16 +137,20 @@ private func accented(_ host: any ScenarioHost, row: Int = 0) -> [Int] {
     .flatMap { $0.column..<($0.column + $0.columns) }
 }
 
-/// The one row of the program's slider, with `thumbs` on their cells of a 17-cell track.
-private func row(_ thumbs: [Int], _ value: String, glyph: String = "●") -> String {
+/// The one row of the program's slider, with `thumbs` on their cells of a 17-cell track,
+/// between the bars it has with focus.
+private func row(
+  _ thumbs: [Int], _ value: String, glyph: String = "●", isFocused: Bool = true
+) -> String {
   var track = ""
   for cell in 0..<17 {
     let isFill =
       thumbs.count == 1 ? cell < thumbs[0] : cell > thumbs[0] && cell < thumbs[1]
     track += thumbs.contains(cell) ? glyph : isFill ? "━" : "─"
   }
-  return "Level         \(track)  " + String(repeating: " ", count: 7 - value.count)
-    + value
+  let bars = isFocused ? ("▌", "▐") : (" ", " ")
+  return "Level        \(bars.0)\(track)\(bars.1) "
+    + String(repeating: " ", count: 7 - value.count) + value
 }
 
 @MainActor
@@ -302,10 +307,10 @@ struct SliderKindTests {
       try await host.send(mouse(.press(.left), 14 + 6), queued: [])
       // 56 columns give a track of 33 cells, two to a step.
       try await host.send(.resize(TerminalSize(columns: 56, rows: 2)), queued: [])
-      #expect(host.screenRows[0].hasSuffix("  " + String(repeating: " ", count: 6) + "6"))
+      #expect(host.screenRows[0].hasSuffix("▐ " + String(repeating: " ", count: 6) + "6"))
       try await host.send(mouse(.drag(.left), 14 + 20), queued: [])
       #expect(
-        host.screenRows[0].hasSuffix("  " + String(repeating: " ", count: 5) + "10"))
+        host.screenRows[0].hasSuffix("▐ " + String(repeating: " ", count: 5) + "10"))
       try await host.send(mouse(.release(.left), 14 + 20), queued: [])
 
       #expect(program.asked == [.single(10)])
@@ -336,7 +341,8 @@ struct SliderKindTests {
       #expect(program.asked == ["second"])
       #expect(
         host.screenRows[0]
-          == row([4], "4").replacingOccurrences(of: "Level", with: "First"))
+          == row([4], "4", isFocused: false)
+          .replacingOccurrences(of: "Level", with: "First"))
     }
   }
 
@@ -536,6 +542,131 @@ struct SliderKindTests {
   }
 
   @Test
+  func `a focused slider draws its track brighter than one at rest`() async throws {
+    try await run(Pair()) { host in
+      // Column 14 is filled, the thumb of 4 stands on column 18, and 30 is past it.
+      @MainActor func track(row: Int) -> [String] {
+        [14, 30].map { column in
+          host.screen.styleRuns.first {
+            $0.row == row && ($0.column..<($0.column + $0.columns)).contains(column)
+          }?.style ?? ""
+        }
+      }
+
+      #expect(track(row: 0) == ["fg=focus bold", "fg=secondary"])
+      #expect(track(row: 1) == ["fg=secondary", "fg=border"])
+    }
+  }
+
+  @Test
+  func `where border and secondary look alike, a focused track's rest is plain`() {
+    let drawing = SliderDrawing(
+      label: "Level", value: .single(4),
+      scale: SliderScale(bounds: SliderBounds(0...16), step: 1),
+      text: SliderText(format: nil, unit: nil, decimals: 0), ticks: nil,
+      isAccent: false, isDisabled: false, isFocused: true, active: .low,
+      heldThumb: nil, isHeld: false)
+
+    for inputs in [
+      TerminalColorInputs(depth: .ansi16), TerminalColorInputs(depth: .noColor),
+    ] {
+      let roles = StyleRoles(inputs)
+      let styles = SliderStyles(drawing, roles: roles)
+
+      #expect(styles.rest == Style())
+      #expect(styles.fill == roles[.focus])
+    }
+  }
+
+  @Test(
+    arguments: [
+      (TerminalColors.truecolor, TerminalGlyphs.unicode, "▌", "▐", "fg=focus bold"),
+      (.truecolor, .ascii, ">", "<", "fg=focus bold"),
+      (.none, .unicode, "▌", "▐", "bold"),
+      (.none, .ascii, ">", "<", "bold"),
+    ])
+  func `the bars of a focused field move with focus, and the track stays where it was`(
+    colors: TerminalColors, glyphs: TerminalGlyphs, leading: String, trailing: String,
+    style: String
+  ) async throws {
+    let terminal = TerminalProfile(colors: colors, glyphs: glyphs, theme: .probe)
+    try await run(Pair(), terminal: terminal) { host in
+      // The track of 17 cells starts on column 14.
+      @MainActor func ends(row: Int) -> [String] {
+        let cells = Array(host.screenRows[row])
+        return [String(cells[13]), String(cells[31])]
+      }
+      let first = host.screenRows.map { Array($0)[14..<31] }
+      #expect(ends(row: 0) == [leading, trailing])
+      #expect(ends(row: 1) == [" ", " "])
+      let barred = host.screen.styleRuns.filter {
+        $0.row == 0 && [13, 31].contains($0.column)
+      }
+      #expect(barred.map(\.style) == [style, style])
+      #expect(!host.screen.styleRuns.contains { $0.style.contains("reverse") })
+
+      try await host.send(key(.tab), queued: [])
+
+      #expect(ends(row: 0) == [" ", " "])
+      #expect(ends(row: 1) == [leading, trailing])
+      #expect(host.screenRows.map { Array($0)[14..<31] } == first)
+    }
+  }
+
+  @Test(
+    arguments: [
+      // Without a label, the one row gives up its first cell to the leading bar.
+      (nil, 40, ["▌━━━━━━━●──────────────────────▐       4"]),
+      // A track on its own row stands a cell in from each edge, down to 10 columns.
+      ("Level", 10, ["Level    4", "▌━━●─────▐"]),
+      ("Level", 9, ["Level   4"]),
+      (nil, 10, ["         4", "▌━━●─────▐"]),
+    ] as [(String?, Int, [String])])
+  func `a focused track keeps a cell for each bar at every width that draws it`(
+    label: String?, columns: Int, rows: [String]
+  ) async throws {
+    let slider = Slider(label, value: 4, in: 0...16, step: 1).onChange { _ in }
+    try await run(Still(slider), columns: columns, rows: 3) { host in
+      #expect(host.screenRows.filter { !$0.isEmpty } == rows)
+    }
+  }
+
+  @Test(
+    arguments: [
+      // The ends stand under the track's ends where the two bars' cells leave room.
+      (0.0, 1.0, 20, " 0" + String(repeating: " ", count: 16) + "1"),
+      (0.0, 100_000.0, 10, " 0 100000"),
+      (-1_000.0, 1_000.0, 12, " -1000 1000"),
+      // Where they would touch, they take the outer columns.
+      (-1_000.0, 1_000.0, 11, "-1000  1000"),
+    ])
+  func `an accent slider's ends stand under the ends of its track where a cell allows`(
+    low: Double, high: Double, columns: Int, ends: String
+  ) async throws {
+    let slider = Slider(value: low, in: low...high, step: 1).variant(.accent)
+    try await run(Still(slider), columns: columns, rows: 3) { host in
+      #expect(host.screenRows[2] == ends)
+    }
+  }
+
+  @Test
+  func `a press on the cell beside the track goes to that end`() async throws {
+    let program = Program()
+    try await run(program) { host in
+      for column in [13, 31] {
+        try await host.send(mouse(.press(.left), column), queued: [])
+        try await host.send(mouse(.release(.left), column), queued: [])
+      }
+      #expect(program.asked == [.single(0), .single(16)])
+      for column in [12, 32] {
+        try await host.send(mouse(.press(.left), column), queued: [])
+        try await host.send(mouse(.release(.left), column), queued: [])
+      }
+      #expect(program.asked == [.single(0), .single(16)])
+    }
+  }
+
+  @Test
   func `without colour the accent look draws in the default look's styles`() {
     let roles = StyleRoles(TerminalColorInputs(depth: .noColor))
     let styles = [false, true].map { isAccent in
@@ -557,11 +688,12 @@ struct SliderKindTests {
     async throws
   {
     try await run(Program()) { host in
-      for column in [14, 14 + 9, 14 + 16] {
+      // The cells of the bars light as the ends of the track do.
+      for column in [13, 14, 14 + 9, 14 + 16, 31] {
         try await host.send(mouse(.move, column), queued: [])
         #expect(accented(host) == [18])
       }
-      for (column, row) in [(2, 0), (13, 0), (31, 0), (38, 0), (23, 1)] {
+      for (column, row) in [(2, 0), (12, 0), (32, 0), (38, 0), (23, 1)] {
         try await host.send(mouse(.move, 23), queued: [])
         try await host.send(mouse(.move, column, row), queued: [])
         #expect(accented(host).isEmpty, "the pointer at \(column), \(row)")
@@ -687,24 +819,24 @@ struct SliderKindTests {
       ),
       (
         "Volume", .default, 20,
-        ["Volume            40", "Muted by your admin", "━━━━━━━━●───────────"], [1]
+        ["Volume            40", "Muted by your admin", " ━━━━━━━●──────────"], [1]
       ),
       (
         "Volume", .default, 12,
-        ["Volume    40", "Muted by", "your admin", "━━━━●───────"], [1, 2]
+        ["Volume    40", "Muted by", "your admin", " ━━━━●─────"], [1, 2]
       ),
       (
         nil, .default, 40,
-        ["━━━━━━━━━━━━●──────────────────       40", "Muted by your admin"], [1]
+        [" ━━━━━━━━━━━━●─────────────────       40", "Muted by your admin"], [1]
       ),
       (
         nil, .default, 20,
-        ["                  40", "━━━━━━━━●───────────", "Muted by your admin"], [2]
+        ["                  40", " ━━━━━━━●──────────", "Muted by your admin"], [2]
       ),
       (
         nil, .accent, 20,
         [
-          "                  40", "━━━━━━━━●───────────", "0                100",
+          "                  40", " ━━━━━━━●──────────", " 0              100",
           "Muted by your admin",
         ],
         [3]

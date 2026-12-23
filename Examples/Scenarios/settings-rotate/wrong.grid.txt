@@ -13,7 +13,7 @@ Deploys from  main  │                                      │     ▐Change  
      Retries   3    │ ┃ ┃│ ││ │ – │ ││ ││ │                │          │ ˄ │ ˅  █
               At mos│ ┗━┛╰─╯╰─╯   ╰─╯╰─╯╰─╯                │                   █
                     │ ✘ Wrong code. It is 246810 here.     │                   █
- Scale up at  ━━━━━━├──────────────────────────────────────┤─────────      70% █
+ Scale up at   ━━━━━├──────────────────────────────────────┤─────────      70% █
               Proces│             Cancel  esc  [Rotate  ⏎] │                   █
                     ╰──────────────────────────────────────╯                   █
    API token   ••••••••••••••••                                        │ Show  │
@@ -38,7 +38,7 @@ AAAAAAAAAAAA..AAAA..A......................................A.....AAAAAAAAAAAAA.A
 .....AAAAAAA..AAAAAAA.D.DE.EE.E.F.E.EE.EE.E................AAAAAAAAAAAAAAAAAAA.A
 ..............AAAAAAA.DDDEEEEEE...EEEEEEEEE................A...................A
 ....................A.E.EEEEE.EEEEE.EE.EE.EEEEEE.EEEEE.....A...................A
-.AAAAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA......AAA.A
+.AAAAAAAAAAA...AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA......AAA.A
 ..............AAAAAAA...................FFFFF..AAAAAAAAAAA.A...................A
 ....................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...................A
 ...AAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A

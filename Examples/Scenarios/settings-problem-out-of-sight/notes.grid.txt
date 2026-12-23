@@ -1,7 +1,7 @@
 ── chars ──
 api-gateway settings   ▐1 unsaved change▌             ▐More  ⌃ o ▾▌  ▐Save  ⌃ s▌
                                                                                │
- Scale up at  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●──────────────────      70% │
+ Scale up at   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●──────────────────      70% │
               Processor use that adds a pod                                    │
                                                                                │
    API token   ••••••••••••••••                                        │ Show  │
@@ -18,7 +18,7 @@ Freeze until   No freeze            ▾                                         
 ── style ──
 AAAAAAAAAAABBBBBBBBB...CDDDDDDDDDDDDDDDDC.............EFFFFGGGGGGGE..HIIIIJJJJJH
 ...............................................................................K
-..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.KKKKKKKKKKKKKKKKKK......BBB.K
+...............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.KKKKKKKKKKKKKKKKKK......BBB.K
 ..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBB....................................K
 ...............................................................................K
 ..............FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFLFFFFFF.K

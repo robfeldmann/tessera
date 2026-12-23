@@ -6,7 +6,7 @@ api-gateway settings         ▐1 unsaved▌
               At most 10               █
                                        █
  Scale up at                       75% │
-              ━━━━━━━━━━━━━━━━━●────── │
+              ▌━━━━━━━━━━━━━━━●──────▐ │
               Processor use that adds  │
               a pod                    │
 ────────────────────────────────────────
@@ -19,7 +19,7 @@ AAAAAAAAAAABBBBBBBBB.........CDDDDDDDDDC
 ..............BBBBBBBBBB...............H
 .......................................H
 .AAAAAAAAAAA.......................BBB.K
-..............BBBBBBBBBBBBBBBBBAKKKKKK.K
+..............AAAAAAAAAAAAAAAAABBBBBBA.K
 ..............BBBBBBBBBBBBBBBBBBBBBBB..K
 ..............BBBBB....................K
 KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK

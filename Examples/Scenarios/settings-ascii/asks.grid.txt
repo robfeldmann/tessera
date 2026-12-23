@@ -13,7 +13,7 @@ Deploys fr+- [!] Leave without saving? ------------------------ esc -+ ctrl-p] #
      Retri+----------------------------------------------------------+| ^ | v| #
           |               [Discard  ctrl-d]  [Save and leave  enter] |         #
           +----------------------------------------------------------+         #
- Scale up at  ====================================*------------------      70% #
+ Scale up at   ===================================*------------------      70% #
               Processor use that adds a pod                                    #
                                                                                #
    API token  |****************                                        | Show| |
@@ -38,7 +38,7 @@ AAAAAAAAAAAA.....BBBBBBBBBBBBBBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAA.AAA.AAAAAAAAAA.A
 .....AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
 ..........A.......................AAAAAAAA...BCCCCCCCCCCCCCCCCCCCCCB.A.........A
 ..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.........A
-.AAAAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA......AAA.A
+.AAAAAAAAAAA...AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA......AAA.A
 ..............AAAAAAAAAAAAAAAAAAAAAAAAAAAAA....................................A
 ...............................................................................A
 ...AAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A

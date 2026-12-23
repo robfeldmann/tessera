@@ -12,7 +12,7 @@ Deploys from  main                                            [Change  ctrl-p] #
      Retries   3                                                      | ^ | v  #
               At most 10                                                       #
                                                                                #
- Scale up at  ====================================*------------------      70% #
+ Scale up at   ===================================*------------------      70% #
               Processor use that adds a pod                                    #
                                                                                #
    API token   ****************                                        | Show  |

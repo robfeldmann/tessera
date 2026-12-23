@@ -15,7 +15,7 @@ api-gateway settings         ▐1 unsaved▌
 ├──────────────────────────────────────┤
 │                             ▐Use  ⏎▌ │
 ╰──────────────────────────────────────╯
-              ━━━━━━━━━━━━━━━●──────── █
+               ━━━━━━━━━━━━━━●───────  █
               Processor use that adds  █
               a pod                    █
                                        █
@@ -46,7 +46,7 @@ A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A.............................IJJJKKKI.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-..............AAAAAAAAAAAAAAAAAAAAAAAA.A
+...............AAAAAAAAAAAAAAAAAAAAAA..A
 ..............AAAAAAAAAAAAAAAAAAAAAAA..A
 ..............AAAAA....................A
 .......................................A

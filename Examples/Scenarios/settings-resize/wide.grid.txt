@@ -13,7 +13,7 @@ Deploys from  main            │                                               
      Retries   3              │                                                          │
               At most 10      │                                                          │
                               ├──────────────────────────────────────────────────────────┤
- Scale up at  ━━━━━━━━━━━━━━━━│                                                 ▐Use  ⏎▌ │
+ Scale up at   ━━━━━━━━━━━━━━━│                                                 ▐Use  ⏎▌ │
               Processor use th╰──────────────────────────────────────────────────────────╯
 
    API token   ••••••••••••••••                                         │ Show
@@ -44,7 +44,7 @@ AAAAAAAAAAAA..AAAA............A.................................................
 .....AAAAAAA..AAAAAAAAAAAAAAAAA..........................................................A
 ..............AAAAAAAAAA......A..........................................................A
 ..............................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-.AAAAAAAAAAA..AAAAAAAAAAAAAAAAA.................................................IJJJKKKI.A
+.AAAAAAAAAAA...AAAAAAAAAAAAAAAA.................................................IJJJKKKI.A
 ..............AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 ...AAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA

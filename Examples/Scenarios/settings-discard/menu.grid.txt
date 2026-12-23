@@ -13,7 +13,7 @@ Deploys from  main                   │    Leave               esc │hange  �
      Retries   3                                                      │ ˄ │ ˅  █
               At most 10                                                       █
                                                                                █
- Scale up at  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●──────────────────      70% █
+ Scale up at   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●──────────────────      70% █
               Processor use that adds a pod                                    █
                                                                                █
    API token   ••••••••••••••••                                        │ Show  │
@@ -38,7 +38,7 @@ AAAAAAAAAAABBBBBBBBB...CDDDDDDDDDDDDDDDDDC............EFFFFFFFFFFFE..GHHHHIIIIIG
 ..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLPLLLPLLL.G
 ..............BBBBBBBBBB.......................................................G
 ...............................................................................G
-..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.JJJJJJJJJJJJJJJJJJ......BBB.G
+...............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.JJJJJJJJJJJJJJJJJJ......BBB.G
 ..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBB....................................G
 ...............................................................................G
 ..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLPLLLLLL.J

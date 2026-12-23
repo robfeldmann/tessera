@@ -13,7 +13,7 @@ Deploys from  main                                               ▐Change  ⌃ 
      Retries   3                                                      │ ˄ │ ˅  █
               At most 10                                                       █
                                                                                █
- Scale up at  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●──────────────────      70% █
+ Scale up at   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●──────────────────      70% █
               Processor use that adds a pod                                    █
                                                                                █
    API token   ••••••••••••••••                                        │ Show  │
@@ -38,7 +38,7 @@ AAAAAAAAAAABBBBBBBBB...CDDDDDDDDDDDDDDDDC.............EFFFFGGGGGGGE..HIIIIJJJJJH
 ..............FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFMFFFMFFF.H
 ..............BBBBBBBBBB.......................................................H
 ...............................................................................H
-..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.NNNNNNNNNNNNNNNNNN......BBB.H
+...............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.NNNNNNNNNNNNNNNNNN......BBB.H
 ..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBB....................................H
 ...............................................................................H
 ..............FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFMFFFFFF.N

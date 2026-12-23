@@ -4,8 +4,8 @@ Opacity       ━━━━━━━━━━━━━━━━━━━━━━
 Latency       ─────●━━━━━━━━━━━━━━━━━━━━━━━●───────────────────   200 ms – 1.2 s
 
 Temperature                                                                  0.6
-╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━●───────┼───────┼───────┼───────┼
-0                                                                              1
+ ╋━━━━━━━╋━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━╋━━━━━━━●───────┼───────┼──────┼───────┼
+ 0                                                                            1
 
 Volume        ━━━━━━━━━━━━━━━━━━━━━━●──────────────────────────────────       40
 Muted by your admin
@@ -15,8 +15,8 @@ Muted by your admin
 ....................AAAAAAAAAAAAAAAAAAAAAAA.......................AAA.AA.A.AAA.A
 
 .............................................................................AAA
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A..............................................................................A
+.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.A............................................................................A
 
 AAAAAA........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.......AA
 BBBBB.BB.BBBB.BBBBB

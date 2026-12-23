@@ -1,11 +1,11 @@
 ── chars ──
 Temperature                                                                  0.8
-╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━╋━━━━━━━╋━━━━━━━●───────┼───────┼
-0                                                                              1
+▌╋━━━━━━━╋━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━●──────┼───────┼▐
+ 0                                                                            1
 ── style ──
 AAAAAAAAAAA..................................................................BBB
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBC
-B..............................................................................B
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC...............C
+.B............................................................................B
 ── legend ──
 .  default
 A  bold underline

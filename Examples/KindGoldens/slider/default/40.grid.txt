@@ -17,7 +17,7 @@ Locked        ━━━●─────────────       20
 Top P         ━━━━━━━━━━━━━━●──      90%
 
 Latency                   200 ms – 1.2 s
-────●━━━━━━━━━━━━━━━━━━●────────────────
+ ────●━━━━━━━━━━━━━━━━━●───────────────
 ── style ──
 ..............AAAAAAAAAAAA...........AAA
 
@@ -37,7 +37,7 @@ AAAAAA........AAAAAAAAAAAAAAAAA.......AA
 ..............AAAAAAAAAAAAAA.........AAA
 
 ..........................AAA.AA.A.AAA.A
-.....AAAAAAAAAAAAAAAAAA
+......AAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
 A  dim

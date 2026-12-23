@@ -11,7 +11,7 @@ Deploys from  main       ▐Change  ⌃ p▌ █
               At most 10               █
                                        █
  Scale up at                       70% █
-              ━━━━━━━━━━━━━━━●──────── █
+               ━━━━━━━━━━━━━━●───────  █
               Processor use that adds  █
               a pod                    █
                                        █
@@ -42,7 +42,7 @@ AAAAAAAAAAABBBBBBBBB...............BBBBB
 ..............BBBBBBBBBB...............G
 .......................................G
 ...................................BBB.G
-..............BBBBBBBBBBBBBBB.FFFFFFFF.G
+...............BBBBBBBBBBBBBB.FFFFFFF..G
 ..............BBBBBBBBBBBBBBBBBBBBBBB..G
 ..............BBBBB....................G
 .......................................G

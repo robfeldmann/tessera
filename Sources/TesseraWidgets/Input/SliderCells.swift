@@ -36,12 +36,16 @@ struct SliderPlan: Equatable {
     var row: Int
   }
 
+  /// The cells a thumb moves over. The cell on each side of them is the slider's too: it
+  /// holds a bar while the slider has focus, and is blank otherwise.
   struct Track: Equatable {
     var row: Int
     var column: Int
     var width: Int
 
-    var columns: Range<Int> { column..<(column + width) }
+    /// The track's cells and the two beside them, which a press or the pointer finds the
+    /// track by.
+    var reach: Range<Int> { (column - 1)..<(column + width + 1) }
   }
 
   /// The narrowest track that shares its row with the label and the value.
@@ -90,7 +94,10 @@ struct SliderPlan: Equatable {
       return TesseraCore.Text(note.text).sizeThatFits(
         ProposedSize(width: width, height: nil), state: &state, environment: environment)
     }
-    let natural = lead + Self.inlineTrack + 2 + valueColumn
+    // A label's blanks leave a cell before the track; without a label the track gives up
+    // that cell.
+    let inset = drawing.label == nil ? 1 : 0
+    let natural = lead + inset + Self.inlineTrack + 2 + valueColumn
     let noteWidth =
       width == nil ? drawing.note.map { noteSize($0, width: nil).columns } : nil
     let width = max(width ?? max(natural, noteWidth ?? 0), 0)
@@ -102,10 +109,10 @@ struct SliderPlan: Equatable {
     let shownWidth = cellWidth(of: shown)
     let cutLabel = drawing.label.map { CellText.cut($0, to: width, mark: mark) }
     label = cutLabel.map { Piece(text: $0, column: 0, row: 0) }
-    let inline = width - lead - 2 - valueColumn
+    let inline = width - lead - inset - 2 - valueColumn
     if !drawing.isAccent, inline >= Self.inlineTrack {
       self.value = Piece(text: shown, column: width - shownWidth, row: 0)
-      track = Track(row: 0, column: lead, width: inline)
+      track = Track(row: 0, column: lead + inset, width: inline)
       rows = 1
     } else {
       // The label and the value share the first row while they fit it.
@@ -119,7 +126,7 @@ struct SliderPlan: Equatable {
         rows += noteRows
       }
       if width >= Self.narrowest {
-        track = Track(row: rows, column: 0, width: width)
+        track = Track(row: rows, column: 1, width: width - 2)
         rows += 1
       }
     }
@@ -134,9 +141,11 @@ struct SliderPlan: Equatable {
         }
         let low = CellText.cut(end(scale.lowerBound), to: width, mark: mark)
         let high = end(scale.upperBound)
-        ends = [Piece(text: low, column: 0, row: rows)]
-        let column = width - cellWidth(of: high)
-        if column > cellWidth(of: low) {
+        // Under the ends of the track, unless the two numbers would then touch.
+        let margin = cellWidth(of: low) + cellWidth(of: high) + 3 <= width ? 1 : 0
+        ends = [Piece(text: low, column: margin, row: rows)]
+        let column = width - margin - cellWidth(of: high)
+        if column > margin + cellWidth(of: low) {
           ends.append(Piece(text: high, column: column, row: rows))
         }
         rows += 1
@@ -211,6 +220,16 @@ struct SliderCells: Equatable, LeafView {
     }
     for run in runs(of: track, plan: plan, styles: styles, in: environment) {
       write(run.text, column: run.column, row: track.row, run.style)
+    }
+    // A focused slider's track stands between the bars of a focused field.
+    if drawing.isFocused, !drawing.isDisabled {
+      var status = TextEntryStatus()
+      status.isFocused = true
+      let look = TextEntryLook(status, in: environment)
+      let leading = track.column - 1
+      let trailing = track.column + track.width
+      write(look.edges.leading, column: leading, row: track.row, look.edge)
+      write(look.edges.trailing, column: trailing, row: track.row, look.edge)
     }
   }
 
@@ -307,11 +326,22 @@ struct SliderStyles {
     activeThumb = roles[.focus]
     activeThumb.attributes.insert(.bold)
     hover = roles[.accent]
-    if drawing.isFocused {
-      label = activeThumb
-      label.underlineStyle = .single
-    } else {
+    guard drawing.isFocused else {
       label = roles[.primary]
+      return
+    }
+    label = activeThumb
+    label.underlineStyle = .single
+    // The focused track is brighter: its fill in the focus ink, or a bold accent, and its
+    // rest a step up. Where `secondary` looks as `border` does, the step up is plain ink.
+    // Without colour the rest is plain already.
+    if isAccent {
+      fill.attributes.insert(.bold)
+    } else {
+      fill = roles[.focus]
+    }
+    if !isMonochrome {
+      rest = roles[roles[.secondary] == roles[.border] ? .primary : .secondary]
     }
   }
 }

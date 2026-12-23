@@ -10,7 +10,7 @@ Deploys from  releas  [Change  ctrl-p] |
               At most 10               #
                                        #
  Scale up at                       75% #
-              =================*------ #
+               ===============*------  #
               Processor use that adds  #
               a pod                    #
                                        #
