@@ -46,6 +46,8 @@ struct PickerFace: Equatable {
   var strip: PickerStrip?
   /// The chip the keys of the strip are on.
   var chip: String?
+  /// Whether they are on the control after the chips, past that one.
+  var isOnStripMore = false
   /// The menu that is open over the sheet.
   var menu: PickerMenu?
 
@@ -58,8 +60,12 @@ struct PickerFace: Equatable {
   func shown(in size: TerminalSize, previewScrolls: Bool) -> Self {
     var face = self
     face.previewScrolls = showsRows && previewScrolls
-    if face.focus != .list, !PickerFrame(face, size: size).parts.contains(face.focus) {
-      face.focus = .list
+    if face.focus != .list {
+      let frame = PickerFrame(face, size: size)
+      if !frame.parts.contains(face.focus) {
+        // The control in the head keeps focus, whatever it stands for at this size.
+        face.focus = face.focus == .menu && frame.hasControl ? frame.controlPart : .list
+      }
     }
     return face
   }
@@ -95,6 +101,8 @@ enum PickerTarget: Hashable {
   case escape
   /// The mark of the folder at a place.
   case folder(Int)
+  /// The control after the chips that opens a menu of those with no room.
+  case moreChips
   case moreTabs
   /// The cells of a part that do nothing but give it focus.
   case part(PickerFocus)
@@ -117,9 +125,10 @@ enum PickerTarget: Hashable {
     // The rest count up from the least number, after `esc`.
     case .control: .min + 1
     case .moreTabs: .min + 2
-    case .tab(let id): face.tabs.firstIndex { $0.id == id }.map { .min + 3 + $0 }
+    case .moreChips: .min + 3
+    case .tab(let id): face.tabs.firstIndex { $0.id == id }.map { .min + 4 + $0 }
     case .chip(let id):
-      face.strip?.items.firstIndex { $0.id == id }.map { .min + 3 + face.tabs.count + $0 }
+      face.strip?.items.firstIndex { $0.id == id }.map { .min + 4 + face.tabs.count + $0 }
     case .part, .query: nil
     }
   }
@@ -191,6 +200,9 @@ struct PickerPlan {
   }
 
   var showsRows: Bool { face.showsRows }
+
+  /// Whether the keys of the strip are on the control after its chips, which is there.
+  var isOnStripMore: Bool { face.isOnStripMore && strip.more != nil }
 
   /// The cells before a label: the bar and a blank, then the tile of a card or the lead.
   private var leadColumns: Int {
@@ -477,6 +489,9 @@ extension PickerPlan {
       return .query
     }
     if row == frame.stripRow {
+      if strip.more?.columns.contains(column) == true {
+        return .moreChips
+      }
       return strip.chip(at: column).map { .chip($0) } ?? .part(.strip)
     }
     if let area = frame.scopes, area.contains(column, row) {

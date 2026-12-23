@@ -5,7 +5,8 @@ import TesseraCore
 /// The sheets of the page with parts around their rows, or rows laid out another way.
 extension PickerSheets {
   /// Sessions in rows, with scopes, tabs, a strip and a preview, `focus` driven.
-  static func sessions(focus: PickerFocus) -> some View {
+  /// `hasMoreChips` gives the strip more chips than a narrow sheet has room for.
+  static func sessions(focus: PickerFocus, hasMoreChips: Bool = false) -> some View {
     Picker(
       items: [
         PickerItem("Release review", id: "s-1")
@@ -84,7 +85,13 @@ extension PickerSheets {
         items: [
           PickerStripItem("Errors", id: "errors").on().dot(.error),
           PickerStripItem("Slow", id: "slow").dot(.warning),
-        ],
+        ]
+          + (hasMoreChips
+            ? [
+              PickerStripItem("Web", id: "web"),
+              PickerStripItem("Pinned", id: "pinned").on(),
+              PickerStripItem("Archived", id: "archived").on(),
+            ] : []),
         selection: "slow")
     )
     .columns([

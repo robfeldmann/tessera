@@ -61,7 +61,8 @@ extension PickerTab {
 
 // MARK: - Strip
 
-/// Where each chip of a ``Picker``'s strip stands.
+/// Where each chip of a ``Picker``'s strip stands, and the control after them that stands
+/// for those with no room.
 struct PickerStripRow {
   struct Cell {
     var place: Int
@@ -69,49 +70,93 @@ struct PickerStripRow {
     var columns: Range<Int>
   }
 
+  /// The control that opens a menu of the chips with no room.
+  struct More {
+    var columns: Range<Int>
+    /// The truncation mark, and how many of those chips are on.
+    var text: String
+  }
+
+  /// The cells a chip needs before the label gives it its room: its edges and some of its
+  /// name.
+  private static let leastChipColumns = 6
+
   private(set) var cells: [Cell] = []
+  /// The places of the chips with no room.
+  private(set) var cut: [Int] = []
+  /// `nil` while every chip has room, or the strip has none for the control.
+  private(set) var more: More?
   private(set) var labelColumn = 0
-  /// Whether chips are left out before the first one and after the last.
-  private(set) var isCut = (before: false, after: false)
+  /// The cells the label may take, none while the chips need its room.
+  private(set) var labelColumns = 0
 
   init() {}
 
   /// The chips of `face` in `columns` after the strip's label. With no room for all of
-  /// them the first ones go until the one the keys are on is in sight. One wider than the
-  /// strip is cut.
+  /// them the first ones go until the one the keys are on is in sight, and the control
+  /// follows the last one shown. A chip wider than the strip is cut.
   init(_ face: PickerFace, columns: Range<Int>, charset: Charset) {
     guard let strip = face.strip else {
       return
     }
     labelColumn = columns.lowerBound + 1
-    let start =
-      labelColumn + (strip.label.map { $0.isEmpty ? 0 : cellWidth(of: $0) + 2 } ?? 0)
     let end = columns.upperBound - 1
+    labelColumns = max(end - labelColumn, 0)
+    var start =
+      labelColumn + (strip.label.map { $0.isEmpty ? 0 : cellWidth(of: $0) + 2 } ?? 0)
     let widths = strip.items.map { cellWidth(of: $0.text(in: charset)) + 2 }
     let cursor = strip.items.firstIndex { $0.id == face.chip } ?? 0
-    var first = 0
-    while true {
-      cells = []
-      isCut = (first > 0, false)
-      var column = start + (first > 0 ? 2 : 0)
-      for place in first..<strip.items.count {
-        let isLast = place == strip.items.count - 1
-        let room = end - column - (isLast ? 0 : 2)
-        // Its two edges and at least one letter.
-        guard widths[place] <= room || cells.isEmpty && room > 2 else {
-          isCut.after = true
-          break
+    func place(to end: Int) {
+      var first = 0
+      while true {
+        cells = []
+        var column = start
+        for place in first..<strip.items.count {
+          let room = end - column
+          // Its two edges and at least one letter.
+          guard widths[place] <= room || cells.isEmpty && room > 2 else {
+            break
+          }
+          let width = min(widths[place], room)
+          cells.append(
+            Cell(
+              place: place, id: strip.items[place].id, columns: column..<column + width))
+          column += width + 1
         }
-        let width = min(widths[place], room)
-        cells.append(
-          Cell(
-            place: place, id: strip.items[place].id, columns: column..<column + width))
-        column += width + 1
+        guard first < cursor, !cells.contains(where: { $0.place == cursor }) else {
+          return
+        }
+        first += 1
       }
-      guard first < cursor, !cells.contains(where: { $0.place == cursor }) else {
-        return
+    }
+    place(to: end)
+    guard cells.count < strip.items.count else {
+      return
+    }
+    let mark = charset.truncationMark
+    var text = mark
+    while true {
+      let width = cellWidth(of: text) + 2
+      if end - width - 1 - start < min(widths[cursor], Self.leastChipColumns) {
+        start = labelColumn
+        labelColumns = 0
       }
-      first += 1
+      place(to: end - width - 1)
+      cut = strip.items.indices.filter { index in
+        !cells.contains { $0.place == index }
+      }
+      let on = cut.count { strip.items[$0].isOn }
+      let counted = on > 0 ? "\(mark) +\(on)" : mark
+      let fits = cellWidth(of: counted) <= cellWidth(of: text)
+      text = counted
+      if fits {
+        break
+      }
+    }
+    let column = cells.last.map { $0.columns.upperBound + 1 } ?? start
+    let width = min(cellWidth(of: text) + 2, end - column)
+    if !cut.isEmpty, width > 2 {
+      more = More(columns: column..<column + width, text: text)
     }
   }
 
@@ -197,10 +242,12 @@ enum PickerMenuRow: Equatable, Sendable {
 }
 
 /// The menu of a ``Picker`` that shows what has no room in its sheet: all that the head's
-/// control stands for, or the tabs that do not fit their row.
+/// control stands for, the tabs that do not fit their row, or the chips that do not fit
+/// the strip.
 struct PickerMenu: Equatable, Sendable {
   enum Kind: String, Sendable {
     case head
+    case strip
     case tabs
   }
 
@@ -246,7 +293,7 @@ extension PickerFace {
       return []
     }
     switch menu.kind {
-    case .head:
+    case .head, .strip:
       return headItems(Set(menu.rows.compactMap(PickerMenuRow.init).map(\.id)))
     case .tabs:
       return tabs.filter { menu.rows.contains($0.id) }.map {
@@ -417,24 +464,38 @@ extension PickerPainter {
     guard let row = plan.frame.stripRow, let strip = face.strip else {
       return
     }
-    let secondary = roles[.secondary]
-    if let label = strip.label {
+    if let label = strip.label, plan.strip.labelColumns > 0 {
       canvas.put(
-        CellText.cut(label, to: plan.inner.count - 2, mark: charset.truncationMark),
-        column: plan.strip.labelColumn, row: row, style: secondary)
+        CellText.cut(label, to: plan.strip.labelColumns, mark: charset.truncationMark),
+        column: plan.strip.labelColumn, row: row, style: roles[.secondary])
     }
     for cell in plan.strip.cells {
       put(
         stripChip(strip.items[cell.place], columns: cell.columns.count),
         column: cell.columns.lowerBound, row: row)
     }
-    let mark = charset.truncationMark
-    if plan.strip.isCut.before, let first = plan.strip.cells.first {
-      canvas.put(mark, column: first.columns.lowerBound - 2, row: row, style: secondary)
+    if let more = plan.strip.more {
+      put(stripMore(more), column: more.columns.lowerBound, row: row)
     }
-    if plan.strip.isCut.after, let last = plan.strip.cells.last {
-      canvas.put(mark, column: last.columns.upperBound + 1, row: row, style: secondary)
+  }
+
+  private func stripMore(_ more: PickerStripRow.More) -> RowLine {
+    let text = CellText.cut(
+      more.text, to: more.columns.count - 2, mark: charset.truncationMark)
+    let surface = roles[.surface]
+    var line: RowLine
+    if face.focus == .strip, plan.isOnStripMore {
+      line = Self.focused(
+        RowLine([RowRun(text: text, style: surface)]), in: environment)
+    } else {
+      line = RowLine()
+      line.append(
+        " \(text) ", surface.merging(Style(foreground: roles[.secondary].foreground)))
     }
+    if hovered == PickerTarget.moreChips.hoverPart(in: face) {
+      line = line.underlined(1..<line.width - 1)
+    }
+    return line
   }
 
   private func stripChip(_ item: PickerStripItem, columns: Int) -> RowLine {
@@ -442,7 +503,7 @@ extension PickerPainter {
       item.text(in: charset), to: columns - 2, mark: charset.truncationMark)
     let fill = item.isOn ? RoleFill.faint(.accent).style(in: roles) : roles[.surface]
     var line =
-      face.focus == .strip && item.id == face.chip
+      face.focus == .strip && item.id == face.chip && !plan.isOnStripMore
       ? Self.focused(
         RowLine([RowRun(text: text, style: fill)]), isChosen: item.isOn, in: environment)
       : item.isOn && face.focus != .strip
@@ -468,6 +529,10 @@ extension PickerPainter {
   private func quietChosen(_ text: String) -> RowLine {
     var fill = roles[.selectionInactive]
     fill.attributes.remove(.dim)
+    // Sixteen colours have no quiet fill, and every other item stands on the surface's.
+    if fill.background == .default, roles[.surface].background != .default {
+      fill.attributes.insert(.reverse)
+    }
     let isReversed = fill.attributes.contains(.reverse)
     var label = isReversed ? fill : fill.merging(roles[.primary])
     label.attributes.insert(.bold)

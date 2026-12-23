@@ -147,6 +147,9 @@ private func states() throws -> [State] {
       Wireframe.fence("docs/design/kinds/picker.md", "sessions-40")
     ) { PickerSheets.sessions(focus: .scopes) },
     State(
+      Wireframe.fence("docs/design/kinds/picker.md", "sessions-strip-40")
+    ) { PickerSheets.sessions(focus: .scopes, hasMoreChips: true) },
+    State(
       Wireframe.fence("docs/design/kinds/picker.md", "sessions-step-1-80")
     ) { PickerSheets.sessions(focus: .preview) },
     State(

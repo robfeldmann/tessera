@@ -129,7 +129,7 @@ struct PickerSheet<Preview: View>: DescribedView, StatefulView, SizeAwareView,
       }
       .layer(
         isOpen: menu != nil, policy: .exclusive,
-        placement: .besideOwner(part: menu.map { anchorLabel($0.kind) }, .below),
+        placement: .besideOwner(part: menu.map(anchorLabel), .below),
         closeEvent: { reason in
           reason == .escape ? MenuEvent.escape : MenuEvent.close
         },
@@ -183,22 +183,30 @@ struct PickerSheet<Preview: View>: DescribedView, StatefulView, SizeAwareView,
   private func controlLabel(_ kind: PickerMenu.Kind) -> String {
     switch kind {
     case .head: shownPlan.map { face.controlName($0.frame) } ?? ""
+    case .strip: "More filters"
     case .tabs: NavMore.label
     }
   }
 
-  /// The name of the part the menu of `kind` stands beside. With no room or no need for
-  /// its control it is no part's, so the layer asks to be closed.
-  private func anchorLabel(_ kind: PickerMenu.Kind) -> String {
-    guard let plan = shownPlan else {
-      return controlLabel(kind)
-    }
-    let hasControl =
-      switch kind {
-      case .head: plan.frame.hasControl
-      case .tabs: !plan.tabs.hidden.isEmpty
+  /// The rows the menu of `kind` has in a sheet as `plan` lays it out.
+  private func menuRows(_ kind: PickerMenu.Kind, _ plan: PickerPlan) -> [String] {
+    switch kind {
+    case .head:
+      face.headRows(plan.frame).map(\.id)
+    case .strip:
+      plan.strip.cut.compactMap { place in
+        face.strip.map { PickerMenuRow.chip($0.items[place].id).id }
       }
-    return hasControl ? controlLabel(kind) : ""
+    case .tabs:
+      plan.tabs.hidden.map { face.tabs[$0].id }
+    }
+  }
+
+  /// The name of the part the menu that is open stands beside. A sheet that now has other
+  /// rows for it, or none, makes it no part's, so the layer asks to be closed.
+  private func anchorLabel(_ menu: PickerMenu) -> String {
+    let isCurrent = shownPlan.map { menuRows(menu.kind, $0) == menu.rows } ?? true
+    return isCurrent ? controlLabel(menu.kind) : ""
   }
 
   func reconcile(_ state: inout Position, isFocused: Bool) {
@@ -319,16 +327,17 @@ extension PickerSheet {
       isListed: isListed)
   }
 
-  /// Opens the menu of the control in the head.
-  private func openHeadMenu(_ plan: PickerPlan) -> PickerEvent {
-    .openMenu(.head, rows: face.headRows(plan.frame).map(\.id))
+  private func openMenu(
+    _ kind: PickerMenu.Kind, _ plan: PickerPlan
+  ) -> PickerEvent {
+    .openMenu(kind, rows: menuRows(kind, plan))
   }
 
   /// The keys of the part with focus that is not the rows. A preview has none: the scroll
   /// view it is in takes the keys nothing else does.
   private func partKeys(_ plan: PickerPlan) -> [KeyDeclaration] {
     if plan.frame.hasControl, plan.face.focus == plan.frame.controlPart {
-      let open = openHeadMenu(plan)
+      let open = openMenu(.head, plan)
       let label =
         plan.frame.hasScopesInHead
         ? "scopes" : face.controlName(plan.frame).lowercased()
@@ -346,12 +355,25 @@ extension PickerSheet {
         Self.key(KeyPattern(.down), "scope", .stepScope(1), priority: 2),
       ]
     case .strip:
-      return [
-        Self.key(KeyPattern(.left), "move", .stepChip(-1), priority: 2),
-        Self.key(KeyPattern(.right), "move", .stepChip(1), priority: 2),
+      let hasMore = plan.strip.more != nil
+      let steps = [
         Self.key(
-          KeyPattern(.character(" ")), "turn on or off", .toggle(nil), priority: 4),
-        Self.key(KeyPattern(.enter), "turn on or off", .toggle(nil), isListed: false),
+          KeyPattern(.left), "move", .stepChip(-1, hasMore: hasMore), priority: 2),
+        Self.key(
+          KeyPattern(.right), "move", .stepChip(1, hasMore: hasMore), priority: 2),
+      ]
+      guard plan.isOnStripMore else {
+        return steps + [
+          Self.key(
+            KeyPattern(.character(" ")), "turn on or off", .toggle(nil), priority: 4),
+          Self.key(KeyPattern(.enter), "turn on or off", .toggle(nil), isListed: false),
+        ]
+      }
+      let open = openMenu(.strip, plan)
+      return steps + [
+        Self.key(KeyPattern(.enter), "more filters", open, priority: 4),
+        Self.key(KeyPattern(.down), "more filters", open, isListed: false),
+        Self.key(KeyPattern(.character(" ")), "more filters", open, isListed: false),
       ]
     case .tabs:
       return [
@@ -504,15 +526,16 @@ extension PickerSheet {
       return PickerEvent.toggle(id).described
     case .folder(let place)?:
       return PickerEvent.fold(face.listing.row(at: place).id).described
+    case .moreChips?:
+      return openMenu(.strip, plan).described
     case .moreTabs?:
-      let rows = plan.tabs.hidden.map { face.tabs[$0].id }
-      return PickerEvent.openMenu(.tabs, rows: rows).described
+      return openMenu(.tabs, plan).described
     case .part(let part)?:
       return PickerEvent.focus(part).described
     case .scope(let id)?:
       return PickerEvent.scope(id).described
     case .control?:
-      return openHeadMenu(plan).described
+      return openMenu(.head, plan).described
     case .tab(let id)?:
       return PickerEvent.tab(id).described
     case let button?:
@@ -538,7 +561,8 @@ extension PickerSheet {
     case .clear: return .clear
     case .confirm(let isOK): return .confirm(isOK: isOK)
     case .escape: return .close
-    case .chip, .control, .folder, .moreTabs, .part, .query, .row, .scope, .tab:
+    case .chip, .control, .folder, .moreChips, .moreTabs, .part, .query, .row, .scope,
+      .tab:
       return nil
     }
   }
@@ -553,7 +577,9 @@ extension PickerTarget {
     case .clear: "clear"
     case .confirm(let isOK): isOK ? "ok" : "cancel"
     case .escape: "esc"
-    case .chip, .control, .folder, .moreTabs, .part, .query, .row, .scope, .tab: ""
+    case .chip, .control, .folder, .moreChips, .moreTabs, .part, .query, .row, .scope,
+      .tab:
+      ""
     }
   }
 }
@@ -617,7 +643,7 @@ extension PickerSheet {
     return parts
   }
 
-  /// The control in the head, the tabs with `More`, and the chips.
+  /// The control in the head, the tabs with `More`, and the chips with their control.
   private func controlParts(_ plan: PickerPlan) -> [DescribedPart] {
     var parts: [DescribedPart] = []
     if let columns = plan.control {
@@ -650,6 +676,12 @@ extension PickerSheet {
           Self.part(
             "pickerChip", item.label.plainText, columns: cell.columns, row: row,
             props: ["id": .string(item.id), "on": .bool(item.isOn)]))
+      }
+      if let more = plan.strip.more {
+        parts.append(
+          Self.part(
+            "pickerMenu", controlLabel(.strip), columns: more.columns, row: row,
+            props: ["open": .bool(face.menu?.kind == .strip)]))
       }
     }
     return parts

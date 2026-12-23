@@ -97,6 +97,9 @@ package struct PickerViewState: Equatable, Sendable {
   var tabSent: String?
   /// The chip the keys of the strip are on.
   var chip: String?
+  /// Whether the keys of the strip are past that chip, on the control for those with no
+  /// room.
+  var isOnStripMore = false
   var chipSent: String?
   /// The folders a person opened or closed.
   var folds: [String: Fold] = [:]
@@ -241,8 +244,9 @@ enum PickerEvent: Equatable {
   case scroll(Int)
   case scrollScopes(Int)
   case select(String)
-  /// Goes to the chip this many places on.
-  case stepChip(Int)
+  /// Goes to the chip this many places on; `hasMore` says that a control for chips with
+  /// no room stands after the last.
+  case stepChip(Int, hasMore: Bool)
   case stepScope(Int)
   case stepTab(Int)
   case tab(String)
@@ -274,7 +278,8 @@ enum PickerEvent: Equatable {
     case .scrollScopes(let lines):
       DescribedEvent(name: "scrollScopes", value: .integer(lines))
     case .select(let id): DescribedEvent(name: "select", value: .string(id))
-    case .stepChip(let step): DescribedEvent(name: "stepChip", value: .integer(step))
+    case .stepChip(let step, let hasMore):
+      DescribedEvent(name: hasMore ? "stepStrip" : "stepChip", value: .integer(step))
     case .stepScope(let step): DescribedEvent(name: "stepScope", value: .integer(step))
     case .stepTab(let step): DescribedEvent(name: "stepTab", value: .integer(step))
     case .tab(let id): DescribedEvent(name: "tab", value: .string(id))
@@ -293,7 +298,7 @@ enum PickerEvent: Equatable {
         ? .scopes : .menu
     case .scope, .stepScope: .scopes
     case .stepTab, .tab: .tabs
-    case .stepChip, .toggle: .strip
+    case .openMenu(.strip, _), .stepChip, .toggle: .strip
     case .action, .close, .confirm, .hold, .scroll, .scrollScopes: nil
     }
   }
@@ -315,7 +320,8 @@ enum PickerEvent: Equatable {
     case ("scroll", .integer(let lines)?): self = .scroll(lines)
     case ("scrollScopes", .integer(let lines)?): self = .scrollScopes(lines)
     case ("select", .string(let id)?): self = .select(id)
-    case ("stepChip", .integer(let step)?): self = .stepChip(step)
+    case ("stepChip", .integer(let step)?): self = .stepChip(step, hasMore: false)
+    case ("stepStrip", .integer(let step)?): self = .stepChip(step, hasMore: true)
     case ("stepScope", .integer(let step)?): self = .stepScope(step)
     case ("stepTab", .integer(let step)?): self = .stepTab(step)
     case ("tab", .string(let id)?): self = .tab(id)
@@ -390,6 +396,7 @@ extension Picker {
     face.tab = tab
     face.strip = strip
     face.chip = viewState.chip
+    face.isOnStripMore = viewState.isOnStripMore
     face.menu = viewState.menu
     let query = queryText(viewState)
     switch face.state {
@@ -575,6 +582,7 @@ extension Picker {
     if state.chipSent != strip?.selection {
       state.chipSent = strip?.selection
       state.chip = strip?.selection ?? state.chip
+      state.isOnStripMore = false
     }
     let chips = strip?.items ?? []
     if !chips.contains(where: { $0.id == state.chip }) {
@@ -1010,13 +1018,19 @@ extension Picker {
       if let id = Self.neighbour(of: pendingTab, by: step, in: tabs.map(\.id)) {
         choose(.tab(id), &state)
       }
-    case .stepChip(let step):
-      state.chip = Self.neighbour(
-        of: state.chip, by: step, in: strip?.items.map(\.id) ?? [])
+    case .stepChip(let step, let hasMore):
+      let ids = strip?.items.map(\.id) ?? []
+      // The control for the chips with no room stands after the last one.
+      let wasOnMore = hasMore && state.isOnStripMore
+      state.isOnStripMore = hasMore && step > 0 && (wasOnMore || state.chip == ids.last)
+      if !wasOnMore {
+        state.chip = Self.neighbour(of: state.chip, by: step, in: ids)
+      }
     case .toggle(let id):
       if let id = id ?? state.chip, strip?.items.contains(where: { $0.id == id }) == true
       {
         state.chip = id
+        state.isOnStripMore = false
         toggled?(id)
       }
     default:
@@ -1031,6 +1045,7 @@ extension Picker {
     let choices = menuChoices(menu, state)
     let chosen = scope.map { PickerMenuRow.scope($0).id }
     menu.cursor = choices.first { kind == .head && $0 == chosen } ?? choices.first
+    state.isOnStripMore = state.isOnStripMore || kind == .strip
     state.menu = menu
   }
 
@@ -1039,7 +1054,7 @@ extension Picker {
     switch menu.kind {
     case .tabs:
       return tabs.map(\.id).filter(menu.rows.contains)
-    case .head:
+    case .head, .strip:
       let actions = shownActions(state)
       return menu.rows.filter { row in
         switch PickerMenuRow(row) {
@@ -1057,7 +1072,7 @@ extension Picker {
   private func chooseInMenu(
     _ id: String, of kind: PickerMenu.Kind, _ state: inout PickerViewState
   ) {
-    guard kind == .head else {
+    guard kind != .tabs else {
       choose(.tab(id), &state)
       return
     }

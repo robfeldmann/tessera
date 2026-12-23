@@ -109,9 +109,11 @@ private final class PartsApp: @MainActor Application {
 
 @MainActor
 private func show(
-  _ app: PartsApp, size: TerminalSize = wide, _ events: [InputEvent] = []
+  _ app: PartsApp, size: TerminalSize = wide, profile: TerminalProfile = listProbe,
+  _ events: [InputEvent] = []
 ) async throws -> ScreenGrid {
-  try await listScreen(of: { app }, columns: size.columns, rows: size.rows, keys: events)
+  try await listScreen(
+    of: { app }, columns: size.columns, rows: size.rows, profile: profile, keys: events)
 }
 
 /// Where `text` first stands on `screen`.
@@ -126,17 +128,46 @@ private func place(of text: String, in screen: ScreenGrid) throws -> TerminalPos
   throw CancellationError()
 }
 
+/// Where `text` stands on the lowest row of `screen` that has it, as the strip's mark does
+/// under the query's own.
+private func lowestPlace(of text: String, in screen: ScreenGrid) throws
+  -> TerminalPosition
+{
+  for (row, line) in screen.textRows.enumerated().reversed() {
+    if let range = line.range(of: text) {
+      return TerminalPosition(
+        column: line.distance(from: line.startIndex, to: range.lowerBound), row: row)
+    }
+  }
+  Issue.record("no \(text) on the screen")
+  throw CancellationError()
+}
+
 /// A press on `text` as `app` shows it at `size` after `events`, and its release.
 @MainActor
 private func click(
   _ text: String, in app: PartsApp, size: TerminalSize = wide,
-  after events: [InputEvent] = []
+  after events: [InputEvent] = [], lowest: Bool = false
 ) async throws -> [InputEvent] {
-  let position = try place(of: text, in: try await show(app, size: size, events))
+  let screen = try await show(app, size: size, events)
+  let position =
+    try lowest
+    ? lowestPlace(of: text, in: screen) : place(of: text, in: screen)
   return [
     .mouse(MouseEvent(kind: .press(.left), position: position)),
     .mouse(MouseEvent(kind: .release(.left), position: position)),
   ]
+}
+
+/// The strip with six chips, those of `on` on.
+private func sixChips(on: Set<String> = []) -> PartsApp.Change {
+  { picker, _ in
+    let items = ["Alpha", "Bravo", "Cargo", "Delta", "Echo", "Foxtrot"].map {
+      let item = PickerStripItem($0, id: $0.lowercased())
+      return on.contains(item.id) ? item.on() : item
+    }
+    return picker.strip(PickerStrip(label: "Filters", items: items))
+  }
 }
 
 @MainActor
@@ -508,23 +539,140 @@ private func style(of text: String, in screen: ScreenGrid) throws -> String {
 struct `Picker focus and parts with no room` {
   @Test(arguments: [
     ShortSheet(60, 7), ShortSheet(60, 11), ShortSheet(60, 16), ShortSheet(40, 9),
-    ShortSheet(120, 8), ShortSheet(120, 22),
+    ShortSheet(120, 8), ShortSheet(120, 22), ShortSheet(40, 22), ShortSheet(40, 14),
+    ShortSheet(30, 16), ShortSheet(24, 16),
   ])
   fileprivate func `every tab and chip is reached by the pointer at every size`(
     sheet: ShortSheet
   ) async throws {
-    for (label, report) in [("Star", "tab star"), ("Slow", "toggle slow")] {
-      let app = PartsApp()
+    for (label, report) in [("Star", "tab star"), ("Foxtrot", "toggle foxtrot")] {
+      let app = PartsApp(sixChips())
       let shown = try await show(app, size: sheet.size)
       var events: [InputEvent] = []
       if !shown.textRows.contains(where: { $0.contains(label) }) {
-        // A menu that does not fit scrolls, and End brings its last rows in.
-        events = try await click("▾", in: app, size: sheet.size) + [listKey(.end)]
+        // The strip's mark stands for the chips it has no room for, and the head's
+        // control for the parts with no row.
+        let hasStrip = shown.textRows.contains { $0.contains("Alpha") }
+        events = try await click(
+          hasStrip && label == "Foxtrot" ? "…" : "▾", in: app, size: sheet.size,
+          lowest: hasStrip && label == "Foxtrot")
+        // A menu that does not fit scrolls under the keys.
+        while try await show(app, size: sheet.size, events).textRows.allSatisfy({
+          !$0.contains(label)
+        }), events.count < 24 {
+          events.append(listKey(.down))
+        }
       }
       events += try await click(label, in: app, size: sheet.size, after: events)
       _ = try await show(app, size: sheet.size, events)
+
       #expect(app.reports.contains(report))
     }
+  }
+
+  @Test(arguments: [
+    ShortSheet(40, 22), ShortSheet(24, 16), ShortSheet(40, 14),
+  ])
+  fileprivate func `the strip's mark counts the chips on that it has no room for`(
+    sheet: ShortSheet
+  ) async throws {
+    // With scopes the head has a control of its own, without them it has none.
+    for hasScopes in [true, false] {
+      let app = PartsApp { picker, app in
+        let chips = sixChips(on: ["foxtrot"])(picker, app)
+        return hasScopes ? chips : chips.scopes([])
+      }
+      let shown = try await show(app, size: sheet.size)
+      #expect(shown.textRows.contains { $0.contains("… +1") })
+      #expect(shown.textRows.contains { $0.contains("▾") } == hasScopes)
+
+      let open = try await click("…", in: app, size: sheet.size, lowest: true)
+      let choose =
+        open
+        + (try await click("Echo", in: app, size: sheet.size, after: open))
+      _ = try await show(app, size: sheet.size, choose)
+      #expect(app.reports == ["toggle echo"])
+    }
+  }
+
+  @Test
+  func `Right from the last chip reaches the strip's mark, and Enter opens it`()
+    async throws
+  {
+    let size = TerminalSize(columns: 40, rows: 22)
+    let toMark = [tab] + Array(repeating: right, count: 6)
+    let setUp: () -> PartsApp = {
+      PartsApp { picker, app in
+        sixChips(on: ["alpha"])(picker, app).scopes([]).tabs([])
+      }
+    }
+    let marked = try await show(setUp(), size: size, toMark)
+    #expect(marked.textRows.contains { $0.contains("┃… +1┃") })
+
+    let chosen = setUp()
+    _ = try await show(chosen, size: size, toMark + [enter, enter])
+    #expect(chosen.reports == ["toggle alpha"])
+
+    let back = setUp()
+    _ = try await show(back, size: size, toMark + [right, left, space])
+    #expect(back.reports == ["toggle foxtrot"])
+  }
+
+  @Test
+  func `an open menu closes when a resize changes what it holds`() async throws {
+    let low = TerminalSize(columns: 60, rows: 9)
+    let scopes = [tab, enter]
+    #expect(
+      try await show(PartsApp(), size: low, scopes).textRows.contains {
+        $0.contains("Today")
+      })
+    let grown = try await show(
+      PartsApp(), size: low, scopes + [.resize(TerminalSize(columns: 60, rows: 22))])
+    #expect(!grown.textRows.contains { $0.contains("Today") })
+
+    let shrunk = try await show(
+      PartsApp(), size: TerminalSize(columns: 120, rows: 9),
+      [tab, tab, enter, .resize(low)])
+    #expect(!shrunk.textRows.contains { $0.contains("Error") })
+
+    let app = PartsApp(sixChips())
+    let small = TerminalSize(columns: 40, rows: 22)
+    let open = try await click("…", in: app, size: small, lowest: true)
+    let wider = try await show(app, size: small, open + [.resize(wide)])
+    #expect(wider.textRows.count { $0.contains("Foxtrot") } == 1)
+  }
+
+  @Test
+  func `focus stays on the control in the head when a resize changes what it holds`()
+    async throws
+  {
+    let low = InputEvent.resize(TerminalSize(columns: 60, rows: 9))
+    let size = TerminalSize(columns: 120, rows: 9)
+    let narrowed = try await show(PartsApp(), size: size, [tab, tab, low])
+    #expect(narrowed.textRows.contains { $0.contains("┃Week") })
+
+    let back = try await show(PartsApp(), size: size, [tab, tab, low, .resize(size)])
+    #expect(back.textRows.contains { $0.contains("┃Filter") })
+
+    let app = PartsApp()
+    _ = try await show(app, size: size, [tab, tab, low, enter, listKey(.end), enter])
+    #expect(app.reports == ["toggle slow"])
+  }
+
+  @Test
+  func `in sixteen colours the chosen tab and a chip that is on are filled`()
+    async throws
+  {
+    let app = PartsApp()
+    app.isSlowOn = true
+    let screen = try await show(
+      app, profile: TerminalProfile(colors: .ansi16, theme: .dark))
+
+    #expect(try style(of: "New", in: screen).contains("reverse"))
+    #expect(try style(of: "✔ Slow", in: screen).contains("reverse"))
+    #expect(try !style(of: "Star", in: screen).contains("reverse"))
+    #expect(try !style(of: "Error", in: screen).contains("reverse"))
+    #expect(!screen.textRows.contains { $0.contains("[New]") })
   }
 
   @Test(arguments: [ShortSheet(60, 7), ShortSheet(40, 9)])
@@ -593,15 +741,28 @@ struct `Picker focus and parts with no room` {
     #expect(try style(of: "New", in: tabs).contains("accent"))
   }
 
-  @Test(arguments: ["Star", "Slow"])
-  func `a tab or chip under the pointer is underlined`(label: String) async throws {
-    let app = PartsApp()
-    let resting = try await show(app)
+  @Test(arguments: ["Star", "Slow", "Week ▾", "More", "… +1"])
+  func `a part under the pointer is underlined`(label: String) async throws {
+    let app =
+      switch label {
+      case "More":
+        PartsApp { picker, _ in
+          picker.tabs(
+            ["New", "Starred", "Archived", "Everything", "Recent"].map {
+              PickerTab($0, id: $0.lowercased())
+            })
+        }
+      case "… +1": PartsApp(sixChips(on: ["foxtrot"]))
+      default: PartsApp()
+      }
+    let size = TerminalSize(columns: label == "Week ▾" ? 80 : 40, rows: 22)
+    let shown = label == "Star" || label == "Slow" ? wide : size
+    let resting = try await show(app, size: shown)
     #expect(try !style(of: label, in: resting).contains("underline"))
 
     let move = InputEvent.mouse(
       MouseEvent(kind: .move, position: try place(of: label, in: resting)))
-    let hovered = try await show(app, [move])
+    let hovered = try await show(app, size: shown, [move])
     #expect(try style(of: label, in: hovered).contains("underline"))
   }
 }

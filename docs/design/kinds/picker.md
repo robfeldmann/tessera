@@ -64,6 +64,7 @@ Use it for hundreds of options, or for options a person compares before choosing
 - **Group header**: in `secondary` with its count. The first one also carries the heads of the columns; with no groups the heads have a row of their own. The line with the heads stays while the rows scroll, and names the group of the first line in sight: the group before, when that line is another group's header. Facts leave the header's text its room before they take their own.
 - **Scopes**: a column of 21 at the left from 96 columns; below that, the head's control, `This week ▾`, opens them as a [Menu](menu.md).
 - **Tabs, strip, preview, action bar**: rows of their own over and under the rows, each drawn only when it is given. The preview is beside the rows from 96 columns, under them from 60, and left out below 60. A preview that shows all it holds takes no focus; one that holds more has a thumb on the ring beside it, or at the sheet's right edge under the rows. The main button is the last of the bar.
+- **Strip**: its label, then the chips. When they do not all fit, those shown are followed by `…`, or `… +2` with how many of the chips with no room are on. It opens them as a [Menu](menu.md) under the strip's label. The first chips give their places up to the one the keys are on, and the label gives its cells up when a chip needs them.
 - **Control**: one control in the head opens a menu of what has no place in the sheet: the scopes while there is no column for them, and the tabs, chips and actions of the parts a low window leaves out. It reads as the chosen scope, `This week ▾`; beside a column of scopes it reads `Filter ▾`, or `Actions ▾` when only the bar is left out. While the strip is out it counts the chips that are on, `This week +2 ▾`. The menu lists each kind in a section under its head, with the chosen scope and tab and the chips that are on marked; choosing a row does what the part would.
 
 Four layouts draw the rows: `rows`; `cards`, two lines with an avatar; `timeline`, a mark for who acted; and `tree`, with guides and `▾` `▸`.
@@ -641,6 +642,35 @@ Settings  acme-api
 │ Filters  ▐✔ Errors▌ ▐● Slow▌         │
 ╰──────────────────────────────────────╯
 [Save  ⌃ s]   Discard
+```
+
+### sessions-strip
+
+Chips with no room stand behind `…`, which counts the ones that are on.
+
+```wireframe 40x22 id=sessions-strip-40
+Settings  acme-api
+╭─ ┃This week ▾┃ ───────────────── esc ╮
+│ Search sessions…            5 of 140 │
+├──────────────────────────────────────┤
+│ ▐Recent 12▌ Starred  More 3 ˅        │
+│                        Turns     Age │
+│  ▶ Release review         14  12m34s │
+│▌ ⎇ fix-login  acme-w…      6   5m20s │
+│  ≡ retry-queue ▐+4▌       31   1h30m │
+│    docs/preview            2   1m30s │
+│    scratch ▐+2▌                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+├──────────────────────────────────────┤
+│ Filters  ▐✔ Errors▌ ▐● Slow▌  … +2   │
+╰──────────────────────────────────────╯
+▐Save  ⌃ s▌   Discard
 ```
 
 ### sessions-step-1
@@ -1862,8 +1892,9 @@ B  bold reverse -- a match on the current row, or the main button
 | Enter                         | rows have focus, an error stands in place of them                                               | the bar's Enter action, such as `Retry`                                           | yes      |
 | Tab, Shift-Tab                | no action has the key                                                                           | next or previous part, round from the last to the first                           | yes      |
 | ↑, ↓                          | scopes have focus                                                                               | previous or next enabled scope                                                    | yes      |
-| ←, →                          | tabs or strip have focus                                                                        | previous or next tab; previous or next chip                                       | yes      |
-| Space, Enter                  | strip has focus                                                                                 | turns the chip on or off                                                          | yes      |
+| ←, →                          | tabs or strip have focus                                                                        | previous or next tab; previous or next chip, and past the last one the `…`        | yes      |
+| Space, Enter                  | strip has focus, on a chip                                                                      | turns the chip on or off                                                          | yes      |
+| Enter, Space, ↓               | strip has focus, on its `…`                                                                     | opens the chips with no room as a menu                                            | yes      |
 | Enter, ↓                      | the head's control has focus                                                                    | opens its menu                                                                    | yes      |
 | ↑, ↓, PgUp, PgDn, Home, End   | preview has focus                                                                               | scrolls it                                                                        | yes      |
 | an action's key               | the action enabled; a single letter only while the rows have no focus or there is no query line | that action                                                                       | yes      |
@@ -1886,17 +1917,18 @@ Regions are the callouts of `models-80` and the parts of `sessions-120`. A press
 | click      | Query                                 | always                                 | puts the caret there                                                                                                                                                | yes      |
 | click      | a scope, a tab, a chip                | enabled                                | chooses it; the chip turns on or off                                                                                                                                | yes      |
 | click      | `More 2 ˅` of the tabs                | always                                 | opens the tabs with no room as a menu                                                                                                                               | yes      |
+| click      | the strip's `…`                       | chips have no room                     | opens them as a menu                                                                                                                                                | yes      |
 | click      | the head's control                    | always                                 | opens its menu                                                                                                                                                      | yes      |
 | click      | a button of the bar, or of a question | let go on the button it was pressed on | that action                                                                                                                                                         | yes      |
 | click      | `esc`                                 | always                                 | closes the sheet                                                                                                                                                    | yes      |
 | click      | Outside                               | always                                 | closes the sheet; the press goes no further                                                                                                                         | yes      |
 | move       | Row                                   | enabled                                | draws it hovered; the selection stays, since it drives the preview                                                                                                  | yes      |
-| move       | A tab, a chip, `More`, the control    | always                                 | underlines it                                                                                                                                                       | yes      |
+| move       | A tab, a chip, `More`, `…`, a control | always                                 | underlines it                                                                                                                                                       | yes      |
 | wheel-up   | the rows, the scopes or the preview   | it scrolls                             | scrolls what is under the pointer, not the selection                                                                                                                | yes      |
 | wheel-down | the rows, the scopes or the preview   | it scrolls                             | scrolls what is under the pointer, not the selection                                                                                                                | yes      |
 | wheel-down | Outside                               | always                                 | nothing                                                                                                                                                             | yes      |
 
-Rows and scopes under the pointer take the `hover` fill, without colour an underline on the label; the selected one keeps its selection fill, and a disabled one shows nothing. Tabs, chips, `More`, the head's control, the buttons of the bar and of a question, and `esc` in the head underline, as a [Button](button.md#mouse-table) does. The query has no hover look.
+Rows and scopes under the pointer take the `hover` fill, without colour an underline on the label; the selected one keeps its selection fill, and a disabled one shows nothing. Tabs, chips, `More`, the strip's `…`, the head's control, the buttons of the bar and of a question, and `esc` in the head underline, as a [Button](button.md#mouse-table) does. The query has no hover look.
 
 ### Touch
 
@@ -1926,7 +1958,8 @@ When the program sends `total` or `hits` it does the matching: the sheet lists t
 | `query`, caret        | program when it sets them, else kind | `String`, offset | a new `query` from the program wins                                                                 |
 | `scope`, `tab`, chips | program                              | ids              | move only when the program answers `scope`, `tab` or `toggle`                                       |
 | `focus`               | program when it sets it, else kind   | part             | a part that goes gives focus to the rows                                                            |
-| the head's menu       | kind                                 | its rows         | closes when a row is chosen, on Escape and when its control goes                                    |
+| an open menu          | kind                                 | its rows         | closes when a row is chosen, on Escape, and when a resize takes its control or changes its rows     |
+| the strip's key place | kind                                 | chip id or `…`   | back to a chip when the program says another `selection`, or when every chip has room               |
 | a question's row      | kind                                 | row id           | the row selected when it was asked; the question closes, as a `cancel`, when it is so no more       |
 | open folders          | program when it sets them, else kind | `Bool` per row   | a person's open or close holds until the program sends another value                                |
 | closed                | kind                                 | `Bool`           | [a person's close holds](overlay.md#the-layer-rule) until the program shows another picker          |
@@ -1941,7 +1974,7 @@ When the program sends `total` or `hits` it does the matching: the sheet lists t
 | `md`             | 60 columns; its rows, from the third row down               | the height it opened with, while the query changes                                                                                             |
 | `lg`             | up to 120 columns; the window less a row above and below    | scopes and preview at the sides from 96 columns                                                                                                |
 | `screen`         | the window                                                  | as `lg`                                                                                                                                        |
-| under 96 columns | scopes in the head, preview under the rows                  | tabs with no room go into `More 2 ˅`                                                                                                           |
+| under 96 columns | scopes in the head, preview under the rows                  | tabs with no room go into `More 2 ˅`, chips with no room behind the strip's `…`                                                                |
 | under 60 columns | the sheet is as wide as the window; no preview, no subtitle | when the bar is full Escape's action leaves it for the head, then the keys leave the buttons, then buttons go from the left, the main one last |
 | a row            | label first, then facts, badges and chips, detail           | facts go by `priority`, lowest first and those without one last, until the label has 16 cells or all it needs                                  |
 | a low window     | head, query and at least three rows of the list             | the preview goes first, then the bar, the strip, the tabs, the heads over the rows, and the page around the sheet                              |
@@ -1965,6 +1998,7 @@ What a low window takes from the bar, the strip and the tabs is in the menu of t
 | chosen tab                                          | `solid(accent)` with focus, else `primary` bold on `selection.inactive`                          |
 | badge                                               | `solid` of its tone                                                                              |
 | chip that is on                                     | `accent` on `faint(accent)` while the strip has focus, else as the chosen tab                    |
+| the strip's `…`                                     | `secondary` on `surface`; with focus, as the part with focus                                     |
 | action that is on                                   | `accent` on `faint(accent)`                                                                      |
 | disabled row, scope, button                         | `disabled`                                                                                       |
 | error                                               | `✘` in `error`                                                                                   |
