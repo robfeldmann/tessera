@@ -1250,7 +1250,7 @@ The well loses its fill while focused so the cursor and the selection sit on the
 
 ## Degradation
 
-- **`NO_COLOR`**, and the light `slots` tier, have no `surface`. The edges at rest are `│`, in `border` where there is colour, so the well keeps its extent; focused they are `┃`. Invalid and at rest look alike there, and the Field's `✘` tells them apart. The selection is reversed. Disabled is `[ ]` and dim. The columns never move.
+- **`NO_COLOR`**, and the light `slots` tier, have no `surface`. The edges at rest are `│`, in `border` where there is colour, so the well keeps its extent; focused they are `┃`. Invalid and at rest look alike there, and the Field's `✘` tells them apart. The selection is reversed. Disabled is dim: without colour it stands between `[` and `]`, and on the light `slots` tier the edges stay `│`, in `disabled`. The columns never move.
 
 ```wireframe 40x15 id=looks-no-colour-40
 │api-gateway                           │

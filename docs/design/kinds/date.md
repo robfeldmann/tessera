@@ -44,7 +44,8 @@ Closed it is one row of a form. Its calendar is the month of [CalendarView](cale
 - **Dates.** The month is cut to three letters. A range names a month and a year once when both ends share it: `Oct 28 – Nov 3, 2026`, `Dec 28, 2026 – Jan 3, 2027`. A range with one end is `Oct 19, 2026 – …`.
 - **Focused.** Both edges are `┃` in `focus` and the fill goes. The value stays `primary`.
 - **Invalid.** Both edges are `│` in `error` and the fill stays; focused, they are `┃` in `error` with no fill. A [`Field`](field.md) around it draws the message and its mark.
-- **Disabled.** The edges are `[` and `]`, and all of it is `disabled`. It opens nothing and takes no focus.
+- **Disabled.** The fill stays, the value and the chevron are `disabled` and the edges are blank. In ASCII and without colour, where the grey alone does not tell it from a field at rest, it stands between `[` and `]`; on the light `slots` tier, which has no `surface`, the edges are `│` in `disabled`. It opens nothing and takes no focus.
+- **A reason.** `.disabled(reason:)` draws the reason in italics on the rows under the field, wrapped within the field's width, so nothing beside the field moves. An empty reason draws no line. A press on the reason does nothing.
 - **Hover.** The field has no hover look; the days and steps of its calendar have those of [CalendarView](calendar.md). (owner to weigh)
 - **Read-only.** A date with no `change` handler draws its value in `primary` with no fill, edges or chevron. It opens nothing and takes no focus.
 - **No typing.** The field is not a text field, so it brings up no keyboard on a phone.
@@ -172,7 +173,7 @@ s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
 
 ┃Oct 30, 2026         ▾┃
 
-[Oct 30, 2026         ▾]
+ Oct 30, 2026         ▾
 
  Oct 30, 2026
 ```
@@ -183,7 +184,7 @@ Callouts (80x11, 0-based):
 2. r2 c0-c23  Focused -- heavy edges in `focus`, no fill
 3. r4 c0-c23  Invalid -- `│` in `error`; the field around it draws the message
 4. r6 c0-c23  Invalid, focused -- heavy edges in `error`
-5. r8 c0-c23  Disabled -- brackets, all in `disabled`
+5. r8 c0-c23  Disabled -- the fill stays, the value and `▾` in `disabled`
 6. r10 c0-c23  Read-only -- the value alone
 ```
 
@@ -197,7 +198,7 @@ Callouts (80x11, 0-based):
 
 ┃Oct 30, 2026         ▾┃
 
-[Oct 30, 2026         ▾]
+ Oct 30, 2026         ▾
 
  Oct 30, 2026
 ── style ──
@@ -209,7 +210,7 @@ esssssssssssqqqqqqqqqqse
 
 Eppp.ppp.pppp.........dE
 
-xxxx.xxx.xxxx.........xx
+yyyyyyyyyyyyyyyyyyyyyyyy
 
 .ppp.ppp.pppp
 ── legend ──
@@ -221,7 +222,7 @@ f  fg=focus bold -- the label and edges of the field with focus, the cursor
 p  fg=primary -- a label, a value, a day
 q  fg=primary bg=surface -- the value, on `surface`
 s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
-x  fg=disabled -- a field that is disabled; a day outside the limits, a step to no allowed day
+y  fg=disabled bg=surface -- a disabled field, on its fill
 ```
 
 ```wireframe 40x11 id=states-40
@@ -233,7 +234,7 @@ x  fg=disabled -- a field that is disabled; a day outside the limits, a step to 
 
 ┃Oct 30, 2026         ▾┃
 
-[Oct 30, 2026         ▾]
+ Oct 30, 2026         ▾
 
  Oct 30, 2026
 ```
@@ -244,7 +245,7 @@ Callouts (40x11, 0-based):
 2. r2 c0-c23  Focused -- heavy edges in `focus`, no fill
 3. r4 c0-c23  Invalid -- `│` in `error`; the field around it draws the message
 4. r6 c0-c23  Invalid, focused -- heavy edges in `error`
-5. r8 c0-c23  Disabled -- brackets, all in `disabled`
+5. r8 c0-c23  Disabled -- the fill stays, the value and `▾` in `disabled`
 6. r10 c0-c23  Read-only -- the value alone
 ```
 
@@ -258,7 +259,7 @@ Callouts (40x11, 0-based):
 
 ┃Oct 30, 2026         ▾┃
 
-[Oct 30, 2026         ▾]
+ Oct 30, 2026         ▾
 
  Oct 30, 2026
 ── style ──
@@ -270,7 +271,7 @@ esssssssssssqqqqqqqqqqse
 
 Eppp.ppp.pppp.........dE
 
-xxxx.xxx.xxxx.........xx
+yyyyyyyyyyyyyyyyyyyyyyyy
 
 .ppp.ppp.pppp
 ── legend ──
@@ -282,7 +283,7 @@ f  fg=focus bold -- the label and edges of the field with focus, the cursor
 p  fg=primary -- a label, a value, a day
 q  fg=primary bg=surface -- the value, on `surface`
 s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
-x  fg=disabled -- a field that is disabled; a day outside the limits, a step to no allowed day
+y  fg=disabled bg=surface -- a disabled field, on its fill
 ```
 
 ### open
@@ -1480,20 +1481,20 @@ The layer takes no part in the layout. It is 30 by 10, or 11 with a note, and ne
 
 ## Colour
 
-| Part                 | At rest     | Focused              | Invalid                               | Disabled              | `NO_COLOR`                 |
-| -------------------- | ----------- | -------------------- | ------------------------------------- | --------------------- | -------------------------- |
-| Fill                 | `surface`   | none                 | `surface`; none when focused          | none                  | none                       |
-| Edges                | blank       | `┃` in `focus`, bold | `│` in `error`; `┃` bold when focused | `[` `]` in `disabled` | `│`; `┃` bold; `[` `]` dim |
-| Value                | `primary`   | `primary`            | `primary`                             | `disabled`            | plain; dim when disabled   |
-| Placeholder, chevron | `secondary` | `secondary`          | `secondary`                           | `disabled`            | dim                        |
-| Ring of the layer    | `border`    |                      |                                       |                       | dim                        |
+| Part                 | At rest     | Focused              | Invalid                               | Disabled   | `NO_COLOR`                 |
+| -------------------- | ----------- | -------------------- | ------------------------------------- | ---------- | -------------------------- |
+| Fill                 | `surface`   | none                 | `surface`; none when focused          | `surface`  | none                       |
+| Edges                | blank       | `┃` in `focus`, bold | `│` in `error`; `┃` bold when focused | blank      | `│`; `┃` bold; `[` `]` dim |
+| Value                | `primary`   | `primary`            | `primary`                             | `disabled` | plain; dim when disabled   |
+| Placeholder, chevron | `secondary` | `secondary`          | `secondary`                           | `disabled` | dim                        |
+| Ring of the layer    | `border`    |                      |                                       |            | dim                        |
 
 The month in the layer takes the roles of [CalendarView](calendar.md#colour).
 
 ## Degradation
 
 - **`NO_COLOR`.** The field shows its edges at rest. An invalid field looks like one at rest, so the mark and message of the `Field` around it carry the error.
-- **ASCII.** Edges are `|`, bold when focused, and `[` `]` when disabled. The chevron is `v`, the ring `+`, `-` and `|`, and the dash of a range `-`.
+- **ASCII.** Edges are `|`, bold when focused, and `[` `]` when disabled; a disabled field keeps its fill. The chevron is `v`, the ring `+`, `-` and `|`, and the dash of a range `-`.
 - **Narrow.** The field shrinks to 16 columns. The layer keeps its 30 and moves left.
 
 ## Open questions

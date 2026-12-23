@@ -49,7 +49,11 @@ struct DateFieldLeaf: Equatable, LeafView {
     let surface = roles[.surface]
     // With no fill to show where the field is, as under `NO_COLOR`, the edges show it.
     let hasFill = surface.background != .default
-    let fill = isReadOnly || isDisabled || isFocused ? Style() : surface
+    // A disabled field is an input's: its fill, greyed, and the edges an input draws.
+    var status = TextEntryStatus()
+    status.isDisabled = isDisabled && !isReadOnly
+    let disabled = status.isDisabled ? TextEntryLook(status, in: environment) : nil
+    let fill = disabled?.blank ?? (isReadOnly || isFocused ? Style() : surface)
     if fill != Style() {
       region.write(
         String(repeating: " ", count: columns), at: TerminalPosition(column: 0, row: 0),
@@ -63,8 +67,9 @@ struct DateFieldLeaf: Equatable, LeafView {
           trailing, at: TerminalPosition(column: columns - 1, row: 0), style: style)
       }
       let rail = GlyphMark.rail.glyph(in: charset).text
-      if isDisabled {
-        edges("[", "]", roles[.disabled])
+      if let disabled {
+        edges(
+          disabled.edges.leading, disabled.edges.trailing, fill.merging(disabled.edge))
       } else if isFocused {
         let heavy = charset == .ascii ? "|" : "┃"
         edges(

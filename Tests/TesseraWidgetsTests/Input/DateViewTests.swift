@@ -178,6 +178,32 @@ private final class Taken {
   var screens: [[String]] = []
 }
 
+/// A terminal a disabled field draws on, and the row it shows there.
+private struct DisabledDate: CustomTestStringConvertible, Sendable {
+  static let all = [
+    Self(
+      testDescription: "derived", profile: listProbe,
+      inputs: ProbePalette.inputs, row: " Oct 30, 2026         ▾"),
+    Self(
+      testDescription: "ASCII", profile: listProbeASCII,
+      inputs: ProbePalette.inputs, row: "[Oct 30, 2026         v]"),
+    Self(
+      testDescription: "monochrome", profile: listNoColour,
+      inputs: TerminalColorInputs(depth: .noColor), row: "[Oct 30, 2026         ▾]"),
+    Self(
+      testDescription: "light slots", profile: listProbe,
+      inputs: TerminalColorInputs(depth: .ansi16, colorFGBG: "0;15"),
+      row: "│Oct 30, 2026         ▾│"),
+  ]
+
+  var testDescription: String
+  var profile: TerminalProfile
+  var inputs: TerminalColorInputs
+  var row: String
+
+  var roles: StyleRoles { StyleRoles(inputs) }
+}
+
 /// The rows of `app`'s screen after `events`.
 @MainActor
 private func rows(
@@ -462,6 +488,82 @@ struct `Date kind` {
       of: { app }, columns: 24, rows: 3, profile: listNoColour)
 
     #expect(screen.textRows[2] == "│Oct 30, 2026         ▾│")
+  }
+
+  // MARK: Disabled
+
+  @Test(arguments: DisabledDate.all)
+  fileprivate func `a disabled field keeps its fill and greys what stands on it`(
+    terminal: DisabledDate
+  ) async throws {
+    let roles = terminal.roles
+    // The second row is the look the field is held to: `disabled` on the fill.
+    let style = roles[.surface].merging(roles[.disabled])
+    let screen = try await listScreen(
+      of: {
+        ListViewApp {
+          Col(spacing: .none) {
+            DateView(.day("2026-10-30")).onChange { _ in }.disabled()
+              .environment(\.styleRoles, roles)
+            TesseraCore.Text([TextSpan("x", style: style)])
+          }
+        }
+      }, columns: 24, rows: 2, profile: terminal.profile)
+    let expected = screen.rows[1][0].cell
+
+    #expect(screen.textRows[0] == terminal.row)
+    for cell in screen.rows[0].map(\.cell) {
+      #expect(cell.background == expected.background)
+      if cell.character != " " {
+        #expect(cell.foreground == expected.foreground)
+        #expect(cell.dim == expected.dim)
+      }
+    }
+  }
+
+  @Test
+  func `a reason stands in italics under its field and moves nothing beside it`()
+    async throws
+  {
+    func screen(_ field: DateView) async throws -> ScreenGrid {
+      try await listScreen(
+        of: {
+          ListViewApp {
+            HStack {
+              field.onChange { _ in }
+              Text("[end]")
+            }
+          }
+        }, columns: 40, rows: 4)
+    }
+    let field = DateView(.day("2026-10-30"))
+    let reason = "Locked while the release is being deployed"
+
+    let bare = try await screen(field.disabled())
+    let empty = try await screen(field.disabled(reason: ""))
+    let reasoned = try await screen(field.disabled(reason: reason))
+
+    #expect(empty.textRows == bare.textRows)
+    #expect(reasoned.textRows[0] == bare.textRows[0])
+    let lines = reasoned.textRows.dropFirst().map {
+      $0.trimmingCharacters(in: .whitespaces)
+    }
+    #expect(lines == ["Locked while the release", "is being deployed", ""])
+    #expect(reasoned.rows[1][0].cell.italic)
+  }
+
+  @Test
+  func `a press on a field's reason does nothing`() async throws {
+    let field = DateField(value: .day("2026-10-30")) {
+      $0.disabled(reason: "Locked")
+    }
+    let app = DateApp([field])
+
+    let drawn = try await screens(of: app, after: [[], click(column: 2, row: 1)])
+
+    #expect(drawn[0][1].hasPrefix("Locked"))
+    #expect(drawn[1] == drawn[0])
+    #expect(app.log.isEmpty)
   }
 
   // MARK: Opening and closing
@@ -874,7 +976,7 @@ struct `Date kind` {
     let shown = try await rows(of: app, after: [enter])
 
     #expect(!shown.showsCalendar)
-    #expect(shown[0].hasPrefix("["))
+    #expect(shown[0].hasPrefix(" Oct 30, 2026"))
     #expect(app.log.isEmpty)
   }
 

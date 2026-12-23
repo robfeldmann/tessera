@@ -82,7 +82,8 @@ import TesseraTerminalInput
 
   public var body: some View {
     EnvironmentReader { environment in
-      let isDisabled = disabled(in: environment).disabled != nil
+      let drawn = disabled(in: environment)
+      let isDisabled = drawn.disabled != nil
       DateFieldLeaf(
         shown: shown, held: isHalfPicked ? value : nil, isReadOnly: changeAction == nil,
         isDisabled: isDisabled
@@ -101,7 +102,9 @@ import TesseraTerminalInput
             // The field holds the keys its calendar takes, so the cursor shows.
             .environment(\.isFocused, true)
           }
-        })
+        }
+      )
+      .reasoned(drawn.disabled)
     }
   }
 
@@ -168,7 +171,7 @@ import TesseraTerminalInput
     setting(\.disabled, disabled ? .yes : nil)
   }
 
-  /// This date field dimmed and inert, with `reason` as its reason.
+  /// This date field dimmed and inert, with `reason` in italics under it, within its width.
   public func disabled(reason: String) -> Self {
     setting(\.disabled, .reason(reason))
   }
