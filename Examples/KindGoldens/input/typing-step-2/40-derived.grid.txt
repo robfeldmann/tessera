@@ -1,5 +1,5 @@
 ── chars ──
-┃Search rows                           ┃
+▌Search rows                           ▐
 ── style ──
 ABBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCA
 ── legend ──

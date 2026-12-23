@@ -1,5 +1,5 @@
 api-gateway settings   ▐1 problem▌                    ▐More  ⌃ o ▾▌  ▐Save  ⌃ s▌
-      Name *  ┃api-gateway-that-serves-the-whole-of-europe                   ┃ █
+      Name *  ▌api-gateway-that-serves-the-whole-of-europe                   ▐ █
               ✘ Use 40 characters or fewer                                     █
                                                                                █
      Email *   ops@example.com                                                 █

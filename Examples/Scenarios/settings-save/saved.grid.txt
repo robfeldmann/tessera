@@ -6,7 +6,7 @@ api-gateway-eu settings   All changes saved           ▐More  ⌃ o ▾▌  [Sa
      Email *   ops@example.com                                                 █
               Where alerts go                                                  █
                                                                                █
-      Region  ┃eu-west-1                                                    ▾┃ █
+      Region  ▌eu-west-1                                                    ▾▐ █
               ⚠ eu-west-1 is nearly at capacity                                █
                                                                                █
 Deploys from  main                                               ▐Change  ⌃ p▌ █

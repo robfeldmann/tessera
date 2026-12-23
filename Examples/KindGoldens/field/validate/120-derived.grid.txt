@@ -1,6 +1,6 @@
 ── chars ──
 Port
-┃70000                                                                                                                 ┃
+▌70000                                                                                                                 ▐
 ✘ Enter a valid port number
 ── style ──
 AAAA

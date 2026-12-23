@@ -1,7 +1,7 @@
 ── chars ──
-┃café                                 █┃
-┃one                                  █┃
-┃two                                  │┃
+▌café                                 █▐
+▌one                                  █▐
+▌two                                  │▐
                                   ▐Send▌
 text: café|one|two|three
 sent:

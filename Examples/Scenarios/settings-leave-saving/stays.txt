@@ -9,7 +9,7 @@ api-gateway settings   ▐1 problem▌                    ▐More  ⌃ o ▾▌ 
                                                                                █
 Deploys from  main                                               ▐Change  ⌃ p▌ █
                                                                                █
-     Retries  ┃3x                                                     │ ˄ │ ˅┃ █
+     Retries  ▌3x                                                     │ ˄ │ ˅▐ █
               ✘ Enter a number from 0 to 10                                    █
                                                                                █
  Scale up at  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●──────────────────      70% █

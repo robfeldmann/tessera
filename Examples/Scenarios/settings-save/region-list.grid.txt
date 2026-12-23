@@ -6,7 +6,7 @@ api-gateway settings   ▐1 unsaved change▌             ▐More  ⌃ o ▾▌ 
      Email *   ops@example.com                                                 █
               Where alerts go                                                  █
                                                                                █
-      Region  ┃us-east-1                                                    ▾┃ █
+      Region  ▌us-east-1                                                    ▾▐ █
               ╭──────────────────────────────────────────────────────────────╮ █
 Deploys from  │  ✔ us-east-1                                        Virginia │ █
               │    us-west-2                                          Oregon │ █

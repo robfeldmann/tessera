@@ -18,7 +18,7 @@ Deploys from  main                                               ▐Change  ⌃ 
 Freeze until   No freeze            ▾                                          █
               No deploys before this day                                       █
                                                                                █
-       Notes  ┃Page 🌊 Mia first.                                            ┃ █
-              ┃Then the rota.                                                ┃ │
+       Notes  ▌Page 🌊 Mia first.                                            ▐ █
+              ▌Then the rota.                                                ▐ │
 ────────────────────────────────────────────────────────────────────────────────
  ⌃t  rotate token   esc  leave

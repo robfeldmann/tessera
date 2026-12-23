@@ -42,8 +42,8 @@ Closed it is one row of a form. Its calendar is the month of [CalendarView](cale
 | Layer       | a rounded ring in `border` around the month, 30 wide, 10 rows, 11 with a note                         |
 
 - **Dates.** The month is cut to three letters. A range names a month and a year once when both ends share it: `Oct 28 – Nov 3, 2026`, `Dec 28, 2026 – Jan 3, 2027`. A range with one end is `Oct 19, 2026 – …`.
-- **Focused.** The fill stays, and both edges are `┃` in `focus` on it. The value stays `primary`.
-- **Invalid.** Both edges are `│` in `error` and the fill stays; focused, they are `┃` in `error`. A [`Field`](field.md) around it draws the message and its mark.
+- **Focused.** The fill stays, and the edges are `▌` and `▐` in `focus` on it. The value stays `primary`.
+- **Invalid.** Both edges are `│` in `error` and the fill stays; focused, they are `▌` and `▐` in `error`. A [`Field`](field.md) around it draws the message and its mark.
 - **Disabled.** The fill stays, the value and the chevron are `disabled` and the edges are blank. In ASCII and without colour, where the grey alone does not tell it from a field at rest, it stands between `[` and `]`; on the light `slots` tier, which has no `surface`, the edges are `│` in `disabled`. It opens nothing and takes no focus.
 - **A reason.** `.disabled(reason:)` draws the reason in italics on the rows under the field, wrapped within the field's width, so nothing beside the field moves. An empty reason draws no line. A press on the reason does nothing.
 - **Hover.** The field has no hover look; the days and steps of its calendar have those of [CalendarView](calendar.md). (owner to weigh)
@@ -167,11 +167,11 @@ s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
 ```wireframe 80x11 id=states-80
  Oct 30, 2026         ▾
 
-┃Oct 30, 2026         ▾┃
+▌Oct 30, 2026         ▾▐
 
 │Pick a date          ▾│
 
-┃Oct 30, 2026         ▾┃
+▌Oct 30, 2026         ▾▐
 
  Oct 30, 2026         ▾
 
@@ -181,9 +181,9 @@ s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
 ```text
 Callouts (80x11, 0-based):
 1. r0 c0-c23  At rest -- the fill alone
-2. r2 c0-c23  Focused -- heavy edges in `focus`, on the fill
+2. r2 c0-c23  Focused -- half-block edges in `focus`, on the fill
 3. r4 c0-c23  Invalid -- `│` in `error`; the field around it draws the message
-4. r6 c0-c23  Invalid, focused -- heavy edges in `error`
+4. r6 c0-c23  Invalid, focused -- half-block edges in `error`
 5. r8 c0-c23  Disabled -- the fill stays, the value and `▾` in `disabled`
 6. r10 c0-c23  Read-only -- the value alone
 ```
@@ -192,11 +192,11 @@ Callouts (80x11, 0-based):
 ── chars ──
  Oct 30, 2026         ▾
 
-┃Oct 30, 2026         ▾┃
+▌Oct 30, 2026         ▾▐
 
 │Pick a date          ▾│
 
-┃Oct 30, 2026         ▾┃
+▌Oct 30, 2026         ▾▐
 
  Oct 30, 2026         ▾
 
@@ -228,11 +228,11 @@ G  fg=error bg=surface bold -- focused and invalid
 ```wireframe 40x11 id=states-40
  Oct 30, 2026         ▾
 
-┃Oct 30, 2026         ▾┃
+▌Oct 30, 2026         ▾▐
 
 │Pick a date          ▾│
 
-┃Oct 30, 2026         ▾┃
+▌Oct 30, 2026         ▾▐
 
  Oct 30, 2026         ▾
 
@@ -242,9 +242,9 @@ G  fg=error bg=surface bold -- focused and invalid
 ```text
 Callouts (40x11, 0-based):
 1. r0 c0-c23  At rest -- the fill alone
-2. r2 c0-c23  Focused -- heavy edges in `focus`, on the fill
+2. r2 c0-c23  Focused -- half-block edges in `focus`, on the fill
 3. r4 c0-c23  Invalid -- `│` in `error`; the field around it draws the message
-4. r6 c0-c23  Invalid, focused -- heavy edges in `error`
+4. r6 c0-c23  Invalid, focused -- half-block edges in `error`
 5. r8 c0-c23  Disabled -- the fill stays, the value and `▾` in `disabled`
 6. r10 c0-c23  Read-only -- the value alone
 ```
@@ -253,11 +253,11 @@ Callouts (40x11, 0-based):
 ── chars ──
  Oct 30, 2026         ▾
 
-┃Oct 30, 2026         ▾┃
+▌Oct 30, 2026         ▾▐
 
 │Pick a date          ▾│
 
-┃Oct 30, 2026         ▾┃
+▌Oct 30, 2026         ▾▐
 
  Oct 30, 2026         ▾
 
@@ -291,7 +291,7 @@ G  fg=error bg=surface bold -- focused and invalid
 The cursor starts on the day the field holds. The field below is covered.
 
 ```wireframe 80x12 id=open-80
-┃Oct 30, 2026         ▾┃
+▌Oct 30, 2026         ▾▐
 ╭────────────────────────────╮
 │ October 2026         ◂   ▸ │
 │ Mo  Tu  We  Th  Fr  Sa  Su │
@@ -316,7 +316,7 @@ Callouts (80x12, 0-based):
 
 ```text
 ── chars ──
-┃Oct 30, 2026         ▾┃
+▌Oct 30, 2026         ▾▐
 ╭────────────────────────────╮
 │ October 2026         ◂   ▸ │
 │ Mo  Tu  We  Th  Fr  Sa  Su │
@@ -360,7 +360,7 @@ t  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
 ```
 
 ```wireframe 40x12 id=open-40
-┃Oct 30, 2026         ▾┃
+▌Oct 30, 2026         ▾▐
 ╭────────────────────────────╮
 │ October 2026         ◂   ▸ │
 │ Mo  Tu  We  Th  Fr  Sa  Su │
@@ -385,7 +385,7 @@ Callouts (40x12, 0-based):
 
 ```text
 ── chars ──
-┃Oct 30, 2026         ▾┃
+▌Oct 30, 2026         ▾▐
 ╭────────────────────────────╮
 │ October 2026         ◂   ▸ │
 │ Mo  Tu  We  Th  Fr  Sa  Su │
@@ -433,7 +433,7 @@ The range waits for its last day.
 ```wireframe 80x13 id=open-range-80
  Oct 30, 2026         ▾
 
-┃Oct 19, 2026 – …     ▾┃
+▌Oct 19, 2026 – …     ▾▐
 ╭────────────────────────────╮
 │ October 2026         ◂   ▸ │
 │ Mo  Tu  We  Th  Fr  Sa  Su │
@@ -456,7 +456,7 @@ Callouts (80x13, 0-based):
 ── chars ──
  Oct 30, 2026         ▾
 
-┃Oct 19, 2026 – …     ▾┃
+▌Oct 19, 2026 – …     ▾▐
 ╭────────────────────────────╮
 │ October 2026         ◂   ▸ │
 │ Mo  Tu  We  Th  Fr  Sa  Su │
@@ -500,7 +500,7 @@ r  bg=surface -- the well
 ```wireframe 40x13 id=open-range-40
  Oct 30, 2026         ▾
 
-┃Oct 19, 2026 – …     ▾┃
+▌Oct 19, 2026 – …     ▾▐
 ╭────────────────────────────╮
 │ October 2026         ◂   ▸ │
 │ Mo  Tu  We  Th  Fr  Sa  Su │
@@ -523,7 +523,7 @@ Callouts (40x13, 0-based):
 ── chars ──
  Oct 30, 2026         ▾
 
-┃Oct 19, 2026 – …     ▾┃
+▌Oct 19, 2026 – …     ▾▐
 ╭────────────────────────────╮
 │ October 2026         ◂   ▸ │
 │ Mo  Tu  We  Th  Fr  Sa  Su │
@@ -571,7 +571,7 @@ The last day is picked: the calendar is gone and focus is on the field.
 ```wireframe 80x3 id=open-step-1-80
  Oct 30, 2026         ▾
 
-┃Oct 19 – 27, 2026    ▾┃
+▌Oct 19 – 27, 2026    ▾▐
 ```
 
 ```text
@@ -583,7 +583,7 @@ Callouts (80x3, 0-based):
 ── chars ──
  Oct 30, 2026         ▾
 
-┃Oct 19 – 27, 2026    ▾┃
+▌Oct 19 – 27, 2026    ▾▐
 ── style ──
 qqqqqqqqqqqqqqqqqqqqqqsq
 
@@ -599,7 +599,7 @@ r  bg=surface -- the well
 ```wireframe 40x3 id=open-step-1-40
  Oct 30, 2026         ▾
 
-┃Oct 19 – 27, 2026    ▾┃
+▌Oct 19 – 27, 2026    ▾▐
 ```
 
 ```text
@@ -611,7 +611,7 @@ Callouts (40x3, 0-based):
 ── chars ──
  Oct 30, 2026         ▾
 
-┃Oct 19 – 27, 2026    ▾┃
+▌Oct 19 – 27, 2026    ▾▐
 ── style ──
 qqqqqqqqqqqqqqqqqqqqqqsq
 
@@ -633,7 +633,7 @@ r  bg=surface -- the well
 
  Start date           ▾
 
-┃Oct 30, 2026         ▾┃
+▌Oct 30, 2026         ▾▐
 ╭────────────────────────────╮
 │ October 2026         ◂   ▸ │
 │ Mo  Tu  We  Th  Fr  Sa  Su │
@@ -660,7 +660,7 @@ Callouts (80x17, 0-based):
 
  Start date           ▾
 
-┃Oct 30, 2026         ▾┃
+▌Oct 30, 2026         ▾▐
 ╭────────────────────────────╮
 │ October 2026         ◂   ▸ │
 │ Mo  Tu  We  Th  Fr  Sa  Su │
@@ -712,7 +712,7 @@ r  bg=surface -- the well
 
  Start date           ▾
 
-┃Oct 30, 2026         ▾┃
+▌Oct 30, 2026         ▾▐
 ╭────────────────────────────╮
 │ October 2026         ◂   ▸ │
 │ Mo  Tu  We  Th  Fr  Sa  Su │
@@ -739,7 +739,7 @@ Callouts (40x17, 0-based):
 
  Start date           ▾
 
-┃Oct 30, 2026         ▾┃
+▌Oct 30, 2026         ▾▐
 ╭────────────────────────────╮
 │ October 2026         ◂   ▸ │
 │ Mo  Tu  We  Th  Fr  Sa  Su │
@@ -795,7 +795,7 @@ Settings  acme-api
 
       Region   eu-west-1                                                      ▾
 
-     Expires  ┃Oct 30, 2026         ▾┃
+     Expires  ▌Oct 30, 2026         ▾▐
               ╭────────────────────────────╮
        Owner  │ October 2026         ◂   ▸ │
               │ Mo  Tu  We  Th  Fr  Sa  Su │
@@ -824,7 +824,7 @@ Settings  acme-api
 
       Region   eu-west-1                                                      ▾
 
-     Expires  ┃Oct 30, 2026         ▾┃
+     Expires  ▌Oct 30, 2026         ▾▐
               ╭────────────────────────────╮
        Owner  │ October 2026         ◂   ▸ │
               │ Mo  Tu  We  Th  Fr  Sa  Su │
@@ -877,7 +877,7 @@ Settings  acme-api
 
       Region   eu-west-1              ▾
 
-     Expires  ┃Oct 30, 2026         ▾┃
+     Expires  ▌Oct 30, 2026         ▾▐
           ╭────────────────────────────╮
        Own│ October 2026         ◂   ▸ │
           │ Mo  Tu  We  Th  Fr  Sa  Su │
@@ -906,7 +906,7 @@ Settings  acme-api
 
       Region   eu-west-1              ▾
 
-     Expires  ┃Oct 30, 2026         ▾┃
+     Expires  ▌Oct 30, 2026         ▾▐
           ╭────────────────────────────╮
        Own│ October 2026         ◂   ▸ │
           │ Mo  Tu  We  Th  Fr  Sa  Su │
@@ -959,7 +959,7 @@ Settings  acme-api
 
       Region   eu-west-1        ▾
 
-     Expires  ┃Oct 30, 2026     ▾┃
+     Expires  ▌Oct 30, 2026     ▾▐
     ╭────────────────────────────╮
     │ October 2026         ◂   ▸ │
     │ Mo  Tu  We  Th  Fr  Sa  Su │
@@ -988,7 +988,7 @@ Settings  acme-api
 
       Region   eu-west-1        ▾
 
-     Expires  ┃Oct 30, 2026     ▾┃
+     Expires  ▌Oct 30, 2026     ▾▐
     ╭────────────────────────────╮
     │ October 2026         ◂   ▸ │
     │ Mo  Tu  We  Th  Fr  Sa  Su │
@@ -1053,7 +1053,7 @@ Settings  acme-api
               │ 26  27  28  29 ❯30▌ 31     │
    Log level  │                            │                                  ▾
               ╰────────────────────────────╯
-     Expires  ┃Oct 30, 2026         ▾┃
+     Expires  ▌Oct 30, 2026         ▾▐
 ```
 
 ```text
@@ -1080,7 +1080,7 @@ Settings  acme-api
               │ 26  27  28  29 ❯30▌ 31     │
    Log level  │                            │                                  ▾
               ╰────────────────────────────╯
-     Expires  ┃Oct 30, 2026         ▾┃
+     Expires  ▌Oct 30, 2026         ▾▐
 ── style ──
 PPPPPPPP..dddddddd
 
@@ -1129,7 +1129,7 @@ Settings  acme-api
           │ 26  27  28  29 ❯30▌ 31     │
    Log lev│                            │
           ╰────────────────────────────╯
-     Expires  ┃Oct 30, 2026         ▾┃
+     Expires  ▌Oct 30, 2026         ▾▐
 ```
 
 ```text
@@ -1156,7 +1156,7 @@ Settings  acme-api
           │ 26  27  28  29 ❯30▌ 31     │
    Log lev│                            │
           ╰────────────────────────────╯
-     Expires  ┃Oct 30, 2026         ▾┃
+     Expires  ▌Oct 30, 2026         ▾▐
 ── style ──
 PPPPPPPP..dddddddd
 
@@ -1509,13 +1509,13 @@ The layer takes no part in the layout. It is 30 by 10, or 11 with a note, and ne
 
 ## Colour
 
-| Part                 | At rest     | Focused              | Invalid                               | Disabled   | `NO_COLOR`                     |
-| -------------------- | ----------- | -------------------- | ------------------------------------- | ---------- | ------------------------------ |
-| Fill                 | `surface`   | `surface`            | `surface`                             | `surface`  | none                           |
-| Edges                | blank       | `┃` in `focus`, bold | `│` in `error`; `┃` bold when focused | blank      | `│`; `▌` `▐` bold; `[` `]` dim |
-| Value                | `primary`   | `primary`            | `primary`                             | `disabled` | plain; dim when disabled       |
-| Placeholder, chevron | `secondary` | `secondary`          | `secondary`                           | `disabled` | dim                            |
-| Ring of the layer    | `border`    |                      |                                       |            | dim                            |
+| Part                 | At rest     | Focused                  | Invalid                                   | Disabled   | `NO_COLOR`                     |
+| -------------------- | ----------- | ------------------------ | ----------------------------------------- | ---------- | ------------------------------ |
+| Fill                 | `surface`   | `surface`                | `surface`                                 | `surface`  | none                           |
+| Edges                | blank       | `▌` `▐` in `focus`, bold | `│` in `error`; `▌` `▐` bold when focused | blank      | `│`; `▌` `▐` bold; `[` `]` dim |
+| Value                | `primary`   | `primary`                | `primary`                                 | `disabled` | plain; dim when disabled       |
+| Placeholder, chevron | `secondary` | `secondary`              | `secondary`                               | `disabled` | dim                            |
+| Ring of the layer    | `border`    |                          |                                           |            | dim                            |
 
 The month in the layer takes the roles of [CalendarView](calendar.md#colour).
 
@@ -1533,7 +1533,7 @@ The month in the layer takes the roles of [CalendarView](calendar.md#colour).
 beside the field                          at the bottom
       Region   eu-west-1             ▾          Region   eu-west-1             ▾
 
-     Expires  ┃Oct 30, 2026         ▾┃         Expires  ┃Oct 30, 2026         ▾┃
+     Expires  ▌Oct 30, 2026         ▾▐         Expires  ▌Oct 30, 2026         ▾▐
           ╭────────────────────────────╮
        Own│ October 2026         ◂   ▸ │         Owner   platform
           │ Mo  Tu  We  Th  Fr  Sa  Su │
@@ -1551,7 +1551,7 @@ Settings  acme-api                        Settings  acme-api
 
       Regi╭────────────────────────────╮        Region   eu-west-1             ▾
           │ October 2026         ◂   ▸ │
-     Expir│ Mo  Tu  We  Th  Fr  Sa  Su │       Expires  ┃Oct 30, 2026         ▾┃
+     Expir│ Mo  Tu  We  Th  Fr  Sa  Su │       Expires  ▌Oct 30, 2026         ▾▐
           │              1   2   3   4 │            ╭────────────────────────────╮
        Own│  5   6   7   8   9  10  11 │         Own│ October 2026         ◂   ▸ │
           │(12) 13  14  15  16  17  18 │            │ Mo  Tu  We  Th  Fr  Sa  Su │
@@ -1565,7 +1565,7 @@ Settings  acme-api                        Settings  acme-api
 
 ```text
 closes on the pick                        stays until closed
-     Expires  ┃Oct 21, 2026         ▾┃         Expires  ┃Oct 21, 2026         ▾┃
+     Expires  ▌Oct 21, 2026         ▾▐         Expires  ▌Oct 21, 2026         ▾▐
                                                     ╭────────────────────────────╮
        Owner   platform                          Own│ October 2026         ◂   ▸ │
 ```

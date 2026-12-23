@@ -46,9 +46,9 @@ TSP reference: `elements/input.md#editor`.
 An editor is an [Input](input.md) that wraps and grows. The well, its edges, the cursor, the placeholder and the looks at rest, focused, invalid, disabled and read-only are the input's; this page gives what several rows add.
 
 ```wireframe 48x4 id=anatomy
-┃1 Rename greet to welcome.                   █┃
-┃2 Keep the old name as an alias.             █┃
-┃3 Update the tests.                          │┃
+▌1 Rename greet to welcome.                   █▐
+▌2 Keep the old name as an alias.             █▐
+▌3 Update the tests.                          │▐
  INSERT                                ▐Send  ⏎▌
 ```
 
@@ -65,9 +65,9 @@ Callouts (48x4, 0-based):
 
 ```text
 ── chars ──
-┃1 Rename greet to welcome.                   █┃
-┃2 Keep the old name as an alias.             █┃
-┃3 Update the tests.                          │┃
+▌1 Rename greet to welcome.                   █▐
+▌2 Keep the old name as an alias.             █▐
+▌3 Update the tests.                          │▐
  INSERT                                ▐Send  ⏎▌
 ── style ──
 FddppppppppppppppppppppppppsssssssssssssssssssrF
@@ -143,7 +143,7 @@ Every look in one column, the first one focused, and a composer under them. A hi
 At 80 columns:
 
 ```wireframe 80x26 id=default-80
-┃> Post the changelog after @review                                            ┃
+▌> Post the changelog after @review                                            ▐
 
 ╭──────────────────────────────────────────────────────────────────────────────╮
 │Write a reply, Enter to send                                                  │
@@ -190,7 +190,7 @@ Callouts (80x26, 0-based):
 
 ```text
 ── chars ──
-┃> Post the changelog after @review                                            ┃
+▌> Post the changelog after @review                                            ▐
 
 ╭──────────────────────────────────────────────────────────────────────────────╮
 │Write a reply, Enter to send                                                  │
@@ -266,8 +266,8 @@ u  fg=primary bg=surface underline -- a typo
 At 40 columns:
 
 ```wireframe 40x27 id=default-40
-┃> Post the changelog after @review    ┃
-┃                                      ┃
+▌> Post the changelog after @review    ▐
+▌                                      ▐
 
 ╭──────────────────────────────────────╮
 │Write a reply, Enter to send          │
@@ -320,7 +320,7 @@ A draft, with the cursor at its end.
 At 80 columns:
 
 ```wireframe 80x1 id=typing-80
-┃Post the changelog                                                            ┃
+▌Post the changelog                                                            ▐
 ```
 
 ```text
@@ -331,7 +331,7 @@ Callouts (80x1, 0-based):
 
 ```text
 ── chars ──
-┃Post the changelog                                                            ┃
+▌Post the changelog                                                            ▐
 ── style ──
 FppppppppppppppppppXsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssF
 ── legend ──
@@ -345,7 +345,7 @@ s  bg=surface -- the well
 At 40 columns:
 
 ```wireframe 40x1 id=typing-40
-┃Post the changelog                    ┃
+▌Post the changelog                    ▐
 ```
 
 ```text
@@ -361,7 +361,7 @@ A suggestion after the cursor.
 At 80 columns:
 
 ```wireframe 80x1 id=typing-step-1-80
-┃Post the changelog after @review and tag it                                   ┃
+▌Post the changelog after @review and tag it                                   ▐
 ```
 
 ```text
@@ -373,7 +373,7 @@ Callouts (80x1, 0-based):
 
 ```text
 ── chars ──
-┃Post the changelog after @review and tag it                                   ┃
+▌Post the changelog after @review and tag it                                   ▐
 ── style ──
 FppppppppppppppppppppppppppppppppXddddddddddsssssssssssssssssssssssssssssssssssF
 ── legend ──
@@ -388,8 +388,8 @@ s  bg=surface -- the well
 At 40 columns:
 
 ```wireframe 40x2 id=typing-step-1-40
-┃Post the changelog after @review and  ┃
-┃tag it                                ┃
+▌Post the changelog after @review and  ▐
+▌tag it                                ▐
 ```
 
 ```text
@@ -406,7 +406,7 @@ A full stop typed instead: the program drops the suggestion.
 At 80 columns:
 
 ```wireframe 80x1 id=typing-step-2-80
-┃Post the changelog after @review.                                             ┃
+▌Post the changelog after @review.                                             ▐
 ```
 
 ```text
@@ -416,7 +416,7 @@ Callouts (80x1, 0-based):
 
 ```text
 ── chars ──
-┃Post the changelog after @review.                                             ┃
+▌Post the changelog after @review.                                             ▐
 ── style ──
 FpppppppppppppppppppppppppppppppppXssssssssssssssssssssssssssssssssssssssssssssF
 ── legend ──
@@ -430,7 +430,7 @@ s  bg=surface -- the well
 At 40 columns:
 
 ```wireframe 40x1 id=typing-step-2-40
-┃Post the changelog after @review.     ┃
+▌Post the changelog after @review.     ▐
 ```
 
 ```text
@@ -449,7 +449,7 @@ Nothing typed.
 At 80 columns:
 
 ```wireframe 80x2 id=preview-empty-80
-┃What are we cooking?                                                          ┃
+▌What are we cooking?                                                          ▐
                                                                               ⏎
 ```
 
@@ -461,7 +461,7 @@ Callouts (80x2, 0-based):
 
 ```text
 ── chars ──
-┃What are we cooking?                                                          ┃
+▌What are we cooking?                                                          ▐
                                                                               ⏎
 ── style ──
 FXdddddddddddddddddddssssssssssssssssssssssssssssssssssssssssssssssssssssssssssF
@@ -478,7 +478,7 @@ s  bg=surface -- the well
 At 40 columns:
 
 ```wireframe 40x2 id=preview-empty-40
-┃What are we cooking?                  ┃
+▌What are we cooking?                  ▐
                                       ⏎
 ```
 
@@ -495,7 +495,7 @@ A command, with its argument suggested.
 At 80 columns:
 
 ```wireframe 80x2 id=preview-ghost-80
-┃/git-sync [base branch]                                                       ┃
+▌/git-sync [base branch]                                                       ▐
                                                                               ⏎
 ```
 
@@ -508,7 +508,7 @@ Callouts (80x2, 0-based):
 
 ```text
 ── chars ──
-┃/git-sync [base branch]                                                       ┃
+▌/git-sync [base branch]                                                       ▐
                                                                               ⏎
 ── style ──
 FpppppppppsXddddddddddddsssssssssssssssssssssssssssssssssssssssssssssssssssssssF
@@ -525,7 +525,7 @@ d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
 At 40 columns:
 
 ```wireframe 40x2 id=preview-ghost-40
-┃/git-sync [base branch]               ┃
+▌/git-sync [base branch]               ▐
                                       ⏎
 ```
 
@@ -543,7 +543,7 @@ One line.
 At 80 columns:
 
 ```wireframe 80x2 id=preview-one-line-80
-┃Rename greet to welcome in src/greet.py                                       ┃
+▌Rename greet to welcome in src/greet.py                                       ▐
                                                                               ⏎
 ```
 
@@ -555,7 +555,7 @@ Callouts (80x2, 0-based):
 
 ```text
 ── chars ──
-┃Rename greet to welcome in src/greet.py                                       ┃
+▌Rename greet to welcome in src/greet.py                                       ▐
                                                                               ⏎
 ── style ──
 FpppppppppppppppppppppppppppppppppppppppXssssssssssssssssssssssssssssssssssssssF
@@ -571,8 +571,8 @@ s  bg=surface -- the well
 At 40 columns:
 
 ```wireframe 40x3 id=preview-one-line-40
-┃Rename greet to welcome in            ┃
-┃src/greet.py                          ┃
+▌Rename greet to welcome in            ▐
+▌src/greet.py                          ▐
                                       ⏎
 ```
 
@@ -589,9 +589,9 @@ Three lines, as tall as the text.
 At 80 columns:
 
 ```wireframe 80x4 id=preview-few-lines-80
-┃Rename greet to welcome.                                                      ┃
-┃Keep the old name as an alias.                                                ┃
-┃Update the tests.                                                             ┃
+▌Rename greet to welcome.                                                      ▐
+▌Keep the old name as an alias.                                                ▐
+▌Update the tests.                                                             ▐
                                                                               ⏎
 ```
 
@@ -604,9 +604,9 @@ Callouts (80x4, 0-based):
 
 ```text
 ── chars ──
-┃Rename greet to welcome.                                                      ┃
-┃Keep the old name as an alias.                                                ┃
-┃Update the tests.                                                             ┃
+▌Rename greet to welcome.                                                      ▐
+▌Keep the old name as an alias.                                                ▐
+▌Update the tests.                                                             ▐
                                                                               ⏎
 ── style ──
 FppppppppppppppppppppppppssssssssssssssssssssssssssssssssssssssssssssssssssssssF
@@ -624,9 +624,9 @@ s  bg=surface -- the well
 At 40 columns:
 
 ```wireframe 40x4 id=preview-few-lines-40
-┃Rename greet to welcome.              ┃
-┃Keep the old name as an alias.        ┃
-┃Update the tests.                     ┃
+▌Rename greet to welcome.              ▐
+▌Keep the old name as an alias.        ▐
+▌Update the tests.                     ▐
                                       ⏎
 ```
 
@@ -644,11 +644,11 @@ Nine lines in an editor capped at five.
 At 80 columns:
 
 ```wireframe 80x6 id=preview-beyond-max-lines-80
-┃4. Update the README example                                                 │┃
-┃5. Run the suite with coverage                                               │┃
-┃6. Check the docs build                                                      │┃
-┃7. Bump the version                                                          █┃
-┃8. Write the changelog entry                                                 █┃
+▌4. Update the README example                                                 │▐
+▌5. Run the suite with coverage                                               │▐
+▌6. Check the docs build                                                      │▐
+▌7. Bump the version                                                          █▐
+▌8. Write the changelog entry                                                 █▐
                                                                               ⏎
 ```
 
@@ -661,11 +661,11 @@ Callouts (80x6, 0-based):
 
 ```text
 ── chars ──
-┃4. Update the README example                                                 │┃
-┃5. Run the suite with coverage                                               │┃
-┃6. Check the docs build                                                      │┃
-┃7. Bump the version                                                          █┃
-┃8. Write the changelog entry                                                 █┃
+▌4. Update the README example                                                 │▐
+▌5. Run the suite with coverage                                               │▐
+▌6. Check the docs build                                                      │▐
+▌7. Bump the version                                                          █▐
+▌8. Write the changelog entry                                                 █▐
                                                                               ⏎
 ── style ──
 FppppppppppppppppppppppppppppssssssssssssssssssssssssssssssssssssssssssssssssslF
@@ -687,11 +687,11 @@ s  bg=surface -- the well
 At 40 columns:
 
 ```wireframe 40x6 id=preview-beyond-max-lines-40
-┃4. Update the README example         │┃
-┃5. Run the suite with coverage       │┃
-┃6. Check the docs build              │┃
-┃7. Bump the version                  █┃
-┃8. Write the changelog entry         █┃
+▌4. Update the README example         │▐
+▌5. Run the suite with coverage       │▐
+▌6. Check the docs build              │▐
+▌7. Bump the version                  █▐
+▌8. Write the changelog entry         █▐
                                       ⏎
 ```
 
@@ -709,9 +709,9 @@ A path with no blank to break at.
 At 80 columns:
 
 ```wireframe 80x4 id=preview-long-unbroken-path-80
-┃Open                                                                          ┃
-┃/Users/example/projects/greeting-service/packages/core/src/templates/localize ┃
-┃d/ja/welcome-message-template-with-a-very-long-name.json                      ┃
+▌Open                                                                          ▐
+▌/Users/example/projects/greeting-service/packages/core/src/templates/localize ▐
+▌d/ja/welcome-message-template-with-a-very-long-name.json                      ▐
                                                                               ⏎
 ```
 
@@ -723,9 +723,9 @@ Callouts (80x4, 0-based):
 
 ```text
 ── chars ──
-┃Open                                                                          ┃
-┃/Users/example/projects/greeting-service/packages/core/src/templates/localize ┃
-┃d/ja/welcome-message-template-with-a-very-long-name.json                      ┃
+▌Open                                                                          ▐
+▌/Users/example/projects/greeting-service/packages/core/src/templates/localize ▐
+▌d/ja/welcome-message-template-with-a-very-long-name.json                      ▐
                                                                               ⏎
 ── style ──
 FppppssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssF
@@ -743,11 +743,11 @@ s  bg=surface -- the well
 At 40 columns:
 
 ```wireframe 40x6 id=preview-long-unbroken-path-40
-┃Open                                  ┃
-┃/Users/example/projects/greeting-serv ┃
-┃ice/packages/core/src/templates/local ┃
-┃ized/ja/welcome-message-template-with ┃
-┃-a-very-long-name.json                ┃
+▌Open                                  ▐
+▌/Users/example/projects/greeting-serv ▐
+▌ice/packages/core/src/templates/local ▐
+▌ized/ja/welcome-message-template-with ▐
+▌-a-very-long-name.json                ▐
                                       ⏎
 ```
 
@@ -806,7 +806,7 @@ Callouts (40x2, 0-based):
 At 80 columns:
 
 ```wireframe 80x2 id=preview-sendable-80
-┃Rename greet to welcome                                                       ┃
+▌Rename greet to welcome                                                       ▐
                                                                               ⏎
 ```
 
@@ -818,7 +818,7 @@ Callouts (80x2, 0-based):
 
 ```text
 ── chars ──
-┃Rename greet to welcome                                                       ┃
+▌Rename greet to welcome                                                       ▐
                                                                               ⏎
 ── style ──
 FpppppppppppppppppppppppXssssssssssssssssssssssssssssssssssssssssssssssssssssssF
@@ -834,7 +834,7 @@ s  bg=surface -- the well
 At 40 columns:
 
 ```wireframe 40x2 id=preview-sendable-40
-┃Rename greet to welcome               ┃
+▌Rename greet to welcome               ▐
                                       ⏎
 ```
 
@@ -851,7 +851,7 @@ Text typed before the program reads it draws as any other.
 At 80 columns:
 
 ```wireframe 80x2 id=preview-typeahead-80
-┃git sta                                                                       ┃
+▌git sta                                                                       ▐
                                                                               ⏎
 ```
 
@@ -863,7 +863,7 @@ Callouts (80x2, 0-based):
 
 ```text
 ── chars ──
-┃git sta                                                                       ┃
+▌git sta                                                                       ▐
                                                                               ⏎
 ── style ──
 FpppppppXssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssF
@@ -879,7 +879,7 @@ s  bg=surface -- the well
 At 40 columns:
 
 ```wireframe 40x2 id=preview-typeahead-40
-┃git sta                               ┃
+▌git sta                               ▐
                                       ⏎
 ```
 
@@ -896,7 +896,7 @@ A file named in the draft.
 At 80 columns:
 
 ```wireframe 80x2 id=preview-mention-decor-80
-┃Explain @src/greet.py to me                                                   ┃
+▌Explain @src/greet.py to me                                                   ▐
                                                                               ⏎
 ```
 
@@ -908,7 +908,7 @@ Callouts (80x2, 0-based):
 
 ```text
 ── chars ──
-┃Explain @src/greet.py to me                                                   ┃
+▌Explain @src/greet.py to me                                                   ▐
                                                                               ⏎
 ── style ──
 FpppppppsMMMMMMMMMMMMMspppppXssssssssssssssssssssssssssssssssssssssssssssssssssF
@@ -925,7 +925,7 @@ s  bg=surface -- the well
 At 40 columns:
 
 ```wireframe 40x2 id=preview-mention-decor-40
-┃Explain @src/greet.py to me           ┃
+▌Explain @src/greet.py to me           ▐
                                       ⏎
 ```
 
@@ -942,7 +942,7 @@ Wide characters, an emoji and a combining accent.
 At 80 columns:
 
 ```wireframe 80x2 id=preview-non-latin-80
-┃日本語で挨拶する関数を追加して 🚀 café                                        ┃
+▌日本語で挨拶する関数を追加して 🚀 café                                        ▐
                                                                               ⏎
 ```
 
@@ -954,7 +954,7 @@ Callouts (80x2, 0-based):
 
 ```text
 ── chars ──
-┃日本語で挨拶する関数を追加して 🚀 café                                        ┃
+▌日本語で挨拶する関数を追加して 🚀 café                                        ▐
                                                                               ⏎
 ── style ──
 FppppppppppppppppppppppppppppppppppppppXsssssssssssssssssssssssssssssssssssssssF
@@ -970,8 +970,8 @@ s  bg=surface -- the well
 At 40 columns:
 
 ```wireframe 40x3 id=preview-non-latin-40
-┃日本語で挨拶する関数を追加して 🚀     ┃
-┃café                                  ┃
+▌日本語で挨拶する関数を追加して 🚀     ▐
+▌café                                  ▐
                                       ⏎
 ```
 
@@ -988,7 +988,7 @@ A shell command: `decor` hides the `!` that made it one, and the cursor steps ov
 At 80 columns:
 
 ```wireframe 80x2 id=preview-shell-draft-80
-┃git status --short                                                            ┃
+▌git status --short                                                            ▐
                                                                               ⏎
 ```
 
@@ -1000,7 +1000,7 @@ Callouts (80x2, 0-based):
 
 ```text
 ── chars ──
-┃git status --short                                                            ┃
+▌git status --short                                                            ▐
                                                                               ⏎
 ── style ──
 FppppppppppppppppppXsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssF
@@ -1016,7 +1016,7 @@ s  bg=surface -- the well
 At 40 columns:
 
 ```wireframe 40x2 id=preview-shell-draft-40
-┃git status --short                    ┃
+▌git status --short                    ▐
                                       ⏎
 ```
 
@@ -1076,7 +1076,7 @@ Normal mode, the cursor on the first character.
 At 80 columns:
 
 ```wireframe 80x3 id=preview-vim-normal-80
-┃Rename greet to welcome                                                       ┃
+▌Rename greet to welcome                                                       ▐
  NORMAL
                                                                               ⏎
 ```
@@ -1090,7 +1090,7 @@ Callouts (80x3, 0-based):
 
 ```text
 ── chars ──
-┃Rename greet to welcome                                                       ┃
+▌Rename greet to welcome                                                       ▐
  NORMAL
                                                                               ⏎
 ── style ──
@@ -1109,7 +1109,7 @@ s  bg=surface -- the well
 At 40 columns:
 
 ```wireframe 40x3 id=preview-vim-normal-40
-┃Rename greet to welcome               ┃
+▌Rename greet to welcome               ▐
  NORMAL
                                       ⏎
 ```
@@ -1128,7 +1128,7 @@ Visual mode, a word selected.
 At 80 columns:
 
 ```wireframe 80x3 id=preview-vim-visual-80
-┃Rename greet to welcome                                                       ┃
+▌Rename greet to welcome                                                       ▐
  VISUAL
                                                                               ⏎
 ```
@@ -1142,7 +1142,7 @@ Callouts (80x3, 0-based):
 
 ```text
 ── chars ──
-┃Rename greet to welcome                                                       ┃
+▌Rename greet to welcome                                                       ▐
  VISUAL
                                                                               ⏎
 ── style ──
@@ -1162,7 +1162,7 @@ s  bg=surface -- the well
 At 40 columns:
 
 ```wireframe 40x3 id=preview-vim-visual-40
-┃Rename greet to welcome               ┃
+▌Rename greet to welcome               ▐
  VISUAL
                                       ⏎
 ```
@@ -1189,11 +1189,11 @@ At 80 columns:
 
  What should the on-call know?
 
-┃Page the on-call only when a deploy to production fails twice.                ┃
+▌Page the on-call only when a deploy to production fails twice.                ▐
 
 │Page                                                                          │
 
-┃Page                                                                          ┃
+▌Page                                                                          ▐
 
  Page the on-call only when a deploy to production fails twice.
 
@@ -1204,9 +1204,9 @@ At 80 columns:
 Callouts (80x13, 0-based):
 1. r0 At rest -- the draft on `surface`, wrapped by word
 2. r2 Placeholder -- `secondary`
-3. r4 Focused -- `┃` in `focus` at both ends of every row, on the fill
+3. r4 Focused -- `▌` and `▐` in `focus` at both ends of every row, on the fill
 4. r6 Invalid -- `│` in `error`, the fill kept
-5. r8 Focused and invalid -- `┃` in `error`
+5. r8 Focused and invalid -- `▌` and `▐` in `error`
 6. r10 Disabled -- the fill stays on every row, all in `disabled`
 7. r12 Read-only -- no fill and no edges
 ```
@@ -1217,11 +1217,11 @@ Callouts (80x13, 0-based):
 
  What should the on-call know?
 
-┃Page the on-call only when a deploy to production fails twice.                ┃
+▌Page the on-call only when a deploy to production fails twice.                ▐
 
 │Page                                                                          │
 
-┃Page                                                                          ┃
+▌Page                                                                          ▐
 
  Page the on-call only when a deploy to production fails twice.
 
@@ -1260,12 +1260,12 @@ At 40 columns:
 
  What should the on-call know?
 
-┃Page the on-call only when a deploy   ┃
-┃to production fails twice.            ┃
+▌Page the on-call only when a deploy   ▐
+▌to production fails twice.            ▐
 
 │Page                                  │
 
-┃Page                                  ┃
+▌Page                                  ▐
 
  Page the on-call only when a deploy
  to production fails twice.
@@ -1278,9 +1278,9 @@ At 40 columns:
 Callouts (40x17, 0-based):
 1. r0-r1 At rest -- the draft on `surface`, wrapped by word
 2. r3 Placeholder -- `secondary`
-3. r5-r6 Focused -- `┃` in `focus` at both ends of every row, on the fill
+3. r5-r6 Focused -- `▌` and `▐` in `focus` at both ends of every row, on the fill
 4. r8 Invalid -- `│` in `error`, the fill kept
-5. r10 Focused and invalid -- `┃` in `error`
+5. r10 Focused and invalid -- `▌` and `▐` in `error`
 6. r12-r13 Disabled -- the fill stays on every row, all in `disabled`
 7. r15-r16 Read-only -- no fill and no edges
 ```
@@ -1292,12 +1292,12 @@ Callouts (40x17, 0-based):
 
  What should the on-call know?
 
-┃Page the on-call only when a deploy   ┃
-┃to production fails twice.            ┃
+▌Page the on-call only when a deploy   ▐
+▌to production fails twice.            ▐
 
 │Page                                  │
 
-┃Page                                  ┃
+▌Page                                  ▐
 
  Page the on-call only when a deploy
  to production fails twice.
@@ -1341,9 +1341,9 @@ y  fg=disabled bg=surface -- a disabled editor, on its fill
  ample.com/dep
  loy fails.
 
-┃https://ci.e │┃
-┃xample.com/d │┃
-┃eploy fails. █┃
+▌https://ci.e │▐
+▌xample.com/d │▐
+▌eploy fails. █▐
 ```
 
 ```text
@@ -1569,7 +1569,7 @@ c  fg=surface -- the caps of a default button
 
 ```text standalone
 ── chars ──
-┃git status                     NORMAL ┃
+▌git status                     NORMAL ▐
 ── style ──
 FXpppppppppsssssssssssssssssssssAAAAAAsF
 ── legend ──

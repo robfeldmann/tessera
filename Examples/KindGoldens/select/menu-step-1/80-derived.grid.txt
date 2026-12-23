@@ -1,5 +1,5 @@
 ── chars ──
-┃Model  Opus 4.1                                                              ▾┃
+▌Model  Opus 4.1                                                              ▾▐
 
  Model  Opus 4.1 ▾
 ── style ──

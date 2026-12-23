@@ -1,6 +1,6 @@
-┃one two three four five six seven    █┃
-┃eight nine ten                       │┃
-┃four                                 │┃
+▌one two three four five six seven    █▐
+▌eight nine ten                       │▐
+▌four                                 │▐
                                   ▐Send▌
 text: one two three four five six seven
 eight nine ten|four|five|six

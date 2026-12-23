@@ -659,7 +659,7 @@ struct `Date kind` {
 
     let shown = try await rows(of: app, after: click(column: 3, row: 2) + [enter])
 
-    #expect(shown[2].hasPrefix("┃"))
+    #expect(shown[2].hasPrefix("▌"))
     #expect(!shown.showsCalendar)
     #expect(app.log.isEmpty)
     #expect(app.unhandled == [.enter])

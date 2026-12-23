@@ -15,7 +15,7 @@ Deploys from  main       ▐Change  ⌃ p▌ █
               Processor use that adds  █
               a pod                    █
                                        █
-   API token  ┃••••••••••••••• │ Show┃ █
+   API token  ▌••••••••••••••• │ Show▐ █
               ✘ A token has no spaces  █
                                        █
       Alerts   Off ▐On▌                █

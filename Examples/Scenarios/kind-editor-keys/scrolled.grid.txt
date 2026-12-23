@@ -1,7 +1,7 @@
 ── chars ──
-┃👨‍👩‍👧                                   │┃
-┃three                                █┃
-┃fourqq                               █┃
+▌👨‍👩‍👧                                   │▐
+▌three                                █▐
+▌fourqq                               █▐
                                   ▐Send▌
 text: café|👨‍👩‍👧|three|fourqq
 sent:

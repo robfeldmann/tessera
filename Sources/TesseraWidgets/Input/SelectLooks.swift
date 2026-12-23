@@ -14,7 +14,7 @@
 @_spi(Looks) public enum SelectEdgeLook: KindLook {
   /// A ring of its own on the row after the field, as the design page draws.
   case ring
-  /// The field's heavy edges run into the ring's top side.
+  /// Heavy lines run from the field's edges into the ring's top side.
   case joined
 }
 // swiftlint:enable sorted_enum_cases

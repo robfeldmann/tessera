@@ -1,5 +1,5 @@
 ── chars ──
-┃git status --short                    ┃
+▌git status --short                    ▐
                                       ⏎
 ── style ──
 ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA

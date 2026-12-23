@@ -1,7 +1,7 @@
 ── chars ──
-┃four                                 │┃
-┃five                                 │┃
-┃six                                  █┃
+▌four                                 │▐
+▌five                                 │▐
+▌six                                  █▐
                                   ▐Send▌
 text: one two three four five six seven
 eight nine ten|four|five|six

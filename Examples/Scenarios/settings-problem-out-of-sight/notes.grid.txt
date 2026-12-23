@@ -12,7 +12,7 @@ api-gateway settings   ▐1 unsaved change▌             ▐More  ⌃ o ▾▌ 
 Freeze until   No freeze            ▾                                          █
               No deploys before this day                                       █
                                                                                █
-       Notes  ┃What should the next person know?                             ┃ │
+       Notes  ▌What should the next person know?                             ▐ │
 ────────────────────────────────────────────────────────────────────────────────
  ⌃p  change   ⌃t  rotate token   esc  leave
 ── style ──

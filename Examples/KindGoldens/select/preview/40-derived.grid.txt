@@ -1,7 +1,7 @@
 ── chars ──
  eu-west-1                            ▾
  Model  Sonnet 4.5 ▾
-┃Sonnet 4.5                           ▾┃
+▌Sonnet 4.5                           ▾▐
 ╭──────────────────────────────────────╮
 │  ✔ Sonnet 4.5                default │
 │▌   Opus 4.1                     deep │

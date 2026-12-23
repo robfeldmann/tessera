@@ -1,4 +1,4 @@
-┃café 日                       ⊗┃ ▐Send▌
+▌café 日                       ⊗▐ ▐Send▌
 text: café 日
 sent:
 ▐Quit 0  q▌

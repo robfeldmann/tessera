@@ -3,7 +3,7 @@ api-gateway settings   ▐2 problems▌                   ▐More  ⌃ o ▾▌ 
                                                                                █
       Name *   api-gateway                                                     █
                                                                                █
-     Email *  ┃ops@example                                                   ┃ █
+     Email *  ▌ops@example                                                   ▐ █
               ✘ Enter an address like ops@example.com                          █
                                                                                █
       Region   us-east-1                                                    ▾  █

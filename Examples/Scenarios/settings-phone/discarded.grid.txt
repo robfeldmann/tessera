@@ -15,7 +15,7 @@ Deploys from  main       ▐Change  ⌃ p▌ █
               Processor use that adds  █
               a pod                    █
                                        █
-   API token  ┃••••••••••••••• │ Show┃ █
+   API token  ▌••••••••••••••• │ Show▐ █
                                        █
       Alerts   Off ▐On▌                █
               An email on each failed  █

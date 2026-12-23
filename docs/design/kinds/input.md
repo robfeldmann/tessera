@@ -43,7 +43,7 @@ TSP reference: `elements/input.md#input`.
 
 ## Anatomy
 
-An input is one row: a well on `surface` as wide as the space it is given. The first and the last cell are its edges, blank at rest, and they turn into bars when the input has focus or fails. The fill stays, so only the input with focus has heavy bars, and no input at rest looks selected beside it. The text line fills what the props around it leave.
+An input is one row: a well on `surface` as wide as the space it is given. The first and the last cell are its edges, blank at rest: focus draws the half blocks `▌` and `▐` there, and a failing input without focus draws bars. The fill stays, so only the input with focus has solid ends, and no input at rest looks selected beside it. The text line fills what the props around it leave.
 
 ```wireframe 44x1 id=anatomy
  https://│⛓ deploy.acme    │.com ⊗  ▐↗ Open▌
@@ -162,14 +162,14 @@ At 80 columns:
 ```wireframe 80x3 id=default-80
  /Filter
 
-┃/deploy logs                                                                  ┃
+▌/deploy logs                                                                  ▐
 ```
 
 ```text
 Callouts (80x3, 0-based):
 1. r0 c1 Prompt -- `secondary`
 2. r0 c2-c7 Placeholder -- `secondary`
-3. r2 c0 Edge -- `┃` in `focus`; the other is at the end of the row, on the fill
+3. r2 c0 Edge -- `▌` in `focus`; `▐` is at the end of the row, on the fill
 4. r2 c2-c7 Selection -- `selection.fill`, from the anchor up to the cursor
 5. r2 c8 Cursor -- the terminal's own, on the cell after the selection
 ```
@@ -178,7 +178,7 @@ Callouts (80x3, 0-based):
 ── chars ──
  /Filter
 
-┃/deploy logs                                                                  ┃
+▌/deploy logs                                                                  ▐
 ── style ──
 sdddddddssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss
 
@@ -198,14 +198,14 @@ At 40 columns:
 ```wireframe 40x3 id=default-40
  /Filter
 
-┃/deploy logs                          ┃
+▌/deploy logs                          ▐
 ```
 
 ```text
 Callouts (40x3, 0-based):
 1. r0 c1 Prompt -- `secondary`
 2. r0 c2-c7 Placeholder -- `secondary`
-3. r2 c0 Edge -- `┃` in `focus`; the other is at the end of the row, on the fill
+3. r2 c0 Edge -- `▌` in `focus`; `▐` is at the end of the row, on the fill
 4. r2 c2-c7 Selection -- `selection.fill`, from the anchor up to the cursor
 5. r2 c8 Cursor -- the terminal's own, on the cell after the selection
 ```
@@ -342,7 +342,7 @@ Two letters of a search. The three steps are drawn with focus, as typing gives i
 At 80 columns:
 
 ```wireframe 80x1 id=typing-80
-┃al                                                                           ⊗┃
+▌al                                                                           ⊗▐
 ```
 
 ```text
@@ -354,7 +354,7 @@ Callouts (80x1, 0-based):
 
 ```text
 ── chars ──
-┃al                                                                           ⊗┃
+▌al                                                                           ⊗▐
 ── style ──
 FppXsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssddF
 ── legend ──
@@ -369,7 +369,7 @@ d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
 At 40 columns:
 
 ```wireframe 40x1 id=typing-40
-┃al                                   ⊗┃
+▌al                                   ⊗▐
 ```
 
 ```text
@@ -386,7 +386,7 @@ The word, with the cursor after it.
 At 80 columns:
 
 ```wireframe 80x1 id=typing-step-1-80
-┃alice                                                                        ⊗┃
+▌alice                                                                        ⊗▐
 ```
 
 ```text
@@ -397,7 +397,7 @@ Callouts (80x1, 0-based):
 
 ```text
 ── chars ──
-┃alice                                                                        ⊗┃
+▌alice                                                                        ⊗▐
 ── style ──
 FpppppXssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssddF
 ── legend ──
@@ -412,7 +412,7 @@ d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
 At 40 columns:
 
 ```wireframe 40x1 id=typing-step-1-40
-┃alice                                ⊗┃
+▌alice                                ⊗▐
 ```
 
 ```text
@@ -428,7 +428,7 @@ Cleared: the placeholder is back, the clear mark is gone and focus stays.
 At 80 columns:
 
 ```wireframe 80x1 id=typing-step-2-80
-┃Search rows                                                                   ┃
+▌Search rows                                                                   ▐
 ```
 
 ```text
@@ -438,7 +438,7 @@ Callouts (80x1, 0-based):
 
 ```text
 ── chars ──
-┃Search rows                                                                   ┃
+▌Search rows                                                                   ▐
 ── style ──
 FXddddddddddsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssF
 ── legend ──
@@ -452,7 +452,7 @@ s  bg=surface -- the well
 At 40 columns:
 
 ```wireframe 40x1 id=typing-step-2-40
-┃Search rows                           ┃
+▌Search rows                           ▐
 ```
 
 ```text
@@ -577,13 +577,13 @@ At 80 columns:
 
  Service name
 
-┃api-gateway                                                                   ┃
+▌api-gateway                                                                   ▐
 
-┃Service name                                                                  ┃
+▌Service name                                                                  ▐
 
 │api gateway                                                                   │
 
-┃api gateway                                                                   ┃
+▌api gateway                                                                   ▐
 
  api-gateway
 
@@ -594,10 +594,10 @@ At 80 columns:
 Callouts (80x15, 0-based):
 1. r0 At rest -- the value in `primary`; the well is `surface`, its first and last cell blank edges
 2. r2 Placeholder -- `secondary`, at rest and empty
-3. r4 Focused -- `┃` in `focus` at both ends, on the fill; the cursor's cell is the first after the text
+3. r4 Focused -- `▌` and `▐` in `focus` at both ends, on the fill; the cursor's cell is the first after the text
 4. r6 Focused and empty -- the cursor sits on the placeholder's first cell and hides none of it
 5. r8 Invalid -- `│` in `error` at both ends, the fill kept
-6. r10 Focused and invalid -- `┃` in `error`, on the fill; the cursor is on the space at c4
+6. r10 Focused and invalid -- `▌` and `▐` in `error`, on the fill; the cursor is on the space at c4
 7. r12 Disabled -- the fill stays and the value is `disabled`
 8. r14 Read-only -- the value in `primary` with no fill and no edges
 ```
@@ -608,13 +608,13 @@ Callouts (80x15, 0-based):
 
  Service name
 
-┃api-gateway                                                                   ┃
+▌api-gateway                                                                   ▐
 
-┃Service name                                                                  ┃
+▌Service name                                                                  ▐
 
 │api gateway                                                                   │
 
-┃api gateway                                                                   ┃
+▌api gateway                                                                   ▐
 
  api-gateway
 
@@ -654,13 +654,13 @@ At 40 columns:
 
  Service name
 
-┃api-gateway                           ┃
+▌api-gateway                           ▐
 
-┃Service name                          ┃
+▌Service name                          ▐
 
 │api gateway                           │
 
-┃api gateway                           ┃
+▌api gateway                           ▐
 
  api-gateway
 
@@ -671,10 +671,10 @@ At 40 columns:
 Callouts (40x15, 0-based):
 1. r0 At rest -- the value in `primary`; the well is `surface`, its first and last cell blank edges
 2. r2 Placeholder -- `secondary`, at rest and empty
-3. r4 Focused -- `┃` in `focus` at both ends, on the fill; the cursor's cell is the first after the text
+3. r4 Focused -- `▌` and `▐` in `focus` at both ends, on the fill; the cursor's cell is the first after the text
 4. r6 Focused and empty -- the cursor sits on the placeholder's first cell and hides none of it
 5. r8 Invalid -- `│` in `error` at both ends, the fill kept
-6. r10 Focused and invalid -- `┃` in `error`, on the fill; the cursor is on the space at c4
+6. r10 Focused and invalid -- `▌` and `▐` in `error`, on the fill; the cursor is on the space at c4
 7. r12 Disabled -- the fill stays and the value is `disabled`
 8. r14 Read-only -- the value in `primary` with no fill and no edges
 ```
@@ -685,13 +685,13 @@ Callouts (40x15, 0-based):
 
  Service name
 
-┃api-gateway                           ┃
+▌api-gateway                           ▐
 
-┃Service name                          ┃
+▌Service name                          ▐
 
 │api gateway                           │
 
-┃api gateway                           ┃
+▌api gateway                           ▐
 
  api-gateway
 
@@ -729,13 +729,13 @@ y  fg=disabled bg=surface -- a disabled input, on its fill
 
  Service n…
 
-┃i-gateway ┃
+▌i-gateway ▐
 
-┃Service n…┃
+▌Service n…▐
 
 │api gatew…│
 
-┃api gatewa┃
+▌api gatewa▐
 
  api-gatew…
 
@@ -810,9 +810,9 @@ At 80 columns:
 ```wireframe 80x5 id=long-80
  https://ci.example.com/hooks/deploy/acme-api/production?retry=3&notify=oncall…
 
-┃ci.example.com/hooks/deploy/acme-api/production?retry=3&notify=oncall-primary ┃
+▌ci.example.com/hooks/deploy/acme-api/production?retry=3&notify=oncall-primary ▐
 
-┃https://ci.example.com/hooks/deploy/acme-api/production?retry=3&notify=oncall-┃
+▌https://ci.example.com/hooks/deploy/acme-api/production?retry=3&notify=oncall-▐
 ```
 
 ```text
@@ -826,9 +826,9 @@ Callouts (80x5, 0-based):
 ── chars ──
  https://ci.example.com/hooks/deploy/acme-api/production?retry=3&notify=oncall…
 
-┃ci.example.com/hooks/deploy/acme-api/production?retry=3&notify=oncall-primary ┃
+▌ci.example.com/hooks/deploy/acme-api/production?retry=3&notify=oncall-primary ▐
 
-┃https://ci.example.com/hooks/deploy/acme-api/production?retry=3&notify=oncall-┃
+▌https://ci.example.com/hooks/deploy/acme-api/production?retry=3&notify=oncall-▐
 ── style ──
 spppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppds
 
@@ -849,9 +849,9 @@ At 40 columns:
 ```wireframe 40x5 id=long-40
  https://ci.example.com/hooks/deploy/a…
 
-┃duction?retry=3&notify=oncall-primary ┃
+▌duction?retry=3&notify=oncall-primary ▐
 
-┃https://ci.example.com/hooks/deploy/ac┃
+▌https://ci.example.com/hooks/deploy/ac▐
 ```
 
 ```text
@@ -864,9 +864,9 @@ Callouts (40x5, 0-based):
 ```wireframe 12x5 id=long-12
  https://c…
 
-┃l-primary ┃
+▌l-primary ▐
 
-┃ps://ci.ex┃
+▌ps://ci.ex▐
 ```
 
 ```text
@@ -884,9 +884,9 @@ At 80 columns:
 ```wireframe 80x5 id=wide-80
  東京リージョンの本番環境で使うサーバー名 🚀 café
 
-┃東京リージョンの本番環境で使うサーバー名 🚀 café                              ┃
+▌東京リージョンの本番環境で使うサーバー名 🚀 café                              ▐
 
-┃東京リージョンの本番環境で使うサーバー名 🚀 café                              ┃
+▌東京リージョンの本番環境で使うサーバー名 🚀 café                              ▐
 ```
 
 ```text
@@ -900,9 +900,9 @@ Callouts (80x5, 0-based):
 ── chars ──
  東京リージョンの本番環境で使うサーバー名 🚀 café
 
-┃東京リージョンの本番環境で使うサーバー名 🚀 café                              ┃
+▌東京リージョンの本番環境で使うサーバー名 🚀 café                              ▐
 
-┃東京リージョンの本番環境で使うサーバー名 🚀 café                              ┃
+▌東京リージョンの本番環境で使うサーバー名 🚀 café                              ▐
 ── style ──
 sppppppppppppppppppppppppppppppppppppppppppppppppsssssssssssssssssssssssssssssss
 
@@ -922,9 +922,9 @@ At 40 columns:
 ```wireframe 40x5 id=wide-40
  東京リージョンの本番環境で使うサーバ …
 
-┃ ンの本番環境で使うサーバー名 🚀 café ┃
+▌ ンの本番環境で使うサーバー名 🚀 café ▐
 
-┃東京リージョンの本番環境で使うサーバー┃
+▌東京リージョンの本番環境で使うサーバー▐
 ```
 
 ```text
@@ -945,9 +945,9 @@ At 80 columns:
 ```wireframe 80x7 id=secret-80
  Required                                                                │ Show
 
-┃••••••••••••••                                                          │ Show┃
+▌••••••••••••••                                                          │ Show▐
 
-┃sk-live-4f9a2c                                                          │ Hide┃
+▌sk-live-4f9a2c                                                          │ Hide▐
 
  ••••••••••••••                                                          │ Show
 ```
@@ -965,9 +965,9 @@ Callouts (80x7, 0-based):
 ── chars ──
  Required                                                                │ Show
 
-┃••••••••••••••                                                          │ Show┃
+▌••••••••••••••                                                          │ Show▐
 
-┃sk-live-4f9a2c                                                          │ Hide┃
+▌sk-live-4f9a2c                                                          │ Hide▐
 
  ••••••••••••••                                                          │ Show
 ── style ──
@@ -994,9 +994,9 @@ At 40 columns:
 ```wireframe 40x7 id=secret-40
  Required                        │ Show
 
-┃••••••••••••••                  │ Show┃
+▌••••••••••••••                  │ Show▐
 
-┃sk-live-4f9a2c                  │ Hide┃
+▌sk-live-4f9a2c                  │ Hide▐
 
  ••••••••••••••                  │ Show
 ```
@@ -1013,9 +1013,9 @@ Callouts (40x7, 0-based):
 ```wireframe 12x7 id=secret-12
  Required
 
-┃••••••••• ┃
+▌••••••••• ▐
 
-┃ve-4f9a2c ┃
+▌ve-4f9a2c ▐
 
  •••••••••…
 ```
@@ -1032,7 +1032,7 @@ Callouts (12x7, 0-based):
 At 80 columns:
 
 ```wireframe 80x5 id=counter-80
-┃Rotate keys                                                                 13┃
+▌Rotate keys                                                                 13▐
 
  Rotate the signing keys!                                                     0
 
@@ -1048,7 +1048,7 @@ Callouts (80x5, 0-based):
 
 ```text
 ── chars ──
-┃Rotate keys                                                                 13┃
+▌Rotate keys                                                                 13▐
 
  Rotate the signing keys!                                                     0
 
@@ -1072,7 +1072,7 @@ X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
 At 40 columns:
 
 ```wireframe 40x5 id=counter-40
-┃Rotate keys                         13┃
+▌Rotate keys                         13▐
 
  Rotate the signing keys!             0
 
@@ -1235,23 +1235,23 @@ On a phone a tap is a click. The whole row takes it, so a finger that lands on a
 
 ## Colour
 
-| Part                                     | At rest                    | Focused                    | Invalid                        | Disabled   |
-| ---------------------------------------- | -------------------------- | -------------------------- | ------------------------------ | ---------- |
-| well                                     | `surface`                  | `surface`                  | `surface`                      | `surface`  |
-| edges                                    | blank                      | `┃` `focus`, bold          | `│` `error`; focused, `┃` bold | blank      |
-| value                                    | `primary`                  | `primary`                  | `primary`                      | `disabled` |
-| placeholder, prompt, affixes, unit, hint | `secondary`                | `secondary`                | `secondary`                    | `disabled` |
-| dividers                                 | `border`                   | `border`                   | `border`                       | `disabled` |
-| selection                                | not drawn                  | `selection.fill`           | `selection.fill` while focused | not drawn  |
-| counter                                  | `secondary`; past, `error` | `secondary`; past, `error` | `secondary`; past, `error`     | `disabled` |
+| Part                                     | At rest                    | Focused                    | Invalid                            | Disabled   |
+| ---------------------------------------- | -------------------------- | -------------------------- | ---------------------------------- | ---------- |
+| well                                     | `surface`                  | `surface`                  | `surface`                          | `surface`  |
+| edges                                    | blank                      | `▌` `▐` `focus`, bold      | `│` `error`; focused, `▌` `▐` bold | blank      |
+| value                                    | `primary`                  | `primary`                  | `primary`                          | `disabled` |
+| placeholder, prompt, affixes, unit, hint | `secondary`                | `secondary`                | `secondary`                        | `disabled` |
+| dividers                                 | `border`                   | `border`                   | `border`                           | `disabled` |
+| selection                                | not drawn                  | `selection.fill`           | `selection.fill` while focused     | not drawn  |
+| counter                                  | `secondary`; past, `error` | `secondary`; past, `error` | `secondary`; past, `error`         | `disabled` |
 
 In ASCII and without colour a disabled input's edges are `[` and `]`, in `disabled`. The reason under a disabled input is `disabled` and italic.
 
-A focused well keeps its fill, and only it has heavy bars: in a form, a well without its fill would make its filled neighbour look like the selected one. The cursor, the selection, the placeholder, a suggestion and the affixes all stand on `surface`. The value never turns `error`: it is the person's text, and the edges and the [Field's](field.md) message say what is wrong with it.
+A focused well keeps its fill, and only it has solid ends: in a form, a well without its fill would make its filled neighbour look like the selected one. The cursor, the selection, the placeholder, a suggestion and the affixes all stand on `surface`. The value never turns `error`: it is the person's text, and the edges and the [Field's](field.md) message say what is wrong with it.
 
 ## Degradation
 
-- **`NO_COLOR`**, and the light `slots` tier, have no `surface`. The edges at rest are `│`, in `border` where there is colour, so the well keeps its extent; focused they are the half blocks `▌` and `▐`, bold, since a bold `┃` is hardly heavier than `│` without colour. Invalid and at rest look alike there, and the Field's `✘` tells them apart. The selection is reversed. Disabled is dim: without colour it stands between `[` and `]`, and on the light `slots` tier the edges stay `│`, in `disabled`. The columns never move.
+- **`NO_COLOR`**, and the light `slots` tier, have no `surface`. The edges at rest are `│`, in `border` where there is colour, so the well keeps its extent; focused they are the half blocks `▌` and `▐`, bold, as with a fill. Invalid and at rest look alike there, and the Field's `✘` tells them apart. The selection is reversed. Disabled is dim: without colour it stands between `[` and `]`, and on the light `slots` tier the edges stay `│`, in `disabled`. The columns never move.
 
 ```wireframe 40x15 id=looks-no-colour-40
 │api-gateway                           │

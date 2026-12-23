@@ -812,7 +812,7 @@ Settings  acme-api
 
        Owner   platform
 
-     Timeout  ┃30 s                                                            ┃
+     Timeout  ▌30 s                                                            ▐
 
 ▐Save  ⌃ s▌   Discard
 ```
@@ -827,7 +827,7 @@ Settings  acme-api
 
        Owner   platform
 
-     Timeout  ┃30 s                                                            ┃
+     Timeout  ▌30 s                                                            ▐
 
 ▐Save  ⌃ s▌   Discard
 ── style ──
@@ -844,7 +844,7 @@ bbbbbbbb..dddddddd
 APPPPQQQQQA
 ── legend ──
 .  default
-H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
+H  fg=focus bold -- the control that has focus: its edges, and the label of its field
 d  fg=secondary -- keys, details, headers and captions
 b  fg=primary bold -- a title
 u  fg=primary bg=surface -- a field at rest, or the label of a raised control
@@ -866,7 +866,7 @@ Settings  acme-api
 
        Owner   platform
 
-     Timeout  ┃30 s                    ┃
+     Timeout  ▌30 s                    ▐
 
 ▐Save  ⌃ s▌   Discard
 ```

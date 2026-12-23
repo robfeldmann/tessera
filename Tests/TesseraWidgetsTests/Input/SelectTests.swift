@@ -210,7 +210,8 @@ private func isOpen(_ rows: [String]) -> Bool {
 
 /// The text of the row the cursor is on.
 private func current(_ rows: [String]) -> String? {
-  rows.first { $0.contains("▌") }.map {
+  // The menu's current row, not the focused field's `▌`.
+  rows.first { $0.contains("│▌") }.map {
     $0.filter { !"│▌✔█".contains($0) }
       .trimmingCharacters(in: .whitespaces)
   }

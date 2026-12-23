@@ -16,7 +16,7 @@ Deploys from  main                                               ▐Change  ⌃ 
  Scale up at  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●──────────────────      70% █
               Processor use that adds a pod                                    █
                                                                                █
-   API token  ┃tk_live_rotated_1                                       │ Hide┃ │
+   API token  ▌tk_live_rotated_1                                       │ Hide▐ │
                                                                                │
       Alerts   Off ▐On▌       ╭─────────────────╮                              │
               An email on each│ ✔ Token rotated │                              │

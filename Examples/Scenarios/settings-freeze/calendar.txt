@@ -16,7 +16,7 @@ Deploys from  main                                               ▐Change  ⌃ 
       Alerts  │ 26  27 ❯28  29  30  31     │                                   █
               │                            │                                   █
               ╰────────────────────────────╯                                   █
-Freeze until  ┃No freeze            ▾┃                                         █
+Freeze until  ▌No freeze            ▾▐                                         █
               No deploys before this day                                       █
                                                                                █
        Notes   What should the next person know?                               │

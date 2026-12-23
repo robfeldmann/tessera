@@ -475,7 +475,7 @@ private struct SelectRingCells: Equatable, LeafView {
     }
   }
 
-  /// Runs the heavy edges of the trigger above into the ring's top side.
+  /// Runs heavy lines from the edges of the trigger above into the ring's top side.
   private func join(_ canvas: inout CellCanvas, roles: StyleRoles, charset: Charset) {
     var style = roles[.focus]
     style.attributes.insert(.bold)

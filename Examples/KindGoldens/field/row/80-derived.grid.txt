@@ -1,5 +1,5 @@
 ── chars ──
-Auto-update                                             ┃daily                ▾┃
+Auto-update                                             ▌daily                ▾▐
 Check daily, install on restart
 ────────────────────────────────────────────────────────────────────────────────
 Retries                                                  3              │ ˄ │ ˅

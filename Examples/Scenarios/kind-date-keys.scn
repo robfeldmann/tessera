@@ -16,7 +16,7 @@ key ArrowUp
 key ArrowUp
 key Enter
 expect state role=dateView nth=0 open false
-expect text 1 "┃Oct 30, 2026         ▾┃"
+expect text 1 "▌Oct 30, 2026         ▾▐"
 expect text "2026-10-30"
 expect text 2 "✘ Pick October 12 or later"
 expect text "refused: 2026-10-02"
@@ -25,7 +25,7 @@ expect text "calendar: closed"
 key Enter
 key ArrowUp
 key Enter
-expect text 1 "┃Oct 23, 2026         ▾┃"
+expect text 1 "▌Oct 23, 2026         ▾▐"
 expect text 2 "Days"
 expect text "2026-10-23"
 

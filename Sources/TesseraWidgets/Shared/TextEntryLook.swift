@@ -24,7 +24,7 @@ package struct TextEntryStatus: Equatable, Sendable {
 /// focused, refused, disabled and read-only.
 ///
 /// At rest a field is a well on `surface` with blank edges. Focus keeps the fill and puts
-/// ``focusedEdges(in:)`` at both ends, so only the field with focus has heavy bars and no
+/// ``focusedEdges(in:)`` at both ends, so only the field with focus has solid ends and no
 /// field at rest looks selected beside it. Disabled it keeps the fill and greys its text,
 /// and in ASCII or with no color, where the grey alone does not tell it from a field at
 /// rest, it stands between brackets. A terminal with no `surface` draws the edges at rest as
@@ -111,18 +111,14 @@ package struct TextEntryLook {
     }
   }
 
-  /// The edges of a field with focus: heavy bars on a `surface` fill. With no fill the bars at
-  /// rest are there already, so focus draws half blocks, which stay apart from them without
-  /// color. In ASCII a bold `|` looks like `|` and brackets mean disabled, so focus points
-  /// inward with `>` and `<`.
+  /// The edges of a field with focus: solid half blocks, which stay apart from the bars at
+  /// rest without color. In ASCII a bold `|` looks like `|` and brackets mean disabled, so
+  /// focus points inward with `>` and `<`.
   package static func focusedEdges(
     in environment: EnvironmentValues
   ) -> (leading: String, trailing: String) {
     if environment.charset == .ascii {
       return (">", "<")
-    }
-    guard environment.styleRoles[.surface].background == .default else {
-      return ("┃", "┃")
     }
     // A squared shape's two half blocks, each turned to the outer side of its cell.
     let caps = CapShape.squared.caps(in: environment.charset)

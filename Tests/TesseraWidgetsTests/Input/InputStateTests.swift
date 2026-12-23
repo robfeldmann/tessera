@@ -105,14 +105,14 @@ struct `Input states` {
   }
 
   @Test
-  func `a focused input keeps its fill and has a heavy line at both ends`() async throws {
+  func `a focused input keeps its fill and has a half block at both ends`() async throws {
     let focused = try await grid(Input("api-gateway"), isFocused: true)
     let ascii = try await grid(Input("api-gateway"), isFocused: true, glyphs: .ascii)
 
     assertInlineSnapshot(of: focused, as: .lines) {
       """
       ── chars ──
-      ┃api-gateway                           ┃
+      ▌api-gateway                           ▐
       ── style ──
       ABBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCA
       ── legend ──
@@ -487,7 +487,7 @@ struct `Input states` {
     assertInlineSnapshot(of: overClear, as: .lines) {
       """
       ── chars ──
-      ┃4                            ⊗ │ ˄ │ ˅┃
+      ▌4                            ⊗ │ ˄ │ ˅▐
       ── style ──
       ABCCCCCCCCCCCCCCCCCCCCCCCCCCCDECFBBBFBBA
       ── legend ──
@@ -504,7 +504,7 @@ struct `Input states` {
     assertInlineSnapshot(of: overUp, as: .lines) {
       """
       ── chars ──
-      ┃4                            ⊗ │ ˄ │ ˅┃
+      ▌4                            ⊗ │ ˄ │ ˅▐
       ── style ──
       ABCCCCCCCCCCCCCCCCCCCCCCCCCCCDDCEBFBEBBA
       ── legend ──

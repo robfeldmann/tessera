@@ -747,7 +747,7 @@ Service
 Lowercase letters
 
 Service
-┃api-gateway                                                                   ┃
+▌api-gateway                                                                   ▐
 Lowercase letters
 
 Service
@@ -755,7 +755,7 @@ Service
 ✘ Already taken
 
 Service
-┃api-gateway                                                                   ┃
+▌api-gateway                                                                   ▐
 ✘ Already taken
 
 Service
@@ -780,7 +780,7 @@ Service
 Lowercase letters
 
 Service
-┃api-gateway                                                                   ┃
+▌api-gateway                                                                   ▐
 Lowercase letters
 
 Service
@@ -788,7 +788,7 @@ Service
 ✘ Already taken
 
 Service
-┃api-gateway                                                                   ┃
+▌api-gateway                                                                   ▐
 ✘ Already taken
 
 Service
@@ -837,7 +837,7 @@ Service
 Lowercase letters
 
 Service
-┃api-gateway                           ┃
+▌api-gateway                           ▐
 Lowercase letters
 
 Service
@@ -845,7 +845,7 @@ Service
 ✘ Already taken
 
 Service
-┃api-gateway                           ┃
+▌api-gateway                           ▐
 ✘ Already taken
 
 Service
@@ -870,7 +870,7 @@ Lowercase
 letters
 
 Service
-┃api-gateway   ┃
+▌api-gateway   ▐
 Lowercase
 letters
 
@@ -879,7 +879,7 @@ Service
 ✘ Already taken
 
 Service
-┃api-gateway   ┃
+▌api-gateway   ▐
 ✘ Already taken
 
 Service
@@ -1066,7 +1066,7 @@ At 80 columns:
       Name *  │acme-api                                                        │
               ✘ Enter a name
 
-       Email  ┃rob@example.com                                                 ┃
+       Email  ▌rob@example.com                                                 ▐
               Where alerts go
 
       Region   eu-west-1                                                      ▾
@@ -1097,7 +1097,7 @@ Callouts (80x15, 0-based):
       Name *  │acme-api                                                        │
               ✘ Enter a name
 
-       Email  ┃rob@example.com                                                 ┃
+       Email  ▌rob@example.com                                                 ▐
               Where alerts go
 
       Region   eu-west-1                                                      ▾
@@ -1146,7 +1146,7 @@ At 40 columns:
       Name *  │acme-api                │
               ✘ Enter a name
 
-       Email  ┃rob@example.com         ┃
+       Email  ▌rob@example.com         ▐
               Where alerts go
 
       Region   eu-west-1              ▾
@@ -1178,7 +1178,7 @@ Callouts (40x16, 0-based):
       Name *  │acme-api                │
               ✘ Enter a name
 
-       Email  ┃rob@example.com         ┃
+       Email  ▌rob@example.com         ▐
               Where alerts go
 
       Region   eu-west-1              ▾
@@ -1227,7 +1227,7 @@ t  fg=success -- `true`
       Name *  │acme-api          │
               ✘ Enter a name
 
-       Email  ┃rob@example.com   ┃
+       Email  ▌rob@example.com   ▐
               Where alerts go
 
       Region   eu-west-1        ▾
@@ -1263,7 +1263,7 @@ Name *
 ✘ Enter a name
 
 Email
-┃rob@example.com       ┃
+▌rob@example.com       ▐
 Where alerts go
 
 Region

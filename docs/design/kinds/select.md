@@ -35,7 +35,7 @@ Use it for one value out of more than four. For two to four that fit on a row, `
 
 ## Anatomy
 
-- **Trigger, `field`** (the default): one row, the width its [Field](field.md) gives it, which in a form is the rest of the row, else 24 columns. The `label` in `secondary`, the value, and `▾` at the right. It is the well of an [Input](input.md), so a form reads as one: a `surface` fill, with focus and without; the heavy edges `┃ ┃` in `focus` on it with focus; the edges `│ │` in `error` when invalid, and `┃ ┃` in `error` when it has focus too. When it takes no input it keeps its fill, everything in it is `disabled`, and the reason for that, when it has one, stands in italic under it, from its first column, wrapping at its width, so it never widens the select. `sm` is the same row, as wide as its value.
+- **Trigger, `field`** (the default): one row, the width its [Field](field.md) gives it, which in a form is the rest of the row, else 24 columns. The `label` in `secondary`, the value, and `▾` at the right. It is the well of an [Input](input.md), so a form reads as one: a `surface` fill, with focus and without; the half blocks `▌ ▐` in `focus` on it with focus; the edges `│ │` in `error` when invalid, and `▌ ▐` in `error` when it has focus too. When it takes no input it keeps its fill, everything in it is `disabled`, and the reason for that, when it has one, stands in italic under it, from its first column, wrapping at its width, so it never widens the select. `sm` is the same row, as wide as its value.
 - **Trigger, `quiet`**: as wide as its value, with no fill. Focus and errors draw the same edges, in the blank cell it keeps on each side.
 - **Menu**: the menu of [Menubar](menubar.md): one ring, `▌` and a fill for the current row. It is at least as wide as the trigger. It opens on the row after the trigger, [as every layer does](overlay.md#placement), and shows at most ten lines at a time.
 - **Option**: a mark column, the label, and the `detail` at the right edge in `secondary`. The value has `✔` in the mark column in place of its icon; the trigger shows the icon of the value. A `group` draws a header over its first option. Each option has a value of its own.
@@ -52,11 +52,11 @@ Use it for one value out of more than four. For two to four that fit on a row, `
 
 At rest      eu-west-1            ▾          eu-west-1 ▾
 
-Focus       ┃eu-west-1            ▾┃        ┃eu-west-1 ▾┃
+Focus       ▌eu-west-1            ▾▐        ▌eu-west-1 ▾▐
 
 Invalid     │eu-west-1            ▾│        │eu-west-1 ▾│
              Pick another region
-  focused   ┃eu-west-1            ▾┃        ┃eu-west-1 ▾┃
+  focused   ▌eu-west-1            ▾▐        ▌eu-west-1 ▾▐
              Pick another region
 Disabled     eu-west-1            ▾          eu-west-1 ▾
 
@@ -69,11 +69,11 @@ sm           eu-west-1 ▾
 
 At rest      eu-west-1            ▾          eu-west-1 ▾
 
-Focus       ┃eu-west-1            ▾┃        ┃eu-west-1 ▾┃
+Focus       ▌eu-west-1            ▾▐        ▌eu-west-1 ▾▐
 
 Invalid     │eu-west-1            ▾│        │eu-west-1 ▾│
              Pick another region
-  focused   ┃eu-west-1            ▾┃        ┃eu-west-1 ▾┃
+  focused   ▌eu-west-1            ▾▐        ▌eu-west-1 ▾▐
              Pick another region
 Disabled     eu-west-1            ▾          eu-west-1 ▾
 
@@ -115,11 +115,11 @@ q  fg=error bold
 
 At rest    eu-west-1            ▾
 
-Focus     ┃eu-west-1            ▾┃
+Focus     ▌eu-west-1            ▾▐
 
 Invalid   │eu-west-1            ▾│
            Pick another region
-  focused ┃eu-west-1            ▾┃
+  focused ▌eu-west-1            ▾▐
            Pick another region
 Disabled   eu-west-1            ▾
 
@@ -222,7 +222,7 @@ The `field` look, open, with the cursor on another option than the value.
 ```wireframe 80x15 id=menu-80
 Settings  acme-api
 
-      Review  ┃Model  Heron 4.5                                               ▾┃
+      Review  ▌Model  Heron 4.5                                               ▾▐
               ╭────────────────────────────────────────────────────────────────╮
       Region  │  Anthropic                                                     │
               │  ✔ Heron 4.5                                          $3 / $15 │
@@ -239,7 +239,7 @@ Settings  acme-api
 
 ```text
 Callouts (80x15, 0-based):
-1. r2 c14-c79      Trigger -- the field, with the heavy edges of focus; it keeps the value until another is chosen
+1. r2 c14-c79      Trigger -- the field, with the half-block edges of focus; it keeps the value until another is chosen
 2. r3-r11 c14-c79  Menu -- on the next row, its left edge on the field's; at least as wide as the field
 3. r4 c15-c78      Group -- a header: the cursor skips it
 4. r5 c17          Check -- the value; the cursor is somewhere else
@@ -252,7 +252,7 @@ Callouts (80x15, 0-based):
 ── chars ──
 Settings  acme-api
 
-      Review  ┃Model  Heron 4.5                                               ▾┃
+      Review  ▌Model  Heron 4.5                                               ▾▐
               ╭────────────────────────────────────────────────────────────────╮
       Region  │  Anthropic                                                     │
               │  ✔ Heron 4.5                                          $3 / $15 │
@@ -284,7 +284,7 @@ APPPPQQQQQA
 ── legend ──
 .  default
 L  fg=border -- rings and rules
-H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
+H  fg=focus bold -- the control that has focus: its edges, and the label of its field
 k  fg=accent -- icons, checks and scroll thumbs
 d  fg=secondary -- keys, details, headers and captions
 b  fg=primary bold -- a title
@@ -304,7 +304,7 @@ s  bg=surface -- the well
 ```wireframe 40x15 id=menu-40
 Settings  acme-api
 
-      Review  ┃Model  Heron 4.5       ▾┃
+      Review  ▌Model  Heron 4.5       ▾▐
               ╭────────────────────────╮
       Region  │  Anthropic             │
               │  ✔ Heron 4.5  $3 / $15 │
@@ -324,7 +324,7 @@ At 34 columns the menu has moved left until it fits, so its edge is no longer un
 ```wireframe 34x15 id=menu-34
 Settings  acme-api
 
-      Review  ┃Model  Heron 4.5 ▾┃
+      Review  ▌Model  Heron 4.5 ▾▐
         ╭────────────────────────╮
       Re│  Anthropic             │
         │  ✔ Heron 4.5  $3 / $15 │
@@ -344,7 +344,7 @@ The `quiet` look, open. Its menu is the same: the value has a check here too, wh
 ```wireframe 80x15 id=menu-quiet-80
 Settings  acme-api
 
-      Review  ┃Model  Heron 4.5 ▾┃
+      Review  ▌Model  Heron 4.5 ▾▐
               ╭────────────────────────╮
       Region  │  Anthropic             │                                      ▾
               │  ✔ Heron 4.5  $3 / $15 │
@@ -363,7 +363,7 @@ Settings  acme-api
 ── chars ──
 Settings  acme-api
 
-      Review  ┃Model  Heron 4.5 ▾┃
+      Review  ▌Model  Heron 4.5 ▾▐
               ╭────────────────────────╮
       Region  │  Anthropic             │                                      ▾
               │  ✔ Heron 4.5  $3 / $15 │
@@ -395,7 +395,7 @@ APPPPQQQQQA
 ── legend ──
 .  default
 L  fg=border -- rings and rules
-H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
+H  fg=focus bold -- the control that has focus: its edges, and the label of its field
 k  fg=accent -- icons, checks and scroll thumbs
 d  fg=secondary -- keys, details, headers and captions
 b  fg=primary bold -- a title
@@ -416,7 +416,7 @@ q  fg=primary -- the value of a `quiet` trigger
 ```wireframe 40x15 id=menu-quiet-40
 Settings  acme-api
 
-      Review  ┃Model  Heron 4.5 ▾┃
+      Review  ▌Model  Heron 4.5 ▾▐
               ╭────────────────────────╮
       Region  │  Anthropic             │
               │  ✔ Heron 4.5  $3 / $15 │
@@ -438,7 +438,7 @@ Settings  acme-api
 ```wireframe 80x15 id=menu-chosen-80
 Settings  acme-api
 
-      Review  ┃Model  Opus 4.1                                                ▾┃
+      Review  ▌Model  Opus 4.1                                                ▾▐
 
        Draft   Model  Opus 4.1 ▾
 
@@ -456,7 +456,7 @@ Settings  acme-api
 ```wireframe 40x15 id=menu-chosen-40
 Settings  acme-api
 
-      Review  ┃Model  Opus 4.1        ▾┃
+      Review  ▌Model  Opus 4.1        ▾▐
 
        Draft   Model  Opus 4.1 ▾
 
@@ -478,7 +478,7 @@ The query is `son`. The program gives the options that match and `total`, so the
 ```wireframe 80x13 id=search-80
 Settings  acme-api
 
-       Model  ┃son▏                                                     3 of 24┃
+       Model  ▌son▏                                                     3 of 24▐
               ╭────────────────────────────────────────────────────────────────╮
       Region  │  Anthropic                                                     │
               │▌ ✔ Heron 4.5                                              200k │
@@ -495,7 +495,7 @@ Settings  acme-api
 ── chars ──
 Settings  acme-api
 
-       Model  ┃son▏                                                     3 of 24┃
+       Model  ▌son▏                                                     3 of 24▐
               ╭────────────────────────────────────────────────────────────────╮
       Region  │  Anthropic                                                     │
               │▌ ✔ Heron 4.5                                              200k │
@@ -523,7 +523,7 @@ APPPPQQQQQA
 ── legend ──
 .  default
 L  fg=border -- rings and rules
-H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
+H  fg=focus bold -- the control that has focus: its edges, and the label of its field
 d  fg=secondary -- keys, details, headers and captions
 b  fg=primary bold -- a title
 B  fg=accent bg=selection.fill -- the selection bar, and an icon or mark on the current row
@@ -543,7 +543,7 @@ s  bg=surface -- the well
 ```wireframe 40x13 id=search-40
 Settings  acme-api
 
-       Model  ┃son▏             3 of 24┃
+       Model  ▌son▏             3 of 24▐
               ╭────────────────────────╮
       Region  │  Anthropic             │
               │▌ ✔ Heron 4.5      200k │
@@ -561,7 +561,7 @@ A `quiet` select with an empty query: the trigger keeps its value, and the query
 ```wireframe 80x13 id=search-quiet-80
 Settings  acme-api
 
-     Project  ┃Repo  acme-api ▾┃
+     Project  ▌Repo  acme-api ▾▐
               ╭─────────────────────╮
       Region  │ Find a project…   3 │                                         ▾
               ├─────────────────────┤
@@ -578,7 +578,7 @@ Settings  acme-api
 ── chars ──
 Settings  acme-api
 
-     Project  ┃Repo  acme-api ▾┃
+     Project  ▌Repo  acme-api ▾▐
               ╭─────────────────────╮
       Region  │ Find a project…   3 │                                         ▾
               ├─────────────────────┤
@@ -606,7 +606,7 @@ APPPPQQQQQA
 ── legend ──
 .  default
 L  fg=border -- rings and rules
-H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
+H  fg=focus bold -- the control that has focus: its edges, and the label of its field
 d  fg=secondary -- keys, details, headers and captions
 b  fg=primary bold -- a title
 B  fg=accent bg=selection.fill -- the selection bar, and an icon or mark on the current row
@@ -624,7 +624,7 @@ q  fg=primary -- the value of a `quiet` trigger
 ```wireframe 40x13 id=search-quiet-40
 Settings  acme-api
 
-     Project  ┃Repo  acme-api ▾┃
+     Project  ▌Repo  acme-api ▾▐
               ╭─────────────────────╮
       Region  │ Find a project…   3 │ ▾
               ├─────────────────────┤
@@ -642,7 +642,7 @@ No matches: the menu stays, with the `empty` text in place of its options, so th
 ```wireframe 80x13 id=search-none-80
 Settings  acme-api
 
-       Model  ┃gpt-9▏                                                   0 of 24┃
+       Model  ▌gpt-9▏                                                   0 of 24▐
               ╭────────────────────────────────────────────────────────────────╮
       Region  │ Nothing found                                                  │
               ╰────────────────────────────────────────────────────────────────╯
@@ -659,7 +659,7 @@ Settings  acme-api
 ── chars ──
 Settings  acme-api
 
-       Model  ┃gpt-9▏                                                   0 of 24┃
+       Model  ▌gpt-9▏                                                   0 of 24▐
               ╭────────────────────────────────────────────────────────────────╮
       Region  │ Nothing found                                                  │
               ╰────────────────────────────────────────────────────────────────╯
@@ -687,7 +687,7 @@ APPPPQQQQQA
 ── legend ──
 .  default
 L  fg=border -- rings and rules
-H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
+H  fg=focus bold -- the control that has focus: its edges, and the label of its field
 d  fg=secondary -- keys, details, headers and captions
 b  fg=primary bold -- a title
 u  fg=primary bg=surface -- a field at rest, or the label of a raised control
@@ -703,7 +703,7 @@ s  bg=surface -- the well
 ```wireframe 40x13 id=search-none-40
 Settings  acme-api
 
-       Model  ┃gpt-9▏           0 of 24┃
+       Model  ▌gpt-9▏           0 of 24▐
               ╭────────────────────────╮
       Region  │ Nothing found          │
               ╰────────────────────────╯
@@ -816,7 +816,7 @@ With no options the menu still opens, and says so.
 ```wireframe 80x11 id=empty-80
 Settings  acme-api
 
-        Host  ┃Pick a host ▾┃
+        Host  ▌Pick a host ▾▐
               ╭─────────────╮
       Region  │ No options  │                                                 ▾
               ╰─────────────╯
@@ -830,7 +830,7 @@ Settings  acme-api
 ```wireframe 40x11 id=empty-40
 Settings  acme-api
 
-        Host  ┃Pick a host ▾┃
+        Host  ▌Pick a host ▾▐
               ╭─────────────╮
       Region  │ No options  │         ▾
               ╰─────────────╯
@@ -850,7 +850,7 @@ Settings  acme-api
 
       Review   Model  Sonnet 4.5 ▾
 
-       Model  ┃Sonnet 4.5                                                     ▾┃
+       Model  ▌Sonnet 4.5                                                     ▾▐
               ╭────────────────────────────────────────────────────────────────╮
      Timeout  │  ✔ Sonnet 4.5                                          default │
               │▌   Opus 4.1                                               deep │
@@ -868,7 +868,7 @@ Settings  acme-api
 
       Review   Model  Sonnet 4.5 ▾
 
-       Model  ┃Sonnet 4.5             ▾┃
+       Model  ▌Sonnet 4.5             ▾▐
               ╭────────────────────────╮
      Timeout  │  ✔ Sonnet 4.5  default │
               │▌   Opus 4.1       deep │
@@ -886,7 +886,7 @@ Twenty-four regions. The menu opens with the value in sight and scrolls; the thu
 ```wireframe 80x16 id=long-80
 Settings  acme-api
 
-      Region  ┃eu-west-1                                                      ▾┃
+      Region  ▌eu-west-1                                                      ▾▐
               ╭────────────────────────────────────────────────────────────────╮
         Zone  │    ca-central-1                                                │
               │    eu-central-1                                                │
@@ -906,7 +906,7 @@ Settings  acme-api
 ── chars ──
 Settings  acme-api
 
-      Region  ┃eu-west-1                                                      ▾┃
+      Region  ▌eu-west-1                                                      ▾▐
               ╭────────────────────────────────────────────────────────────────╮
         Zone  │    ca-central-1                                                │
               │    eu-central-1                                                │
@@ -940,7 +940,7 @@ APPPPQQQQQA
 ── legend ──
 .  default
 L  fg=border -- rings and rules
-H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
+H  fg=focus bold -- the control that has focus: its edges, and the label of its field
 k  fg=accent -- icons, checks and scroll thumbs
 d  fg=secondary -- keys, details, headers and captions
 b  fg=primary bold -- a title
@@ -958,7 +958,7 @@ r  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
 ```wireframe 40x16 id=long-40
 Settings  acme-api
 
-      Region  ┃eu-west-1              ▾┃
+      Region  ▌eu-west-1              ▾▐
               ╭────────────────────────╮
         Zone  │    ca-central-1        │
               │    eu-central-1        │
@@ -989,7 +989,7 @@ Settings  acme-api
               │    #random                                                     │
      Timeout  │    nobody                                                      │
               ╰────────────────────────────────────────────────────────────────╯
-      Notify  ┃#deploys                                                       ▾┃
+      Notify  ▌#deploys                                                       ▾▐
 
 ▐Save  ⌃ s▌   Discard
 ```
@@ -1006,7 +1006,7 @@ Settings  acme-api
               │    #random                                                     │
      Timeout  │    nobody                                                      │
               ╰────────────────────────────────────────────────────────────────╯
-      Notify  ┃#deploys                                                       ▾┃
+      Notify  ▌#deploys                                                       ▾▐
 
 ▐Save  ⌃ s▌   Discard
 ── style ──
@@ -1026,7 +1026,7 @@ APPPPQQQQQA
 ── legend ──
 .  default
 L  fg=border -- rings and rules
-H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
+H  fg=focus bold -- the control that has focus: its edges, and the label of its field
 d  fg=secondary -- keys, details, headers and captions
 b  fg=primary bold -- a title
 B  fg=accent bg=selection.fill -- the selection bar, and an icon or mark on the current row
@@ -1051,7 +1051,7 @@ Settings  acme-api
               │    #random             │
      Timeout  │    nobody              │
               ╰────────────────────────╯
-      Notify  ┃#deploys               ▾┃
+      Notify  ▌#deploys               ▾▐
 
 ▐Save  ⌃ s▌   Discard
 ```
@@ -1258,20 +1258,20 @@ The kind matches the query with each option's label, letter case ignored, and sh
 
 ## Colour
 
-| Part                              | Role                                                |
-| --------------------------------- | --------------------------------------------------- |
-| field at rest                     | `primary` on `surface`; `▾` and label `secondary`   |
-| focus                             | edges `┃` in `focus` bold, the `surface` fill stays |
-| invalid                           | edges `│` in `error`, the `surface` fill stays      |
-| invalid with focus                | edges `┃` in `error` bold, the fill stays           |
-| disabled                          | `disabled`; the `surface` fill stays                |
-| the reason it is disabled         | `disabled` italic                                   |
-| placeholder, count, detail, group | `secondary`                                         |
-| ring, rules                       | `border`                                            |
-| current option                    | `▌` in `accent`, `selection.fill` to the ring       |
-| check, icon, thumb                | `accent`                                            |
-| match                             | `accent` bold                                       |
-| disabled option                   | `disabled`                                          |
+| Part                              | Role                                                    |
+| --------------------------------- | ------------------------------------------------------- |
+| field at rest                     | `primary` on `surface`; `▾` and label `secondary`       |
+| focus                             | edges `▌` `▐` in `focus` bold, the `surface` fill stays |
+| invalid                           | edges `│` in `error`, the `surface` fill stays          |
+| invalid with focus                | edges `▌` `▐` in `error` bold, the fill stays           |
+| disabled                          | `disabled`; the `surface` fill stays                    |
+| the reason it is disabled         | `disabled` italic                                       |
+| placeholder, count, detail, group | `secondary`                                             |
+| ring, rules                       | `border`                                                |
+| current option                    | `▌` in `accent`, `selection.fill` to the ring           |
+| check, icon, thumb                | `accent`                                                |
+| match                             | `accent` bold                                           |
+| disabled option                   | `disabled`                                              |
 
 An invalid `quiet` trigger has no fill at rest either, so only its edges change.
 

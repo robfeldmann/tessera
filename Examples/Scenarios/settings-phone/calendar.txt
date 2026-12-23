@@ -20,7 +20,7 @@ Deploys from  main       ▐Change  ⌃ p▌ █
           │ 26  27  28  29  30  31     │
           │                            │
           ╰────────────────────────────╯
-Freeze until  ┃No freeze            ▾┃ █
+Freeze until  ▌No freeze            ▾▐ █
               No deploys before this   █
               day                      █
                                        █

@@ -2,7 +2,7 @@
 api-gateway settings               Saved
               ▐More  ⌃ o ▾▌  [Save  ⌃ s]
                                        █
-      Name *  ┃api-gateway           ┃ █
+      Name *  ▌api-gateway           ▐ █
                                        █
      Email *   ops@example.com         █
               Where alerts go          █

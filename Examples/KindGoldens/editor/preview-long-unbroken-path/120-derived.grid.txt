@@ -1,7 +1,7 @@
 ── chars ──
-┃Open                                                                                                                  ┃
-┃/Users/example/projects/greeting-service/packages/core/src/templates/localized/ja/welcome-message-template-with-a-ver ┃
-┃y-long-name.json                                                                                                      ┃
+▌Open                                                                                                                  ▐
+▌/Users/example/projects/greeting-service/packages/core/src/templates/localized/ja/welcome-message-template-with-a-ver ▐
+▌y-long-name.json                                                                                                      ▐
                                                                                                                       ⏎
 ── style ──
 ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA

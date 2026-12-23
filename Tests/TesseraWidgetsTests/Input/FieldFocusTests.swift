@@ -22,7 +22,7 @@ struct SampleMode: CustomTestStringConvertible, Sendable {
   static let all = [
     Self(
       testDescription: "color", colors: .truecolor, glyphs: .unicode, theme: .probe,
-      edges: ["┃", "┃"]),
+      edges: ["▌", "▐"]),
     Self(
       testDescription: "no color", colors: .none, glyphs: .unicode, edges: ["▌", "▐"]),
     Self(

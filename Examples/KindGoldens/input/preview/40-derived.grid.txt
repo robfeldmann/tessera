@@ -1,5 +1,5 @@
 ── chars ──
-┃/worker logs                          ┃
+▌/worker logs                          ▐
  alice                                ⊗
  Search rows                        ⌘ F
  4096                     bytes │ ˄ │ ˅
