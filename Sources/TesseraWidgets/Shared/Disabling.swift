@@ -73,6 +73,6 @@ extension View {
   /// `ScrollView { form.disabledContent() }`.
   @_spi(Kinds)
   public func disabledContent(_ disabled: Bool = true) -> some View {
-    environment(\.disablesContent, disabled).inert(disabled)
+    environment(\.disablesContent, disabled).inertAsDisabled(disabled)
   }
 }

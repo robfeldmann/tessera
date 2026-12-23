@@ -310,9 +310,16 @@ func describedRoot<Root: View>(_ view: Root) throws -> DescribedNode {
 /// The text `view` draws at `columns` by `rows`, each line's trailing spaces trimmed.
 @MainActor
 func drawnText<Root: View>(_ view: Root, columns: Int, rows: Int) -> String {
-  let size = TerminalSize(columns: columns, rows: rows)
-  let graph = ViewGraph(root: { view }, size: size)
-  var buffer = Buffer(size: size)
+  drawnText(
+    of: ViewGraph(root: { view }, size: TerminalSize(columns: columns, rows: rows)),
+    columns: columns, rows: rows)
+}
+
+/// The text `graph`, a surface of `columns` by `rows`, draws now, each line's trailing
+/// spaces trimmed.
+@MainActor
+func drawnText(of graph: ViewGraph, columns: Int, rows: Int) -> String {
+  var buffer = Buffer(size: TerminalSize(columns: columns, rows: rows))
   var cursorPosition: TerminalPosition?
   withUnsafeMutablePointer(to: &buffer) { bufferStorage in
     withUnsafeMutablePointer(to: &cursorPosition) { cursorStorage in

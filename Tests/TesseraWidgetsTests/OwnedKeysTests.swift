@@ -6,63 +6,141 @@ import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// A view that shows a control with Ctrl-Z for its key, disabled.
-enum DisabledKeyHolder: CaseIterable, Sendable {
+/// A control that draws Ctrl-Z as a key, in a state that changes which keys its view
+/// declares.
+enum ControlWithKey: CaseIterable, Sendable {
+  case busyButton
   case button
   case buttonInButtons
-  case buttonInDisabledContent
   case buttonInStatus
+  case buttonOfDisabledContent
+  case buttonOfDisabledContentInButtons
+  case disabledEditorButton
+  case disabledInputButton
   case editorButton
-  case editorOfButton
   case inputButton
-  case inputOfButton
   case menu
   case menubarRow
   case menuRow
   case pickerAction
+  case pickerActionUnderMenu
+  case pickerActionUnderQuestion
+  case submenuRow
+  case tableBarButton
+  case tableCellButton
+  case tableOfDisabledContent
+  case toastButton
 
-  @MainActor @ViewBuilder var view: some View {
+  /// The keys that bring the view into the state.
+  var input: [KeyCode] {
     switch self {
-    case .button:
-      button.disabled()
-    case .buttonInButtons:
-      Buttons { button.disabled() }
-    case .buttonInDisabledContent:
-      button.disabledContent()
-    case .buttonInStatus:
-      Status { Seg { button.disabled() } }
-    case .editorButton:
-      Editor("text").buttons([editorButton.disabled()])
-    case .editorOfButton:
-      Editor("text").buttons([editorButton]).disabled()
-    case .inputButton:
-      Input("text").buttons([editorButton.disabled()])
-    case .inputOfButton:
-      Input("text").buttons([editorButton]).disabled()
-    case .menu:
-      Menu("More", items: ["one"]).keyboardShortcut(["ctrl", "z"]).disabled()
-    case .menuRow:
-      Menu("More", items: ["one", row]).open()
-    case .menubarRow:
-      Menubar([MenubarMenu("Edit", id: "edit", items: ["one", row])]).open("edit")
-    case .pickerAction:
-      Picker(items: [PickerItem("One", id: "one")], selection: "one")
-        .actions([
-          PickerAction("Undo", id: "undo").keyboardShortcut("ctrl", "z").disabled()
-        ])
+    case .pickerActionUnderMenu: [.tab, .enter]
+    case .submenuRow: [.down, .right]
+    default: []
     }
   }
 
-  @MainActor private var button: Button {
-    Button("Undo").keyboardShortcut("ctrl", "z")
+  @MainActor
+  @ViewBuilder
+  func view(isDisabled: Bool) -> some View {
+    let button = Button("Undo").keyboardShortcut("ctrl", "z")
+    let editorButton = EditorButton("undo", text: "Undo").keyboardShortcut("ctrl", "z")
+      .disabled(isDisabled)
+    let enabledEditorButton = EditorButton("undo", text: "Undo")
+      .keyboardShortcut("ctrl", "z")
+    let row = MenuItem("undo", label: "Undo").keyboardShortcut("ctrl", "z")
+      .disabled(isDisabled)
+    let tableButton = TableButton("Undo", act: "undo").keyboardShortcut("ctrl+z")
+      .disabled(isDisabled)
+    switch self {
+    case .busyButton:
+      // With an icon the spinner takes the icon's place, and the key stays drawn.
+      Button("Undo", icon: .check).keyboardShortcut("ctrl", "z").busy()
+        .disabled(isDisabled)
+    case .button: button.disabled(isDisabled)
+    case .buttonInButtons: Buttons { button.disabled(isDisabled) }
+    case .buttonInStatus: Status { Seg { button.disabled(isDisabled) } }
+    case .buttonOfDisabledContent: button.disabledContent(isDisabled)
+    case .buttonOfDisabledContentInButtons:
+      Buttons { button.disabledContent(isDisabled) }
+    case .disabledEditorButton:
+      Editor("text").buttons([enabledEditorButton]).disabled(isDisabled)
+    case .disabledInputButton:
+      Input("text").buttons([enabledEditorButton]).disabled(isDisabled)
+    case .editorButton: Editor("text").buttons([editorButton])
+    case .inputButton: Input("text").buttons([editorButton])
+    case .menu:
+      Menu("More", items: ["one"]).keyboardShortcut(["ctrl", "z"]).disabled(isDisabled)
+    case .menubarRow:
+      Menubar([MenubarMenu("Edit", id: "edit", items: ["one", row])]).open("edit")
+    case .menuRow: Menu("More", items: ["one", row]).open()
+    case .pickerAction: picker(isDisabled: isDisabled)
+    case .pickerActionUnderMenu:
+      picker(isDisabled: isDisabled)
+        .scopes([PickerScope("Today", id: "today"), PickerScope("Week", id: "week")])
+        .scope("week")
+    case .pickerActionUnderQuestion:
+      picker(isDisabled: isDisabled).confirm(PickerConfirm("Remove?"))
+    case .submenuRow:
+      Menu("More", items: [MenuItem("edit", label: "Edit").submenu(["one", row])]).open()
+    case .tableBarButton:
+      table(cell: "one").multi().picked(["one"]).bar([tableButton])
+    case .tableCellButton:
+      table(cell: .button(tableButton)).selectable().selected("one")
+    case .tableOfDisabledContent:
+      table(cell: .button(tableButton.disabled(false))).selectable().selected("one")
+        .disabledContent(isDisabled)
+    case .toastButton:
+      Toast("Removed").onAction("undo") {}.shortcutHint("ctrl", "z")
+        .disabledContent(isDisabled)
+    }
   }
 
-  private var editorButton: EditorButton {
-    EditorButton("undo", text: "Undo").keyboardShortcut("ctrl", "z")
+  @MainActor
+  private func picker(isDisabled: Bool) -> Picker<EmptyView> {
+    Picker(items: [PickerItem("One", id: "one")], selection: "one")
+      .actions([
+        PickerAction("Undo", id: "undo").keyboardShortcut("ctrl", "z")
+          .disabled(isDisabled)
+      ])
   }
 
-  private var row: MenuItem {
-    MenuItem("undo", label: "Undo").keyboardShortcut("ctrl", "z").disabled()
+  @MainActor
+  private func table(cell: TableCell) -> Table {
+    Table(
+      columns: [TableColumn("cell", head: "Cell", grow: 1)],
+      rows: [TableRow("one", cells: ["cell": cell])]
+    )
+    .onAction { _, _ in }
+  }
+}
+
+/// A view that draws Ctrl-Z as a sample, and takes no part in input.
+enum InertSample: CaseIterable, Sendable {
+  case button
+  case buttonInButtons
+  case buttonInLayer
+  case disabledContent
+  case inDisabledContent
+  case keyBinding
+
+  @MainActor @ViewBuilder var view: some View {
+    let button = Button("Undo").keyboardShortcut("ctrl", "z")
+    switch self {
+    case .button: button.inert()
+    case .buttonInButtons: Buttons { button.inert() }
+    case .buttonInLayer:
+      EmptyView()
+        .layer(
+          isOpen: true, policy: .passive, placement: .screen(.bottom),
+          closeEvent: { _ in Button.click }, content: { button }
+        )
+        .inert()
+    case .disabledContent: button.disabledContent().inert()
+    case .inDisabledContent: button.inert().disabledContent()
+    case .keyBinding:
+      Text("Undo").keyBinding("ctrl", "z", label: "undo") {}.inert()
+    }
   }
 }
 
@@ -70,15 +148,34 @@ enum DisabledKeyHolder: CaseIterable, Sendable {
 @MainActor
 struct OwnedKeysTests {
   private static let undo = Key(code: .character("z"), modifiers: .control)
+  private static let size = TerminalSize(columns: 72, rows: 16)
 
-  @Test(arguments: DisabledKeyHolder.allCases)
-  func `a disabled control owns the key it shows and offers it to no one`(
-    holder: DisabledKeyHolder
+  @Test(arguments: ControlWithKey.allCases, [false, true])
+  func `a control owns the key it draws, and offers it to no one while disabled`(
+    control: ControlWithKey, isDisabled: Bool
   ) {
     let graph = ViewGraph(
-      root: { holder.view }, size: TerminalSize(columns: 60, rows: 16))
+      root: { control.view(isDisabled: isDisabled) }, size: Self.size)
+    graph.layoutIfNeeded()
+    for code in control.input {
+      _ = graph.dispatch(.key(Key(code: code)))
+      graph.layoutIfNeeded()
+    }
 
-    #expect(graph.ownsKey(Self.undo))
+    let drawn = drawnText(of: graph, columns: Self.size.columns, rows: Self.size.rows)
+    #expect(drawn.contains(/⌃ ?[zZ]/), "\(drawn)")
+    #expect(graph.ownsKey(Self.undo), "\(drawn)")
+    if isDisabled {
+      #expect(
+        !graph.keyDeclarations().contains { $0.declaration.key.matches(Self.undo) })
+    }
+  }
+
+  @Test(arguments: InertSample.allCases)
+  func `an inert sample does not own the key it draws`(sample: InertSample) {
+    let graph = ViewGraph(root: { sample.view }, size: Self.size)
+
+    #expect(!graph.ownsKey(Self.undo))
     #expect(!graph.keyDeclarations().contains { $0.declaration.key.matches(Self.undo) })
   }
 
@@ -91,7 +188,7 @@ struct OwnedKeysTests {
           Input("text")
           Editor("text")
         }
-      }, size: TerminalSize(columns: 60, rows: 16))
+      }, size: Self.size)
 
     #expect(!graph.ownsKey(Self.undo))
   }

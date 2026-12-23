@@ -2975,15 +2975,31 @@ extension ViewGraph {
 
   /// Whether a visible view, on the page or in any open layer, owns `key`, so that a host
   /// leaves the key alone even when routing gave it to no view: the view may be behind a
-  /// dialog or inert, or be a button or hold a `keyBinding` that is disabled. The graph
-  /// lays out first when layout is pending.
+  /// dialog, or be disabled, alone or with the content that holds it. A view that `inert(_:)`
+  /// holds owns nothing, nor does one in a layer opened from there. The graph lays out
+  /// first when layout is pending.
   package func ownsKey(_ key: Key) -> Bool {
     guard routesInput else {
       return false
     }
     layoutIfNeeded()
     return focusRouter.isKeyOwned(key, below: rootNode)
-      || layers.contains { focusRouter.isKeyOwned(key, below: $0.root) }
+      || layers.contains {
+        !isInSample($0.opener) && focusRouter.isKeyOwned(key, below: $0.root)
+      }
+  }
+
+  /// Whether an inert view that does not own its keys holds `node`, or the opener of a
+  /// layer that holds it.
+  private func isInSample(_ node: RuntimeNode) -> Bool {
+    var ancestor: RuntimeNode? = node
+    while let next = ancestor {
+      if let inert = next.view as? any _InertView, inert.isInert, !inert.ownsKeys {
+        return true
+      }
+      ancestor = parentAcrossLayers(of: next)
+    }
+    return false
   }
 
   /// Where routing would offer `key`, in the order it offers it, without offering it.

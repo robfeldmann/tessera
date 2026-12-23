@@ -25,6 +25,7 @@ struct ButtonEntry {
 
   private static func collect(_ view: any View, help: String?, into found: inout [Self]) {
     let help = view.modifierProps.help ?? help
+    let start = found.count
     if let button = view as? Button {
       found.append(Self(button: button, help: help))
     } else if let structural = view as? any _StructuralView {
@@ -33,6 +34,16 @@ struct ButtonEntry {
       }
     } else if let host = view as? any ButtonHosting {
       host._visitHostedChildren { collect($0, help: help, into: &found) }
+    }
+    // The container is not inert, so the buttons of an inert view it holds say so here.
+    if let inert = view as? any _InertView, inert.isInert {
+      for index in start..<found.count {
+        if inert.ownsKeys {
+          found[index].button.disabled = found[index].button.disabled ?? .yes
+        } else {
+          found[index].button.bindsKey = false
+        }
+      }
     }
   }
 

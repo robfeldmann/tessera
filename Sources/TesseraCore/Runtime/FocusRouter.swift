@@ -1253,13 +1253,13 @@ extension FocusRouter {
   }
 
   /// Whether a view at or below `root` that keys can reach, or could if the surface had the
-  /// window's keys and nothing were inert, owns `key`, on offer or not; read from the last
-  /// layout.
+  /// window's keys and nothing were disabled, owns `key`, on offer or not; read from the
+  /// last layout.
   func isKeyOwned(_ key: Key, below root: RuntimeNode) -> Bool {
     var isOwned = false
     forEachVisibleDescribedNode(
       in: root,
-      entersInert: true,
+      entersDisabled: true,
       program: { _, view in
         isOwned = isOwned || view.ownedKeys.contains { $0.matches(key) }
       },
@@ -1579,11 +1579,12 @@ extension FocusRouter {
   /// scroll port above it undone, it would show a cell. A button scrolled away keeps its
   /// key, and is offered it after every visible view.
   ///
-  /// `entersInert` walks inert subtrees as well: they are drawn, though no key reaches them.
+  /// `entersDisabled` walks the inert subtrees that own their keys as well: no key reaches
+  /// them, but they answer for the ones they show.
   @discardableResult
   private func forEachVisibleDescribedNode(
     in root: RuntimeNode,
-    entersInert: Bool = false,
+    entersDisabled: Bool = false,
     program: ((RuntimeNode, any _ProgramKeyView) -> Void)? = nil,
     scrolledAway: ((RuntimeNode, any DescribedView) -> Void)? = nil,
     _ body: (RuntimeNode, any DescribedView) -> Bool
@@ -1596,7 +1597,7 @@ extension FocusRouter {
     }
     chain.reverse()
     return forEachVisibleDescribedNode(
-      root, depth: 0, chain: chain, portRoom: nil, entersInert: entersInert,
+      root, depth: 0, chain: chain, portRoom: nil, entersDisabled: entersDisabled,
       program: program,
       scrolledAway: scrolledAway, body)
   }
@@ -1611,14 +1612,18 @@ extension FocusRouter {
     depth: Int,
     chain: [RuntimeNode],
     portRoom: Rect?,
-    entersInert: Bool,
+    entersDisabled: Bool,
     program: ((RuntimeNode, any _ProgramKeyView) -> Void)?,
     scrolledAway: ((RuntimeNode, any DescribedView) -> Void)?,
     _ body: (RuntimeNode, any DescribedView) -> Bool
   ) -> Bool {
     walkVisits += 1
-    guard !node.isHidden, entersInert || (node.view as? any _InertView)?.isInert != true
-    else {
+    guard !node.isHidden else {
+      return true
+    }
+    if let inert = node.view as? any _InertView, inert.isInert,
+      !(entersDisabled && inert.ownsKeys)
+    {
       return true
     }
     let isOnChain = depth < chain.count && chain[depth] === node
@@ -1632,7 +1637,7 @@ extension FocusRouter {
     for child in node.children
     where !forEachVisibleDescribedNode(
       child, depth: depth + 1, chain: chain, portRoom: childRoom,
-      entersInert: entersInert,
+      entersDisabled: entersDisabled,
       program: program, scrolledAway: scrolledAway, body)
     {
       return false

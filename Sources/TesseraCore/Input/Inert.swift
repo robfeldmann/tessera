@@ -6,6 +6,10 @@
 package protocol _InertView: View {
   /// Whether the views this one holds are inert.
   var isInert: Bool { get }
+
+  /// Whether the views it holds own the keys they show while they are inert, as disabled
+  /// ones do, so that a host leaves those keys alone.
+  var ownsKeys: Bool { get }
 }
 
 /// The view that makes what it holds inert.
@@ -14,6 +18,7 @@ struct InertView<Content: View>: _InertView, _StructuralView {
 
   var content: Content
   var isInert: Bool
+  var ownsKeys = false
 
   func _visitChildren(
     in environment: EnvironmentValues,
@@ -56,5 +61,11 @@ extension View {
   ///   `true` by default.
   public func inert(_ isInert: Bool = true) -> some View {
     InertView(content: self, isInert: isInert)
+  }
+
+  /// This view inert while `isDisabled`, as ``inert(_:)`` makes it, but still owning the
+  /// keys it shows: a disabled control answers for its key, and a sample does not.
+  package func inertAsDisabled(_ isDisabled: Bool) -> some View {
+    InertView(content: self, isInert: isDisabled, ownsKeys: true)
   }
 }
