@@ -55,6 +55,7 @@ private final class PickerApp: @MainActor Application {
   var isShown = true
   var isConfirming = false
   var activation = RowActivation.secondPress
+  var isBold = false
   private(set) var reports: [String] = []
   /// The keys the picker left to the program.
   private(set) var passed: [InputEvent] = []
@@ -91,7 +92,7 @@ private final class PickerApp: @MainActor Application {
           self)
       }
       Spacer()
-    }.rowActivates(on: activation)
+    }.rowActivates(on: activation).bold(isBold)
   }
 
   private var items: [PickerItem] {
@@ -165,6 +166,16 @@ private func screens(
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
 struct `Picker keys` {
+  @Test
+  func `the query takes the style the picker inherits`() async throws {
+    let app = PickerApp()
+    app.isBold = true
+    let screen = try await show(app, [listKey("q")])
+
+    // The first `q` is the query's; the line that finds no row repeats it.
+    #expect(styles(of: "q", in: screen).first?.contains("bold") == true)
+  }
+
   @Test
   func `an arrow reports the next row and stops at the ends`() async throws {
     let app = PickerApp()

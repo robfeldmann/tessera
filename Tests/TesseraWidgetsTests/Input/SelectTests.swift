@@ -535,14 +535,20 @@ struct SelectTests {
     #expect(rows[2].hasSuffix("│"))
   }
 
-  @Test
-  func `a press on the query at the head of a menu places its caret`() async throws {
+  /// The query `al` starts two cells in, on the row under the ring, and in ASCII four cells
+  /// on, after its icon.
+  @Test(arguments: [(TerminalGlyphs.unicode, 3), (TerminalGlyphs.ascii, 7)])
+  func `a press on the query at the head of a menu places its caret`(
+    glyphs: TerminalGlyphs, column: Int
+  ) async throws {
     let app = SelectApp(selection: "beta")
     app.isSearchable = true
     app.variant = .quiet
-    // The query `al` starts two cells in, on the row under the ring.
+    let profile = TerminalProfile(colors: .truecolor, glyphs: glyphs, theme: .probe)
     _ = try await screen(
-      app, [tab, listKey("a"), listKey("l"), press(column: 3, row: 2), listKey("x")])
+      app,
+      [tab, listKey("a"), listKey("l"), press(column: column, row: 2), listKey("x")],
+      profile: profile)
     #expect(app.reports.suffix(1) == ["edit axl 2"])
   }
 
@@ -799,6 +805,17 @@ struct SelectTests {
   }
 
   @Test
+  func `a hint too long for its field ends in the cut mark`() async throws {
+    let app = SelectApp()
+    app.isSearchable = true
+    app.label = "Region"
+    let profile = TerminalProfile(colors: .truecolor, glyphs: .ascii, theme: .probe)
+    let rows = try await screen(app, [tab, enter], columns: 24, profile: profile)
+
+    #expect(rows[0] == ">Region  [/] Type to~ 3<")
+  }
+
+  @Test
   func `the count comes back to a field too narrow for its label`() async throws {
     let app = SelectApp()
     app.isSearchable = true
@@ -822,17 +839,27 @@ struct SelectTests {
     #expect(rows[0] == "▌\u{F002}  大阪東 ▐")
   }
 
-  /// The query of a field labelled `Region` starts on the tenth cell.
-  @Test(arguments: [(2, "edit xal 1"), (10, "edit axl 2"), (20, "edit alx 3")])
-  func `a press on a searched field places the caret`(column: Int, report: String)
-    async throws
-  {
+  /// The query of a field labelled `Region` starts on the tenth cell, and in ASCII four
+  /// cells on, after its icon.
+  @Test(arguments: [
+    (TerminalGlyphs.unicode, 2, "edit xal 1"),
+    (TerminalGlyphs.unicode, 10, "edit axl 2"),
+    (TerminalGlyphs.unicode, 20, "edit alx 3"),
+    (TerminalGlyphs.ascii, 6, "edit xal 1"),
+    (TerminalGlyphs.ascii, 14, "edit axl 2"),
+    (TerminalGlyphs.ascii, 24, "edit alx 3"),
+  ])
+  func `a press on a searched field places the caret`(
+    glyphs: TerminalGlyphs, column: Int, report: String
+  ) async throws {
     let app = SelectApp()
     app.isSearchable = true
     app.label = "Region"
+    let profile = TerminalProfile(colors: .truecolor, glyphs: glyphs, theme: .probe)
     _ = try await screen(
       app,
-      [tab, listKey("a"), listKey("l"), press(column: column, row: 0), listKey("x")])
+      [tab, listKey("a"), listKey("l"), press(column: column, row: 0), listKey("x")],
+      profile: profile)
 
     #expect(app.reports.suffix(1) == [report])
   }
