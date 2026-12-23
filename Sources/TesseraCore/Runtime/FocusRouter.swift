@@ -1252,6 +1252,25 @@ extension FocusRouter {
     return result
   }
 
+  /// Whether a view at or below `root` that keys can reach, or could if the surface had the
+  /// window's keys, declares `key`, on offer or not; read from the last layout.
+  func isKeyOwned(_ key: Key, below root: RuntimeNode) -> Bool {
+    var isOwned = false
+    forEachVisibleDescribedNode(
+      in: root,
+      program: { _, view in
+        isOwned = isOwned || view.ownedKeys.contains { $0.matches(key) }
+      },
+      scrolledAway: { _, view in
+        isOwned = isOwned || view.declaredKeys.contains { $0.key.matches(key) }
+      },
+      { _, view in
+        isOwned = isOwned || view.declaredKeys.contains { $0.key.matches(key) }
+        return !isOwned
+      })
+    return isOwned
+  }
+
   /// Appends the keys the views at and below `root` declare to `result`: those of the
   /// visible views, and of the focused view and the views that hold it wherever they are,
   /// in document order; then those of the buttons scrolled out of sight, marked not drawn,

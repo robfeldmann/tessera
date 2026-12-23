@@ -2973,6 +2973,19 @@ extension ViewGraph {
     return collectKeyDeclarations()
   }
 
+  /// Whether a visible view, on the page or in any open layer, declares `key`, so that a
+  /// host leaves the key alone even when routing gave it to no view: the view may be behind
+  /// a dialog, or hold a `keyBinding` that is disabled. The graph lays out first when layout
+  /// is pending.
+  package func ownsKey(_ key: Key) -> Bool {
+    guard routesInput else {
+      return false
+    }
+    layoutIfNeeded()
+    return focusRouter.isKeyOwned(key, below: rootNode)
+      || layers.contains { focusRouter.isKeyOwned(key, below: $0.root) }
+  }
+
   /// Where routing would offer `key`, in the order it offers it, without offering it.
   ///
   /// This is the order ``dispatch(_:)`` follows for a key: when a visible view captures

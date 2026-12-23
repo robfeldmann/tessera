@@ -146,6 +146,21 @@ package struct DispatchRecord: Equatable, Sendable {
     return disposition == .ignored
   }
 
+  /// Whether the event is a press of Ctrl-Z that no view took, which pauses a program that
+  /// runs in a terminal of its own, unless ``ViewGraph/ownsKey(_:)`` says a view owns the
+  /// key.
+  ///
+  /// A layer that keeps the key back from the page has not taken it. A repeat, a release,
+  /// and Ctrl-Shift-Z do not count.
+  package var isUntakenPause: Bool {
+    guard case .key(let key) = event, key.kind == .press, key.code == .character("z"),
+      key.modifiers.subtracting([.capsLock, .numLock]) == .control
+    else {
+      return false
+    }
+    return describedEvent == nil
+  }
+
   /// A record of `event` and what became of it.
   package init(
     event: InputEvent,
@@ -213,6 +228,11 @@ package protocol _ProgramKeyView: View {
   /// ``receive(_:)``.
   var programKeys: [KeyDeclaration] { get }
 
+  /// The keys this view answers for, whether or not they are on offer: a host does not act
+  /// on one itself while the view is visible. The keys of ``programKeys`` unless the view
+  /// says otherwise.
+  var ownedKeys: [KeyPattern] { get }
+
   /// Whether the keys are offered only while the focused view is this view or below it, and
   /// not whenever the view is visible.
   var isFocusScoped: Bool { get }
@@ -235,6 +255,8 @@ package protocol _ProgramKeyView: View {
 }
 
 extension _ProgramKeyView {
+  package var ownedKeys: [KeyPattern] { programKeys.map(\.key) }
+
   package var offeredWithoutFocus: Bool { false }
 
   package var keysAreFallback: Bool { false }

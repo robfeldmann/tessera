@@ -64,6 +64,11 @@ extension View {
   /// takes Ctrl with `-`, which such a terminal sends alike, unless a view declares
   /// `"ctrl", "-"`.
   ///
+  /// Ctrl-Z pauses a program that runs in a terminal of its own, unless a view declares it.
+  /// A binding for it owns the key as long as the view is on screen, also while it is
+  /// disabled, while the view it is scoped to has no focus, and while a dialog is open over
+  /// it: there the key does nothing.
+  ///
   /// ```swift
   /// VStack {
   ///   Report()
@@ -82,7 +87,8 @@ extension View {
   ///     kinds' own uses their small numbers; 0, the default, drops first.
   ///   - scope: When the key is on offer: ``KeyBindingScope/always`` by default.
   ///   - isEnabled: Whether the key is on offer at all. A key that is not is not listed and
-  ///     goes on to the program's own handling of input as any key no view takes does.
+  ///     goes on to the program's own handling of input as any key no view takes does, but
+  ///     a disabled Ctrl-Z still does not pause the program.
   ///   - action: What the key does. It runs once for each press of the key that is taken.
   public func keyBinding(
     _ first: String, _ more: String..., label: String, priority: Double = 0,
@@ -127,6 +133,10 @@ struct KeyBindingView<Content: View>: _ProgramKeyView, _StructuralView {
       return []
     }
     return [KeyDeclaration(pattern, label: label, event: press, priority: priority)]
+  }
+
+  var ownedKeys: [KeyPattern] {
+    KeyPattern(chord: chord).map { [$0] } ?? []
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
