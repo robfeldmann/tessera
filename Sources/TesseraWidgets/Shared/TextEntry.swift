@@ -287,7 +287,7 @@ package struct TextEntry: Equatable {
         return Self.typedRelease
       }
       if isSecret, allowsReveal, key.kind != .release,
-        Self.revealKey.matches(TextEditKeys.chord(key))
+        Self.revealKey.matches(key)
       {
         return DescribedEvent(name: "reveal")
       }

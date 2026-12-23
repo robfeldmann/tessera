@@ -126,8 +126,9 @@ extension TerminalDevice {
       var raw = original
       raw.c_lflag &= ~tcflag_t(ICANON | ECHO)
       // Enter sends a carriage return and Ctrl-J a line feed. A device that translates one
-      // into the other leaves no way to tell them apart.
-      raw.c_iflag &= ~tcflag_t(ICRNL | IGNCR | INLCR)
+      // into the other leaves no way to tell them apart. Flow control would keep Ctrl-S and
+      // Ctrl-Q for itself, and Ctrl-S would stop the output.
+      raw.c_iflag &= ~tcflag_t(ICRNL | IGNCR | INLCR | IXON)
 
       guard tcsetattr(fileDescriptor, TCSANOW, &raw) == 0 else {
         throw PlatformIOError.rawModeFailed(errno: Errno(rawValue: errno))

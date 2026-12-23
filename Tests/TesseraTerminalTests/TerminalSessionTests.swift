@@ -2438,8 +2438,8 @@ func `next event returns control key events`() async throws {
   let first = try await session.nextEvent()
   let second = try await session.nextEvent()
 
-  expectNoDifference(first, .key(Key(code: .character("A"), modifiers: .control)))
-  expectNoDifference(second, .key(Key(code: .character("B"), modifiers: .control)))
+  expectNoDifference(first, .key(Key(code: .character("a"), modifiers: .control)))
+  expectNoDifference(second, .key(Key(code: .character("b"), modifiers: .control)))
 }
 
 @Test(.timeLimit(.minutes(1)))

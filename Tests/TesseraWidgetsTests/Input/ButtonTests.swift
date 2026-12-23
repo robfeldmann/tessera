@@ -436,6 +436,21 @@ struct `Button interaction` {
   }
 
   @Test
+  func `the byte a terminal sends for Ctrl and a letter presses its button`() {
+    final class Counter { var presses = 0 }
+    let counter = Counter()
+    let graph = ViewGraph(
+      root: {
+        Button("Save") { counter.presses += 1 }.keyboardShortcut("ctrl", "s")
+      }, size: TerminalSize(columns: 40, rows: 1))
+    graph.layoutIfNeeded()
+    var parser = InputParser()
+
+    #expect(run(parser.feed(0x13), on: ButtonApp(), in: graph) == [.handled])
+    #expect(counter.presses == 1)
+  }
+
+  @Test
   func `a letter without a capital of one character keeps its chord`() {
     for letter in ["ß", "ﬁ", "ŉ"] {
       #expect(

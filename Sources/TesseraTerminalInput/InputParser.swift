@@ -649,10 +649,10 @@ public struct InputParser: Sendable {
     // A line feed is Ctrl-J: in raw mode the terminal device leaves Enter's carriage return
     // as it is.
     case 0x01...0x1A where byte != 0x09 && byte != 0x0D:
-      guard let scalar = Unicode.Scalar(UInt32(byte + 0x40)) else {
-        return [.unknown([byte])]
-      }
-      return [.key(Key(code: .character(Character(scalar)), modifiers: .control))]
+      // The byte says nothing of the letter's case: it is the small one, as the kitty
+      // encoding reports it and as a key pattern names it.
+      let letter = Character(Unicode.Scalar(byte + 0x60))
+      return [.key(Key(code: .character(letter), modifiers: .control))]
 
     case 0x09:
       return [.key(Key(code: .tab))]

@@ -1634,11 +1634,9 @@ extension FocusRouter {
   }
 
   /// Whether `key` is never captured: Ctrl-C, which a terminal host that reports it as a
-  /// key leaves to the application to quit on. The legacy byte `0x03` decodes as `C` with
-  /// Control, the kitty encoding as `c`.
+  /// key leaves to the application to quit on.
   static func isReservedFromCapture(_ key: Key) -> Bool {
-    (key.code == .character("c") || key.code == .character("C"))
-      && key.modifiers.contains(.control)
+    key.code == .character("c") && key.modifiers.contains(.control)
   }
 
   /// Whether a scroll view that holds `node` declares a key `matching` accepts, which a

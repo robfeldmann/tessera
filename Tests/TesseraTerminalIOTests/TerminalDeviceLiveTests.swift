@@ -58,7 +58,23 @@ import Testing
       try await io.disableRawMode()
 
       expectNoDifference(first, .key(Key(code: .enter)))
-      expectNoDifference(second, .key(Key(code: .character("J"), modifiers: .control)))
+      expectNoDifference(second, .key(Key(code: .character("j"), modifiers: .control)))
+    }
+
+    @Test
+    func `live raw mode hands control s and control q to the program`() async throws {
+      let pty = try PTYFixture()
+      defer { pty.closeAll() }
+
+      let io = pty.io()
+      try await io.enableRawMode()
+      // With flow control on, the device keeps the first two and Enter arrives first.
+      try pty.send([0x13, 0x11, 0x0D])
+      var events = io.events.makeAsyncIterator()
+      let first = await events.next()
+      try await io.disableRawMode()
+
+      expectNoDifference(first, .key(Key(code: .character("s"), modifiers: .control)))
     }
 
     @Test

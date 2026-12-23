@@ -920,9 +920,6 @@ struct FocusRoutingTests {
     let lowercase = Key(code: .character("c"), modifiers: .control)
     #expect(graph.keyOffers(for: lowercase).isEmpty)
     #expect(graph.dispatch(.key(lowercase)) == .ignored)
-    let capital = Key(code: .character("C"), modifiers: .control)
-    #expect(graph.keyOffers(for: capital).isEmpty)
-    #expect(graph.dispatch(.key(capital)) == .ignored)
     #expect(graph.dispatch(key("c")) == .handled)
     #expect(told.lines == ["menu: copy"])
   }

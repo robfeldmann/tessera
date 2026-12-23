@@ -363,10 +363,10 @@ func `parser maps control bytes to key codes`() {
   var parser = InputParser()
 
   #expect(parser.feed(0x00) == [.key(Key(code: .character(" "), modifiers: .control))])
-  #expect(parser.feed(0x01) == [.key(Key(code: .character("A"), modifiers: .control))])
-  #expect(parser.feed(0x08) == [.key(Key(code: .character("H"), modifiers: .control))])
-  #expect(parser.feed(0x0A) == [.key(Key(code: .character("J"), modifiers: .control))])
-  #expect(parser.feed(0x1A) == [.key(Key(code: .character("Z"), modifiers: .control))])
+  #expect(parser.feed(0x01) == [.key(Key(code: .character("a"), modifiers: .control))])
+  #expect(parser.feed(0x08) == [.key(Key(code: .character("h"), modifiers: .control))])
+  #expect(parser.feed(0x0A) == [.key(Key(code: .character("j"), modifiers: .control))])
+  #expect(parser.feed(0x1A) == [.key(Key(code: .character("z"), modifiers: .control))])
 }
 
 @Test

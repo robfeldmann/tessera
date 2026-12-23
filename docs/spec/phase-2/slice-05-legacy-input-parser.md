@@ -150,9 +150,9 @@ The concrete set of sequences the parser needs to recognize for Phase 2:
 
 ### ASCII control range (single bytes)
 
-- `0x00..0x1F` (except 0x09 Tab, 0x0D Enter, 0x1B ESC, 0x7F Backspace): Ctrl+letter. `Ctrl+A` = `0x01`, `Ctrl+B` = `0x02`, ..., `Ctrl+Z` = `0x1A`. Compute as `byte + 0x40` to get the letter.
+- `0x00..0x1F` (except 0x09 Tab, 0x0D Enter, 0x1B ESC, 0x7F Backspace): Ctrl+letter. `Ctrl+A` = `0x01`, `Ctrl+B` = `0x02`, ..., `Ctrl+Z` = `0x1A`. Compute as `byte + 0x60` to get the letter, which is the small one: the byte carries no case, and the Kitty encoding and every key pattern name the small letter.
 - `0x09`: Tab.
-- `0x0D` (CR): Enter. Raw mode turns off the terminal device's translation of CR into LF, so Enter arrives as the terminal sends it.
+- `0x0D` (CR): Enter. Raw mode turns off the terminal device's translation of CR into LF, so Enter arrives as the terminal sends it. It also turns off the device's flow control (`IXON`), so `0x13` and `0x11` arrive as Ctrl+S and Ctrl+Q.
 - `0x0A` (LF): Ctrl+J, as every other control letter.
 - `0x7F` (DEL): Backspace. (Counterintuitively. The "Backspace" key on most keyboards sends DEL; the `0x08` BS code is rarely sent.)
 - `0x08` (BS): Ctrl+H, which is also sometimes Backspace. Emit Ctrl+H; let the application decide.
