@@ -1,0 +1,14 @@
+# The settings form on a light terminal.
+app settings
+size 80x24
+term colors=16 theme=light
+
+type "-eu"
+key Ctrl+S
+key Tab
+key Tab
+key Tab
+type "x"
+key Ctrl+S
+shot problem
+check

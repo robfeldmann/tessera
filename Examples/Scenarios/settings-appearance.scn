@@ -1,0 +1,18 @@
+# The settings form drawn with no colour or in ASCII, from its menu, keeps its edits and its focus.
+app settings
+size 80x24
+term colors=true theme=dark
+
+key Tab
+type "x"
+key Ctrl+O
+click role=menuRow label=ASCII
+expect focused type=Input nth=1
+shot ascii
+key Ctrl+O
+click role=menuRow label="No colour"
+expect focused type=Input nth=1
+type "y"
+expect text "ops@example.comxy"
+shot no-colour
+check

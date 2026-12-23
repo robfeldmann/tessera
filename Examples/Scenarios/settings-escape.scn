@@ -1,0 +1,30 @@
+# Escape closes only what is topmost over the settings form, and gives focus back to the field it came from.
+app settings
+size 80x24
+term colors=true theme=dark
+
+type "-eu"
+key Tab
+key Tab
+key Enter
+expect text "Frankfurt"
+key Escape
+expect focused role=select
+key Ctrl+O
+expect text "Discard changes"
+key Escape
+expect focused role=select
+key Ctrl+P
+type "fix"
+key Escape
+expect focused role=select
+key Ctrl+T
+key Escape
+expect focused role=select
+expect text "1 unsaved change"
+key Escape
+expect text "Leave without saving?"
+key Escape
+expect focused role=select
+expect text "1 unsaved change"
+check

@@ -1,0 +1,30 @@
+api-gateway settings   ▐1 unsaved change▌                                                     ▐More  ⌃ o ▾▌  ▐Save  ⌃ s▌
+
+      Name *   api-gateway-eu ╭─ Deploys from ────────────────────────────────────── esc ╮
+                              │ fix                                               2 of 8 │
+     Email *   ops@example.com├──────────────────────────────────────────────────────────┤
+              Where alerts go │▌   fix/retry-queue  3 days ago                           │
+                              │    fix/login-timeout  4 days ago                         │
+      Region   us-east-1      │                                                          │
+                              │                                                          │
+Deploys from  main            │                                                          │
+                              │                                                          │
+     Retries   3              │                                                          │
+              At most 10      │                                                          │
+                              ├──────────────────────────────────────────────────────────┤
+ Scale up at  ━━━━━━━━━━━━━━━━│                                                 ▐Use  ⏎▌ │
+              Processor use th╰──────────────────────────────────────────────────────────╯
+
+   API token   ••••••••••••••••                                         │ Show
+
+      Alerts   Off ▐On▌
+              An email on each failed deploy
+
+Freeze until   No freeze            ▾
+              No deploys before this day
+
+       Notes   What should the next person know?
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ↑↓  move

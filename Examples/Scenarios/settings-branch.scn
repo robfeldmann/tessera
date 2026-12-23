@@ -1,0 +1,17 @@
+# The branch is chosen from a list over the settings form, narrowed by typing.
+app settings
+size 80x24
+term colors=true theme=dark
+
+key Tab
+key Ctrl+P
+type "retry"
+expect text "fix/retry-queue"
+shot narrowed
+key Enter
+expect text "fix/retry-queue"
+expect text "1 unsaved change"
+expect focused type=Input nth=1
+type "x"
+expect text "ops@example.comx"
+check

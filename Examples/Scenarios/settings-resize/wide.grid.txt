@@ -1,0 +1,75 @@
+── chars ──
+api-gateway settings   ▐1 unsaved change▌                                                     ▐More  ⌃ o ▾▌  ▐Save  ⌃ s▌
+
+      Name *   api-gateway-eu ╭─ Deploys from ────────────────────────────────────── esc ╮
+                              │ fix                                               2 of 8 │
+     Email *   ops@example.com├──────────────────────────────────────────────────────────┤
+              Where alerts go │▌   fix/retry-queue  3 days ago                           │
+                              │    fix/login-timeout  4 days ago                         │
+      Region   us-east-1      │                                                          │
+                              │                                                          │
+Deploys from  main            │                                                          │
+                              │                                                          │
+     Retries   3              │                                                          │
+              At most 10      │                                                          │
+                              ├──────────────────────────────────────────────────────────┤
+ Scale up at  ━━━━━━━━━━━━━━━━│                                                 ▐Use  ⏎▌ │
+              Processor use th╰──────────────────────────────────────────────────────────╯
+
+   API token   ••••••••••••••••                                         │ Show
+
+      Alerts   Off ▐On▌
+              An email on each failed deploy
+
+Freeze until   No freeze            ▾
+              No deploys before this day
+
+       Notes   What should the next person know?
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ↑↓  move
+── style ──
+AAAAAAAAAAAAAAAAAAAA...AAAAAAAAAAAAAAAAAA.....................................................AAAAAAAAAAAAA..AAAAAAAAAAA
+
+......AAAAAA..AAAAAAAAAAAAAAAAAA.BBBBBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.CCC.A
+..............................A...................................................CCCCCC.A
+.....AAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..............AAAAAAAAAAAAAAA.ADEEEFFFEEEEEEEEEEEEEEGGGGGGGGGGEEEEEEEEEEEEEEEEEEEEEEEEEEEA
+..............................A....HHH................CCCCCCCCCC.........................A
+......AAAAAA..AAAAAAAAAAAAAAAAA..........................................................A
+..............................A..........................................................A
+AAAAAAAAAAAA..AAAA............A..........................................................A
+..............................A..........................................................A
+.....AAAAAAA..AAAAAAAAAAAAAAAAA..........................................................A
+..............AAAAAAAAAA......A..........................................................A
+..............................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.AAAAAAAAAAA..AAAAAAAAAAAAAAAAA.................................................IJJJKKKI.A
+..............AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+...AAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+......AAAAAA..AAAAAAAAA
+..............AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAA
+..............AAAAAAAAAAAAAAAAAAAAAAAAAA
+
+.......AAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  bold
+C  fg=#8b8b8b
+D  fg=indexed(14) bg=#194242
+E  bg=#194242
+F  fg=indexed(14) bg=#194242 bold
+G  fg=#8b8b8b bg=#194242
+H  fg=indexed(14) bold
+I  fg=indexed(14)
+J  fg=#1e1e1e bg=indexed(14) bold
+K  fg=#1e1e1e bg=indexed(14)

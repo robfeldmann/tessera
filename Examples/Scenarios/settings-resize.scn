@@ -1,0 +1,27 @@
+# A layer over the settings form stays up and whole while the terminal changes size.
+app settings
+size 120x30
+term colors=true theme=dark
+
+type "-eu"
+key Ctrl+P
+type "fix"
+shot wide
+resize 40x30
+expect text "fix/retry-queue"
+shot narrow
+resize 40x12
+expect text "fix/retry-queue"
+shot short
+resize 80x24
+key Enter
+expect text "2 unsaved changes"
+key Escape
+resize 40x12
+expect text "Leave without saving?"
+expect text "Save and leave"
+shot asks-short
+resize 80x24
+key Escape
+expect focused type=Input nth=0
+check

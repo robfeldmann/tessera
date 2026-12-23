@@ -1,0 +1,16 @@
+api-gateway settings   ▐1 problem▌                    ▐More  ⌃ o ▾▌  ▐Save  ⌃ s▌
+      Name *  ┃api-gateway-that-serves-the-whole-of-europe                   ┃ █
+              ✘ Use 40 characters or fewer                                     █
+                                                                               █
+     Email *   ops@example.com                                                 █
+              Where alerts go                                                  █
+                                                                               █
+      Region   us-east-1                                                    ▾  │
+                                                                               │
+Deploys from  main                                               ▐Change  ⌃ p▌ │
+                                                                               │
+     Retries   3                                                      │ ˄ │ ˅  │
+              At most 10                                                       │
+                                                                               │
+────────────────────────────────────────────────────────────────────────────────
+ ⌃t  rotate token   esc  leave   ⇟  scroll

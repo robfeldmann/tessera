@@ -1,0 +1,49 @@
+── chars ──
+api-gateway settings   ▐1 problem▌                    ▐More  ⌃ o ▾▌  ▐Save  ⌃ s▌
+      Name *  ┃api-gateway-that-serves-the-whole-of-europe                   ┃ █
+              ✘ Use 40 characters or fewer                                     █
+                                                                               █
+     Email *   ops@example.com                                                 █
+              Where alerts go                                                  █
+                                                                               █
+      Region   us-east-1                                                    ▾  │
+                                                                               │
+Deploys from  main                                               ▐Change  ⌃ p▌ │
+                                                                               │
+     Retries   3                                                      │ ˄ │ ˅  │
+              At most 10                                                       │
+                                                                               │
+────────────────────────────────────────────────────────────────────────────────
+ ⌃t  rotate token   esc  leave   ⇟  scroll
+── style ──
+AAAAAAAAAAABBBBBBBBB...CDDDDDDDDDC....................EFFFFGGGGGGGE..HIIIIJJJJJH
+......KKKKCC..K..............................................................K.H
+..............CCCCCCCCCCCCCCCCCCCCCCCCCCCC.....................................H
+...............................................................................H
+..........CC..FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.H
+..............BBBBBBBBBBBBBBB..................................................H
+...............................................................................H
+..............FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFGF.L
+...............................................................................L
+.................................................................EFFFFFFGGGGGE.L
+...............................................................................L
+..............FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFMFFFMFFF.L
+..............BBBBBBBBBB.......................................................L
+...............................................................................L
+LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+FFFFBBBBBBBBBBBBB..FFFFFBBBBBB..FFFBBBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=#ff8080
+D  fg=#1e1e1e bg=#ff8080 bold
+E  fg=#2d2d2d
+F  bg=#2d2d2d
+G  fg=#8b8b8b bg=#2d2d2d
+H  fg=indexed(14)
+I  fg=#1e1e1e bg=indexed(14) bold
+J  fg=#1e1e1e bg=indexed(14)
+K  fg=#ff8080 bold
+L  fg=#707070
+M  fg=#707070 bg=#2d2d2d

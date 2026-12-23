@@ -1,0 +1,24 @@
+# The settings form filled in and saved with the pointer alone, down to the fields under the fold.
+app settings
+size 80x24
+term colors=true theme=dark
+
+click role=button label=Change
+expect text "release/2.4"
+shot branches
+click role=pickerRow label="release/2.4"
+click role=pickerButton label=Use
+expect text "1 unsaved change"
+click role=control label=inc
+click role=control label=inc
+click role=control label=dec
+expect text "2 unsaved changes"
+wheel down 20 type=ScrollView
+click type=Switch
+expect text "3 unsaved changes"
+shot scrolled
+click role=button label=Save
+expect text "Settings saved"
+click role=button label=Undo
+expect text "3 unsaved changes"
+check

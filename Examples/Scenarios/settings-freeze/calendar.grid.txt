@@ -1,0 +1,61 @@
+── chars ──
+api-gateway settings   All changes saved              ▐More  ⌃ o ▾▌  [Save  ⌃ s]
+              Where alerts go                                                  │
+                                                                               │
+      Region   us-east-1                                                    ▾  │
+                                                                               │
+Deploys from  main                                               ▐Change  ⌃ p▌ █
+                                                                               █
+     Retries   3                                                      │ ˄ │ ˅  █
+              ╭────────────────────────────╮                                   █
+              │ October 2026         ◂   ▸ │                                   █
+ Scale up at  │ Mo  Tu  We  Th  Fr  Sa  Su │━━━━━━●──────────────────      70% █
+              │              1   2   3   4 │                                   █
+              │  5   6   7   8   9  10  11 │                                   █
+   API token  │ 12  13  14  15  16  17  18 │                           │ Show  █
+              │ 19  20 (21) 22  23  24  25 │                                   █
+      Alerts  │ 26  27 ❯28  29  30  31     │                                   █
+              │                            │                                   █
+              ╰────────────────────────────╯                                   █
+Freeze until  ┃No freeze            ▾┃                                         █
+              No deploys before this day                                       █
+                                                                               █
+       Notes   What should the next person know?                               │
+────────────────────────────────────────────────────────────────────────────────
+ ←→  day   ↑↓  week   ⇞/⇟  month   ⏎  pick   esc  close
+── style ──
+AAAAAAAAAAABBBBBBBBB...BBBBBBBBBBBBBBBBB..............CDDDDEEEEEEEC..FFFFFFFFFFF
+..............BBBBBBBBBBBBBBB..................................................F
+...............................................................................F
+..............DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDED.F
+...............................................................................F
+.................................................................CDDDDDDEEEEEC.G
+...............................................................................G
+..............DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHDDDHDDD.G
+..............FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF...................................G
+..............F.AAAAAAA.AAAA.........F...B.F...................................G
+..............F.BB..BB..BB..BB..BB..BB..BB.FBBBBBB.FFFFFFFFFFFFFFFFFF......BBB.G
+..............F..............F...F...F...F.F...................................G
+..............F..F...F...F...F...F..FF..FF.F...................................G
+..............F.FF..FF..FF..FF..FF..FF..FF.FDDDDDDDDDDDDDDDDDDDDDDDDDDDHDDDDDD.G
+..............F.FF..FF..II.................F...................................G
+..............F........AAA.................F...................................G
+..............F............................F...................................G
+..............FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF...................................G
+AAAAAAAAAAAA..ABB.BBBBBB............BA.........................................G
+..............BBBBBBBBBBBBBBBBBBBBBBBBBB.......................................G
+...............................................................................G
+..............DEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.F
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+DDDDBBBB..DDDDBBBBB..DDDDDBBBBBB..DDDBBBBB..DDDDDBBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=#2d2d2d
+D  bg=#2d2d2d
+E  fg=#8b8b8b bg=#2d2d2d
+F  fg=#707070
+G  fg=indexed(14)
+H  fg=#707070 bg=#2d2d2d
+I  underline

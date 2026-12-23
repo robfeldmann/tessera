@@ -1,0 +1,33 @@
+# The settings form filled in and saved by keys: what is unsaved shows, a value typed back is no change, and undo keeps the edits.
+app settings
+size 80x24
+term colors=true theme=dark
+
+expect focused type=Input nth=0
+expect text "All changes saved"
+shot opens
+type "s"
+expect text "1 unsaved change"
+key Backspace
+expect text "All changes saved"
+type "-eu"
+key Tab
+key Tab
+expect focused role=select
+key Enter
+key ArrowDown
+key ArrowDown
+shot region-list
+key Enter
+expect focused role=select
+expect text "2 unsaved changes"
+key Ctrl+S
+expect text "Settings saved"
+shot saved
+key Ctrl+Z
+expect text "2 unsaved changes"
+expect text "api-gateway-eu"
+expect focused role=select
+key Ctrl+S
+expect text "Settings saved"
+check

@@ -1,0 +1,16 @@
+# Save and leave with a wrong field that has focus out of sight brings the field and its message back into sight.
+app settings
+size 80x16
+term colors=true theme=dark
+
+type "-that-serves-the-whole-of-europe"
+wheel down 30 type=ScrollView
+shot scrolled
+key Escape
+key Enter
+expect text "1 problem"
+expect focused type=Input nth=0
+expect node type=Input nth=0 visible
+expect text "Use 40 characters or fewer"
+shot shown
+check

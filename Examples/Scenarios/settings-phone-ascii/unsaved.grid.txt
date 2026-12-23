@@ -1,0 +1,74 @@
+── chars ──
+api-gateway-that-serves-t~  [10 unsaved]
+        [More  ctrl-o v]  [Save  ctrl-s]
+                                       |
+      Region   us-west-2            v  |
+                                       |
+Deploys from  releas  [Change  ctrl-p] |
+              e/2.4                    #
+                                       #
+     Retries   4              | ^ | v  #
+              At most 10               #
+                                       #
+ Scale up at                       75% #
+              =================*------ #
+              Processor use that adds  #
+              a pod                    #
+                                       #
+   API token   **************~ | Show  #
+                                       #
+      Alerts  [Off] On                 #
+              An email on each failed  #
+              deploy                   #
+                                       #
+Freeze until   Oct 21, 2026         v  #
+              [Clear  ctrl-l]          #
+              No deploys before this   #
+              day                      #
+                                       #
+       Notes  |x                     | |
+----------------------------------------
+ ctrl+t  rotate token   esc  leave
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAA..BBBBBBBBBBBB
+........CCCCCDDDDDDDDDDC..EFFFFGGGGGGGGE
+.......................................H
+..............CCCCCCCCCCCCCCCCCCCCCCDC.H
+.......................................H
+......................CCCCCCCDDDDDDDDC.H
+.......................................E
+.......................................E
+..............CCCCCCCCCCCCCCCCICCCICCC.E
+..............JJJJJJJJJJ...............E
+.......................................E
+...................................JJJ.E
+..............JJJJJJJJJJJJJJJJJ.HHHHHH.E
+..............JJJJJJJJJJJJJJJJJJJJJJJ..E
+..............JJJJJ....................E
+.......................................E
+..............CCCCCCCCCCCCCCCDCICCCCCC.E
+.......................................E
+..............EFFFEDDDD................E
+..............JJJJJJJJJJJJJJJJJJJJJJJ..E
+..............JJJJJJ...................E
+.......................................E
+..............CCCCCCCCCCCCCCCCCCCCCCDC.E
+..............CCCCCCDDDDDDDDC..........E
+..............JJJJJJJJJJJJJJJJJJJJJJ...E
+..............JJJ......................E
+.......................................E
+.......AAAAA..A......................A.H
+HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+CCCCCCCCJJJJJJJJJJJJJ..CCCCCJJJJJJ
+── legend ──
+.  default
+A  bold
+B  fg=indexed(11)
+C  bg=#2d2d2d
+D  fg=#8b8b8b bg=#2d2d2d
+E  fg=indexed(14)
+F  fg=#1e1e1e bg=indexed(14) bold
+G  fg=#1e1e1e bg=indexed(14)
+H  fg=#707070
+I  fg=#707070 bg=#2d2d2d
+J  fg=#8b8b8b

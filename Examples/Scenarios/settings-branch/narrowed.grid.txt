@@ -1,0 +1,62 @@
+── chars ──
+api-gateway settings   All changes saved              ▐More  ⌃ o ▾▌  [Save  ⌃ s]
+                                                                               █
+      Name╭─ Deploys from ────────────────────────────────────── esc ╮         █
+          │ retry                                             1 of 8 │         █
+     Email├──────────────────────────────────────────────────────────┤         █
+          │▌   fix/retry-queue  3 days ago                           │         █
+          │                                                          │         █
+      Regi│                                                          │      ▾  █
+          │                                                          │         █
+Deploys fr│                                                          │ge  ⌃ p▌ █
+          │                                                          │         █
+     Retri│                                                          ││ ˄ │ ˅  █
+          │                                                          │         █
+          ├──────────────────────────────────────────────────────────┤         █
+ Scale up │                                                 ▐Use  ⏎▌ │     70% █
+          ╰──────────────────────────────────────────────────────────╯         █
+                                                                               █
+   API token   ••••••••••••••••                                        │ Show  │
+                                                                               │
+      Alerts   Off ▐On▌                                                        │
+              An email on each failed deploy                                   │
+                                                                               │
+────────────────────────────────────────────────────────────────────────────────
+ ↑↓  move
+── style ──
+AAAAAAAAAAAAAAAAAAAA...AAAAAAAAAAAAAAAAA..............AAAAAAAAAAAAA..AAAAAAAAAAA
+...............................................................................A
+......AAAAAA.BBBBBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.CCC.AAAAAAAAA.A
+..........A...................................................CCCCCC.A.........A
+.....AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
+..........ADEEEEEEEFFFFFEEEEEEEEGGGGGGGGGGEEEEEEEEEEEEEEEEEEEEEEEEEEEA.........A
+..........A..........................................................A.........A
+......AAAAA..........................................................AAAAAAAAA.A
+..........A..........................................................A.........A
+AAAAAAAAAAA..........................................................AAAAAAAAA.A
+..........A..........................................................A.........A
+.....AAAAAA..........................................................AAAAAAAAA.A
+..........A..........................................................A.........A
+..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.........A
+.AAAAAAAAAA.................................................HIIIJJJH.A.....AAA.A
+..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.........A
+...............................................................................A
+...AAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
+...............................................................................A
+......AAAAAA..AAAAAAAAA........................................................A
+..............AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...................................A
+...............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  bold
+C  fg=#8b8b8b
+D  fg=indexed(14) bg=#194242
+E  bg=#194242
+F  fg=indexed(14) bg=#194242 bold
+G  fg=#8b8b8b bg=#194242
+H  fg=indexed(14)
+I  fg=#1e1e1e bg=indexed(14) bold
+J  fg=#1e1e1e bg=indexed(14)

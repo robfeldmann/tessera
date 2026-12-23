@@ -1,0 +1,24 @@
+api-gateway settings   ▐2 unsaved changes▌            ▐More  ⌃ o ▾▌  ▐Save  ⌃ s▌
+                                     ╭────────────────────────────╮            █
+      Name *   api-gateway-eu        │▌ ↶ Discard changes         │            █
+                                     │  ↻ Rotate API token...  ⌃t │            █
+     Email *   ops@example.comx      │  Appearance                │            █
+              Where alerts go        │  ● Colour                  │            █
+                                     │    No colour               │            █
+      Region   us-east-1             │    ASCII                   │         ▾  █
+                                     ├────────────────────────────┤            █
+Deploys from  main                   │    Leave               esc │hange  ⌃ p▌ █
+                                     ╰────────────────────────────╯            █
+     Retries   3                                                      │ ˄ │ ˅  █
+              At most 10                                                       █
+                                                                               █
+ Scale up at  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●──────────────────      70% █
+              Processor use that adds a pod                                    █
+                                                                               █
+   API token   ••••••••••••••••                                        │ Show  │
+                                                                               │
+      Alerts   Off ▐On▌                                                        │
+              An email on each failed deploy                                   │
+                                                                               │
+────────────────────────────────────────────────────────────────────────────────
+ ↑↓  move   esc  close   ⏎  choose   ⌃t  Rotate API token...   ⌃o  more

@@ -1,0 +1,24 @@
+# Text pasted into the settings form keeps its emoji and its combining marks, and each goes with one press of Backspace.
+app settings
+size 80x24
+term colors=true theme=dark
+
+# The last letter is an e and a combining acute accent.
+paste " 👩‍💻 Zoé"
+expect text "api-gateway 👩‍💻 Zoé"
+shot pasted
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+expect text "1 unsaved change"
+key Backspace
+expect text "All changes saved"
+key Shift+Tab
+expect focused type=Editor
+paste "Page 🌊 Mia first.\nThen the rota."
+expect text "Page 🌊 Mia first."
+expect text "Then the rota."
+shot notes
+check

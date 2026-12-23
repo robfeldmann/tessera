@@ -1,0 +1,24 @@
+api-gateway settings   ▐1 unsaved change▌             ▐More  ⌃ o ▾▌  ▐Save  ⌃ s▌
+                                                                               █
+      Name *   api-gateway-eu                                                  █
+                                                                               █
+     Email *   ops@example.com                                                 █
+              Where alerts go                                                  █
+                                                                               █
+      Region  ┃us-east-1                                                    ▾┃ █
+              ╭──────────────────────────────────────────────────────────────╮ █
+Deploys from  │  ✔ us-east-1                                        Virginia │ █
+              │    us-west-2                                          Oregon │ █
+     Retries  │▌   eu-west-1                                         Ireland │ █
+              │    eu-central-1                                    Frankfurt │ █
+              │    ap-northeast-1                                      Tokyo │ █
+ Scale up at  ╰──────────────────────────────────────────────────────────────╯ █
+              Processor use that adds a pod                                    █
+                                                                               █
+   API token   ••••••••••••••••                                        │ Show  │
+                                                                               │
+      Alerts   Off ▐On▌                                                        │
+              An email on each failed deploy                                   │
+                                                                               │
+────────────────────────────────────────────────────────────────────────────────
+ esc  close   ↑↓  move   ⏎  choose

@@ -1,0 +1,28 @@
+# Tab brings every field of the settings form into sight in a window of twelve rows.
+app settings
+size 40x12
+term colors=true theme=dark
+
+expect node type=Input nth=0 visible
+key Tab
+expect node type=Input nth=1 visible
+key Tab
+expect node type=Select visible
+key Tab
+expect node type=Input nth=2 visible
+key Tab
+expect node type=Slider visible
+key ArrowRight
+expect text "1 unsaved"
+shot slider
+key Tab
+expect node type=Input nth=3 visible
+key Tab
+expect node type=Switch visible
+key Tab
+expect node type=DateView visible
+key Tab
+expect node type=Editor visible
+key Tab
+expect node type=Input nth=0 visible
+check

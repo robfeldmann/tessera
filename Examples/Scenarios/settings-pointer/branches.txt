@@ -1,0 +1,24 @@
+api-gateway settings   All changes saved              ▐More  ⌃ o ▾▌  [Save  ⌃ s]
+                                                                               █
+      Name╭─ Deploys from ────────────────────────────────────── esc ╮         █
+          │ Filter branches...                                     8 │         █
+     Email├──────────────────────────────────────────────────────────┤         █
+          │▌ ✔ main  2 hours ago                                     │         █
+          │    release/2.4  yesterday                                │         █
+      Regi│    release/2.3  3 weeks ago                              │      ▾  █
+          │    fix/retry-queue  3 days ago                           │         █
+Deploys fr│    fix/login-timeout  4 days ago                         │ge  ⌃ p▌ █
+          │    feature/regional-failover  5 days ago                 │         █
+     Retri│    feature/usage-export  last week                       ││ ˄ │ ˅  █
+          │    chore/update-certificates  last month                 │         █
+          ├──────────────────────────────────────────────────────────┤         █
+ Scale up │                                                 ▐Use  ⏎▌ │     70% █
+          ╰──────────────────────────────────────────────────────────╯         █
+                                                                               █
+   API token   ••••••••••••••••                                        │ Show  │
+                                                                               │
+      Alerts   Off ▐On▌                                                        │
+              An email on each failed deploy                                   │
+                                                                               │
+────────────────────────────────────────────────────────────────────────────────
+ ↑↓  move

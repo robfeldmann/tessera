@@ -1,0 +1,24 @@
+api-gateway settings   ▐2 problems▌                   ▐More  ⌃ o ▾▌  ▐Save  ⌃ s▌
+                                                                               █
+      Name *   api-gateway                                                     █
+                                                                               █
+     Email *  ┃ops@example                                                   ┃ █
+              ✘ Enter an address like ops@example.com                          █
+                                                                               █
+      Region   us-east-1                                                    ▾  █
+                                                                               █
+Deploys from  main                                               ▐Change  ⌃ p▌ █
+                                                                               █
+     Retries  │3x                                                     │ ˄ │ ˅│ █
+              ✘ Enter a number from 0 to 10                                    █
+                                                                               █
+ Scale up at  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●──────────────────      70% █
+              Processor use that adds a pod                                    █
+                                                                               █
+   API token   ••••••••••••••••                                        │ Show  │
+                                                                               │
+      Alerts   Off ▐On▌                                                        │
+              An email on each failed deploy                                   │
+                                                                               │
+────────────────────────────────────────────────────────────────────────────────
+ ⌃t  rotate token   esc  leave   ⇟  scroll

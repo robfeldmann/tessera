@@ -1,0 +1,7 @@
+# The settings form keeps its width in a wide window.
+app settings
+size 120x24
+term colors=true theme=dark
+
+shot opens
+check

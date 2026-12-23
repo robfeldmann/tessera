@@ -1,0 +1,21 @@
+# Save and leave with a field that is wrong stays on the form and shows the field, and leaves once the field is right.
+app settings
+size 80x24
+term colors=true theme=dark
+
+key Tab
+key Tab
+key Tab
+type "x"
+key Shift+Tab
+key Escape
+key Enter
+expect text "1 problem"
+expect text "Enter a number from 0 to 10"
+expect focused type=Input nth=2
+shot stays
+key Backspace
+key ArrowUp
+expect text "1 unsaved change"
+key Escape
+key Enter
