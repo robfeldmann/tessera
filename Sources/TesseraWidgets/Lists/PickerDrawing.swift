@@ -247,7 +247,8 @@ extension PickerPainter {
       return RowLine([RowRun(text: " \(text) ", style: roles[.surface])])
     }
     return Self.focused(
-      RowLine([RowRun(text: text, style: roles[.surface])]), in: environment)
+      RowLine([RowRun(text: text, style: roles[.surface])]), fill: roles[.surface],
+      in: environment)
   }
 }
 

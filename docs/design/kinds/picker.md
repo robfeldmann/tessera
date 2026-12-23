@@ -69,7 +69,7 @@ Four layouts draw the rows: `rows`; `cards`, two lines with an avatar; `timeline
 
 ## Focus
 
-The sheet has every key while it is open. Inside it one part has focus at a time: the rows first, then in this order the scopes, the tabs, the strip and the preview, those that are there. The part with focus has the edges of a focused field, `┃ ┃`, or `▌ ▐` with no `surface` and `> <` in ASCII; the preview has a heavy rule; a scope in the column has the full selection fill. While another part has focus the selected row keeps its bar on `selection.inactive`.
+The sheet has every key while it is open. Inside it one part has focus at a time: the rows first, then in this order the scopes, the tabs, the strip and the preview, those that are there. The part with focus stands between heavy bars, `┃ ┃`, with or without a `surface`, or `> <` in ASCII; the preview has a heavy rule; a scope in the column has the full selection fill. While another part has focus the selected row keeps its bar on `selection.inactive`.
 
 A letter goes to the query from any part and brings focus back to the rows, so a person never looks for the query first.
 
@@ -564,7 +564,7 @@ Settings  acme-api
 ▐Save  ⌃ s▌   Discard
 ── style ──
 xxxxxxxx..xxxxxxxx
-LL.HsssssssssssH.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.ddd.L
+LL.FsssssssssssF.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.ddd.L
 L.dddddd.ddddddddd....................................................d.dd.ddd.L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 L.kPPPPPPPPPkvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv.............................L
@@ -589,7 +589,7 @@ xxxxx..x.xx...xxxxxxx
 .  default
 x  fg=disabled -- the page behind a modal layer, or a disabled row or control
 L  fg=border -- rings and rules
-H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
+F  fg=focus bg=surface bold -- the edges of a scope control with focus, on its fill
 s  bg=surface -- the label of a raised control
 d  fg=secondary -- keys, details, headers and captions
 k  fg=accent -- icons, checks, scroll thumbs, and the caps of a primary button
@@ -1773,7 +1773,7 @@ Settings  acme-api
 
 ## Without colour
 
-The page behind is `dim`, the selected row is reverse video after its `▌`, a match is bold, and a disabled row is `dim`. A control with focus has `▌` and `▐` at its ends.
+The page behind is `dim`, the selected row is reverse video after its `▌`, a match is bold, and a disabled row is `dim`. A control with focus has a heavy bar, `┃`, at each end.
 
 ```wireframe 40x18 id=mono-40
 Settings  acme-api

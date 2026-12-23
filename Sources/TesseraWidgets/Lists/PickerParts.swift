@@ -246,15 +246,19 @@ extension PickerFace {
 // MARK: - Drawing
 
 extension PickerPainter {
-  /// `text` between the edges of a control with focus, which are a field's.
-  static func focused(_ text: RowLine, in environment: EnvironmentValues) -> RowLine {
+  /// `text` between the edges of a control with focus, on `fill`: heavy bars, which stay
+  /// apart from a chip's caps without color, or `>` and `<` in ASCII.
+  static func focused(
+    _ text: RowLine, fill: Style = Style(), in environment: EnvironmentValues
+  ) -> RowLine {
     var edge = environment.styleRoles[.focus]
     edge.attributes.insert(.bold)
-    let edges = TextEntryLook.focusedEdges(in: environment)
+    edge = fill.merging(edge)
+    let isAscii = environment.charset == .ascii
     var line = RowLine()
-    line.append(edges.leading, edge)
+    line.append(isAscii ? ">" : "┃", edge)
     line.append(text)
-    line.append(edges.trailing, edge)
+    line.append(isAscii ? "<" : "┃", edge)
     return line
   }
 

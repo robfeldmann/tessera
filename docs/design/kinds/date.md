@@ -1509,13 +1509,13 @@ The layer takes no part in the layout. It is 30 by 10, or 11 with a note, and ne
 
 ## Colour
 
-| Part                 | At rest     | Focused              | Invalid                               | Disabled   | `NO_COLOR`                 |
-| -------------------- | ----------- | -------------------- | ------------------------------------- | ---------- | -------------------------- |
-| Fill                 | `surface`   | none                 | `surface`; none when focused          | `surface`  | none                       |
-| Edges                | blank       | `┃` in `focus`, bold | `│` in `error`; `┃` bold when focused | blank      | `│`; `┃` bold; `[` `]` dim |
-| Value                | `primary`   | `primary`            | `primary`                             | `disabled` | plain; dim when disabled   |
-| Placeholder, chevron | `secondary` | `secondary`          | `secondary`                           | `disabled` | dim                        |
-| Ring of the layer    | `border`    |                      |                                       |            | dim                        |
+| Part                 | At rest     | Focused              | Invalid                               | Disabled   | `NO_COLOR`                     |
+| -------------------- | ----------- | -------------------- | ------------------------------------- | ---------- | ------------------------------ |
+| Fill                 | `surface`   | `surface`            | `surface`                             | `surface`  | none                           |
+| Edges                | blank       | `┃` in `focus`, bold | `│` in `error`; `┃` bold when focused | blank      | `│`; `▌` `▐` bold; `[` `]` dim |
+| Value                | `primary`   | `primary`            | `primary`                             | `disabled` | plain; dim when disabled       |
+| Placeholder, chevron | `secondary` | `secondary`          | `secondary`                           | `disabled` | dim                            |
+| Ring of the layer    | `border`    |                      |                                       |            | dim                            |
 
 The month in the layer takes the roles of [CalendarView](calendar.md#colour).
 

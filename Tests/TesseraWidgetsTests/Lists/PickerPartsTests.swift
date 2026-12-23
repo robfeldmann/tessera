@@ -244,6 +244,33 @@ struct `Picker parts` {
   }
 
   @Test
+  func `a focused tab and chip stand between heavy bars, apart from their caps`()
+    async throws
+  {
+    func rows(_ events: [InputEvent]) async throws -> [String] {
+      let app = PartsApp()
+      return try await listScreen(
+        of: { app }, columns: wide.columns, rows: wide.rows,
+        profile: TerminalProfile(colors: .none), keys: events
+      ).textRows
+    }
+
+    #expect(try await rows([tab, tab]).contains { $0.contains("┃New┃") })
+    #expect(try await rows([tab, tab, tab]).contains { $0.contains("┃Error┃") })
+  }
+
+  @Test
+  func `a focused scope control keeps its fill under both edges`() async throws {
+    let app = PartsApp()
+    let screen = try await show(app, size: narrow, [tab])
+    let start = try place(of: "┃Week ▾┃", in: screen)
+    let cells = screen.rows[start.row][start.column..<start.column + 8].map(\.cell)
+
+    #expect(cells[0].background != .default)
+    #expect(cells.allSatisfy { $0.background == cells[1].background })
+  }
+
+  @Test
   func `a chip wider than the strip is cut`() async throws {
     let app = PartsApp { picker, _ in
       picker.scopes([]).tabs([]).strip(

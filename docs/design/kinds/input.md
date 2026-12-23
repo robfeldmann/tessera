@@ -43,7 +43,7 @@ TSP reference: `elements/input.md#input`.
 
 ## Anatomy
 
-An input is one row: a well on `surface` as wide as the space it is given. The first and the last cell are its edges, blank at rest, and they turn into bars when the input has focus or fails. The fill stays, so only the input with focus has bars, and no input at rest looks selected beside it. The text line fills what the props around it leave.
+An input is one row: a well on `surface` as wide as the space it is given. The first and the last cell are its edges, blank at rest, and they turn into bars when the input has focus or fails. The fill stays, so only the input with focus has heavy bars, and no input at rest looks selected beside it. The text line fills what the props around it leave.
 
 ```wireframe 44x1 id=anatomy
  https://│⛓ deploy.acme    │.com ⊗  ▐↗ Open▌
@@ -1247,7 +1247,7 @@ On a phone a tap is a click. The whole row takes it, so a finger that lands on a
 
 In ASCII and without colour a disabled input's edges are `[` and `]`, in `disabled`. The reason under a disabled input is `disabled` and italic.
 
-A focused well keeps its fill, and only it has bars: in a form, a well without its fill would make its filled neighbour look like the selected one. The cursor, the selection, the placeholder, a suggestion and the affixes all stand on `surface`. The value never turns `error`: it is the person's text, and the edges and the [Field's](field.md) message say what is wrong with it.
+A focused well keeps its fill, and only it has heavy bars: in a form, a well without its fill would make its filled neighbour look like the selected one. The cursor, the selection, the placeholder, a suggestion and the affixes all stand on `surface`. The value never turns `error`: it is the person's text, and the edges and the [Field's](field.md) message say what is wrong with it.
 
 ## Degradation
 
@@ -1274,7 +1274,7 @@ A focused well keeps its fill, and only it has bars: in a form, a well without i
 ```text
 Callouts (40x15, 0-based):
 1. r0 At rest -- `│` edges stand for the fill
-2. r4 Focused -- `┃` edges
+2. r4 Focused -- `▌` and `▐` edges
 3. r8 Invalid -- as at rest; the message under it says so
 4. r12 Disabled -- `[` `]`, dim
 5. r14 Read-only -- no edges

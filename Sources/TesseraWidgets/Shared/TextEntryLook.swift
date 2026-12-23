@@ -24,11 +24,11 @@ package struct TextEntryStatus: Equatable, Sendable {
 /// focused, refused, disabled and read-only.
 ///
 /// At rest a field is a well on `surface` with blank edges. Focus keeps the fill and puts
-/// ``focusedEdges(in:)`` at both ends, so only the field with focus has bars and no field
-/// at rest looks selected beside it. Disabled it keeps the fill and greys its text, and in
-/// ASCII or with no color, where the grey alone does not tell it from a field at rest, it
-/// stands between brackets. A terminal with no `surface` draws the edges at rest as bars, so
-/// the field keeps its extent. A field that can only be read has no well.
+/// ``focusedEdges(in:)`` at both ends, so only the field with focus has heavy bars and no
+/// field at rest looks selected beside it. Disabled it keeps the fill and greys its text,
+/// and in ASCII or with no color, where the grey alone does not tell it from a field at
+/// rest, it stands between brackets. A terminal with no `surface` draws the edges at rest as
+/// bars, so the field keeps its extent. A field that can only be read has no well.
 package struct TextEntryLook {
   /// The well's fill, which paints nothing where the field has none.
   package private(set) var fill = Style()
@@ -111,7 +111,7 @@ package struct TextEntryLook {
     }
   }
 
-  /// The edges of what has focus: heavy bars on a `surface` fill. With no fill the bars at
+  /// The edges of a field with focus: heavy bars on a `surface` fill. With no fill the bars at
   /// rest are there already, so focus draws half blocks, which stay apart from them without
   /// color. In ASCII a bold `|` looks like `|` and brackets mean disabled, so focus points
   /// inward with `>` and `<`.
