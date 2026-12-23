@@ -1085,6 +1085,51 @@ func `enter and apply after a successful exit throw without writing`() async thr
   expectNoDifference(activeModes, [])
 }
 
+@Test(.timeLimit(.minutes(1)))
+func `suspend turns every mode off and resume turns each on again`() async throws {
+  let registry = TestCleanupRegistry()
+  let device = LifecycleTestDevice(cleanupState: testCleanupState())
+  let lifecycle = await makeLifecycle(device, cleanupRegistry: registry.client)
+  let modes: Set<ModeLifecycle.Mode> = [
+    .rawMode, .altScreen, .colorSchemeNotifications,
+    .cursorStyle(CursorStyle(shape: .steadyBlock, color: cursorColor)), .bracketedPaste,
+    .focusEvents, .graphemeClustering, .mouseTracking(.anyEvent), .kittyKeyboard,
+  ]
+  try await lifecycle.enter(modes)
+  let entered = await device.events
+  let cleanup = await registry.teardownBytes
+
+  try await lifecycle.suspend()
+
+  // A program killed while it is stopped writes nothing to the shell's screen.
+  #expect(await registry.hasRegistration == false)
+  let left = await lifecycle.activeModes
+  expectNoDifference(left, [])
+  let suspended = await Array(device.events.dropFirst(entered.count))
+  expectNoDifference(
+    suspended,
+    [
+      .flush(kittyKeyboardPopBytes),
+      .flush(mouseDisableBytes),
+      .flush(graphemeClusteringDisableBytes),
+      .flush(focusDisableBytes),
+      .flush(bracketedPasteDisableBytes),
+      .flush(cursorStyleResetBytes),
+      .flush(colorSchemeNotificationsDisableBytes),
+      .disableAltScreen,
+      .disableRawMode,
+    ])
+
+  try await lifecycle.resume()
+
+  let resumed = await Array(device.events.dropFirst(entered.count + suspended.count))
+  expectNoDifference(resumed, entered)
+  let activeModes = await lifecycle.activeModes
+  expectNoDifference(activeModes, modes)
+  let restored = await registry.teardownBytes
+  expectNoDifference(restored, cleanup)
+}
+
 @Test(
   .timeLimit(.minutes(1)),
   .disabled(

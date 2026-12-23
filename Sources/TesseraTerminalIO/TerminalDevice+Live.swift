@@ -1,4 +1,5 @@
 import CTesseraTerminalPlatform
+import Synchronization
 import SystemPackage
 import TesseraTerminalCore
 
@@ -44,6 +45,7 @@ extension TerminalDevice {
     -> Self
   {
     #if os(macOS) || os(Linux)
+      let input = LiveInput()
       let mode = LiveTerminalMode()
       let stdin = handles.stdin.rawValue
       let stdout = handles.stdout.rawValue
@@ -55,7 +57,8 @@ extension TerminalDevice {
       }
 
       return Self(
-        bytes: { POSIXInputLoop.bytes(fileDescriptor: stdin) },
+        bytes: { input.bytes(fileDescriptor: stdin) },
+        canSuspend: { tessera_can_suspend(stdin) != 0 },
         cellPixelSize: { readCellPixelSize(fileDescriptor: stdout) },
         cleanupState: PlatformCleanupState(
           inputFileDescriptor: stdin,
@@ -76,6 +79,7 @@ extension TerminalDevice {
         exitRawMode: { try await mode.exitRawMode(fileDescriptor: stdin) },
         size: size,
         sizeChanges: { TerminalResizeRegistry.sizeChanges { try size() } },
+        suspend: { try await input.suspend(fileDescriptor: stdin) },
         write: write
       )
     #elseif os(Windows)
@@ -121,6 +125,29 @@ extension TerminalDevice {
 }
 
 #if os(macOS) || os(Linux)
+  /// The reader of a live device's input, kept so that a suspend can park it.
+  private final class LiveInput: Sendable {
+    private let source = Mutex<POSIXInputLoop.InputSource?>(nil)
+
+    func bytes(fileDescriptor: CInt) -> AsyncStream<[UInt8]> {
+      guard let started = POSIXInputLoop.InputSource.start(fileDescriptor: fileDescriptor)
+      else {
+        return AsyncStream { $0.finish() }
+      }
+      source.withLock { $0 = started.source }
+      return started.bytes
+    }
+
+    func suspend(fileDescriptor: CInt) async throws {
+      try await source.withLock(\.self)?.withReaderParked {
+        let error = tessera_suspend(fileDescriptor)
+        guard error == 0 else {
+          throw Errno(rawValue: error)
+        }
+      }
+    }
+  }
+
   private actor LiveTerminalMode {
     private var originalTermios: termios?
 

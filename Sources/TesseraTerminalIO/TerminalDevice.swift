@@ -5,6 +5,9 @@ package struct TerminalDevice: Sendable {
   /// Reads raw input byte chunks from terminal input.
   package var bytes: @Sendable () -> AsyncStream<[UInt8]>
 
+  /// Whether ``suspend`` would stop the program and hand the terminal back to a shell.
+  package var canSuspend: @Sendable () -> Bool
+
   /// Reads the terminal's current per-cell pixel size, or `nil` when unknown.
   package var cellPixelSize: @Sendable () async -> CellPixelSize?
 
@@ -32,6 +35,11 @@ package struct TerminalDevice: Sendable {
   /// Streams terminal-size changes.
   package var sizeChanges: @Sendable () -> AsyncStream<TerminalSize>
 
+  /// Stops the program the way Ctrl-Z stops one that leaves the key to its terminal, and
+  /// returns once it runs in the foreground again; reads no input meanwhile, and drops the
+  /// input not yet read. The caller leaves every terminal mode first.
+  package var suspend: @Sendable () async throws -> Void
+
   /// Performs one output write operation and returns the number of bytes written.
   ///
   /// The write either blocks until it makes progress or throws. `PlatformIO.flush` retries
@@ -43,6 +51,7 @@ package struct TerminalDevice: Sendable {
     bytes: @escaping @Sendable () -> AsyncStream<[UInt8]> = {
       AsyncStream { $0.finish() }
     },
+    canSuspend: @escaping @Sendable () -> Bool = { false },
     cellPixelSize: @escaping @Sendable () async -> CellPixelSize? = { nil },
     cleanupState: PlatformCleanupState = .unavailable,
     enterAltScreen: @escaping @Sendable () async throws -> Void = {},
@@ -54,9 +63,11 @@ package struct TerminalDevice: Sendable {
     sizeChanges: @escaping @Sendable () -> AsyncStream<TerminalSize> = {
       AsyncStream { $0.finish() }
     },
+    suspend: @escaping @Sendable () async throws -> Void = {},
     write: @escaping @Sendable (ArraySlice<UInt8>) async throws -> Int
   ) {
     self.bytes = bytes
+    self.canSuspend = canSuspend
     self.cellPixelSize = cellPixelSize
     self.cleanupState = cleanupState
     self.enterAltScreen = enterAltScreen
@@ -66,6 +77,7 @@ package struct TerminalDevice: Sendable {
     self.inputStreamsShareLifetime = inputStreamsShareLifetime
     self.size = size
     self.sizeChanges = sizeChanges
+    self.suspend = suspend
     self.write = write
   }
 }

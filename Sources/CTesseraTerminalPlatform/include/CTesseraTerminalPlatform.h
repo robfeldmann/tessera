@@ -40,6 +40,19 @@ void tessera_cleanup_perform_and_reraise(int signal_number);
 // line editing with (Ctrl-V, and on macOS Ctrl-O and Ctrl-Y) to its reader as bytes. The
 // device keeps Ctrl-\ (SIGQUIT), so it still ends a program that has stopped reading.
 void tessera_termios_read_interrupt_keys(struct termios *attributes);
+
+// Whether stopping this process's group would hand the terminal `descriptor` back to a
+// shell: this process does not lead its session, SIGTSTP is not ignored, and the group is
+// the terminal's foreground group.
+int tessera_can_suspend(int descriptor);
+
+// Stops this process's group the way Ctrl-Z stops a program that leaves the key to its
+// terminal, first dropping the input the terminal has not handed over yet, and returns 0
+// once the group runs in the foreground again. A group that runs again in the background
+// stops again. When nothing stops the group, as when no shell watches it, returns after a
+// short wait. Returns the `errno` when the terminal is gone. Restore the terminal first,
+// and call it on a thread that may block.
+int tessera_suspend(int descriptor);
 #endif
 
 // Ends the process the way Ctrl-C ends a program that leaves the key to its terminal: on

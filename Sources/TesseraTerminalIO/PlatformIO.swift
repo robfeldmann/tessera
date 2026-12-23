@@ -37,6 +37,11 @@ package actor PlatformIO {
   /// buffered one, since only the latest size matters.
   package nonisolated let sizeChanges: AsyncStream<TerminalSize>
 
+  /// Whether ``suspend()`` would stop the program and hand the terminal back to a shell.
+  package nonisolated var canSuspend: Bool {
+    terminalDevice.canSuspend()
+  }
+
   /// Creates platform I/O from the live terminal device.
   package init() {
     self.init(terminalDevice: .live, cleanupRegistry: .live)
@@ -216,6 +221,12 @@ package actor PlatformIO {
   /// Reads the terminal size from the output terminal.
   package func size() async throws -> TerminalSize {
     try await terminalDevice.size()
+  }
+
+  /// Stops the program and returns once it runs in the foreground again, as
+  /// ``TerminalDevice/suspend`` says.
+  package func suspend() async throws {
+    try await terminalDevice.suspend()
   }
 
   /// Enters the terminal's alternate screen buffer.

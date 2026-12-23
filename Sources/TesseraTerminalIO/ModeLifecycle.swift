@@ -141,6 +141,10 @@ public actor ModeLifecycle {
   private var possiblyActiveModes: Set<Mode> = []
   private var requestedModes: Set<Mode> = []
 
+  /// The modes `suspend()` left, for `resume()` to enter again. They are off, so no cleanup
+  /// counts them.
+  private var suspendedModes: Set<Mode> = []
+
   /// Whether `exit()` has succeeded; afterwards `enter` and `apply` throw before writing.
   private var isClosed = false
 
@@ -399,6 +403,39 @@ public actor ModeLifecycle {
     }
   }
 
+  /// Exits every mode in reverse acquisition order, raw mode last, and clears the emergency
+  /// cleanup, so that the terminal is a shell's until ``resume()`` enters them again.
+  ///
+  /// The images a program sent stay with the terminal, since the program sends them once.
+  package func suspend() async throws {
+    try await beginTransition()
+    do {
+      try ensureOpen()
+      let active = modes
+      try await tearDownModes()
+      suspendedModes = active
+      await endTransition()
+    } catch {
+      await endTransition()
+      throw error
+    }
+  }
+
+  /// Enters the modes ``suspend()`` left, in acquisition order.
+  package func resume() async throws {
+    try await beginTransition()
+    do {
+      try ensureOpen()
+      let left = suspendedModes
+      suspendedModes = []
+      try await performEnter(left)
+      await endTransition()
+    } catch {
+      await endTransition()
+      throw error
+    }
+  }
+
   private func ensureOpen() throws {
     guard !isClosed else {
       throw ModeLifecycleError.closed
@@ -556,6 +593,10 @@ public actor ModeLifecycle {
       await io.discardBufferedOutput()
     }
 
+    try await tearDownModes()
+  }
+
+  private func tearDownModes() async throws {
     let teardownModes = self.cleanupModes
     var firstError: (any Error)?
 

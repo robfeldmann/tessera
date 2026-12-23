@@ -558,6 +558,7 @@ package.targets.append(contentsOf: [
   .testTarget(
     name: "TesseraTerminalIOTests",
     dependencies: [
+      CTesseraTerminalPlatform,
       CustomDump,
       InlineSnapshotTesting,
       SnapshotTesting,

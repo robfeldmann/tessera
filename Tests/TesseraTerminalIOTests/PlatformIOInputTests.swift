@@ -320,6 +320,68 @@ import Testing
       expectNoDifference(closes.value, 2)
     }
 
+    @Test(.timeLimit(.minutes(1)))
+    func `a parked reader leaves the descriptor as it found it to the work`() async throws
+    {
+      let input = try FileDescriptorPipe()
+      defer { input.closeAll() }
+      let descriptor = input.readDescriptor
+      let original = fcntl(descriptor, F_GETFL)
+      let (seen, seenContinuation) = AsyncStream.makeStream(of: CInt.self)
+      let reader = try #require(
+        POSIXInputLoop.InputSource.start(fileDescriptor: descriptor))
+
+      try await reader.source.withReaderParked {
+        seenContinuation.yield(fcntl(descriptor, F_GETFL))
+      }
+
+      var flags = seen.makeAsyncIterator()
+      let whileParked = await flags.next()
+      expectNoDifference(whileParked, original)
+      expectNoDifference(fcntl(descriptor, F_GETFL), original | O_NONBLOCK)
+      // The reader reads on.
+      try input.write([0x62])
+      var iterator = reader.bytes.makeAsyncIterator()
+      var chunk = await iterator.next()
+      while chunk?.isEmpty == true {
+        chunk = await iterator.next()
+      }
+      expectNoDifference(chunk, [0x62])
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `an error of the work reaches the caller and the reader reads on`() async throws
+    {
+      let input = try FileDescriptorPipe()
+      defer { input.closeAll() }
+      let reader = try #require(
+        POSIXInputLoop.InputSource.start(fileDescriptor: input.readDescriptor))
+
+      await #expect(throws: ReaderTestError()) {
+        try await reader.source.withReaderParked { throw ReaderTestError() }
+      }
+
+      expectNoDifference(
+        fcntl(input.readDescriptor, F_GETFL) & O_NONBLOCK, O_NONBLOCK)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `parking a reader that has ended returns without doing the work`() async throws {
+      let input = try FileDescriptorPipe()
+      defer { input.closeAll() }
+      let works = SyscallCallCounter()
+      let reader = try #require(
+        POSIXInputLoop.InputSource.start(fileDescriptor: input.readDescriptor))
+      var iterator = reader.bytes.makeAsyncIterator()
+
+      input.closeWriteDescriptor()
+      let end = await iterator.next()
+      expectNoDifference(end, nil)
+      try await reader.source.withReaderParked { works.increment() }
+
+      expectNoDifference(works.value, 0)
+    }
+
     // These helpers mirror AsyncIterator.next(): nil means stream end.
     // An empty array is a real idle chunk emitted by the input loop.
     // swiftlint:disable:next discouraged_optional_collection
@@ -347,6 +409,8 @@ import Testing
       }
     }
   }
+
+  private struct ReaderTestError: Error, Equatable {}
 
   // Owned by one test body: it creates, uses, and closes the pipe on that test's task and
   // never passes it to a `@Sendable` closure (only `readDescriptor` integers leave it).

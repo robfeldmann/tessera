@@ -1,5 +1,4 @@
-#if os(macOS)
-  import Darwin
+#if os(macOS) || os(Linux)
   import TesseraTerminalIO
 
   /// A pseudo-terminal a test plays the terminal of: it holds both ends, sends what the
@@ -28,10 +27,7 @@
     /// terminal is gone, which cuts off the replica.
     package var attributes: Attributes {
       get throws {
-        var value = Darwin.termios()
-        guard tcgetattr(primaryFileDescriptor, &value) == 0 else {
-          throw PlatformIOError.rawModeFailed(errno: .init(rawValue: errno))
-        }
+        let value = try readTermios(of: primaryFileDescriptor)
         return Attributes(
           input: value.c_iflag, output: value.c_oflag, control: value.c_cflag,
           local: value.c_lflag & ~tcflag_t(PENDIN),
@@ -70,6 +66,28 @@
       }
     }
 
+    /// Replaces this process with the program at `path`, as a login does: every signal that
+    /// job control uses has its default effect and none is held back.
+    package static func execute(
+      _ path: String, _ arguments: [String], environment: [String: String]
+    ) throws -> Never {
+      for number in [
+        SIGINT, SIGQUIT, SIGTERM, SIGHUP, SIGCHLD, SIGTSTP, SIGTTIN, SIGTTOU,
+      ] {
+        _ = signal(number, SIG_DFL)
+      }
+      var none = sigset_t()
+      sigemptyset(&none)
+      sigprocmask(SIG_SETMASK, &none, nil)
+      for (name, value) in environment {
+        setenv(name, value, 1)
+      }
+      var words = ([path] + arguments).map { strdup($0) }
+      words.append(nil)
+      execv(path, words)
+      throw PlatformIOError.writeFailed(errno: .init(rawValue: errno))
+    }
+
     package func io(readsInterruptKeys: Bool = false) -> PlatformIO {
       PlatformIO(
         terminalDevice: .live(handles: handles(), readsInterruptKeys: readsInterruptKeys),
@@ -91,6 +109,45 @@
       let null = open("/dev/null", O_RDWR)
       dup2(null, primaryFileDescriptor)
       close(null)
+    }
+
+    /// Ends the program that has the terminal, stopped or not, and hangs the terminal up,
+    /// which also ends a program that does not have it yet, one that waits for it to take
+    /// its last bytes, and the jobs a shell in it has stopped.
+    ///
+    /// ``closeAll()`` is still due.
+    package func endProgram() {
+      let group = foregroundProcessGroup
+      if group > 1, group != getpgrp() {
+        kill(-group, SIGCONT)
+        kill(-group, SIGKILL)
+      }
+      hangUp()
+    }
+
+    /// Does `work`, which waits for a child process that runs in the terminal, and takes
+    /// what the child writes meanwhile, since a process that ends waits for its terminal to
+    /// take its last bytes. A child that is not gone by `deadline` is ended, and the answer
+    /// is `false`.
+    package func reading(
+      deadline: Duration = .seconds(30), isolation: isolated (any Actor)? = #isolation,
+      while work: () async -> Void
+    ) async -> Bool {
+      let reader = Task { [self] in
+        let end = ContinuousClock.now + deadline
+        while !Task.isCancelled {
+          guard ContinuousClock.now < end else {
+            endProgram()
+            return false
+          }
+          _ = try? readAvailable()
+          try? await Task.sleep(for: .milliseconds(10))
+        }
+        return true
+      }
+      await work()
+      reader.cancel()
+      return await reader.value
     }
 
     package func closeAll() {
@@ -144,11 +201,15 @@
     }
 
     package func termios() throws -> termios {
-      var value = Darwin.termios()
-      guard tcgetattr(replicaFileDescriptor, &value) == 0 else {
-        throw PlatformIOError.rawModeFailed(errno: .init(rawValue: errno))
-      }
-      return value
+      try readTermios(of: replicaFileDescriptor)
     }
+  }
+
+  private func readTermios(of fileDescriptor: CInt) throws -> termios {
+    var value = termios()
+    guard tcgetattr(fileDescriptor, &value) == 0 else {
+      throw PlatformIOError.rawModeFailed(errno: .init(rawValue: errno))
+    }
+    return value
   }
 #endif

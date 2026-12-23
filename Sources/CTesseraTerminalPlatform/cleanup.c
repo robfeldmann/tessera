@@ -300,6 +300,43 @@ void tessera_termios_read_interrupt_keys(struct termios *attributes) {
   attributes->c_cc[VSUSP] = _POSIX_VDISABLE;
 }
 
+int tessera_can_suspend(int descriptor) {
+  struct sigaction action;
+  return getsid(0) != getpid() && sigaction(SIGTSTP, NULL, &action) == 0 &&
+         action.sa_handler != SIG_IGN && tcgetpgrp(descriptor) == getpgrp();
+}
+
+int tessera_suspend(int descriptor) {
+  // A stop falls within the wait that follows its signal, so no SIGCONT is awaited, which
+  // never comes when the kernel drops the stop, as it does for an orphaned group.
+  const int stop_wait_milliseconds = 100;
+  int result = 0;
+  sigset_t stops;
+  sigset_t previous;
+  sigemptyset(&stops);
+  sigaddset(&stops, SIGTSTP);
+  sigaddset(&stops, SIGTTIN);
+  pthread_sigmask(SIG_UNBLOCK, &stops, &previous);
+
+  tcflush(descriptor, TCIFLUSH);
+  kill(0, SIGTSTP);
+  poll(NULL, 0, stop_wait_milliseconds);
+  // The threads that touch the terminal block SIGTTIN and SIGTTOU, so nothing but this
+  // keeps a group that `bg` woke off a terminal that is the shell's.
+  pid_t foreground;
+  while ((foreground = tcgetpgrp(descriptor)) != getpgrp()) {
+    if (foreground == -1) {
+      result = errno;
+      break;
+    }
+    kill(0, SIGTTIN);
+    poll(NULL, 0, stop_wait_milliseconds);
+  }
+
+  pthread_sigmask(SIG_SETMASK, &previous, NULL);
+  return result;
+}
+
 void tessera_end_interrupted(void) {
   // The device signals its foreground group, and no one when it controls no session.
   if (tcgetpgrp(STDIN_FILENO) == getpgrp()) {
