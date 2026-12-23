@@ -15,7 +15,7 @@ This system does not make `Text` retain state or consume pointer events directly
 
 An [Input](../kinds/input.md#mouse-table) and an [Editor](../kinds/editor.md#mouse-table) own the selection of their text, as an anchor and a cursor counted in characters. A drag selects, a double click takes a word, a triple click the whole text of an input or a logical line of an editor, and a press with Shift extends. The field captures the pointer for the length of a drag and scrolls to the cursor, and a selection never splits a grapheme, a wide character or hidden text.
 
-Cmd-c, Alt-w, Ctrl-Shift-c and Ctrl-Insert copy it, and Ctrl-c does while there is a selection; Cmd-x, Ctrl-x and Shift-Delete cut it. A copy holds the text as it shows, with the line breaks the text has and none where a line wraps. A secret is never copied.
+Cmd-c, Alt-w, Ctrl-Shift-c and Ctrl-Insert copy it, and Ctrl-c does while there is a selection; Cmd-x, Ctrl-x and Shift-Delete cut it. In a `mode` other than `INSERT` the keys that copy still do, and the keys that cut are the program's. A copy holds the text as it shows, with the line breaks the text has and none where a line wraps. A secret is never copied.
 
 A terminal may keep Cmd-c or Ctrl-Shift-c for itself, and may ignore the request to set the clipboard (Terminal.app does). While a program tracks the mouse, a terminal's own selection is behind a modifier of its choosing, often Shift, and such a press does not reach the program.
 
