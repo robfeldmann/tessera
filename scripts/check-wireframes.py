@@ -256,6 +256,18 @@ def _continues_vertical_edge(ch: str | None, direction: str) -> bool:
     return _connects(ch, direction) or (ch in EDGE_THUMBS and direction in "NS")
 
 
+def _arm_is_met(grid: list[dict[int, str]], row: int, column: int, direction: str) -> bool:
+    """Whether the arm of a junction is met: by a cell that connects back, or up and down
+    by scroll thumbs that run to one, since blocks that end in nothing are not a thumb."""
+    row_step, column_step = DIRECTION_OFFSETS[direction]
+    row, column = row + row_step, column + column_step
+    while row_step and 0 <= row < len(grid) and grid[row].get(column) in EDGE_THUMBS:
+        row += row_step
+    return 0 <= row < len(grid) and _connects(
+        grid[row].get(column), RECIPROCAL_DIRECTIONS[direction]
+    )
+
+
 def _corner_columns(cells: dict[int, str], corners: frozenset[str]) -> list[int]:
     return [column for column, ch in cells.items() if ch in corners]
 
@@ -408,14 +420,7 @@ def _check_junction_reciprocity(
                 direction
                 for direction in "NESW"
                 if direction in connections
-                and _continues_vertical_edge(
-                    grid[row + DIRECTION_OFFSETS[direction][0]].get(
-                        column + DIRECTION_OFFSETS[direction][1]
-                    )
-                    if 0 <= row + DIRECTION_OFFSETS[direction][0] < len(grid)
-                    else None,
-                    RECIPROCAL_DIRECTIONS[direction],
-                )
+                and _arm_is_met(grid, row, column, direction)
             ]
             minimum_reciprocals = 2 if inside_network else 3
             if len(reciprocal_directions) < minimum_reciprocals:
