@@ -196,9 +196,9 @@ struct `Picker parts` {
   @Test
   func `a letter goes to the query from any part and focus to the rows`() async throws {
     let app = PartsApp()
-    _ = try await show(app, [tab, tab, tab, listKey("b"), enter])
+    _ = try await show(app, [tab, tab, tab, listKey("b"), listKey(" ")])
 
-    #expect(app.reports == ["edit b", "select bee", "activate bee"])
+    #expect(app.reports == ["edit b", "select bee", "edit b "])
   }
 
   @Test
