@@ -102,6 +102,8 @@ package protocol _LayerView: View {
   var margin: EdgeInsets { get }
   /// The columns the surface has at least for the margin to apply.
   var marginMinimumColumns: Int { get }
+  /// The rows the surface has at least for the margin to apply.
+  var marginMinimumRows: Int { get }
   /// The name the layer shares with those it takes the place of, or `nil` when it stands
   /// beside every other.
   var group: String? { get }
@@ -124,6 +126,7 @@ struct LayerView<Content: View, Layered: View>: _LayerView, _StructuralView {
   var dimsPage: Bool
   var margin: EdgeInsets
   var marginMinimumColumns: Int
+  var marginMinimumRows: Int
   var clearsDock: Bool
   var group: String?
   var closeEvent: (LayerCloseReason) -> DescribedEvent
@@ -203,6 +206,8 @@ extension View {
   ///     that opens beside a control or at a caret has no margin.
   ///   - marginMinimumColumns: The columns the surface has at least for `margin` to apply;
   ///     on a narrower one the layer has no margin. It leaves `clearsDock` as it is.
+  ///   - marginMinimumRows: The rows the surface has at least for `margin` to apply, as
+  ///     `marginMinimumColumns` says the columns.
   ///   - clearsDock: Whether a layer with a `screen` placement stays off the window's dock,
   ///     which a view marks with ``dock()``. Without it the layer covers the dock. A dock
   ///     that takes every row is covered all the same, as is one the layer itself holds.
@@ -225,6 +230,7 @@ extension View {
     dimsPage: Bool = false,
     margin: EdgeInsets = .zero,
     marginMinimumColumns: Int = 0,
+    marginMinimumRows: Int = 0,
     clearsDock: Bool = false,
     group: String? = nil,
     closeEvent: @escaping (LayerCloseReason) -> DescribedEvent,
@@ -241,6 +247,7 @@ extension View {
       dimsPage: dimsPage,
       margin: margin,
       marginMinimumColumns: marginMinimumColumns,
+      marginMinimumRows: marginMinimumRows,
       clearsDock: clearsDock,
       group: group,
       closeEvent: closeEvent

@@ -146,6 +146,7 @@ private struct Host<Page: View, Layered: View>: DescribedView {
   var margin = EdgeInsets.zero
   var clearsDock = false
   var marginMinimumColumns = 0
+  var marginMinimumRows = 0
   var avoidsFocus = true
   var takesFocus = false
   /// Whether the view declines the event that asks it to close its layer, which it closes
@@ -179,7 +180,8 @@ private struct Host<Page: View, Layered: View>: DescribedView {
     page.layer(
       isOpen: told.open.contains(name), policy: policy, placement: placement,
       avoidsFocus: avoidsFocus && placement == .screen(.bottom), margin: margin,
-      marginMinimumColumns: marginMinimumColumns, clearsDock: clearsDock,
+      marginMinimumColumns: marginMinimumColumns, marginMinimumRows: marginMinimumRows,
+      clearsDock: clearsDock,
       closeEvent: { DescribedEvent(name: "close \($0)") }, content: layered)
   }
 
@@ -1498,6 +1500,28 @@ struct LayerPolicyTests {
     #expect(row == 2)
     resize(to: 61)
     #expect(row == 1)
+  }
+
+  @Test
+  func `a margin applies from its least height up`() {
+    let told = Told()
+    told.open = ["sheet"]
+    let stage = Stage(told, columns: 20, rows: 6) {
+      Host(
+        name: "sheet", told: told, policy: .exclusive, placement: .screen(.top),
+        margin: EdgeInsets(1), marginMinimumRows: 6
+      ) {
+        Text("page")
+      } layered: {
+        Text("saved")
+      }
+    }
+    var row: Int? { stage.graph.openLayers.first?.frame?.origin.row }
+
+    #expect(row == 1)
+    stage.graph.resize(to: TerminalSize(columns: 20, rows: 5))
+    stage.graph.layoutIfNeeded()
+    #expect(row == 0)
   }
 
   /// The frame of an exclusive layer that takes all the room it is offered, on the edge
