@@ -45,7 +45,8 @@ import TesseraTerminalInput
 /// The driver has no focus policy, and a quit key only when its host asks for one with
 /// `endsOnInterrupt`: a Ctrl-C no view took. It stops being useful when the application
 /// reports ``isFinished`` or the user has ended it so, and the host decides what to do about
-/// that.
+/// that. With `pausesOnSuspendKey` it also stops a step at a Ctrl-Z that no view took or
+/// owns, for the host to ``pause()``.
 @MainActor
 final class Driver<App: Application> {
   /// The application under test.
@@ -65,7 +66,13 @@ final class Driver<App: Application> {
   /// driver not told `endsOnInterrupt`, and when the application finished on that key.
   private(set) var isInterrupted = false
 
+  /// Whether the user pressed a Ctrl-Z that no view took or owns, which the host answers
+  /// with ``pause()``; stays `false` in a driver not told `pausesOnSuspendKey`, and when the
+  /// application finished on that key.
+  private(set) var isPauseRequested = false
+
   private let endsOnInterrupt: Bool
+  private let pausesOnSuspendKey: Bool
   private let session: TerminalSession
   private let environment: EnvironmentValues
   private let colorFGBG: String?
@@ -106,6 +113,8 @@ final class Driver<App: Application> {
   ///     colour scheme while the terminal has not reported its background.
   ///   - endsOnInterrupt: Whether a press of Ctrl-C that no view took ends the application,
   ///     which has the key first, in its `apply(_:)`.
+  ///   - pausesOnSuspendKey: Whether a press of Ctrl-Z that no view took, and no visible view
+  ///     declares, asks the host to pause; the application still has the key first.
   ///   - onRecord: Called with each step's record, on the main actor, before the step
   ///     returns.
   init(
@@ -116,6 +125,7 @@ final class Driver<App: Application> {
     colorInputs: TerminalColorInputs = TerminalColorInputs(),
     colorFGBG: String? = nil,
     endsOnInterrupt: Bool = false,
+    pausesOnSuspendKey: Bool = false,
     onRecord: (@MainActor (TraceRecord) -> Void)? = nil,
     makeRoles: @escaping (TerminalColorInputs) -> StyleRoles = { StyleRoles($0) }
   ) {
@@ -126,6 +136,7 @@ final class Driver<App: Application> {
     self.colorInputs = colorInputs
     self.colorFGBG = colorFGBG
     self.endsOnInterrupt = endsOnInterrupt
+    self.pausesOnSuspendKey = pausesOnSuspendKey
     self.makeRoles = makeRoles
     self.onRecord = onRecord
     var rolesEnvironment = environment
@@ -210,7 +221,8 @@ final class Driver<App: Application> {
   /// whatever the previous one changed, so the application and its layouts see each event as
   /// they would alone: a layout that records what it measured has recorded it before the
   /// next event reads it. Only the render and the frame are shared. Once the application
-  /// reports ``isFinished`` or is ``isInterrupted``, the rest of `queued` is not delivered.
+  /// reports ``isFinished``, is ``isInterrupted``, or is to be paused, the rest of `queued` is
+  /// not delivered.
   /// When this returns, the application has applied the events, the graph is updated, and the
   /// frame is committed to the session.
   ///
@@ -240,7 +252,8 @@ final class Driver<App: Application> {
     var rest: [TraceEvent] = []
     // The graph resets its statistics at every update, so the batch keeps its own sum.
     var statistics = GraphStatistics()
-    for (index, event) in queued.enumerated() where !isFinished && !isInterrupted {
+    for (index, event) in queued.enumerated()
+    where !isFinished && !isInterrupted && !isPauseRequested {
       graph.layoutIfNeeded()
       statistics.add(graph.statistics)
       // The next event's step forgets the focus changes of this one, so they are read first,
@@ -283,6 +296,11 @@ final class Driver<App: Application> {
     let disposition = apply(event, at: time)
     if endsOnInterrupt, !isFinished, graph.lastDispatch?.isUntakenInterrupt == true {
       isInterrupted = true
+    }
+    if pausesOnSuspendKey, !isFinished, case .key(let key) = event,
+      graph.lastDispatch?.isUntakenPause == true, !graph.ownsKey(key)
+    {
+      isPauseRequested = true
     }
     if onRecord != nil, let routed = graph.lastDispatch {
       switch event {
@@ -384,6 +402,29 @@ final class Driver<App: Application> {
     }
     tracking = wanted
     try await session.setMouseTracking(wanted)
+  }
+
+  /// Pauses the program as the user asked, and draws the whole screen again once it is back
+  /// in the foreground.
+  ///
+  /// A size that changed meanwhile reaches the application as a step of its own. Otherwise
+  /// the frame is no step, so a trace holds no more than the key that paused the program.
+  func pause() async throws {
+    isPauseRequested = false
+    guard try await session.suspend() else {
+      return
+    }
+    let newSize = try await session.size
+    if newSize == size {
+      try await present()
+      bytesBefore = await session.bytesDrawn
+    } else {
+      try await step(.resize(newSize))
+    }
+    // The terminal's colours may have changed; its replies arrive as events.
+    Task { [session] in
+      try? await session.resumeAfterSuspend()
+    }
   }
 
   private func present() async throws {

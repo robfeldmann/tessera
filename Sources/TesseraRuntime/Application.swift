@@ -102,6 +102,11 @@ public protocol Application: AnyObject {
   /// resize: a resize is never routed to views, so it always reaches the application. A
   /// host also delivers the size the application starts at as a resize, before the first
   /// frame, so the application learns its size the way it learns every later one.
+  ///
+  /// Applying a key does not keep it from the host. A host that runs in a terminal of its
+  /// own still stops on a Ctrl-C that no view took, and still pauses, as a shell's Ctrl-Z
+  /// does, on a Ctrl-Z that no view declares. An application that uses Ctrl-Z itself
+  /// declares it on a view with `keyBinding`.
   func apply(_ event: InputEvent)
 }
 

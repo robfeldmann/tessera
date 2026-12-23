@@ -430,7 +430,8 @@ struct HarnessCLITests {
             
             Runs the named application at the terminal's size, until the application
             finishes. The application decides which key quits. Ctrl-C ends it too, unless a
-            view takes the key: over selected text it copies.
+            view takes the key: over selected text it copies. Ctrl-Z pauses it until the
+            shell's `fg`, unless a view declares the key; on Windows it does nothing.
             
             A copy in the application is sent to the terminal's clipboard with OSC 52.
             Inside tmux it arrives only after `set -s set-clipboard on`. A terminal may

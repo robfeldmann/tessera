@@ -8,9 +8,12 @@ import TesseraTerminal
 /// `isFinished`, when the terminal's input ends, or when the user presses Ctrl-C and no view
 /// takes it.
 ///
-/// Ctrl-C and Ctrl-Z reach the application as keys, so a view can copy with the one and a
-/// program undo with the other. A Ctrl-Z that nothing takes does nothing. Ctrl-\ stays the
-/// terminal device's, which ends an application that has stopped reading its input.
+/// Ctrl-C and Ctrl-Z reach the application as keys, so a view can take either, as selected
+/// text takes Ctrl-C to copy. A Ctrl-Z that no view takes or declares pauses the program, as
+/// it does one that leaves the key to its terminal: the shell has the terminal, and `fg`
+/// brings the program back with its whole screen. It does nothing on Windows, or when the
+/// program leads its session, since no shell would bring it back. Ctrl-\ stays the terminal
+/// device's, which ends an application that has stopped reading its input.
 @MainActor
 enum LiveHost {
   /// Why an application stopped.
@@ -51,7 +54,8 @@ enum LiveHost {
   }
 
   /// Steps `app` through `session`'s events until it finishes, the input ends, or a Ctrl-C
-  /// that no view took interrupts it, and returns which.
+  /// that no view took interrupts it, and returns which. A Ctrl-Z that no view took or
+  /// declares pauses it, where the session can suspend.
   ///
   /// Each step takes one event and every event already queued behind it, and draws one
   /// frame for them all, so input that arrives faster than frames reach the terminal (a
@@ -75,7 +79,8 @@ enum LiveHost {
     let driver = Driver(
       app: app, size: try await session.size, session: session,
       colorInputs: await Driver<App>.colorInputs(of: session, colorFGBG: colorFGBG),
-      colorFGBG: colorFGBG, endsOnInterrupt: true, onRecord: onRecord
+      colorFGBG: colorFGBG, endsOnInterrupt: true,
+      pausesOnSuspendKey: session.canSuspend, onRecord: onRecord
     )
     try await driver.start()
     guard !driver.isFinished else {
@@ -98,6 +103,9 @@ enum LiveHost {
       try await driver.step(
         timed.event, at: origin.duration(to: timed.arrival), queued: queued.map(\.event),
         queuedAt: queued.map { origin.duration(to: $0.arrival) })
+      if driver.isPauseRequested {
+        try await driver.pause()
+      }
       if driver.isInterrupted {
         return .interrupted
       }

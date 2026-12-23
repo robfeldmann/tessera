@@ -182,6 +182,7 @@ let TesseraWidgets: Target.Dependency = .byName(name: "TesseraWidgets")
 let AllTesseraTargetNames: Set<String> = [
   "KindCatalogueStates",
   "ReplayBenchDecoding",
+  "TerminalTestProgram",
   "Tessera",
   "TesseraCore",
   "TesseraHarness",
@@ -350,6 +351,21 @@ package.targets.append(contentsOf: [
       TesseraWidgets,
     ],
     exclude: ["Scenarios"]
+  ),
+  // The program the harness's tests run as a shell's job. It is no dependency of theirs:
+  // they start it from beside their own binary, where building the tests puts it too.
+  .executableTarget(
+    name: "TerminalTestProgram",
+    dependencies: [
+      TesseraCore,
+      TesseraHarness,
+      TesseraLayout,
+      TesseraRuntime,
+      TesseraTerminalCore,
+      TesseraTerminalInput,
+      TesseraWidgets,
+    ],
+    path: "Tests/TerminalTestProgram"
   ),
 ])
 
