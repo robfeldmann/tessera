@@ -800,7 +800,7 @@ spppppppppppssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss
 hhhhhhhhhhhhhhhhh
 
 LLLLLLL
-F...........X..................................................................F
+FpppppppppppXssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssF
 hhhhhhhhhhhhhhhhh
 
 eeeeeee
@@ -808,7 +808,7 @@ EpppppppppppsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssE
 eeeeeeeeeeeeeee
 
 GGGGGGG
-G...........X..................................................................G
+rpppppppppppXssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssr
 eeeeeeeeeeeeeee
 
 xxxxxxx
@@ -818,7 +818,7 @@ xxxxxxxxxxxxxxxxx
 .  default
 s  bg=surface -- the well
 p  fg=primary bg=surface -- the value
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 E  fg=error bg=surface -- the invalid edge
 G  fg=error bold -- focused and invalid
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
@@ -826,6 +826,7 @@ x  fg=disabled -- everything in a disabled control
 h  fg=secondary -- secondary text off the well
 e  fg=error -- the error
 L  fg=focus bold -- the label of the field that holds focus
+r  fg=error bg=surface bold -- focused and invalid
 ```
 
 At 40 columns:
@@ -1112,7 +1113,7 @@ Callouts (80x15, 0-based):
 ......eeeeee..EddddddddssssssssssssssssssssssssssssssssssssssssssssssssssssssssE
 ..............eeeeeeeeeeeeee
 
-.......LLLLL..F...............X................................................F
+.......LLLLL..FpppppppppppppppXssssssssssssssssssssssssssssssssssssssssssssssssF
 ..............hhhhhhhhhhhhhhh
 
 ..............spppppppppssssssssssssssssssssssssssssssssssssssssssssssssssssssds
@@ -1130,7 +1131,7 @@ s  bg=surface -- the well
 p  fg=primary bg=surface -- the value
 d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
 b  fg=border bg=surface -- a divider in the well
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 E  fg=error bg=surface -- the invalid edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
 h  fg=secondary -- secondary text off the well
@@ -1194,7 +1195,7 @@ Callouts (40x16, 0-based):
 ......eeeeee..EddddddddssssssssssssssssE
 ..............eeeeeeeeeeeeee
 
-.......LLLLL..F...............X........F
+.......LLLLL..FpppppppppppppppXssssssssF
 ..............hhhhhhhhhhhhhhh
 
 ..............spppppppppssssssssssssssds
@@ -1213,7 +1214,7 @@ s  bg=surface -- the well
 p  fg=primary bg=surface -- the value
 d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
 b  fg=border bg=surface -- a divider in the well
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 E  fg=error bg=surface -- the invalid edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
 h  fg=secondary -- secondary text off the well
@@ -1339,7 +1340,7 @@ A field has no hover look: the pointer over the label or the note changes nothin
       Name *  │acme-api                │
               ✘ Enter a name
 
-       Email  ┃rob@example.com         ┃
+       Email  ▌rob@example.com         ▐
               Where alerts go
 
       Region  │eu-west-1              ▾│
@@ -1357,7 +1358,7 @@ A field has no hover look: the pointer over the label or the note changes nothin
 ```text
 Callouts (40x16, 0-based):
 1. r0 Control -- `│` edges at rest and failing alike; the `✘` under it tells them apart
-2. r3 Control -- `┃` edges while focused, and a bold label
+2. r3 Control -- `▌` `▐` edges while focused, and a bold label
 ```
 
 - **ASCII.** `✘` is `[!!]` and `⚠` is `[!]`, so a note's words start five or four cells in; the hairline is `-`.

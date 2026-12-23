@@ -3,7 +3,7 @@ api-gateway settings   [1 unsaved change]       [More  ctrl-o v]  [Save  ctrl-s]
                                                                                #
       Name *   api-gateway                                                     #
                                                                                #
-     Email *  |ops@example.comx                                              | #
+     Email *  >ops@example.comx                                              < #
               Where alerts go                                                  #
                                                                                #
       Region   us-east-1                                                    v  #
@@ -28,25 +28,25 @@ AAAAAAAAAAABBBBBBBBB...CCCCCCCCCCCCCCCCCC.......DDDDDEEEEEEEEEED..FGGGGHHHHHHHHF
 ...............................................................................F
 ..........II..DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.F
 ...............................................................................F
-.....AAAAAII..A..............................................................A.F
+.....AAAAAII..JDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDJ.F
 ..............BBBBBBBBBBBBBBB..................................................F
 ...............................................................................F
 ..............DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDED.F
 ...............................................................................F
 ..............................................................DDDDDDDEEEEEEEED.F
 ...............................................................................F
-..............DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDJDDDJDDD.F
+..............DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKDDDKDDD.F
 ..............BBBBBBBBBB.......................................................F
 ...............................................................................F
-..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.KKKKKKKKKKKKKKKKKK......BBB.F
+..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.LLLLLLLLLLLLLLLLLL......BBB.F
 ..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBB....................................F
 ...............................................................................F
-..............DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDJDDDDDD.K
-...............................................................................K
-..............EEEEEFGGF........................................................K
-..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...................................K
-...............................................................................K
-KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+..............DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKDDDDDD.L
+...............................................................................L
+..............EEEEEFGGF........................................................L
+..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...................................L
+...............................................................................L
+LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 DDDDDDDDBBBBBBBBBBBBB..DDDDDBBBBBB..DDDDDDBBBBBBB
 ── legend ──
 .  default
@@ -59,5 +59,6 @@ F  fg=indexed(14)
 G  fg=#1e1e1e bg=indexed(14) bold
 H  fg=#1e1e1e bg=indexed(14)
 I  fg=#ff8080
-J  fg=#707070 bg=#2d2d2d
-K  fg=#707070
+J  bg=#2d2d2d bold
+K  fg=#707070 bg=#2d2d2d
+L  fg=#707070

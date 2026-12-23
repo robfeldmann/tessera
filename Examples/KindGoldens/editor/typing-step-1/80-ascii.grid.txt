@@ -1,5 +1,5 @@
 ── chars ──
-|Post the changelog after @review and tag it                                   |
+>Post the changelog after @review and tag it                                   <
 ── style ──
 A................................BBBBBBBBBBB...................................A
 ── legend ──

@@ -1,6 +1,6 @@
 ── chars ──
 
-+- |This week v| ----------------- esc +
++- >This week v< ----------------- esc +
 | Search sessions…            5 of 140 |
 +--------------------------------------+
 | [Recent 12] Starred  More 3 v        |

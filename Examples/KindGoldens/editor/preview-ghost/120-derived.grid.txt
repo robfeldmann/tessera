@@ -2,10 +2,10 @@
 ┃/git-sync [base branch]                                                                                               ┃
                                                                                                                       ⏎
 ── style ──
-A..........BBBBBBBBBBBBB...............................................................................................A
-.....................................................................................................................CCC
+ABBBBBBBBBBCCCCCCCCCCCCCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
+.....................................................................................................................BBB
 ── legend ──
 .  default
-A  bold
-B  fg=#8b8b8b
-C  bg=#2d2d2d
+A  bg=#2d2d2d bold
+B  bg=#2d2d2d
+C  fg=#8b8b8b bg=#2d2d2d

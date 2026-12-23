@@ -26,7 +26,7 @@ Deploys from  main                                               ▐Change  ⌃ 
 ── style ──
 AAAAAAAAAAABBBBBBBBB...BBBBBBBBBBBBBBBBB..............CDDDDEEEEEEEC..FFFFFFFFFFF
 ...............................................................................G
-......AAAAHH..A..............................................................A.G
+......AAAAHH..IDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDI.G
 ...............................................................................G
 ..........HH..DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.G
 ..............BBBBBBBBBBBBBBB..................................................G
@@ -35,15 +35,15 @@ AAAAAAAAAAABBBBBBBBB...BBBBBBBBBBBBBBBBB..............CDDDDEEEEEEEC..FFFFFFFFFFF
 ...............................................................................G
 .................................................................CDDDDDDEEEEEC.G
 ...............................................................................G
-..............DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDIDDDIDDD.G
+..............DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDJDDDJDDD.G
 ..............BBBBBBBBBB.......................................................G
 ...............................................................................G
 ..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.FFFFFFFFFFFFFFFFFF......BBB.G
 ..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBB....................................G
 ...............................................................................G
-..............DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDIDDDDDD.F
+..............DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDJDDDDDD.F
 ...............................................................................F
-..............EEEEEGJJG........................................................F
+..............EEEEEGKKG........................................................F
 ..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...................................F
 ...............................................................................F
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
@@ -58,5 +58,6 @@ E  fg=#8b8b8b bg=#2d2d2d
 F  fg=#707070
 G  fg=indexed(14)
 H  fg=#ff8080
-I  fg=#707070 bg=#2d2d2d
-J  fg=#1e1e1e bg=indexed(14) bold
+I  bg=#2d2d2d bold
+J  fg=#707070 bg=#2d2d2d
+K  fg=#1e1e1e bg=indexed(14) bold

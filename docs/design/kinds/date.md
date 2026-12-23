@@ -42,8 +42,8 @@ Closed it is one row of a form. Its calendar is the month of [CalendarView](cale
 | Layer       | a rounded ring in `border` around the month, 30 wide, 10 rows, 11 with a note                         |
 
 - **Dates.** The month is cut to three letters. A range names a month and a year once when both ends share it: `Oct 28 – Nov 3, 2026`, `Dec 28, 2026 – Jan 3, 2027`. A range with one end is `Oct 19, 2026 – …`.
-- **Focused.** Both edges are `┃` in `focus` and the fill goes. The value stays `primary`.
-- **Invalid.** Both edges are `│` in `error` and the fill stays; focused, they are `┃` in `error` with no fill. A [`Field`](field.md) around it draws the message and its mark.
+- **Focused.** The fill stays, and both edges are `┃` in `focus` on it. The value stays `primary`.
+- **Invalid.** Both edges are `│` in `error` and the fill stays; focused, they are `┃` in `error`. A [`Field`](field.md) around it draws the message and its mark.
 - **Disabled.** The fill stays, the value and the chevron are `disabled` and the edges are blank. In ASCII and without colour, where the grey alone does not tell it from a field at rest, it stands between `[` and `]`; on the light `slots` tier, which has no `surface`, the edges are `│` in `disabled`. It opens nothing and takes no focus.
 - **A reason.** `.disabled(reason:)` draws the reason in italics on the rows under the field, wrapped within the field's width, so nothing beside the field moves. An empty reason draws no line. A press on the reason does nothing.
 - **Hover.** The field has no hover look; the days and steps of its calendar have those of [CalendarView](calendar.md). (owner to weigh)
@@ -181,7 +181,7 @@ s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
 ```text
 Callouts (80x11, 0-based):
 1. r0 c0-c23  At rest -- the fill alone
-2. r2 c0-c23  Focused -- heavy edges in `focus`, no fill
+2. r2 c0-c23  Focused -- heavy edges in `focus`, on the fill
 3. r4 c0-c23  Invalid -- `│` in `error`; the field around it draws the message
 4. r6 c0-c23  Invalid, focused -- heavy edges in `error`
 5. r8 c0-c23  Disabled -- the fill stays, the value and `▾` in `disabled`
@@ -204,25 +204,25 @@ Callouts (80x11, 0-based):
 ── style ──
 qqqqqqqqqqqqqqqqqqqqqqsq
 
-fppp.ppp.pppp.........df
+FqqqrqqqrqqqqrrrrrrrrrsF
 
 esssssssssssqqqqqqqqqqse
 
-Eppp.ppp.pppp.........dE
+GqqqrqqqrqqqqrrrrrrrrrsG
 
 yyyyyyyyyyyyyyyyyyyyyyyy
 
 .ppp.ppp.pppp
 ── legend ──
 .  default
-d  fg=secondary -- `▾`, a weekday, a step, the note
-E  fg=error bold -- edges of an invalid field with focus
 e  fg=error bg=surface -- edges of an invalid field
-f  fg=focus bold -- the label and edges of the field with focus, the cursor
 p  fg=primary -- a label, a value, a day
 q  fg=primary bg=surface -- the value, on `surface`
 s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
 y  fg=disabled bg=surface -- a disabled field, on its fill
+F  fg=focus bg=surface bold -- the focused edge
+r  bg=surface -- the well
+G  fg=error bg=surface bold -- focused and invalid
 ```
 
 ```wireframe 40x11 id=states-40
@@ -242,7 +242,7 @@ y  fg=disabled bg=surface -- a disabled field, on its fill
 ```text
 Callouts (40x11, 0-based):
 1. r0 c0-c23  At rest -- the fill alone
-2. r2 c0-c23  Focused -- heavy edges in `focus`, no fill
+2. r2 c0-c23  Focused -- heavy edges in `focus`, on the fill
 3. r4 c0-c23  Invalid -- `│` in `error`; the field around it draws the message
 4. r6 c0-c23  Invalid, focused -- heavy edges in `error`
 5. r8 c0-c23  Disabled -- the fill stays, the value and `▾` in `disabled`
@@ -265,25 +265,25 @@ Callouts (40x11, 0-based):
 ── style ──
 qqqqqqqqqqqqqqqqqqqqqqsq
 
-fppp.ppp.pppp.........df
+FqqqrqqqrqqqqrrrrrrrrrsF
 
 esssssssssssqqqqqqqqqqse
 
-Eppp.ppp.pppp.........dE
+GqqqrqqqrqqqqrrrrrrrrrsG
 
 yyyyyyyyyyyyyyyyyyyyyyyy
 
 .ppp.ppp.pppp
 ── legend ──
 .  default
-d  fg=secondary -- `▾`, a weekday, a step, the note
-E  fg=error bold -- edges of an invalid field with focus
 e  fg=error bg=surface -- edges of an invalid field
-f  fg=focus bold -- the label and edges of the field with focus, the cursor
 p  fg=primary -- a label, a value, a day
 q  fg=primary bg=surface -- the value, on `surface`
 s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
 y  fg=disabled bg=surface -- a disabled field, on its fill
+F  fg=focus bg=surface bold -- the focused edge
+r  bg=surface -- the well
+G  fg=error bg=surface bold -- focused and invalid
 ```
 
 ### open
@@ -329,7 +329,7 @@ Callouts (80x12, 0-based):
 │ Due on Friday              │
 ╰────────────────────────────╯
 ── style ──
-fppp.ppp.pppp.........df
+FrrrsrrrsrrrrssssssssstF
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 L.PPPPPPP.PPPP.........d...x.L
 L.dd..dd..dd..dd..dd..dd..dd.L
@@ -353,6 +353,10 @@ L  fg=border -- the ring of the layer
 P  fg=primary bold -- a title
 p  fg=primary -- a label, a value, a day
 x  fg=disabled -- a field that is disabled; a day outside the limits, a step to no allowed day
+F  fg=focus bg=surface bold -- the focused edge
+r  fg=primary bg=surface -- the value
+s  bg=surface -- the well
+t  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
 ```
 
 ```wireframe 40x12 id=open-40
@@ -394,7 +398,7 @@ Callouts (40x12, 0-based):
 │ Due on Friday              │
 ╰────────────────────────────╯
 ── style ──
-fppp.ppp.pppp.........df
+FrrrsrrrsrrrrssssssssstF
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 L.PPPPPPP.PPPP.........d...x.L
 L.dd..dd..dd..dd..dd..dd..dd.L
@@ -418,6 +422,10 @@ L  fg=border -- the ring of the layer
 P  fg=primary bold -- a title
 p  fg=primary -- a label, a value, a day
 x  fg=disabled -- a field that is disabled; a day outside the limits, a step to no allowed day
+F  fg=focus bg=surface bold -- the focused edge
+r  fg=primary bg=surface -- the value
+s  bg=surface -- the well
+t  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
 ```
 
 The range waits for its last day.
@@ -462,7 +470,7 @@ Callouts (80x13, 0-based):
 ── style ──
 qqqqqqqqqqqqqqqqqqqqqqsq
 
-fppp.ppp.pppp.p.p.....df
+FqqqrqqqrqqqqrqrqrrrrrsF
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 L.PPPPPPP.PPPP.........x...x.L
 L.dd..dd..dd..dd..dd..dd..dd.L
@@ -485,6 +493,8 @@ p  fg=primary -- a label, a value, a day
 q  fg=primary bg=surface -- the value, on `surface`
 s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
 x  fg=disabled -- a field that is disabled; a day outside the limits, a step to no allowed day
+F  fg=focus bg=surface bold -- the focused edge
+r  bg=surface -- the well
 ```
 
 ```wireframe 40x13 id=open-range-40
@@ -527,7 +537,7 @@ Callouts (40x13, 0-based):
 ── style ──
 qqqqqqqqqqqqqqqqqqqqqqsq
 
-fppp.ppp.pppp.p.p.....df
+FqqqrqqqrqqqqrqrqrrrrrsF
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 L.PPPPPPP.PPPP.........x...x.L
 L.dd..dd..dd..dd..dd..dd..dd.L
@@ -550,6 +560,8 @@ p  fg=primary -- a label, a value, a day
 q  fg=primary bg=surface -- the value, on `surface`
 s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
 x  fg=disabled -- a field that is disabled; a day outside the limits, a step to no allowed day
+F  fg=focus bg=surface bold -- the focused edge
+r  bg=surface -- the well
 ```
 
 ### open-step-1
@@ -575,14 +587,13 @@ Callouts (80x3, 0-based):
 ── style ──
 qqqqqqqqqqqqqqqqqqqqqqsq
 
-fppp.pp.p.ppp.pppp....df
+FqqqrqqrqrqqqrqqqqrrrrsF
 ── legend ──
 .  default
-d  fg=secondary -- `▾`, a weekday, a step, the note
-f  fg=focus bold -- the label and edges of the field with focus, the cursor
-p  fg=primary -- a label, a value, a day
 q  fg=primary bg=surface -- the value, on `surface`
 s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
+F  fg=focus bg=surface bold -- the focused edge
+r  bg=surface -- the well
 ```
 
 ```wireframe 40x3 id=open-step-1-40
@@ -604,14 +615,13 @@ Callouts (40x3, 0-based):
 ── style ──
 qqqqqqqqqqqqqqqqqqqqqqsq
 
-fppp.pp.p.ppp.pppp....df
+FqqqrqqrqrqqqrqqqqrrrrsF
 ── legend ──
 .  default
-d  fg=secondary -- `▾`, a weekday, a step, the note
-f  fg=focus bold -- the label and edges of the field with focus, the cursor
-p  fg=primary -- a label, a value, a day
 q  fg=primary bg=surface -- the value, on `surface`
 s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
+F  fg=focus bg=surface bold -- the focused edge
+r  bg=surface -- the well
 ```
 
 ### preview
@@ -668,7 +678,7 @@ qqqqqqqqqqqqqqqqqqqqqqsq
 
 qssssssssssqqqqqqqqqqqsq
 
-fppp.ppp.pppp.........df
+FqqqrqqqrqqqqrrrrrrrrrsF
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 L.PPPPPPP.PPPP.........d...d.L
 L.dd..dd..dd..dd..dd..dd..dd.L
@@ -691,6 +701,8 @@ p  fg=primary -- a label, a value, a day
 q  fg=primary bg=surface -- the value, on `surface`
 s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
 t  fg=primary underline -- today
+F  fg=focus bg=surface bold -- the focused edge
+r  bg=surface -- the well
 ```
 
 ```wireframe 40x17 id=preview-40
@@ -745,7 +757,7 @@ qqqqqqqqqqqqqqqqqqqqqqsq
 
 qssssssssssqqqqqqqqqqqsq
 
-fppp.ppp.pppp.........df
+FqqqrqqqrqqqqrrrrrrrrrsF
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 L.PPPPPPP.PPPP.........d...d.L
 L.dd..dd..dd..dd..dd..dd..dd.L
@@ -768,6 +780,8 @@ p  fg=primary -- a label, a value, a day
 q  fg=primary bg=surface -- the value, on `surface`
 s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
 t  fg=primary underline -- today
+F  fg=focus bg=surface bold -- the focused edge
+r  bg=surface -- the well
 ```
 
 ### Over a form
@@ -828,7 +842,7 @@ PPPPPPPP..dddddddd
 
 ......pppppp..qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqsq
 
-.....fffffff..fppp.ppp.pppp.........df
+.....fffffff..FqqqrqqqrqqqqrrrrrrrrrsF
 ..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 .......ppppp..L.PPPPPPP.PPPP.........x...d.Lqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
 ..............L.dd..dd..dd..dd..dd..dd..dd.L
@@ -852,6 +866,8 @@ q  fg=primary bg=surface -- the value, on `surface`
 s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
 t  fg=primary underline -- today
 x  fg=disabled -- a field that is disabled; a day outside the limits, a step to no allowed day
+F  fg=focus bg=surface bold -- the focused edge
+r  bg=surface -- the well
 ```
 
 ```wireframe 40x17 id=form-40
@@ -908,7 +924,7 @@ PPPPPPPP..dddddddd
 
 ......pppppp..qqqqqqqqqqqqqqqqqqqqqqqqsq
 
-.....fffffff..fppp.ppp.pppp.........df
+.....fffffff..FqqqrqqqrqqqqrrrrrrrrrsF
 ..........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 .......pppL.PPPPPPP.PPPP.........x...d.L
 ..........L.dd..dd..dd..dd..dd..dd..dd.L
@@ -932,6 +948,8 @@ q  fg=primary bg=surface -- the value, on `surface`
 s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
 t  fg=primary underline -- today
 x  fg=disabled -- a field that is disabled; a day outside the limits, a step to no allowed day
+F  fg=focus bg=surface bold -- the focused edge
+r  bg=surface -- the well
 ```
 
 ```wireframe 34x17 id=form-34
@@ -988,7 +1006,7 @@ PPPPPPPP..dddddddd
 
 ......pppppp..qqqqqqqqqqqqqqqqqqsq
 
-.....fffffff..fppp.ppp.pppp.....df
+.....fffffff..FqqqrqqqrqqqqrrrrrsF
 ....LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ....L.PPPPPPP.PPPP.........x...d.L
 ....L.dd..dd..dd..dd..dd..dd..dd.L
@@ -1012,6 +1030,8 @@ q  fg=primary bg=surface -- the value, on `surface`
 s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
 t  fg=primary underline -- today
 x  fg=disabled -- a field that is disabled; a day outside the limits, a step to no allowed day
+F  fg=focus bg=surface bold -- the focused edge
+r  bg=surface -- the well
 ```
 
 ### No room below
@@ -1076,7 +1096,7 @@ PPPPPPPP..dddddddd
 ..............L.pp..pp..pp..pp.fAAc.pp.....L
 ...ppp.ppppp..L............................Lqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqsq
 ..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-.....fffffff..fppp.ppp.pppp.........df
+.....fffffff..FqqqrqqqrqqqqrrrrrrrrrsF
 ── legend ──
 .  default
 A  fg=contrast bg=accent bold -- a chosen day, `solid(accent)`
@@ -1090,6 +1110,8 @@ q  fg=primary bg=surface -- the value, on `surface`
 s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
 t  fg=primary underline -- today
 x  fg=disabled -- a field that is disabled; a day outside the limits, a step to no allowed day
+F  fg=focus bg=surface bold -- the focused edge
+r  bg=surface -- the well
 ```
 
 ```wireframe 40x15 id=above-40
@@ -1150,7 +1172,7 @@ PPPPPPPP..dddddddd
 ..........L.pp..pp..pp..pp.fAAc.pp.....L
 ...ppp.pppL............................L
 ..........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-.....fffffff..fppp.ppp.pppp.........df
+.....fffffff..FqqqsqqqsqqqqsssssssssrF
 ── legend ──
 .  default
 A  fg=contrast bg=accent bold -- a chosen day, `solid(accent)`
@@ -1163,6 +1185,9 @@ p  fg=primary -- a label, a value, a day
 q  fg=primary bg=surface -- the value, on `surface`
 t  fg=primary underline -- today
 x  fg=disabled -- a field that is disabled; a day outside the limits, a step to no allowed day
+F  fg=focus bg=surface bold -- the focused edge
+s  bg=surface -- the well
+r  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
 ```
 
 ### A short window
@@ -1278,7 +1303,7 @@ Settings  acme-api
 
       Region  |eu-west-1              v|
 
-     Expires  |Oct 30, 2026         v|
+     Expires  >Oct 30, 2026         v<
           +----------------------------+
        Own| October 2026         <   > |
           | Mo  Tu  We  Th  Fr  Sa  Su |
@@ -1307,7 +1332,7 @@ Settings  acme-api
 
       Region  |eu-west-1              v|
 
-     Expires  |Oct 30, 2026         v|
+     Expires  >Oct 30, 2026         v<
           +----------------------------+
        Own| October 2026         <   > |
           | Mo  Tu  We  Th  Fr  Sa  Su |
@@ -1325,7 +1350,7 @@ PPPPPPPP..dddddddd
 
 ......pppppp..LqqqqqqqqqqqqqqqqqqqqqqqsL
 
-.....fffffff..fppp.ppp.pppp.........df
+.....fffffff..FqqqwqqqwqqqqwwwwwwwwwsF
 ..........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 .......pppL.PPPPPPP.PPPP.........x...d.L
 ..........L.dd..dd..dd..dd..dd..dd..dd.L
@@ -1349,11 +1374,13 @@ q  fg=primary bg=surface -- the value, on `surface`
 s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
 t  fg=primary underline -- today
 x  fg=disabled -- a field that is disabled; a day outside the limits, a step to no allowed day
+F  fg=focus bg=surface bold -- the focused edge
+w  bg=surface -- the well
 ```
 
 ### No colour
 
-A closed field has its edges here, since there is no fill to show it.
+A closed field has its edges here, since there is no fill to show it, and the field with focus has `▌` and `▐`.
 
 ```wireframe 40x17 id=no-colour-40
 Settings  acme-api
@@ -1362,7 +1389,7 @@ Settings  acme-api
 
       Region  │eu-west-1              ▾│
 
-     Expires  ┃Oct 30, 2026         ▾┃
+     Expires  ▌Oct 30, 2026         ▾▐
           ╭────────────────────────────╮
        Own│ October 2026         ◂   ▸ │
           │ Mo  Tu  We  Th  Fr  Sa  Su │
@@ -1391,7 +1418,7 @@ Settings  acme-api
 
       Region  │eu-west-1              ▾│
 
-     Expires  ┃Oct 30, 2026         ▾┃
+     Expires  ▌Oct 30, 2026         ▾▐
           ╭────────────────────────────╮
        Own│ October 2026         ◂   ▸ │
           │ Mo  Tu  We  Th  Fr  Sa  Su │
@@ -1495,7 +1522,7 @@ The month in the layer takes the roles of [CalendarView](calendar.md#colour).
 ## Degradation
 
 - **`NO_COLOR`.** The field shows its edges at rest. An invalid field looks like one at rest, so the mark and message of the `Field` around it carry the error.
-- **ASCII.** Edges are `|`, bold when focused, and `[` `]` when disabled; a disabled field keeps its fill. The chevron is `v`, the ring `+`, `-` and `|`, and the dash of a range `-`.
+- **ASCII.** Edges are `|` where there is no fill, `>` and `<`, bold, when focused, and `[` `]` when disabled; a disabled field keeps its fill. The chevron is `v`, the ring `+`, `-` and `|`, and the dash of a range `-`.
 - **Narrow.** The field shrinks to 16 columns. The layer keeps its 30 and moves left.
 
 ## Open questions

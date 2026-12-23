@@ -1,7 +1,7 @@
 ── chars ──
 |eu-west-1                                                                    v|
  Model  Sonnet 4.5 v
-|Sonnet 4.5                                                                   v|
+>Sonnet 4.5                                                                   v<
 +------------------------------------------------------------------------------+
 |  x Sonnet 4.5                                                        default |
 |>   Opus 4.1                                                             deep |

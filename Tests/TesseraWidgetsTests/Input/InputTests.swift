@@ -560,13 +560,13 @@ struct `Input on a screen` {
   {
     try await host(InputApp("0123456789abcdef"), columns: 12, rows: 3) { host in
       try await host.send(key(.end), queued: [])
-      #expect(host.screenRows[0] == "┃789abcdef ┃")
+      #expect(host.screenRows[0] == "▌789abcdef ▐")
       #expect(host.screen.cursor.column == 10)
       try await host.send(key(.left), queued: [])
-      #expect(host.screenRows[0] == "┃789abcdef ┃")
+      #expect(host.screenRows[0] == "▌789abcdef ▐")
       #expect(host.screen.cursor.column == 9)
       try await host.send(key(.home), queued: [])
-      #expect(host.screenRows[0] == "┃0123456789┃")
+      #expect(host.screenRows[0] == "▌0123456789▐")
       #expect(host.screen.cursor.column == 1)
       try await host.send(key(.end), queued: [key(.tab)])
       #expect(host.screenRows[0] == "│012345678…│")

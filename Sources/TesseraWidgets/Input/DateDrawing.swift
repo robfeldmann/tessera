@@ -44,42 +44,26 @@ struct DateFieldLeaf: Equatable, LeafView {
     let columns = region.bounds.size.columns
     let roles = environment.styleRoles
     let charset = environment.charset
-    let isFocused = environment.isFocused && !isReadOnly && !isDisabled
-    let isInvalid = environment.isFieldInvalid && !isReadOnly && !isDisabled
-    let surface = roles[.surface]
-    // With no fill to show where the field is, as under `NO_COLOR`, the edges show it.
-    let hasFill = surface.background != .default
-    // A disabled field is an input's: its fill, greyed, and the edges an input draws.
+    // The well is an input's; one that can only be read takes no focus and fails no check.
     var status = TextEntryStatus()
+    status.isFocused = environment.isFocused && !isReadOnly
+    status.isInvalid = environment.isFieldInvalid && !isReadOnly
     status.isDisabled = isDisabled && !isReadOnly
-    let disabled = status.isDisabled ? TextEntryLook(status, in: environment) : nil
-    let fill = disabled?.blank ?? (isReadOnly || isFocused ? Style() : surface)
+    status.isReadonly = isReadOnly
+    let look = TextEntryLook(status, in: environment)
+    let fill = look.blank
     if fill != Style() {
       region.write(
         String(repeating: " ", count: columns), at: TerminalPosition(column: 0, row: 0),
         style: fill)
     }
-
     if !isReadOnly {
-      func edges(_ leading: String, _ trailing: String, _ style: Style) {
-        region.write(leading, at: TerminalPosition(column: 0, row: 0), style: style)
-        region.write(
-          trailing, at: TerminalPosition(column: columns - 1, row: 0), style: style)
-      }
-      let rail = GlyphMark.rail.glyph(in: charset).text
-      if let disabled {
-        edges(
-          disabled.edges.leading, disabled.edges.trailing, fill.merging(disabled.edge))
-      } else if isFocused {
-        let heavy = charset == .ascii ? "|" : "┃"
-        edges(
-          heavy, heavy,
-          roles[isInvalid ? .error : .focus].merging(Style(attributes: .bold)))
-      } else if isInvalid {
-        edges(rail, rail, fill.merging(roles[.error]))
-      } else if !hasFill {
-        edges(rail, rail, Style())
-      }
+      let edge = look.fill.merging(look.edge)
+      region.write(
+        look.edges.leading, at: TerminalPosition(column: 0, row: 0), style: edge)
+      region.write(
+        look.edges.trailing, at: TerminalPosition(column: columns - 1, row: 0),
+        style: edge)
     }
 
     let ink: StyleRole =

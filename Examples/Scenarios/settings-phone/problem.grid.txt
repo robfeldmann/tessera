@@ -46,7 +46,7 @@ AAAAAAAAAAABBBBBBBBB.........CDDDDDDDDDC
 ..............BBBBBBBBBBBBBBBBBBBBBBB..H
 ..............BBBBB....................H
 .......................................H
-...MMMMMMMMM..M................K.....M.H
+...MMMMMMMMM..NFFFFFFFFFFFFFFFFLFFFFFN.H
 ..............CCCCCCCCCCCCCCCCCCCCCCC..H
 .......................................H
 ..............GGGGGHIIH................H
@@ -75,3 +75,4 @@ J  fg=#1e1e1e bg=indexed(14)
 K  fg=#707070
 L  fg=#707070 bg=#2d2d2d
 M  fg=#ff8080 bold
+N  fg=#ff8080 bg=#2d2d2d bold

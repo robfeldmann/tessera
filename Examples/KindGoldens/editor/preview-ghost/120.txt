@@ -1,2 +1,2 @@
-┃/git-sync [base branch]                                                                                               ┃
+▌/git-sync [base branch]                                                                                               ▐
                                                                                                                       ⏎

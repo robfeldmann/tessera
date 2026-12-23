@@ -1,7 +1,7 @@
 ── chars ──
 api-gateway-that-serves-t~  [2 problems]
         [More  ctrl-o v]  [Save  ctrl-s]
-      Name *  |ves-the-whole-of-eurx | #
+      Name *  >ves-the-whole-of-eurx < #
               [!!] Use 40 characters   #
                    or fewer            #
                                        #
@@ -32,34 +32,34 @@ Deploys from  releas  [Change  ctrl-p] #
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAA..BBBBBBBBBBBB
 ........CCCCCDDDDDDDDDDC..EFFFFGGGGGGGGE
-......HHHHBB..H......................H.E
+......HHHHBB..ICCCCCCCCCCCCCCCCCCCCCCI.E
 ..............BBBBBBBBBBBBBBBBBBBBBB...E
 ...................BBBBBBBB............E
 .......................................E
 ..............CCCCCCCCCCCCCCCCCCCCCCCC.E
-..............IIIIIIIIIIIIIII..........E
+..............JJJJJJJJJJJJJJJ..........E
 .......................................E
 ..............CCCCCCCCCCCCCCCCCCCCCCDC.E
 .......................................E
 ......................CCCCCCCDDDDDDDDC.E
 .......................................E
 .......................................E
-.....BBBBBBB..JCCCCCCCCCCCCCCCKCCCKCCJ.E
+.....BBBBBBB..KCCCCCCCCCCCCCCCLCCCLCCK.E
 ..............BBBBBBBBBBBBBBBBBBBBBBBB.E
 ...................BBBBBBB.............E
 .......................................E
-...................................III.E
-..............IIIIIIIIIIIIIIIII.LLLLLL.E
-..............IIIIIIIIIIIIIIIIIIIIIII..E
-..............IIIII....................L
-.......................................L
-..............CCCCCCCCCCCCCCCDCKCCCCCC.L
-.......................................L
-..............EFFFEDDDD................L
-..............IIIIIIIIIIIIIIIIIIIIIII..L
-..............IIIIII...................L
-LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-CCCCCIIIIII
+...................................JJJ.E
+..............JJJJJJJJJJJJJJJJJ.MMMMMM.E
+..............JJJJJJJJJJJJJJJJJJJJJJJ..E
+..............JJJJJ....................M
+.......................................M
+..............CCCCCCCCCCCCCCCDCLCCCCCC.M
+.......................................M
+..............EFFFEDDDD................M
+..............JJJJJJJJJJJJJJJJJJJJJJJ..M
+..............JJJJJJ...................M
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+CCCCCJJJJJJ
 ── legend ──
 .  default
 A  bold
@@ -70,7 +70,8 @@ E  fg=indexed(14)
 F  fg=#1e1e1e bg=indexed(14) bold
 G  fg=#1e1e1e bg=indexed(14)
 H  fg=#ff8080 bold
-I  fg=#8b8b8b
-J  fg=#ff8080 bg=#2d2d2d
-K  fg=#707070 bg=#2d2d2d
-L  fg=#707070
+I  fg=#ff8080 bg=#2d2d2d bold
+J  fg=#8b8b8b
+K  fg=#ff8080 bg=#2d2d2d
+L  fg=#707070 bg=#2d2d2d
+M  fg=#707070

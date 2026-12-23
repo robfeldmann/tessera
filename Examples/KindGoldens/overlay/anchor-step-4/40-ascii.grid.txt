@@ -13,7 +13,7 @@ Target
 |  /revert  discard the last change    |
 |  /rename  retitle the session        |
 +--------------------------------------+
-|/re                                   |
+>/re                                   <
 ── style ──
 
 

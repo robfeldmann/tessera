@@ -6,15 +6,15 @@
 ┃8. Write the changelog entry                                                 █┃
                                                                               ⏎
 ── style ──
-A.............................................................................BA
-A.............................................................................BA
-A.............................................................................BA
-A.............................................................................CA
-A.............................................................................CA
-.............................................................................DDD
+ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCA
+ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCA
+ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCA
+ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBDA
+ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBDA
+.............................................................................BBB
 ── legend ──
 .  default
-A  bold
-B  fg=#707070
-C  fg=indexed(14)
-D  bg=#2d2d2d
+A  bg=#2d2d2d bold
+B  bg=#2d2d2d
+C  fg=#707070 bg=#2d2d2d
+D  fg=indexed(14) bg=#2d2d2d

@@ -1,6 +1,6 @@
 ── chars ──
 ┌╌ questions ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎┃Sidebar mockup                      ┃╎
+╎▌Sidebar mockup                      ▐╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ── style ──
 

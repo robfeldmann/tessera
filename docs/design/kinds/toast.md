@@ -839,7 +839,7 @@ bbbbbbbb..dddddddd
 
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-.....HHHHHHH..H................................................................H
+.....HHHHHHH..FuuuussssssssssssssssssssssssssssssssssssssssssssssssssssssssssssF
 
 APPPPQQQQQA
 ── legend ──
@@ -853,6 +853,8 @@ A  fg=accent -- the caps of a primary button
 P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
 Q  fg=contrast bg=accent -- the key of a primary button
 g  fg=success -- the success tone
+F  fg=focus bg=surface bold -- the focused edge
+s  bg=surface -- the well
 ```
 
 ```wireframe 40x11 id=top-40

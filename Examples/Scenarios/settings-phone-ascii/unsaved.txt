@@ -25,6 +25,6 @@ Freeze until   Oct 21, 2026         v  #
               No deploys before this   #
               day                      #
                                        #
-       Notes  |x                     | |
+       Notes  >x                     < |
 ----------------------------------------
  ctrl+t  rotate token   esc  leave

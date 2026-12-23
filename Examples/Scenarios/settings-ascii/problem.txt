@@ -9,7 +9,7 @@ api-gateway-eu settings   [1 problem]           [More  ctrl-o v]  [Save  ctrl-s]
                                                                                #
 Deploys from  main                                            [Change  ctrl-p] #
                                                                                #
-     Retries  |3x                                                     | ^ | v| #
+     Retries  >3x                                                     | ^ | v< #
               [!!] Enter a number from 0 to 10                                 #
                                                                                #
  Scale up at  ====================================*------------------      70% #

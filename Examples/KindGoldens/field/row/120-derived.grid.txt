@@ -13,26 +13,28 @@ Start acme-api when you sign in
 Telemetry                                                                                                          false
 ✘ Turned off by your admin
 ── style ──
-AAAAAAAAAAA.....................................................................................A.....................BA
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-................................................................................................DDDDDDDDDDDDDDDDEDDDEDDD
-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-................................................................................................DDDDDDDDDDDDDDDDDDDDDDDD
-FFFFFFFFFFFFFFFFFFFFFFFFFFF
-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-....................................................................................................................GGGG
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-HHHHHHHHH..........................................................................................................BBBBB
-HHHHHHHHHHHHHHHHHHHHHHHHHH
+AAAAAAAAAAA.....................................................................................BCCCCCCCCCCCCCCCCCCCCCDB
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+................................................................................................CCCCCCCCCCCCCCCCGCCCGCCC
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+................................................................................................CCCCCCCCCCCCCCCCCCCCCCCC
+HHHHHHHHHHHHHHHHHHHHHHHHHHH
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+....................................................................................................................IIII
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+JJJJJJJJJ..........................................................................................................EEEEE
+JJJJJJJJJJJJJJJJJJJJJJJJJJ
 ── legend ──
 .  default
 A  bold
-B  fg=#8b8b8b
-C  fg=#707070
-D  bg=#2d2d2d
-E  fg=#707070 bg=#2d2d2d
-F  fg=indexed(11)
-G  fg=indexed(10)
-H  fg=#ff8080
+B  bg=#2d2d2d bold
+C  bg=#2d2d2d
+D  fg=#8b8b8b bg=#2d2d2d
+E  fg=#8b8b8b
+F  fg=#707070
+G  fg=#707070 bg=#2d2d2d
+H  fg=indexed(11)
+I  fg=indexed(10)
+J  fg=#ff8080

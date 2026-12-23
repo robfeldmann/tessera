@@ -8,21 +8,23 @@ eight nine ten|four|five|six
 sent:
 ▐Quit 0  q▌
 ── style ──
-ABBBB.................................CA
-ABBBB.................................CA
-ABBB..................................DA
-..................................DEEEED
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-BBBBBBBBBBBBBBBBBBBBBBBBBBBB
-BBBBBB
-FGGGGGGHHHF
+ABBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDA
+ABBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDA
+ABBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCEA
+..................................FGGGGF
+HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHHHHHHHHHHHHHH
+HHHHHH
+IBBBBBBJJJI
 ── legend ──
 .  default
-A  fg=focus bold
-B  fg=primary
-C  fg=border
-D  fg=accent
-E  fg=contrast bg=accent bold underline
-F  fg=surface
-G  fg=primary bg=surface
-H  fg=secondary bg=surface
+A  fg=focus bg=surface bold
+B  fg=primary bg=surface
+C  bg=surface
+D  fg=border bg=surface
+E  fg=accent bg=surface
+F  fg=accent
+G  fg=contrast bg=accent bold underline
+H  fg=primary
+I  fg=surface
+J  fg=secondary bg=surface

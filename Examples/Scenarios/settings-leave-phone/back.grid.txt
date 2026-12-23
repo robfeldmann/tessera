@@ -35,30 +35,30 @@ AAAAAAAAAAABBBBBBBBB.........CDDDDDDDDDC
 .......................................H
 ..........KK..FFFFFFFFFFFFFFFFFFFFFFFF.H
 .......................................H
-.....AAAAAKK..A......................A.H
+.....AAAAAKK..LFFFFFFFFFFFFFFFFFFFFFFL.H
 ..............BBBBBBBBBBBBBBB..........H
 .......................................H
 ..............FFFFFFFFFFFFFFFFFFFFFFGF.H
 .......................................H
 .........................EFFFFFFGGGGGE.H
 .......................................H
-..............FFFFFFFFFFFFFFFFLFFFLFFF.H
+..............FFFFFFFFFFFFFFFFMFFFMFFF.H
 ..............BBBBBBBBBB...............H
 .......................................H
 ...................................BBB.H
-..............BBBBBBBBBBBBBBB.MMMMMMMM.H
+..............BBBBBBBBBBBBBBB.NNNNNNNN.H
 ..............BBBBBBBBBBBBBBBBBBBBBBB..H
 ..............BBBBB....................H
 .......................................H
-..............FFFFFFFFFFFFFFFGFLFFFFFF.H
+..............FFFFFFFFFFFFFFFGFMFFFFFF.H
 .......................................H
 ..............GGGGGHIIH................H
 ..............BBBBBBBBBBBBBBBBBBBBBBB..H
-..............BBBBBB...................M
-.......................................M
-..............FGGGGGGGGGFFFFFFFFFFFFGF.M
-..............BBBBBBBBBBBBBBBBBBBBBB...M
-MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+..............BBBBBB...................N
+.......................................N
+..............FGGGGGGGGGFFFFFFFFFFFFGF.N
+..............BBBBBBBBBBBBBBBBBBBBBB...N
+NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
 FFFFFBBBBBB
 ── legend ──
 .  default
@@ -73,5 +73,6 @@ H  fg=indexed(14)
 I  fg=#1e1e1e bg=indexed(14) bold
 J  fg=#1e1e1e bg=indexed(14)
 K  fg=#ff8080
-L  fg=#707070 bg=#2d2d2d
-M  fg=#707070
+L  bg=#2d2d2d bold
+M  fg=#707070 bg=#2d2d2d
+N  fg=#707070

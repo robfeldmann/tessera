@@ -1,5 +1,5 @@
 ── chars ──
-┃Explain @src/greet.py to me                                                                                           ┃
+▌Explain @src/greet.py to me                                                                                           ▐
                                                                                                                       ⏎
 ── style ──
 A........AAAAAAAAAAAAA.................................................................................................A

@@ -1,5 +1,5 @@
 App name *
-┃api-gateway                                                                   ┃
+▌api-gateway                                                                   ▐
 Lowercase letters, numbers and hyphens
 
 Port

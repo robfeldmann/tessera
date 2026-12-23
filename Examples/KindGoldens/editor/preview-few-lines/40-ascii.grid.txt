@@ -1,7 +1,7 @@
 ── chars ──
-|Rename greet to welcome.              |
-|Keep the old name as an alias.        |
-|Update the tests.                     |
+>Rename greet to welcome.              <
+>Keep the old name as an alias.        <
+>Update the tests.                     <
                                   enter
 ── style ──
 A......................................A

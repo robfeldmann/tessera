@@ -33,7 +33,7 @@ Freeze until   No freeze            ▾  │
 AAAAAAAAAAABBBBBBBBB...............BBBBB
 ..............CDDDDEEEEEEEC..FFFFFFFFFFF
 .......................................G
-......AAAAHH..A......................A.G
+......AAAAHH..IDDDDDDDDDDDDDDDDDDDDDDI.G
 .......................................G
 ..........HH..DDDDDDDDDDDDDDDDDDDDDDDD.G
 ..............BBBBBBBBBBBBBBB..........G
@@ -42,7 +42,7 @@ AAAAAAAAAAABBBBBBBBB...............BBBBB
 .......................................G
 .........................CDDDDDDEEEEEC.G
 .......................................G
-..............DDDDDDDDDDDDDDDDIDDDIDDD.G
+..............DDDDDDDDDDDDDDDDJDDDJDDD.G
 ..............BBBBBBBBBB...............G
 .......................................G
 ...................................BBB.G
@@ -50,9 +50,9 @@ AAAAAAAAAAABBBBBBBBB...............BBBBB
 ..............BBBBBBBBBBBBBBBBBBBBBBB..G
 ..............BBBBB....................G
 .......................................G
-..............DDDDDDDDDDDDDDDEDIDDDDDD.G
+..............DDDDDDDDDDDDDDDEDJDDDDDD.G
 .......................................G
-..............EEEEEGJJG................G
+..............EEEEEGKKG................G
 ..............BBBBBBBBBBBBBBBBBBBBBBB..G
 ..............BBBBBB...................F
 .......................................F
@@ -70,5 +70,6 @@ E  fg=#8b8b8b bg=#2d2d2d
 F  fg=#707070
 G  fg=indexed(14)
 H  fg=#ff8080
-I  fg=#707070 bg=#2d2d2d
-J  fg=#1e1e1e bg=indexed(14) bold
+I  bg=#2d2d2d bold
+J  fg=#707070 bg=#2d2d2d
+K  fg=#1e1e1e bg=indexed(14) bold

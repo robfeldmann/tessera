@@ -17,20 +17,20 @@ Deploys from  main                                               ▐Change  ⌃ 
  ⌃t  rotate token   esc  leave   ⇟  scroll
 ── style ──
 AAAAAAAAAAABBBBBBBBB...CDDDDDDDDDC....................EFFFFGGGGGGGE..HIIIIJJJJJH
-......KKKKCC..K..............................................................K.H
+......KKKKCC..LFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFL.H
 ..............CCCCCCCCCCCCCCCCCCCCCCCCCCCC.....................................H
 ...............................................................................H
 ..........CC..FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.H
 ..............BBBBBBBBBBBBBBB..................................................H
 ...............................................................................H
-..............FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFGF.L
-...............................................................................L
-.................................................................EFFFFFFGGGGGE.L
-...............................................................................L
-..............FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFMFFFMFFF.L
-..............BBBBBBBBBB.......................................................L
-...............................................................................L
-LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+..............FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFGF.M
+...............................................................................M
+.................................................................EFFFFFFGGGGGE.M
+...............................................................................M
+..............FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFNFFFNFFF.M
+..............BBBBBBBBBB.......................................................M
+...............................................................................M
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
 FFFFBBBBBBBBBBBBB..FFFFFBBBBBB..FFFBBBBBBB
 ── legend ──
 .  default
@@ -45,5 +45,6 @@ H  fg=indexed(14)
 I  fg=#1e1e1e bg=indexed(14) bold
 J  fg=#1e1e1e bg=indexed(14)
 K  fg=#ff8080 bold
-L  fg=#707070
-M  fg=#707070 bg=#2d2d2d
+L  fg=#ff8080 bg=#2d2d2d bold
+M  fg=#707070
+N  fg=#707070 bg=#2d2d2d

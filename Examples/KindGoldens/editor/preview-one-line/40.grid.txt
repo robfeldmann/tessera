@@ -1,6 +1,6 @@
 ── chars ──
-┃Rename greet to welcome in            ┃
-┃src/greet.py                          ┃
+▌Rename greet to welcome in            ▐
+▌src/greet.py                          ▐
                                       ⏎
 ── style ──
 A......................................A

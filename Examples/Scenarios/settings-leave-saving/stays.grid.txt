@@ -35,18 +35,18 @@ AAAAAAAAAAABBBBBBBBB...CDDDDDDDDDC....................EFFFFGGGGGGGE..HIIIIJJJJJH
 ...............................................................................H
 .................................................................EFFFFFFGGGGGE.H
 ...............................................................................H
-.....KKKKKKK..K.......................................................L...L..K.H
+.....KKKKKKK..LFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFMFFFMFFL.H
 ..............CCCCCCCCCCCCCCCCCCCCCCCCCCCCC....................................H
 ...............................................................................H
-..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.LLLLLLLLLLLLLLLLLL......BBB.H
+..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.NNNNNNNNNNNNNNNNNN......BBB.H
 ..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBB....................................H
 ...............................................................................H
-..............FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFMFFFFFF.L
-...............................................................................L
-..............GGGGGHIIH........................................................L
-..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...................................L
-...............................................................................L
-LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+..............FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFMFFFFFF.N
+...............................................................................N
+..............GGGGGHIIH........................................................N
+..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...................................N
+...............................................................................N
+NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
 FFFBBBBBBBBB..FFFBBBBBBBBB..FFFFBBBBBBBBBBBBB..FFFFFBBBBBB..FFFBBBBBBB
 ── legend ──
 .  default
@@ -61,5 +61,6 @@ H  fg=indexed(14)
 I  fg=#1e1e1e bg=indexed(14) bold
 J  fg=#1e1e1e bg=indexed(14)
 K  fg=#ff8080 bold
-L  fg=#707070
+L  fg=#ff8080 bg=#2d2d2d bold
 M  fg=#707070 bg=#2d2d2d
+N  fg=#707070

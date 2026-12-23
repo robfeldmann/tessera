@@ -29,7 +29,7 @@ AAAAAAAAAAABBBBBBBBB...CDDDDDDDDDDDDDDDDC.............EFFFFGGGGGGGE..HIIIIJJJJJH
 ..............FGGGGGGGGGFFFFFFFFFFFFGF.........................................H
 ..............BBBBBBBBBBBBBBBBBBBBBBBBBB.......................................H
 ...............................................................................H
-.......AAAAA..ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.............................A.K
+.......AAAAA..MGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGFFFFFFFFFFFFFFFFFFFFFFFFFFFFFM.K
 KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
 FFFFBBBBBBB..FFFFBBBBBBBBBBBBB..FFFFFBBBBBB
 ── legend ──
@@ -46,3 +46,4 @@ I  fg=#1e1e1e bg=indexed(14) bold
 J  fg=#1e1e1e bg=indexed(14)
 K  fg=#707070
 L  fg=#707070 bg=#2d2d2d
+M  bg=#2d2d2d bold

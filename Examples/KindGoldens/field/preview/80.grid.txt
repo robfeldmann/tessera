@@ -1,6 +1,6 @@
 ── chars ──
 Service name *
-┃api-gateway                                                                   ┃
+▌api-gateway                                                                   ▐
 Lowercase letters, digits and dashes
 
 Port
@@ -49,7 +49,7 @@ BBBBBBBBBBBBBBBBBBBBBB
 
 
 
-....................................B
+..............B.....................BB
 ── legend ──
 .  default
 A  bold

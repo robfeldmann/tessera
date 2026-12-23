@@ -23,11 +23,12 @@ package struct TextEntryStatus: Equatable, Sendable {
 /// The styles and edges a field of editable text draws in: its well, or its ring, at rest,
 /// focused, refused, disabled and read-only.
 ///
-/// At rest a field is a well on `surface` with blank edges. Focused it has no fill, so the
-/// caret and the selection sit on the terminal's own background, and its edges are heavy
-/// bars. Disabled it keeps the fill and greys its text, and in ASCII or with no color, where
-/// the grey alone does not tell it from a field at rest, it stands between brackets. A
-/// terminal with no `surface` draws the edges at rest as bars, so the field keeps its extent.
+/// At rest a field is a well on `surface` with blank edges. Focus keeps the fill and puts
+/// ``focusedEdges(in:)`` at both ends, so only the field with focus has bars and no field
+/// at rest looks selected beside it. Disabled it keeps the fill and greys its text, and in
+/// ASCII or with no color, where the grey alone does not tell it from a field at rest, it
+/// stands between brackets. A terminal with no `surface` draws the edges at rest as bars, so
+/// the field keeps its extent. A field that can only be read has no well.
 package struct TextEntryLook {
   /// The well's fill, which paints nothing where the field has none.
   package private(set) var fill = Style()
@@ -85,7 +86,8 @@ package struct TextEntryLook {
 
     let hasSurface = roles[.surface].background != .default
     let restEdges: (leading: String, trailing: String) = isAscii ? ("|", "|") : ("│", "│")
-    if !isActive {
+    // A text that can only be read has no well, unless the program refused it.
+    if !status.isReadonly || status.isInvalid || status.isDisabled {
       fill = roles[.surface]
     }
     if status.isDisabled {
@@ -98,16 +100,31 @@ package struct TextEntryLook {
     } else if isActive {
       edge = roles[status.isInvalid ? .error : .focus]
       edge.attributes.insert(.bold)
-      let bar = isAscii ? "|" : "┃"
-      edges = (bar, bar)
+      edges = Self.focusedEdges(in: environment)
     } else if status.isInvalid {
       edges = restEdges
       edge = roles[.error]
-    } else if status.isReadonly {
-      fill = Style()
-    } else if !hasSurface {
+    } else if !status.isReadonly && !hasSurface {
       edges = restEdges
       edge = roles[.border]
     }
+  }
+
+  /// The edges of what has focus: heavy bars on a `surface` fill. With no fill the bars at
+  /// rest are there already, so focus draws half blocks, which stay apart from them without
+  /// color. In ASCII a bold `|` looks like `|` and brackets mean disabled, so focus points
+  /// inward with `>` and `<`.
+  package static func focusedEdges(
+    in environment: EnvironmentValues
+  ) -> (leading: String, trailing: String) {
+    if environment.charset == .ascii {
+      return (">", "<")
+    }
+    guard environment.styleRoles[.surface].background == .default else {
+      return ("┃", "┃")
+    }
+    // A squared shape's two half blocks, each turned to the outer side of its cell.
+    let caps = CapShape.squared.caps(in: environment.charset)
+    return (caps.trailing, caps.leading)
   }
 }

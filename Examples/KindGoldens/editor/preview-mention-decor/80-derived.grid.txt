@@ -2,10 +2,10 @@
 ┃Explain @src/greet.py to me                                                   ┃
                                                                               ⏎
 ── style ──
-A........BBBBBBBBBBBBB.........................................................A
-.............................................................................CCC
+ABBBBBBBBCCCCCCCCCCCCCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
+.............................................................................BBB
 ── legend ──
 .  default
-A  bold
-B  fg=indexed(14) bold
-C  bg=#2d2d2d
+A  bg=#2d2d2d bold
+B  bg=#2d2d2d
+C  fg=indexed(14) bg=#2d2d2d bold

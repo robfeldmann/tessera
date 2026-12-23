@@ -12,7 +12,7 @@
 | Due on Friday              |
 +----------------------------+
 ── style ──
-......................A
+A.....................AA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A.BBBBBBB.BBBB.........A...A.A
 A.AA..AA..AA..AA..AA..AA..AA.A

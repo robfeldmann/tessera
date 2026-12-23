@@ -150,21 +150,22 @@ private struct WellLeaf: Equatable, LeafView {
     let columns = region.bounds.size.columns
     let focused = isFocused
     let failing = environment.isFieldInvalid
-    let fill = focused ? Style() : roles[.surface]
+    let fill = roles[.surface]
     func style(_ role: StyleRole) -> Style {
       well.isDisabled ? roles[.disabled] : fill.merging(roles[role])
     }
-    var edge: (text: String, style: Style) = (" ", style(.primary))
+    var edges = (leading: " ", trailing: " ")
+    var edge = style(.primary)
     if well.isDisabled {
-      edge = ("[", roles[.disabled])
+      edges = ("[", "]")
+      edge = roles[.disabled]
     } else if focused {
-      var focus = failing ? roles[.error] : roles[.focus]
-      focus.attributes.insert(.bold)
-      edge = (ascii ? "|" : "┃", focus)
-    } else if failing {
-      edge = (ascii ? "|" : "│", style(.error))
-    } else if well.isEdged {
-      edge = (ascii ? "|" : "│", style(.primary))
+      edges = TextEntryLook.focusedEdges(in: environment)
+      edge = style(failing ? .error : .focus)
+      edge.attributes.insert(.bold)
+    } else if failing || well.isEdged {
+      edges = ascii ? ("|", "|") : ("│", "│")
+      edge = style(failing ? .error : .primary)
     }
     let tailColumns = well.tail.reduce(0) { $0 + cellWidth(of: $1.text) }
     for (row, line) in well.lines.enumerated() {
@@ -178,14 +179,14 @@ private struct WellLeaf: Equatable, LeafView {
         let ellipsis = ascii ? "..." : "…"
         value = String(value.prefix(max(room - cellWidth(of: ellipsis), 0))) + ellipsis
       }
-      write(value, 1, focused ? Style() : style(well.valueRole))
+      write(value, 1, style(well.valueRole))
       var column = columns - 1 - tailColumns
       for piece in well.tail {
         write(piece.text, column, style(piece.role))
         column += cellWidth(of: piece.text)
       }
-      write(edge.text, 0, edge.style)
-      write(well.isDisabled ? "]" : edge.text, columns - 1, edge.style)
+      write(edges.leading, 0, edge)
+      write(edges.trailing, columns - 1, edge)
       if focused, well.hasCursor {
         var cursor = Style()
         cursor.attributes.insert(.reverse)

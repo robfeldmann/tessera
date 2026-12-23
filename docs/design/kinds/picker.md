@@ -69,7 +69,7 @@ Four layouts draw the rows: `rows`; `cards`, two lines with an avatar; `timeline
 
 ## Focus
 
-The sheet has every key while it is open. Inside it one part has focus at a time: the rows first, then in this order the scopes, the tabs, the strip and the preview, those that are there. The part with focus has the heavy edges `┃ ┃` of a focused field, the preview a heavy rule; a scope in the column has the full selection fill. While another part has focus the selected row keeps its bar on `selection.inactive`.
+The sheet has every key while it is open. Inside it one part has focus at a time: the rows first, then in this order the scopes, the tabs, the strip and the preview, those that are there. The part with focus has the edges of a focused field, `┃ ┃`, or `▌ ▐` with no `surface` and `> <` in ASCII; the preview has a heavy rule; a scope in the column has the full selection fill. While another part has focus the selected row keeps its bar on `selection.inactive`.
 
 A letter goes to the query from any part and brings focus back to the rows, so a person never looks for the query first.
 
@@ -1773,7 +1773,7 @@ Settings  acme-api
 
 ## Without colour
 
-The page behind is `dim`, the selected row is reverse video after its `▌`, a match is bold, and a disabled row is `dim`. The part with focus keeps its heavy edges.
+The page behind is `dim`, the selected row is reverse video after its `▌`, a match is bold, and a disabled row is `dim`. A control with focus has `▌` and `▐` at its ends.
 
 ```wireframe 40x18 id=mono-40
 Settings  acme-api

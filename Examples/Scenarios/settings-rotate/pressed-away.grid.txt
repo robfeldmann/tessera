@@ -41,7 +41,7 @@ AAAAAAAAAAABBBBBBBBB...CDDDDDDDDDDDDDDDDC.............EFFFFGGGGGGGE..HIIIIJJJJJH
 ..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.MMMMMMMMMMMMMMMMMM......BBB.H
 ..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBB....................................H
 ...............................................................................H
-...AAAAAAAAA..A........................................................M.....A.M
+...AAAAAAAAA..NFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFLFFFFFN.M
 ...............................................................................M
 ..............GGGGGHIIH........................................................M
 ..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...................................M
@@ -63,3 +63,4 @@ J  fg=#1e1e1e bg=indexed(14)
 K  fg=#ff8080
 L  fg=#707070 bg=#2d2d2d
 M  fg=#707070
+N  bg=#2d2d2d bold

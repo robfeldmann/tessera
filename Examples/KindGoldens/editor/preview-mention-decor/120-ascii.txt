@@ -1,2 +1,2 @@
-|Explain @src/greet.py to me                                                                                           |
+>Explain @src/greet.py to me                                                                                           <
                                                                                                                   enter

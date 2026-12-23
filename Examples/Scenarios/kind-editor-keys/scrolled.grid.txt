@@ -7,20 +7,22 @@ text: café|👨‍👩‍👧|three|fourqq
 sent:
 ▐Quit 0  q▌
 ── style ──
-ABB...................................CA
-ABBBBB................................DA
-ABBBBBB...............................DA
-..................................DEEEED
-BBBBBBBBBBBBBBBBBBBBBBBBBB
-BBBBBB
-FGGGGGGHHHF
+ABBCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDA
+ABBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCEA
+ABBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCEA
+..................................FGGGGF
+HHHHHHHHHHHHHHHHHHHHHHHHHH
+HHHHHH
+IBBBBBBJJJI
 ── legend ──
 .  default
-A  fg=focus bold
-B  fg=primary
-C  fg=border
-D  fg=accent
-E  fg=contrast bg=accent bold
-F  fg=surface
-G  fg=primary bg=surface
-H  fg=secondary bg=surface
+A  fg=focus bg=surface bold
+B  fg=primary bg=surface
+C  bg=surface
+D  fg=border bg=surface
+E  fg=accent bg=surface
+F  fg=accent
+G  fg=contrast bg=accent bold
+H  fg=primary
+I  fg=surface
+J  fg=secondary bg=surface

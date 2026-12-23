@@ -1,5 +1,5 @@
 ── chars ──
-|git sta                               |
+>git sta                               <
                                   enter
 ── style ──
 A......................................A

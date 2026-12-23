@@ -3,10 +3,12 @@
 
  Model  Opus 4.1 ▾
 ── style ──
-ABBBBB........................................................................BA
+ABBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCBA
 
-.BBBBB...........B
+.DDDDD...........D
 ── legend ──
 .  default
-A  bold
-B  fg=#8b8b8b
+A  bg=#2d2d2d bold
+B  fg=#8b8b8b bg=#2d2d2d
+C  bg=#2d2d2d
+D  fg=#8b8b8b

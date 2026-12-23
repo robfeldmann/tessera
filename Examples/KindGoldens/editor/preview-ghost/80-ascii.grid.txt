@@ -1,5 +1,5 @@
 ── chars ──
-|/git-sync [base branch]                                                       |
+>/git-sync [base branch]                                                       <
                                                                           enter
 ── style ──
 A..........BBBBBBBBBBBBB.......................................................A

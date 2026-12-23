@@ -4,17 +4,17 @@ text: café 日
 sent:
 ▐Quit 0  q▌
 ── style ──
-ABBBBBBB......................CCA.DEEEED
-BBBBBBBBBBBBB
-BBBBBB
-FGGGGGGHHHF
+ABBBBBBBCCCCCCCCCCCCCCCCCCCCCCDDA.EFFFFE
+GGGGGGGGGGGGG
+GGGGGG
+HBBBBBBDDDH
 ── legend ──
 .  default
-A  fg=focus bold
-B  fg=primary
-C  fg=secondary
-D  fg=accent
-E  fg=contrast bg=accent bold
-F  fg=surface
-G  fg=primary bg=surface
-H  fg=secondary bg=surface
+A  fg=focus bg=surface bold
+B  fg=primary bg=surface
+C  bg=surface
+D  fg=secondary bg=surface
+E  fg=accent
+F  fg=contrast bg=accent bold
+G  fg=primary
+H  fg=surface

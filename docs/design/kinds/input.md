@@ -43,7 +43,7 @@ TSP reference: `elements/input.md#input`.
 
 ## Anatomy
 
-An input is one row: a well on `surface` as wide as the space it is given. The first and the last cell are its edges, blank at rest, and they turn into bars when the input has focus or fails. The text line fills what the props around it leave.
+An input is one row: a well on `surface` as wide as the space it is given. The first and the last cell are its edges, blank at rest, and they turn into bars when the input has focus or fails. The fill stays, so only the input with focus has bars, and no input at rest looks selected beside it. The text line fills what the props around it leave.
 
 ```wireframe 44x1 id=anatomy
  https://│⛓ deploy.acme    │.com ⊗  ▐↗ Open▌
@@ -169,7 +169,7 @@ At 80 columns:
 Callouts (80x3, 0-based):
 1. r0 c1 Prompt -- `secondary`
 2. r0 c2-c7 Placeholder -- `secondary`
-3. r2 c0 Edge -- `┃` in `focus`; the other is at the end of the row, and the fill is gone
+3. r2 c0 Edge -- `┃` in `focus`; the other is at the end of the row, on the fill
 4. r2 c2-c7 Selection -- `selection.fill`, from the anchor up to the cursor
 5. r2 c8 Cursor -- the terminal's own, on the cell after the selection
 ```
@@ -182,15 +182,15 @@ Callouts (80x3, 0-based):
 ── style ──
 sdddddddssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss
 
-FhSSSSSSX......................................................................F
+FdSSSSSSXppppssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssF
 ── legend ──
 .  default
 s  bg=surface -- the well
 d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
 S  fg=primary bg=selection.fill -- the selected text
-h  fg=secondary -- secondary text off the well
+p  fg=primary bg=surface -- the value
 ```
 
 At 40 columns:
@@ -205,7 +205,7 @@ At 40 columns:
 Callouts (40x3, 0-based):
 1. r0 c1 Prompt -- `secondary`
 2. r0 c2-c7 Placeholder -- `secondary`
-3. r2 c0 Edge -- `┃` in `focus`; the other is at the end of the row, and the fill is gone
+3. r2 c0 Edge -- `┃` in `focus`; the other is at the end of the row, on the fill
 4. r2 c2-c7 Selection -- `selection.fill`, from the anchor up to the cursor
 5. r2 c8 Cursor -- the terminal's own, on the cell after the selection
 ```
@@ -356,12 +356,14 @@ Callouts (80x1, 0-based):
 ── chars ──
 ┃al                                                                           ⊗┃
 ── style ──
-F..X.........................................................................hhF
+FppXsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssddF
 ── legend ──
 .  default
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
-h  fg=secondary -- secondary text off the well
+p  fg=primary bg=surface -- the value
+s  bg=surface -- the well
+d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
 ```
 
 At 40 columns:
@@ -397,12 +399,14 @@ Callouts (80x1, 0-based):
 ── chars ──
 ┃alice                                                                        ⊗┃
 ── style ──
-F.....X......................................................................hhF
+FpppppXssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssddF
 ── legend ──
 .  default
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
-h  fg=secondary -- secondary text off the well
+p  fg=primary bg=surface -- the value
+s  bg=surface -- the well
+d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
 ```
 
 At 40 columns:
@@ -436,12 +440,13 @@ Callouts (80x1, 0-based):
 ── chars ──
 ┃Search rows                                                                   ┃
 ── style ──
-FXhhhhhhhhhh...................................................................F
+FXddddddddddsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssF
 ── legend ──
 .  default
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
-h  fg=secondary -- secondary text off the well
+d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
+s  bg=surface -- the well
 ```
 
 At 40 columns:
@@ -589,10 +594,10 @@ At 80 columns:
 Callouts (80x15, 0-based):
 1. r0 At rest -- the value in `primary`; the well is `surface`, its first and last cell blank edges
 2. r2 Placeholder -- `secondary`, at rest and empty
-3. r4 Focused -- `┃` in `focus` at both ends, no fill; the cursor's cell is the first after the text
+3. r4 Focused -- `┃` in `focus` at both ends, on the fill; the cursor's cell is the first after the text
 4. r6 Focused and empty -- the cursor sits on the placeholder's first cell and hides none of it
 5. r8 Invalid -- `│` in `error` at both ends, the fill kept
-6. r10 Focused and invalid -- `┃` in `error`, no fill; the cursor is on the space at c4
+6. r10 Focused and invalid -- `┃` in `error`, on the fill; the cursor is on the space at c4
 7. r12 Disabled -- the fill stays and the value is `disabled`
 8. r14 Read-only -- the value in `primary` with no fill and no edges
 ```
@@ -619,13 +624,13 @@ spppppppppppssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss
 
 sddddddddddddsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss
 
-F...........X..................................................................F
+FpppppppppppXssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssF
 
-FXhhhhhhhhhhh..................................................................F
+FXdddddddddddssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssF
 
 EpppppppppppsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssE
 
-G...X..........................................................................G
+GpppXpppppppsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssG
 
 yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
 
@@ -635,12 +640,11 @@ yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
 s  bg=surface -- the well
 p  fg=primary bg=surface -- the value
 d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 E  fg=error bg=surface -- the invalid edge
-G  fg=error bold -- focused and invalid
+G  fg=error bg=surface bold -- focused and invalid
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
 y  fg=disabled bg=surface -- a disabled input, on its fill
-h  fg=secondary -- secondary text off the well
 ```
 
 At 40 columns:
@@ -667,10 +671,10 @@ At 40 columns:
 Callouts (40x15, 0-based):
 1. r0 At rest -- the value in `primary`; the well is `surface`, its first and last cell blank edges
 2. r2 Placeholder -- `secondary`, at rest and empty
-3. r4 Focused -- `┃` in `focus` at both ends, no fill; the cursor's cell is the first after the text
+3. r4 Focused -- `┃` in `focus` at both ends, on the fill; the cursor's cell is the first after the text
 4. r6 Focused and empty -- the cursor sits on the placeholder's first cell and hides none of it
 5. r8 Invalid -- `│` in `error` at both ends, the fill kept
-6. r10 Focused and invalid -- `┃` in `error`, no fill; the cursor is on the space at c4
+6. r10 Focused and invalid -- `┃` in `error`, on the fill; the cursor is on the space at c4
 7. r12 Disabled -- the fill stays and the value is `disabled`
 8. r14 Read-only -- the value in `primary` with no fill and no edges
 ```
@@ -697,13 +701,13 @@ spppppppppppssssssssssssssssssssssssssss
 
 sddddddddddddsssssssssssssssssssssssssss
 
-F...........X..........................F
+FpppppppppppXssssssssssssssssssssssssssF
 
-FXhhhhhhhhhhh..........................F
+FXdddddddddddssssssssssssssssssssssssssF
 
 EpppppppppppsssssssssssssssssssssssssssE
 
-G...X..................................G
+GpppXpppppppsssssssssssssssssssssssssssG
 
 yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
 
@@ -713,12 +717,11 @@ yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
 s  bg=surface -- the well
 p  fg=primary bg=surface -- the value
 d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 E  fg=error bg=surface -- the invalid edge
-G  fg=error bold -- focused and invalid
+G  fg=error bg=surface bold -- focused and invalid
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
 y  fg=disabled bg=surface -- a disabled input, on its fill
-h  fg=secondary -- secondary text off the well
 ```
 
 ```wireframe 12x15 id=looks-12
@@ -829,15 +832,15 @@ Callouts (80x5, 0-based):
 ── style ──
 spppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppds
 
-F.............................................................................XF
+FpppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppXF
 
-F............X.................................................................F
+FppppppppppppXpppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppF
 ── legend ──
 .  default
 s  bg=surface -- the well
 p  fg=primary bg=surface -- the value
 d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
 ```
 
@@ -903,14 +906,14 @@ Callouts (80x5, 0-based):
 ── style ──
 sppppppppppppppppppppppppppppppppppppppppppppppppsssssssssssssssssssssssssssssss
 
-F................................................X.............................F
+FppppppppppppppppppppppppppppppppppppppppppppppppXsssssssssssssssssssssssssssssF
 
-F....XX........................................................................F
+FppppXXppppppppppppppppppppppppppppppppppppppppppssssssssssssssssssssssssssssssF
 ── legend ──
 .  default
 s  bg=surface -- the well
 p  fg=primary bg=surface -- the value
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
 ```
 
@@ -970,9 +973,9 @@ Callouts (80x7, 0-based):
 ── style ──
 sddddddddssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssbppppps
 
-F..............X.........................................................l.....F
+FppppppppppppppXsssssssssssssssssssssssssssssssssssssssssssssssssssssssssbsppppF
 
-F..............X.........................................................l.....F
+FppppppppppppppXsssssssssssssssssssssssssssssssssssssssssssssssssssssssssbsppppF
 
 yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
 ── legend ──
@@ -981,10 +984,9 @@ s  bg=surface -- the well
 p  fg=primary bg=surface -- the value
 d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
 b  fg=border bg=surface -- a divider in the well
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
 y  fg=disabled bg=surface -- a disabled input, on its fill
-l  fg=border -- a hairline or divider
 ```
 
 At 40 columns:
@@ -1052,7 +1054,7 @@ Callouts (80x5, 0-based):
 
  Rotate the signing keys now                                                 +3
 ── style ──
-F...........X................................................................hhF
+FpppppppppppXssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssddF
 
 sppppppppppppppppppppppppsssssssssssssssssssssssssssssssssssssssssssssssssssssds
 
@@ -1062,10 +1064,9 @@ spppppppppppppppppppppppppppsssssssssssssssssssssssssssssssssssssssssssssssssEEs
 s  bg=surface -- the well
 p  fg=primary bg=surface -- the value
 d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 E  fg=error bg=surface -- the invalid edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
-h  fg=secondary -- secondary text off the well
 ```
 
 At 40 columns:
@@ -1236,7 +1237,7 @@ On a phone a tap is a click. The whole row takes it, so a finger that lands on a
 
 | Part                                     | At rest                    | Focused                    | Invalid                        | Disabled   |
 | ---------------------------------------- | -------------------------- | -------------------------- | ------------------------------ | ---------- |
-| well                                     | `surface`                  | no fill                    | `surface`; none while focused  | `surface`  |
+| well                                     | `surface`                  | `surface`                  | `surface`                      | `surface`  |
 | edges                                    | blank                      | `┃` `focus`, bold          | `│` `error`; focused, `┃` bold | blank      |
 | value                                    | `primary`                  | `primary`                  | `primary`                      | `disabled` |
 | placeholder, prompt, affixes, unit, hint | `secondary`                | `secondary`                | `secondary`                    | `disabled` |
@@ -1246,24 +1247,24 @@ On a phone a tap is a click. The whole row takes it, so a finger that lands on a
 
 In ASCII and without colour a disabled input's edges are `[` and `]`, in `disabled`. The reason under a disabled input is `disabled` and italic.
 
-The well loses its fill while focused so the cursor and the selection sit on the terminal's own background, which the person chose them against. The value never turns `error`: it is the person's text, and the edges and the [Field's](field.md) message say what is wrong with it.
+A focused well keeps its fill, and only it has bars: in a form, a well without its fill would make its filled neighbour look like the selected one. The cursor, the selection, the placeholder, a suggestion and the affixes all stand on `surface`. The value never turns `error`: it is the person's text, and the edges and the [Field's](field.md) message say what is wrong with it.
 
 ## Degradation
 
-- **`NO_COLOR`**, and the light `slots` tier, have no `surface`. The edges at rest are `│`, in `border` where there is colour, so the well keeps its extent; focused they are `┃`. Invalid and at rest look alike there, and the Field's `✘` tells them apart. The selection is reversed. Disabled is dim: without colour it stands between `[` and `]`, and on the light `slots` tier the edges stay `│`, in `disabled`. The columns never move.
+- **`NO_COLOR`**, and the light `slots` tier, have no `surface`. The edges at rest are `│`, in `border` where there is colour, so the well keeps its extent; focused they are the half blocks `▌` and `▐`, bold, since a bold `┃` is hardly heavier than `│` without colour. Invalid and at rest look alike there, and the Field's `✘` tells them apart. The selection is reversed. Disabled is dim: without colour it stands between `[` and `]`, and on the light `slots` tier the edges stay `│`, in `disabled`. The columns never move.
 
 ```wireframe 40x15 id=looks-no-colour-40
 │api-gateway                           │
 
 │Service name                          │
 
-┃api-gateway                           ┃
+▌api-gateway                           ▐
 
-┃Service name                          ┃
+▌Service name                          ▐
 
 │api gateway                           │
 
-┃api gateway                           ┃
+▌api gateway                           ▐
 
 [api-gateway                           ]
 
@@ -1279,7 +1280,7 @@ Callouts (40x15, 0-based):
 5. r14 Read-only -- no edges
 ```
 
-- **ASCII.** The edges are `|`, bold while focused; `…` is `...`; a secret's dots are `*`; the icons and keys take their ASCII forms or none, and an icon-only button with no ASCII form draws its title. `˄` and `˅` are `^` and `v`, and the clear mark is `x`. The ring is `+`, `-` and `|`, bold while focused.
+- **ASCII.** The edges of an invalid field are `|`, and focus is `>` at the start and `<` at the end, bold: a bold `|` looks like `|`, and `[` `]` mean disabled. `…` is `...`; a secret's dots are `*`; the icons and keys take their ASCII forms or none, and an icon-only button with no ASCII form draws its title. `˄` and `˅` are `^` and `v`, and the clear mark is `x`. The ring is `+`, `-` and `|`, bold while focused.
 
 ```wireframe 40x15 id=addons-ascii-40
  [/] alice                            x
@@ -1313,13 +1314,13 @@ Callouts (40x15, 0-based):
 
  Service name
 
-|api-gateway                           |
+>api-gateway                           <
 
-|Service name                          |
-
-|api gateway                           |
+>Service name                          <
 
 |api gateway                           |
+
+>api gateway                           <
 
 [api-gateway                           ]
 
@@ -1328,12 +1329,12 @@ Callouts (40x15, 0-based):
 
 ```text
 Callouts (40x15, 0-based):
-1. r4 Focused -- `|` in `focus`, bold
+1. r4 Focused -- `>` `<` in `focus`, bold
 2. r8 Invalid -- `|` in `error`
 3. r12 Disabled -- `[` `]`, which the fill alone would not tell from rest
 ```
 
-- **ASCII without colour.** Every edge is `|`; focus shows by the bold edges and the terminal's cursor.
+- **ASCII without colour.** The edges at rest and invalid are `|`, and focus is `>` and `<`, bold.
 - **No room.** Under 12 cells the text line keeps shrinking with the edges in place; at three cells and under only the text line draws. An input given no row draws nothing and takes no focus.
 
 ## Deferred post-1.0

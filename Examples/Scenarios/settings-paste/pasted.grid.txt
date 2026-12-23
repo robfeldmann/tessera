@@ -26,7 +26,7 @@ Deploys from  main                                               ▐Change  ⌃ 
 ── style ──
 AAAAAAAAAAABBBBBBBBB...CDDDDDDDDDDDDDDDDC.............EFFFFGGGGGGGE..HIIIIJJJJJH
 ...............................................................................H
-......AAAAKK..A..............................................................A.H
+......AAAAKK..LFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFL.H
 ...............................................................................H
 ..........KK..FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.H
 ..............BBBBBBBBBBBBBBB..................................................H
@@ -35,18 +35,18 @@ AAAAAAAAAAABBBBBBBBB...CDDDDDDDDDDDDDDDDC.............EFFFFGGGGGGGE..HIIIIJJJJJH
 ...............................................................................H
 .................................................................EFFFFFFGGGGGE.H
 ...............................................................................H
-..............FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFLFFFLFFF.H
+..............FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFMFFFMFFF.H
 ..............BBBBBBBBBB.......................................................H
 ...............................................................................H
-..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.MMMMMMMMMMMMMMMMMM......BBB.H
+..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.NNNNNNNNNNNNNNNNNN......BBB.H
 ..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBB....................................H
 ...............................................................................H
-..............FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFLFFFFFF.M
-...............................................................................M
-..............GGGGGHIIH........................................................M
-..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...................................M
-...............................................................................M
-MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+..............FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFMFFFFFF.N
+...............................................................................N
+..............GGGGGHIIH........................................................N
+..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...................................N
+...............................................................................N
+NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
 FFFFBBBBBBBBBBBBB..FFFFFBBBBBB..FFFBBBBBBB
 ── legend ──
 .  default
@@ -61,5 +61,6 @@ H  fg=indexed(14)
 I  fg=#1e1e1e bg=indexed(14) bold
 J  fg=#1e1e1e bg=indexed(14)
 K  fg=#ff8080
-L  fg=#707070 bg=#2d2d2d
-M  fg=#707070
+L  bg=#2d2d2d bold
+M  fg=#707070 bg=#2d2d2d
+N  fg=#707070

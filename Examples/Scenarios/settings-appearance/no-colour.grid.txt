@@ -3,7 +3,7 @@ api-gateway settings   ▐1 unsaved change▌             [More  ⌃ o ▾]  ▐
                                                                                █
       Name *  │api-gateway                                                   │ █
                                                                                █
-     Email *  ┃ops@example.comxy                                             ┃ █
+     Email *  ▌ops@example.comxy                                             ▐ █
               Where alerts go                                                  █
                                                                                █
       Region  │us-east-1                                                    ▾│ █

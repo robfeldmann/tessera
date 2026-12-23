@@ -1,5 +1,5 @@
 ── chars ──
-┃alice                                ⊗┃
+▌alice                                ⊗▐
 ── style ──
 A....................................BBA
 ── legend ──

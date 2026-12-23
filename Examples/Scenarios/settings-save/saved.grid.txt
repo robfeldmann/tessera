@@ -31,21 +31,21 @@ AAAAAAAAAAAAAABBBBBBBBB...BBBBBBBBBBBBBBBBB...........CDDDDEEEEEEEC..FFFFFFFFFFF
 ..........HH..DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.G
 ..............BBBBBBBBBBBBBBB..................................................G
 ...............................................................................G
-......AAAAAA..A.............................................................BA.G
-..............IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII................................G
+......AAAAAA..IDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDEI.G
+..............JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ................................G
 ...............................................................................G
 .................................................................CDDDDDDEEEEEC.G
 ...............................................................................G
-..............DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDJDDDJDDD.G
+..............DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKDDDKDDD.G
 ..............BBBBBBBBBB.......................................................G
 ...............................................................................G
 ..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.FFFFFFFFFFFFFFFFFF......BBB.G
 ..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBB....................................G
 ...............................................................................F
-..............DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDJDDDDDD.F
-......................KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK......................F
-..............EEEEEGLLK.K.................CDDDDEEEEEEEC.K......................F
-..............BBBBBBBBKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK......................F
+..............DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDKDDDDDD.F
+......................LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL......................F
+..............EEEEEGMML.L.................CDDDDEEEEEEEC.L......................F
+..............BBBBBBBBLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL......................F
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 DDDBBBBB..DDDDBBBBBBBBBBBBB..DDDDDBBBBB..DDDDDBBBBBB..DDDBBBBBBB
 ── legend ──
@@ -58,7 +58,8 @@ E  fg=#8b8b8b bg=#2d2d2d
 F  fg=#707070
 G  fg=indexed(14)
 H  fg=#ff8080
-I  fg=indexed(11)
-J  fg=#707070 bg=#2d2d2d
-K  fg=indexed(10)
-L  fg=#1e1e1e bg=indexed(14) bold
+I  bg=#2d2d2d bold
+J  fg=indexed(11)
+K  fg=#707070 bg=#2d2d2d
+L  fg=indexed(10)
+M  fg=#1e1e1e bg=indexed(14) bold

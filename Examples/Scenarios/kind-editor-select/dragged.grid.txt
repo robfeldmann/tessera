@@ -8,21 +8,22 @@ eight nine ten|second line
 sent:
 ▐Quit 0  q▌
 ── style ──
-ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.....A
-ABBBBBBBBBBBBBB........................A
-ABBBCCCCCCCC...........................A
-..................................DEEEED
-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCCCCCCCCCCCC
-CCCCCC
-FGGGGGGHHHF
+ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCCCCCA
+ABBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCA
+ABBBDDDDDDDDCCCCCCCCCCCCCCCCCCCCCCCCCCCA
+..................................EFFFFE
+GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGGGGGGGGGGGG
+GGGGGG
+HDDDDDDIIIH
 ── legend ──
 .  default
-A  fg=focus bold
+A  fg=focus bg=surface bold
 B  fg=primary bg=selection.fill
-C  fg=primary
-D  fg=accent
-E  fg=contrast bg=accent bold
-F  fg=surface
-G  fg=primary bg=surface
-H  fg=secondary bg=surface
+C  bg=surface
+D  fg=primary bg=surface
+E  fg=accent
+F  fg=contrast bg=accent bold
+G  fg=primary
+H  fg=surface
+I  fg=secondary bg=surface

@@ -7,13 +7,13 @@
 
 │Choose days          ▾│
 ── style ──
-......................A
+A.....................AA
 
-.AAAAA.AAA............A
+AAAAAA.AAA............AA
 
-......................A
+A.....................AA
 
-.AAAAAA.AAAA..........A
+AAAAAAA.AAAA..........AA
 ── legend ──
 .  default
 A  dim

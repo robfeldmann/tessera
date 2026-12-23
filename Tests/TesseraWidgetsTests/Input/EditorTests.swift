@@ -286,7 +286,7 @@ struct `Editor editing` {
     async throws
   {
     try await host(EditorApp("abcd efghij"), columns: 12, rows: 6) { host in
-      #expect(host.screenRows[0] == "┃abcd      ┃")
+      #expect(host.screenRows[0] == "▌abcd      ▐")
       try await host.send(mouse(.press(.left), column: 8), queued: [])
       #expect(host.screen.cursor.row == 0)
       #expect(host.screen.cursor.column == 6)
@@ -314,7 +314,7 @@ struct `Editor editing` {
   {
     let app = EditorApp(lines(6)) { _, editor in editor.maxLines(2).cursor(0) }
     try await host(app, columns: 12, rows: 6) { host in
-      #expect(host.screenRows[0] == "┃line 1   █┃")
+      #expect(host.screenRows[0] == "▌line 1   █▐")
       try await host.send(mouse(.scroll(.down), column: 2), queued: [])
       #expect(host.screenRows[0].contains("line 4"))
       try await host.send(mouse(.scroll(.down), column: 2), queued: [])
@@ -465,9 +465,9 @@ struct `Editor editing` {
     let app = EditorApp("he") { _, editor in editor.ghost(" there") }
     try await host(app, columns: 20, rows: 6) { host in
       try await host.send(key(.character("y")), queued: [])
-      #expect(host.screenRows[0] == "┃hey there         ┃")
+      #expect(host.screenRows[0] == "▌hey there         ▐")
       try await host.send(key(.left), queued: [])
-      #expect(host.screenRows[0] == "┃hey               ┃")
+      #expect(host.screenRows[0] == "▌hey               ▐")
     }
   }
 
@@ -477,7 +477,7 @@ struct `Editor editing` {
       editor.cursor(3).anchor(0).ghost(" there")
     }
     try await host(app, columns: 20, rows: 6) { host in
-      #expect(host.screenRows[0] == "┃hey               ┃")
+      #expect(host.screenRows[0] == "▌hey               ▐")
     }
   }
 
@@ -602,7 +602,7 @@ struct `Editor editing` {
   func `a ring without room for its three rows leaves the text its row`() async throws {
     let app = ViewApp { Editor("abc").variant(.field).frame(height: 1) }
     try await host(app, columns: 10, rows: 1) { host in
-      #expect(host.screenRows == ["┃abc     ┃"])
+      #expect(host.screenRows == ["▌abc     ▐"])
     }
   }
 
@@ -615,7 +615,7 @@ struct `Editor editing` {
     }
   }
 
-  @Test(arguments: [(24, "┃1 one"), (23, "┃one ")])
+  @Test(arguments: [(24, "▌1 one"), (23, "▌one ")])
   func `the gutter drops under twenty-four cells`(columns: Int, start: String)
     async throws
   {
@@ -644,8 +644,8 @@ struct `Editor editing` {
   func `virtual text follows the last row its line wraps to`() async throws {
     let app = ViewApp { Editor("aaaa bbbb cccc").virtualText([Spans(": int")]) }
     try await host(app, columns: 12, rows: 3) { host in
-      #expect(host.screenRows[0] == "┃aaaa bbbb ┃")
-      #expect(host.screenRows[1].hasPrefix("┃cccc: int"))
+      #expect(host.screenRows[0] == "▌aaaa bbbb ▐")
+      #expect(host.screenRows[1].hasPrefix("▌cccc: int"))
     }
   }
 
@@ -656,8 +656,8 @@ struct `Editor editing` {
         .decor([EditorDecor(from: 4, to: 8, .hide)])
     }
     try await host(app, columns: 30, rows: 3) { host in
-      #expect(host.screenRows[0].hasPrefix("┃1 one"))
-      #expect(host.screenRows[1].hasPrefix("┃3 three"))
+      #expect(host.screenRows[0].hasPrefix("▌1 one"))
+      #expect(host.screenRows[1].hasPrefix("▌3 three"))
     }
   }
 

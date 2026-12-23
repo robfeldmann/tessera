@@ -2,9 +2,9 @@
 ┃Rename greet to welcome                                                                                               ┃
                                                                                                                       ⏎
 ── style ──
-A......................................................................................................................A
+ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
 .....................................................................................................................BBB
 ── legend ──
 .  default
-A  bold
+A  bg=#2d2d2d bold
 B  bg=#2d2d2d

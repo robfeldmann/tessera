@@ -1,7 +1,7 @@
 ── chars ──
 api-gateway-eu settings   All changes saved     [More  ctrl-o v]  [Save  ctrl-s]
                                                                                #
-      Name *  |api-gateway-eu                                                | #
+      Name *  >api-gateway-eu                                                < #
                                                                                #
      Email *  |ops@example.com                                               | #
               Where alerts go                                                  #

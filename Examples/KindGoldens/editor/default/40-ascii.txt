@@ -1,5 +1,5 @@
-|> Post the changelog after @review    |
-|                                      |
+>> Post the changelog after @review    <
+>                                      <
 
 +--------------------------------------+
 |Write a reply, Enter to send          |

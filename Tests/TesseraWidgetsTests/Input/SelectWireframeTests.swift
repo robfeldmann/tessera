@@ -373,7 +373,8 @@ private func difference(
     if screen.cursor.column != caret.column || screen.cursor.row != caret.row {
       return "the cursor is at \(screen.cursor), not \(caret)"
     }
-    // The page's mark for the cursor is over a blank cell of no style.
+    // The page's mark for the cursor is over a blank cell of the well, styled as the cell
+    // after it.
     var characters = Array(wireframe.rows[caret.row])
     if ["▏", "|"].contains(characters[caret.column]) {
       characters[caret.column] = " "
@@ -384,7 +385,7 @@ private func difference(
         }
         var letters = Array(style)
         if caret.column < letters.count {
-          letters[caret.column] = "."
+          letters[caret.column] = letters[caret.column + 1]
         }
         style = String(letters)
         wireframe[keyPath: keyPath]?.rows[caret.row] = style

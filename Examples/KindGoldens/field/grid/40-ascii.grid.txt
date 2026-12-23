@@ -1,5 +1,5 @@
 ── chars ──
-          Name  |users                 |
+          Name  >users                 <
 
         Region  |eu-west-1            v|
                 [!] Almost at its limit

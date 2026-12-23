@@ -46,18 +46,18 @@ AAAAAAAAAAABBBBBBBBB...............BBBBB
 ..............BBBBBBBBBBBBBBBBBBBBBBB..G
 ..............BBBBB....................G
 .......................................G
-...AAAAAAAAA..A................F.....A.G
+...AAAAAAAAA..IDDDDDDDDDDDDDDDDHDDDDDI.G
 .......................................G
-..............EEEEEGIIG................G
+..............EEEEEGJJG................G
 ..............BBBBBBBBBBBBBBBBBBBBBBB..G
 ..............BBBBBB...................G
 .......................................G
 ..............DEEEEEEEEEDDDDDDDDDDDDED.G
 ..............BBBBBBBBBBBBBBBBBBBBBB...G
 ..............BBB......................G
-.JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJG
-.J.J....................CDDDDEEEEEEEC.JG
-.JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJG
+.KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKG
+.K.K....................CDDDDEEEEEEEC.KG
+.KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKG
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 DDDDDBBBBB..DDDDDBBBBBB
 ── legend ──
@@ -70,5 +70,6 @@ E  fg=#8b8b8b bg=#2d2d2d
 F  fg=#707070
 G  fg=indexed(14)
 H  fg=#707070 bg=#2d2d2d
-I  fg=#1e1e1e bg=indexed(14) bold
-J  fg=#9d9dff
+I  bg=#2d2d2d bold
+J  fg=#1e1e1e bg=indexed(14) bold
+K  fg=#9d9dff

@@ -105,7 +105,7 @@ struct `Input states` {
   }
 
   @Test
-  func `a focused input has a heavy line at both ends and no fill`() async throws {
+  func `a focused input keeps its fill and has a heavy line at both ends`() async throws {
     let focused = try await grid(Input("api-gateway"), isFocused: true)
     let ascii = try await grid(Input("api-gateway"), isFocused: true, glyphs: .ascii)
 
@@ -114,24 +114,26 @@ struct `Input states` {
       ── chars ──
       ┃api-gateway                           ┃
       ── style ──
-      ABBBBBBBBBBB...........................A
+      ABBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCA
       ── legend ──
       .  default
-      A  fg=focus bold
-      B  fg=primary
+      A  fg=focus bg=surface bold
+      B  fg=primary bg=surface
+      C  bg=surface
 
       """
     }
     assertInlineSnapshot(of: ascii, as: .lines) {
       """
       ── chars ──
-      |api-gateway                           |
+      >api-gateway                           <
       ── style ──
-      ABBBBBBBBBBB...........................A
+      ABBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCA
       ── legend ──
       .  default
-      A  fg=focus bold
-      B  fg=primary
+      A  fg=focus bg=surface bold
+      B  fg=primary bg=surface
+      C  bg=surface
 
       """
     }
@@ -487,14 +489,15 @@ struct `Input states` {
       ── chars ──
       ┃4                            ⊗ │ ˄ │ ˅┃
       ── style ──
-      AB...........................CD.EBBBEBBA
+      ABCCCCCCCCCCCCCCCCCCCCCCCCCCCDECFBBBFBBA
       ── legend ──
       .  default
-      A  fg=focus bold
-      B  fg=primary
-      C  fg=secondary
-      D  fg=secondary underline
-      E  fg=border
+      A  fg=focus bg=surface bold
+      B  fg=primary bg=surface
+      C  bg=surface
+      D  fg=secondary bg=surface
+      E  fg=secondary bg=surface underline
+      F  fg=border bg=surface
 
       """
     }
@@ -503,14 +506,15 @@ struct `Input states` {
       ── chars ──
       ┃4                            ⊗ │ ˄ │ ˅┃
       ── style ──
-      AB...........................CC.DBEBDBBA
+      ABCCCCCCCCCCCCCCCCCCCCCCCCCCCDDCEBFBEBBA
       ── legend ──
       .  default
-      A  fg=focus bold
-      B  fg=primary
-      C  fg=secondary
-      D  fg=border
-      E  fg=primary underline
+      A  fg=focus bg=surface bold
+      B  fg=primary bg=surface
+      C  bg=surface
+      D  fg=secondary bg=surface
+      E  fg=border bg=surface
+      F  fg=primary bg=surface underline
 
       """
     }

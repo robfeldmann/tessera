@@ -70,19 +70,23 @@ Callouts (48x4, 0-based):
 ┃3 Update the tests.                          │┃
  INSERT                                ▐Send  ⏎▌
 ── style ──
-Fhh...........................................AF
-Fhh.............................X.............AF
-Fhh...........................................lF
+FddppppppppppppppppppppppppsssssssssssssssssssrF
+FddpppppppppppppppppppppppppppppXsssssssssssssrF
+FddpppppppppppppppppsssssssssssssssssssssssssslF
 hhhhhhh................................ACCCCKKKA
 ── legend ──
 .  default
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
 h  fg=secondary -- secondary text off the well
-l  fg=border -- a hairline or divider
+l  fg=border bg=surface -- a hairline or divider
 A  fg=accent -- caps, icons and marks in `accent`
 C  fg=contrast bg=accent bold -- the label of a primary button
 K  fg=contrast bg=accent -- its key
+d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
+p  fg=primary bg=surface -- the value
+s  bg=surface -- the well
+r  fg=accent bg=surface
 ```
 
 ### Shape
@@ -213,7 +217,7 @@ Callouts (80x26, 0-based):
 ╰──────────────────────────────────────────────────────────────────────────────╯
                                                      ▐+▌ ❐ [✘] ▐⠋ Run▌ ▐Send  ⏎▌
 ── style ──
-Fhh.........................SSSSSSSX...........................................F
+FddppppppppppppppppppppppppsSSSSSSSXsssssssssssssssssssssssssssssssssssssssssssF
 
 llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
 lhhhhhhhhhhhhhhhhhhhhhhhhhhhh..................................................l
@@ -246,7 +250,7 @@ p  fg=primary bg=surface -- the value
 d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
 b  fg=border bg=surface -- a divider in the well
 a  fg=accent bg=surface -- an icon or an `accent` range
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
 S  fg=primary bg=selection.fill -- the selected text
 x  fg=disabled -- everything in a disabled control
@@ -329,11 +333,13 @@ Callouts (80x1, 0-based):
 ── chars ──
 ┃Post the changelog                                                            ┃
 ── style ──
-F..................X...........................................................F
+FppppppppppppppppppXsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssF
 ── legend ──
 .  default
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
+p  fg=primary bg=surface -- the value
+s  bg=surface -- the well
 ```
 
 At 40 columns:
@@ -369,12 +375,14 @@ Callouts (80x1, 0-based):
 ── chars ──
 ┃Post the changelog after @review and tag it                                   ┃
 ── style ──
-F................................Xhhhhhhhhhh...................................F
+FppppppppppppppppppppppppppppppppXddddddddddsssssssssssssssssssssssssssssssssssF
 ── legend ──
 .  default
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
-h  fg=secondary -- secondary text off the well
+p  fg=primary bg=surface -- the value
+d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
+s  bg=surface -- the well
 ```
 
 At 40 columns:
@@ -410,11 +418,13 @@ Callouts (80x1, 0-based):
 ── chars ──
 ┃Post the changelog after @review.                                             ┃
 ── style ──
-F.................................X............................................F
+FpppppppppppppppppppppppppppppppppXssssssssssssssssssssssssssssssssssssssssssssF
 ── legend ──
 .  default
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
+p  fg=primary bg=surface -- the value
+s  bg=surface -- the well
 ```
 
 At 40 columns:
@@ -454,14 +464,15 @@ Callouts (80x2, 0-based):
 ┃What are we cooking?                                                          ┃
                                                                               ⏎
 ── style ──
-FXhhhhhhhhhhhhhhhhhhh..........................................................F
+FXdddddddddddddddddddssssssssssssssssssssssssssssssssssssssssssssssssssssssssssF
 .............................................................................ppp
 ── legend ──
 .  default
 p  fg=primary bg=surface -- the value
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
-h  fg=secondary -- secondary text off the well
+d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
+s  bg=surface -- the well
 ```
 
 At 40 columns:
@@ -500,14 +511,15 @@ Callouts (80x2, 0-based):
 ┃/git-sync [base branch]                                                       ┃
                                                                               ⏎
 ── style ──
-F..........Xhhhhhhhhhhhh.......................................................F
+FpppppppppsXddddddddddddsssssssssssssssssssssssssssssssssssssssssssssssssssssssF
 .............................................................................ppp
 ── legend ──
 .  default
 p  fg=primary bg=surface -- the value
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
-h  fg=secondary -- secondary text off the well
+s  bg=surface -- the well
+d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
 ```
 
 At 40 columns:
@@ -546,13 +558,14 @@ Callouts (80x2, 0-based):
 ┃Rename greet to welcome in src/greet.py                                       ┃
                                                                               ⏎
 ── style ──
-F.......................................X......................................F
+FpppppppppppppppppppppppppppppppppppppppXssssssssssssssssssssssssssssssssssssssF
 .............................................................................ppp
 ── legend ──
 .  default
 p  fg=primary bg=surface -- the value
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
+s  bg=surface -- the well
 ```
 
 At 40 columns:
@@ -596,15 +609,16 @@ Callouts (80x4, 0-based):
 ┃Update the tests.                                                             ┃
                                                                               ⏎
 ── style ──
-F..............................................................................F
-F..............................................................................F
-F.................X............................................................F
+FppppppppppppppppppppppppssssssssssssssssssssssssssssssssssssssssssssssssssssssF
+FppppppppppppppppppppppppppppppssssssssssssssssssssssssssssssssssssssssssssssssF
+FpppppppppppppppppXssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssF
 .............................................................................ppp
 ── legend ──
 .  default
 p  fg=primary bg=surface -- the value
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
+s  bg=surface -- the well
 ```
 
 At 40 columns:
@@ -654,19 +668,20 @@ Callouts (80x6, 0-based):
 ┃8. Write the changelog entry                                                 █┃
                                                                               ⏎
 ── style ──
-F.............................................................................lF
-F.............................................................................lF
-F.............................................................................lF
-F.............................................................................AF
-F............................X................................................AF
+FppppppppppppppppppppppppppppssssssssssssssssssssssssssssssssssssssssssssssssslF
+FppppppppppppppppppppppppppppppssssssssssssssssssssssssssssssssssssssssssssssslF
+FpppppppppppppppppppppppsssssssssssssssssssssssssssssssssssssssssssssssssssssslF
+FpppppppppppppppppppssssssssssssssssssssssssssssssssssssssssssssssssssssssssssAF
+FppppppppppppppppppppppppppppXssssssssssssssssssssssssssssssssssssssssssssssssAF
 .............................................................................ppp
 ── legend ──
 .  default
 p  fg=primary bg=surface -- the value
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
-l  fg=border -- a hairline or divider
-A  fg=accent -- caps, icons and marks in `accent`
+l  fg=border bg=surface -- a hairline or divider
+A  fg=accent bg=surface -- caps, icons and marks in `accent`
+s  bg=surface -- the well
 ```
 
 At 40 columns:
@@ -713,15 +728,16 @@ Callouts (80x4, 0-based):
 ┃d/ja/welcome-message-template-with-a-very-long-name.json                      ┃
                                                                               ⏎
 ── style ──
-F..............................................................................F
-F..............................................................................F
-F........................................................X.....................F
+FppppssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssF
+FpppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppsF
+FppppppppppppppppppppppppppppppppppppppppppppppppppppppppXsssssssssssssssssssssF
 .............................................................................ppp
 ── legend ──
 .  default
 p  fg=primary bg=surface -- the value
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
+s  bg=surface -- the well
 ```
 
 At 40 columns:
@@ -805,13 +821,14 @@ Callouts (80x2, 0-based):
 ┃Rename greet to welcome                                                       ┃
                                                                               ⏎
 ── style ──
-F.......................X......................................................F
+FpppppppppppppppppppppppXssssssssssssssssssssssssssssssssssssssssssssssssssssssF
 .............................................................................ppp
 ── legend ──
 .  default
 p  fg=primary bg=surface -- the value
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
+s  bg=surface -- the well
 ```
 
 At 40 columns:
@@ -849,13 +866,14 @@ Callouts (80x2, 0-based):
 ┃git sta                                                                       ┃
                                                                               ⏎
 ── style ──
-F.......X......................................................................F
+FpppppppXssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssF
 .............................................................................ppp
 ── legend ──
 .  default
 p  fg=primary bg=surface -- the value
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
+s  bg=surface -- the well
 ```
 
 At 40 columns:
@@ -893,14 +911,15 @@ Callouts (80x2, 0-based):
 ┃Explain @src/greet.py to me                                                   ┃
                                                                               ⏎
 ── style ──
-F........MMMMMMMMMMMMM......X..................................................F
+FpppppppsMMMMMMMMMMMMMspppppXssssssssssssssssssssssssssssssssssssssssssssssssssF
 .............................................................................ppp
 ── legend ──
 .  default
 p  fg=primary bg=surface -- the value
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
-M  fg=accent bold -- an `accent` and `strong` range
+M  fg=accent bg=surface bold -- an `accent` and `strong` range
+s  bg=surface -- the well
 ```
 
 At 40 columns:
@@ -938,13 +957,14 @@ Callouts (80x2, 0-based):
 ┃日本語で挨拶する関数を追加して 🚀 café                                        ┃
                                                                               ⏎
 ── style ──
-F......................................X.......................................F
+FppppppppppppppppppppppppppppppppppppppXsssssssssssssssssssssssssssssssssssssssF
 .............................................................................ppp
 ── legend ──
 .  default
 p  fg=primary bg=surface -- the value
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
+s  bg=surface -- the well
 ```
 
 At 40 columns:
@@ -983,13 +1003,14 @@ Callouts (80x2, 0-based):
 ┃git status --short                                                            ┃
                                                                               ⏎
 ── style ──
-F..................X...........................................................F
+FppppppppppppppppppXsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssF
 .............................................................................ppp
 ── legend ──
 .  default
 p  fg=primary bg=surface -- the value
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
+s  bg=surface -- the well
 ```
 
 At 40 columns:
@@ -1073,15 +1094,16 @@ Callouts (80x3, 0-based):
  NORMAL
                                                                               ⏎
 ── style ──
-FX.............................................................................F
+FXppppppppppppppppppppppsssssssssssssssssssssssssssssssssssssssssssssssssssssssF
 AAAAAAA
 .............................................................................ppp
 ── legend ──
 .  default
 p  fg=primary bg=surface -- the value
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
 A  fg=accent -- caps, icons and marks in `accent`
+s  bg=surface -- the well
 ```
 
 At 40 columns:
@@ -1124,16 +1146,17 @@ Callouts (80x3, 0-based):
  VISUAL
                                                                               ⏎
 ── style ──
-F.......SSSSSX.................................................................F
+FppppppsSSSSSXppppppppppsssssssssssssssssssssssssssssssssssssssssssssssssssssssF
 AAAAAAA
 .............................................................................ppp
 ── legend ──
 .  default
 p  fg=primary bg=surface -- the value
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
 S  fg=primary bg=selection.fill -- the selected text
 A  fg=accent -- caps, icons and marks in `accent`
+s  bg=surface -- the well
 ```
 
 At 40 columns:
@@ -1181,9 +1204,9 @@ At 80 columns:
 Callouts (80x13, 0-based):
 1. r0 At rest -- the draft on `surface`, wrapped by word
 2. r2 Placeholder -- `secondary`
-3. r4 Focused -- `┃` in `focus` at both ends of every row, no fill
+3. r4 Focused -- `┃` in `focus` at both ends of every row, on the fill
 4. r6 Invalid -- `│` in `error`, the fill kept
-5. r8 Focused and invalid -- `┃` in `error`, no fill
+5. r8 Focused and invalid -- `┃` in `error`
 6. r10 Disabled -- the fill stays on every row, all in `disabled`
 7. r12 Read-only -- no fill and no edges
 ```
@@ -1208,11 +1231,11 @@ sppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppsssssssssssssssss
 
 sdddddddddddddddddddddddddddddssssssssssssssssssssssssssssssssssssssssssssssssss
 
-F..............................................................X...............F
+FppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppXsssssssssssssssF
 
 EppppssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssE
 
-G....X.........................................................................G
+GppppXsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssG
 
 yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
 
@@ -1222,9 +1245,9 @@ yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
 s  bg=surface -- the well
 p  fg=primary bg=surface -- the value
 d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 E  fg=error bg=surface -- the invalid edge
-G  fg=error bold -- focused and invalid
+G  fg=error bg=surface bold -- focused and invalid
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
 y  fg=disabled bg=surface -- a disabled editor, on its fill
 ```
@@ -1255,9 +1278,9 @@ At 40 columns:
 Callouts (40x17, 0-based):
 1. r0-r1 At rest -- the draft on `surface`, wrapped by word
 2. r3 Placeholder -- `secondary`
-3. r5-r6 Focused -- `┃` in `focus` at both ends of every row, no fill
+3. r5-r6 Focused -- `┃` in `focus` at both ends of every row, on the fill
 4. r8 Invalid -- `│` in `error`, the fill kept
-5. r10 Focused and invalid -- `┃` in `error`, no fill
+5. r10 Focused and invalid -- `┃` in `error`
 6. r12-r13 Disabled -- the fill stays on every row, all in `disabled`
 7. r15-r16 Read-only -- no fill and no edges
 ```
@@ -1287,12 +1310,12 @@ sppppppppppppppppppppppppppsssssssssssss
 
 sdddddddddddddddddddddddddddddssssssssss
 
-F......................................F
-F..........................X...........F
+FpppppppppppppppppppppppppppppppppppsssF
+FppppppppppppppppppppppppppXsssssssssssF
 
 EppppssssssssssssssssssssssssssssssssssE
 
-G....X.................................G
+GppppXsssssssssssssssssssssssssssssssssG
 
 yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
 yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
@@ -1304,9 +1327,9 @@ yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
 s  bg=surface -- the well
 p  fg=primary bg=surface -- the value
 d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 E  fg=error bg=surface -- the invalid edge
-G  fg=error bold -- focused and invalid
+G  fg=error bg=surface bold -- focused and invalid
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
 y  fg=disabled bg=surface -- a disabled editor, on its fill
 ```
@@ -1452,12 +1475,12 @@ In a disabled editor all of these are `disabled`, and the well keeps its `surfac
 
 │What should the on-call know?         │
 
-┃Page the on-call only when a deploy   ┃
-┃to production fails twice.            ┃
+▌Page the on-call only when a deploy   ▐
+▌to production fails twice.            ▐
 
 │Page                                  │
 
-┃Page                                  ┃
+▌Page                                  ▐
 
 [Page the on-call only when a deploy   ]
 [to production fails twice.            ]
@@ -1469,15 +1492,15 @@ In a disabled editor all of these are `disabled`, and the well keeps its `surfac
 ```text
 Callouts (40x17, 0-based):
 1. r0-r1 At rest -- `│` edges stand for the fill
-2. r5-r6 Focused -- `┃` edges
+2. r5-r6 Focused -- `▌` `▐` edges
 3. r12-r13 Disabled -- `[` `]`, dim
 ```
 
-- **ASCII.** Edges are `|`, bold while focused; the ring is `+`, `-` and `|`; the scroll indicator is `#` on `|`; the caps of the buttons are brackets and their icons take their ASCII forms or their titles.
+- **ASCII.** The edges of an invalid editor are `|`, and focus is `>` and `<`, bold, on every row; the ring is `+`, `-` and `|`; the scroll indicator is `#` on `|`; the caps of the buttons are brackets and their icons take their ASCII forms or their titles.
 
 ```wireframe 40x28 id=default-ascii-40
-|> Post the changelog after @review    |
-|                                      |
+>> Post the changelog after @review    <
+>                                      <
 
 +--------------------------------------+
 |Write a reply, Enter to send          |
@@ -1548,12 +1571,14 @@ c  fg=surface -- the caps of a default button
 ── chars ──
 ┃git status                     NORMAL ┃
 ── style ──
-FX..............................AAAAAA.F
+FXpppppppppsssssssssssssssssssssAAAAAAsF
 ── legend ──
 .  default
-F  fg=focus bold -- the focused edge
+F  fg=focus bg=surface bold -- the focused edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
-A  fg=accent -- caps, icons and marks in `accent`
+A  fg=accent bg=surface -- caps, icons and marks in `accent`
+p  fg=primary bg=surface -- the value
+s  bg=surface -- the well
 ```
 
 - **Enter.** Proposed: a line break, unless the program gives `onSubmit`; then Enter sends and Ctrl-j breaks the line. (owner to weigh) The alternative is one meaning everywhere, Enter for a line break and Ctrl-Enter to send, which only a terminal with the kitty protocol tells from Enter.

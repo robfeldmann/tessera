@@ -35,7 +35,7 @@ Use it for one value out of more than four. For two to four that fit on a row, `
 
 ## Anatomy
 
-- **Trigger, `field`** (the default): one row, the width its [Field](field.md) gives it, which in a form is the rest of the row, else 24 columns. The `label` in `secondary`, the value, and `▾` at the right. It is the well of an [Input](input.md), so a form reads as one: a `surface` fill at rest; the heavy edges `┃ ┃` in `focus` and no fill with focus; the edges `│ │` in `error` when invalid, and `┃ ┃` in `error` with no fill when it has focus too. When it takes no input it keeps its fill, everything in it is `disabled`, and the reason for that, when it has one, stands in italic under it, from its first column, wrapping at its width, so it never widens the select. `sm` is the same row, as wide as its value.
+- **Trigger, `field`** (the default): one row, the width its [Field](field.md) gives it, which in a form is the rest of the row, else 24 columns. The `label` in `secondary`, the value, and `▾` at the right. It is the well of an [Input](input.md), so a form reads as one: a `surface` fill, with focus and without; the heavy edges `┃ ┃` in `focus` on it with focus; the edges `│ │` in `error` when invalid, and `┃ ┃` in `error` when it has focus too. When it takes no input it keeps its fill, everything in it is `disabled`, and the reason for that, when it has one, stands in italic under it, from its first column, wrapping at its width, so it never widens the select. `sm` is the same row, as wide as its value.
 - **Trigger, `quiet`**: as wide as its value, with no fill. Focus and errors draw the same edges, in the blank cell it keeps on each side.
 - **Menu**: the menu of [Menubar](menubar.md): one ring, `▌` and a fill for the current row. It is at least as wide as the trigger. It opens on the row after the trigger, [as every layer does](overlay.md#placement), and shows at most ten lines at a time.
 - **Option**: a mark column, the label, and the `detail` at the right edge in `secondary`. The value has `✔` in the mark column in place of its icon; the trigger shows the icon of the value. A `group` draws a header over its first option. Each option has a value of its own.
@@ -83,26 +83,31 @@ sm           eu-west-1 ▾
 
 ddddddd.....uuuuuuuuuuuuuuuuuuuuuuvu...................d
 
-ddddd.......H.....................dH........H..........dH
+ddddd.......FuuuuuuuuussssssssssssvF........Hrrrrrrrrr.tH
 
 ddddddd.....yuuuuuuuuuuuuuuuuuuuuuvy........e..........de
 .............eeeeeeeeeeeeeeeeeee
-ddddddddd...Y.....................dY........Y..........dY
+ddddddddd...GuuuuuuuuussssssssssssvG........qrrrrrrrrr.tq
 .............eeeeeeeeeeeeeeeeeee
 dddddddd....wwwwwwwwwwwwwwwwwwwwwwww........xxxxxxxxxx.xx
 
 dd..........uuuuuuuuuuuvu
 ── legend ──
 .  default
-H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
 y  fg=error bg=surface -- the edges of an invalid field
-Y  fg=error bold -- the edges of an invalid field that has focus
 d  fg=secondary -- keys, details, headers and captions
 u  fg=primary bg=surface -- a field at rest, or the label of a raised control
 v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
 x  fg=disabled -- a disabled row or control
 w  fg=disabled bg=surface -- a disabled field
 e  fg=error -- the error tone
+F  fg=focus bg=surface bold -- the focused edge
+s  bg=surface -- the well
+G  fg=error bg=surface bold -- focused and invalid
+H  fg=focus bold -- the edges of a focused `quiet` trigger
+r  fg=primary -- the value of a `quiet` trigger
+t  fg=secondary -- the `▾` of a `quiet` trigger
+q  fg=error bold
 ```
 
 ```wireframe 40x13 id=looks-40
@@ -263,7 +268,7 @@ Settings  acme-api
 ── style ──
 bbbbbbbb..dddddddd
 
-......HHHHHH..Hddddd..........................................................dH
+......HHHHHH..FvvvvvssuuuuuuuuusssssssssssssssssssssssssssssssssssssssssssssssvF
 ..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ..............L..ddddddddd.....................................................L
 ..............L..kk...................................................dddddddd.L
@@ -292,6 +297,8 @@ A  fg=accent -- the caps of a primary button
 P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
 Q  fg=contrast bg=accent -- the key of a primary button
 x  fg=disabled -- a disabled row or control
+F  fg=focus bg=surface bold -- the focused edge
+s  bg=surface -- the well
 ```
 
 ```wireframe 40x15 id=menu-40
@@ -372,7 +379,7 @@ Settings  acme-api
 ── style ──
 bbbbbbbb..dddddddd
 
-......HHHHHH..Hddddd............dH
+......HHHHHH..rttttt..qqqqqqqqq.tr
 ..............LLLLLLLLLLLLLLLLLLLLLLLLLL
 ..............L..ddddddddd.............Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 ..............L..kk...........dddddddd.L
@@ -401,6 +408,9 @@ A  fg=accent -- the caps of a primary button
 P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
 Q  fg=contrast bg=accent -- the key of a primary button
 x  fg=disabled -- a disabled row or control
+r  fg=focus bold -- the edges of a focused `quiet` trigger
+t  fg=secondary -- the `▾` of a `quiet` trigger
+q  fg=primary -- the value of a `quiet` trigger
 ```
 
 ```wireframe 40x15 id=menu-quiet-40
@@ -499,7 +509,7 @@ Settings  acme-api
 ── style ──
 bbbbbbbb..dddddddd
 
-.......HHHHH..H...C.....................................................dddddddH
+.......HHHHH..FuuuCsssssssssssssssssssssssssssssssssssssssssssssssssssssvvvvvvvF
 ..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ..............L..ddddddddd.....................................................L
 ..............LBSBBSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSTTTTSL
@@ -525,7 +535,9 @@ v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
 A  fg=accent -- the caps of a primary button
 P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
 Q  fg=contrast bg=accent -- the key of a primary button
-C  fg=focus -- the caret, a stand-in for the terminal's own cursor
+C  fg=focus bg=surface -- the caret, a stand-in for the terminal's own cursor
+F  fg=focus bg=surface bold -- the focused edge
+s  bg=surface -- the well
 ```
 
 ```wireframe 40x13 id=search-40
@@ -580,7 +592,7 @@ Settings  acme-api
 ── style ──
 bbbbbbbb..dddddddd
 
-.....HHHHHHH..Hdddd...........dH
+.....HHHHHHH..rtttt..qqqqqqqq.tr
 ..............LLLLLLLLLLLLLLLLLLLLLLL
 ..............L.ddddddddddddddd...d.Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 ..............LLLLLLLLLLLLLLLLLLLLLLL
@@ -604,6 +616,9 @@ v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
 A  fg=accent -- the caps of a primary button
 P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
 Q  fg=contrast bg=accent -- the key of a primary button
+r  fg=focus bold -- the edges of a focused `quiet` trigger
+t  fg=secondary -- the `▾` of a `quiet` trigger
+q  fg=primary -- the value of a `quiet` trigger
 ```
 
 ```wireframe 40x13 id=search-quiet-40
@@ -658,7 +673,7 @@ Settings  acme-api
 ── style ──
 bbbbbbbb..dddddddd
 
-.......HHHHH..H.....C...................................................dddddddH
+.......HHHHH..FuuuuuCsssssssssssssssssssssssssssssssssssssssssssssssssssvvvvvvvF
 ..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ..............L.ddddddddddddd..................................................L
 ..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
@@ -680,7 +695,9 @@ v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
 A  fg=accent -- the caps of a primary button
 P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
 Q  fg=contrast bg=accent -- the key of a primary button
-C  fg=focus -- the caret, a stand-in for the terminal's own cursor
+C  fg=focus bg=surface -- the caret, a stand-in for the terminal's own cursor
+F  fg=focus bg=surface bold -- the focused edge
+s  bg=surface -- the well
 ```
 
 ```wireframe 40x13 id=search-none-40
@@ -906,7 +923,7 @@ Settings  acme-api
 ── style ──
 bbbbbbbb..dddddddd
 
-......HHHHHH..H...............................................................dH
+......HHHHHH..FpppppppppssssssssssssssssssssssssssssssssssssssssssssssssssssssrF
 ..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ..............L................................................................L
 ..............L................................................................L
@@ -932,6 +949,10 @@ S  bg=selection.fill -- the current row: the fill runs to the ring
 A  fg=accent -- the caps of a primary button
 P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
 Q  fg=contrast bg=accent -- the key of a primary button
+F  fg=focus bg=surface bold -- the focused edge
+p  fg=primary bg=surface -- the value
+s  bg=surface -- the well
+r  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
 ```
 
 ```wireframe 40x16 id=long-40
@@ -999,7 +1020,7 @@ bbbbbbbb..dddddddd
 ..............L................................................................L
 ..............L................................................................L
 ..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-......HHHHHH..H...............................................................dH
+......HHHHHH..FuuuuuuuusssssssssssssssssssssssssssssssssssssssssssssssssssssssrF
 
 APPPPQQQQQA
 ── legend ──
@@ -1014,6 +1035,9 @@ u  fg=primary bg=surface -- a field at rest, or the label of a raised control
 A  fg=accent -- the caps of a primary button
 P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
 Q  fg=contrast bg=accent -- the key of a primary button
+F  fg=focus bg=surface bold -- the focused edge
+s  bg=surface -- the well
+r  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
 ```
 
 ```wireframe 40x13 id=above-40
@@ -1055,7 +1079,7 @@ Settings  acme-api
 ```wireframe 40x15 id=ascii-open-40
 Settings  acme-api
 
-      Review  |Model  Heron 4.5       v|
+      Review  >Model  Heron 4.5       v<
               +------------------------+
       Region  |  Anthropic             |
               |  x Heron 4.5  $3 / $15 |
@@ -1073,7 +1097,7 @@ Settings  acme-api
 ```wireframe 40x13 id=ascii-search-40
 Settings  acme-api
 
-       Model  |son|             3 of 24|
+       Model  >son|             3 of 24<
               +------------------------+
       Region  |  Anthropic             |
               |> x Heron 4.5      200k |
@@ -1088,12 +1112,12 @@ Settings  acme-api
 
 ## Without colour
 
-A field at rest has no fill, so its edges are `│`, as [Input](input.md#degradation) draws them. Focus is the heavy edges, the current option is reverse video after its `▌`, a match is bold, and a disabled option is dim.
+A field at rest has no fill, so its edges are `│`, as [Input](input.md#degradation) draws them. Focus is the half blocks `▌` and `▐`, the current option is reverse video after its `▌`, a match is bold, and a disabled option is dim.
 
 ```wireframe 80x15 id=mono-80
 Settings  acme-api
 
-      Review  ┃Model  Heron 4.5                                               ▾┃
+      Review  ▌Model  Heron 4.5                                               ▾▐
               ╭────────────────────────────────────────────────────────────────╮
       Region  │  Anthropic                                                     │
               │  ✔ Heron 4.5                                          $3 / $15 │
@@ -1112,7 +1136,7 @@ Settings  acme-api
 ── chars ──
 Settings  acme-api
 
-      Review  ┃Model  Heron 4.5                                               ▾┃
+      Review  ▌Model  Heron 4.5                                               ▾▐
               ╭────────────────────────────────────────────────────────────────╮
       Region  │  Anthropic                                                     │
               │  ✔ Heron 4.5                                          $3 / $15 │
@@ -1234,26 +1258,26 @@ The kind matches the query with each option's label, letter case ignored, and sh
 
 ## Colour
 
-| Part                              | Role                                              |
-| --------------------------------- | ------------------------------------------------- |
-| field at rest                     | `primary` on `surface`; `▾` and label `secondary` |
-| focus                             | edges in `focus` bold, no fill                    |
-| invalid                           | edges `│` in `error`, the `surface` fill stays    |
-| invalid with focus                | edges `┃` in `error` bold, no fill                |
-| disabled                          | `disabled`; the `surface` fill stays              |
-| the reason it is disabled         | `disabled` italic                                 |
-| placeholder, count, detail, group | `secondary`                                       |
-| ring, rules                       | `border`                                          |
-| current option                    | `▌` in `accent`, `selection.fill` to the ring     |
-| check, icon, thumb                | `accent`                                          |
-| match                             | `accent` bold                                     |
-| disabled option                   | `disabled`                                        |
+| Part                              | Role                                                |
+| --------------------------------- | --------------------------------------------------- |
+| field at rest                     | `primary` on `surface`; `▾` and label `secondary`   |
+| focus                             | edges `┃` in `focus` bold, the `surface` fill stays |
+| invalid                           | edges `│` in `error`, the `surface` fill stays      |
+| invalid with focus                | edges `┃` in `error` bold, the fill stays           |
+| disabled                          | `disabled`; the `surface` fill stays                |
+| the reason it is disabled         | `disabled` italic                                   |
+| placeholder, count, detail, group | `secondary`                                         |
+| ring, rules                       | `border`                                            |
+| current option                    | `▌` in `accent`, `selection.fill` to the ring       |
+| check, icon, thumb                | `accent`                                            |
+| match                             | `accent` bold                                       |
+| disabled option                   | `disabled`                                          |
 
 An invalid `quiet` trigger has no fill at rest either, so only its edges change.
 
 ## Degradation
 
-- ASCII and no colour: drawn above, and a disabled trigger has `[ ]` for edges. Where `surface` has no colour, a disabled field has `│ │`.
+- ASCII and no colour: drawn above. Focus is `>` `<` in ASCII and `▌` `▐` without a fill, and a disabled trigger has `[ ]` for edges. Where `surface` has no colour, a disabled field has `│ │`.
 - Provider logos have no glyph, so an option with one draws no icon and the column is there only when another option needs it.
 - There is no read-only select: a value a person cannot change is a [Field](field.md) with a read-only input.
 

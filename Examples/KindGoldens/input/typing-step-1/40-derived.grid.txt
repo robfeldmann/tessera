@@ -1,8 +1,9 @@
 ── chars ──
 ┃alice                                ⊗┃
 ── style ──
-A....................................BBA
+ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCCA
 ── legend ──
 .  default
-A  bold
-B  fg=#8b8b8b
+A  bg=#2d2d2d bold
+B  bg=#2d2d2d
+C  fg=#8b8b8b bg=#2d2d2d

@@ -52,7 +52,7 @@ AAAAAAAAAAABBBBBBBBB...............BBBBB
 ..........F............................F
 ..........F............................F
 ..........FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-AAAAAAAAAAAA..ABB.BBBBBB............BA.G
+AAAAAAAAAAAA..JEEEEEEEEEDDDDDDDDDDDDEJ.G
 ..............BBBBBBBBBBBBBBBBBBBBBB...G
 ..............BBB......................G
 .......................................G
@@ -71,3 +71,4 @@ F  fg=#707070
 G  fg=indexed(14)
 H  fg=#707070 bg=#2d2d2d
 I  bold underline
+J  bg=#2d2d2d bold

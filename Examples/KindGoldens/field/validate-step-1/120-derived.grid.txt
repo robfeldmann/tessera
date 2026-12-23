@@ -3,7 +3,9 @@ Port
 ┃8080                                                                                                                  ┃
 ── style ──
 AAAA
-A......................................................................................................................A
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
 ── legend ──
 .  default
 A  bold
+B  bg=#2d2d2d bold
+C  bg=#2d2d2d

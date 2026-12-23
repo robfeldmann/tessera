@@ -14,28 +14,29 @@
 
                 Back up daily        ▐✓▌
 ── style ──
-..........AAAA..A......................A
+..........AAAA..BCCCCCCCCCCCCCCCCCCCCCCB
 
-................BBBBBBBBBBBBBBBBBBBBBBCB
-................DDDDDDDDDDDDDDDDDDDDD
+................CCCCCCCCCCCCCCCCCCCCCCDC
+................EEEEEEEEEEEEEEEEEEEEE
 
-....EEEEEEEE..FBBBBBBBBBBBBBBBBBBBBBBBBF
-..............EEEEEEEEEEEEEEEEEEEEEEE
-................EEEEEEEEEEEEEEE
+....FFFFFFFF..GCCCCCCCCCCCCCCCCCCCCCCCCG
+..............FFFFFFFFFFFFFFFFFFFFFFF
+................FFFFFFFFFFFFFFF
 
-................GGGGG
-................GGGGGGGGGGGGGGGGGGGGGG
-................GGGGGGG
+................HHHHH
+................HHHHHHHHHHHHHHHHHHHHHH
+................HHHHHHH
 
-.....................................HIH
+.....................................IJI
 ── legend ──
 .  default
 A  bold
-B  bg=#2d2d2d
-C  fg=#8b8b8b bg=#2d2d2d
-D  fg=indexed(11)
-E  fg=#ff8080
-F  fg=#ff8080 bg=#2d2d2d
-G  fg=#8b8b8b
-H  fg=indexed(14)
-I  fg=#1e1e1e bg=indexed(14) bold
+B  bg=#2d2d2d bold
+C  bg=#2d2d2d
+D  fg=#8b8b8b bg=#2d2d2d
+E  fg=indexed(11)
+F  fg=#ff8080
+G  fg=#ff8080 bg=#2d2d2d
+H  fg=#8b8b8b
+I  fg=indexed(14)
+J  fg=#1e1e1e bg=indexed(14) bold

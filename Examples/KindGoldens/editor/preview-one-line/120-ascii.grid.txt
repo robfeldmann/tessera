@@ -1,5 +1,5 @@
 ── chars ──
-|Rename greet to welcome in src/greet.py                                                                               |
+>Rename greet to welcome in src/greet.py                                                                               <
                                                                                                                   enter
 ── style ──
 A......................................................................................................................A

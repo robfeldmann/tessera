@@ -1,5 +1,5 @@
 ── chars ──
-|git status --short                    |
+>git status --short                    <
                                   enter
 ── style ──
 A......................................A
