@@ -17,7 +17,7 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
   v2.12.0  Batch invent  ● replaced    Tue │  │   − Migrations        skipped  │
 ▌ v2.11.9  Upgrade the   ● reverted    Tue │  │   − Soak, 30 min      skipped  │
   v2.11.8  Mask card nu  ● replaced    Tue │  │                                │
-  v2.11.7  Move session  ● replaced    Mon │  │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌   │
+  v2.11.7  Move session  ● replaced    Mon │  │ ▐↩ Roll back  ⇧ r ┊ Logs  l▌   │
   v2.11.6  Speed up the  ● replaced    Mon │  ╰────────────────────────────────╯
 
 ────────────────────────────────────────────────────────────────────────────────

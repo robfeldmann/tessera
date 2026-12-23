@@ -7,7 +7,7 @@ acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻
 
   ✔ Deploy finished  v2.13.2, Grace Hopper                               11:52 █
   ▶ Deploy started  v2.13.2, Grace Hopper                                11:40 │
-  ↺ Rolled back  v2.13.1, error rate 2.1%                                09:31 │
+  ↩ Rolled back  v2.13.1, error rate 2.1%                                09:31 │
   ⚠ Error rate over SLO  2.1% against 0.50%                              09:24 │
   ▶ Deploy started  v2.13.1, Ada Lovelace                                09:15 │
   ℹ Config changed  canary steps 25, 50, 100                             08:50 │

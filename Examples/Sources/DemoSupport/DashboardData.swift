@@ -208,7 +208,7 @@ struct FeedEvent: Equatable {
         icon: .play, tone: .accent, title: "Deploy started",
         detail: "v2.13.2, Grace Hopper", time: "11:40", deploy: "v2.13.2"),
       Self(
-        icon: .history, tone: .error, title: "Rolled back",
+        icon: .revert, tone: .error, title: "Rolled back",
         detail: "v2.13.1, error rate 2.1%", time: "09:31", deploy: "v2.13.1"),
       Self(
         icon: .warn, tone: .warning, title: "Error rate over SLO",

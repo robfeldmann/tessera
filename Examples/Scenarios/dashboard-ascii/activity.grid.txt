@@ -15,7 +15,7 @@ acme > checkout-api > production  eu-west-1        [canary at 50%]  [Refresh  r]
   (i) Grace Hopper went on call  until Fri 09:00                         12:00 |
   [ok] Deploy finished  v2.13.2, Grace Hopper                            11:52 |
   > Deploy started  v2.13.2, Grace Hopper                                11:40 |
-  Rolled back  v2.13.1, error rate 2.1%                                  09:31 |
+  < Rolled back  v2.13.1, error rate 2.1%                                09:31 |
   [!] Error rate over SLO  2.1% against 0.50%                            09:24 |
   > Deploy started  v2.13.1, Ada Lovelace                                09:15 |
   (i) Config changed  canary steps 25, 50, 100                           08:50 |
@@ -40,7 +40,7 @@ BCDCCCCCCCCCCCCCCCCCEEEEEEEEEEEEEEEEEEEEECCCCCCCCCCCCCCCCCCCCCCCEEEEECCCCCCCCCCA
 .................................AAAAAAAAAAAAAAA.........................AAAAA.A
 ........................AAAAAAAAAAAAAAAAAAAAA............................AAAAA.A
 ..B.................AAAAAAAAAAAAAAAAAAAAA................................AAAAA.A
-...............AAAAAAAAAAAAAAAAAAAAAAAA..................................AAAAA.A
+.................AAAAAAAAAAAAAAAAAAAAAAAA................................AAAAA.A
 ...........................AAAAAAAAAAAAAAAAAA............................AAAAA.A
 ..B.................AAAAAAAAAAAAAAAAAAAAA................................AAAAA.A
 ......................AAAAAAAAAAAAAAAAAAAAAAAA...........................AAAAA.A

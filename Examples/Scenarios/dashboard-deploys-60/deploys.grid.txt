@@ -18,7 +18,7 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
   v2.12.6  Trim cart payl  ● reverted    Thu  │   ✔ Migrations         passed  │
   v2.12.5  New Postgres d  ● replaced    Thu  │   ✔ Soak, 30 min       passed  │
   v2.12.4  Rename tax ser  ● replaced    Wed  │                                │
-  v2.12.3  Index the orde  ● replaced    Wed  │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌   │
+  v2.12.3  Index the orde  ● replaced    Wed  │ ▐↩ Roll back  ⇧ r ┊ Logs  l▌   │
   v2.12.2  Drop the old c  ● replaced    Wed  ╰────────────────────────────────╯
   v2.12.1  Fix a currency  ● replaced    Tue
   v2.12.0  Batch inventor  ● replaced    Tue

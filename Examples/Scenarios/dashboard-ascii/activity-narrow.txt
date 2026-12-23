@@ -13,7 +13,7 @@ acme > checkout-api > production
   (i) Grace Hopper went on call  12:00 |
   [ok] Deploy finished  v2.13.~  11:52 |
   > Deploy started  v2.13.2, G~  11:40 |
-  Rolled back  v2.13.1, error ~  09:31 |
+  < Rolled back  v2.13.1, erro~  09:31 |
   [!] Error rate over SLO  2.1~  09:24 |
   > Deploy started  v2.13.1, A~  09:15 |
   (i) Config changed  canary s~  08:50 |

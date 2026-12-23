@@ -67,7 +67,7 @@ extension DashboardDemo {
           MenuItem("promote", label: "Promote", icon: .rocket)
             .keyboardShortcut("p")
             .disabled(!canPromote(selected)),
-          MenuItem("roll-back", label: "Roll back", icon: .history)
+          MenuItem("roll-back", label: "Roll back", icon: .revert)
             .keyboardShortcut("R")
             .disabled(!canRollBack(selected)),
           MenuItem("logs", label: logs == nil ? "Logs" : "Checks").keyboardShortcut("l"),
@@ -458,7 +458,7 @@ extension DashboardDemo {
 
   private func actions(of deploy: DashboardDeploy) -> some View {
     Buttons {
-      Button("Roll back", icon: .history) { self.askRollBack() }
+      Button("Roll back", icon: .revert) { self.askRollBack() }
         .variant(.danger)
         .keyboardShortcut("R")
         .disabled(!canRollBack(deploy.version))

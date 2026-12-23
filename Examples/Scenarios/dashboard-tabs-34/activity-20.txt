@@ -11,7 +11,7 @@ acme › ▐…▌ › pro…ion
   ℹ Grace …  12:00 │
   ✔ Deploy…  11:52 │
   ▶ Deploy…  11:40 │
-  ↺ Rolled…  09:31 │
+  ↩ Rolled…  09:31 │
   ⚠ Error …  09:24 │
   ▶ Deploy…  09:15 │
   ℹ Config…  08:50 │

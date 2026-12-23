@@ -1,5 +1,5 @@
 ── chars ──
-[↶ Undo ┊ ↷ Redo]    [← ┊ Today ┊ →]    [Keep ┊ Discard ┊ Commit ┊ ⠋ Saving]
+[↩ Undo ┊ ↪ Redo]    [← ┊ Today ┊ →]    [Keep ┊ Discard ┊ Commit ┊ ⠋ Saving]
 
 ▐⇑ Deploy ┊ ˅▌    [▶ Run ┊ ˅]
 

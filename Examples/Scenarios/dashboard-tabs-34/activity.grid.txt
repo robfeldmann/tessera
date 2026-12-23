@@ -12,7 +12,7 @@ acme › checkout-api › production
   ℹ Grace Hopper went on…  12:00 │
   ✔ Deploy finished  v2.…  11:52 │
   ▶ Deploy started  v2.1…  11:40 │
-  ↺ Rolled back  v2.13.1…  09:31 │
+  ↩ Rolled back  v2.13.1…  09:31 │
   ⚠ Error rate over SLO    09:24 │
   ▶ Deploy started  v2.1…  09:15 │
   ℹ Config changed  cana…  08:50 │

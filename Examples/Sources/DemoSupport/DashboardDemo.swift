@@ -698,7 +698,7 @@ extension DashboardDemo {
     {
       deploys[older].state = .live
     }
-    record(.history, .error, "Rolled back", version, deploy: version)
+    record(.revert, .error, "Rolled back", version, deploy: version)
   }
 
   /// Replaces the pod by a new one of its replica set on the same node, and states the new

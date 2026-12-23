@@ -17,7 +17,7 @@ acme › checkout-api › production
 │   ✔ Migrations                                                      passed  │
 │   ◷ Soak, 30 min                                                   running  │
 │                                                                             │
-│ ▐↺ Roll back  ⇧ r ┊ Logs  l▌                                                │
+│ ▐↩ Roll back  ⇧ r ┊ Logs  l▌                                                │
 │                                                                             │
 │                                                                             │
 ╰─────────────────────────────────────────────────────────────────────────────╯

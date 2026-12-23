@@ -524,7 +524,7 @@ The menu of `Release`, whose rows have a sentence each:
 ╭──────────────────────────────╮
 │▌ ⇑ Promote                   │
 │▌   Promote the staging build │
-│  ↶ Roll back                 │                                              ▾
+│  ↩ Roll back                 │                                              ▾
 │    Go back one release       │
 │  ◉ Pause canary              │
 │    Hold after 25% of hosts   │
@@ -541,7 +541,7 @@ The menu of `Release`, whose rows have a sentence each:
 ╭──────────────────────────────╮
 │▌ ⇑ Promote                   │
 │▌   Promote the staging build │
-│  ↶ Roll back                 │                                              ▾
+│  ↩ Roll back                 │                                              ▾
 │    Go back one release       │
 │  ◉ Pause canary              │
 │    Hold after 25% of hosts   │
@@ -587,7 +587,7 @@ x  fg=disabled -- a disabled row or control
 ╭──────────────────────────────╮
 │▌ ⇑ Promote                   │
 │▌   Promote the staging build │
-│  ↶ Roll back                 │      ▾
+│  ↩ Roll back                 │      ▾
 │    Go back one release       │
 │  ◉ Pause canary              │
 │    Hold after 25% of hosts   │
@@ -732,7 +732,7 @@ Settings  acme-api
 ╭──────────────────────────────╮
 │▌ ⇑ Promote                   │
 │▌   Promote the staging build │
-│  ↶ Roll back                 │
+│  ↩ Roll back                 │
 │    Go back one release       │                                              ▾
 │  ◉ Pause canary              │
 │    Hold after 25% of hosts   │                                              ▾
@@ -751,7 +751,7 @@ Settings  acme-api
 ╭──────────────────────────────╮
 │▌ ⇑ Promote                   │
 │▌   Promote the staging build │
-│  ↶ Roll back                 │
+│  ↩ Roll back                 │
 │    Go back one release       │                                              ▾
 │  ◉ Pause canary              │
 │    Hold after 25% of hosts   │                                              ▾
@@ -798,7 +798,7 @@ Settings  acme-api
 ╭──────────────────────────────╮
 │▌ ⇑ Promote                   │
 │▌   Promote the staging build │
-│  ↶ Roll back                 │
+│  ↩ Roll back                 │
 │    Go back one release       │      ▾
 │  ◉ Pause canary              │
 │    Hold after 25% of hosts   │      ▾

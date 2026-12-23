@@ -462,7 +462,7 @@ The last eight rows name icons that Tern does not have: no Tern name or alias ma
 | `unified`           | —         | ≡       | `=`     | accent       |
 | `split`             | —         | ◫       | `\|`    | accent       |
 | `split-down`        | —         | ⊟       | `=`     | accent       |
-| `revert`            | —         | ↶       | `<`     | accent       |
+| `revert`            | —         | ↩       | `<`     | accent       |
 | `history`           | —         | ↺       | none    | accent       |
 | `play`              | —         | ▶       | `>`     | accent       |
 | `pause`             | —         | ⏸       | `=`     | accent       |
@@ -472,8 +472,8 @@ The last eight rows name icons that Tern does not have: no Tern name or alias ma
 | `frame-next`        | —         | ⏭       | `>`     | accent       |
 | `frame-prev`        | —         | ⏮       | `<`     | accent       |
 | `repeat`            | —         | ↻       | none    | accent       |
-| `redo`              | —         | ↷       | `>`     | accent       |
-| `undo`              | —         | ↶       | `<`     | accent       |
+| `redo`              | —         | ↪       | `>`     | accent       |
+| `undo`              | —         | ↩       | `<`     | accent       |
 | `run`               | —         | ▶       | `>`     | accent       |
 | `reel`              | —         | ⊚       | none    | accent       |
 | `mic`               | —         | ⍝       | none    | accent       |

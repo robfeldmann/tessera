@@ -36,7 +36,7 @@ expect text 8 "│ ▌ ✔ Smoke tests              passed  │"
 key K
 expect text 7 "│ Cache cart totals                    █"
 wheel down 20 13,10
-expect text 12 "│ ▐↺ Roll back  ⇧ r ┊ Logs  l▌         █"
+expect text 12 "│ ▐↩ Roll back  ⇧ r ┊ Logs  l▌         █"
 check
 shot card-end
 wheel up 20 13,10
