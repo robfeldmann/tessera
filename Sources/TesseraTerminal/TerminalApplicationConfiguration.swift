@@ -190,8 +190,9 @@ public struct TerminalApplicationConfiguration: Equatable, Sendable {
   /// Whether raw mode reads Ctrl-C and Ctrl-Z as keys, where a POSIX device otherwise
   /// interrupts and suspends the program for them.
   ///
-  /// The owner of such a session ends the program on a Ctrl-C that nothing took. Ctrl-\
-  /// still ends the program from the device. A Windows console always reads both as keys.
+  /// The owner of such a session ends the program on a Ctrl-C that nothing took, and pauses
+  /// it with `TerminalSession.suspend()` on a Ctrl-Z that nothing took. Ctrl-\ still ends
+  /// the program from the device. A Windows console always reads both as keys.
   package var readsInterruptKeys = false
 
   private var modeSelection: ModeSelection

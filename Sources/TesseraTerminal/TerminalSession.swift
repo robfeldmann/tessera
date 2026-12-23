@@ -142,6 +142,9 @@ public actor TerminalSession {
   private var inputPump: Task<Void, Never>?
   private let io: PlatformIO
   private var isClosed = false
+
+  /// Whether ``suspend()`` has the terminal, so that writes wait.
+  private var isSuspended = false
   private var lastDrawnBuffer: Buffer?
   private let modeLifecycle: ModeLifecycle?
   private let modeTransitionGate = ModeLifecycleTransitionGate()
@@ -186,6 +189,13 @@ public actor TerminalSession {
   /// Receives the encoded bytes of each draw just before they are written, in write order;
   /// a test and harness seam.
   package var outputTap: (@Sendable ([UInt8]) -> Void)?
+
+  /// Whether ``suspend()`` would stop the program and hand the terminal back to a shell. It
+  /// would not on Windows, nor where no shell watches the program: when the program leads
+  /// its session, or was started with SIGTSTP ignored.
+  package nonisolated var canSuspend: Bool {
+    io.canSuspend
+  }
 
   /// The terminal's current size; a test and harness seam.
   package var size: TerminalSize {
@@ -613,6 +623,7 @@ public actor TerminalSession {
     _ write: ClipboardWrite,
     intent: ClipboardUserIntent?
   ) async throws -> ClipboardWriteResult {
+    try await waitUntilResumed()
     try checkOpen()
     if let reason = clipboardDenial(
       of: write.bytes.count, to: write.selection, intent: intent)
@@ -932,6 +943,7 @@ public actor TerminalSession {
 
   /// Transmits image data over the tty. Session-scoped, outside draw.
   public func transmitImage(_ transmission: KittyGraphicsTransmission) async throws {
+    try await waitUntilResumed()
     try checkOpen()
     await io.write(ControlSequence.kittyGraphics(.transmit(transmission)).bytes)
     try await io.flush()
@@ -939,6 +951,7 @@ public actor TerminalSession {
 
   /// Deletes Kitty Graphics Protocol images or placements immediately.
   public func deleteImages(_ delete: KittyGraphicsDelete) async throws {
+    try await waitUntilResumed()
     try checkOpen()
     await io.write(ControlSequence.kittyGraphics(.delete(delete)).bytes)
     try await io.flush()
@@ -1090,14 +1103,74 @@ public actor TerminalSession {
 
   /// Writes one probe round to the terminal, unless the session has closed.
   private func emitProbeBytes(_ bytes: [UInt8]) async throws {
+    try await waitUntilResumed()
     try checkOpen()
     await io.write(bytes)
     try await io.flush()
   }
 
+  /// Pauses the program as Ctrl-Z pauses one that leaves the key to its terminal, and
+  /// answers whether it did, once the program is back in the foreground.
+  ///
+  /// The terminal is the shell's meanwhile: every mode is off, no input is read, and draws,
+  /// mode changes, and other writes wait. When this returns the modes are on again, the
+  /// input that was waiting when the pause began is dropped, and the next draw repaints the
+  /// whole screen. The size may have changed. Call ``resumeAfterSuspend()`` once that frame
+  /// is drawn. Where ``canSuspend`` is `false` nothing happens. An error leaves the session
+  /// fit only to be closed.
+  package func suspend() async throws -> Bool {
+    guard canSuspend else {
+      return false
+    }
+    try await Self.runUncancellableTeardown {
+      try await self.performSuspend()
+    }
+    return true
+  }
+
+  private func performSuspend() async throws {
+    // The task is never cancelled, so neither gate can refuse it.
+    _ = await drawGate.acquire()
+    _ = await modeTransitionGate.acquire()
+    let result: Result<Void, any Error>
+    do {
+      try checkOpen()
+      isSuspended = true
+      try await handTerminalOver()
+      result = .success(())
+    } catch {
+      result = .failure(error)
+    }
+    // What was read before the reader stopped, which no one has taken yet.
+    _ = await inputEvents.takeBuffered()
+    isSuspended = false
+    await refreshLifecycleState()
+    await modeTransitionGate.release()
+    await drawGate.release()
+    try result.get()
+  }
+
+  private func handTerminalOver() async throws {
+    try await restoreCursorVisibility()
+    try await modeLifecycle?.suspend()
+    try await io.suspend()
+    try await modeLifecycle?.resume()
+    invalidateRenderer()
+  }
+
+  /// Waits while ``suspend()`` has the terminal.
+  private func waitUntilResumed() async throws {
+    while isSuspended {
+      guard await drawGate.acquire() else {
+        throw CancellationError()
+      }
+      await drawGate.release()
+    }
+  }
+
   /// Asks the terminal for its colors again after the process resumes from a suspend.
   ///
-  /// The session's suspend path calls this once the terminal is back. It does nothing
+  /// A host calls this once the first frame after ``suspend()`` is drawn. It does nothing
   /// unless active detection ran the session's probe generation, because `.passive` and
   /// `.disabled` detection send no color queries. Replies fill ``capabilities``'s
   /// ``TerminalCapabilities/colorReport`` as they arrive.
