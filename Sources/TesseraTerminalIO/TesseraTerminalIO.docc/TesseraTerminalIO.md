@@ -1,8 +1,8 @@
 # ``TesseraTerminalIO``
 
 @Metadata {
-    @PageImage(purpose: icon, source: "io-icon", alt: "Module icon.")
-    @PageImage(purpose: card, source: "io-card", alt: "Module card.")
+    @PageImage(purpose: icon, source: "io-icon", alt: "Dolphin icon.")
+    @PageImage(purpose: card, source: "io-card", alt: "Mosaic of a dolphin leaping over waves.")
 }
 
 Platform-specific terminal I/O, mode coordination, and diagnostics.

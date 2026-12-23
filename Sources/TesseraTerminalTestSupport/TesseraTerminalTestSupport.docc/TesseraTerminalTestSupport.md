@@ -1,8 +1,8 @@
 # ``TesseraTerminalTestSupport``
 
 @Metadata {
-    @PageImage(purpose: icon, source: "test-icon", alt: "Module icon.")
-    @PageImage(purpose: card, source: "test-card", alt: "Module card.")
+    @PageImage(purpose: icon, source: "test-icon", alt: "Canary icon.")
+    @PageImage(purpose: card, source: "test-card", alt: "Mosaic of a yellow canary on a branch.")
 }
 
 Build deterministic terminal-output tests without waiting for wall-clock timing.

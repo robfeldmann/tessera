@@ -1,8 +1,8 @@
 # ``TesseraTerminalANSI``
 
 @Metadata {
-    @PageImage(purpose: icon, source: "ansi-icon", alt: "Module icon.")
-    @PageImage(purpose: card, source: "ansi-card", alt: "Module card.")
+    @PageImage(purpose: icon, source: "ansi-icon", alt: "Chameleon icon.")
+    @PageImage(purpose: card, source: "ansi-card", alt: "Mosaic of a chameleon whose colours fade to grey along its body.")
 }
 
 ANSI/VT control sequence encoding.

@@ -1,8 +1,8 @@
 # ``TesseraTerminalBuffer``
 
 @Metadata {
-    @PageImage(purpose: icon, source: "buffer-icon", alt: "Module icon.")
-    @PageImage(purpose: card, source: "buffer-card", alt: "Module card.")
+    @PageImage(purpose: icon, source: "buffer-icon", alt: "Honeybee icon.")
+    @PageImage(purpose: card, source: "buffer-card", alt: "Mosaic of a honeybee on a comb of filled and empty cells.")
 }
 
 Build width-aware terminal output from a rectangular grid of cells.
