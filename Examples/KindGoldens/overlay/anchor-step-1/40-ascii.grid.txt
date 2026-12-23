@@ -9,7 +9,7 @@ Target
 
 
 
-+- Bottom -----------------------------+
++- Bottom ----------------------- esc -+
 | 12 px from the bottom                |
 +--------------------------------------+
 
@@ -25,7 +25,7 @@ Target
 
 
 
-AA.BBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.BBBBBB.AAAAAAAAAAAAAAAAAAAAAAA.AAA.AA
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 

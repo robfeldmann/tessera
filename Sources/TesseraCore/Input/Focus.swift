@@ -346,6 +346,10 @@ package protocol _ScreenView: View {
 
 /// A view whose content is built from what it reads of the keys the visible views declare.
 package protocol _DeclaredKeysReading: View {
+  /// Whether the keys read are those the views of the reader's own content declare, and
+  /// not the window's.
+  var _readsContentKeys: Bool { get }
+
   /// What the view reads of `keys`: the graph builds its content again when this changes.
   func _reading(of keys: [DeclaredKey]) -> any Equatable
 }
@@ -362,19 +366,28 @@ package protocol _DeclaredKeysReading: View {
 /// a key, say, changes whenever a list moves, and a legend that does not show it costs
 /// nothing. The content takes no part in the keys: a reader's own views are visible views
 /// like any other, and may declare keys themselves.
+///
+/// A reader of its content's keys reads what the views below it declare, whatever keys the
+/// window has: they stay while a layer above has every key. Its content must declare the
+/// same keys whatever it reads, or it never settles.
 package struct DeclaredKeysReader<Reading: Equatable, Content: View>: View,
   _DeclaredKeysReading, _StructuralView
 {
   package typealias Body = Never
 
+  package let _readsContentKeys: Bool
+
   private let reading: ([DeclaredKey]) -> Reading
   private let content: (Reading) -> Content
 
-  /// A reader whose content is `content` applied to `reading` of the declared keys.
+  /// A reader whose content is `content` applied to `reading` of the declared keys: the
+  /// window's, or with `ofContent` those the views of the content declare.
   package init(
+    ofContent: Bool = false,
     reading: @escaping ([DeclaredKey]) -> Reading,
     @ViewBuilder content: @escaping (Reading) -> Content
   ) {
+    self._readsContentKeys = ofContent
     self.reading = reading
     self.content = content
   }

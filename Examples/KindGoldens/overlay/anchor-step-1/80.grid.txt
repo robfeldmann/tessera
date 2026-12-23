@@ -9,7 +9,7 @@ Target
 
 
 
-          ╭─ Bottom ─────────────────────────────────────────────────╮
+          ╭─ Bottom ─────────────────────────────────────────── esc ─╮
           │ 12 px from the bottom                                    │
           ╰──────────────────────────────────────────────────────────╯
 
@@ -25,7 +25,7 @@ Target
 
 
 
-..........AA.BBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..........AA.BBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAA.AA
 ..........A..........................................................A
 ..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 

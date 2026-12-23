@@ -1,5 +1,5 @@
 ── chars ──
-╭─ Inset sheet ────────────────────────╮
+╭─ Inset sheet ────────────────── esc ─╮
 │ floats 8 px off the edges            │
 │                                      │
 │                                      │
@@ -15,7 +15,7 @@
 │                              ▐Apply▌ │
 ╰──────────────────────────────────────╯
 ── style ──
-AA.BBBBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAA
+AA.BBBBBBBBBBB.AAAAAAAAAAAAAAAAAA.CCC.AA
 A......................................A
 A......................................A
 A......................................A
@@ -28,11 +28,12 @@ A......................................A
 A......................................A
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A..............................CDDDDDC.A
+A..............................DEEEEED.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
 A  fg=#707070
 B  bold
-C  fg=indexed(14)
-D  fg=#1e1e1e bg=indexed(14) bold
+C  fg=#8b8b8b
+D  fg=indexed(14)
+E  fg=#1e1e1e bg=indexed(14) bold

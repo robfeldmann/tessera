@@ -24,7 +24,7 @@ expect focused role=list
 
 key ArrowDown
 key Enter
-expect text 0 "│ Details"
+expect text 0 "│ Details                           esc"
 expect text 2 "│ replicas: 3"
 check
 key Escape
@@ -36,9 +36,17 @@ expect text 3 "closed: 1"
 
 key Enter
 resize 80x12
-expect text 0 "  api-gateway                 │ Details"
+expect text 0 "  api-gateway                 │ Details                                     esc"
 expect text 2 "last: deleted                 │ replicas: 3"
 key Escape
 expect text 0 "  api-gateway"
 expect text 3 "closed: 2"
+expect focused role=list
+
+# At 35 columns the sheet covers the window and still shows `esc`, its way out.
+resize 35x30
+key Enter
+expect text 0 "│ Details                      esc"
+key Escape
+expect text 3 "closed: 3"
 expect focused role=list

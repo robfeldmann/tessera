@@ -1,7 +1,7 @@
 ── chars ──
 Anchors place the card in turn.
 Target
-+- Below ------------------------------+
++- Below ------------------------ esc -+
 | below the target                     |
 +--------------------------------------+
 
@@ -17,7 +17,7 @@ Target
 ── style ──
 
 
-AA.BBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.BBBBB.AAAAAAAAAAAAAAAAAAAAAAAA.AAA.AA
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 

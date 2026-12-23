@@ -69,6 +69,7 @@ A layer is never wider than the window: at 40 columns every size below is the fu
 ## Anatomy
 
 - **Head**: set into the top edge as [Card](card.md) sets it: icon, title in bold, `meta` in `secondary`, and the `end` control at the right. A sheet at a side edge has no top edge, so its head is a row over a rule. An overlay with no `head` and no `end` has a plain edge. When the head is short of room `meta` goes first, then the title is cut with `…`; the `end` control always stays.
+- **Way out**: an overlay with a head, nothing at its `end` and no button in sight that shows `esc` has `esc` at the head's right end, in `secondary`, on the first frame and whenever its buttons change. A press on it closes the overlay; it is no focus stop, is underlined under the pointer, and is in the tree as a button named `Close`. A cut title keeps it. An overlay with no head has none.
 - **Body**: the children, one cell in from the ring. When it is taller than the card it scrolls, and the thumb replaces part of the right edge, so scrolling takes no column.
 - **Foot**: under a rule, never scrolled. A `Row` of buttons at the right end, the main one last. [Button](button.md) draws them; each shows its key.
 
@@ -258,7 +259,7 @@ Settings  acme-api
 
         Name   acme-api
 
-      Region   eu-we╭─ Small ──────────────────────────────╮                  ▾
+      Region   eu-we╭─ Small ──────────────────────── esc ─╮                  ▾
                     │ 320 px wide                          │
        Owner   platf╰──────────────────────────────────────╯
 
@@ -272,7 +273,7 @@ Settings  acme-api
 
         Name   acme-api
 
-      Regi╭─ Medium ─────────────────────────────────────────────────╮        ▾
+      Regi╭─ Medium ─────────────────────────────────────────── esc ─╮        ▾
           │ 480 px wide                                              │
        Own╰──────────────────────────────────────────────────────────╯
 
@@ -287,7 +288,7 @@ Settings  acme-api
 
         Name   acme-api
 
-      Regi╭─ Medium ─────────────────────────────────────────────────╮        ▾
+      Regi╭─ Medium ─────────────────────────────────────────── esc ─╮        ▾
           │ 480 px wide                                              │
        Own╰──────────────────────────────────────────────────────────╯
 
@@ -299,7 +300,7 @@ bbbbbbbb..dddddddd
 
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 
-..........LL.bbbbbb.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLuuuuuuuuvu
+..........LL.bbbbbb.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.ddd.LLuuuuuuuuvu
 ..........L..........................................................L
 ..........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLuuuuuuuuuu
 
@@ -323,7 +324,7 @@ Settings  acme-api
 
         Name   acme-api
 
-╭─ Large ──────────────────────────────────────────────────────────────────────╮
+╭─ Large ──────────────────────────────────────────────────────────────── esc ─╮
 │ 600 px wide                                                                  │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -333,7 +334,7 @@ Settings  acme-api
 ```
 
 ```wireframe 80x11 id=size-full-80
-╭─ Full ───────────────────────────────────────────────────────────────────────╮
+╭─ Full ───────────────────────────────────────────────────────────────── esc ─╮
 │ a panel covering the layer                                                   │
 │                                                                              │
 │                                                                              │
@@ -353,7 +354,7 @@ Settings  acme-api
 
         Name   acme-api
 
-╭─ Medium ─────────────────────────────╮
+╭─ Medium ─────────────────────── esc ─╮
 │ 480 px wide                          │
 ╰──────────────────────────────────────╯
 
@@ -363,7 +364,7 @@ Settings  acme-api
 ```
 
 ```wireframe 40x11 id=size-full-40
-╭─ Full ───────────────────────────────╮
+╭─ Full ───────────────────────── esc ─╮
 │ a panel covering the layer           │
 │                                      │
 │                                      │
@@ -386,7 +387,7 @@ In these four the card takes focus as it opens ([rule 1](#the-layer-rule)), so t
 
 ```wireframe 80x15 id=anchor-top-80
 Settings  acme-api
-                    ╭─ Top ────────────────────────────────╮
+                    ╭─ Top ────────────────────────── esc ─╮
         Name   acme-│ 24 px from the top                   │
                     ╰──────────────────────────────────────╯
       Region   eu-west-1                                                      ▾
@@ -404,7 +405,7 @@ Settings  acme-api
 
 ```wireframe 40x15 id=anchor-top-40
 Settings  acme-api
-╭─ Top ────────────────────────────────╮
+╭─ Top ────────────────────────── esc ─╮
 │ 24 px from the top                   │
 ╰──────────────────────────────────────╯
       Region   eu-west-1              ▾
@@ -432,7 +433,7 @@ Settings  acme-api
        Owner   platform
 
      Timeout   30 s
-          ╭─ Bottom ─────────────────────────────────────────────────╮
+          ╭─ Bottom ─────────────────────────────────────────── esc ─╮
       Noti│ 12 px from the bottom                                    │        ▾
           ╰──────────────────────────────────────────────────────────╯
    Log level   info                                                           ▾
@@ -450,7 +451,7 @@ Settings  acme-api
        Owner   platform
 
      Timeout   30 s
-╭─ Bottom ─────────────────────────────╮
+╭─ Bottom ─────────────────────── esc ─╮
 │ 12 px from the bottom                │
 ╰──────────────────────────────────────╯
    Log level   info                   ▾
@@ -510,7 +511,7 @@ Settings  acme-api
        Owner   platform
 
      Timeout   30 s
-              ╭─ Below ──────────────────────────────╮
+              ╭─ Below ──────────────────────── esc ─╮
       Notify  │ below the target                     │                        ▾
               ╰──────────────────────────────────────╯
    Log level   info                                                           ▾
@@ -528,7 +529,7 @@ Settings  acme-api
        Owner   platform
 
      Timeout   30 s
-╭─ Below ──────────────────────────────╮
+╭─ Below ──────────────────────── esc ─╮
 │ below the target                     │
 ╰──────────────────────────────────────╯
    Log level   info                   ▾
@@ -882,7 +883,7 @@ Settings  acme-api
 
 ```wireframe 80x15 id=sheet-inset-80
 Settings  acme-api
-                                               ╭─ Inset sheet ────────────────╮
+                                               ╭─ Inset sheet ────────── esc ─╮
         Name   acme-api                        │ floats 8 px off the edges    │
                                                │                              │
       Region   eu-west-1                       │                              │
@@ -901,7 +902,7 @@ Settings  acme-api
 ```text
 ── chars ──
 Settings  acme-api
-                                               ╭─ Inset sheet ────────────────╮
+                                               ╭─ Inset sheet ────────── esc ─╮
         Name   acme-api                        │ floats 8 px off the edges    │
                                                │                              │
       Region   eu-west-1                       │                              │
@@ -917,7 +918,7 @@ Settings  acme-api
 ▐Save  ⌃s▌   Discard
 ── style ──
 bbbbbbbb..dddddddd
-...............................................LL.bbbbb.bbbbb.LLLLLLLLLLLLLLLLL
+...............................................LL.bbbbb.bbbbb.LLLLLLLLLL.ddd.LL
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuL..............................Lu
 ...............................................L..............................L
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuL..............................Lu
@@ -943,7 +944,7 @@ Q  fg=contrast bg=accent -- the key of a primary button
 ```
 
 ```wireframe 40x15 id=sheet-inset-40
-╭─ Inset sheet ────────────────────────╮
+╭─ Inset sheet ────────────────── esc ─╮
 │ floats off the edges                 │
 │                                      │
 │                                      │
@@ -1047,7 +1048,7 @@ Settings  acme-api
 A body of forty lines. The head and the foot stay; the body scrolls between them, and the thumb stands on the window's last column.
 
 ```wireframe 80x15 id=preview-sheet-80
-Settings  acme-api            │ Inspector
+Settings  acme-api            │ Inspector                                   esc
                               ├─────────────────────────────────────────────────
         Name   acme-api       │ replica 1: healthy                             █
                               │ replica 2: healthy                             █
@@ -1066,7 +1067,7 @@ Settings  acme-api            │ Inspector
 
 ```text
 ── chars ──
-Settings  acme-api            │ Inspector
+Settings  acme-api            │ Inspector                                   esc
                               ├─────────────────────────────────────────────────
         Name   acme-api       │ replica 1: healthy                             █
                               │ replica 2: healthy                             █
@@ -1082,7 +1083,7 @@ Settings  acme-api            │ Inspector
                               ├─────────────────────────────────────────────────
 ▐Save  ⌃s▌   Discard          │                                         ▐Apply▌
 ── style ──
-bbbbbbbb..dddddddd............L.bbbbbbbbb
+bbbbbbbb..dddddddd............L.bbbbbbbbb...................................ddd
 ..............................LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ..............uuuuuuuuuuuuuuuuL................................................k
 ..............................L................................................k
@@ -1111,7 +1112,7 @@ Q  fg=contrast bg=accent -- the key of a primary button
 ```
 
 ```wireframe 40x15 id=preview-sheet-40
-│ Inspector
+│ Inspector                         esc
 ├───────────────────────────────────────
 │ replica 30: healthy                  │
 │ replica 31: healthy                  │
@@ -1352,18 +1353,18 @@ q  dim -- a page behind a modal layer, or a disabled row
 
 These rows hold while the overlay has focus. Its children come first: a field in the card takes the keys a field takes.
 
-| Key                         | Precondition                                           | Effect                                                                                    | Consumed |
-| --------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------- | -------- |
-| Escape                      | the overlay is topmost and no button in it shows `esc` | closes it: `action` with the id `close`; focus goes back                                  | yes      |
-| a key shown on a button     | an enabled button in the overlay shows it              | runs that button, as a press on it does                                                   | yes      |
-| Tab, Shift-Tab              | modal                                                  | next or previous child that takes focus, round and round inside the card                  | yes      |
-| Tab, Shift-Tab              | not modal                                              | moves on through the page: the card stands after the control it is anchored to, else last | yes      |
-| ↑, ↓, PgUp, PgDn, Home, End | no child uses them and the body scrolls                | scrolls the body by a row, by a page, or to an end                                        | yes      |
-| ↑, ↓, Enter, Tab            | at a caret                                             | go to the list in the card; Enter and Tab choose the current row                          | yes      |
-| PgUp, PgDn                  | at a caret, and a view in the card pages               | move a page in the card; otherwise they are the field's                                   | yes      |
-| any other key               | modal                                                  | nothing                                                                                   | yes      |
-| any other key               | not modal, or at a caret                               | goes on to the page or to the field                                                       | no       |
-| Ctrl-C                      | always                                                 | the program's own                                                                         | no       |
+| Key                         | Precondition                                                       | Effect                                                                                    | Consumed |
+| --------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- | -------- |
+| Escape                      | the overlay is topmost and no button or binding in it takes Escape | closes it: `action` with the id `close`; focus goes back                                  | yes      |
+| a key shown on a button     | an enabled button in the overlay shows it                          | runs that button, as a press on it does                                                   | yes      |
+| Tab, Shift-Tab              | modal                                                              | next or previous child that takes focus, round and round inside the card                  | yes      |
+| Tab, Shift-Tab              | not modal                                                          | moves on through the page: the card stands after the control it is anchored to, else last | yes      |
+| ↑, ↓, PgUp, PgDn, Home, End | no child uses them and the body scrolls                            | scrolls the body by a row, by a page, or to an end                                        | yes      |
+| ↑, ↓, Enter, Tab            | at a caret                                                         | go to the list in the card; Enter and Tab choose the current row                          | yes      |
+| PgUp, PgDn                  | at a caret, and a view in the card pages                           | move a page in the card; otherwise they are the field's                                   | yes      |
+| any other key               | modal                                                              | nothing                                                                                   | yes      |
+| any other key               | not modal, or at a caret                                           | goes on to the page or to the field                                                       | no       |
+| Ctrl-C                      | always                                                             | the program's own                                                                         | no       |
 
 When it opens, focus goes to the first child that takes it. A card with only buttons, such as the dialog above, has none, since [a button never takes focus](button.md); the card itself then has the keys, so `esc` and `⏎` work at once.
 
@@ -1371,24 +1372,27 @@ When it opens, focus goes to the first child that takes it. A card with only but
 
 Regions are the callouts of `center-80`.
 
-| Event      | Region      | Precondition                  | Effect                                                             | Consumed |
-| ---------- | ----------- | ----------------------------- | ------------------------------------------------------------------ | -------- |
-| click      | Foot        | on an enabled button          | runs it when the button is let go on it                            | yes      |
-| click      | End control | always                        | runs the program's button                                          | yes      |
-| click      | Body        | on a child that takes presses | the child's own; it takes focus                                    | yes      |
-| click      | Card        | on nothing that takes presses | nothing; the overlay stays open                                    | yes      |
-| click      | Outside     | modal                         | closes it: `action` with the id `close`; the press goes no further | yes      |
-| click      | Outside     | not modal                     | goes to the page, which takes focus; the overlay stays open        | no       |
-| wheel-up   | Body        | scrolled down                 | scrolls the body up                                                | yes      |
-| wheel-down | Body        | more below                    | scrolls the body down                                              | yes      |
-| wheel-down | Outside     | modal                         | nothing                                                            | yes      |
-| move       | Page behind | modal                         | no control lights up                                               | yes      |
+| Event      | Region       | Precondition                  | Effect                                                             | Consumed |
+| ---------- | ------------ | ----------------------------- | ------------------------------------------------------------------ | -------- |
+| click      | Foot         | on an enabled button          | runs it when the button is let go on it                            | yes      |
+| click      | End control  | always                        | runs the program's button                                          | yes      |
+| click      | Head's `esc` | it shows                      | closes it: `action` with the id `close`                            | yes      |
+| click      | Body         | on a child that takes presses | the child's own; it takes focus                                    | yes      |
+| click      | Card         | on nothing that takes presses | nothing; the overlay stays open                                    | yes      |
+| click      | Outside      | modal                         | closes it: `action` with the id `close`; the press goes no further | yes      |
+| click      | Outside      | not modal                     | goes to the page, which takes focus; the overlay stays open        | no       |
+| wheel-up   | Body         | scrolled down                 | scrolls the body up                                                | yes      |
+| wheel-down | Body         | more below                    | scrolls the body down                                              | yes      |
+| wheel-down | Outside      | modal                         | nothing                                                            | yes      |
+| move       | Page behind  | modal                         | no control lights up                                               | yes      |
 
-The card, its head and its body have no hover look. The foot's buttons and the end control underline as a [Button](button.md#mouse-table) does, and the children follow their own pages. (owner to weigh) The alternative brightens the ring under the pointer, which says nothing a press could use.
+Where a button out of sight or a key binding in the overlay owns Escape, the key runs that, and a press on the head's `esc` closes the overlay.
+
+The card, its head and its body have no hover look. The foot's buttons, the end control and the head's `esc` underline as a [Button](button.md#mouse-table) does, and the children follow their own pages. (owner to weigh) The alternative brightens the ring under the pointer, which says nothing a press could use.
 
 ### Touch
 
-A tap runs a button on the button's own cells; [`buttonPressArea(_:)`](../guide.md#pressing-a-button-from-the-row-beside-it) applies as on any button. A swipe over the body scrolls it. The foot's buttons are one row high and stand two cells apart, so a tap between two of them runs neither. On a phone a card covers the width, so "outside" is the rows above and below it; a card that covers the whole window has no outside, and needs a close button or a Cancel button.
+A tap runs a button on the button's own cells; [`buttonPressArea(_:)`](../guide.md#pressing-a-button-from-the-row-beside-it) applies as on any button. A swipe over the body scrolls it. The foot's buttons are one row high and stand two cells apart, so a tap between two of them runs neither. On a phone a card covers the width, so "outside" is the rows above and below it; a card that covers the whole window has no outside: the `esc` in its head, a close button or a Cancel button closes it, and one with no head needs a button.
 
 ## What it reports
 
@@ -1414,6 +1418,7 @@ One event of its own: `action` with the id `close`, sent once when Escape or a p
 | icon                      | its default role, else `accent` |
 | meta                      | `secondary`                     |
 | close button              | `accent`, as a quiet icon       |
+| head's `esc`              | `secondary`                     |
 | scroll thumb              | `accent`                        |
 | page behind a modal layer | `disabled`, no fills            |
 

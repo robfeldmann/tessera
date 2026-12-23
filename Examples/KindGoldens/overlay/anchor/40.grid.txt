@@ -1,6 +1,6 @@
 ── chars ──
 Anchors place the card in turn.
-╭─ Top ────────────────────────────────╮
+╭─ Top ────────────────────────── esc ─╮
 │ 24 px from the top                   │
 ╰──────────────────────────────────────╯
 
@@ -16,7 +16,7 @@ Anchors place the card in turn.
 │/re                                   │
 ── style ──
 
-AA.BBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.BBB.AAAAAAAAAAAAAAAAAAAAAAAAAA.AAA.AA
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 

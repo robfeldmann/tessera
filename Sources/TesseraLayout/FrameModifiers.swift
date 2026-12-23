@@ -201,14 +201,14 @@ private func _validateBounds(minimum: Int?, maximum: Int?, axis: String) {
 }
 
 /// A layout the description walk treats as something other than a cells node.
-private protocol _DescriptionWalkLayout {
+package protocol _DescriptionWalkLayout {
   var walkTreatment: _DescriptionWalkTreatment { get }
 
   func describeLayout(into layout: inout DescribedLayout)
 }
 
 extension _DescriptionWalkLayout {
-  func describeLayout(into layout: inout DescribedLayout) {}
+  package func describeLayout(into layout: inout DescribedLayout) {}
 }
 
 extension _FrameLayout: _DescriptionWalkLayout {

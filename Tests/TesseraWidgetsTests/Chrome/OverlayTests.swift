@@ -174,7 +174,7 @@ struct `Overlay cells` {
 
     #expect(
       drawn == """
-        ╭─ Full ───────────────────────────────╮
+        ╭─ Full ───────────────────────── esc ─╮
         │ a panel covering the layer           │
         │                                      │
         │                                      │
@@ -199,7 +199,7 @@ struct `Overlay cells` {
         """)
     #expect(
       below == """
-        ╭─ Below ──────────────────────────────╮
+        ╭─ Below ──────────────────────── esc ─╮
         │ below the target                     │
         ╰──────────────────────────────────────╯
         """)
@@ -213,7 +213,7 @@ struct `Overlay cells` {
 
     #expect(
       drawn == """
-        ╭─ Bottom ─────────────────────────────╮
+        ╭─ Bottom ─────────────────────── esc ─╮
         │ 12 px from the bottom                │
         ╰──────────────────────────────────────╯
 
@@ -300,7 +300,7 @@ struct `Overlay cells` {
 
     #expect(
       drawer == """
-        ── Logs ────────────────────────────────
+        ── Logs ───────────────────────── esc ──
          GET /health
         """)
     #expect(
@@ -358,12 +358,12 @@ struct `Overlay cells` {
     #expect(
       clear == """
 
-        ╭─ Inset sheet ────────────────╮
+        ╭─ Inset sheet ────────── esc ─╮
         │ floats off the edges         │
         """)
     #expect(
       covering == """
-        ╭─ Inset sheet ────────────────────────╮
+        ╭─ Inset sheet ────────────────── esc ─╮
         │ floats off the edges                 │
         """)
   }
@@ -402,7 +402,7 @@ struct `Overlay cells` {
 
     #expect(
       drawn == """
-        ╭─ Remove 3 notes? ────────────────────╮
+        ╭─ Remove 3 notes? ────────────── esc ─╮
         │ first                                █
         │                             ▐Delete▌ │
         ╰──────────────────────────────────────╯
@@ -611,7 +611,7 @@ struct `Overlay foot` {
 
     #expect(
       try await card(one, columns: 24) == """
-        ╭─ Remove 3 notes? ────╮
+        ╭─ Remove 3 no… ─ esc ─╮
         │ This can't be        │
         │ undone.              │
         ├──────────────────────┤
@@ -633,7 +633,7 @@ struct `Overlay foot` {
 
     #expect(
       try await card(tall, columns: 16, rows: 6) == """
-        ╭─ Remove? ────╮
+        ╭─ Rem… ─ esc ─╮
         │ first        █
         │ ▐Don't save▌ │
         │     ▐Cancel▌ │
@@ -643,7 +643,7 @@ struct `Overlay foot` {
     // Three rows of foot and one of the body do not fit, so the foot's first is cut.
     #expect(
       try await card(tall, columns: 16, rows: 5) == """
-        ╭─ Remove? ────╮
+        ╭─ Rem… ─ esc ─╮
         │ first        █
         │     ▐Cancel▌ │
         │       ▐Save▌ │
@@ -1093,6 +1093,326 @@ struct `Overlay closing` {
     let after = screen(graph, TerminalSize(columns: 50, rows: 12))
     #expect(cardColumn(after) == 5)
   }
+}
+
+/// The row and column the first `text` of `screen` starts at.
+private func position(of text: String, in screen: String) -> (column: Int, row: Int)? {
+  for (row, line) in screen.split(separator: "\n", omittingEmptySubsequences: false)
+    .enumerated()
+  {
+    if let found = line.firstRange(of: text) {
+      return (line.distance(from: line.startIndex, to: found.lowerBound), row)
+    }
+  }
+  return nil
+}
+
+private let pageSize = TerminalSize(columns: 60, rows: 12)
+
+/// A card drawn in the page, inside a modal one.
+private final class PreviewApp: Application {
+  var closes: [String] = []
+
+  var body: some View {
+    Overlay("Outer", size: .lg) {
+      Overlay("Preview", size: .sm) {
+        line("body")
+      } foot: {
+        Button("Keep") {}
+      }
+      .inPlace()
+      .onClose { [self] in closes.append("preview") }
+    } end: {
+      Button(icon: .x) {}.variant(.quiet)
+    }
+    .modal()
+    .onClose { [self] in closes.append("outer") }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+@MainActor
+@Suite
+struct `Overlay way out` {
+  @Test
+  func `a head with nothing that leaves ends in esc, on a card and on a sheet`()
+    async throws
+  {
+    let card = try await cells(
+      Overlay("Details", size: .sm) { line("body") },
+      rows: 0...14, columns: 0...79, in: wide, docked: false)
+    #expect(card.contains("╭─ Details ────────────────────── esc ─╮"))
+
+    let sheet = try await cells(
+      Overlay("Details", side: .right) { line("body") },
+      rows: 0...1, columns: 0...39, in: narrow, docked: false)
+    #expect(sheet.hasPrefix("│ Details                           esc"))
+
+    let cut = try await cells(
+      Overlay("A title far too long for its own card", meta: "in acme-api", size: .sm) {
+        line("body")
+      },
+      rows: 0...14, columns: 0...39, in: narrow, docked: false)
+    #expect(cut.contains("╭─ A title far too long for it… ─ esc ─╮"))
+  }
+
+  @Test
+  func `a click from a surface closes it`() throws {
+    let app = PageApp()
+    let graph = makeGraph(for: app)
+    send(openKey, to: app, graph: graph)
+    let close = try #require(node(labeled: "Close", in: graph.describedNodes()))
+
+    #expect(
+      try graph.deliver(DescribedEvent(name: "click"), to: close.identity) == .handled)
+
+    #expect(app.closes == ["outer"])
+  }
+
+  @Test
+  func `a press on esc closes it once and the focus goes back`() throws {
+    let app = PageApp()
+    let graph = makeGraph(for: app)
+    send(openKey, to: app, graph: graph)
+    let esc = try #require(position(of: "esc", in: screen(graph, pageSize)))
+
+    for event in click(column: esc.column + 1, row: esc.row) {
+      send(event, to: app, graph: graph)
+    }
+
+    #expect(app.closes == ["outer"])
+    #expect(app.presses.isEmpty)
+    #expect(!screen(graph, pageSize).contains("Remove?"))
+    send(press(.down), to: app, graph: graph)
+    #expect(app.selection == "beta")
+  }
+
+  @Test
+  func `a press on esc released elsewhere leaves it open`() throws {
+    let app = PageApp()
+    let graph = makeGraph(for: app)
+    send(openKey, to: app, graph: graph)
+    let esc = try #require(position(of: "esc", in: screen(graph, pageSize)))
+
+    send(click(column: esc.column, row: esc.row)[0], to: app, graph: graph)
+    send(click(column: esc.column, row: esc.row + 2)[1], to: app, graph: graph)
+
+    #expect(app.closes.isEmpty)
+    #expect(screen(graph, pageSize).contains("Remove?"))
+  }
+
+  @Test
+  func `a button that shows esc takes its place, whenever the foot holds one`() throws {
+    let app = PageApp()
+    app.isOpen = true
+    app.hasCancel = true
+    let graph = makeGraph(for: app)
+    func head() throws -> Substring {
+      let drawn = screen(graph, pageSize)
+      let title = try #require(position(of: "Remove?", in: drawn))
+      return drawn.split(separator: "\n", omittingEmptySubsequences: false)[title.row]
+    }
+    #expect(try !head().contains("esc"))
+
+    app.hasCancel = false
+    send(press(.down), to: app, graph: graph)
+    #expect(try head().contains("esc ─╮"))
+
+    app.hasCancel = true
+    send(press(.down), to: app, graph: graph)
+    #expect(try !head().contains("esc"))
+  }
+
+  @Test
+  func `a button showing esc scrolled out of sight leaves the head its esc`()
+    async throws
+  {
+    let drawn = try await cells(
+      Overlay("Long", size: .sm) {
+        ForEach(1..<31, id: \.self) { line("replica \($0)") }
+        Button("Cancel") {}.keyboardShortcut("esc")
+      },
+      rows: 0...14, columns: 0...79, in: wide, docked: false)
+
+    #expect(!drawn.contains("Cancel"))
+    #expect(drawn.contains("─ esc ─╮"))
+  }
+
+  @Test
+  func `a binding takes the Escape key and the head's esc still closes`() throws {
+    let app = BoundApp()
+    let graph = makeGraph(for: app)
+    let esc = try #require(position(of: "esc", in: screen(graph, pageSize)))
+
+    send(press(.escape), to: app, graph: graph)
+    #expect(app.backs == 1)
+    #expect(app.closes == 0)
+
+    for event in click(column: esc.column, row: esc.row) {
+      send(event, to: app, graph: graph)
+    }
+    #expect(app.backs == 1)
+    #expect(app.closes == 1)
+  }
+
+  @Test
+  func `a menu open inside it leaves the head its esc`() throws {
+    let app = MenuDialogApp()
+    let size = TerminalSize(columns: 60, rows: 14)
+    let graph = makeGraph(for: app, columns: 60, rows: 14)
+
+    send(openKey, press(.function(10)), to: app, graph: graph)
+
+    let drawn = screen(graph, size)
+    #expect(drawn.contains("Zoom in"))
+    let title = try #require(position(of: "Settings", in: drawn))
+    let lines = drawn.split(separator: "\n", omittingEmptySubsequences: false)
+    #expect(lines[title.row].contains("esc ─╮"))
+  }
+
+  @Test
+  func `what end draws takes its place, on screen and in the tree`() throws {
+    let app = PageApp()
+    app.hasEnd = true
+    let graph = makeGraph(for: app)
+    send(openKey, to: app, graph: graph)
+
+    #expect(!screen(graph, pageSize).contains("esc"))
+    let overlay = try #require(node(role: "overlay", in: graph.describedNodes()))
+    #expect(overlay.slots["end"]?.map(\.viewDescription?.role) == ["button"])
+    #expect(node(labeled: "Close", in: [overlay]) == nil)
+  }
+
+  @Test
+  func `it is a button named Close, no focus stop, and lights under the pointer`()
+    throws
+  {
+    let app = PageApp()
+    let graph = makeGraph(for: app)
+    send(openKey, to: app, graph: graph)
+    let esc = try #require(position(of: "esc", in: screen(graph, pageSize)))
+    let overlay = try #require(node(role: "overlay", in: graph.describedNodes()))
+    #expect(overlay.slots["end"]?.map(\.viewDescription?.label) == ["Close"])
+
+    func underline() -> Bool {
+      var buffer = Buffer(size: pageSize)
+      var cursorPosition: TerminalPosition?
+      withUnsafeMutablePointer(to: &buffer) { bufferStorage in
+        withUnsafeMutablePointer(to: &cursorPosition) { cursorStorage in
+          graph.render(
+            into: Frame(buffer: bufferStorage, cursorPosition: cursorStorage))
+        }
+      }
+      return buffer[esc.row, esc.column].style.underlineStyle == .single
+    }
+    #expect(!underline())
+    send(
+      .mouse(
+        MouseEvent(
+          kind: .move,
+          position: TerminalPosition(column: esc.column, row: esc.row))),
+      to: app, graph: graph)
+    #expect(underline())
+
+    send(press(.tab), press(.enter), to: app, graph: graph)
+    #expect(app.presses == ["delete"])
+  }
+
+  @Test
+  func `a card drawn in the page keeps its esc to itself`() throws {
+    let app = PreviewApp()
+    let graph = makeGraph(for: app, columns: 80, rows: 15)
+    let size = TerminalSize(columns: 80, rows: 15)
+    let esc = try #require(position(of: "esc", in: screen(graph, size)))
+
+    for event in click(column: esc.column, row: esc.row) {
+      send(event, to: app, graph: graph)
+    }
+
+    #expect(app.closes.isEmpty)
+    #expect(screen(graph, size).contains("Preview"))
+  }
+
+  @Test
+  func `a card with no head draws none`() {
+    let app = CaretCardApp()
+    let graph = makeGraph(for: app)
+
+    #expect(!screen(graph, pageSize).contains("esc"))
+  }
+
+  @Test
+  func `a button showing esc in the card over it leaves a card its own`() throws {
+    let app = StackedApp()
+    let graph = makeGraph(for: app, columns: 60, rows: 24)
+    let size = TerminalSize(columns: 60, rows: 24)
+
+    let drawn = screen(graph, size)
+    let lines = drawn.split(separator: "\n", omittingEmptySubsequences: false)
+
+    #expect(lines[0].hasSuffix("─ esc ─╮"))
+    let over = try #require(
+      position(of: "Over", in: String(lines.dropFirst().joined(separator: "\n"))))
+    #expect(!lines[over.row + 1].contains("esc"))
+  }
+}
+
+/// A modal card whose body binds Escape, counting what the binding and the close run.
+private final class BoundApp: Application {
+  var isOpen = true
+  var backs = 0
+  var closes = 0
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      line("page")
+      if isOpen {
+        Overlay("Bound", size: .sm) {
+          line("body").keyBinding("esc", label: "back") { [self] in backs += 1 }
+        }
+        .modal()
+        .onClose { [self] in
+          closes += 1
+          isOpen = false
+        }
+      }
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// A card with no button, and over it one whose button shows `esc`.
+private final class StackedApp: Application {
+  var body: some View {
+    Overlay("Under", size: .lg) {
+      Overlay("Over", size: .sm) {
+        line("inner")
+      } foot: {
+        Button("Cancel") {}.keyboardShortcut("esc")
+      }
+      .modal()
+      ForEach(1..<31, id: \.self) { index in line("replica \(index)") }
+    }
+    .modal()
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// The first of `nodes`, or of the nodes they hold, labelled `label`.
+private func node(labeled label: String, in nodes: [DescribedNode]) -> DescribedNode? {
+  for found in nodes {
+    if found.viewDescription?.label == label {
+      return found
+    }
+    let held = found.children + found.slots.values.flatMap(\.self)
+    if let inner = node(labeled: label, in: held) {
+      return inner
+    }
+  }
+  return nil
 }
 
 /// The first of `nodes`, or of the nodes they hold, with the role `role`.

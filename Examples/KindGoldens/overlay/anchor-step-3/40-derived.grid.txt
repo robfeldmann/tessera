@@ -1,7 +1,7 @@
 ── chars ──
 Anchors place the card in turn.
 Target
-╭─ Below ──────────────────────────────╮
+╭─ Below ──────────────────────── esc ─╮
 │ below the target                     │
 ╰──────────────────────────────────────╯
 
@@ -17,7 +17,7 @@ Target
 ── style ──
 
 
-AA.BBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.BBBBB.AAAAAAAAAAAAAAAAAAAAAAAA.CCC.AA
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
@@ -29,9 +29,10 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 
 
-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
 ── legend ──
 .  default
 A  fg=#707070
 B  bold
-C  bg=#2d2d2d
+C  fg=#8b8b8b
+D  bg=#2d2d2d

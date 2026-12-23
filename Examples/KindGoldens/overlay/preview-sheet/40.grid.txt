@@ -1,5 +1,5 @@
 ── chars ──
-│ Inspector
+│ Inspector                         esc
 ├───────────────────────────────────────
 │ replica 1: healthy                   █
 │ replica 2: healthy                   █
@@ -15,7 +15,7 @@
 ├───────────────────────────────────────
 │                               [Apply]
 ── style ──
-A.BBBBBBBBB
+A.BBBBBBBBB.........................AAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A......................................B
 A......................................B

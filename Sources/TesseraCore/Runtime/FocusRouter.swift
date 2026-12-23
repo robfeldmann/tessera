@@ -1148,6 +1148,14 @@ extension FocusRouter {
     return result
   }
 
+  /// The keys the views at and below `root` declare, whether or not they have the window's
+  /// keys, read from the last layout.
+  func keyDeclarations(below root: RuntimeNode) -> [DeclaredKey] {
+    var result: [DeclaredKey] = []
+    appendDeclarations(in: root, chain: focusChain(), to: &result)
+    return result
+  }
+
   /// Appends the keys the views at and below `root` declare to `result`: those of the
   /// visible views, and of the focused view and the views that hold it wherever they are,
   /// in document order; then those of the buttons scrolled out of sight, marked not drawn,

@@ -11,6 +11,10 @@ import TesseraTerminalCore
 /// calls ``onClose(_:)`` once. Its children go in the card's body, which scrolls when the
 /// card is too short for them. The `end` slot is drawn at the right end of the head, and
 /// `foot` under a rule below the body.
+///
+/// An overlay with a head shows a way out. Where `end` draws nothing and no button in
+/// sight shows `esc`, `esc` stands at the head's right end, and a press on it closes the
+/// overlay, even where a button out of sight or a key binding takes the Escape key.
 @_spi(Kinds)
 public struct Overlay<Content: View, End: View, Foot: View>: KindView,
   StatefulView
@@ -126,7 +130,8 @@ public struct Overlay<Content: View, End: View, Foot: View>: KindView,
   }
 
   /// This overlay drawn where it stands in the page rather than in a layer, as a preview of
-  /// the card: it takes its own room, and Escape and presses outside it do not close it.
+  /// the card: it takes its own room, and Escape, presses outside it and its `esc` do not
+  /// close it.
   public func inPlace(_ inPlace: Bool = true) -> Self {
     var copy = self
     copy.isDrawnInPlace = inPlace
@@ -159,6 +164,16 @@ extension Overlay {
 package struct OverlayState: Equatable, Sendable {
   /// Whether a person closed the overlay.
   package var isClosed = false
+}
+
+/// Whether a view of an overlay takes Escape for its own action and says so, whatever has
+/// focus: a button that shows `esc` in sight. A busy button, whose key no legend lists,
+/// counts too; a key binding and a button scrolled out of sight do not.
+private func _takesEscape(_ keys: [DeclaredKey]) -> Bool {
+  keys.contains {
+    !$0.requiresFocus && $0.declaration.key == KeyPattern(.escape)
+      && ($0.declaration.isDrawn || !$0.declaration.isListed)
+  }
 }
 
 /// The one event an overlay reports: a person closed it.
@@ -291,11 +306,17 @@ extension Overlay {
   }
 
   private var frame: some View {
-    _OverlayFrame(
-      shape: shape, sizing: sizing,
-      head: _OverlayHead(
-        icon: icon, title: head, meta: meta, end: end, isRinged: !shape.isSheet),
-      content: content, foot: foot)
+    let hasHead = head != nil || icon != nil || meta != nil
+    return DeclaredKeysReader(ofContent: true, reading: _takesEscape) { isTaken in
+      _OverlayFrame(
+        shape: shape, sizing: sizing,
+        head: _OverlayHead(
+          icon: icon, title: head, meta: meta,
+          end: _OverlayEnd(
+            end: end, offersClose: hasHead && !isTaken, closes: !isDrawnInPlace),
+          isRinged: !shape.isSheet),
+        content: content, foot: foot)
+    }
   }
 }
 
@@ -481,6 +502,137 @@ private struct _OverlayHead<End: View>: View {
   private func title(in roles: StyleRoles) -> some View {
     DrawnText(title?.runs ?? []).lineLimit(1).truncationMode(.tail).bold()
       .style(roles[.primary])
+  }
+}
+
+/// The head's right end: the `end` slot, or where that draws nothing the close, if one is
+/// offered.
+private struct _OverlayEnd<End: View>: View {
+  let end: End
+  let offersClose: Bool
+  let closes: Bool
+
+  var body: some View {
+    _OverlayEndLayout {
+      end
+      if offersClose {
+        _OverlayClose(closes: closes).layoutValue(key: _IsOverlayClose.self, value: true)
+      }
+    }
+  }
+}
+
+private enum _IsOverlayClose: LayoutValueKey {
+  static let defaultValue = false
+}
+
+/// Stacks the views of the `end` slot, and where they take no columns places the close
+/// instead. The described tree passes through it, so the slot holds what is placed.
+private struct _OverlayEndLayout: Equatable, Layout, _DescriptionWalkLayout {
+  var walkTreatment: _DescriptionWalkTreatment { .passThrough }
+
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    var columns = 0
+    var rows = 0
+    var close: Subviews.Element?
+    for subview in subviews {
+      guard !subview[_IsOverlayClose.self] else {
+        close = subview
+        continue
+      }
+      let next = subview.sizeThatFits(proposal)
+      columns = max(columns, next.columns)
+      rows += next.rows
+    }
+    guard columns == 0, let close else {
+      return TerminalSize(columns: columns, rows: rows)
+    }
+    return close.sizeThatFits(proposal)
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    var row = bounds.origin.row
+    var columns = 0
+    for subview in subviews where !subview[_IsOverlayClose.self] {
+      let wanted = ProposedSize(width: bounds.size.columns, height: nil)
+      let size = subview.sizeThatFits(wanted)
+      subview.place(
+        at: TerminalPosition(column: bounds.origin.column, row: row), proposal: wanted)
+      columns = max(columns, size.columns)
+      row += size.rows
+    }
+    // Left unplaced, the close takes no cell and is no part of the tree.
+    guard columns == 0 else {
+      return
+    }
+    for subview in subviews where subview[_IsOverlayClose.self] {
+      subview.place(
+        at: bounds.origin,
+        proposal: ProposedSize(width: bounds.size.columns, height: bounds.size.rows))
+    }
+  }
+}
+
+/// `esc` at the head's right end, a button named Close. A press on it sends the event the
+/// layer declares for Escape, and its `click` closes the layer the same way; it takes no
+/// focus.
+private struct _OverlayClose: DescribedView, Equatable {
+  private static let click = DescribedEvent(name: "click")
+  private static let press = DescribedEvent(name: "press")
+  private static let consume = DescribedEvent(name: "consume")
+
+  /// Whether a click closes anything: a card drawn in the page takes it and stays.
+  let closes: Bool
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "button", label: "Close")
+  }
+
+  var pointerInterest: PointerInterest {
+    [.hover, .presses]
+  }
+
+  var body: some View {
+    EnvironmentReader { environment in
+      // Under the pointer it lights as a quiet button does.
+      let look = environment.styleRoles[.secondary]
+      TesseraCore.Text("esc").style(
+        environment.hoveredPart == nil
+          ? look : look.merging(Style(underlineStyle: .single)))
+    }
+  }
+
+  func hoverPart(at pointer: PointerEvent) -> Int? {
+    0
+  }
+
+  func takesNearPresses(in environment: EnvironmentValues) -> Bool {
+    environment.buttonPressArea == .adjacentRows
+  }
+
+  func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    switch pointer.kind {
+    case .press(.left):
+      return Self.press
+    case .release(.left), .release(nil):
+      let acts = pointer.pressEvent == Self.press && pointer.isOnPressedView
+      // The event the layer declares for Escape, so the press has a key.
+      return acts ? (closes ? _overlayClose : Self.consume) : nil
+    default:
+      return nil
+    }
+  }
+
+  func receive(
+    _ event: DescribedEvent, asking host: inout HostRequests
+  ) -> EventDisposition {
+    guard [Self.click, Self.press, Self.consume, _overlayClose].contains(event) else {
+      return .ignored
+    }
+    if event == Self.click || event == _overlayClose, closes {
+      host.closeLayer()
+    }
+    return .handled
   }
 }
 

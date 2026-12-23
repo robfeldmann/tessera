@@ -9,7 +9,7 @@ Target
 
 
 
-                              ╭─ Bottom ─────────────────────────────────────────────────╮
+                              ╭─ Bottom ─────────────────────────────────────────── esc ─╮
                               │ 12 px from the bottom                                    │
                               ╰──────────────────────────────────────────────────────────╯
 
@@ -25,13 +25,14 @@ Target
 
 
 
-..............................AA.BBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..............................AA.BBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.CCC.AA
 ..............................A..........................................................A
 ..............................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
 ── legend ──
 .  default
 A  fg=#707070
 B  bold
-C  bg=#2d2d2d
+C  fg=#8b8b8b
+D  bg=#2d2d2d

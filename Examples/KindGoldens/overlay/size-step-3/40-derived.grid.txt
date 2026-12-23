@@ -1,5 +1,5 @@
 ── chars ──
-╭─ Full ───────────────────────────────╮
+╭─ Full ───────────────────────── esc ─╮
 │ a panel covering the layer           │
 │                                      │
 │                                      │
@@ -15,7 +15,7 @@
 │                                      │
 ╰──────────────────────────────────────╯
 ── style ──
-AA.BBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.BBBB.AAAAAAAAAAAAAAAAAAAAAAAAA.CCC.AA
 A......................................A
 A......................................A
 A......................................A
@@ -34,3 +34,4 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 .  default
 A  fg=#707070
 B  bold
+C  fg=#8b8b8b

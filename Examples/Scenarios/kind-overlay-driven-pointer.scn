@@ -25,9 +25,19 @@ expect text 2 "last: dismissed"
 expect text 3 "closed: 1"
 
 click 4,1
-expect text 0 "  api-gateway                 │ Details"
+expect text 0 "  api-gateway                 │ Details                                     esc"
 check
 click 4,0
 expect text 1 "▌ billing"
 expect text 3 "closed: 2"
+expect focused role=list
+
+# A card with no button that leaves it has `esc` at the right of its head, and a press
+# there does what Escape does.
+resize 35x30
+click 4,1
+expect text 0 "│ Details                      esc"
+expect text 2 "│ replicas: 3"
+click 33,0
+expect text 3 "closed: 3"
 expect focused role=list

@@ -1652,6 +1652,9 @@ extension ViewGraph {
       if eventMayCopy, disposition == .handled, let request = host.copyRequest {
         copyRequest = request.replacing(copyRequest)
       }
+      if disposition == .handled, host.closesLayer {
+        closeLayer(holding: node)
+      }
     }
     guard node.holdsViewState, let stateful = view as? any StatefulView else {
       disposition = view.receive(event, asking: &host)
@@ -3082,17 +3085,18 @@ extension ViewGraph {
       return false
     }
     let keys = collectKeyDeclarations()
-    guard keys != declaredKeySnapshot else {
-      return false
-    }
+    let windowChanged = keys != declaredKeySnapshot
     declaredKeySnapshot = keys
     for reader in keyReaders {
       guard keyReaders.contains(where: { $0 === reader }),
-        let view = reader.view as? any _DeclaredKeysReading
+        let view = reader.view as? any _DeclaredKeysReading,
+        windowChanged || view._readsContentKeys
       else {
         continue
       }
-      if let last = reader.keyReading, _isEqual(view._reading(of: keys), last) {
+      if let last = reader.keyReading,
+        _isEqual(view._reading(of: declaredKeys(for: view, at: reader)), last)
+      {
         continue
       }
       reader.needsFocusUpdate = true
@@ -3101,6 +3105,16 @@ extension ViewGraph {
         environmentOverrides: reader.environmentOverrides)
     }
     return layoutIsPending
+  }
+
+  /// The keys `reader`, the view of `node`, reads.
+  private func declaredKeys(
+    for reader: any _DeclaredKeysReading, at node: RuntimeNode
+  ) -> [DeclaredKey] {
+    guard reader._readsContentKeys else {
+      return declaredKeySnapshot
+    }
+    return focusRouter.keyDeclarations(below: node)
   }
 
   /// The keys ``keyDeclarations()`` lists, read from the last layout; none in a graph that
@@ -3319,6 +3333,19 @@ extension ViewGraph {
     return record
   }
 
+  /// Asks the owner of the layer holding `node` to close it, as Escape does. A node of the
+  /// page is in no layer, and nothing is asked.
+  private func closeLayer(holding node: RuntimeNode) {
+    var root = node
+    while let parent = root.parent {
+      root = parent
+    }
+    guard let layer = layers.first(where: { $0.root === root }) else {
+      return
+    }
+    _ = askToClose(layer, owner: owner(of: layer), for: .escape)
+  }
+
   /// Hands `owner`, which owns `layer`, the event that asks it to close the layer. An owner
   /// that declines and ``DescribedView/handsDownDeclinedEvents`` has it handed down as an
   /// event of its layer would be.
@@ -3456,9 +3483,10 @@ extension ViewGraph {
       environment.isFocusWithin = node.holdsFocusWithin
     }
     if let reader = view as? any _DeclaredKeysReading {
-      node.keyReading = reader._reading(of: declaredKeySnapshot)
+      let keys = declaredKeys(for: reader, at: node)
+      node.keyReading = reader._reading(of: keys)
       var inner = environment
-      inner.declaredKeys = declaredKeySnapshot
+      inner.declaredKeys = keys
       return inner
     }
     guard let described = view as? any DescribedView else {

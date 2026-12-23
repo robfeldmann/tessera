@@ -1,4 +1,4 @@
-                              │ Inspector
+                              │ Inspector                                   esc
                               ├─────────────────────────────────────────────────
                               │ replica 1: healthy                             █
                               │ replica 2: healthy                             █

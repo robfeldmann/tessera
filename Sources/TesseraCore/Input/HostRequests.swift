@@ -1,7 +1,7 @@
 import TesseraTerminalInput
 
 /// What a view that takes an event asks of the host that sent it, such as to put text on
-/// the clipboard.
+/// the clipboard, or to close the layer that holds the view.
 ///
 /// The graph hands an empty one to ``DescribedView/receive(_:asking:)`` or
 /// ``StatefulView/receive(_:state:asking:)`` with each event, and keeps what the view asked
@@ -11,6 +11,8 @@ import TesseraTerminalInput
 package struct HostRequests {
   /// What the view asked to put on the clipboard, or `nil` when it asked for nothing.
   private(set) var copyRequest: CopyRequest?
+  /// Whether the view asked for the layer that holds it to close.
+  private(set) var closesLayer = false
 
   private let node: NodeIdentity
   /// The most UTF-8 bytes a copied text may have, or `nil` when no text is accepted.
@@ -21,6 +23,13 @@ package struct HostRequests {
   init(node: NodeIdentity, copyLimit: Int?) {
     self.node = node
     self.copyLimit = copyLimit
+  }
+
+  /// Asks for the layer that holds the view to close, as Escape closes it. The view must
+  /// then answer ``EventDisposition/handled``, or the request is dropped. A view of the
+  /// page is in no layer, and the request does nothing.
+  package mutating func closeLayer() {
+    closesLayer = true
   }
 
   /// Asks the host to put `text` on the clipboard, in place of any text asked for before,

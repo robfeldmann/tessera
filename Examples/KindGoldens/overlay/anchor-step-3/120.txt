@@ -1,6 +1,6 @@
 Anchors place the card in turn.
 Target
-╭─ Below ──────────────────────────────╮
+╭─ Below ──────────────────────── esc ─╮
 │ below the target                     │
 ╰──────────────────────────────────────╯
 

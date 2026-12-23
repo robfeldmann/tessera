@@ -1,4 +1,4 @@
-╭─ Inset sheet ────────────────────────╮
+╭─ Inset sheet ────────────────── esc ─╮
 │ floats 8 px off the edges            │
 │                                      │
 │                                      │

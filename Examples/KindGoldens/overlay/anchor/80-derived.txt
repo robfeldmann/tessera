@@ -1,5 +1,5 @@
 Anchors place the card in turn.
-Target              ╭─ Top ────────────────────────────────╮
+Target              ╭─ Top ────────────────────────── esc ─╮
                     │ 24 px from the top                   │
                     ╰──────────────────────────────────────╯
 
