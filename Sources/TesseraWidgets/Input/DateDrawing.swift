@@ -131,12 +131,6 @@ struct DateFieldLeaf: Equatable, LeafView {
   }
 }
 
-/// The weeks of its month a calendar shows in a short window.
-struct CalendarWindow: Equatable {
-  var weeks: Range<Int>
-  var tallWeeks: Bool
-}
-
 /// What a date field's layer has room for in a window of some rows: the note goes first,
 /// then the ring, and under that the weeks scroll.
 struct DatePopoverFit: Equatable {
@@ -160,11 +154,10 @@ struct DatePopoverFit: Equatable {
     Self.monthColumns + 2 * inset
   }
 
-  init(rows room: Int?, tallWeeks: Bool, noteRows: Int) {
-    let stride = tallWeeks ? 2 : 1
+  init(rows room: Int?, noteRows: Int) {
     let allWeeks = CalendarMonth.gridWeeks
     // The title and the weekdays' names stand above the weeks.
-    let month = 2 + (allWeeks - 1) * stride + 1
+    let month = 2 + allWeeks
     let whole = month + 2 + noteRows
     guard let room, room < whole else {
       (hasRing, weeks, rows) = (true, allWeeks, whole)
@@ -175,9 +168,9 @@ struct DatePopoverFit: Equatable {
     } else if room >= month {
       (hasRing, weeks, rows) = (false, allWeeks, month)
     } else {
-      // Every week that starts in the rows under the names.
-      let fitting = max((room - 2 + stride - 1) / stride, 1)
-      (hasRing, weeks, rows) = (false, fitting, 2 + (fitting - 1) * stride + 1)
+      // A week to each row under the names.
+      let fitting = max(room - 2, 1)
+      (hasRing, weeks, rows) = (false, fitting, 2 + fitting)
     }
   }
 
@@ -196,7 +189,6 @@ struct DatePopoverFit: Equatable {
 /// The layer of a ``DateView``: its calendar in a ring. Its state is the first week in sight.
 struct DatePopover: DescribedView, StatefulView, SizeAwareView {
   var calendar: CalendarView
-  var tallWeeks: Bool
   var viewState = 0
   var laidOut: LaidOutGeometry?
 
@@ -210,7 +202,7 @@ struct DatePopover: DescribedView, StatefulView, SizeAwareView {
 
   var body: some View {
     DatePopoverLeaf(
-      calendar: calendar.leaf, tallWeeks: tallWeeks, noteRows: noteRows,
+      calendar: calendar.leaf, noteRows: noteRows,
       firstWeek: viewState, cursorWeek: cursorWeek(of: days),
       weekCount: weekCount(of: days)
     )
@@ -242,7 +234,7 @@ struct DatePopover: DescribedView, StatefulView, SizeAwareView {
     let calendar = calendar(in: fit)
     let event = calendar.describedEvent(for: inside(pointer, fit: fit))
     guard case .drag = pointer.kind, fit.weeks < weekCount(of: days), let event,
-      let day = dayBeyond(event, in: calendar.window?.weeks ?? 0..<fit.weeks)
+      let day = dayBeyond(event, in: calendar.weeks)
     else {
       return event
     }
@@ -278,7 +270,7 @@ struct DatePopover: DescribedView, StatefulView, SizeAwareView {
   }
 
   private func fit(rows: Int) -> DatePopoverFit {
-    DatePopoverFit(rows: rows, tallWeeks: tallWeeks, noteRows: noteRows)
+    DatePopoverFit(rows: rows, noteRows: noteRows)
   }
 
   private func shownWeeks(in fit: DatePopoverFit, after first: Int) -> Range<Int> {
@@ -290,8 +282,7 @@ struct DatePopover: DescribedView, StatefulView, SizeAwareView {
   /// The calendar as the layer shows it in `fit`.
   private func calendar(in fit: DatePopoverFit) -> CalendarView {
     var shown = calendar
-    shown.window = CalendarWindow(
-      weeks: shownWeeks(in: fit, after: viewState), tallWeeks: tallWeeks)
+    shown.weeks = shownWeeks(in: fit, after: viewState)
     return shown
   }
 
@@ -337,14 +328,13 @@ struct DatePopover: DescribedView, StatefulView, SizeAwareView {
 /// The drawing of a ``DatePopover``.
 struct DatePopoverLeaf: Equatable, LeafView {
   var calendar: CalendarLeaf
-  var tallWeeks: Bool
   var noteRows: Int
   var firstWeek: Int
   var cursorWeek: Int?
   var weekCount: Int
 
   private func fit(rows: Int?) -> DatePopoverFit {
-    DatePopoverFit(rows: rows, tallWeeks: tallWeeks, noteRows: noteRows)
+    DatePopoverFit(rows: rows, noteRows: noteRows)
   }
 
   func sizeThatFits(

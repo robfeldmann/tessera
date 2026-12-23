@@ -73,9 +73,7 @@ struct CalendarLayout: Equatable {
   let gridColumn: Int
   /// The row of the first week.
   let gridRow: Int
-  /// The rows from one week to the next.
-  let rowStride: Int
-  /// The rows the weeks take, the blank ones between them included.
+  /// The rows the weeks take, one to a week.
   let gridRows: Int
   /// Whether the title's row ends in the steps to the other months.
   let hasSteps: Bool
@@ -93,7 +91,6 @@ struct CalendarLayout: Equatable {
     variant: CalendarVariant?,
     presets: [CalendarPreset],
     note: String?,
-    tallWeeks: Bool,
     width proposal: Int?,
     weeks: Range<Int> = 0..<CalendarMonth.gridWeeks
   ) {
@@ -110,8 +107,7 @@ struct CalendarLayout: Equatable {
     gridColumn = isBeside ? besideColumn : 0
     titleRow = isStacked ? presetCount + 1 : 0
     gridRow = titleRow + 2
-    rowStride = !isWeek && tallWeeks ? 2 : 1
-    gridRows = isWeek ? 1 : (weeks.count - 1) * rowStride + 1
+    gridRows = isWeek ? 1 : weeks.count
     hasSteps = !isWeek
 
     let base = gridColumn + Self.weekColumns
@@ -144,17 +140,17 @@ struct CalendarLayout: Equatable {
   func position(ofDay index: Int) -> TerminalPosition {
     TerminalPosition(
       column: gridColumn + index % 7 * Self.dayColumns,
-      row: gridRow + (index / 7 - weeks.lowerBound) * rowStride)
+      row: gridRow + index / 7 - weeks.lowerBound)
   }
 
-  /// The index of the grid's cell at `position`. A blank row under a week is that week's.
+  /// The index of the grid's cell at `position`.
   func day(at position: TerminalPosition) -> Int? {
     let column = position.column - gridColumn
     let row = position.row - gridRow
     guard (0..<Self.weekColumns).contains(column), (0..<gridRows).contains(row) else {
       return nil
     }
-    return (row / rowStride + weeks.lowerBound) * 7 + column / Self.dayColumns
+    return (row + weeks.lowerBound) * 7 + column / Self.dayColumns
   }
 
   /// The first cell of the step `offset` months away, -1 or 1.
@@ -280,13 +276,13 @@ struct CalendarLeaf: Equatable, LeafView {
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
   ) -> TerminalSize {
-    layout(width: proposal.width, environment: environment).size
+    layout(width: proposal.width).size
   }
 
   func render(
     in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
   ) {
-    let layout = layout(width: region.bounds.size.columns, environment: environment)
+    let layout = layout(width: region.bounds.size.columns)
     let roles = environment.styleRoles
     drawPresets(layout, environment: environment, in: &region)
     drawTitle(layout, environment: environment, in: &region)
@@ -323,11 +319,9 @@ struct CalendarLeaf: Equatable, LeafView {
     }
   }
 
-  private func layout(width: Int?, environment: EnvironmentValues) -> CalendarLayout {
+  private func layout(width: Int?) -> CalendarLayout {
     CalendarLayout(
-      variant: variant, presets: presets, note: note,
-      tallWeeks: environment.kindLooks.calendarWeek == .twoRows, width: width,
-      weeks: weeks)
+      variant: variant, presets: presets, note: note, width: width, weeks: weeks)
   }
 
   private func drawPresets(
@@ -406,7 +400,6 @@ struct CalendarLeaf: Equatable, LeafView {
   ) {
     let roles = environment.styleRoles
     let charset = environment.charset
-    let isBracketed = environment.kindLooks.calendarEnds == .brackets
     let isMonochrome = roles.resolution(of: .accent).tier == .monochrome
     let isChosen = days.chosen.contains(day)
     // A person's cursor shows only while the calendar has the focus.
@@ -424,11 +417,10 @@ struct CalendarLeaf: Equatable, LeafView {
     let band = bandsLead || bandsTrail ? roles.faint(.accent) : Style()
     let inkOfCaps = isMonochrome ? Style() : roles[.accent]
     let paren = roles[isAllowed ? .primary : .disabled]
-    let caps =
-      isBracketed ? CapShape.squared.caps(in: .ascii) : CapShape.squared.caps(in: charset)
-    let hasLeadCap = isChosen && (isBracketed || day == days.span?.lowerBound)
-    let hasTrailCap = isChosen && (isBracketed || day == days.span?.upperBound)
-    let hasParens = isToday && !isChosen && !isBracketed
+    let caps = CapShape.squared.caps(in: charset)
+    let hasLeadCap = isChosen && day == days.span?.lowerBound
+    let hasTrailCap = isChosen && day == days.span?.upperBound
+    let hasParens = isToday && !isChosen
 
     // A chosen day and a day inside the range keep their own fill under the pointer.
     let isHovered = isUnderPointer && !isChosen && !bandsLead && !bandsTrail

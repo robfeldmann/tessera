@@ -19,22 +19,6 @@ extension KindLook {
   }
 }
 
-/// How a calendar marks what is chosen and what is today.
-@_spi(Looks) public enum CalendarEndsLook: KindLook {
-  /// Caps outside a chosen day or a range, and today in parens, as the design page draws.
-  case caps
-  /// Brackets around each chosen day, and today underlined only.
-  case brackets
-}
-
-/// How tall a week of a calendar's month is.
-@_spi(Looks) public enum CalendarWeekLook: KindLook {
-  /// One row, as the design page draws.
-  case oneRow
-  /// Its row and a blank one under it that takes a press for it.
-  case twoRows
-}
-
 /// The colour of a toast's ring.
 @_spi(Looks) public enum ToastRingColorLook: KindLook {
   /// The tone's colour, as the design page draws.
@@ -102,10 +86,6 @@ extension KindLook {
   /// How a table draws a button in a cell.
   public var tableButton = TableButtonLook.drawn
 
-  /// How a calendar marks its chosen days and today.
-  public var calendarEnds = CalendarEndsLook.drawn
-  /// How tall a week of a calendar's month is.
-  public var calendarWeek = CalendarWeekLook.drawn
   /// The colour of a toast's ring.
   public var toastRingColor = ToastRingColorLook.drawn
   /// Whether a toast has a ring or is one row between caps.

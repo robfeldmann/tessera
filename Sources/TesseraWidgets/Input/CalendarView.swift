@@ -60,8 +60,8 @@ import TesseraTerminalInput
   private var monthAction: ((String) -> Void)?
 
   package var viewState = CalendarState()
-  /// The weeks a date field's short layer shows; `nil` shows the whole month.
-  var window: CalendarWindow?
+  /// The weeks of the month drawn: all six, or the ones a date field's short layer shows.
+  var weeks = 0..<CalendarMonth.gridWeeks
 
   package var takesFocus: Bool {
     changeAction != nil
@@ -81,10 +81,6 @@ import TesseraTerminalInput
       days: days(viewState), month: viewState.month, variant: variant,
       weekStart: firstWeekday, presets: presets, preset: preset, note: note,
       isReadOnly: changeAction == nil, weeks: weeks)
-  }
-
-  private var weeks: Range<Int> {
-    window?.weeks ?? 0..<CalendarMonth.gridWeeks
   }
 
   /// A calendar whose selection is `selection`.
@@ -504,17 +500,7 @@ extension CalendarView {
 extension CalendarView {
   package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
   {
-    // The parts have no environment to read the look of a week from: a calendar taller
-    // than one with a row to a week has two.
-    let oneRow = CalendarLayout(
-      variant: variant, presets: presets, note: note, tallWeeks: false,
-      width: size.columns, weeks: weeks)
-    let layout =
-      window?.tallWeeks ?? (size.rows > oneRow.size.rows)
-      ? CalendarLayout(
-        variant: variant, presets: presets, note: note, tallWeeks: true,
-        width: size.columns, weeks: weeks)
-      : oneRow
+    let layout = layout(width: size.columns)
     let days = days(viewState)
     let isReadOnly = changeAction == nil
     func press(_ isEnabled: Bool) -> DescribedPart.Press {
@@ -553,8 +539,7 @@ extension CalendarView {
           role: "calendarDay", label: day.text,
           rect: Rect(
             column: position.column, row: position.row,
-            columns: CalendarLayout.dayColumns,
-            rows: min(layout.rowStride, layout.gridRow + layout.gridRows - position.row)),
+            columns: CalendarLayout.dayColumns, rows: 1),
           props: [
             "selected": .bool(days.chosen.contains(day)), "disabled": .bool(!isAllowed),
           ],
@@ -567,7 +552,7 @@ extension CalendarView {
   /// picks, so a finger a row off can slide before it picks. A press on a step or a preset
   /// acts at once.
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
-    let layout = layout(for: pointer)
+    let layout = layout(width: pointer.size.columns)
     let days = days(viewState)
     let day = openDay(at: pointer.position, of: days, in: layout)
       .flatMap { days.grid[$0] }
@@ -604,18 +589,16 @@ extension CalendarView {
   /// What a press under the pointer would act on: a day that can be picked, or a preset's
   /// row. A step draws nothing under the pointer, as a button that is only a glyph does.
   package func hoverPart(at pointer: PointerEvent) -> Int? {
-    let layout = layout(for: pointer)
+    let layout = layout(width: pointer.size.columns)
     if let row = layout.preset(at: pointer.position) {
       return CalendarLayout.part(ofPreset: row)
     }
     return openDay(at: pointer.position, of: days(viewState), in: layout)
   }
 
-  private func layout(for pointer: PointerEvent) -> CalendarLayout {
+  private func layout(width: Int) -> CalendarLayout {
     CalendarLayout(
-      variant: variant, presets: presets, note: note,
-      tallWeeks: pointer.environment.kindLooks.calendarWeek == .twoRows,
-      width: pointer.size.columns, weeks: weeks)
+      variant: variant, presets: presets, note: note, width: width, weeks: weeks)
   }
 
   /// The index on the grid of the day at `position` that can be picked.

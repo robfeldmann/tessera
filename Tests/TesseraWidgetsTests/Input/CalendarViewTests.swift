@@ -6,7 +6,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
+@_spi(Kinds) @testable import TesseraWidgets
 
 private let presets = [
   CalendarPreset("today", label: "Today"),
@@ -36,7 +36,6 @@ private final class CalendarApp: @MainActor Application {
   var months: [String] = []
   let answers: Bool
   let isReadOnly: Bool
-  let looks: KindLooks
   /// Whether another calendar stands above this one and so has the focus at first.
   let isSecond: Bool
   var keyed: (@MainActor (CalendarApp) -> Void)?
@@ -49,7 +48,6 @@ private final class CalendarApp: @MainActor Application {
       }
       shape(calendar)
     }
-    .environment(\.kindLooks, looks)
   }
 
   private var calendar: CalendarView {
@@ -90,7 +88,6 @@ private final class CalendarApp: @MainActor Application {
     month: String? = nil,
     answers: Bool = true,
     isReadOnly: Bool = false,
-    looks: KindLooks = KindLooks(),
     isSecond: Bool = false,
     shape: @escaping @MainActor (CalendarView) -> CalendarView = {
       $0.today("2026-10-30")
@@ -101,7 +98,6 @@ private final class CalendarApp: @MainActor Application {
     self.month = month
     self.answers = answers
     self.isReadOnly = isReadOnly
-    self.looks = looks
     self.isSecond = isSecond
     self.shape = shape
   }
@@ -576,7 +572,7 @@ struct `Calendar kind` {
     ])
   func `a calendar takes the size the page's sizing table gives`(row: SizeRow) {
     let layout = CalendarLayout(
-      variant: row.variant, presets: row.presets, note: row.note, tallWeeks: false,
+      variant: row.variant, presets: row.presets, note: row.note,
       width: row.width)
 
     #expect(layout.size == TerminalSize(columns: row.size.0, rows: row.size.1))

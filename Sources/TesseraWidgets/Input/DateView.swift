@@ -94,14 +94,9 @@ import TesseraTerminalInput
         placement: .besideOwner(.below), coversAnchorWhenShort: true,
         closeEvent: { _ in DescribedEvent(name: "close") },
         content: {
-          EnvironmentReader { environment in
-            DatePopover(
-              calendar: calendar(viewState.calendar),
-              tallWeeks: environment.kindLooks.calendarWeek == .twoRows
-            )
+          DatePopover(calendar: calendar(viewState.calendar))
             // The field holds the keys its calendar takes, so the cursor shows.
             .environment(\.isFocused, true)
-          }
         }
       )
       .reasoned(drawn.disabled)

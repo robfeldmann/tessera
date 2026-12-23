@@ -39,7 +39,7 @@ Use it where the days are the point of the screen: a filter, a schedule. In a fo
 | Title      | `October 2026`, or the range in the week form; the years too when it crosses one | the first row, one cell in                          |
 | Steps      | `◂` and `▸`, to the previous and next month                                      | the last two columns of the title's row             |
 | Weekdays   | two letters each, from `weekStart`                                               | the second row                                      |
-| Day        | four cells: a lead, two digits, a trail                                          | six rows of weeks, always, so nothing below moves   |
+| Day        | four cells: a lead, two digits, a trail                                          | six weeks always, one row each, so nothing moves    |
 | Note       | one line in `secondary`                                                          | under the weeks, wrapped                            |
 | Presets    | one to a row                                                                     | the week form: beside the strip, or above it        |
 | Week strip | a title, the weekdays and seven days                                             | the week form; it ends on the last day of the value |
@@ -1103,25 +1103,6 @@ Two calendars side by side need 60 columns. Below that a program stacks them.
 - **Narrow.** The presets go above the strip. A month keeps its 28 columns.
 
 ## Open questions
-
-- **How today and a range draw.** Proposed: `(30)` for today, caps outside a range. Both read without colour and in one cell on each side. The first alternative brackets what is chosen and leaves today underlined only, which some terminals do not draw; the second fills whole days with no caps, so a range and a reversed day look the same without colour. (owner to weigh)
-
-```text
-proposed       ▐12  13  14  15  16▌ 17  18     26  27  28  29 (30) 31
-brackets       [12] 13  14  15 [16] 17  18     26  27  28  29  30  31
-fills alone     12  13  14  15  16  17  18     26  27  28  29  30  31
-```
-
-- **How tall a week is.** Proposed: one row, eight for the month, with the pick on release so a finger can correct itself. The alternative puts a blank row after each week that belongs to the week above it: a day becomes four cells by two and easy to hit, and the month becomes 13 rows, most of a phone's screen once the keyboard is up. (owner to weigh)
-
-```text
-one row                         two rows
-  5   6   7   8•  9  10  11       5   6   7   8•  9  10  11
-▐12  13  14  15  16▌ 17  18
- 19  20  21  22  23  24  25     ▐12  13  14  15  16▌ 17  18
-
-                                 19  20  21  22  23  24  25
-```
 
 - **When a press picks.** Proposed: on release, under the finger. The alternative picks on press, a little faster with a mouse, and a finger that lands a row off has already picked the wrong day. (owner to weigh)
 - **The cursor and a value the program changes.** Proposed: the cursor goes to the value. The alternative leaves it on its day while a day of the value is on the page, so a program that redraws the value never moves a person's cursor. (owner to weigh)
