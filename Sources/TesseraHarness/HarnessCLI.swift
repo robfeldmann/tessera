@@ -34,7 +34,7 @@ public enum HarnessCLI {
   /// `launch` lets the application write the terminal's clipboard, where a session is
   /// otherwise configured to write none: a view copies only when the user presses a key or
   /// the mouse to do it. It writes in a nested terminal too, which
-  /// ``/TesseraTerminal/ClipboardWritePolicy/default`` denies, and its help names what the
+  /// `ClipboardWritePolicy.default` denies, and its help names what the
   /// user sets in tmux. A terminal may ignore the write, and nothing tells the application.
   ///
   /// - Parameter registry: The applications the commands can list, launch, and run
