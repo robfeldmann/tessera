@@ -257,12 +257,14 @@ extension PickerSheet {
     return keys
   }
 
-  /// The keys the picker declares, and those of its disabled actions.
+  /// The keys the picker declares, and those of every action, which it draws whether the
+  /// action is disabled and while a question or a menu takes the keys.
   var ownedKeys: [KeyPattern] {
-    declaredKeys.map(\.key)
-      + face.actions.compactMap {
-        $0.disabled == nil ? nil : $0.pattern(whileTyping: false)
-      }
+    guard shownPlan != nil else {
+      return []
+    }
+    return declaredKeys.map(\.key)
+      + face.actions.compactMap { $0.pattern(whileTyping: false) }
   }
 
   private static func menuKeys(_ menu: PickerMenu) -> [KeyDeclaration] {

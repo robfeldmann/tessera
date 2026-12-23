@@ -95,12 +95,22 @@ import TesseraTerminalInput
   }
 
   package var keyBindings: [KeyDeclaration] {
+    keys.declarations
+  }
+
+  /// The table's keys, and those of the disabled buttons in the cursor row and in the
+  /// selection bar.
+  package var ownedKeys: [KeyPattern] {
+    let keys = keys
+    return keys.declarations.map(\.key) + keys.disabledButtons
+  }
+
+  private var keys: TableKeys {
     TableKeys(
       table: self, state: viewState, geometry: laidOut,
       reads: TableReads(
         activation: handlers.activation != nil, change: handlers.change != nil,
-        action: handlers.action != nil, selection: handlers.selection != nil)
-    ).declarations
+        action: handlers.action != nil, selection: handlers.selection != nil))
   }
 
   package var pointerEvents: PointerInterest {
