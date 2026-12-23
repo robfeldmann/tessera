@@ -1,0 +1,419 @@
+import TesseraCore
+import TesseraLayout
+import TesseraTerminalBuffer
+import TesseraTerminalCore
+
+// MARK: - Tabs
+
+/// Where each tab of a ``Picker`` stands in the row over its rows, and which are in `More`.
+struct PickerTabRow {
+  struct Cell {
+    /// The tab's place, `nil` for `More`.
+    var place: Int?
+    var columns: Range<Int>
+  }
+
+  private(set) var cells: [Cell] = []
+  /// The places of the tabs with no room.
+  private(set) var hidden: [Int] = []
+
+  init() {}
+
+  /// The tabs of `face` in the cells of `columns` but the first; the one chosen always
+  /// shows.
+  init(_ face: PickerFace, columns: Range<Int>) {
+    let widths = face.tabs.map { cellWidth(of: $0.text) + 2 }
+    let room = max(columns.count - 1, 0)
+    let active = face.tabs.firstIndex { $0.id == face.tab }
+    let fit = NavFit.fitting(
+      widths: widths, kept: active.map { [$0] } ?? [], within: room
+    ) { NavMore.width(count: $0) }
+    hidden = fit.hidden
+    let start = columns.lowerBound + 1
+    let ranges = fit.columns(
+      widths: widths, moreWidth: NavMore.width(count: hidden.count), within: room)
+    for (index, range) in ranges.enumerated() {
+      let end = min(range.upperBound, room)
+      guard range.lowerBound < end else {
+        continue
+      }
+      cells.append(
+        Cell(
+          place: fit.shown.indices.contains(index) ? fit.shown[index] : nil,
+          columns: start + range.lowerBound..<start + end))
+    }
+  }
+
+  /// What stands at `column`.
+  func target(at column: Int, in face: PickerFace) -> PickerTarget? {
+    cells.first { $0.columns.contains(column) }.map { cell in
+      cell.place.map { .tab(face.tabs[$0].id) } ?? .moreTabs
+    }
+  }
+}
+
+extension PickerTab {
+  /// The label with the count.
+  var text: String {
+    label.plainText + (count.map { " \(PagerFigures.grouped($0))" } ?? "")
+  }
+}
+
+// MARK: - Strip
+
+/// Where each chip of a ``Picker``'s strip stands.
+struct PickerStripRow {
+  struct Cell {
+    var place: Int
+    var id: String
+    var columns: Range<Int>
+  }
+
+  private(set) var cells: [Cell] = []
+  private(set) var labelColumn = 0
+  /// Whether chips are left out before the first one and after the last.
+  private(set) var isCut = (before: false, after: false)
+
+  init() {}
+
+  /// The chips of `face` in `columns` after the strip's label. With no room for all of
+  /// them the first ones go until the one the keys are on is in sight. One wider than the
+  /// strip is cut.
+  init(_ face: PickerFace, columns: Range<Int>, charset: Charset) {
+    guard let strip = face.strip else {
+      return
+    }
+    labelColumn = columns.lowerBound + 1
+    let start =
+      labelColumn + (strip.label.map { $0.isEmpty ? 0 : cellWidth(of: $0) + 2 } ?? 0)
+    let end = columns.upperBound - 1
+    let widths = strip.items.map { cellWidth(of: $0.text(in: charset)) + 2 }
+    let cursor = strip.items.firstIndex { $0.id == face.chip } ?? 0
+    var first = 0
+    while true {
+      cells = []
+      isCut = (first > 0, false)
+      var column = start + (first > 0 ? 2 : 0)
+      for place in first..<strip.items.count {
+        let isLast = place == strip.items.count - 1
+        let room = end - column - (isLast ? 0 : 2)
+        // Its two edges and at least one letter.
+        guard widths[place] <= room || cells.isEmpty && room > 2 else {
+          isCut.after = true
+          break
+        }
+        let width = min(widths[place], room)
+        cells.append(
+          Cell(
+            place: place, id: strip.items[place].id, columns: column..<column + width))
+        column += width + 1
+      }
+      guard first < cursor, !cells.contains(where: { $0.place == cursor }) else {
+        return
+      }
+      first += 1
+    }
+  }
+
+  /// The chip at `column`.
+  func chip(at column: Int) -> String? {
+    cells.first { $0.columns.contains(column) }?.id
+  }
+}
+
+extension PickerStripItem {
+  /// The mark before the label: the check of a chip that is on, else its dot, which ASCII
+  /// does not draw.
+  func mark(in charset: Charset) -> String {
+    isOn ? charset.checkMark + " " : dot != nil && charset != .ascii ? "● " : ""
+  }
+
+  func text(in charset: Charset) -> String {
+    mark(in: charset) + label.plainText
+  }
+}
+
+// MARK: - Scopes
+
+/// One line of the column of scopes.
+enum PickerScopeLine: Equatable {
+  case blank
+  case head(String)
+  /// The scope at a place.
+  case scope(Int)
+
+  /// The lines of `scopes`: a head where a group starts, after a blank line.
+  static func lines(of scopes: [PickerScope]) -> [Self] {
+    var lines: [Self] = []
+    var group: String?
+    for (index, scope) in scopes.enumerated() {
+      if scope.group != group {
+        group = scope.group
+        if !lines.isEmpty {
+          lines.append(.blank)
+        }
+        if let group {
+          lines.append(.head(group))
+        }
+      }
+      lines.append(.scope(index))
+    }
+    return lines
+  }
+}
+
+// MARK: - Menu
+
+/// The menu of a ``Picker`` that shows what has no room in its sheet: the scopes of a
+/// narrow one, or the tabs that do not fit.
+struct PickerMenu: Equatable, Sendable {
+  enum Kind: String, Sendable {
+    case scopes
+    case tabs
+  }
+
+  var kind: Kind
+  /// The ids of its rows.
+  var rows: [String]
+  /// The row the keys are on.
+  var cursor: String?
+  var keyMoves = 0
+
+  /// Moves the cursor by `step` over the `enabled` rows, round from the last to the first.
+  mutating func move(_ step: MenuCursor.Step, enabled: [String]) {
+    keyMoves &+= 1
+    let place = cursor.flatMap(enabled.firstIndex)
+    let count = enabled.count
+    guard count > 0 else {
+      return
+    }
+    cursor =
+      switch step {
+      case .first: enabled[0]
+      case .last: enabled[count - 1]
+      case .next: enabled[place.map { ($0 + 1) % count } ?? 0]
+      case .previous: enabled[place.map { ($0 + count - 1) % count } ?? count - 1]
+      }
+  }
+
+  /// Moves the cursor by `rows` over the `enabled` rows, no further than either end.
+  mutating func page(_ rows: Int, enabled: [String]) {
+    keyMoves &+= 1
+    guard !enabled.isEmpty else {
+      return
+    }
+    let place = cursor.flatMap(enabled.firstIndex) ?? 0
+    cursor = enabled[min(max(place + rows, 0), enabled.count - 1)]
+  }
+}
+
+extension PickerFace {
+  /// The rows of the menu that is open.
+  var menuItems: [MenuItem] {
+    guard let menu else {
+      return []
+    }
+    switch menu.kind {
+    case .scopes:
+      var items: [MenuItem] = []
+      var group: String?
+      for scope in scopes {
+        if scope.group != group {
+          group = scope.group
+          if let group {
+            items.append(.header(group))
+          }
+        }
+        let count = scope.count.map { "  \(PagerFigures.grouped($0))" } ?? ""
+        let item = MenuItem(
+          Act(scope.id), label: scope.label.plainText + count, icon: scope.icon
+        ).radio("scope").checked(scope.id == self.scope)
+        items.append(
+          scope.disabled == nil
+            ? item
+            : ControlNote(disabled: scope.disabled).map { item.disabled(reason: $0.text) }
+              ?? item.disabled())
+      }
+      return items
+    case .tabs:
+      return tabs.filter { menu.rows.contains($0.id) }.map {
+        MenuItem(Act($0.id), label: $0.text)
+      }
+    }
+  }
+}
+
+// MARK: - Drawing
+
+extension PickerPainter {
+  /// `text` between the heavy edges of a control with focus.
+  static func focused(_ text: RowLine, in environment: EnvironmentValues) -> RowLine {
+    var edge = environment.styleRoles[.focus]
+    edge.attributes.insert(.bold)
+    let bar = environment.charset == .ascii ? "|" : "┃"
+    var line = RowLine()
+    line.append(bar, edge)
+    line.append(text)
+    line.append(bar, edge)
+    return line
+  }
+
+  mutating func paintTabs() {
+    guard let row = plan.frame.tabsRow else {
+      return
+    }
+    let surface = roles[.surface]
+    let quiet = surface.merging(Style(foreground: roles[.secondary].foreground))
+    for cell in plan.tabs.cells {
+      var line = RowLine()
+      if let place = cell.place {
+        let tab = face.tabs[place]
+        if tab.id == face.tab {
+          line =
+            face.focus == .tabs
+            ? Self.focused(
+              RowLine([
+                RowRun(text: tab.text, style: RoleFill.solid(.accent).style(in: roles))
+              ]), in: environment)
+            : .capped(tab.text, fill: .solid(.accent), role: .accent, in: environment)
+        } else {
+          line.append(" \(tab.text) ", quiet)
+        }
+      } else {
+        let isOpen = face.menu?.kind == .tabs
+        let chevron = NavMore.chevron(isOpen: isOpen, charset: charset)
+        line.append(" \(NavMore.label) \(plan.tabs.hidden.count) \(chevron) ", quiet)
+      }
+      put(line.cropped(to: cell.columns.count), column: cell.columns.lowerBound, row: row)
+    }
+  }
+
+  mutating func paintStrip() {
+    guard let row = plan.frame.stripRow, let strip = face.strip else {
+      return
+    }
+    let secondary = roles[.secondary]
+    if let label = strip.label {
+      canvas.put(
+        CellText.cut(label, to: plan.inner.count - 2, mark: charset.truncationMark),
+        column: plan.strip.labelColumn, row: row, style: secondary)
+    }
+    for cell in plan.strip.cells {
+      put(
+        stripChip(strip.items[cell.place], columns: cell.columns.count),
+        column: cell.columns.lowerBound, row: row)
+    }
+    let mark = charset.truncationMark
+    if plan.strip.isCut.before, let first = plan.strip.cells.first {
+      canvas.put(mark, column: first.columns.lowerBound - 2, row: row, style: secondary)
+    }
+    if plan.strip.isCut.after, let last = plan.strip.cells.last {
+      canvas.put(mark, column: last.columns.upperBound + 1, row: row, style: secondary)
+    }
+  }
+
+  private func stripChip(_ item: PickerStripItem, columns: Int) -> RowLine {
+    let text = CellText.cut(
+      item.text(in: charset), to: columns - 2, mark: charset.truncationMark)
+    let fill = item.isOn ? RoleFill.faint(.accent).style(in: roles) : roles[.surface]
+    var line =
+      face.focus == .strip && item.id == face.chip
+      ? Self.focused(
+        RowLine([RowRun(text: text, style: fill)]), in: environment)
+      : .capped(
+        text, fillStyle: fill, role: item.isOn ? .accent : .primary, in: environment)
+    if !item.isOn, let dot = item.dot, charset != .ascii {
+      var cells = line.cells
+      cells[1].style = cells[1].style.merging(
+        Style(foreground: roles[dot.role].foreground))
+      line = RowLine(cells: cells)
+    }
+    return line
+  }
+
+  mutating func paintScopes() {
+    guard let area = plan.frame.scopes else {
+      return
+    }
+    let sight = plan.scopesInSight
+    let hasLead = charset != .ascii && face.scopes.contains { $0.symbol != nil }
+    for index in sight {
+      let row = area.rows.lowerBound + index - sight.lowerBound
+      switch plan.scopes[index] {
+      case .blank:
+        break
+      case .head(let text):
+        canvas.put(
+          CellText.cut(text, to: area.columns.count - 3, mark: charset.truncationMark),
+          column: area.columns.lowerBound + 2, row: row, style: roles[.secondary])
+      case .scope(let place):
+        put(
+          scopeLine(face.scopes[place], width: area.columns.count, hasLead: hasLead),
+          column: area.columns.lowerBound, row: row)
+      }
+    }
+    RowRing.drawThumb(
+      in: &canvas, column: area.columns.upperBound, row: area.rows.lowerBound,
+      count: plan.scopes.count, visible: area.rows.count, offset: sight.lowerBound,
+      style: roles[.accent], charset: charset)
+  }
+
+  private func scopeLine(_ scope: PickerScope, width: Int, hasLead: Bool) -> RowLine {
+    let isChosen = scope.id == face.scope
+    let isFocused = face.focus == .scopes
+    let isDisabled = scope.disabled != nil
+    let isHovered =
+      !isChosen && !isDisabled && hovered != nil
+      && hovered == PickerTarget.scope(scope.id).hoverPart(in: face)
+    let fill = isChosen ? roles.currentRowFill(isFocused: isFocused) : Style()
+    let secondary = roles[isDisabled ? .disabled : .secondary]
+    var line = RowLine()
+    line.append(
+      isChosen ? GlyphMark.selectionBar.glyph(in: charset).text : " ",
+      isChosen ? roles.currentRowBar(isFocused: isFocused) : Style())
+    line.append(" ")
+    if hasLead {
+      if let symbol = scope.symbol {
+        line.append(
+          symbol.text,
+          roles[
+            isDisabled
+              ? .disabled
+              : isChosen && !isFocused && symbol.role == .accent
+                ? .secondary : symbol.role])
+      }
+      line = line.padded(to: 4)
+    }
+    var end = RowLine()
+    if isDisabled {
+      end.append(IconName.lock.glyph(in: charset).text, secondary)
+    } else if let count = scope.count {
+      end.append(PagerFigures.grouped(count), secondary)
+    }
+    var label = isDisabled ? roles[.disabled] : Style()
+    if isHovered {
+      label = roles.hovered(label, isLabel: true)
+    }
+    let room = width - 1 - line.width - (end.width > 0 ? end.width + 1 : 0)
+    line.append(
+      scope.label.rowLine(base: label, in: environment)
+        .truncated(to: max(room, 0), mark: charset.truncationMark))
+    line = line.padded(to: width - 1 - end.width)
+    line.append(end)
+    if isChosen {
+      return line.filled(
+        fill, from: fill.attributes.contains(.reverse) ? 1 : 0, to: width)
+    }
+    return isHovered ? line.hovered(to: width, roles: roles) : line
+  }
+}
+
+extension PickerScope {
+  /// Its icon, else its dot, which stand before the label; ASCII draws neither.
+  fileprivate var symbol: (text: String, role: StyleRole)? {
+    if let icon = (icon ?? mark?.icon)?.glyph(in: .unicode), !icon.isNone {
+      return (icon.text, .accent)
+    }
+    return dot.map { ("●", $0.role) }
+  }
+}

@@ -57,11 +57,11 @@ Use it for hundreds of options, or for options a person compares before choosing
 ## Anatomy
 
 - **Sheet**: the ring of [Overlay](overlay.md), over a page drawn in `disabled`. `md` is 60 columns, its top on the third row; `lg` is up to 120 columns and leaves a row free above and below; `screen` fills the window. The sheet keeps its height while the query narrows its rows.
-- **Head**: icon, title and subtitle in the ring's top edge. `esc` stands at its right end when no action of the bar shows that key.
+- **Head**: icon, title and subtitle in the ring's top edge. `esc` stands at its right end when no button of the bar that works has that key, drawn as [Overlay](overlay.md) draws its own: underlined under the pointer, and in the tree as a button named `Close`.
 - **Query line**: under the head, with the caret whenever the rows have focus, on the first letter of the hint while the query is empty, and the count at the right: what is listed, `of` the `total` when that is more.
-- **Row**: the bar's cell, a blank, the lead column, the label, its badges and chips, the detail, and the facts in their columns. The lead column is there when a row has an icon, a dot or a check. A row in use (`current`) has `✔` in place of its icon.
+- **Row**: the bar's cell, a blank, the lead column, the label, its badges and chips, the detail, and the facts in their columns. The lead column is there when a row has an icon that shows, a dot or a check, by the rule of [Menu](menu.md)'s mark column: an icon that would not leave its gap is left out. A row in use (`current`) has `✔` in place of its icon.
 - **Badges and chips**: at most three badges, then the chips; those with no room are counted, `▐+2▌`. A chip that is on draws no dot, since its look already says so.
-- **Group header**: in `secondary` with its count. The first one also carries the heads of the columns; with no groups the heads have a row of their own. The line with the heads stays while the rows scroll, and names the group of the first line in sight: the group before, when that line is another group's header.
+- **Group header**: in `secondary` with its count. The first one also carries the heads of the columns; with no groups the heads have a row of their own. The line with the heads stays while the rows scroll, and names the group of the first line in sight: the group before, when that line is another group's header. Facts leave the header's text its room before they take their own.
 - **Scopes**: a column of 21 at the left from 96 columns; below that, one control in the head, `This week ▾`, that opens them as a [Menu](menu.md).
 - **Tabs, strip, preview, action bar**: rows of their own over and under the rows, each drawn only when it is given. The preview is beside the rows from 96 columns, under them from 60, and left out below that. The main button is the last of the bar.
 
@@ -164,7 +164,7 @@ L  fg=border -- rings and rules
 k  fg=accent -- icons, checks, scroll thumbs, and the caps of a primary button
 b  fg=primary bold -- a title
 d  fg=secondary -- keys, details, headers and captions
-t  fg=primary -- a quiet button, or a message that needs reading
+t  fg=primary -- a quiet button, a message that needs reading, or a preview
 B  fg=accent bg=selection.fill -- the selection bar, and an icon, a mark or a cap on the current row
 S  bg=selection.fill -- the current row: the fill runs to the ring
 T  fg=secondary bg=selection.fill -- keys and details on the current row
@@ -336,7 +336,7 @@ L  fg=border -- rings and rules
 k  fg=accent -- icons, checks, scroll thumbs, and the caps of a primary button
 b  fg=primary bold -- a title
 d  fg=secondary -- keys, details, headers and captions
-t  fg=primary -- a quiet button, or a message that needs reading
+t  fg=primary -- a quiet button, a message that needs reading, or a preview
 h  fg=surface -- a skeleton bar, or the caps of a raised control
 u  fg=primary bg=surface -- a field at rest, or the label of a raised control
 C  fg=focus -- the caret, a stand-in for the terminal's own cursor
@@ -423,7 +423,7 @@ Settings  acme-api
 │▌ ● This week     12 │  ▶ Release review  acme-api · …     14  12m34s │                                               │
 │                     │▌ ⎇ fix-login  acme-web               6   5m20s │                                               │
 │  Owner              │  ≡ retry-queue ▐slow▌ ▐+3▌          31   1h30m │                                               │
-│    Mine             │    docs/preview  acme-docs           2   1m30s │                                               │
+│    Mine             │    docs/preview  Preview is st…      2   1m30s │                                               │
 │    Team           ⚿ │    scratch ▐local▌ ▐● auto▌                    │                                               │
 │                     │                                                │                                               │
 │  ↺ Archived         │                                                │                                               │
@@ -435,7 +435,7 @@ Settings  acme-api
 ├─────────────────────┴────────────────────────────────────────────────┴───────────────────────────────────────────────┤
 │ Filters  ▐✔ Errors▌ ▐● Slow▌                                                                                         │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
@@ -449,7 +449,7 @@ Settings  acme-api
 │▌ ● This week     12 │  ▶ Release review  acme-api · …     14  12m34s │                                               │
 │                     │▌ ⎇ fix-login  acme-web               6   5m20s │                                               │
 │  Owner              │  ≡ retry-queue ▐slow▌ ▐+3▌          31   1h30m │                                               │
-│    Mine             │    docs/preview  acme-docs           2   1m30s │                                               │
+│    Mine             │    docs/preview  Preview is st…      2   1m30s │                                               │
 │    Team           ⚿ │    scratch ▐local▌ ▐● auto▌                    │                                               │
 │                     │                                                │                                               │
 │  ↺ Archived         │                                                │                                               │
@@ -461,19 +461,19 @@ Settings  acme-api
 ├─────────────────────┴────────────────────────────────────────────────┴───────────────────────────────────────────────┤
 │ Filters  ▐✔ Errors▌ ▐● Slow▌                                                                                         │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
-DDDDDDDD..DDDDDDDD
+xxxxxxxx..xxxxxxxx
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.ddd.L
 L.dddddd.ddddddddd............................................................................................d.dd.ddd.L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-L..dddd...............L.APPPPPPPPPAvvvvvvvvvvvvvvvvvvvvvvvvvvvvv.......L...............................................L
+L..dddd...............L.kPPPPPPPPPkvvvvvvvvvvvvvvvvvvvvvvvvvvvvv.......L.tttttt.t.ttttttt.tt.ttt.ttt.tttttt............L
 L...................d.L..................................ddddd.....ddd.L...............................................L
 LBSBSSSSSSSSSSSSSSSTTSL..k.................dddddddd.d.d.....dd..dddddd.L...............................................L
-L.....................LIiIiiiiiiiiiiiiIIIIIIIIiiiiiiiiiiiiiiiIiiiIIIIIiL...............................................L
+L.....................LIiIiccciiiiiiiiIIIIIIIIiiiiiiiiiiiiiiiIiiiIIIIIiL...............................................L
 L..ddddd..............L..w.............wzzzzw.aNNa..........dd...ddddd.L...............................................L
-L.....................L....xxxxxxxxxxxx..xxxxxxxxx...........x...xxxxx.L...............................................L
-L....xxxx...........x.L............oOOOOOo.aNNNNNNa....................L...............................................L
+L.....................L....xxxxxxxxxxxx..yyyyyyy.yy.yyy......x...xxxxx.L...............................................L
+L....xxxx...........x.L............oOOOOOo.apNNNNNa....................L...............................................L
 L.....................L................................................L...............................................L
 L..k..................L................................................L...............................................L
 L.....................L................................................L...............................................L
@@ -482,33 +482,35 @@ L.....................L................................................L........
 L.....................L................................................L...............................................L
 L.....................L................................................L...............................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-L.ddddddd..oOOOOOOOOo.cluuuuuc.........................................................................................L
+L.ddddddd..oOOOOOOOOo.hlsssssh.........................................................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-DDDDD..DDD...DDDDDDD
+xxxxx..x.xx...xxxxxxx
 ── legend ──
 .  default
+x  fg=disabled -- the page behind a modal layer, or a disabled row or control
 L  fg=border -- rings and rules
-k  fg=accent -- icons, checks and scroll thumbs
 d  fg=secondary -- keys, details, headers and captions
-B  fg=accent bg=selection.fill -- the selection bar, and an icon or mark on the current row
+k  fg=accent -- icons, checks, scroll thumbs, and the caps of a primary button
+P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
+v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
+t  fg=primary -- a quiet button, a message that needs reading, or a preview
+B  fg=accent bg=selection.fill -- the selection bar, and an icon, a mark or a cap on the current row
 S  bg=selection.fill -- the current row: the fill runs to the ring
 T  fg=secondary bg=selection.fill -- keys and details on the current row
-u  fg=primary bg=surface -- a field at rest, or the label of a raised control
-v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
-c  fg=surface -- the caps of a raised control, in its fill
-A  fg=accent -- the caps of a primary button
-P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
-o  fg=faint(accent) -- the caps of a pressed button or an active choice
-O  fg=accent bg=faint(accent) -- a pressed button or an active choice
-i  bg=selection.inactive -- the current row while another part has focus
 I  fg=secondary bg=selection.inactive -- its bar, details and facts while another part has focus
-x  fg=disabled -- a disabled row or control
+i  bg=selection.inactive -- the current row while another part has focus
+c  fg=accent bg=selection.inactive bold -- a match on the current row while another part has focus
 w  fg=warning -- the warning tone
-D  fg=disabled -- the page behind a modal layer
+z  fg=contrast bg=warning bold -- a warning badge
 a  fg=faint(secondary) -- the caps of an avatar or a quiet chip
 N  fg=secondary bg=faint(secondary) -- an avatar's initials, or a quiet chip
-z  fg=contrast bg=warning bold -- a warning badge
+y  fg=disabled italic -- why a row is disabled
+o  fg=faint(accent) -- the caps of a pressed button or an active choice
+O  fg=accent bg=faint(accent) -- a pressed button or an active choice
+p  fg=accent bg=faint(secondary) -- a dot on a quiet chip
+h  fg=surface -- a skeleton bar, or the caps of a raised control
 l  fg=warning bg=surface -- a dot on a chip
+s  bg=surface -- the label of a raised control
 ```
 
 ```wireframe 80x22 id=sessions-80
@@ -521,7 +523,7 @@ Settings  acme-api
 │  ▶ Release review  acme-api · 14 turns                            14  12m34s │
 │▌ ⎇ fix-login  acme-web                                             6   5m20s │
 │  ≡ retry-queue ▐slow▌ ▐error▌ ▐beta▌ ▐+1▌  acme-worker            31   1h30m │
-│    docs/preview  acme-docs                                         2   1m30s │
+│    docs/preview  Preview is still building                         2   1m30s │
 │    scratch ▐local▌ ▐● auto▌  no repo                                         │
 │                                                                              │
 │                                                                              │
@@ -533,7 +535,7 @@ Settings  acme-api
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ Filters  ▐✔ Errors▌ ▐● Slow▌                                                 │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
@@ -547,7 +549,7 @@ Settings  acme-api
 │  ▶ Release review  acme-api · 14 turns                            14  12m34s │
 │▌ ⎇ fix-login  acme-web                                             6   5m20s │
 │  ≡ retry-queue ▐slow▌ ▐error▌ ▐beta▌ ▐+1▌  acme-worker            31   1h30m │
-│    docs/preview  acme-docs                                         2   1m30s │
+│    docs/preview  Preview is still building                         2   1m30s │
 │    scratch ▐local▌ ▐● auto▌  no repo                                         │
 │                                                                              │
 │                                                                              │
@@ -559,55 +561,57 @@ Settings  acme-api
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ Filters  ▐✔ Errors▌ ▐● Slow▌                                                 │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
-DDDDDDDD..DDDDDDDD
-LL.H..........dH.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.ddd.L
+xxxxxxxx..xxxxxxxx
+LL.HsssssssssssH.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.ddd.L
 L.dddddd.ddddddddd....................................................d.dd.ddd.L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-L.APPPPPPPPPAvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv.............................L
+L.kPPPPPPPPPkvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv.............................L
 L................................................................ddddd.....ddd.L
 L..k.................dddddddd.d.dd.ddddd............................dd..dddddd.L
-LIiIiiiiiiiiiiiiIIIIIIIIiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiIiiiIIIIIiL
+LIiIiccciiiiiiiiIIIIIIIIiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiIiiiIIIIIiL
 L..w.............wzzzzw.efffffe.nttttn.aNNa..ddddddddddd............dd...ddddd.L
-L....xxxxxxxxxxxx..xxxxxxxxx.........................................x...xxxxx.L
-L............oOOOOOo.aNNNNNNa..dd.dddd.........................................L
+L....xxxxxxxxxxxx..yyyyyyy.yy.yyyyy.yyyyyyyy.........................x...xxxxx.L
+L............oOOOOOo.apNNNNNa..dd.dddd.........................................L
 L..............................................................................L
 L..............................................................................L
 L..............................................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-L..............................................................................L
+L.RRRRRR.R.RRRRRRR.RR.RRR.RRR.RRRRRR...........................................L
 L..............................................................................L
 L..............................................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-L.ddddddd..oOOOOOOOOo.cluuuuuc.................................................L
+L.ddddddd..oOOOOOOOOo.hlsssssh.................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-DDDDD..DDD...DDDDDDD
+xxxxx..x.xx...xxxxxxx
 ── legend ──
 .  default
+x  fg=disabled -- the page behind a modal layer, or a disabled row or control
 L  fg=border -- rings and rules
 H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
-k  fg=accent -- icons, checks and scroll thumbs
+s  bg=surface -- the label of a raised control
 d  fg=secondary -- keys, details, headers and captions
-u  fg=primary bg=surface -- a field at rest, or the label of a raised control
-v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
-c  fg=surface -- the caps of a raised control, in its fill
-A  fg=accent -- the caps of a primary button
+k  fg=accent -- icons, checks, scroll thumbs, and the caps of a primary button
 P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
-o  fg=faint(accent) -- the caps of a pressed button or an active choice
-O  fg=accent bg=faint(accent) -- a pressed button or an active choice
-i  bg=selection.inactive -- the current row while another part has focus
+v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
 I  fg=secondary bg=selection.inactive -- its bar, details and facts while another part has focus
-x  fg=disabled -- a disabled row or control
+i  bg=selection.inactive -- the current row while another part has focus
+c  fg=accent bg=selection.inactive bold -- a match on the current row while another part has focus
 w  fg=warning -- the warning tone
+z  fg=contrast bg=warning bold -- a warning badge
 e  fg=error -- the error tone
+f  fg=contrast bg=error bold -- an error badge
 n  fg=info -- the info tone
-D  fg=disabled -- the page behind a modal layer
+t  fg=contrast bg=info bold -- an info badge
 a  fg=faint(secondary) -- the caps of an avatar or a quiet chip
 N  fg=secondary bg=faint(secondary) -- an avatar's initials, or a quiet chip
-z  fg=contrast bg=warning bold -- a warning badge
-f  fg=contrast bg=error bold -- an error badge
-t  fg=contrast bg=info bold -- an info badge
+y  fg=disabled italic -- why a row is disabled
+o  fg=faint(accent) -- the caps of a pressed button or an active choice
+O  fg=accent bg=faint(accent) -- a pressed button or an active choice
+p  fg=accent bg=faint(secondary) -- a dot on a quiet chip
+R  fg=primary -- a quiet button, a message that needs reading, or a preview
+h  fg=surface -- a skeleton bar, or the caps of a raised control
 l  fg=warning bg=surface -- a dot on a chip
 ```
 
@@ -633,7 +637,7 @@ Settings  acme-api
 ├──────────────────────────────────────┤
 │ Filters  ▐✔ Errors▌ ▐● Slow▌         │
 ╰──────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ### sessions-step-1
@@ -650,7 +654,7 @@ Settings  acme-api
 │  ▶ Release review  acme-api · 14 turns                            14  12m34s │
 │▌ ⎇ fix-login  acme-web                                             6   5m20s │
 │  ≡ retry-queue ▐slow▌ ▐error▌ ▐beta▌ ▐+1▌  acme-worker            31   1h30m │
-│    docs/preview  acme-docs                                         2   1m30s │
+│    docs/preview  Preview is still building                         2   1m30s │
 │    scratch ▐local▌ ▐● auto▌  no repo                                         │
 │                                                                              │
 │                                                                              │
@@ -662,7 +666,7 @@ Settings  acme-api
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ Filters  ▐✔ Errors▌ ▐● Slow▌                                                 │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
@@ -676,7 +680,7 @@ Settings  acme-api
 │  ▶ Release review  acme-api · 14 turns                            14  12m34s │
 │▌ ⎇ fix-login  acme-web                                             6   5m20s │
 │  ≡ retry-queue ▐slow▌ ▐error▌ ▐beta▌ ▐+1▌  acme-worker            31   1h30m │
-│    docs/preview  acme-docs                                         2   1m30s │
+│    docs/preview  Preview is still building                         2   1m30s │
 │    scratch ▐local▌ ▐● auto▌  no repo                                         │
 │                                                                              │
 │                                                                              │
@@ -688,62 +692,64 @@ Settings  acme-api
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ Filters  ▐✔ Errors▌ ▐● Slow▌                                                 │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
-DDDDDDDD..DDDDDDDD
-LL............d..LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.ddd.L
+xxxxxxxx..xxxxxxxx
+LL.sssssssssssss.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.ddd.L
 L.dddddd.ddddddddd....................................................d.dd.ddd.L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-L.APPPPPPPPPAvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv.............................L
+L.kPPPPPPPPPkvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv.............................L
 L................................................................ddddd.....ddd.L
 L..k.................dddddddd.d.dd.ddddd............................dd..dddddd.L
-LIiIiiiiiiiiiiiiIIIIIIIIiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiIiiiIIIIIiL
+LIiIiccciiiiiiiiIIIIIIIIiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiIiiiIIIIIiL
 L..w.............wzzzzw.efffffe.nttttn.aNNa..ddddddddddd............dd...ddddd.L
-L....xxxxxxxxxxxx..xxxxxxxxx.........................................x...xxxxx.L
-L............oOOOOOo.aNNNNNNa..dd.dddd.........................................L
+L....xxxxxxxxxxxx..yyyyyyy.yy.yyyyy.yyyyyyyy.........................x...xxxxx.L
+L............oOOOOOo.apNNNNNa..dd.dddd.........................................L
 L..............................................................................L
 L..............................................................................L
 L..............................................................................L
 LHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHL
-L..............................................................................L
+L.RRRRRRRRRR.R.RRRRRR.RRRR.RRR.RRR.RRR.RRRRRR..................................L
 L..............................................................................L
 L..............................................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-L.ddddddd..oOOOOOOOOo.cluuuuuc.................................................L
+L.ddddddd..oOOOOOOOOo.hlsssssh.................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-DDDDD..DDD...DDDDDDD
+xxxxx..x.xx...xxxxxxx
 ── legend ──
 .  default
+x  fg=disabled -- the page behind a modal layer, or a disabled row or control
 L  fg=border -- rings and rules
-H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
-k  fg=accent -- icons, checks and scroll thumbs
+s  bg=surface -- the label of a raised control
 d  fg=secondary -- keys, details, headers and captions
-u  fg=primary bg=surface -- a field at rest, or the label of a raised control
-v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
-c  fg=surface -- the caps of a raised control, in its fill
-A  fg=accent -- the caps of a primary button
+k  fg=accent -- icons, checks, scroll thumbs, and the caps of a primary button
 P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
-o  fg=faint(accent) -- the caps of a pressed button or an active choice
-O  fg=accent bg=faint(accent) -- a pressed button or an active choice
-i  bg=selection.inactive -- the current row while another part has focus
+v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
 I  fg=secondary bg=selection.inactive -- its bar, details and facts while another part has focus
-x  fg=disabled -- a disabled row or control
+i  bg=selection.inactive -- the current row while another part has focus
+c  fg=accent bg=selection.inactive bold -- a match on the current row while another part has focus
 w  fg=warning -- the warning tone
+z  fg=contrast bg=warning bold -- a warning badge
 e  fg=error -- the error tone
+f  fg=contrast bg=error bold -- an error badge
 n  fg=info -- the info tone
-D  fg=disabled -- the page behind a modal layer
+t  fg=contrast bg=info bold -- an info badge
 a  fg=faint(secondary) -- the caps of an avatar or a quiet chip
 N  fg=secondary bg=faint(secondary) -- an avatar's initials, or a quiet chip
-z  fg=contrast bg=warning bold -- a warning badge
-f  fg=contrast bg=error bold -- an error badge
-t  fg=contrast bg=info bold -- an info badge
+y  fg=disabled italic -- why a row is disabled
+o  fg=faint(accent) -- the caps of a pressed button or an active choice
+O  fg=accent bg=faint(accent) -- a pressed button or an active choice
+p  fg=accent bg=faint(secondary) -- a dot on a quiet chip
+H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
+R  fg=primary -- a quiet button, a message that needs reading, or a preview
+h  fg=surface -- a skeleton bar, or the caps of a raised control
 l  fg=warning bg=surface -- a dot on a chip
 ```
 
 ```wireframe 40x22 id=sessions-step-1-40
 Settings  acme-api
 ╭─  This week ▾  ───────────────── esc ╮
-│ ▏Search sessions…           5 of 140 │
+│ ▏earch sessions…            5 of 140 │
 ├──────────────────────────────────────┤
 │ ▐Recent 12▌ Starred  More 3 ˅        │
 │                        Turns     Age │
@@ -762,7 +768,7 @@ Settings  acme-api
 ├──────────────────────────────────────┤
 │ Filters  ▐✔ Errors▌ ▐● Slow▌         │
 ╰──────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ### screen
@@ -778,7 +784,7 @@ Cards on the whole window, with the preview below.
 │  ▐Op▌ OpenAI                                                                 │
 │       ● No key yet                                                           │
 │  ▐Ol▌ Ollama                                                                 │
-│       ● localhost:11434, not running                                         │
+│       ● ollama is not running                                                │
 │                                                                              │
 │                                                                              │
 ├──────────────────────────────────────────────────────────────────────────────┤
@@ -800,7 +806,7 @@ Cards on the whole window, with the preview below.
 │  ▐Op▌ OpenAI                                                                 │
 │       ● No key yet                                                           │
 │  ▐Ol▌ Ollama                                                                 │
-│       ● localhost:11434, not running                                         │
+│       ● ollama is not running                                                │
 │                                                                              │
 │                                                                              │
 ├──────────────────────────────────────────────────────────────────────────────┤
@@ -812,40 +818,42 @@ Cards on the whole window, with the preview below.
 ╰──────────────────────────────────────────────────────────────────────────────╯
 ── style ──
 LL.k.bbbbbbbbb..dddddd.ddd.dddd.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-L..C....................................................................d.dd.d.L
+L.tC....................................................................d.dd.d.L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-LBSaNNaSSSSSSMSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSL
+LBSvNNvSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSL
 LBSSSSSSGSTTTTTTTTTTTTTTTTTTTTTSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSL
 L..aNNa.m......................................................................L
 L.......w.dd.ddd.ddd...........................................................L
 L..aNNa.xxxxxx.................................................................L
-L.......x.xxxxxxxxxxxxxxxx.xxx.xxxxxxx.........................................L
+L.......x.yyyyyy.yy.yyy.yyyyyyy................................................L
 L..............................................................................L
 L..............................................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-L..............................................................................L
+L.tttttttttt.t.ttttttt.ttt.tttt.tt.ttt.ttttttttt...............................L
 L..............................................................................L
 L..............................................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-L..........................................................................ddd.L
+L...................................................................ttttt..ddd.L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ── legend ──
 .  default
 L  fg=border -- rings and rules
-k  fg=accent -- icons, checks and scroll thumbs
-d  fg=secondary -- keys, details, headers and captions
+k  fg=accent -- icons, checks, scroll thumbs, and the caps of a primary button
 b  fg=primary bold -- a title
-B  fg=accent bg=selection.fill -- the selection bar, and an icon or mark on the current row
+d  fg=secondary -- keys, details, headers and captions
+t  fg=primary -- a quiet button, a message that needs reading, or a preview
+B  fg=accent bg=selection.fill -- the selection bar, and an icon, a mark or a cap on the current row
 S  bg=selection.fill -- the current row: the fill runs to the ring
-T  fg=secondary bg=selection.fill -- keys and details on the current row
-G  fg=success bg=selection.fill -- the success tone on the current row
-M  fg=accent bg=selection.fill bold -- a match on the current row
-m  fg=accent bold -- a match
-x  fg=disabled -- a disabled row or control
-w  fg=warning -- the warning tone
-C  fg=focus -- the caret, a stand-in for the terminal's own cursor
-a  fg=faint(secondary) -- the caps of an avatar or a quiet chip
+v  fg=faint(secondary) bg=selection.fill -- the caps of a quiet chip on the current row
 N  fg=secondary bg=faint(secondary) -- an avatar's initials, or a quiet chip
+G  fg=success bg=selection.fill -- the success tone on the current row
+T  fg=secondary bg=selection.fill -- keys and details on the current row
+a  fg=faint(secondary) -- the caps of an avatar or a quiet chip
+m  fg=accent bold -- a match
+w  fg=warning -- the warning tone
+x  fg=disabled -- the page behind a modal layer, or a disabled row or control
+y  fg=disabled italic -- why a row is disabled
+C  fg=focus -- the caret, a stand-in for the terminal's own cursor
 ```
 
 ```wireframe 40x18 id=screen-40
@@ -857,7 +865,7 @@ N  fg=secondary bg=faint(secondary) -- an avatar's initials, or a quiet chip
 │  ▐Op▌ OpenAI                         │
 │       ● No key yet                   │
 │  ▐Ol▌ Ollama                         │
-│       ● localhost:11434, not running │
+│       ● ollama is not running        │
 │                                      │
 │                                      │
 │                                      │
@@ -876,7 +884,7 @@ N  fg=secondary bg=faint(secondary) -- an avatar's initials, or a quiet chip
 ```wireframe 80x16 id=timeline-80
 Settings  acme-api
 ╭─ Turns ───────────────────────────────────────────────────────────────── esc ╮
-│ ▏Search turns…                                                        4 of 9 │
+│ ▏earch turns…                                                         4 of 9 │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  ● Fix the login redirect  09:12                                             │
 │▌ ϟ bash: run tests  3 failed                                                 │
@@ -889,14 +897,14 @@ Settings  acme-api
 │                                                                              │
 │                                                                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
 ── chars ──
 Settings  acme-api
 ╭─ Turns ───────────────────────────────────────────────────────────────── esc ╮
-│ ▏Search turns…                                                        4 of 9 │
+│ ▏earch turns…                                                         4 of 9 │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  ● Fix the login redirect  09:12                                             │
 │▌ ϟ bash: run tests  3 failed                                                 │
@@ -909,11 +917,11 @@ Settings  acme-api
 │                                                                              │
 │                                                                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
-DDDDDDDD..DDDDDDDD
+xxxxxxxx..xxxxxxxx
 LL.bbbbb.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.ddd.L
-L.Cdddddd.dddddd........................................................d.dd.d.L
+L.Cddddd.dddddd.........................................................d.dd.d.L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 L..k.........................ddddd.............................................L
 LBSESSSSSSSSSSSSSSSSSSTTTTTTTTSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSL
@@ -926,26 +934,26 @@ L..............................................................................L
 L..............................................................................L
 L..............................................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-DDDDD..DDD...DDDDDDD
+xxxxx..x.xx...xxxxxxx
 ── legend ──
 .  default
+x  fg=disabled -- the page behind a modal layer, or a disabled row or control
 L  fg=border -- rings and rules
-k  fg=accent -- icons, checks and scroll thumbs
-d  fg=secondary -- keys, details, headers and captions
 b  fg=primary bold -- a title
-B  fg=accent bg=selection.fill -- the selection bar, and an icon or mark on the current row
+d  fg=secondary -- keys, details, headers and captions
+k  fg=accent -- icons, checks, scroll thumbs, and the caps of a primary button
+B  fg=accent bg=selection.fill -- the selection bar, and an icon, a mark or a cap on the current row
 S  bg=selection.fill -- the current row: the fill runs to the ring
-T  fg=secondary bg=selection.fill -- keys and details on the current row
 E  fg=error bg=selection.fill -- the error tone on the current row
+T  fg=secondary bg=selection.fill -- keys and details on the current row
 g  fg=success -- the success tone
 C  fg=focus -- the caret, a stand-in for the terminal's own cursor
-D  fg=disabled -- the page behind a modal layer
 ```
 
 ```wireframe 40x16 id=timeline-40
 Settings  acme-api
 ╭─ Turns ───────────────────────── esc ╮
-│ ▏Search turns…                4 of 9 │
+│ ▏earch turns…                 4 of 9 │
 ├──────────────────────────────────────┤
 │  ● Fix the login redirect  09:12     │
 │▌ ϟ bash: run tests  3 failed         │
@@ -958,7 +966,7 @@ Settings  acme-api
 │                                      │
 │                                      │
 ╰──────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ### tree
@@ -972,8 +980,8 @@ Settings  acme-api
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  Changed 2 ┃All┃                                                             │
 │  ▾ src                                                                       │
-│  │ ▾ lib                                                                     │
-│▌ │ │   main.rs                                                               │
+│  │ ▾ lib ●                                                                   │
+│▌ │ │ ● main.rs                                                               │
 │  │ │   util.rs                                                               │
 │  ▸ docs                                                                      │
 │                                                                              │
@@ -981,7 +989,7 @@ Settings  acme-api
 │                                                                              │
 │                                                                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
@@ -992,8 +1000,8 @@ Settings  acme-api
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  Changed 2 ┃All┃                                                             │
 │  ▾ src                                                                       │
-│  │ ▾ lib                                                                     │
-│▌ │ │   main.rs                                                               │
+│  │ ▾ lib ●                                                                   │
+│▌ │ │ ● main.rs                                                               │
 │  │ │   util.rs                                                               │
 │  ▸ docs                                                                      │
 │                                                                              │
@@ -1001,16 +1009,16 @@ Settings  acme-api
 │                                                                              │
 │                                                                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
-DDDDDDDD..DDDDDDDD
+xxxxxxxx..xxxxxxxx
 LL.bbbbb.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.ddd.L
-L............................................................................d.L
+L.tttt.......................................................................d.L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 L.vvvvvvvvvvvHPPPH.............................................................L
 L..d...........................................................................L
-L..L.d.........................................................................L
-LIiIiIiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiL
+L..L.d.....k...................................................................L
+LIiRRUUUicccciiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiL
 L..L.k.........................................................................L
 L..d...........................................................................L
 L..............................................................................L
@@ -1018,19 +1026,23 @@ L..............................................................................L
 L..............................................................................L
 L..............................................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-DDDDD..DDD...DDDDDDD
+xxxxx..x.xx...xxxxxxx
 ── legend ──
 .  default
+x  fg=disabled -- the page behind a modal layer, or a disabled row or control
 L  fg=border -- rings and rules
-H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
-k  fg=accent -- icons, checks and scroll thumbs
-d  fg=secondary -- keys, details, headers and captions
 b  fg=primary bold -- a title
+d  fg=secondary -- keys, details, headers and captions
+t  fg=primary -- a quiet button, a message that needs reading, or a preview
 v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
+H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
 P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
-i  bg=selection.inactive -- the current row while another part has focus
+k  fg=accent -- icons, checks, scroll thumbs, and the caps of a primary button
 I  fg=secondary bg=selection.inactive -- its bar, details and facts while another part has focus
-D  fg=disabled -- the page behind a modal layer
+i  bg=selection.inactive -- the current row while another part has focus
+R  fg=border bg=selection.inactive -- a guide on the current row
+U  fg=accent bg=selection.inactive -- the guide and the dot of the current row
+c  fg=accent bg=selection.inactive bold -- a match on the current row while another part has focus
 ```
 
 ```wireframe 40x16 id=tree-40
@@ -1040,8 +1052,8 @@ Settings  acme-api
 ├──────────────────────────────────────┤
 │  Changed 2 ┃All┃                     │
 │  ▾ src                               │
-│  │ ▾ lib                             │
-│▌ │ │   main.rs                       │
+│  │ ▾ lib ●                           │
+│▌ │ │ ● main.rs                       │
 │  │ │   util.rs                       │
 │  ▸ docs                              │
 │                                      │
@@ -1049,7 +1061,7 @@ Settings  acme-api
 │                                      │
 │                                      │
 ╰──────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ### states
@@ -1182,7 +1194,7 @@ x  fg=disabled -- the page behind a modal layer, or a disabled row or control
 L  fg=border -- rings and rules
 b  fg=primary bold -- a title
 e  fg=error -- the error tone
-t  fg=primary -- a quiet button, or a message that needs reading
+t  fg=primary -- a quiet button, a message that needs reading, or a preview
 d  fg=secondary -- keys, details, headers and captions
 k  fg=accent -- icons, checks, scroll thumbs, and the caps of a primary button
 P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
@@ -1245,13 +1257,13 @@ Each format of a fact: text at the left of its column, everything else at the ri
 ```wireframe 80x18 id=columns-80
 Settings  acme-api
 ╭─ Fleet ───────────────────────────────────────────────────────────────── esc ╮
-│ ▏Search services…                                                          3 │
+│ ▏earch services…                                                           3 │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│  Running 1,234     Owner          Runs  $/day   Health   Seen  Uptime  Share │
-│▌ api  acme-api     Ada            272k    $12   █████░  09:14    2h6m    46% │
-│  web  acme-web     Grace         14.5k     $3   ██░░░░  09:02    2m0s    24% │
+│  Running 1,234      Owner          Runs  $/day  Health   Seen  Uptime  Share │
+│▌ api  acme-api      Ada            272k    $12  █████░  09:14    2h6m    46% │
+│  web  acme-web      Grace         14.5k     $3  ██░░░░  09:02      2m    24% │
 │  Stopped 2                                                                   │
-│  cron  acme-jobs   Ada               3     $0   ██████  08:45    1d1h     3% │
+│  cron  acme-jobs    Ada               3     $0  ██████  08:45    1d1h     3% │
 │                                                                              │
 │                                                                              │
 │                                                                              │
@@ -1260,20 +1272,20 @@ Settings  acme-api
 │                                                                              │
 │                                                                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
 ── chars ──
 Settings  acme-api
 ╭─ Fleet ───────────────────────────────────────────────────────────────── esc ╮
-│ ▏Search services…                                                          3 │
+│ ▏earch services…                                                           3 │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│  Running 1,234     Owner          Runs  $/day   Health   Seen  Uptime  Share │
-│▌ api  acme-api     Ada            272k    $12   █████░  09:14    2h6m    46% │
-│  web  acme-web     Grace         14.5k     $3   ██░░░░  09:02    2m0s    24% │
+│  Running 1,234      Owner          Runs  $/day  Health   Seen  Uptime  Share │
+│▌ api  acme-api      Ada            272k    $12  █████░  09:14    2h6m    46% │
+│  web  acme-web      Grace         14.5k     $3  ██░░░░  09:02      2m    24% │
 │  Stopped 2                                                                   │
-│  cron  acme-jobs   Ada               3     $0   ██████  08:45    1d1h     3% │
+│  cron  acme-jobs    Ada               3     $0  ██████  08:45    1d1h     3% │
 │                                                                              │
 │                                                                              │
 │                                                                              │
@@ -1282,49 +1294,50 @@ Settings  acme-api
 │                                                                              │
 │                                                                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
-DDDDDDDD..DDDDDDDD
+xxxxxxxx..xxxxxxxx
 LL.bbbbb.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.ddd.L
-L.Cdddddd.ddddddddd..........................................................d.L
+L.Cddddd.ddddddddd...........................................................d.L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-L..ddddddd.ddddd.....ddddd..........dddd..ddddd...dddddd...dddd..dddddd..ddddd.L
-LBSSSSSSTTTTTTTTSSSSSTTTSSSSSSSSSSSSTTTTSSSSTTTSSSBBBBBTSSTTTTTSSSSTTTTSSSSTTTSL
-L.......dddddddd.....ddddd.........ddddd.....dd...kkdddd..ddddd....dddd....ddd.L
+L..ddddddd.ddddd......ddddd..........dddd..ddddd..dddddd...dddd..dddddd..ddddd.L
+LBSSSSSSTTTTTTTTSSSSSSTTTSSSSSSSSSSSSTTTTSSSSTTTSSBBBBBTSSTTTTTSSSSTTTTSSSSTTTSL
+L.......dddddddd......ddddd.........ddddd.....dd..kkdddd..ddddd......dd....ddd.L
 L..ddddddd.d...................................................................L
-L........ddddddddd...ddd...............d.....dd...kkkkkk..ddddd....dddd.....dd.L
+L........ddddddddd....ddd...............d.....dd..kkkkkk..ddddd....dddd.....dd.L
 L..............................................................................L
 L..............................................................................L
 L..............................................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-L..............................................................................L
+L.tttt.tttt.tttt.tttttt.tttttt.tttt............................................L
 L..............................................................................L
 L..............................................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-DDDDD..DDD...DDDDDDD
+xxxxx..x.xx...xxxxxxx
 ── legend ──
 .  default
+x  fg=disabled -- the page behind a modal layer, or a disabled row or control
 L  fg=border -- rings and rules
-k  fg=accent -- icons, checks and scroll thumbs
-d  fg=secondary -- keys, details, headers and captions
 b  fg=primary bold -- a title
-B  fg=accent bg=selection.fill -- the selection bar, and an icon or mark on the current row
+d  fg=secondary -- keys, details, headers and captions
+B  fg=accent bg=selection.fill -- the selection bar, and an icon, a mark or a cap on the current row
 S  bg=selection.fill -- the current row: the fill runs to the ring
 T  fg=secondary bg=selection.fill -- keys and details on the current row
+k  fg=accent -- icons, checks, scroll thumbs, and the caps of a primary button
+t  fg=primary -- a quiet button, a message that needs reading, or a preview
 C  fg=focus -- the caret, a stand-in for the terminal's own cursor
-D  fg=disabled -- the page behind a modal layer
 ```
 
 ```wireframe 40x18 id=columns-40
 Settings  acme-api
 ╭─ Fleet ───────────────────────── esc ╮
-│ ▏Search services…                  3 │
+│ ▏earch services…                   3 │
 ├──────────────────────────────────────┤
-│  Running 1,234         Runs   Health │
-│▌ api  acme-api         272k   █████░ │
-│  web  acme-web        14.5k   ██░░░░ │
+│  Running 1,234          Runs  Health │
+│▌ api  acme-api          272k  █████░ │
+│  web  acme-web         14.5k  ██░░░░ │
 │  Stopped 2                           │
-│  cron  acme-jobs          3   ██████ │
+│  cron  acme-jobs           3  ██████ │
 │                                      │
 │                                      │
 │                                      │
@@ -1333,7 +1346,7 @@ Settings  acme-api
 │                                      │
 │                                      │
 ╰──────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ### actions
@@ -1354,9 +1367,9 @@ Settings  acme-api
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ Show  ▐✔ All▌ ┃● Failed┃                                                     │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│                          Close  esc  ▐Pause  P▌  [Retry]  ▐Delete▌  ▐Run  ⏎▌ │
+│                        Close  esc  ▐Pause  ⇧ p▌  [Retry]  ▐Delete▌  ▐Run  ⏎▌ │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
@@ -1374,46 +1387,45 @@ Settings  acme-api
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ Show  ▐✔ All▌ ┃● Failed┃                                                     │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│                          Close  esc  ▐Pause  P▌  [Retry]  ▐Delete▌  ▐Run  ⏎▌ │
+│                        Close  esc  ▐Pause  ⇧ p▌  [Retry]  ▐Delete▌  ▐Run  ⏎▌ │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
-DDDDDDDD..DDDDDDDD
+xxxxxxxx..xxxxxxxx
 LL.k.bbbb..dddddddd.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-L......................................................................d.dd.dd.L
+L.ttt..................................................................d.dd.dd.L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 L..g........ddd................................................................L
-Lr.bbbbbb.b.bbbbb.............................................ddd..jJJJJJJJJJj.L
+Lr.bbbbbb.b.bbbbb.......................................tttt..ddd..jJJJJJJJJJj.L
 L..x.xxxxxxx..xxxxxx...........................................................L
 L..............................................................................L
 L..............................................................................L
 L..............................................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-L.dddd..oOOOOOo.HFuuuuuuuH.....................................................L
+L.dddd..oOOOOOo.HFsssssssH.....................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-L.................................ddd..oOOOOOOOOo..xxxxxxx..jJJJJJJj..APPPQQQA.L
+L........................ttttt..ddd..oOOOOOOOOOOo..xxxxxxx..jJJJJJJj..kPPPQQQk.L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-DDDDD..DDD...DDDDDDD
+xxxxx..x.xx...xxxxxxx
 ── legend ──
 .  default
+x  fg=disabled -- the page behind a modal layer, or a disabled row or control
 L  fg=border -- rings and rules
-H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
-k  fg=accent -- icons, checks and scroll thumbs
-d  fg=secondary -- keys, details, headers and captions
+k  fg=accent -- icons, checks, scroll thumbs, and the caps of a primary button
 b  fg=primary bold -- a title
-u  fg=primary bg=surface -- a field at rest, or the label of a raised control
-A  fg=accent -- the caps of a primary button
-P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
-Q  fg=contrast bg=accent -- the key of a primary button
+d  fg=secondary -- keys, details, headers and captions
+t  fg=primary -- a quiet button, a message that needs reading, or a preview
+g  fg=success -- the success tone
+r  fg=destructive -- a danger row
 j  fg=faint(destructive) -- the caps of a danger button
 J  fg=destructive bg=faint(destructive) -- a danger button
 o  fg=faint(accent) -- the caps of a pressed button or an active choice
 O  fg=accent bg=faint(accent) -- a pressed button or an active choice
-x  fg=disabled -- a disabled row or control
-r  fg=destructive -- a danger row
-g  fg=success -- the success tone
-D  fg=disabled -- the page behind a modal layer
+H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
 F  fg=error bg=surface -- a dot on a chip
+s  bg=surface -- the label of a raised control
+P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
+Q  fg=contrast bg=accent -- the key of a primary button
 ```
 
 ```wireframe 40x16 id=actions-40
@@ -1432,35 +1444,36 @@ Settings  acme-api
 ├──────────────────────────────────────┤
 │    ▐Pause▌  [Retry]  ▐Delete▌  ▐Run▌ │
 ╰──────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ### preview-cards
 
 ```wireframe 80x17 id=preview-cards-80
 Settings  acme-api
-╭─ ⚷ Sign in to your providers  You can connect more than one. ─────────── esc ╮
-│ ▏Search providers…                                                   3 of 96 │
-├──────────────────────────────────────────────────────────────────────────────┤
-│  ▐CP▌ ChatGPT Plus/Pro                                                       │
-│       ● Not configured                                                       │
-│▌ ▐AC▌ Anthropic (Claude Pro/Max)                                             │
-│▌      ● Signed in                                                            │
-│  ▐ZA▌ Z.AI (GLM Coding Plan)                                                 │
-│       ● Not configured                                                       │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-├──────────────────────────────────────────────────────────────────────────────┤
-│                                                                    ▐Sign in▌ │
-╰──────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+
+        Na╭─ ⚷ Sign in to your providers  You can connect mor… ─ esc ╮
+          │ ▏earch providers…                                3 of 96 │
+      Regi├──────────────────────────────────────────────────────────┤        ▾
+          │  ▐CP▌ ChatGPT Plus/Pro                                   │
+       Own│       ● Not configured                                   │
+          │▌ ▐AC▌ Anthropic (Claude Pro/Max)                         │
+     Timeo│▌      ● Signed in                                        │
+          │  ▐ZA▌ Z.AI (GLM Coding Plan)                             │
+      Noti│       ● Not configured                                   │        ▾
+          ├──────────────────────────────────────────────────────────┤
+   Log lev│                                                ▐Sign in▌ │        ▾
+          ╰──────────────────────────────────────────────────────────╯
+
+
+▐Save  ⌃ s▌   Discard
 ```
 
 ```wireframe 40x17 id=preview-cards-40
 Settings  acme-api
+
 ╭─ ⚷ Sign in to your providers ─── esc ╮
-│ ▏Search providers…           3 of 96 │
+│ ▏earch providers…            3 of 96 │
 ├──────────────────────────────────────┤
 │  ▐CP▌ ChatGPT Plus/Pro               │
 │       ● Not configured               │
@@ -1468,55 +1481,54 @@ Settings  acme-api
 │▌      ● Signed in                    │
 │  ▐ZA▌ Z.AI (GLM Coding Plan)         │
 │       ● Not configured               │
-│                                      │
-│                                      │
-│                                      │
 ├──────────────────────────────────────┤
 │                            ▐Sign in▌ │
 ╰──────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+
+
+▐Save  ⌃ s▌   Discard
 ```
 
 ### preview-rows-with-a-preview
 
 ```wireframe 80x17 id=preview-rows-with-a-preview-80
 Settings  acme-api
-╭─ ↺ Sessions ─────────────────────────────────────────────────────────────────╮
-│ fix▏                                                                       2 │
-├──────────────────────────────────────────────────────────────────────────────┤
-│  Earlier 2                                                       When   Size │
-│  ✔ Add a greet function                                           now  2.0KB │
-│▌ ↺ Fix the flaky upload test                                       1d  4.0KB │
-│                                                                              │
-│                                                                              │
-├──────────────────────────────────────────────────────────────────────────────┤
-│ Fix the flaky upload test                                                    │
-│                                                                              │
-│                                                                              │
-├──────────────────────────────────────────────────────────────────────────────┤
-│                                                         Close  esc  ▐Resume▌ │
-╰──────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+
+        Na╭─ ↺ Sessions ─────────────────────────────────────────────╮
+          │ fix▏                                                   2 │
+      Regi├──────────────────────────────────────────────────────────┤        ▾
+          │  Earlier 2                                   When   Size │
+       Own│  ✔ Add a greet function                       now  2.0KB │
+          │▌ ↺ Fix the flaky upload test                   1d  4.0KB │
+     Timeo├──────────────────────────────────────────────────────────┤
+          │ Fix the flaky upload test                                │
+      Noti│                                                          │        ▾
+          │                                                          │
+   Log lev├──────────────────────────────────────────────────────────┤        ▾
+          │                                     Close  esc  ▐Resume▌ │
+          ╰──────────────────────────────────────────────────────────╯
+
+▐Save  ⌃ s▌   Discard
 ```
 
 ```wireframe 40x17 id=preview-rows-with-a-preview-40
 Settings  acme-api
+
 ╭─ ↺ Sessions ─────────────────────────╮
 │ fix▏                               2 │
 ├──────────────────────────────────────┤
 │  Earlier 2               When   Size │
 │  ✔ Add a greet function   now  2.0KB │
 │▌ ↺ Fix the flaky uploa…    1d  4.0KB │
-│                                      │
-│                                      │
-│                                      │
-│                                      │
-│                                      │
-│                                      │
 ├──────────────────────────────────────┤
 │                 Close  esc  ▐Resume▌ │
 ╰──────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+
+   Log level   info                   ▾
+
+
+
+▐Save  ⌃ s▌   Discard
 ```
 
 ### preview-crowded-chips
@@ -1866,7 +1878,7 @@ B  bold reverse -- a match on the current row, or the main button
 | ←, →                          | tabs or strip have focus                                                                        | previous or next tab; previous or next chip                                       | yes      |
 | Space, Enter                  | strip has focus                                                                                 | turns the chip on or off                                                          | yes      |
 | Enter, ↓                      | the scope control in the head has focus                                                         | opens the scopes as a menu                                                        | yes      |
-| ↑, ↓, PgUp, PgDn              | preview has focus                                                                               | scrolls it                                                                        | yes      |
+| ↑, ↓, PgUp, PgDn, Home, End   | preview has focus                                                                               | scrolls it                                                                        | yes      |
 | an action's key               | the action enabled; a single letter only while the rows have no focus or there is no query line | that action                                                                       | yes      |
 | Enter                         | a question stands in a row in sight                                                             | does it; until it is answered every key but Enter, Escape and Ctrl-C does nothing | yes      |
 | Escape                        | a question stands in a row                                                                      | keeps the row; the sheet stays                                                    | yes      |
@@ -1886,27 +1898,28 @@ Regions are the callouts of `models-80` and the parts of `sessions-120`. A press
 | click      | a folder's `▾` `▸`                    | `tree`                                 | opens or closes the folder; the selection stays                                                                                                                     | yes      |
 | click      | Query                                 | always                                 | puts the caret there                                                                                                                                                | yes      |
 | click      | a scope, a tab, a chip                | enabled                                | chooses it; the chip turns on or off                                                                                                                                | yes      |
+| click      | `More 2 ˅` of the tabs                | always                                 | opens the tabs with no room as a menu                                                                                                                               | yes      |
 | click      | the scope control in the head         | always                                 | opens the scopes as a menu                                                                                                                                          | yes      |
 | click      | a button of the bar, or of a question | let go on the button it was pressed on | that action                                                                                                                                                         | yes      |
 | click      | `esc`                                 | always                                 | closes the sheet                                                                                                                                                    | yes      |
 | click      | Outside                               | always                                 | closes the sheet; the press goes no further                                                                                                                         | yes      |
 | move       | Row                                   | enabled                                | draws it hovered; the selection stays, since it drives the preview                                                                                                  | yes      |
-| wheel-up   | the rows, or the preview              | it scrolls                             | scrolls what is under the pointer, not the selection                                                                                                                | yes      |
-| wheel-down | the rows, or the preview              | it scrolls                             | scrolls what is under the pointer, not the selection                                                                                                                | yes      |
+| wheel-up   | the rows, the scopes or the preview   | it scrolls                             | scrolls what is under the pointer, not the selection                                                                                                                | yes      |
+| wheel-down | the rows, the scopes or the preview   | it scrolls                             | scrolls what is under the pointer, not the selection                                                                                                                | yes      |
 | wheel-down | Outside                               | always                                 | nothing                                                                                                                                                             | yes      |
 
-Rows and scopes under the pointer take the `hover` fill, without colour an underline on the label; the selected one keeps its selection fill, and a disabled one shows nothing. The buttons of the bar and of a question underline as a [Button](button.md#mouse-table) does. The query, tabs and chips have no hover look. (owner to weigh) The alternative gives the hover look to the rows only.
+Rows and scopes under the pointer take the `hover` fill, without colour an underline on the label; the selected one keeps its selection fill, and a disabled one shows nothing. The buttons of the bar and of a question, and `esc` in the head, underline as a [Button](button.md#mouse-table) does. The query, tabs and chips have no hover look. (owner to weigh) The alternative gives the hover look to the rows only.
 
 ### Touch
 
-A swipe scrolls the rows, which the terminal sends as wheel events, and activates nothing. On a phone the program sets `.firstPress`, so one tap chooses, and `esc` or `Cancel` is the way out by tap; a press outside is not there when the sheet is as wide as the window. The query has the terminal's cursor, so the keyboard stays up; the sheet then takes the rows that are left, and gives up the preview first, then the strip.
+A swipe scrolls the rows, which the terminal sends as wheel events, and activates nothing. On a phone the program sets `.firstPress`, so one tap chooses, and `esc` or `Cancel` is the way out by tap; a press outside is not there when the sheet is as wide as the window. The query has the terminal's cursor, so the keyboard stays up; the sheet then takes the rows that are left, and gives up its parts in the order [Sizing](#sizing) says.
 
 ## What it reports
 
 - `edit` with the query's text and its caret, a character offset into that text, for each change a person makes to the query.
-- `select` with the row's id, when a person moves the selection. When rows change under a new query, or the selected row goes, another takes its place: the first match, the next row, else the one before. A row that comes back is selected again if the program still says so. The answer to a query that has the same rows and hits, or only adds rows after them, leaves the selection. A sheet that matches by itself sends it right after `edit`. Where the program sent the rows, the sheet draws the new row as selected at once and sends `select` before the next event a person causes, since a view reports nothing between events (owner to weigh).
+- `select` with the row's id, when a person moves the selection. When rows change under a new query, or the selected row goes, another takes its place: the first match; or the row a person had just moved to, the next row, else the one before. A row that comes back is selected again if the program still says so. The answer to a query that has the same rows and hits, or only adds rows after them, leaves the selection. A sheet that matches by itself sends it right after `edit`. Where the program sent the rows, the sheet draws the new row as selected at once and sends `select` before the next event a person causes, since a view reports nothing between events (owner to weigh). A program that draws a preview selects a listed row itself when it changes the rows, or the preview stays the old row's until that event.
 - `activate` with the row's id, for Enter and a press that activates. An action bound to Enter sends its `action` in place of it. A second press on a row does exactly what Enter does, so with such an action it sends that `action` (owner to weigh).
-- `action` with the action's id, or a question's `ok` and `cancel`, or `clear` for `Clear search`, which sends an empty `edit` too. A question is about the row that is selected when it is asked, to which the sheet scrolls: `ok` comes once, right after a `select` of that row, so a program that is late still has it selected (owner to weigh), and when the row goes or the program selects another, the question closes and the sheet sends `cancel` before the next event a person causes.
+- `action` with the action's id, or a question's `ok` and `cancel`, or `clear` for `Clear search`, which sends an empty `edit` too. A question is about the row that is selected when it is asked, to which the sheet scrolls: `ok` comes once, right after a `select` of that row, so a program that is late still has it selected (owner to weigh). That `select` must leave the question up, or the `ok` finds none to answer. When the row goes or the program selects another, the question closes and the sheet sends `cancel` before the next event a person causes.
 - `scope`, `tab` and `toggle` with the id a person chose; `toggle` for a chip and for a folder.
 - `action` with the id of the action bound to Escape, else `close`, when a person closes the sheet. The sheet closes at once.
 
@@ -1942,7 +1955,7 @@ When the program sends `total` or `hits` it does the matching: the sheet lists t
 | under 96 columns | scopes in the head, preview under the rows                  | tabs with no room go into `More 2 ˅`                                                                                                           |
 | under 60 columns | the sheet is as wide as the window; no preview, no subtitle | when the bar is full Escape's action leaves it for the head, then the keys leave the buttons, then buttons go from the left, the main one last |
 | a row            | label first, then facts, badges and chips, detail           | facts go by `priority`, lowest first and those without one last, until the label has 16 cells or all it needs                                  |
-| a low window     | head, query and at least three rows of the list             | the preview goes first, then the bar, the strip and the tabs                                                                                   |
+| a low window     | head, query and at least three rows of the list             | the preview goes first, then the bar, the strip, the tabs, the heads over the rows, and the page around the sheet                              |
 
 ## Colour
 

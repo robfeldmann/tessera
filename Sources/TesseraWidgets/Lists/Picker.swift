@@ -117,6 +117,9 @@ import TesseraCore
   private(set) var activated: ((String) -> Void)?
   private(set) var acted: ((String) -> Void)?
   private(set) var closed: (() -> Void)?
+  private(set) var scoped: ((String) -> Void)?
+  private(set) var tabbed: ((String) -> Void)?
+  private(set) var toggled: ((String) -> Void)?
 
   package var viewState = PickerViewState()
 
@@ -129,11 +132,13 @@ import TesseraCore
       placement: .screen(size ?? .md == .md ? .top : .center),
       dimsPage: true,
       margin: margin,
+      marginMinimumRows: PickerFrame.leastRows(of: face) + margin.top + margin.bottom,
       closeEvent: { _ in PickerEvent.close.described },
       content: { PickerSheet(face, preview: Slot("preview", previewContent)) })
   }
 
-  /// The rows of the page a sheet leaves over and under it.
+  /// The rows of the page a sheet leaves over and under it, in a window with room for
+  /// them.
   private var margin: EdgeInsets {
     switch size ?? .md {
     case .md: EdgeInsets(top: 2, leading: 0, bottom: 1, trailing: 0)
@@ -327,10 +332,34 @@ import TesseraCore
   ///
   /// A question is about the row that is selected when it is asked: `ok` comes once, right
   /// after ``onSelect(_:)`` with that row, and `cancel` comes too when the row goes or
-  /// another is selected.
+  /// another is selected. Leave the question up when that row is selected again, or the
+  /// `ok` finds none to answer.
   public func onAction(_ perform: @escaping (String) -> Void) -> Self {
     var copy = self
     copy.acted = perform
+    return copy
+  }
+
+  /// Calls `perform` with the id of the scope a person chooses.
+  public func onScope(_ perform: @escaping (String) -> Void) -> Self {
+    var copy = self
+    copy.scoped = perform
+    return copy
+  }
+
+  /// Calls `perform` with the id of the tab a person chooses.
+  public func onTab(_ perform: @escaping (String) -> Void) -> Self {
+    var copy = self
+    copy.tabbed = perform
+    return copy
+  }
+
+  /// Calls `perform` with the id of the chip of the strip a person turns on or off, or of
+  /// the folder a person opens or closes. A folder follows the person at once; a chip
+  /// changes when the program says so.
+  public func onToggle(_ perform: @escaping (String) -> Void) -> Self {
+    var copy = self
+    copy.toggled = perform
     return copy
   }
 

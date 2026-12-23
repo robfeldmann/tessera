@@ -33,26 +33,55 @@ struct PickerFace: Equatable {
   var confirm: PickerConfirm?
   var questioned: String?
   var actions: [PickerAction] = []
+  var preview: PickerPreview?
+  var scopes: [PickerScope] = []
+  /// The scope chosen.
+  var scope: String?
+  var scopeScroll = ListScroll()
+  var tabs: [PickerTab] = []
+  /// The tab chosen.
+  var tab: String?
+  var strip: PickerStrip?
+  /// The chip the keys of the strip are on.
+  var chip: String?
+  /// The menu that is open over the sheet.
+  var menu: PickerMenu?
+
+  var showsRows: Bool {
+    state == .ready && !listing.rows.isEmpty
+  }
 }
 
 /// A place in a sheet that takes the pointer.
 enum PickerTarget: Hashable {
   case action(String)
+  case chip(String)
   case clear
   case confirm(isOK: Bool)
   case escape
+  /// The mark of the folder at a place.
+  case folder(Int)
+  case moreTabs
+  /// The cells of a part that do nothing but give it focus.
+  case part(PickerFocus)
   case query
   case row(Int)
+  case scope(String)
+  case scopeControl
+  case tab(String)
 
   /// The part's number, by which the graph tells one hovered part from another.
   func hoverPart(in face: PickerFace) -> Int? {
     switch self {
-    case .row(let place): place
+    case .folder(let place), .row(let place): place
     case .clear: -1
     case .confirm(let isOK): isOK ? -2 : -3
     case .action(let id):
       face.actions.firstIndex { $0.id == id }.map { -4 - $0 }
-    case .escape, .query: nil
+    case .scope(let id):
+      face.scopes.firstIndex { $0.id == id }.map { -4 - face.actions.count - $0 }
+    case .escape: .min
+    case .chip, .moreTabs, .part, .query, .scopeControl, .tab: nil
     }
   }
 }
@@ -78,27 +107,15 @@ struct PickerPlan {
     var columns: Range<Int>
   }
 
-  /// The columns under which the sheet leaves out its subtitle and its preview.
-  static let narrowColumns = 60
-  /// The columns a large sheet takes at most.
-  static let wideColumns = 120
   /// The cells a label keeps before a column of facts is left out.
   static let labelColumns = 16
   static let skeletonColumns = [14, 21, 15, 22, 16, 23, 17, 24]
-
-  /// The lines a list keeps before the parts around it make room.
-  static let fewestLines = 3
 
   let face: PickerFace
   let size: TerminalSize
   let environment: EnvironmentValues
 
-  /// The columns and rows inside the ring in which the list stands, its heads included.
-  private(set) var list: (columns: Range<Int>, rows: Range<Int>)
-  private(set) var queryRow: Int?
-  /// The rows with a rule from side to side.
-  private(set) var rules: [Int] = []
-  private(set) var barRow: Int?
+  let frame: PickerFrame
   /// Why the selected row is disabled, when the row itself has no room to say it.
   private(set) var barReason: String?
   private(set) var buttons: [PlacedButton] = []
@@ -107,6 +124,17 @@ struct PickerPlan {
   private(set) var hasHeadLine = false
   /// The columns of `esc` in the ring's top edge.
   private(set) var escape: Range<Int>?
+  /// The columns of the control that opens the scopes, in the ring's top edge.
+  private(set) var scopeControl: Range<Int>?
+  private(set) var tabs = PickerTabRow()
+  private(set) var strip = PickerStripRow()
+  private(set) var scopes: [PickerScopeLine] = []
+
+  /// The columns and rows in which the list stands, its heads included.
+  var list: PickerArea { frame.list }
+
+  /// The columns from side to side of the ring.
+  var inner: Range<Int> { 1..<max(size.columns - 1, 1) }
 
   var charset: Charset { environment.charset }
 
@@ -123,17 +151,24 @@ struct PickerPlan {
       of: face.listing.lines.count, at: face.scroll, visible: lineRows.count)
   }
 
-  var showsRows: Bool {
-    face.state == .ready && !face.listing.rows.isEmpty
+  var showsRows: Bool { face.showsRows }
+
+  /// The cells before a label: the bar and a blank, then the tile of a card or the lead.
+  private var leadColumns: Int {
+    let catalog = face.listing.catalog
+    let hasLead =
+      !face.current.isEmpty || catalog.hasMarks(in: charset)
+      || catalog.hasNodes && face.listing.shape.layout == .timeline
+    return switch face.listing.shape.layout {
+    case .cards: catalog.hasTiles ? 7 : hasLead ? 4 : 2
+    case .tree: 4
+    case .rows, .timeline: hasLead ? 4 : 2
+    }
   }
 
-  private var hasLead: Bool {
-    !face.current.isEmpty || (charset != .ascii && face.listing.catalog.hasMarks)
-  }
-
-  /// The first column of a label.
+  /// The first column of a label, in a tree that of a row in no folder.
   var labelStart: Int {
-    list.columns.lowerBound + (hasLead ? 4 : 2)
+    list.columns.lowerBound + leadColumns
   }
 
   /// The column after the last one a label and what follows it may take.
@@ -141,49 +176,37 @@ struct PickerPlan {
     facts.first.map { $0.columns.lowerBound - 2 } ?? list.columns.upperBound - 1
   }
 
+  /// The lines of the scopes in sight.
+  var scopesInSight: Range<Int> {
+    RowRing.view(
+      of: scopes.count, at: face.scopeScroll, visible: frame.scopes?.rows.count ?? 0)
+  }
+
   init(_ face: PickerFace, size: TerminalSize, environment: EnvironmentValues) {
     self.face = face
     self.size = size
     self.environment = environment
-    let inner = 1..<max(size.columns - 1, 1)
-    var top = min(1, size.rows)
-    var bottom = max(size.rows - 1, top)
-    if face.query != nil, bottom - top > 2 {
-      queryRow = top
-      rules.append(top + 1)
-      top += 2
-    }
-    if !face.actions.isEmpty,
-      bottom - top - 2 >= min(Self.fewestLines, Self.lines(of: face))
-    {
-      bottom -= 2
-      rules.append(bottom)
-      barRow = bottom + 1
-    }
-    list = (inner, top..<bottom)
+    frame = PickerFrame(face, size: size)
     placeFacts()
     placeBar()
     placeListButtons()
     placeEscape()
-  }
-
-  /// The rows a sheet of `columns` takes that is as high as what it holds.
-  static func rows(of face: PickerFace) -> Int {
-    2 + (face.query == nil ? 0 : 2) + (face.heldLines ?? lines(of: face))
-      + (face.actions.isEmpty ? 0 : 2)
-  }
-
-  /// The lines of the list as it is now.
-  static func lines(of face: PickerFace) -> Int {
-    switch face.state {
-    case .loading: skeletonColumns.count
-    case .error: fewestLines
-    case .ready:
-      face.listing.rows.isEmpty
-        ? 2
-        : face.listing.lines.count
-          + (face.listing.startsWithGroup || face.listing.catalog.hasHeads ? 1 : 0)
+    if frame.tabsRow != nil {
+      tabs = PickerTabRow(face, columns: list.columns)
     }
+    if frame.stripRow != nil {
+      strip = PickerStripRow(face, columns: inner, charset: charset)
+    }
+    if frame.scopes != nil {
+      scopes = PickerScopeLine.lines(of: face.scopes)
+    }
+    scopeControl = PickerPainter(self).title().control
+  }
+
+  /// The first column of the label of the row at `place`.
+  func labelStart(at place: Int) -> Int {
+    face.listing.shape.layout == .tree
+      ? labelStart + 2 * face.listing.row(at: place).level : labelStart
   }
 }
 
@@ -224,7 +247,11 @@ extension PickerPlan {
     func width() -> Int {
       shown.reduce(0) { $0 + catalog.columnWidths[$1] + 2 }
     }
-    let room = end - labelStart - min(catalog.labelWidth, Self.labelColumns)
+    // The heads share their line with a group, whose name starts two cells in.
+    let labelEnd = max(
+      labelStart + min(catalog.labelWidth, Self.labelColumns),
+      list.columns.lowerBound + 2 + min(catalog.groupWidth, Self.labelColumns))
+    let room = end - labelEnd
     while !shown.isEmpty, width() > room {
       let least = shown.min { left, right in
         let (first, second) =
@@ -243,28 +270,30 @@ extension PickerPlan {
       column = start - 2
     }
     hasHeadLine =
-      face.listing.startsWithGroup
-      || facts.contains { catalog.columns[$0.index].head?.isEmpty == false }
+      list.rows.count > PickerFrame.fewestRows(of: face)
+      && (face.listing.startsWithGroup
+        || facts.contains { catalog.columns[$0.index].head?.isEmpty == false })
   }
 
   private mutating func placeBar() {
-    guard let barRow else {
+    guard let barRow = frame.barRow else {
       return
     }
     barReason = reasonForBar()
-    var room = list.columns.count - 2
+    var room = inner.count - 2
     if let barReason {
       room -= cellWidth(of: barReason) + 2
     }
-    var actions = face.actions
+    var actions =
+      face.actions.filter { !$0.isPrimary } + face.actions.filter(\.isPrimary)
     var hidesKeys = false
     func placed() -> [PlacedButton] {
       place(
         actions.map { (.action($0.id), Self.button(for: $0), $0.disabled == nil) },
-        row: barRow, hidesKeys: hidesKeys)
+        row: barRow, end: inner.upperBound, hidesKeys: hidesKeys)
     }
     func isTooWide(_ buttons: [PlacedButton]) -> Bool {
-      buttons.first.map { $0.columns.lowerBound < list.columns.upperBound - 1 - room }
+      buttons.first.map { $0.columns.lowerBound < inner.upperBound - 1 - room }
         ?? false
     }
     buttons = placed()
@@ -274,7 +303,7 @@ extension PickerPlan {
     }
     if barReason != nil {
       // A reason is cut before the buttons lose their keys.
-      room = list.columns.count - 2
+      room = inner.count - 2
     }
     if isTooWide(buttons) {
       hidesKeys = true
@@ -291,19 +320,21 @@ extension PickerPlan {
     guard showsRows, face.confirm == nil,
       let place = face.listing.place(of: face.selected),
       let reason = face.listing.row(at: place).reason,
-      !PickerPainter(self).rowLine(at: place, part: 0).showsReason
+      !PickerPainter(self).rowLine(
+        at: place, part: face.listing.linesPerRow - 1
+      ).showsReason
     else {
       return nil
     }
     return reason
   }
 
-  /// The buttons `row` ends in, two cells from one to the next.
+  /// The buttons that end `row` at `end`, two cells from one to the next.
   private func place(
     _ buttons: [(target: PickerTarget, button: Button, isEnabled: Bool)], row: Int,
-    hidesKeys: Bool
+    end: Int, hidesKeys: Bool
   ) -> [PlacedButton] {
-    var end = list.columns.upperBound
+    var end = end
     var gap = 1
     var placed: [PlacedButton] = []
     for entry in buttons.reversed() {
@@ -348,21 +379,23 @@ extension PickerPlan {
       ),
     ]
     let textEnd = list.columns.lowerBound + 2 + cellWidth(of: confirm.text) + 1
-    var placed = place(entries, row: row, hidesKeys: false)
+    let end = list.columns.upperBound
+    var placed = place(entries, row: row, end: end, hidesKeys: false)
     if placed[0].columns.lowerBound < textEnd {
-      placed = place(entries, row: row, hidesKeys: true)
+      placed = place(entries, row: row, end: end, hidesKeys: true)
     }
     buttons += placed
   }
 
   private mutating func placeEscape() {
     let isShown = buttons.contains { button in
-      face.actions.contains { $0.closes && button.target == .action($0.id) }
+      button.isEnabled
+        && face.actions.contains { $0.closes && button.target == .action($0.id) }
     }
     // The label, a blank on both sides of it and the corner.
     let end = size.columns - 2
-    if !isShown, end - 3 > 3 {
-      escape = end - 3..<end
+    if !isShown, end - HeadClose.text.count > 3 {
+      escape = end - HeadClose.text.count..<end
     }
   }
 }
@@ -379,14 +412,17 @@ extension PickerAction {
 extension PickerPlan {
   /// The columns of the text of the query line, from its first cell.
   var queryColumns: Range<Int> {
-    let start = list.columns.lowerBound + 1
-    return start..<max(list.columns.upperBound - 1, start)
+    let start = inner.lowerBound + 1
+    return start..<max(inner.upperBound - 1, start)
   }
 
   /// What stands at `position`, `nil` where nothing takes a press.
   func target(at position: TerminalPosition) -> PickerTarget? {
     let (column, row) = (position.column, position.row)
     if row == 0 {
+      if scopeControl?.contains(column) == true {
+        return .scopeControl
+      }
       return escape.map { ($0.lowerBound - 1..<$0.upperBound + 1).contains(column) }
         == true
         ? .escape : nil
@@ -395,14 +431,36 @@ extension PickerPlan {
     {
       return button.isEnabled ? button.target : nil
     }
-    guard list.columns.contains(column) else {
+    guard inner.contains(column) else {
       return nil
     }
-    if row == queryRow {
+    if row == frame.queryRow {
       return .query
     }
+    if row == frame.stripRow {
+      return strip.chip(at: column).map { .chip($0) } ?? .part(.strip)
+    }
+    if let area = frame.scopes, area.contains(column, row) {
+      let line = scopesInSight.lowerBound + row - area.rows.lowerBound
+      guard scopesInSight.contains(line), case .scope(let index) = scopes[line],
+        face.scopes[index].disabled == nil
+      else {
+        return .part(.scopes)
+      }
+      return .scope(face.scopes[index].id)
+    }
+    if frame.preview?.contains(column, row) == true {
+      return .part(.preview)
+    }
+    if row == frame.tabsRow, list.columns.contains(column) {
+      return tabs.target(at: column, in: face) ?? .part(.tabs)
+    }
     // The rows wait for the answer to a question.
-    guard showsRows, lineRows.contains(row), face.confirm == nil else {
+    return face.confirm == nil ? rowTarget(at: column, row) : nil
+  }
+
+  private func rowTarget(at column: Int, _ row: Int) -> PickerTarget? {
+    guard showsRows, list.columns.contains(column), lineRows.contains(row) else {
       return nil
     }
     let line = linesInSight.lowerBound + row - lineRows.lowerBound
@@ -411,6 +469,18 @@ extension PickerPlan {
     else {
       return nil
     }
+    let start = labelStart(at: place)
+    if !face.listing.hasOwnMatches, face.listing.isOpen(at: place) != nil,
+      (start - 2..<start).contains(column)
+    {
+      return .folder(place)
+    }
     return .row(place)
+  }
+}
+
+extension PickerArea {
+  func contains(_ column: Int, _ row: Int) -> Bool {
+    columns.contains(column) && rows.contains(row)
   }
 }

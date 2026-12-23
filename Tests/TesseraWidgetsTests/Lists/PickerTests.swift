@@ -528,6 +528,20 @@ struct `Picker query` {
   }
 
   @Test
+  func `the first match stays selected when the program's row comes after it`()
+    async throws
+  {
+    let app = PickerApp(selection: "bee") { picker, _ in picker.total(9) }
+    app.query = ""
+    app.matches = ["e": ["eel"]]
+    let screen = try await screens(
+      of: app, type("e")
+    ) { app.matches = ["e": ["eel", "bee"]] }
+    #expect(screen.textRows[5].contains("▌ eel"))
+    #expect(!screen.textRows[6].contains("▌"))
+  }
+
+  @Test
   func `the sheet keeps its height while the query leaves fewer rows`() async throws {
     let app = PickerApp(many(5), selection: "r0")
     let before = try await show(app)
@@ -578,6 +592,32 @@ struct `Picker rows` {
       of: app, type("b"), then: { app.ids = ["ant", "bat"] }, [enter])
     #expect(screen.textRows[5].contains("▌ bat"))
     #expect(app.reports == ["edit b 1", "select bee", "select bat", "activate bat"])
+  }
+
+  @Test
+  func `a low sheet stays where it is while a query leaves fewer rows`() async throws {
+    let app = PickerApp(["ant", "bee", "bat", "cow", "dog"])
+    let size = TerminalSize(columns: 40, rows: 8)
+    let open = try await show(app, size: size)
+    let typed = try await show(app, size: size, type("cow"))
+    #expect(
+      open.textRows.map { $0.contains("esc") }
+        == typed.textRows.map { $0.contains("esc") })
+  }
+
+  @Test
+  func `a low window gives up the heads and the page around the sheet before a row`()
+    async throws
+  {
+    let app = PickerApp { picker, _ in
+      picker.size(.lg).order([.group("pets", label: "Pets"), "ant", "bee", "cat"])
+    }
+    for (rows, showsHead, top) in [(10, true, 1), (9, false, 1), (7, false, 0)] {
+      let screen = try await show(app, size: TerminalSize(columns: 40, rows: rows))
+      #expect(app.ids.allSatisfy { id in screen.textRows.contains { $0.contains(id) } })
+      #expect(screen.textRows.contains { $0.contains("Pets") } == showsHead)
+      #expect(screen.textRows.firstIndex { $0.contains("esc") } == top)
+    }
   }
 
   @Test
@@ -740,6 +780,21 @@ struct `Picker pointer` {
     _ = try await show(app, click(column: offset, row: 2))
 
     #expect(app.reports == ["close"])
+  }
+
+  @Test
+  func `the head shows esc where no button that works does`() async throws {
+    for (isDisabled, count) in [(false, 0), (true, 1)] {
+      let app = PickerApp { picker, _ in
+        var close = PickerAction("Leave", id: "leave").keyboardShortcut("esc")
+        if isDisabled {
+          close = close.disabled(reason: "Saving")
+        }
+        return picker.title("Pets").actions([close])
+      }
+      let screen = try await show(app)
+      #expect(screen.textRows[2].components(separatedBy: "esc").count - 1 == count)
+    }
   }
 
   @Test

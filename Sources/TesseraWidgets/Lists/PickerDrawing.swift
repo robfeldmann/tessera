@@ -12,15 +12,15 @@ struct PickerCells: Equatable, LeafView {
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
   ) -> TerminalSize {
-    let rows = PickerPlan.rows(of: face)
     let most: Int? =
       switch face.size {
-      case .md: PickerPlan.narrowColumns
-      case .lg: PickerPlan.wideColumns
+      case .md: PickerFrame.narrowColumns
+      case .lg: PickerFrame.wideColumns
       case .screen: nil
       }
     let columns =
-      proposal.width.map { min($0, most ?? $0) } ?? most ?? PickerPlan.wideColumns
+      proposal.width.map { min($0, most ?? $0) } ?? most ?? PickerFrame.wideColumns
+    let rows = PickerFrame.rows(of: face, columns: columns)
     return TerminalSize(
       columns: columns,
       rows: face.size == .md
@@ -38,7 +38,7 @@ struct PickerCells: Equatable, LeafView {
     var painter = PickerPainter(plan)
     painter.paint()
     painter.canvas.render(in: &region, base: environment.defaultStyle)
-    guard let query = face.query, let row = plan.queryRow else {
+    guard let query = face.query, let row = plan.frame.queryRow else {
       return
     }
     let room = plan.queryColumns
@@ -69,11 +69,11 @@ struct PickerPainter {
   let charset: Charset
   var canvas: CellCanvas
 
-  private var face: PickerFace { plan.face }
-  private var environment: EnvironmentValues { plan.environment }
+  var face: PickerFace { plan.face }
+  var environment: EnvironmentValues { plan.environment }
 
   /// The part under the pointer.
-  private var hovered: Int? { plan.environment.hoveredPart }
+  var hovered: Int? { plan.environment.hoveredPart }
 
   init(_ plan: PickerPlan) {
     self.plan = plan
@@ -97,10 +97,13 @@ struct PickerPainter {
         paintRows()
       }
     }
+    paintScopes()
+    paintTabs()
+    paintStrip()
     paintBar()
   }
 
-  private mutating func put(_ line: RowLine, column: Int, row: Int) {
+  mutating func put(_ line: RowLine, column: Int, row: Int) {
     var column = column
     for run in line.runs {
       canvas.put(run.text, column: column, row: row, style: run.style)
@@ -112,6 +115,13 @@ struct PickerPainter {
 // MARK: - Ring
 
 extension PickerPainter {
+  /// The style of the edges of the part with focus.
+  private var focusEdge: Style {
+    var style = roles[.focus]
+    style.attributes.insert(.bold)
+    return style
+  }
+
   private mutating func paintRing() {
     let glyphs = BorderStyle.rounded.glyphs(in: charset)
     let border = roles[.border]
@@ -131,20 +141,62 @@ extension PickerPainter {
     canvas.put(
       across("\(glyphs.bottomLeading)", "\(glyphs.bottomTrailing)"), column: 0,
       row: bottom, style: border)
-    let isPlain = charset == .ascii
-    for row in plan.rules {
-      canvas.put(
-        across(isPlain ? "+" : "├", isPlain ? "+" : "┤"), column: 0, row: row,
-        style: border)
+    // A rule that ends at a divider is drawn over it.
+    let isWhole = { (rule: PickerFrame.Rule) in rule.columns == 0...max(last, 1) }
+    for rule in plan.frame.rules where isWhole(rule) {
+      paintRule(rule)
     }
-    paintTitle()
+    paintDividers()
+    for rule in plan.frame.rules where !isWhole(rule) {
+      paintRule(rule)
+    }
+    let title = title().line
+    if title.width > 0 {
+      canvas.blank(2..<title.width + 4, row: 0, style: Style())
+      put(title, column: 3, row: 0)
+    }
     if let escape = plan.escape {
-      canvas.put(" esc ", column: escape.lowerBound - 1, row: 0, style: roles[.secondary])
+      canvas.blank(escape.lowerBound - 1..<escape.upperBound + 1, row: 0, style: Style())
+      canvas.put(
+        HeadClose.text, column: escape.lowerBound, row: 0,
+        style: HeadClose.style(
+          roles, isHovered: hovered == PickerTarget.escape.hoverPart(in: face)))
     }
   }
 
-  /// The icon, the title and the subtitle in the top edge, a blank before and after them.
-  private mutating func paintTitle() {
+  private mutating func paintRule(_ rule: PickerFrame.Rule) {
+    let isPlain = charset == .ascii
+    let (first, last) = (rule.columns.lowerBound, rule.columns.upperBound)
+    let line = rule.isFocused ? (isPlain ? "=" : "━") : isPlain ? "-" : "─"
+    canvas.put(isPlain ? "+" : "├", column: first, row: rule.row, style: roles[.border])
+    canvas.put(
+      String(repeating: line, count: max(last - first - 1, 0)), column: first + 1,
+      row: rule.row, style: rule.isFocused ? focusEdge : roles[.border])
+    canvas.put(isPlain ? "+" : "┤", column: last, row: rule.row, style: roles[.border])
+  }
+
+  private mutating func paintDividers() {
+    let isPlain = charset == .ascii
+    let rows = plan.frame.dividerRows
+    for column in plan.frame.dividers {
+      let isFocused =
+        face.focus == .preview && face.confirm == nil
+        && plan.frame.preview?.columns.lowerBound == column + 1
+      canvas.put(
+        isPlain ? "+" : "┬", column: column, row: rows.lowerBound, style: roles[.border])
+      for row in rows.dropFirst().dropLast() {
+        canvas.put(
+          isPlain ? "|" : isFocused ? "┃" : "│", column: column, row: row,
+          style: isFocused ? focusEdge : roles[.border])
+      }
+      canvas.put(
+        isPlain ? "+" : "┴", column: column, row: rows.upperBound, style: roles[.border])
+    }
+  }
+
+  /// The icon, the title, the control that opens the scopes and the subtitle, as they
+  /// stand in the top edge from its fourth column, and the columns of the control.
+  func title() -> (line: RowLine, control: Range<Int>?) {
     var title = roles[.primary]
     title.attributes.insert(.bold)
     var line = RowLine()
@@ -157,17 +209,45 @@ extension PickerPainter {
     if face.state == .loading {
       line.append("  " + charset.truncationMark, roles[.secondary])
     }
-    if let subtitle = face.subtitle, plan.size.columns >= PickerPlan.narrowColumns {
-      line.append("  ")
+    let end = plan.escape.map { $0.lowerBound - 2 } ?? plan.size.columns - 2
+    let room = end - 4
+    guard room > 1 else {
+      return (RowLine(), nil)
+    }
+    let mark = charset.truncationMark
+    var columns: Range<Int>?
+    if plan.frame.hasScopeControl {
+      let control = scopeControl(room: room)
+      let gap = line.width > 0 ? 2 : 0
+      line = line.truncated(to: max(room - control.width - gap, 0), mark: mark)
+      if line.width > 0 {
+        line.append("  ")
+      }
+      columns = 3 + line.width..<3 + line.width + control.width
+      line.append(control)
+    }
+    if let subtitle = face.subtitle, plan.size.columns >= PickerFrame.narrowColumns {
+      if line.width > 0 {
+        line.append("  ")
+      }
       line.append(subtitle.rowLine(base: roles[.secondary], in: environment))
     }
-    let end = plan.escape.map { $0.lowerBound - 2 } ?? plan.size.columns - 2
-    guard line.width > 0, end > 5 else {
-      return
+    return (line.truncated(to: room, mark: mark), columns)
+  }
+
+  /// The scope chosen, with the mark of a control that opens a menu.
+  private func scopeControl(room: Int) -> RowLine {
+    let label = face.scopes.first { $0.id == face.scope }?.label.plainText ?? "Scopes"
+    let mark = " " + GlyphMark.dropdown.glyph(in: charset).text
+    let text =
+      CellText.cut(
+        label, to: max(room - cellWidth(of: mark) - 2, 0), mark: charset.truncationMark)
+      + mark
+    guard face.focus == .scopes, face.confirm == nil else {
+      return RowLine([RowRun(text: " \(text) ", style: roles[.surface])])
     }
-    line = line.truncated(to: end - 4, mark: charset.truncationMark)
-    canvas.blank(2..<line.width + 4, row: 0, style: Style())
-    put(line, column: 3, row: 0)
+    return Self.focused(
+      RowLine([RowRun(text: text, style: roles[.surface])]), in: environment)
   }
 }
 
@@ -254,7 +334,7 @@ extension PickerPainter {
       }
     }
     RowRing.drawThumb(
-      in: &canvas, column: plan.size.columns - 1, row: plan.lineRows.lowerBound,
+      in: &canvas, column: plan.list.columns.upperBound, row: plan.lineRows.lowerBound,
       count: face.listing.lines.count, visible: plan.lineRows.count,
       offset: sight.lowerBound, style: roles[.accent], charset: charset)
   }
@@ -266,7 +346,7 @@ extension PickerPainter {
     let start = plan.list.columns.lowerBound
     canvas.put(
       GlyphMark.selectionBar.glyph(in: charset).text, column: start, row: row,
-      style: roles.currentRowBar(isFocused: true))
+      style: roles[.destructive])
     let end =
       plan.buttons.first { $0.target == .confirm(isOK: false) }?.columns.lowerBound
       ?? plan.list.columns.upperBound
@@ -306,7 +386,10 @@ extension PickerPainter {
     let isSelected = item.id == face.selected
     let isFocused = face.focus == .list
     let isDisabled = item.disabled != nil
-    let fill = isSelected ? roles.currentRowFill(isFocused: isFocused) : Style()
+    // The first line of a card in question is the question, on no fill.
+    let fill =
+      isSelected && item.id != face.questioned
+      ? roles.currentRowFill(isFocused: isFocused) : Style()
     let isHovered = !isSelected && !isDisabled && hovered == place
     var ink = Ink(
       label: Style(), secondary: roles[.secondary],
@@ -331,72 +414,162 @@ extension PickerPainter {
       isSelected ? GlyphMark.selectionBar.glyph(in: charset).text : " ",
       isSelected ? roles.currentRowBar(isFocused: isFocused) : Style())
     line.append(" ")
-    if plan.labelStart - start > 2 {
-      line.append(lead(of: item, ink: ink))
-    }
-    let body = body(of: item, index: face.listing.rows[place], ink: ink)
-    line.append(body.line)
-    for fact in plan.facts {
-      line = line.padded(to: fact.columns.lowerBound - start)
-      line.append(self.fact(fact, of: item, ink: ink))
+    let labelStart = plan.labelStart(at: place)
+    let showsReason: Bool
+    if part > 0 {
+      line = line.padded(to: labelStart - start)
+      let note = note(of: item, room: width - 1 - line.width, ink: ink)
+      line.append(note.line)
+      showsReason = note.showsReason
+    } else {
+      if face.listing.shape.layout == .tree {
+        line.append(guides(at: place, ink: ink))
+      }
+      if labelStart - start - line.width > 0 {
+        line.append(lead(at: place, item, ink: ink))
+      }
+      line = line.padded(to: labelStart - start)
+      let body = body(at: place, item, ink: ink)
+      line.append(body.line)
+      showsReason = body.showsReason
+      for fact in plan.facts {
+        line = line.padded(to: fact.columns.lowerBound - start)
+        line.append(self.fact(fact, of: item, ink: ink))
+      }
     }
     if isSelected {
       line = line.filled(fill, from: ink.isReversed ? 1 : 0, to: width)
     } else if isHovered {
       line = line.hovered(to: width, roles: roles)
     }
-    return (line, body.showsReason)
+    return (line, showsReason)
   }
 
-  /// The two cells before a label: the check of a row in use, else its icon or its dot.
-  private func lead(of item: PickerItem, ink: Ink) -> RowLine {
+  /// The guides of the folders the row at `place` stands in; that of the folder the
+  /// selected row is in stands out.
+  private func guides(at place: Int, ink: Ink) -> RowLine {
+    let listing = face.listing
+    let parent = listing.place(of: face.selected).flatMap(listing.parent(of:))
+    var folder = listing.parent(of: place)
+    while let last = folder, last != parent {
+      folder = listing.parent(of: last)
+    }
+    let marked = folder.map { listing.row(at: $0).level }
     var line = RowLine()
-    if face.current.contains(item.id) {
+    for level in 0..<listing.row(at: place).level {
+      line.append(
+        charset == .ascii ? "| " : "│ ", level == marked ? roles[.accent] : roles[.border]
+      )
+    }
+    return line
+  }
+
+  /// What stands before a label: the tile of a card; the mark of a folder; else the check
+  /// of a row in use, who acted, the row's icon or its dot.
+  private func lead(at place: Int, _ item: PickerItem, ink: Ink) -> RowLine {
+    let layout = face.listing.shape.layout
+    var line = RowLine()
+    if layout == .cards, face.listing.catalog.hasTiles {
+      if let mark = item.mark {
+        let tile = AvatarFace.person(text: mark.text, icon: mark.icon).content(
+          in: charset)
+        line.append(
+          .capped(
+            tile.text, fill: .faint(.secondary), role: .secondary, in: environment))
+      }
+      return line
+    }
+    if let isOpen = face.listing.isOpen(at: place) {
+      let mark: GlyphMark = isOpen ? .disclosureExpanded : .disclosureCollapsed
+      line.append(mark.glyph(in: charset).text, ink.secondary)
+    } else if face.current.contains(item.id) {
       line.append(charset.checkMark, ink.accent)
+    } else if layout == .timeline, let node = item.node, node != .tool {
+      let isUser = node == .user
+      line.append(
+        charset == .ascii ? (isUser ? "*" : "o") : isUser ? "●" : "○",
+        isUser ? ink.accent : ink.secondary)
     } else if charset != .ascii {
-      if let icon = item.icon?.glyph(in: charset), !icon.isNone {
+      if let icon = PopoverRow.shownGlyph(item.icon, charset: charset) {
         let tone = item.disabled == nil ? item.tone.map { roles[$0.role] } : nil
         line.append(icon.text, tone ?? ink.accent)
-      } else if let dot = item.dot {
+      } else if layout != .cards, let dot = item.dot {
         line.append("●", item.disabled == nil ? roles[dot.role] : ink.accent)
       }
     }
-    return line.padded(to: 2)
+    return line
   }
 
-  /// Whether the dot of `item` stands after its label, its icon or its check leading.
-  private func trailsDot(_ item: PickerItem) -> Bool {
-    guard charset != .ascii, item.dot != nil else {
+  /// Whether the check of the row at `place` stands after its label, a mark of another kind
+  /// leading.
+  private func trailsCheck(at place: Int, _ item: PickerItem) -> Bool {
+    let listing = face.listing
+    return face.current.contains(item.id)
+      && (listing.isOpen(at: place) != nil
+        || listing.shape.layout == .cards && listing.catalog.hasTiles)
+  }
+
+  /// Whether the dot of the row at `place` stands after its label, another mark leading. A
+  /// card has it on its second line.
+  private func trailsDot(at place: Int, _ item: PickerItem) -> Bool {
+    guard charset != .ascii, item.dot != nil, face.listing.shape.layout != .cards else {
       return false
     }
-    return face.current.contains(item.id)
-      || item.icon.map { !$0.glyph(in: charset).isNone } == true
+    return face.current.contains(item.id) || face.listing.isOpen(at: place) != nil
+      || face.listing.shape.layout == .timeline && item.node != nil
+      || PopoverRow.shownGlyph(item.icon, charset: charset) != nil
+  }
+
+  /// The second line of a card from the column of its label: the dot, then the reason it is
+  /// disabled or its detail.
+  private func note(
+    of item: PickerItem, room: Int, ink: Ink
+  ) -> (line: RowLine, showsReason: Bool) {
+    var line = RowLine()
+    if charset != .ascii, let dot = item.dot {
+      line.append("●", item.disabled == nil ? roles[dot.role] : ink.secondary)
+      line.append(" ")
+    }
+    guard let detail = detail(of: item, ink: ink) else {
+      return (line, true)
+    }
+    let left = room - line.width
+    line.append(detail.truncated(to: max(left, 0), mark: charset.truncationMark))
+    return (line, item.reason == nil || detail.width <= left)
+  }
+
+  /// Why `item` is disabled, else its detail.
+  private func detail(of item: PickerItem, ink: Ink) -> RowLine? {
+    if let reason = item.reason {
+      var style = ink.secondary
+      style.attributes.insert(.italic)
+      return RowLine([RowRun(text: reason, style: style)])
+    }
+    return item.detail?.rowLine(base: ink.secondary, in: environment)
   }
 
   /// The label with what follows it up to the facts.
   private func body(
-    of item: PickerItem, index: Int, ink: Ink
+    at place: Int, _ item: PickerItem, ink: Ink
   ) -> (line: RowLine, showsReason: Bool) {
-    let room = max(plan.labelEnd - plan.labelStart, 0)
-    let label = label(of: item, index: index, room: room, ink: ink)
+    let room = max(plan.labelEnd - plan.labelStart(at: place), 0)
+    let label = label(of: item, index: face.listing.rows[place], room: room, ink: ink)
     var line = label.line
     let hasReason = item.reason != nil
     guard !label.isCut else {
       return (line, !hasReason)
     }
-    if trailsDot(item), let dot = item.dot, line.width + 2 <= room {
+    if trailsCheck(at: place, item), line.width + 2 <= room {
+      line.append(" ")
+      line.append(charset.checkMark, ink.accent)
+    }
+    if trailsDot(at: place, item), let dot = item.dot, line.width + 2 <= room {
       line.append(" ")
       line.append("●", roles[dot.role])
     }
     line.append(chips(of: item, room: room - line.width, ink: ink))
-    let detail: RowLine
-    if let reason = item.reason {
-      var style = ink.secondary
-      style.attributes.insert(.italic)
-      detail = RowLine([RowRun(text: reason, style: style)])
-    } else if let text = item.detail {
-      detail = text.rowLine(base: ink.secondary, in: environment)
-    } else {
+    guard face.listing.shape.layout != .cards, let detail = detail(of: item, ink: ink)
+    else {
       return (line, true)
     }
     let left = room - line.width - 2
@@ -572,13 +745,13 @@ extension PickerPainter {
   /// Why the selected row is disabled, at the left of the bar when the row itself had no
   /// room to say it.
   private mutating func paintReason() {
-    guard let row = plan.barRow, let reason = plan.barReason else {
+    guard let row = plan.frame.barRow, let reason = plan.barReason else {
       return
     }
-    let start = plan.list.columns.lowerBound + 1
+    let start = plan.inner.lowerBound + 1
     let end =
       plan.buttons.filter { $0.row == row }.map(\.columns.lowerBound).min()
-      ?? plan.list.columns.upperBound
+      ?? plan.inner.upperBound
     guard end - start - 1 >= Self.fewestDetailColumns else {
       return
     }

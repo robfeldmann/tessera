@@ -27,8 +27,16 @@ final class PickerCatalog: Equatable, Sendable {
   let columnWidths: [Int]
   /// The cells of the widest label.
   let labelWidth: Int
-  /// Whether a row has an icon or a dot, which stands before its label.
-  let hasMarks: Bool
+  /// The cells of the widest group header, its count included.
+  let groupWidth: Int
+  /// Whether a row has a dot, which stands before its label.
+  let hasDots: Bool
+  /// The icons of the rows, each once.
+  private let icons: Set<IconName>
+  /// Whether a row has initials or a logo of its own, which a card draws as a tile.
+  let hasTiles: Bool
+  /// Whether a row says who acted in it.
+  let hasNodes: Bool
   /// Whether a row says what a search matched in it.
   let hasHits: Bool
   /// The lines the groups take, all but one that starts the list.
@@ -66,8 +74,20 @@ final class PickerCatalog: Equatable, Sendable {
         return max(widest, cellWidth(of: fact.text(as: column.format)))
       }
     }
-    labelWidth = rows.reduce(0) { max($0, cellWidth(of: $1.label.plainText)) }
-    hasMarks = rows.contains { $0.icon != nil || $0.dot != nil }
+    labelWidth = rows.reduce(0) {
+      max($0, 2 * $1.level + cellWidth(of: $1.label.plainText))
+    }
+    groupWidth = entries.reduce(0) { widest, entry in
+      guard case .group(let label, let count) = entry else {
+        return widest
+      }
+      return max(
+        widest, cellWidth(of: "\(label) \(PagerFigures.grouped(count ?? rows.count))"))
+    }
+    hasDots = rows.contains { $0.dot != nil }
+    icons = Set(rows.lazy.compactMap(\.icon))
+    hasTiles = rows.contains { $0.mark != nil }
+    hasNodes = rows.contains { $0.node != nil }
     hasHits = rows.contains { !$0.hits.isEmpty }
     startsWithGroup = entries.first?.isGroup == true
     groupLines = entries.count(where: \.isGroup)
@@ -75,6 +95,14 @@ final class PickerCatalog: Equatable, Sendable {
 
   static func == (left: PickerCatalog, right: PickerCatalog) -> Bool {
     left === right
+  }
+
+  /// Whether a row has an icon that shows or a dot, for which every row keeps the lead
+  /// column.
+  func hasMarks(in charset: Charset) -> Bool {
+    charset != .ascii
+      && (hasDots
+        || PopoverRow.hasIcons(icons.lazy.map(Optional.some), charset: charset))
   }
 
   /// The lines all its rows take with their groups and their heads.
@@ -86,8 +114,28 @@ final class PickerCatalog: Equatable, Sendable {
 
 // MARK: - Listing
 
+/// How a ``PickerListing`` lays its rows out.
+struct PickerShape: Equatable {
+  var layout = PickerLayout.rows
+  /// The folders a person opened or closed, against what the program said of them.
+  var folds: [String: Bool] = [:]
+
+  /// The lines each row takes.
+  var linesPerRow: Int { layout == .cards ? 2 : 1 }
+
+  /// Whether the folder `item` shows what it holds, `nil` when it is no folder.
+  func isOpen(
+    _ item: PickerItem
+  ) -> Bool? {  // swiftlint:disable:this discouraged_optional_boolean
+    guard layout == .tree, let isOpen = item.isOpen else {
+      return nil
+    }
+    return folds[item.id] ?? isOpen
+  }
+}
+
 /// The lines a ``Picker`` lists: the groups and rows of a ``PickerCatalog`` that a query
-/// leaves, with the lines each row takes.
+/// and the closed folders leave, with the lines each row takes.
 final class PickerListing: Equatable, Sendable {
   struct Line: Equatable, Sendable {
     enum Content: Equatable, Sendable {
@@ -106,7 +154,7 @@ final class PickerListing: Equatable, Sendable {
     var count: Int
   }
 
-  static let empty = PickerListing(.empty, matching: nil, linesPerRow: 1)
+  static let empty = PickerListing(.empty, matching: nil, shape: PickerShape())
 
   let catalog: PickerCatalog
   /// The places in the catalog of the rows listed.
@@ -117,29 +165,52 @@ final class PickerListing: Equatable, Sendable {
   let lines: [Line]
   /// Whether the list starts with a group, whose header stands over ``lines``.
   let startsWithGroup: Bool
-  let linesPerRow: Int
+  let shape: PickerShape
   /// The matches of the query in each row listed, by place in the catalog, when the sheet
   /// does the matching.
   let matches: [Int: Range<Int>]
   /// Whether the sheet does the matching: no match in ``matches`` then means there is none.
   let hasOwnMatches: Bool
+  /// The place of the folder each row listed stands in, empty but for a tree.
+  private let parents: [Int?]
   private let places: [String: Int]
   private let firstLines: [Int]
 
-  /// The rows of `catalog` whose label holds the letters `sought`, each row a `linesPerRow`
-  /// of lines; every row when `sought` is `nil`. A group with no row left goes, unless
-  /// nothing was sought.
+  var linesPerRow: Int { shape.linesPerRow }
+
+  /// The rows a query left: those of the catalog when there is none, whether or not a
+  /// closed folder hides them.
+  var matchCount: Int {
+    hasOwnMatches ? matches.count : catalog.rows.count
+  }
+
+  /// The place of the first row the query matched, or of the first one listed.
+  var firstMatch: Int? {
+    guard hasOwnMatches, shape.layout == .tree else {
+      return rows.isEmpty ? nil : 0
+    }
+    return rows.firstIndex { matches[$0] != nil }
+  }
+
+  /// The rows of `catalog` in `shape` whose label holds the letters `sought`, and of a tree
+  /// the folders they stand in; every row when `sought` is `nil`, but for those in a closed
+  /// folder. A group with no row left goes, unless nothing was sought.
   init(
     _ catalog: PickerCatalog, matching sought: (query: [String], labels: [[String]])?,
-    linesPerRow: Int
+    shape: PickerShape
   ) {
     self.catalog = catalog
-    self.linesPerRow = linesPerRow
+    self.shape = shape
+    let matches = Self.matches(of: sought, in: catalog)
+    let kept = shape.layout == .tree ? Self.folders(over: matches, in: catalog) : []
     var rows: [Int] = []
     var groups: [Group] = []
     var lines: [Line] = []
     var firstLines: [Int] = []
-    var matches: [Int: Range<Int>] = [:]
+    var parents: [Int?] = []
+    // The folders the row at hand stands in, and the level of a closed one over it.
+    var folders: [(place: Int, level: Int)] = []
+    var closed: Int?
     var given: [Int?] = []
     var opened: (label: String, count: Int?)?
     func open() {
@@ -158,19 +229,28 @@ final class PickerListing: Equatable, Sendable {
           open()
         }
         opened = (label, count)
+        folders = []
+        closed = nil
       case .row(let index):
-        if let sought {
-          guard
-            let match = SelectList.match(of: sought.query, in: sought.labels[index])
-          else {
+        if sought != nil, matches[index] == nil, !kept.contains(index) {
+          continue
+        }
+        if shape.layout == .tree {
+          let item = catalog.rows[index]
+          if let level = closed, item.level > level {
             continue
           }
-          matches[index] = match
+          closed = sought == nil && shape.isOpen(item) == false ? item.level : nil
+          while let last = folders.last, last.level >= item.level {
+            folders.removeLast()
+          }
+          parents.append(folders.last?.place)
+          folders.append((rows.count, item.level))
         }
         open()
         firstLines.append(lines.count)
         let group = groups.isEmpty ? nil : groups.count - 1
-        for part in 0..<linesPerRow {
+        for part in 0..<shape.linesPerRow {
           lines.append(Line(content: .row(rows.count, part: part), group: group))
         }
         if let group {
@@ -197,6 +277,7 @@ final class PickerListing: Equatable, Sendable {
     self.lines = lines
     self.firstLines = firstLines
     self.matches = matches
+    self.parents = parents
     hasOwnMatches = sought != nil
     places = Dictionary(
       rows.enumerated().map { (catalog.rows[$1].id, $0) }
@@ -205,6 +286,84 @@ final class PickerListing: Equatable, Sendable {
 
   static func == (left: PickerListing, right: PickerListing) -> Bool {
     left === right
+  }
+
+  /// Where the label of each row of `catalog` that holds the letters `sought` has them.
+  private static func matches(
+    of sought: (query: [String], labels: [[String]])?, in catalog: PickerCatalog
+  ) -> [Int: Range<Int>] {
+    guard let sought else {
+      return [:]
+    }
+    var matches: [Int: Range<Int>] = [:]
+    for index in catalog.rows.indices {
+      matches[index] = SelectList.match(of: sought.query, in: sought.labels[index])
+    }
+    return matches
+  }
+
+  /// The rows of `catalog` that the rows in `matches` stand in.
+  private static func folders(
+    over matches: [Int: Range<Int>], in catalog: PickerCatalog
+  ) -> Set<Int> {
+    guard !matches.isEmpty else {
+      return []
+    }
+    var kept: Set<Int> = []
+    var folders: [Int] = []
+    for entry in catalog.entries {
+      guard case .row(let index) = entry else {
+        folders = []
+        continue
+      }
+      let level = catalog.rows[index].level
+      while let last = folders.last, catalog.rows[last].level >= level {
+        folders.removeLast()
+      }
+      if matches[index] != nil {
+        kept.formUnion(folders)
+      }
+      folders.append(index)
+    }
+    return kept
+  }
+
+  /// The place of the folder the row at `place` stands in.
+  func parent(of place: Int) -> Int? {
+    parents.isEmpty ? nil : parents[place]
+  }
+
+  /// Whether the folder at `place` shows what it holds, `nil` when the row is no folder. A
+  /// query shows what it found in every folder.
+  func isOpen(
+    at place: Int
+  ) -> Bool? {  // swiftlint:disable:this discouraged_optional_boolean
+    let isOpen = shape.isOpen(row(at: place))
+    return hasOwnMatches && isOpen != nil ? true : isOpen
+  }
+
+  /// The place of the row `id`, or of the nearest folder over it that is listed.
+  func nearest(to id: String) -> Int? {
+    if let place = places[id] {
+      return place
+    }
+    guard shape.layout == .tree,
+      var index = catalog.rows.firstIndex(where: { $0.id == id })
+    else {
+      return nil
+    }
+    var level = catalog.rows[index].level
+    while index > 0, level > 0 {
+      index -= 1
+      let row = catalog.rows[index]
+      if row.level < level {
+        level = row.level
+        if let place = places[row.id] {
+          return place
+        }
+      }
+    }
+    return nil
   }
 
   /// The place among the rows listed of the row `id`.
@@ -259,6 +418,9 @@ final class PickerListing: Equatable, Sendable {
 // MARK: - Facts
 
 extension PickerItem {
+  /// How many folders of a tree the row stands in.
+  var level: Int { max(depth ?? 0, 0) }
+
   /// Why the row is disabled, `nil` when it is not or says nothing.
   var reason: String? {
     ControlNote(disabled: disabled)?.text

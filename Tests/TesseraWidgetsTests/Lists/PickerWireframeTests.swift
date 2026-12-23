@@ -123,6 +123,29 @@ private func states() throws -> [State] {
     State(
       "models-step-1-40", caret: 4, next: { PickerSheets.models(isUpdated: true) },
       sheet: { PickerSheets.models() }),
+    State("sessions-120") { PickerSheets.sessions(focus: .scopes) },
+    State("sessions-80") { PickerSheets.sessions(focus: .scopes) },
+    State("sessions-40") { PickerSheets.sessions(focus: .scopes) },
+    State("sessions-step-1-80") { PickerSheets.sessions(focus: .preview) },
+    State("sessions-step-1-40", caret: 2) { PickerSheets.sessions(focus: .preview) },
+    State("screen-80", caret: 3) { PickerSheets.providers() },
+    State("screen-40", caret: 3) { PickerSheets.providers() },
+    State("timeline-80", caret: 2) { PickerSheets.turns() },
+    State("timeline-40", caret: 2) { PickerSheets.turns() },
+    State("tree-80") { PickerSheets.files() },
+    State("tree-40") { PickerSheets.files() },
+    State("columns-80", caret: 2) { PickerSheets.fleet() },
+    State("columns-40", caret: 2) { PickerSheets.fleet() },
+    State("actions-80") { PickerSheets.jobs() },
+    State("actions-40") { PickerSheets.jobs() },
+    State("preview-cards-80", caret: 12) { PickerSheets.cards() },
+    State("preview-cards-40", caret: 2) { PickerSheets.cards() },
+    State("preview-rows-with-a-preview-80", caret: 15) {
+      PickerSheets.rowsWithPreview()
+    },
+    State("preview-rows-with-a-preview-40", caret: 5) {
+      PickerSheets.rowsWithPreview()
+    },
     State("states-80") { PickerSheets.services(.loading) },
     State("states-40") { PickerSheets.services(.loading) },
     State("states-step-1-80") { PickerSheets.services(.error) },

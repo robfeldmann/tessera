@@ -573,6 +573,18 @@ private struct _OverlayEndLayout: Equatable, Layout, _DescriptionWalkLayout {
   }
 }
 
+/// The way out at the right end of a layer's head, as an overlay and a picker draw it.
+enum HeadClose {
+  static let label = "Close"
+  static let text = "esc"
+
+  /// Under the pointer it lights as a quiet button does.
+  static func style(_ roles: StyleRoles, isHovered: Bool) -> Style {
+    let look = roles[.secondary]
+    return isHovered ? look.merging(Style(underlineStyle: .single)) : look
+  }
+}
+
 /// `esc` at the head's right end, a button named Close. A press on it sends the event the
 /// layer declares for Escape, and its `click` closes the layer the same way; it takes no
 /// focus.
@@ -585,7 +597,7 @@ private struct _OverlayClose: DescribedView, Equatable {
   let closes: Bool
 
   var viewDescription: ViewDescription {
-    ViewDescription(role: "button", label: "Close")
+    ViewDescription(role: "button", label: HeadClose.label)
   }
 
   var pointerInterest: PointerInterest {
@@ -594,11 +606,9 @@ private struct _OverlayClose: DescribedView, Equatable {
 
   var body: some View {
     EnvironmentReader { environment in
-      // Under the pointer it lights as a quiet button does.
-      let look = environment.styleRoles[.secondary]
-      TesseraCore.Text("esc").style(
-        environment.hoveredPart == nil
-          ? look : look.merging(Style(underlineStyle: .single)))
+      TesseraCore.Text(HeadClose.text).style(
+        HeadClose.style(
+          environment.styleRoles, isHovered: environment.hoveredPart != nil))
     }
   }
 

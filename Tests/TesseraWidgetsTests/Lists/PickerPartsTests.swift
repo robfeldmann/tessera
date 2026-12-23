@@ -1,0 +1,453 @@
+import TesseraCore
+import TesseraLayout
+import TesseraRuntime
+import TesseraTerminalCore
+import TesseraTerminalInput
+import Testing
+
+@_spi(Kinds) @testable import TesseraHarness
+@_spi(Kinds) @testable import TesseraWidgets
+
+private let enter = listKey(.enter)
+private let escape = listKey(.escape)
+private let up = listKey(.up)
+private let down = listKey(.down)
+private let left = listKey(.left)
+private let right = listKey(.right)
+private let tab = listKey(.tab)
+private let shiftTab = InputEvent.key(Key(code: .tab, modifiers: .shift))
+private let space = listKey(" ")
+
+private let wide = TerminalSize(columns: 120, rows: 22)
+private let narrow = TerminalSize(columns: 80, rows: 22)
+
+/// A picker with every part around its rows, the program taking what it is told.
+@MainActor
+private final class PartsApp: @MainActor Application {
+  typealias Shown = Picker<TupleView<TesseraCore.Text>>
+  typealias Change = (Shown, PartsApp) -> Shown
+
+  private let change: Change
+  var selection: String? = "ant"
+  var scope: String? = "week"
+  var tab: String? = "new"
+  var isSlowOn = false
+  var isLibraryOpen = true
+  /// Whether the program takes the folder a person opens or closes.
+  var programAnswersFolds = false
+  /// Whether the program takes the scope, the tab and the chips a person chooses.
+  var answers = true
+  private(set) var reports: [String] = []
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Text("page")
+      change(
+        Picker(
+          items: ["ant", "bee", "cat"].map {
+            PickerItem(Spans(stringLiteral: $0), id: $0)
+          },
+          selection: selection
+        ) {
+          TesseraCore.Text((0..<20).map { "line \($0)" }.joined(separator: "\n"))
+        }
+        .size(.lg).placeholder("Find…").preview(.side)
+        .scopes([
+          PickerScope("Today", id: "today"), PickerScope("Week", id: "week"),
+          PickerScope("Team", id: "team").disabled(reason: "Needs a team"),
+          PickerScope("Ever", id: "ever"),
+        ])
+        .scope(scope)
+        .tabs([PickerTab("New", id: "new"), PickerTab("Star", id: "star")])
+        .tab(tab)
+        .strip(
+          PickerStrip(
+            label: "Filters",
+            items: [
+              PickerStripItem("Error", id: "error"),
+              isSlowOn
+                ? PickerStripItem("Slow", id: "slow").on()
+                : PickerStripItem("Slow", id: "slow"),
+            ])
+        )
+        .onEdit { text, _ in self.reports.append("edit \(text)") }
+        .onSelect {
+          self.reports.append("select \($0)")
+          self.selection = $0
+        }
+        .onActivate { self.reports.append("activate \($0)") }
+        .onScope {
+          self.reports.append("scope \($0)")
+          self.scope = self.answers ? $0 : self.scope
+        }
+        .onTab {
+          self.reports.append("tab \($0)")
+          self.tab = self.answers ? $0 : self.tab
+        }
+        .onToggle {
+          self.reports.append("toggle \($0)")
+          self.isSlowOn = self.answers ? !self.isSlowOn : self.isSlowOn
+          if self.programAnswersFolds {
+            self.isLibraryOpen.toggle()
+          }
+        }
+        .onClose { self.reports.append("close") },
+        self)
+      Spacer()
+    }
+  }
+
+  init(_ change: @escaping Change = { picker, _ in picker }) {
+    self.change = change
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+@MainActor
+private func show(
+  _ app: PartsApp, size: TerminalSize = wide, _ events: [InputEvent] = []
+) async throws -> ScreenGrid {
+  try await listScreen(of: { app }, columns: size.columns, rows: size.rows, keys: events)
+}
+
+/// Where `text` first stands on `screen`.
+private func place(of text: String, in screen: ScreenGrid) throws -> TerminalPosition {
+  for (row, line) in screen.textRows.enumerated() {
+    if let range = line.range(of: text) {
+      return TerminalPosition(
+        column: line.distance(from: line.startIndex, to: range.lowerBound), row: row)
+    }
+  }
+  Issue.record("no \(text) on the screen")
+  throw CancellationError()
+}
+
+/// A press on `text` as `app` shows it at `size` after `events`, and its release.
+@MainActor
+private func click(
+  _ text: String, in app: PartsApp, size: TerminalSize = wide,
+  after events: [InputEvent] = []
+) async throws -> [InputEvent] {
+  let position = try place(of: text, in: try await show(app, size: size, events))
+  return [
+    .mouse(MouseEvent(kind: .press(.left), position: position)),
+    .mouse(MouseEvent(kind: .release(.left), position: position)),
+  ]
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct `Picker parts` {
+  @Test
+  func `Tab goes from the rows through the scopes, tabs, strip and preview and round`()
+    async throws
+  {
+    let app = PartsApp()
+    let screen = try await show(
+      app, [tab, up, tab, right, tab, space, tab, down, down, tab, down])
+    #expect(app.reports == ["scope today", "tab star", "toggle error", "select bee"])
+    // The preview scrolled, and starts again with another row.
+    #expect(screen.textRows.contains { $0.contains("line 0") })
+
+    let back = PartsApp()
+    let scrolled = try await show(back, [shiftTab, down, down])
+    #expect(back.reports.isEmpty)
+    #expect(!scrolled.textRows.contains { $0.contains("line 1 ") })
+    #expect(scrolled.textRows.contains { $0.contains("line 2 ") })
+  }
+
+  @Test
+  func `Tab passes over the parts that are not there`() async throws {
+    let app = PartsApp { picker, _ in
+      picker.scopes([]).tabs([]).preview(.none)
+    }
+    _ = try await show(app, [tab, right, space, tab, down])
+
+    #expect(app.reports == ["toggle slow", "select bee"])
+  }
+
+  @Test
+  func `the rows take every key of a part a smaller window leaves out`() async throws {
+    let app = PartsApp { picker, _ in
+      picker.scopes([]).tabs([]).preview(.none)
+        .actions([PickerAction("Copy", id: "copy").keyboardShortcut("c")])
+    }
+    let low = InputEvent.resize(TerminalSize(columns: 60, rows: 6))
+    let keys = [listKey("b"), listKey("e"), tab, low]
+    let size = TerminalSize(columns: 60, rows: 16)
+    let left = try await show(
+      app, size: size, keys + [listKey(.backspace), listKey(" "), listKey("c")])
+    #expect(app.reports.suffix(3) == ["edit b", "edit b ", "edit b c"])
+    #expect(!left.textRows.contains { $0.contains("Error") })
+  }
+
+  @Test
+  func `an action's own Tab is the action's`() async throws {
+    let app = PartsApp { picker, app in
+      picker.actions([PickerAction("Next", id: "next").keyboardShortcut("tab")])
+        .onAction { _ in app.selection = "cat" }
+    }
+    _ = try await show(app, [tab, down, up])
+
+    #expect(app.reports == ["select bee"])
+  }
+
+  @Test
+  func `a letter goes to the query from any part and focus to the rows`() async throws {
+    let app = PartsApp()
+    _ = try await show(app, [tab, tab, tab, listKey("b"), enter])
+
+    #expect(app.reports == ["edit b", "select bee", "activate bee"])
+  }
+
+  @Test
+  func `arrows in the scopes pass over a disabled one and stop at the ends`()
+    async throws
+  {
+    let app = PartsApp()
+    _ = try await show(app, [tab, down, down, up, up, up])
+
+    #expect(app.reports == ["scope ever", "scope week", "scope today"])
+  }
+
+  @Test
+  func `scope, tab and chip show what the program says`() async throws {
+    let app = PartsApp()
+    app.answers = false
+    let before = try await show(app, [tab, tab, tab, right])
+    let after = try await show(app, [tab, up, tab, right, tab, right, space])
+
+    #expect(app.reports == ["scope today", "tab star", "toggle slow"])
+    #expect(try after.styledGridText() == before.styledGridText())
+  }
+
+  @Test
+  func `a press chooses a scope, a tab and a chip and gives the part focus`()
+    async throws
+  {
+    let app = PartsApp()
+    _ = try await show(app, try await click("Today", in: app) + [down])
+    #expect(app.reports == ["scope today", "scope week"])
+
+    let tabs = PartsApp()
+    _ = try await show(tabs, try await click("Star", in: tabs) + [left])
+    #expect(tabs.reports == ["tab star", "tab new"])
+
+    let strip = PartsApp()
+    _ = try await show(strip, try await click("Slow", in: strip) + [left, enter])
+    #expect(strip.reports == ["toggle slow", "toggle error"])
+
+    let disabled = PartsApp()
+    _ = try await show(disabled, try await click("Team", in: disabled))
+    #expect(disabled.reports.isEmpty)
+  }
+
+  @Test
+  func `a chip wider than the strip is cut`() async throws {
+    let app = PartsApp { picker, _ in
+      picker.scopes([]).tabs([]).strip(
+        PickerStrip(
+          label: "Filters",
+          items: [
+            PickerStripItem("E", id: "e"),
+            PickerStripItem("A very long chip label", id: "long"),
+          ]))
+    }
+    let screen = try await show(
+      app, size: TerminalSize(columns: 24, rows: 16), [tab, right, listKey(" ")])
+    #expect(app.reports == ["toggle long"])
+    #expect(screen.textRows.contains { $0.contains("Filters") && $0.contains("A ve") })
+    #expect(screen.textRows.contains { $0.contains("Filters") && $0.contains("…") })
+  }
+
+  @Test
+  func `the wheel scrolls the preview under the pointer`() async throws {
+    let app = PartsApp()
+    let position = try place(of: "line 1 ", in: try await show(app))
+    let screen = try await show(
+      app, [.mouse(MouseEvent(kind: .scroll(.down), position: position))])
+
+    #expect(app.reports.isEmpty)
+    #expect(!screen.textRows.contains { $0.contains("line 0 ") })
+  }
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct `Picker scopes in the head` {
+  @Test
+  func `Enter opens the scopes as a menu, whose choice is the scope`() async throws {
+    let app = PartsApp()
+    let open = try await show(app, size: narrow, [tab, enter])
+    #expect(open.textRows.contains { $0.contains("Today") })
+
+    let closed = try await show(app, size: narrow, [tab, enter, up, enter])
+    #expect(app.reports == ["scope today"])
+    #expect(!closed.textRows.contains { $0.contains("Ever") })
+    #expect(closed.textRows[1].contains("Today ▾"))
+  }
+
+  @Test
+  func `Escape and a press outside close the menu and leave the sheet`() async throws {
+    let app = PartsApp()
+    let outside = InputEvent.mouse(
+      MouseEvent(kind: .press(.left), position: TerminalPosition(column: 60, row: 10)))
+    for event in [escape, outside] {
+      let screen = try await show(app, size: narrow, [tab, down, event])
+      #expect(!screen.textRows.contains { $0.contains("Ever") })
+      #expect(screen.textRows.contains { $0.contains("▌ ant") })
+    }
+    #expect(app.reports.isEmpty)
+  }
+
+  @Test
+  func `the menu closes when the scopes get a column or go`() async throws {
+    let app = PartsApp()
+    let screen = try await show(
+      app, size: narrow, [tab, enter, .resize(wide), listKey("b")])
+    #expect(!screen.textRows.contains { $0.contains("Week ▾") })
+    #expect(screen.textRows.filter { $0.contains("Ever") }.count == 1)
+    #expect(app.reports.first == "edit b")
+  }
+
+  @Test
+  func `a press opens the menu and another chooses in it`() async throws {
+    let app = PartsApp()
+    let open = try await click("Week ▾", in: app, size: narrow)
+    let choose = try await click("Ever", in: app, size: narrow, after: open)
+    _ = try await show(app, size: narrow, open + choose)
+
+    #expect(app.reports == ["scope ever"])
+  }
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct `Picker tabs with no room` {
+  private static let names = ["Alpha", "Bravo", "Charlie", "Delta", "Echo"]
+
+  private func app() -> PartsApp {
+    PartsApp { picker, _ in
+      picker.tabs(Self.names.map { PickerTab(Spans(stringLiteral: $0), id: $0) })
+    }
+  }
+
+  @Test
+  func `More lists the tabs left out`() async throws {
+    let app = app()
+    app.tab = "Alpha"
+    let size = TerminalSize(columns: 34, rows: 22)
+    let open = try await click("More", in: app, size: size)
+    let choose = try await click("Echo", in: app, size: size, after: open)
+    _ = try await show(app, size: size, open + choose)
+
+    #expect(app.reports == ["tab Echo"])
+  }
+
+  @Test
+  func `arrows reach the tabs left out, and the one chosen is in sight`() async throws {
+    let app = app()
+    app.tab = "Alpha"
+    let screen = try await show(
+      app, size: TerminalSize(columns: 34, rows: 22),
+      [tab, tab, right, right, right, right, right])
+
+    #expect(app.reports == ["tab Bravo", "tab Charlie", "tab Delta", "tab Echo"])
+    #expect(screen.textRows.contains { $0.contains("Echo") })
+  }
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct `Picker layouts` {
+  /// `src` holds `lib`, which holds `main`; `docs` is closed over `guide`.
+  private func tree() -> PartsApp {
+    let app = PartsApp { picker, app in
+      var picker = picker.scopes([]).tabs([]).strip(nil).preview(.none).layout(.tree)
+      picker.items = [
+        PickerItem("src", id: "src").depth(0).open(),
+        PickerItem("lib", id: "lib").depth(1).open(app.isLibraryOpen),
+        PickerItem("main", id: "main").depth(2),
+        PickerItem("docs", id: "docs").depth(0).open(false),
+        PickerItem("guide", id: "guide").depth(1),
+      ]
+      return picker
+    }
+    app.selection = "src"
+    return app
+  }
+
+  @Test
+  func `right opens a folder or goes into it, left closes it or goes to its parent`()
+    async throws
+  {
+    let app = tree()
+    app.selection = "docs"
+    let open = try await show(app, [right, right, left])
+    #expect(app.reports == ["toggle docs", "select guide", "select docs"])
+    #expect(open.textRows.contains { $0.contains("guide") })
+
+    let closing = tree()
+    closing.selection = "main"
+    let closed = try await show(closing, [left, left])
+    #expect(closing.reports == ["select lib", "toggle lib"])
+    #expect(!closed.textRows.contains { $0.contains("main") })
+  }
+
+  @Test
+  func `a press on the mark of a folder leaves the selection, or takes it to the folder`()
+    async throws
+  {
+    let app = tree()
+    let press = try await click("▾ lib", in: app)
+    let screen = try await show(app, press)
+    #expect(app.reports == ["toggle lib"])
+    #expect(!screen.textRows.contains { $0.contains("main") })
+    #expect(screen.textRows.contains { $0.contains("▌ ▾ src") })
+
+    // The selected row is in the folder that closes over it.
+    let inside = tree()
+    inside.selection = "main"
+    _ = try await show(inside, press)
+    #expect(inside.reports == ["toggle lib", "select lib"])
+  }
+
+  @Test
+  func `a folder a person closed opens when the program sends another value`()
+    async throws
+  {
+    let app = tree()
+    let press = try await click("▾ lib", in: app)
+    app.programAnswersFolds = true
+    let screen = try await show(app, press + press)
+
+    #expect(app.reports == ["toggle lib", "toggle lib"])
+    #expect(screen.textRows.contains { $0.contains("main") })
+  }
+
+  @Test
+  func `a query finds a row in a closed folder and shows where it is`() async throws {
+    let app = tree()
+    let screen = try await show(
+      app, ["g", "u", "i"].map { (letter: Character) in listKey(letter) })
+
+    #expect(app.reports == ["edit g", "select guide", "edit gu", "edit gui"])
+    #expect(screen.textRows.contains { $0.contains("docs") })
+    #expect(!screen.textRows.contains { $0.contains("src") })
+  }
+
+  @Test
+  func `a press on either line of a card selects it`() async throws {
+    let app = PartsApp { picker, _ in
+      var picker = picker.scopes([]).tabs([]).strip(nil).preview(.none).layout(.cards)
+      picker.items = ["ant", "bee"].map {
+        PickerItem(Spans(stringLiteral: $0), id: $0).detail("about \($0)")
+      }
+      return picker
+    }
+    _ = try await show(app, try await click("about bee", in: app) + [up])
+
+    #expect(app.reports == ["select bee", "select ant"])
+  }
+}

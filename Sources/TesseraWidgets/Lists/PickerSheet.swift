@@ -12,11 +12,37 @@ struct PickerPosition: Equatable, Sendable {
   }
 
   var scroll = ListScroll()
+  /// Where the column of scopes is scrolled to.
+  var scopeScroll = ListScroll()
+  private var shownScope: String?
   private var revealed: Sight?
   private var hasRevealed = false
   /// The line the row in ``revealed`` was on.
   private var line = 0
   private var visible = 0
+
+  /// Brings the scope chosen into view when another is.
+  mutating func reconcileScopes(_ plan: PickerPlan) {
+    let (count, visible) = (plan.scopes.count, plan.frame.scopes?.rows.count ?? 0)
+    guard visible > 0 else {
+      return
+    }
+    scopeScroll = scopeScroll.clamped(count: count, visible: visible)
+    guard shownScope != plan.face.scope else {
+      return
+    }
+    shownScope = plan.face.scope
+    let line = plan.scopes.firstIndex { line in
+      if case .scope(let place) = line {
+        plan.face.scopes[place].id == shownScope
+      } else {
+        false
+      }
+    }
+    if let line {
+      scopeScroll = scopeScroll.revealing(line, count: count, visible: visible)
+    }
+  }
 
   /// Brings the selected row into view when another is, after a key and in a smaller
   /// window. It stays where it is on the screen when lines come or go over it.
@@ -66,16 +92,43 @@ struct PickerSheet<Preview: View>: DescribedView, StatefulView, SizeAwareView {
 
   var bodyReadsLaidOutSize: Bool { true }
 
+  /// The menu over the sheet and what it asks for are the picker's.
+  var handsDownDeclinedEvents: Bool { true }
+
   private var shownPlan: PickerPlan? {
     laidOut.map { plan(in: $0.size, $0.environment) }
   }
 
   var body: some View {
-    var face = face
-    face.scroll = viewState.scroll
-    return PickerSheetLayout {
-      PickerCells(face: face)
-      Slot(preview).hidden(true)
+    let shown = laidOut.map { shownFace(in: $0.size) } ?? face
+    let menu = face.menu
+    return EnvironmentReader { _ in
+      PickerCells(face: shown).overlay {
+        PickerPreviewLayout(face: shown) {
+          ScrollView { preview.inert() }
+            .offeringKeys(shown.focus == .preview)
+            .id(shown.selected)
+            .hidden(!shown.showsRows)
+        }
+      }
+      .layer(
+        isOpen: menu != nil, policy: .exclusive,
+        placement: .besideOwner(part: menu.map { anchorLabel($0.kind) }, .below),
+        closeEvent: { reason in
+          reason == .escape ? MenuEvent.escape : MenuEvent.close
+        },
+        content: {
+          MenuRing(
+            label: menu.map { controlLabel($0.kind) } ?? "",
+            levels: menu == nil
+              ? []
+              : [
+                MenuLevel(
+                  items: face.menuItems, cursor: menu?.cursor,
+                  keyMoves: menu?.keyMoves ?? 0)
+              ],
+            isDense: false)
+        })
     }
   }
 
@@ -84,12 +137,45 @@ struct PickerSheet<Preview: View>: DescribedView, StatefulView, SizeAwareView {
     self.preview = preview
   }
 
-  /// What stands where in a sheet of `size`, scrolled to where it is.
-  private func plan(in size: TerminalSize, _ environment: EnvironmentValues) -> PickerPlan
-  {
+  /// What the sheet draws at `size`, scrolled to where it is: the rows have focus in place
+  /// of a part with no room.
+  private func shownFace(in size: TerminalSize) -> PickerFace {
     var face = face
     face.scroll = viewState.scroll
-    return PickerPlan(face, size: size, environment: environment)
+    face.scopeScroll = viewState.scopeScroll
+    if face.focus != .list, !PickerFrame(face, size: size).parts.contains(face.focus) {
+      face.focus = .list
+    }
+    return face
+  }
+
+  /// What stands where in a sheet of `size`.
+  private func plan(in size: TerminalSize, _ environment: EnvironmentValues) -> PickerPlan
+  {
+    PickerPlan(shownFace(in: size), size: size, environment: environment)
+  }
+
+  /// The name of the control that opens the menu of `kind`, beside which it stands.
+  private func controlLabel(_ kind: PickerMenu.Kind) -> String {
+    switch kind {
+    case .scopes:
+      face.scopes.first { $0.id == face.scope }?.label.plainText ?? "Scopes"
+    case .tabs: NavMore.label
+    }
+  }
+
+  /// The name of the part the menu of `kind` stands beside. With no room or no need for
+  /// its control it is no part's, so the layer asks to be closed.
+  private func anchorLabel(_ kind: PickerMenu.Kind) -> String {
+    guard let plan = shownPlan else {
+      return controlLabel(kind)
+    }
+    let hasControl =
+      switch kind {
+      case .scopes: plan.frame.hasScopeControl
+      case .tabs: !plan.tabs.hidden.isEmpty
+      }
+    return hasControl ? controlLabel(kind) : ""
   }
 
   func reconcile(_ state: inout Position, isFocused: Bool) {
@@ -97,9 +183,13 @@ struct PickerSheet<Preview: View>: DescribedView, StatefulView, SizeAwareView {
       return
     }
     state.reconcile(face, visible: plan.showsRows ? plan.lineRows.count : 0)
+    state.reconcileScopes(plan)
   }
 
   func receive(_ event: DescribedEvent, state: inout Position) -> EventDisposition {
+    guard face.menu == nil else {
+      return .ignored
+    }
     switch PickerEvent(event) {
     case .hold?:
       return .handled
@@ -107,6 +197,13 @@ struct PickerSheet<Preview: View>: DescribedView, StatefulView, SizeAwareView {
       if let plan = shownPlan {
         state.scroll = state.scroll.scrolled(
           by: lines, count: face.listing.lines.count, visible: plan.lineRows.count)
+      }
+      return .handled
+    case .scrollScopes(let lines)?:
+      if let plan = shownPlan {
+        state.scopeScroll = state.scopeScroll.scrolled(
+          by: lines, count: plan.scopes.count,
+          visible: plan.frame.scopes?.rows.count ?? 0)
       }
       return .handled
     default:
@@ -140,11 +237,43 @@ extension PickerSheet {
         keep,
       ]
     }
-    var keys = actionKeys(plan)
-    if plan.showsRows {
+    if let menu = face.menu {
+      return Self.menuKeys(menu)
+    }
+    // The keys of the part with focus come first, then those of the actions, which come
+    // before those of the rows and Tab.
+    var keys = partKeys(plan) + actionKeys(plan)
+    if plan.showsRows, plan.face.focus == .list {
       keys += rowKeys(plan)
     }
+    if face.focus != .list, plan.face.focus == .list {
+      keys += editKeys(plan)
+    }
+    keys += focusKeys(plan)
     keys.append(Self.key(KeyPattern(.escape), "close", .close, isListed: false))
+    return keys
+  }
+
+  private static func menuKeys(_ menu: PickerMenu) -> [KeyDeclaration] {
+    func key(
+      _ code: KeyCode, _ label: String, _ event: DescribedEvent, priority: Double = 0
+    ) -> KeyDeclaration {
+      KeyDeclaration(
+        KeyPattern(code), label: label, event: event, priority: priority,
+        isListed: priority > 0)
+    }
+    var keys = [
+      key(.up, "move", OwnedMenuEvent.move(.previous).described, priority: 2),
+      key(.down, "move", OwnedMenuEvent.move(.next).described, priority: 2),
+      key(.home, "first", OwnedMenuEvent.move(.first).described),
+      key(.end, "last", OwnedMenuEvent.move(.last).described),
+      key(.escape, "close", MenuEvent.escape, priority: 3),
+    ]
+    if let cursor = menu.cursor {
+      let choose = OwnedMenuEvent.select(cursor).described
+      keys.append(key(.enter, "choose", choose, priority: 4))
+      keys.append(key(.character(" "), "choose", choose))
+    }
     return keys
   }
 
@@ -157,9 +286,61 @@ extension PickerSheet {
       isListed: isListed)
   }
 
+  /// The keys of the scopes, the tabs or the strip with focus. A preview has none: the
+  /// scroll view it is in takes the keys nothing else does.
+  private func partKeys(_ plan: PickerPlan) -> [KeyDeclaration] {
+    switch plan.face.focus {
+    case .list, .preview:
+      return []
+    case .scopes where plan.frame.hasScopeControl:
+      let open = PickerEvent.openMenu(.scopes, rows: face.scopes.map(\.id))
+      return [
+        Self.key(KeyPattern(.enter), "scopes", open, priority: 4),
+        Self.key(KeyPattern(.down), "scopes", open, isListed: false),
+      ]
+    case .scopes:
+      return [
+        Self.key(KeyPattern(.up), "scope", .stepScope(-1), priority: 2),
+        Self.key(KeyPattern(.down), "scope", .stepScope(1), priority: 2),
+      ]
+    case .strip:
+      return [
+        Self.key(KeyPattern(.left), "move", .stepChip(-1), priority: 2),
+        Self.key(KeyPattern(.right), "move", .stepChip(1), priority: 2),
+        Self.key(
+          KeyPattern(.character(" ")), "turn on or off", .toggle(nil), priority: 4),
+        Self.key(KeyPattern(.enter), "turn on or off", .toggle(nil), isListed: false),
+      ]
+    case .tabs:
+      return [
+        Self.key(KeyPattern(.left), "tab", .stepTab(-1), priority: 2),
+        Self.key(KeyPattern(.right), "tab", .stepTab(1), priority: 2),
+      ]
+    }
+  }
+
+  /// Tab and Shift-Tab, but for one that is an action's.
+  private func focusKeys(_ plan: PickerPlan) -> [KeyDeclaration] {
+    let parts = plan.frame.parts
+    guard parts.count > 1 else {
+      return []
+    }
+    let (next, last) = (KeyPattern(.tab), KeyPattern(.tab, modifiers: .shift))
+    let focus = plan.face.focus
+    return [
+      Self.key(next, "next part", .focus(focus.following(by: 1, in: parts)), priority: 1),
+      Self.key(
+        last, "last part", .focus(focus.following(by: -1, in: parts)), isListed: false),
+    ].filter { key in
+      !face.actions.contains {
+        $0.disabled == nil && $0.pattern(whileTyping: false) == key.key
+      }
+    }
+  }
+
   /// The keys of the actions, the first to be asked.
   private func actionKeys(_ plan: PickerPlan) -> [KeyDeclaration] {
-    let isTyping = face.query != nil && face.focus == .list
+    let isTyping = face.query != nil && plan.face.focus == .list
     return face.actions.compactMap { action in
       guard action.disabled == nil, let pattern = action.pattern(whileTyping: isTyping)
       else {
@@ -174,6 +355,24 @@ extension PickerSheet {
     }
   }
 
+  /// The keys that edit the query while the rows have the focus of a part with no room: the
+  /// picker cannot tell that they do, and takes only what types a letter.
+  private func editKeys(_ plan: PickerPlan) -> [KeyDeclaration] {
+    guard let query = face.query else {
+      return []
+    }
+    var patterns =
+      TextEditKeys.bindings(for: query.entry.rules).map(\.key)
+      + face.actions.compactMap { $0.pattern(whileTyping: false) }
+    patterns.append(KeyPattern(.character(" ")))
+    return patterns.compactMap { pattern in
+      let key = Key(code: pattern.code, modifiers: pattern.modifiers)
+      return plan.face.edit(for: .key(key)).map {
+        KeyDeclaration(pattern, label: "edit", event: $0, isListed: false)
+      }
+    }
+  }
+
   private func rowKeys(_ plan: PickerPlan) -> [KeyDeclaration] {
     let page = max(plan.lineRows.count / face.listing.linesPerRow, 1)
     var keys = [
@@ -183,6 +382,10 @@ extension PickerSheet {
       Self.key(KeyPattern(.pageUp), "page", .move(-page), isListed: false),
       Self.key(KeyPattern(.pageDown), "page", .move(page), isListed: false),
     ]
+    if face.listing.shape.layout == .tree, face.query?.entry.text.isEmpty ?? true {
+      keys.append(Self.key(KeyPattern(.right), "open", .expand, priority: 1))
+      keys.append(Self.key(KeyPattern(.left), "close", .collapse, priority: 1))
+    }
     let ends: [(KeyCode, String, Int)] = [
       (.home, "first", -Int.max), (.end, "last", Int.max),
     ]
@@ -210,10 +413,13 @@ extension PickerSheet {
     guard let target = plan.target(at: pointer.position) else {
       return nil
     }
-    if case .row(let place) = target, face.listing.row(at: place).disabled != nil {
-      return nil
+    switch target {
+    case .folder(let place), .row(let place):
+      return face.listing.row(at: place).disabled == nil
+        ? target.hoverPart(in: face) : nil
+    default:
+      return target.hoverPart(in: face)
     }
-    return target.hoverPart(in: face)
   }
 
   func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
@@ -225,11 +431,13 @@ extension PickerSheet {
     case .release(.left), .release(nil):
       return target.flatMap { release($0, pointer) }?.described
     case .scroll(let direction) where direction == .up || direction == .down:
-      guard plan.showsRows, plan.list.rows.contains(pointer.position.row) else {
-        return nil
+      let (column, row) = (pointer.position.column, pointer.position.row)
+      let lines = direction == .down ? ListScroll.wheelRows : -ListScroll.wheelRows
+      if plan.frame.scopes?.contains(column, row) == true {
+        return PickerEvent.scrollScopes(lines).described
       }
-      let lines = ListScroll.wheelRows
-      return PickerEvent.scroll(direction == .down ? lines : -lines).described
+      return plan.showsRows && plan.list.contains(column, row)
+        ? PickerEvent.scroll(lines).described : nil
     default:
       return nil
     }
@@ -252,6 +460,21 @@ extension PickerSheet {
           column: pointer.position.column - room.lowerBound, row: 0)
         return query.entry.place(drawing.character(at: cell).place)
       }
+    case .chip(let id)?:
+      return PickerEvent.toggle(id).described
+    case .folder(let place)?:
+      return PickerEvent.fold(face.listing.row(at: place).id).described
+    case .moreTabs?:
+      let rows = plan.tabs.hidden.map { face.tabs[$0].id }
+      return PickerEvent.openMenu(.tabs, rows: rows).described
+    case .part(let part)?:
+      return PickerEvent.focus(part).described
+    case .scope(let id)?:
+      return PickerEvent.scope(id).described
+    case .scopeControl?:
+      return PickerEvent.openMenu(.scopes, rows: face.scopes.map(\.id)).described
+    case .tab(let id)?:
+      return PickerEvent.tab(id).described
     case let button?:
       return PickerEvent.hold(button.name).described
     case nil:
@@ -275,21 +498,22 @@ extension PickerSheet {
     case .clear: return .clear
     case .confirm(let isOK): return .confirm(isOK: isOK)
     case .escape: return .close
-    case .query, .row: return nil
+    case .chip, .folder, .moreTabs, .part, .query, .row, .scope, .scopeControl, .tab:
+      return nil
     }
   }
 }
 
 extension PickerTarget {
-  /// The name by which a release is told to be on what was pressed.
+  /// The name by which a release is told to be on the button that was pressed, empty for
+  /// what acts on the press.
   fileprivate var name: String {
     switch self {
     case .action(let id): "action \(id)"
     case .clear: "clear"
     case .confirm(let isOK): isOK ? "ok" : "cancel"
     case .escape: "esc"
-    case .query: "query"
-    case .row(let place): "row \(place)"
+    case .chip, .folder, .moreTabs, .part, .query, .row, .scope, .scopeControl, .tab: ""
     }
   }
 }
@@ -297,12 +521,25 @@ extension PickerTarget {
 // MARK: - Description
 
 extension PickerSheet {
+  private static func part(
+    _ role: String, _ label: String, columns: Range<Int>, row: Int, rows: Int = 1,
+    props: [String: DescriptionValue], takesPress: Bool = true
+  ) -> DescribedPart {
+    DescribedPart(
+      role: role, label: label,
+      rect: Rect(
+        column: columns.lowerBound, row: row, columns: columns.count, rows: rows),
+      props: props, press: takesPress ? .middle : .nowhere)
+  }
+
   func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart] {
     guard size.columns > 2, size.rows > 1, let environment = laidOut?.environment else {
       return []
     }
     let plan = plan(in: size, environment)
-    var parts: [DescribedPart] = []
+    // The controls that open a menu come first: a menu stands beside the first part with
+    // its name.
+    var parts = controlParts(plan) + scopeParts(plan)
     if plan.showsRows {
       for index in plan.linesInSight {
         guard case .row(let place, part: 0) = face.listing.lines[index].content else {
@@ -310,43 +547,113 @@ extension PickerSheet {
         }
         let item = face.listing.row(at: place)
         let row = plan.lineRows.lowerBound + index - plan.linesInSight.lowerBound
+        var props: [String: DescriptionValue] = [
+          "id": .string(item.id), "selected": .bool(item.id == face.selected),
+          "disabled": .bool(item.disabled != nil),
+        ]
+        if let isOpen = face.listing.isOpen(at: place) {
+          props["open"] = .bool(isOpen)
+        }
         parts.append(
-          DescribedPart(
-            role: "pickerRow", label: item.label.plainText,
-            rect: Rect(
-              origin: TerminalPosition(column: plan.list.columns.lowerBound, row: row),
-              size: TerminalSize(columns: plan.list.columns.count, rows: 1)),
-            props: [
-              "id": .string(item.id), "selected": .bool(item.id == face.selected),
-              "disabled": .bool(item.disabled != nil),
-            ], press: face.confirm == nil ? .middle : .nowhere))
+          Self.part(
+            "pickerRow", item.label.plainText, columns: plan.list.columns, row: row,
+            rows: min(face.listing.linesPerRow, plan.lineRows.upperBound - row),
+            props: props, takesPress: face.confirm == nil))
       }
+    }
+    if let escape = plan.escape {
+      parts.append(
+        Self.part(
+          "pickerButton", HeadClose.label, columns: escape, row: 0,
+          props: ["disabled": .bool(false)]))
     }
     for button in plan.buttons {
       parts.append(
-        DescribedPart(
-          role: "pickerButton", label: button.button.title ?? "",
-          rect: Rect(
-            origin: TerminalPosition(column: button.columns.lowerBound, row: button.row),
-            size: TerminalSize(columns: button.columns.count, rows: 1)),
-          props: ["disabled": .bool(!button.isEnabled)],
-          press: button.isEnabled ? .middle : .nowhere))
+        Self.part(
+          "pickerButton", button.button.title ?? "", columns: button.columns,
+          row: button.row, props: ["disabled": .bool(!button.isEnabled)],
+          takesPress: button.isEnabled))
     }
     return parts
   }
+
+  /// The control of the scopes, the tabs with `More`, and the chips.
+  private func controlParts(_ plan: PickerPlan) -> [DescribedPart] {
+    var parts: [DescribedPart] = []
+    if let columns = plan.scopeControl {
+      parts.append(
+        Self.part(
+          "pickerMenu", controlLabel(.scopes), columns: columns, row: 0,
+          props: ["open": .bool(face.menu?.kind == .scopes)]))
+    }
+    if let row = plan.frame.tabsRow {
+      if let more = plan.tabs.cells.first(where: { $0.place == nil }) {
+        parts.append(
+          Self.part(
+            "pickerMenu", controlLabel(.tabs), columns: more.columns, row: row,
+            props: ["open": .bool(face.menu?.kind == .tabs)]))
+      }
+      for cell in plan.tabs.cells {
+        guard let tab = cell.place.map({ face.tabs[$0] }) else {
+          continue
+        }
+        parts.append(
+          Self.part(
+            "pickerTab", tab.label.plainText, columns: cell.columns, row: row,
+            props: ["id": .string(tab.id), "selected": .bool(tab.id == face.tab)]))
+      }
+    }
+    if let row = plan.frame.stripRow, let strip = face.strip {
+      for cell in plan.strip.cells {
+        let item = strip.items[cell.place]
+        parts.append(
+          Self.part(
+            "pickerChip", item.label.plainText, columns: cell.columns, row: row,
+            props: ["id": .string(item.id), "on": .bool(item.isOn)]))
+      }
+    }
+    return parts
+  }
+
+  private func scopeParts(_ plan: PickerPlan) -> [DescribedPart] {
+    guard let area = plan.frame.scopes else {
+      return []
+    }
+    let sight = plan.scopesInSight
+    return sight.compactMap { line in
+      guard case .scope(let place) = plan.scopes[line] else {
+        return nil
+      }
+      let scope = face.scopes[place]
+      return Self.part(
+        "pickerScope", scope.label.plainText, columns: area.columns,
+        row: area.rows.lowerBound + line - sight.lowerBound,
+        props: [
+          "id": .string(scope.id), "selected": .bool(scope.id == face.scope),
+          "disabled": .bool(scope.disabled != nil),
+        ], takesPress: scope.disabled == nil)
+    }
+  }
 }
 
-/// Gives the cells of a ``PickerSheet`` all of it, and its preview no room.
-private struct PickerSheetLayout: Equatable, Layout {
+/// Gives the preview of a ``PickerSheet`` the room the frame has for one, a blank column at
+/// both sides.
+private struct PickerPreviewLayout: Equatable, Layout {
+  let face: PickerFace
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
-    subviews.first?.sizeThatFits(proposal) ?? TerminalSize(columns: 0, rows: 0)
+    TerminalSize(columns: proposal.width ?? 0, rows: proposal.height ?? 0)
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
-    for (index, subview) in subviews.enumerated() {
-      let size = index == 0 ? bounds.size : TerminalSize(columns: 0, rows: 0)
+    let area = PickerFrame(face, size: bounds.size).preview
+    for subview in subviews {
       subview.place(
-        at: bounds.origin, proposal: ProposedSize(width: size.columns, height: size.rows))
+        at: TerminalPosition(
+          column: bounds.origin.column + (area.map { $0.columns.lowerBound + 1 } ?? 0),
+          row: bounds.origin.row + (area?.rows.lowerBound ?? 0)),
+        proposal: ProposedSize(
+          width: area.map { max($0.columns.count - 2, 0) } ?? 0,
+          height: area?.rows.count ?? 0))
     }
   }
 }

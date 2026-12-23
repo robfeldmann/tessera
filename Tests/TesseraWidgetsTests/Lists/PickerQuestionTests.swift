@@ -111,6 +111,10 @@ private struct Walk {
     /// With the row the question was drawn on.
     case ok(String?)
 
+    var selected: String? {
+      if case .select(let row) = self { row } else { nil }
+    }
+
     var isOK: Bool {
       if case .ok = self { true } else { false }
     }
@@ -127,6 +131,9 @@ private struct Walk {
     var queue: [Report]
     var questioned: String?
     var removed: [Removal]
+    var moved: String?
+    var isUnclear: Bool
+    var misled: String?
     var state: PickerViewState
 
     func hash(into hasher: inout Hasher) {
@@ -134,7 +141,12 @@ private struct Walk {
       hasher.combine(shown)
       hasher.combine(queue)
       hasher.combine(questioned)
+      hasher.combine(moved)
+      hasher.combine(isUnclear)
+      hasher.combine(misled)
       hasher.combine(state.asked.values)
+      hasher.combine(state.followsAsked)
+      hasher.combine(state.standInCause)
       hasher.combine(state.standIn)
       hasher.combine(state.isStandInReported)
       hasher.combine(state.question?.row)
@@ -151,6 +163,15 @@ private struct Walk {
   private var state = PickerViewState()
   private(set) var queue: [Report] = []
   private(set) var questioned: String?
+  /// The row drawn selected at the last frame.
+  private var drawn: String?
+  /// The row a person moved to last, until the program answers.
+  private var moved: String?
+  /// Whether the program passed over ``moved``, or went to a row by itself with reports on
+  /// their way. A picker cannot tell either from an answer, so Enter may take the row drawn.
+  private var isUnclear = false
+  /// The row Enter activated in place of the one it should.
+  private(set) var misled: String?
   /// The rows an `ok` took away, each with the row its question was drawn on.
   private(set) var removed: [Removal] = []
   private(set) var steps: [Step] = []
@@ -163,7 +184,12 @@ private struct Walk {
     state.listing = .empty
     return Point(
       pets: pets, shown: shown, queue: queue, questioned: questioned, removed: removed,
+      moved: moved, isUnclear: isUnclear && (moved != nil || hasSelects), misled: misled,
       state: state)
+  }
+
+  private var hasSelects: Bool {
+    queue.contains { $0.selected != nil }
   }
 
   /// Whether an `ok` is on its way, and the program may not select the row in question again
@@ -173,7 +199,7 @@ private struct Walk {
     guard let place = queue.firstIndex(where: \.isOK) else {
       return false
     }
-    return manner.selecting != .takesAny || place == 0
+    return manner.selecting == .refuses || place == 0
   }
 
   init(_ manner: Manner) {
@@ -203,10 +229,13 @@ private struct Walk {
       next.handle()
     case .programRemovesRow:
       let row = questioned ?? pets.selection
-      guard pets.ids.count > 1, pets.ids.contains(row), !isTooLate else {
+      guard pets.ids.count > 1, pets.ids.contains(row), !isTooLate,
+        manner.selecting != .takesListed || !queue.contains(where: \.isOK)
+      else {
         return nil
       }
       next.pets.remove(row, keepingSelection: manner.keepsSelection)
+      next.isUnclear = isUnclear || next.pets.selection != pets.selection
     case .rowComesBack:
       guard pets.ids != Pets.all else {
         return nil
@@ -220,6 +249,7 @@ private struct Walk {
         return nil
       }
       next.pets.selection = pets.ids[(place + 1) % pets.ids.count]
+      next.isUnclear = true
     }
     next.draw()
     return next
@@ -246,8 +276,10 @@ private struct Walk {
 
   private mutating func receive(_ event: PickerEvent) {
     var reports: [Report] = []
+    var activated: String?
     let question = questioned
     _ = shown.picker(manner)
+      .onActivate { activated = $0 }
       .onSelect { reports.append(.select($0)) }
       .onAction {
         switch $0 {
@@ -259,9 +291,33 @@ private struct Walk {
       }
       .receive(event.described, state: &state)
     forgetLooks()
+    follow(event, selected: reports.lazy.compactMap(\.selected).last, activated)
     queue += reports
     if !manner.isLate {
       handleAll()
+    }
+  }
+
+  /// Keeps where a person moved to, and checks that Enter activates that row or the one drawn
+  /// selected.
+  private mutating func follow(
+    _ event: PickerEvent, selected: String?, _ activated: String?
+  ) {
+    if let selected {
+      let isMove =
+        switch event {
+        case .activate(.some), .move: true
+        default: false
+        }
+      moved = isMove && selected != drawn ? selected : nil
+      isUnclear = isUnclear && hasSelects
+    }
+    guard case .activate(nil) = event, !shown.isLoading else {
+      return
+    }
+    let expected = moved.flatMap { shown.ids.contains($0) ? $0 : nil } ?? drawn
+    if activated != expected, !isUnclear || activated != drawn {
+      misled = "Enter activates \(activated ?? "none"), not \(expected ?? "none")"
     }
   }
 
@@ -279,11 +335,13 @@ private struct Walk {
       case .takesListed: pets.selection = pets.ids.contains(id) ? id : pets.selection
       case .refuses: break
       }
+      isUnclear = isUnclear || id == moved && pets.selection != id
     case .ask: pets.isAsking = true
     case .cancel: pets.isAsking = pets.isAsking && manner.ignoresCancel
     case .ok(let question):
       if pets.ids.count > 1, pets.ids.contains(pets.selection) {
         removed.append(Removal(row: pets.selection, question: question))
+        isUnclear = true
         pets.remove(pets.selection)
       }
       pets.isAsking = false
@@ -302,6 +360,10 @@ private struct Walk {
     picker.reconcile(&state, isFocused: true)
     forgetLooks()
     shown = pets
+    drawn = state.selected
+    if pets.selection == moved {
+      moved = nil
+    }
     questioned = nil
     if pets.isAsking {
       picker.viewState = state
@@ -328,6 +390,9 @@ private struct Walk {
   /// What goes wrong when the program catches up from here, and a person then asks about its
   /// row and answers, if anything.
   func problem() -> String? {
+    if let misled {
+      return misled
+    }
     var next = self
     next.handleAll()
     if let wrong = next.removed.first(where: { $0.row != $0.question }) {

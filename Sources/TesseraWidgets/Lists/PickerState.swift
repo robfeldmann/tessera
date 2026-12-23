@@ -16,6 +16,22 @@ package struct PickerViewState: Equatable, Sendable {
     var columns: [PickerColumn] = []
   }
 
+  /// What a person made of a folder, and what the program said of it then.
+  struct Fold: Equatable {
+    var isOpen: Bool
+    var sent: Bool
+  }
+
+  /// Why a row is selected in place of the program's.
+  enum StandInCause {
+    /// It is the first match of a query.
+    case match
+    /// A person moved to it before the program's went.
+    case move
+    /// It is next to the program's, which went.
+    case rowWent
+  }
+
   /// The question the program asks, and the row it is about.
   struct Question: Equatable {
     var sent: PickerConfirm
@@ -49,13 +65,18 @@ package struct PickerViewState: Equatable, Sendable {
   var shownQuery = ""
 
   /// The rows reported as selected that the program has not answered.
-  var asked = Unanswered<String>()
+  private(set) var asked = Unanswered<String>()
+  /// Whether the keys go on from the row in ``asked`` that was reported last. They go on
+  /// from the one drawn once the program's own comes back or a question is answered, and
+  /// what was reported before is still answered in turn.
+  var followsAsked = false
   var selectionSent: String?
   /// The row selected in place of one that went, or for a query the program answered,
   /// until the program says which is.
   var standIn: String?
   /// Whether ``standIn`` was reported.
   var isStandInReported = false
+  var standInCause = StandInCause.rowWent
   /// Where the selected row stood, so that another can take its place.
   var place = 0
   /// Whether the rows of the query last typed are still to come.
@@ -65,6 +86,22 @@ package struct PickerViewState: Equatable, Sendable {
   /// The lines the list keeps while the query changes; `nil` before there are rows.
   var heldLines: Int?
   var stateSent: PickerState?
+
+  /// The part with focus. A sheet with no room for it gives its keys to the rows.
+  var focus = PickerFocus.list
+  var focusSent: PickerFocus?
+  /// The scopes and the tabs reported as chosen that the program has not answered.
+  var askedScope = Unanswered<String>()
+  var scopeSent: String?
+  var askedTab = Unanswered<String>()
+  var tabSent: String?
+  /// The chip the keys of the strip are on.
+  var chip: String?
+  var chipSent: String?
+  /// The folders a person opened or closed.
+  var folds: [String: Fold] = [:]
+  /// The menu that is open over the sheet.
+  var menu: PickerMenu?
   var question: Question?
 }
 
@@ -79,10 +116,29 @@ extension PickerViewState {
   /// The row the keys move from and Enter chooses: the one reported last, though the
   /// program has not drawn it yet.
   var pending: String? {
-    if let last = asked.values.last, listing.place(of: last) != nil {
-      return last
+    unansweredMove ?? selected
+  }
+
+  /// The listed row reported last, while the keys go on from it.
+  var unansweredMove: String? {
+    guard followsAsked, let last = asked.values.last, listing.place(of: last) != nil
+    else {
+      return nil
     }
-    return selected
+    return last
+  }
+
+  /// Keeps `id`, reported as selected, until the program answers.
+  mutating func ask(_ id: String, isFollowed: Bool = true) {
+    asked.ask(id)
+    followsAsked = isFollowed
+  }
+
+  /// Takes in what the program now has selected.
+  mutating func answer(with selection: String?) {
+    selectionSent = selection
+    _ = asked.answers(selection)
+    standIn = nil
   }
 
   /// Takes in the rows `sent`, whose `items` are the ones held when the program sends none.
@@ -119,21 +175,41 @@ extension PickerViewState {
   }
 
   /// Lists the rows of ``catalog`` that hold `text`, all of them when it is empty.
-  mutating func list(_ text: String) {
-    guard listing.catalog != catalog || sought != text else {
+  mutating func list(_ text: String, layout: PickerLayout) {
+    let shape = PickerShape(layout: layout, folds: folds.mapValues(\.isOpen))
+    guard listing.catalog != catalog || sought != text || listing.shape != shape else {
       return
     }
     sought = text
     guard !text.isEmpty else {
-      listing = PickerListing(catalog, matching: nil, linesPerRow: 1)
+      listing = PickerListing(catalog, matching: nil, shape: shape)
       return
     }
     if labels.isEmpty {
       labels = catalog.rows.map { SelectList.letters(of: $0.label.plainText) }
     }
     listing = PickerListing(
-      catalog, matching: (SelectList.letters(of: text), labels), linesPerRow: 1)
+      catalog, matching: (SelectList.letters(of: text), labels), shape: shape)
   }
+
+  /// Forgets what a person made of the folders the program has said something else of.
+  mutating func dropAnsweredFolds() {
+    guard !folds.isEmpty else {
+      return
+    }
+    var kept: [String: Fold] = [:]
+    for row in catalog.rows {
+      if let fold = folds[row.id], row.isOpen == fold.sent {
+        kept[row.id] = fold
+      }
+    }
+    folds = kept
+  }
+}
+
+extension PickerFocus {
+  /// Its name in an event and in a description.
+  var name: String { String(describing: self) }
 }
 
 // MARK: - Events
@@ -145,13 +221,32 @@ enum PickerEvent: Equatable {
   case activate(String?)
   case clear
   case close
+  /// Closes the folder the cursor is on, or goes to the one it is in.
+  case collapse
   case confirm(isOK: Bool)
+  /// Opens the folder the cursor is on, or goes into it.
+  case expand
+  /// Gives a part focus.
+  case focus(PickerFocus)
+  /// Opens or closes a folder.
+  case fold(String)
   /// A press that does nothing, or not before it is let go.
   case hold(String)
   /// Moves the selection by rows; past either end it stops there.
   case move(Int)
+  /// Opens the menu of the parts with no room, on the rows with these ids.
+  case openMenu(PickerMenu.Kind, rows: [String])
+  case scope(String)
   case scroll(Int)
+  case scrollScopes(Int)
   case select(String)
+  /// Goes to the chip this many places on.
+  case stepChip(Int)
+  case stepScope(Int)
+  case stepTab(Int)
+  case tab(String)
+  /// Turns a chip on or off, the one the cursor is on when it is not named.
+  case toggle(String?)
 
   var described: DescribedEvent {
     switch self {
@@ -160,11 +255,42 @@ enum PickerEvent: Equatable {
       DescribedEvent(name: "activate", value: id.map { .string($0) })
     case .clear: DescribedEvent(name: "clear")
     case .close: DescribedEvent(name: "close")
+    case .collapse: DescribedEvent(name: "collapse")
     case .confirm(let isOK): DescribedEvent(name: "confirm", value: .bool(isOK))
+    case .expand: DescribedEvent(name: "expand")
+    case .focus(let part): DescribedEvent(name: "focus", value: .string(part.name))
+    case .fold(let id): DescribedEvent(name: "fold", value: .string(id))
     case .hold(let name): DescribedEvent(name: "hold", value: .string(name))
     case .move(let rows): DescribedEvent(name: "move", value: .integer(rows))
+    case .openMenu(let kind, let rows):
+      DescribedEvent(
+        name: "openMenu",
+        value: .record([
+          "kind": .string(kind.rawValue), "rows": .list(rows.map { .string($0) }),
+        ]))
+    case .scope(let id): DescribedEvent(name: "scope", value: .string(id))
     case .scroll(let lines): DescribedEvent(name: "scroll", value: .integer(lines))
+    case .scrollScopes(let lines):
+      DescribedEvent(name: "scrollScopes", value: .integer(lines))
     case .select(let id): DescribedEvent(name: "select", value: .string(id))
+    case .stepChip(let step): DescribedEvent(name: "stepChip", value: .integer(step))
+    case .stepScope(let step): DescribedEvent(name: "stepScope", value: .integer(step))
+    case .stepTab(let step): DescribedEvent(name: "stepTab", value: .integer(step))
+    case .tab(let id): DescribedEvent(name: "tab", value: .string(id))
+    case .toggle(let id): DescribedEvent(name: "toggle", value: id.map { .string($0) })
+    }
+  }
+
+  /// The part the event is about, which gets focus; `nil` when it leaves focus where it is.
+  var part: PickerFocus? {
+    switch self {
+    case .activate, .clear, .collapse, .expand, .fold, .move, .select: .list
+    case .focus(let part): part
+    case .openMenu(let kind, _): kind == .scopes ? .scopes : .tabs
+    case .scope, .stepScope: .scopes
+    case .stepTab, .tab: .tabs
+    case .stepChip, .toggle: .strip
+    case .action, .close, .confirm, .hold, .scroll, .scrollScopes: nil
     }
   }
 
@@ -175,12 +301,48 @@ enum PickerEvent: Equatable {
     case ("activate", nil): self = .activate(nil)
     case ("clear", nil): self = .clear
     case ("close", nil): self = .close
+    case ("collapse", nil): self = .collapse
     case ("confirm", .bool(let isOK)?): self = .confirm(isOK: isOK)
+    case ("expand", nil): self = .expand
+    case ("fold", .string(let id)?): self = .fold(id)
     case ("hold", .string(let name)?): self = .hold(name)
     case ("move", .integer(let rows)?): self = .move(rows)
+    case ("scope", .string(let id)?): self = .scope(id)
     case ("scroll", .integer(let lines)?): self = .scroll(lines)
+    case ("scrollScopes", .integer(let lines)?): self = .scrollScopes(lines)
     case ("select", .string(let id)?): self = .select(id)
-    default: return nil
+    case ("stepChip", .integer(let step)?): self = .stepChip(step)
+    case ("stepScope", .integer(let step)?): self = .stepScope(step)
+    case ("stepTab", .integer(let step)?): self = .stepTab(step)
+    case ("tab", .string(let id)?): self = .tab(id)
+    case ("toggle", .string(let id)?): self = .toggle(id)
+    case ("toggle", nil): self = .toggle(nil)
+    default:
+      guard let event = Self.partEvent(event) else {
+        return nil
+      }
+      self = event
+    }
+  }
+
+  /// The event that names a part of the sheet.
+  private static func partEvent(_ event: DescribedEvent) -> Self? {
+    switch (event.name, event.value) {
+    case ("focus", .string(let name)?):
+      return PickerFocus.allCases.first { $0.name == name }.map { .focus($0) }
+    case ("openMenu", .record(let fields)?):
+      guard case .string(let name)? = fields["kind"],
+        let kind = PickerMenu.Kind(rawValue: name), case .list(let rows)? = fields["rows"]
+      else {
+        return nil
+      }
+      return .openMenu(
+        kind,
+        rows: rows.compactMap { row in
+          if case .string(let id) = row { id } else { nil }
+        })
+    default:
+      return nil
     }
   }
 }
@@ -216,6 +378,15 @@ extension Picker {
       face.questioned = viewState.question?.row
     }
     face.actions = shownActions(viewState)
+    face.focus = viewState.focus
+    face.preview = previewPlacement
+    face.scopes = scopes
+    face.scope = scope
+    face.tabs = tabs
+    face.tab = tab
+    face.strip = strip
+    face.chip = viewState.chip
+    face.menu = viewState.menu
     let query = queryText(viewState)
     switch face.state {
     case .error: face.message = message
@@ -230,7 +401,7 @@ extension Picker {
       }
     }
     if hasQuery {
-      let count = viewState.listing.rows.count
+      let count = viewState.listing.matchCount
       let all = total ?? viewState.catalog.rows.count
       face.query = SelectQueryField(
         entry: queryEntry(viewState), state: viewState.entry, placeholder: placeholder,
@@ -317,11 +488,13 @@ extension Picker {
     let text = queryText(state)
     let isSameQuery = text == state.shownQuery
     state.shownQuery = text
-    let isOwn = matchesItself(state)
+    if hasNewRows {
+      state.dropAnsweredFolds()
+    }
     let last = state.listing
     let wasListed = last.place(of: selection) != nil
-    state.list(isOwn && hasQuery ? text : "")
-    hold(&state, hasNewRows: hasNewRows, isSameQuery: isSameQuery, isOwn: isOwn)
+    list(&state)
+    hold(&state, hasNewRows: hasNewRows, isSameQuery: isSameQuery)
     let isMatched = state.awaitsMatch && (hasNewRows || hasNewHits)
     if isMatched {
       state.awaitsMatch = false
@@ -331,6 +504,7 @@ extension Picker {
       hasNewMatches: isMatched
         && (hasNewHits || state.listing.hasOtherMatches(than: last)))
     placeQuestion(&state)
+    placeFocus(&state)
   }
 
   /// Keeps the question on the row it was asked of, and closes it when that row goes or is
@@ -362,16 +536,69 @@ extension Picker {
     state.keyMoves &+= 1
   }
 
+  private func list(_ state: inout PickerViewState) {
+    state.list(
+      matchesItself(state) && hasQuery ? queryText(state) : "", layout: layout ?? .rows)
+  }
+
+  /// Follows what the program says of the parts around the rows.
+  private func placeFocus(_ state: inout PickerViewState) {
+    if state.focusSent != focus {
+      state.focusSent = focus
+      state.focus = focus ?? state.focus
+    }
+    let isThere =
+      switch state.focus {
+      case .list: true
+      case .preview: previewPlacement != nil && previewPlacement != PickerPreview.none
+      case .scopes: !scopes.isEmpty
+      case .strip: strip?.items.isEmpty == false
+      case .tabs: !tabs.isEmpty
+      }
+    if !isThere {
+      state.focus = .list
+    }
+    if state.scopeSent != scope {
+      state.scopeSent = scope
+      _ = state.askedScope.answers(scope)
+    }
+    if state.tabSent != tab {
+      state.tabSent = tab
+      _ = state.askedTab.answers(tab)
+    }
+    if state.chipSent != strip?.selection {
+      state.chipSent = strip?.selection
+      state.chip = strip?.selection ?? state.chip
+    }
+    let chips = strip?.items ?? []
+    if !chips.contains(where: { $0.id == state.chip }) {
+      state.chip = chips.first?.id
+    }
+    if isAsking(state) || (self.state ?? .ready) != .ready {
+      state.menu = nil
+    }
+  }
+
   /// Keeps the height the list opened with while the query changes, and takes that of rows
   /// that change without one.
   private func hold(
-    _ state: inout PickerViewState, hasNewRows: Bool, isSameQuery: Bool, isOwn: Bool
+    _ state: inout PickerViewState, hasNewRows: Bool, isSameQuery: Bool
   ) {
     guard !state.catalog.rows.isEmpty, (self.state ?? .ready) == .ready else {
       return
     }
-    if state.heldLines == nil || hasNewRows && isSameQuery && state.shownQuery.isEmpty {
-      state.heldLines = state.catalog.lineCount(linesPerRow: 1)
+    let listing = state.listing
+    if listing.shape.layout == .tree {
+      // A folder that opens or closes changes the height, a query does not.
+      if state.heldLines == nil || state.shownQuery.isEmpty {
+        state.heldLines =
+          listing.lines.count
+          + (listing.startsWithGroup || listing.catalog.hasHeads ? 1 : 0)
+      }
+    } else if state.heldLines == nil
+      || hasNewRows && isSameQuery && state.shownQuery.isEmpty
+    {
+      state.heldLines = state.catalog.lineCount(linesPerRow: listing.linesPerRow)
     }
   }
 
@@ -384,35 +611,53 @@ extension Picker {
   ) {
     let isAnswered = state.selectionSent != selection
     if isAnswered {
-      state.selectionSent = selection
-      _ = state.asked.answers(selection)
-      state.standIn = nil
+      state.answer(with: selection)
     }
     let listing = state.listing
     if hasNewMatches {
       if !isAnswered, let first = listing.rows.first.map({ state.catalog.rows[$0].id }) {
         state.standIn = first == selection ? nil : first
         state.isStandInReported = false
+        state.standInCause = .match
       }
-    } else if hasNewRows, !wasListed, listing.place(of: selection) != nil {
-      state.standIn = nil
+    } else if hasNewRows, !wasListed, listing.place(of: selection) != nil,
+      !keepsMatch(state)
+    {
+      if state.standIn != nil {
+        state.standIn = nil
+        state.followsAsked = state.followsAsked && state.standInCause == .move
+      }
     } else if let went = state.standIn ?? selection, listing.place(of: went) == nil,
       hasNewRows, !listing.rows.isEmpty,
       state.sought.isEmpty || !state.catalog.rows.contains(where: { $0.id == went })
     {
-      let place = min(state.place, listing.rows.count - 1)
-      state.standIn = listing.row(at: place).id
-      state.isStandInReported = false
+      if let moved = state.unansweredMove {
+        state.standIn = moved
+        state.isStandInReported = true
+        state.standInCause = .move
+      } else {
+        let place = listing.nearest(to: went) ?? min(state.place, listing.rows.count - 1)
+        state.standIn = listing.row(at: place).id
+        state.isStandInReported = false
+        state.standInCause = .rowWent
+      }
     }
     if let place = listing.place(of: state.selected) {
       state.place = place
     }
   }
+
+  /// Whether the first match of the query is still selected and listed. Rows that come after
+  /// it leave it so, though the program's own is one of them.
+  private func keepsMatch(_ state: PickerViewState) -> Bool {
+    state.standInCause == .match && !state.shownQuery.isEmpty
+      && state.listing.place(of: state.standIn) != nil
+  }
 }
 
 // MARK: - Input
 
-extension Picker {
+extension PickerFace {
   /// The keys the sheet declares, which the query leaves to it.
   private static var sheetKeys: [KeyPattern] {
     [
@@ -423,6 +668,38 @@ extension Picker {
     ]
   }
 
+  /// The event by which `input` edits the query, `nil` when it is not for it.
+  func edit(for input: InputEvent) -> DescribedEvent? {
+    guard let query, menu == nil, confirm == nil else {
+      return nil
+    }
+    if case .key(let key) = input, !edits(key) {
+      return nil
+    }
+    return query.entry.event(for: input, state: query.state)
+  }
+
+  /// Whether `key` is for the query: with focus on another part only what types a letter
+  /// is, and no letter that is an action's.
+  private func edits(_ key: Key) -> Bool {
+    let isTyping = focus == .list
+    if Self.sheetKeys.contains(where: { $0.matches(key) })
+      || actions.contains(where: { $0.takes(key, whileTyping: isTyping) })
+    {
+      return false
+    }
+    if case .character(let character) = key.code,
+      key.modifiers.subtracting(.shift).isEmpty
+    {
+      return isTyping || character != " "
+    }
+    let isFold = key.code == .left || key.code == .right
+    return isTyping
+      && !(isFold && listing.shape.layout == .tree && query?.entry.text.isEmpty == true)
+  }
+}
+
+extension Picker {
   package var stateDescription: [String: DescriptionValue] {
     var described: [String: DescriptionValue] = ["closed": .bool(viewState.isClosed)]
     guard !viewState.isClosed else {
@@ -435,6 +712,12 @@ extension Picker {
     if let selected = viewState.selected {
       described["selected"] = .string(selected)
     }
+    if viewState.focus != .list {
+      described["focus"] = .name(viewState.focus.name)
+    }
+    if let menu = viewState.menu {
+      described["menu"] = .name(menu.kind.rawValue)
+    }
     return described
   }
 
@@ -445,16 +728,10 @@ extension Picker {
   /// What edits the query. The sheet declares every other key, and the layer keeps from the
   /// page what neither takes.
   package func describedEvent(for input: InputEvent) -> DescribedEvent? {
-    guard !viewState.isClosed, hasQuery, !isAsking(viewState) else {
+    guard !viewState.isClosed else {
       return nil
     }
-    if case .key(let key) = input,
-      Self.sheetKeys.contains(where: { $0.matches(key) })
-        || actions.contains(where: { $0.takes(key, whileTyping: true) })
-    {
-      return nil
-    }
-    return queryEntry(viewState).event(for: input, state: viewState.entry)
+    return face.edit(for: input)
   }
 
   package func receive(
@@ -467,12 +744,16 @@ extension Picker {
       state.question?.isCancelled = true
       acted?("cancel")
     }
+    if state.menu != nil {
+      return receiveInMenu(event, &state)
+    }
     guard let event = PickerEvent(event) else {
       return edit(by: event, &state)
     }
     if event != .close {
       reportStandIn(&state)
     }
+    state.focus = event.part ?? state.focus
     switch event {
     case .action(let id):
       act(id, &state)
@@ -495,16 +776,24 @@ extension Picker {
         state.isClosed = true
         closed?()
       }
+    case .collapse, .expand:
+      going(event == .expand, &state)
     case .confirm(let isOK):
       answer(isOK, &state)
-    case .hold:
+    case .fold(let id):
+      fold(id, &state)
+    case .focus, .hold:
       break
     case .move(let rows):
       move(by: rows, &state)
-    case .scroll:
+    case .openMenu(let kind, let rows):
+      openMenu(kind, rows, &state)
+    case .scroll, .scrollScopes:
       return .ignored
     case .select(let id):
       select(id, &state)
+    case .scope, .stepChip, .stepScope, .stepTab, .tab, .toggle:
+      choose(event, &state)
     }
     return .handled
   }
@@ -557,6 +846,7 @@ extension Picker {
       return
     }
     state.question?.isAnswered = true
+    state.ask(row, isFollowed: false)
     selected?(row)
     acted?("ok")
   }
@@ -568,7 +858,7 @@ extension Picker {
       return
     }
     state.isStandInReported = true
-    state.asked.ask(standIn)
+    state.ask(standIn)
     selected?(standIn)
   }
 
@@ -578,7 +868,7 @@ extension Picker {
       return
     }
     state.standIn = nil
-    state.asked.ask(id)
+    state.ask(id)
     selected?(id)
   }
 
@@ -590,6 +880,7 @@ extension Picker {
     }
     let place: Int
     if let from = state.listing.place(of: state.pending) {
+      // A step of `Int.max` goes to the last row.
       place = min(max(from + min(max(rows, -count), count), 0), count - 1)
     } else {
       place = rows > 0 ? 0 : count - 1
@@ -604,6 +895,7 @@ extension Picker {
     guard hasQuery else {
       return .ignored
     }
+    state.focus = .list
     switch queryEntry(state).receive(event, state: &state.entry) {
     case .changed(let text):
       report(
@@ -625,10 +917,156 @@ extension Picker {
       state.awaitsMatch = !text.isEmpty
       return
     }
-    state.list(text)
-    if !text.isEmpty, let first = state.listing.rows.first {
-      select(state.catalog.rows[first].id, &state)
+    list(&state)
+    if !text.isEmpty, let first = state.listing.firstMatch {
+      select(state.listing.row(at: first).id, &state)
     }
+  }
+}
+
+// MARK: - Folders
+
+extension Picker {
+  /// Opens the folder the cursor is on, or goes to the first row in it; or closes it, or
+  /// goes to the folder it is in.
+  private func going(_ isIn: Bool, _ state: inout PickerViewState) {
+    let listing = state.listing
+    guard let place = listing.place(of: state.pending) else {
+      return
+    }
+    state.keyMoves &+= 1
+    if listing.isOpen(at: place) == !isIn {
+      fold(listing.row(at: place).id, &state)
+    } else if isIn, place + 1 < listing.rows.count, listing.parent(of: place + 1) == place
+    {
+      select(listing.row(at: place + 1).id, &state)
+    } else if !isIn, let folder = listing.parent(of: place) {
+      select(listing.row(at: folder).id, &state)
+    }
+  }
+
+  /// Opens or closes the folder `id`. A folder that closes over the selected row takes the
+  /// selection. A query shows what it found in every folder, so none closes then.
+  private func fold(_ id: String, _ state: inout PickerViewState) {
+    guard !state.listing.hasOwnMatches, let place = state.listing.place(of: id),
+      let isOpen = state.listing.isOpen(at: place),
+      let sent = state.listing.row(at: place).isOpen
+    else {
+      return
+    }
+    let selected = state.pending
+    state.folds[id] = PickerViewState.Fold(isOpen: !isOpen, sent: sent)
+    toggled?(id)
+    list(&state)
+    if isOpen, let selected, state.listing.place(of: selected) == nil {
+      state.standIn = id
+      state.isStandInReported = true
+      state.standInCause = .rowWent
+      state.ask(id)
+      self.selected?(id)
+    }
+  }
+}
+
+// MARK: - Parts
+
+extension Picker {
+  /// The member of `ids` that is `step` places from `id`, no further than either end.
+  private static func neighbour(of id: String?, by step: Int, in ids: [String]) -> String?
+  {
+    guard !ids.isEmpty else {
+      return nil
+    }
+    guard let place = id.flatMap(ids.firstIndex) else {
+      return step > 0 ? ids.first : ids.last
+    }
+    return ids[min(max(place + step, 0), ids.count - 1)]
+  }
+
+  /// Reports the scope, the tab or the chip a person chose. Keys go on from the one
+  /// reported last, though the program has not drawn it yet.
+  private func choose(_ event: PickerEvent, _ state: inout PickerViewState) {
+    let scopeIDs = scopes.filter { $0.disabled == nil }.map(\.id)
+    let pendingScope = state.askedScope.values.last ?? scope
+    let pendingTab = state.askedTab.values.last ?? tab
+    switch event {
+    case .scope(let id) where scopeIDs.contains(id) && id != pendingScope:
+      state.askedScope.ask(id)
+      scoped?(id)
+    case .stepScope(let step):
+      if let id = Self.neighbour(of: pendingScope, by: step, in: scopeIDs) {
+        choose(.scope(id), &state)
+      }
+    case .tab(let id) where tabs.contains { $0.id == id } && id != pendingTab:
+      state.askedTab.ask(id)
+      tabbed?(id)
+    case .stepTab(let step):
+      if let id = Self.neighbour(of: pendingTab, by: step, in: tabs.map(\.id)) {
+        choose(.tab(id), &state)
+      }
+    case .stepChip(let step):
+      state.chip = Self.neighbour(
+        of: state.chip, by: step, in: strip?.items.map(\.id) ?? [])
+    case .toggle(let id):
+      if let id = id ?? state.chip, strip?.items.contains(where: { $0.id == id }) == true
+      {
+        state.chip = id
+        toggled?(id)
+      }
+    default:
+      break
+    }
+  }
+
+  private func openMenu(
+    _ kind: PickerMenu.Kind, _ rows: [String], _ state: inout PickerViewState
+  ) {
+    var menu = PickerMenu(kind: kind, rows: rows)
+    let choices = menuChoices(menu)
+    menu.cursor = choices.first { kind == .scopes && $0 == scope } ?? choices.first
+    state.menu = menu
+  }
+
+  /// The ids of the rows of `menu` that can be chosen.
+  private func menuChoices(_ menu: PickerMenu) -> [String] {
+    switch menu.kind {
+    case .scopes: scopes.filter { $0.disabled == nil }.map(\.id)
+    case .tabs: tabs.map(\.id).filter(menu.rows.contains)
+    }
+  }
+
+  /// Takes what the menu over the sheet and its keys send, which comes before all else.
+  private func receiveInMenu(
+    _ event: DescribedEvent, _ state: inout PickerViewState
+  ) -> EventDisposition {
+    guard var menu = state.menu else {
+      return .ignored
+    }
+    let choices = menuChoices(menu)
+    switch OwnedMenuEvent(event) {
+    case .consume?:
+      return .handled
+    case .move(let step)?:
+      menu.move(step, enabled: choices)
+    case .point(let id)?:
+      menu.cursor = choices.contains(id) ? id : menu.cursor
+    case .select(let id)?:
+      state.menu = nil
+      reportStandIn(&state)
+      choose(menu.kind == .scopes ? .scope(id) : .tab(id), &state)
+      return .handled
+    case .more?, .toggle?, nil:
+      if event.name == "page", case .integer(let rows)? = event.value {
+        menu.page(rows, enabled: choices)
+      } else if [MenuEvent.close, MenuEvent.escape, MenuEvent.lost].contains(event) {
+        state.menu = nil
+        return .handled
+      } else {
+        return .ignored
+      }
+    }
+    state.menu = menu
+    return .handled
   }
 }
 
