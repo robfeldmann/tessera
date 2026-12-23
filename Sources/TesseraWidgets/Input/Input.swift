@@ -445,8 +445,7 @@ extension Input {
       }
       let character = character(atCell: cell, plan: plan, model: model)
       return model.entry.press(
-        at: character.place, holdsRowEnd: false, by: pointer, state: viewState,
-        in: model.decorated)
+        at: character.place, holdsRowEnd: false, by: pointer, in: model.decorated)
     case .drag(.left):
       // The cell of the text's room, which is past it where the drag left it.
       let character = character(

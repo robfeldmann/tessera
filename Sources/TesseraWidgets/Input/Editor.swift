@@ -320,8 +320,7 @@ extension Editor {
     }
     var drawn = model.drawnEdit
     plan.reveal(&drawn, in: model)
-    state.entry.edit = drawn.placed(
-      cursor: state.entry.edit.cursor, anchor: state.entry.edit.anchor)
+    state.entry.edit = drawn.placed(as: state.entry.edit)
   }
 
   /// How the well of an editor of `size` divides, the rows under it taken off.
@@ -430,7 +429,6 @@ extension Editor {
     }
     return entry.press(
       at: place.place, holdsRowEnd: place.holdsRowEnd, by: pointer,
-      state: viewState.entry,
       in: model.surface.decorated)
   }
 
@@ -555,8 +553,7 @@ extension Editor {
     guard shown.scroll(byRows: turn, in: plan.layout, size: plan.textSize) else {
       return .ignored
     }
-    state.entry.edit = shown.placed(
-      cursor: state.entry.edit.cursor, anchor: state.entry.edit.anchor)
+    state.entry.edit = shown.placed(as: state.entry.edit)
     return .handled
   }
 }

@@ -61,6 +61,9 @@ package struct TextEditState: Equatable, Sendable {
   package private(set) var cursor: Int
   /// The end of the selection that stays, which is ``cursor`` when nothing is selected.
   package private(set) var anchor: Int
+  /// The word or the line a press selected, which a drag from it extends the selection from.
+  /// Whatever puts the caret somewhere forgets it.
+  package internal(set) var pressed: Range<Int>?
   /// The first row and the first cell of the text that the field shows.
   package private(set) var reveal = TerminalPosition(column: 0, row: 0)
   /// Whether the caret stands at the end of a wrapped row and not at the start of the next,
@@ -105,13 +108,23 @@ package struct TextEditState: Equatable, Sendable {
     self.anchor = text.boundary(atOrAfter: anchor)
   }
 
-  /// This state with the caret at `cursor` and the other end of the selection at `anchor`,
-  /// and everything else as it is: the state of the same field over a text that differs
-  /// from its own by what it leaves out or adds.
-  package func placed(cursor: Int, anchor: Int) -> Self {
+  /// This state with every place it holds in the text moved by `map`: the state of the same
+  /// field over a text that differs from its own by what it leaves out or adds.
+  package func mapped(_ map: (Int) -> Int) -> Self {
+    var mapped = self
+    mapped.cursor = map(cursor)
+    mapped.anchor = map(anchor)
+    mapped.pressed = pressed.map { map($0.lowerBound)..<map($0.upperBound) }
+    return mapped
+  }
+
+  /// This state with the places it holds in the text being those of `other`, and everything
+  /// else as it is.
+  package func placed(as other: Self) -> Self {
     var placed = self
-    placed.cursor = cursor
-    placed.anchor = anchor
+    placed.cursor = other.cursor
+    placed.anchor = other.anchor
+    placed.pressed = other.pressed
     return placed
   }
 
@@ -119,6 +132,7 @@ package struct TextEditState: Equatable, Sendable {
   mutating func takeCaret(of other: Self) {
     cursor = other.cursor
     anchor = other.anchor
+    pressed = other.pressed
     holdsRowEnd = other.holdsRowEnd
     wantedColumn = other.wantedColumn
     isScrolledAway = false
@@ -275,6 +289,7 @@ package struct TextEditState: Equatable, Sendable {
   mutating func place(at offset: Int, holdsRowEnd: Bool = false) {
     cursor = offset
     anchor = offset
+    pressed = nil
     self.holdsRowEnd = holdsRowEnd
     wantedColumn = nil
     isScrolledAway = false
@@ -427,9 +442,15 @@ package struct TextEditState: Equatable, Sendable {
     }
     let cursor = change.offset(cursor, from: old, to: text)
     let anchor = change.offset(anchor, from: old, to: text)
+    let pressed = pressed.map { pressed in
+      let start = change.offset(pressed.lowerBound, from: old, to: text)
+      let end = change.offset(pressed.upperBound, from: old, to: text)
+      return start..<max(start, end)
+    }
     let isScrolledAway = isScrolledAway
     place(at: cursor)
     self.anchor = anchor
+    self.pressed = pressed
     self.isScrolledAway = isScrolledAway
   }
 

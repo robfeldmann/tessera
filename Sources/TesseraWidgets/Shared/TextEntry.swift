@@ -73,6 +73,9 @@ package struct TextEntry: Equatable {
   /// Ctrl-C over a selection in a secret, which is taken and copies nothing.
   static let keptCopy = DescribedEvent(name: "copy", isSecret: true)
 
+  /// A repeat of a held cut key with nothing left to cut, which is taken and does nothing.
+  private static let heldCut = DescribedEvent(name: "cut", value: .name("held"))
+
   /// The text the program gave.
   package var text: String
   /// How the text is divided into rows, how long it may be, and what Enter does.
@@ -262,6 +265,12 @@ package struct TextEntry: Equatable {
     if case .paste = input, isSecret, access == .reads || access == .none {
       return Self.refusedPaste
     }
+    // What is selected can be copied whoever has the other keys, as the pointer still selects.
+    if copies, case .key(let key) = input,
+      let clipboard = TextEditKeys.clipboard(for: key)
+    {
+      return self.event(for: clipboard, isRepeat: key.kind == .repeat, state: state)
+    }
     guard takesKeys else {
       return nil
     }
@@ -282,9 +291,6 @@ package struct TextEntry: Equatable {
       {
         return DescribedEvent(name: "reveal")
       }
-      if copies, let clipboard = TextEditKeys.clipboard(for: key) {
-        return self.event(for: clipboard, state: state)
-      }
       guard let command = TextEditKeys.command(for: key, rules: rules) else {
         return nil
       }
@@ -299,14 +305,16 @@ package struct TextEntry: Equatable {
   }
 
   /// The event of a key that copies or cuts, which is not the text's while nothing is
-  /// selected.
+  /// selected, but for the repeats of a held cut key: a cut leaves nothing selected, and
+  /// what it repeats must not become the program's.
   private func event(
-    for key: TextEditClipboardKey, state: TextEntryState
+    for key: TextEditClipboardKey, isRepeat: Bool, state: TextEntryState
   ) -> DescribedEvent? {
     var state = state
     settle(&state)
     guard !state.edit.selection.isEmpty else {
-      return nil
+      let isHeldCut = key == .cut && isRepeat && access == .edits && !isSecret
+      return isHeldCut ? Self.heldCut : nil
     }
     // A secret gives its text to no key. Ctrl-C over what shows as selected does not end the
     // program either.
@@ -351,8 +359,10 @@ package struct TextEntry: Equatable {
     guard access != .disabled else {
       return .ignored
     }
-    if event == Self.typedRelease || event == Self.refusedPaste || event == Self.keptCopy
-    {
+    let doesNothing = [
+      Self.typedRelease, Self.refusedPaste, Self.keptCopy, Self.heldCut,
+    ].contains(event)
+    if doesNothing {
       return .handled
     }
     guard let event = TextEntryEvent(event), access == .edits || !event.changesText else {
@@ -377,7 +387,7 @@ package struct TextEntry: Equatable {
       // Dots show no words, so a word of a secret is all of it.
       let unit = isMasked(state) && span.unit == .word ? .line : span.unit
       state.edit.select(
-        from: TextEditState.offset(ofCharacter: span.anchor, in: text),
+        from: span.anchor.map { TextEditState.offset(ofCharacter: $0, in: text) },
         to: TextEditState.offset(ofCharacter: span.head, in: text), by: unit, in: text,
         lines: rules.lines, holdsRowEnd: span.holdsRowEnd)
       return .handled

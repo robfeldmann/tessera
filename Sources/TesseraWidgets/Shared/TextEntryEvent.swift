@@ -42,9 +42,19 @@ package enum TextEntryEvent: Equatable {
     case ("place", .integer(let place)?): self = .place(place)
     case ("placeRowEnd", .integer(let place)?): self = .place(place, holdsRowEnd: true)
     case ("select", .record(let fields)?):
-      guard case .integer(let anchor)? = fields["anchor"],
-        case .integer(let head)? = fields["cursor"],
-        case .name(let name)? = fields["by"], let unit = TextEditUnit(rawValue: name)
+      let anchor: Int?
+      switch fields["anchor"] {
+      case nil: anchor = nil
+      case .integer(let place)?: anchor = place
+      default: return nil
+      }
+      let by: String
+      switch fields["by"] {
+      case .name(let name)?, .string(let name)?: by = name
+      default: return nil
+      }
+      guard case .integer(let head)? = fields["cursor"],
+        let unit = TextEditUnit(rawValue: by)
       else {
         return nil
       }
@@ -90,12 +100,14 @@ package enum TextEntryEvent: Equatable {
     case .place(let place, let holdsRowEnd):
       DescribedEvent(name: holdsRowEnd ? "placeRowEnd" : "place", value: .integer(place))
     case .span(let span):
-      DescribedEvent(
-        name: "select",
-        value: .record([
-          "anchor": .integer(span.anchor), "cursor": .integer(span.head),
-          "by": .name(span.unit.rawValue), "rowEnd": .bool(span.holdsRowEnd),
-        ]))
+      {
+        var fields: [String: DescriptionValue] = [
+          "cursor": .integer(span.head), "by": .name(span.unit.rawValue),
+          "rowEnd": .bool(span.holdsRowEnd),
+        ]
+        fields["anchor"] = span.anchor.map(DescriptionValue.integer)
+        return DescribedEvent(name: "select", value: .record(fields))
+      }()
     case .copy: DescribedEvent(name: "copy")
     case .cut: DescribedEvent(name: "cut")
     case .replace(let text):

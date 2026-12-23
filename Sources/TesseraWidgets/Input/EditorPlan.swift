@@ -47,9 +47,7 @@ struct EditorModel: Equatable {
 
   /// The node's caret and selection as places in the drawn text.
   var drawnEdit: TextEditState {
-    state.edit.placed(
-      cursor: surface.decorated.drawn(state.edit.cursor),
-      anchor: surface.decorated.drawn(state.edit.anchor))
+    state.edit.mapped(surface.decorated.drawn)
   }
 
   /// The cells before the text in an editor `columns` wide: the gutter's, or the prompt's

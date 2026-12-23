@@ -37,15 +37,16 @@ package enum TextEditUnit: String, Equatable, Sendable {
 /// What a press on a text, or a drag that follows one, asks to select. Its places count the
 /// characters of the program's text as a reader counts them.
 package struct TextEditSpan: Equatable, Sendable {
-  /// Where the press was, or the end of the selection it extends.
-  package var anchor: Int
+  /// Where a press was, or `nil` for a drag, or a press with Shift, which goes on from what
+  /// is selected.
+  package var anchor: Int?
   /// Where the pointer is.
   package var head: Int
   package var unit: TextEditUnit
   /// Whether ``head`` is at the end of a wrapped row and not at the start of the next.
   package var holdsRowEnd = false
 
-  package init(anchor: Int, head: Int, unit: TextEditUnit, holdsRowEnd: Bool = false) {
+  package init(anchor: Int?, head: Int, unit: TextEditUnit, holdsRowEnd: Bool = false) {
     self.anchor = anchor
     self.head = head
     self.unit = unit
@@ -56,19 +57,26 @@ package struct TextEditSpan: Equatable, Sendable {
 extension TextEditState {
   /// Selects from the position `anchor` to the position `head` in whole units: all of the
   /// unit at each, with the caret on the side of the head.
+  ///
+  /// With no `anchor` the selection goes on: characters from its own anchor, and words and
+  /// lines from the unit ``pressed``.
   package mutating func select(
-    from anchor: Int, to head: Int, by unit: TextEditUnit, in text: String,
+    from anchor: Int?, to head: Int, by unit: TextEditUnit, in text: String,
     lines: TextEditLines, holdsRowEnd: Bool = false
   ) {
     guard unit != .character else {
-      select(anchor: anchor, cursor: head, in: text, holdsRowEnd: holdsRowEnd)
+      select(
+        anchor: anchor ?? self.anchor, cursor: head, in: text, holdsRowEnd: holdsRowEnd)
       return
     }
-    let first = unit.bytes(at: anchor, in: text, lines: lines)
+    let first =
+      anchor.map { unit.bytes(at: $0, in: text, lines: lines) }
+      ?? pressed ?? self.anchor..<self.anchor
     let last = unit.bytes(at: head, in: text, lines: lines)
     let isBackward = last.lowerBound < first.lowerBound
     select(
       anchor: isBackward ? first.upperBound : first.lowerBound,
       cursor: isBackward ? last.lowerBound : last.upperBound, in: text)
+    pressed = first
   }
 }

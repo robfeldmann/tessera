@@ -14,6 +14,7 @@ import Testing
 private final class SelectionApp: @MainActor Application {
   var text: String
   var changes: [String] = []
+  var isRefusing = false
   var acts = 0
   var isDisabled = false
   var configuredInput: (Input) -> Input = \.self
@@ -21,13 +22,19 @@ private final class SelectionApp: @MainActor Application {
   /// Whether the field is in a scroll view two rows tall, with text under it.
   var isScrolled = false
   private(set) var applied: [InputEvent] = []
+  /// The keys that reached the program.
+  var appliedKeys: [InputEvent] {
+    applied.filter { if case .key = $0 { true } else { false } }
+  }
 
   private var binding: Binding<String> {
     Binding(
       get: { self.text },
       set: {
         self.changes.append($0)
-        self.text = $0
+        if !self.isRefusing {
+          self.text = $0
+        }
       })
   }
 
@@ -57,8 +64,13 @@ private final class SelectionApp: @MainActor Application {
     }
   }
 
-  init(_ text: String) {
+  init(_ text: String, isEditor: Bool = false, mode: String? = nil) {
     self.text = text
+    if isEditor {
+      configuredEditor = { editor in mode.map { editor.mode($0) } ?? editor }
+    } else if let mode {
+      configuredInput = { $0.mode(mode) }
+    }
   }
 
   func apply(_ event: InputEvent) {
@@ -133,6 +145,15 @@ private final class Session {
     send(mouse(.release(.left), cells.last ?? from))
   }
 
+  /// Presses `cell` `count` times in a row and holds the last press.
+  func press(_ cell: (Int, Int), count: Int) {
+    wait()
+    for _ in 1..<max(count, 1) {
+      send(mouse(.press(.left), cell), mouse(.release(.left), cell))
+    }
+    send(mouse(.press(.left), cell))
+  }
+
   /// Clicks `cell` `count` times in a row.
   func click(_ cell: (Int, Int), count: Int = 1, _ modifiers: Modifiers = []) {
     wait()
@@ -177,6 +198,12 @@ private let cutKeys: [InputEvent] = [
 ]
 
 private let family = "👨‍👩‍👧‍👦"
+
+private func repeated(_ code: KeyCode, _ modifiers: Modifiers) -> InputEvent {
+  var press = Key(code: code, modifiers: modifiers)
+  press.kind = .repeat
+  return .key(press)
+}
 
 // The field stands in row 1, and its text starts in column 1.
 @MainActor
@@ -399,6 +426,8 @@ struct TextSelectionTests {
     session.send(mouse(.press(.left), (12, 1)), mouse(.drag(.left), (15, 1)))
     // The program takes the text away mid-drag, and no release comes.
     app.text = "al"
+    // The field has no use for this key; it is what lets the program draw again.
+    session.send(key(.function(5)))
     session.send(mouse(.drag(.left), (1, 1)))
     #expect(session.selected == "al")
     session.wait()
@@ -419,9 +448,11 @@ struct TextSelectionTests {
     #expect(app.changes.isEmpty)
   }
 
-  @Test(arguments: cutKeys)
-  private func `a cut key takes the selection out as one edit`(_ press: InputEvent) {
-    let app = SelectionApp("alpha 好\(family) gamma")
+  @Test(arguments: cutKeys, [false, true])
+  private func `a cut key takes the selection out as one edit`(
+    _ press: InputEvent, _ isEditor: Bool
+  ) {
+    let app = SelectionApp("alpha 好\(family) gamma", isEditor: isEditor)
     let session = Session(app)
 
     session.drag((7, 1), (11, 1))
@@ -432,9 +463,9 @@ struct TextSelectionTests {
     #expect(session.selected.isEmpty)
   }
 
-  @Test
-  func `a refused copy or cut changes nothing`() {
-    let app = SelectionApp("alpha beta")
+  @Test(arguments: [false, true])
+  func `a refused copy or cut changes nothing`(_ isEditor: Bool) {
+    let app = SelectionApp("alpha beta", isEditor: isEditor)
     let session = Session(app)
     session.selectAll()
     session.graph.clipboardLimit = nil
@@ -529,6 +560,302 @@ struct TextSelectionTests {
     session.send(key(.character("x"), .control))
     #expect(runs == 1)
     #expect(session.copies == ["alpha"])
+  }
+
+  @Test
+  func `a button goes on showing its key while text is selected`() async throws {
+    let app = SelectionApp("alpha beta")
+    app.configuredEditor = {
+      $0.buttons([EditorButton("send", text: "Send").keyboardShortcut("ctrl", "x")])
+    }
+    func buttonRow(after events: [InputEvent]) async throws -> String? {
+      try await listScreen(of: { app }, columns: 40, rows: 12, keys: events).textRows
+        .first { $0.contains("Send") }
+    }
+
+    let atRest = try await buttonRow(after: [mouse(.press(.left), (1, 1))])
+    let selected = try await buttonRow(after: [
+      mouse(.press(.left), (1, 1)), mouse(.drag(.left), (6, 1)),
+    ])
+    #expect(atRest?.lowercased().contains("x") == true)
+    #expect(selected == atRest)
+  }
+
+  @Test(arguments: [false, true])
+  func `a cut of all that shows keeps the hidden text`(_ isEditor: Bool) {
+    let app = SelectionApp("[label](https://internal)")
+    let hidden = [
+      EditorDecor(from: 0, to: 1, .hide), EditorDecor(from: 6, to: 25, .hide),
+    ]
+    if isEditor {
+      app.configuredEditor = { $0.decor(hidden) }
+    } else {
+      app.configuredInput = { $0.decor(hidden) }
+    }
+    let session = Session(app)
+
+    session.click((2, 1), count: 2)
+    session.send(key(.character("x"), .control))
+    #expect(session.copies == ["label"])
+    #expect(app.text == "[](https://internal)")
+  }
+
+  // "alpha beta gamma": `beta` starts in column 7.
+  @Test(arguments: [false, true], [1, 2, 3])
+  func `text put before the anchor moves a drag with it`(_ isEditor: Bool, _ clicks: Int)
+  {
+    let text = "alpha beta gamma"
+    let app = SelectionApp(text, isEditor: isEditor)
+    let session = Session(app)
+
+    session.press((7, 1), count: clicks)
+    session.send(mouse(.drag(.left), (11, 1)))
+    app.text = "log: " + text
+    session.send(key(.function(5)))
+    session.send(mouse(.drag(.left), (16, 1)))
+    #expect(session.selected == ["beta", "beta ", "log: " + text][clicks - 1])
+  }
+
+  @Test(arguments: [1, 2])
+  func `a drag goes on over a text that lost its first line`(_ clicks: Int) {
+    let app = SelectionApp("old 1\nold 2\nkeep me here\nlast one")
+    app.configuredEditor = { $0.readonly() }
+    let session = Session(app)
+
+    session.press((1, 3), count: clicks)
+    session.send(mouse(.drag(.left), (5, 3)))
+    app.text = "old 2\nkeep me here\nlast one"
+    session.send(key(.function(5)))
+    session.send(mouse(.drag(.left), (5, 2)), mouse(.release(.left), (5, 2)))
+    session.send(key(.character("c"), .control))
+    #expect(session.copies == [["keep", "keep "][clicks - 1]])
+  }
+
+  @Test
+  func `a word drag turns back past the word it began on, also a changed one`() {
+    let app = SelectionApp("alpha beta gamma")
+    let session = Session(app)
+
+    session.press((8, 1), count: 2)
+    session.send(mouse(.drag(.left), (13, 1)))
+    #expect(session.selected == "beta gamma")
+    app.text = "log: alpha beta gamma"
+    session.send(key(.function(5)))
+    session.send(mouse(.drag(.left), (8, 1)))
+    #expect(session.selected == "alpha beta")
+
+    app.text = "log: alpha BETA gamma"
+    session.send(key(.function(5)))
+    session.send(mouse(.drag(.left), (18, 1)))
+    #expect(session.selected == "BETA gamma")
+
+    app.text = "log: alpha gamma"
+    session.send(key(.function(5)))
+    session.send(mouse(.drag(.left), (13, 1)))
+    #expect(session.selected == "gamma")
+    session.send(mouse(.drag(.left), (1, 1)))
+    #expect(session.selected == "log: alpha ")
+  }
+
+  @Test
+  func `a word drag outlives a change that would end its word before it begins`() {
+    let app = SelectionApp("a b. cd z")
+    let session = Session(app)
+
+    session.press((6, 1), count: 2)
+    app.text = "a Q!!!!! z"
+    session.send(key(.function(5)))
+    session.send(mouse(.drag(.left), (1, 1)))
+    #expect(session.selected == "a Q!!")
+  }
+
+  @Test
+  func `a word drag from an empty line keeps the line's place`() {
+    let app = SelectionApp("one\n\ntwo words", isEditor: true)
+    let session = Session(app)
+
+    session.press((1, 2), count: 2)
+    session.send(mouse(.drag(.left), (6, 3)))
+    #expect(session.selected == "\ntwo words")
+    session.send(mouse(.drag(.left), (1, 1)))
+    #expect(session.selected == "one\n")
+    app.text = "zero\none\n\ntwo words"
+    session.send(key(.function(5)))
+    session.send(mouse(.drag(.left), (6, 4)))
+    #expect(session.selected == "\ntwo words")
+  }
+
+  @Test
+  func `a drag goes on from the caret a key left, and a new press begins afresh`() {
+    let session = Session(SelectionApp("alpha beta gamma"))
+
+    session.press((8, 1), count: 2)
+    session.send(key(.left), mouse(.drag(.left), (1, 1)))
+    #expect(session.selected == "alpha ")
+    session.send(mouse(.release(.left), (1, 1)))
+
+    session.press((13, 1), count: 2)
+    session.send(mouse(.drag(.left), (8, 1)), mouse(.release(.left), (8, 1)))
+    #expect(session.selected == "beta gamma")
+    session.drag((1, 1), (4, 1))
+    #expect(session.selected == "alp")
+  }
+
+  @Test
+  func `shift with a press extends from where the program's change left the anchor`() {
+    let app = SelectionApp("alpha beta gamma")
+    let session = Session(app)
+
+    session.click((8, 1), count: 2)
+    app.text = "log: alpha beta gamma"
+    session.send(key(.function(5)))
+    session.click((20, 1), .shift)
+    #expect(session.selected == "beta gam")
+  }
+
+  @Test
+  func `a word drag goes on from its word after the program refused a cut`() {
+    let app = SelectionApp("alpha beta gamma")
+    app.isRefusing = true
+    let session = Session(app)
+
+    session.press((8, 1), count: 2)
+    session.send(key(.character("x"), .control), key(.function(5)))
+    session.send(mouse(.drag(.left), (1, 1)))
+    #expect(app.changes == ["alpha  gamma"])
+    #expect(session.selected == "alpha beta")
+  }
+
+  // "**aa** bb cc" shows as "aa bb cc".
+  @Test
+  func `a word drag over hidden text follows a change just before its word`() {
+    let app = SelectionApp("**aa** bb cc")
+    app.configuredEditor = {
+      $0.decor([
+        EditorDecor(from: 0, to: 2, .hide), EditorDecor(from: 4, to: 6, .hide),
+      ])
+    }
+    let session = Session(app)
+
+    session.press((7, 1), count: 2)
+    app.text = "**aa** bbXX cc"
+    session.send(key(.function(5)))
+    session.send(mouse(.drag(.left), (1, 1)), key(.character("c"), .control))
+    #expect(session.copies == ["aa bbXX cc"])
+  }
+
+  @Test
+  func `a word drag extends over text around what decor hides`() {
+    let app = SelectionApp("see **bold** now")
+    app.configuredEditor = {
+      $0.decor([
+        EditorDecor(from: 4, to: 6, .hide), EditorDecor(from: 10, to: 12, .hide),
+      ])
+    }
+    let session = Session(app)
+
+    session.press((6, 1), count: 2)
+    session.send(mouse(.drag(.left), (1, 1)), key(.character("c"), .control))
+    session.send(mouse(.drag(.left), (11, 1)), key(.character("c"), .control))
+    #expect(session.copies == ["see bold", "bold now"])
+  }
+
+  @Test(arguments: [false, true])
+  func `the repeats of a held cut key stay the text's`(_ isEditor: Bool) {
+    let app = SelectionApp("alpha beta", isEditor: isEditor)
+    var runs = 0
+    if isEditor {
+      app.configuredEditor = {
+        $0.buttons([EditorButton("send", text: "Send").keyboardShortcut("ctrl", "x")])
+          .onAction { _ in runs += 1 }
+      }
+    }
+    let session = Session(app)
+    session.drag((1, 1), (6, 1))
+
+    let held = repeated(.character("x"), .control)
+    #expect(
+      session.send(key(.character("x"), .control), held, held) == [
+        .handled, .handled, .handled,
+      ])
+    #expect(session.copies == ["alpha"])
+    #expect(app.changes == [" beta"])
+    #expect(runs == 0)
+    #expect(app.appliedKeys.isEmpty)
+  }
+
+  @Test(arguments: [false, true])
+  func `a repeated cut key of a field that cannot be cut is the program's`(
+    _ isSecret: Bool
+  ) {
+    let app = SelectionApp("alpha beta")
+    app.configuredInput = { isSecret ? $0.secret() : $0.readonly() }
+    let session = Session(app)
+    session.click((2, 1))
+
+    #expect(session.send(repeated(.character("x"), .control)) == [.ignored])
+    #expect(app.appliedKeys.count == 1)
+  }
+
+  @Test(arguments: [nil, "INSERT", "NORMAL", "VISUAL"], [false, true])
+  func `with nothing selected every such key is the program's in every mode`(
+    _ mode: String?, _ isEditor: Bool
+  ) {
+    let app = SelectionApp("alpha beta", isEditor: isEditor, mode: mode)
+    let session = Session(app)
+    session.click((3, 1))
+
+    let keys = copyKeys + cutKeys
+    #expect(keys.map { session.send($0)[0] } == keys.map { _ in .ignored })
+    #expect(app.appliedKeys == keys)
+    #expect(app.changes.isEmpty)
+  }
+
+  @Test(arguments: ["NORMAL", "VISUAL"], [false, true])
+  func `outside insert mode a selection is copied and not cut`(
+    _ mode: String, _ isEditor: Bool
+  ) {
+    let app = SelectionApp("alpha beta", isEditor: isEditor, mode: mode)
+    let session = Session(app)
+    session.drag((1, 1), (6, 1))
+
+    #expect(copyKeys.map { session.send($0)[0] } == copyKeys.map { _ in .handled })
+    #expect(session.copies == copyKeys.map { _ in "alpha" })
+    let held = cutKeys + [repeated(.character("x"), .control)]
+    #expect(held.map { session.send($0)[0] } == held.map { _ in .ignored })
+    #expect(app.changes.isEmpty)
+    #expect(session.selected == "alpha")
+  }
+
+  // In 12 columns "one two three four" wraps after "one two ".
+  @Test
+  func `a double click past a wrapped row takes what ends that row`() {
+    let app = SelectionApp("one two three four", isEditor: true)
+    let session = Session(app, columns: 12)
+
+    session.click((10, 1), count: 2)
+    #expect(session.selected == " ")
+  }
+
+  @Test
+  func `a drag past a wrapped row leaves the caret on that row`() {
+    let app = SelectionApp("one two three four", isEditor: true)
+    let session = Session(app, columns: 12)
+
+    session.drag((1, 1), (10, 1))
+    #expect(session.cursor == 8)
+    session.send(key(.home))
+    #expect(session.cursor == 0)
+  }
+
+  @Test(arguments: [DescriptionValue.name("word"), .string("word")])
+  func `a surface names the unit of a selection either way`(_ unit: DescriptionValue) {
+    let event = DescribedEvent(
+      name: "select",
+      value: .record(["anchor": .integer(1), "cursor": .integer(4), "by": unit]))
+
+    #expect(
+      TextEntryEvent(event) == .span(TextEditSpan(anchor: 1, head: 4, unit: .word)))
   }
 }
 

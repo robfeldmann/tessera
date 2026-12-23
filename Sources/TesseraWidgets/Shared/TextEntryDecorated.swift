@@ -81,21 +81,17 @@ extension TextEntry {
   /// One press puts the caret there, two select the word and three the line. With Shift the
   /// selection goes on from where it began.
   package func press(
-    at place: Int, holdsRowEnd: Bool, by pointer: PointerEvent, state: TextEntryState,
+    at place: Int, holdsRowEnd: Bool, by pointer: PointerEvent,
     in decorated: DecoratedText
   ) -> DescribedEvent {
     let isExtending = pointer.modifiers.contains(.shift)
     let unit = isExtending ? .character : TextEditUnit(clickCount: pointer.clickCount)
     let head = programPlace(
       unitPlace(place, holdsRowEnd: holdsRowEnd, unit: unit), in: decorated)
-    var anchor = head
-    if isExtending {
-      var state = state
-      settle(&state)
-      anchor = TextEditState.characters(before: state.edit.anchor, in: text)
-    }
     return TextEntryEvent.span(
-      TextEditSpan(anchor: anchor, head: head, unit: unit, holdsRowEnd: holdsRowEnd)
+      TextEditSpan(
+        anchor: isExtending ? nil : head, head: head, unit: unit, holdsRowEnd: holdsRowEnd
+      )
     ).described(isSecret: isSecret)
   }
 
@@ -108,6 +104,8 @@ extension TextEntry {
     guard let press, case .span(var span)? = TextEntryEvent(press) else {
       return nil
     }
+    // Where the drag goes on from is the node's to say: it follows the program's changes.
+    span.anchor = nil
     span.head = programPlace(
       unitPlace(place, holdsRowEnd: holdsRowEnd, unit: span.unit), in: decorated)
     span.holdsRowEnd = holdsRowEnd
@@ -117,8 +115,8 @@ extension TextEntry {
   /// Copies or cuts what shows of the selection, asking `host`, or `nil` when `event` asks
   /// for neither.
   ///
-  /// The selection stays after a copy. A cut deletes, as one edit, only what the host
-  /// accepted.
+  /// The selection stays after a copy. A cut deletes, as one edit, the characters the host
+  /// accepted and no others: what is hidden stays, also when nothing else does.
   package func clipboard(
     _ event: DescribedEvent, state: inout TextEntryState, asking host: inout HostRequests,
     over decorated: (TextEntryState) -> DecoratedText
@@ -149,9 +147,11 @@ extension TextEntry {
       return .handled
     }
     state.sent = nil
-    let deletion = TextEditCommand.delete(.characterForward)
-    return edit(&state, by: deletion, over: decorated) {
-      $0.perform(deletion, on: &$1, shownAs: decorated, rules: rules)
+    return edit(&state) { edit, text in
+      let (kept, offset) = decorated.removing(lower..<upper)
+      text = kept
+      edit.place(at: kept.boundary(atOrAfter: offset))
+      return .edited
     }
   }
 
@@ -183,9 +183,7 @@ extension TextEntry {
     }
     var (entry, shown) = shown(state, as: decorated)
     let outcome = entry.receive(event, state: &shown)
-    state.edit = shown.edit.placed(
-      cursor: decorated.source(shown.edit.cursor),
-      anchor: decorated.source(shown.edit.anchor))
+    state.edit = shown.edit.mapped(decorated.source)
     return outcome
   }
 
@@ -202,15 +200,13 @@ extension TextEntry {
       return TextEditState.characters(before: offset, in: decorated.text)
     }
     var drawn = span
-    drawn.anchor = shownPlace(span.anchor)
+    drawn.anchor = span.anchor.map(shownPlace)
     drawn.head = shownPlace(span.head)
     var (entry, shown) = shown(state, as: decorated)
     let outcome = entry.receive(
       TextEntryEvent.span(drawn).described(isSecret: isSecret), state: &shown)
     state.sent = nil
-    state.edit = shown.edit.placed(
-      cursor: decorated.source(shown.edit.cursor),
-      anchor: decorated.source(shown.edit.anchor))
+    state.edit = shown.edit.mapped(decorated.source)
     return outcome
   }
 
@@ -221,14 +217,14 @@ extension TextEntry {
     var (entry, shown) = shown(state, as: decorated)
     entry.revealCaret(&shown, size: size)
     settle(&state)
-    state.edit = shown.edit.placed(cursor: state.edit.cursor, anchor: state.edit.anchor)
+    state.edit = shown.edit.placed(as: state.edit)
   }
 }
 
 extension TextEditState {
   /// This state over the text `decorated` shows of the program's.
   fileprivate func drawn(as decorated: DecoratedText) -> Self {
-    placed(cursor: decorated.drawn(cursor), anchor: decorated.drawn(anchor))
+    mapped(decorated.drawn)
   }
 
   /// Does `command`, which edits, to the part of `text` that `decorated` shows of it.
