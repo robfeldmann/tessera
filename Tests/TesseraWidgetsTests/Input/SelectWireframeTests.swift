@@ -160,9 +160,17 @@ private func searchForm(@ViewBuilder _ first: () -> some View) -> some View {
 @MainActor
 private func modelSearch() -> some View {
   searchForm {
-    field("Model") {
-      Select(matches, selection: "sonnet").search().total(24)
+    field("Review") {
+      Select(matches, selection: "sonnet").label("Model").search().total(24)
     }
+  }
+}
+
+/// The searched field just opened, over every model.
+@MainActor
+private func emptySearch() -> some View {
+  searchForm {
+    field("Review") { Select(models, selection: "sonnet").label("Model").search() }
   }
 }
 
@@ -182,8 +190,8 @@ private func projectSearch() -> some View {
 @MainActor
 private func noMatchSearch() -> some View {
   searchForm {
-    field("Model") {
-      Select([]).search().total(24).emptyText("Nothing found")
+    field("Review") {
+      Select([]).label("Model").search().total(24).emptyText("Nothing found")
     }
   }
 }
@@ -468,18 +476,26 @@ private func states() throws -> [State] {
     ) { chosenForm() },
     State(
       Wireframe.fence("docs/design/kinds/select.md", "search-80"), keys: type("son"),
-      caret: (18, 2)
+      caret: (25, 2)
     ) { modelSearch() },
     State(
       Wireframe.fence("docs/design/kinds/select.md", "search-40"), keys: type("son"),
-      caret: (18, 2)
+      caret: (25, 2)
     ) { modelSearch() },
     State(
       Wireframe.fence("docs/design/kinds/select.md", "ascii-search-40"),
-      keys: type("son"), profile: listProbeASCII, caret: (18, 2)
+      keys: type("son"), profile: listProbeASCII, caret: (25, 2)
     ) {
       modelSearch()
     },
+    State(
+      Wireframe.fence("docs/design/kinds/select.md", "search-empty-80"), keys: [enter],
+      caret: (22, 2)
+    ) { emptySearch() },
+    State(
+      Wireframe.fence("docs/design/kinds/select.md", "search-empty-40"), keys: [enter],
+      caret: (22, 2)
+    ) { emptySearch() },
     State(
       Wireframe.fence("docs/design/kinds/select.md", "search-quiet-80"), keys: [enter],
       caret: (16, 4)
@@ -490,11 +506,11 @@ private func states() throws -> [State] {
     ) { projectSearch() },
     State(
       Wireframe.fence("docs/design/kinds/select.md", "search-none-80"),
-      keys: type("gpt-9"), caret: (20, 2)
+      keys: type("gpt-9"), caret: (27, 2)
     ) { noMatchSearch() },
     State(
       Wireframe.fence("docs/design/kinds/select.md", "search-none-40"),
-      keys: type("gpt-9"), caret: (20, 2)
+      keys: type("gpt-9"), caret: (27, 2)
     ) { noMatchSearch() },
     State(
       Wireframe.fence("docs/design/kinds/select.md", "states-80")

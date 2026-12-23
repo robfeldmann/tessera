@@ -39,7 +39,7 @@ Use it for one value out of more than four. For two to four that fit on a row, `
 - **Trigger, `quiet`**: as wide as its value, with no fill. Focus and errors draw the same edges, in the blank cell it keeps on each side.
 - **Menu**: the menu of [Menubar](menubar.md): one ring, `▌` and a fill for the current row. It is at least as wide as the trigger. It opens on the row after the trigger, [as every layer does](overlay.md#placement), and shows at most ten lines at a time.
 - **Option**: a mark column, the label, and the `detail` at the right edge in `secondary`. The value has `✔` in the mark column in place of its icon; the trigger shows the icon of the value. A `group` draws a header over its first option. Each option has a value of its own.
-- **Query line**: with `search`, the open trigger becomes the query, with the count at its right end. A `quiet` or `sm` trigger, as narrow as its value, keeps its value, and the query heads the menu, over a rule.
+- **Query line**: with `search`, the open field is a text field that keeps its name. Its `label` stays where it stood, then come the `search` icon, in `secondary`, the query and, at the right end, the count. The icon draws with a Nerd Font; ASCII and plain Unicode have no glyph for it, as for an icon of the value. (owner to weigh) The alternative gives plain Unicode `⌕` in the [icon table](../tokens.md), for every kind that draws `search`. While the query is empty, the hint `Type to search…` stands in `secondary` with the cursor on its first letter, or the program's `placeholder` when it sets one; the `✔` in the menu keeps the chosen value in sight. As the field narrows, the count goes first, then the label, then the icon, so the query keeps at least 8 cells for as long as it can, and scrolls to its caret. A `quiet` or `sm` trigger, as narrow as its value, keeps its value, and the query heads the menu, over a rule, with the same icon and hint.
 
 ## The layer rule
 
@@ -473,12 +473,12 @@ Settings  acme-api
 
 ### search
 
-The query is `son`. The program gives the options that match and `total`, so the count reads `3 of 24`. `Heron 4.5` is there because the program matched its id, so its label has no match to mark. Matches are bold in `accent`. `▏` stands for the terminal's own cursor.
+The query is `son`, typed after the field's label. The program gives the options that match and `total`, so the count reads `3 of 24`. `Heron 4.5` is there because the program matched its id, so its label has no match to mark. Matches are bold in `accent`. `▏` stands for the terminal's own cursor.
 
 ```wireframe 80x13 id=search-80
 Settings  acme-api
 
-       Model  ▌son▏                                                     3 of 24▐
+      Review  ▌Model  son▏                                              3 of 24▐
               ╭────────────────────────────────────────────────────────────────╮
       Region  │  Anthropic                                                     │
               │▌ ✔ Heron 4.5                                              200k │
@@ -495,7 +495,7 @@ Settings  acme-api
 ── chars ──
 Settings  acme-api
 
-       Model  ▌son▏                                                     3 of 24▐
+      Review  ▌Model  son▏                                              3 of 24▐
               ╭────────────────────────────────────────────────────────────────╮
       Region  │  Anthropic                                                     │
               │▌ ✔ Heron 4.5                                              200k │
@@ -509,7 +509,7 @@ Settings  acme-api
 ── style ──
 bbbbbbbb..dddddddd
 
-.......HHHHH..FuuuCsssssssssssssssssssssssssssssssssssssssssssssssssssssvvvvvvvF
+......HHHHHH..FvvvvvssuuuCssssssssssssssssssssssssssssssssssssssssssssssvvvvvvvF
 ..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ..............L..ddddddddd.....................................................L
 ..............LBSBBSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSTTTTSL
@@ -517,7 +517,7 @@ bbbbbbbb..dddddddd
 ..............L..dddddddddd....................................................L
 ..............L....mmm....................................................dddd.L
 ..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
+..............suuuuuuuusssssssssssssssssssssssssssssssssssssssssssssssssssssssvs
 
 APPPPQQQQQA
 ── legend ──
@@ -543,7 +543,7 @@ s  bg=surface -- the well
 ```wireframe 40x13 id=search-40
 Settings  acme-api
 
-       Model  ▌son▏             3 of 24▐
+      Review  ▌Model  son▏      3 of 24▐
               ╭────────────────────────╮
       Region  │  Anthropic             │
               │▌ ✔ Heron 4.5      200k │
@@ -556,7 +556,88 @@ Settings  acme-api
 ▐Save  ⌃ s▌   Discard
 ```
 
-A `quiet` select with an empty query: the trigger keeps its value, and the query line heads the menu and shows its placeholder, with the terminal's cursor on the first letter.
+Just opened, the query is empty: the field keeps its label and hints at what to type, and the `✔` in the menu marks the value.
+
+```wireframe 80x13 id=search-empty-80
+Settings  acme-api
+
+      Review  ▌Model  Type to search…                                         5▐
+              ╭────────────────────────────────────────────────────────────────╮
+      Region  │  Anthropic                                                     │
+              │▌ ✔ Heron 4.5                                          $3 / $15 │
+       Owner  │    Opus 4.1                                          $15 / $75 │
+              │    Haiku 4.5                                           $1 / $5 │
+     Timeout  │    Sonnet 3                                            retired │
+              ├────────────────────────────────────────────────────────────────┤
+      Notify  │    auto                                                        │
+              ╰────────────────────────────────────────────────────────────────╯
+▐Save  ⌃ s▌   Discard
+```
+
+```text
+── chars ──
+Settings  acme-api
+
+      Review  ▌Model  Type to search…                                         5▐
+              ╭────────────────────────────────────────────────────────────────╮
+      Region  │  Anthropic                                                     │
+              │▌ ✔ Heron 4.5                                          $3 / $15 │
+       Owner  │    Opus 4.1                                          $15 / $75 │
+              │    Haiku 4.5                                           $1 / $5 │
+     Timeout  │    Sonnet 3                                            retired │
+              ├────────────────────────────────────────────────────────────────┤
+      Notify  │    auto                                                        │
+              ╰────────────────────────────────────────────────────────────────╯
+▐Save  ⌃ s▌   Discard
+── style ──
+bbbbbbbb..dddddddd
+
+......HHHHHH..FvvvvvssvvvvvvvvvvvvvvvsssssssssssssssssssssssssssssssssssssssssvF
+..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+..............L..ddddddddd.....................................................L
+..............LBSBBSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSTTTTTTTTSL
+..............L......................................................ddddddddd.L
+..............L........................................................ddddddd.L
+..............L....xxxxxxxx............................................xxxxxxx.L
+..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+..............L................................................................L
+..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+APPPPQQQQQA
+── legend ──
+.  default
+L  fg=border -- rings and rules
+H  fg=focus bold -- the control that has focus: its edges, and the label of its field
+d  fg=secondary -- keys, details, headers and captions
+b  fg=primary bold -- a title
+B  fg=accent bg=selection.fill -- the selection bar, and an icon or mark on the current row
+S  bg=selection.fill -- the current row: the fill runs to the ring
+T  fg=secondary bg=selection.fill -- keys and details on the current row
+v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
+A  fg=accent -- the caps of a primary button
+P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
+Q  fg=contrast bg=accent -- the key of a primary button
+F  fg=focus bg=surface bold -- the focused edge
+s  bg=surface -- the well
+x  fg=disabled -- a disabled row or control
+```
+
+```wireframe 40x13 id=search-empty-40
+Settings  acme-api
+
+      Review  ▌Model  Type to search… 5▐
+              ╭────────────────────────╮
+      Region  │  Anthropic             │
+              │▌ ✔ Heron 4.5  $3 / $15 │
+       Owner  │    Opus 4.1  $15 / $75 │
+              │    Haiku 4.5   $1 / $5 │
+     Timeout  │    Sonnet 3    retired │
+              ├────────────────────────┤
+      Notify  │    auto                │
+              ╰────────────────────────╯
+▐Save  ⌃ s▌   Discard
+```
+
+A `quiet` select with an empty query: the trigger keeps its value, and the query line heads the menu and shows the program's placeholder, which wins over the hint, with the terminal's cursor on the first letter.
 
 ```wireframe 80x13 id=search-quiet-80
 Settings  acme-api
@@ -592,17 +673,17 @@ Settings  acme-api
 ── style ──
 bbbbbbbb..dddddddd
 
-.....HHHHHHH..rtttt..qqqqqqqq.tr
+.....HHHHHHH..Hdddd..qqqqqqqq.dH
 ..............LLLLLLLLLLLLLLLLLLLLLLL
-..............L.ddddddddddddddd...d.Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
+......qqqqqq..L.ddddddddddddddd...d.Lsssssssssssssssssssssssssssssssssssssssssvs
 ..............LLLLLLLLLLLLLLLLLLLLLLL
-..............LBSBBSSSSSSSSSSSSSSSSSLuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+.......qqqqq..LBSBBSSSSSSSSSSSSSSSSSLsssssssssssssssssssssssssssssssssssssssssss
 ..............L.....................L
-..............L.....................Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+.....qqqqqqq..L.....................Lsssssssssssssssssssssssssssssssssssssssssss
 ..............LLLLLLLLLLLLLLLLLLLLLLL
-..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
+......qqqqqq..suuuuuuuusssssssssssssssssssssssssssssssssssssssssssssssssssssssvs
 
-APPPPQQQQQA
+APPPPQQQQQA...qqqqqqq
 ── legend ──
 .  default
 L  fg=border -- rings and rules
@@ -616,9 +697,8 @@ v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
 A  fg=accent -- the caps of a primary button
 P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
 Q  fg=contrast bg=accent -- the key of a primary button
-r  fg=focus bold -- the edges of a focused `quiet` trigger
-t  fg=secondary -- the `▾` of a `quiet` trigger
 q  fg=primary -- the value of a `quiet` trigger
+s  bg=surface -- the well
 ```
 
 ```wireframe 40x13 id=search-quiet-40
@@ -642,7 +722,7 @@ No matches: the menu stays, with the `empty` text in place of its options, so th
 ```wireframe 80x13 id=search-none-80
 Settings  acme-api
 
-       Model  ▌gpt-9▏                                                   0 of 24▐
+      Review  ▌Model  gpt-9▏                                            0 of 24▐
               ╭────────────────────────────────────────────────────────────────╮
       Region  │ Nothing found                                                  │
               ╰────────────────────────────────────────────────────────────────╯
@@ -659,7 +739,7 @@ Settings  acme-api
 ── chars ──
 Settings  acme-api
 
-       Model  ▌gpt-9▏                                                   0 of 24▐
+      Review  ▌Model  gpt-9▏                                            0 of 24▐
               ╭────────────────────────────────────────────────────────────────╮
       Region  │ Nothing found                                                  │
               ╰────────────────────────────────────────────────────────────────╯
@@ -673,15 +753,15 @@ Settings  acme-api
 ── style ──
 bbbbbbbb..dddddddd
 
-.......HHHHH..FuuuuuCsssssssssssssssssssssssssssssssssssssssssssssssssssvvvvvvvF
+......HHHHHH..FvvvvvssuuuuuCssssssssssssssssssssssssssssssssssssssssssssvvvvvvvF
 ..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ..............L.ddddddddddddd..................................................L
 ..............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+..............suuuuuuuusssssssssssssssssssssssssssssssssssssssssssssssssssssssss
 
-..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+..............suuuusssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss
 
-..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
+..............suuuuuuuusssssssssssssssssssssssssssssssssssssssssssssssssssssssvs
 
 APPPPQQQQQA
 ── legend ──
@@ -703,7 +783,7 @@ s  bg=surface -- the well
 ```wireframe 40x13 id=search-none-40
 Settings  acme-api
 
-       Model  ▌gpt-9▏           0 of 24▐
+      Review  ▌Model  gpt-9▏    0 of 24▐
               ╭────────────────────────╮
       Region  │ Nothing found          │
               ╰────────────────────────╯
@@ -1097,7 +1177,7 @@ Settings  acme-api
 ```wireframe 40x13 id=ascii-search-40
 Settings  acme-api
 
-       Model  >son|             3 of 24<
+      Review  >Model  son|      3 of 24<
               +------------------------+
       Region  |  Anthropic             |
               |> x Heron 4.5      200k |
@@ -1199,20 +1279,20 @@ A select takes focus, as every field does: Tab reaches it.
 
 Regions are the callouts of `menu-80`.
 
-| Event      | Region                                         | Precondition                | Effect                                             | Consumed |
-| ---------- | ---------------------------------------------- | --------------------------- | -------------------------------------------------- | -------- |
-| click      | Trigger, or the label of its [Field](field.md) | closed, enabled             | takes focus and opens the menu                     | yes      |
-| click      | Trigger                                        | open, no query in the field | closes it without choosing                         | yes      |
-| click      | Trigger                                        | open, query in the field    | puts the caret there; the menu stays open          | yes      |
-| click      | Trigger                                        | disabled                    | nothing; focus stays where it is                   | no       |
-| move       | Option                                         | enabled                     | moves the cursor to it                             | yes      |
-| click      | Option                                         | enabled                     | chooses it on the press, as Enter does             | yes      |
-| click      | Disabled option                                | always                      | nothing; the menu stays open                       | yes      |
-| click      | Group                                          | always                      | nothing; the menu stays open                       | yes      |
-| wheel-up   | Menu                                           | it scrolls                  | scrolls the options, not the cursor                | yes      |
-| wheel-down | Menu                                           | it scrolls                  | scrolls the options, not the cursor                | yes      |
-| wheel-down | Trigger                                        | closed                      | scrolls the page; a wheel never changes a value    | no       |
-| click      | Outside                                        | open                        | closes without choosing; the press goes no further | yes      |
+| Event      | Region                                         | Precondition                | Effect                                                                                                               | Consumed |
+| ---------- | ---------------------------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------- | -------- |
+| click      | Trigger, or the label of its [Field](field.md) | closed, enabled             | takes focus and opens the menu                                                                                       | yes      |
+| click      | Trigger                                        | open, no query in the field | closes it without choosing                                                                                           | yes      |
+| click      | Trigger                                        | open, query in the field    | puts the caret there, or on the first character that shows for a press on the label or the icon; the menu stays open | yes      |
+| click      | Trigger                                        | disabled                    | nothing; focus stays where it is                                                                                     | no       |
+| move       | Option                                         | enabled                     | moves the cursor to it                                                                                               | yes      |
+| click      | Option                                         | enabled                     | chooses it on the press, as Enter does                                                                               | yes      |
+| click      | Disabled option                                | always                      | nothing; the menu stays open                                                                                         | yes      |
+| click      | Group                                          | always                      | nothing; the menu stays open                                                                                         | yes      |
+| wheel-up   | Menu                                           | it scrolls                  | scrolls the options, not the cursor                                                                                  | yes      |
+| wheel-down | Menu                                           | it scrolls                  | scrolls the options, not the cursor                                                                                  | yes      |
+| wheel-down | Trigger                                        | closed                      | scrolls the page; a wheel never changes a value                                                                      | no       |
+| click      | Outside                                        | open                        | closes without choosing; the press goes no further                                                                   | yes      |
 
 The cursor follows the pointer, as in [Menubar](menubar.md#mouse-table), so one option is lit and it is the one Enter chooses; a disabled option is never lit. The trigger and the query have no hover look. (owner to weigh) The alternative leaves the cursor where the keys put it and gives the option under the pointer the `hover` fill, without colour an underline on its label, so two options can be lit.
 
@@ -1252,26 +1332,26 @@ The kind matches the query with each option's label, letter case ignored, and sh
 | `field` `sm`, `quiet` | label, value, `▾` and a cell at each end                                        | at most the row; then the value is cut with `…`                                                                |
 | the menu              | its widest option, at least the trigger                                         | at most the window's width: the label is cut, and a detail that would leave it no room for the `…` is dropped  |
 | the menu's height     | its lines, at most ten                                                          | fewer when neither side has room; where no option would show under the query, its rule goes and then the query |
-| the query line        | the cells between its edges                                                     | the count goes where it would leave the query fewer than 8                                                     |
+| the query line        | the cells between its edges                                                     | while the query would have fewer than 8, the count goes, then the label, then the icon                         |
 | 34 columns            | the same                                                                        | the menu moves left until it fits                                                                              |
 | under 12 columns      | the value, cut, and `▾`                                                         | the label goes first                                                                                           |
 
 ## Colour
 
-| Part                              | Role                                                    |
-| --------------------------------- | ------------------------------------------------------- |
-| field at rest                     | `primary` on `surface`; `▾` and label `secondary`       |
-| focus                             | edges `▌` `▐` in `focus` bold, the `surface` fill stays |
-| invalid                           | edges `│` in `error`, the `surface` fill stays          |
-| invalid with focus                | edges `▌` `▐` in `error` bold, the fill stays           |
-| disabled                          | `disabled`; the `surface` fill stays                    |
-| the reason it is disabled         | `disabled` italic                                       |
-| placeholder, count, detail, group | `secondary`                                             |
-| ring, rules                       | `border`                                                |
-| current option                    | `▌` in `accent`, `selection.fill` to the ring           |
-| check, icon, thumb                | `accent`                                                |
-| match                             | `accent` bold                                           |
-| disabled option                   | `disabled`                                              |
+| Part                                                 | Role                                                    |
+| ---------------------------------------------------- | ------------------------------------------------------- |
+| field at rest                                        | `primary` on `surface`; `▾` and label `secondary`       |
+| focus                                                | edges `▌` `▐` in `focus` bold, the `surface` fill stays |
+| invalid                                              | edges `│` in `error`, the `surface` fill stays          |
+| invalid with focus                                   | edges `▌` `▐` in `error` bold, the fill stays           |
+| disabled                                             | `disabled`; the `surface` fill stays                    |
+| the reason it is disabled                            | `disabled` italic                                       |
+| placeholder, hint, search icon, count, detail, group | `secondary`                                             |
+| ring, rules                                          | `border`                                                |
+| current option                                       | `▌` in `accent`, `selection.fill` to the ring           |
+| check, icon, thumb                                   | `accent`                                                |
+| match                                                | `accent` bold                                           |
+| disabled option                                      | `disabled`                                              |
 
 An invalid `quiet` trigger has no fill at rest either, so only its edges change.
 
@@ -1280,8 +1360,3 @@ An invalid `quiet` trigger has no fill at rest either, so only its edges change.
 - ASCII and no colour: drawn above. Focus is `>` `<` in ASCII and `▌` `▐` without a fill, and a disabled trigger has `[ ]` for edges. Where `surface` has no colour, a disabled field has `│ │`.
 - Provider logos have no glyph, so an option with one draws no icon and the column is there only when another option needs it.
 - There is no read-only select: a value a person cannot change is a [Field](field.md) with a read-only input.
-
-## Open questions
-
-- **Where the query is typed.** Proposed: in the field itself, as the reference has it, so the eye does not move. (owner to weigh) The alternative keeps the value in the field and heads every menu with the query, as `quiet` and `sm` do.
-- **The menu's edge.** Proposed: its own ring, one row under the field. (owner to weigh) The alternative joins the two, the field's edges running into the menu's, which makes them one object and needs a drawing of its own above and below.

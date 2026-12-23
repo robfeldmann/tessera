@@ -4,26 +4,58 @@ import TesseraTerminalCore
 
 // MARK: - Query
 
-/// The query line of an open searchable select: the text being typed and the count at its
-/// right.
+/// A query on one line with its count at the right: the line a searchable select is typed
+/// in, with its label and search icon before the query, and the query line of a picker.
 struct SelectQueryField: Equatable {
-  /// The fewest cells a query keeps beside its count.
+  /// Where the parts of a line stand, in cells from its start.
+  private struct Parts {
+    /// The label, when it shows, which stands at the start.
+    var label: String?
+    /// The icon and the gap after it; empty when it does not show.
+    var icon: String
+    var iconColumn: Int
+    var queryColumn: Int
+    var queryColumns: Int
+    var showsCount: Bool
+  }
+
+  /// The fewest cells a query keeps beside the other parts of its line.
   fileprivate static let fewestColumns = 8
 
   var entry: TextEntry
   var state: TextEntryState
+  /// What shows while the query is empty.
   var placeholder: String?
   var count: String
 
-  /// The cells the query takes of the `room` it shares with its count, and whether the
-  /// count shows: it gives its place up before the query is cut short.
-  func split(_ room: Int) -> (columns: Int, showsCount: Bool) {
-    let beside = room - cellWidth(of: count) - 1
-    return beside >= Self.fewestColumns ? (beside, true) : (max(room, 0), false)
+  /// The search icon and the gap after it, in the charsets that draw one.
+  static func icon(_ charset: Charset) -> String {
+    SelectTrigger.iconText(.search, charset)
+  }
+
+  /// The parts of a line of `room` cells. As it narrows the count gives way first, then
+  /// the label, then the icon, so the query keeps its room the longest.
+  private func parts(room: Int, label: String?, icon: String) -> Parts {
+    var label = label
+    var icon = icon
+    var lead = label.map { cellWidth(of: $0) + 2 } ?? 0
+    let beside = room - lead - cellWidth(of: icon) - cellWidth(of: count) - 1
+    let showsCount = beside >= Self.fewestColumns
+    if !showsCount, room - lead - cellWidth(of: icon) < Self.fewestColumns {
+      label = nil
+      lead = 0
+      if room - cellWidth(of: icon) < Self.fewestColumns {
+        icon = ""
+      }
+    }
+    let column = lead + cellWidth(of: icon)
+    return Parts(
+      label: label, icon: icon, iconColumn: lead, queryColumn: column,
+      queryColumns: showsCount ? beside : max(room - column, 0), showsCount: showsCount)
   }
 
   /// The query as it draws in a room of `columns` cells, scrolled to its caret.
-  func drawing(columns: Int) -> TextEntryDrawing {
+  private func drawing(columns: Int) -> TextEntryDrawing {
     let size = TerminalSize(columns: max(columns, 0), rows: 1)
     var state = state
     state.isFocused = true
@@ -31,27 +63,53 @@ struct SelectQueryField: Equatable {
     return TextEntryDrawing(entry, state: state, size: size)
   }
 
-  /// Writes the query in the `columns` cells from `column`, with the terminal's cursor at
-  /// its caret when `showsCaret`.
+  /// The event that puts the caret where a press on the cell `column` of a line of `room`
+  /// cells lands; one before the query puts it on the first character that shows.
+  func place(
+    at column: Int, room: Int, label: String? = nil, icon: String = ""
+  ) -> DescribedEvent {
+    let parts = parts(room: room, label: label, icon: icon)
+    let cell = TerminalPosition(column: max(column - parts.queryColumn, 0), row: 0)
+    return entry.place(drawing(columns: parts.queryColumns).character(at: cell).place)
+  }
+
+  /// Writes the line in the `room` cells from `column` on `fill`, with the terminal's
+  /// cursor at the query's caret when `showsCaret`. A placeholder too long for its room
+  /// ends in `cutMark`.
   func render(
-    in region: inout RenderRegion, column: Int, row: Int, columns: Int, fill: Style,
-    roles: StyleRoles, showsCaret: Bool = true
+    in region: inout RenderRegion, column: Int, row: Int, room: Int, label: String? = nil,
+    icon: String = "", cutMark: String = "", fill: Style, roles: StyleRoles,
+    showsCaret: Bool = true
   ) {
-    let drawing = drawing(columns: columns)
+    let parts = parts(room: room, label: label, icon: icon)
+    let secondary = fill.merging(roles[.secondary])
+    func write(_ text: String, _ offset: Int, _ style: Style) {
+      region.write(
+        text, at: TerminalPosition(column: column + offset, row: row), style: style)
+    }
+    if let label = parts.label {
+      write(label, 0, secondary)
+    }
+    if !parts.icon.isEmpty {
+      write(parts.icon, parts.iconColumn, secondary)
+    }
+    let drawing = drawing(columns: parts.queryColumns)
     let styles = TextEntryDrawing.Styles(
-      value: fill.merging(roles[.primary]), secondary: fill.merging(roles[.secondary]),
+      value: fill.merging(roles[.primary]), secondary: secondary,
       selection: roles[.primary].merging(roles.selectionFill(on: fill)))
     let runs = drawing.runs(
-      row: 0, styles: styles, cutMark: "",
+      row: 0, styles: styles, cutMark: cutMark,
       placeholder: placeholder.map { [TextSpan($0)] } ?? [])
     for run in runs {
-      region.write(
-        run.text, at: TerminalPosition(column: column + run.column, row: row),
-        style: run.style)
+      write(run.text, parts.queryColumn + run.column, run.style)
+    }
+    if parts.showsCount {
+      write(count, room - cellWidth(of: count), secondary)
     }
     if showsCaret, let caret = drawing.caret {
       region.requestCursor(
-        at: TerminalPosition(column: column + caret.column, row: row))
+        at: TerminalPosition(
+          column: column + parts.queryColumn + caret.column, row: row))
     }
   }
 }
@@ -85,10 +143,15 @@ struct SelectTrigger: Equatable, LeafView {
 
   let face: SelectFace
 
-  /// The cells between the edges of a trigger of `columns` cells, which a query and its
-  /// count share.
+  /// The cells between the edges of a trigger of `columns` cells, which the line of a query
+  /// takes.
   static func queryRoom(in columns: Int) -> Int {
     columns - 2
+  }
+
+  /// `icon` and the gap after it. ASCII draws no icons: their names would not fit.
+  fileprivate static func iconText(_ icon: IconName?, _ charset: Charset) -> String {
+    charset == .ascii ? "" : icon?.glyph(in: charset).beforeLabel ?? ""
   }
 
   func sizeThatFits(
@@ -109,7 +172,7 @@ struct SelectTrigger: Equatable, LeafView {
     }
     var columns = 4 + cellWidth(of: face.value)
     columns += face.label.map { cellWidth(of: $0) + 2 } ?? 0
-    return columns + cellWidth(of: iconText(charset))
+    return columns + cellWidth(of: Self.iconText(face.icon, charset))
   }
 
   func render(
@@ -140,18 +203,15 @@ struct SelectTrigger: Equatable, LeafView {
     write(look.edges.trailing, columns - 1, look.fill.merging(look.edge))
 
     if let query = face.query {
-      let split = query.split(Self.queryRoom(in: columns))
       query.render(
-        in: &region, column: 1, row: 0, columns: split.columns, fill: look.fill,
-        roles: roles)
-      if split.showsCount {
-        write(query.count, columns - 1 - cellWidth(of: query.count), ink(.secondary))
-      }
+        in: &region, column: 1, row: 0, room: Self.queryRoom(in: columns),
+        label: face.label, icon: SelectQueryField.icon(charset),
+        cutMark: charset.truncationMark, fill: look.fill, roles: roles)
     } else {
       // The value stands one cell in and leaves a blank, the chevron and the edge.
       let end = columns - 3
       var column = 1
-      let icon = iconText(charset)
+      let icon = Self.iconText(face.icon, charset)
       if let label = face.label, columns >= Self.fewestLabelledColumns,
         column + cellWidth(of: label) + 2 + cellWidth(of: icon) < end
       {
@@ -169,12 +229,6 @@ struct SelectTrigger: Equatable, LeafView {
         write(charset == .ascii ? "v" : "▾", columns - 2, ink(.secondary))
       }
     }
-  }
-
-  /// The icon of the value and the gap after it. ASCII draws no icons: their names would
-  /// not fit.
-  private func iconText(_ charset: Charset) -> String {
-    charset == .ascii ? "" : face.icon?.glyph(in: charset).beforeLabel ?? ""
   }
 
   /// The fill and the edges: those of an input's well, but a `quiet` trigger has no fill
@@ -291,8 +345,8 @@ struct SelectRing: DescribedView, StatefulView, SizeAwareView, Equatable {
     SelectRingCells(ring: self, scroll: viewState.scroll)
   }
 
-  /// The cells a query at the head of a menu of `columns` cells and its count share, from
-  /// the third one.
+  /// The cells the line of a query at the head of a menu of `columns` cells takes, from the
+  /// third one.
   fileprivate static func headRoom(in columns: Int) -> Int {
     columns - 4
   }
@@ -343,10 +397,10 @@ struct SelectRing: DescribedView, StatefulView, SizeAwareView, Equatable {
       pointer.position.row == 1,
       (1..<pointer.size.columns - 1).contains(pointer.position.column)
     {
-      let columns = head.split(Self.headRoom(in: pointer.size.columns)).columns
-      let drawing = head.drawing(columns: columns)
-      let cell = TerminalPosition(column: pointer.position.column - 2, row: 0)
-      return head.entry.place(drawing.character(at: cell).place)
+      return head.place(
+        at: pointer.position.column - 2,
+        room: Self.headRoom(in: pointer.size.columns),
+        icon: SelectQueryField.icon(pointer.environment.charset))
     }
     return RowRing.describedEvent(
       for: pointer, list.lines, at: viewState.scroll,
@@ -403,7 +457,8 @@ struct SelectRing: DescribedView, StatefulView, SizeAwareView, Equatable {
       let words = max(
         cellWidth(of: head.entry.text), head.placeholder.map { cellWidth(of: $0) } ?? 0,
         SelectQueryField.fewestColumns)
-      inner = max(inner, words + cellWidth(of: head.count) + 5)
+      let icon = cellWidth(of: SelectQueryField.icon(charset))
+      inner = max(inner, icon + words + cellWidth(of: head.count) + 5)
     }
     return inner + 2
   }
@@ -456,34 +511,13 @@ private struct SelectRingCells: Equatable, LeafView {
       in: &canvas, column: popover.width - 1, row: 1 + headRows, count: lines.count,
       visible: visible, offset: view.lowerBound, style: roles[.accent],
       charset: charset)
-    if environment.kindLooks.selectEdge == .joined {
-      join(&canvas, roles: roles, charset: charset)
-    }
     canvas.render(in: &region, base: environment.defaultStyle)
     if let head = ring.head, headRows > 0 {
-      let split = head.split(SelectRing.headRoom(in: size.columns))
       head.render(
-        in: &region, column: 2, row: 1, columns: split.columns, fill: Style(),
-        roles: roles)
-      if split.showsCount {
-        region.write(
-          head.count,
-          at: TerminalPosition(
-            column: size.columns - 2 - cellWidth(of: head.count), row: 1),
-          style: environment.defaultStyle.merging(roles[.secondary]))
-      }
+        in: &region, column: 2, row: 1, room: SelectRing.headRoom(in: size.columns),
+        icon: SelectQueryField.icon(charset), cutMark: charset.truncationMark,
+        fill: environment.defaultStyle, roles: roles)
     }
-  }
-
-  /// Runs heavy lines from the edges of the trigger above into the ring's top side.
-  private func join(_ canvas: inout CellCanvas, roles: StyleRoles, charset: Charset) {
-    var style = roles[.focus]
-    style.attributes.insert(.bold)
-    let ascii = charset == .ascii
-    canvas.put(ascii ? "+" : "┞", column: 0, row: 0, style: style)
-    let end = min(ring.anchorColumns, canvas.size.columns) - 1
-    let isCorner = end == canvas.size.columns - 1
-    canvas.put(ascii ? "+" : isCorner ? "┦" : "┸", column: end, row: 0, style: style)
   }
 
   private func row(

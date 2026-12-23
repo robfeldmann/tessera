@@ -16,6 +16,8 @@ private final class SelectApp: @MainActor Application {
   var selection: String?
   var isSearchable = false
   var variant: SelectVariant?
+  var label: String?
+  var placeholder: String?
   var isDisabled = false
   var reason: String?
   /// Whether the select stands on the last row of the screen.
@@ -56,6 +58,12 @@ private final class SelectApp: @MainActor Application {
     }
     if let reason {
       control = control.disabled(reason: reason)
+    }
+    if let label {
+      control = control.label(label)
+    }
+    if let placeholder {
+      control = control.placeholder(placeholder)
     }
     if holdsOpen {
       control = control.open(isOpen)
@@ -195,9 +203,12 @@ private func click(column: Int, row: Int) -> [InputEvent] {
 /// The rows of the screen `app` shows after `events`.
 @MainActor
 private func screen(
-  _ app: SelectApp, _ events: [InputEvent], columns: Int = 30, rows: Int = 12
+  _ app: SelectApp, _ events: [InputEvent], columns: Int = 30, rows: Int = 12,
+  profile: TerminalProfile = listProbe
 ) async throws -> [String] {
-  try await listScreen(of: { app }, columns: columns, rows: rows, keys: events).rows
+  try await listScreen(
+    of: { app }, columns: columns, rows: rows, profile: profile, keys: events
+  ).rows
     .map { row in
       row.map { $0.isContinuation ? "" : String($0.cell.character) }.joined()
     }
@@ -715,6 +726,93 @@ struct SelectTests {
       [tab, listKey("a"), listKey("l"), press(column: 2, row: 0), listKey("x")])
 
     #expect(app.reports.suffix(1) == ["edit axl 2"])
+  }
+
+  @Test(arguments: [
+    (TerminalGlyphs.nerdFont, "▌Region  \u{F002} Type to search…  3▐"),
+    (TerminalGlyphs.unicode, "▌Region  Type to search…    3▐"),
+    (TerminalGlyphs.ascii, ">Region  Type to search...  3<"),
+  ])
+  func `an open searched field keeps its label and hints at what to type`(
+    glyphs: TerminalGlyphs, field: String
+  ) async throws {
+    let app = SelectApp()
+    app.isSearchable = true
+    app.label = "Region"
+    let profile = TerminalProfile(colors: .truecolor, glyphs: glyphs, theme: .probe)
+    let rows = try await screen(app, [tab, enter], profile: profile)
+
+    #expect(rows[0] == field)
+  }
+
+  @Test
+  func `the program's placeholder is the hint of an empty query`() async throws {
+    let app = SelectApp()
+    app.isSearchable = true
+    app.placeholder = "Find a region"
+    let rows = try await screen(app, [tab, enter])
+
+    #expect(rows[0].hasPrefix("▌Find a region "))
+  }
+
+  /// As the field narrows the count gives way first, then the label, then the icon.
+  @Test(arguments: [
+    (22, "▌Region  \u{F002} al       1▐"),
+    (21, "▌Region  \u{F002} al       ▐"),
+    (20, "▌Region  \u{F002} al      ▐"),
+    (19, "▌\u{F002} al             ▐"),
+    (12, "▌\u{F002} al      ▐"),
+    (11, "▌al       ▐"),
+  ])
+  func `a narrow searched field keeps the room of its query the longest`(
+    columns: Int, field: String
+  ) async throws {
+    let app = SelectApp()
+    app.isSearchable = true
+    app.label = "Region"
+    let profile = TerminalProfile(colors: .truecolor, glyphs: .nerdFont, theme: .probe)
+    let rows = try await screen(
+      app, [tab, listKey("a"), listKey("l")], columns: columns, profile: profile)
+
+    #expect(rows[0] == field)
+  }
+
+  @Test
+  func `a wide query scrolls to its caret beside the icon`() async throws {
+    let app = SelectApp()
+    app.isSearchable = true
+    let profile = TerminalProfile(colors: .truecolor, glyphs: .nerdFont, theme: .probe)
+    let rows = try await screen(
+      app, [tab] + "東京大阪東".map { listKey($0) }, columns: 12, profile: profile)
+
+    // The caret keeps a cell, and the character cut in half at the start leaves one blank.
+    #expect(rows[0] == "▌\u{F002}  大阪東 ▐")
+  }
+
+  /// The query of a field labelled `Region` starts on the tenth cell.
+  @Test(arguments: [(2, "edit xal 1"), (10, "edit axl 2"), (20, "edit alx 3")])
+  func `a press on a searched field places the caret`(column: Int, report: String)
+    async throws
+  {
+    let app = SelectApp()
+    app.isSearchable = true
+    app.label = "Region"
+    _ = try await screen(
+      app,
+      [tab, listKey("a"), listKey("l"), press(column: column, row: 0), listKey("x")])
+
+    #expect(app.reports.suffix(1) == [report])
+  }
+
+  @Test
+  func `a query at the head of a menu has the icon and the hint`() async throws {
+    let app = SelectApp()
+    app.isSearchable = true
+    app.variant = .quiet
+    let profile = TerminalProfile(colors: .truecolor, glyphs: .nerdFont, theme: .probe)
+    let rows = try await screen(app, [tab, enter], profile: profile)
+
+    #expect(rows.contains { $0.contains("│ \u{F002} Type to search… ") })
   }
 
   @Test

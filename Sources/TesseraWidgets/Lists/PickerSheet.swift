@@ -468,10 +468,8 @@ extension PickerSheet {
     case .query?:
       if let query = face.query {
         let room = plan.queryColumns
-        let drawing = query.drawing(columns: query.split(room.count).columns)
-        let cell = TerminalPosition(
-          column: pointer.position.column - room.lowerBound, row: 0)
-        return query.entry.place(drawing.character(at: cell).place)
+        return query.place(
+          at: pointer.position.column - room.lowerBound, room: room.count)
       }
     case .chip(let id)?:
       return PickerEvent.toggle(id).described

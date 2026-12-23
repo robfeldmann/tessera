@@ -42,18 +42,10 @@ struct PickerCells: Equatable, LeafView {
       return
     }
     let room = plan.queryColumns
-    let split = query.split(room.count)
     query.render(
-      in: &region, column: room.lowerBound, row: row, columns: split.columns,
-      fill: Style(), roles: environment.styleRoles,
+      in: &region, column: room.lowerBound, row: row, room: room.count,
+      fill: environment.defaultStyle, roles: environment.styleRoles,
       showsCaret: face.focus == .list && face.confirm == nil)
-    if split.showsCount {
-      region.write(
-        query.count,
-        at: TerminalPosition(
-          column: room.upperBound - cellWidth(of: query.count), row: row),
-        style: environment.defaultStyle.merging(environment.styleRoles[.secondary]))
-    }
   }
 }
 

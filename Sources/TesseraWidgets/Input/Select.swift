@@ -198,6 +198,13 @@ import TesseraTerminalInput
 // MARK: - The options and the query
 
 extension Select {
+  /// Whether the query is typed at the head of the menu and not in the field.
+  private var headsMenu: Bool {
+    // A trigger as narrow as its value has no room to type in, and a wider one while it is
+    // open would move what stands beside it.
+    isSearchable && (variant == .quiet || controlSize == .sm)
+  }
+
   private func queryText(_ state: SelectState) -> String {
     query ?? state.query
   }
@@ -221,19 +228,12 @@ extension Select {
     list.cursor(at: state.highlighted).map { list.options[$0].value }
   }
 
-  /// Whether the query is typed at the head of the menu and not in the field.
-  private func headsMenu(_ environment: EnvironmentValues) -> Bool {
-    // A trigger as narrow as its value has no room to type in, and a wider one while it is
-    // open would move what stands beside it.
-    isSearchable
-      && (variant == .quiet || controlSize == .sm
-        || environment.kindLooks.selectQuery == .menu)
-  }
-
-  private func queryField(_ list: SelectList) -> SelectQueryField {
+  private func queryField(_ list: SelectList, _ charset: Charset) -> SelectQueryField {
     let count = list.options.count
+    let hint = charset == .ascii ? "Type to search..." : "Type to search…"
     return SelectQueryField(
-      entry: queryEntry(viewState), state: viewState.entry, placeholder: placeholder,
+      entry: queryEntry(viewState), state: viewState.entry,
+      placeholder: placeholder ?? hint,
       count: total.map { "\(count) of \($0)" } ?? "\(count)")
   }
 
@@ -251,8 +251,8 @@ extension Select {
         ?? (ascii ? "Select..." : "Select…"),
       isPlaceholder: selection == nil, isQuiet: variant == .quiet,
       isSmall: controlSize == .sm, isOpen: isShowing, disabled: disabled,
-      query: isShowing && isSearchable && !headsMenu(environment)
-        ? queryField(list(viewState)) : nil)
+      query: isShowing && isSearchable && !headsMenu
+        ? queryField(list(viewState), environment.charset) : nil)
   }
 
   private func ring(
@@ -265,7 +265,7 @@ extension Select {
       list: list, selection: selection, cursor: cursorValue(in: list, viewState),
       keyMoves: viewState.keyMoves, query: marked,
       isSearchable: isSearchable,
-      head: headsMenu(environment) ? queryField(list) : nil,
+      head: headsMenu ? queryField(list, environment.charset) : nil,
       emptyText: emptyText ?? (marked.isEmpty ? "No options" : "Nothing found"),
       anchorColumns: anchorColumns)
   }
@@ -390,19 +390,19 @@ extension Select {
     }
   }
 
-  /// The place of the query's caret for a press on the field that holds it. Any other press
-  /// on the trigger of an open select is the layer's, which closes.
+  /// The place of the query's caret for a press on the field that holds it, on its label or
+  /// icon as well. Any other press on the trigger of an open select is the layer's, which
+  /// closes.
   private func place(for pointer: PointerEvent) -> DescribedEvent? {
-    guard case .press(.left) = pointer.kind, pointer.isInside, isSearchable,
-      !headsMenu(pointer.environment)
+    guard case .press(.left) = pointer.kind, pointer.isInside, isSearchable, !headsMenu
     else {
       return nil
     }
-    let query = queryField(list(viewState))
-    let drawing = query.drawing(
-      columns: query.split(SelectTrigger.queryRoom(in: pointer.size.columns)).columns)
-    let cell = TerminalPosition(column: pointer.position.column - 1, row: 0)
-    return query.entry.place(drawing.character(at: cell).place)
+    let charset = pointer.environment.charset
+    return queryField(list(viewState), charset).place(
+      at: pointer.position.column - 1,
+      room: SelectTrigger.queryRoom(in: pointer.size.columns), label: label,
+      icon: SelectQueryField.icon(charset))
   }
 
   package func reconcile(_ state: inout SelectState, isFocused: Bool) {

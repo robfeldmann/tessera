@@ -38,11 +38,6 @@ extension KindLook {
   /// What a picker's sheet under 60 columns does with its preview.
   @_spi(Looks) public var pickerPreview = PickerPreviewLook.drawn
 
-  /// How a select's open menu meets its field.
-  @_spi(Looks) public var selectEdge = SelectEdgeLook.drawn
-  /// Where the query of a searchable select is typed.
-  @_spi(Looks) public var selectQuery = SelectQueryLook.drawn
-
   /// The mark of a row of tabs' active tab.
   public var tabsMark = TabsMarkLook.drawn
 
