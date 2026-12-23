@@ -54,7 +54,8 @@ private struct Walked {
             node, Control(), isFocusable: true, preferring: item.preferring,
             userScrolled: false, into: &targets)
         } else {
-          router.collectUnseen(node, isScrolledAway: false, into: &targets)
+          router.collectUnseen(
+            node, isScrolledAway: false, preferring: false, into: &targets)
         }
       }
     }

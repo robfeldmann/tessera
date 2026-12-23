@@ -90,6 +90,14 @@ extension ScrollSettler {
     wheelTurnedSinceReveal = false
   }
 
+  /// Has the next reveal treat the focused view as one focus just landed on, so it is
+  /// brought back into sight, and run even when no layout is pending.
+  func revealAgain() {
+    lastReveal = nil
+    revealBelowOwner = nil
+    revealIsOwed = true
+  }
+
   /// Records that a view took a turn of the wheel.
   func noteWheelTurn() {
     wheelTurnedSinceReveal = true

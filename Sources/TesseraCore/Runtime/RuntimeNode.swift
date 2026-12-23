@@ -71,6 +71,8 @@ package final class RuntimeNode {
   package let opensLayer: Bool
   /// Whether the node's view says whether what it holds is inert.
   package let canBeInert: Bool
+  /// Whether the node's view is a ``_FocusRequesting``, which a program asks focus for.
+  package let canRequestFocus: Bool
   /// Whether the node's view is a ``_LayerMark``, which open layers are placed by.
   package let isLayerMark: Bool
   /// For a node whose view is a ``_LayerView``, the root of its open layer; `nil` while
@@ -151,6 +153,7 @@ package final class RuntimeNode {
     isDescribed = Content.self is any DescribedView.Type
     opensLayer = Content.self is any _LayerView.Type
     canBeInert = Content.self is any _InertView.Type
+    canRequestFocus = Content.self is any _FocusRequesting.Type
     isLayerMark = Content.self is any _LayerMark.Type
     scrollEdgeHosting =
       Content.self is any _ScrollEdgeHost.Type ? ScrollEdgeHosting() : nil

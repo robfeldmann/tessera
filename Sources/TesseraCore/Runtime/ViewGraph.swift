@@ -1288,6 +1288,17 @@ extension ViewGraph {
     {
       inputTargetsAreStale = true
     }
+    if node.canRequestFocus {
+      let former = (oldView as? any _FocusRequesting)?.focusRequest
+      if let request = (view as? any _FocusRequesting)?.focusRequest {
+        if former.map({ _isEqual($0, request) }) != true {
+          focusRouter.request(in: node)
+          inputTargetsAreStale = true
+        }
+      } else if former != nil {
+        focusRouter.withdrawRequest(in: node)
+      }
+    }
     statistics.nodesUpdated += 1
 
     if let leafStorage = node.leafStorage {
@@ -1848,6 +1859,9 @@ extension ViewGraph {
       closeLayer(at: index)
     }
     focusRouter.forget(node)
+    if node.canRequestFocus {
+      focusRouter.withdrawRequest(in: node)
+    }
     node.needsFocusUpdate = false
     node.needsStateUpdate = false
     pointerRouter.forget(node)
@@ -3420,6 +3434,9 @@ extension ViewGraph {
     if focusRouter.adopt(targets.focus, placingDefault: routesInput) {
       statistics.focusChanges += 1
     }
+    if focusRouter.takeMetRequest() {
+      scrollSettler.revealAgain()
+    }
   }
 
   /// The control `layer` opens beside, whose place in the focus order the views of a shared
@@ -3644,7 +3661,7 @@ extension ViewGraph {
     } else if reach == .full {
       focusRouter.collectUnseen(
         node, isScrolledAway: portRoom != nil && !node.room(in: portRoom).isEmpty,
-        into: &targets.focus)
+        preferring: preferring, into: &targets.focus)
       targets.pointer.collectUnseen(node)
     } else if reach == .pointer {
       targets.pointer.collectUnseen(node)

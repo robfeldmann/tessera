@@ -278,8 +278,15 @@ final class FocusRouter {
   /// The view that had focus in each region that ``remember(in:)`` was asked about, such
   /// as the one that last had it on each screen of a stack.
   private var regionFocus: [NodeIdentity: NodeIdentity] = [:]
+  /// The view a program asked focus for since the last walk, the first in document order.
+  private var requestedSinceWalk: RuntimeNode?
+  /// Whether the last walk gave focus where a program had asked for it to go.
+  private var requestWasMet = false
   /// The region the next walk gives focus back to, and the cause it records.
   private var restoring: (region: NodeIdentity, cause: FocusChange.Cause)?
+  /// What ``restoring`` held before a program's request took its place, which stands again
+  /// when the request is withdrawn.
+  private var restoringBeforeRequest: (region: NodeIdentity, cause: FocusChange.Cause)?
   /// The open layers that take focus, as of the last walk, the topmost last.
   private var scopes: [Scope] = []
   /// The screens of each screen stack, the top one last, as of the last walk.
@@ -407,6 +414,40 @@ extension FocusRouter {
   /// with no view to focus leaves focus to the rules for a view that is gone.
   func restore(in region: NodeIdentity, cause: FocusChange.Cause) {
     restoring = (region, cause)
+    restoringBeforeRequest = nil
+  }
+
+  /// Asks the next walk to give focus to `node`'s view, or to its default field, even one
+  /// out of sight, as ``restore(in:cause:)`` does. Of several asked between two walks the
+  /// first in document order has it.
+  func request(in node: RuntimeNode) {
+    if let requestedSinceWalk, !requestedSinceWalk.follows(node) {
+      return
+    }
+    requestedSinceWalk = node
+    if restoring?.cause != .programmatic {
+      restoringBeforeRequest = restoring
+    }
+    restoring = (node.identity, .programmatic)
+  }
+
+  /// Takes back what ``request(in:)`` asked for `node`, when that still waits, and puts back
+  /// what the request took the place of.
+  func withdrawRequest(in node: RuntimeNode) {
+    if requestedSinceWalk === node {
+      requestedSinceWalk = nil
+    }
+    if let restoring, restoring.cause == .programmatic, restoring.region == node.identity
+    {
+      self.restoring = restoringBeforeRequest
+      restoringBeforeRequest = nil
+    }
+  }
+
+  /// Whether the last walk gave focus where a program had asked for it to go, once.
+  func takeMetRequest() -> Bool {
+    defer { requestWasMet = false }
+    return requestWasMet
   }
 
   /// Declares the screen stack at `node` and, when another screen is on top than at the
@@ -429,6 +470,9 @@ extension FocusRouter {
     if let pending = restoring?.region, !node.identity.isPrefix(of: pending),
       identity.map(node.identity.isPrefix) != true
     {
+      return
+    }
+    if let requestedSinceWalk, top.identity.isPrefix(of: requestedSinceWalk.identity) {
       return
     }
     restore(
@@ -657,9 +701,11 @@ extension FocusRouter {
   /// Collects `node`, which is out of sight and not inert, into `targets` when it is still
   /// focusable: the focused node, so it keeps focus, one focus may go back to, and, when
   /// `isScrolledAway` says only a scroll port holds it out of sight, its place in the focus
-  /// order.
+  /// order. `preferring` says whether it prefers default focus, which counts only where a
+  /// program asks for focus.
   func collectUnseen(
-    _ node: RuntimeNode, isScrolledAway: Bool, into targets: inout Targets
+    _ node: RuntimeNode, isScrolledAway: Bool, preferring: Bool,
+    into targets: inout Targets
   ) {
     let isFocused = targets.keptFocus == nil && node.identity == identity
     let isReturnable = mayReturn(to: node.identity)
@@ -679,6 +725,12 @@ extension FocusRouter {
       targets.scrolledAway.insert(node.identity).inserted
     {
       targets.nodes.append(node)
+      if let restoring, restoring.cause == .programmatic, preferring,
+        targets.preferredInRegion == nil,
+        restoring.region.isPrefix(of: node.identity)
+      {
+        targets.preferredInRegion = node
+      }
     }
   }
 
@@ -711,6 +763,7 @@ extension FocusRouter {
     tabOrder = targets.nodes
     screenStacks = targets.screenStacks
     userScrolledSinceWalk = false
+    requestedSinceWalk = nil
     orderBeforeUserScroll.removeAll(keepingCapacity: true)
     scrolledIntoOrder.formIntersection(targets.identities)
     // Whether the focused view draws its focus depends on the capture.
@@ -731,6 +784,7 @@ extension FocusRouter {
     let scopeChange = adoptScopes(targets.scopes)
     dropReturns(into: targets.poppedScreens)
     if placingDefault, let restored = takeRestored(from: targets) {
+      requestWasMet = restored.cause == .programmatic
       return settle(on: restored.view, cause: restored.cause, in: targets)
     }
     if let scopeChange {
@@ -942,10 +996,13 @@ extension FocusRouter {
       return nil
     }
     self.restoring = nil
+    restoringBeforeRequest = nil
     let remembered = regionFocus.removeValue(forKey: restoring.region)
+    // A program may ask for a view out of sight; nothing else gives such a one focus.
+    let stops = restoring.cause == .programmatic ? tabOrder : order
     let view =
       remembered.flatMap { find($0, in: targets) } ?? targets.preferredInRegion
-      ?? order.first { restoring.region.isPrefix(of: $0.identity) }
+      ?? stops.first { restoring.region.isPrefix(of: $0.identity) }
     return view.map { ($0, restoring.cause) }
   }
 }

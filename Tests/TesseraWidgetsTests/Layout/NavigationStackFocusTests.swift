@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
@@ -852,6 +852,30 @@ struct `Navigation stack focus` {
     }
 
     step(graph) { model.path = [.network] }
+
+    #expect(focused(graph, model) == "proxy")
+  }
+
+  @Test
+  func `a view a program asks focus for has it over the opener of a popped screen`() {
+    let model = Model()
+    var attempt: Int?
+    let graph = laidOut {
+      NavigationStack(path: Binding(get: { model.path }, set: { model.path = $0 })) {
+        Field(name: "general", model: model)
+        Field(name: "network", model: model, opens: .network)
+        Field(name: "proxy", model: model).takesFocus(on: attempt)
+      } destination: { _ in
+        Field(name: "address", model: model)
+      }
+    }
+    send(tab, enter, to: graph)
+    #expect(focused(graph, model) == "address")
+
+    step(graph) {
+      model.path = []
+      attempt = 1
+    }
 
     #expect(focused(graph, model) == "proxy")
   }
