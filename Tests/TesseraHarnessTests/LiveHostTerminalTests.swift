@@ -116,7 +116,7 @@
 
     @Test
     func `control z reaches the program and control backslash ends it`() async throws {
-      let terminal = try PlayedTerminal()
+      let terminal = try PlayedTerminal(answersProbes: false)
       defer { terminal.pty.closeAll() }
       let path = terminal.pty.path
 
@@ -133,6 +133,58 @@
       try await played
 
       try terminal.expectRestored()
+      // A terminal that reports no Kitty protocol keeps its legacy keyboard.
+      #expect(!terminal.output.text.contains("\u{1B}[>"))
+    }
+
+    @Test
+    func `the kitty protocol tells control shift z from control z`() async throws {
+      let terminal = try PlayedTerminal()
+      defer { terminal.pty.closeAll() }
+      let path = terminal.pty.path
+
+      async let played: Void = terminal.play {
+        #expect(terminal.output.keyboardModes == 1)
+        try terminal.press("x")
+        try await terminal.wait { $0.shows("text: abcx") }
+        // Ctrl-Shift-Z undoes: its press, then its release.
+        try terminal.press("\u{1B}[122:90;6u\u{1B}[122:90;6:3u")
+        try await terminal.wait { !$0.shows("abcx") }
+        // Ctrl-Z, and no shell watches to take the terminal.
+        try terminal.press("\u{1B}[122;5u\u{1B}[122;5:3u")
+        try await terminal.wait { $0.shows("keys: z") }
+        // Ctrl-Shift-\ and the release of Ctrl-\ end nothing.
+        try terminal.press("\u{1B}[92;6u\u{1B}[92;5:3uq")
+        try await terminal.wait { $0.shows("text: abcq") }
+        try terminal.press("\u{1B}[92;5u")
+      }
+      await #expect(processExitsWith: .signal(SIGQUIT)) { [path = path as String] in
+        try await launchKeys(at: path)
+      }
+      try await played
+
+      try terminal.expectRestored()
+    }
+
+    /// Ctrl-G hangs the program's main actor, then Ctrl-`\` is pressed.
+    @Test(arguments: [true, false])
+    func `control backslash ends a program that hangs`(hasKitty: Bool) async throws {
+      let terminal = try PlayedTerminal(answersProbes: hasKitty)
+      defer { terminal.pty.closeAll() }
+      let path = terminal.pty.path
+
+      async let played: Void = terminal.play {
+        try terminal.press(hasKitty ? "\u{1B}[103;5u" : "\u{7}")
+        try await terminal.wait { $0.text.contains(KeysApp.hangs) }
+        try terminal.press(hasKitty ? "\u{1B}[92;5u" : "\u{1C}")
+      }
+      await #expect(processExitsWith: .signal(SIGQUIT)) { [path = path as String] in
+        try await launchKeys(at: path)
+      }
+      try await played
+
+      try terminal.expectRestored()
+      #expect(terminal.output.text.contains("\u{1B}[>") == hasKitty)
     }
 
     @Test
@@ -251,10 +303,13 @@
     HarnessCLI.finish(output)
   }
 
-  /// A field that holds `abc`, the Ctrl keys that reached the program, and a dialog Ctrl-O
-  /// opens.
+  /// A field that holds `abc`, which Ctrl-Shift-Z puts back, the Ctrl keys that reached the
+  /// program, and a dialog Ctrl-O opens.
   @MainActor
   private final class KeysApp: @MainActor Application {
+    /// What the program writes as it hangs.
+    nonisolated static let hangs = "\u{1B}]0;hung\u{7}"
+
     private(set) var isFinished = false
     private let finishesOnInterrupt: Bool
     private var isOpen = false
@@ -270,6 +325,7 @@
           TesseraCore.Text("chosen", style: environment.styleRoles[.selectionFill])
         }
       }
+      .keyBinding("ctrl", "shift", "z", label: "undo") { self.text = "abc" }
       .overlay {
         if isOpen {
           Overlay("Rename") {
@@ -288,7 +344,7 @@
     }
 
     func apply(_ event: InputEvent) {
-      guard case .key(let key) = event, key.modifiers == .control,
+      guard case .key(let key) = event, key.kind != .release, key.modifiers == .control,
         case .character(let letter) = key.code
       else {
         return
@@ -296,6 +352,11 @@
       keys.append(letter)
       switch letter {
       case "c": isFinished = finishesOnInterrupt
+      case "g":
+        fputs(Self.hangs, stdout)
+        fflush(nil)
+        // Longer than the played terminal waits, so only a signal ends it in time.
+        sleep(60)
       case "o": isOpen = true
       default: break
       }

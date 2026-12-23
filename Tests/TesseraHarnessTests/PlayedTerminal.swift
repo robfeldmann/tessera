@@ -47,6 +47,11 @@
         String(decoding: bytes, as: UTF8.self)
       }
 
+      /// How many Kitty keyboard modes are on: each push of flags that no pop has ended.
+      var keyboardModes: Int {
+        text.matches(of: /\u{1B}\[>[0-9]+u/).count - text.matches(of: /\u{1B}\[<u/).count
+      }
+
       /// How often a program has gone to the alternate screen.
       var alternateScreens: Int {
         text.matches(of: /\u{1B}\[\?1049h/).count
@@ -156,7 +161,9 @@
           return
         }
         guard ContinuousClock.now < deadline else {
-          throw TimedOut(output: output.text)
+          throw TimedOut(
+            output: output.rows.filter { !$0.allSatisfy(\.isWhitespace) }.joined(
+              separator: " | "))
         }
         try await Task.sleep(for: .milliseconds(10))
       }
@@ -185,10 +192,8 @@
     func expectRestored(sourceLocation: SourceLocation = #_sourceLocation) throws {
       output.append(try pty.readAvailable())
       #expect(output.changedModes.isEmpty, sourceLocation: sourceLocation)
+      #expect(output.keyboardModes == 0, sourceLocation: sourceLocation)
       #expect(try pty.attributes == before, sourceLocation: sourceLocation)
-      // The keyboard was never taken out of its legacy encoding, so Ctrl-\ stays the
-      // terminal device's.
-      #expect(!output.text.contains("\u{1B}[>"), sourceLocation: sourceLocation)
     }
   }
 #endif

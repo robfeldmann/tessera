@@ -111,6 +111,37 @@
     }
 
     @Test
+    func `the kitty protocol is off while the shell has the terminal and on after fg`()
+      async throws
+    {
+      try await playShell { shell in
+        try await shell.launch()
+        #expect(shell.terminal.output.keyboardModes == 1)
+        try shell.terminal.press("x")
+        try await shell.terminal.wait { $0.shows("text: abcx") }
+
+        // Ctrl-Z as the protocol sends it.
+        try await shell.pause(pressing: "\u{1B}[122;5u")
+
+        try shell.terminal.expectRestored()
+        try await shell.expectReadsKeys()
+
+        try await shell.foreground(showing: "text: abcx")
+
+        try await shell.terminal.wait { $0.keyboardModes == 1 }
+        let prompts = shell.prompts
+        // Ctrl-Shift-Z undoes, and pauses nothing.
+        try shell.terminal.press("\u{1B}[122:90;6u\u{1B}[122:90;6:3u")
+        try await shell.terminal.wait { !$0.shows("abcx") }
+        #expect(shell.prompts == prompts)
+        try await shell.pause(pressing: "\u{1B}[122;5u")
+        try shell.terminal.expectRestored()
+        try await shell.foreground(showing: "text: abc")
+        try await shell.interrupt()
+      }
+    }
+
+    @Test
     func `a program a script runs pauses together with the script`() async throws {
       let scratch = try ScratchDirectory()
       let script = try scratch.write(
@@ -288,8 +319,10 @@
       try await terminal.wait { $0.shows("text: abc") }
     }
 
-    func pause() async throws {
-      let reply = try await reply(to: "\u{1A}")
+    /// Presses `keys`, Ctrl-Z as the legacy encoding sends it unless told otherwise, and
+    /// waits for the shell to say the program has stopped.
+    func pause(pressing keys: String = "\u{1A}") async throws {
+      let reply = try await reply(to: keys)
       #expect(reply.contains("Stopped"))
     }
 

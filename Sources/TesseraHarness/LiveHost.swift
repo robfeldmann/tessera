@@ -12,8 +12,9 @@ import TesseraTerminal
 /// text takes Ctrl-C to copy. A Ctrl-Z that no view takes or owns pauses the program, as
 /// it does one that leaves the key to its terminal: the shell has the terminal, and `fg`
 /// brings the program back with its whole screen. It does nothing on Windows, or when no
-/// shell watches the program, as when a terminal runs it in place of one. Ctrl-\ stays the
-/// terminal device's, which ends an application that has stopped reading its input.
+/// shell watches the program, as when a terminal runs it in place of one. Ctrl-\ ends an
+/// application that has stopped reading its input, whether the terminal device raises
+/// `SIGQUIT` for it or the terminal sends it as a key.
 @MainActor
 enum LiveHost {
   /// Why an application stopped.
