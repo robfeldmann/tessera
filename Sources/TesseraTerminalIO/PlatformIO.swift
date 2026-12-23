@@ -227,9 +227,19 @@ package actor PlatformIO {
   /// Stops the program and returns once it runs in the foreground again, as
   /// ``TerminalDevice/suspend`` says; `leaveModes` leaves every mode but raw mode.
   package func suspend(
+    droppingInputUntilAnswers answers: Int? = nil,
     leavingModesWith leaveModes: @escaping @Sendable () async throws -> Void
   ) async throws {
-    try await terminalDevice.suspend(leaveModes)
+    try await terminalDevice.suspend(answers, leaveModes)
+  }
+
+  /// Discards input up to the terminal's answers to `ask` and what came before it, as
+  /// ``TerminalDevice/dropInput`` says.
+  package func dropInput(
+    untilAnswers answers: Int,
+    after ask: @escaping @Sendable () async throws -> Void
+  ) async throws {
+    try await terminalDevice.dropInput(answers, ask)
   }
 
   /// Enters the terminal's alternate screen buffer.

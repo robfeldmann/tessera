@@ -545,8 +545,9 @@ public actor TerminalSession {
         try await constructedSession.restoreCursorVisibility()
       }
       lifecycleExitAttempted = true
+      let answers = await constructedSession.probeCoordinator.answersDue
       try await runUncancellableTeardown {
-        try await lifecycle.exit()
+        try await lifecycle.exit(droppingInputUntilAnswers: answers)
       }
       return result
     } catch {
@@ -559,8 +560,9 @@ public actor TerminalSession {
       }
       if !lifecycleExitAttempted {
         lifecycleExitAttempted = true
+        let answers = await session?.probeCoordinator.answersDue
         try? await runUncancellableTeardown {
-          try await lifecycle.exit()
+          try await lifecycle.exit(droppingInputUntilAnswers: answers)
         }
       }
       throw error
@@ -1162,9 +1164,13 @@ public actor TerminalSession {
   }
 
   private func handTerminalOver() async throws {
-    try await io.suspend {
+    // Keys sent under the Kitty protocol have releases, which may still be on their way.
+    let isKittyPushed =
+      await modeLifecycle?.activeModes.contains(.kittyKeyboard) == true
+    let answers = isKittyPushed ? await probeCoordinator.answersDue : nil
+    try await io.suspend(droppingInputUntilAnswers: answers) {
       try await self.restoreCursorVisibility()
-      try await self.modeLifecycle?.suspend()
+      try await self.modeLifecycle?.suspend(asking: answers != nil)
     }
     try await modeLifecycle?.resume()
     invalidateRenderer()

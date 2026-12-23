@@ -66,6 +66,13 @@ package actor ActiveCapabilityProbeCoordinator {
   /// generation or color re-run that was cancelled or failed leaves its own in flight, so
   /// only the reply that brings this to zero can be the current round's sentinel.
   private var pendingSentinels = 0
+  private var hasHeardAnswer = false
+
+  /// The DA1 replies the terminal owes once one more is asked, or `nil` when it has answered
+  /// no query of this session, so that none should be waited for.
+  package var answersDue: Int? {
+    hasHeardAnswer ? pendingSentinels + 1 : nil
+  }
   private var round: Round = .none
   private let roundGate = ModeLifecycleTransitionGate()
   private var roundResponseObserved = false
@@ -118,6 +125,14 @@ package actor ActiveCapabilityProbeCoordinator {
   }
 
   package func observe(_ event: InputEvent) {
+    switch event {
+    case .colorReport, .kittyGraphicsResponse, .kittyKeyboardEnhancementFlags,
+      .primaryDeviceAttributes, .privateModeStatus:
+      hasHeardAnswer = true
+    case .colorSchemeChanged, .focusGained, .focusLost, .key, .mouse, .paste, .resize,
+      .unknown:
+      break
+    }
     if case .primaryDeviceAttributes = event {
       pendingSentinels = max(pendingSentinels - 1, 0)
       guard pendingSentinels == 0 else {

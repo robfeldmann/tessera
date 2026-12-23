@@ -270,7 +270,7 @@ struct PauseTests {
   ) async throws {
     var device = await terminal.device.terminalDevice
     device.canSuspend = { true }
-    device.suspend = { leaveModes in
+    device.suspend = { _, leaveModes in
       try await leaveModes()
       terminal.suspends.withLock { $0 += 1 }
     }

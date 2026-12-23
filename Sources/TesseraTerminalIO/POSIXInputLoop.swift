@@ -154,14 +154,14 @@
       /// Waits until the reader has stopped reading, and answers whether it still runs.
       private func park() async -> Bool {
         await withCheckedContinuation { continuation in
-          let hasEnded = handover.withLock { state in
-            if case .ended = state {
+          let isRefused = handover.withLock { state in
+            guard case .none = state else {
               return true
             }
             state = .asked(continuation)
             return false
           }
-          if hasEnded {
+          if isRefused {
             continuation.resume(returning: false)
           }
         }
@@ -177,6 +177,56 @@
         handover.withLock { state in
           defer { state = next }
           return state
+        }
+      }
+
+      /// Reads and discards input until the terminal has answered `count` queries for its
+      /// primary device attributes, or `limit` is up, or the input ends or the source is
+      /// cancelled. Call it only from the work of ``withReaderParked(after:_:)``.
+      package func dropInput(
+        untilAnswers count: Int,
+        limit: Duration = .milliseconds(500)
+      ) {
+        var parser = InputParser()
+        var buffer = [UInt8](repeating: 0, count: 256)
+        var due = count
+        let deadline = ContinuousClock.now + limit
+        while due > 0, !isStopRequested.load(ordering: .acquiring) {
+          let remaining = ContinuousClock.now.duration(to: deadline)
+          guard remaining > .zero else {
+            return
+          }
+          var descriptors = [
+            pollfd(fd: fileDescriptor, events: Int16(POLLIN), revents: 0),
+            pollfd(fd: cancelReadDescriptor, events: Int16(POLLIN), revents: 0),
+          ]
+          let timeout = CInt((remaining / .milliseconds(1)).rounded(.up))
+          let result = descriptors.withUnsafeMutableBufferPointer { pointer in
+            system.poll(pointer.baseAddress, nfds_t(pointer.count), timeout)
+          }
+          if result < 0, errno != EINTR {
+            return
+          }
+          guard result > 0 else {
+            continue
+          }
+          guard descriptors[1].revents == 0,
+            POSIXInputLoop.hasAnyEvent(descriptors[0].revents, POLLIN)
+          else {
+            return
+          }
+          let readCount = buffer.withUnsafeMutableBufferPointer { pointer in
+            system.read(fileDescriptor, pointer.baseAddress, pointer.count)
+          }
+          if readCount > 0 {
+            for event in parser.feed(contentsOf: buffer[..<readCount]) {
+              if case .primaryDeviceAttributes = event {
+                due -= 1
+              }
+            }
+          } else if readCount == 0 || (errno != EINTR && errno != EAGAIN) {
+            return
+          }
         }
       }
 

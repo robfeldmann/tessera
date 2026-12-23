@@ -32,7 +32,7 @@ struct TerminalSessionSuspendTests {
         var terminal = await device.terminalDevice
         terminal.bytes = { self.input.stream }
         terminal.canSuspend = { true }
-        terminal.suspend = { leaveModes in
+        terminal.suspend = { _, leaveModes in
           try await leaveModes()
           await self.whileStopped.withLock(\.self)()
         }
@@ -175,13 +175,61 @@ struct TerminalSessionSuspendTests {
     }
   }
 
+  /// A terminal answers a query after all it sent before, so what it sent for keys under
+  /// the Kitty protocol has arrived once the answer to a query behind the pop has.
+  @Test(.timeLimit(.minutes(1)), arguments: [true, false])
+  func `input is dropped at a suspend and at the end if the terminal has answered`(
+    answersQueries: Bool
+  ) async throws {
+    let device = InMemoryTerminalDevice(
+      size: TerminalSize(columns: 8, rows: 2), cellPixelSize: nil, inputBytes: [],
+      keepsInputOpen: true
+    ) { bytes in
+      let asksAttributes = bytes.suffix(3).elementsEqual("\u{1B}[c".utf8)
+      return answersQueries && asksAttributes ? Array("\u{1B}[?62c".utf8) : []
+    }
+    let drops = Mutex<[Int]>([])
+    let stops = Mutex<[Int?]>([])
+    var terminal = await device.terminalDevice
+    terminal.canSuspend = { true }
+    terminal.dropInput = { answers, ask in
+      let events = await device.events
+      #expect(!events.contains(.exitRawMode))
+      try await ask()
+      drops.withLock { $0.append(answers) }
+    }
+    terminal.suspend = { answers, leaveModes in
+      try await leaveModes()
+      stops.withLock { $0.append(answers) }
+    }
+
+    try await TerminalSession.withApplicationTerminal(
+      configuration: TerminalApplicationConfiguration(
+        activeProbeTimeout: answersQueries ? .seconds(30) : .milliseconds(20),
+        capabilityDetection: .active, keyboardProtocol: .kittyRequired),
+      io: PlatformIO(terminalDevice: terminal), environment: [:]
+    ) { session in
+      let suspended = try await session.suspend()
+      #expect(suspended)
+    }
+
+    let written = await device.bytes
+    let output = try #require(String(bytes: written, encoding: .utf8))
+    // What follows each pop of the Kitty flags: one at the suspend, one at the end.
+    let afterPops = output.components(separatedBy: "\u{1B}[<u").dropFirst()
+    expectNoDifference(
+      afterPops.map { $0.contains("\u{1B}[c") }, [answersQueries, answersQueries])
+    expectNoDifference(drops.withLock(\.self), answersQueries ? [1] : [])
+    expectNoDifference(stops.withLock(\.self), [answersQueries ? 1 : nil])
+  }
+
   @Test
   func `a stop that fails ends the scope with its error and the modes off`() async throws
   {
     let device = InMemoryTerminalDevice(size: TerminalSize(columns: 8, rows: 2))
     var terminal = await device.terminalDevice
     terminal.canSuspend = { true }
-    terminal.suspend = { _ in throw StopFailure() }
+    terminal.suspend = { _, _ in throw StopFailure() }
 
     await #expect(throws: StopFailure.self) {
       try await TerminalSession.withApplicationTerminal(

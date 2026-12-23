@@ -26,6 +26,16 @@ package struct TerminalDevice: Sendable {
   /// Restores the terminal input mode captured before entering raw mode.
   package var exitRawMode: @Sendable () async throws -> Void
 
+  /// Drops what the terminal has sent and not been read, up to its answers to what it was
+  /// asked: stops reading for ``bytes``, calls `ask`, which writes one query for the primary
+  /// device attributes (`CSI c`), and discards input until the terminal has answered
+  /// `answers` such queries, for at most half a second.
+  ///
+  /// A device that cannot discard input calls nothing.
+  package var dropInput:
+    @Sendable (_ answers: Int, _ ask: @escaping @Sendable () async throws -> Void)
+      async throws -> Void
+
   /// Whether byte and size streams terminate together after draining one input source.
   package var inputStreamsShareLifetime: Bool
 
@@ -41,10 +51,13 @@ package struct TerminalDevice: Sendable {
   /// The device stops reading input first and then calls its argument, which leaves every
   /// terminal mode but raw mode. The device leaves raw mode itself, last before the stop, so
   /// that the terminal sends no signal for a key pressed until then, and enters it again
-  /// before it reads on. Input not yet read at the stop is dropped.
+  /// before it reads on. Input not yet read at the stop is dropped. With `answers`, the
+  /// device also discards input before the stop, as ``dropInput`` does, until the terminal
+  /// has answered that many queries, of which `leaveModes` asks the last.
   package var suspend:
-    @Sendable (_ leaveModes: @escaping @Sendable () async throws -> Void) async throws ->
-      Void
+    @Sendable (
+      _ answers: Int?, _ leaveModes: @escaping @Sendable () async throws -> Void
+    ) async throws -> Void
 
   /// Performs one output write operation and returns the number of bytes written.
   ///
@@ -60,6 +73,9 @@ package struct TerminalDevice: Sendable {
     canSuspend: @escaping @Sendable () -> Bool = { false },
     cellPixelSize: @escaping @Sendable () async -> CellPixelSize? = { nil },
     cleanupState: PlatformCleanupState = .unavailable,
+    dropInput:
+      @escaping @Sendable (Int, @escaping @Sendable () async throws -> Void)
+      async throws -> Void = { _, _ in },
     enterAltScreen: @escaping @Sendable () async throws -> Void = {},
     enterRawMode: @escaping @Sendable () async throws -> Void = {},
     exitAltScreen: @escaping @Sendable () async throws -> Void = {},
@@ -70,14 +86,15 @@ package struct TerminalDevice: Sendable {
       AsyncStream { $0.finish() }
     },
     suspend:
-      @escaping @Sendable (_ leaveModes: @escaping @Sendable () async throws -> Void)
-      async throws -> Void = { _ in },
+      @escaping @Sendable (Int?, @escaping @Sendable () async throws -> Void)
+      async throws -> Void = { _, _ in },
     write: @escaping @Sendable (ArraySlice<UInt8>) async throws -> Int
   ) {
     self.bytes = bytes
     self.canSuspend = canSuspend
     self.cellPixelSize = cellPixelSize
     self.cleanupState = cleanupState
+    self.dropInput = dropInput
     self.enterAltScreen = enterAltScreen
     self.enterRawMode = enterRawMode
     self.exitAltScreen = exitAltScreen

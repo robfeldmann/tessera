@@ -438,6 +438,71 @@ import Testing
       expectNoDifference(works.value, 0)
     }
 
+    /// The limit is far longer than the test may take, so only the answers end the drop.
+    @Test(.timeLimit(.minutes(1)))
+    func `input is dropped up to the answers asked for and read from there on`()
+      async throws
+    {
+      let input = try FileDescriptorPipe()
+      defer { input.closeAll() }
+      let reader = try #require(
+        POSIXInputLoop.InputSource.start(fileDescriptor: input.readDescriptor))
+      defer { reader.source.cancel() }
+      let writeDescriptor = input.writeDescriptor
+
+      try await reader.source.withReaderParked {
+        let sent = Array("\u{1B}[122;5:3u\u{1B}[?62c\u{1B}[?62c".utf8)
+        _ = sent.withUnsafeBufferPointer {
+          systemWrite(writeDescriptor, $0.baseAddress, $0.count)
+        }
+        reader.source.dropInput(untilAnswers: 2, limit: .seconds(120))
+      }
+
+      try input.write([0x62])
+      var iterator = reader.bytes.makeAsyncIterator()
+      var chunk = await iterator.next()
+      while chunk?.isEmpty == true {
+        chunk = await iterator.next()
+      }
+      expectNoDifference(chunk, [0x62])
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `dropping input for a terminal that does not answer ends at the limit`()
+      async throws
+    {
+      let input = try FileDescriptorPipe()
+      defer { input.closeAll() }
+      let reader = try #require(
+        POSIXInputLoop.InputSource.start(fileDescriptor: input.readDescriptor))
+      defer { reader.source.cancel() }
+      let start = ContinuousClock.now
+
+      try await reader.source.withReaderParked {
+        reader.source.dropInput(untilAnswers: 1, limit: .milliseconds(200))
+      }
+
+      let elapsed = start.duration(to: .now)
+      #expect(elapsed >= .milliseconds(200))
+      #expect(elapsed < .seconds(10))
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `cancelling the reader ends a drop of input`() async throws {
+      let input = try FileDescriptorPipe()
+      defer { input.closeAll() }
+      let reader = try #require(
+        POSIXInputLoop.InputSource.start(fileDescriptor: input.readDescriptor))
+      let start = ContinuousClock.now
+
+      try await reader.source.withReaderParked {
+        reader.source.cancel()
+        reader.source.dropInput(untilAnswers: 1, limit: .seconds(120))
+      }
+
+      #expect(start.duration(to: .now) < .seconds(10))
+    }
+
     @Test(.timeLimit(.minutes(1)))
     func
       `the reader calls quit for a control backslash key while nothing takes its input`()

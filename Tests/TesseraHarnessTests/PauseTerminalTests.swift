@@ -198,6 +198,61 @@
       }
     }
 
+    /// A key's release leaves the terminal after its press, and over a slow link long
+    /// after the program has read the press and left the protocol. The terminal here
+    /// answers the query behind the pop only after it has sent the release, as one at the
+    /// other end of a link would.
+    @Test(arguments: [false, true])
+    func `a release that arrives after the program has left the protocol reaches no one`(
+      pauses: Bool
+    ) async throws {
+      try await playShell { shell in
+        try await shell.launch()
+        try shell.terminal.press("x")
+        try await shell.terminal.wait { $0.shows("text: abcx") }
+        let prompts = shell.prompts
+        // Ctrl-Z or Ctrl-C.
+        let key = pauses ? 122 : 99
+
+        try shell.terminal.press("\u{1B}[\(key);5u")
+        try await shell.terminal.wait(answering: false) { $0.keyboardModes == 0 }
+        try await Task.sleep(for: .milliseconds(50))
+        try shell.terminal.press("\u{1B}[\(key);5:3u")
+        try await shell.terminal.wait { _ in shell.prompts > prompts }
+
+        try await shell.expectReadsKeys()
+        if pauses {
+          try await shell.foreground(showing: "text: abcx")
+          try await shell.interrupt()
+        }
+      }
+    }
+
+    @Test(arguments: [false, true])
+    func `a terminal that stops answering holds the program up for half a second at most`(
+      pauses: Bool
+    ) async throws {
+      try await playShell { shell in
+        try await shell.launch()
+        try shell.terminal.press("x")
+        try await shell.terminal.wait { $0.shows("text: abcx") }
+        let prompts = shell.prompts
+        let written = shell.terminal.output.bytes.count
+        let start = ContinuousClock.now
+
+        try shell.terminal.press(pauses ? "\u{1A}" : "\u{3}")
+        try await shell.terminal.wait(answering: false) { _ in shell.prompts > prompts }
+
+        // Far more than the limit, for a machine busy with other tests.
+        #expect(start.duration(to: .now) < .seconds(5))
+        #expect(shell.terminal.output.text(from: written).contains("\u{1B}[c"))
+        if pauses {
+          try await shell.foreground(showing: "text: abcx")
+          try await shell.interrupt()
+        }
+      }
+    }
+
     /// The pause drops what was not read, the end of the paste with it.
     @Test
     func `a paste a pause cut off does not leave the program deaf`() async throws {

@@ -69,6 +69,11 @@ extension TerminalDevice {
           inputFileDescriptor: stdin,
           outputFileDescriptor: stdout
         ) { await mode.savedTermios() },
+        dropInput: { answers, ask in
+          _ = try await input.withReaderParked(after: ask) { source in
+            source.dropInput(untilAnswers: answers)
+          }
+        },
         enterAltScreen: {
           // DEC private mode 1049: enter alternate screen, `CSI ? 1049 h`.
           try writeAll(Array("\u{1B}[?1049h".utf8), to: stdout)
@@ -84,12 +89,15 @@ extension TerminalDevice {
         exitRawMode: { try await mode.exitRawMode(fileDescriptor: stdin) },
         size: size,
         sizeChanges: { TerminalResizeRegistry.sizeChanges { try size() } },
-        suspend: { leaveModes in
+        suspend: { answers, leaveModes in
           // No one enters or leaves raw mode while the program is being suspended, so this
           // holds until the reader is parked.
           let saved = await mode.savedTermios()
-          let left = try await input.withReaderParked(after: leaveModes) {
-            try suspendProgram(
+          let left = try await input.withReaderParked(after: leaveModes) { source in
+            if let answers {
+              source.dropInput(untilAnswers: answers)
+            }
+            return try suspendProgram(
               fileDescriptor: stdin, restoring: saved,
               readsInterruptKeys: readsInterruptKeys)
           }
@@ -160,12 +168,15 @@ extension TerminalDevice {
     }
 
     /// Does what `InputSource.withReaderParked(after:_:)` does, or nothing before there is a
-    /// reader.
+    /// reader, and hands the reader to `work`.
     func withReaderParked<Value: Sendable>(
       after prepare: @Sendable () async throws -> Void,
-      _ work: @escaping @Sendable () throws -> Value
+      _ work: @escaping @Sendable (POSIXInputLoop.InputSource) throws -> Value
     ) async throws -> Value? {
-      try await source.withLock(\.self)?.withReaderParked(after: prepare, work)
+      guard let source = source.withLock(\.self) else {
+        return nil
+      }
+      return try await source.withReaderParked(after: prepare) { try work(source) }
     }
   }
 
