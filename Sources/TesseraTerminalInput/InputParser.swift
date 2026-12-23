@@ -78,6 +78,10 @@ public struct InputParser: Sendable {
   ]
 
   private static let apcByteCap = 4_096
+  private static let apcIntroducer: [UInt8] = [0x1B, 0x5F]
+  private static let altUnderscoreKey = InputEvent.key(
+    Key(code: .character("_"), modifiers: .alt)
+  )
   /// The longest OSC reply the parser buffers: `4;15;rgba:ffff/ffff/ffff/ffff` is 29
   /// bytes after the introducer, so anything longer is not a color reply.
   private static let oscByteCap = 64
@@ -90,14 +94,16 @@ public struct InputParser: Sendable {
   private var bracketedPasteBuffer: [UInt8] = []
 
   /// Whether the parser is waiting to disambiguate a bare Escape byte, or an Escape
-  /// followed by `]`, which is either Alt+`]` or the start of an OSC reply.
+  /// followed by `]` or `_`, which is either that key with Alt or the start of a reply.
   package var isWaitingForEscape: Bool {
     switch state {
     case .escape:
       true
     case .osc(let accumulated):
       accumulated == Self.oscIntroducer
-    case .apc, .bracketedPaste, .csi, .ground, .ss3, .utf8:
+    case .apc(let accumulated):
+      accumulated == Self.apcIntroducer
+    case .bracketedPaste, .csi, .ground, .ss3, .utf8:
       false
     }
   }
@@ -147,6 +153,9 @@ public struct InputParser: Sendable {
       guard byte.isUTF8Continuation else {
         guard byte != 0x1B else {
           return restartAtEscape(abandoning: accumulated)
+        }
+        guard !byte.isControlKey else {
+          return restartAtControl(byte, abandoning: accumulated)
         }
         state = .ground
         return [.unknown(accumulated + [byte])]
@@ -220,7 +229,10 @@ public struct InputParser: Sendable {
       return [.unknown(Array(bytes))]
     case .apc(let accumulated):
       state = .ground
-      return [.unknown(accumulated)]
+      guard accumulated == Self.apcIntroducer else {
+        return [.unknown(accumulated)]
+      }
+      return [Self.altUnderscoreKey]
 
     case .csi(let accumulated), .ss3(let accumulated):
       state = .ground
@@ -283,19 +295,39 @@ public struct InputParser: Sendable {
     return nil
   }
 
+  /// Collects a Kitty graphics response, `ESC _ G body` ended by `ESC \`.
+  ///
+  /// `ESC _` is also Alt+`_`, and a user's typing must not disappear into a response that
+  /// never ends, so any first byte but `G` gives that key and is parsed again from ground.
+  /// Within a response, a control key or an ESC that ends nothing abandons it as
+  /// `.unknown` and is parsed again too.
   private mutating func parseAPC(_ byte: UInt8, accumulated: [UInt8]) -> [InputEvent] {
-    if byte == 0x18 || byte == 0x1A {
+    if accumulated == Self.apcIntroducer {
+      guard byte == 0x47 else {
+        state = .ground
+        return [Self.altUnderscoreKey] + feed(byte)
+      }
+    } else if accumulated.last == 0x1B {
+      guard byte == 0x5C else {
+        return restartAtEscape(abandoning: Array(accumulated.dropLast())) + feed(byte)
+      }
+      state = .ground
+      return [decodeAPC(accumulated + [byte])]
+    }
+
+    switch byte {
+    case 0x18, 0x1A:
       state = .ground
       return [.unknown(accumulated)]
+
+    case 0x00...0x07, 0x0E...0x19:
+      return restartAtControl(byte, abandoning: accumulated)
+
+    default:
+      break
     }
 
     let sequence = accumulated + [byte]
-
-    if sequence.count >= 4, Array(sequence.suffix(2)) == [0x1B, 0x5C] {
-      state = .ground
-      return [decodeAPC(sequence)]
-    }
-
     guard sequence.count < Self.apcByteCap else {
       state = .ground
       return [.unknown(sequence)]
@@ -305,11 +337,11 @@ public struct InputParser: Sendable {
     return []
   }
 
+  /// Decodes a terminated Kitty graphics response; `sequence` is the whole response,
+  /// introducer, `G`, and terminator included.
   private func decodeAPC(_ sequence: [UInt8]) -> InputEvent {
-    let payload = sequence.dropFirst(2).dropLast(2)
-    guard payload.first == 0x47,
-      let response = KittyGraphicsResponse(decoding: payload.dropFirst())
-    else {
+    let body = sequence.dropFirst(3).dropLast(2)
+    guard let response = KittyGraphicsResponse(decoding: body) else {
       return .unknown(sequence)
     }
     return .kittyGraphicsResponse(response)
@@ -558,6 +590,9 @@ public struct InputParser: Sendable {
     case 0x1B:
       return restartAtEscape(abandoning: accumulated)
 
+    case _ where byte.isControlKey:
+      return restartAtControl(byte, abandoning: accumulated)
+
     case 0x40...0x7E:
       state = .ground
       let parameterBytes = Array(sequence.dropFirst(2).dropLast())
@@ -613,6 +648,14 @@ public struct InputParser: Sendable {
     return [.unknown(sequence)]
   }
 
+  /// Gives up the unfinished sequence that a control key cut short and reads that key.
+  private mutating func restartAtControl(
+    _ byte: UInt8, abandoning sequence: [UInt8]
+  ) -> [InputEvent] {
+    state = .ground
+    return [.unknown(sequence)] + parseGround(byte)
+  }
+
   private mutating func parseEscape(_ byte: UInt8) -> [InputEvent] {
     switch byte {
     case 0x1B:
@@ -631,12 +674,17 @@ public struct InputParser: Sendable {
       return []
 
     case 0x5F:
-      state = .apc(accumulated: [0x1B, byte])
+      state = .apc(accumulated: Self.apcIntroducer)
       return []
 
     case 0x0D:
       state = .ground
       return [.key(Key(code: .enter, modifiers: .alt))]
+
+    case _ where byte.isControlKey:
+      // The pending ESC was the key: a control key pressed right after it is not lost to it.
+      state = .ground
+      return [.key(Key(code: .escape))] + parseGround(byte)
 
     case 0x20...0x7E:
       state = .ground
@@ -709,6 +757,9 @@ public struct InputParser: Sendable {
   private mutating func parseSS3(_ byte: UInt8, accumulated: [UInt8]) -> [InputEvent] {
     guard byte != 0x1B else {
       return restartAtEscape(abandoning: accumulated)
+    }
+    guard !byte.isControlKey else {
+      return restartAtControl(byte, abandoning: accumulated)
     }
     state = .ground
     let sequence = accumulated + [byte]
@@ -1192,6 +1243,12 @@ private func colorSchemeNotificationEvent(_ params: String) -> InputEvent? {
 extension UInt8 {
   fileprivate var isUTF8Continuation: Bool {
     (0x80...0xBF).contains(self)
+  }
+
+  /// Whether the byte is one that Ctrl with a letter or Space sends, Tab and Enter among
+  /// them.
+  fileprivate var isControlKey: Bool {
+    self <= 0x1A
   }
 
   fileprivate var isASCIIDigit: Bool {
