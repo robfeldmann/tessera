@@ -20,11 +20,11 @@ private struct State: Sendable, CustomTestStringConvertible {
   var testDescription: String { wireframe.id ?? wireframe.path }
 
   init<Sheet: View>(
-    _ id: String, profile: TerminalProfile = listProbe, caret: Int? = nil,
+    _ wireframe: Wireframe, profile: TerminalProfile = listProbe, caret: Int? = nil,
     next: (@MainActor @Sendable () -> Picker<EmptyView>)? = nil,
     sheet: @escaping @MainActor @Sendable () -> Sheet
-  ) throws {
-    wireframe = try Wireframe.fence("docs/design/kinds/picker.md", id)
+  ) {
+    self.wireframe = wireframe
     self.profile = profile
     self.caret = caret
     self.next = next
@@ -106,57 +106,136 @@ private func difference(
 
 private func states() throws -> [State] {
   try [
-    State("models-80", caret: 14) { PickerSheets.models() },
-    State("models-40", caret: 4) { PickerSheets.models() },
-    State("models-34", caret: 4) { PickerSheets.models() },
-    State("models-disabled-80", caret: 14) { PickerSheets.models(selection: "haiku") },
-    State("models-disabled-40", caret: 4) { PickerSheets.models(selection: "haiku") },
     State(
-      "models-none-80", caret: 19, next: { PickerSheets.noModels() },
+      Wireframe.fence("docs/design/kinds/picker.md", "models-80"), caret: 14
+    ) { PickerSheets.models() },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "models-40"), caret: 4
+    ) { PickerSheets.models() },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "models-34"), caret: 4
+    ) { PickerSheets.models() },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "models-disabled-80"), caret: 14
+    ) { PickerSheets.models(selection: "haiku") },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "models-disabled-40"), caret: 4
+    ) { PickerSheets.models(selection: "haiku") },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "models-none-80"), caret: 19,
+      next: { PickerSheets.noModels() },
       sheet: { PickerSheets.models() }),
     State(
-      "models-none-40", caret: 9, next: { PickerSheets.noModels() },
+      Wireframe.fence("docs/design/kinds/picker.md", "models-none-40"), caret: 9,
+      next: { PickerSheets.noModels() },
       sheet: { PickerSheets.models() }),
     State(
-      "models-step-1-80", caret: 14, next: { PickerSheets.models(isUpdated: true) },
+      Wireframe.fence("docs/design/kinds/picker.md", "models-step-1-80"), caret: 14,
+      next: { PickerSheets.models(isUpdated: true) },
       sheet: { PickerSheets.models() }),
     State(
-      "models-step-1-40", caret: 4, next: { PickerSheets.models(isUpdated: true) },
+      Wireframe.fence("docs/design/kinds/picker.md", "models-step-1-40"), caret: 4,
+      next: { PickerSheets.models(isUpdated: true) },
       sheet: { PickerSheets.models() }),
-    State("sessions-120") { PickerSheets.sessions(focus: .scopes) },
-    State("sessions-80") { PickerSheets.sessions(focus: .scopes) },
-    State("sessions-40") { PickerSheets.sessions(focus: .scopes) },
-    State("sessions-step-1-80") { PickerSheets.sessions(focus: .preview) },
-    State("sessions-step-1-40", caret: 2) { PickerSheets.sessions(focus: .preview) },
-    State("screen-80", caret: 3) { PickerSheets.providers() },
-    State("screen-40", caret: 3) { PickerSheets.providers() },
-    State("timeline-80", caret: 2) { PickerSheets.turns() },
-    State("timeline-40", caret: 2) { PickerSheets.turns() },
-    State("tree-80") { PickerSheets.files() },
-    State("tree-40") { PickerSheets.files() },
-    State("columns-80", caret: 2) { PickerSheets.fleet() },
-    State("columns-40", caret: 2) { PickerSheets.fleet() },
-    State("actions-80") { PickerSheets.jobs() },
-    State("actions-40") { PickerSheets.jobs() },
-    State("preview-cards-80", caret: 12) { PickerSheets.cards() },
-    State("preview-cards-40", caret: 2) { PickerSheets.cards() },
-    State("preview-rows-with-a-preview-80", caret: 15) {
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "sessions-120")
+    ) { PickerSheets.sessions(focus: .scopes) },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "sessions-80")
+    ) { PickerSheets.sessions(focus: .scopes) },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "sessions-40")
+    ) { PickerSheets.sessions(focus: .scopes) },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "sessions-step-1-80")
+    ) { PickerSheets.sessions(focus: .preview) },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "sessions-step-1-40"), caret: 2
+    ) { PickerSheets.sessions(focus: .preview) },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "screen-80"), caret: 3
+    ) { PickerSheets.providers() },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "screen-40"), caret: 3
+    ) { PickerSheets.providers() },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "timeline-80"), caret: 2
+    ) { PickerSheets.turns() },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "timeline-40"), caret: 2
+    ) { PickerSheets.turns() },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "tree-80")
+    ) { PickerSheets.files() },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "tree-40")
+    ) { PickerSheets.files() },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "columns-80"), caret: 2
+    ) { PickerSheets.fleet() },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "columns-40"), caret: 2
+    ) { PickerSheets.fleet() },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "actions-80")
+    ) { PickerSheets.jobs() },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "actions-40")
+    ) { PickerSheets.jobs() },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "preview-cards-80"), caret: 12
+    ) { PickerSheets.cards() },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "preview-cards-40"), caret: 2
+    ) { PickerSheets.cards() },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "preview-rows-with-a-preview-80"),
+      caret: 15
+    ) {
       PickerSheets.rowsWithPreview()
     },
-    State("preview-rows-with-a-preview-40", caret: 5) {
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "preview-rows-with-a-preview-40"),
+      caret: 5
+    ) {
       PickerSheets.rowsWithPreview()
     },
-    State("states-80") { PickerSheets.services(.loading) },
-    State("states-40") { PickerSheets.services(.loading) },
-    State("states-step-1-80") { PickerSheets.services(.error) },
-    State("states-step-1-40") { PickerSheets.services(.error) },
-    State("states-step-2-80", caret: 12) { PickerSheets.services(.ready) },
-    State("states-step-2-40", caret: 2) { PickerSheets.services(.ready) },
-    State("preview-crowded-chips-80", caret: 2) { PickerSheets.crowdedChips() },
-    State("preview-crowded-chips-40", caret: 2) { PickerSheets.crowdedChips() },
-    State("ascii-80", profile: listProbeASCII, caret: 14) { PickerSheets.models() },
-    State("ascii-40", profile: listProbeASCII, caret: 4) { PickerSheets.models() },
-    State("mono-40", profile: listNoColour, caret: 4) { PickerSheets.models() },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "states-80")
+    ) { PickerSheets.services(.loading) },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "states-40")
+    ) { PickerSheets.services(.loading) },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "states-step-1-80")
+    ) { PickerSheets.services(.error) },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "states-step-1-40")
+    ) { PickerSheets.services(.error) },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "states-step-2-80"), caret: 12
+    ) { PickerSheets.services(.ready) },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "states-step-2-40"), caret: 2
+    ) { PickerSheets.services(.ready) },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "preview-crowded-chips-80"), caret: 2
+    ) { PickerSheets.crowdedChips() },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "preview-crowded-chips-40"), caret: 2
+    ) { PickerSheets.crowdedChips() },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "ascii-80"), profile: listProbeASCII,
+      caret: 14
+    ) { PickerSheets.models() },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "ascii-40"), profile: listProbeASCII,
+      caret: 4
+    ) { PickerSheets.models() },
+    State(
+      Wireframe.fence("docs/design/kinds/picker.md", "mono-40"), profile: listNoColour,
+      caret: 4
+    ) { PickerSheets.models() },
   ]
 }
 
