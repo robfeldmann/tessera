@@ -165,15 +165,17 @@ extension EnvironmentValues {
 
 extension View {
   /// Draws this view's subtree in `drawing`, whatever the terminal gives the rest of the tree.
-  @_spi(Looks) @ViewBuilder
+  /// A change of `drawing` keeps the subtree's focus and state.
+  @_spi(Looks)
   public func kindLooksDrawing(_ drawing: KindLooksDrawing) -> some View {
-    switch drawing {
-    case .terminal:
+    EnvironmentReader { environment in
       self
-    case .noColor:
-      environment(\.styleRoles, StyleRoles(TerminalColorInputs(depth: .noColor)))
-    case .ascii:
-      environment(\.charset, .ascii)
+        .environment(
+          \.styleRoles,
+          drawing == .noColor
+            ? StyleRoles(TerminalColorInputs(depth: .noColor)) : environment.styleRoles
+        )
+        .environment(\.charset, drawing == .ascii ? .ascii : environment.charset)
     }
   }
 
