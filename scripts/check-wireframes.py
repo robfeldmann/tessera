@@ -408,7 +408,7 @@ def _check_junction_reciprocity(
                 direction
                 for direction in "NESW"
                 if direction in connections
-                and _connects(
+                and _continues_vertical_edge(
                     grid[row + DIRECTION_OFFSETS[direction][0]].get(
                         column + DIRECTION_OFFSETS[direction][1]
                     )

@@ -145,6 +145,10 @@ class GeometryTests(unittest.TestCase):
         for thumb in "█▐▌":
             self.assert_geometry_clean(["┌──┐┌──┐", "│ a││ a│", f"│ b{thumb}│ b{thumb}", "└──┘└──┘"])
 
+        # The thumb of the pane under a rule starts right below the rule's junction.
+        self.assert_geometry_clean(
+            ["┌──┬──┐", "│  │  │", "├──┴──┤", "│ b   █", "│ b   │", "└─────┘"]
+        )
         errors = checker.check_wireframe_geometry(["┌──┐", "│ a│", "│ b █", "└──┘"], 1)
         self.assertTrue(any("vertical edge lacks a reciprocal connection below" in e for e in errors))
         self.assert_geometry_clean(["█", "│"])
