@@ -165,6 +165,13 @@ public actor TerminalSession {
     }
   }
 
+  /// The number of callers queued behind the probe round in flight; a test seam.
+  package var queuedProbeRoundCount: Int {
+    get async {
+      await probeCoordinator.queuedRoundCount
+    }
+  }
+
   /// The number of mode setters queued behind the one in flight on this session's gate;
   /// a test seam for ordering tests on the queued state.
   package var queuedModeSetterCount: Int {
@@ -1103,7 +1110,6 @@ public actor TerminalSession {
 
   /// Writes one probe round to the terminal, unless the session has closed.
   private func emitProbeBytes(_ bytes: [UInt8]) async throws {
-    try await waitUntilResumed()
     try checkOpen()
     await io.write(bytes)
     try await io.flush()
@@ -1112,7 +1118,8 @@ public actor TerminalSession {
   /// Pauses the program as Ctrl-Z pauses one that leaves the key to its terminal, and
   /// answers whether it did, once the program is back in the foreground.
   ///
-  /// The terminal is the shell's meanwhile: every mode is off, no input is read, and draws,
+  /// A probe round in flight ends first, by its replies or its timeout. The terminal is the
+  /// shell's then: every mode is off, no input is read, and draws,
   /// mode changes, and other writes wait. When this returns the modes are on again, the
   /// input that was waiting when the pause began is dropped, and the next draw repaints the
   /// whole screen. The size may have changed. Call ``resumeAfterSuspend()`` once that frame
@@ -1129,6 +1136,9 @@ public actor TerminalSession {
   }
 
   private func performSuspend() async throws {
+    // The replies to a probe round in flight would go to the shell. Draws go on until the
+    // round ends.
+    await probeCoordinator.holdRounds()
     // The task is never cancelled, so neither gate can refuse it.
     _ = await drawGate.acquire()
     _ = await modeTransitionGate.acquire()
@@ -1147,6 +1157,7 @@ public actor TerminalSession {
     await refreshLifecycleState()
     await modeTransitionGate.release()
     await drawGate.release()
+    await probeCoordinator.releaseRounds()
     try result.get()
   }
 

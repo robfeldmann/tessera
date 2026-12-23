@@ -36,6 +36,16 @@ struct TerminalSessionSuspendTests {
         return terminal
       }
     }
+
+    /// How many rounds of queries the session has asked, each closed by one DA1.
+    var queryRounds: Int {
+      get async {
+        await device.bytes.split(
+          separator: Array("\u{1B}[c".utf8), omittingEmptySubsequences: false
+        )
+        .count - 1
+      }
+    }
   }
 
   @Test(.timeLimit(.minutes(1)), arguments: Writer.allCases)
@@ -51,7 +61,8 @@ struct TerminalSessionSuspendTests {
           writing.withLock { $0 = Task { try await writer.write(to: session) } }
           await waitUntil("the write waits") {
             let modes = await session.queuedModeSetterCount
-            return await modes + session.queuedDrawCount == 1
+            let rounds = await session.queuedProbeRoundCount
+            return await modes + rounds + session.queuedDrawCount == 1
           }
           let after = await terminal.device.bytes
           expectNoDifference(after, before)
@@ -106,6 +117,44 @@ struct TerminalSessionSuspendTests {
     }
   }
 
+  /// The shell would read the replies, and the rounds after `fg` would wait for them.
+  @Test(.timeLimit(.minutes(1)))
+  func `a suspend waits for the replies to the queries already asked`() async throws {
+    let terminal = StoppableTerminal()
+    // Longer than the test may take, so that only replies end a round.
+    try await withSession(on: terminal, activeProbeTimeout: .seconds(600)) { session in
+      let answered = Mutex(0)
+      let answer: @Sendable () async -> Void = {
+        let count = answered.withLock(\.self)
+        await waitUntil("round \(count + 1) is asked") {
+          await terminal.queryRounds == count + 1
+        }
+        answered.withLock { $0 += 1 }
+        terminal.input.continuation.yield(Array("\u{1B}[?62c".utf8))
+      }
+      terminal.whileStopped.withLock {
+        $0 = {
+          let asked = await terminal.queryRounds
+          expectNoDifference(asked, answered.withLock(\.self))
+        }
+      }
+
+      async let probe = session.queryPrivateModeStatuses()
+      await waitUntil("the first round is asked") { await terminal.queryRounds == 1 }
+      async let suspended = session.suspend()
+      await waitUntil("the suspend waits") { await session.queuedProbeRoundCount == 1 }
+      for _ in 0..<4 {
+        await answer()
+      }
+      _ = try await probe
+      #expect(try await suspended)
+
+      async let colors: Void = session.resumeAfterSuspend()
+      await answer()
+      try await colors
+    }
+  }
+
   @Test
   func `a terminal that cannot stop its program is left alone`() async throws {
     let device = InMemoryTerminalDevice(size: TerminalSize(columns: 8, rows: 2))
@@ -147,11 +196,12 @@ struct TerminalSessionSuspendTests {
 
   private func withSession(
     on terminal: StoppableTerminal,
+    activeProbeTimeout: Duration = .seconds(1),
     _ body: @escaping @Sendable (TerminalSession) async throws -> Void
   ) async throws {
     try await TerminalSession.withApplicationTerminal(
       configuration: TerminalApplicationConfiguration(
-        clipboardWriting: .enabled(.default)),
+        activeProbeTimeout: activeProbeTimeout, clipboardWriting: .enabled(.default)),
       io: PlatformIO(terminalDevice: await terminal.terminalDevice), environment: [:]
     ) { session in
       try await body(session)

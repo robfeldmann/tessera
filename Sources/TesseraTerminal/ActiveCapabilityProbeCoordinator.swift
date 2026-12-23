@@ -72,6 +72,13 @@ package actor ActiveCapabilityProbeCoordinator {
   private var roundResolved = false
   private var waiter: Waiter?
 
+  /// The number of callers queued behind the round in flight; a test seam.
+  package var queuedRoundCount: Int {
+    get async {
+      await roundGate.waiterCount
+    }
+  }
+
   package init() {}
 
   /// The mode requests followed by one DA1 sentinel, which a terminal answers after every
@@ -311,6 +318,20 @@ package actor ActiveCapabilityProbeCoordinator {
     }
   }
 
+  /// Waits for the rounds in flight to end, and lets no other start until
+  /// ``releaseRounds()``.
+  ///
+  /// A session whose terminal is about to be another program's calls this first, so that
+  /// no reply to it arrives there, uncounted here. The caller's task must not be
+  /// cancelled.
+  package func holdRounds() async {
+    _ = await roundGate.acquire()
+  }
+
+  package func releaseRounds() async {
+    await roundGate.release()
+  }
+
   /// Ends any round in flight and stops later color rounds from asking.
   package func close() {
     isClosed = true
@@ -333,10 +354,11 @@ package actor ActiveCapabilityProbeCoordinator {
   /// Writes one round's request, counting its DA1 first, because a write that throws
   /// part-way may still have sent it, and an uncounted DA1 would let its reply end a later
   /// round early. The count never heals: a DA1 that is counted but never answered (dropped
-  /// buffered output, a reply the parser rejects, input lost across a suspend) leaves it
-  /// one too high for the session, so every later round ends by timeout, a generation
-  /// still to run caches Kitty keyboard and graphics as unknown, and each color re-run
-  /// waits out its timeout. An empty request asks nothing and sends no DA1.
+  /// buffered output, a reply the parser rejects, one that arrives after its round's
+  /// timeout and while another program has the terminal) leaves it one too high for the
+  /// session, so every later round ends by timeout, a generation still to run caches Kitty
+  /// keyboard and graphics as unknown, and each color re-run waits out its timeout. An
+  /// empty request asks nothing and sends no DA1.
   private func emitCountingSentinel(_ bytes: [UInt8], emit: Emit) async throws {
     if !bytes.isEmpty {
       pendingSentinels += 1
