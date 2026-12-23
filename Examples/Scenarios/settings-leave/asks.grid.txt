@@ -1,5 +1,5 @@
 ── chars ──
-api-gateway settings   ▐1 unsaved change▌             ▐More  ⌃ o ▾▌  ▐Save  ⌃ s▌
+api-gateway settings    1 unsaved change               More  ⌃ o ▾    Save  ⌃ s
                                                                                █
       Name *   api-gateway-eu                                                  █
                                                                                █
@@ -8,7 +8,7 @@ api-gateway settings   ▐1 unsaved change▌             ▐More  ⌃ o ▾▌ 
                                                                                █
       Region   us-east-1                                                    ▾  █
                                                                                █
-Deploys fr╭─ ⚠ Leave without saving? ────────────────────────── esc ─╮ge  ⌃ p▌ █
+Deploys fr╭─ ⚠ Leave without saving? ────────────────────────── esc ─╮ge  ⌃ p  █
           │ Not saved: Name.                                         │         █
      Retri├──────────────────────────────────────────────────────────┤│ ˄ │ ˅  █
           │                      ▐Discard  ⌃ d▌  ▐Save and leave  ⏎▌ │         █
@@ -18,13 +18,13 @@ Deploys fr╭─ ⚠ Leave without saving? ────────────�
                                                                                █
    API token   ••••••••••••••••                                        │ Show  │
                                                                                │
-      Alerts   Off ▐On▌                                                        │
+      Alerts   Off [On]                                                        │
               An email on each failed deploy                                   │
                                                                                │
 ────────────────────────────────────────────────────────────────────────────────
  esc  close
 ── style ──
-AAAAAAAAAAAAAAAAAAAA...AAAAAAAAAAAAAAAAAA.............AAAAAAAAAAAAA..AAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA...............AAAAAAAAAAA....AAAAAAAAA
 ...............................................................................A
 ......AAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
 ...............................................................................A
@@ -33,7 +33,7 @@ AAAAAAAAAAAAAAAAAAAA...AAAAAAAAAAAAAAAAAA.............AAAAAAAAAAAAA..AAAAAAAAAAA
 ...............................................................................A
 ......AAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
 ...............................................................................A
-AAAAAAAAAAAA.BBCCCCCCCCCCCCCCCCCCCCC.AAAAAAAAAAAAAAAAAAAAAAAAAA.DDD.AAAAAAAAAA.A
+AAAAAAAAAAAA.BBCCCCCCCCCCCCCCCCCCCCC.AAAAAAAAAAAAAAAAAAAAAAAAAA.DDD.AAAAAAAAA..A
 ..........A..........................................................A.........A
 .....AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
 ..........A......................EFFFFFFFFFFFFE..GHHHHHHHHHHHHHHIIIG.A.........A

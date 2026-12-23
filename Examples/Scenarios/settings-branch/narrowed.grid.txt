@@ -1,5 +1,5 @@
 ── chars ──
-api-gateway settings   All changes saved              ▐More  ⌃ o ▾▌  [Save  ⌃ s]
+api-gateway settings   All changes saved               More  ⌃ o ▾   [Save  ⌃ s]
                                                                                █
       Name╭─ Deploys from ────────────────────────────────────── esc ╮         █
           │ retry                                             1 of 8 │         █
@@ -8,7 +8,7 @@ api-gateway settings   All changes saved              ▐More  ⌃ o ▾▌  [Sa
           │                                                          │         █
       Regi│                                                          │      ▾  █
           │                                                          │         █
-Deploys fr│                                                          │ge  ⌃ p▌ █
+Deploys fr│                                                          │ge  ⌃ p  █
           │                                                          │         █
      Retri│                                                          ││ ˄ │ ˅  █
           │                                                          │         █
@@ -18,13 +18,13 @@ Deploys fr│                                                          │ge  �
                                                                                █
    API token   ••••••••••••••••                                        │ Show  │
                                                                                │
-      Alerts   Off ▐On▌                                                        │
+      Alerts   Off [On]                                                        │
               An email on each failed deploy                                   │
                                                                                │
 ────────────────────────────────────────────────────────────────────────────────
  ↑↓  move
 ── style ──
-AAAAAAAAAAAAAAAAAAAA...AAAAAAAAAAAAAAAAA..............AAAAAAAAAAAAA..AAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAA...AAAAAAAAAAAAAAAAA...............AAAAAAAAAAA...AAAAAAAAAAA
 ...............................................................................A
 ......AAAAAA.BBBBBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.CCC.AAAAAAAAA.A
 ..........A...................................................CCCCCC.A.........A
@@ -33,7 +33,7 @@ AAAAAAAAAAAAAAAAAAAA...AAAAAAAAAAAAAAAAA..............AAAAAAAAAAAAA..AAAAAAAAAAA
 ..........A..........................................................A.........A
 ......AAAAA..........................................................AAAAAAAAA.A
 ..........A..........................................................A.........A
-AAAAAAAAAAA..........................................................AAAAAAAAA.A
+AAAAAAAAAAA..........................................................AAAAAAAA..A
 ..........A..........................................................A.........A
 .....AAAAAA..........................................................AAAAAAAAA.A
 ..........A..........................................................A.........A

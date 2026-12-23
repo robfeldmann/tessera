@@ -1,5 +1,5 @@
-api-gateway settings         ▐1 unsaved▌
-              ▐More  ⌃ o ▾▌  ▐Save  ⌃ s▌
+api-gateway settings          1 unsaved
+               More  ⌃ o ▾    Save  ⌃ s
                                        █
       Name *   api-gateway             █
                                        █
@@ -8,7 +8,7 @@ api-gateway settings         ▐1 unsaved▌
                                        █
       Region   us-east-1            ▾  █
                                        █
-Deploys from  main       ▐Change  ⌃ p▌ █
+Deploys from  main        Change  ⌃ p  █
                                        █
 ╭─ ⚠ Leave without saving? ────── esc ─╮
 │ Not saved: Email.                    │
@@ -20,7 +20,7 @@ Deploys from  main       ▐Change  ⌃ p▌ █
                                        █
    API token   ••••••••••••••… │ Show  █
                                        █
-      Alerts   Off ▐On▌                █
+      Alerts   Off [On]                █
               An email on each failed  █
               deploy                   │
                                        │

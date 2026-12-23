@@ -156,13 +156,25 @@ public struct Buffer: Equatable, Sendable {
   }
 
   /// Gives every grapheme `style` in place of its own and every blank cell the default
-  /// style, so no fill is left. Raw and opaque cells stay as they are.
+  /// style, so no fill is left. A cell that only ends a fill goes with it: it draws what
+  /// its ``Style/fillEnd`` says. Raw and opaque cells stay as they are.
   package mutating func restyle(_ style: Style) {
     for index in cells.indices where cells[index].diffPolicy == .normal {
       switch cells[index].content {
       case .blank:
         cells[index].style = Style()
-      case .continuation, .grapheme:
+      case .grapheme:
+        switch cells[index].style.fillEnd {
+        case nil:
+          cells[index].style = style
+        case .blank:
+          cells[index] = .blank
+        case .openingBracket:
+          cells[index] = Cell(content: .grapheme("["), style: style)
+        case .closingBracket:
+          cells[index] = Cell(content: .grapheme("]"), style: style)
+        }
+      case .continuation:
         cells[index].style = style
       case .raw:
         break

@@ -101,7 +101,7 @@ Settings  acme-api
     Replicas   3
 
 
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ```text
@@ -137,7 +137,7 @@ Settings  acme-api
     Replicas   3
 
 
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ── style ──
 xxxxxxxx..xxxxxxxx
 
@@ -156,7 +156,7 @@ xxxxxxxx..xxxxxxxx
 ....xxxxxxxx...x
 
 
-xxxxx..x.xx...xxxxxxx
+.xxxx..x.x....xxxxxxx
 ── legend ──
 .  default
 x  fg=disabled -- the page behind a modal layer, or a disabled row or control
@@ -197,7 +197,7 @@ Settings  acme-api
     Replicas   3
 
 
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 At 40 columns the subtitle and the details go, and a label with a `/` is cut before it, since what follows tells the rows apart. At 34 the fact with the lowest `priority` goes too.
@@ -220,7 +220,7 @@ Settings  acme-api
     Replicas   3
 
 
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 The cursor on a disabled row: it can be selected, so its reason can be read, and the button Enter would take is disabled. The reason moves to the bar when the row has no room for it.
@@ -243,7 +243,7 @@ Settings  acme-api
     Replicas   3
 
 
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ```wireframe 40x18 id=models-disabled-40
@@ -264,7 +264,7 @@ Settings  acme-api
     Replicas   3
 
 
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 No matches. `Clear search` empties the query, as Ctrl-u does.
@@ -287,7 +287,7 @@ Settings  acme-api
     Replicas   3
 
 
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ```text
@@ -309,7 +309,7 @@ Settings  acme-api
     Replicas   3
 
 
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ── style ──
 xxxxxxxx..xxxxxxxx
 
@@ -328,7 +328,7 @@ xxxxxxxx..xxxxxxxx
 ....xxxxxxxx...x
 
 
-xxxxx..x.xx...xxxxxxx
+.xxxx..x.x....xxxxxxx
 ── legend ──
 .  default
 x  fg=disabled -- the page behind a modal layer, or a disabled row or control
@@ -360,7 +360,7 @@ Settings  acme-api
     Replicas   3
 
 
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ### models-step-1
@@ -385,7 +385,7 @@ Settings  acme-api
     Replicas   3
 
 
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ```wireframe 40x18 id=models-step-1-40
@@ -406,7 +406,7 @@ Settings  acme-api
     Replicas   3
 
 
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ### sessions
@@ -435,7 +435,7 @@ Settings  acme-api
 ├─────────────────────┴────────────────────────────────────────────────┴───────────────────────────────────────────────┤
 │ Filters  ▐✔ Errors▌ ▐● Slow▌                                                                                         │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ```text
@@ -461,7 +461,7 @@ Settings  acme-api
 ├─────────────────────┴────────────────────────────────────────────────┴───────────────────────────────────────────────┤
 │ Filters  ▐✔ Errors▌ ▐● Slow▌                                                                                         │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ── style ──
 xxxxxxxx..xxxxxxxx
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.ddd.L
@@ -484,7 +484,7 @@ L.....................L................................................L........
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 L.ddddddd..oOOOOOOOOo.hlsssssh.........................................................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-xxxxx..x.xx...xxxxxxx
+.xxxx..x.x....xxxxxxx
 ── legend ──
 .  default
 x  fg=disabled -- the page behind a modal layer, or a disabled row or control
@@ -535,7 +535,7 @@ Settings  acme-api
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ Filters  ▐✔ Errors▌ ▐● Slow▌                                                 │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ```text
@@ -561,7 +561,7 @@ Settings  acme-api
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ Filters  ▐✔ Errors▌ ▐● Slow▌                                                 │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ── style ──
 xxxxxxxx..xxxxxxxx
 LL.FsssssssssssF.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.ddd.L
@@ -584,7 +584,7 @@ L..............................................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 L.ddddddd..oOOOOOOOOo.hlsssssh.................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-xxxxx..x.xx...xxxxxxx
+.xxxx..x.x....xxxxxxx
 ── legend ──
 .  default
 x  fg=disabled -- the page behind a modal layer, or a disabled row or control
@@ -637,7 +637,7 @@ Settings  acme-api
 ├──────────────────────────────────────┤
 │ Filters  ▐✔ Errors▌ ▐● Slow▌         │
 ╰──────────────────────────────────────╯
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ### sessions-step-1
@@ -666,7 +666,7 @@ Settings  acme-api
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ Filters  ▐✔ Errors▌ ▐● Slow▌                                                 │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ```text
@@ -692,7 +692,7 @@ Settings  acme-api
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ Filters  ▐✔ Errors▌ ▐● Slow▌                                                 │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ── style ──
 xxxxxxxx..xxxxxxxx
 LL.sssssssssssss.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.ddd.L
@@ -715,7 +715,7 @@ L..............................................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 L.ddddddd..oOOOOOOOOo.hlsssssh.................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-xxxxx..x.xx...xxxxxxx
+.xxxx..x.x....xxxxxxx
 ── legend ──
 .  default
 x  fg=disabled -- the page behind a modal layer, or a disabled row or control
@@ -768,7 +768,7 @@ Settings  acme-api
 ├──────────────────────────────────────┤
 │ Filters  ▐✔ Errors▌ ▐● Slow▌         │
 ╰──────────────────────────────────────╯
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ### screen
@@ -897,7 +897,7 @@ Settings  acme-api
 │                                                                              │
 │                                                                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ```text
@@ -917,7 +917,7 @@ Settings  acme-api
 │                                                                              │
 │                                                                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ── style ──
 xxxxxxxx..xxxxxxxx
 LL.bbbbb.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.ddd.L
@@ -934,7 +934,7 @@ L..............................................................................L
 L..............................................................................L
 L..............................................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-xxxxx..x.xx...xxxxxxx
+.xxxx..x.x....xxxxxxx
 ── legend ──
 .  default
 x  fg=disabled -- the page behind a modal layer, or a disabled row or control
@@ -966,7 +966,7 @@ Settings  acme-api
 │                                      │
 │                                      │
 ╰──────────────────────────────────────╯
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ### tree
@@ -989,7 +989,7 @@ Settings  acme-api
 │                                                                              │
 │                                                                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ```text
@@ -1009,7 +1009,7 @@ Settings  acme-api
 │                                                                              │
 │                                                                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ── style ──
 xxxxxxxx..xxxxxxxx
 LL.bbbbb.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.ddd.L
@@ -1026,7 +1026,7 @@ L..............................................................................L
 L..............................................................................L
 L..............................................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-xxxxx..x.xx...xxxxxxx
+.xxxx..x.x....xxxxxxx
 ── legend ──
 .  default
 x  fg=disabled -- the page behind a modal layer, or a disabled row or control
@@ -1061,7 +1061,7 @@ Settings  acme-api
 │                                      │
 │                                      │
 ╰──────────────────────────────────────╯
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ### states
@@ -1082,7 +1082,7 @@ Settings  acme-api
       Noti│  ████████████████████████                                │        ▾
           ╰──────────────────────────────────────────────────────────╯
 
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ```text
@@ -1100,7 +1100,7 @@ Settings  acme-api
       Noti│  ████████████████████████                                │        ▾
           ╰──────────────────────────────────────────────────────────╯
 
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ── style ──
 xxxxxxxx..xxxxxxxx
 
@@ -1115,7 +1115,7 @@ xxxxxxxx..xxxxxxxx
 ......xxxxL..hhhhhhhhhhhhhhhhhhhhhhhh................................L........x
 ..........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 
-xxxxx..x.xx...xxxxxxx
+.xxxx..x.x....xxxxxxx
 ── legend ──
 .  default
 x  fg=disabled -- the page behind a modal layer, or a disabled row or control
@@ -1139,7 +1139,7 @@ Settings  acme-api
 │  ████████████████████████            │
 ╰──────────────────────────────────────╯
 
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ### states-step-1
@@ -1158,7 +1158,7 @@ Settings  acme-api
      Timeo╰──────────────────────────────────────────────────────────╯
 
 
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ```text
@@ -1174,7 +1174,7 @@ Settings  acme-api
      Timeo╰──────────────────────────────────────────────────────────╯
 
 
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ── style ──
 xxxxxxxx..xxxxxxxx
 
@@ -1187,7 +1187,7 @@ xxxxxxxx..xxxxxxxx
 .....xxxxxLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 
 
-xxxxx..x.xx...xxxxxxx
+.xxxx..x.x....xxxxxxx
 ── legend ──
 .  default
 x  fg=disabled -- the page behind a modal layer, or a disabled row or control
@@ -1213,7 +1213,7 @@ Settings  acme-api
 ╰──────────────────────────────────────╯
 
 
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ### states-step-2
@@ -1232,7 +1232,7 @@ Settings  acme-api
      Timeo│                                Close  esc  ▐New host  ⇥▌ │
           ╰──────────────────────────────────────────────────────────╯
 
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ```wireframe 40x12 id=states-step-2-40
@@ -1247,7 +1247,7 @@ Settings  acme-api
 │            Close  esc  ▐New host  ⇥▌ │
 ╰──────────────────────────────────────╯
 
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ### columns
@@ -1272,7 +1272,7 @@ Settings  acme-api
 │                                                                              │
 │                                                                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ```text
@@ -1294,7 +1294,7 @@ Settings  acme-api
 │                                                                              │
 │                                                                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ── style ──
 xxxxxxxx..xxxxxxxx
 LL.bbbbb.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.ddd.L
@@ -1313,7 +1313,7 @@ L.tttt.tttt.tttt.tttttt.tttttt.tttt............................................L
 L..............................................................................L
 L..............................................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-xxxxx..x.xx...xxxxxxx
+.xxxx..x.x....xxxxxxx
 ── legend ──
 .  default
 x  fg=disabled -- the page behind a modal layer, or a disabled row or control
@@ -1346,7 +1346,7 @@ Settings  acme-api
 │                                      │
 │                                      │
 ╰──────────────────────────────────────╯
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ### actions
@@ -1369,7 +1369,7 @@ Settings  acme-api
 ├──────────────────────────────────────────────────────────────────────────────┤
 │                        Close  esc  ▐Pause  ⇧ p▌  [Retry]  ▐Delete▌  ▐Run  ⏎▌ │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ```text
@@ -1389,7 +1389,7 @@ Settings  acme-api
 ├──────────────────────────────────────────────────────────────────────────────┤
 │                        Close  esc  ▐Pause  ⇧ p▌  [Retry]  ▐Delete▌  ▐Run  ⏎▌ │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ── style ──
 xxxxxxxx..xxxxxxxx
 LL.k.bbbb..dddddddd.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
@@ -1406,7 +1406,7 @@ L.dddd..oOOOOOo.HFsssssssH.....................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 L........................ttttt..ddd..oOOOOOOOOOOo..xxxxxxx..jJJJJJJj..kPPPQQQk.L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-xxxxx..x.xx...xxxxxxx
+.xxxx..x.x....xxxxxxx
 ── legend ──
 .  default
 x  fg=disabled -- the page behind a modal layer, or a disabled row or control
@@ -1444,7 +1444,7 @@ Settings  acme-api
 ├──────────────────────────────────────┤
 │    ▐Pause▌  [Retry]  ▐Delete▌  ▐Run▌ │
 ╰──────────────────────────────────────╯
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ### preview-cards
@@ -1466,7 +1466,7 @@ Settings  acme-api
           ╰──────────────────────────────────────────────────────────╯
 
 
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ```wireframe 40x17 id=preview-cards-40
@@ -1486,7 +1486,7 @@ Settings  acme-api
 ╰──────────────────────────────────────╯
 
 
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ### preview-rows-with-a-preview
@@ -1508,7 +1508,7 @@ Settings  acme-api
           │                                     Close  esc  ▐Resume▌ │
           ╰──────────────────────────────────────────────────────────╯
 
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ```wireframe 40x17 id=preview-rows-with-a-preview-40
@@ -1528,7 +1528,7 @@ Settings  acme-api
 
 
 
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ### preview-crowded-chips
@@ -1557,7 +1557,7 @@ Settings  acme-api
 │    claude-3-7-sonnet                                33   60  200k      $3·15 │
 │    claude-3-5-haiku                                     110  200k     $0.8·4 │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ```text
@@ -1583,7 +1583,7 @@ Settings  acme-api
 │    claude-3-7-sonnet                                33   60  200k      $3·15 │
 │    claude-3-5-haiku                                     110  200k     $0.8·4 │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ── style ──
 xxxxxxxx..xxxxxxxx
 LL.k.bbbbbb.bbbbb.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.ddd.L
@@ -1606,7 +1606,7 @@ L..ddd.d.......................................................................L
 L.....................................................dd...dd..dddd......ddddd.L
 L.........................................................ddd..dddd.....dddddd.L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-xxxxx..x.xx...xxxxxxx
+.xxxx..x.x....xxxxxxx
 ── legend ──
 .  default
 x  fg=disabled -- the page behind a modal layer, or a disabled row or control
@@ -1651,7 +1651,7 @@ Settings  acme-api
 │    claude-3-7-sonnet         33   60 │
 │    claude-3-5-haiku              110 │
 ╰──────────────────────────────────────╯
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ### preview-mention-palette
@@ -1793,7 +1793,7 @@ Settings  acme-api
     Replicas  │3                       │
 
 
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ```
 
 ```text
@@ -1815,7 +1815,7 @@ Settings  acme-api
     Replicas  │3                       │
 
 
-▐Save  ⌃ s▌   Discard
+ Save  ⌃ s    Discard
 ── style ──
 qqqqqqqq..qqqqqqqq
 
@@ -1834,7 +1834,7 @@ qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
 ....qqqqqqqq..qq.......................q
 
 
-qqqqq..q.qq...qqqqqqq
+.qqqq..q.q....qqqqqqq
 ── legend ──
 .  default
 q  dim -- rings, rules, secondary text, the page behind, and a disabled row

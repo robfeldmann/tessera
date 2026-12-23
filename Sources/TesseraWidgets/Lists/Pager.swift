@@ -594,11 +594,12 @@ private struct PagerLeaf: Equatable, LeafView {
           at: TerminalPosition(column: start, row: 0), style: solid)
         region.write(
           capText(caps.leading, style: capStyle).content,
-          at: TerminalPosition(column: start, row: 0), style: capStyle ?? solid)
+          at: TerminalPosition(column: start, row: 0),
+          style: capStyle?.ending(.openingBracket) ?? solid)
         region.write(
           capText(caps.trailing, style: capStyle).content,
           at: TerminalPosition(column: start + width - 1, row: 0),
-          style: capStyle ?? solid)
+          style: capStyle?.ending(.closingBracket) ?? solid)
         if figures.isLoading {
           region.write(
             spinner(in: charset),

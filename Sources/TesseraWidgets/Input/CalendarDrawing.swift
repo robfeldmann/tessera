@@ -445,7 +445,7 @@ struct CalendarLeaf: Equatable, LeafView {
         (bandsLead ? band : Style())
           .merging(roles[.focus].merging(Style(attributes: .bold))))
     } else if hasLeadCap {
-      write(caps.leading, 0, inkOfCaps)
+      write(caps.leading, 0, inkOfCaps.ending(.openingBracket))
     } else if hasParens {
       write("(", 0, bandsLead ? band.merging(paren) : paren)
     } else {
@@ -461,7 +461,7 @@ struct CalendarLeaf: Equatable, LeafView {
         }
       write(Self.mark(tone, in: charset), 3, bandsTrail ? band.merging(ink) : ink)
     } else if hasTrailCap {
-      write(caps.trailing, 3, inkOfCaps)
+      write(caps.trailing, 3, inkOfCaps.ending(.closingBracket))
     } else if hasParens {
       write(")", 3, bandsTrail ? band.merging(paren) : paren)
     } else {

@@ -232,10 +232,12 @@ public struct Text: Equatable, LeafView {
   }
 
   /// The style every span shares, attribute by attribute; the mark draws in it, so one span's
-  /// look never leaks onto the mark.
+  /// look never leaks onto the mark. The mark is text: it ends no fill.
   private func markStyle(at span: Int?, in roles: StyleRoles) -> Style {
     if cutsAtWords, let span {
-      return spans[span].resolvedStyle(in: roles)
+      var style = spans[span].resolvedStyle(in: roles)
+      style.fillEnd = nil
+      return style
     }
     let drawn = spans.filter { !$0.content.isEmpty }
     guard var shared = drawn.first?.resolvedStyle(in: roles) else {
@@ -252,6 +254,7 @@ public struct Text: Equatable, LeafView {
       }
       if shared.hyperlink != style.hyperlink { shared.hyperlink = nil }
     }
+    shared.fillEnd = nil
     return shared
   }
 

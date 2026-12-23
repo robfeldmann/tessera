@@ -641,11 +641,12 @@ private struct SwitchLeaf: Equatable, LeafView {
       return
     }
     let caps = CapShape.squared.caps(in: charset)
-    region.write(caps.leading, at: position, style: capStyle)
+    // Without its fill an off box would be three blank cells: its ends turn to brackets.
+    region.write(caps.leading, at: position, style: capStyle.ending(.openingBracket))
     region.write(
       caps.trailing,
       at: TerminalPosition(column: position.column + 2, row: position.row),
-      style: capStyle)
+      style: capStyle.ending(.closingBracket))
   }
 
   /// One side of a segment, `width` cells from `position`: solid between caps when chosen,
@@ -694,10 +695,11 @@ private struct SwitchLeaf: Equatable, LeafView {
         in: &region, state: &state, environment: environment)
     }
     region.write(
-      capText(caps.leading, style: capStyle).content, at: position, style: capStyle)
+      capText(caps.leading, style: capStyle).content, at: position,
+      style: capStyle.ending(.openingBracket))
     region.write(
       capText(caps.trailing, style: capStyle).content,
       at: TerminalPosition(column: position.column + width - 1, row: position.row),
-      style: capStyle)
+      style: capStyle.ending(.closingBracket))
   }
 }

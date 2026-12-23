@@ -1,5 +1,5 @@
-api-gateway settings         ▐1 unsaved▌
-              ▐More  ⌃ o ▾▌  ▐Save  ⌃ s▌
+api-gateway settings          1 unsaved
+               More  ⌃ o ▾    Save  ⌃ s
 ╭─ Deploys from ────────────────── esc ╮
 │ fix                           2 of 8 │
 ├──────────────────────────────────────┤

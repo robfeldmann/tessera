@@ -279,7 +279,9 @@ extension PickerPainter {
               RowLine([
                 RowRun(text: tab.text, style: RoleFill.solid(.accent).style(in: roles))
               ]), in: environment)
-            : .capped(tab.text, fill: .solid(.accent), role: .accent, in: environment)
+            : .capped(
+              tab.text, fill: .solid(.accent), role: .accent, isChosen: true,
+              in: environment)
         } else {
           line.append(" \(tab.text) ", quiet)
         }
@@ -325,7 +327,8 @@ extension PickerPainter {
       ? Self.focused(
         RowLine([RowRun(text: text, style: fill)]), in: environment)
       : .capped(
-        text, fillStyle: fill, role: item.isOn ? .accent : .primary, in: environment)
+        text, fillStyle: fill, role: item.isOn ? .accent : .primary, isChosen: item.isOn,
+        in: environment)
     if !item.isOn, let dot = item.dot, charset != .ascii {
       var cells = line.cells
       cells[1].style = cells[1].style.merging(

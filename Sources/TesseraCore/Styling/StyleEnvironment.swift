@@ -50,6 +50,9 @@ extension Style {
     if let hyperlink = explicit.hyperlink {
       merged.hyperlink = hyperlink
     }
+    if let fillEnd = explicit.fillEnd {
+      merged.fillEnd = fillEnd
+    }
     return merged
   }
 }

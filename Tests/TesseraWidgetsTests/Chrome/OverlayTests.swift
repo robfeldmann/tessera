@@ -1587,3 +1587,113 @@ private func node(role: String, in nodes: [DescribedNode]) -> DescribedNode? {
 private func cardColumn(_ screen: String) -> Int? {
   screen.prefix { $0 != "\n" }.enumerated().first { $0.element == "╭" }?.offset
 }
+
+// MARK: - The page behind
+
+@MainActor
+@Suite
+struct `The page behind a modal card` {
+  /// The rows of a page of filled shapes and a program's own half blocks, under a modal
+  /// card when `isAsking`.
+  private func page(isAsking: Bool, profile: PictureProfile) async throws -> [String] {
+    let picture = try await drawnPicture(
+      VStack(alignment: .leading, spacing: 0) {
+        Button("Change model") {}
+        Badge("new")
+        Input(Binding(get: { "web" }, set: { _ in })).frame(width: 7)
+        Switch("Mail", isOn: false).variant(.compact)
+        line("▐▌ ▌▐")
+        Avatar("Ada").size(.lg)
+        Switch(isOn: true).variant(.segment)
+        if isAsking {
+          Overlay("Sure?", size: .sm) { line("Now?") }.modal()
+        }
+      }, columns: 40, rows: 24, profile: profile)
+    return picture.rows.prefix(9).map { row in
+      var cut = row[...]
+      while cut.last == " " {
+        cut = cut.dropLast()
+      }
+      return String(cut)
+    }
+  }
+
+  @Test
+  func `loses the half blocks that end its fills and keeps every cell in place`()
+    async throws
+  {
+    let open = try await page(isAsking: false, profile: .unicode)
+    let behind = try await page(isAsking: true, profile: .unicode)
+    #expect(open[0] == "▐Change model▌")
+    #expect(behind[0] == " Change model")
+    #expect(open[1] == "▐new▌")
+    #expect(behind[1] == " new")
+    #expect(behind[5].isEmpty)
+    #expect(behind[6] == "  AD")
+    #expect(behind[7].isEmpty)
+  }
+
+  @Test
+  func `loses the ends of a reversed chip without color and keeps brackets`()
+    async throws
+  {
+    let open = try await page(isAsking: false, profile: .noColor)
+    let behind = try await page(isAsking: true, profile: .noColor)
+    #expect(open[1] == "▐new▌")
+    #expect(behind[1] == " new")
+    #expect(behind[0] == "[Change model]")
+  }
+
+  @Test
+  func `draws a focused field without ends, since the card takes the focus`() async throws
+  {
+    let behind = try await page(isAsking: true, profile: .unicode)
+    #expect(behind[2] == " web")
+  }
+
+  @Test
+  func `keeps a box that is off as brackets`() async throws {
+    let open = try await page(isAsking: false, profile: .unicode)
+    let behind = try await page(isAsking: true, profile: .unicode)
+    #expect(open[3].hasPrefix("▐ ▌"))
+    #expect(behind[3].hasPrefix("[ ]"))
+  }
+
+  @Test(arguments: [PictureProfile.unicode, .noColor])
+  func `keeps the chosen side of a segment told in brackets`(profile: PictureProfile)
+    async throws
+  {
+    let open = try await page(isAsking: false, profile: profile)
+    let behind = try await page(isAsking: true, profile: profile)
+    #expect(open[8].contains("▐On▌"))
+    #expect(behind[8].contains("Off"))
+    #expect(behind[8].contains("[On]"))
+  }
+
+  @Test
+  func `keeps the chosen tab, page, place and day told in brackets`() async throws {
+    let picture = try await drawnPicture(
+      VStack(alignment: .leading, spacing: 0) {
+        Tabs(
+          [TabsItem("Files", id: "files"), TabsItem("Log", id: "log")], selection: "log"
+        )
+        .variant(.segmented)
+        Pager(page: 2, pages: 3).variant(.pages)
+        Nav([NavItem("Home", id: "home"), NavItem("Logs", id: "logs")], active: "home")
+          .variant(.pills)
+        CalendarView(.day("2026-10-21"))
+        Overlay("Sure?", size: .sm) { line("Now?") }.modal()
+      }, columns: 80, rows: 30, profile: .unicode)
+    let behind = picture.rows.joined(separator: "\n")
+    #expect(behind.contains("[Log]"))
+    #expect(behind.contains("[2]"))
+    #expect(behind.contains("[Home]"))
+    #expect(behind.contains("[21]"))
+  }
+
+  @Test
+  func `keeps a program's own half blocks`() async throws {
+    let behind = try await page(isAsking: true, profile: .unicode)
+    #expect(behind[4] == "▐▌ ▌▐")
+  }
+}

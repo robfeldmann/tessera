@@ -1,5 +1,5 @@
 ── chars ──
-api-gateway settings   ▐1 unsaved change▌             ▐More  ⌃ o ▾▌  ▐Save  ⌃ s▌
+api-gateway settings    1 unsaved change               More  ⌃ o ▾    Save  ⌃ s
                                                                                █
       Name *   api-gateway-eu                                                  █
                                                                                █
@@ -8,7 +8,7 @@ api-gateway settings   ▐1 unsaved change▌             ▐More  ⌃ o ▾▌ 
                     ╭─ ↻ Rotate the API token? ────────────╮                   █
       Region   us-ea│ The token in use stops working at    │                ▾  █
                     │ once. Enter the code from your app.  │                   █
-Deploys from  main  │                                      │     ▐Change  ⌃ p▌ █
+Deploys from  main  │                                      │      Change  ⌃ p  █
                     │ ┏━┓╭─╮╭─╮   ╭─╮╭─╮╭─╮                │                   █
      Retries   3    │ ┃ ┃│ ││ │ – │ ││ ││ │                │          │ ˄ │ ˅  █
               At mos│ ┗━┛╰─╯╰─╯   ╰─╯╰─╯╰─╯                │                   █
@@ -18,13 +18,13 @@ Deploys from  main  │                                      │     ▐Change  
                     ╰──────────────────────────────────────╯                   █
    API token   ••••••••••••••••                                        │ Show  │
                                                                                │
-      Alerts   Off ▐On▌                                                        │
+      Alerts   Off [On]                                                        │
               An email on each failed deploy                                   │
                                                                                │
 ────────────────────────────────────────────────────────────────────────────────
 
 ── style ──
-AAAAAAAAAAAAAAAAAAAA...AAAAAAAAAAAAAAAAAA.............AAAAAAAAAAAAA..AAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA...............AAAAAAAAAAA....AAAAAAAAA
 ...............................................................................A
 ......AAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
 ...............................................................................A
@@ -33,7 +33,7 @@ AAAAAAAAAAAAAAAAAAAA...AAAAAAAAAAAAAAAAAA.............AAAAAAAAAAAAA..AAAAAAAAAAA
 ....................AA.BBCCCCCCCCCCCCCCCCCCCCC.AAAAAAAAAAAAA...................A
 ......AAAAAA..AAAAAAA......................................AAAAAAAAAAAAAAAAAAA.A
 ....................A......................................A...................A
-AAAAAAAAAAAA..AAAA..A......................................A.....AAAAAAAAAAAAA.A
+AAAAAAAAAAAA..AAAA..A......................................A......AAAAAAAAAAA..A
 ....................A.DDDEEEEEE...EEEEEEEEE................A...................A
 .....AAAAAAA..AAAAAAA.D.DE.EE.E.F.E.EE.EE.E................AAAAAAAAAAAAAAAAAAA.A
 ..............AAAAAAA.DDDEEEEEE...EEEEEEEEE................A...................A

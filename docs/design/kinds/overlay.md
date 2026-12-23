@@ -61,10 +61,24 @@ A layer is never wider than the window: at 40 columns every size below is the fu
 ## Over the page
 
 - **Edge.** A rounded ring in `border`, or one rule on the open side of a sheet or a drawer that touches the window's edge. A side sheet as wide as the window has no open side, so it draws no side rule: its content starts in that column, and the rule under its head runs the whole width. A column of page beside it brings the side rule back. A drawer as tall as the window drops its top rule in the same way when it has no head; a head is set into that rule, which then stays.
+
 - **Inside.** The terminal's own background, so text in a layer reads as it does on the page.
+
 - **Shadow.** None. A cell can only darken what it covers, which on a light theme looks like dirt and on a dark one is not seen.
+
 - **Page behind a layer that is not modal.** Unchanged, up to the ring.
+
 - **Page behind a modal layer.** Every glyph stays in place in `disabled`, with no fills and no motion. The page can still be read, and only the layer looks alive.
+
+- **Ends of a fill behind a modal layer.** A half block that ends a fill goes with the fill, or it would stand alone as a bright bar. Its cell stays, so nothing moves:
+
+  | End of                                                                                                               | Behind a modal layer | Why                                  |
+  | -------------------------------------------------------------------------------------------------------------------- | -------------------- | ------------------------------------ |
+  | a button, a badge, a chip, a large avatar                                                                            | blank                | the text still says what it is       |
+  | a switch box, on or off                                                                                              | `[` `]`              | without them an off box is not there |
+  | the one chosen of several: a segment of a switch, a tab, a page, a nav pill, a calendar day, a picker's tab and chip | `[` `]`              | without them nothing tells which     |
+
+  A half block the program writes as text is its own and stays. (owner to weigh) The alternative gives a menubar title, a breadcrumb and a chip in a table brackets too.
 
 ## Anatomy
 
@@ -110,7 +124,7 @@ Settings  acme-api
 
    Log level   info                                                           ▾
 
-▐Save  ⌃s▌   Discard
+ Save  ⌃s    Discard
 ```
 
 ```text
@@ -140,7 +154,7 @@ Settings  acme-api
 
    Log level   info                                                           ▾
 
-▐Save  ⌃s▌   Discard
+ Save  ⌃s    Discard
 ── style ──
 DDDDDDDD..DDDDDDDD
 
@@ -156,7 +170,7 @@ DDDDDDDD..DDDDDDDD
 
 ...DDD.DDDDD...DDDD...........................................................D
 
-DDDDD..DDD...DDDDDDD
+.DDDD..DD....DDDDDDD
 ── legend ──
 .  default
 L  fg=border -- rings and rules
@@ -183,7 +197,7 @@ Settings  acme-api
 
    Log level   info                   ▾
 
-▐Save  ⌃s▌   Discard
+ Save  ⌃s    Discard
 ```
 
 ```text
@@ -202,7 +216,7 @@ Settings  acme-api
 
    Log level   info                   ▾
 
-▐Save  ⌃s▌   Discard
+ Save  ⌃s    Discard
 ── style ──
 DDDDDDDD..DDDDDDDD
 
@@ -218,7 +232,7 @@ LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 
 ...DDD.DDDDD...DDDD...................D
 
-DDDDD..DDD...DDDDDDD
+.DDDD..DD....DDDDDDD
 ── legend ──
 .  default
 L  fg=border -- rings and rules
@@ -247,7 +261,7 @@ Settings  acme-api
 
    Log level   info             ▾
 
-▐Save  ⌃s▌   Discard
+ Save  ⌃s    Discard
 ```
 
 ### size
@@ -644,7 +658,7 @@ Settings  │ Inspector                                                         
           │
    Log lev│
           ├─────────────────────────────────────────────────────────────────────
-▐Save  ⌃s▌│                                             Cancel  esc  ▐Apply  ⏎▌
+ Save  ⌃s │                                             Cancel  esc  ▐Apply  ⏎▌
 ```
 
 ```text
@@ -663,7 +677,7 @@ Settings  │ Inspector                                                         
           │
    Log lev│
           ├─────────────────────────────────────────────────────────────────────
-▐Save  ⌃s▌│                                             Cancel  esc  ▐Apply  ⏎▌
+ Save  ⌃s │                                             Cancel  esc  ▐Apply  ⏎▌
 ── style ──
 DDDDDDDD..L.bbbbbbbbb.........................................................A
 ..........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
@@ -679,7 +693,7 @@ DDDDDDDD..L.bbbbbbbbb.........................................................A
 ..........L
 ...DDD.DDDL
 ..........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-DDDDD..DDDL.....................................................ddd..APPPPPQQQA
+.DDDD..DD.L.....................................................ddd..APPPPPQQQA
 ── legend ──
 .  default
 L  fg=border -- rings and rules
@@ -978,7 +992,7 @@ Settings  acme-api
  ├────────────────────────────────────────────────────────────────────────────┤
  │                                                  Cancel  esc  ▐Restart  ⏎▌ │
  ╰────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+ Save  ⌃s    Discard
 ```
 
 ```text
@@ -997,7 +1011,7 @@ Settings  acme-api
  ├────────────────────────────────────────────────────────────────────────────┤
  │                                                  Cancel  esc  ▐Restart  ⏎▌ │
  ╰────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+ Save  ⌃s    Discard
 ── style ──
 DDDDDDDD..DDDDDDDD
 
@@ -1013,7 +1027,7 @@ DDDDDDDD..DDDDDDDD
 .LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 .L..........................................................ddd..jJJJJJJJJJJj.L
 .LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-DDDDD..DDD...DDDDDDD
+.DDDD..DD....DDDDDDD
 ── legend ──
 .  default
 L  fg=border -- rings and rules
@@ -1157,10 +1171,10 @@ Settings  acme-api
      Timeo│         │              Keep  esc  ▐Discard  ⏎▌ │         │
           │         ╰──────────────────────────────────────╯         │
       Noti├──────────────────────────────────────────────────────────┤        ▾
-          │                                  Cancel  esc  ▐Apply  ⏎▌ │
+          │                                  Cancel  esc   Apply  ⏎  │
    Log lev╰──────────────────────────────────────────────────────────╯        ▾
 
-▐Save  ⌃s▌   Discard
+ Save  ⌃s    Discard
 ```
 
 ```text
@@ -1176,10 +1190,10 @@ Settings  acme-api
      Timeo│         │              Keep  esc  ▐Discard  ⏎▌ │         │
           │         ╰──────────────────────────────────────╯         │
       Noti├──────────────────────────────────────────────────────────┤        ▾
-          │                                  Cancel  esc  ▐Apply  ⏎▌ │
+          │                                  Cancel  esc   Apply  ⏎  │
    Log lev╰──────────────────────────────────────────────────────────╯        ▾
 
-▐Save  ⌃s▌   Discard
+ Save  ⌃s    Discard
 ── style ──
 DDDDDDDD..DDDDDDDD
 
@@ -1192,10 +1206,10 @@ DDDDDDDD..DDDDDDDD
 .....DDDDDD.........L....................ddd..jJJJJJJJJJJj.L.........D
 ..........D.........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.........D
 ......DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD........D
-..........D..................................DDDDDD..DDD..DDDDDD..DD.D
+..........D..................................DDDDDD..DDD...DDDDD..D..D
 ...DDD.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD........D
 
-DDDDD..DDD...DDDDDDD
+.DDDD..DD....DDDDDDD
 ── legend ──
 .  default
 L  fg=border -- rings and rules
@@ -1307,7 +1321,7 @@ Settings  acme-api
 
    Log level  │info                                                           ▾│
 
-▐Save  ⌃s▌   Discard
+ Save  ⌃s    Discard
 ```
 
 ```text
@@ -1326,7 +1340,7 @@ Settings  acme-api
 
    Log level  │info                                                           ▾│
 
-▐Save  ⌃s▌   Discard
+ Save  ⌃s    Discard
 ── style ──
 qqqqqqqq..qqqqqqqq
 
@@ -1342,7 +1356,7 @@ qqqqqqqq..qqqqqqqq
 
 ...qqq.qqqqq..qqqqq...........................................................qq
 
-qqqqq..qqq...qqqqqqq
+.qqqq..qq....qqqqqqq
 ── legend ──
 .  default
 K  bold -- the title, a match, or a focused field: its edges and its label
@@ -1420,11 +1434,11 @@ One event of its own: `action` with the id `close`, sent once when Escape or a p
 | close button              | `accent`, as a quiet icon       |
 | head's `esc`              | `secondary`                     |
 | scroll thumb              | `accent`                        |
-| page behind a modal layer | `disabled`, no fills            |
+| page behind a modal layer | `disabled`, no fills, no ends   |
 
 ## Degradation
 
-- ASCII and no colour: drawn above.
+- ASCII and no colour: drawn above. Behind a modal layer the ends go in every charset and palette, as [Over the page](#over-the-page) sets out; an ASCII end is a bracket already and stays.
 - No motion: a layer appears and goes in one frame in every mode. The reference's pop, slide and fade need part cells.
 - The reference draws a grabber bar on a drawer. It is left out: a drawer is not dragged, and a bar that looks draggable would lie.
 - Fewer than 5 rows for a card with a foot: the rules go first, then the head's own row in a side sheet, so a button and one body row always show.

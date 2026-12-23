@@ -422,12 +422,12 @@ private struct TabsLeaf: Equatable, LeafView {
       region.write(blank, at: position, style: solid)
       region.write(
         capText(caps.leading, style: capStyle).content, at: position,
-        style: capStyle ?? solid)
+        style: capStyle?.ending(.openingBracket) ?? solid)
       if placed.columns.count > 1 {
         region.write(
           capText(caps.trailing, style: capStyle).content,
           at: TerminalPosition(column: placed.columns.upperBound - 1, row: 0),
-          style: capStyle ?? solid)
+          style: capStyle?.ending(.closingBracket) ?? solid)
       }
       writeLabel(
         placed, base: solid, flat: true, environment: environment, in: &region)

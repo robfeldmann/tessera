@@ -1,5 +1,5 @@
 ── chars ──
-api-gateway settings   ▐1 unsaved change▌                                                     ▐More  ⌃ o ▾▌  ▐Save  ⌃ s▌
+api-gateway settings    1 unsaved change                                                       More  ⌃ o ▾    Save  ⌃ s
 
       Name *   api-gateway-eu ╭─ Deploys from ────────────────────────────────────── esc ╮
                               │ fix                                               2 of 8 │
@@ -18,7 +18,7 @@ Deploys from  main            │                                               
 
    API token   ••••••••••••••••                                         │ Show
 
-      Alerts   Off ▐On▌
+      Alerts   Off [On]
               An email on each failed deploy
 
 Freeze until   No freeze            ▾
@@ -30,7 +30,7 @@ Freeze until   No freeze            ▾
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  ↑↓  move
 ── style ──
-AAAAAAAAAAAAAAAAAAAA...AAAAAAAAAAAAAAAAAA.....................................................AAAAAAAAAAAAA..AAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA.......................................................AAAAAAAAAAA....AAAAAAAAA
 
 ......AAAAAA..AAAAAAAAAAAAAAAAAA.BBBBBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.CCC.A
 ..............................A...................................................CCCCCC.A

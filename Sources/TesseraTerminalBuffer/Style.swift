@@ -18,6 +18,10 @@ public struct Style: Equatable, Sendable {
   /// The underline color; `.default` resets it to the terminal default.
   public var underlineColor: Color
 
+  /// Set on a cell that only ends a fill, such as a half block beside a chip, and `nil` on
+  /// a program's own content, whatever its glyph. A terminal shows nothing of it.
+  package var fillEnd: FillEnd?
+
   /// The optional OSC 8 hyperlink associated with the cell text.
   public var hyperlink: Hyperlink?
 
@@ -37,6 +41,17 @@ public struct Style: Equatable, Sendable {
     self.underlineColor = underlineColor
     self.hyperlink = hyperlink
   }
+}
+
+/// What a cell that ends a fill draws where the fill is taken away, as behind a modal
+/// layer.
+package enum FillEnd: Sendable {
+  /// Nothing: the cell is left blank.
+  case blank
+  /// `]`, which closes a shape that `[` opens.
+  case closingBracket
+  /// `[`, for a shape that the fill alone would leave unseen.
+  case openingBracket
 }
 
 /// ECMA-48 SGR text attributes Tessera can currently encode.
