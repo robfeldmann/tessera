@@ -946,8 +946,8 @@ extension InputPage {
 // MARK: - Select, driven
 
 extension InputPage {
-  /// Selects whose values the program holds: a model out of more than the menu shows, a
-  /// searched region with wide names, a branch in a scroll view and a theme on the last row.
+  /// A small form of selects whose values the program holds: a model out of more than the
+  /// menu shows, a searched region with wide names and a theme.
   ///
   /// Two rows say what the program holds, how often a select told it of an opening or a
   /// close, and the last query. A query holding `!` disables the region while its menu is
@@ -965,15 +965,16 @@ extension InputPage {
 
     private var model = "m2"
     private var region: String?
-    private var branch = "main"
     private var theme = "dark"
     private var query = ""
     private var toggles = 0
 
     package var body: some View {
-      VStack(alignment: .leading, spacing: 0) {
-        Text("\(model) \(region ?? "-") \(branch) \(theme)")
-        Text("toggles: \(toggles) query: \(query)")
+      VStack(alignment: .leading, spacing: 1) {
+        VStack(alignment: .leading, spacing: 0) {
+          Text("model \(model), region \(region ?? "-"), theme \(theme)")
+          Text("toggles: \(toggles) query: \(query)")
+        }
         Select(Self.models, selection: model)
           .label("Model")
           .onToggle { _ in self.toggles += 1 }
@@ -985,24 +986,47 @@ extension InputPage {
           .onToggle { _ in self.toggles += 1 }
           .onEdit { text, _ in self.query = text }
           .onChange { self.region = $0 }
-        ScrollView {
-          VStack(alignment: .leading, spacing: 0) {
-            Text("log 1")
-            Text("log 2")
-            Select(["main", "dev"], selection: branch)
-              .label("Branch")
-              .onToggle { _ in self.toggles += 1 }
-              .onChange { self.branch = $0 }
-            Text("log 3")
-            Text("log 4")
-          }
-        }
-        .frame(maxHeight: .lines(3))
-        Spacer()
         Select(["light", "dark", "system"], selection: theme)
           .label("Theme")
           .onToggle { _ in self.toggles += 1 }
           .onChange { self.theme = $0 }
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+  }
+
+  /// A release checklist that scrolls, with the branch to release from chosen between two
+  /// of its steps.
+  @MainActor
+  package final class DrivenScrollingSelect: Application {
+    private var branch = "main"
+    private var toggles = 0
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 1) {
+        VStack(alignment: .leading, spacing: 0) {
+          Text("releasing from \(branch)")
+          Text("toggles: \(toggles)")
+        }
+        Text("Release checklist")
+        ScrollView {
+          VStack(alignment: .leading, spacing: 0) {
+            Text("1. Merge the open pull requests")
+            Text("2. Update the changelog")
+            Select(["main", "release/2.0"], selection: branch)
+              .label("Branch")
+              .onToggle { _ in self.toggles += 1 }
+              .onChange { self.branch = $0 }
+            Text("3. Tag the new version")
+            Text("4. Build the archives")
+            Text("5. Publish the release notes")
+            Text("6. Announce the release")
+          }
+        }
+        .frame(maxHeight: .lines(5))
       }
     }
 

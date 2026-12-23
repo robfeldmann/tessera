@@ -1,8 +1,8 @@
 # The select kind driven by keys, with a program that owns each value. A menu of more
 # options than it shows scrolls to the cursor; a letter moves the cursor of a menu without
 # a search and is the query of one with it; a query with no match chooses nothing, and
-# Escape drops it; a wide character matches as any other; a select disabled while open closes without telling; and
-# the select on the last row opens above itself.
+# Escape drops it; a wide character matches as any other; a select disabled while open
+# closes without telling; and the select on the last row opens above itself.
 app kinds/select/driven
 size 40x20
 term colors=true theme=probe
@@ -16,22 +16,22 @@ expect state role=select nth=0 active "m14"
 expect text "Model 14"
 key Enter
 expect state role=select nth=0 open false
-expect text 0 "m14 - main dark"
+expect text 0 "model m14, region -, theme dark"
 expect text 1 "toggles: 2 query:"
 
 key Enter
 type "m"
 key Enter
-expect text 0 "m1 - main dark"
+expect text 0 "model m1, region -, theme dark"
 key Enter
 key PageDown
 key Enter
-expect text 0 "m11 - main dark"
+expect text 0 "model m11, region -, theme dark"
 key Enter
 key ArrowDown
 key Escape
 expect state role=select nth=0 open false
-expect text 0 "m11 - main dark"
+expect text 0 "model m11, region -, theme dark"
 
 key Tab
 type "東"
@@ -39,7 +39,7 @@ expect state role=select nth=1 open true
 expect state role=select nth=1 query "東"
 expect text "東京 Tokyo"
 key Enter
-expect text 0 "m11 tokyo main dark"
+expect text 0 "model m11, region tokyo, theme dark"
 
 key Enter
 type "xq"
@@ -48,28 +48,22 @@ key Enter
 expect state role=select nth=1 open true
 key Escape
 expect state role=select nth=1 open false
-expect text 0 "m11 tokyo main dark"
+expect text 0 "model m11, region tokyo, theme dark"
 expect text 1 "toggles: 12 query:"
 
 type "大"
 key Enter
-expect text 0 "m11 osaka main dark"
+expect text 0 "model m11, region osaka, theme dark"
 type "a!"
 expect state role=select nth=1 open false
 expect text 1 "toggles: 15 query: a!"
 
 key Tab
+resize 40x8
 key Enter
 expect state role=select nth=2 open true
+expect text 6 "╰──────────────────────────────────────╯"
 key ArrowDown
 key Enter
-expect text 0 "m11 osaka dev dark"
-
-key Tab
-key Enter
-expect state role=select nth=3 open true
-expect text 18 "╰──────────────────────────────────────╯"
-key ArrowDown
-key Enter
-expect text 0 "m11 osaka dev system"
+expect text 0 "model m11, region osaka, theme system"
 check

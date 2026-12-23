@@ -41,6 +41,9 @@ public enum Demos {
     registry.register("kinds/select/driven", viewports: [.mobileScreen]) {
       InputPage.DrivenSelect()
     }
+    registry.register("kinds/select/scrolling", viewports: [.mobileScreen]) {
+      InputPage.DrivenScrollingSelect()
+    }
     registry.register("kinds/picker/driven", viewports: [.mobileScreen]) {
       ListsPage.DrivenPicker()
     }
