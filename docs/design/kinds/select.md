@@ -39,7 +39,7 @@ Use it for one value out of more than four. For two to four that fit on a row, `
 - **Trigger, `quiet`**: as wide as its value, with no fill. Focus and errors draw the same edges, in the blank cell it keeps on each side.
 - **Menu**: the menu of [Menubar](menubar.md): one ring, `▌` and a fill for the current row. It is at least as wide as the trigger. It opens on the row after the trigger, [as every layer does](overlay.md#placement), and shows at most ten lines at a time.
 - **Option**: a mark column, the label, and the `detail` at the right edge in `secondary`. The value has `✔` in the mark column in place of its icon; the trigger shows the icon of the value. A `group` draws a header over its first option. Each option has a value of its own.
-- **Query line**: with `search`, the open field is a text field that keeps its name. Its `label` stays where it stood, then come the `search` icon, in `secondary`, the query and, at the right end, the count. The icon draws with a Nerd Font; ASCII and plain Unicode have no glyph for it, as for an icon of the value. (owner to weigh) The alternative gives plain Unicode `⌕` in the [icon table](../tokens.md), for every kind that draws `search`. While the query is empty, the hint `Type to search…` stands in `secondary` with the cursor on its first letter, or the program's `placeholder` when it sets one; the `✔` in the menu keeps the chosen value in sight. As the field narrows, the count goes first, then the label, then the icon, so the query keeps at least 8 cells for as long as it can, and scrolls to its caret. A `quiet` or `sm` trigger, as narrow as its value, keeps its value, and the query heads the menu, over a rule, with the same icon and hint.
+- **Query line**: with `search`, the open field is a text field that keeps its name. Its `label` stays where it stood, then come the `search` icon, in `secondary`, the query and, at the right end, the count. The icon draws with a Nerd Font and as `[/]` in ASCII; plain Unicode has no glyph for it, so it is left out. (owner to weigh) The alternative gives plain Unicode `⌕` in the [icon table](../tokens.md), for every kind that draws `search`. While the query is empty, the hint `Type to search…` stands in `secondary` with the cursor on its first letter, or the program's `placeholder` when it sets one. That one text also stands in the closed field without a value, so a program with a searchable select words it for both; the `✔` in the menu keeps the chosen value in sight. As the field narrows, the count goes first, then the label, then the icon, so the query keeps at least 8 cells for as long as it can, and scrolls to its caret; the count shows wherever the parts that stay leave it room. A `quiet` or `sm` trigger, as narrow as its value, keeps its value, and the query heads the menu, over a rule, with the same icon and hint.
 
 ## The layer rule
 
@@ -1177,7 +1177,7 @@ Settings  acme-api
 ```wireframe 40x13 id=ascii-search-40
 Settings  acme-api
 
-      Review  >Model  son|      3 of 24<
+      Review  >Model  [/] son|         <
               +------------------------+
       Region  |  Anthropic             |
               |> x Heron 4.5      200k |
@@ -1326,15 +1326,15 @@ The kind matches the query with each option's label, letter case ignored, and sh
 
 ## Sizing
 
-| Proposal              | Result                                                                          | Rule                                                                                                           |
-| --------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `field`               | the width of its Field, else 24 columns; 1 row, plus its disabled reason's rows | the menu never moves the page                                                                                  |
-| `field` `sm`, `quiet` | label, value, `▾` and a cell at each end                                        | at most the row; then the value is cut with `…`                                                                |
-| the menu              | its widest option, at least the trigger                                         | at most the window's width: the label is cut, and a detail that would leave it no room for the `…` is dropped  |
-| the menu's height     | its lines, at most ten                                                          | fewer when neither side has room; where no option would show under the query, its rule goes and then the query |
-| the query line        | the cells between its edges                                                     | while the query would have fewer than 8, the count goes, then the label, then the icon                         |
-| 34 columns            | the same                                                                        | the menu moves left until it fits                                                                              |
-| under 12 columns      | the value, cut, and `▾`                                                         | the label goes first                                                                                           |
+| Proposal              | Result                                                                          | Rule                                                                                                                                      |
+| --------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `field`               | the width of its Field, else 24 columns; 1 row, plus its disabled reason's rows | the menu never moves the page                                                                                                             |
+| `field` `sm`, `quiet` | label, value, `▾` and a cell at each end                                        | at most the row; then the value is cut with `…`                                                                                           |
+| the menu              | its widest option, at least the trigger                                         | at most the window's width: the label is cut, and a detail that would leave it no room for the `…` is dropped                             |
+| the menu's height     | its lines, at most ten                                                          | fewer when neither side has room; where no option would show under the query, its rule goes and then the query                            |
+| the query line        | the cells between its edges                                                     | while the query would have fewer than 8, the count goes, then the label, then the icon; the count returns where what stays leaves it room |
+| 34 columns            | the same                                                                        | the menu moves left until it fits                                                                                                         |
+| under 12 columns      | the value, cut, and `▾`                                                         | the label goes first                                                                                                                      |
 
 ## Colour
 

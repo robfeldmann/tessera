@@ -28,20 +28,19 @@ struct SelectQueryField: Equatable {
   var placeholder: String?
   var count: String
 
-  /// The search icon and the gap after it, in the charsets that draw one.
+  /// The search icon and the gap after it, in the charsets that have its glyph.
   static func icon(_ charset: Charset) -> String {
-    SelectTrigger.iconText(.search, charset)
+    IconName.search.glyph(in: charset).beforeLabel
   }
 
   /// The parts of a line of `room` cells. As it narrows the count gives way first, then
-  /// the label, then the icon, so the query keeps its room the longest.
+  /// the label, then the icon, so the query keeps its room the longest. The count shows
+  /// wherever the parts that stay leave it room.
   private func parts(room: Int, label: String?, icon: String) -> Parts {
     var label = label
     var icon = icon
     var lead = label.map { cellWidth(of: $0) + 2 } ?? 0
-    let beside = room - lead - cellWidth(of: icon) - cellWidth(of: count) - 1
-    let showsCount = beside >= Self.fewestColumns
-    if !showsCount, room - lead - cellWidth(of: icon) < Self.fewestColumns {
+    if room - lead - cellWidth(of: icon) < Self.fewestColumns {
       label = nil
       lead = 0
       if room - cellWidth(of: icon) < Self.fewestColumns {
@@ -49,6 +48,8 @@ struct SelectQueryField: Equatable {
       }
     }
     let column = lead + cellWidth(of: icon)
+    let beside = room - column - cellWidth(of: count) - 1
+    let showsCount = beside >= Self.fewestColumns
     return Parts(
       label: label, icon: icon, iconColumn: lead, queryColumn: column,
       queryColumns: showsCount ? beside : max(room - column, 0), showsCount: showsCount)
@@ -149,7 +150,8 @@ struct SelectTrigger: Equatable, LeafView {
     columns - 2
   }
 
-  /// `icon` and the gap after it. ASCII draws no icons: their names would not fit.
+  /// The icon of a value or an option and the gap after it. ASCII draws none: the names
+  /// that stand for them would not fit.
   fileprivate static func iconText(_ icon: IconName?, _ charset: Charset) -> String {
     charset == .ascii ? "" : icon?.glyph(in: charset).beforeLabel ?? ""
   }

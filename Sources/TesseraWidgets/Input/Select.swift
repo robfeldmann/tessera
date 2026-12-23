@@ -110,7 +110,7 @@ import TesseraTerminalInput
   }
 
   /// This select showing `placeholder` on its trigger without a value, and on its search
-  /// line without a query.
+  /// line without a query. A searchable select's placeholder is worded for both.
   public func placeholder(_ placeholder: String) -> Self {
     setting(\.placeholder, placeholder)
   }

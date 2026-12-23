@@ -14,7 +14,7 @@ expect text 0 "releasing from release/2.0"
 expect text 1 "toggles: 2"
 
 wheel down 5,7
-expect text "3. Tag the new version"
+expect text "5. Publish the release notes"
 click 5,6
 expect state role=select nth=0 open true
 expect state role=select nth=0 active "release/2.0"

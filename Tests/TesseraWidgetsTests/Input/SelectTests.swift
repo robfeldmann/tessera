@@ -729,9 +729,9 @@ struct SelectTests {
   }
 
   @Test(arguments: [
-    (TerminalGlyphs.nerdFont, "▌Region  \u{F002} Type to search…  3▐"),
-    (TerminalGlyphs.unicode, "▌Region  Type to search…    3▐"),
-    (TerminalGlyphs.ascii, ">Region  Type to search...  3<"),
+    (TerminalGlyphs.nerdFont, "▌Region  \u{F002} Type to search…      3▐"),
+    (TerminalGlyphs.unicode, "▌Region  Type to search…        3▐"),
+    (TerminalGlyphs.ascii, ">Region  [/] Type to search...  3<"),
   ])
   func `an open searched field keeps its label and hints at what to type`(
     glyphs: TerminalGlyphs, field: String
@@ -740,7 +740,7 @@ struct SelectTests {
     app.isSearchable = true
     app.label = "Region"
     let profile = TerminalProfile(colors: .truecolor, glyphs: glyphs, theme: .probe)
-    let rows = try await screen(app, [tab, enter], profile: profile)
+    let rows = try await screen(app, [tab, enter], columns: 34, profile: profile)
 
     #expect(rows[0] == field)
   }
@@ -760,7 +760,7 @@ struct SelectTests {
     (22, "▌Region  \u{F002} al       1▐"),
     (21, "▌Region  \u{F002} al       ▐"),
     (20, "▌Region  \u{F002} al      ▐"),
-    (19, "▌\u{F002} al             ▐"),
+    (19, "▌\u{F002} al            1▐"),
     (12, "▌\u{F002} al      ▐"),
     (11, "▌al       ▐"),
   ])
@@ -775,6 +775,39 @@ struct SelectTests {
       app, [tab, listKey("a"), listKey("l")], columns: columns, profile: profile)
 
     #expect(rows[0] == field)
+  }
+
+  /// ASCII draws the icon as `[/]`, which goes after the label as the others do.
+  @Test(arguments: [
+    (24, ">Region  [/] al       1<"),
+    (23, ">Region  [/] al       <"),
+    (21, ">[/] al            1<"),
+    (14, ">[/] al      <"),
+    (13, ">al        1<"),
+  ])
+  func `a narrow searched field gives up its ASCII icon last`(
+    columns: Int, field: String
+  ) async throws {
+    let app = SelectApp()
+    app.isSearchable = true
+    app.label = "Region"
+    let profile = TerminalProfile(colors: .truecolor, glyphs: .ascii, theme: .probe)
+    let rows = try await screen(
+      app, [tab, listKey("a"), listKey("l")], columns: columns, profile: profile)
+
+    #expect(rows[0] == field)
+  }
+
+  @Test
+  func `the count comes back to a field too narrow for its label`() async throws {
+    let app = SelectApp()
+    app.isSearchable = true
+    app.label = "Deployment target region"
+    app.total = 1_200
+    let profile = TerminalProfile(colors: .truecolor, glyphs: .nerdFont, theme: .probe)
+    let rows = try await screen(app, [tab, enter], columns: 34, profile: profile)
+
+    #expect(rows[0] == "▌\u{F002} Type to search…      3 of 1200▐")
   }
 
   @Test

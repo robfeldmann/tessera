@@ -1,25 +1,25 @@
 ── chars ──
->son                                                                    3 of 24<
+>[/] son                                                                3 of 24<
 +------------------------------------------------------------------------------+
 |  Anthropic                                                                   |
-+-----------------------+                                                 200k |
-| Find a project…     3 |                                                 200k |
++-------------------------+                                               200k |
+| [/] Find a project…   3 |                                               200k |
 +------------------------------------------------------------------------------+
 | Nothing found                                                                |
 +------------------------------------------------------------------------------+
-|  acme-docs            |
-+-----------------------+
+|  acme-docs              |
++-------------------------+
 ── style ──
-A.......................................................................BBBBBBBA
+ABBBB...................................................................BBBBBBBA
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 B..BBBBBBBBB...................................................................B
-BBBBBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDCB
-B.BBBBBBBBBBBBBBB.....B.B.................................................BBBB.B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDCB
+B.BBBBBBBBBBBBBBBBBBB...B.B...............................................BBBB.B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 B.BBBBBBBBBBBBB................................................................B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-B.......................B
-BBBBBBBBBBBBBBBBBBBBBBBBB
+B.........................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
 A  bold

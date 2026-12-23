@@ -484,7 +484,7 @@ private func states() throws -> [State] {
     ) { modelSearch() },
     State(
       Wireframe.fence("docs/design/kinds/select.md", "ascii-search-40"),
-      keys: type("son"), profile: listProbeASCII, caret: (25, 2)
+      keys: type("son"), profile: listProbeASCII, caret: (29, 2)
     ) {
       modelSearch()
     },
