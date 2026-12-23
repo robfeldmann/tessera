@@ -314,6 +314,19 @@ struct SelectTests {
   }
 
   @Test
+  func `undo takes back what was typed into the query, the letter that opened it too`()
+    async throws
+  {
+    let undo = InputEvent.key(
+      Key(code: .character("z"), modifiers: [.control, .shift]))
+    let app = SelectApp()
+    app.isSearchable = true
+    let rows = try await screen(app, [tab, listKey("g"), listKey("a"), undo])
+    #expect(app.reports == ["toggle true", "edit g 1", "edit ga 2", "edit  0"])
+    #expect(rows.contains { $0.contains("alpha") })
+  }
+
+  @Test
   func `a query that matches nothing says so and enter chooses nothing`() async throws {
     let app = SelectApp()
     app.isSearchable = true

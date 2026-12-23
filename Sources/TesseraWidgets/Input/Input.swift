@@ -19,6 +19,10 @@ import TesseraTerminalInput
 /// and a paste before the program sees them. Enter is the program's unless `onSubmit(_:)`
 /// says what it does, and Escape is unless there is text and a clear mark to clear it.
 ///
+/// Ctrl-Shift-Z, or Ctrl-_ in a terminal that cannot send it, takes back an edit, and Ctrl-Y
+/// makes it again. With nothing to take back the key is the program's. A text the program
+/// changes on its own starts over, and a secret keeps none of it.
+///
 /// A secret's text never enters the input's description, which says its dots.
 @_spi(Kinds) public struct Input: Disablable, InteractiveKind, SizeAwareView {
   package static var role: String { "input" }
@@ -532,7 +536,7 @@ extension Input {
     case (Self.press, .name?):
       return .handled
     case (Self.action, .name(let name)?), (Self.action, .string(let name)?):
-      return perform(name)
+      return perform(name, state: &state)
     case (Button.click.name, _):
       return ButtonEntry.press(event, in: buttonEntries)
     default:
@@ -563,8 +567,13 @@ extension Input {
   }
 
   /// Clears, steps, or runs the button whose act is `name`.
-  private func perform(_ name: String) -> EventDisposition {
+  private func perform(
+    _ name: String, state: inout TextEntryState
+  ) -> EventDisposition {
     if name == "clear" && canClear || ["dec", "inc"].contains(name) && canStep {
+      if name == "clear" {
+        entry.expectClear(&state)
+      }
       onAction?(Act(name))
       return .handled
     }

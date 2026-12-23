@@ -32,6 +32,12 @@ package enum TextEditClipboardKey: Equatable, Sendable {
   case interrupt
 }
 
+/// Which way a key goes through the edits a person made.
+package enum TextEditHistoryKey: Equatable, Sendable {
+  case redo
+  case undo
+}
+
 /// The keys of every editable field: the one table that says which key is which edit.
 ///
 /// A key the table does not hold, and that types no character, is not the field's: Tab,
@@ -106,6 +112,15 @@ package enum TextEditKeys {
     TextEditBinding(
       KeyPattern(.character("k"), modifiers: .control), label: "delete to line end",
       command: .delete(.lineEnd)),
+  ]
+
+  /// The keys that take an edit back or make it again, none of them listed. A terminal
+  /// without the kitty keyboard protocol sends Ctrl-Shift-Z as Ctrl-Z, which pauses the
+  /// program, so Ctrl-`_` undoes as well.
+  package static let historyKeys: [(key: KeyPattern, does: TextEditHistoryKey)] = [
+    (KeyPattern(.character("z"), modifiers: [.control, .shift]), .undo),
+    (KeyPattern(.character("_"), modifiers: .control), .undo),
+    (KeyPattern(.character("y"), modifiers: .control), .redo),
   ]
 
   /// The keys of a field with `rules`, no key twice.

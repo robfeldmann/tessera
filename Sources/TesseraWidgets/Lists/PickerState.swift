@@ -818,6 +818,7 @@ extension Picker {
         enter(&state)
       }
     case .clear:
+      queryEntry(state).expectClear(&state.entry)
       acted?("clear")
       if !queryText(state).isEmpty {
         report("", caret: 0, &state)

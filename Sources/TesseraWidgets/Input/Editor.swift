@@ -15,6 +15,10 @@ import TesseraTerminalInput
 /// types and a paste before the program sees them. Enter breaks the line unless
 /// `onSubmit(_:)` is given; then Ctrl-J and Enter with Shift or Alt break it. Up on the
 /// first row and Down on the last go to the program, and so does Escape.
+///
+/// Ctrl-Shift-Z, or Ctrl-_ in a terminal that cannot send it, takes back an edit, and Ctrl-Y
+/// makes it again. With nothing to take back the key is the program's. A text the program
+/// changes on its own starts over.
 @_spi(Kinds) public struct Editor: Disablable, InteractiveKind, SizeAwareView {
   package static var role: String { "editor" }
 

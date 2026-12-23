@@ -426,6 +426,7 @@ extension PickerSheet {
     }
     var patterns =
       TextEditKeys.bindings(for: query.entry.rules).map(\.key)
+      + TextEditKeys.historyKeys.map(\.key)
       + face.actions.compactMap { $0.pattern(whileTyping: false) }
     patterns.append(KeyPattern(.character(" ")))
     return patterns.compactMap { pattern in

@@ -14,7 +14,9 @@ struct TextEditChange {
     self.new = new
   }
 
-  init(from old: String, to new: String) {
+  /// The change from `old` to `new`, starting no later than the byte `latest`: a character
+  /// put into a run of equal ones could be any of them.
+  init(from old: String, to new: String, startingBy latest: Int = .max) {
     // A string that is contiguous already, as every native one is, is not copied.
     var old = old
     var new = new
@@ -22,7 +24,7 @@ struct TextEditChange {
       new.withUTF8 { new in
         let shorter = min(old.count, new.count)
         var prefix = 0
-        while prefix < shorter, old[prefix] == new[prefix] {
+        while prefix < min(shorter, latest), old[prefix] == new[prefix] {
           prefix += 1
         }
         var suffix = 0
@@ -81,6 +83,26 @@ struct TextEditChange {
     let moved = oldText.utf8[oldText.range(offset..<old.upperBound)]
     return kept.elementsEqual(moved)
       ? Self(old: start..<offset, new: start..<start) : self
+  }
+
+  /// The change grown to whole Unicode scalars of both texts, so each side of it is text.
+  func wideningToScalars(from oldText: String, to newText: String) -> Self {
+    func isInside(_ offset: Int, _ text: String) -> Bool {
+      offset < text.utf8.count
+        && UTF8.isContinuation(text.utf8[text.index(atUTF8: offset)])
+    }
+    var start = old.lowerBound
+    while isInside(start, oldText) || isInside(start, newText) {
+      start -= 1
+    }
+    var rest = 0
+    while isInside(old.upperBound + rest, oldText)
+      || isInside(new.upperBound + rest, newText)
+    {
+      rest += 1
+    }
+    return Self(
+      old: start..<old.upperBound + rest, new: start..<new.upperBound + rest)
   }
 
   /// The change grown to whole characters of both texts, so it halves none.

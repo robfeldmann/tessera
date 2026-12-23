@@ -575,6 +575,23 @@ struct `Picker query` {
     #expect(app.reports.suffix(2) == ["action clear", "edit  0"])
     #expect(cleared.textRows[5].contains("ant"))
   }
+
+  @Test
+  func `undo takes back what was typed into the query, and Clear search`() async throws {
+    let undo = InputEvent.key(
+      Key(code: .character("z"), modifiers: [.control, .shift]))
+    let app = PickerApp()
+    let screen = try await show(app, type("zz"))
+    let row = try #require(screen.textRows.firstIndex { $0.contains("Clear search") })
+    let column = try #require(
+      Array(screen.textRows[row]).firstIndex(of: "C"))
+    _ = try await show(
+      app, type("zz") + click(column: column, row: row) + [undo, undo, undo])
+
+    #expect(app.reports.suffix(4) == ["action clear", "edit  0", "edit zz 2", "edit  0"])
+    // A sheet takes every key, so the one with nothing to take back goes no further.
+    #expect(app.passed.isEmpty)
+  }
 }
 
 @MainActor

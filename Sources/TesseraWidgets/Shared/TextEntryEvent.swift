@@ -15,6 +15,8 @@ package enum TextEntryEvent: Equatable {
   /// a place between two rows of a wrapped line, `holdsRowEnd` keeps it at the end of the
   /// first.
   case place(Int, holdsRowEnd: Bool = false)
+  /// The edit taken back last is made again.
+  case redo
   /// The whole text is this one now, as a surface with a text field of its own reports it.
   case replace(String)
   /// A secret shows its text, or hides it.
@@ -23,11 +25,13 @@ package enum TextEntryEvent: Equatable {
   case span(TextEditSpan)
   /// A secret shows its text when it is hidden and hides it when it shows.
   case toggleReveal
+  /// The last edit is taken back.
+  case undo
 
   /// Whether the event would change the text.
   package var changesText: Bool {
     switch self {
-    case .edit(.delete), .edit(.insert), .edit(.paste), .replace, .cut: true
+    case .edit(.delete), .edit(.insert), .edit(.paste), .replace, .cut, .undo, .redo: true
     case .edit(.move), .edit(.submit), .place, .span, .copy, .reveal, .toggleReveal: false
     }
   }
@@ -64,6 +68,8 @@ package enum TextEntryEvent: Equatable {
           holdsRowEnd: fields["rowEnd"] == .bool(true)))
     case ("copy", nil): self = .copy
     case ("cut", nil): self = .cut
+    case ("undo", nil): self = .undo
+    case ("redo", nil): self = .redo
     case ("reveal", .bool(let isShown)?): self = .reveal(isShown)
     case ("reveal", nil): self = .toggleReveal
     case ("delete", .name(let name)?), ("delete", .string(let name)?):
@@ -110,6 +116,8 @@ package enum TextEntryEvent: Equatable {
       }()
     case .copy: DescribedEvent(name: "copy")
     case .cut: DescribedEvent(name: "cut")
+    case .undo: DescribedEvent(name: "undo")
+    case .redo: DescribedEvent(name: "redo")
     case .replace(let text):
       DescribedEvent(name: "change", value: .string(text), isSecret: isSecret)
     case .reveal(let isShown):

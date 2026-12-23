@@ -489,7 +489,12 @@ extension Select {
           state.query = text
           // The cursor goes to the first match, as after any query.
           state.highlighted = nil
-          state.entry = TextEntryState(TextEntry(text))
+          // The letter is an edit of an empty query, so it can be taken back.
+          let empty = TextEntry("")
+          state.entry = TextEntryState(empty)
+          _ = empty.receive(
+            TextEntryEvent.edit(.insert(text)).described(isSecret: false),
+            state: &state.entry)
           report(text, text.count, &state)
         }
       }

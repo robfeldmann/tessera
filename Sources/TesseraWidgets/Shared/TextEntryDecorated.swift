@@ -183,6 +183,7 @@ extension TextEntry {
     }
     var (entry, shown) = shown(state, as: decorated)
     let outcome = entry.receive(event, state: &shown)
+    state.history.endRun()
     state.edit = shown.edit.mapped(decorated.source)
     return outcome
   }
@@ -206,6 +207,7 @@ extension TextEntry {
     let outcome = entry.receive(
       TextEntryEvent.span(drawn).described(isSecret: isSecret), state: &shown)
     state.sent = nil
+    state.history.endRun()
     state.edit = shown.edit.mapped(decorated.source)
     return outcome
   }

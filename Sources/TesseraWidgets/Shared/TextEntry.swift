@@ -26,6 +26,12 @@ import TesseraTerminalInput
 /// where that edit left it, unless the person did something since. A text sent before that
 /// one may arrive first.
 ///
+/// A person takes back and makes again their own edits of the text, which the node keeps as a
+/// ``TextEditHistory``. Going back hands the program a text as any edit does. The history
+/// fits the text the program holds or it is dropped: a refused edit leaves the history from
+/// before it, and any text the entry did not send leaves none. A secret and a code keep no
+/// history, so nothing of either outlives its deletion.
+///
 /// A kind builds one from its props in its body, its keys and its `receive`, and
 ///
 /// - keeps a ``TextEntryState``, made from the entry and brought up to date with
@@ -76,6 +82,10 @@ package struct TextEntry: Equatable {
   /// A repeat of a held cut key with nothing left to cut, which is taken and does nothing.
   private static let heldCut = DescribedEvent(name: "cut", value: .name("held"))
 
+  /// A repeat of a held key that goes through the history, past the last edit there, which
+  /// is taken and does nothing.
+  private static let heldUndo = DescribedEvent(name: "undo", value: .name("held"))
+
   /// The text the program gave.
   package var text: String
   /// How the text is divided into rows, how long it may be, and what Enter does.
@@ -125,6 +135,9 @@ package struct TextEntry: Equatable {
   /// Whether any key is the text's.
   private var takesKeys: Bool { access == .edits || access == .reads }
 
+  /// Whether a person can take back what they did to the text.
+  private var keepsHistory: Bool { !isSecret && rules.codeLength == nil }
+
   /// An entry of `text`.
   package init(_ text: String) {
     self.text = text
@@ -168,6 +181,9 @@ package struct TextEntry: Equatable {
   /// that is not focused reads from its start, so the scroll is forgotten there.
   package func reconcile(_ state: inout TextEntryState, isFocused: Bool) {
     settle(&state)
+    if state.isFocused, !isFocused {
+      state.history.endRun()
+    }
     state.isFocused = isFocused
     if !isFocused, rules.lines == .single {
       state.edit.scrollToStart()
@@ -184,6 +200,9 @@ package struct TextEntry: Equatable {
   /// the person's from then on.
   package func settle(_ state: inout TextEntryState) {
     takeAnswer(&state)
+    if !keepsHistory {
+      state.dropHistory()
+    }
     let given = TextEntryState.Given(
       cursor: cursor, anchor: anchor, isRevealed: isRevealed)
     guard given != state.given else {
@@ -198,10 +217,15 @@ package struct TextEntry: Equatable {
       return
     }
     state.sent = nil
+    let before = state.edit.selection
     let caret =
       given.cursor.map { Self.byteOffset(ofUTF16: $0, in: text) } ?? state.edit.cursor
     let anchor = given.anchor.map { Self.byteOffset(ofUTF16: $0, in: text) } ?? caret
     state.edit.select(anchor: anchor, cursor: caret, in: text)
+    // A program that gives back the caret it was told of moves nothing.
+    if state.edit.selection != before {
+      state.history.endRun()
+    }
   }
 
   /// Takes the program's text, and puts the caret where the last edit left it when the text
@@ -216,6 +240,7 @@ package struct TextEntry: Equatable {
     }
     if let sent = state.sent, Self.isSame(sent.text, text) {
       state.edit.takeCaret(of: sent.after)
+      state.history = sent.historyAfter
       state.sent = nil
       _ = state.unanswered.answers(text)
     } else if let sent = state.sent, Self.isSame(sent.from, text),
@@ -226,8 +251,10 @@ package struct TextEntry: Equatable {
       } else {
         state.edit.takeCaret(of: sent.before)
       }
+      state.history = sent.historyBefore
     } else {
       state.edit.follow(text, from: state.text)
+      state.history = TextEditHistory()
       if !state.unanswered.answers(text) {
         state.sent = nil
       }
@@ -291,6 +318,10 @@ package struct TextEntry: Equatable {
       {
         return DescribedEvent(name: "reveal")
       }
+      if let binding = TextEditKeys.historyKeys.first(where: { $0.key.matches(key) }) {
+        return self.event(
+          for: binding.does, isRepeat: key.kind == .repeat, state: state)
+      }
       guard let command = TextEditKeys.command(for: key, rules: rules) else {
         return nil
       }
@@ -327,6 +358,27 @@ package struct TextEntry: Equatable {
     return access == .edits ? TextEntryEvent.cut.described(isSecret: false) : nil
   }
 
+  /// The event of a key that goes through the history, which is not the text's while there
+  /// is no edit that way, but for the repeats of a held key: what they would do to the
+  /// program is not what the person holds the key for.
+  private func event(
+    for key: TextEditHistoryKey, isRepeat: Bool, state: TextEntryState
+  ) -> DescribedEvent? {
+    guard access == .edits, keepsHistory else {
+      return nil
+    }
+    var state = state
+    settle(&state)
+    switch key {
+    case .redo where state.history.canRedo:
+      return TextEntryEvent.redo.described(isSecret: false)
+    case .undo where state.history.canUndo:
+      return TextEntryEvent.undo.described(isSecret: false)
+    case .redo, .undo:
+      return isRepeat ? Self.heldUndo : nil
+    }
+  }
+
   /// The event of a press before the character at `place`, counted as a reader counts them,
   /// or at the end of the wrapped row before it.
   package func place(_ place: Int, holdsRowEnd: Bool = false) -> DescribedEvent {
@@ -360,7 +412,7 @@ package struct TextEntry: Equatable {
       return .ignored
     }
     let doesNothing = [
-      Self.typedRelease, Self.refusedPaste, Self.keptCopy, Self.heldCut,
+      Self.typedRelease, Self.refusedPaste, Self.keptCopy, Self.heldCut, Self.heldUndo,
     ].contains(event)
     if doesNothing {
       return .handled
@@ -370,6 +422,9 @@ package struct TextEntry: Equatable {
     }
     settle(&state)
     state.sent = nil
+    if !event.changesText {
+      state.history.endRun()
+    }
     switch event {
     case .reveal, .toggleReveal:
       guard isSecret, allowsReveal else {
@@ -394,6 +449,10 @@ package struct TextEntry: Equatable {
     case .copy, .cut:
       // Both ask the host, through `clipboard(_:state:asking:over:)`.
       return .ignored
+    case .undo:
+      return goThroughHistory(&state) { $0.undo(in: text) }
+    case .redo:
+      return goThroughHistory(&state) { $0.redo(in: text) }
     case .replace(let new):
       return edit(&state) { $0.replaceAll(of: &$1, with: new, rules: rules) }
     case .edit(let command):
@@ -426,11 +485,18 @@ package struct TextEntry: Equatable {
     _ change: (inout TextEditState, inout String) -> TextEditOutcome
   ) -> Outcome {
     let before = state.edit
+    let historyBefore = state.history
     var new = text
     switch change(&state.edit, &new) {
     case .edited:
+      if keepsHistory {
+        state.history.record(
+          TextEditHistory.Kind(command, from: before), from: text, to: new,
+          before: before, after: state.edit)
+      }
       state.sent = TextEntryState.Sent(
         from: text, text: new, before: before, after: state.edit,
+        historyBefore: historyBefore, historyAfter: state.history,
         pastDeletion: pastDeletion(command, from: before, over: decorated))
       state.unanswered.ask(new)
       state.text = new
@@ -443,11 +509,50 @@ package struct TextEntry: Equatable {
       return .submitted
     }
   }
+
+  // MARK: History
+
+  /// Expects the program to empty the text, as a person asked it to by a key or a mark of
+  /// the kind's own. Once it has, that is an edit to take back as any other.
+  func expectClear(_ state: inout TextEntryState) {
+    settle(&state)
+    state.sent = nil
+    guard keepsHistory, !text.isEmpty else {
+      return
+    }
+    var after = state.edit
+    after.place(at: 0)
+    var history = state.history
+    history.record(.alone, from: text, to: "", before: state.edit, after: after)
+    state.sent = TextEntryState.Sent(
+      from: text, text: "", before: state.edit, after: after,
+      historyBefore: state.history, historyAfter: history)
+  }
+
+  /// Makes the text the one `step` finds in the history. A program that refuses it leaves
+  /// no history, so the key is not kept for an edit that cannot be taken back.
+  private func goThroughHistory(
+    _ state: inout TextEntryState,
+    _ step: (inout TextEditHistory) -> (text: String, caret: TextEditHistory.Caret)?
+  ) -> Outcome {
+    let before = state.edit
+    guard keepsHistory, let (new, caret) = step(&state.history) else {
+      return .ignored
+    }
+    state.edit.select(anchor: caret.anchor, cursor: caret.cursor, in: new)
+    state.sent = TextEntryState.Sent(
+      from: text, text: new, before: before, after: state.edit,
+      historyBefore: TextEditHistory(), historyAfter: state.history,
+      isFromHistory: true)
+    state.unanswered.ask(new)
+    state.text = new
+    return .changed(new)
+  }
 }
 
-/// What a node keeps for a ``TextEntry``: the caret, the selection, the scroll, and whether
-/// a secret shows. The text in it is the one the caret was last placed in, which tells how
-/// the caret follows the program's answer; it is not the value.
+/// What a node keeps for a ``TextEntry``: the caret, the selection, the scroll, the edits to
+/// take back, and whether a secret shows. The text in it is the one the caret was last placed
+/// in, which tells how the caret follows the program's answer; it is not the value.
 package struct TextEntryState: Equatable, Sendable {
   /// The props the program last gave.
   struct Given: Equatable, Sendable {
@@ -465,6 +570,11 @@ package struct TextEntryState: Equatable, Sendable {
     /// The caret before it, and after.
     var before: TextEditState
     var after: TextEditState
+    /// The history that fits ``from``, and the one that fits ``text``.
+    var historyBefore: TextEditHistory
+    var historyAfter: TextEditHistory
+    /// Whether the edit takes another back or makes it again.
+    var isFromHistory = false
 
     /// The place in ``from`` past what a key deleted with nothing selected, in the direction
     /// it deleted; `nil` for every other edit.
@@ -474,6 +584,9 @@ package struct TextEntryState: Equatable, Sendable {
     /// the edit took; `nil` when that answer refuses the edit. An edit is put back when it
     /// deleted with nothing selected, or changed only the case.
     var caretPutBack: Int? {
+      guard !isFromHistory else {
+        return nil
+      }
       if let pastDeletion {
         return pastDeletion
       }
@@ -497,6 +610,8 @@ package struct TextEntryState: Equatable, Sendable {
   var sent: Sent?
   /// The texts handed to the program that it has not answered with, that of ``sent`` last.
   var unanswered = Unanswered<String>()
+  /// The person's edits of ``text``.
+  var history = TextEditHistory()
 
   /// Whether the caret stands at the end of the text with nothing selected.
   package var isAtEnd: Bool {
@@ -510,5 +625,12 @@ package struct TextEntryState: Equatable, Sendable {
     isRevealed = entry.isRevealed
     given = Given(cursor: nil, anchor: nil, isRevealed: entry.isRevealed)
     entry.settle(&self)
+  }
+
+  /// Forgets every edit, those that fit the answer still to come as well.
+  mutating func dropHistory() {
+    history = TextEditHistory()
+    sent?.historyBefore = history
+    sent?.historyAfter = history
   }
 }

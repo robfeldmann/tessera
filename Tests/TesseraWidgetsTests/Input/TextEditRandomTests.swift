@@ -243,6 +243,46 @@ struct TextEditRandomTests {
     }
   }
 
+  @Test(arguments: [TextEditLines.single, .multiple], 41...52)
+  func `random edits taken back end in the first text, and made again in the last`(
+    lines: TextEditLines, seed: UInt64
+  ) {
+    var generator = Generator(state: seed)
+    let first = Self.text(6, using: &generator)
+    var entry = TextEntry(first)
+    entry.rules = TextEditRules(lines: lines)
+    var state = TextEntryState(entry)
+    // The texts there were, each of which an undo may stop at.
+    var texts: Set<[UInt8]> = [Array(first.utf8)]
+    func send(_ event: TextEntryEvent) -> Bool {
+      guard
+        case .changed(let text) = entry.receive(
+          event.described(isSecret: false), state: &state)
+      else {
+        return false
+      }
+      entry.text = text
+      entry.settle(&state)
+      return true
+    }
+    for _ in 0..<150 {
+      _ = send(.edit(Self.command(using: &generator)))
+      texts.insert(Array(entry.text.utf8))
+    }
+    let last = entry.text
+    var count = 0
+    while send(.undo) {
+      count += 1
+      #expect(texts.contains(Array(entry.text.utf8)))
+    }
+    #expect(Array(entry.text.utf8) == Array(first.utf8))
+    for _ in 0..<count {
+      #expect(send(.redo))
+    }
+    #expect(!send(.redo))
+    #expect(Array(entry.text.utf8) == Array(last.utf8))
+  }
+
   @Test(arguments: [TextEditLines.single, .multiple, .wrapped(columns: 9)], 21...32)
   func `the caret is always on a cell the field shows`(lines: TextEditLines, seed: UInt64)
   {
