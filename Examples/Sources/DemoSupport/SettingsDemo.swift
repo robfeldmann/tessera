@@ -29,6 +29,14 @@ final class SettingsDemo: @MainActor Demo {
     case rotating
   }
 
+  /// What has focus in the form.
+  enum Focus: Hashable {
+    case field(SettingsField)
+    /// The field a failed save sends focus to. It is a name of its own, so a save that
+    /// fails for the field that has focus still changes the focus and scrolls to the field.
+    case problem(SettingsField)
+  }
+
   /// What the toast reports, with what its Undo needs.
   enum Notice {
     /// The edits that were thrown away.
@@ -49,14 +57,14 @@ final class SettingsDemo: @MainActor Demo {
   private(set) var draft = ServiceSettings()
   private(set) var sheet: Sheet?
   private(set) var notice: Notice?
-  /// The field the last failed save sent focus to, and how many saves have failed.
-  private(set) var failure: (field: SettingsField, attempt: Int)?
   private(set) var rotations = 0
   var drawing = KindLooksDrawing.terminal
   /// The row the list of branches is on.
   var branchCursor = ""
   private(set) var isCodeWrong = false
   var scrollRow = 0
+  /// The part of the form that has focus.
+  var focus: Focus?
   /// The code typed to rotate the token.
   var code = "" {
     didSet { isCodeWrong = false }
@@ -136,7 +144,7 @@ final class SettingsDemo: @MainActor Demo {
     let problems = draft.problems
     if let first = SettingsField.pageOrder.first(where: { problems[$0] != nil }) {
       showsProblems = true
-      failure = (first, (failure?.attempt ?? 0) + 1)
+      focus = .problem(first)
       return false
     }
     if draft != saved {

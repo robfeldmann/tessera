@@ -27,41 +27,6 @@ struct DefaultFocusView<Content: View>: _DefaultFocusPreferring, _StructuralView
   }
 }
 
-/// A view a program asks to give focus to, or to a view it holds.
-///
-/// The graph gives focus when the request of a view it holds changes to one that is not
-/// nil. Such a view is no described view: layout, drawing and the described tree look
-/// through it.
-package protocol _FocusRequesting: View {
-  /// What the program last asked with, or `nil` when it asks for nothing.
-  var focusRequest: (any Equatable)? { get }
-}
-
-/// The view that gives what it holds focus when the program asks.
-struct FocusRequestView<Content: View, Request: Equatable>: _FocusRequesting,
-  _StructuralView
-{
-  typealias Body = Never
-
-  var content: Content
-  var request: Request?
-
-  var focusRequest: (any Equatable)? {
-    request
-  }
-
-  func _visitChildren(
-    in environment: EnvironmentValues,
-    environmentOverrides: [EnvironmentOverride],
-    _ visit: (_ViewChild) -> Void
-  ) {
-    visit(
-      _ViewChild(
-        slot: .body, view: content, environment: environment,
-        environmentOverrides: environmentOverrides))
-  }
-}
-
 extension View {
   /// This view preferred as the one that has focus when the graph gives focus by default.
   ///
@@ -92,33 +57,5 @@ extension View {
   ///   focus: `true` by default.
   public func prefersDefaultFocus(_ prefersDefaultFocus: Bool = true) -> some View {
     DefaultFocusView(content: self, prefersDefaultFocus: prefersDefaultFocus)
-  }
-
-  /// This view given focus when the program asks with a new `request`.
-  ///
-  /// Focus goes to this view, or to its default field, each time `request` changes to
-  /// another value that is not `nil`, even out of sight; the page scrolls to it. The default
-  /// field is the first view in it that prefers default focus, or else the first that takes
-  /// focus.
-  ///
-  /// Only a change asks, so give each attempt a value of its own: a form that is saved
-  /// twice with the same first error asks twice, with a count of the attempts for instance.
-  /// The value the view is first built with asks for nothing; ``prefersDefaultFocus(_:)``
-  /// says where focus starts.
-  ///
-  /// ```swift
-  /// Input($name).takesFocus(on: firstError == .name ? attempts : nil)
-  /// ```
-  ///
-  /// Of two views asked in one update the first in document order has it. A request made
-  /// under an open layer that takes the keys waits for the layer to close, and gives way to
-  /// a later one; one that changes to `nil` while it waits is withdrawn, and focus goes back
-  /// to where it was. When nothing in the view takes focus, as while it is disabled, inert or
-  /// hidden, focus stays where it is and the request is spent.
-  ///
-  /// - Parameter request: What the program asks with, or `nil` while it asks for nothing.
-  @_spi(Kinds)
-  public func takesFocus<Request: Equatable>(on request: Request?) -> some View {
-    FocusRequestView(content: self, request: request)
   }
 }

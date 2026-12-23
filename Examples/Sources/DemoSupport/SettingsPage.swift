@@ -218,7 +218,7 @@ extension SettingsDemo {
   }
 
   /// The row of `field`, which says what is wrong with it, or else its `warning` or `hint`,
-  /// and has focus when it is the first to keep the form from being saved.
+  /// and takes focus by either of its names.
   private func field(
     _ field: SettingsField, isRequired: Bool = false, hint: String? = nil,
     warning: String? = nil, @ViewBuilder control: () -> some View
@@ -231,7 +231,11 @@ extension SettingsDemo {
     } else if let hint {
       row = row.hint(hint)
     }
-    return row.takesFocus(on: failure?.field == field ? failure?.attempt : nil)
+    let focus = Binding(get: { self.focus }, set: { self.focus = $0 })
+    return
+      row
+      .focused(focus, equals: .field(field))
+      .focused(focus, equals: .problem(field))
   }
 }
 

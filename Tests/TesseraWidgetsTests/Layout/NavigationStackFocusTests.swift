@@ -857,14 +857,15 @@ struct `Navigation stack focus` {
   }
 
   @Test
-  func `a view a program asks focus for has it over the opener of a popped screen`() {
+  func `a view the program names has focus over the opener of a popped screen`() {
     let model = Model()
-    var attempt: Int?
+    var focus: String?
     let graph = laidOut {
       NavigationStack(path: Binding(get: { model.path }, set: { model.path = $0 })) {
         Field(name: "general", model: model)
         Field(name: "network", model: model, opens: .network)
-        Field(name: "proxy", model: model).takesFocus(on: attempt)
+        Field(name: "proxy", model: model)
+          .focused(Binding(get: { focus }, set: { focus = $0 }), equals: "proxy")
       } destination: { _ in
         Field(name: "address", model: model)
       }
@@ -874,9 +875,10 @@ struct `Navigation stack focus` {
 
     step(graph) {
       model.path = []
-      attempt = 1
+      focus = "proxy"
     }
 
     #expect(focused(graph, model) == "proxy")
+    #expect(graph.focusChangesThisStep.map(\.cause) == [.programmatic])
   }
 }

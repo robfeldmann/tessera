@@ -206,6 +206,7 @@ public final class ViewGraph {
 
   // swiftformat:sort:begin
   private let focusRouter: FocusRouter
+  private let focusValues = FocusValueSettler()
   private let pointerRouter: PointerRouter
   private let scrollSettler: ScrollSettler
   // swiftformat:sort:end
@@ -344,6 +345,7 @@ extension ViewGraph {
       statistics.record(.renderViewportChanged)
     }
     let start = now()
+    focusValues.begin()
     reconcileRoot()
     settleHover()
     settleWithoutLayout()
@@ -388,8 +390,11 @@ extension ViewGraph {
     // A layout to come collects the order again; without one, only a view that became
     // focusable or inert or stopped being so, or changed the pointer input it asks for,
     // changes it.
-    if inputTargetsAreStale, !layoutIsPending {
-      refreshInputTargets()
+    if !layoutIsPending {
+      if inputTargetsAreStale {
+        refreshInputTargets()
+      }
+      settleFocusValues()
       _ = settleFocusMove()
       settleHover()
     }
@@ -529,10 +534,16 @@ extension ViewGraph {
   /// the program, and evaluate the root again. Last, when the layout moved another view
   /// under the pointer, the views it came to and left are brought up to date and laid out
   /// once more, so the frame draws what is under the pointer in it.
+  ///
+  /// A move of focus is written to the program's focus values even when no layout is
+  /// pending, so the program reads where focus is before it handles the next event.
   public func layoutIfNeeded() {
+    focusValues.begin()
     if !stateChangedNodes.isEmpty {
       reconcileChangedViewStates()
       settleWithoutLayout()
+    } else if focusValues.isOwed(for: focusRouter.identity) {
+      settleFocusValues()
     }
     guard layoutIsPending else {
       return
@@ -552,6 +563,8 @@ extension ViewGraph {
       refreshInputTargets()
       settlingPasses += 1
       guard settlingPasses < Self.maximumSettlingPasses else {
+        settleFocusValues()
+        _ = settleFocusMove()
         break
       }
       // A box sized to its content measured its riders as the last layout gave its edge;
@@ -1169,6 +1182,9 @@ extension ViewGraph {
     if view is any _FocusWithinView {
       focusWithinViews.append(node)
     }
+    if node.namesFocus {
+      focusValues.add(node)
+    }
 
     if node.leafStorage != nil {
       return node
@@ -1312,8 +1328,7 @@ extension ViewGraph {
     return node
   }
 
-  /// Marks the input targets stale when `view` takes input otherwise than `oldView` did, and
-  /// passes on what it asks of focus.
+  /// Marks the input targets stale when `view` takes input otherwise than `oldView` did.
   private func noteInputChanges<Content: View>(
     of node: RuntimeNode,
     from oldView: any View,
@@ -1334,17 +1349,6 @@ extension ViewGraph {
       (oldView as? any _InertView)?.isInert != (view as? any _InertView)?.isInert
     {
       inputTargetsAreStale = true
-    }
-    if node.canRequestFocus {
-      let former = (oldView as? any _FocusRequesting)?.focusRequest
-      if let request = (view as? any _FocusRequesting)?.focusRequest {
-        if former.map({ _isEqual($0, request) }) != true {
-          focusRouter.request(in: node)
-          inputTargetsAreStale = true
-        }
-      } else if former != nil {
-        focusRouter.withdrawRequest(in: node)
-      }
     }
   }
 
@@ -1895,8 +1899,8 @@ extension ViewGraph {
       closeLayer(at: index)
     }
     focusRouter.forget(node)
-    if node.canRequestFocus {
-      focusRouter.withdrawRequest(in: node)
+    if node.namesFocus {
+      focusValues.remove(node)
     }
     node.needsFocusUpdate = false
     node.needsStateUpdate = false
@@ -3011,6 +3015,7 @@ extension ViewGraph {
   /// again. The readers of the declared keys are brought up to date with the change of
   /// focus, which changes the keys, so the two share one pass.
   private func settleAfterLayout() -> Settling {
+    settleFocusValues()
     if settleFocusMove() {
       _ = settleKeyReaders()
       return .deferred
@@ -3469,11 +3474,9 @@ extension ViewGraph {
     pointerRouter.releaseHold(unless: canHoldPress)
     pointerRouter.adopt(targets.pointer) { pointerReach(at: $0).surface }
     // A graph that routes no input moves no focus: the terminal owns it.
-    if focusRouter.adopt(targets.focus, placingDefault: routesInput) {
+    let names = focusValues.isEmpty ? nil : focusValues
+    if focusRouter.adopt(targets.focus, placingDefault: routesInput, names: names) {
       statistics.focusChanges += 1
-    }
-    if focusRouter.takeMetRequest() {
-      scrollSettler.revealAgain()
     }
   }
 
@@ -3487,9 +3490,42 @@ extension ViewGraph {
     }
   }
 
-  /// Brings up to date, in place, the views the last walk over the input targets moved
-  /// focus between that are still in the tree, so each draws whether it has focus in the
-  /// frame that walk is for, and answers whether that left layout pending.
+  /// Brings the program's focus values and the place of focus in step, as
+  /// ``FocusValueSettler`` does, and evaluates the root again with what that changed, until
+  /// they agree or layout is pending, which places the views they are read from.
+  private func settleFocusValues() {
+    guard routesInput, !focusValues.isEmpty else {
+      return
+    }
+    var isSettled = false
+    while !isSettled, !layoutIsPending {
+      if inputTargetsAreStale {
+        refreshInputTargets()
+      }
+      let outcome = focusValues.settle(focusRouter, isCovered: isUnderExclusiveLayer(_:))
+      if outcome.reveals {
+        scrollSettler.revealAgain()
+      }
+      if outcome.didWrite {
+        reconcileRoot()
+      }
+      isSettled = !outcome.didMove && !outcome.didWrite
+    }
+  }
+
+  /// Whether a layer that takes the keys is open over `node`.
+  private func isUnderExclusiveLayer(_ node: RuntimeNode) -> Bool {
+    guard let top = exclusiveLayerIndex else {
+      return false
+    }
+    let root = surfaceRoot(of: node)
+    return !layers[top...].contains { $0.root === root }
+  }
+
+  /// Brings up to date, in place, the views the last walk over the input targets, or the
+  /// program after it, moved focus between that are still in the tree, so each draws whether
+  /// it has focus in the frame that walk is for, and answers whether that left layout
+  /// pending.
   ///
   /// Only those views' bodies are evaluated again, an ancestor before a view it holds.
   private func settleFocusMove() -> Bool {
@@ -3699,7 +3735,7 @@ extension ViewGraph {
     } else if reach == .full {
       focusRouter.collectUnseen(
         node, isScrolledAway: portRoom != nil && !node.room(in: portRoom).isEmpty,
-        preferring: preferring, into: &targets.focus)
+        into: &targets.focus)
       targets.pointer.collectUnseen(node)
     } else if reach == .pointer {
       targets.pointer.collectUnseen(node)

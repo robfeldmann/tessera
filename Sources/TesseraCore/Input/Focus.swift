@@ -27,7 +27,8 @@ package struct FocusChange: Equatable, Sendable {
     /// A layer that takes focus opened. Focus went to the view in it that has it by
     /// default, or to the layer's owner when no view in it takes focus.
     case layerOpened
-    /// A call to ``ViewGraph/focus(_:)`` or ``ViewGraph/advanceFocus(_:)``.
+    /// A call to ``ViewGraph/focus(_:)`` or ``ViewGraph/advanceFocus(_:)``, or a focus value
+    /// the program set to the name of a view, as ``View/focused(_:equals:)`` gives one.
     case programmatic
     /// The focused view stopped taking focus: it was removed, hidden, disabled, made inert,
     /// or given no room. Focus went to the view that has it by default, as for

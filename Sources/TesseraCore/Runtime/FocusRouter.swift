@@ -278,15 +278,8 @@ final class FocusRouter {
   /// The view that had focus in each region that ``remember(in:)`` was asked about, such
   /// as the one that last had it on each screen of a stack.
   private var regionFocus: [NodeIdentity: NodeIdentity] = [:]
-  /// The view a program asked focus for since the last walk, the first in document order.
-  private var requestedSinceWalk: RuntimeNode?
-  /// Whether the last walk gave focus where a program had asked for it to go.
-  private var requestWasMet = false
   /// The region the next walk gives focus back to, and the cause it records.
   private var restoring: (region: NodeIdentity, cause: FocusChange.Cause)?
-  /// What ``restoring`` held before a program's request took its place, which stands again
-  /// when the request is withdrawn.
-  private var restoringBeforeRequest: (region: NodeIdentity, cause: FocusChange.Cause)?
   /// The open layers that take focus, as of the last walk, the topmost last.
   private var scopes: [Scope] = []
   /// The screens of each screen stack, the top one last, as of the last walk.
@@ -356,6 +349,18 @@ extension FocusRouter {
     capturer != nil
   }
 
+  /// The view that has focus, then the view it goes back to when the layer it is in closes,
+  /// and so on down the open layers.
+  var focusAndWaysBack: [NodeIdentity] {
+    var view = identity
+    var places = [view]
+    for scope in scopes.reversed() where isIn(scope, view, isOpen: false) {
+      view = scope.returnTo
+      places.append(view)
+    }
+    return places.compactMap(\.self)
+  }
+
   /// The view focus goes back to when the layer with `root` closes, or `nil` when no layer
   /// that takes focus has that root or it remembers no view.
   func returnTarget(ofLayer root: RuntimeNode) -> NodeIdentity? {
@@ -414,40 +419,6 @@ extension FocusRouter {
   /// with no view to focus leaves focus to the rules for a view that is gone.
   func restore(in region: NodeIdentity, cause: FocusChange.Cause) {
     restoring = (region, cause)
-    restoringBeforeRequest = nil
-  }
-
-  /// Asks the next walk to give focus to `node`'s view, or to its default field, even one
-  /// out of sight, as ``restore(in:cause:)`` does. Of several asked between two walks the
-  /// first in document order has it.
-  func request(in node: RuntimeNode) {
-    if let requestedSinceWalk, !requestedSinceWalk.follows(node) {
-      return
-    }
-    requestedSinceWalk = node
-    if restoring?.cause != .programmatic {
-      restoringBeforeRequest = restoring
-    }
-    restoring = (node.identity, .programmatic)
-  }
-
-  /// Takes back what ``request(in:)`` asked for `node`, when that still waits, and puts back
-  /// what the request took the place of.
-  func withdrawRequest(in node: RuntimeNode) {
-    if requestedSinceWalk === node {
-      requestedSinceWalk = nil
-    }
-    if let restoring, restoring.cause == .programmatic, restoring.region == node.identity
-    {
-      self.restoring = restoringBeforeRequest
-      restoringBeforeRequest = nil
-    }
-  }
-
-  /// Whether the last walk gave focus where a program had asked for it to go, once.
-  func takeMetRequest() -> Bool {
-    defer { requestWasMet = false }
-    return requestWasMet
   }
 
   /// Declares the screen stack at `node` and, when another screen is on top than at the
@@ -470,9 +441,6 @@ extension FocusRouter {
     if let pending = restoring?.region, !node.identity.isPrefix(of: pending),
       identity.map(node.identity.isPrefix) != true
     {
-      return
-    }
-    if let requestedSinceWalk, top.identity.isPrefix(of: requestedSinceWalk.identity) {
       return
     }
     restore(
@@ -535,6 +503,16 @@ extension FocusRouter {
     if changeFocus(to: node, cause: cause) {
       changesSinceUpdate += 1
     }
+  }
+
+  /// Moves focus to `node`, a stop the program named, after a walk, and leaves the nodes it
+  /// moves between to be brought up to date.
+  func place(_ node: RuntimeNode) {
+    if let previous = self.node {
+      settlingNodes.append(previous)
+    }
+    settlingNodes.append(node)
+    move(to: node, cause: .programmatic)
   }
 
   /// Moves focus to `node` and records the change, unless focus is already there, and
@@ -701,11 +679,9 @@ extension FocusRouter {
   /// Collects `node`, which is out of sight and not inert, into `targets` when it is still
   /// focusable: the focused node, so it keeps focus, one focus may go back to, and, when
   /// `isScrolledAway` says only a scroll port holds it out of sight, its place in the focus
-  /// order. `preferring` says whether it prefers default focus, which counts only where a
-  /// program asks for focus.
+  /// order.
   func collectUnseen(
-    _ node: RuntimeNode, isScrolledAway: Bool, preferring: Bool,
-    into targets: inout Targets
+    _ node: RuntimeNode, isScrolledAway: Bool, into targets: inout Targets
   ) {
     let isFocused = targets.keptFocus == nil && node.identity == identity
     let isReturnable = mayReturn(to: node.identity)
@@ -725,12 +701,6 @@ extension FocusRouter {
       targets.scrolledAway.insert(node.identity).inserted
     {
       targets.nodes.append(node)
-      if let restoring, restoring.cause == .programmatic, preferring,
-        targets.preferredInRegion == nil,
-        restoring.region.isPrefix(of: node.identity)
-      {
-        targets.preferredInRegion = node
-      }
     }
   }
 
@@ -752,7 +722,12 @@ extension FocusRouter {
   /// closed, focus goes back to the view that one remembers. The owner of a layer has focus
   /// while no view in the layer takes it. Focus that is lost goes to the default of the
   /// surface it was on.
-  func adopt(_ targets: Targets, placingDefault: Bool) -> Bool {
+  ///
+  /// `names` knows the views the program's focus values name, which come before the default
+  /// of a surface; `nil` when no view has a name.
+  func adopt(
+    _ targets: Targets, placingDefault: Bool, names: FocusValueSettler? = nil
+  ) -> Bool {
     var targets = targets
     targets.endScope()
     order = targets.nodes
@@ -763,7 +738,6 @@ extension FocusRouter {
     tabOrder = targets.nodes
     screenStacks = targets.screenStacks
     userScrolledSinceWalk = false
-    requestedSinceWalk = nil
     orderBeforeUserScroll.removeAll(keepingCapacity: true)
     scrolledIntoOrder.formIntersection(targets.identities)
     // Whether the focused view draws its focus depends on the capture.
@@ -783,8 +757,7 @@ extension FocusRouter {
 
     let scopeChange = adoptScopes(targets.scopes)
     dropReturns(into: targets.poppedScreens)
-    if placingDefault, let restored = takeRestored(from: targets) {
-      requestWasMet = restored.cause == .programmatic
+    if placingDefault, let restored = takeRestored(from: targets, names: names) {
       return settle(on: restored.view, cause: restored.cause, in: targets)
     }
     if let scopeChange {
@@ -792,12 +765,18 @@ extension FocusRouter {
       let cause: FocusChange.Cause
       switch scopeChange {
       case .closed(let returnTo):
+        let surface = surface(of: returnTo)
+        // A view the program named while the layer was open.
+        let requested =
+          placingDefault
+          ? names?.requested(among: tabOrder.filter { self.surface(of: $0) == surface })
+          : nil
         placed =
-          returnTo.flatMap { find($0, in: targets) }
-          ?? defaultFocus(of: surface(of: returnTo), in: targets)
-        cause = .layerClosed
+          requested ?? returnTo.flatMap { find($0, in: targets) }
+          ?? defaultFocus(of: surface, in: targets, names: names)
+        cause = requested == nil ? .layerClosed : .programmatic
       case .opened:
-        placed = defaultFocus(of: scopes.indices.last, in: targets)
+        placed = defaultFocus(of: scopes.indices.last, in: targets, names: names)
         cause = .layerOpened
       }
       return settle(on: placingDefault ? placed : nil, cause: cause, in: targets)
@@ -819,7 +798,7 @@ extension FocusRouter {
     let placed =
       placingDefault
       ? defaultFocus(
-        of: surface(of: identity), in: targets, passingScrolled: isUnplaced)
+        of: surface(of: identity), in: targets, passingScrolled: isUnplaced, names: names)
       : nil
     return settle(
       on: placed, cause: isUnplaced ? .defaultFocus : .removed, in: targets)
@@ -837,13 +816,27 @@ extension FocusRouter {
     }
   }
 
+  /// Which of ``scopes`` holds `node`, `nil` for one on the page.
+  private func surface(of node: RuntimeNode) -> Int? {
+    scopes.lastIndex { $0.root.identity.isPrefix(of: node.identity) }
+  }
+
   /// The view of the scope at `index`, or of the page, that has focus by default, else the
   /// scope's owner; for the page, with none of its own, the first of the focus order, else
   /// the owner of the topmost scope, so that an open layer keeps its keys. With
-  /// `passingScrolled` a view the user scrolled into sight is passed over.
+  /// `passingScrolled` a view the user scrolled into sight is passed over. A view of the
+  /// surface that `names` says the program names comes before all of them.
   private func defaultFocus(
-    of index: Int?, in targets: Targets, passingScrolled: Bool = false
+    of index: Int?, in targets: Targets, passingScrolled: Bool = false,
+    names: FocusValueSettler?
   ) -> RuntimeNode? {
+    if let names {
+      let isOnSurface = { (node: RuntimeNode) in self.surface(of: node) == index }
+      if let named = names.named(among: tabOrder.filter(isOnSurface), where: isOnSurface)
+      {
+        return named
+      }
+    }
     let candidates = index.map { targets.scopes[$0].candidates } ?? targets.page
     let view =
       passingScrolled
@@ -967,13 +960,7 @@ extension FocusRouter {
     var isOther = false
     for scope in former[..<count].reversed() {
       let isOpen = isOpen(scope)
-      let wasIn =
-        view.map { view in
-          !scope.isShared || scope.root.identity.isPrefix(of: view)
-            || (scope.holder.identity == view
-              && (isOpen || !order.contains { $0.identity == view }))
-        } ?? true
-      guard wasIn else {
+      guard isIn(scope, view, isOpen: isOpen) else {
         continue
       }
       if isOpen {
@@ -985,9 +972,21 @@ extension FocusRouter {
     return (view, isOther)
   }
 
+  /// Whether `view`, which has focus above the layer of `scope`, is in the layer or has its
+  /// keys as its owner. No view is in every layer. While the layer `isOpen` its owner has
+  /// its keys even when the owner is in the focus order.
+  private func isIn(_ scope: Scope, _ view: NodeIdentity?, isOpen: Bool) -> Bool {
+    guard let view else {
+      return true
+    }
+    return !scope.isShared || scope.root.identity.isPrefix(of: view)
+      || (scope.holder.identity == view
+        && (isOpen || !order.contains { $0.identity == view }))
+  }
+
   /// The view the region being restored gives focus to, once no layer covers the region.
   private func takeRestored(
-    from targets: Targets
+    from targets: Targets, names: FocusValueSettler?
   ) -> (view: RuntimeNode, cause: FocusChange.Cause)? {
     guard let restoring,
       scopes.last(where: { !$0.isShared })?.root.identity.isPrefix(of: restoring.region)
@@ -996,13 +995,18 @@ extension FocusRouter {
       return nil
     }
     self.restoring = nil
-    restoringBeforeRequest = nil
     let remembered = regionFocus.removeValue(forKey: restoring.region)
-    // A program may ask for a view out of sight; nothing else gives such a one focus.
-    let stops = restoring.cause == .programmatic ? tabOrder : order
+    let isInRegion = { (node: RuntimeNode) in
+      restoring.region.isPrefix(of: node.identity)
+    }
+    let stops = names == nil ? [] : tabOrder.filter(isInRegion)
+    if let requested = names?.requested(among: stops) {
+      return (requested, .programmatic)
+    }
     let view =
-      remembered.flatMap { find($0, in: targets) } ?? targets.preferredInRegion
-      ?? stops.first { restoring.region.isPrefix(of: $0.identity) }
+      remembered.flatMap { find($0, in: targets) }
+      ?? names?.named(among: stops, where: isInRegion)
+      ?? targets.preferredInRegion ?? order.first(where: isInRegion)
     return view.map { ($0, restoring.cause) }
   }
 }
@@ -1789,7 +1793,7 @@ extension FocusRouter {
 
 extension RuntimeNode {
   /// How many nodes are above this one.
-  private var depth: Int {
+  var depth: Int {
     var depth = 0
     var node = parent
     while let current = node {
