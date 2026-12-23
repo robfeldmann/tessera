@@ -49,6 +49,8 @@ public struct ScrollView<Content: View>: View, _ScrollPortView {
   package var nodeOffset: Binding<TerminalPosition>?
   package var nodePort: (() -> ScrollPort?)?
   package var port: ScrollPort?
+  /// Whether the view declares keys while its content overflows.
+  private(set) var offersKeys = true
 
   public init(
     _ axes: Axis.Set = .vertical,
@@ -59,5 +61,13 @@ public struct ScrollView<Content: View>: View, _ScrollPortView {
     self.offset = offset?.wrappedValue
     binding = offset
     self.content = content()
+  }
+
+  /// This view, declaring its keys only if `offersKeys`: a layer whose owner has its keys
+  /// is offered those of a scroll view in it before what the layer declined.
+  func offeringKeys(_ offersKeys: Bool) -> Self {
+    var view = self
+    view.offersKeys = offersKeys
+    return view
   }
 }

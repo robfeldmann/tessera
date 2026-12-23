@@ -95,7 +95,7 @@ package enum AvatarFace: Equatable, Sendable {
   }
 
   /// The face's text in `charset` and whether it is initials, which a circle upper-cases.
-  fileprivate func content(in charset: Charset) -> (text: String, isInitials: Bool) {
+  func content(in charset: Charset) -> (text: String, isInitials: Bool) {
     switch self {
     case .overflow(let count):
       return ("+\(count)", false)

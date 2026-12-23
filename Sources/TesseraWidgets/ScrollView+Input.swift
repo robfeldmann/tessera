@@ -48,7 +48,7 @@ extension ScrollView: _ProgramKeyView {
   /// One entry stands for them in the legend: Page Down, or Right for a view that scrolls
   /// columns only.
   package var programKeys: [KeyDeclaration] {
-    guard let port else {
+    guard offersKeys, let port else {
       return []
     }
     let rows = port.scrollsRows && port.maximumOffset.row > 0

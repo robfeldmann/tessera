@@ -31,9 +31,17 @@ extension RowLine {
   static func capped(
     _ text: String, fill: RoleFill, role: StyleRole, in environment: EnvironmentValues
   ) -> RowLine {
+    capped(
+      text, fillStyle: fill.style(in: environment.styleRoles), role: role,
+      in: environment)
+  }
+
+  /// `text` between the squared caps in `fillStyle`; brackets in `role` in ASCII.
+  static func capped(
+    _ text: String, fillStyle: Style, role: StyleRole, in environment: EnvironmentValues
+  ) -> RowLine {
     let roles = environment.styleRoles
     let caps = CapShape.squared.caps(in: environment.charset)
-    let fillStyle = fill.style(in: roles)
     let labelStyle = caps.inFill ? fillStyle : roles[role]
     let capStyle = caps.inFill ? fillStyle.chipCaps : roles[role]
     var line = RowLine()
