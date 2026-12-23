@@ -177,7 +177,35 @@ struct StandardKeyTests {
   }
 
   @Test(arguments: [
-    ("\u{1B}[1089::99;5u", true), ("\u{1B}[99::1089;5u", true),
+    // German Ctrl-ß, ö and ü are where a US layout has `-`, `;` and `[`.
+    "\u{1B}[223::45;5u", "\u{1B}[246::59;5u", "\u{1B}[252::91;5u",
+    // Spanish Ctrl-ç and the acute dead key, and Ctrl with the signs € and §.
+    "\u{1B}[231::92;5u", "\u{1B}[180::39;5u", "\u{1B}[8364::53;5u", "\u{1B}[167::96;5u",
+    // Hungarian ő and Vietnamese ạ.
+    "\u{1B}[337::91;5u", "\u{1B}[7841::53;5u",
+  ])
+  func `a chord of a Latin layout is not taken by its place`(sequence: String) {
+    let places = ["-", ";", "[", "\\", "'", "5", "`"].map {
+      (name: $0, pattern: KeyPattern(.character(Character($0)), modifiers: .control))
+    }
+
+    #expect(told(sequence, declaring: places).isEmpty)
+  }
+
+  @Test(arguments: [
+    // Greek, Hebrew, Arabic, and a Thai vowel, which is a mark and not a letter.
+    "\u{1B}[968::99;5u", "\u{1B}[1489::99;5u", "\u{1B}[1572::99;5u", "\u{1B}[3636::99;5u",
+  ])
+  func `a chord of another script is taken by its place`(sequence: String) {
+    let keys = [(name: "c", pattern: KeyPattern(.character("c"), modifiers: .control))]
+
+    #expect(told(sequence, declaring: keys) == ["c"])
+  }
+
+  @Test(arguments: [
+    // Cyrillic and Greek letters where a US layout has C.
+    ("\u{1B}[1089::99;5u", true), ("\u{1B}[968::99;5u", true),
+    ("\u{1B}[99::1089;5u", true),
     // Another ASCII letter where a US layout has C.
     ("\u{1B}[106::99;5u", false),
   ])

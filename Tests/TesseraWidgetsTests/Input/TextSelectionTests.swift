@@ -446,7 +446,10 @@ struct TextSelectionTests {
     #expect(session.cursor == 1)
   }
 
-  @Test(arguments: copyKeys + [otherScript("с", inPlaceOf: "c")])
+  @Test(
+    arguments: copyKeys + [
+      otherScript("с", inPlaceOf: "c"), otherScript("ψ", inPlaceOf: "c"),
+    ])
   private func `a copy key copies the selection and leaves it`(_ press: InputEvent) {
     let app = SelectionApp("a好\(family)bc")
     let session = Session(app)

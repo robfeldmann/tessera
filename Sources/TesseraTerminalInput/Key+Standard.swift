@@ -3,10 +3,10 @@ extension Key {
   /// view where no view takes the key as it was reported.
   ///
   /// A number pad key stands for the key of the main block that does what it does, so a
-  /// digit is typed and an arrow moves. Ctrl with a character outside ASCII stands for the
-  /// character in that place on a US layout, which is what the legacy byte named. A
-  /// character in ASCII stands for itself, whatever the layout has there, and so does every
-  /// key without Ctrl.
+  /// digit is typed and an arrow moves. Ctrl with a character of a script other than Latin
+  /// stands for the character in that place on a US layout, which is what the legacy byte
+  /// named. A character of a Latin layout stands for itself, whatever a US layout has there,
+  /// and so does every key without Ctrl.
   package var standard: Key {
     if case .keypad(let keypad) = code {
       guard let code = Self.mainCode(of: keypad) else {
@@ -18,12 +18,27 @@ extension Key {
         associatedText: associatedText)
     }
     if modifiers.contains(.control), case .character(let character) = code,
-      !character.isASCII,
+      Self.isOfAnotherScript(character),
       let baseLayoutCode
     {
       return Key(code: baseLayoutCode, modifiers: modifiers, kind: kind)
     }
     return self
+  }
+
+  /// Whether `character` is of a script other than Latin.
+  ///
+  /// The letters, signs and dead keys of a Latin layout are what its keys show, so they
+  /// are what a chord names. Taken by place, Ctrl-ç would quit on a Spanish layout, whose
+  /// ç is where a US layout has the backslash.
+  private static func isOfAnotherScript(_ character: Character) -> Bool {
+    // Greek starts at U+0370. Below it is Latin, with the signs and dead keys that go
+    // with it, and U+1E00 to U+1EFF are more Latin letters.
+    guard let scalar = character.unicodeScalars.first?.value else {
+      return false
+    }
+    return scalar >= 0x370 && !(0x1E00...0x1EFF).contains(scalar)
+      && !character.isSymbol && !character.isPunctuation
   }
 
   /// The code of the main block for a number pad key, or `nil` for the one with none: the

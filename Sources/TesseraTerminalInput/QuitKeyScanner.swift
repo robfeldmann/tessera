@@ -27,7 +27,7 @@ package struct QuitKeyScanner: Sendable {
   package init() {}
 
   /// Whether `sequence` is Ctrl-`\` going down, or a key that stands for it as
-  /// ``Key/standard`` says: on a layout with a character outside ASCII in that place.
+  /// ``Key/standard`` says: on a layout with a letter of another script in that place.
   private static func isQuitKey(_ sequence: [UInt8]) -> Bool {
     var parser = InputParser()
     guard case .key(let reported)? = parser.feed(contentsOf: sequence).first else {
