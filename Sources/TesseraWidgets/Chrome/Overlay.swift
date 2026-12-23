@@ -754,9 +754,13 @@ private struct _OverlayLayout: Equatable, Layout {
       return TerminalSize(columns: 0, rows: 0)
     }
     let columns = sizing.width(offered: proposal.width ?? sizing.columns ?? 0)
-    let footRows = footSize(columns: columns, shape, subviews).rows
+    // The body and foot are measured at the width they are placed at. Only a sheet's edges
+    // change that width, and its columns alone say whether it covers, so no rows are needed.
+    let drawn = drawnShape(
+      TerminalSize(columns: columns, rows: 0), of: proposal, subviews)
+    let footRows = footSize(columns: columns, drawn, subviews).rows
     let body = subviews[Part.body].sizeThatFits(
-      ProposedSize(width: bodyColumns(columns, shape), height: nil))
+      ProposedSize(width: bodyColumns(columns, drawn), height: nil))
     let headRows = isHeaded(subviews) ? 1 : 0
     // A drawer keeps the row of its rule here even where it comes to cover the window and
     // draws none, so that its height does not turn on whether it has covered.

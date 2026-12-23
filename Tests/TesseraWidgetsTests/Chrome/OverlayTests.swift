@@ -537,6 +537,14 @@ struct `Overlay over the whole window` {
   }
 
   @Test
+  func `a covering sheet measures no more than one beside the page`() {
+    let covering = makeGraph(for: ScrolledSheetApp(), columns: 60, rows: 6)
+    let beside = makeGraph(for: ScrolledSheetApp(), columns: 61, rows: 6)
+
+    #expect(covering.statistics.measurements <= beside.statistics.measurements)
+  }
+
+  @Test
   func `a drawer with no head over the whole height draws no rule`() async throws {
     func drawer(lines: Int) -> some View {
       Overlay(side: .bottom) {
