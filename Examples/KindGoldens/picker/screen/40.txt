@@ -1,5 +1,24 @@
-┌╌ picker · Providers ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎preview:                            ╎
-╎Anthropic: 3 models, key kept in the╎
-╎keychain.                           ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ ✦ Providers ────────────────────────╮
+│ o                             3 of 6 │
+├──────────────────────────────────────┤
+│▌ ● Anthropic  API key set, 3 models  │
+│  ● OpenAI  No key yet                │
+│  ● Ollama  ollama is not running     │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+├──────────────────────────────────────┤
+│                           Close  esc │
+╰──────────────────────────────────────╯

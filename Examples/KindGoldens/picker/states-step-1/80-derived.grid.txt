@@ -1,0 +1,29 @@
+── chars ──
+
+
+          ╭─ Services ───────────────────────────────────────────────╮
+          │ ✘ Could not load services: timeout                       │
+          │                                                          │
+          │                                                          │
+          ├──────────────────────────────────────────────────────────┤
+          │                                   ▐Retry  ⏎▌  Close  esc │
+          ╰──────────────────────────────────────────────────────────╯
+── style ──
+
+
+..........AA.BBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..........A.CC.........................CCCCCCC.......................A
+..........A..........................................................A
+..........A..........................................................A
+..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..........A...................................DEEEEEFFFD.......GGGGG.A
+..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  bold
+C  fg=#ff8080
+D  fg=indexed(14)
+E  fg=#1e1e1e bg=indexed(14) bold
+F  fg=#1e1e1e bg=indexed(14)
+G  fg=#8b8b8b

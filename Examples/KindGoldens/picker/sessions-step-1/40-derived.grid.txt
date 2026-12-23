@@ -1,0 +1,60 @@
+── chars ──
+
+╭───────────────────────────────── esc ╮
+│ Search sessions…            5 of 140 │
+├──────────────────────────────────────┤
+│                        Turns     Age │
+│  ▶ Release review         14  12m34s │
+│▌ ⎇ fix-login  acme-w…      6   5m20s │
+│  ≡ retry-queue ▐+4▌       31   1h30m │
+│    docs/preview            2   1m30s │
+│    scratch ▐+2▌                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+╰──────────────────────────────────────╯
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBA
+A.BBBBBBBBBBBBBBBB............BBBBBBBB.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A........................BBBBB.....BBB.A
+A..C........................BB..BBBBBB.A
+ADEDEFFFEEEEEEEEGGGGGGGEEEEEEGEEEGGGGGEA
+A..H.............IJJI.......BB...BBBBB.A
+A....AAAAAAAAAAAA............A...AAAAA.A
+A............IJJI......................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  fg=indexed(14)
+D  fg=indexed(14) bg=#194242
+E  bg=#194242
+F  fg=indexed(14) bg=#194242 bold
+G  fg=#8b8b8b bg=#194242
+H  fg=indexed(11)
+I  fg=#2f2f2f
+J  fg=#8b8b8b bg=#2f2f2f

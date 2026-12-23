@@ -1,2 +1,11 @@
-┌╌ picker · Sign in to your providers ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+
+╭─ ⚷ Sign in to your providers ─── esc ╮
+│ Search providers…            3 of 96 │
+├──────────────────────────────────────┤
+│  ● ChatGPT Plus/Pro  Not configured  │
+│▌ ● Anthropic (Claude Pro/Max)        │
+│  ● Z.AI (GLM Coding Plan)  Not conf… │
+├──────────────────────────────────────┤
+│                            ▐Sign in▌ │
+╰──────────────────────────────────────╯

@@ -1,0 +1,45 @@
+── chars ──
+
+
+                              ╭─ ✦ Model  Used for this session ─────────────────────────╮
+                              │ cl                                              4 of 141 │
+                              ├──────────────────────────────────────────────────────────┤
+                              │  Anthropic 3                             Context     $/M │
+                              │    anthropic/claude-sonnet ▐new▌            200k      $3 │
+                              │  ✔ anthropic/claude-opus ▐current▌          200k     $15 │
+                              │  ✦ anthropic/claude-haiku ●  Not on th…     200k      $1 │
+                              │  OpenAI 1                                                │
+                              │▌   openai/gpt-4o                            128k      $5 │
+                              ├──────────────────────────────────────────────────────────┤
+                              │                                    Cancel  esc  ▐Use  ⏎▌ │
+                              ╰──────────────────────────────────────────────────────────╯
+── style ──
+
+
+..............................AA.BBCCCCC..DDDDDDDDDDDDDDDDDDDDD.AAAAAAAAAAAAAAAAAAAAAAAAAA
+..............................A.................................................DDDDDDDD.A
+..............................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..............................A..DDDDDDDDDDD.............................DDDDDDD.....DDD.A
+..............................A....DDDDDDDDDDEE............BFFFB............DDDD......DD.A
+..............................A..B.DDDDDDDDDDEE..........GHHHHHHHG..........DDDD.....DDD.A
+..............................A..A.AAAAAAAAAAAAAAAAAAAAAA.I..JJJJJJJJJJ.....AAAA......AA.A
+..............................A..DDDDDDDD................................................A
+..............................AHKKKLLLLLLLKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKLLLLKKKKKKLLKA
+..............................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..............................A..........................................DDDDD..BFFFMMMB.A
+..............................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  fg=indexed(14)
+C  bold
+D  fg=#8b8b8b
+E  fg=indexed(14) bold
+F  fg=#1e1e1e bg=indexed(14) bold
+G  fg=#194242
+H  fg=indexed(14) bg=#194242
+I  fg=indexed(11)
+J  fg=#707070 italic
+K  bg=#194242
+L  fg=#8b8b8b bg=#194242
+M  fg=#1e1e1e bg=indexed(14)

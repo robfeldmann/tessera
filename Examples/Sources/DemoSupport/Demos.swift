@@ -40,6 +40,9 @@ public enum Demos {
     registry.register("kinds/select/driven", viewports: [.mobileScreen]) {
       InputPage.DrivenSelect()
     }
+    registry.register("kinds/picker/driven", viewports: [.mobileScreen]) {
+      ListsPage.DrivenPicker()
+    }
     registry.register("kinds/list/driven", viewports: [.mobile]) {
       ListsPage.DrivenFileList()
     }

@@ -1,0 +1,31 @@
+── chars ──
+
+
++- Sign in to your providers ----- esc +
+| Search providers…            3 of 96 |
++--------------------------------------+
+|  ChatGPT Plus/Pro  Not configured    |
+|> Anthropic (Claude Pro/Max)  Signed~ |
+|  Z.AI (GLM Coding Plan)  Not config~ |
++--------------------------------------+
+|                            [Sign in] |
++--------------------------------------+
+── style ──
+
+
+AA.BBBBBBBBBBBBBBBBBBBBBBBBB.AAAAAAAAAAA
+A.AAAAAAAAAAAAAAAAA............AAAAAAA.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A....................AAAAAAAAAAAAAA....A
+ABCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDDDDCA
+A..........................AAAAAAAAAAA.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A............................BEEEEEEEB.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  reverse
+D  dim reverse
+E  bold reverse

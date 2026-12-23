@@ -1,0 +1,30 @@
+── chars ──
+
+
+          +- Services  ~ --------------------------------------- esc +
+          |  --------------                                          |
+          |  ---------------------                                   |
+          |  ---------------                                         |
+          |  ----------------------                                  |
+          |  ----------------                                        |
+          |  -----------------------                                 |
+          |  -----------------                                       |
+          |  ------------------------                                |
+          +----------------------------------------------------------+
+── style ──
+
+
+..........AA.BBBBBBBBAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..........A..AAAAAAAAAAAAAA..........................................A
+..........A..AAAAAAAAAAAAAAAAAAAAA...................................A
+..........A..AAAAAAAAAAAAAAA.........................................A
+..........A..AAAAAAAAAAAAAAAAAAAAAA..................................A
+..........A..AAAAAAAAAAAAAAAA........................................A
+..........A..AAAAAAAAAAAAAAAAAAAAAAA.................................A
+..........A..AAAAAAAAAAAAAAAAA.......................................A
+..........A..AAAAAAAAAAAAAAAAAAAAAAAA................................A
+..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold

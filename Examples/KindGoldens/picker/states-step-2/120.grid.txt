@@ -1,6 +1,26 @@
 ── chars ──
-┌╌ picker · Services ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+
+                              ╭─ Services ───────────────────────────────────────────────╮
+                              │                                                        0 │
+                              ├──────────────────────────────────────────────────────────┤
+                              │ No services yet                                          │
+                              │                                                          │
+                              ├──────────────────────────────────────────────────────────┤
+                              │                                  New host  ⇥  Close  esc │
+                              ╰──────────────────────────────────────────────────────────╯
 ── style ──
+
+
+..............................AA.BBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..............................A........................................................A.A
+..............................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..............................A.AAAAAAAAAAAAAAA..........................................A
+..............................A..........................................................A
+..............................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..............................A..........................................AAA.......AAAAA.A
+..............................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim
+B  bold

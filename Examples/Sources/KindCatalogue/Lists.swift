@@ -74,21 +74,63 @@ extension ListsPage {
       KindState("pager", "more-load-step-2") { loadingPager(page: 2, loading: false) },
       KindState("pager", "preview") { pagerPreview() },
 
-      KindState("picker", "models") { modelsPicker(updated: false) },
-      KindState("picker", "models-step-1") { modelsPicker(updated: true) },
-      KindState("picker", "sessions") { sessionsPicker(focus: .scopes) },
-      KindState("picker", "sessions-step-1") { sessionsPicker(focus: .preview) },
-      KindState("picker", "screen") { providersPicker() },
-      KindState("picker", "timeline") { turnsPicker() },
-      KindState("picker", "tree") { filesPicker() },
-      KindState("picker", "states") { servicesPicker(.loading) },
-      KindState("picker", "states-step-1") { servicesPicker(.failed) },
-      KindState("picker", "states-step-2") { servicesPicker(.empty) },
-      KindState("picker", "columns") { fleetPicker() },
-      KindState("picker", "actions") { jobsPicker() },
-      KindState("picker", "preview-cards") { cardsPickerPreview() },
-      KindState("picker", "preview-rows-with-a-preview") { rowsPickerPreview() },
-      KindState("picker", "preview-crowded-chips") { crowdedChipsPickerPreview() },
+      KindState("picker", "models", rows: 18, coversScreen: true) {
+        modelsPicker(updated: false)
+      },
+      KindState("picker", "models-step-1", rows: 18, coversScreen: true) {
+        modelsPicker(updated: true)
+      },
+      KindState(
+        "picker", "sessions", rows: 24, coversScreen: true, contentCharacters: "…·"
+      ) {
+        sessionsPicker(focus: .scopes)
+      },
+      KindState(
+        "picker", "sessions-step-1", rows: 24, coversScreen: true, contentCharacters: "…·"
+      ) {
+        sessionsPicker(focus: .preview)
+      },
+      KindState("picker", "screen", rows: 24, coversScreen: true) {
+        providersPicker()
+      },
+      KindState(
+        "picker", "timeline", rows: 20, coversScreen: true, contentCharacters: "…"
+      ) {
+        turnsPicker()
+      },
+      KindState("picker", "tree", rows: 20, coversScreen: true) {
+        filesPicker()
+      },
+      KindState("picker", "states", rows: 16, coversScreen: true) {
+        servicesPicker(.loading)
+      },
+      KindState("picker", "states-step-1", rows: 12, coversScreen: true) {
+        servicesPicker(.failed)
+      },
+      KindState("picker", "states-step-2", rows: 12, coversScreen: true) {
+        servicesPicker(.empty)
+      },
+      KindState("picker", "columns", rows: 20, coversScreen: true, contentCharacters: "…")
+      {
+        fleetPicker()
+      },
+      KindState("picker", "actions", rows: 20, coversScreen: true) {
+        jobsPicker()
+      },
+      KindState(
+        "picker", "preview-cards", rows: 24, coversScreen: true, contentCharacters: "…"
+      ) {
+        cardsPickerPreview()
+      },
+      KindState("picker", "preview-rows-with-a-preview", rows: 24, coversScreen: true) {
+        rowsPickerPreview()
+      },
+      KindState(
+        "picker", "preview-crowded-chips", rows: 22, coversScreen: true,
+        contentCharacters: "…·"
+      ) {
+        crowdedChipsPickerPreview()
+      },
     ]
   }
 
@@ -1080,7 +1122,7 @@ extension ListsPage {
     .state(.ready)
     .empty("No models yet")
     .current(["opus"])
-    .hits(["sonnet": [PickerHit(0, 2)], "opus": [PickerHit(0, 2)]])
+    .hits(["sonnet": [PickerHit(10, 12)], "opus": [PickerHit(10, 12)]])
     .columns(modelColumns)
     .actions(modelActions)
     if updated {
@@ -1091,7 +1133,6 @@ extension ListsPage {
             .mono()
             .mark(PickerMark("OpenAI", seed: "openai"))
             .facts(["ctx": 128_000, "price": "$5"])
-            .hits([PickerHit(0, 2)])
         ])
         .itemsDel(["local-llama"])
         .order([

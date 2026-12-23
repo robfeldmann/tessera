@@ -1,0 +1,14 @@
+
+
+                              ╭─ ✦ Model  Used for this session ─────────────────────────╮
+                              │ cl                                              4 of 141 │
+                              ├──────────────────────────────────────────────────────────┤
+                              │  Anthropic 3                             Context     $/M │
+                              │    anthropic/claude-sonnet ▐new▌            200k      $3 │
+                              │  ✔ anthropic/claude-opus ▐current▌          200k     $15 │
+                              │  ✦ anthropic/claude-haiku ●  Not on th…     200k      $1 │
+                              │  OpenAI 1                                                │
+                              │▌   openai/gpt-4o                            128k      $5 │
+                              ├──────────────────────────────────────────────────────────┤
+                              │                                    Cancel  esc  ▐Use  ⏎▌ │
+                              ╰──────────────────────────────────────────────────────────╯

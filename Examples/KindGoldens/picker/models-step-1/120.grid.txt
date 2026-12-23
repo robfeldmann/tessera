@@ -1,6 +1,38 @@
 ── chars ──
-┌╌ picker · Model ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+
+                              ╭─ ✦ Model  Used for this session ─────────────────────────╮
+                              │ cl                                              4 of 141 │
+                              ├──────────────────────────────────────────────────────────┤
+                              │  Anthropic 3                             Context     $/M │
+                              │    anthropic/claude-sonnet ▐new▌            200k      $3 │
+                              │  ✔ anthropic/claude-opus ▐current▌          200k     $15 │
+                              │  ✦ anthropic/claude-haiku ●  Not on th…     200k      $1 │
+                              │  OpenAI 1                                                │
+                              │▌   openai/gpt-4o                            128k      $5 │
+                              ├──────────────────────────────────────────────────────────┤
+                              │                                    Cancel  esc  ▐Use  ⏎▌ │
+                              ╰──────────────────────────────────────────────────────────╯
 ── style ──
+
+
+..............................AA.BBBBBBB..AAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAA
+..............................A.................................................AAAAAAAA.A
+..............................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..............................A..AAAAAAAAAAA.............................AAAAAAA.....AAA.A
+..............................A....AAAAAAAAAABB.............CCC.............AAAA......AA.A
+..............................A..B.AAAAAAAAAABB...........DDDDDDD...........AAAA.....AAA.A
+..............................A..A.AAAAAAAAAAAAAAAAAAAAAA....EEEEEEEEEE.....AAAA......AA.A
+..............................A..AAAAAAAA................................................A
+..............................ABDDDFFFFFFFDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDFFFFDDDDDDFFDA
+..............................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..............................A..........................................AAAAA...CCCCCC..A
+..............................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim
+B  bold
+C  bold reverse
+D  reverse
+E  dim italic
+F  dim reverse

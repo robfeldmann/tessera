@@ -1,0 +1,56 @@
+── chars ──
+
+
+╭─ ▣ Select model ──────────────── esc ╮
+│ Search, @ for roles…        20 of 21 │
+├──────────────────────────────────────┤
+│  Recent 12                  Int  t/s │
+│▌ ✔ claude-opus-5-5 ▐+5▌      59   53 █
+│    claude-haiku-5-5 ▐+10▌    37  194 █
+│    claude-sonnet-5-5 ▐+1▌    55   75 █
+│    claude-fable-5-2 ▐+1▌     65   88 █
+│    claude-fable-5-1          49   71 █
+│    claude-opus-5             44   63 █
+│    claude-sonnet-5 ▐+3▌           87 █
+│    claude-haiku-4-5               51 █
+│    claude-sonnet-4-5         41   69 █
+│    claude-opus-4-1           38   30 │
+│    claude-opus-4             36   28 │
+│    claude-sonnet-4           35   65 │
+│  All 8                               │
+│    claude-3-7-sonnet         33   60 │
+╰──────────────────────────────────────╯
+── style ──
+
+
+AA.BBCCCCCCCCCCCC.AAAAAAAAAAAAAAAADDDDDA
+A.DDDDDDDDDDDDDDDDDDDD........DDDDDDDD.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..DDDDDDDDD..................DDD..DDD.A
+AEFEFFFFFFFFFFFFFFFFFGHHGFFFFFFIIFFFIIFB
+A.....................JHHHJ....DD..DDD.B
+A......................JHHJ....DD...DD.B
+A.....................JHHJ.....DD...DD.B
+A..............................DD...DD.B
+A..............................DD...DD.B
+A....................JHHJ...........DD.B
+A...................................DD.B
+A..............................DD...DD.B
+A..............................DD...DD.A
+A..............................DD...DD.A
+A..............................DD...DD.A
+A..DDDDD...............................A
+A..............................DD...DD.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  fg=indexed(14)
+C  bold
+D  fg=#8b8b8b
+E  fg=indexed(14) bg=#194242
+F  bg=#194242
+G  fg=#2f2f2f bg=#194242
+H  fg=#8b8b8b bg=#2f2f2f
+I  fg=#8b8b8b bg=#194242
+J  fg=#2f2f2f

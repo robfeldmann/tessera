@@ -1,0 +1,52 @@
+── chars ──
+
+╭─ ▶ Jobs ──────────────────────── esc ╮
+│ job                          3 of 14 │
+├──────────────────────────────────────┤
+│  ▶ build  12s                        │
+│▌ Delete 2 jobs?       Keep  ▐Remove▌ │
+│  ▶ migrate  locked                   │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+├──────────────────────────────────────┤
+│    ▐Pause▌  [Retry]  ▐Delete▌  ▐Run▌ │
+╰──────────────────────────────────────╯
+── style ──
+
+AA.BBCCCC.AAAAAAAAAAAAAAAAAAAAAAAADDDDDA
+A..............................DDDDDDD.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..E........DDD........................A
+AB.CCCCCCCCCCCCCC.............FGGGGGGF.A
+A..A.AAAAAAA..AAAAAA...................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A....HIIIIIH..AAAAAAA..FGGGGGGF..BJJJB.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  fg=indexed(14)
+C  bold
+D  fg=#8b8b8b
+E  fg=indexed(10)
+F  fg=#422e2e
+G  fg=#ff8080 bg=#422e2e
+H  fg=#194242
+I  fg=indexed(14) bg=#194242
+J  fg=#1e1e1e bg=indexed(14) bold

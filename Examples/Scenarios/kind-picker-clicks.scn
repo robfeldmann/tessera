@@ -1,0 +1,43 @@
+# The picker kind driven by pointer: a press selects a row and a second one in time does
+# what Enter does, a disabled row is selected and not chosen, the wheel scrolls without
+# selecting, a button of the bar and of a question runs when let go on it, the button of
+# an empty list clears the query, the key in the head closes, and so does a press outside,
+# which the page behind does not get.
+app kinds/picker/driven
+size 40x20
+term colors=true theme=probe
+
+click 3,0
+click 10,8
+expect text 19 "told select m3"
+expect text 8 "│▌   Opus 3  quick                 24k █"
+double-click 10,9
+expect text 19 "told select m4"
+wheel down 1 10,8
+expect text 7 "│▌   Flash 4  Not on this plan     32k │"
+expect text 19 "told select m4"
+double-click 10,8
+expect text 19 "told action use"
+expect text 18 "model m5"
+
+click 3,0
+click 16,17
+expect text 19 "told action remove"
+click 18,10
+expect text 19 "told action cancel"
+click 36,17
+expect text 19 "told action cancel"
+click 7,17
+expect text 19 "told action use"
+
+click 3,0
+type "zz"
+click 5,6
+expect text 3 "│ Filter models…                    12 │"
+click 35,2
+expect text 19 "told close"
+click 3,0
+click 3,0
+expect text 19 "told close"
+expect text 3 ""
+check

@@ -1,0 +1,68 @@
+── chars ──
+
+╭───────────────────────────────────────────────────────────────────────── esc ╮
+│ Search sessions…                                                    5 of 140 │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                                Turns     Age │
+│  ▶ Release review  acme-api · 14 turns                            14  12m34s │
+│▌ ⎇ fix-login  acme-web                                             6   5m20s │
+│  ≡ retry-queue ▐slow▌ ▐error▌ ▐beta▌ ▐+1▌  acme-worker            31   1h30m │
+│    docs/preview  Preview is still building                         2   1m30s │
+│    scratch ▐local▌ ▐● auto▌  no repo                                         │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBA
+A.BBBBBBBBBBBBBBBB....................................................BBBBBBBB.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A................................................................BBBBB.....BBB.A
+A..C.................BBBBBBBBBBBBBBBBBBB............................BB..BBBBBB.A
+ADEDEFFFEEEEEEEEGGGGGGGGEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEGEEEGGGGGEA
+A..H.............HIIIIH.JKKKKKJ.LMMMML.NOON..BBBBBBBBBBB............BB...BBBBB.A
+A....AAAAAAAAAAAA..PPPPPPPPPPPPPPPPPPPPPPPPP.........................A...AAAAA.A
+A............QDDDDDQ.NROOOOON..BBBBBBB.........................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  fg=indexed(14)
+D  fg=indexed(14) bg=#194242
+E  bg=#194242
+F  fg=indexed(14) bg=#194242 bold
+G  fg=#8b8b8b bg=#194242
+H  fg=indexed(11)
+I  fg=#1e1e1e bg=indexed(11) bold
+J  fg=#ff8080
+K  fg=#1e1e1e bg=#ff8080 bold
+L  fg=#9d9dff
+M  fg=#1e1e1e bg=#9d9dff bold
+N  fg=#2f2f2f
+O  fg=#8b8b8b bg=#2f2f2f
+P  fg=#707070 italic
+Q  fg=#194242
+R  fg=indexed(14) bg=#2f2f2f

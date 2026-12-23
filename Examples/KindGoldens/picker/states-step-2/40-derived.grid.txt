@@ -1,0 +1,27 @@
+── chars ──
+
+
+╭─ Services ───────────────────────────╮
+│                                    0 │
+├──────────────────────────────────────┤
+│ No services yet                      │
+│                                      │
+├──────────────────────────────────────┤
+│              New host  ⇥  Close  esc │
+╰──────────────────────────────────────╯
+── style ──
+
+
+AA.BBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A....................................C.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.CCCCCCCCCCCCCCC......................A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A......................CCC.......CCCCC.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  bold
+C  fg=#8b8b8b

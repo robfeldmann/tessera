@@ -1,0 +1,31 @@
+── chars ──
+
+
+          +- Sessions -----------------------------------------------+
+          | fix                                                    2 |
+          +----------------------------------------------------------+
+          |  Earlier 2                                   When   Size |
+          |  x Add a greet function                       now  2.0KB |
+          |>   Fix the flaky upload test                   1d  4.0KB |
+          +----------------------------------------------------------+
+          |                                     [Resume]  Close  esc |
+          +----------------------------------------------------------+
+── style ──
+
+
+..........AA.BBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..........A........................................................A.A
+..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..........A..AAAAAAAAA...................................AAAA...AAAA.A
+..........A..B............................................AAA..AAAAA.A
+..........ABCCCDDDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCEECCEEEEECA
+..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..........A.....................................BDDDDDDB.......AAAAA.A
+..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  reverse
+D  bold reverse
+E  dim reverse

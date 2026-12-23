@@ -1,11 +1,56 @@
 ── chars ──
-┌╌ picker ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎preview:                          ╎
-╎Select a session to see its turns.╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+╭───────────────────────────────────────────────────────────────────────── esc ╮
+│ Search sessions…                                                    5 of 140 │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                                Turns     Age │
+│  ▶ Release review  acme-api · 14 turns                            14  12m34s │
+│▌ ⎇ fix-login  acme-web                                             6   5m20s │
+│  ≡ retry-queue ▐slow▌ ▐error▌ ▐beta▌ ▐+1▌  acme-worker            31   1h30m │
+│    docs/preview  Preview is still building                         2   1m30s │
+│    scratch ▐local▌ ▐● auto▌  no repo                                         │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
 ── style ──
 
-.AAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.AAAAAAAAAAAAAAAA....................................................AAAAAAAA.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A................................................................AAAAA.....AAA.A
+A..B.................AAAAAAAAAAAAAAAAAAA............................AA..AAAAAA.A
+ABCDCDDDCCCCCCCCEEEEEEEECCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCECCCEEEEECA
+A.................DDDD...DDDDD...DDDD...CC...AAAAAAAAAAA............AA...AAAAA.A
+A....AAAAAAAAAAAA..FFFFFFFFFFFFFFFFFFFFFFFFF.........................A...AAAAA.A
+A.............CCCCC...CCCCCC...AAAAAAA.........................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
 A  dim
+B  bold
+C  reverse
+D  bold reverse
+E  dim reverse
+F  dim italic

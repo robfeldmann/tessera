@@ -1,0 +1,11 @@
+
+
+                              ╭─ ⚷ Sign in to your providers  You can connect mor… ─ esc ╮
+                              │ Search providers…                                3 of 96 │
+                              ├──────────────────────────────────────────────────────────┤
+                              │  ● ChatGPT Plus/Pro  Not configured                      │
+                              │▌ ● Anthropic (Claude Pro/Max)  Signed in                 │
+                              │  ● Z.AI (GLM Coding Plan)  Not configured                │
+                              ├──────────────────────────────────────────────────────────┤
+                              │                                                ▐Sign in▌ │
+                              ╰──────────────────────────────────────────────────────────╯

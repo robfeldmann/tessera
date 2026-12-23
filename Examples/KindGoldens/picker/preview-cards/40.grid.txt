@@ -1,6 +1,30 @@
 ── chars ──
-┌╌ picker · Sign in to your providers ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+
+╭─ ⚷ Sign in to your providers ─── esc ╮
+│ Search providers…            3 of 96 │
+├──────────────────────────────────────┤
+│  ● ChatGPT Plus/Pro  Not configured  │
+│▌ ● Anthropic (Claude Pro/Max)        │
+│  ● Z.AI (GLM Coding Plan)  Not conf… │
+├──────────────────────────────────────┤
+│                            ▐Sign in▌ │
+╰──────────────────────────────────────╯
 ── style ──
+
+
+AA.BBBBBBBBBBBBBBBBBBBBBBBBBBB.AAAAAAAAA
+A.AAAAAAAAAAAAAAAAA............AAAAAAA.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..A...................AAAAAAAAAAAAAA..A
+ABCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCA
+A..A.........................AAAAAAAAA.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.............................DDDDDDD..A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim
+B  bold
+C  reverse
+D  bold reverse
