@@ -37,7 +37,7 @@ public enum Demos {
     registry.register("kinds/date/driven", viewports: [.mobile]) {
       InputPage.DrivenDates()
     }
-    registry.register("kinds/select/driven", viewports: [.mobile]) {
+    registry.register("kinds/select/driven", viewports: [.mobileScreen]) {
       InputPage.DrivenSelect()
     }
     registry.register("kinds/list/driven", viewports: [.mobile]) {
