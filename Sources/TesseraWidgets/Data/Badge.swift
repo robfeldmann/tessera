@@ -30,8 +30,7 @@ import TesseraTerminalBuffer
       let caps = CapShape.squared.caps(in: environment.charset)
       let tone = environment.commonProps.tone
       let role = tone?.role ?? .primary
-      let fill = (tone?.isTinted ?? false) ? RoleFill.faint(role) : RoleFill.solid(role)
-      let fillStyle = fill.style(in: roles)
+      let fillStyle = tone.badgeFill.style(in: roles)
       let labelStyle = caps.inFill ? fillStyle : roles[role]
       let capStyle = caps.inFill ? fillStyle.chipCaps : roles[role]
       HStack(spacing: 0) {
@@ -45,15 +44,5 @@ import TesseraTerminalBuffer
   /// A badge reading `text`.
   public init(_ text: String) {
     self.text = text
-  }
-}
-
-extension Tone {
-  /// Whether a badge in this tone is a tinted chip rather than a solid one.
-  fileprivate var isTinted: Bool {
-    switch self {
-    case .muted, .pending, .user: true
-    case .accent, .error, .info, .neutral, .success, .warning: false
-    }
   }
 }

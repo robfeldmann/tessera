@@ -633,7 +633,7 @@ struct TableDrawing: Equatable, Sendable {
       line.append(spans.rowLine(base: roles[tone?.role ?? .primary], in: environment))
       return CellArt(line: line, natural: line.width, textStart: textStart)
     case .badge(let text, let tone, _):
-      let line = capped(
+      let line = RowLine.capped(
         text, fill: .solid(tone?.role ?? .primary), role: tone?.role ?? .primary,
         in: environment)
       return CellArt(line: line, natural: line.width)
@@ -648,22 +648,6 @@ struct TableDrawing: Equatable, Sendable {
         value, parts: parts, tone: tone, thresholds: thresholds,
         width: width, grows: (column.grow ?? 0) > 0, in: environment)
     }
-  }
-
-  /// `text` between the squared caps, filled by `fill`; brackets in `role` in ASCII.
-  private func capped(
-    _ text: String, fill: RoleFill, role: StyleRole, in environment: EnvironmentValues
-  ) -> RowLine {
-    let roles = environment.styleRoles
-    let caps = CapShape.squared.caps(in: environment.charset)
-    let fillStyle = fill.style(in: roles)
-    let labelStyle = caps.inFill ? fillStyle : roles[role]
-    let capStyle = caps.inFill ? fillStyle.chipCaps : roles[role]
-    var line = RowLine()
-    line.append(capText(caps.leading, style: capStyle).content, capStyle ?? Style())
-    line.append(text, labelStyle)
-    line.append(capText(caps.trailing, style: capStyle).content, capStyle ?? Style())
-    return line
   }
 
   /// A small button: its label, icon and keys between caps in its variant's fill, or bare
@@ -694,7 +678,7 @@ struct TableDrawing: Equatable, Sendable {
     case .danger: (fill, role) = (.faint(.destructive), .destructive)
     case .default, .quiet: (fill, role) = (.faint(.accent), .accent)
     }
-    return capped(label + keys, fill: fill, role: role, in: environment)
+    return .capped(label + keys, fill: fill, role: role, in: environment)
   }
 
   /// A small button drawn as a ``Button`` draws itself: its palette, its caps in the

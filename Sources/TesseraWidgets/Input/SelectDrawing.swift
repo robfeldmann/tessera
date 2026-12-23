@@ -32,10 +32,10 @@ struct SelectQueryField: Equatable {
   }
 
   /// Writes the query in the `columns` cells from `column`, with the terminal's cursor at
-  /// its caret.
+  /// its caret when `showsCaret`.
   func render(
     in region: inout RenderRegion, column: Int, row: Int, columns: Int, fill: Style,
-    roles: StyleRoles
+    roles: StyleRoles, showsCaret: Bool = true
   ) {
     let drawing = drawing(columns: columns)
     let styles = TextEntryDrawing.Styles(
@@ -49,7 +49,7 @@ struct SelectQueryField: Equatable {
         run.text, at: TerminalPosition(column: column + run.column, row: row),
         style: run.style)
     }
-    if let caret = drawing.caret {
+    if showsCaret, let caret = drawing.caret {
       region.requestCursor(
         at: TerminalPosition(column: column + caret.column, row: row))
     }

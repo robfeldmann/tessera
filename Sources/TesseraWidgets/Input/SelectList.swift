@@ -85,11 +85,12 @@ struct SelectList: Equatable {
   /// The characters of `text` that are `sought`, the ``letters(of:)`` of a query, whatever
   /// the case of their letters; `nil` when it does not hold them or there are none.
   static func match(of sought: [String], in text: String) -> Range<Int>? {
-    guard !sought.isEmpty else {
-      return nil
-    }
-    let letters = letters(of: text)
-    guard letters.count >= sought.count else {
+    sought.isEmpty ? nil : match(of: sought, in: letters(of: text))
+  }
+
+  /// The places in `letters`, the ``letters(of:)`` of a text, that hold `sought`.
+  static func match(of sought: [String], in letters: [String]) -> Range<Int>? {
+    guard !sought.isEmpty, letters.count >= sought.count else {
       return nil
     }
     let start = (0...letters.count - sought.count).first { start in

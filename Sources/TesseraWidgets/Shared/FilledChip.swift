@@ -1,4 +1,5 @@
 import TesseraCore
+import TesseraLayout
 import TesseraTerminalBuffer
 
 extension Style {
@@ -23,4 +24,33 @@ func capText(_ glyph: String, style: Style?) -> TextSpan {
     return TextSpan(" ")
   }
   return TextSpan(glyph, style: style)
+}
+
+extension RowLine {
+  /// `text` between the squared caps, filled by `fill`; brackets in `role` in ASCII.
+  static func capped(
+    _ text: String, fill: RoleFill, role: StyleRole, in environment: EnvironmentValues
+  ) -> RowLine {
+    let roles = environment.styleRoles
+    let caps = CapShape.squared.caps(in: environment.charset)
+    let fillStyle = fill.style(in: roles)
+    let labelStyle = caps.inFill ? fillStyle : roles[role]
+    let capStyle = caps.inFill ? fillStyle.chipCaps : roles[role]
+    var line = RowLine()
+    line.append(capText(caps.leading, style: capStyle).content, capStyle ?? Style())
+    line.append(text, labelStyle)
+    line.append(capText(caps.trailing, style: capStyle).content, capStyle ?? Style())
+    return line
+  }
+}
+
+extension Tone? {
+  /// The fill of a badge in this tone: a tint for the quiet tones, else solid.
+  var badgeFill: RoleFill {
+    switch self {
+    case .muted?, .pending?, .user?: .faint(self?.role ?? .primary)
+    case .accent?, .error?, .info?, .neutral?, .success?, .warning?, nil:
+      .solid(self?.role ?? .primary)
+    }
+  }
 }
