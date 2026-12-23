@@ -42,6 +42,15 @@ struct KeyReleaseTests {
     expectNoDifference(released, pressed)
   }
 
+  @Test
+  func `the release of Escape does not clear the code again`() async throws {
+    let typed: [InputEvent] = [press(.escape), press(.character("4"))]
+
+    let rows = try await screen(of: "otp", after: typed + [release(.escape)])
+
+    #expect(rows.contains { $0.contains("code: 4") })
+  }
+
   /// The press that chooses a row closes the menu, so its release arrives with no menu to
   /// keep it from the app.
   @Test

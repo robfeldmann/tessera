@@ -558,7 +558,7 @@ extension InputPage {
     package init() {}
 
     package func apply(_ event: InputEvent) {
-      if case .key(let key) = event, key.code == .escape {
+      if case .key(let key) = event, key.kind != .release, key.code == .escape {
         code = ""
       }
     }
