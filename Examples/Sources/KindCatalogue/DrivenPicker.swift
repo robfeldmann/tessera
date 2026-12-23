@@ -54,6 +54,11 @@ extension ListsPage {
       }
     }
 
+    private var question: PickerConfirm {
+      let name = models.first { $0.id == selection }?.label.plainText ?? selection
+      return PickerConfirm("Remove \(name)?", label: "Remove")
+    }
+
     private var sheet: some View {
       Picker(items: models, selection: selection)
         .title("Model")
@@ -62,7 +67,7 @@ extension ListsPage {
         .state(isLoading ? .loading : .ready)
         .current([model])
         .columns([PickerColumn(id: "ctx", head: "ctx", format: .num)])
-        .confirm(asks ? PickerConfirm("Remove \(selection)?", label: "Remove") : nil)
+        .confirm(asks ? question : nil)
         .actions([
           PickerAction("Use", id: "use").keyboardShortcut("enter").primary(),
           PickerAction("Remove", id: "remove").keyboardShortcut("ctrl", "d").danger(),

@@ -7,7 +7,7 @@ term colors=true theme=probe
 
 key Enter
 key Ctrl+d
-expect text 7 "│▌ Remove m2?   Keep  esc  ▐Remove  ⏎▌ █"
+expect text 7 "│▌ Remove Sonnet 2?     Keep  ▐Remove▌ █"
 event role=button label="Lose model" click
 expect text 3 "│ Filter models…                    11 │"
 expect text 7 "│▌   Opus 3  quick                 24k █"

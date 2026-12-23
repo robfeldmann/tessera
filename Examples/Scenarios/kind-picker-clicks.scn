@@ -23,7 +23,7 @@ expect text 18 "model m5  session none"
 click 3,0
 click 9,17
 expect text 19 "told action remove"
-click 18,10
+click 25,10
 expect text 19 "told action cancel"
 click 28,17
 expect text 19 "told action cancel"
