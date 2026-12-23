@@ -1219,6 +1219,11 @@ extension ViewGraph {
   /// A view that is not equatable is re-evaluated on every update, but a structural or
   /// composite view whose children all reconcile unchanged leaves the graph clean, so a
   /// root built by a view builder costs no layout or drawing when nothing changed.
+  ///
+  /// It calls itself once per nesting level, and in a debug build each cast of `view` holds
+  /// a copy of it in the frame until the levels below are done. Casts belong in functions
+  /// that return before the next level, or a deep tree overflows the one megabyte Windows
+  /// gives the main thread.
   private func reconcile<Content: View>(
     node: RuntimeNode,
     view: Content,
@@ -1275,13 +1280,55 @@ extension ViewGraph {
     node.view = view
     node.environment = environment
     node.environmentOverrides = environmentOverrides
-    if let old = oldView as? any DescribedView,
-      old.isFocusable != (view as? any DescribedView)?.isFocusable
+    noteInputChanges(of: node, from: oldView, in: oldEnvironment, to: view)
+    statistics.nodesUpdated += 1
+
+    if let leafStorage = node.leafStorage {
+      leafStorage.update(from: view)
+      statistics.leafUpdates += 1
+      invalidate(node, environmentChanged: !sameEnvironment, viewChanged: true)
+      return node
+    }
+    if node.opensLayer {
+      updateLayer(of: node)
+    }
+
+    let childrenChanged = reconcileChildren(
+      of: node,
+      with: childViews(
+        of: view,
+        at: node,
+        replacing: oldView,
+        oldEnvironmentOverrides: oldEnvironmentOverrides,
+        sameEnvironment: sameEnvironment
+      ),
+      discardExisting: erasedContentTypeChanged
+    )
+    invalidate(
+      node,
+      environmentChanged: !sameEnvironment,
+      viewChanged: childrenChanged || !hasSameOwnLayout(oldView, view)
+    )
+    return node
+  }
+
+  /// Marks the input targets stale when `view` takes input otherwise than `oldView` did, and
+  /// passes on what it asks of focus.
+  private func noteInputChanges<Content: View>(
+    of node: RuntimeNode,
+    from oldView: any View,
+    in oldEnvironment: EnvironmentValues,
+    to view: Content
+  ) {
+    if let old = oldView as? any DescribedView {
+      let new = view as? any DescribedView
+      if old.isFocusable != new?.isFocusable
         || old.pointerInterest(in: oldEnvironment)
-          != (view as? any DescribedView)?.pointerInterest(in: environment)
-        || old.capturesInput != (view as? any DescribedView)?.capturesInput
-    {
-      inputTargetsAreStale = true
+          != new?.pointerInterest(in: node.environment)
+        || old.capturesInput != new?.capturesInput
+      {
+        inputTargetsAreStale = true
+      }
     }
     if node.canBeInert,
       (oldView as? any _InertView)?.isInert != (view as? any _InertView)?.isInert
@@ -1299,34 +1346,33 @@ extension ViewGraph {
         focusRouter.withdrawRequest(in: node)
       }
     }
-    statistics.nodesUpdated += 1
+  }
 
-    if let leafStorage = node.leafStorage {
-      leafStorage.update(from: view)
-      statistics.leafUpdates += 1
-      invalidate(node, environmentChanged: !sameEnvironment, viewChanged: true)
-      return node
-    }
-    if node.opensLayer {
-      updateLayer(of: node)
-    }
-
+  /// The children `view` lists for `node`, or its body, evaluated here, as the only one.
+  /// What `view` reads of focus and keys is recorded on `node` on the way.
+  ///
+  /// `sameEnvironment` says whether the environment is what it was for `oldView`; the
+  /// overrides are compared here, for the one kind of view that asks.
+  private func childViews<Content: View>(
+    of view: Content,
+    at node: RuntimeNode,
+    replacing oldView: any View,
+    oldEnvironmentOverrides: [EnvironmentOverride],
+    sameEnvironment: Bool
+  ) -> [_ViewChild] {
+    let environment = node.environment
+    let environmentOverrides = node.environmentOverrides
     let innerEnvironment = childEnvironment(of: view, at: node, environment)
     guard let structural = view as? any _StructuralView else {
       statistics.bodyEvaluations += 1
-      let child = _ViewChild(
-        slot: .body,
-        view: view.body,
-        environment: innerEnvironment,
-        environmentOverrides: environmentOverrides
-      )
-      let childrenChanged = reconcileChildren(
-        of: node,
-        with: [child],
-        discardExisting: false
-      )
-      invalidate(node, environmentChanged: !sameEnvironment, viewChanged: childrenChanged)
-      return node
+      return [
+        _ViewChild(
+          slot: .body,
+          view: view.body,
+          environment: innerEnvironment,
+          environmentOverrides: environmentOverrides
+        )
+      ]
     }
 
     var children: [_ViewChild] = []
@@ -1349,17 +1395,7 @@ extension ViewGraph {
       ) { children.append($0) }
     }
     endNodeProps(below: view, in: environment, of: &children)
-    let childrenChanged = reconcileChildren(
-      of: node,
-      with: children,
-      discardExisting: erasedContentTypeChanged
-    )
-    invalidate(
-      node,
-      environmentChanged: !sameEnvironment,
-      viewChanged: childrenChanged || !hasSameOwnLayout(oldView, view)
-    )
-    return node
+    return children
   }
 
   /// Opens, brings up to date, or closes the layer of `opener`, as its view says.
