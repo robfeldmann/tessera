@@ -317,6 +317,43 @@ struct FocusValueTests {
   }
 
   @Test
+  func `a name asked for in one of two forms with the same names goes to that form`() {
+    let shipping = Form()
+    let billing = Form()
+    let graph = graph {
+      Field(name: "shipping street").focused(shipping.binding, equals: "street")
+      Field(name: "shipping city").focused(shipping.binding, equals: "city")
+      Field(name: "billing street").focused(billing.binding, equals: "street")
+      Field(name: "billing city").focused(billing.binding, equals: "city")
+    }
+    #expect(shipping.focus == "street")
+    #expect(billing.focus == nil)
+
+    #expect(step(graph) { billing.focus = "street" } == "billing street")
+
+    #expect(shipping.focus == nil)
+    #expect(billing.focus == "street")
+  }
+
+  @Test
+  func `a name asked for in a form that came later goes to that form`() {
+    let shipping = Form()
+    let billing = Form()
+    var hasBilling = false
+    let graph = graph {
+      Field(name: "shipping street").focused(shipping.binding, equals: "street")
+      if hasBilling {
+        Field(name: "billing street").focused(billing.binding, equals: "street")
+      }
+    }
+    #expect(step(graph) { hasBilling = true } == "shipping street")
+
+    #expect(step(graph) { billing.focus = "street" } == "billing street")
+    #expect(shipping.focus == nil)
+    #expect(billing.focus == "street")
+  }
+
+  @Test
   func `values of two types that read alike are two values`() {
     var whole: Int? = 1
     var small: Int8? = 1
@@ -636,6 +673,72 @@ extension FocusValueTests {
   }
 
   @Test
+  func `a row without focus may go when its value is found by index`() {
+    var rows: [String?] = [nil, nil, nil]
+    let graph = graph {
+      ForEach(Array(rows.indices), id: \.self) { index in
+        Field(name: "\(index)")
+          .focused(
+            Binding(get: { rows[index] }, set: { rows[index] = $0 }), equals: "row")
+      }
+    }
+    #expect(rows == ["row", nil, nil])
+
+    #expect(step(graph) { rows.removeLast() } == "0")
+    #expect(rows == ["row", nil])
+  }
+
+  @Test
+  func `a setter may remove the row focus leaves when one value names all rows`() {
+    let form = Form()
+    form.focus = "c"
+    var rows = ["a", "b", "c"]
+    form.keep = { new in
+      if form.focus == "c", new != "c" {
+        rows.removeLast()
+      }
+      return new
+    }
+    let graph = graph {
+      ForEach(rows, id: \.self) { Field(name: $0).focused(form.binding, equals: $0) }
+    }
+
+    #expect(step(graph) { _ = graph.dispatch(tab) } == "a")
+    #expect(form.focus == "a")
+    #expect(rows == ["a", "b"])
+  }
+
+  @Test
+  func `a graph that routes no input lets go of a named view that goes away`() {
+    final class Token {}
+    weak var held: Token?
+    func binding() -> Binding<String?> {
+      let token = Token()
+      held = token
+      return Binding(get: { withExtendedLifetime(token) { nil } }, set: { _ in })
+    }
+    var isShown = true
+    let graph = ViewGraph(
+      root: {
+        VStack(spacing: 0) {
+          if isShown {
+            Field(name: "email").focused(binding(), equals: "email")
+          }
+        }
+      }, size: TerminalSize(columns: 20, rows: 2))
+    graph.routesInput = false
+    graph.update()
+    graph.layoutIfNeeded()
+    #expect(held != nil)
+
+    isShown = false
+    graph.update()
+    graph.layoutIfNeeded()
+
+    #expect(held == nil)
+  }
+
+  @Test
   func `the focused view that goes gives the value the name of the next, or nil`() {
     let form = Form()
     let graph = page(form)
@@ -852,6 +955,54 @@ extension FocusValueTests {
     #expect(form.focus == nil)
     #expect(step(graph) { path = [] } == "second")
     #expect(form.focus == "second")
+  }
+
+  @Test
+  func `the value of a dialog over a page with the same names is nil once it closes`() {
+    let form = Form()
+    let dialog = Form()
+    let graph = graph {
+      Field(name: "email").focused(form.binding, equals: "email")
+      DialogOwner(isOpen: form.isLayerOpen) {
+        VStack(spacing: 0) {
+          Field(name: "dialog name").focused(dialog.binding, equals: "name")
+          Field(name: "dialog email").focused(dialog.binding, equals: "email")
+        }
+      }
+    }
+    step(graph) { form.isLayerOpen = true }
+    #expect(step(graph) { _ = graph.dispatch(tab) } == "dialog email")
+
+    #expect(step(graph) { form.isLayerOpen = false } == "email")
+    #expect(form.focus == "email")
+    #expect(dialog.focus == nil)
+    #expect(step(graph) { form.isLayerOpen = true } == "dialog name")
+  }
+
+  @Test
+  func `a name that waits is not taken for the same name in the dialog over it`() {
+    let form = Form()
+    let dialog = Form()
+    form.isLayerOpen = true
+    let graph = graph {
+      Field(name: "one").focused(form.binding, equals: "one")
+      Field(name: "two").focused(form.binding, equals: "two")
+      DialogOwner(isOpen: form.isLayerOpen) {
+        VStack(spacing: 0) {
+          Field(name: "dialog one").focused(dialog.binding, equals: "one")
+          Field(name: "dialog two").focused(dialog.binding, equals: "two")
+        }
+      }
+    }
+    #expect(focused(graph) == "dialog one")
+    #expect(step(graph) { form.focus = "two" } == "dialog one")
+
+    #expect(step(graph) { _ = graph.dispatch(tab) } == "dialog two")
+    #expect(step(graph) { _ = graph.dispatch(tab) } == "dialog one")
+    #expect(form.focus == "two")
+
+    #expect(step(graph) { form.isLayerOpen = false } == "two")
+    #expect(dialog.focus == nil)
   }
 
   @Test

@@ -32,7 +32,10 @@ struct FocusedView<Content: View, Value: Hashable>: _FocusNaming, _StructuralVie
   }
 
   func readFocus() -> AnyHashable? {
-    focus.wrappedValue.map(AnyHashable.init)
+    guard let name = focus.wrappedValue else {
+      return nil
+    }
+    return AnyHashable(name)
   }
 
   func writeFocus(isFocused: Bool) {
@@ -111,15 +114,27 @@ extension View {
   /// second Save does not scroll back to a field that still has focus and was scrolled out of
   /// sight. Where that matters, give the field a second name around the first. Tessera
   /// replaces the outer name with the inner one as soon as focus is there, so every Save
-  /// changes the value:
+  /// changes the value. Both names mean that focus is in the field, so a check made as the
+  /// field is left compares the field, not the name:
   ///
   /// ```swift
-  /// enum FormFocus: Hashable { case field(FormField), problem(FormField) }
+  /// enum FormFocus: Hashable {
+  ///   case field(FormField), problem(FormField)
+  ///
+  ///   var formField: FormField {
+  ///     switch self {
+  ///     case .field(let field), .problem(let field): field
+  ///     }
+  ///   }
+  /// }
   ///
   /// Input(email)
   ///   .focused(focus, equals: .field(.email))
   ///   .focused(focus, equals: .problem(.email))
-  /// // In save(): focus = .problem(.email)
+  /// // In save():
+  /// focus = .problem(.email)
+  /// // In the didSet of focus:
+  /// if oldValue?.formField == .email, focus?.formField != .email { checkEmail() }
   /// ```
   ///
   /// ### Groups, layers and screens
@@ -140,9 +155,13 @@ extension View {
   ///   click. A name it sets wins over where the click moved focus, if it is a new value.
   /// - A view that takes no focus, such as a button or a row inside a list, has no use for a
   ///   name of its own: name the list.
-  /// - When a view goes away, its `focus` is read and set to `nil` once more after the
-  ///   update, so its closures must not depend on what went with it, as an index into the
-  ///   program's rows does.
+  /// - When a view goes away while `focus` has its name, `focus` is read and set once more
+  ///   after the update. A value of its own for each row, found by index, therefore crashes
+  ///   when the focused row is deleted, or when a setter deletes a row. Keep one value for
+  ///   the whole list instead, such as `focus: Row.ID?`, and name each row by its `id`.
+  /// - Two values of one type, such as those of two forms, are told apart once they have
+  ///   differed. Two that start with the same name count as one until one of them changes,
+  ///   so start one of them with `nil`.
   ///
   /// - Parameters:
   ///   - focus: The program's value: the name of the view that has focus, or `nil` when none

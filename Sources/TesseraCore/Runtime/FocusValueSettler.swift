@@ -32,15 +32,21 @@ final class FocusValueSettler {
   /// A node of a ``_FocusNaming`` view and what the program's value was there.
   private struct NamedView {
     let node: RuntimeNode
-    /// Whether the node left the graph: it takes part in one more round, to clear its value.
+    /// Whether the node left the graph with its name in the value: it takes part in one more
+    /// round, to clear it.
     var hasLeft = false
+    /// Whether the value was read, so that ``now`` says what it was.
+    var isRead = false
     /// The value the last round left, which tells a change of the program from its own
     /// write; `nil` before the first, so that a value the program starts with asks.
     var seen: AnyHashable?
     /// The value as the round began.
     var start: AnyHashable?
-    /// The value as of the last write.
+    /// The value when it was last read, as the round began or after a write in it.
     var now: AnyHashable?
+    /// The nodes whose value once differed from this one when both were read, so is another
+    /// value of the program.
+    var apart: Set<ObjectIdentifier> = []
     var refusal: Refusal?
     /// For a view the program named under a layer that takes the keys, what had focus then.
     var wait: Wait?
@@ -63,10 +69,10 @@ final class FocusValueSettler {
     }
 
     /// Whether both views read one value of the program, as far as reading can tell: their
-    /// values are of one type, were alike as the round began, and are alike now.
+    /// values are of one type and have been alike each time both were read.
     func shares(with other: Self) -> Bool {
-      start == other.start && now == other.now
-        && naming.focusValueType == other.naming.focusValueType
+      naming.focusValueType == other.naming.focusValueType
+        && !apart.contains(ObjectIdentifier(other.node))
     }
 
     func holds(_ view: NodeIdentity?) -> Bool {
@@ -92,10 +98,27 @@ final class FocusValueSettler {
     views.append(NamedView(node: node))
   }
 
-  /// Has `node`, which leaves the graph, take part in one more round.
+  /// Forgets `node`, which leaves the graph, after one more round if its value has its name.
+  ///
+  /// Any other value has nothing to clear, so it is not read again: what its binding reads
+  /// may have gone with the node.
   func remove(_ node: RuntimeNode) {
-    if let index = views.firstIndex(where: { $0.node === node }) {
+    guard let index = views.firstIndex(where: { $0.node === node }) else {
+      return
+    }
+    if views[index].now == views[index].name {
       views[index].hasLeft = true
+    } else {
+      views.remove(at: index)
+      forget([ObjectIdentifier(node)])
+    }
+  }
+
+  /// Removes `nodes`, which are about to be released, from what the others are apart from,
+  /// since a later node may have the identifier of a released one.
+  private func forget(_ nodes: [ObjectIdentifier]) {
+    for index in views.indices where !views[index].apart.isEmpty {
+      views[index].apart.subtract(nodes)
     }
   }
 
@@ -122,10 +145,9 @@ extension FocusValueSettler {
   func settle(
     _ router: FocusRouter, isCovered: (RuntimeNode) -> Bool
   ) -> Outcome {
+    readNow()
     for index in views.indices {
-      let value = views[index].naming.readFocus()
-      views[index].start = value
-      views[index].now = value
+      views[index].start = views[index].now
     }
     var outcome = Outcome()
     let isSpent = rounds == Self.maximumRounds
@@ -150,7 +172,11 @@ extension FocusValueSettler {
       write(index, isFocused: false, router, isSpent: isSpent, into: &outcome)
     }
 
-    views.removeAll(where: \.hasLeft)
+    let left = views.filter(\.hasLeft).map { ObjectIdentifier($0.node) }
+    if !left.isEmpty {
+      views.removeAll(where: \.hasLeft)
+      forget(left)
+    }
     settledFocus = router.identity
     if outcome.didMove || outcome.didWrite {
       rounds += 1
@@ -230,9 +256,7 @@ extension FocusValueSettler {
     if !isSpent {
       view.naming.writeFocus(isFocused: isFocused)
       outcome.didWrite = true
-      for index in views.indices {
-        views[index].now = views[index].naming.readFocus()
-      }
+      readNow()
     }
     let answer = views[index].now
     for other in views.indices where views[other].shares(with: views[index]) {
@@ -242,6 +266,31 @@ extension FocusValueSettler {
       if answer != value {
         views[other].refusal = Refusal(
           written: value, answer: answer, focus: router.identity)
+      }
+    }
+  }
+
+  /// Reads every value again, and notes which views read values that differ.
+  private func readNow() {
+    var changed: [Int] = []
+    for index in views.indices {
+      let value = views[index].naming.readFocus()
+      if !views[index].isRead || value != views[index].now {
+        views[index].isRead = true
+        views[index].now = value
+        changed.append(index)
+      }
+    }
+    // Most pages have one value, which every view reads alike.
+    guard !changed.isEmpty, views.contains(where: { $0.now != views[0].now }) else {
+      return
+    }
+    // Two that did not change were compared when one of them last did.
+    for index in changed {
+      let node = ObjectIdentifier(views[index].node)
+      for other in views.indices where views[other].now != views[index].now {
+        views[index].apart.insert(ObjectIdentifier(views[other].node))
+        views[other].apart.insert(node)
       }
     }
   }
