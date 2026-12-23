@@ -140,6 +140,22 @@ struct `Input secrets` {
   }
 
   @Test
+  func `a number pad digit let go after focus left the secret is in no record`()
+    async throws
+  {
+    let trace = try await trace(
+      isReadonly: false,
+      of: [
+        .key(Key(code: .keypad(.seven), modifiers: .numLock)), .key(Key(code: .tab)),
+        .key(Key(code: .keypad(.seven), modifiers: .numLock, kind: .release)),
+        .key(Key(code: .keypad(.four), modifiers: .numLock)),
+      ])
+
+    #expect(!trace.contains("\"7\""))
+    #expect(trace.contains("\"4\""))
+  }
+
+  @Test
   func `a paste into a secret that cannot be edited is in no record`() async throws {
     let trace = try await trace(isReadonly: true, of: [.paste("swordfish")])
 

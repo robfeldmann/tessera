@@ -48,6 +48,8 @@ The parser preserves state across every one of these reports, including when the
 
 These are decoding rules, not a promise that a particular terminal will send a report. The module does not enable input modes, negotiate keyboard behavior, or perform terminal I/O.
 
+A view in a Tessera program takes a ``KeyCode/keypad(_:)`` key as the key of the main block that does the same, so the number pad types and moves. It takes Ctrl with a character outside ASCII as the character in that place on a US layout, from ``Key/baseLayoutCode``. A view that binds the key as it was reported takes it first. The events a program applies are the keys as reported.
+
 ## Handle capability responses as typed events
 
 Some terminal replies are not user input, but they still arrive in the same byte stream. ``InputEvent`` represents the supported responses with typed cases:

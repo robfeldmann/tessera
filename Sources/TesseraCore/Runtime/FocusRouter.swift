@@ -1064,11 +1064,13 @@ extension FocusRouter {
     handDown: LayerHandDown
   ) -> DispatchRecord {
     let key = key.map { offeredSpelling(of: $0, in: reach) }
+    // A view reads the spelling offered; the record keeps the event as it came.
+    let offered = key.map(InputEvent.key) ?? event
     if key.map({ !Self.isReservedFromCapture($0) }) ?? true, let capturer,
       let view = capturer.view as? any DescribedView
     {
       let sent =
-        view.describedEvent(for: event)
+        view.describedEvent(for: offered)
         ?? key.flatMap { Self.declaredEvent(of: view, for: $0) }
       if let sent {
         _ = receive(sent, capturer, view)
@@ -1128,7 +1130,7 @@ extension FocusRouter {
         event: event, disposition: .handled, stage: .focusMove, path: path)
     }
     forEachRouteCandidate(
-      of: event, key: key, chain: focusChain(), in: reach, leave: leaveSurface
+      of: offered, key: key, chain: focusChain(), in: reach, leave: leaveSurface
     ) { node, view, sent, stage in
       taken = Self.offer(
         sent, of: event, to: node, view, at: stage, path: &path, declined: &declined,
@@ -1144,14 +1146,24 @@ extension FocusRouter {
     offers(of: offeredSpelling(of: key, in: reach), in: reach)
   }
 
-  /// The key routing offers for `key`: itself, but for Ctrl with `-` whose shifted
-  /// character the terminal does not report, which is Ctrl-`_` too.
+  /// The key routing offers for `key`: itself while a view takes it, else the key it stands
+  /// for, as ``Key/standard`` says, spelled as ``underscoreSpelling(of:in:)`` says.
+  private func offeredSpelling(of key: Key, in reach: KeyReach) -> Key {
+    let standard = key.standard
+    if standard != key, isTaken(key, in: reach) {
+      return key
+    }
+    return underscoreSpelling(of: standard, in: reach)
+  }
+
+  /// `key` itself, but for Ctrl with `-` whose shifted character the terminal does not
+  /// report, which is Ctrl-`_` too.
   ///
   /// `_` is Shift and `-` on a US layout, and the legacy encoding sends one byte for
   /// Ctrl with either. The spelling the Shift held says is offered when a view takes it,
   /// and the other when none does: without Shift, a view that declares Ctrl-`-` keeps it
   /// from one that declares Ctrl-`_`.
-  private func offeredSpelling(of key: Key, in reach: KeyReach) -> Key {
+  private func underscoreSpelling(of key: Key, in reach: KeyReach) -> Key {
     guard key.code == .character("-"), key.shiftedCode == nil,
       key.modifiers.subtracting([.capsLock, .numLock, .shift]) == .control
     else {
@@ -1256,18 +1268,20 @@ extension FocusRouter {
   /// window's keys and nothing were disabled, owns `key`, on offer or not; read from the
   /// last layout.
   func isKeyOwned(_ key: Key, below root: RuntimeNode) -> Bool {
+    let standard = key.standard
+    let owns: (KeyPattern) -> Bool = { $0.matches(key) || $0.matches(standard) }
     var isOwned = false
     forEachVisibleDescribedNode(
       in: root,
       entersDisabled: true,
       program: { _, view in
-        isOwned = isOwned || view.ownedKeys.contains { $0.matches(key) }
+        isOwned = isOwned || view.ownedKeys.contains(where: owns)
       },
       scrolledAway: { _, view in
-        isOwned = isOwned || view.ownedKeys.contains { $0.matches(key) }
+        isOwned = isOwned || view.ownedKeys.contains(where: owns)
       },
       { _, view in
-        isOwned = isOwned || view.ownedKeys.contains { $0.matches(key) }
+        isOwned = isOwned || view.ownedKeys.contains(where: owns)
         return !isOwned
       })
     return isOwned
@@ -1773,7 +1787,8 @@ extension FocusRouter {
   /// Whether `key` is never captured: Ctrl-C, which a terminal host that reports it as a
   /// key leaves to the application to quit on.
   static func isReservedFromCapture(_ key: Key) -> Bool {
-    key.code == .character("c") && key.modifiers.contains(.control)
+    let key = key.standard
+    return key.code == .character("c") && key.modifiers.contains(.control)
   }
 
   /// Whether a scroll view that holds `node` declares a key `matching` accepts, which a

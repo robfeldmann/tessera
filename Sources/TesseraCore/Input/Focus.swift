@@ -138,7 +138,8 @@ package struct DispatchRecord: Equatable, Sendable {
   ///
   /// No open layer keeps Ctrl-C back. A repeat, a release, and Ctrl-Shift-C do not count.
   package var isUntakenInterrupt: Bool {
-    guard case .key(let key) = event, key.kind == .press, key.code == .character("c"),
+    guard case .key(let key) = event, key.kind == .press,
+      key.standard.code == .character("c"),
       key.modifiers.subtracting([.capsLock, .numLock]) == .control
     else {
       return false
@@ -153,7 +154,8 @@ package struct DispatchRecord: Equatable, Sendable {
   /// A layer that keeps the key back from the page has not taken it. A repeat, a release,
   /// and Ctrl-Shift-Z do not count.
   package var isUntakenPause: Bool {
-    guard case .key(let key) = event, key.kind == .press, key.code == .character("z"),
+    guard case .key(let key) = event, key.kind == .press,
+      key.standard.code == .character("z"),
       key.modifiers.subtracting([.capsLock, .numLock]) == .control
     else {
       return false

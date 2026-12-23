@@ -10,8 +10,7 @@ struct QuitKeyScannerTests {
     // Shifted and base-layout alternates.
     "\u{1B}[92:124;5u",
     "\u{1B}[92::92;5u",
-    // A layout that has another character where US keyboards have the backslash.
-    "\u{1B}[35:126:92;5u",
+    // A layout with a character outside ASCII where US keyboards have the backslash.
     "\u{1B}[1098::92;5u",
     // Caps Lock, Num Lock, and both.
     "\u{1B}[92;69u",
@@ -43,7 +42,8 @@ struct QuitKeyScannerTests {
     "\u{1B}[92:124;6u",
     "\u{1B}[92;7u",
     "\u{1B}[92;13u",
-    // Another key.
+    // Another key, one in the backslash's place on a layout that types ASCII there.
+    "\u{1B}[35:126:92;5u",
     "\u{1B}[99;5u",
     "\u{1B}[124;5u",
     // Its bytes without the sequence they are part of.

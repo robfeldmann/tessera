@@ -528,7 +528,8 @@ private struct SecretKeys {
   /// release of a letter whose press the trace does not have, once a secret was typed.
   mutating func isSecret(_ dispatch: DispatchRecord) -> Bool {
     let isSecret = dispatch.describedEvent?.isSecret == true
-    guard case .key(let key) = dispatch.event, case .character(let letter) = key.code
+    guard case .key(let key) = dispatch.event,
+      case .character(let letter) = key.standard.code
     else {
       return isSecret
     }

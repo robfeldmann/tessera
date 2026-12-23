@@ -448,6 +448,20 @@ struct TraceTests {
   }
 
   @Test
+  func
+    `a number pad key and a chord of another script are recorded as what they stand for`()
+  {
+    let events = [
+      InputEvent.key(Key(code: .keypad(.enter), modifiers: .numLock)),
+      .key(Key(code: .keypad(.five), modifiers: .shift)),
+      .key(
+        Key(code: .character("с"), modifiers: .control, baseLayoutCode: .character("c"))),
+    ].map { TraceEvent($0) }
+
+    expectNoDifference(events.map(\.key), ["Enter", "Shift+5", "Ctrl+c"])
+  }
+
+  @Test
   func `an event neither the grammar nor replay can say is recorded as other`() {
     let recorded = [
       InputEvent.unknown([0x1b, 0x5b]), .primaryDeviceAttributes([1]),

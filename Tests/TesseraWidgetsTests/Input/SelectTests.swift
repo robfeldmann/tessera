@@ -745,6 +745,16 @@ struct SelectTests {
   }
 
   @Test
+  func `a digit of the number pad moves to the option that starts with it`() async throws
+  {
+    let app = SelectApp(["1st", "2nd", "3rd"], selection: "1st")
+    let digit = InputEvent.key(Key(code: .keypad(.three), modifiers: .numLock))
+    let rows = try await screen(app, [tab, enter, digit])
+
+    #expect(current(rows) == "3rd")
+  }
+
+  @Test
   func `the cursor keeps its place when its option is disabled`() async throws {
     let app = SelectApp(["alpha", "beta", "gamma", "delta"])
     app.changes = [{ $0.options[2] = SelectOption("gamma").disabled() }]

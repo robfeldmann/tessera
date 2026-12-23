@@ -26,15 +26,15 @@ package struct QuitKeyScanner: Sendable {
 
   package init() {}
 
-  /// Whether `sequence` is Ctrl-`\` going down: by its own code or, on a layout that has
-  /// another character there, by the code of the key in that place on a US layout.
+  /// Whether `sequence` is Ctrl-`\` going down, or a key that stands for it as
+  /// ``Key/standard`` says: on a layout with a character outside ASCII in that place.
   private static func isQuitKey(_ sequence: [UInt8]) -> Bool {
     var parser = InputParser()
-    guard case .key(let key)? = parser.feed(contentsOf: sequence).first else {
+    guard case .key(let reported)? = parser.feed(contentsOf: sequence).first else {
       return false
     }
-    let backslash = KeyCode.character("\\")
-    return (key.code == backslash || key.baseLayoutCode == backslash)
+    let key = reported.standard
+    return key.code == .character("\\")
       && key.modifiers.subtracting([.capsLock, .numLock]) == .control
       && key.kind != .release
   }

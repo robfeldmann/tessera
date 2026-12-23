@@ -195,7 +195,17 @@ private let cutKeys: [InputEvent] = [
   key(.character("x"), .super),
   key(.character("x"), .control),
   key(.delete, .shift),
+  otherScript("ч", inPlaceOf: "x"),
 ]
+
+/// Ctrl with `character`, on the key where a US layout has `latin`.
+private func otherScript(_ character: Character, inPlaceOf latin: Character) -> InputEvent
+{
+  .key(
+    Key(
+      code: .character(character), modifiers: .control, baseLayoutCode: .character(latin))
+  )
+}
 
 private let family = "👨‍👩‍👧‍👦"
 
@@ -436,7 +446,7 @@ struct TextSelectionTests {
     #expect(session.cursor == 1)
   }
 
-  @Test(arguments: copyKeys)
+  @Test(arguments: copyKeys + [otherScript("с", inPlaceOf: "c")])
   private func `a copy key copies the selection and leaves it`(_ press: InputEvent) {
     let app = SelectionApp("a好\(family)bc")
     let session = Session(app)
