@@ -41,9 +41,9 @@ A slider draws the program's `value` and asks for another with `change`. The val
 - **Focus.** A focused slider's track stands between the two bars of a focused [field](input.md): `▌` and `▐` in `focus`, bold, and `>` and `<` in ASCII. The cell on each side of a track is the slider's at all times and blank at rest, so the thumb stays where it is when focus comes or goes. A label's blanks give the leading cell; without a label the track gives up a column for it. Between the bars the track is brighter than one at rest: the fill in `focus`, bold, and the empty track and its ticks in `secondary` instead of `border`. An `accent` slider's fill stays `accent` and turns bold. Where `secondary` looks as `border` does, at 16 colours, the empty track is plain ink. The label is bold and underlined, and the active thumb is in `focus`, bold, so a held or a hovered thumb looks as it does on any focused slider.
 - **Ticks** stand on the track, `╋` on the fill and `┼` past it, so they cost no row. `ticks` puts one at every step, at that many equal parts, or at the values listed. When any two would stand closer than two cells, none draw. Without `ticks`, `accent` draws one at every step up to 40 and `default` none.
 - **Value.** `format` and `unit` say how it reads: `72%`, `13 px`, `90%` for a fraction, `1.2 s` for milliseconds. A number shows the decimals of `step`, trailing zeros dropped, and two significant digits of a `step` with no short writing, as 1/3. `min` adds its own where it has up to two more, so `min` 0.5 with `step` 1 reads `0.5` and `1.5`, and `-π` reads `-3.14`. The lowest and highest value of an `accent` slider keep their own decimals within the same limit. (owner to weigh)
-- **Too narrow for one row.** When the label and the value leave the track fewer than 16 cells, the track takes the row under them, a cell in from each edge. The label and the value share a row only with a blank between them. Below 10 columns there is no track and so no bars, and the label alone shows focus; a slider without a label shows none there, and the label of a field around it is then the only sign. (owner to weigh)
+- **Too narrow for one row.** When the label and the value leave the track fewer than 16 cells, the track takes the row under them, a cell in from each edge. The label and the value share a row only with a blank between them. Below 10 columns there is no track and so no bars: the label alone shows focus, and a focused slider without one draws its value bold and underlined.
 - **Disabled.** Every cell is in `disabled`. A reason draws in italic on a row under the label, above a track that has its own row, and wraps where it must. Without a label it stands under the track, and under the end values of an `accent` slider. A slider has no hint.
-- **Too short for every row.** A place with fewer rows than the slider needs cuts it off from the bottom. Under a label the reason stands above a track that has its own row, so it pushes that track out: with a reason of one row, such a slider shows no track in two rows, and an `accent` slider, which then needs four, shows no end values in three and no track in two. Without a label, and on a slider drawn in one row, the reason is cut first. (owner to weigh)
+- **Too short for every row.** A place with fewer rows than the slider needs cuts it off from the bottom. Under a label the reason stands above a track that has its own row, so it pushes that track out: with a reason of one row, such a slider shows no track in two rows, and an `accent` slider, which then needs four, shows no end values in three and no track in two. Without a label, and on a slider drawn in one row, the reason is cut first. A focused slider without a label whose track is cut off shows no focus of its own. (owner to weigh)
 - **Hover.** While the pointer is over the track, the thumb a press there would move draws in `accent`: the only thumb of one value, and on a range the one the Mouse table names, or the active one where a press would leave the two to a drag. A disabled slider and one with no `onChange` do not answer, and a held thumb keeps its held look. An `accent` slider's thumb rests in `accent`, so there the pointer shows on a focused thumb alone. Without colour nothing changes.
 - **Invalid.** A slider holds no value outside `min` and `max` and none between steps, so it has no invalid look. A message about it belongs to the [field](field.md) that holds it.
 
@@ -937,14 +937,14 @@ Row spacing   ╋━━━╋━━●┼───┼───┼     1.45
 
 Volume        ━━━━━━●──────────       40
 ── style ──
-FFFFFFF......ffffffffffffff....f.....ddd
+FFFFFFF......ffffffffffffffddddf.....ddd
 
-..............ddddddd...............dddd
+......................ddddddddd.....dddd
 
 dddddd........ddddddddddddddddd.......dd
 ── legend ──
 .  default
-d  dim -- a value, an end value, a disabled slider
+d  dim -- the empty track, a value, a disabled slider
 F  bold underline -- the focused control's label
 f  bold -- the bars and the fill of a focused slider
 ```
@@ -974,7 +974,7 @@ A focused slider sees a key before the program does. A key counts from the progr
 | ------- | ---------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------ | -------- |
 | move    | Track and the cell on each side    | enabled, with an `onChange`            | the thumb a press there would move draws in `accent`; no event                                   | no       |
 | press   | Track                              | enabled                                | moves focus; the nearest thumb goes to the pointer and is held                                   | yes      |
-| press   | the cell on each side of the track | enabled                                | moves focus; the nearest thumb goes to that end of the track and is held                         | yes      |
+| press   | the cell on each side of the track | enabled                                | moves focus; the nearest thumb goes to the value of that end of the track and is held            | yes      |
 | drag    | anywhere                           | a thumb held                           | the thumb follows the pointer's column, whatever row it is on, to the nearest step               | yes      |
 | release | anywhere                           | a thumb held, no track left to land on | puts the thumb back; no event                                                                    | yes      |
 | release | anywhere                           | a thumb held                           | sends `change` when the value differs from the program's, or from one asked and not yet answered | yes      |
@@ -984,7 +984,7 @@ A focused slider sees a key before the program does. A key counts from the progr
 | wheel   | Slider                             | always                                 | none; the page scrolls                                                                           | no       |
 
 - The cell on each side of a track is part of it for the pointer, whether it holds a bar or is blank. (owner to weigh)
-- On a range the nearest thumb takes the press, and the one on the pointer's side when both are as near. From two thumbs on one cell, the drag moves the one on the side it goes to.
+- On a range the nearest thumb takes the press, and the one on the pointer's side when both are as near. From two thumbs on one cell, neither moves until the pointer leaves that cell, and the drag then moves the one on the side it goes to.
 - **Touch.** The thumb is one cell wide and is never the target: a tap anywhere on the track brings it there. The whole length is one row tall, and once held the thumb follows a finger that strays off the row. One cell of a 40-column track is about 2% of the span, so a finger sets a rough value and the keys the exact one.
 
 ## Events
@@ -1012,20 +1012,20 @@ Nothing is sent while a thumb is held. The program sets `value` in answer; when 
 
 ## Colour
 
-| Part        | `default`   | `accent`    | Focused                       | Under the pointer | Disabled           | `NO_COLOR`                                      |
-| ----------- | ----------- | ----------- | ----------------------------- | ----------------- | ------------------ | ----------------------------------------------- |
-| Label       | `primary`   | `primary`   | `focus`, bold and underlined  | unchanged         | `disabled`         | plain; bold and underlined; dim                 |
-| Fill        | `secondary` | `accent`    | `focus`, bold; `accent`, bold | unchanged         | `disabled`         | `━` against `─`; bold when focused, dim at rest |
-| Empty track | `border`    | `border`    | `secondary`, or plain         | unchanged         | `disabled`         | plain                                           |
-| Thumb       | `primary`   | `accent`    | `focus`, bold                 | `accent`          | `disabled`         | plain; bold; dim                                |
-| Other thumb | `primary`   | `accent`    | unchanged, `○`                | `accent`          | `disabled`         | `○` against `●`                                 |
-| Bars        | blank       | blank       | `focus`, bold                 | unchanged         | blank              | `▌` and `▐`, bold                               |
-| Value, ends | `secondary` | `secondary` | unchanged                     | unchanged         | `disabled`         | dim                                             |
-| Reason      | not drawn   | not drawn   | not drawn                     | unchanged         | `disabled`, italic | dim, italic                                     |
+| Part        | `default`   | `accent`    | Focused                       | Under the pointer | Disabled           | `NO_COLOR`                        |
+| ----------- | ----------- | ----------- | ----------------------------- | ----------------- | ------------------ | --------------------------------- |
+| Label       | `primary`   | `primary`   | `focus`, bold and underlined  | unchanged         | `disabled`         | plain; bold and underlined; dim   |
+| Fill        | `secondary` | `accent`    | `focus`, bold; `accent`, bold | unchanged         | `disabled`         | `━` against `─`; plain; bold; dim |
+| Empty track | `border`    | `border`    | `secondary`, or plain         | unchanged         | `disabled`         | dim                               |
+| Thumb       | `primary`   | `accent`    | `focus`, bold                 | `accent`          | `disabled`         | plain; bold; dim                  |
+| Other thumb | `primary`   | `accent`    | unchanged, `○`                | `accent`          | `disabled`         | `○` against `●`                   |
+| Bars        | blank       | blank       | `focus`, bold                 | unchanged         | blank              | `▌` and `▐`, bold                 |
+| Value, ends | `secondary` | `secondary` | unchanged                     | unchanged         | `disabled`         | dim                               |
+| Reason      | not drawn   | not drawn   | not drawn                     | unchanged         | `disabled`, italic | dim, italic                       |
 
 ## Degradation
 
-- **`NO_COLOR`.** The two looks differ by their rows, not their fill. A focused slider has the bars of a focused field, an underlined label and a bold fill and active thumb. The pointer changes nothing, and a reason stays italic.
+- **`NO_COLOR`.** The two looks differ by their rows, not their fill. The fill is plain and the empty track dim, as on the meters. A focused slider has the bars of a focused field, an underlined label and a bold fill and active thumb; without a label and too narrow for a track it underlines its value. The pointer changes nothing, and a reason stays italic.
 - **ASCII.** The fill is `=`, the rest `-`, a tick `+`, a thumb `*`, the other thumb of a focused range `o`, a held thumb `@`. The bars of a focused slider are `>` and `<`, as on a field.
 - **Narrow.** The track takes its own row; ticks go when they would crowd; below 10 columns the slider draws its label and value alone, without bars.
 

@@ -4,7 +4,7 @@ Temperature                          0.6
  0                                    1
 ── style ──
 .....................................AAA
-.AAAAAAAAAAAAAAAAAAAAAA
+........................AAAAAAAAAAAAAAA
 .A....................................A
 ── legend ──
 .  default

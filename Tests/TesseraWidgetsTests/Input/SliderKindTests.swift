@@ -560,22 +560,32 @@ struct SliderKindTests {
 
   @Test
   func `where border and secondary look alike, a focused track's rest is plain`() {
-    let drawing = SliderDrawing(
+    let roles = StyleRoles(TerminalColorInputs(depth: .ansi16))
+    let styles = SliderStyles(level(isFocused: true), roles: roles)
+
+    #expect(styles.rest == Style())
+    #expect(styles.fill == roles[.focus])
+  }
+
+  @Test(arguments: [false, true])
+  func `without colour the empty track is dim and the fill over it is not`(
+    isFocused: Bool
+  ) {
+    let roles = StyleRoles(TerminalColorInputs(depth: .noColor))
+    let styles = SliderStyles(level(isFocused: isFocused), roles: roles)
+
+    #expect(styles.rest.attributes.contains(.dim))
+    #expect(!styles.fill.attributes.contains(.dim))
+    #expect(styles.fill.attributes.contains(.bold) == isFocused)
+  }
+
+  private func level(isFocused: Bool) -> SliderDrawing {
+    SliderDrawing(
       label: "Level", value: .single(4),
       scale: SliderScale(bounds: SliderBounds(0...16), step: 1),
       text: SliderText(format: nil, unit: nil, decimals: 0), ticks: nil,
-      isAccent: false, isDisabled: false, isFocused: true, active: .low,
+      isAccent: false, isDisabled: false, isFocused: isFocused, active: .low,
       heldThumb: nil, isHeld: false)
-
-    for inputs in [
-      TerminalColorInputs(depth: .ansi16), TerminalColorInputs(depth: .noColor),
-    ] {
-      let roles = StyleRoles(inputs)
-      let styles = SliderStyles(drawing, roles: roles)
-
-      #expect(styles.rest == Style())
-      #expect(styles.fill == roles[.focus])
-    }
   }
 
   @Test(
@@ -646,6 +656,65 @@ struct SliderKindTests {
     let slider = Slider(value: low, in: low...high, step: 1).variant(.accent)
     try await run(Still(slider), columns: columns, rows: 3) { host in
       #expect(host.screenRows[2] == ends)
+    }
+  }
+
+  @Test(arguments: [
+    // Each value rounds to the cell of its end on a track of 17 cells.
+    (1.0, 13, 0.0), (99.0, 31, 100.0),
+  ])
+  func `a press on a bar shows the end's value while held`(
+    value: Double, column: Int, end: Double
+  ) async throws {
+    var asked: [SliderValue] = []
+    let slider = Slider("Level", value: value, in: 0...100, step: 1)
+      .onChange { asked.append($0) }
+    try await run(Still(slider)) { host in
+      try await host.send(mouse(.press(.left), column), queued: [])
+      #expect(host.screenRows[0].hasSuffix(" \(Int(end))"))
+      try await host.send(mouse(.release(.left), column), queued: [])
+      #expect(asked == [.single(end)])
+    }
+  }
+
+  @Test(arguments: [
+    // Pressed on the thumbs, the first cell the pointer moves to picks the side.
+    (1.0, 14, 22, [SliderValue.range(1...50)]),
+    (1.0, 14, 13, [.range(0...1)]),
+    (99.0, 30, 22, [.range(50...99)]),
+    (99.0, 30, 31, [.range(99...100)]),
+    (1.0, 14, 14, []),
+    // Pressed on the bar beside thumbs at the end, which has no value beyond it.
+    (0.0, 13, 22, [.range(0...50)]),
+  ])
+  func `a drag from two thumbs that meet moves the one on the side it goes to`(
+    both: Double, press: Int, drag: Int, expected: [SliderValue]
+  ) async throws {
+    var asked: [SliderValue] = []
+    let slider = Slider("Level", values: both...both, in: 0...100, step: 1)
+      .onChange { asked.append($0) }
+    // A range's value is wider, so 42 columns give the same track of 17 cells.
+    try await run(Still(slider), columns: 42) { host in
+      try await host.send(mouse(.press(.left), press), queued: [])
+      try await host.send(mouse(.drag(.left), drag), queued: [])
+      try await host.send(mouse(.release(.left), drag), queued: [])
+      #expect(asked == expected)
+    }
+  }
+
+  @Test(arguments: [
+    // Too narrow for a track, and the narrowest width that has one.
+    (9, true), (10, false),
+  ])
+  func `a focused slider without a label and without a track marks its value`(
+    columns: Int, isMarked: Bool
+  ) async throws {
+    let slider = Slider(value: 4, in: 0...16, step: 1).onChange { _ in }
+    try await run(Still(slider), columns: columns, rows: 2) { host in
+      let marked = host.screen.styleRuns.filter {
+        $0.row == 0 && $0.style.contains("underline") && $0.style.contains("bold")
+      }
+      #expect(marked.isEmpty != isMarked)
     }
   }
 

@@ -11,13 +11,13 @@ Temperature                          0.6
 Volume        ━━━━━━●──────────       40
 Muted by your admin
 ── style ──
-..............AAAAAAAAAAAA...........AAA
+...........................AAAA......AAA
 
 ..........................AAA.AA.A.AAA.A
-......AAAAAAAAAAAAAAAAA
+.AAAA...................AAAAAAAAAAAAAAA
 
 .....................................AAA
-.AAAAAAAAAAAAAAAAAAAAAA
+........................AAAAAAAAAAAAAAA
 .A....................................A
 
 AAAAAA........AAAAAAAAAAAAAAAAA.......AA

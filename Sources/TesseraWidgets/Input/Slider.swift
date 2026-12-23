@@ -246,10 +246,8 @@ extension Slider {
     guard pointer.position.row == track.row, track.reach.contains(column) else {
       return SliderEvent.consume.described
     }
-    // A press beside the track is one on its end.
-    return SliderEvent.press(
-      cell: min(max(cell, 0), track.width - 1), width: track.width
-    ).described
+    // A press beside the track keeps its cell, which asks for that end's value.
+    return SliderEvent.press(cell: cell, width: track.width).described
   }
 
   /// Without colour no thumb has a hovered look.
@@ -306,7 +304,8 @@ extension Slider {
     case .press(let cell, let width):
       let base = scale.normalized(value)
       let thumb = scale.thumb(
-        atCell: cell, width: width, of: base, active: state.active)
+        atCell: min(max(cell, 0), width - 1), width: width, of: base, active: state.active
+      )
       let hold = SliderHold(base: base, value: base, thumb: thumb)
       drag(hold, toCell: cell, width: width, state: &state)
     case .drag(let cell, let width):

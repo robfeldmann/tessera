@@ -18,24 +18,24 @@ Top P         ==================================================================
 
 Latency       ---------*===========================================*-----------------------------------   200 ms - 1.2 s
 ── style ──
-..............AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..................................AAA
+....................................................................................AAAAAAAAAAAAAAAAAAAAAAAAAAA......AAA
 
-..............AAAAAAAAAAAAAAAAAAAAAAAAAA...........................................................................AA.AA
+.........................................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA....AA.AA
 
-..............AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...........................................................AAAA
+..........................................................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.....AAAA
 
-..............AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.......................................................AAA
+...............................................................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA......AAA
 
-..............AAAAAAAAAAAAAAAAAAAAAAAAAAAAA............................................................................A
+............................................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA........A
 
 AAAAAA........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.......AA
 BBBBB.BB.BBBB.BBBBB
 
 AAAAAA........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.......AA
 
-..............AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.................AAA
+.....................................................................................................AAAAAAAAAA......AAA
 
-........................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.......................................AAA.AA.A.AAA.A
+..............AAAAAAAAA.............................................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...AAA.AA.A.AAA.A
 ── legend ──
 .  default
 A  dim

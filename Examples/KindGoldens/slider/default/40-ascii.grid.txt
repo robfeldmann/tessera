@@ -19,25 +19,25 @@ Top P         ==============*--      90%
 Latency                   200 ms - 1.2 s
  ----*=================*---------------
 ── style ──
-..............AAAAAAAAAAAA...........AAA
+...........................AAAA......AAA
 
-..............AAAA.................AA.AA
+...................AAAAAAAAAAAA....AA.AA
 
-..............AAAAAAA...............AAAA
+......................AAAAAAAAA.....AAAA
 
-..............AAAAAAAA...............AAA
+.......................AAAAAAAA......AAA
 
-..............AAAAA....................A
+....................AAAAAAAAAAA........A
 
 AAAAAA........AAAAAAAAAAAAAAAAA.......AA
 BBBBB.BB.BBBB.BBBBB
 
 AAAAAA........AAAAAAAAAAAAAAAAA.......AA
 
-..............AAAAAAAAAAAAAA.........AAA
+.............................AA......AAA
 
 ..........................AAA.AA.A.AAA.A
-......AAAAAAAAAAAAAAAAA
+.AAAA...................AAAAAAAAAAAAAAA
 ── legend ──
 .  default
 A  dim

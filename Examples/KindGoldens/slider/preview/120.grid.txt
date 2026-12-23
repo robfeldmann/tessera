@@ -10,12 +10,12 @@ Temperature                                                                     
 Volume        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●──────────────────────────────────────────────────────────       40
 Muted by your admin
 ── style ──
-..............AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..................................AAA
+....................................................................................AAAAAAAAAAAAAAAAAAAAAAAAAAA......AAA
 
-........................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.......................................AAA.AA.A.AAA.A
+..............AAAAAAAAA.............................................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...AAA.AA.A.AAA.A
 
 .....................................................................................................................AAA
-.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+........................................................................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 .A....................................................................................................................A
 
 AAAAAA........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.......AA

@@ -17,15 +17,15 @@ Set by the model
  0                                    1
 ── style ──
 .....................................AAA
-.AAAAAAAAAAAAAAAAAAAAAA
+........................AAAAAAAAAAAAAAA
 .A....................................A
 
 .....................................AAA
-.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+...................................AAAA
 .AA................................AAAA
 
 ..........................AAA.AA.A.AAA.A
-......AAAAAAAAAAAAAAAAA
+.AAAA...................AAAAAAAAAAAAAAA
 .A..................................A.A
 
 AAAAA................................AAA

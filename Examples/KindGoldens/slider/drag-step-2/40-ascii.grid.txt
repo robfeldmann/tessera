@@ -4,7 +4,7 @@ Temperature                          0.8
  0                                    1
 ── style ──
 AAAAAAAAAAA..........................BBB
-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC.......C
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCBBBBBBBC
 .B....................................B
 ── legend ──
 .  default

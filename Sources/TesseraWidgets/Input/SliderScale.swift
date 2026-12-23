@@ -204,15 +204,17 @@ struct SliderScale: Equatable, Sendable {
   }
 
   /// `hold` with its thumb following the pointer to `cell` of a track `width` cells wide.
-  /// On the cell the thumb was pressed away from, it takes its value from before the press
+  /// From two thumbs on one cell, it takes the one on the side the pointer leaves that cell
+  /// for. On the cell the thumb was pressed away from, it takes its value from before the press
   /// exactly, which a track with fewer cells than values could not otherwise reach.
   func dragging(_ hold: SliderHold, toCell cell: Int, width: Int) -> SliderHold {
     var hold = hold
     if hold.thumb == nil {
+      let shared = self.cell(of: hold.value[.low], width: width)
       let target = value(atCell: cell, width: width)
-      if target > hold.value[.high] {
+      if cell > shared, target > hold.value[.high] {
         hold.thumb = .high
-      } else if target < hold.value[.low] {
+      } else if cell < shared, target < hold.value[.low] {
         hold.thumb = .low
       }
     }

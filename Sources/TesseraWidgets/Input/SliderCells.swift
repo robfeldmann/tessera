@@ -187,12 +187,12 @@ struct SliderCells: Equatable, LeafView {
         text, at: TerminalPosition(column: column, row: row), style: base.merging(style))
     }
     // A number is written word by word, so the blank before its unit takes no colour.
-    func write(_ piece: SliderPlan.Piece) {
+    func write(_ piece: SliderPlan.Piece, _ style: Style) {
       var column = piece.column
       for part in piece.text.split(separator: " ", omittingEmptySubsequences: false) {
         let word = String(part)
         if !word.isEmpty {
-          write(word, column: column, row: piece.row, styles.value)
+          write(word, column: column, row: piece.row, style)
         }
         column += cellWidth(of: word) + 1
       }
@@ -200,9 +200,14 @@ struct SliderCells: Equatable, LeafView {
     if let label = plan.label {
       write(label.text, column: label.column, row: label.row, styles.label)
     }
-    write(plan.value)
+    // Where there is neither a label nor a track to show focus, the value does.
+    if drawing.isFocused, plan.label == nil, plan.track == nil {
+      write(plan.value, styles.label)
+    } else {
+      write(plan.value, styles.value)
+    }
     for end in plan.ends {
-      write(end)
+      write(end, styles.value)
     }
     if let note = drawing.note, let rows = plan.note {
       let rect = Rect(
@@ -320,8 +325,9 @@ struct SliderStyles {
     let isMonochrome = roles.inputs.tier == .monochrome
     let isAccent = drawing.isAccent && !isMonochrome
     value = roles[.secondary]
-    fill = roles[isAccent ? .accent : .secondary]
-    rest = isMonochrome ? Style() : roles[.border]
+    // The plain fill stands over an empty track that is dim without colour, as a meter's.
+    fill = roles[isAccent ? .accent : isMonochrome ? .primary : .secondary]
+    rest = roles[.border]
     thumb = roles[isAccent ? .accent : .primary]
     activeThumb = roles[.focus]
     activeThumb.attributes.insert(.bold)
@@ -334,7 +340,7 @@ struct SliderStyles {
     label.underlineStyle = .single
     // The focused track is brighter: its fill in the focus ink, or a bold accent, and its
     // rest a step up. Where `secondary` looks as `border` does, the step up is plain ink.
-    // Without colour the rest is plain already.
+    // Without colour the rest stays dim, so the fill stands over it.
     if isAccent {
       fill.attributes.insert(.bold)
     } else {

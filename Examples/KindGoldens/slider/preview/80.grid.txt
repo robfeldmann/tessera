@@ -10,12 +10,12 @@ Temperature                                                                  0.6
 Volume        ━━━━━━━━━━━━━━━━━━━━━━●──────────────────────────────────       40
 Muted by your admin
 ── style ──
-..............AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.......................AAA
+.......................................................AAAAAAAAAAAAAAAA......AAA
 
-....................AAAAAAAAAAAAAAAAAAAAAAA.......................AAA.AA.A.AAA.A
+..............AAAAA.........................AAAAAAAAAAAAAAAAAAA...AAA.AA.A.AAA.A
 
 .............................................................................AAA
-.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+................................................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 .A............................................................................A
 
 AAAAAA........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.......AA
