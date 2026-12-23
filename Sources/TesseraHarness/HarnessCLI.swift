@@ -22,7 +22,8 @@ import TesseraTerminal
 /// and `help [COMMAND]`.
 ///
 /// Exit codes are 0 for success, 1 when an expectation failed, 2 for a usage or parse error,
-/// and 3 for a harness error. When standard output is not a terminal, each command writes one
+/// and 3 for a harness error. A `launch` the user ends with Ctrl-C ends as an interrupt, which
+/// a shell reports as 130. When standard output is not a terminal, each command writes one
 /// JSON object to it; `--json` forces that form and `--pretty` forces the text form.
 ///
 /// The executable also prints a completion script for fish, zsh, and bash, which completes
@@ -50,11 +51,20 @@ public enum HarnessCLI {
       executableName: ProcessInfo.processInfo.processName,
       columns: nil
     )
+    finish(output)
+  }
+
+  /// Writes what a command printed and ends the process with its exit code, or, when the
+  /// user ended the command with Ctrl-C, as that key ends any program.
+  static func finish(_ output: CommandOutput) -> Never {
     if !output.stdout.isEmpty {
       FileHandle.standardOutput.write(Data(output.stdout.utf8))
     }
     if !output.stderr.isEmpty {
       FileHandle.standardError.write(Data(output.stderr.utf8))
+    }
+    if output.exitCode == CommandOutput.interruptedExitCode {
+      ProcessInterrupt.end()
     }
     exit(output.exitCode)
   }
@@ -62,6 +72,10 @@ public enum HarnessCLI {
 
 /// What a command printed and how it ended.
 struct CommandOutput: Equatable {
+  /// The exit code of a command the user ended with Ctrl-C: what a shell reports for a
+  /// command SIGINT ended.
+  static let interruptedExitCode: Int32 = 130
+
   var exitCode: Int32
   var stdout = ""
   var stderr = ""

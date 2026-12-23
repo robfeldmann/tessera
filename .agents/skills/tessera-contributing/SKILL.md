@@ -37,7 +37,7 @@ The `tessera` skill's loop, through `mise`: `dev:launch NAME` or `dev:shot NAME 
 
 ## Run a demo
 
-`mise run dev:launch counter` opens the counter in your terminal. The demos quit on `q`, declared with `keyBinding` or matched by `isQuitKey` in `Examples/Sources/DemoSupport`; the workspace, which shows the keys it is sent, has no quit key. An agent without a terminal uses the pty recipe from the `tessera` skill with `mise run dev:launch counter` in place of `swift run tessera launch counter`; `mise run dev:shot` or a scenario is the cheaper way to read a screen.
+`mise run dev:launch counter` opens the counter in your terminal. The demos quit on `q`, declared with `keyBinding` or matched by `isQuitKey` in `Examples/Sources/DemoSupport`; the workspace, which shows the keys it is sent, has no quit key and ends on Ctrl-C, as every demo does. An agent without a terminal uses the pty recipe from the `tessera` skill with `mise run dev:launch counter` in place of `swift run tessera launch counter`; `mise run dev:shot` or a scenario is the cheaper way to read a screen.
 
 ## Pick between two looks
 

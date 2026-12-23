@@ -43,8 +43,15 @@ package actor PlatformIO {
   }
 
   /// Creates platform I/O from owned platform handles.
-  package init(handles: consuming PlatformHandles) throws {
-    self.init(terminalDevice: .live(handles: handles), cleanupRegistry: .live)
+  ///
+  /// - Parameter readsInterruptKeys: Whether raw mode reads Ctrl-C and Ctrl-Z as keys, as
+  ///   ``TerminalDevice/live(handles:readsInterruptKeys:)`` says.
+  package init(handles: consuming PlatformHandles, readsInterruptKeys: Bool = false)
+    throws
+  {
+    self.init(
+      terminalDevice: .live(handles: handles, readsInterruptKeys: readsInterruptKeys),
+      cleanupRegistry: .live)
   }
 
   /// Creates platform I/O from an owned package-internal terminal device seam.

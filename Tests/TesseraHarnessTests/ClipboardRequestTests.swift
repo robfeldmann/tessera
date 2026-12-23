@@ -363,7 +363,7 @@ struct ClipboardWriteTests {
       modes: [], synchronizedOutput: .disabled, colorCapability: .force(.noColor))
     configuration.clipboardWriting = .enabled(.default)
     let drive: @MainActor (TerminalSession) async throws -> Void = { session in
-      try await LiveHost.drive(CopierApp(), in: session, colorFGBG: nil, trace: nil)
+      _ = try await LiveHost.drive(CopierApp(), in: session, colorFGBG: nil, trace: nil)
     }
 
     try await InMemoryTerminalSession(device: device).withApplicationTerminal(

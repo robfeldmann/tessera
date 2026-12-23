@@ -42,8 +42,10 @@ import TesseraTerminalInput
 /// tells the graph what that policy accepts, so a view knows as it asks. A write that is
 /// denied or fails stops nothing; the step's record says what became of it.
 ///
-/// The driver has no quit key and no focus policy. It stops being useful when the application
-/// reports ``isFinished``, and the host decides what to do about that.
+/// The driver has no focus policy, and a quit key only when its host asks for one with
+/// `endsOnInterrupt`: a Ctrl-C no view took. It stops being useful when the application
+/// reports ``isFinished`` or the user has ended it so, and the host decides what to do about
+/// that.
 @MainActor
 final class Driver<App: Application> {
   /// The application under test.
@@ -59,6 +61,11 @@ final class Driver<App: Application> {
   /// and in a driver that has no `onRecord`.
   private(set) var lastRecord: TraceRecord?
 
+  /// Whether a Ctrl-C that no view took has ended the application, which stays `false` in a
+  /// driver not told `endsOnInterrupt`, and when the application finished on that key.
+  private(set) var isInterrupted = false
+
+  private let endsOnInterrupt: Bool
   private let session: TerminalSession
   private let environment: EnvironmentValues
   private let colorFGBG: String?
@@ -97,6 +104,8 @@ final class Driver<App: Application> {
   ///     with ``colorInputs(of:colorFGBG:)`` so the first frame draws in them.
   ///   - colorFGBG: The `COLORFGBG` variable the application started with, which names the
   ///     colour scheme while the terminal has not reported its background.
+  ///   - endsOnInterrupt: Whether a press of Ctrl-C that no view took ends the application,
+  ///     which has the key first, in its `apply(_:)`.
   ///   - onRecord: Called with each step's record, on the main actor, before the step
   ///     returns.
   init(
@@ -106,6 +115,7 @@ final class Driver<App: Application> {
     environment: EnvironmentValues = EnvironmentValues(),
     colorInputs: TerminalColorInputs = TerminalColorInputs(),
     colorFGBG: String? = nil,
+    endsOnInterrupt: Bool = false,
     onRecord: (@MainActor (TraceRecord) -> Void)? = nil,
     makeRoles: @escaping (TerminalColorInputs) -> StyleRoles = { StyleRoles($0) }
   ) {
@@ -115,6 +125,7 @@ final class Driver<App: Application> {
     self.environment = environment
     self.colorInputs = colorInputs
     self.colorFGBG = colorFGBG
+    self.endsOnInterrupt = endsOnInterrupt
     self.makeRoles = makeRoles
     self.onRecord = onRecord
     var rolesEnvironment = environment
@@ -199,9 +210,9 @@ final class Driver<App: Application> {
   /// whatever the previous one changed, so the application and its layouts see each event as
   /// they would alone: a layout that records what it measured has recorded it before the
   /// next event reads it. Only the render and the frame are shared. Once the application
-  /// reports ``isFinished``, the rest of `queued` is not delivered. When this returns, the
-  /// application has applied the events, the graph is updated, and the frame is committed to
-  /// the session.
+  /// reports ``isFinished`` or is ``isInterrupted``, the rest of `queued` is not delivered.
+  /// When this returns, the application has applied the events, the graph is updated, and the
+  /// frame is committed to the session.
   ///
   /// The step's record counts the work of every event's update and layout and of the one
   /// render, and holds the reasons of all of them.
@@ -229,7 +240,7 @@ final class Driver<App: Application> {
     var rest: [TraceEvent] = []
     // The graph resets its statistics at every update, so the batch keeps its own sum.
     var statistics = GraphStatistics()
-    for (index, event) in queued.enumerated() where !isFinished {
+    for (index, event) in queued.enumerated() where !isFinished && !isInterrupted {
       graph.layoutIfNeeded()
       statistics.add(graph.statistics)
       // The next event's step forgets the focus changes of this one, so they are read first,
@@ -263,13 +274,16 @@ final class Driver<App: Application> {
     return TraceEvent(event, at: time, isSecret: isSecret)
   }
 
-  /// Applies `event` and, when it is a key, a paste, or a mouse event, which the graph
-  /// routes to its views, notes how the graph routed it.
+  /// Applies `event`, sees whether it ends the application, and, when it is a key, a paste,
+  /// or a mouse event, which the graph routes to its views, notes how the graph routed it.
   @discardableResult
   private func apply(
     _ event: InputEvent, at time: Duration?, noting dispatches: inout [TracedDispatch]
   ) -> EventDisposition {
     let disposition = apply(event, at: time)
+    if endsOnInterrupt, !isFinished, graph.lastDispatch?.isUntakenInterrupt == true {
+      isInterrupted = true
+    }
     if onRecord != nil, let routed = graph.lastDispatch {
       switch event {
       case .key, .mouse, .paste:

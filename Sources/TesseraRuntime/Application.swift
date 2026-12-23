@@ -91,8 +91,9 @@ public protocol Application: AnyObject {
   /// Whether the application has asked its host to stop.
   ///
   /// A host checks this after each step and stops once it is `true`. The default is
-  /// `false`. There is no host-owned quit key: an application that wants one matches the
-  /// key in ``apply(_:)`` and sets the state this property reads.
+  /// `false`. An application that wants a quit key matches it in ``apply(_:)`` and sets the
+  /// state this property reads. A host that runs in a terminal of its own also stops on a
+  /// Ctrl-C that no view took, once ``apply(_:)`` has had the key.
   var isFinished: Bool { get }
 
   /// Applies an input event the view graph left unhandled to the application's model.

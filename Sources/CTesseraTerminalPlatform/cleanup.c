@@ -136,6 +136,8 @@ void tessera_cleanup_install_handlers(void) {
   atexit(tessera_cleanup_perform);
 }
 
+void tessera_end_interrupted(void) { exit((int)STATUS_CONTROL_C_EXIT); }
+
 int tessera_cleanup_has_saved_termios_for_testing(void) { return 0; }
 
 int tessera_cleanup_has_saved_windows_modes_for_testing(void) {
@@ -156,6 +158,9 @@ void tessera_cleanup_reset_handlers_for_testing(void) {
 
 #else
 
+#include <errno.h>
+#include <fcntl.h>
+#include <poll.h>
 #include <signal.h>
 #include <stdatomic.h>
 #include <stdlib.h>
@@ -200,15 +205,24 @@ static void retire_state(struct tessera_cleanup_state *state) {
   free_state(atomic_exchange(&retired_states[slot], state));
 }
 
+// The input reader makes the terminal non-blocking, so a write also fails while its buffer is
+// full and, on Linux, while another thread writes to it. Such a write is tried again, for
+// about a second without progress, so the write ends when the terminal has stopped reading.
 static void write_all_best_effort(int fd, const unsigned char *bytes, size_t count) {
   size_t offset = 0;
+  int retries = 1000;
 
   while (offset < count) {
     ssize_t written = write(fd, bytes + offset, count - offset);
-    if (written <= 0) {
+    if (written > 0) {
+      offset += (size_t)written;
+      retries = 1000;
+    } else if (written < 0 && (errno == EAGAIN || errno == EINTR) && retries > 0) {
+      retries -= 1;
+      poll(NULL, 0, 1);
+    } else {
       return;
     }
-    offset += (size_t)written;
   }
 }
 
@@ -268,8 +282,33 @@ void tessera_cleanup_perform(void) {
 
 void tessera_cleanup_perform_and_reraise(int signal_number) {
   tessera_cleanup_perform();
+  // The input reader's non-blocking mode outlives this process in the shell's descriptor.
+  fcntl(STDIN_FILENO, F_SETFL, fcntl(STDIN_FILENO, F_GETFL) & ~O_NONBLOCK);
   signal(signal_number, SIG_DFL);
+  // A blocked signal would only be pending when `raise` returns. Its own handler blocks it,
+  // and so do the threads that run Swift's main actor on Linux.
+  sigset_t signals;
+  sigemptyset(&signals);
+  sigaddset(&signals, signal_number);
+  pthread_sigmask(SIG_UNBLOCK, &signals, NULL);
   raise(signal_number);
+}
+
+void tessera_termios_read_interrupt_keys(struct termios *attributes) {
+  attributes->c_lflag &= ~(tcflag_t)IEXTEN;
+  attributes->c_cc[VINTR] = _POSIX_VDISABLE;
+  attributes->c_cc[VSUSP] = _POSIX_VDISABLE;
+}
+
+void tessera_end_interrupted(void) {
+  // The device signals its foreground group, and no one when it controls no session.
+  if (tcgetpgrp(STDIN_FILENO) == getpgrp()) {
+    kill(0, SIGINT);
+  }
+  // The signal may reach this process on another thread, and later than `kill` returns.
+  tessera_cleanup_perform_and_reraise(SIGINT);
+  // Reached only on a macOS dispatch worker thread, where `raise` is not supported.
+  _exit(128 + SIGINT);
 }
 
 int tessera_cleanup_has_saved_termios_for_testing(void) {

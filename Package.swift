@@ -652,6 +652,7 @@ package.targets.append(
       TesseraTerminalANSI,
       TesseraTerminalBuffer,
       TesseraTerminalInMemory,
+      TesseraTerminalIO,
       TesseraTerminalSnapshotSupport,
     ]
   )

@@ -132,6 +132,19 @@ package struct DispatchRecord: Equatable, Sendable {
   /// innermost first; empty for any other event or when the pointer is on no node.
   package var hitPath: [NodeIdentity]
 
+  /// Whether the event is a press of Ctrl-C that no view took, which ends a program that
+  /// runs in a terminal of its own.
+  ///
+  /// No open layer keeps Ctrl-C back. A repeat, a release, and Ctrl-Shift-C do not count.
+  package var isUntakenInterrupt: Bool {
+    guard case .key(let key) = event, key.kind == .press, key.code == .character("c"),
+      key.modifiers.subtracting([.capsLock, .numLock]) == .control
+    else {
+      return false
+    }
+    return disposition == .ignored
+  }
+
   /// A record of `event` and what became of it.
   package init(
     event: InputEvent,

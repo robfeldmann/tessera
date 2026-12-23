@@ -254,6 +254,28 @@ struct TernHostTests {
   }
 
   @Test
+  func `a control c the app leaves says the program ends, and the keys behind it stop`()
+    throws
+  {
+    let app = KnobApp()
+    let host = TernHost(app: app, hello: HelloQuery(versions: [1], app: "test"))
+    _ = try host.start()
+    _ = try host.read(Wire.reply(columns: 20))
+
+    let before = try host.read(Array("s".utf8))
+    let output = try host.read([0x03] + Array("s".utf8))
+
+    #expect(!before.isInterrupted)
+    #expect(output.isInterrupted)
+    expectNoDifference(
+      app.applied,
+      [
+        .key(Key(code: .character("s"))),
+        .key(Key(code: .character("c"), modifiers: .control)),
+      ])
+  }
+
+  @Test
   func `two escapes read together both reach the app`() throws {
     let app = KnobApp()
     let host = TernHost(app: app, hello: HelloQuery(versions: [1], app: "test"))

@@ -30,7 +30,8 @@ public struct ApplicationRegistry {
         @escaping @MainActor (any ScenarioHost) async throws -> Void
       ) async throws -> Void
     let live:
-      @MainActor (TerminalApplicationConfiguration, TraceWriter?) async throws -> Void
+      @MainActor (TerminalApplicationConfiguration, TraceWriter?) async throws ->
+        LiveHost.Ending
   }
 
   package private(set) var entries: [Entry] = []

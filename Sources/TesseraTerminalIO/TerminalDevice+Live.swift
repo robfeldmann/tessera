@@ -1,3 +1,4 @@
+import CTesseraTerminalPlatform
 import SystemPackage
 import TesseraTerminalCore
 
@@ -34,7 +35,14 @@ extension TerminalDevice {
     )
   }
 
-  package static func live(handles: PlatformHandles) -> Self {
+  /// The device behind `handles`.
+  ///
+  /// - Parameter readsInterruptKeys: Whether raw mode hands Ctrl-C and Ctrl-Z to the reader
+  ///   as bytes, in place of the signals a POSIX device sends for them. A Windows console in
+  ///   raw mode always does.
+  package static func live(handles: PlatformHandles, readsInterruptKeys: Bool = false)
+    -> Self
+  {
     #if os(macOS) || os(Linux)
       let mode = LiveTerminalMode()
       let stdin = handles.stdin.rawValue
@@ -57,7 +65,10 @@ extension TerminalDevice {
           // DEC private mode 1049: enter alternate screen, `CSI ? 1049 h`.
           try writeAll(Array("\u{1B}[?1049h".utf8), to: stdout)
         },
-        enterRawMode: { try await mode.enterRawMode(fileDescriptor: stdin) },
+        enterRawMode: {
+          try await mode.enterRawMode(
+            fileDescriptor: stdin, readsInterruptKeys: readsInterruptKeys)
+        },
         exitAltScreen: {
           // DEC private mode 1049: leave alternate screen, `CSI ? 1049 l`.
           try writeAll(Array("\u{1B}[?1049l".utf8), to: stdout)
@@ -113,7 +124,7 @@ extension TerminalDevice {
   private actor LiveTerminalMode {
     private var originalTermios: termios?
 
-    func enterRawMode(fileDescriptor: CInt) throws {
+    func enterRawMode(fileDescriptor: CInt, readsInterruptKeys: Bool) throws {
       if originalTermios != nil {
         return
       }
@@ -129,6 +140,9 @@ extension TerminalDevice {
       // into the other leaves no way to tell them apart. Flow control would keep Ctrl-S and
       // Ctrl-Q for itself, and Ctrl-S would stop the output.
       raw.c_iflag &= ~tcflag_t(ICRNL | IGNCR | INLCR | IXON)
+      if readsInterruptKeys {
+        tessera_termios_read_interrupt_keys(&raw)
+      }
 
       guard tcsetattr(fileDescriptor, TCSANOW, &raw) == 0 else {
         throw PlatformIOError.rawModeFailed(errno: Errno(rawValue: errno))

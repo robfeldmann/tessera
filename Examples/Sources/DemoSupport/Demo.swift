@@ -9,7 +9,7 @@ import TesseraHarness
 ///
 /// A demo quits on its quit key, declared with `keyBinding` so the key legend lists it, or
 /// matched with ``isQuitKey(_:)`` in ``Application/apply(_:)``, and reports that through
-/// ``Application/isFinished``; the harness has no quit key. A demo shows its component
+/// ``Application/isFinished``; Ctrl-C ends any demo. A demo shows its component
 /// working: it is interactive, it shows every style and variant that can differ, and it
 /// uses only what the library provides. When a demo exposes a library defect, the library
 /// gets the fix and the demo gets no workaround.

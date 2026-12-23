@@ -127,6 +127,7 @@ Sources/
     CleanupRegistry.swift
     SignalHandling+POSIX.swift
     SignalHandling+Windows.swift
+    ProcessInterrupt.swift
 
   TesseraTerminalSnapshotSupport/ // Phase 1+ test harness support
     VirtualTerminal.swift
@@ -135,6 +136,7 @@ Sources/
 
   TesseraTerminalTestSupport/
     TesseraTerminalTestSupport.swift  // re-exports TesseraTerminalInMemory
+    PTYFixture.swift
     BufferSnapshotting.swift
     VirtualTerminalSnapshotting.swift
 

@@ -187,6 +187,13 @@ public struct TerminalApplicationConfiguration: Equatable, Sendable {
   /// Application override for renderer color degradation policy.
   public var colorCapability: ColorCapabilityOverride
 
+  /// Whether raw mode reads Ctrl-C and Ctrl-Z as keys, where a POSIX device otherwise
+  /// interrupts and suspends the program for them.
+  ///
+  /// The owner of such a session ends the program on a Ctrl-C that nothing took. Ctrl-\
+  /// still ends the program from the device. A Windows console always reads both as keys.
+  package var readsInterruptKeys = false
+
   private var modeSelection: ModeSelection
 
   /// Creates a terminal application configuration from protocol intent.

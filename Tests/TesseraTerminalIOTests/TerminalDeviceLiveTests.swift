@@ -1,6 +1,7 @@
 import CustomDump
 import TesseraTerminalCore
 import TesseraTerminalInput
+import TesseraTerminalTestSupport
 import Testing
 
 @testable import TesseraTerminalIO
@@ -42,6 +43,52 @@ import Testing
       #expect(raw.c_lflag & tcflag_t(ICANON) == 0)
       #expect(raw.c_lflag & tcflag_t(ECHO) == 0)
       expectNoDifference(restored.c_lflag & rawModeMask, original.c_lflag & rawModeMask)
+    }
+
+    @Test
+    func `live raw mode leaves control c and control z to the device by default`()
+      async throws
+    {
+      let pty = try PTYFixture()
+      defer { pty.closeAll() }
+      let original = try pty.attributes
+      let io = pty.io()
+
+      try await io.enableRawMode()
+      let raw = try pty.attributes
+      try await io.disableRawMode()
+
+      let extended = tcflag_t(ISIG | IEXTEN)
+      expectNoDifference(raw.local & extended, extended)
+      expectNoDifference(raw.characters, original.characters)
+    }
+
+    @Test
+    func `live raw mode reads the interrupt keys as keys and leaves control backslash`()
+      async throws
+    {
+      let pty = try PTYFixture()
+      defer { pty.closeAll() }
+      let before = try pty.attributes
+      let io = pty.io(readsInterruptKeys: true)
+
+      try await io.enableRawMode()
+      let raw = try pty.attributes
+      // Ctrl-C, Ctrl-Z, Ctrl-V, Ctrl-O, Ctrl-Y.
+      try pty.send([0x03, 0x1A, 0x16, 0x0F, 0x19])
+      var events = io.events.makeAsyncIterator()
+      var keys: [InputEvent?] = []
+      for _ in 0..<5 {
+        keys.append(await events.next())
+      }
+      try await io.disableRawMode()
+
+      #expect(raw.local & tcflag_t(ISIG) != 0)
+      #expect(raw.characters[Int(VQUIT)] == before.characters[Int(VQUIT)])
+      expectNoDifference(
+        keys,
+        "czvoy".map { .key(Key(code: .character($0), modifiers: .control)) })
+      expectNoDifference(try pty.attributes, before)
     }
 
     @Test
@@ -140,104 +187,6 @@ import Testing
       await #expect(throws: PlatformIOError.rawModeFailed(errno: .badFileDescriptor)) {
         try await io.enableRawMode()
       }
-    }
-  }
-
-  // Each test creates its fixture, uses it on its own task, and closes it in `defer`; the
-  // fixture is never shared, and only its descriptor values reach `PlatformIO`.
-  private final class PTYFixture {
-    private var primaryFileDescriptor: CInt = -1
-    private var replicaFileDescriptor: CInt = -1
-
-    init() throws {
-      guard
-        openpty(
-          &primaryFileDescriptor,
-          &replicaFileDescriptor,
-          nil,
-          nil,
-          nil
-        ) == 0
-      else {
-        throw PlatformIOError.writeFailed(errno: .init(rawValue: errno))
-      }
-      let flags = fcntl(primaryFileDescriptor, F_GETFL)
-      _ = fcntl(primaryFileDescriptor, F_SETFL, flags | O_NONBLOCK)
-    }
-
-    func io() -> PlatformIO {
-      PlatformIO(terminalDevice: .live(handles: handles()), cleanupRegistry: .disabled)
-    }
-
-    func handles() -> PlatformHandles {
-      PlatformHandles(
-        stdin: FileDescriptor(rawValue: replicaFileDescriptor),
-        stdout: FileDescriptor(rawValue: replicaFileDescriptor)
-      )
-    }
-
-    func closeAll() {
-      if primaryFileDescriptor >= 0 {
-        close(primaryFileDescriptor)
-        primaryFileDescriptor = -1
-      }
-      if replicaFileDescriptor >= 0 {
-        close(replicaFileDescriptor)
-        replicaFileDescriptor = -1
-      }
-    }
-
-    func readAvailable() throws -> [UInt8] {
-      var bytes: [UInt8] = []
-      var buffer = [UInt8](repeating: 0, count: 1_024)
-      while true {
-        let count = buffer.withUnsafeMutableBufferPointer { pointer in
-          read(primaryFileDescriptor, pointer.baseAddress, pointer.count)
-        }
-        if count > 0 {
-          bytes.append(contentsOf: buffer.prefix(count))
-        } else if count < 0, errno == EAGAIN || errno == EWOULDBLOCK {
-          return bytes
-        } else if count == 0 {
-          return bytes
-        } else if errno == EINTR {
-          continue
-        } else {
-          throw PlatformIOError.writeFailed(errno: .init(rawValue: errno))
-        }
-      }
-    }
-
-    /// Writes `bytes` as the terminal does when keys are pressed.
-    func send(_ bytes: [UInt8]) throws {
-      guard write(primaryFileDescriptor, bytes, bytes.count) == bytes.count else {
-        throw PlatformIOError.writeFailed(errno: .init(rawValue: errno))
-      }
-    }
-
-    func setSize(
-      columns: UInt16,
-      rows: UInt16,
-      xPixels: UInt16 = 0,
-      yPixels: UInt16 = 0
-    ) throws {
-      var size = winsize(
-        ws_row: rows,
-        ws_col: columns,
-        ws_xpixel: xPixels,
-        ws_ypixel: yPixels
-      )
-      guard ioctl(replicaFileDescriptor, UInt(TIOCSWINSZ), &size) == 0 else {
-        throw PlatformIOError.terminalSizeUnavailable(errno: .init(rawValue: errno))
-      }
-    }
-
-    func termios() throws -> termios {
-      var value = Darwin.termios()
-      guard tcgetattr(replicaFileDescriptor, &value) == 0 else {
-        throw PlatformIOError.rawModeFailed(errno: .init(rawValue: errno))
-      }
-      return value
     }
   }
 #endif

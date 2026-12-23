@@ -463,7 +463,9 @@ public actor TerminalSession {
     configuration: TerminalApplicationConfiguration,
     _ body: (isolated TerminalSession) async throws -> sending R
   ) async throws -> sending R {
-    let io = try PlatformIO(handles: PlatformHandles.standard())
+    let io = try PlatformIO(
+      handles: PlatformHandles.standard(),
+      readsInterruptKeys: configuration.readsInterruptKeys)
     return try await withApplicationTerminal(configuration: configuration, io: io, body)
   }
 
