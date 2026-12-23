@@ -426,6 +426,11 @@ extension PickerPainter {
         line.append(guides(at: place, ink: ink))
       }
       if labelStart - start - line.width > 0 {
+        if plan.checkColumns > 0 {
+          line.append(
+            face.current.contains(item.id) ? charset.checkMark : " ", ink.accent)
+          line.append(" ")
+        }
         line.append(lead(at: place, item, ink: ink))
       }
       line = line.padded(to: labelStart - start)
@@ -482,7 +487,7 @@ extension PickerPainter {
     if let isOpen = face.listing.isOpen(at: place) {
       let mark: GlyphMark = isOpen ? .disclosureExpanded : .disclosureCollapsed
       line.append(mark.glyph(in: charset).text, ink.secondary)
-    } else if face.current.contains(item.id) {
+    } else if face.current.contains(item.id), plan.checkColumns == 0 {
       line.append(charset.checkMark, ink.accent)
     } else if layout == .timeline, let node = item.node, node != .tool {
       let isUser = node == .user

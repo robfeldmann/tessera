@@ -34,6 +34,8 @@ struct PickerFace: Equatable {
   var questioned: String?
   var actions: [PickerAction] = []
   var preview: PickerPreview?
+  /// Whether a preview with no room beside the rows takes their place while it has focus.
+  var previewCoversRows = false
   var scopes: [PickerScope] = []
   /// The scope chosen.
   var scope: String?
@@ -162,8 +164,15 @@ struct PickerPlan {
     return switch face.listing.shape.layout {
     case .cards: catalog.hasTiles ? 7 : hasLead ? 4 : 2
     case .tree: 4
-    case .rows, .timeline: hasLead ? 4 : 2
+    case .rows, .timeline: (hasLead ? 4 : 2) + checkColumns
     }
+  }
+
+  /// The cells before the lead of a list whose checks have a column of their own.
+  var checkColumns: Int {
+    environment.kindLooks.pickerCheck == .column && face.listing.shape.layout == .rows
+      && !face.current.isEmpty && face.listing.catalog.hasMarks(in: charset)
+      ? 2 : 0
   }
 
   /// The first column of a label, in a tree that of a row in no folder.

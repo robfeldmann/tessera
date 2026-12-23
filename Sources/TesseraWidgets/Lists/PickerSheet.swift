@@ -100,7 +100,7 @@ struct PickerSheet<Preview: View>: DescribedView, StatefulView, SizeAwareView {
   }
 
   var body: some View {
-    let shown = laidOut.map { shownFace(in: $0.size) } ?? face
+    let shown = laidOut.map { shownFace(in: $0.size, $0.environment) } ?? face
     let menu = face.menu
     return EnvironmentReader { _ in
       PickerCells(face: shown).overlay {
@@ -139,8 +139,11 @@ struct PickerSheet<Preview: View>: DescribedView, StatefulView, SizeAwareView {
 
   /// What the sheet draws at `size`, scrolled to where it is: the rows have focus in place
   /// of a part with no room.
-  private func shownFace(in size: TerminalSize) -> PickerFace {
+  private func shownFace(
+    in size: TerminalSize, _ environment: EnvironmentValues
+  ) -> PickerFace {
     var face = face
+    face.previewCoversRows = environment.kindLooks.pickerPreview == .rows
     face.scroll = viewState.scroll
     face.scopeScroll = viewState.scopeScroll
     if face.focus != .list, !PickerFrame(face, size: size).parts.contains(face.focus) {
@@ -152,7 +155,7 @@ struct PickerSheet<Preview: View>: DescribedView, StatefulView, SizeAwareView {
   /// What stands where in a sheet of `size`.
   private func plan(in size: TerminalSize, _ environment: EnvironmentValues) -> PickerPlan
   {
-    PickerPlan(shownFace(in: size), size: size, environment: environment)
+    PickerPlan(shownFace(in: size, environment), size: size, environment: environment)
   }
 
   /// The name of the control that opens the menu of `kind`, beside which it stands.

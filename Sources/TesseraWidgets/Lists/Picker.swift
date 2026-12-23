@@ -123,9 +123,22 @@ import TesseraCore
 
   package var viewState = PickerViewState()
 
+  private var isDrawnInPlace = false
   private let previewContent: Preview
 
   public var body: some View {
+    if isDrawnInPlace {
+      sheet
+    } else {
+      layer
+    }
+  }
+
+  private var sheet: PickerSheet<Slot<Preview>> {
+    PickerSheet(face, preview: Slot("preview", previewContent))
+  }
+
+  private var layer: some View {
     EmptyView().layer(
       isOpen: !viewState.isClosed,
       policy: .exclusive,
@@ -134,7 +147,7 @@ import TesseraCore
       margin: margin,
       marginMinimumRows: PickerFrame.leastRows(of: face) + margin.top + margin.bottom,
       closeEvent: { _ in PickerEvent.close.described },
-      content: { PickerSheet(face, preview: Slot("preview", previewContent)) })
+      content: { sheet })
   }
 
   /// The rows of the page a sheet leaves over and under it, in a window with room for
@@ -163,6 +176,12 @@ import TesseraCore
   public init(selection: String? = nil, @ViewBuilder preview: () -> Preview) {
     self.selection = selection
     self.previewContent = preview()
+  }
+
+  /// This picker's sheet drawn where it stands in the page rather than over it, as a
+  /// preview of the sheet: it takes the room it is offered.
+  public func inPlace(_ inPlace: Bool = true) -> Self {
+    setting(\.isDrawnInPlace, inPlace)
   }
 
   /// This picker's size.

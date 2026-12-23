@@ -110,6 +110,13 @@ struct PickerFrame: Equatable {
           isFocused: face.focus == .preview && face.confirm == nil))
     }
     list = PickerArea(columns: start..<max(end, start), rows: top..<max(bottom, top))
+    let coversRows =
+      face.previewCoversRows && size.columns < Self.narrowColumns
+      && face.preview.map { $0 != .none } == true
+    if coversRows, face.focus == .preview {
+      preview = list
+      list.rows = top..<top
+    }
 
     if !face.scopes.isEmpty {
       parts.append(.scopes)
@@ -120,7 +127,7 @@ struct PickerFrame: Equatable {
     if stripRow != nil {
       parts.append(.strip)
     }
-    if preview != nil {
+    if preview != nil || coversRows {
       parts.append(.preview)
     }
   }

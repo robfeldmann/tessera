@@ -1989,8 +1989,8 @@ When the program sends `total` or `hits` it does the matching: the sheet lists t
 - **What a press on a row does.** Proposed: the first press selects, the second activates, both on the press, so the preview can be read before choosing. (owner to weigh) The alternative activates when the first press is let go on the same row, which is what `.firstPress` asks for on a phone.
 - **Tab.** Proposed: it moves between the parts, and an action may take the key. (owner to weigh) The alternative is one key for each part, which needs a legend on the sheet.
 - **A press outside.** Proposed: it closes the sheet, as with every layer. (owner to weigh) The alternative is the reference's: a modal sheet ignores it, and only Escape and the bar close it.
-- **The check in place of the icon.** Proposed: one lead column, as in [Menu](menu.md). (owner to weigh) The alternative keeps the icon and adds a column of its own for the check, two cells wider.
-- **The preview under 60 columns.** Proposed: left out. (owner to weigh) The alternative shows it in place of the rows after Tab, which hides the row it belongs to.
+- **The check in place of the icon.** Proposed: one lead column, as in [Menu](menu.md). (owner to weigh) The alternative keeps the icon and adds a column of its own for the check, two cells wider. In `looks`, the page `looks/picker-check`.
+- **The preview under 60 columns.** Proposed: left out. (owner to weigh) The alternative shows it in place of the rows after Tab, which hides the row it belongs to. In `looks`, the page `looks/picker-preview`.
 
 ## The Picker widget
 

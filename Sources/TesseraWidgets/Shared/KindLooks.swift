@@ -65,6 +65,11 @@ extension KindLook {
   /// The mark of a page strip's current page.
   public var pagerCurrent = PagerCurrentLook.drawn
 
+  /// Where the check of a row in use stands in a picker's sheet.
+  @_spi(Looks) public var pickerCheck = PickerCheckLook.drawn
+  /// What a picker's sheet under 60 columns does with its preview.
+  @_spi(Looks) public var pickerPreview = PickerPreviewLook.drawn
+
   /// How a select's open menu meets its field.
   @_spi(Looks) public var selectEdge = SelectEdgeLook.drawn
   /// Where the query of a searchable select is typed.

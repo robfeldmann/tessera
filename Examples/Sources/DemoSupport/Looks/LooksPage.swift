@@ -164,4 +164,5 @@ enum LooksPages {
     listPages + pagerPages + tabsPages + buttonPages
     + editorPages + calendarPages + menubarPages + navPages
     + treePages + tablePages + toastPages + selectPages
+    + pickerPages
 }
