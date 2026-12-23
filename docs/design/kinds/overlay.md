@@ -1427,26 +1427,4 @@ One event of its own: `action` with the id `close`, sent once when Escape or a p
 ## Open questions
 
 - **The page behind a modal layer.** Proposed: it turns `disabled`. (owner to weigh) The alternative is to leave it as it was, so only the ring and the missing focus say that it is off.
-
 - **A press outside a modal dialog.** Proposed: it closes the dialog, one rule for every layer. (owner to weigh) The alternative is the reference's: the press does nothing, and a dialog closes by Escape or its buttons only.
-
-- **Shadow.** A floating card over the page, drawn here as the `looks` program's page `looks/overlay-shadow` draws it. Proposed: none. (owner to weigh)
-
-  ```text
-  ╭─ Remove 3 notes? ────────────────────╮
-  │ This can't be undone.                │
-  ├──────────────────────────────────────┤
-  │             Cancel  esc  ▐Delete  ⏎▌ │
-  ╰──────────────────────────────────────╯
-  ```
-
-  The alternative is a `surface` shadow one cell right of the card and below it, shown here as `░`; a sheet or a drawer casts none.
-
-  ```text
-  ╭─ Remove 3 notes? ────────────────────╮
-  │ This can't be undone.                │░
-  ├──────────────────────────────────────┤░
-  │             Cancel  esc  ▐Delete  ⏎▌ │░
-  ╰──────────────────────────────────────╯░
-   ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-  ```

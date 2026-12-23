@@ -202,11 +202,10 @@ private let overlappingLayouts: Set<String> = [
 ]
 
 /// The library's views that lie under or over their siblings by contract, by module-qualified
-/// name: an overlay's title row and body thumb stand on its edges, its head over the blank
-/// that sets it off, and its shadow under it all. Its other parts are held to disjoint cells.
+/// name: an overlay's title row and body thumb stand on its edges, and its head over the
+/// blank that sets it off. Its other parts are held to disjoint cells.
 private let overlappingParts: Set<String> = [
   "TesseraWidgets._OverlayEdges", "TesseraWidgets._OverlayBlank",
-  "TesseraWidgets._OverlayShadow",
 ]
 
 /// The library's containers whose descendants are clipped on purpose, by module-qualified

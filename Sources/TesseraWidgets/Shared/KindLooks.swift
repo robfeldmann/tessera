@@ -35,14 +35,6 @@ extension KindLook {
   case twoRows
 }
 
-/// Whether a floating overlay casts a shadow.
-@_spi(Looks) public enum OverlayShadowLook: KindLook {
-  /// None, as the design page draws.
-  case flat
-  /// A `surface` shadow one cell right of the card and below it.
-  case cast
-}
-
 /// The colour of a toast's ring.
 @_spi(Looks) public enum ToastRingColorLook: KindLook {
   /// The tone's colour, as the design page draws.
@@ -103,9 +95,6 @@ extension KindLook {
 
   /// How a nav draws its active pill.
   public var navActivePill = NavActivePill.drawn
-
-  /// Whether an overlay's card casts a shadow.
-  public var overlayShadow = OverlayShadowLook.drawn
 
   /// How a tree tells a folder from a file where the icon has no glyph.
   public var treeFolders = TreeFoldersLook.drawn

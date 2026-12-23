@@ -521,7 +521,6 @@ private struct _OverlayFrame<End: View, Content: View, Foot: View>: View, _Scrol
           footRow.environment(\.hidesButtonKeys, true).environment(\.stacksRows, true)
         }
       }
-      _OverlayShadow()
     }
     .environment(\.kindStackContext, nil)
   }
@@ -551,12 +550,10 @@ private struct _OverlayLayout: Equatable, Layout {
   let sizing: _OverlaySizing
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
-    guard subviews.count == 8 else {
+    guard subviews.count == 7 else {
       return TerminalSize(columns: 0, rows: 0)
     }
-    let shadow = shadow(subviews)
-    let columns = sizing.width(
-      offered: proposal.width.map { max($0 - shadow, 0) } ?? sizing.columns ?? 0)
+    let columns = sizing.width(offered: proposal.width ?? sizing.columns ?? 0)
     let footRows = footSize(columns: columns, subviews).rows
     let body = subviews[4].sizeThatFits(
       ProposedSize(width: bodyColumns(columns), height: nil))
@@ -569,19 +566,17 @@ private struct _OverlayLayout: Equatable, Layout {
     }
     let natural = edges + body.rows + (footRows > 0 ? footRows + 1 : 0)
     return TerminalSize(
-      columns: columns + shadow,
-      rows: (proposal.height.map {
-        sizing.height(offered: max($0 - shadow, 0), content: natural)
-      } ?? natural) + shadow)
+      columns: columns,
+      rows: proposal.height.map { sizing.height(offered: $0, content: natural) }
+        ?? natural)
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
-    guard subviews.count == 8 else {
+    guard subviews.count == 7 else {
       return
     }
-    let shadow = shadow(subviews)
-    let columns = max(bounds.size.columns - shadow, 0)
-    let rows = max(bounds.size.rows - shadow, 0)
+    let columns = bounds.size.columns
+    let rows = bounds.size.rows
     let origin = bounds.origin
     func put(_ index: Int, column: Int, row: Int, columns width: Int, rows height: Int) {
       let at = TerminalPosition(column: origin.column + column, row: origin.row + row)
@@ -592,9 +587,6 @@ private struct _OverlayLayout: Equatable, Layout {
         clip: size)
     }
     let plan = plan(columns: columns, rows: rows, subviews)
-    put(
-      7, column: 0, row: 0, columns: shadow > 0 ? bounds.size.columns : 0,
-      rows: shadow > 0 ? bounds.size.rows : 0)
     put(0, column: 0, row: 0, columns: columns, rows: rows)
     let inHead = shape.headInsets
     // A head with an `end` takes its whole run; one without takes only what it says, so
@@ -660,15 +652,6 @@ private struct _OverlayLayout: Equatable, Layout {
       footTop: footTop, footRows: footRows, footCut: cut)
   }
 
-  /// The columns and rows the card's shadow takes past its right and bottom edges, which
-  /// only a card casts.
-  private func shadow(_ subviews: Subviews) -> Int {
-    guard case .card = shape else {
-      return 0
-    }
-    return subviews[7].sizeThatFits(ProposedSize(width: nil, height: nil)).columns
-  }
-
   private func isHeaded(_ subviews: Subviews) -> Bool {
     subviews[2].sizeThatFits(ProposedSize(width: nil, height: 1)).columns > 0
   }
@@ -681,38 +664,6 @@ private struct _OverlayLayout: Equatable, Layout {
     let size = subviews[6].sizeThatFits(
       ProposedSize(width: bodyColumns(columns), height: nil))
     return size.columns > 0 ? size : TerminalSize(columns: 0, rows: 0)
-  }
-}
-
-/// The shadow a card casts one cell right and below, which takes no room unless the
-/// subtree asks for it.
-private struct _OverlayShadow: Equatable, LeafView {
-  typealias Body = Never
-
-  func sizeThatFits(
-    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
-  ) -> TerminalSize {
-    guard environment.kindLooks.overlayShadow == .cast else {
-      return TerminalSize(columns: 0, rows: 0)
-    }
-    return TerminalSize(columns: proposal.width ?? 1, rows: proposal.height ?? 1)
-  }
-
-  func render(
-    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
-  ) {
-    let columns = region.bounds.size.columns
-    let rows = region.bounds.size.rows
-    guard columns > 1, rows > 1 else {
-      return
-    }
-    let paint = environment.defaultStyle.merging(environment.styleRoles[.surface])
-    for row in 1..<rows {
-      region.write(" ", at: TerminalPosition(column: columns - 1, row: row), style: paint)
-    }
-    region.write(
-      String(repeating: " ", count: columns - 1),
-      at: TerminalPosition(column: 1, row: rows - 1), style: paint)
   }
 }
 
