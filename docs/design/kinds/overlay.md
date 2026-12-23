@@ -60,7 +60,7 @@ A layer is never wider than the window: at 40 columns every size below is the fu
 
 ## Over the page
 
-- **Edge.** A rounded ring in `border`, or one rule on the open side of a sheet or a drawer that touches the window's edge.
+- **Edge.** A rounded ring in `border`, or one rule on the open side of a sheet or a drawer that touches the window's edge. A side sheet as wide as the window has no open side, so it draws no side rule: its content starts in that column, and the rule under its head runs the whole width. A column of page beside it brings the side rule back. A drawer as tall as the window drops its top rule in the same way when it has no head; a head is set into that rule, which then stays.
 - **Inside.** The terminal's own background, so text in a layer reads as it does on the page.
 - **Shadow.** None. A cell can only darken what it covers, which on a light theme looks like dirt and on a dark one is not seen.
 - **Page behind a layer that is not modal.** Unchanged, up to the ring.
@@ -692,21 +692,21 @@ D  fg=disabled -- the page behind a modal layer
 ```
 
 ```wireframe 40x15 id=sheet-right-40
-│ Inspector                           ✘
-├───────────────────────────────────────
-│ service   api-gateway
-│ replicas  3
-│
-│
-│
-│
-│
-│
-│
-│
-│
-├───────────────────────────────────────
-│               Cancel  esc  ▐Apply  ⏎▌
+ Inspector                            ✘
+────────────────────────────────────────
+ service   api-gateway
+ replicas  3
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────
+                Cancel  esc  ▐Apply  ⏎▌
 ```
 
 #### left, not modal
@@ -775,21 +775,21 @@ v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
 ```
 
 ```wireframe 40x15 id=sheet-left-40
- ≡ Services                          ✘ │
-───────────────────────────────────────┤
- api-gateway  4                        │
- billing      2                        │
-                                       │
-                                       │
-                                       │
-                                       │
-                                       │
-                                       │
-                                       │
-                                       │
-                                       │
-                                       │
-                                       │
+ ≡ Services                           ✘
+────────────────────────────────────────
+ api-gateway  4
+ billing      2
+
+
+
+
+
+
+
+
+
+
+
 ```
 
 #### bottom, not modal
@@ -1112,21 +1112,21 @@ Q  fg=contrast bg=accent -- the key of a primary button
 ```
 
 ```wireframe 40x15 id=preview-sheet-40
-│ Inspector                         esc
-├───────────────────────────────────────
-│ replica 30: healthy                  │
-│ replica 31: healthy                  │
-│ replica 32: healthy                  │
-│ replica 33: healthy                  │
-│ replica 34: healthy                  │
-│ replica 35: healthy                  │
-│ replica 36: healthy                  │
-│ replica 37: healthy                  │
-│ replica 38: healthy                  █
-│ replica 39: healthy                  █
-│ replica 40: healthy                  █
-├───────────────────────────────────────
-│                               ▐Apply▌
+ Inspector                          esc
+────────────────────────────────────────
+ replica 30: healthy                   │
+ replica 31: healthy                   │
+ replica 32: healthy                   │
+ replica 33: healthy                   │
+ replica 34: healthy                   │
+ replica 35: healthy                   │
+ replica 36: healthy                   │
+ replica 37: healthy                   │
+ replica 38: healthy                   █
+ replica 39: healthy                   █
+ replica 40: healthy                   █
+────────────────────────────────────────
+                                ▐Apply▌
 ```
 
 ### preview-in-place

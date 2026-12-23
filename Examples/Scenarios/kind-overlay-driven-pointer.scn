@@ -36,8 +36,8 @@ expect focused role=list
 # there does what Escape does.
 resize 35x30
 click 4,1
-expect text 0 "│ Details                      esc"
-expect text 2 "│ replicas: 3"
+expect text 0 " Details                       esc"
+expect text 2 " replicas: 3"
 click 33,0
 expect text 3 "closed: 3"
 expect focused role=list

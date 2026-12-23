@@ -15,6 +15,10 @@ import TesseraTerminalCore
 /// An overlay with a head shows a way out. Where `end` draws nothing and no button in
 /// sight shows `esc`, `esc` stands at the head's right end, and a press on it closes the
 /// overlay, even where a button out of sight or a key binding takes the Escape key.
+///
+/// A sheet or drawer draws a rule along the side that faces the page. A sheet over the
+/// window's whole width, or a drawer with no head over its whole height, has no page on
+/// that side: it draws no rule there, and its content takes the freed column or row.
 @_spi(Kinds)
 public struct Overlay<Content: View, End: View, Foot: View>: KindView,
   StatefulView
@@ -184,7 +188,8 @@ private var _overlayClose: DescribedEvent {
 /// The widest window a side sheet covers, and an inset one lies flush in.
 private var _overlayNarrowColumns: Int { 60 }
 
-/// The columns of the page a side sheet leaves in sight in a wider window.
+/// The columns of the page a side sheet leaves in sight in a wider window, an inset one
+/// besides its one cell of clearance.
 private var _overlayPageColumns: Int { 4 }
 
 // MARK: - Layer
@@ -227,10 +232,13 @@ extension Overlay {
     side != nil && variant == .inset
   }
 
-  /// An inset overlay's one cell of clearance, and the columns of the page a side sheet
-  /// leaves in sight. Both are margin, so the room a layer is given already counts them.
+  /// An inset overlay's one cell of clearance, and the columns of the page an inset side
+  /// sheet leaves in sight. Both are margin, so the room a layer is given already counts
+  /// them. A sheet at its edge is given the whole window, and leaves the page's columns
+  /// out of the width it takes, so it knows when it covers the window.
   private var margin: EdgeInsets {
     let clear = standsClear ? 1 : 0
+    let page = standsClear ? _overlayPageColumns : 0
     var top = clear
     var bottom = clear
     if side == nil {
@@ -241,14 +249,14 @@ extension Overlay {
       }
     }
     return EdgeInsets(
-      top: top, leading: clear + (side == .right ? _overlayPageColumns : 0),
-      bottom: bottom, trailing: clear + (side == .left ? _overlayPageColumns : 0))
+      top: top, leading: clear + (side == .right ? page : 0),
+      bottom: bottom, trailing: clear + (side == .left ? page : 0))
   }
 
   /// The columns the window has at least for ``margin`` to apply: a narrower one has no
-  /// room to stand clear in, so a side sheet covers it.
+  /// room to stand clear in.
   private var marginMinimumColumns: Int {
-    standsClear || side == .left || side == .right ? _overlayNarrowColumns + 1 : 0
+    standsClear ? _overlayNarrowColumns + 1 : 0
   }
 
   private var clearsDock: Bool {
@@ -287,6 +295,8 @@ extension Overlay {
       }
     }
     sizing.coversNarrow = (side == .left || side == .right) && !isDrawnInPlace
+    sizing.pageColumns = standsClear ? 0 : _overlayPageColumns
+    sizing.isOverPage = !isDrawnInPlace
     if isDrawnInPlace, sizing.rows == .content {
       sizing.rows = .natural
     }
@@ -385,6 +395,8 @@ extension Overlay where End == EmptyView, Foot == EmptyView {
 
 /// The edges an overlay draws.
 private enum _OverlayShape: Equatable {
+  /// No rule, as a sheet or drawer with no page on the side that faces it draws.
+  case bare
   /// A ring on all four sides, its body and foot `inset` columns in.
   case card(inset: Int)
   /// A rule along the top, as a drawer on the bottom edge draws.
@@ -403,7 +415,7 @@ private enum _OverlayShape: Equatable {
   var bodyInsets: (leading: Int, trailing: Int) {
     switch self {
     case .card(let inset): (inset, inset)
-    case .drawer: (1, 1)
+    case .drawer, .bare: (1, 1)
     case .leftSheet: (1, 2)
     case .rightSheet: (2, 1)
     }
@@ -413,6 +425,7 @@ private enum _OverlayShape: Equatable {
   var headInsets: (leading: Int, trailing: Int) {
     switch self {
     case .card, .drawer: (3, 3)
+    case .bare: (1, 1)
     case .leftSheet: (1, 2)
     case .rightSheet: (2, 1)
     }
@@ -436,6 +449,11 @@ private struct _OverlaySizing: Equatable {
   var rows: Rows
   /// Whether the whole width is taken in a window too narrow to leave the page a part.
   var coversNarrow = false
+  /// The columns of the page left out of a wider window's width, where the room offered
+  /// does not leave them out already.
+  var pageColumns = 0
+  /// Whether the card is in a layer, over the page, rather than drawn in it.
+  var isOverPage = true
 
   private static func part(_ fraction: Double, of whole: Int) -> Int {
     min(max(Int((Double(whole) * fraction).rounded()), 0), whole)
@@ -445,10 +463,10 @@ private struct _OverlaySizing: Equatable {
     if coversNarrow, offered <= _overlayNarrowColumns {
       return offered
     }
-    if let fraction {
-      return Self.part(fraction, of: offered)
-    }
-    return min(columns ?? offered, offered)
+    // A share is of the whole window, and the columns left to the page only cap it.
+    let asked =
+      fraction.map { Self.part($0, of: offered) } ?? min(columns ?? offered, offered)
+    return coversNarrow ? min(asked, offered - pageColumns) : asked
   }
 
   func height(offered: Int, content: Int) -> Int {
@@ -657,15 +675,16 @@ private struct _OverlayFrame<End: View, Content: View, Foot: View>: View, _Scrol
 
   var edgeRide: (() -> _ScrollEdgeRide?)?
 
-  var edgeInset: Int { shape.bodyInsets.trailing }
-
   var body: some View {
     let layout = _OverlayLayout(shape: shape, sizing: sizing)
+    // Each edge and rule comes in both its looks; the layout places the one that shows.
     layout {
       _OverlayEdges(shape: shape, edge: edgeRide)
+      _OverlayEdges(shape: .bare, edge: edgeRide)
       _OverlayBlank()
       _Clamped { head }
       _OverlayRule(shape: shape)
+      _OverlayRule(shape: .bare)
       ScrollView {
         KindStack(
           .vertical, spacing: nil, alignment: nil, justification: nil, wraps: false,
@@ -675,6 +694,7 @@ private struct _OverlayFrame<End: View, Content: View, Foot: View>: View, _Scrol
       }
       .scrollIndicatorPlacement(.border)
       _OverlayRule(shape: shape)
+      _OverlayRule(shape: .bare)
       _Clamped {
         // A foot too wide for the card drops its keys, then stacks its buttons.
         ViewThatFits(in: .horizontal) {
@@ -692,9 +712,27 @@ private struct _OverlayFrame<End: View, Content: View, Foot: View>: View, _Scrol
       .horizontal, spacing: .sm, alignment: nil, justification: nil, wraps: false,
       content: Slot("foot", foot))
   }
+
+  func edgeInset(columns: Int, surfaceColumns: Int) -> Int {
+    let covers = sizing.coversNarrow && columns >= surfaceColumns && shape.isSheet
+    return (covers ? _OverlayShape.bare : shape).bodyInsets.trailing
+  }
 }
 
 private struct _OverlayLayout: Equatable, Layout {
+  /// The overlay's parts in the order its body writes them. Each edge and rule is
+  /// followed by the same one with no rule on the side that faces the page.
+  private enum Part {
+    static let edges = 0
+    static let blank = 2
+    static let head = 3
+    static let headRule = 4
+    static let body = 6
+    static let footRule = 7
+    static let foot = 9
+    static let count = 10
+  }
+
   /// Which rows of an overlay each part takes.
   private struct Plan {
     var headed: Bool
@@ -712,19 +750,21 @@ private struct _OverlayLayout: Equatable, Layout {
   let sizing: _OverlaySizing
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
-    guard subviews.count == 7 else {
+    guard subviews.count == Part.count else {
       return TerminalSize(columns: 0, rows: 0)
     }
     let columns = sizing.width(offered: proposal.width ?? sizing.columns ?? 0)
-    let footRows = footSize(columns: columns, subviews).rows
-    let body = subviews[4].sizeThatFits(
-      ProposedSize(width: bodyColumns(columns), height: nil))
+    let footRows = footSize(columns: columns, shape, subviews).rows
+    let body = subviews[Part.body].sizeThatFits(
+      ProposedSize(width: bodyColumns(columns, shape), height: nil))
     let headRows = isHeaded(subviews) ? 1 : 0
+    // A drawer keeps the row of its rule here even where it comes to cover the window and
+    // draws none, so that its height does not turn on whether it has covered.
     let edges: Int
     switch shape {
     case .card: edges = 2
     case .drawer: edges = 1
-    case .leftSheet, .rightSheet: edges = 2 * headRows
+    case .leftSheet, .rightSheet, .bare: edges = 2 * headRows
     }
     let natural = edges + body.rows + (footRows > 0 ? footRows + 1 : 0)
     return TerminalSize(
@@ -733,8 +773,29 @@ private struct _OverlayLayout: Equatable, Layout {
         ?? natural)
   }
 
+  /// The edges drawn when the overlay takes `size` of the room `proposal` offers: none on
+  /// the side that faces the page where the overlay leaves the page nothing there. A head
+  /// set into a drawer's rule keeps the rule.
+  private func drawnShape(
+    _ size: TerminalSize, of proposal: ProposedSize, _ subviews: Subviews
+  ) -> _OverlayShape {
+    guard sizing.isOverPage else {
+      return shape
+    }
+    let covers: Bool
+    switch shape {
+    case .leftSheet, .rightSheet:
+      covers = proposal.width.map { size.columns >= $0 } ?? false
+    case .drawer:
+      covers = !isHeaded(subviews) && proposal.height.map { size.rows >= $0 } ?? false
+    case .card, .bare:
+      covers = false
+    }
+    return covers ? .bare : shape
+  }
+
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
-    guard subviews.count == 7 else {
+    guard subviews.count == Part.count else {
       return
     }
     let columns = bounds.size.columns
@@ -748,51 +809,61 @@ private struct _OverlayLayout: Equatable, Layout {
         at: at, proposal: ProposedSize(width: size.size.columns, height: size.size.rows),
         clip: size)
     }
-    let plan = plan(columns: columns, rows: rows, subviews)
-    put(0, column: 0, row: 0, columns: columns, rows: rows)
-    let inHead = shape.headInsets
+    let drawn = drawnShape(bounds.size, of: proposal, subviews)
+    // The second of an edge or rule's two looks is the bare one; the other is left
+    // unplaced, so it draws nothing.
+    let look = drawn == shape ? 0 : 1
+    let plan = plan(columns: columns, rows: rows, drawn, subviews)
+    put(Part.edges + look, column: 0, row: 0, columns: columns, rows: rows)
+    let inHead = drawn.headInsets
     // A head with an `end` takes its whole run; one without takes only what it says, so
     // the edge's line goes on past it.
     let headColumns = min(
-      subviews[2].sizeThatFits(
+      subviews[Part.head].sizeThatFits(
         ProposedSize(width: columns - inHead.leading - inHead.trailing, height: 1)
       ).columns, columns - inHead.leading - inHead.trailing)
     // In a top edge the head is set off from the edge's line by one blank cell each side.
     let blank = plan.headed && !shape.isSheet ? headColumns + 2 : 0
-    put(1, column: inHead.leading - 1, row: 0, columns: blank, rows: blank > 0 ? 1 : 0)
     put(
-      2, column: inHead.leading, row: 0, columns: plan.headed ? headColumns : 0,
+      Part.blank, column: inHead.leading - 1, row: 0, columns: blank,
+      rows: blank > 0 ? 1 : 0)
+    put(
+      Part.head, column: inHead.leading, row: 0, columns: plan.headed ? headColumns : 0,
       rows: plan.headed ? 1 : 0)
-    put(3, column: 0, row: 1, columns: columns * plan.headRule, rows: plan.headRule)
-    let inBody = shape.bodyInsets
     put(
-      4, column: inBody.leading, row: plan.bodyTop, columns: bodyColumns(columns),
-      rows: plan.bodyRows)
+      Part.headRule + look, column: 0, row: 1, columns: columns * plan.headRule,
+      rows: plan.headRule)
+    let inBody = drawn.bodyInsets
     put(
-      5, column: 0, row: plan.footTop - 1, columns: columns * plan.footRule,
-      rows: plan.footRule)
-    let footRun = bodyColumns(columns)
-    let footWidth = min(footSize(columns: columns, subviews).columns, footRun)
-    let footColumn = origin.column + shape.bodyInsets.leading + footRun - footWidth
+      Part.body, column: inBody.leading, row: plan.bodyTop,
+      columns: bodyColumns(columns, drawn), rows: plan.bodyRows)
+    put(
+      Part.footRule + look, column: 0, row: plan.footTop - 1,
+      columns: columns * plan.footRule, rows: plan.footRule)
+    let footRun = bodyColumns(columns, drawn)
+    let footWidth = min(footSize(columns: columns, drawn, subviews).columns, footRun)
+    let footColumn = origin.column + inBody.leading + footRun - footWidth
     let footRow = origin.row + plan.footTop
-    subviews[6].place(
+    subviews[Part.foot].place(
       at: TerminalPosition(column: footColumn, row: footRow - plan.footCut),
       proposal: ProposedSize(width: footWidth, height: plan.footRows + plan.footCut),
       clip: Rect(
         column: footColumn, row: footRow, columns: footWidth, rows: plan.footRows))
   }
 
-  private func plan(columns: Int, rows: Int, _ subviews: Subviews) -> Plan {
-    var footRows = footSize(columns: columns, subviews).rows
-    let ideal = subviews[4].sizeThatFits(
-      ProposedSize(width: bodyColumns(columns), height: nil)
+  private func plan(
+    columns: Int, rows: Int, _ drawn: _OverlayShape, _ subviews: Subviews
+  ) -> Plan {
+    var footRows = footSize(columns: columns, drawn, subviews).rows
+    let ideal = subviews[Part.body].sizeThatFits(
+      ProposedSize(width: bodyColumns(columns, drawn), height: nil)
     ).rows
     var headed = isHeaded(subviews)
     var headRule = shape.isSheet && headed ? 1 : 0
     var footRule = footRows > 0 ? 1 : 0
     let bottom: Int
     if case .card = shape { bottom = 1 } else { bottom = 0 }
-    var top: Int { shape.isSheet ? (headed ? 1 : 0) : 1 }
+    var top: Int { shape.isSheet || drawn == .bare ? (headed ? 1 : 0) : 1 }
     var room: Int { rows - top - headRule - footRule - footRows - bottom }
     // Short of rows, the rules go first and then a sheet's head row, so that the foot and
     // one row of the body always show.
@@ -815,16 +886,18 @@ private struct _OverlayLayout: Equatable, Layout {
   }
 
   private func isHeaded(_ subviews: Subviews) -> Bool {
-    subviews[2].sizeThatFits(ProposedSize(width: nil, height: 1)).columns > 0
+    subviews[Part.head].sizeThatFits(ProposedSize(width: nil, height: 1)).columns > 0
   }
 
-  private func bodyColumns(_ columns: Int) -> Int {
+  private func bodyColumns(_ columns: Int, _ shape: _OverlayShape) -> Int {
     max(columns - shape.bodyInsets.leading - shape.bodyInsets.trailing, 0)
   }
 
-  private func footSize(columns: Int, _ subviews: Subviews) -> TerminalSize {
-    let size = subviews[6].sizeThatFits(
-      ProposedSize(width: bodyColumns(columns), height: nil))
+  private func footSize(
+    columns: Int, _ shape: _OverlayShape, _ subviews: Subviews
+  ) -> TerminalSize {
+    let size = subviews[Part.foot].sizeThatFits(
+      ProposedSize(width: bodyColumns(columns, shape), height: nil))
     return size.columns > 0 ? size : TerminalSize(columns: 0, rows: 0)
   }
 }
@@ -885,6 +958,8 @@ private struct _OverlayEdges: Equatable, LeafView {
       down(columns - 1, 0..<rows)
     case .rightSheet:
       down(0, 0..<rows)
+    case .bare:
+      break
     }
     guard let ride = edge?() else {
       return
@@ -894,8 +969,8 @@ private struct _OverlayEdges: Equatable, LeafView {
     guard !track.isEmpty else {
       return
     }
-    // A sheet with no rule on its right side draws the thumb's track there.
-    if shape == .rightSheet || shape == .drawer {
+    // A sheet or drawer with no rule on its right side draws the thumb's track there.
+    if shape == .rightSheet || shape == .drawer || shape == .bare {
       down(columns - 1, track)
     }
     ride.rider.drawEdge(
@@ -948,7 +1023,7 @@ private struct _OverlayRule: Equatable, LeafView {
     case .card:
       cells[0] = isASCII ? "+" : "├"
       cells[columns - 1] = isASCII ? "+" : "┤"
-    case .drawer:
+    case .drawer, .bare:
       break
     case .leftSheet:
       cells[columns - 1] = isASCII ? "+" : "┤"

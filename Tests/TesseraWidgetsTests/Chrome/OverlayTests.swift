@@ -253,21 +253,21 @@ struct `Overlay cells` {
 
     #expect(
       drawn == """
-        │ Inspector                           ✘
-        ├───────────────────────────────────────
-        │ service   api-gateway
-        │
-        │
-        │
-        │
-        │
-        │
-        │
-        │
-        │
-        │
-        ├───────────────────────────────────────
-        │               Cancel  esc  ▐Apply  ⏎▌
+         Inspector                            ✘
+        ────────────────────────────────────────
+         service   api-gateway
+
+
+
+
+
+
+
+
+
+
+        ────────────────────────────────────────
+                        Cancel  esc  ▐Apply  ⏎▌
         """)
   }
 
@@ -278,7 +278,7 @@ struct `Overlay cells` {
         line("api-gateway  4")
       } end: {
         closeButton
-      }, rows: 0...3, columns: 0...39, in: narrow)
+      }, rows: 0...3, columns: 0...39, in: wide)
 
     #expect(
       drawn == """
@@ -303,11 +303,8 @@ struct `Overlay cells` {
         ── Logs ───────────────────────── esc ──
          GET /health
         """)
-    #expect(
-      sheet == """
-        │
-        │
-        """)
+    // The sheet covers the whole window, so it draws no rule of its own over the dock's.
+    #expect(sheet == "\n")
   }
 
   @Test
@@ -423,9 +420,154 @@ struct `Overlay cells` {
 
     #expect(
       drawn == """
-        │ first                                █
-        │                               ▐Apply▌
+         first                                 █
+                                        ▐Apply▌
         """)
+  }
+}
+
+// MARK: - Over the whole window
+
+/// The rows of `content` on a screen `columns` by `rows`, without their trailing blanks.
+@MainActor
+private func trimmedRows(
+  _ content: some View, columns: Int, rows: Int, profile: PictureProfile = .unicode
+) async throws -> [String] {
+  try await drawnPicture(content, columns: columns, rows: rows, profile: profile).rows
+    .map { String($0.reversed().drop { $0 == " " }.reversed()) }
+}
+
+/// A sheet on the left edge over a body too long for the window.
+private final class ScrolledSheetApp: Application {
+  var body: some View {
+    Overlay("Sheet", side: .left, size: .lg) {
+      ForEach(1..<30, id: \.self) { line("replica \($0)") }
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+@MainActor
+@Suite
+struct `Overlay over the whole window` {
+  private func sheet(_ side: OverlaySide, _ text: String = "body") -> some View {
+    Overlay("Sheet", side: side, size: .lg) { line(text) }
+  }
+
+  /// `count` spaces.
+  private func blank(_ count: Int) -> String {
+    String(repeating: " ", count: count)
+  }
+
+  private func rule(_ count: Int) -> String {
+    String(repeating: "─", count: count)
+  }
+
+  @Test(arguments: [OverlaySide.left, .right])
+  func `a sheet over the whole width draws no rule toward the page`(
+    side: OverlaySide
+  ) async throws {
+    let drawn = try await trimmedRows(sheet(side), columns: 60, rows: 3)
+
+    #expect(drawn == [" Sheet" + blank(50) + "esc", rule(60), " body"])
+  }
+
+  @Test
+  func `a sheet with columns of the page beside it keeps its rule`() async throws {
+    let right = try await trimmedRows(sheet(.right), columns: 61, rows: 3)
+    let left = try await trimmedRows(sheet(.left), columns: 61, rows: 3)
+
+    #expect(
+      right == [
+        blank(4) + "│ Sheet" + blank(46) + "esc", blank(4) + "├" + rule(56),
+        blank(4) + "│ body",
+      ])
+    #expect(
+      left == [
+        " Sheet" + blank(46) + "esc │", rule(56) + "┤", " body" + blank(51) + "│",
+      ])
+  }
+
+  @Test(arguments: [OverlaySide.left, .right])
+  func `wide text runs into the column the rule frees`(side: OverlaySide) async throws {
+    let drawn = try await trimmedRows(sheet(side, "漢字漢字漢"), columns: 12, rows: 4)
+
+    #expect(drawn == [" Sheet  esc", rule(12), " 漢字漢字漢", ""])
+  }
+
+  @Test(arguments: [PictureProfile.ascii, .noColor])
+  func `the rule goes in ASCII and with no colour`(
+    profile: PictureProfile
+  ) async throws {
+    let across = String(repeating: profile == .ascii ? "-" : "─", count: 60)
+
+    for side in [OverlaySide.left, .right] {
+      let drawn = try await trimmedRows(
+        sheet(side), columns: 60, rows: 3, profile: profile)
+
+      #expect(drawn == [" Sheet" + blank(50) + "esc", across, " body"])
+    }
+  }
+
+  @Test
+  func `a resize moves a sheet between its two looks, its scroll thumb at the edge`() {
+    let app = ScrolledSheetApp()
+    let graph = makeGraph(for: app, columns: 61, rows: 6)
+    func rows(_ columns: Int) -> [[Character]] {
+      let size = TerminalSize(columns: columns, rows: 6)
+      graph.resize(to: size)
+      return screen(graph, size).split(separator: "\n", omittingEmptySubsequences: false)
+        .map(Array.init)
+    }
+    let beside = rows(61)
+    let covering = rows(60)
+    let again = rows(61)
+
+    // Beside the page the thumb rides the sheet's rule, four columns from the window's.
+    #expect(beside[0][56] == "│")
+    #expect(beside[2][56] == "█")
+    #expect(beside[1][56] == "┤")
+    // Over the whole window it is at the window's edge, with no column kept for it.
+    #expect(covering[0][59] == " ")
+    #expect(covering[1][59] == "─")
+    #expect(covering[2][59] == "█")
+    #expect(covering[2][58] == " ")
+    #expect(again == beside)
+  }
+
+  @Test
+  func `a drawer with no head over the whole height draws no rule`() async throws {
+    func drawer(lines: Int) -> some View {
+      Overlay(side: .bottom) {
+        ForEach(1..<(lines + 1), id: \.self) { line("line \($0)") }
+      }
+    }
+    let short = try await trimmedRows(drawer(lines: 4), columns: 20, rows: 6)
+    let covering = try await trimmedRows(drawer(lines: 9), columns: 20, rows: 6)
+
+    #expect(short == ["", rule(20), " line 1", " line 2", " line 3", " line 4"])
+    // Nine rows of body in six: the thumb is in the last column.
+    #expect(covering.first == " line 1            █")
+    #expect(covering.last?.hasPrefix(" line 6") == true)
+  }
+
+  @Test
+  func `a drawer's head stays in its rule over the whole height`() async throws {
+    let drawn = try await trimmedRows(
+      Overlay("Logs", side: .bottom) {
+        ForEach(1..<10, id: \.self) { line("line \($0)") }
+      }, columns: 20, rows: 4)
+
+    #expect(drawn.first == "── Logs ───── esc ──")
+  }
+
+  @Test
+  func `a sheet drawn in the page keeps its rule at any width`() async throws {
+    let drawn = try await trimmedRows(
+      Overlay("Sheet", side: .right) { line("body") }.inPlace(), columns: 40, rows: 3)
+
+    #expect(drawn.last == "│ body")
   }
 }
 
@@ -682,10 +824,14 @@ struct `Overlay side sheet widths` {
         sheet, columns: window, rows: 6, profile: .unicode)
       let row = drawn.rows[2]
       let margin = isInset && window >= 61 ? 1 : 0
+      // A sheet at its edge is measured by the rule under its head, which runs its whole
+      // width, and an inset one by its ring.
       let measured =
-        switch side {
-        case .right: window - margin - row.prefix { $0 == " " }.count
-        default:
+        if !isInset {
+          drawn.rows[1].trimmingCharacters(in: .whitespaces).count
+        } else if side == .right {
+          window - margin - row.prefix { $0 == " " }.count
+        } else {
           row.lastIndex(of: "│").map {
             row.distance(from: row.startIndex, to: $0) + 1 - margin
           } ?? 0
@@ -728,7 +874,7 @@ struct `Overlay side sheet widths` {
       Overlay("Sheet", side: .right) { line("x") },
       columns: window, rows: 6, profile: .unicode)
 
-    #expect(drawn.rows[2].hasPrefix("│ x"))
+    #expect(drawn.rows[1] == String(repeating: "─", count: window))
   }
 }
 
@@ -1147,7 +1293,7 @@ struct `Overlay way out` {
     let sheet = try await cells(
       Overlay("Details", side: .right) { line("body") },
       rows: 0...1, columns: 0...39, in: narrow, docked: false)
-    #expect(sheet.hasPrefix("│ Details                           esc"))
+    #expect(sheet.hasPrefix(" Details                            esc"))
 
     let cut = try await cells(
       Overlay("A title far too long for its own card", meta: "in acme-api", size: .sm) {

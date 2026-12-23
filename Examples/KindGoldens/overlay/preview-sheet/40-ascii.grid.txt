@@ -1,36 +1,35 @@
 ── chars ──
-| Inspector                         esc
-+---------------------------------------
-| replica 1: healthy                   #
-| replica 2: healthy                   #
-| replica 3: healthy                   #
-| replica 4: healthy                   |
-| replica 5: healthy                   |
-| replica 6: healthy                   |
-| replica 7: healthy                   |
-| replica 8: healthy                   |
-| replica 9: healthy                   |
-| replica 10: healthy                  |
-| replica 11: healthy                  |
-+---------------------------------------
-|                               [Apply]
+ Inspector                          esc
+----------------------------------------
+ replica 1: healthy                    #
+ replica 2: healthy                    #
+ replica 3: healthy                    #
+ replica 4: healthy                    |
+ replica 5: healthy                    |
+ replica 6: healthy                    |
+ replica 7: healthy                    |
+ replica 8: healthy                    |
+ replica 9: healthy                    |
+ replica 10: healthy                   |
+ replica 11: healthy                   |
+----------------------------------------
+                                [Apply]
 ── style ──
-A.BBBBBBBBB.........................AAA
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A......................................B
-A......................................B
-A......................................B
-A......................................A
-A......................................A
-A......................................A
-A......................................A
-A......................................A
-A......................................A
-A......................................A
-A......................................A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A
+.AAAAAAAAA..........................BBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.......................................A
+.......................................A
+.......................................A
+.......................................B
+.......................................B
+.......................................B
+.......................................B
+.......................................B
+.......................................B
+.......................................B
+.......................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
-A  dim
-B  bold
+A  bold
+B  dim

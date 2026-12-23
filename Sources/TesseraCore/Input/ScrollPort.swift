@@ -132,8 +132,9 @@ package protocol _ScrollEdgeHost: View {
   /// Reads the rider the last layout gave the view; `nil` while no graph holds the view,
   /// and answers `nil` when the last layout gave it none.
   var edgeRide: (() -> _ScrollEdgeRide?)? { get set }
-  /// The columns between the right side of the view's content and its own right side.
-  var edgeInset: Int { get }
+  /// The columns between the right side of the view's content and its own right side,
+  /// while the view is `columns` wide on a surface `surfaceColumns` wide.
+  func edgeInset(columns: Int, surfaceColumns: Int) -> Int
 }
 
 /// A view whose children ride no ``_ScrollEdgeHost`` above it, as a ring that is not the

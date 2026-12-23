@@ -1,40 +1,40 @@
 ── chars ──
-│ Inspector                           ✘
-├───────────────────────────────────────
-│ service: api-gateway
-│ replicas: 3
-│
-│
-│
-│
-│
-│
-│
-│
-│
-├───────────────────────────────────────
-│               Cancel  esc  ▐Apply  ⏎▌
+ Inspector                            ✘
+────────────────────────────────────────
+ service: api-gateway
+ replicas: 3
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────
+                Cancel  esc  ▐Apply  ⏎▌
 ── style ──
-A.BBBBBBBBB...........................C
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A
-A
-A
-A
-A
-A
-A
-A
-A
-A
-A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.....................DDDDD..CEEEEEFFFC
+.AAAAAAAAA............................B
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+
+
+
+
+
+
+
+
+
+
+
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+......................DDDDD..BEEEEEFFFB
 ── legend ──
 .  default
-A  fg=#707070
-B  bold
-C  fg=indexed(14)
+A  bold
+B  fg=indexed(14)
+C  fg=#707070
 D  fg=#8b8b8b
 E  fg=#1e1e1e bg=indexed(14) bold
 F  fg=#1e1e1e bg=indexed(14)

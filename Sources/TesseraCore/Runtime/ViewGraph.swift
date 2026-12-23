@@ -2093,8 +2093,10 @@ extension ViewGraph {
     else {
       return true
     }
+    let inset = view.edgeInset(
+      columns: host.frame.size.columns, surfaceColumns: size.columns)
     return scroller.frame.origin.column + scroller.frame.size.columns
-      == host.frame.origin.column + host.frame.size.columns - view.edgeInset
+      == host.frame.origin.column + host.frame.size.columns - inset
   }
 
   /// What the nearest scroll edge host above `rider` keeps of its rider, or `nil` when a
