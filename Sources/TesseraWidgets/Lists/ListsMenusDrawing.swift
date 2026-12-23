@@ -152,7 +152,7 @@ struct PopoverRow: Equatable {
     Self(isSeparator: true)
   }
 
-  /// The runs from the third cell on: the check, the icon, the label.
+  /// The runs from the third cell on: the icon or mark column, the label.
   var left: [PopoverText] = []
   /// The runs at the right edge: keys, a detail.
   var right: [PopoverText] = []

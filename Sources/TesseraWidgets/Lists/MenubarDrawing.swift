@@ -255,13 +255,7 @@ struct MenubarPlan {
     of menu: MenubarMenu, cursor: Int?, roles: StyleRoles, charset: Charset
   ) -> [PopoverRow] {
     let shapes = menu.items.map(\.shape)
-    let hasChecks = shapes.contains {
-      if case .row(let facts) = $0 {
-        return facts.checked != nil
-      }
-      return false
-    }
-    let hasIcons = PopoverRow.hasIcons(shapes.lazy.map(\.icon), charset: charset)
+    let hasMarks = MenuSheet.hasMarks(shapes, charset: charset)
     return shapes.enumerated().map { index, shape in
       switch shape {
       case .separator:
@@ -270,15 +264,15 @@ struct MenubarPlan {
         PopoverRow(left: [PopoverText(title, roles[.secondary])])
       case .row(let facts):
         Self.row(
-          facts, isCurrent: index == cursor, hasChecks: hasChecks, hasIcons: hasIcons,
-          roles: roles, charset: charset)
+          facts, isCurrent: index == cursor, hasMarks: hasMarks, roles: roles,
+          charset: charset)
       }
     }
   }
 
   private static func row(
-    _ facts: MenuRowFacts, isCurrent: Bool, hasChecks: Bool, hasIcons: Bool,
-    roles: StyleRoles, charset: Charset
+    _ facts: MenuRowFacts, isCurrent: Bool, hasMarks: Bool, roles: StyleRoles,
+    charset: Charset
   ) -> PopoverRow {
     var row = PopoverRow(isCurrent: isCurrent)
     let accent = roles[.accent]
@@ -290,19 +284,13 @@ struct MenubarPlan {
     } else {
       textStyle = Style()
     }
-    if hasChecks {
-      let isChecked = facts.checked == true
-      row.left.append(
-        PopoverText(
-          isChecked ? charset.checkMark : " ",
-          isChecked ? (facts.isDisabled ? roles[.disabled] : accent) : Style()))
-      row.left.append(PopoverText(" ", Style()))
-    }
-    if hasIcons {
-      row.left += PopoverRow.iconCells(facts.icon, charset: charset) {
+    if hasMarks {
+      let iconStyle =
         facts.isDisabled
-          ? roles[.disabled] : isCurrent ? accent : roles[$0.defaultRole]
-      }
+        ? roles[.disabled]
+        : isCurrent ? accent : facts.icon.map { roles[$0.defaultRole] } ?? Style()
+      row.left = MenuSheet.markCells(
+        of: facts, iconStyle: iconStyle, roles: roles, charset: charset)
     }
     row.left.append(PopoverText(facts.label, textStyle))
     if !facts.keys.isEmpty {

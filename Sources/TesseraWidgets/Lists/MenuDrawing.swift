@@ -69,15 +69,7 @@ struct MenuSheet: Equatable {
   /// The lines of `level`: a row with a detail takes two, or one when `isDense`.
   init(_ level: MenuLevel, isDense: Bool, roles: StyleRoles, charset: Charset) {
     let shapes = level.items.map(\.shape)
-    // A menu with no icon that shows, check or radio leaves the mark column out.
-    let hasMarks =
-      PopoverRow.hasIcons(shapes.lazy.map(\.icon), charset: charset)
-      || shapes.contains { shape in
-        guard case .row(let facts) = shape else {
-          return false
-        }
-        return facts.checked != nil || facts.radio != nil
-      }
+    let hasMarks = Self.hasMarks(shapes, charset: charset)
     let trailing = hasMarks ? 1 : 2
     for shape in shapes {
       switch shape {
@@ -94,7 +86,16 @@ struct MenuSheet: Equatable {
           ? roles[.disabled] : facts.isDanger ? roles[.destructive] : Style()
         var row = PopoverRow(isCurrent: isCurrent, isCurrentInactive: isInactive)
         if hasMarks {
-          row.left = Self.mark(of: facts, isInactive: isInactive, roles, charset)
+          let iconStyle =
+            if facts.isDisabled {
+              roles[.disabled]
+            } else if isInactive {
+              roles[.secondary]
+            } else {
+              facts.isDanger ? roles[.destructive] : roles[.accent]
+            }
+          row.left = Self.markCells(
+            of: facts, iconStyle: iconStyle, roles: roles, charset: charset)
         }
         row.left.append(PopoverText(facts.label, text))
         let detail = facts.disabledReason ?? facts.detail
@@ -124,10 +125,22 @@ struct MenuSheet: Equatable {
     }
   }
 
+  /// Whether a menu of `shapes` keeps the mark column: a row has a check, a radio or an
+  /// icon that shows.
+  static func hasMarks(_ shapes: [MenuEntryShape], charset: Charset) -> Bool {
+    PopoverRow.hasIcons(shapes.lazy.map(\.icon), charset: charset)
+      || shapes.contains { shape in
+        guard case .row(let facts) = shape else {
+          return false
+        }
+        return facts.checked != nil || facts.radio != nil
+      }
+  }
+
   /// The two cells of the mark column: the check or the radio of a row that is on, else
-  /// its icon, else blanks.
-  private static func mark(
-    of facts: MenuRowFacts, isInactive: Bool, _ roles: StyleRoles, _ charset: Charset
+  /// its icon in `iconStyle`, else blanks. A radio row shows no icon.
+  static func markCells(
+    of facts: MenuRowFacts, iconStyle: Style, roles: StyleRoles, charset: Charset
   ) -> [PopoverText] {
     if facts.checked == true {
       let glyph =
@@ -137,17 +150,9 @@ struct MenuSheet: Equatable {
         PopoverText(" ", Style()),
       ]
     }
-    let style =
-      if facts.isDisabled {
-        roles[.disabled]
-      } else if isInactive {
-        roles[.secondary]
-      } else {
-        facts.isDanger ? roles[.destructive] : roles[.accent]
-      }
     return PopoverRow.iconCells(
       facts.radio == nil ? facts.icon : nil, charset: charset
-    ) { _ in style }
+    ) { _ in iconStyle }
   }
 
   private mutating func append(

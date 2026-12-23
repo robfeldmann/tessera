@@ -1106,6 +1106,34 @@ struct `Menubar over content` {
   }
 
   @Test
+  func `a checked row shows its mark in the icon's place`() async throws {
+    let menubar = Menubar([
+      MenubarMenu(
+        "View", id: "view",
+        items: [
+          MenuItem("sidebar", label: "Sidebar", icon: .list).checked(),
+          MenuItem("zoom", label: "Zoom in", icon: .rocket),
+          MenuItem("pods", label: "Pods", icon: .rocket).radio("tab").checked(),
+          MenuItem("logs", label: "Logs", icon: .list).radio("tab").checked(false),
+        ])
+    ]).open("view")
+    let picture = try await drawnPicture(menubar, columns: 20, rows: 8, profile: .unicode)
+
+    assertInlineSnapshot(of: picture.rows.joined(separator: "\n"), as: .lines) {
+      """
+      ▐View▌
+      ────────────────────
+      ╭────────────╮
+      │▌ ✔ Sidebar │
+      │  ⇑ Zoom in │
+      │  ● Pods    │
+      │    Logs    │
+      ╰────────────╯
+      """
+    }
+  }
+
+  @Test
   func `a menu with no icons keeps no room for them`() async throws {
     let menubar = Menubar([
       MenubarMenu(
