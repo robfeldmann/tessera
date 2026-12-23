@@ -126,6 +126,38 @@ import Testing
       #expect(hasEnded)
     }
 
+    /// The key is pressed again and again, so that one press falls after the second the
+    /// reader gives the paste, however long the child takes to start. The presses are
+    /// further apart than that second.
+    @Test(.timeLimit(.minutes(1)))
+    func `control backslash ends a session whose terminal lost the end of a paste`()
+      async throws
+    {
+      let pty = try PTYFixture()
+      defer { pty.closeAll() }
+      try pty.send(Array("\u{1B}[200~abc".utf8))
+      let quitKey = Array(Self.quitKey.utf8)
+      let presses = Task {
+        while !Task.isCancelled {
+          try? await Task.sleep(for: .seconds(2))
+          try? pty.send(quitKey)
+        }
+      }
+      defer { presses.cancel() }
+
+      let hasEnded = await pty.reading {
+        await #expect(processExitsWith: .signal(SIGQUIT)) { [path = pty.path as String] in
+          try PTYFixture.adopt(path: path)
+          let io = standardIO(readsInterruptKeys: true)
+          try await io.enableRawMode()
+          let events = io.events
+          try await Task.sleep(for: .seconds(20))
+          withExtendedLifetime(events) {}
+        }
+      }
+      #expect(hasEnded)
+    }
+
     @Test(.timeLimit(.minutes(1)))
     func `control backslash sent as a key stays a key in any other session`() async throws
     {

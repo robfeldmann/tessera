@@ -181,8 +181,8 @@
       }
 
       /// On the reader thread: stops for the caller that asked, if one did, until it lets
-      /// the reader go, and does its work.
-      private func parkIfAsked() {
+      /// the reader go, and does its work. Returns whether it did any.
+      private func parkIfAsked() -> Bool {
         let caller = handover.withLock { state -> CheckedContinuation<Bool, Never>? in
           guard case .asked(let caller) = state else {
             return nil
@@ -191,12 +191,12 @@
           return caller
         }
         guard let caller else {
-          return
+          return false
         }
         caller.resume(returning: true)
         isLetGo.wait()
         guard case .letGo(let work) = exchangeHandover(for: .none) else {
-          return
+          return false
         }
         if originalFlags != -1 {
           _ = system.fcntlSet(fileDescriptor, F_SETFL, originalFlags)
@@ -206,14 +206,15 @@
           _ = system.fcntlSet(fileDescriptor, F_SETFL, originalFlags | O_NONBLOCK)
         }
         tellCaller()
+        return true
       }
 
       private func run(_ continuation: AsyncStream<[UInt8]>.Continuation) {
         var buffer = [UInt8](repeating: 0, count: 256)
         var scanner = QuitKeyScanner()
-        while let chunk = nextChunk(into: &buffer) {
-          if let quit, scanner.scan(chunk) {
-            quit()
+        while let chunk = nextChunk(into: &buffer, scanner: &scanner) {
+          if scanner.scan(chunk) {
+            quit?()
           }
           if case .terminated = continuation.yield(chunk) {
             break
@@ -231,10 +232,16 @@
       }
 
       // `nil` ends the input; an empty chunk is a timeout event.
-      // swiftlint:disable:next discouraged_optional_collection
-      private func nextChunk(into buffer: inout [UInt8]) -> [UInt8]? {
+      private func nextChunk(
+        into buffer: inout [UInt8], scanner: inout QuitKeyScanner
+          // swiftlint:disable:next discouraged_optional_collection
+      ) -> [UInt8]? {
         while !isStopRequested.load(ordering: .acquiring) {
-          parkIfAsked()
+          // The program was away, and input of that time is gone. A paste under way would
+          // wait for its end for good.
+          if parkIfAsked(), scanner.endPaste() {
+            return QuitKeyScanner.pasteEnd
+          }
           var descriptors = [
             pollfd(fd: fileDescriptor, events: Int16(POLLIN), revents: 0),
             pollfd(fd: cancelReadDescriptor, events: Int16(POLLIN), revents: 0),

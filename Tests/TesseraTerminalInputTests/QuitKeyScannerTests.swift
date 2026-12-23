@@ -113,6 +113,55 @@ struct QuitKeyScannerTests {
     expectNoDifference(found, [false, false, true])
   }
 
+  /// An empty chunk is 25 ms without input.
+  @Test
+  func `an unfinished paste stops hiding the key after a second without input`() {
+    var scanner = QuitKeyScanner()
+    let key = Array("\u{1B}[92;5u".utf8)
+    _ = scanner.scan(Array("\u{1B}[200~abc\u{1B}[20".utf8))
+
+    for _ in 0..<39 {
+      _ = scanner.scan([])
+    }
+    let early = scanner.scan(key)
+    for _ in 0..<40 {
+      _ = scanner.scan([])
+    }
+    let late = scanner.scan(key)
+
+    #expect(!early)
+    #expect(late)
+  }
+
+  @Test(arguments: [0, 40])
+  func `a paste cut off is one to end, once`(idleChunks: Int) {
+    var scanner = QuitKeyScanner()
+    _ = scanner.scan(Array("\u{1B}[200~abc".utf8))
+    for _ in 0..<idleChunks {
+      _ = scanner.scan([])
+    }
+
+    let ended = [scanner.endPaste(), scanner.endPaste()]
+    let found = scanner.scan(Array("\u{1B}[92;5u".utf8))
+
+    expectNoDifference(ended, [true, false])
+    #expect(found)
+  }
+
+  @Test(arguments: [0, 40])
+  func `a paste whose end arrived is none to end`(idleChunks: Int) {
+    var scanner = QuitKeyScanner()
+    _ = scanner.scan(Array("\u{1B}[200~abc".utf8))
+    for _ in 0..<idleChunks {
+      _ = scanner.scan([])
+    }
+    _ = scanner.scan(Array("\u{1B}[201~".utf8))
+
+    let ended = scanner.endPaste()
+
+    #expect(!ended)
+  }
+
   @Test
   func `an escape that nothing followed does not start a sequence`() {
     var scanner = QuitKeyScanner()

@@ -198,6 +198,21 @@
       }
     }
 
+    /// The pause drops what was not read, the end of the paste with it.
+    @Test
+    func `a paste a pause cut off does not leave the program deaf`() async throws {
+      try await playShell { shell in
+        try await shell.launch()
+
+        try await shell.pause(pressing: "\u{1A}\u{1B}[200~abc")
+        try await shell.foreground(showing: "text: abc")
+        try shell.terminal.press("y")
+
+        try await shell.terminal.wait { $0.shows("abcy") }
+        try await shell.interrupt()
+      }
+    }
+
     @Test
     func `a program no shell watches goes on`() async throws {
       let terminal = try PlayedTerminal()
