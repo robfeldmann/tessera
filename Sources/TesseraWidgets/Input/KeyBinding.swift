@@ -60,8 +60,9 @@ extension View {
   /// chord names Shift or the capital: `"ctrl", "z"` is not `"ctrl", "shift", "z"`. A
   /// terminal without the kitty keyboard protocol sends those two alike, so bind
   /// `"ctrl", "_"` as well where a chord with Shift must work there; under the same label
-  /// as another listed key, the legend leaves it out. `"ctrl", "_"` also takes Ctrl with
-  /// `-`, which such a terminal sends alike, unless a view declares `"ctrl", "-"`.
+  /// as another listed key of the same view, the legend leaves it out. `"ctrl", "_"` also
+  /// takes Ctrl with `-`, which such a terminal sends alike, unless a view declares
+  /// `"ctrl", "-"`.
   ///
   /// ```swift
   /// VStack {

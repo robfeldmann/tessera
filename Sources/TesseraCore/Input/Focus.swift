@@ -258,8 +258,8 @@ extension DeclaredKey {
   /// once, at its first. The keys a program declares come after all of these, in the order
   /// routing offers them. A key that is not listed, because another entry stands for it, is
   /// left out, and still holds its key against a declaration of the same key further out,
-  /// which routing never reaches. Ctrl-`_` is left out too when another listed key has its
-  /// label: it is the key for a terminal that cannot send the other.
+  /// which routing never reaches. Ctrl-`_` is left out too when another listed key of the
+  /// same view has its label: it is the key for a terminal that cannot send the other.
   package static func legendKeys(from declared: [Self]) -> [Self] {
     let captured = declared.filter { $0.stage == .inputCapture }
     guard captured.isEmpty else {
@@ -308,12 +308,12 @@ extension DeclaredKey {
       }
     }
     let second = KeyPattern(.character("_"), modifiers: .control)
-    guard listed.contains(where: { $0.declaration.key == second }) else {
-      return listed
-    }
-    let labels = listed.filter { $0.declaration.key != second }.map(\.declaration.label)
-    return listed.filter {
-      $0.declaration.key != second || !labels.contains($0.declaration.label)
+    return listed.filter { key in
+      key.declaration.key != second
+        || !listed.contains {
+          $0.declaration.key != second && $0.node == key.node
+            && $0.declaration.label == key.declaration.label
+        }
     }
   }
 }

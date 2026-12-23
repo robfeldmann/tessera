@@ -58,6 +58,21 @@ struct LegendKeysTests {
   }
 
   @Test
+  func `ctrl-underscore stays beside another view's key with its label`() {
+    let underscore = KeyPattern(.character("_"), modifiers: .control)
+    let keys = DeclaredKey.legendKeys(from: [
+      declared(.home, "clear", stage: .declared),
+      DeclaredKey(
+        node: NodeIdentity.root.appending("right"),
+        declaration: KeyDeclaration(
+          underscore, label: "clear", event: DescribedEvent(name: "clear")),
+        stage: .declared, requiresFocus: false),
+    ])
+
+    #expect(keys.map(\.declaration.label) == ["clear", "clear"])
+  }
+
+  @Test
   func `an unlisted key of a view that captures input is left out`() {
     let keys = DeclaredKey.legendKeys(from: [
       declared(.down, "move", stage: .inputCapture),
