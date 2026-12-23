@@ -1753,7 +1753,9 @@ extension ListsPage {
     package init() {}
 
     package func apply(_ event: InputEvent) {
-      if case .key(let key) = event, case .character(let character) = key.code {
+      if case .key(let key) = event, key.kind != .release,
+        case .character(let character) = key.code
+      {
         lastKey = String(character)
       }
     }
@@ -1789,7 +1791,9 @@ extension ListsPage {
     package init() {}
 
     package func apply(_ event: InputEvent) {
-      if case .key(let key) = event, case .character(let character) = key.code {
+      if case .key(let key) = event, key.kind != .release,
+        case .character(let character) = key.code
+      {
         lastKey = String(character)
       }
     }

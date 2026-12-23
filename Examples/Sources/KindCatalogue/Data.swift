@@ -797,7 +797,9 @@ extension DataPage {
     package init() {}
 
     package func apply(_ event: InputEvent) {
-      guard case .key(let key) = event, key.code == .character("x"), let cursor else {
+      guard case .key(let key) = event, key.kind != .release, key.code == .character("x"),
+        let cursor
+      else {
         return
       }
       let shown = items.shown

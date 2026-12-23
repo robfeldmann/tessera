@@ -31,7 +31,9 @@ import TesseraTerminalInput
 ///   private(set) var count = 0
 ///   var body: some View { Text("Count: \(count)") }
 ///   func apply(_ event: InputEvent) {
-///     if case .key(let key) = event, key.code == .character("+") { count += 1 }
+///     if case .key(let key) = event, key.kind != .release, key.code == .character("+") {
+///       count += 1
+///     }
 ///   }
 /// }
 /// ```

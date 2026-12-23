@@ -105,7 +105,7 @@ final class ReplayApp: @MainActor Application {
   }
 
   func apply(_ event: InputEvent) {
-    guard case .key(let key) = event, key.kind == .press else {
+    guard case .key(let key) = event, key.kind != .release else {
       return
     }
     if isQuitKey(key) {
