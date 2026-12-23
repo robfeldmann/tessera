@@ -1,0 +1,67 @@
+# What is typed and cut in a field comes back with Ctrl+Shift+Z, before a save and after it: a
+# field takes back its own edits first, and the save the toast reports is taken back from a
+# field that has none.
+app settings
+size 80x24
+term colors=true theme=dark
+
+key Shift+Tab
+expect focused type=Editor
+type "Page Mia"
+key Enter
+type "Zoé 👩‍💻"
+key Shift+Home
+key Ctrl+X
+expect clipboard "Zoé 👩‍💻"
+expect state type=Editor cursor 9
+type "x"
+key Ctrl+Shift+Z
+key Ctrl+Shift+Z
+expect text "Zoé 👩‍💻"
+expect state type=Editor cursor 9
+expect state type=Editor anchor 14
+shot cut-back
+key Ctrl+Shift+Z
+expect state type=Editor cursor 13
+key Ctrl+Y
+expect state type=Editor cursor 14
+
+key Ctrl+S
+expect text "Settings saved"
+expect text "All changes saved"
+key Ctrl+Shift+Z
+expect text "1 unsaved change"
+expect state type=Editor cursor 13
+shot after-save
+key Ctrl+Y
+expect text "All changes saved"
+
+key Tab
+expect focused type=Input nth=0
+type "s"
+key Ctrl+S
+expect text "Settings saved"
+key Tab
+expect focused type=Input nth=1
+key Ctrl+Shift+Z
+expect text "1 unsaved change"
+expect text "api-gateways"
+
+# A field emptied comes back, and a press on the toast's Undo takes the save back also from a
+# field with edits of its own, which stay.
+key Shift+Tab
+expect focused type=Input nth=0
+key Ctrl+U
+expect state type=Input nth=0 cursor 0
+key Ctrl+Shift+Z
+expect text "api-gateways"
+type "-eu"
+key Ctrl+S
+expect text "All changes saved"
+click role=button label=Undo
+expect text "1 unsaved change"
+expect text "api-gateways-eu"
+expect focused type=Input nth=0
+key Ctrl+Shift+Z
+expect state type=Input nth=0 cursor 12
+check

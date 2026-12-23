@@ -10,9 +10,10 @@ import TesseraHarness
 ///
 /// Letters belong to the fields, so each key of the page is a chord: `ctrl-s` saves,
 /// `ctrl-p` chooses the branch, `ctrl-l` clears the freeze, `ctrl-t` rotates the token,
-/// `ctrl-o` opens the menu and `ctrl-shift-z`, or `ctrl-_`, undoes what the toast reports.
-/// Escape closes what is open over the page, and on the page it leaves, after a question
-/// when there are unsaved changes.
+/// `ctrl-o` opens the menu and `ctrl-shift-z`, or `ctrl-_`, undoes what the toast reports
+/// once the text field with focus has no edit of its own to take back. Escape closes what is
+/// open over the page, and on the page it leaves, after a question when there are unsaved
+/// changes.
 ///
 /// Nothing is marked wrong until a save fails. Then each field that failed says why, focus
 /// goes to the first of them, and the messages follow the typing until none is left. A

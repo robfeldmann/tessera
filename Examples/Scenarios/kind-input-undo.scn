@@ -1,0 +1,33 @@
+# A text typed, cut and cleared comes back a step at a time with Ctrl+Shift+Z, or Ctrl+_ in a
+# terminal that cannot send it, with the cursor and the selection as they were. Ctrl+Y makes
+# a step again.
+app kinds/input/driven
+size 40x4
+term colors=true theme=probe
+
+type "café 日本 👨‍👩‍👧"
+expect text 1 "text: café 日本 👨‍👩‍👧"
+key Shift+ArrowLeft
+key Shift+ArrowLeft
+key Ctrl+X
+expect clipboard " 👨‍👩‍👧"
+expect text 1 "text: café 日本"
+key Escape
+expect state role=input cursor 0
+key Ctrl+Shift+Z
+expect text 1 "text: café 日本"
+key Ctrl+Shift+Z
+expect text 1 "text: café 日本 👨‍👩‍👧"
+expect state role=input cursor 7
+expect state role=input anchor 9
+shot cut-back
+key Ctrl+_
+key Ctrl+_
+expect text 1 "text: café"
+expect state role=input cursor 5
+key Ctrl+Y
+expect text 1 "text: café 日本"
+type "s"
+key Ctrl+Y
+expect text 1 "text: café 日本 s"
+check
