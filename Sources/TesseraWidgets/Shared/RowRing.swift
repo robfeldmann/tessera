@@ -155,16 +155,16 @@ enum RowRing {
   /// `offset`, over the right side from `row` down. A ring that shows every line has none.
   static func drawThumb(
     in canvas: inout CellCanvas, column: Int, row: Int, count: Int, visible: Int,
-    offset: Int, style: Style, charset: Charset
+    offset: Int, style: Style, charset: Charset, glyph: String? = nil
   ) {
     guard count > visible else {
       return
     }
     let thumb = ScrollThumb(
       track: visible, content: count, viewport: visible, offset: offset)
+    let glyph = glyph ?? (charset == .ascii ? "#" : "█")
     for line in thumb.start..<thumb.start + thumb.length {
-      canvas.put(
-        charset == .ascii ? "#" : "█", column: column, row: row + line, style: style)
+      canvas.put(glyph, column: column, row: row + line, style: style)
     }
   }
 }

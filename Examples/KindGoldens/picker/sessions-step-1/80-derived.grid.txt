@@ -15,10 +15,10 @@
 │                                                                              │
 │                                                                              │
 │                                                                              │
-├━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┤
-│ fix-login: 6 turns, last one ran the tests.                                  │
-│                                                                              │
-│                                                                              │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ fix-login: 6 turns, last one ran the tests.                                  █
+│ 1  read the login handler                                                    │
+│ 2  found the expired token path                                              │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ Filters  ▐✔ Errors▌ ▐● Slow▌                                                 │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -29,46 +29,46 @@ A.CCCCCCCCCCCCCCCC....................................................CCCCCCCC.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A.DEEEEEEEEEDFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.............................A
 A................................................................CCCCC.....CCC.A
-A..D.................CCCCCCCCCCCCCCCCCCC............................CC..CCCCCC.A
-AGHGHIIIHHHHHHHHGGGGGGGGHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHGHHHGGGGGHA
-A..J.............JKKKKJ.LMMMMML.NOOOON.PQQP..CCCCCCCCCCC............CC...CCCCC.A
-A....AAAAAAAAAAAA..RRRRRRRRRRRRRRRRRRRRRRRRR.........................A...AAAAA.A
-A............STTTTTS.PUQQQQQP..CCCCCCC.........................................A
+A..G.................CCCCCCCCCCCCCCCCCCC............................CC..CCCCCC.A
+AHIHIJJJIIIIIIIIHHHHHHHHIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIHIIIHHHHHIA
+A..K.............KLLLLK.MNNNNNM.OPPPPO.QRRQ..CCCCCCCCCCC............CC...CCCCC.A
+A....AAAAAAAAAAAA..SSSSSSSSSSSSSSSSSSSSSSSSS.........................A...AAAAA.A
+A............TUUUUUT.QVRRRRRQ..CCCCCCC.........................................A
 A..............................................................................A
 A..............................................................................A
-A..............................................................................A
-A..............................................................................A
-A..............................................................................A
-AVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVA
 A..............................................................................A
 A..............................................................................A
 A..............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.CCCCCCC..STTTTTTTTS.WXBBBBBW.................................................A
+A..............................................................................G
+A..............................................................................A
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.CCCCCCC..DEEEEEEEED.WXBBBBBW.................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
 A  fg=#707070
 B  bg=#2d2d2d
 C  fg=#8b8b8b
-D  fg=indexed(14)
-E  fg=#1e1e1e bg=indexed(14) bold
+D  fg=#3b3b3b
+E  bg=#3b3b3b bold
 F  fg=#8b8b8b bg=#2d2d2d
-G  fg=#8b8b8b bg=#3b3b3b
-H  bg=#3b3b3b
-I  fg=indexed(14) bg=#3b3b3b bold
-J  fg=indexed(11)
-K  fg=#1e1e1e bg=indexed(11) bold
-L  fg=#ff8080
-M  fg=#1e1e1e bg=#ff8080 bold
-N  fg=#9d9dff
-O  fg=#1e1e1e bg=#9d9dff bold
-P  fg=#2f2f2f
-Q  fg=#8b8b8b bg=#2f2f2f
-R  fg=#707070 italic
-S  fg=#194242
-T  fg=indexed(14) bg=#194242
-U  fg=indexed(14) bg=#2f2f2f
-V  bold
+G  fg=indexed(14)
+H  fg=#8b8b8b bg=#3b3b3b
+I  bg=#3b3b3b
+J  fg=indexed(14) bg=#3b3b3b bold
+K  fg=indexed(11)
+L  fg=#1e1e1e bg=indexed(11) bold
+M  fg=#ff8080
+N  fg=#1e1e1e bg=#ff8080 bold
+O  fg=#9d9dff
+P  fg=#1e1e1e bg=#9d9dff bold
+Q  fg=#2f2f2f
+R  fg=#8b8b8b bg=#2f2f2f
+S  fg=#707070 italic
+T  fg=#194242
+U  fg=indexed(14) bg=#194242
+V  fg=indexed(14) bg=#2f2f2f
 W  fg=#2d2d2d
 X  fg=indexed(11) bg=#2d2d2d

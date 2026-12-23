@@ -80,13 +80,17 @@ struct PickerPosition: Equatable, Sendable {
 /// keys and presses the events it hands to the picker, which decides what they do.
 ///
 /// It keeps what depends on the room there is, and nothing the picker reports.
-struct PickerSheet<Preview: View>: DescribedView, StatefulView, SizeAwareView {
+struct PickerSheet<Preview: View>: DescribedView, StatefulView, SizeAwareView,
+  _ScrollEdgeHost
+{
   typealias Position = PickerPosition
 
   var face: PickerFace
 
   var viewState = Position()
   var laidOut: LaidOutGeometry?
+  /// Reads the scroll view of the preview, while it holds more than it shows.
+  var edgeRide: (() -> _ScrollEdgeRide?)?
 
   private let preview: Preview
 
@@ -102,13 +106,25 @@ struct PickerSheet<Preview: View>: DescribedView, StatefulView, SizeAwareView {
   var body: some View {
     let shown = laidOut.map { shownFace(in: $0.size, $0.environment) } ?? face
     let menu = face.menu
-    return EnvironmentReader { _ in
-      PickerCells(face: shown).overlay {
+    // The scroll view can take keys before it is known to have any use for them.
+    let offersKeys =
+      face.focus == .preview
+      && laidOut.map { PickerFrame(shown, size: $0.size).preview != nil } == true
+    return EnvironmentReader { outer in
+      PickerCells(face: scrolled(face), ride: edgeRide).overlay {
         PickerPreviewLayout(face: shown) {
-          ScrollView { Slot(preview).inert() }
-            .offeringKeys(shown.focus == .preview)
-            .id(shown.selected)
-            .hidden(!shown.showsRows)
+          // The thumb on the ring shows that the preview scrolls, and whether it has
+          // focus, whatever the views around the sheet say of indicators.
+          ScrollView {
+            Slot(preview).inert()
+              .scrollIndicators(outer.scrollIndicatorVisibility)
+              .scrollIndicatorPlacement(outer.scrollIndicatorPlacement)
+          }
+          .offeringKeys(offersKeys)
+          .scrollIndicators(.automatic)
+          .scrollIndicatorPlacement(.border)
+          .id(shown.selected)
+          .hidden(!shown.showsRows)
         }
       }
       .layer(
@@ -137,19 +153,19 @@ struct PickerSheet<Preview: View>: DescribedView, StatefulView, SizeAwareView {
     self.preview = preview
   }
 
-  /// What the sheet draws at `size`, scrolled to where it is: the rows have focus in place
-  /// of a part with no room.
+  /// The face scrolled to where the sheet is.
+  private func scrolled(_ face: PickerFace) -> PickerFace {
+    var face = face
+    face.scroll = viewState.scroll
+    face.scopeScroll = viewState.scopeScroll
+    return face
+  }
+
+  /// What the sheet draws at `size`.
   private func shownFace(
     in size: TerminalSize, _ environment: EnvironmentValues
   ) -> PickerFace {
-    var face = face
-    face.previewCoversRows = environment.kindLooks.pickerPreview == .rows
-    face.scroll = viewState.scroll
-    face.scopeScroll = viewState.scopeScroll
-    if face.focus != .list, !PickerFrame(face, size: size).parts.contains(face.focus) {
-      face.focus = .list
-    }
-    return face
+    scrolled(face).shown(in: size, previewScrolls: edgeRide?()?.rows.isEmpty == false)
   }
 
   /// What stands where in a sheet of `size`.
@@ -158,11 +174,15 @@ struct PickerSheet<Preview: View>: DescribedView, StatefulView, SizeAwareView {
     PickerPlan(shownFace(in: size, environment), size: size, environment: environment)
   }
 
+  func edgeInset(columns: Int, surfaceColumns: Int) -> Int {
+    // The ring, and the blank inside it.
+    2
+  }
+
   /// The name of the control that opens the menu of `kind`, beside which it stands.
   private func controlLabel(_ kind: PickerMenu.Kind) -> String {
     switch kind {
-    case .scopes:
-      face.scopes.first { $0.id == face.scope }?.label.plainText ?? "Scopes"
+    case .head: shownPlan.map { face.controlName($0.frame) } ?? ""
     case .tabs: NavMore.label
     }
   }
@@ -175,7 +195,7 @@ struct PickerSheet<Preview: View>: DescribedView, StatefulView, SizeAwareView {
     }
     let hasControl =
       switch kind {
-      case .scopes: plan.frame.hasScopeControl
+      case .head: plan.frame.hasControl
       case .tabs: !plan.tabs.hidden.isEmpty
       }
     return hasControl ? controlLabel(kind) : ""
@@ -299,18 +319,27 @@ extension PickerSheet {
       isListed: isListed)
   }
 
-  /// The keys of the scopes, the tabs or the strip with focus. A preview has none: the
-  /// scroll view it is in takes the keys nothing else does.
+  /// Opens the menu of the control in the head.
+  private func openHeadMenu(_ plan: PickerPlan) -> PickerEvent {
+    .openMenu(.head, rows: face.headRows(plan.frame).map(\.id))
+  }
+
+  /// The keys of the part with focus that is not the rows. A preview has none: the scroll
+  /// view it is in takes the keys nothing else does.
   private func partKeys(_ plan: PickerPlan) -> [KeyDeclaration] {
-    switch plan.face.focus {
-    case .list, .preview:
-      return []
-    case .scopes where plan.frame.hasScopeControl:
-      let open = PickerEvent.openMenu(.scopes, rows: face.scopes.map(\.id))
+    if plan.frame.hasControl, plan.face.focus == plan.frame.controlPart {
+      let open = openHeadMenu(plan)
+      let label =
+        plan.frame.hasScopesInHead
+        ? "scopes" : face.controlName(plan.frame).lowercased()
       return [
-        Self.key(KeyPattern(.enter), "scopes", open, priority: 4),
-        Self.key(KeyPattern(.down), "scopes", open, isListed: false),
+        Self.key(KeyPattern(.enter), label, open, priority: 4),
+        Self.key(KeyPattern(.down), label, open, isListed: false),
       ]
+    }
+    switch plan.face.focus {
+    case .list, .menu, .preview:
+      return []
     case .scopes:
       return [
         Self.key(KeyPattern(.up), "scope", .stepScope(-1), priority: 2),
@@ -482,8 +511,8 @@ extension PickerSheet {
       return PickerEvent.focus(part).described
     case .scope(let id)?:
       return PickerEvent.scope(id).described
-    case .scopeControl?:
-      return PickerEvent.openMenu(.scopes, rows: face.scopes.map(\.id)).described
+    case .control?:
+      return openHeadMenu(plan).described
     case .tab(let id)?:
       return PickerEvent.tab(id).described
     case let button?:
@@ -509,7 +538,7 @@ extension PickerSheet {
     case .clear: return .clear
     case .confirm(let isOK): return .confirm(isOK: isOK)
     case .escape: return .close
-    case .chip, .folder, .moreTabs, .part, .query, .row, .scope, .scopeControl, .tab:
+    case .chip, .control, .folder, .moreTabs, .part, .query, .row, .scope, .tab:
       return nil
     }
   }
@@ -524,7 +553,7 @@ extension PickerTarget {
     case .clear: "clear"
     case .confirm(let isOK): isOK ? "ok" : "cancel"
     case .escape: "esc"
-    case .chip, .folder, .moreTabs, .part, .query, .row, .scope, .scopeControl, .tab: ""
+    case .chip, .control, .folder, .moreTabs, .part, .query, .row, .scope, .tab: ""
     }
   }
 }
@@ -588,14 +617,14 @@ extension PickerSheet {
     return parts
   }
 
-  /// The control of the scopes, the tabs with `More`, and the chips.
+  /// The control in the head, the tabs with `More`, and the chips.
   private func controlParts(_ plan: PickerPlan) -> [DescribedPart] {
     var parts: [DescribedPart] = []
-    if let columns = plan.scopeControl {
+    if let columns = plan.control {
       parts.append(
         Self.part(
-          "pickerMenu", controlLabel(.scopes), columns: columns, row: 0,
-          props: ["open": .bool(face.menu?.kind == .scopes)]))
+          "pickerMenu", face.controlName(plan.frame), columns: columns, row: 0,
+          props: ["open": .bool(face.menu?.kind == .head)]))
     }
     if let row = plan.frame.tabsRow {
       if let more = plan.tabs.cells.first(where: { $0.place == nil }) {

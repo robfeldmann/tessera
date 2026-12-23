@@ -3,7 +3,7 @@
 ╭─ ┃This week ▾┃ ───────────────── esc ╮
 │ Search sessions…            5 of 140 │
 ├──────────────────────────────────────┤
-│ ▐Recent 12▌ Starred  More 3 ˅        │
+│ [Recent 12] Starred  More 3 ˅        │
 │                        Turns     Age │
 │  ▶ Release review         14  12m34s │
 │▌ ⎇ fix-login  acme-w…      6   5m20s │
@@ -20,20 +20,20 @@
 │                                      │
 │                                      │
 ├──────────────────────────────────────┤
-│ Filters  ▐✔ Errors▌  ● Slow          │
+│ Filters  [✔ Errors]  ● Slow          │
 ╰──────────────────────────────────────╯
 ── style ──
 
 AA.B...........B.AAAAAAAAAAAAAAAAA.AAA.A
 A.AAAAAAAAAAAAAAAA............AAAAAAAA.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A..CCCCCCCCC...........................A
+A.BBBBBBBBBBB..........................A
 A........................AAAAA.....AAA.A
 A..B........................AA..AAAAAA.A
-AAAAADDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.................EE........AA...AAAAA.A
+AAAAACCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.................DD........AA...AAAAA.A
 A....AAAAAAAAAAAA............A...AAAAA.A
-A.............EE.......................A
+A.............DD.......................A
 A......................................A
 A......................................A
 A......................................A
@@ -44,12 +44,11 @@ A......................................A
 A......................................A
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.AAAAAAA...EEEEEEEE...................A
+A.AAAAAAA..BBBBBBBBBB..................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
 A  dim
 B  bold
-C  bold reverse
-D  bold dim
-E  reverse
+C  bold dim
+D  reverse

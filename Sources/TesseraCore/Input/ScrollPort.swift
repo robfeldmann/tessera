@@ -106,6 +106,9 @@ package protocol _ScrollPortView: _LayoutView {
 /// side of the host's content, reads ``_ScrollEdgeTakenKey`` as `true`, and its scroll
 /// view keeps a column of its own.
 package protocol _ScrollEdgeRider: View {
+  /// What the scroll view drew at its last layout, for a host that draws the thumb itself.
+  var scrollPort: ScrollPort? { get }
+
   /// Draws the scroll view's indicator in `column` of `region`, the host's cells, on
   /// `track`, the rows of the host's edge beside the viewport, as the scroll view is at
   /// its last layout.

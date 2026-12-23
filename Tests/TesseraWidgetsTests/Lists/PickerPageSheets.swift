@@ -43,7 +43,14 @@ extension PickerSheets {
     ) {
       Text(
         focus == .preview
-          ? "fix-login: 6 turns, last one ran the tests."
+          ? """
+          fix-login: 6 turns, last one ran the tests.
+          1  read the login handler
+          2  found the expired token path
+          3  refreshed the token first
+          4  added a test for an expired token
+          5  ran the tests
+          """
           : "Select a session to see its turns.")
     }
     .size(.lg)

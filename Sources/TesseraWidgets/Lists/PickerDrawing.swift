@@ -7,7 +7,14 @@ import TesseraTerminalCore
 struct PickerCells: Equatable, LeafView {
   typealias Body = Never
 
+  /// The face, its focus as the picker has it: what has room is found as it is drawn.
   let face: PickerFace
+  /// Reads the scroll view of the preview as the frame is drawn.
+  let ride: (() -> _ScrollEdgeRide?)?
+
+  static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs.face == rhs.face
+  }
 
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
@@ -34,9 +41,12 @@ struct PickerCells: Equatable, LeafView {
     guard size.columns > 2, size.rows > 1 else {
       return
     }
+    let ride = ride?()
+    let face = face.shown(in: size, previewScrolls: ride?.rows.isEmpty == false)
     let plan = PickerPlan(face, size: size, environment: environment)
     var painter = PickerPainter(plan)
     painter.paint()
+    painter.paintPreviewThumb(ride)
     painter.canvas.render(in: &region, base: environment.defaultStyle)
     guard let query = face.query, let row = plan.frame.queryRow else {
       return
@@ -104,16 +114,27 @@ struct PickerPainter {
   }
 }
 
+// MARK: - Preview
+
+extension PickerPainter {
+  /// The thumb of a preview that scrolls, on the ring beside it: heavy and in the accent
+  /// while the preview has focus, light and quiet when not.
+  mutating func paintPreviewThumb(_ ride: _ScrollEdgeRide?) {
+    guard face.previewScrolls, let ride, let port = ride.rider.scrollPort else {
+      return
+    }
+    let isFocused = face.focus == .preview && face.confirm == nil
+    RowRing.drawThumb(
+      in: &canvas, column: plan.size.columns - 1, row: ride.rows.lowerBound,
+      count: port.contentSize.rows, visible: ride.rows.count, offset: port.offset.row,
+      style: roles[isFocused ? .accent : .secondary], charset: charset,
+      glyph: isFocused ? nil : charset == .ascii ? ":" : "┃")
+  }
+}
+
 // MARK: - Ring
 
 extension PickerPainter {
-  /// The style of the edges of the part with focus.
-  private var focusEdge: Style {
-    var style = roles[.focus]
-    style.attributes.insert(.bold)
-    return style
-  }
-
   private mutating func paintRing() {
     let glyphs = BorderStyle.rounded.glyphs(in: charset)
     let border = roles[.border]
@@ -159,11 +180,10 @@ extension PickerPainter {
   private mutating func paintRule(_ rule: PickerFrame.Rule) {
     let isPlain = charset == .ascii
     let (first, last) = (rule.columns.lowerBound, rule.columns.upperBound)
-    let line = rule.isFocused ? (isPlain ? "=" : "━") : isPlain ? "-" : "─"
     canvas.put(isPlain ? "+" : "├", column: first, row: rule.row, style: roles[.border])
     canvas.put(
-      String(repeating: line, count: max(last - first - 1, 0)), column: first + 1,
-      row: rule.row, style: rule.isFocused ? focusEdge : roles[.border])
+      String(repeating: isPlain ? "-" : "─", count: max(last - first - 1, 0)),
+      column: first + 1, row: rule.row, style: roles[.border])
     canvas.put(isPlain ? "+" : "┤", column: last, row: rule.row, style: roles[.border])
   }
 
@@ -171,22 +191,18 @@ extension PickerPainter {
     let isPlain = charset == .ascii
     let rows = plan.frame.dividerRows
     for column in plan.frame.dividers {
-      let isFocused =
-        face.focus == .preview && face.confirm == nil
-        && plan.frame.preview?.columns.lowerBound == column + 1
       canvas.put(
         isPlain ? "+" : "┬", column: column, row: rows.lowerBound, style: roles[.border])
       for row in rows.dropFirst().dropLast() {
         canvas.put(
-          isPlain ? "|" : isFocused ? "┃" : "│", column: column, row: row,
-          style: isFocused ? focusEdge : roles[.border])
+          isPlain ? "|" : "│", column: column, row: row, style: roles[.border])
       }
       canvas.put(
         isPlain ? "+" : "┴", column: column, row: rows.upperBound, style: roles[.border])
     }
   }
 
-  /// The icon, the title, the control that opens the scopes and the subtitle, as they
+  /// The icon, the title, the control that opens a menu and the subtitle, as they
   /// stand in the top edge from its fourth column, and the columns of the control.
   func title() -> (line: RowLine, control: Range<Int>?) {
     var title = roles[.primary]
@@ -208,8 +224,8 @@ extension PickerPainter {
     }
     let mark = charset.truncationMark
     var columns: Range<Int>?
-    if plan.frame.hasScopeControl {
-      let control = scopeControl(room: room)
+    if plan.frame.hasControl {
+      let control = headControl(room: room)
       let gap = line.width > 0 ? 2 : 0
       line = line.truncated(to: max(room - control.width - gap, 0), mark: mark)
       if line.width > 0 {
@@ -227,20 +243,35 @@ extension PickerPainter {
     return (line.truncated(to: room, mark: mark), columns)
   }
 
-  /// The scope chosen, with the mark of a control that opens a menu.
-  private func scopeControl(room: Int) -> RowLine {
-    let label = face.scopes.first { $0.id == face.scope }?.label.plainText ?? "Scopes"
-    let mark = " " + GlyphMark.dropdown.glyph(in: charset).text
+  /// The control that opens a menu, with its mark, and the count of the chips that are on
+  /// while they are in the menu.
+  private func headControl(room: Int) -> RowLine {
+    let count = face.chipsOn(plan.frame)
+    let tail =
+      (count > 0 ? " +\(count)" : "") + " " + GlyphMark.dropdown.glyph(in: charset).text
     let text =
       CellText.cut(
-        label, to: max(room - cellWidth(of: mark) - 2, 0), mark: charset.truncationMark)
-      + mark
-    guard face.focus == .scopes, face.confirm == nil else {
-      return RowLine([RowRun(text: " \(text) ", style: roles[.surface])])
+        face.controlName(plan.frame), to: max(room - cellWidth(of: tail) - 2, 0),
+        mark: charset.truncationMark) + tail
+    let isHovered = hovered == PickerTarget.control.hoverPart(in: face)
+    let label = RowLine([
+      RowRun(text: text, style: roles[.surface].underlined(if: isHovered))
+    ])
+    guard face.focus == plan.frame.controlPart, face.confirm == nil else {
+      var line = RowLine()
+      line.append(" ", roles[.surface])
+      line.append(label)
+      line.append(" ", roles[.surface])
+      return line
     }
-    return Self.focused(
-      RowLine([RowRun(text: text, style: roles[.surface])]), fill: roles[.surface],
-      in: environment)
+    return Self.focused(label, fill: roles[.surface], in: environment)
+  }
+}
+
+extension Style {
+  /// This style with its text underlined, as a label under the pointer is.
+  fileprivate func underlined(if isUnderlined: Bool) -> Style {
+    isUnderlined ? merging(Style(underlineStyle: .single)) : self
   }
 }
 
@@ -419,11 +450,6 @@ extension PickerPainter {
         line.append(guides(at: place, ink: ink))
       }
       if labelStart - start - line.width > 0 {
-        if plan.checkColumns > 0 {
-          line.append(
-            face.current.contains(item.id) ? charset.checkMark : " ", ink.accent)
-          line.append(" ")
-        }
         line.append(lead(at: place, item, ink: ink))
       }
       line = line.padded(to: labelStart - start)
@@ -480,7 +506,7 @@ extension PickerPainter {
     if let isOpen = face.listing.isOpen(at: place) {
       let mark: GlyphMark = isOpen ? .disclosureExpanded : .disclosureCollapsed
       line.append(mark.glyph(in: charset).text, ink.secondary)
-    } else if face.current.contains(item.id), plan.checkColumns == 0 {
+    } else if face.current.contains(item.id) {
       line.append(charset.checkMark, ink.accent)
     } else if layout == .timeline, let node = item.node, node != .tool {
       let isUser = node == .user

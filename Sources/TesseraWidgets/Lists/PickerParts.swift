@@ -164,11 +164,43 @@ enum PickerScopeLine: Equatable {
 
 // MARK: - Menu
 
-/// The menu of a ``Picker`` that shows what has no room in its sheet: the scopes of a
-/// narrow one, or the tabs that do not fit.
+/// A row of the menu that the control in a ``Picker``'s head opens.
+enum PickerMenuRow: Equatable, Sendable {
+  case action(String)
+  case chip(String)
+  case scope(String)
+  case tab(String)
+
+  /// The row's id in the menu, which is the part it is of and its id there.
+  var id: String {
+    switch self {
+    case .action(let id): "action:\(id)"
+    case .chip(let id): "chip:\(id)"
+    case .scope(let id): "scope:\(id)"
+    case .tab(let id): "tab:\(id)"
+    }
+  }
+
+  init?(_ id: String) {
+    guard let colon = id.firstIndex(of: ":") else {
+      return nil
+    }
+    let name = String(id[id.index(after: colon)...])
+    switch id[..<colon] {
+    case "action": self = .action(name)
+    case "chip": self = .chip(name)
+    case "scope": self = .scope(name)
+    case "tab": self = .tab(name)
+    default: return nil
+    }
+  }
+}
+
+/// The menu of a ``Picker`` that shows what has no room in its sheet: all that the head's
+/// control stands for, or the tabs that do not fit their row.
 struct PickerMenu: Equatable, Sendable {
   enum Kind: String, Sendable {
-    case scopes
+    case head
     case tabs
   }
 
@@ -214,31 +246,111 @@ extension PickerFace {
       return []
     }
     switch menu.kind {
-    case .scopes:
-      var items: [MenuItem] = []
-      var group: String?
-      for scope in scopes {
-        if scope.group != group {
-          group = scope.group
-          if let group {
-            items.append(.header(group))
-          }
-        }
-        let count = scope.count.map { "  \(PagerFigures.grouped($0))" } ?? ""
-        let item = MenuItem(
-          Act(scope.id), label: scope.label.plainText + count, icon: scope.icon
-        ).radio("scope").checked(scope.id == self.scope)
-        items.append(
-          scope.disabled == nil
-            ? item
-            : ControlNote(disabled: scope.disabled).map { item.disabled(reason: $0.text) }
-              ?? item.disabled())
-      }
-      return items
+    case .head:
+      return headItems(Set(menu.rows.compactMap(PickerMenuRow.init).map(\.id)))
     case .tabs:
       return tabs.filter { menu.rows.contains($0.id) }.map {
         MenuItem(Act($0.id), label: $0.text)
       }
+    }
+  }
+
+  /// The rows of `frame`'s control: the scopes with no column, then the tabs, the chips
+  /// and the actions with no row.
+  func headRows(_ frame: PickerFrame) -> [PickerMenuRow] {
+    var rows: [PickerMenuRow] = []
+    if frame.hasScopesInHead {
+      rows += scopes.map { .scope($0.id) }
+    }
+    if frame.dropped.contains(.tabs) {
+      rows += tabs.map { .tab($0.id) }
+    }
+    if frame.dropped.contains(.strip), let strip {
+      rows += strip.items.map { .chip($0.id) }
+    }
+    if frame.dropped.contains(.bar) {
+      rows += actions.map { .action($0.id) }
+    }
+    return rows
+  }
+
+  /// The items of the rows with the ids `rows`, in sections under their heads. Scopes that
+  /// stand alone have no head of their own.
+  private func headItems(_ rows: Set<String>) -> [MenuItem] {
+    let scopeItems = scopeItems(
+      scopes.filter { rows.contains(PickerMenuRow.scope($0.id).id) })
+    let tabItems = tabs.filter { rows.contains(PickerMenuRow.tab($0.id).id) }.map { tab in
+      MenuItem(Act(PickerMenuRow.tab(tab.id).id), label: tab.text)
+        .radio("tab").checked(tab.id == self.tab)
+    }
+    let chipItems = (strip?.items ?? []).filter {
+      rows.contains(PickerMenuRow.chip($0.id).id)
+    }.map { chip in
+      MenuItem(Act(PickerMenuRow.chip(chip.id).id), label: chip.label.plainText)
+        .checked(chip.isOn)
+    }
+    let actionItems = actions.filter {
+      rows.contains(PickerMenuRow.action($0.id).id)
+    }.map(actionItem)
+    let isAlone = tabItems.isEmpty && chipItems.isEmpty && actionItems.isEmpty
+    var items: [MenuItem] = []
+    if !scopeItems.isEmpty {
+      if !isAlone, scopes.first?.group == nil {
+        items.append(.header("Scopes"))
+      }
+      items += scopeItems
+    }
+    let chipsHead = strip?.label.flatMap { $0.isEmpty ? nil : $0 } ?? "Filters"
+    let sections = [
+      ("Tabs", tabItems), (chipsHead, chipItems), ("Actions", actionItems),
+    ]
+    for (head, rows) in sections where !rows.isEmpty {
+      items.append(.header(head))
+      items += rows
+    }
+    return items
+  }
+
+  private func scopeItems(_ scopes: [PickerScope]) -> [MenuItem] {
+    var items: [MenuItem] = []
+    var group: String?
+    for scope in scopes {
+      if scope.group != group {
+        group = scope.group
+        if let group {
+          items.append(.header(group))
+        }
+      }
+      let count = scope.count.map { "  \(PagerFigures.grouped($0))" } ?? ""
+      let item = MenuItem(
+        Act(PickerMenuRow.scope(scope.id).id), label: scope.label.plainText + count,
+        icon: scope.icon
+      ).radio("scope").checked(scope.id == self.scope)
+      items.append(
+        scope.disabled == nil
+          ? item
+          : ControlNote(disabled: scope.disabled).map { item.disabled(reason: $0.text) }
+            ?? item.disabled())
+    }
+    return items
+  }
+
+  private func actionItem(_ action: PickerAction) -> MenuItem {
+    var item = MenuItem(
+      Act(PickerMenuRow.action(action.id).id), label: action.label ?? action.id)
+    if !action.keys.isEmpty {
+      item = item.keyboardShortcut(action.keys)
+    }
+    if action.isOn {
+      item = item.checked()
+    }
+    if action.isDanger {
+      item = item.danger()
+    }
+    switch action.disabled {
+    case nil: return item
+    case .reason(let reason)?: return item.disabled(reason: reason)
+    case .yes?: return item.disabled()
     }
   }
 }
@@ -282,16 +394,20 @@ extension PickerPainter {
               RowLine([
                 RowRun(text: tab.text, style: RoleFill.solid(.accent).style(in: roles))
               ]), isChosen: true, in: environment)
-            : .capped(
-              tab.text, fill: .solid(.accent), role: .accent, isChosen: true,
-              in: environment)
+            : quietChosen(tab.text)
         } else {
           line.append(" \(tab.text) ", quiet)
+        }
+        if hovered == PickerTarget.tab(tab.id).hoverPart(in: face) {
+          line = line.underlined(1..<line.width - 1)
         }
       } else {
         let isOpen = face.menu?.kind == .tabs
         let chevron = NavMore.chevron(isOpen: isOpen, charset: charset)
         line.append(" \(NavMore.label) \(plan.tabs.hidden.count) \(chevron) ", quiet)
+        if hovered == PickerTarget.moreTabs.hoverPart(in: face) {
+          line = line.underlined(1..<line.width - 1)
+        }
       }
       put(line.cropped(to: cell.columns.count), column: cell.columns.lowerBound, row: row)
     }
@@ -329,16 +445,37 @@ extension PickerPainter {
       face.focus == .strip && item.id == face.chip
       ? Self.focused(
         RowLine([RowRun(text: text, style: fill)]), isChosen: item.isOn, in: environment)
-      : .capped(
-        text, fillStyle: fill, role: item.isOn ? .accent : .primary, isChosen: item.isOn,
-        in: environment)
+      : item.isOn && face.focus != .strip
+        ? quietChosen(text)
+        : .capped(
+          text, fillStyle: fill, role: item.isOn ? .accent : .primary, isChosen: item.isOn,
+          in: environment)
     if !item.isOn, let dot = item.dot, charset != .ascii {
       var cells = line.cells
       cells[1].style = cells[1].style.merging(
         Style(foreground: roles[dot.role].foreground))
       line = RowLine(cells: cells)
     }
+    if hovered == PickerTarget.chip(item.id).hoverPart(in: face) {
+      line = line.underlined(1..<line.width - 1)
+    }
     return line
+  }
+
+  /// The chosen tab, or a chip that is on, while its row has no focus: a neutral fill under
+  /// a bold label, and brackets where nothing can be filled, so that neither looks like the
+  /// part with focus.
+  private func quietChosen(_ text: String) -> RowLine {
+    var fill = roles[.selectionInactive]
+    fill.attributes.remove(.dim)
+    let isReversed = fill.attributes.contains(.reverse)
+    var label = isReversed ? fill : fill.merging(roles[.primary])
+    label.attributes.insert(.bold)
+    guard charset != .ascii, isReversed || fill.background != .default else {
+      return RowLine([RowRun(text: "[\(text)]", style: label)])
+    }
+    return .capped(
+      text, fillStyle: label, role: .primary, isChosen: true, in: environment)
   }
 
   mutating func paintScopes() {
@@ -425,5 +562,22 @@ extension PickerScope {
       return (icon.text, .accent)
     }
     return dot.map { ("●", $0.role) }
+  }
+}
+
+extension RowLine {
+  /// This row with the cells of `columns` underlined, as a label under the pointer is.
+  fileprivate func underlined(_ columns: Range<Int>) -> Self {
+    var column = 0
+    return Self(
+      cells: cells.map { cell in
+        defer { column += cell.width }
+        guard columns.contains(column) else {
+          return cell
+        }
+        var cell = cell
+        cell.style = cell.style.merging(Style(underlineStyle: .single))
+        return cell
+      })
   }
 }

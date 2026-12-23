@@ -9,8 +9,8 @@ click 3,1
 click 40,7
 expect text 23 "told select s2"
 wheel down 1 90,8
-expect text 4 "│  Time               │ ▐All▌ Pinned  Long                             │ retry-queue turn 2                          █ │"
-expect text 7 "│  Any time           │▌ ▶ retry-queue ▐error▌  worker              31 │ retry-queue turn 5                          █ │"
+expect text 4 "│  Time               │ ▐All▌ Pinned  Long                             │ retry-queue turn 2                            ┃"
+expect text 7 "│  Any time           │▌ ▶ retry-queue ▐error▌  worker              31 │ retry-queue turn 5                            ┃"
 expect text 23 "told select s2"
 click 5,7
 expect text 23 "told scope 999"

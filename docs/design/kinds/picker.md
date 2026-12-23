@@ -62,14 +62,15 @@ Use it for hundreds of options, or for options a person compares before choosing
 - **Row**: the bar's cell, a blank, the lead column, the label, its badges and chips, the detail, and the facts in their columns. The lead column is there when a row has an icon that shows, a dot or a check, by the rule of [Menu](menu.md)'s mark column: an icon that would not leave its gap is left out. A row in use (`current`) has `✔` in place of its icon.
 - **Badges and chips**: at most three badges, then the chips; those with no room are counted, `▐+2▌`. A chip that is on draws no dot, since its look already says so.
 - **Group header**: in `secondary` with its count. The first one also carries the heads of the columns; with no groups the heads have a row of their own. The line with the heads stays while the rows scroll, and names the group of the first line in sight: the group before, when that line is another group's header. Facts leave the header's text its room before they take their own.
-- **Scopes**: a column of 21 at the left from 96 columns; below that, one control in the head, `This week ▾`, that opens them as a [Menu](menu.md).
-- **Tabs, strip, preview, action bar**: rows of their own over and under the rows, each drawn only when it is given. The preview is beside the rows from 96 columns, under them from 60, and left out below that. The main button is the last of the bar.
+- **Scopes**: a column of 21 at the left from 96 columns; below that, the head's control, `This week ▾`, opens them as a [Menu](menu.md).
+- **Tabs, strip, preview, action bar**: rows of their own over and under the rows, each drawn only when it is given. The preview is beside the rows from 96 columns, under them from 60, and left out below 60. A preview that shows all it holds takes no focus; one that holds more has a thumb on the ring beside it, or at the sheet's right edge under the rows. The main button is the last of the bar.
+- **Control**: one control in the head opens a menu of what has no place in the sheet: the scopes while there is no column for them, and the tabs, chips and actions of the parts a low window leaves out. It reads as the chosen scope, `This week ▾`; beside a column of scopes it reads `Filter ▾`, or `Actions ▾` when only the bar is left out. While the strip is out it counts the chips that are on, `This week +2 ▾`. The menu lists each kind in a section under its head, with the chosen scope and tab and the chips that are on marked; choosing a row does what the part would.
 
 Four layouts draw the rows: `rows`; `cards`, two lines with an avatar; `timeline`, a mark for who acted; and `tree`, with guides and `▾` `▸`.
 
 ## Focus
 
-The sheet has every key while it is open. Inside it one part has focus at a time: the rows first, then in this order the scopes, the tabs, the strip and the preview, those that are there. The part with focus stands between heavy bars, `┃ ┃`, with or without a `surface`, or `> <` in ASCII; the preview has a heavy rule; a scope in the column has the full selection fill. While another part has focus the selected row keeps its bar on `selection.inactive`.
+The sheet has every key while it is open. Inside it one part has focus at a time: the rows first, then in this order the scopes or the head's control, the tabs, the strip and the preview, those that are there; a preview that shows all it holds is not one of them. The part with focus stands between heavy bars, `┃ ┃`, with or without a `surface`, or `> <` in ASCII; a preview with focus has a heavy thumb in `accent`, `█`, where it has a light quiet one without, `┃`, or `:` in ASCII; a scope in the column has the full selection fill. While another part has focus the selected row keeps its bar on `selection.inactive`, and the chosen tab and the chips that are on take a quiet fill on the same role, or stand between `[ ]` where nothing can be filled.
 
 A letter goes to the query from any part and brings focus back to the rows, so a person never looks for the query first.
 
@@ -467,7 +468,7 @@ xxxxxxxx..xxxxxxxx
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.ddd.L
 L.dddddd.ddddddddd............................................................................................d.dd.ddd.L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-L..dddd...............L.kPPPPPPPPPkvvvvvvvvvvvvvvvvvvvvvvvvvvvvv.......L.tttttt.t.ttttttt.tt.ttt.ttt.tttttt............L
+L..dddd...............L.jJJJJJJJJJjvvvvvvvvvvvvvvvvvvvvvvvvvvvvv.......L.tttttt.t.ttttttt.tt.ttt.ttt.tttttt............L
 L...................d.L..................................ddddd.....ddd.L...............................................L
 LBSBSSSSSSSSSSSSSSSTTSL..k.................dddddddd.d.d.....dd..dddddd.L...............................................L
 L.....................LIiIiccciiiiiiiiIIIIIIIIiiiiiiiiiiiiiiiIiiiIIIIIiL...............................................L
@@ -482,7 +483,7 @@ L.....................L................................................L........
 L.....................L................................................L...............................................L
 L.....................L................................................L...............................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-L.ddddddd..oOOOOOOOOo.hlsssssh.........................................................................................L
+L.ddddddd..jJJJJJJJJj.hlsssssh.........................................................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 xxxxx..x.xx...xxxxxxx
 ── legend ──
@@ -491,7 +492,6 @@ x  fg=disabled -- the page behind a modal layer, or a disabled row or control
 L  fg=border -- rings and rules
 d  fg=secondary -- keys, details, headers and captions
 k  fg=accent -- icons, checks, scroll thumbs, and the caps of a primary button
-P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
 v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
 t  fg=primary -- a quiet button, a message that needs reading, or a preview
 B  fg=accent bg=selection.fill -- the selection bar, and an icon, a mark or a cap on the current row
@@ -511,6 +511,8 @@ p  fg=accent bg=faint(secondary) -- a dot on a quiet chip
 h  fg=surface -- a skeleton bar, or the caps of a raised control
 l  fg=warning bg=surface -- a dot on a chip
 s  bg=surface -- the label of a raised control
+j  fg=selection.inactive -- the caps of the chosen tab, or a chip that is on, while its row has no focus
+J  bg=selection.inactive bold -- the label of the chosen tab, or a chip that is on, while its row has no focus
 ```
 
 ```wireframe 80x22 id=sessions-80
@@ -567,7 +569,7 @@ xxxxxxxx..xxxxxxxx
 LL.FsssssssssssF.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.ddd.L
 L.dddddd.ddddddddd....................................................d.dd.ddd.L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-L.kPPPPPPPPPkvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv.............................L
+L.jJJJJJJJJJjvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv.............................L
 L................................................................ddddd.....ddd.L
 L..k.................dddddddd.d.dd.ddddd............................dd..dddddd.L
 LIiIiccciiiiiiiiIIIIIIIIiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiIiiiIIIIIiL
@@ -582,7 +584,7 @@ L.RRRRRR.R.RRRRRRR.RR.RRR.RRR.RRRRRR...........................................L
 L..............................................................................L
 L..............................................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-L.ddddddd..oOOOOOOOOo.hlsssssh.................................................L
+L.ddddddd..jJJJJJJJJj.hlsssssh.................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 xxxxx..x.xx...xxxxxxx
 ── legend ──
@@ -593,7 +595,6 @@ F  fg=focus bg=surface bold -- the edges of a scope control with focus, on its f
 s  bg=surface -- the label of a raised control
 d  fg=secondary -- keys, details, headers and captions
 k  fg=accent -- icons, checks, scroll thumbs, and the caps of a primary button
-P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
 v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
 I  fg=secondary bg=selection.inactive -- its bar, details and facts while another part has focus
 i  bg=selection.inactive -- the current row while another part has focus
@@ -613,6 +614,8 @@ p  fg=accent bg=faint(secondary) -- a dot on a quiet chip
 R  fg=primary -- a quiet button, a message that needs reading, or a preview
 h  fg=surface -- a skeleton bar, or the caps of a raised control
 l  fg=warning bg=surface -- a dot on a chip
+j  fg=selection.inactive -- the caps of the chosen tab, or a chip that is on, while its row has no focus
+J  bg=selection.inactive bold -- the label of the chosen tab, or a chip that is on, while its row has no focus
 ```
 
 ```wireframe 40x22 id=sessions-40
@@ -642,7 +645,7 @@ Settings  acme-api
 
 ### sessions-step-1
 
-The preview has focus: the arrows scroll it. At 40 columns there is no preview, so the rows have it.
+The preview has focus: the arrows scroll it, and its thumb on the ring is accent. At 40 columns there is no preview, so the rows have it.
 
 ```wireframe 80x22 id=sessions-step-1-80
 Settings  acme-api
@@ -659,10 +662,10 @@ Settings  acme-api
 │                                                                              │
 │                                                                              │
 │                                                                              │
-├━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┤
-│ fix-login: 6 turns, last one ran the tests.                                  │
-│                                                                              │
-│                                                                              │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ fix-login: 6 turns, last one ran the tests.                                  █
+│ 1  read the login handler                                                    │
+│ 2  found the expired token path                                              │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ Filters  ▐✔ Errors▌ ▐● Slow▌                                                 │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -685,10 +688,10 @@ Settings  acme-api
 │                                                                              │
 │                                                                              │
 │                                                                              │
-├━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┤
-│ fix-login: 6 turns, last one ran the tests.                                  │
-│                                                                              │
-│                                                                              │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ fix-login: 6 turns, last one ran the tests.                                  █
+│ 1  read the login handler                                                    │
+│ 2  found the expired token path                                              │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ Filters  ▐✔ Errors▌ ▐● Slow▌                                                 │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -698,7 +701,7 @@ xxxxxxxx..xxxxxxxx
 LL.sssssssssssss.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.ddd.L
 L.dddddd.ddddddddd....................................................d.dd.ddd.L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-L.kPPPPPPPPPkvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv.............................L
+L.jJJJJJJJJJjvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv.............................L
 L................................................................ddddd.....ddd.L
 L..k.................dddddddd.d.dd.ddddd............................dd..dddddd.L
 LIiIiccciiiiiiiiIIIIIIIIiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiIiiiIIIIIiL
@@ -708,12 +711,12 @@ L............oOOOOOo.apNNNNNa..dd.dddd.........................................L
 L..............................................................................L
 L..............................................................................L
 L..............................................................................L
-LHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHL
-L.RRRRRRRRRR.R.RRRRRR.RRRR.RRR.RRR.RRR.RRRRRR..................................L
-L..............................................................................L
-L..............................................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-L.ddddddd..oOOOOOOOOo.hlsssssh.................................................L
+L.RRRRRRRRRR.R.RRRRRR.RRRR.RRR.RRR.RRR.RRRRRR..................................k
+L.R..RRRR.RRR.RRRRR.RRRRRRR....................................................L
+L.R..RRRRR.RRR.RRRRRRR.RRRRR.RRRR..............................................L
+LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+L.ddddddd..jJJJJJJJJj.hlsssssh.................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 xxxxx..x.xx...xxxxxxx
 ── legend ──
@@ -723,7 +726,6 @@ L  fg=border -- rings and rules
 s  bg=surface -- the label of a raised control
 d  fg=secondary -- keys, details, headers and captions
 k  fg=accent -- icons, checks, scroll thumbs, and the caps of a primary button
-P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
 v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
 I  fg=secondary bg=selection.inactive -- its bar, details and facts while another part has focus
 i  bg=selection.inactive -- the current row while another part has focus
@@ -740,10 +742,11 @@ y  fg=disabled italic -- why a row is disabled
 o  fg=faint(accent) -- the caps of a pressed button or an active choice
 O  fg=accent bg=faint(accent) -- a pressed button or an active choice
 p  fg=accent bg=faint(secondary) -- a dot on a quiet chip
-H  fg=focus bold -- the control that has focus: its heavy edges, and the label of its field
 R  fg=primary -- a quiet button, a message that needs reading, or a preview
 h  fg=surface -- a skeleton bar, or the caps of a raised control
 l  fg=warning bg=surface -- a dot on a chip
+j  fg=selection.inactive -- the caps of the chosen tab, or a chip that is on, while its row has no focus
+J  bg=selection.inactive bold -- the label of the chosen tab, or a chip that is on, while its row has no focus
 ```
 
 ```wireframe 40x22 id=sessions-step-1-40
@@ -1861,7 +1864,7 @@ B  bold reverse -- a match on the current row, or the main button
 | ↑, ↓                          | scopes have focus                                                                               | previous or next enabled scope                                                    | yes      |
 | ←, →                          | tabs or strip have focus                                                                        | previous or next tab; previous or next chip                                       | yes      |
 | Space, Enter                  | strip has focus                                                                                 | turns the chip on or off                                                          | yes      |
-| Enter, ↓                      | the scope control in the head has focus                                                         | opens the scopes as a menu                                                        | yes      |
+| Enter, ↓                      | the head's control has focus                                                                    | opens its menu                                                                    | yes      |
 | ↑, ↓, PgUp, PgDn, Home, End   | preview has focus                                                                               | scrolls it                                                                        | yes      |
 | an action's key               | the action enabled; a single letter only while the rows have no focus or there is no query line | that action                                                                       | yes      |
 | Enter                         | a question stands in a row in sight                                                             | does it; until it is answered every key but Enter, Escape and Ctrl-C does nothing | yes      |
@@ -1883,16 +1886,17 @@ Regions are the callouts of `models-80` and the parts of `sessions-120`. A press
 | click      | Query                                 | always                                 | puts the caret there                                                                                                                                                | yes      |
 | click      | a scope, a tab, a chip                | enabled                                | chooses it; the chip turns on or off                                                                                                                                | yes      |
 | click      | `More 2 ˅` of the tabs                | always                                 | opens the tabs with no room as a menu                                                                                                                               | yes      |
-| click      | the scope control in the head         | always                                 | opens the scopes as a menu                                                                                                                                          | yes      |
+| click      | the head's control                    | always                                 | opens its menu                                                                                                                                                      | yes      |
 | click      | a button of the bar, or of a question | let go on the button it was pressed on | that action                                                                                                                                                         | yes      |
 | click      | `esc`                                 | always                                 | closes the sheet                                                                                                                                                    | yes      |
 | click      | Outside                               | always                                 | closes the sheet; the press goes no further                                                                                                                         | yes      |
 | move       | Row                                   | enabled                                | draws it hovered; the selection stays, since it drives the preview                                                                                                  | yes      |
+| move       | A tab, a chip, `More`, the control    | always                                 | underlines it                                                                                                                                                       | yes      |
 | wheel-up   | the rows, the scopes or the preview   | it scrolls                             | scrolls what is under the pointer, not the selection                                                                                                                | yes      |
 | wheel-down | the rows, the scopes or the preview   | it scrolls                             | scrolls what is under the pointer, not the selection                                                                                                                | yes      |
 | wheel-down | Outside                               | always                                 | nothing                                                                                                                                                             | yes      |
 
-Rows and scopes under the pointer take the `hover` fill, without colour an underline on the label; the selected one keeps its selection fill, and a disabled one shows nothing. The buttons of the bar and of a question, and `esc` in the head, underline as a [Button](button.md#mouse-table) does. The query, tabs and chips have no hover look. (owner to weigh) The alternative gives the hover look to the rows only.
+Rows and scopes under the pointer take the `hover` fill, without colour an underline on the label; the selected one keeps its selection fill, and a disabled one shows nothing. Tabs, chips, `More`, the head's control, the buttons of the bar and of a question, and `esc` in the head underline, as a [Button](button.md#mouse-table) does. The query has no hover look.
 
 ### Touch
 
@@ -1922,6 +1926,7 @@ When the program sends `total` or `hits` it does the matching: the sheet lists t
 | `query`, caret        | program when it sets them, else kind | `String`, offset | a new `query` from the program wins                                                                 |
 | `scope`, `tab`, chips | program                              | ids              | move only when the program answers `scope`, `tab` or `toggle`                                       |
 | `focus`               | program when it sets it, else kind   | part             | a part that goes gives focus to the rows                                                            |
+| the head's menu       | kind                                 | its rows         | closes when a row is chosen, on Escape and when its control goes                                    |
 | a question's row      | kind                                 | row id           | the row selected when it was asked; the question closes, as a `cancel`, when it is so no more       |
 | open folders          | program when it sets them, else kind | `Bool` per row   | a person's open or close holds until the program sends another value                                |
 | closed                | kind                                 | `Bool`           | [a person's close holds](overlay.md#the-layer-rule) until the program shows another picker          |
@@ -1941,6 +1946,8 @@ When the program sends `total` or `hits` it does the matching: the sheet lists t
 | a row            | label first, then facts, badges and chips, detail           | facts go by `priority`, lowest first and those without one last, until the label has 16 cells or all it needs                                  |
 | a low window     | head, query and at least three rows of the list             | the preview goes first, then the bar, the strip, the tabs, the heads over the rows, and the page around the sheet                              |
 
+What a low window takes from the bar, the strip and the tabs is in the menu of the head's control.
+
 ## Colour
 
 | Part                                                | Role                                                                                             |
@@ -1950,13 +1957,15 @@ When the program sends `total` or `hits` it does the matching: the sheet lists t
 | title                                               | `primary` bold                                                                                   |
 | subtitle, placeholder, count, heads, details, facts | `secondary`                                                                                      |
 | selected row                                        | `▌` in `accent`, `selection.fill` to the ring; `selection.inactive` while another part has focus |
-| icon, check, thumb, the parent's guide              | `accent`                                                                                         |
+| icon, check, list thumb, the parent's guide         | `accent`                                                                                         |
+| the preview's thumb                                 | `accent` with focus, else `secondary`                                                            |
 | row or scope under the pointer                      | `hover`                                                                                          |
 | match                                               | `accent` bold                                                                                    |
 | part with focus                                     | edges in `focus` bold                                                                            |
-| active tab                                          | `solid(accent)`                                                                                  |
+| chosen tab                                          | `solid(accent)` with focus, else `primary` bold on `selection.inactive`                          |
 | badge                                               | `solid` of its tone                                                                              |
-| chip that is on, action that is on                  | `accent` on `faint(accent)`                                                                      |
+| chip that is on                                     | `accent` on `faint(accent)` while the strip has focus, else as the chosen tab                    |
+| action that is on                                   | `accent` on `faint(accent)`                                                                      |
 | disabled row, scope, button                         | `disabled`                                                                                       |
 | error                                               | `✘` in `error`                                                                                   |
 | skeleton                                            | `surface`                                                                                        |
@@ -1973,5 +1982,7 @@ When the program sends `total` or `hits` it does the matching: the sheet lists t
 - **What a press on a row does.** Proposed: the first press selects, the second activates, both on the press, so the preview can be read before choosing. (owner to weigh) The alternative activates when the first press is let go on the same row, which is what `.firstPress` asks for on a phone.
 - **Tab.** Proposed: it moves between the parts, and an action may take the key. (owner to weigh) The alternative is one key for each part, which needs a legend on the sheet.
 - **A press outside.** Proposed: it closes the sheet, as with every layer. (owner to weigh) The alternative is the reference's: a modal sheet ignores it, and only Escape and the bar close it.
-- **The check in place of the icon.** Proposed: one lead column, as in [Menu](menu.md). (owner to weigh) The alternative keeps the icon and adds a column of its own for the check, two cells wider. In `looks`, the page `looks/picker-check`.
-- **The preview under 60 columns.** Proposed: left out. (owner to weigh) The alternative shows it in place of the rows after Tab, which hides the row it belongs to. In `looks`, the page `looks/picker-preview`.
+- **What has no row.** Proposed: one control in the head opens a menu of it. (owner to weigh) The alternative gives the tabs and the strip a row as long as the rows keep one line, which leaves a low sheet showing one row of its list.
+- **The preview with focus.** Proposed: a heavy accent thumb on the ring. (owner to weigh) The alternative is heavy bars around the preview, which takes two columns from what it shows.
+- **Hover on tabs and chips.** Proposed: an underline, which leaves the fills to say what is chosen. (owner to weigh) The alternative is the `hover` fill of the rows.
+- **The chosen tab without focus.** Proposed: a quiet fill, so the accent says where the keys are. (owner to weigh) The alternative keeps a faint accent, which reads like a chip that is on.

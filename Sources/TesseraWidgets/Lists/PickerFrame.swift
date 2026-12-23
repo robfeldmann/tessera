@@ -15,8 +15,6 @@ struct PickerFrame: Equatable {
   struct Rule: Equatable {
     var row: Int
     var columns: ClosedRange<Int>
-    /// Whether it is the edge of the preview, which has focus.
-    var isFocused = false
   }
 
   /// The columns under which the sheet leaves out its subtitle and its preview.
@@ -40,8 +38,10 @@ struct PickerFrame: Equatable {
   private(set) var list: PickerArea
   /// The column of scopes, `nil` when they stand in the head or there are none.
   private(set) var scopes: PickerArea?
+  /// The parts a short sheet has no row for.
+  private(set) var dropped: Dropped = []
   /// Whether the scope chosen stands in the head and opens the others as a menu.
-  private(set) var hasScopeControl = false
+  private(set) var hasScopesInHead = false
   private(set) var preview: PickerArea?
   private(set) var rules: [Rule] = []
   /// The columns with a line from ``dividerRows``' first row to its last.
@@ -51,6 +51,13 @@ struct PickerFrame: Equatable {
 
   /// The parts there are, in the order Tab goes through them.
   private(set) var parts: [PickerFocus] = [.list]
+
+  /// Whether a control in the head opens a menu: of the scopes with no column, and of
+  /// the parts with no row.
+  var hasControl: Bool { hasScopesInHead || !dropped.isEmpty }
+
+  /// The part that is the control in the head.
+  var controlPart: PickerFocus { hasScopesInHead ? .scopes : .menu }
 
   init(_ face: PickerFace, size: TerminalSize) {
     let last = max(size.columns - 1, 1)
@@ -86,7 +93,7 @@ struct PickerFrame: Equatable {
         dividers.append(columns.upperBound)
         start = columns.upperBound + 1
       } else {
-        hasScopeControl = true
+        hasScopesInHead = true
       }
     }
     if place == .side {
@@ -104,22 +111,16 @@ struct PickerFrame: Equatable {
       let rows = bottom - Self.previewRows..<bottom
       preview = PickerArea(columns: start..<end, rows: rows)
       bottom = rows.lowerBound - 1
-      rules.append(
-        Rule(
-          row: bottom, columns: start - 1...end,
-          isFocused: face.focus == .preview && face.confirm == nil))
+      rules.append(Rule(row: bottom, columns: start - 1...end))
     }
     list = PickerArea(columns: start..<max(end, start), rows: top..<max(bottom, top))
-    let coversRows =
-      face.previewCoversRows && size.columns < Self.narrowColumns
-      && face.preview.map { $0 != .none } == true
-    if coversRows, face.focus == .preview {
-      preview = list
-      list.rows = top..<top
-    }
+    dropped = needs.dropped
 
-    if !face.scopes.isEmpty {
+    if hasScopesInHead || scopes != nil {
       parts.append(.scopes)
+    }
+    if hasControl, !hasScopesInHead {
+      parts.append(.menu)
     }
     if tabsRow != nil {
       parts.append(.tabs)
@@ -127,7 +128,8 @@ struct PickerFrame: Equatable {
     if stripRow != nil {
       parts.append(.strip)
     }
-    if preview != nil || coversRows {
+    // A preview that shows all it holds has nothing for a key to do.
+    if preview != nil, face.previewScrolls {
       parts.append(.preview)
     }
   }
@@ -184,6 +186,16 @@ struct PickerFrame: Equatable {
 }
 
 extension PickerFrame {
+  /// The parts around the list that a short sheet can leave without a row, but for the
+  /// preview, which it only leaves out.
+  struct Dropped: OptionSet {
+    static let bar = Self(rawValue: 1)
+    static let strip = Self(rawValue: 2)
+    static let tabs = Self(rawValue: 4)
+
+    let rawValue: Int
+  }
+
   /// The parts around the list that take rows of their own.
   private struct Needs {
     var hasTabs: Bool
@@ -192,6 +204,8 @@ extension PickerFrame {
     var hasPreviewUnder: Bool
     /// The rows the list keeps, its heads included.
     let least: Int
+    /// The parts ``fit(_:)`` left out.
+    private(set) var dropped: Dropped = []
 
     var rows: Int {
       (hasTabs ? 1 : 0) + (hasStrip ? 2 : 0) + (hasBar ? 2 : 0)
@@ -212,9 +226,20 @@ extension PickerFrame {
     /// Leaves out parts until the list has its least rows of `room`: the preview first,
     /// since a row can be chosen without it, then the bar, the strip and the tabs.
     mutating func fit(_ room: Int) {
+      let had = (bar: hasBar, strip: hasStrip, tabs: hasTabs)
       for part in [\Self.hasPreviewUnder, \.hasBar, \.hasStrip, \.hasTabs]
       where room - rows < least {
         self[keyPath: part] = false
+      }
+      dropped = []
+      if had.bar, !hasBar {
+        dropped.insert(.bar)
+      }
+      if had.strip, !hasStrip {
+        dropped.insert(.strip)
+      }
+      if had.tabs, !hasTabs {
+        dropped.insert(.tabs)
       }
     }
   }

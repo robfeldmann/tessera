@@ -12,28 +12,28 @@ expect text 23 "told select s2"
 key Tab
 key ArrowDown
 expect text 23 "told scope 999"
-expect text 7 "│▌ Any time           │▌ ▶ retry-queue ▐error▌  worker              31 │ retry-queue turn 4                          █ │"
-expect text 10 "│  Team             ⚿ │  ▶ upload-test ▐error▌  web                 18 │ retry-queue turn 7                          █ │"
+expect text 7 "│▌ Any time           │▌ ▶ retry-queue ▐error▌  worker              31 │ retry-queue turn 4                            ┃"
+expect text 10 "│  Team             ⚿ │  ▶ upload-test ▐error▌  web                 18 │ retry-queue turn 7                            ┃"
 key ArrowDown
 expect text 23 "told scope 999"
 key Tab
 key ArrowRight
 key ArrowRight
 expect text 23 "told tab long"
-expect text 4 "│  Time               │  All  Pinned ┃Long┃                            │ retry-queue turn 1                          █ │"
-expect text 7 "│▌ Any time           │  ⚲ release  api                             26 │ retry-queue turn 4                          █ │"
+expect text 4 "│  Time               │  All  Pinned ┃Long┃                            │ retry-queue turn 1                            ┃"
+expect text 7 "│▌ Any time           │  ⚲ release  api                             26 │ retry-queue turn 4                            ┃"
 key Tab
 key Space
 expect text 23 "told toggle errors"
 key Tab
 key ArrowDown
 expect text 23 "told toggle errors"
-expect text 4 "│  Time               │  All  Pinned ▐Long▌                            ┃ retry-queue turn 2                          █ │"
+expect text 4 "│  Time               │  All  Pinned ▐Long▌                            │ retry-queue turn 2                            █"
 expect text 21 "│ Only  ▐✔ Errors▌ ▐Web▌                                                                                               │"
 type "r"
 expect text 23 "told edit r"
 expect text 2 "│ r                                                                                                                  1 │"
-expect text 4 "│  Time               │  All  Pinned ▐Long▌                            │ retry-queue turn 2                          █ │"
+expect text 4 "│  Time               │  All  Pinned ▐Long▌                            │ retry-queue turn 2                            ┃"
 
 key Escape
 expect text 23 "told close"

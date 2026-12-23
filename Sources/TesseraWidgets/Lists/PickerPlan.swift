@@ -34,8 +34,8 @@ struct PickerFace: Equatable {
   var questioned: String?
   var actions: [PickerAction] = []
   var preview: PickerPreview?
-  /// Whether a preview with no room beside the rows takes their place while it has focus.
-  var previewCoversRows = false
+  /// Whether the preview holds more than it shows, so that keys can scroll it.
+  var previewScrolls = false
   var scopes: [PickerScope] = []
   /// The scope chosen.
   var scope: String?
@@ -52,6 +52,36 @@ struct PickerFace: Equatable {
   var showsRows: Bool {
     state == .ready && !listing.rows.isEmpty
   }
+
+  /// This face as a sheet of `size` shows it, with a preview that scrolls or not: the
+  /// rows have focus in place of a part with no room.
+  func shown(in size: TerminalSize, previewScrolls: Bool) -> Self {
+    var face = self
+    face.previewScrolls = showsRows && previewScrolls
+    if face.focus != .list, !PickerFrame(face, size: size).parts.contains(face.focus) {
+      face.focus = .list
+    }
+    return face
+  }
+
+  /// The name of the control in the head of `frame`, and of the menu it opens.
+  func controlName(_ frame: PickerFrame) -> String {
+    if !frame.hasScopesInHead {
+      if frame.dropped.contains(.tabs) || frame.dropped.contains(.strip) {
+        return "Filter"
+      }
+      if frame.dropped.contains(.bar) {
+        return "Actions"
+      }
+    }
+    // The scopes' control, and what it was called while its menu closes.
+    return scopes.first { $0.id == scope }?.label.plainText ?? "Scopes"
+  }
+
+  /// The chips that are on, which the control counts while the strip has no row.
+  func chipsOn(_ frame: PickerFrame) -> Int {
+    frame.dropped.contains(.strip) ? strip?.items.count(where: \.isOn) ?? 0 : 0
+  }
 }
 
 /// A place in a sheet that takes the pointer.
@@ -60,6 +90,8 @@ enum PickerTarget: Hashable {
   case chip(String)
   case clear
   case confirm(isOK: Bool)
+  /// The control in the head that opens a menu.
+  case control
   case escape
   /// The mark of the folder at a place.
   case folder(Int)
@@ -69,7 +101,6 @@ enum PickerTarget: Hashable {
   case query
   case row(Int)
   case scope(String)
-  case scopeControl
   case tab(String)
 
   /// The part's number, by which the graph tells one hovered part from another.
@@ -83,7 +114,13 @@ enum PickerTarget: Hashable {
     case .scope(let id):
       face.scopes.firstIndex { $0.id == id }.map { -4 - face.actions.count - $0 }
     case .escape: .min
-    case .chip, .moreTabs, .part, .query, .scopeControl, .tab: nil
+    // The rest count up from the least number, after `esc`.
+    case .control: .min + 1
+    case .moreTabs: .min + 2
+    case .tab(let id): face.tabs.firstIndex { $0.id == id }.map { .min + 3 + $0 }
+    case .chip(let id):
+      face.strip?.items.firstIndex { $0.id == id }.map { .min + 3 + face.tabs.count + $0 }
+    case .part, .query: nil
     }
   }
 }
@@ -126,8 +163,8 @@ struct PickerPlan {
   private(set) var hasHeadLine = false
   /// The columns of `esc` in the ring's top edge.
   private(set) var escape: Range<Int>?
-  /// The columns of the control that opens the scopes, in the ring's top edge.
-  private(set) var scopeControl: Range<Int>?
+  /// The columns of the control that opens a menu, in the ring's top edge.
+  private(set) var control: Range<Int>?
   private(set) var tabs = PickerTabRow()
   private(set) var strip = PickerStripRow()
   private(set) var scopes: [PickerScopeLine] = []
@@ -164,15 +201,8 @@ struct PickerPlan {
     return switch face.listing.shape.layout {
     case .cards: catalog.hasTiles ? 7 : hasLead ? 4 : 2
     case .tree: 4
-    case .rows, .timeline: (hasLead ? 4 : 2) + checkColumns
+    case .rows, .timeline: hasLead ? 4 : 2
     }
-  }
-
-  /// The cells before the lead of a list whose checks have a column of their own.
-  var checkColumns: Int {
-    environment.kindLooks.pickerCheck == .column && face.listing.shape.layout == .rows
-      && !face.current.isEmpty && face.listing.catalog.hasMarks(in: charset)
-      ? 2 : 0
   }
 
   /// The first column of a label, in a tree that of a row in no folder.
@@ -209,7 +239,7 @@ struct PickerPlan {
     if frame.scopes != nil {
       scopes = PickerScopeLine.lines(of: face.scopes)
     }
-    scopeControl = PickerPainter(self).title().control
+    control = PickerPainter(self).title().control
   }
 
   /// The first column of the label of the row at `place`.
@@ -429,8 +459,8 @@ extension PickerPlan {
   func target(at position: TerminalPosition) -> PickerTarget? {
     let (column, row) = (position.column, position.row)
     if row == 0 {
-      if scopeControl?.contains(column) == true {
-        return .scopeControl
+      if control?.contains(column) == true {
+        return .control
       }
       return escape.map { ($0.lowerBound - 1..<$0.upperBound + 1).contains(column) }
         == true
@@ -459,7 +489,7 @@ extension PickerPlan {
       return .scope(face.scopes[index].id)
     }
     if frame.preview?.contains(column, row) == true {
-      return .part(.preview)
+      return frame.parts.contains(.preview) ? .part(.preview) : nil
     }
     if row == frame.tabsRow, list.columns.contains(column) {
       return tabs.target(at: column, in: face) ?? .part(.tabs)

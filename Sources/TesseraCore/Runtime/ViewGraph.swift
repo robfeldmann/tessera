@@ -526,7 +526,8 @@ extension ViewGraph {
   /// does not show, the graph moves the scroll ports that hold it and lays out again
   /// before it reports any port; while a press is held that waits for the end of the
   /// hold. It takes up to three passes in all, not counting two laid out again for a
-  /// change of focus, a layer that stays clear of the focused view or a reveal, and
+  /// change of focus, a layer that stays clear of the focused view, a reveal or a scroll
+  /// view that moved on or off a host's edge, and
   /// reports nothing after the last: a port the last pass laid out is reported when
   /// something next lays the view out, and until then
   /// ``GraphStatistics/unreportedScrollGeometries`` counts it. When focus has arrived at
@@ -570,6 +571,12 @@ extension ViewGraph {
       // A box sized to its content measured its riders as the last layout gave its edge;
       // when this one gave it otherwise, the pass is laid out again before anything reads it.
       if ridersMoved {
+        // Left out of the count as a deferred pass is, so a view that reads its size, a
+        // layer that lost its place and a resize still settle in the passes there are.
+        if deferredPassesLeft > 0 {
+          deferredPassesLeft -= 1
+          settlingPasses -= 1
+        }
         continue
       }
       let settled = settleAfterLayout()

@@ -154,7 +154,7 @@ let listsTable: [KindTableRow] = [
         "focus",
         "focus",
         .name,
-        names: spelled("list", "preview", "scopes", "strip", "tabs")
+        names: spelled("list", "menu", "preview", "scopes", "strip", "tabs")
       ),
       TableProp("state", "state", .name, names: spelled("error", "loading", "ready")),
       TableProp("message", "message", .spans),

@@ -3,7 +3,7 @@
 ╭─  This week ▾  ───────────────────────────────────────────────────────── esc ╮
 │ Search sessions…                                                    5 of 140 │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│ ▐Recent 12▌ Starred  Failed 2  All 140  Archive                              │
+│ [Recent 12] Starred  Failed 2  All 140  Archive                              │
 │                                                                Turns     Age │
 │  ▶ Release review  acme-api · 14 turns                            14  12m34s │
 │▌ ⎇ fix-login  acme-web                                             6   5m20s │
@@ -15,23 +15,23 @@
 │                                                                              │
 │                                                                              │
 │                                                                              │
-├━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┤
-│ fix-login: 6 turns, last one ran the tests.                                  │
-│                                                                              │
-│                                                                              │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│ Filters  ▐✔ Errors▌  ● Slow                                                  │
+│ fix-login: 6 turns, last one ran the tests.                                  █
+│ 1  read the login handler                                                    │
+│ 2  found the expired token path                                              │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ Filters  [✔ Errors]  ● Slow                                                  │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 ── style ──
 
 AA...............AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAA.A
 A.AAAAAAAAAAAAAAAA....................................................AAAAAAAA.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A..BBBBBBBBB...................................................................A
+A.BBBBBBBBBBB..................................................................A
 A................................................................AAAAA.....AAA.A
-A..C.................AAAAAAAAAAAAAAAAAAA............................AA..AAAAAA.A
-AAAAADDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.................BBBB...BBBBB...BBBB...EE...AAAAAAAAAAA............AA...AAAAA.A
+A..B.................AAAAAAAAAAAAAAAAAAA............................AA..AAAAAA.A
+AAAAACCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.................DDDD...DDDDD...DDDD...EE...AAAAAAAAAAA............AA...AAAAA.A
 A....AAAAAAAAAAAA..FFFFFFFFFFFFFFFFFFFFFFFFF.........................A...AAAAA.A
 A.............EEEEE...EEEEEE...AAAAAAA.........................................A
 A..............................................................................A
@@ -39,18 +39,18 @@ A..............................................................................A
 A..............................................................................A
 A..............................................................................A
 A..............................................................................A
-ACCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCA
-A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..............................................................................B
 A..............................................................................A
 A..............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.AAAAAAA...EEEEEEEE...........................................................A
+A.AAAAAAA..BBBBBBBBBB..........................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
 A  dim
-B  bold reverse
-C  bold
-D  bold dim
+B  bold
+C  bold dim
+D  bold reverse
 E  reverse
 F  dim italic

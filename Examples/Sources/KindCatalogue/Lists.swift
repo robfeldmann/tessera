@@ -1056,6 +1056,30 @@ extension ListsPage {
 // MARK: - Picker
 
 extension ListsPage {
+  /// A preview longer than its pane at every width, so that it takes focus and scrolls.
+  private static let sessionLog = """
+    fix-login: 6 turns, last one ran the tests.
+    1  read the login handler
+    2  found the expired token path
+    3  wrote a failing test
+    4  refreshed the token before it expires
+    5  updated the session store
+    6  ran the tests
+
+    Files
+       Sources/Auth/LoginHandler.swift
+       Sources/Auth/TokenStore.swift
+       Tests/AuthTests/LoginTests.swift
+
+    Tests
+       passed  refreshes an expiring token
+       passed  rejects a revoked token
+       passed  keeps the session after a refresh
+       passed  signs out on a second failure
+
+    Next: review the refresh window with the api team.
+    """
+
   /// The columns of the `models` picker: a compact context and a price.
   private static var modelColumns: [PickerColumn] {
     [
@@ -1192,10 +1216,7 @@ extension ListsPage {
       ],
       selection: "s-2"
     ) {
-      Text(
-        focus == .preview
-          ? "fix-login: 6 turns, last one ran the tests."
-          : "Select a session to see its turns.")
+      Text(focus == .preview ? sessionLog : "Select a session to see its turns.")
     }
     .size(.lg)
     .layout(.rows)

@@ -96,6 +96,9 @@ import TesseraCore
 @_spi(Kinds) public enum PickerFocus: NamedOption {
   /// The rows, with the search caret.
   case list
+  /// The control in the head that opens a menu of the parts with no room, where it holds
+  /// no scopes.
+  case menu
   /// The preview pane.
   case preview
   /// The scope column.

@@ -33,11 +33,6 @@ extension KindLook {
   /// The mark of a page strip's current page.
   public var pagerCurrent = PagerCurrentLook.drawn
 
-  /// Where the check of a row in use stands in a picker's sheet.
-  @_spi(Looks) public var pickerCheck = PickerCheckLook.drawn
-  /// What a picker's sheet under 60 columns does with its preview.
-  @_spi(Looks) public var pickerPreview = PickerPreviewLook.drawn
-
   /// The mark of a row of tabs' active tab.
   public var tabsMark = TabsMarkLook.drawn
 

@@ -234,7 +234,8 @@ enum PickerEvent: Equatable {
   case hold(String)
   /// Moves the selection by rows; past either end it stops there.
   case move(Int)
-  /// Opens the menu of the parts with no room, on the rows with these ids.
+  /// Opens the menu of the parts with no room, on the rows with these ids: tabs, or for
+  /// the head's control the ids of ``PickerMenuRow``s.
   case openMenu(PickerMenu.Kind, rows: [String])
   case scope(String)
   case scroll(Int)
@@ -286,7 +287,10 @@ enum PickerEvent: Equatable {
     switch self {
     case .activate, .clear, .collapse, .expand, .fold, .move, .select: .list
     case .focus(let part): part
-    case .openMenu(let kind, _): kind == .scopes ? .scopes : .tabs
+    case .openMenu(.tabs, _): .tabs
+    case .openMenu(.head, let rows):
+      rows.contains { if case .scope = PickerMenuRow($0) { true } else { false } }
+        ? .scopes : .menu
     case .scope, .stepScope: .scopes
     case .stepTab, .tab: .tabs
     case .stepChip, .toggle: .strip
@@ -550,6 +554,8 @@ extension Picker {
     let isThere =
       switch state.focus {
       case .list: true
+      case .menu:
+        !tabs.isEmpty || strip?.items.isEmpty == false || !actions.isEmpty
       case .preview: previewPlacement != nil && previewPlacement != PickerPreview.none
       case .scopes: !scopes.isEmpty
       case .strip: strip?.items.isEmpty == false
@@ -1022,16 +1028,45 @@ extension Picker {
     _ kind: PickerMenu.Kind, _ rows: [String], _ state: inout PickerViewState
   ) {
     var menu = PickerMenu(kind: kind, rows: rows)
-    let choices = menuChoices(menu)
-    menu.cursor = choices.first { kind == .scopes && $0 == scope } ?? choices.first
+    let choices = menuChoices(menu, state)
+    let chosen = scope.map { PickerMenuRow.scope($0).id }
+    menu.cursor = choices.first { kind == .head && $0 == chosen } ?? choices.first
     state.menu = menu
   }
 
   /// The ids of the rows of `menu` that can be chosen.
-  private func menuChoices(_ menu: PickerMenu) -> [String] {
+  private func menuChoices(_ menu: PickerMenu, _ state: PickerViewState) -> [String] {
     switch menu.kind {
-    case .scopes: scopes.filter { $0.disabled == nil }.map(\.id)
-    case .tabs: tabs.map(\.id).filter(menu.rows.contains)
+    case .tabs:
+      return tabs.map(\.id).filter(menu.rows.contains)
+    case .head:
+      let actions = shownActions(state)
+      return menu.rows.filter { row in
+        switch PickerMenuRow(row) {
+        case .scope(let id): scopes.contains { $0.id == id && $0.disabled == nil }
+        case .tab(let id): tabs.contains { $0.id == id }
+        case .chip(let id): strip?.items.contains { $0.id == id } == true
+        case .action(let id): actions.contains { $0.id == id && $0.disabled == nil }
+        case nil: false
+        }
+      }
+    }
+  }
+
+  /// Does what the row `id` of the menu of `kind` stands for.
+  private func chooseInMenu(
+    _ id: String, of kind: PickerMenu.Kind, _ state: inout PickerViewState
+  ) {
+    guard kind == .head else {
+      choose(.tab(id), &state)
+      return
+    }
+    switch PickerMenuRow(id) {
+    case .scope(let scope): choose(.scope(scope), &state)
+    case .tab(let tab): choose(.tab(tab), &state)
+    case .chip(let chip): choose(.toggle(chip), &state)
+    case .action(let action): act(action, &state)
+    case nil: break
     }
   }
 
@@ -1042,7 +1077,7 @@ extension Picker {
     guard var menu = state.menu else {
       return .ignored
     }
-    let choices = menuChoices(menu)
+    let choices = menuChoices(menu, state)
     switch OwnedMenuEvent(event) {
     case .consume?:
       return .handled
@@ -1053,7 +1088,7 @@ extension Picker {
     case .select(let id)?:
       state.menu = nil
       reportStandIn(&state)
-      choose(menu.kind == .scopes ? .scope(id) : .tab(id), &state)
+      chooseInMenu(id, of: menu.kind, &state)
       return .handled
     case .more?, .toggle?, nil:
       if event.name == "page", case .integer(let rows)? = event.value {

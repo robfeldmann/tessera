@@ -33,6 +33,8 @@ private final class PartsApp: @MainActor Application {
   var tab: String? = "new"
   var isSlowOn = false
   var isLibraryOpen = true
+  /// The lines of the preview, more than any sheet here shows of it.
+  var previewLines = 20
   /// Whether the program takes the folder a person opens or closes.
   var programAnswersFolds = false
   /// Whether the program takes the scope, the tab and the chips a person chooses.
@@ -49,7 +51,8 @@ private final class PartsApp: @MainActor Application {
           },
           selection: selection
         ) {
-          TesseraCore.Text((0..<20).map { "line \($0)" }.joined(separator: "\n"))
+          TesseraCore.Text(
+            (0..<previewLines).map { "line \($0)" }.joined(separator: "\n"))
         }
         .size(.lg).placeholder("Find…").preview(.side)
         .scopes([
@@ -476,5 +479,129 @@ struct `Picker layouts` {
     _ = try await show(app, try await click("about bee", in: app) + [up])
 
     #expect(app.reports == ["select bee", "select ant"])
+  }
+}
+
+/// A size that leaves out some of the parts around the rows, and the keys that reach the
+/// control in the head from the rows.
+private struct ShortSheet: Sendable, CustomTestStringConvertible {
+  let size: TerminalSize
+  let toControl: [InputEvent]
+
+  var testDescription: String { "\(size.columns)x\(size.rows)" }
+
+  init(_ columns: Int, _ rows: Int, _ toControl: [InputEvent] = [tab]) {
+    size = TerminalSize(columns: columns, rows: rows)
+    self.toControl = toControl
+  }
+}
+
+/// How the cell where `text` starts is drawn.
+private func style(of text: String, in screen: ScreenGrid) throws -> String {
+  let position = try place(of: text, in: screen)
+  let cell = screen.rows[position.row][position.column].cell
+  return ScreenGrid.style(of: cell, palette: screen.palette)
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct `Picker focus and parts with no room` {
+  @Test(arguments: [
+    ShortSheet(60, 7), ShortSheet(60, 11), ShortSheet(60, 16), ShortSheet(40, 9),
+    ShortSheet(120, 8), ShortSheet(120, 22),
+  ])
+  fileprivate func `every tab and chip is reached by the pointer at every size`(
+    sheet: ShortSheet
+  ) async throws {
+    for (label, report) in [("Star", "tab star"), ("Slow", "toggle slow")] {
+      let app = PartsApp()
+      let shown = try await show(app, size: sheet.size)
+      var events: [InputEvent] = []
+      if !shown.textRows.contains(where: { $0.contains(label) }) {
+        // A menu that does not fit scrolls, and End brings its last rows in.
+        events = try await click("▾", in: app, size: sheet.size) + [listKey(.end)]
+      }
+      events += try await click(label, in: app, size: sheet.size, after: events)
+      _ = try await show(app, size: sheet.size, events)
+      #expect(app.reports.contains(report))
+    }
+  }
+
+  @Test(arguments: [ShortSheet(60, 7), ShortSheet(40, 9)])
+  fileprivate func `a tab and a chip with no row are chosen from the head by keys`(
+    sheet: ShortSheet
+  ) async throws {
+    let end = listKey(.end)
+    let app = PartsApp()
+    _ = try await show(app, size: sheet.size, sheet.toControl + [enter, end, enter])
+    #expect(app.reports == ["toggle slow"])
+
+    let other = PartsApp()
+    _ = try await show(
+      other, size: sheet.size, sheet.toControl + [enter, end, up, up, enter])
+    #expect(other.reports == ["tab star"])
+  }
+
+  @Test
+  func `the control in the head counts the chips that are on while the strip has no row`()
+    async throws
+  {
+    let app = PartsApp()
+    app.isSlowOn = true
+    let short = try await show(app, size: TerminalSize(columns: 60, rows: 9))
+    #expect(short.textRows.contains { $0.contains("Week +1 ▾") })
+
+    let high = try await show(app, size: TerminalSize(columns: 60, rows: 16))
+    #expect(high.textRows.contains { $0.contains("Week ▾") })
+  }
+
+  @Test
+  func `Tab passes over a preview that shows all it holds`() async throws {
+    let app = PartsApp()
+    app.previewLines = 2
+    _ = try await show(app, [tab, tab, tab, tab, down])
+
+    #expect(app.reports == ["select bee"])
+  }
+
+  @Test(arguments: [listProbe, listNoColour])
+  func `the preview's thumb is heavy only while the preview has focus`(
+    profile: TerminalProfile
+  ) async throws {
+    let app = PartsApp()
+    func shown(_ keys: [InputEvent]) async throws -> ScreenGrid {
+      try await listScreen(
+        of: { app }, columns: wide.columns, rows: wide.rows, profile: profile, keys: keys)
+    }
+    let rows = try await shown([])
+    #expect(styles(of: "┃", in: rows).isEmpty == false)
+    #expect(styles(of: "█", in: rows).isEmpty)
+
+    let preview = try await shown([shiftTab])
+    #expect(styles(of: "█", in: preview).isEmpty == false)
+    #expect(styles(of: "┃", in: preview).isEmpty)
+  }
+
+  @Test
+  func `the chosen tab is filled in the accent only while the tabs have focus`()
+    async throws
+  {
+    let rows = try await show(PartsApp())
+    #expect(try style(of: "New", in: rows) == "fg=primary bg=selection.inactive bold")
+
+    let tabs = try await show(PartsApp(), [tab, tab])
+    #expect(try style(of: "New", in: tabs).contains("accent"))
+  }
+
+  @Test(arguments: ["Star", "Slow"])
+  func `a tab or chip under the pointer is underlined`(label: String) async throws {
+    let app = PartsApp()
+    let resting = try await show(app)
+    #expect(try !style(of: label, in: resting).contains("underline"))
+
+    let move = InputEvent.mouse(
+      MouseEvent(kind: .move, position: try place(of: label, in: resting)))
+    let hovered = try await show(app, [move])
+    #expect(try style(of: label, in: hovered).contains("underline"))
   }
 }
