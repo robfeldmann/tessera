@@ -21,4 +21,4 @@ Deploys from  main                                            [Change  ctrl-p] #
               An | [ok] Settings saved  [Undo  ctrl-shift-z] |                 |
                  +-------------------------------------------+                 |
 --------------------------------------------------------------------------------
-ctrl+t rotate token | ctrl+shift+z undo | esc leave | pgdn scroll
+ctrl+t rotate token | esc leave | pgdn scroll

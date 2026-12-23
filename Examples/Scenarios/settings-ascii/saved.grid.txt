@@ -22,7 +22,7 @@ Deploys from  main                                            [Change  ctrl-p] #
               An | [ok] Settings saved  [Undo  ctrl-shift-z] |                 |
                  +-------------------------------------------+                 |
 --------------------------------------------------------------------------------
-ctrl+t rotate token | ctrl+shift+z undo | esc leave | pgdn scroll
+ctrl+t rotate token | esc leave | pgdn scroll
 ── style ──
 AAAAAAAAAAAAAABBBBBBBBB...BBBBBBBBBBBBBBBBB..........BBBBBBBBBB...BBBBBBBBBBBBBB
 ...............................................................................A
@@ -47,7 +47,7 @@ AAAAAAAAAAAAAABBBBBBBBB...BBBBBBBBBBBBBBBBB..........BBBBBBBBBB...BBBBBBBBBBBBBB
 ..............BBBB...........................BBBBBBBBBBBBBB..B.................B
 .................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.................B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-CCCCCCBBBBBBBBBBBBBBBBCCCCCCCCCCCCBBBBBBBBCCCBBBBBBBBBCCCCBBBBBBB
+CCCCCCBBBBBBBBBBBBBBBBCCCBBBBBBBBBCCCCBBBBBBB
 ── legend ──
 .  default
 A  bold
