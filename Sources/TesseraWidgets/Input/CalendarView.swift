@@ -114,7 +114,8 @@ import TesseraTerminalInput
     setting(\.month, month)
   }
 
-  /// This calendar ringing `day` as today.
+  /// This calendar ringing `day` as today. The key `t` moves the cursor to it, unless the
+  /// limits or a week's strip leave it out.
   public func today(_ day: String) -> Self {
     setting(\.today, day)
   }
@@ -471,6 +472,11 @@ extension CalendarView {
       key(.enter, "pick", pick, priority: 5),
       key(.character(" "), "pick", pick, priority: 5, isListed: false),
     ]
+    if let today = days.today, days.isAllowed(today),
+      !isWeek || days.grid.contains(today)
+    {
+      keys.append(key(.character("t"), "today", move { _ in today }, priority: 1))
+    }
     if viewState.firstEnd != nil {
       keys.append(key(.escape, "cancel", DescribedEvent(name: "cancel"), priority: 3))
     }

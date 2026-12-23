@@ -1438,6 +1438,7 @@ t  underline -- today
 | Enter, Space                        | calendar up, a day                       | sends `change`, then `toggle`; the calendar closes                                       | yes      |
 | Enter, Space                        | calendar up, a range                     | the first press sets the first day; the second sends `change`, then `toggle`, and closes | yes      |
 | arrows, Home, End, PageUp, PageDown | calendar up                              | as in [CalendarView](calendar.md#key-table)                                              | yes      |
+| t                                   | calendar up, a today to go to            | as in [CalendarView](calendar.md#key-table): goes to today                               | yes      |
 | Escape                              | calendar up                              | closes it and forgets a first day; sends `toggle`                                        | yes      |
 | any other key                       | calendar up                              | none; it stays up                                                                        | yes      |
 

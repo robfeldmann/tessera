@@ -129,7 +129,8 @@ import TesseraTerminalInput
     setting(\.month, month)
   }
 
-  /// This date field ringing `day` as today.
+  /// This date field ringing `day` as today. In the open calendar the key `t` moves the
+  /// cursor to it, where the limits leave it open.
   ///
   /// The calendar opens on ``month``, else on the month of the value, of the cursor, of
   /// today, of ``earliest`` or of ``latest``, in that order. A field with none of them has

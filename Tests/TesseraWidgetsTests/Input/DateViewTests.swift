@@ -727,6 +727,19 @@ struct `Date kind` {
   }
 
   @Test
+  func `t in the open calendar goes to today, which Enter then picks`() async throws {
+    let app = DateApp([
+      DateField(value: .day("2026-07-15")) { $0.today("2026-10-12") }
+    ])
+
+    let shown = try await rows(of: app, after: [enter, listKey("t"), enter])
+
+    #expect(
+      app.log == ["toggle false", "month 2026-10", "change 2026-10-12", "toggle true"])
+    #expect(shown[0].contains("Oct 12, 2026"))
+  }
+
+  @Test
   func `a day picked by a press is reported and closes`() async throws {
     let app = DateApp()
     let day = october(14)

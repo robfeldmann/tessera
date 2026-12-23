@@ -22,7 +22,7 @@ Freeze until  ┃No freeze            ▾┃                                    
                                                                                █
        Notes   What should the next person know?                               │
 ────────────────────────────────────────────────────────────────────────────────
- ←→  day   ↑↓  week   ⇞/⇟  month   ⏎  pick   esc  close
+ ←→  day   ↑↓  week   ⇞/⇟  month   ⏎  pick   t  today   esc  close
 ── style ──
 AAAAAAAAAAABBBBBBBBB...BBBBBBBBBBBBBBBBB..............CDDDDEEEEEEEC..FFFFFFFFFFF
 ..............BBBBBBBBBBBBBBB..................................................F
@@ -47,7 +47,7 @@ AAAAAAAAAAAA..ABB.BBBBBB............BA.........................................G
 ...............................................................................G
 ..............DEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.F
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-DDDDBBBB..DDDDBBBBB..DDDDDBBBBBB..DDDBBBBB..DDDDDBBBBBB
+DDDDBBBB..DDDDBBBBB..DDDDDBBBBBB..DDDBBBBB..DDDBBBBBB..DDDDDBBBBBB
 ── legend ──
 .  default
 A  bold

@@ -1021,19 +1021,20 @@ t  underline -- today
 
 ## Key table
 
-| Key              | Precondition             | Effect                                                                                      | Consumed |
-| ---------------- | ------------------------ | ------------------------------------------------------------------------------------------- | -------- |
-| ← →              | focused                  | moves the cursor a day; past the end of a month it turns the page and sends `action`        | yes      |
-| ↑ ↓              | focused, month           | moves the cursor a week, turning the page the same way                                      | yes      |
-| ↑ ↓              | focused, week, presets   | the previous or next preset; sends `select`                                                 | yes      |
-| PageUp, PageDown | focused, month           | turns the page, the cursor with it, to the same day or the month's last day; sends `action` | yes      |
-| Home, End        | focused                  | moves the cursor to the first or last day of its week                                       | yes      |
-| Enter, Space     | focused, a day           | picks the day under the cursor; sends `change`                                              | yes      |
-| Enter, Space     | focused, a range         | the first press sets the first end, the second sends `change` with both in order            | yes      |
-| Escape           | focused, a first end set | forgets it; the range of the program draws again                                            | yes      |
-| Escape           | focused, no first end    | none                                                                                        | no       |
-| Tab, Shift-Tab   | always                   | none; focus moves to the next or previous view                                              | no       |
-| any other key    | always                   | none                                                                                        | no       |
+| Key              | Precondition              | Effect                                                                                                   | Consumed |
+| ---------------- | ------------------------- | -------------------------------------------------------------------------------------------------------- | -------- |
+| ← →              | focused                   | moves the cursor a day; past the end of a month it turns the page and sends `action`                     | yes      |
+| ↑ ↓              | focused, month            | moves the cursor a week, turning the page the same way                                                   | yes      |
+| ↑ ↓              | focused, week, presets    | the previous or next preset; sends `select`                                                              | yes      |
+| PageUp, PageDown | focused, month            | turns the page, the cursor with it, to the same day or the month's last day; sends `action`              | yes      |
+| Home, End        | focused                   | moves the cursor to the first or last day of its week                                                    | yes      |
+| t                | focused, a today to go to | moves the cursor to today, turning the page as an arrow does; in the week form only a today on the strip | yes      |
+| Enter, Space     | focused, a day            | picks the day under the cursor; sends `change`                                                           | yes      |
+| Enter, Space     | focused, a range          | the first press sets the first end, the second sends `change` with both in order                         | yes      |
+| Escape           | focused, a first end set  | forgets it; the range of the program draws again                                                         | yes      |
+| Escape           | focused, no first end     | none                                                                                                     | no       |
+| Tab, Shift-Tab   | always                    | none; focus moves to the next or previous view                                                           | no       |
+| any other key    | always                    | none                                                                                                     | no       |
 
 An arrow at a limit stops there and is still consumed. In the week form ← and → stay inside the strip.
 

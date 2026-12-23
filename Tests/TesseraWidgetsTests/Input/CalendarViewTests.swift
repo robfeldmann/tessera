@@ -678,6 +678,54 @@ struct `Calendar kind` {
     #expect(driven.month == "2026-10")
   }
 
+  @Test(arguments: [String?.none, "2026-07"])
+  func `t goes to today from another month and reports the month`(month: String?) {
+    let app = CalendarApp(.day("2026-07-15"), month: month)
+    let driven = Driven(app)
+
+    #expect(driven.send(listKey("t")) == .handled)
+    #expect(driven.cursor == "2026-10-30")
+    #expect(driven.month == "2026-10")
+    #expect(app.months == ["2026-10"])
+    #expect(app.picked.isEmpty)
+
+    // On today already, the key is still the calendar's and has nothing to tell.
+    #expect(driven.send(listKey("t")) == .handled)
+    #expect(app.months == ["2026-10"])
+  }
+
+  @Test
+  func `t goes to a today that the week strip holds`() {
+    let app = CalendarApp(.range("2026-10-24", "2026-10-30")) {
+      weekCalendar($0).today("2026-10-26")
+    }
+    let driven = Driven(app, columns: 80)
+
+    driven.send([.character("t")])
+    #expect(driven.cursor == "2026-10-26")
+  }
+
+  @Test
+  func `t passes on where there is no today to go to`() {
+    let apps = [
+      CalendarApp { $0 },
+      CalendarApp { $0.today("2026-10-30").latest("2026-10-20") },
+      CalendarApp { $0.today("2026-10-01").earliest("2026-10-06") },
+      CalendarApp(.range("2026-10-24", "2026-10-30")) {
+        weekCalendar($0).today("2026-10-01")
+      },
+      CalendarApp(isReadOnly: true),
+    ]
+    for app in apps {
+      let driven = Driven(app, columns: 80)
+      let cursor = driven.cursor
+
+      #expect(driven.send(listKey("t")) == .ignored)
+      #expect(driven.cursor == cursor)
+      #expect(app.months.isEmpty)
+    }
+  }
+
   @Test(arguments: [KeyCode.enter, .character(" ")])
   func `Enter and Space pick the day under the cursor`(code: KeyCode) {
     let driven = Driven(CalendarApp(.day("2026-10-12")))
