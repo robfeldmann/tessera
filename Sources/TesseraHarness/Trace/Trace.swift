@@ -223,7 +223,10 @@ package struct TraceEvent: Codable, Equatable, Sendable {
     case .paste where isSecret:
       detail = "a paste into a secret"
     case .key(let key):
-      if let name = KeyName.name(of: key) {
+      // No routing rule reads the lock keys, and no key name spells them.
+      var named = key
+      named.modifiers.subtract([.capsLock, .numLock])
+      if let name = KeyName.name(of: named) {
         type = "key"
         self.key = name
         switch key.kind {

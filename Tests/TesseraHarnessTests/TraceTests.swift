@@ -432,10 +432,26 @@ struct TraceTests {
   }
 
   @Test
+  func `a key pressed with the lock keys on is recorded as the key and delivers again`() {
+    let events = [
+      InputEvent.key(Key(code: .left, modifiers: .numLock)),
+      .key(Key(code: .character("z"), modifiers: [.control, .shift, .capsLock])),
+    ].map { TraceEvent($0) }
+
+    expectNoDifference(events.map(\.key), ["ArrowLeft", "Ctrl+Shift+z"])
+    expectNoDifference(
+      events.map(\.inputEvent),
+      [
+        .key(Key(code: .left)),
+        .key(Key(code: .character("z"), modifiers: [.control, .shift])),
+      ])
+  }
+
+  @Test
   func `an event neither the grammar nor replay can say is recorded as other`() {
     let recorded = [
       InputEvent.unknown([0x1b, 0x5b]), .primaryDeviceAttributes([1]),
-      .key(Key(code: .character("a"), modifiers: .capsLock)),
+      .key(Key(code: .character("a"), modifiers: .hyper)),
     ].map { TraceEvent($0) }
 
     assertInlineSnapshot(
@@ -459,8 +475,8 @@ struct TraceTests {
         [2]: (
           "other",
           true,
-          "key CapsLock+a (not replayable)",
-          "key CapsLock+a"
+          "key Hyper+a (not replayable)",
+          "key Hyper+a"
         )
       ]
       """
