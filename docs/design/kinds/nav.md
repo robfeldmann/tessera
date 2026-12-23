@@ -28,7 +28,7 @@ Each item is its icon and one blank cell, its label, then `˅` when it is a grou
 - `links`: the items on one row, then a hairline in `border` across the full width; under the active item, padding included, it turns to `━` in `accent`, the [Tabs](tabs.md) underline. The active label is bold; counts are `secondary`.
 - `pills` (the default): the items on the `surface` well. The active item is `solid(accent)` between [caps](../tokens.md#caps); counts are `secondary`, `contrast` on the solid.
 
-An open group hangs its sub-items under it as a menu, the [Menubar](menubar.md) menu: a rounded ring, then the icon, the label, and the detail at the right edge in `secondary`. The menu's current row is a cursor the nav keeps by itself: it starts on the active sub-item, else on the first, moves with ↑ and ↓, stopping at the ends, and follows the pointer, and it is drawn as the [current row](../tokens.md#selection), `▌` in `accent` and `selection.fill` to the ring. A menu narrower than its rows cuts the details with `…`.
+An open group hangs its sub-items under it as a menu, the [Menubar](menubar.md) menu: a rounded ring, then an icon column when any row has an icon that shows, the label, and the detail at the right edge in `secondary`. The icon column is blank in a row with no icon and in one whose icon does not show, having no glyph or one wider than a cell such as `image`'s `[img]`, so the labels line up, and ASCII draws none. The menu's current row is a cursor the nav keeps by itself: it starts on the active sub-item, else on the first, moves with ↑ and ↓, stopping at the ends, and follows the pointer, and it is drawn as the [current row](../tokens.md#selection), `▌` in `accent` and `selection.fill` to the ring. A menu narrower than its rows cuts the details with `…`.
 
 The nav keeps one row. When its items do not all fit, it ends in a `More N ˅` item, `N` the count of the items it holds, drawn as a closed group is, `˄` while its menu is open. The items that show are the longest run from the first that fits together with `More`. The active item and an open group always show, since an open group's menu needs its pill to hang from: one the run leaves out takes the last place of the run, and the item there goes into `More`, so `More` holds the items it does not show in their order. A click on `More` opens a menu of those items under it, the group's menu with its ring, cursor, keys and clicks; each row is the item's icon and label with its count at the right edge, where a sub-item has its detail. Choosing a row sends `select` with its id and closes the menu, and once the program sets `active` the item shows in the last place before `More`. An item that is a group is chosen whole from that menu, as its digit chooses it: the row sends `select` with the group's id, and the program decides what the group shows; once active it shows in the strip, where a click or its digit opens its own menu. While `More` is open it keeps the items it opened on, whatever the width, so its menu does not change under the pointer; the strip fits its width again once the menu closes. When even the kept items and `More` do not fit, `More` takes the strip's last cells, whole, and the kept items are cut where `More` starts, so `More` always shows while the strip is at least as wide as it; narrower than that, the frame cuts `More` too. A click lands on the cells drawn: on what shows of a cut item, and on `More`.
 
@@ -152,10 +152,10 @@ Caps become `[` `]`, the chevron `^`, rings `+-|`, and the current row's bar `>`
 ```wireframe 40x7 id=pills-ascii-40
  o Overview [Deploys ^] More 2 v
 +--------------------------------------+
-|> ^ Production    Live in each region |
+|> Production      Live in each region |
 |  History         Full history, undos |
-|  o Previews                       12 |
-|  ! Hooks       Smoke tests before a~ |
+|  Previews                         12 |
+|  Hooks       Smoke tests before a p~ |
 +--------------------------------------+
 ```
 
@@ -163,31 +163,30 @@ Caps become `[` `]`, the chevron `^`, rings `+-|`, and the current row's bar `>`
 Callouts (40x7, 0-based):
 1. r0 c11-c21  Group -- the active pill between `[` `]`; reverse video carries the solid
 2. r2-r2 c1-c1  Current row -- `>` in the bar's cell; the fill is reverse video
-3. r1-r6 c0-c39  Menu -- rings in `+`, `-` and `|`; icons take their ASCII forms, and `history` has none and takes no cell; cuts end in `~`
+3. r1-r6 c0-c39  Menu -- rings in `+`, `-` and `|`; the menu draws no icons; cuts end in `~`
 ```
 
 ```text
 ── chars ──
  o Overview [Deploys ^] More 2 v
 +--------------------------------------+
-|> ^ Production    Live in each region |
+|> Production      Live in each region |
 |  History         Full history, undos |
-|  o Previews                       12 |
-|  ! Hooks       Smoke tests before a~ |
+|  Previews                         12 |
+|  Hooks       Smoke tests before a p~ |
 +--------------------------------------+
 ── style ──
 wIwwwwwwwwwwpPPPPPPPPPpwwwwwwnwww
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-LBSJSSSSSSSSSSSSSSSTTTTTTTTTTTTTTTTTTTSL
+LBSSSSSSSSSSSSSSSSSTTTTTTTTTTTTTTTTTTTSL
 L..................ddddddddddddddddddd.L
-L..i................................dd.L
-L..i.............ddddddddddddddddddddd.L
+L...................................dd.L
+L..............ddddddddddddddddddddddd.L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ── legend ──
 .  default
 L  fg=border -- rings, hairlines and menu separators
 d  fg=secondary -- keys, details and headers
-i  fg=accent -- an icon, in its default role
 w  fg=primary bg=surface -- an item on the pills' well
 n  fg=secondary bg=surface -- a count on the well
 P  fg=contrast bg=accent bold -- the active pill, solid(accent)
@@ -196,7 +195,6 @@ I  fg=accent bg=surface -- an icon on the well
 B  fg=accent bg=selection.fill -- the selection bar on the current row
 S  bg=selection.fill -- the current row: the fill runs to the ring
 T  fg=secondary bg=selection.fill -- keys and details on the current row
-J  fg=accent bg=selection.fill -- an icon or check on the current row
 ```
 
 #### 40 columns, More open
@@ -410,10 +408,10 @@ The underline is `=` on a `-` hairline.
  o Overview  Deploys ^  Usage  More 2 v
 ------------===========-----------------
 +--------------------------------------+
-|> ^ Production    Live in each region |
+|> Production      Live in each region |
 |  History         Full history, undos |
-|  o Previews                       12 |
-|  ! Hooks       Smoke tests before a~ |
+|  Previews                         12 |
+|  Hooks       Smoke tests before a p~ |
 +--------------------------------------+
 ```
 
@@ -429,19 +427,19 @@ Callouts (40x8, 0-based):
  o Overview  Deploys ^  Usage  More 2 v
 ------------===========-----------------
 +--------------------------------------+
-|> ^ Production    Live in each region |
+|> Production      Live in each region |
 |  History         Full history, undos |
-|  o Previews                       12 |
-|  ! Hooks       Smoke tests before a~ |
+|  Previews                         12 |
+|  Hooks       Smoke tests before a p~ |
 +--------------------------------------+
 ── style ──
 .i...........AAAAAAAAD..............D.D
 LLLLLLLLLLLLUUUUUUUUUUULLLLLLLLLLLLLLLLL
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-LBSJSSSSSSSSSSSSSSSTTTTTTTTTTTTTTTTTTTSL
+LBSSSSSSSSSSSSSSSSSTTTTTTTTTTTTTTTTTTTSL
 L..................ddddddddddddddddddd.L
-L..i................................dd.L
-L..i.............ddddddddddddddddddddd.L
+L...................................dd.L
+L..............ddddddddddddddddddddddd.L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ── legend ──
 .  default
@@ -454,7 +452,6 @@ U  fg=accent -- the active link's underline
 B  fg=accent bg=selection.fill -- the selection bar on the current row
 S  bg=selection.fill -- the current row: the fill runs to the ring
 T  fg=secondary bg=selection.fill -- keys and details on the current row
-J  fg=accent bg=selection.fill -- an icon or check on the current row
 ```
 
 ### preview

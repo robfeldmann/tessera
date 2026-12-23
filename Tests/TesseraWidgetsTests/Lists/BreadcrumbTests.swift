@@ -241,6 +241,48 @@ struct `Breadcrumb kind` {
   }
 
   @Test
+  func `the fold's labels line up beside an icon, an icon with no glyph and no icon`()
+    async throws
+  {
+    // A folder has a glyph in a Nerd Font alone, and none in Unicode.
+    let breadcrumb = Breadcrumb([
+      BreadcrumbItem("acme", id: "acme"),
+      BreadcrumbItem("infra", id: "infra", icon: .rocket),
+      BreadcrumbItem("k8s", id: "k8s", icon: .folder),
+      BreadcrumbItem("clusters", id: "clusters"),
+      BreadcrumbItem("prod-eu", id: "prod-eu"),
+    ]).max(2).open()
+    let picture = try await drawnPicture(
+      breadcrumb, columns: 30, rows: 6, profile: .unicode)
+
+    assertInlineSnapshot(of: picture.rows.joined(separator: "\n"), as: .lines) {
+      """
+      acme › ▐…▌ › prod-eu
+             ╭─────────────╮
+             │▌ ⇑ infra    │
+             │    k8s      │
+             │    clusters │
+             ╰─────────────╯
+      """
+    }
+  }
+
+  @Test
+  func `an icon in the fold's menu takes the accent on the current row`() async throws {
+    let breadcrumb = Breadcrumb([
+      BreadcrumbItem("acme", id: "acme"),
+      BreadcrumbItem("infra", id: "infra", icon: .warn),
+      BreadcrumbItem("k8s", id: "k8s", icon: .warn),
+      BreadcrumbItem("prod-eu", id: "prod-eu"),
+    ]).max(2).open()
+    let screen = try await listScreen(
+      of: { ListViewApp { breadcrumb } }, columns: 30, rows: 5)
+
+    // The current row, then one in the icon's own role.
+    #expect(styles(of: "⚠", in: screen) == ["fg=accent bg=selection.fill", "fg=warning"])
+  }
+
+  @Test
   func `without colour the active crumb is reverse video and a link keeps its underline`()
     async throws
   {

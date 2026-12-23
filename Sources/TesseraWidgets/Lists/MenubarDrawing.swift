@@ -261,7 +261,7 @@ struct MenubarPlan {
       }
       return false
     }
-    let hasIcons = MenuSheet.hasIcons(shapes, charset: charset)
+    let hasIcons = PopoverRow.hasIcons(shapes.lazy.map(\.icon), charset: charset)
     return shapes.enumerated().map { index, shape in
       switch shape {
       case .separator:
@@ -299,11 +299,10 @@ struct MenubarPlan {
       row.left.append(PopoverText(" ", Style()))
     }
     if hasIcons {
-      let style =
+      row.left += PopoverRow.iconCells(facts.icon, charset: charset) {
         facts.isDisabled
-        ? roles[.disabled]
-        : isCurrent ? accent : facts.icon.map { roles[$0.defaultRole] } ?? Style()
-      row.left += MenuSheet.iconCells(facts.icon, style: style, charset: charset)
+          ? roles[.disabled] : isCurrent ? accent : roles[$0.defaultRole]
+      }
     }
     row.left.append(PopoverText(facts.label, textStyle))
     if !facts.keys.isEmpty {

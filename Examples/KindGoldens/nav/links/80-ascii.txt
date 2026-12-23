@@ -1,8 +1,8 @@
  o Overview  Deploys ^  Usage  [!] Issues 3  > Settings
 ------------===========---------------------------------------------------------
-            +------------------------------------------+
-            |> ^ Production        Live in each region |
-            |  History             Full history, undos |
-            |  o Previews                           12 |
-            |  ! Hooks       Smoke tests before a push |
-            +------------------------------------------+
+            +----------------------------------------+
+            |> Production        Live in each region |
+            |  History           Full history, undos |
+            |  Previews                           12 |
+            |  Hooks       Smoke tests before a push |
+            +----------------------------------------+

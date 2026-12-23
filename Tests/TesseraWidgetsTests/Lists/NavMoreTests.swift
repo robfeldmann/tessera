@@ -288,6 +288,52 @@ struct `Nav More item` {
   }
 
   @Test
+  func `More's labels line up beside an icon, an icon with no glyph and no icon`()
+    async throws
+  {
+    // A file has a glyph in a Nerd Font alone, and none in Unicode.
+    let shown = try await rows(
+      6,
+      of: {
+        let app = SectionsApp()
+        app.items = [
+          NavItem("General", id: "general"),
+          NavItem("Deploys", id: "deploys").icon(.rocket),
+          NavItem("Files", id: "files").icon(.file),
+          NavItem("Hooks", id: "hooks"),
+        ]
+        return app
+      }, columns: 24, keys: [.key(Key(code: .character("0")))])
+
+    #expect(
+      shown == [
+        "▐General▌ More 3 ˄",
+        "         ╭────────────╮",
+        "         │▌ ⇑ Deploys │",
+        "         │    Files   │",
+        "         │    Hooks   │",
+        "         ╰────────────╯",
+      ])
+  }
+
+  @Test
+  func `an icon in More takes the accent on the current row`() async throws {
+    let screen = try await listScreen(
+      of: {
+        let app = SectionsApp()
+        app.items = [
+          NavItem("General", id: "general"),
+          NavItem("Deploys", id: "deploys").icon(.warn),
+          NavItem("Files", id: "files").icon(.warn),
+        ]
+        return app
+      }, columns: 18, rows: 6, keys: [.key(Key(code: .character("0")))])
+
+    // The current row, then one in the icon's own role.
+    #expect(styles(of: "⚠", in: screen) == ["fg=accent bg=selection.fill", "fg=warning"])
+  }
+
+  @Test
   func `choosing from More selects the item, closes the menu, and shows it in the strip`()
     throws
   {

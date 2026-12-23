@@ -183,6 +183,24 @@ struct PopoverRow: Equatable {
     }
     return glyph
   }
+
+  /// Whether a menu keeps an icon's two cells before every label: one of its rows' `icons`
+  /// shows.
+  static func hasIcons(_ icons: some Sequence<IconName?>, charset: Charset) -> Bool {
+    icons.contains { shownGlyph($0, charset: charset) != nil }
+  }
+
+  /// The two cells before a row's label that hold `icon` in its `style`: its glyph and the
+  /// gap after it, or blanks for a row with no icon and for an icon that does not show.
+  static func iconCells(
+    _ icon: IconName?, charset: Charset, style: (IconName) -> Style
+  ) -> [PopoverText] {
+    guard let icon, let glyph = shownGlyph(icon, charset: charset) else {
+      return [PopoverText("  ", Style())]
+    }
+    let mark = PopoverText(glyph.text, style(icon))
+    return glyph.endsInGap ? [mark] : [mark, PopoverText(" ", Style())]
+  }
 }
 
 /// The menu a menubar, a nav group or a breadcrumb's fold opens: a rounded ring of rows.

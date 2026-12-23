@@ -126,17 +126,13 @@ extension Popover {
     charset: Charset
   ) -> Popover {
     var rows: [PopoverRow] = []
+    let hasIcons = PopoverRow.hasIcons(menuRows.lazy.map(\.icon), charset: charset)
     for menuRow in menuRows {
       let isCurrent = menuRow.id == cursor
       var row = PopoverRow(isCurrent: isCurrent)
-      if let icon = menuRow.icon {
-        let glyph = icon.glyph(in: charset)
-        if !glyph.isNone {
-          row.left.append(
-            PopoverText(glyph.text, isCurrent ? roles[.accent] : roles[icon.defaultRole]))
-          if !glyph.endsInGap {
-            row.left.append(PopoverText(" ", Style()))
-          }
+      if hasIcons {
+        row.left = PopoverRow.iconCells(menuRow.icon, charset: charset) {
+          isCurrent ? roles[.accent] : roles[$0.defaultRole]
         }
       }
       row.left.append(PopoverText(menuRow.label, Style()))

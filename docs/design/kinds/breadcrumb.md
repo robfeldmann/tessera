@@ -26,7 +26,7 @@ TSP reference: `elements/lists.md#breadcrumb`.
 
 One row: the crumbs, separated by `›` (`chevron`, the default) or `/` (`path`). In a chevron trail each crumb is its icon and one blank cell, then its label; an icon with no glyph in the charset takes no cell. A path draws no icons: each crumb is its label. Parents are `secondary`; the current crumb, the last, is `primary` and bold. The `active` crumb, the one the program points at, shows the `hover` fill and an underline. A crumb with an `href` is an OSC 8 hyperlink and is underlined.
 
-With `max`, the trail keeps the first crumb and the last `max − 1`, and folds the rest into one fold: the `▐…▌` chip on `surface` in a chevron trail, a bare `…` in `secondary` in a path. A chevron fold opens as a menu of the folded crumbs, the [Menubar](menubar.md) menu, which the breadcrumb opens and closes by itself, since the reference sends no event for it. The reference describes no event for moving in that menu either, so the kind keeps a cursor of its own: it starts on the `active` crumb when that crumb is folded, or on the first, and it draws as the [current row](../tokens.md#selection), `▌` in `accent` and `selection.fill` to the ring. The kind never writes `active`.
+With `max`, the trail keeps the first crumb and the last `max − 1`, and folds the rest into one fold: the `▐…▌` chip on `surface` in a chevron trail, a bare `…` in `secondary` in a path. A chevron fold opens as a menu of the folded crumbs, the [Menubar](menubar.md) menu, which the breadcrumb opens and closes by itself, since the reference sends no event for it. The reference describes no event for moving in that menu either, so the kind keeps a cursor of its own: it starts on the `active` crumb when that crumb is folded, or on the first, and it draws as the [current row](../tokens.md#selection), `▌` in `accent` and `selection.fill` to the ring. The kind never writes `active`. When any folded crumb has an icon that shows, every row of the menu keeps an icon column, blank where the crumb has none or its icon does not show, having no glyph or one wider than a cell such as `image`'s `[img]`, and ASCII draws none.
 
 A trail too wide for its row fits in this order: fold middle crumbs, from the one after the first; then cut parents in the middle, down to six cells each; then cut the current crumb in the middle to the cells left. The current crumb is the last to give way, since it says where the user is.
 
@@ -232,16 +232,16 @@ b  fg=accent bg=selection.fill -- the selection bar on the current row
 
 #### 40 columns, ASCII
 
-The fold becomes `...`, the separator `>`, the chip's caps `[` `]`, rings `+-|`, and the bar `>`; icons take their ASCII forms, so `folder` shows as `[D]`; the trail is wider by the two cells of the chip and the cells of the icons.
+The fold becomes `...`, the separator `>`, the chip's caps `[` `]`, rings `+-|`, and the bar `>`; the trail's icons take their ASCII forms, so `folder` shows as `[D]`, and the menu draws none; the trail is wider by the two cells of the chip and the cells of the icons.
 
 ```wireframe 40x7 id=fold-ascii-40
 acme / ... / prod-eu
 
 [D] acme > [...] > clusters > prod-eu
-           +------------+
-           |> [D] infra |
-           |  [D] k8s   |
-           +------------+
+           +--------+
+           |> infra |
+           |  k8s   |
+           +--------+
 ```
 
 ```text
@@ -250,7 +250,6 @@ Callouts (40x7, 0-based):
 2. r2 c0-c2  Icon -- `folder` is `[D]` in ASCII, so it takes cells it took none of in Unicode; the path draws none
 3. r2 c11-c15  Fold chip -- `[...]`: the chip's caps become `[` `]` and sit in the fill; separators are `>`
 4. r4 c12-c12  Current row -- `>` in the bar's cell; the fill is reverse video
-5. r4-r5 c14-c16  Menu icons -- `[D]` in `accent`, as the icon of a crumb in the open menu
 ```
 
 ```text
@@ -258,27 +257,26 @@ Callouts (40x7, 0-based):
 acme / ... / prod-eu
 
 [D] acme > [...] > clusters > prod-eu
-           +------------+
-           |> [D] infra |
-           |  [D] k8s   |
-           +------------+
+           +--------+
+           |> infra |
+           |  k8s   |
+           +--------+
 ── style ──
 dddddddddddddBBBBBBB
 
 dddddddddddKKKKKddddddddddddddBBBBBBB
-...........LLLLLLLLLLLLLL
-...........LbSbbbSSSSSSSL
-...........L..AAA.......L
-...........LLLLLLLLLLLLLL
+...........LLLLLLLLLL
+...........LbSSSSSSSL
+...........L........L
+...........LLLLLLLLLL
 ── legend ──
 .  default
 d  fg=secondary -- a parent crumb, a separator, a bare fold
 K  fg=secondary bg=surface -- the fold chip with its caps
 B  fg=primary bold -- the current crumb
 L  fg=border -- rings, hairlines and menu separators
-b  fg=accent bg=selection.fill -- the selection bar and the icon on the current row
+b  fg=accent bg=selection.fill -- the selection bar on the current row
 S  bg=selection.fill -- the current row: the fill runs to the ring
-A  fg=accent -- the icon of a row that is not the current one
 ```
 
 ### long

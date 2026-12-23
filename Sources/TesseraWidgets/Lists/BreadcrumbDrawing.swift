@@ -494,18 +494,15 @@ struct BreadcrumbPlan: Equatable {
   ) -> Popover {
     let cursor = model.cursorIndex(in: Array(folded), state: state)
     var rows: [PopoverRow] = []
+    let hasIcons = PopoverRow.hasIcons(
+      folded.lazy.map { model.items[$0].icon }, charset: charset)
     for index in folded {
       let item = model.items[index]
       let isCurrent = index == cursor
       var row = PopoverRow(isCurrent: isCurrent)
-      if let icon = item.icon {
-        let glyph = icon.glyph(in: charset)
-        if !glyph.isNone {
-          row.left.append(
-            PopoverText(glyph.text, isCurrent ? roles[.accent] : roles[icon.defaultRole]))
-          if !glyph.endsInGap {
-            row.left.append(PopoverText(" ", Style()))
-          }
+      if hasIcons {
+        row.left = PopoverRow.iconCells(item.icon, charset: charset) {
+          isCurrent ? roles[.accent] : roles[$0.defaultRole]
         }
       }
       row.left.append(PopoverText(item.label ?? idText(item.id), Style()))

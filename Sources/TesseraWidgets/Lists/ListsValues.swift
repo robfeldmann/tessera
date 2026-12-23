@@ -1426,6 +1426,11 @@ package enum MenuEntryShape: Equatable, Sendable {
   case row(MenuRowFacts)
   /// The line between groups.
   case separator
+
+  /// A row's icon; a header and a separator have none.
+  var icon: IconName? {
+    if case .row(let facts) = self { facts.icon } else { nil }
+  }
 }
 
 extension MenuItem {
