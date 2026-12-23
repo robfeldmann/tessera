@@ -19,22 +19,6 @@ extension KindLook {
   }
 }
 
-/// The colour of a toast's ring.
-@_spi(Looks) public enum ToastRingColorLook: KindLook {
-  /// The tone's colour, as the design page draws.
-  case tone
-  /// The border's colour in every tone, with only the mark in the tone's.
-  case border
-}
-
-/// The shape of a toast.
-@_spi(Looks) public enum ToastShapeLook: KindLook {
-  /// A ring around the notice, as the design page draws.
-  case ringed
-  /// One row on the surface fill between caps.
-  case caps
-}
-
 /// The kinds' open looks, one property for each: every kind with an open look reads its
 /// property and draws the one look or the other, so the `looks` program can draw both side
 /// by side on the same data. A look is added here when a design page leaves it undecided
@@ -85,11 +69,6 @@ extension KindLook {
 
   /// How a table draws a button in a cell.
   public var tableButton = TableButtonLook.drawn
-
-  /// The colour of a toast's ring.
-  public var toastRingColor = ToastRingColorLook.drawn
-  /// Whether a toast has a ring or is one row between caps.
-  public var toastShape = ToastShapeLook.drawn
 
   /// Looks that draw the first look of every question.
   public init() {}

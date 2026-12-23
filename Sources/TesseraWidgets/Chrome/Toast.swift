@@ -215,26 +215,19 @@ private struct ToastNotice: View {
   var body: some View {
     EnvironmentReader { environment in
       let roles = environment.styleRoles
-      let looks = environment.kindLooks
-      let isCapped = looks.toastShape == .caps
-      let surface = isCapped ? roles[.surface] : Style()
-      let toned = roles[tone.role].merging(surface)
+      let toned = roles[tone.role]
       let glyph = mark.glyph(in: environment.charset)
       let detail = detail
       let button = toast.button
-      let ends = isCapped ? ends(in: environment) : nil
-      ToastLayout(hasDetail: detail != nil, hasButton: button != nil, isCapped: isCapped)
-      {
-        ToastFill(style: surface, caps: ends?.caps, capStyle: ends?.style ?? surface)
-        _BorderRing(
-          style: .rounded,
-          lineStyle: looks.toastRingColor == .tone ? toned : roles[.border])
+      ToastLayout(hasDetail: detail != nil, hasButton: button != nil) {
+        ToastFill()
+        _BorderRing(style: .rounded, lineStyle: toned)
         TesseraCore.Text(glyph.endsInGap ? String(glyph.text.dropLast()) : glyph.text)
           .style(toned)
-        TesseraCore.Text(toast.text).lineLimit(3).style(roles[.primary].merging(surface))
+        TesseraCore.Text(toast.text).lineLimit(3).style(roles[.primary])
         if let detail {
           TesseraCore.Text(detail).lineLimit(1).truncationMode(.tail)
-            .style(roles[.secondary].merging(surface))
+            .style(roles[.secondary])
         }
         if let button {
           button
@@ -243,29 +236,11 @@ private struct ToastNotice: View {
     }
     .environment(\.defaultStyle, Style())
   }
-
-  /// The ends of a notice with no ring: the caps of its fill, or brackets where nothing
-  /// paints the fill.
-  private func ends(in environment: EnvironmentValues) -> (caps: Caps, style: Style) {
-    let roles = environment.styleRoles
-    if let style = roles[.surface].chipCaps {
-      let caps = CapShape.squared.caps(in: environment.charset)
-      if caps.inFill {
-        return (caps, style)
-      }
-    }
-    return (CapShape.squared.caps(in: .ascii), roles[tone.role])
-  }
 }
 
-/// Blanks over the notice's cells, so the page does not show through it, with a cap at
-/// each end of every row when it has them.
+/// Blanks over the notice's cells, so the page does not show through it.
 private struct ToastFill: Equatable, LeafView {
   typealias Body = Never
-
-  var style: Style
-  var caps: Caps?
-  var capStyle: Style
 
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
@@ -276,16 +251,9 @@ private struct ToastFill: Equatable, LeafView {
   func render(
     in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
   ) {
-    let columns = region.bounds.size.columns
-    let blanks = String(repeating: " ", count: max(columns, 0))
+    let blanks = String(repeating: " ", count: max(region.bounds.size.columns, 0))
     for row in 0..<region.bounds.size.rows {
-      region.write(blanks, at: TerminalPosition(column: 0, row: row), style: style)
-      guard let caps else { continue }
-      region.write(
-        caps.leading, at: TerminalPosition(column: 0, row: row), style: capStyle)
-      region.write(
-        caps.trailing, at: TerminalPosition(column: columns - 1, row: row),
-        style: capStyle)
+      region.write(blanks, at: TerminalPosition(column: 0, row: row), style: Style())
     }
   }
 }
@@ -310,8 +278,6 @@ private struct ToastLayout: Layout, Equatable {
 
   var hasDetail: Bool
   var hasButton: Bool
-  /// Whether the notice is one surface between caps, which never takes a ring.
-  var isCapped: Bool
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     arrange(proposal, subviews: subviews).size
@@ -392,7 +358,7 @@ private struct ToastLayout: Layout, Equatable {
     // without the ring the blanks stay.
     var content = contents(in: max(width - 4, 1))
     var inset = (columns: 2, rows: 1)
-    if isCapped || proposal.height.map({ content.size.rows + 2 > $0 }) == true {
+    if proposal.height.map({ content.size.rows + 2 > $0 }) == true {
       inset = (columns: 1, rows: 0)
       content = contents(in: max(width - 2, 1))
     }
