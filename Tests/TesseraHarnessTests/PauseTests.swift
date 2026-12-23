@@ -55,7 +55,7 @@ struct PauseTests {
       try await driver.step(.key(key))
 
       #expect(driver.isPauseRequested)
-      expectNoDifference(app.applied, [key])
+      expectNoDifference(app.applied, [Self.suspendKey()])
     }
   }
 

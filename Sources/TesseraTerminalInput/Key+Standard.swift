@@ -1,4 +1,12 @@
 extension Key {
+  /// The key this one stands for, without the lock keys: what an application applies and a
+  /// trace records, so that a replay gives an application the keys the session gave it.
+  package var applied: Key {
+    var key = standard
+    key.modifiers.subtract([.capsLock, .numLock])
+    return key
+  }
+
   /// The key this one stands for, which is this one for most keys. Routing offers it to a
   /// view where no view takes the key as it was reported.
   ///

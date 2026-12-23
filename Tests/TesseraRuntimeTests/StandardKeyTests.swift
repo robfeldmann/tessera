@@ -126,6 +126,21 @@ private struct Bound: DescribedView {
   }
 }
 
+/// An application whose view takes no key, which records the keys it applies.
+private final class Applying: Application {
+  private(set) var keys: [Key] = []
+
+  var body: some View {
+    Text("applying")
+  }
+
+  func apply(_ event: InputEvent) {
+    if case .key(let key) = event {
+      keys.append(key)
+    }
+  }
+}
+
 /// A graph of one focused ``Bound``.
 @MainActor
 private func graph(_ view: Bound) -> ViewGraph {
@@ -153,6 +168,27 @@ struct StandardKeyTests {
   @Test(arguments: numberPad + chords)
   fileprivate func `a key is taken as the key it stands for`(sent: Sent) {
     #expect(told(sent.sequence, declaring: patterns) == [sent.taken])
+  }
+
+  @Test(arguments: [
+    // The number pad's Enter and right arrow, then the main arrow with Num Lock and with
+    // Caps Lock on, then Ctrl-Q on a Cyrillic layout.
+    ("\u{1B}[57414u", Key(code: .enter)),
+    ("\u{1B}[57418;129u", Key(code: .right)),
+    ("\u{1B}[1;129C", Key(code: .right)),
+    ("\u{1B}[1;65C", Key(code: .right)),
+    ("\u{1B}[1081::113;5u", Key(code: .character("q"), modifiers: .control)),
+  ])
+  func `an application applies the key a key stands for`(sequence: String, applied: Key) {
+    let app = Applying()
+    let graph = ViewGraph(
+      root: { app.body }, size: TerminalSize(columns: 20, rows: 2))
+    graph.layoutIfNeeded()
+    for event in decoded(sequence) {
+      Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+    }
+
+    #expect(app.keys == [applied])
   }
 
   @Test

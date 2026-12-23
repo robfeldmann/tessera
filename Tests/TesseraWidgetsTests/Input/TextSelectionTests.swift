@@ -191,6 +191,17 @@ private let copyKeys: [InputEvent] = [
   key(.character("c"), .control),
 ]
 
+/// What a program applies for `keys`: Ctrl-ч, where a US layout has X, is Ctrl-X.
+private func standing(for keys: [InputEvent]) -> [InputEvent] {
+  keys.map { event in
+    if case .key(let key) = event, key.code == .character("ч") {
+      .key(Key(code: .character("x"), modifiers: key.modifiers))
+    } else {
+      event
+    }
+  }
+}
+
 private let cutKeys: [InputEvent] = [
   key(.character("x"), .super),
   key(.character("x"), .control),
@@ -496,7 +507,7 @@ struct TextSelectionTests {
 
     let keys = copyKeys + cutKeys
     #expect(keys.map { session.send($0)[0] } == keys.map { _ in .ignored })
-    #expect(app.applied.suffix(keys.count) == keys[...])
+    #expect(app.applied.suffix(keys.count) == standing(for: keys)[...])
     #expect(app.changes.isEmpty)
   }
 
@@ -911,7 +922,7 @@ struct TextSelectionTests {
 
     let keys = copyKeys + cutKeys
     #expect(keys.map { session.send($0)[0] } == keys.map { _ in .ignored })
-    #expect(app.appliedKeys == keys)
+    #expect(app.appliedKeys == standing(for: keys))
     #expect(app.changes.isEmpty)
   }
 
