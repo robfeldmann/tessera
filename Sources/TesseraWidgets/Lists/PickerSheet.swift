@@ -105,7 +105,7 @@ struct PickerSheet<Preview: View>: DescribedView, StatefulView, SizeAwareView {
     return EnvironmentReader { _ in
       PickerCells(face: shown).overlay {
         PickerPreviewLayout(face: shown) {
-          ScrollView { preview.inert() }
+          ScrollView { Slot(preview).inert() }
             .offeringKeys(shown.focus == .preview)
             .id(shown.selected)
             .hidden(!shown.showsRows)
