@@ -1,6 +1,6 @@
 ── chars ──
 api-gateway settings          2 unsaved
-               More  ⌃ o ▾    Save  ⌃ s
+              [More  ⌃ o ▾]  [Save  ⌃ s]
                                        █
 ╭─ ⚠ Leave without saving? ────── esc ─╮
 │ Not saved: Name, Deploys from.       │
@@ -13,7 +13,7 @@ api-gateway settings          2 unsaved
  esc  close
 ── style ──
 AAAAAAAAAAAAAAAAAAAA..........AAAAAAAAA
-...............AAAAAAAAAAA....AAAAAAAAA
+..............AAAAAAAAAAAAA..AAAAAAAAAAA
 .......................................A
 AA.BBCCCCCCCCCCCCCCCCCCCCC.AAAAAA.DDD.AA
 A......................................A

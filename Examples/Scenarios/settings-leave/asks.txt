@@ -1,4 +1,4 @@
-api-gateway settings    1 unsaved change               More  ⌃ o ▾    Save  ⌃ s
+api-gateway settings    1 unsaved change              [More  ⌃ o ▾]  [Save  ⌃ s]
                                                                                █
       Name *   api-gateway-eu                                                  █
                                                                                █
@@ -7,7 +7,7 @@ api-gateway settings    1 unsaved change               More  ⌃ o ▾    Save  
                                                                                █
       Region   us-east-1                                                    ▾  █
                                                                                █
-Deploys fr╭─ ⚠ Leave without saving? ────────────────────────── esc ─╮ge  ⌃ p  █
+Deploys fr╭─ ⚠ Leave without saving? ────────────────────────── esc ─╮ge  ⌃ p] █
           │ Not saved: Name.                                         │         █
      Retri├──────────────────────────────────────────────────────────┤│ ˄ │ ˅  █
           │                      ▐Discard  ⌃ d▌  ▐Save and leave  ⏎▌ │         █

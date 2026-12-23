@@ -180,9 +180,13 @@ struct ButtonGroupCap: View {
     if unreverses {
       palette = palette.unreversed()
     }
-    let (caps, style) = palette.ends(in: environment.charset, bracketed: unreverses)
+    let ends = palette.ends(in: environment.charset, bracketed: unreverses)
     return ButtonCells(
-      runs: [ButtonRun(text: isLeading ? caps.leading : caps.trailing, style: style)],
+      runs: [
+        isLeading
+          ? ButtonRun(text: ends.caps.leading, style: ends.leading)
+          : ButtonRun(text: ends.caps.trailing, style: ends.trailing)
+      ],
       clearsReverse: unreverses)
   }
 }

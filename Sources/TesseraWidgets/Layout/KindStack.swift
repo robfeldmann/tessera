@@ -914,10 +914,13 @@ private struct _CutMark: Equatable, LeafView {
       }
       let last = region.cell(at: TerminalPosition(column: column, row: row))
       let after = column + (last?.width ?? 1)
+      var style = last?.style ?? Style()
+      // The mark is text: it ends no fill.
+      style.fillEnd = nil
       region.write(
         environment.charset == .ascii ? "~" : "…",
         at: TerminalPosition(column: after < size.columns ? after : column, row: row),
-        style: last?.style ?? Style()
+        style: style
       )
       return
     }

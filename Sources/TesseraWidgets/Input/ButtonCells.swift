@@ -82,9 +82,10 @@ struct ButtonPalette: Equatable {
         gap: tint, divider: standard.divider)
     case .pressed:
       let faint = roles.faint(.accent)
+      let inside = faint.ending(.bold)
       palette = Self(
-        caps: faint.chipCaps, bracket: faint, label: faint, icon: faint,
-        key: faint, gap: faint, divider: standard.divider)
+        caps: faint.chipCaps, bracket: faint, label: inside, icon: inside,
+        key: inside, gap: inside, divider: standard.divider)
     case .disabled where group != nil, .disabledQuiet where group != nil:
       let dim = roles[.disabled].merging(surface)
       palette = Self(
@@ -161,16 +162,23 @@ struct ButtonPalette: Equatable {
       icon: plain(icon), key: plain(key), gap: plain(gap), divider: plain(divider))
   }
 
-  /// The ends of a chip in this palette in `charset`, and the style they draw in: the half
-  /// blocks in the fill's colour, or the square brackets where there is no fill to end,
-  /// in every charset, as wide as the half blocks. With `bracketed` they are the brackets
-  /// whatever the fill, for a chip drawn without the reverse video of the fill under it.
-  func ends(in charset: Charset, bracketed: Bool = false) -> (caps: Caps, style: Style) {
+  /// The ends of a chip in this palette in `charset`, and the styles they draw in: the
+  /// half blocks in the fill's colour, or the square brackets where there is no fill to
+  /// end, in every charset, as wide as the half blocks. With `bracketed` they are the
+  /// brackets whatever the fill, for a chip drawn without the reverse video of the fill
+  /// under it. Where the fill is taken away every button ends in brackets.
+  func ends(
+    in charset: Charset, bracketed: Bool = false
+  ) -> (caps: Caps, leading: Style, trailing: Style) {
+    var shape = CapShape.squared.caps(in: .ascii)
+    var style = bracket
     if !bracketed, let caps {
-      let shape = CapShape.squared.caps(in: charset)
-      return (shape, shape.inFill ? caps : bracket)
+      shape = CapShape.squared.caps(in: charset)
+      if shape.inFill {
+        style = caps
+      }
     }
-    return (CapShape.squared.caps(in: .ascii), bracket)
+    return (shape, style.ending(.openingBracket), style.ending(.closingBracket))
   }
 }
 

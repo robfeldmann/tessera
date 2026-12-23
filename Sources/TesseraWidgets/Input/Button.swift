@@ -333,9 +333,9 @@ extension Button {
       let pad = ButtonRun(text: " ", style: palette.label)
       body = [pad] + body + [pad]
     }
-    let (caps, style) = palette.ends(in: charset, bracketed: bracketed)
-    return [ButtonRun(text: caps.leading, style: style)] + body
-      + [ButtonRun(text: caps.trailing, style: style)]
+    let ends = palette.ends(in: charset, bracketed: bracketed)
+    return [ButtonRun(text: ends.caps.leading, style: ends.leading)] + body
+      + [ButtonRun(text: ends.caps.trailing, style: ends.trailing)]
   }
 
   /// A button in a group: its divider, or its padding in a toolbar, around its content.

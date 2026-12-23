@@ -1,5 +1,5 @@
 ── chars ──
-api-gateway settings    1 unsaved change                                                       More  ⌃ o ▾    Save  ⌃ s
+api-gateway settings    1 unsaved change                                                      [More  ⌃ o ▾]  [Save  ⌃ s]
 
       Name *   api-gateway-eu ╭─ Deploys from ────────────────────────────────────── esc ╮
                               │ fix                                               2 of 8 │
@@ -30,7 +30,7 @@ Freeze until   No freeze            ▾
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  ↑↓  move
 ── style ──
-AAAAAAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA.......................................................AAAAAAAAAAA....AAAAAAAAA
+AAAAAAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA......................................................AAAAAAAAAAAAA..AAAAAAAAAAA
 
 ......AAAAAA..AAAAAAAAAAAAAAAAAA.BBBBBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.CCC.A
 ..............................A...................................................CCCCCC.A

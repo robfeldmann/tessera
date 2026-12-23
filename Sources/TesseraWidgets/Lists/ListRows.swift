@@ -128,7 +128,9 @@ private struct StyledLine {
       cut.cells.append(cell)
       used += cell.width
     }
-    let style = cut.cells.last?.style ?? cells.first?.style ?? Style()
+    var style = cut.cells.last?.style ?? cells.first?.style ?? Style()
+    // The mark is text: it ends no fill.
+    style.fillEnd = nil
     cut.cells.append(StyledCell(text: mark, width: 1, style: style))
     return cut
   }

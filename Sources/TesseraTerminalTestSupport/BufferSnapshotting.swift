@@ -50,7 +50,10 @@ private func bufferPolicySuffix(for diffPolicy: CellDiffPolicy) -> String {
 }
 
 private func bufferStyleSuffix(for style: Style) -> String {
-  guard style != Style() else {
+  // A terminal shows nothing of `fillEnd`, so it is no part of a picture.
+  var shown = style
+  shown.fillEnd = nil
+  guard shown != Style() else {
     return ""
   }
 

@@ -701,10 +701,10 @@ struct TableDrawing: Equatable, Sendable {
       runs.append(ButtonRun(text: keys, style: palette.key))
     }
     if look.drawsCaps {
-      let (caps, style) = palette.ends(in: environment.charset)
+      let ends = palette.ends(in: environment.charset)
       runs =
-        [ButtonRun(text: caps.leading, style: style)] + runs
-        + [ButtonRun(text: caps.trailing, style: style)]
+        [ButtonRun(text: ends.caps.leading, style: ends.leading)] + runs
+        + [ButtonRun(text: ends.caps.trailing, style: ends.trailing)]
     }
     return RowLine(runs.map { RowRun(text: $0.text, style: $0.style) })
   }

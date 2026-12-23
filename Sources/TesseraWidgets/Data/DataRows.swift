@@ -139,7 +139,9 @@ struct RowLine: Equatable, Sendable {
       return cropped(to: width)
     }
     let cells = self.cells
-    let style = cells.first?.style ?? Style()
+    var style = cells.first?.style ?? Style()
+    // The mark is text: it ends no fill.
+    style.fillEnd = nil
     let markCells = mark.map { RowCell(character: $0, style: style) }
     switch cut {
     case .end:

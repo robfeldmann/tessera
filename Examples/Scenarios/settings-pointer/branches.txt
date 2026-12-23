@@ -1,4 +1,4 @@
-api-gateway settings   All changes saved               More  ⌃ o ▾   [Save  ⌃ s]
+api-gateway settings   All changes saved              [More  ⌃ o ▾]  [Save  ⌃ s]
                                                                                █
       Name╭─ Deploys from ────────────────────────────────────── esc ╮         █
           │ Filter branches...                                     8 │         █
@@ -7,7 +7,7 @@ api-gateway settings   All changes saved               More  ⌃ o ▾   [Save  
           │    release/2.4  yesterday                                │         █
       Regi│    release/2.3  3 weeks ago                              │      ▾  █
           │    fix/retry-queue  3 days ago                           │         █
-Deploys fr│    fix/login-timeout  4 days ago                         │ge  ⌃ p  █
+Deploys fr│    fix/login-timeout  4 days ago                         │ge  ⌃ p] █
           │    feature/regional-failover  5 days ago                 │         █
      Retri│    feature/usage-export  last week                       ││ ˄ │ ˅  █
           │    chore/update-certificates  last month                 │         █

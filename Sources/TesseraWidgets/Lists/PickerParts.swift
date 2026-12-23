@@ -247,18 +247,21 @@ extension PickerFace {
 
 extension PickerPainter {
   /// `text` between the edges of a control with focus, on `fill`: heavy bars, which stay
-  /// apart from a chip's caps without color, or `>` and `<` in ASCII.
+  /// apart from a chip's caps without color, or `>` and `<` in ASCII. Where the fill is
+  /// taken away the edges leave brackets around the one chosen among others, and blanks
+  /// around any other control.
   static func focused(
-    _ text: RowLine, fill: Style = Style(), in environment: EnvironmentValues
+    _ text: RowLine, fill: Style = Style(), isChosen: Bool = false,
+    in environment: EnvironmentValues
   ) -> RowLine {
     var edge = environment.styleRoles[.focus]
     edge.attributes.insert(.bold)
     edge = fill.merging(edge)
     let isAscii = environment.charset == .ascii
     var line = RowLine()
-    line.append(isAscii ? ">" : "┃", edge)
+    line.append(isAscii ? ">" : "┃", edge.ending(isChosen ? .openingBracket : .blank))
     line.append(text)
-    line.append(isAscii ? "<" : "┃", edge)
+    line.append(isAscii ? "<" : "┃", edge.ending(isChosen ? .closingBracket : .blank))
     return line
   }
 
@@ -278,7 +281,7 @@ extension PickerPainter {
             ? Self.focused(
               RowLine([
                 RowRun(text: tab.text, style: RoleFill.solid(.accent).style(in: roles))
-              ]), in: environment)
+              ]), isChosen: true, in: environment)
             : .capped(
               tab.text, fill: .solid(.accent), role: .accent, isChosen: true,
               in: environment)
@@ -325,7 +328,7 @@ extension PickerPainter {
     var line =
       face.focus == .strip && item.id == face.chip
       ? Self.focused(
-        RowLine([RowRun(text: text, style: fill)]), in: environment)
+        RowLine([RowRun(text: text, style: fill)]), isChosen: item.isOn, in: environment)
       : .capped(
         text, fillStyle: fill, role: item.isOn ? .accent : .primary, isChosen: item.isOn,
         in: environment)

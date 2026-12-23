@@ -1,6 +1,6 @@
 ── chars ──
 api-gateway settings          1 unsaved
-               More  ⌃ o ▾    Save  ⌃ s
+              [More  ⌃ o ▾]  [Save  ⌃ s]
                                        █
       Name *   api-gateway             █
                                        █
@@ -9,7 +9,7 @@ api-gateway settings          1 unsaved
                                        █
       Region   us-east-1            ▾  █
                                        █
-Deploys from  main        Change  ⌃ p  █
+Deploys from  main       [Change  ⌃ p] █
                                        █
 ╭─ ⚠ Leave without saving? ────── esc ─╮
 │ Not saved: Email.                    │
@@ -31,7 +31,7 @@ Freeze until   No freeze            ▾  │
  esc  close
 ── style ──
 AAAAAAAAAAAAAAAAAAAA..........AAAAAAAAA
-...............AAAAAAAAAAA....AAAAAAAAA
+..............AAAAAAAAAAAAA..AAAAAAAAAAA
 .......................................A
 ......AAAAAA..AAAAAAAAAAAAAAAAAAAAAAAA.A
 .......................................A
@@ -40,7 +40,7 @@ AAAAAAAAAAAAAAAAAAAA..........AAAAAAAAA
 .......................................A
 ......AAAAAA..AAAAAAAAAAAAAAAAAAAAAAAA.A
 .......................................A
-AAAAAAAAAAAA..AAAA........AAAAAAAAAAA..A
+AAAAAAAAAAAA..AAAA.......AAAAAAAAAAAAA.A
 .......................................A
 AA.BBCCCCCCCCCCCCCCCCCCCCC.AAAAAA.DDD.AA
 A......................................A

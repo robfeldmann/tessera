@@ -662,13 +662,15 @@ extension PickerPainter {
     let chip = item.chips[place - item.badges.count]
     let role: StyleRole = chip.isOn ? .accent : .secondary
     let dot = charset == .ascii || chip.isOn ? nil : chip.dot
-    return self.chip(chip.text, dot: dot, fill: .faint(role), role: role, ink: ink)
+    return self.chip(
+      chip.text, dot: dot, fill: .faint(role), role: role, isChosen: chip.isOn, ink: ink)
   }
 
   /// `text` between the squared caps. On a disabled row and on one painted by reverse video
   /// it stands in brackets, in the row's ink.
   private func chip(
-    _ text: String, dot: SpanToken? = nil, fill: RoleFill, role: StyleRole, ink: Ink
+    _ text: String, dot: SpanToken? = nil, fill: RoleFill, role: StyleRole,
+    isChosen: Bool = false, ink: Ink
   ) -> RowLine {
     if ink.isReversed || ink.match == nil {
       let caps = CapShape.squared.caps(in: .ascii)
@@ -679,7 +681,8 @@ extension PickerPainter {
       ])
     }
     var line = RowLine.capped(
-      (dot == nil ? "" : "● ") + text, fill: fill, role: role, in: environment)
+      (dot == nil ? "" : "● ") + text, fill: fill, role: role, isChosen: isChosen,
+      in: environment)
     if let color = dot?.role {
       var cells = line.cells
       cells[1].style = cells[1].style.merging(Style(foreground: roles[color].foreground))

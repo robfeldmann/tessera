@@ -1,4 +1,4 @@
-api-gateway settings   All changes saved               More  ⌃ o ▾   [Save  ⌃ s]
+api-gateway settings   All changes saved              [More  ⌃ o ▾]  [Save  ⌃ s]
                                                                                █
       Name╭─ Deploys from ────────────────────────────────────── esc ╮         █
           │ retry                                             1 of 8 │         █
@@ -7,7 +7,7 @@ api-gateway settings   All changes saved               More  ⌃ o ▾   [Save  
           │                                                          │         █
       Regi│                                                          │      ▾  █
           │                                                          │         █
-Deploys fr│                                                          │ge  ⌃ p  █
+Deploys fr│                                                          │ge  ⌃ p] █
           │                                                          │         █
      Retri│                                                          ││ ˄ │ ˅  █
           │                                                          │         █

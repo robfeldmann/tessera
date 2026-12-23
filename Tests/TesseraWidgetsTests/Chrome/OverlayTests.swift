@@ -1625,7 +1625,7 @@ struct `The page behind a modal card` {
     let open = try await page(isAsking: false, profile: .unicode)
     let behind = try await page(isAsking: true, profile: .unicode)
     #expect(open[0] == "▐Change model▌")
-    #expect(behind[0] == " Change model")
+    #expect(behind[0] == "[Change model]")
     #expect(open[1] == "▐new▌")
     #expect(behind[1] == " new")
     #expect(behind[5].isEmpty)
@@ -1696,4 +1696,247 @@ struct `The page behind a modal card` {
     let behind = try await page(isAsking: true, profile: .unicode)
     #expect(behind[4] == "▐▌ ▌▐")
   }
+
+  /// The rows of `content` drawn alone, and under a modal card.
+  private func openAndBehind(
+    _ content: some View, columns: Int = 60, profile: PictureProfile = .unicode
+  ) async throws -> (open: [String], behind: [String]) {
+    let open = try await drawnPicture(
+      VStack(alignment: .leading, spacing: 0) { content },
+      columns: columns, rows: 20, profile: profile)
+    let behind = try await drawnPicture(
+      VStack(alignment: .leading, spacing: 0) {
+        content
+        Overlay("Sure?", anchor: .bottom, size: .sm) { line("Now?") }.modal()
+      }, columns: columns, rows: 20, profile: profile)
+    return (open.rows, behind.rows)
+  }
+
+  @Test(arguments: [PictureProfile.unicode, .noColor, .light16])
+  func `ends every button in brackets, whatever its look`(profile: PictureProfile)
+    async throws
+  {
+    let (_, behind) = try await openAndBehind(
+      HStack(spacing: 1) {
+        Button("Go") {}.variant(.primary)
+        Button("Std") {}
+        Button("On") {}.pressed()
+        Button("Rm") {}.variant(.danger)
+        Button("Dis") {}.disabled(true)
+      }, profile: profile)
+    #expect(behind[0].hasPrefix("[Go] [Std] [On] [Rm] [Dis]"))
+  }
+
+  @Test(arguments: [PictureProfile.unicode, .noColor])
+  func `keeps the weight of a pressed toggle, under one card or two`(
+    profile: PictureProfile
+  ) async throws {
+    let size = TerminalSize(columns: 60, rows: 20)
+    for cards in 1...2 {
+      let graph = ViewGraph(
+        root: {
+          VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 1) {
+              Button("Off") {}
+              Button("On") {}.pressed()
+            }
+            Overlay("Sure?", anchor: .bottom, size: .sm) { line("Now?") }.modal()
+            if cards == 2 {
+              Overlay("Really?", anchor: .bottom, size: .sm) { line("Yes?") }.modal()
+            }
+          }
+        }, size: size)
+      graph.layoutIfNeeded()
+      let buffer = frame(of: graph, size: size)
+      let row = (0..<12).map { buffer[0, $0] }
+      #expect(
+        row.map(\.content)
+          == "[Off] [On]  ".map { $0 == " " ? row[11].content : .grapheme("\($0)") })
+      #expect(row[1].style.attributes.contains(.bold) == false)
+      #expect(row[7].style.attributes.contains(.bold))
+      #expect(row[8].style.attributes.contains(.bold))
+    }
+  }
+
+  @Test
+  func `writes its cut marks as text, whatever ends the text beside them`() async throws {
+    let table = Table(
+      columns: [TableColumn("s", head: "state", grow: 1)],
+      rows: [
+        TableRow("x", cells: ["s": .badge("deploying-now-for-long", tone: .success)])
+      ]
+    )
+    let (open, behind) = try await openAndBehind(table, columns: 16)
+    let cut = try #require(open.firstIndex { $0.contains("…") })
+    #expect(behind[cut].contains("…"))
+
+    let column = Row(alignment: .start, spacing: .sm) {
+      Col(spacing: .none) {
+        line("one")
+        Badge("new")
+        line("three")
+      }
+      .frame(maxHeight: .lines(2))
+      line("beside")
+    }
+    let (openColumn, behindColumn) = try await openAndBehind(column)
+    #expect(openColumn[1].hasPrefix("▐new…"))
+    #expect(behindColumn[1].hasPrefix(" new…"))
+
+    let spans = TesseraCore.Text(
+      TextSpan("▐", style: Style(foreground: .ansi(.red)).ending(.blank)),
+      TextSpan("abcdefgh")
+    )
+    .lineLimit(1).frame(width: 4)
+    let (openText, behindText) = try await openAndBehind(spans)
+    #expect(openText[0] == "▐ab…")
+    #expect(behindText[0] == " ab…")
+  }
+
+  @Test
+  func `keeps a picker's chosen tab, filters and row chips told in brackets`()
+    async throws
+  {
+    let (_, behind) = try await openAndBehind(
+      Picker(
+        items: [
+          PickerItem("ant", id: "ant")
+            .chips([PickerChip("main").on(), PickerChip("dev")])
+        ], selection: "ant"
+      )
+      .tabs([PickerTab("New", id: "new"), PickerTab("Star", id: "star")])
+      .tab("star")
+      .strip(
+        PickerStrip(
+          label: "F",
+          items: [PickerStripItem("Err", id: "e").on(), PickerStripItem("Off", id: "o")])),
+      columns: 70)
+    let text = behind.joined(separator: "\n")
+    #expect(text.contains("New [Star]"))
+    #expect(text.contains("[✔ Err]  Off"))
+    #expect(text.contains("[main]  dev "))
+  }
+
+  @Test
+  func `turns a picker's focus bars into brackets or blanks`() {
+    let page = PickerPage()
+    let size = TerminalSize(columns: 80, rows: 24)
+    let graph = ViewGraph(root: { page.body }, size: size)
+    func drawn() -> String {
+      graph.update()
+      graph.layoutIfNeeded()
+      return drawnText(of: graph, columns: size.columns, rows: size.rows)
+    }
+    func press(_ code: KeyCode) {
+      _ = Step.run(
+        page, graph: graph, event: .key(Key(code: code, modifiers: [])),
+        isolation: MainActor.shared)
+    }
+    /// The screen with a card over the page.
+    func behind() -> String {
+      page.isAsking = true
+      defer {
+        page.isAsking = false
+        _ = drawn()
+      }
+      return drawn()
+    }
+    _ = drawn()
+    press(.tab)
+    #expect(drawn().contains("┃Star┃"))
+    #expect(behind().contains("New [Star]"))
+    press(.tab)
+    #expect(drawn().contains("┃✔ Err┃"))
+    #expect(behind().contains("[✔ Err]"))
+    press(.right)
+    #expect(drawn().contains("┃Off┃"))
+    let off = behind()
+    #expect(off.contains("[✔ Err]  Off "))
+    #expect(!off.contains("┃Off┃"))
+  }
+
+  @Test
+  func `draws the page as before once the card is closed`() {
+    let flag = CardFlag()
+    let size = TerminalSize(columns: 60, rows: 20)
+    let graph = ViewGraph(
+      root: {
+        VStack(alignment: .leading, spacing: 0) {
+          Badge("page")
+          Switch(isOn: true).variant(.segment)
+          Button("On") {}.pressed()
+          if flag.isOpen {
+            Overlay("Sure?", size: .sm) { line("Now?") }.modal()
+          }
+        }
+      }, size: size)
+    graph.layoutIfNeeded()
+    let before = frame(of: graph, size: size)
+    flag.isOpen = true
+    graph.update()
+    graph.layoutIfNeeded()
+    #expect(frame(of: graph, size: size) != before)
+    flag.isOpen = false
+    graph.update()
+    graph.layoutIfNeeded()
+    #expect(frame(of: graph, size: size) == before)
+  }
+
+  @Test
+  func `leaves the brackets and cut marks of an ASCII page as they are`() async throws {
+    let row = Row(alignment: .start, spacing: .sm) {
+      Col(spacing: .none) {
+        Tabs(
+          [TabsItem("Files", id: "files"), TabsItem("Log", id: "log")], selection: "log"
+        )
+        .variant(.segmented)
+        line("three")
+      }
+      .frame(maxHeight: .lines(1))
+      Button("Go") {}
+    }
+    let (open, behind) = try await openAndBehind(row, profile: .ascii)
+    #expect(open[0].contains("[Log~"))
+    #expect(open[0].hasSuffix("[Go]"))
+    #expect(behind[0] == open[0])
+  }
+
+  private func frame(of graph: ViewGraph, size: TerminalSize) -> Buffer {
+    var buffer = Buffer(size: size)
+    var cursor: TerminalPosition?
+    withUnsafeMutablePointer(to: &buffer) { buffer in
+      withUnsafeMutablePointer(to: &cursor) { cursor in
+        graph.render(into: Frame(buffer: buffer, cursorPosition: cursor))
+      }
+    }
+    return buffer
+  }
+}
+
+private final class CardFlag {
+  var isOpen = false
+}
+
+/// A picker with tabs and filters, under a card while `isAsking`.
+private final class PickerPage: Application {
+  var isAsking = false
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Picker(items: [PickerItem("ant", id: "ant")], selection: "ant")
+        .tabs([PickerTab("New", id: "new"), PickerTab("Star", id: "star")])
+        .tab("star")
+        .strip(
+          PickerStrip(
+            label: "F",
+            items: [
+              PickerStripItem("Err", id: "e").on(), PickerStripItem("Off", id: "o"),
+            ]))
+      if isAsking {
+        Overlay("Sure?", anchor: .bottom, size: .sm) { line("Now?") }.modal()
+      }
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
 }

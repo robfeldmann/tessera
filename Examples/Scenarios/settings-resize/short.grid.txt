@@ -1,6 +1,6 @@
 ── chars ──
 api-gateway settings          1 unsaved
-               More  ⌃ o ▾    Save  ⌃ s
+              [More  ⌃ o ▾]  [Save  ⌃ s]
 ╭─ Deploys from ────────────────── esc ╮
 │ fix                           2 of 8 │
 ├──────────────────────────────────────┤
@@ -13,7 +13,7 @@ api-gateway settings          1 unsaved
  ↑↓  move
 ── style ──
 AAAAAAAAAAAAAAAAAAAA..........AAAAAAAAA
-...............AAAAAAAAAAA....AAAAAAAAA
+..............AAAAAAAAAAAAA..AAAAAAAAAAA
 AA.BBBBBBBBBBBB.AAAAAAAAAAAAAAAAAA.CCC.A
 A...............................CCCCCC.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
