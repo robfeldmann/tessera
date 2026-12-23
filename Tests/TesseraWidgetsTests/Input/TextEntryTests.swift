@@ -363,6 +363,24 @@ struct `Text entry edits beside hidden text` {
   }
 
   @Test
+  func `a caret between a letter and a mark that shows on it is after both`() {
+    // The mark joins the hidden character before it, and shows on the letter.
+    let text = "a*\u{323}b"
+    #expect(edited(text, cursor: 1, delete(.characterBack)) == ["*b", "0-0"])
+    #expect(edited(text, cursor: 1, insert("x")) == ["a*\u{323}xb", "5-5"])
+    #expect(edited(text, cursor: 1, move(.characterBack)) == [text, "0-0"])
+  }
+
+  @Test
+  func `a caret inside a character that shows whole again is after it`() {
+    let entry = TextEntry("e\u{323}a")
+    var state = TextEntryState(entry)
+    // Where a move left it while a range that ended there was hidden.
+    state.edit.place(at: 1)
+    #expect(entry.receive(delete(.characterBack), state: &state) == .changed("a"))
+  }
+
+  @Test
   func `a deletion takes the character that shows beside the caret`() {
     // The caret after `b` stands after the range hidden there.
     #expect(edited(cursor: 6, delete(.characterBack)) == ["a****c", "3-3"])

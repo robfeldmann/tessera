@@ -457,7 +457,10 @@ package struct TextEntry: Equatable {
       return edit(&state) { $0.replaceAll(of: &$1, with: new, rules: rules) }
     case .edit(let command):
       let command = isMasked(state) ? maskedCommand(command) : command
-      return edit(&state, by: command, over: DecoratedText(text, decorations: [])) {
+      let shown = DecoratedText(text, decorations: [])
+      // A range hidden until now may have ended inside a character.
+      state.edit = state.edit.mapped(shown.drawn)
+      return edit(&state, by: command, over: shown) {
         $0.perform(command, on: &$1, rules: rules)
       }
     }

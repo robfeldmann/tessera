@@ -12,6 +12,8 @@ import TesseraTerminalCore
 ///
 /// - after a hidden range, when a move or a press put the caret where the range is;
 /// - before it, when the character typed last ends there;
+/// - after a letter and its mark, when what is hidden parted the two and the caret stands
+///   between them;
 /// - where the first selected character that shows stood, when it replaces a selection, so
 ///   before every range hidden inside the selection.
 ///
@@ -254,7 +256,7 @@ extension TextEditState {
     }
 
     var new = text
-    var offset = decorated.outsideHidden(cursor)
+    var offset = decorated.typingPlace(cursor)
     if !all.isEmpty, shown.selection == all {
       (new, offset) = ("", 0)
     } else if !shown.selection.isEmpty {

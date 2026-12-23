@@ -14,7 +14,8 @@ struct `a text with ranges decor hides` {
 
     #expect(text.text == "héllo")
     #expect(text.styles == [DecoratedText.Styled(range: 1..<3, tokens: [.accent])])
-    #expect((0...6).map(text.drawn) == Array(0...6))
+    // The byte inside the accented letter is after it.
+    #expect((0...6).map(text.drawn) == [0, 1, 3, 3, 4, 5, 6])
     #expect((0...6).map(text.source) == Array(0...6))
   }
 

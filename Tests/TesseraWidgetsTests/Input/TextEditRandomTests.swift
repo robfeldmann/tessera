@@ -195,14 +195,16 @@ struct TextEditRandomTests {
   func `random edits beside hidden text agree with the model of what shows`(seed: UInt64)
   {
     var generator = Generator(state: seed)
-    let pieces = ["a", "word", " ", ".", "你", "*", "**"]
+    let marks = ["\u{301}", "\u{200D}", "🏽"]
+    let pieces = ["a", "word", " ", ".", "你", "👍", "*", "**"] + marks
     let start = (0..<8).map { _ in pieces.randomElement(using: &generator) ?? "" }
       .joined()
     var entry = TextEntry("a" + start)
     var state = TextEntryState(entry)
-    var hiddenCount = start.count { $0 == "*" }
+    // A mark after a hidden character is one character with it, and joins what shows before it.
+    var hiddenCount = start.utf8.count { $0 == 42 }
     var reference = Reference(
-      characters: Array(entry.text).filter { $0 != "*" }, cursor: 0, anchor: 0,
+      characters: Array(Self.starless(entry.text).text), cursor: 0, anchor: 0,
       takesBreaks: false)
     reference.perform(.move(.textEnd, extending: false))
     for step in 0..<300 {
@@ -216,7 +218,7 @@ struct TextEditRandomTests {
       }
       var command = Self.command(using: &generator)
       switch command {
-      case .insert, .paste: command = .insert(["x", "你", " "][step % 3])
+      case .insert, .paste: command = .insert((["x", "你", " "] + marks)[step % 6])
       default: break
       }
       let old = reference
@@ -235,7 +237,7 @@ struct TextEditRandomTests {
         shown.text == reference.text
         && shown.drawn(state.edit.cursor) == reference.bytes(before: reference.cursor)
         && shown.drawn(state.edit.anchor) == reference.bytes(before: reference.anchor)
-        && entry.text.count { $0 == "*" } == hiddenCount
+        && entry.text.utf8.count { $0 == 42 } == hiddenCount
       guard agrees else {
         Issue.record("step \(step) \(command): \(entry.text) \(state.edit)")
         return

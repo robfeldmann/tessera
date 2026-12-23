@@ -97,8 +97,14 @@ package struct DecoratedText: Equatable, Sendable {
   }
 
   /// The byte offset in ``text`` of the byte `offset` of ``source``, the start of a hidden
-  /// range for a place inside it.
+  /// range for a place inside it. Where what is hidden parted a letter from a mark, the two
+  /// show as one character, and a place between them is after it.
   package func drawn(_ offset: Int) -> Int {
+    text.boundary(atOrAfter: shownBytes(before: offset))
+  }
+
+  /// How many of the first `offset` bytes of ``source`` are drawn.
+  private func shownBytes(before offset: Int) -> Int {
     hidden.reduce(offset) { drawn, range in
       drawn
         - (min(max(offset, range.bytes.lowerBound), range.bytes.upperBound)
@@ -138,10 +144,16 @@ package struct DecoratedText: Equatable, Sendable {
     return (kept, place)
   }
 
-  /// `offset` of ``source``, or the end of the hidden range it lies inside. The two ends of
-  /// a range are not inside it.
-  func outsideHidden(_ offset: Int) -> Int {
-    hiddenBytes.first { $0.lowerBound < offset && offset < $0.upperBound }?.upperBound
+  /// Where in ``source`` a character typed with the caret at `offset` goes: there, or at the
+  /// end of the hidden range it lies inside, whose two ends are not inside it, or after the
+  /// character of ``text`` it is drawn inside.
+  func typingPlace(_ offset: Int) -> Int {
+    let place = drawn(offset)
+    guard place == shownBytes(before: offset) else {
+      return source(place)
+    }
+    return hiddenBytes.first { $0.lowerBound < offset && offset < $0.upperBound }?
+      .upperBound
       ?? offset
   }
 }
