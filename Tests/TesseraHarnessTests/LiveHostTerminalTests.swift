@@ -13,16 +13,61 @@
   @testable import TesseraHarness
   @_spi(Kinds) import TesseraWidgets
 
-  /// The keys that end a program, sent to a program `launch` runs in a terminal of its own.
+  /// What a program `launch` runs does in a terminal of its own: how it starts, and the keys
+  /// that end it.
   ///
   /// Each test runs `launch` in a child process whose controlling terminal is a
-  /// pseudo-terminal, and plays the terminal from here: it sends bytes, reads the screen,
-  /// and looks at the device after the child is gone.
+  /// pseudo-terminal, and plays the terminal from here: it answers what the program asks,
+  /// sends bytes, reads the screen, and looks at the device after the child is gone.
   @MainActor
   @Suite(.serialized, .timeLimit(.minutes(2)))
   struct LiveHostTerminalTests {
     /// Ctrl-A, then Shift-Right twice: the first two letters selected.
     private static let selectTwo = "\u{1}\u{1B}[1;2C\u{1B}[1;2C"
+
+    @Test
+    func `a terminal that reports its colours has the first frame drawn in them`()
+      async throws
+    {
+      let terminal = try PlayedTerminal()
+      defer { terminal.pty.closeAll() }
+      let path = terminal.pty.path
+
+      async let played: Void = terminal.play(typingWhileAsked: "x") {
+        try await terminal.wait { $0.shows("text: abcx") }
+        try terminal.press("\u{3}")
+      }
+      await #expect(processExitsWith: .signal(SIGINT)) { [path = path as String] in
+        try await launchKeys(at: path)
+      }
+      try await played
+
+      try terminal.expectRestored()
+      // The selection fill is a tint derived from the reported colours, never reverse video.
+      #expect(terminal.output.text.contains(/\u{1B}\[48;2;[0-9;]+mchosen/))
+      #expect(!terminal.output.text.contains("\u{1B}[7mchosen"))
+    }
+
+    @Test
+    func `a terminal that answers nothing starts the program and keeps typed keys`()
+      async throws
+    {
+      let terminal = try PlayedTerminal(answersProbes: false)
+      defer { terminal.pty.closeAll() }
+      let path = terminal.pty.path
+
+      async let played: Void = terminal.play(typingWhileAsked: "x") {
+        try await terminal.wait { $0.shows("text: abcx") }
+        try terminal.press("\u{3}")
+      }
+      await #expect(processExitsWith: .signal(SIGINT)) { [path = path as String] in
+        try await launchKeys(at: path)
+      }
+      try await played
+
+      try terminal.expectRestored()
+      #expect(terminal.output.text.contains("\u{1B}[7mchosen"))
+    }
 
     @Test
     func `control c copies a selection and ends the program with nothing selected`()
@@ -152,6 +197,10 @@
   @MainActor
   private func launchKeys(at path: String, name: String = "keys") async throws {
     try PTYFixture.adopt(path: path)
+    // The child's colour depth is the played terminal's, whatever ran the tests.
+    setenv("COLORTERM", "truecolor", 1)
+    setenv("TERM", "xterm-256color", 1)
+    unsetenv("NO_COLOR")
     var registry = ApplicationRegistry()
     registry.register("keys", viewports: [.desktop]) { KeysApp() }
     registry.register("finishing", viewports: [.desktop]) {
@@ -179,6 +228,9 @@
         TesseraCore.Text("keys: \(keys)")
         TesseraCore.Text("text: \(text)")
         Input(Binding(get: { self.text }, set: { self.text = $0 }))
+        EnvironmentReader { environment in
+          TesseraCore.Text("chosen", style: environment.styleRoles[.selectionFill])
+        }
       }
       .overlay {
         if isOpen {
@@ -262,9 +314,15 @@
 
     let pty: PTYFixture
     private(set) var output = Output()
+    /// How many of the written bytes have had their queries answered.
+    private var answered = 0
+    private let answerer: TerminalAnswerer?
     private let before: PTYFixture.Attributes
 
-    init() throws {
+    /// A terminal that reports a dark theme's colours, or with `answersProbes` `false` one
+    /// that answers no query at all.
+    init(answersProbes: Bool = true) throws {
+      answerer = answersProbes ? TerminalAnswerer(theme: .dark) : nil
       pty = try PTYFixture()
       try pty.setSize(columns: 80, rows: 24)
       before = try pty.attributes
@@ -273,10 +331,18 @@
     /// Waits for the program's first frame, does `script`, and reads on until the child is
     /// gone, since a process that ends waits for its terminal to take its last bytes.
     ///
-    /// A child that outlives the script, or whose script fails, is killed. One that does not
-    /// own the terminal yet finds it hung up and ends by itself.
-    func play(_ script: @MainActor () async throws -> Void) async throws {
+    /// `early` is sent while the first queries wait for their answers. A child that outlives
+    /// the script, or whose script fails, is killed. One that does not own the terminal yet
+    /// finds it hung up and ends by itself.
+    func play(
+      typingWhileAsked early: String = "",
+      _ script: @MainActor () async throws -> Void
+    ) async throws {
       do {
+        if !early.isEmpty {
+          try await wait(answering: false) { $0.text.contains("\u{1B}[c") }
+          try press(early)
+        }
         try await wait { $0.shows("text: abc") }
         try await script()
         try await wait { _ in pty.foregroundProcessGroup <= 0 }
@@ -294,11 +360,15 @@
       try pty.send(Array(keys.utf8))
     }
 
-    /// Reads what the child writes until `condition` holds.
-    func wait(until condition: (Output) -> Bool) async throws {
+    /// Reads what the child writes until `condition` holds, answering what it asks unless
+    /// `answering` is `false`.
+    func wait(answering: Bool = true, until condition: (Output) -> Bool) async throws {
       let deadline = ContinuousClock.now + .seconds(30)
       while true {
         output.append(try pty.readAvailable())
+        if answering {
+          try answerQueries()
+        }
         if condition(output) {
           return
         }
@@ -306,6 +376,19 @@
           throw TimedOut(output: output.text)
         }
         try await Task.sleep(for: .milliseconds(10))
+      }
+    }
+
+    /// Answers each round of queries not yet answered. A session writes a round at once and
+    /// closes it with DA1.
+    private func answerQueries() throws {
+      guard let answerer else {
+        return
+      }
+      let close = Array("\u{1B}[c".utf8)
+      while let end = output.bytes[answered...].firstRange(of: close)?.upperBound {
+        try pty.send(Array(answerer.replies(to: output.bytes[answered..<end])))
+        answered = end
       }
     }
 

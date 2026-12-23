@@ -113,11 +113,22 @@ extension HarnessCLI {
   }
 
   /// The configuration `launch` opens its terminal session with.
+  ///
+  /// Capability detection is active: the session asks the terminal what it supports and for
+  /// its colors before the first frame, so style roles draw in shades of the terminal's own
+  /// palette. A terminal that answers nothing delays the first frame by one
+  /// `activeProbeTimeout` for the mode round and one for the color round.
+  ///
+  /// The keyboard stays in its legacy encoding even where the terminal reports the Kitty
+  /// protocol, which would send Ctrl-\ as a key and leave no way to end an application that
+  /// has stopped reading its input.
   static var launchConfiguration: TerminalApplicationConfiguration {
     var policy = ClipboardWritePolicy.default
     policy.allowsNestedTerminalPassthrough = true
     var configuration = TerminalApplicationConfiguration.default
+    configuration.capabilityDetection = .active
     configuration.clipboardWriting = .enabled(policy)
+    configuration.keyboardProtocol = .legacyOnly
     return configuration
   }
 
