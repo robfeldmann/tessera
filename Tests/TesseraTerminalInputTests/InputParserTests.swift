@@ -368,6 +368,10 @@ func `parser maps control bytes to key codes`() {
   #expect(parser.feed(0x08) == [.key(Key(code: .character("h"), modifiers: .control))])
   #expect(parser.feed(0x0A) == [.key(Key(code: .character("j"), modifiers: .control))])
   #expect(parser.feed(0x1A) == [.key(Key(code: .character("z"), modifiers: .control))])
+  #expect(parser.feed(0x1C) == [.key(Key(code: .character("\\"), modifiers: .control))])
+  #expect(parser.feed(0x1D) == [.key(Key(code: .character("]"), modifiers: .control))])
+  #expect(parser.feed(0x1E) == [.key(Key(code: .character("^"), modifiers: .control))])
+  #expect(parser.feed(0x1F) == [.key(Key(code: .character("_"), modifiers: .control))])
 }
 
 @Test
@@ -488,6 +492,8 @@ private let escapeKey = InputEvent.key(Key(code: .escape))
 private let controlC = InputEvent.key(Key(code: .character("c"), modifiers: .control))
 private let controlSpace = InputEvent.key(Key(code: .character(" "), modifiers: .control))
 private let altUnderscore = InputEvent.key(Key(code: .character("_"), modifiers: .alt))
+private let controlUnderscore = InputEvent.key(
+  Key(code: .character("_"), modifiers: .control))
 
 private let restartCases: [RestartCase] = [
   RestartCase([0x1B, 0x1B], [escapeKey], flushed: [escapeKey]),
@@ -517,6 +523,11 @@ private let restartCases: [RestartCase] = [
   RestartCase([0xE2, 0x03], [.unknown([0xE2]), controlC]),
   RestartCase([0xE2, 0x82, 0x03], [.unknown([0xE2, 0x82]), controlC]),
   RestartCase([0xE2, 0x00], [.unknown([0xE2]), controlSpace]),
+  RestartCase([0x1B, 0x4F, 0x1F], [.unknown([0x1B, 0x4F]), controlUnderscore]),
+  RestartCase([0x1B, 0x5B, 0x1F], [.unknown([0x1B, 0x5B]), controlUnderscore]),
+  RestartCase([0xE2, 0x1F], [.unknown([0xE2]), controlUnderscore]),
+  RestartCase(
+    [0x1B, 0x5F, 0x47, 0x1F], [.unknown([0x1B, 0x5F, 0x47]), controlUnderscore]),
   // Alt+`_` and what is typed after it, which starts as a Kitty graphics response does.
   RestartCase([0x1B, 0x5F], [], flushed: [altUnderscore]),
   RestartCase([0x1B, 0x5F, 0x03], [altUnderscore, controlC]),

@@ -320,7 +320,7 @@ public struct InputParser: Sendable {
       state = .ground
       return [.unknown(accumulated)]
 
-    case 0x00...0x07, 0x0E...0x19:
+    case 0x00...0x07, 0x0E...0x19, 0x1C...0x1F:
       return restartAtControl(byte, abandoning: accumulated)
 
     default:
@@ -716,6 +716,12 @@ public struct InputParser: Sendable {
       // encoding reports it and as a key pattern names it.
       let letter = Character(Unicode.Scalar(byte + 0x60))
       return [.key(Key(code: .character(letter), modifiers: .control))]
+
+    // Ctrl with `\`, `]`, `^` and `_`. A terminal also sends 0x1F for Ctrl-minus, and
+    // some for Ctrl-/; the byte does not say which.
+    case 0x1C...0x1F:
+      let punctuation = Character(Unicode.Scalar(byte + 0x40))
+      return [.key(Key(code: .character(punctuation), modifiers: .control))]
 
     case 0x09:
       return [.key(Key(code: .tab))]
@@ -1245,10 +1251,10 @@ extension UInt8 {
     (0x80...0xBF).contains(self)
   }
 
-  /// Whether the byte is one that Ctrl with a letter or Space sends, Tab and Enter among
-  /// them.
+  /// Whether the byte is one that Ctrl with a letter, Space, `\`, `]`, `^` or `_` sends,
+  /// Tab and Enter among them. ESC, 0x1B, is none of them: it starts a sequence.
   fileprivate var isControlKey: Bool {
-    self <= 0x1A
+    self <= 0x1F && self != 0x1B
   }
 
   fileprivate var isASCIIDigit: Bool {

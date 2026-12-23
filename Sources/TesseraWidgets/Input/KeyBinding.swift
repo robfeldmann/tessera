@@ -56,6 +56,13 @@ extension View {
   /// with the modifiers first in a chord, as in `"cmd", "s"`. A key the terminal has no
   /// name for, or an empty name, is never on offer.
   ///
+  /// In a chord with `ctrl`, `alt` or `cmd`, a letter is taken with Shift only when the
+  /// chord names Shift or the capital: `"ctrl", "z"` is not `"ctrl", "shift", "z"`. A
+  /// terminal without the kitty keyboard protocol sends those two alike, so bind
+  /// `"ctrl", "_"` as well where a chord with Shift must work there; under the same label
+  /// as another listed key, the legend leaves it out. `"ctrl", "_"` also takes Ctrl with
+  /// `-`, which such a terminal sends alike, unless a view declares `"ctrl", "-"`.
+  ///
   /// ```swift
   /// VStack {
   ///   Report()

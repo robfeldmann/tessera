@@ -16,23 +16,8 @@ extension KeyPattern {
       }
       modifiers.insert(modifier)
     }
-    guard var code = Self.code(last) else {
+    guard let code = Self.code(last) else {
       return nil
-    }
-    // A chord that names Shift and a letter is the capital the terminal sends, when the
-    // capital is one character. A capital says Shift already, and a character key is
-    // matched without regard to Shift, so the pattern carries no Shift for it: `"R"`,
-    // `["shift", "r"]` and `["shift", "R"]` are one key.
-    if case .character(let character) = code, character.isLetter {
-      if modifiers.contains(.shift) {
-        let capital = character.uppercased()
-        if capital.count == 1, let single = capital.first {
-          code = .character(single)
-        }
-      }
-      if case .character(let letter) = code, letter.isUppercase {
-        modifiers.remove(.shift)
-      }
     }
     self.init(code, modifiers: modifiers)
   }

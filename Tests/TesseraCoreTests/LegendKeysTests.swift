@@ -7,11 +7,19 @@ private func declared(
   _ code: KeyCode, _ label: String, stage: DispatchStage, isListed: Bool = true,
   requiresFocus: Bool = false
 ) -> DeclaredKey {
+  declared(
+    KeyPattern(code), label, stage: stage, isListed: isListed,
+    requiresFocus: requiresFocus)
+}
+
+private func declared(
+  _ key: KeyPattern, _ label: String, stage: DispatchStage, isListed: Bool = true,
+  requiresFocus: Bool = false
+) -> DeclaredKey {
   DeclaredKey(
     node: .root,
     declaration: KeyDeclaration(
-      KeyPattern(code), label: label, event: DescribedEvent(name: label),
-      isListed: isListed),
+      key, label: label, event: DescribedEvent(name: label), isListed: isListed),
     stage: stage, requiresFocus: requiresFocus)
 }
 
@@ -26,6 +34,27 @@ struct LegendKeysTests {
     ])
 
     #expect(keys.map(\.declaration.label) == ["move"])
+  }
+
+  @Test
+  func `ctrl-underscore is left out beside another key with its label`() {
+    let underscore = KeyPattern(.character("_"), modifiers: .control)
+    let redo = KeyPattern(.character("y"), modifiers: .control)
+    let keys = DeclaredKey.legendKeys(from: [
+      declared(
+        KeyPattern(.character("z"), modifiers: [.control, .shift]), "undo",
+        stage: .declared),
+      declared(underscore, "undo", stage: .declared),
+      declared(redo, "redo", stage: .declared),
+    ])
+    let alone = DeclaredKey.legendKeys(from: [
+      declared(underscore, "comment", stage: .declared),
+      declared(redo, "redo", stage: .declared),
+    ])
+
+    #expect(keys.map(\.declaration.label) == ["undo", "redo"])
+    #expect(keys.first?.declaration.key.code == .character("z"))
+    #expect(alone.map(\.declaration.label) == ["comment", "redo"])
   }
 
   @Test

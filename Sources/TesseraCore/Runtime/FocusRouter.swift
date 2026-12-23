@@ -1059,6 +1059,7 @@ extension FocusRouter {
     _ event: InputEvent, key: Key?, in reach: KeyReach, receive: EventReceiver,
     handDown: LayerHandDown
   ) -> DispatchRecord {
+    let key = key.map { offeredSpelling(of: $0, in: reach) }
     if key.map({ !Self.isReservedFromCapture($0) }) ?? true, let capturer,
       let view = capturer.view as? any DescribedView
     {
@@ -1136,6 +1137,40 @@ extension FocusRouter {
   /// Where routing would offer `key` among the views of `reach`, in the order it offers it,
   /// without offering it, as ``ViewGraph/keyOffers(for:)`` says.
   func keyOffers(for key: Key, in reach: KeyReach) -> [KeyOffer] {
+    offers(of: offeredSpelling(of: key, in: reach), in: reach)
+  }
+
+  /// The key routing offers for `key`: itself, but for Ctrl with `-` whose shifted
+  /// character the terminal does not report, which is Ctrl-`_` too.
+  ///
+  /// `_` is Shift and `-` on a US layout, and the legacy encoding sends one byte for
+  /// Ctrl with either. The spelling the Shift held says is offered when a view takes it,
+  /// and the other when none does: without Shift, a view that declares Ctrl-`-` keeps it
+  /// from one that declares Ctrl-`_`.
+  private func offeredSpelling(of key: Key, in reach: KeyReach) -> Key {
+    guard key.code == .character("-"), key.shiftedCode == nil,
+      key.modifiers.subtracting([.capsLock, .numLock, .shift]) == .control
+    else {
+      return key
+    }
+    let underscore = Key(code: .character("_"), modifiers: key.modifiers, kind: key.kind)
+    let isShifted = key.modifiers.contains(.shift)
+    let (first, second) = isShifted ? (underscore, key) : (key, underscore)
+    return isTaken(first, in: reach) ? first : second
+  }
+
+  /// Whether a view takes `key`: the capturing view while there is one, else any view
+  /// routing offers it to.
+  private func isTaken(_ key: Key, in reach: KeyReach) -> Bool {
+    if let view = capturer?.view as? any DescribedView {
+      return view.describedEvent(for: .key(key)) != nil
+        || Self.declaredEvent(of: view, for: key) != nil
+    }
+    return !offers(of: key, in: reach).isEmpty
+  }
+
+  /// ``keyOffers(for:in:)`` for the key as it is spelled.
+  private func offers(of key: Key, in reach: KeyReach) -> [KeyOffer] {
     if !Self.isReservedFromCapture(key), let capturer {
       return [KeyOffer(node: capturer.identity, stage: .inputCapture)]
     }
