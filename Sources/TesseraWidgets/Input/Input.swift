@@ -405,6 +405,10 @@ extension Input {
       + ButtonEntry.keyBindings(of: buttonEntries).filter { !taken.contains($0.key) }
   }
 
+  package var ownedKeys: [KeyPattern] {
+    declaredKeys.map(\.key) + ButtonEntry.ownedKeys(of: buttonEntries)
+  }
+
   private var canStep: Bool { hasStepper && disabled == nil && !isReadonly }
   private var canClear: Bool {
     isClearable && disabled == nil && !isReadonly && !(text ?? "").isEmpty

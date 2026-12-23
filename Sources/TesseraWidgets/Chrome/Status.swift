@@ -103,6 +103,10 @@ extension Status {
     ButtonEntry.keyBindings(of: ButtonEntry.entries(in: content))
   }
 
+  package var ownedKeys: [KeyPattern] {
+    ButtonEntry.ownedKeys(of: ButtonEntry.entries(in: content))
+  }
+
   package func receive(_ event: DescribedEvent) -> EventDisposition {
     ButtonEntry.press(event, in: ButtonEntry.entries(in: content))
   }

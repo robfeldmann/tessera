@@ -88,6 +88,11 @@ extension InteractiveKind {
     isDisabled ? [] : keyBindings
   }
 
+  /// The kind's keys, disabled or not.
+  package var ownedKeys: [KeyPattern] {
+    keyBindings.map(\.key)
+  }
+
   /// Whether the kind captures input now: it says so and is enabled.
   package var capturesInput: Bool {
     capturesKeys && !isDisabled

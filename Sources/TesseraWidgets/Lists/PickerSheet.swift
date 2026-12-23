@@ -257,6 +257,14 @@ extension PickerSheet {
     return keys
   }
 
+  /// The keys the picker declares, and those of its disabled actions.
+  var ownedKeys: [KeyPattern] {
+    declaredKeys.map(\.key)
+      + face.actions.compactMap {
+        $0.disabled == nil ? nil : $0.pattern(whileTyping: false)
+      }
+  }
+
   private static func menuKeys(_ menu: PickerMenu) -> [KeyDeclaration] {
     func key(
       _ code: KeyCode, _ label: String, _ event: DescribedEvent, priority: Double = 0

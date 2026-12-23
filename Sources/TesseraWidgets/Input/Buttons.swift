@@ -82,6 +82,10 @@ extension Buttons {
     ButtonEntry.keyBindings(of: entries)
   }
 
+  package var ownedKeys: [KeyPattern] {
+    ButtonEntry.ownedKeys(of: entries)
+  }
+
   /// A group scrolled out of sight keeps the keys of its buttons, as each button does,
   /// declaring each once.
   package var keepsKeysWhileScrolledAway: Bool {

@@ -305,6 +305,13 @@ extension Menu {
     return declarations
   }
 
+  /// The menu's keys, and those its disabled rows show while it is open.
+  package var ownedKeys: [KeyPattern] {
+    let rows = isShowing ? MenuState.rows(under: items) : []
+    return keyBindings.map(\.key)
+      + rows.filter(\.isDisabled).compactMap { KeyPattern(chord: $0.keys) }
+  }
+
   package func reconcile(_ state: inout MenuState, isFocused: Bool) {
     // The last layout holds the environment the node has now, so content disabled around
     // an open menu closes it, as its own `disabled` does. Before the first layout only

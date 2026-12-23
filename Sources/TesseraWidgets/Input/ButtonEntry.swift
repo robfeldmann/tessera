@@ -48,6 +48,11 @@ struct ButtonEntry {
     }
   }
 
+  /// The key of each of `entries`, enabled or not.
+  static func ownedKeys(of entries: [Self]) -> [KeyPattern] {
+    entries.flatMap(\.button.ownedKeys)
+  }
+
   /// A press of the button `event` names among `entries`.
   static func press(_ event: DescribedEvent, in entries: [Self])
     -> EventDisposition

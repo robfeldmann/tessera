@@ -114,7 +114,7 @@ final class Driver<App: Application> {
   ///   - endsOnInterrupt: Whether a press of Ctrl-C that no view took ends the application,
   ///     which has the key first, in its `apply(_:)`.
   ///   - pausesOnSuspendKey: Whether a press of Ctrl-Z that no view took, and no visible view
-  ///     declares, asks the host to pause; the application still has the key first.
+  ///     owns, asks the host to pause; the application still has the key first.
   ///   - onRecord: Called with each step's record, on the main actor, before the step
   ///     returns.
   init(

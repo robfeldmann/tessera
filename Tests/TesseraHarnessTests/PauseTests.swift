@@ -101,6 +101,17 @@ struct PauseTests {
   }
 
   @Test
+  func `a disabled button keeps the control z it shows`() async throws {
+    let app = PausedApp(binding: .disabledButton)
+    try await withDriver(of: app) { driver, _ in
+      try await driver.step(Self.suspend)
+
+      #expect(!driver.isPauseRequested)
+      expectNoDifference(app.taken, 0)
+    }
+  }
+
+  @Test
   func `a binding in a dialog keeps control z`() async throws {
     let app = PausedApp(layer: .dialog, binding: .disabledInDialog)
     try await withDriver(of: app) { driver, _ in
@@ -259,7 +270,10 @@ struct PauseTests {
   ) async throws {
     var device = await terminal.device.terminalDevice
     device.canSuspend = { true }
-    device.suspend = { terminal.suspends.withLock { $0 += 1 } }
+    device.suspend = { leaveModes in
+      try await leaveModes()
+      terminal.suspends.withLock { $0 += 1 }
+    }
     try await TerminalSession.withApplicationTerminal(
       configuration: TerminalApplicationConfiguration(modes: [.rawMode, .altScreen]),
       io: PlatformIO(terminalDevice: device), environment: [:]
@@ -275,6 +289,7 @@ struct PauseTests {
 private final class PausedApp: @MainActor Application {
   enum Binding {
     case disabled
+    case disabledButton
     case disabledInDialog
     case enabled
     case none
@@ -296,6 +311,9 @@ private final class PausedApp: @MainActor Application {
         }
       } else if binding == .shifted {
         line.keyBinding("ctrl", "shift", "z", label: "count") { self.taken += 1 }
+      } else if binding == .disabledButton {
+        line
+        Button("Undo") { self.taken += 1 }.keyboardShortcut("ctrl", "z").disabled()
       } else {
         line
       }

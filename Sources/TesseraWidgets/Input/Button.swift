@@ -185,6 +185,15 @@ extension Button {
     []
   }
 
+  /// The key the button shows, whether or not it is enabled.
+  package var ownedKeys: [KeyPattern] {
+    boundKey.map { [$0] } ?? []
+  }
+
+  private var boundKey: KeyPattern? {
+    bindsKey ? KeyPattern(chord: keys) : nil
+  }
+
   /// Presses, and the pointer over a button that a click runs. A `danger` button and a busy
   /// one look the same under it: `destructive` never underlines.
   package var pointerEvents: PointerInterest {
@@ -212,7 +221,7 @@ extension Button {
   /// is, which `charset` decides. A busy button still declares its key, which it takes and
   /// answers with nothing, and the legend does not list it, whether or not the key is drawn.
   func keyBindings(help: String?, charset: Charset) -> [KeyDeclaration] {
-    guard bindsKey, disabled == nil, let pattern = KeyPattern(chord: keys) else {
+    guard disabled == nil, let pattern = boundKey else {
       return []
     }
     return [
@@ -455,6 +464,10 @@ struct ButtonKeys<Content: View>: DescribedView {
 
   var declaredKeys: [KeyDeclaration] {
     button.keyBindings(help: help, charset: charset)
+  }
+
+  var ownedKeys: [KeyPattern] {
+    button.ownedKeys
   }
 
   /// A button scrolled out of sight keeps its key, so a list of actions longer than its

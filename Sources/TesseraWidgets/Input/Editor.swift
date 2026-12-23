@@ -355,6 +355,10 @@ extension Editor {
       + ButtonEntry.keyBindings(of: buttonEntries).filter { !taken.contains($0.key) }
   }
 
+  package var ownedKeys: [KeyPattern] {
+    entry.keys.map(\.key) + ButtonEntry.ownedKeys(of: buttonEntries)
+  }
+
   private var buttonEntries: [ButtonEntry] {
     buttons.map { button in
       ButtonEntry(button: kind(of: button), help: button.help)

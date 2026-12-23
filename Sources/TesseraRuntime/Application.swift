@@ -105,7 +105,7 @@ public protocol Application: AnyObject {
   ///
   /// Applying a key does not keep it from the host. A host that runs in a terminal of its
   /// own still stops on a Ctrl-C that no view took, and still pauses, as a shell's Ctrl-Z
-  /// does, on a Ctrl-Z that no view declares. An application that uses Ctrl-Z itself
+  /// does, on a Ctrl-Z that no view shows. An application that uses Ctrl-Z itself
   /// declares it on a view with `keyBinding`.
   func apply(_ event: InputEvent)
 }

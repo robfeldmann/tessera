@@ -123,6 +123,18 @@ import TesseraTerminalInput
     return declarations
   }
 
+  /// The bar's keys, and those the disabled rows of its open menu show.
+  package var ownedKeys: [KeyPattern] {
+    let items = model.openMenu(viewState)?.items ?? []
+    return keyBindings.map(\.key)
+      + items.compactMap { item in
+        guard case .row(let facts) = item.shape, facts.isDisabled else {
+          return nil
+        }
+        return KeyPattern(chord: facts.keys)
+      }
+  }
+
   /// Presses, the title under the pointer and, while a menu is open, the pointer's moves.
   package var pointerEvents: PointerInterest {
     model.openMenu(viewState) == nil ? [.hover, .presses] : [.hover, .motion, .presses]

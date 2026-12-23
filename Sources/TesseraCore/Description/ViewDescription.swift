@@ -155,6 +155,13 @@ package protocol DescribedView: View {
   /// layout on, unless every such view is held by a scroll view the user moved last.
   var declaredKeys: [KeyDeclaration] { get }
 
+  /// The keys this view answers for, whether or not they are on offer: a host does not act
+  /// on one itself while the view is visible. The keys of ``declaredKeys`` unless the view
+  /// says otherwise, as a disabled button does, which still shows its key.
+  ///
+  /// Routing and the key legend do not read this.
+  var ownedKeys: [KeyPattern] { get }
+
   /// Whether the view takes every key and paste while it is visible, as an open menu does.
   ///
   /// The graph reads this from the view's current value after each update. Of the visible
@@ -359,6 +366,11 @@ extension DescribedView {
   /// A view that declares no key.
   package var declaredKeys: [KeyDeclaration] {
     []
+  }
+
+  /// The keys the view declares.
+  package var ownedKeys: [KeyPattern] {
+    declaredKeys.map(\.key)
   }
 
   /// A view that asks for no pointer input.
