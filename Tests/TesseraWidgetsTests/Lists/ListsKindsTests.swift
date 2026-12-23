@@ -382,6 +382,8 @@ private var samples: [any View] {
           .disabled()
       ]),
     Picker(selection: "a"),
+    // A sheet that says why it has no rows hides its preview, so the one above has no slot.
+    Picker(items: [fullItem], selection: "a") { Text("preview") }.preview(.side),
   ]
 }
 
