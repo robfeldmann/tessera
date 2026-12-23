@@ -162,6 +162,9 @@ extension View {
   /// - Two values of one type, such as those of two forms, are told apart once they have
   ///   differed. Two that start with the same name count as one until one of them changes,
   ///   so start one of them with `nil`.
+  /// - A view keeps to one value. Where one form shows one model after another, give the
+  ///   form the model's `id`, as in `form(for: model).id(model.id)`, so that focus leaves
+  ///   the first model's value before it comes to the next.
   ///
   /// - Parameters:
   ///   - focus: The program's value: the name of the view that has focus, or `nil` when none
