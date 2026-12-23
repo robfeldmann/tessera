@@ -538,13 +538,14 @@ struct DrawnPicture {
 
 /// How a picture is drawn: with the probe palette, which names each colour by its role, in a
 /// dark or a light terminal's own colours at 16 colours or in true colour, or with no
-/// colour, and in the Unicode or the ASCII glyphs.
+/// colour, and in the Unicode, the Nerd Font or the ASCII glyphs.
 enum PictureProfile {
   case ascii
   case dark
   case dark16
   case light
   case light16
+  case nerdFont
   case noColor
   case roles
   case unicode
@@ -556,6 +557,7 @@ enum PictureProfile {
     case .dark16: TerminalProfile(colors: .ansi16, theme: .dark)
     case .light: TerminalProfile(colors: .truecolor, theme: .light)
     case .light16: TerminalProfile(colors: .ansi16, theme: .light)
+    case .nerdFont: TerminalProfile(colors: .truecolor, glyphs: .nerdFont, theme: .probe)
     case .noColor: TerminalProfile(colors: .none)
     case .roles, .unicode: TerminalProfile(colors: .truecolor, theme: .probe)
     }

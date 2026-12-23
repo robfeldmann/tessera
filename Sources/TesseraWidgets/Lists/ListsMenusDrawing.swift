@@ -171,6 +171,18 @@ struct PopoverRow: Equatable {
   var rightWidth: Int {
     right.reduce(0) { $0 + $1.width }
   }
+
+  /// The glyph of `icon` as a menu's row shows it before its label: `nil` for no icon, in
+  /// ASCII, where an icon's name would not fit, and for a glyph that with its gap does not
+  /// take exactly two cells, which would push the labels out of line.
+  static func shownGlyph(_ icon: IconName?, charset: Charset) -> Glyph? {
+    guard charset != .ascii, let glyph = icon?.glyph(in: charset),
+      glyph.cells + (glyph.endsInGap ? 0 : 1) == 2
+    else {
+      return nil
+    }
+    return glyph
+  }
 }
 
 /// The menu a menubar, a nav group or a breadcrumb's fold opens: a rounded ring of rows.

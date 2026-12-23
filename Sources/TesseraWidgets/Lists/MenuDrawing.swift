@@ -62,42 +62,22 @@ struct MenuSheet: Equatable {
     }
   }
 
-  /// What one mark column shows.
-  private struct MarkColumn {
-    /// The check or the radio of a row that is on.
-    var checks: Bool
-    /// The icon of a row.
-    var icons: Bool
-  }
-
   private(set) var lines: [Line] = []
   /// The cells between the ring's sides that hold every line whole.
   private(set) var innerWidth = 0
 
   /// The lines of `level`: a row with a detail takes two, or one when `isDense`.
-  init(
-    _ level: MenuLevel, isDense: Bool, marks: MenuMarksLook, roles: StyleRoles,
-    charset: Charset
-  ) {
+  init(_ level: MenuLevel, isDense: Bool, roles: StyleRoles, charset: Charset) {
     let shapes = level.items.map(\.shape)
-    // A menu with no icon, check or radio leaves the mark column out. ASCII draws no
-    // icons: their names would not fit the column.
-    let rows = shapes.compactMap { shape -> MenuRowFacts? in
+    // A menu with no icon that shows, check or radio leaves the mark column out.
+    let hasMarks = shapes.contains { shape in
       guard case .row(let facts) = shape else {
-        return nil
+        return false
       }
-      return facts
+      return facts.checked != nil || facts.radio != nil
+        || PopoverRow.shownGlyph(facts.icon, charset: charset) != nil
     }
-    let checks = rows.contains { $0.checked != nil || $0.radio != nil }
-    let icons = charset != .ascii && rows.contains { $0.icon != nil }
-    let columns: [MarkColumn] =
-      switch marks {
-      case .shared: checks || icons ? [MarkColumn(checks: checks, icons: icons)] : []
-      case .apart:
-        (checks ? [MarkColumn(checks: true, icons: false)] : [])
-          + (icons ? [MarkColumn(checks: false, icons: true)] : [])
-      }
-    let trailing = columns.isEmpty ? 2 : 1
+    let trailing = hasMarks ? 1 : 2
     for shape in shapes {
       switch shape {
       case .separator:
@@ -112,8 +92,8 @@ struct MenuSheet: Equatable {
           facts.isDisabled
           ? roles[.disabled] : facts.isDanger ? roles[.destructive] : Style()
         var row = PopoverRow(isCurrent: isCurrent, isCurrentInactive: isInactive)
-        row.left = columns.flatMap {
-          Self.mark(of: facts, in: $0, isInactive: isInactive, roles, charset)
+        if hasMarks {
+          row.left = Self.mark(of: facts, isInactive: isInactive, roles, charset)
         }
         row.left.append(PopoverText(facts.label, text))
         let detail = facts.disabledReason ?? facts.detail
@@ -133,7 +113,9 @@ struct MenuSheet: Equatable {
         append(row, facts: facts, trailing: trailing)
         if !isDense, let detail {
           var second = PopoverRow(isCurrent: isCurrent, isCurrentInactive: isInactive)
-          second.left = columns.map { _ in PopoverText("  ", Style()) }
+          if hasMarks {
+            second.left = [PopoverText("  ", Style())]
+          }
           second.left.append(PopoverText(detail, secondary))
           append(second, facts: facts, isFirst: false, trailing: trailing)
         }
@@ -141,20 +123,19 @@ struct MenuSheet: Equatable {
     }
   }
 
-  /// The two cells of the mark column `column`: the check or the radio of a row that is
-  /// on, else its icon, else blanks.
+  /// The two cells of the mark column: the check or the radio of a row that is on, else
+  /// its icon, else blanks.
   private static func mark(
-    of facts: MenuRowFacts, in column: MarkColumn, isInactive: Bool, _ roles: StyleRoles,
-    _ charset: Charset
+    of facts: MenuRowFacts, isInactive: Bool, _ roles: StyleRoles, _ charset: Charset
   ) -> [PopoverText] {
     let glyph: String
     var endsInGap = false
     var style = roles[.accent]
-    if column.checks, facts.checked == true {
+    if facts.checked == true {
       glyph =
         facts.radio == nil ? charset.checkMark : charset == .ascii ? "*" : "●"
-    } else if column.icons, facts.radio == nil || !column.checks,
-      let icon = facts.icon?.glyph(in: charset), !icon.isNone
+    } else if facts.radio == nil,
+      let icon = PopoverRow.shownGlyph(facts.icon, charset: charset)
     {
       glyph = icon.text
       endsInGap = icon.endsInGap
@@ -200,7 +181,6 @@ struct MenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
   /// This ring, then each submenu open from it.
   var levels: [MenuLevel]
   var isDense: Bool
-  var marks: MenuMarksLook
 
   var viewState = RowRing.Position()
   var laidOut: LaidOutGeometry?
@@ -244,7 +224,7 @@ struct MenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
         }
         return facts
       }.first
-    MenuRingCells(level: level, isDense: isDense, marks: marks, scroll: viewState.scroll)
+    MenuRingCells(level: level, isDense: isDense, scroll: viewState.scroll)
       .layer(
         isOpen: submenu != nil, policy: .companion,
         placement: .alongsideOwner(
@@ -259,9 +239,7 @@ struct MenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
         content: {
           if let submenu {
             AnyView(
-              Self(
-                label: parent?.label ?? "", levels: submenu, isDense: isDense,
-                marks: marks))
+              Self(label: parent?.label ?? "", levels: submenu, isDense: isDense))
           }
         })
   }
@@ -272,8 +250,7 @@ struct MenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
   }
 
   private func sheet(charset: Charset) -> MenuSheet {
-    MenuSheet(
-      level, isDense: isDense, marks: marks, roles: StyleRoles(), charset: charset)
+    MenuSheet(level, isDense: isDense, roles: StyleRoles(), charset: charset)
   }
 
   func reconcile(_ state: inout RowRing.Position, isFocused: Bool) {
@@ -338,7 +315,6 @@ private struct MenuRingCells: Equatable, LeafView {
 
   let level: MenuLevel
   let isDense: Bool
-  let marks: MenuMarksLook
   let scroll: ListScroll
 
   func sizeThatFits(
@@ -373,7 +349,7 @@ private struct MenuRingCells: Equatable, LeafView {
 
   private func sheet(_ environment: EnvironmentValues) -> MenuSheet {
     MenuSheet(
-      level, isDense: isDense, marks: marks, roles: environment.styleRoles,
+      level, isDense: isDense, roles: environment.styleRoles,
       charset: environment.charset)
   }
 }

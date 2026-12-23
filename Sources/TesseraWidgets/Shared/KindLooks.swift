@@ -85,11 +85,6 @@ extension KindLook {
   /// Where an editor's mode chip stands.
   @_spi(Looks) public var editorMode = EditorModeLook.drawn
 
-  /// How many columns a menu gives its icons and checks.
-  public var menuMarks = MenuMarksLook.drawn
-  /// Where a dense menu draws a row's detail.
-  public var menuDenseDetail = MenuDenseDetailLook.drawn
-
   /// How a strip menubar draws its open title.
   public var menubarOpenTitle = MenubarOpenTitle.drawn
 

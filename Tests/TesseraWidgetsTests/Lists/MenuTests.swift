@@ -442,6 +442,83 @@ struct MenuWireframeTests {
     #expect(first == nil, "\(first ?? "")")
   }
 
+  // In Unicode a file has no glyph, and an image's is its name, too wide for the column.
+  @Test(arguments: [IconName.file, .image])
+  func `a menu whose only icon does not show keeps no room for it`(_ icon: IconName)
+    async throws
+  {
+    let menu = Menu(
+      "Open",
+      items: [
+        MenuItem("copy", label: "Copy URL", icon: icon),
+        MenuItem("share", label: "Send preview"),
+      ]
+    ).open()
+    let picture = try await drawnPicture(menu, columns: 24, rows: 6, profile: .unicode)
+
+    assertInlineSnapshot(of: picture.rows.joined(separator: "\n"), as: .lines) {
+      """
+      ▐Open▌
+      ╭────────────────╮
+      │▌ Copy URL      │
+      │  Send preview  │
+      ╰────────────────╯
+
+      """
+    }
+  }
+
+  @Test
+  func `an icon wider than a cell leaves its row's mark column blank`() async throws {
+    let menu = Menu(
+      "Open",
+      items: [
+        MenuItem("image", label: "Insert image", icon: .image).detail("From a file"),
+        MenuItem("promote", label: "Promote", icon: .rocket),
+        MenuItem("share", label: "Send preview"),
+      ]
+    ).open()
+    let picture = try await drawnPicture(menu, columns: 24, rows: 7, profile: .unicode)
+
+    assertInlineSnapshot(of: picture.rows.joined(separator: "\n"), as: .lines) {
+      """
+      ▐Open▌
+      ╭─────────────────╮
+      │▌   Insert image │
+      │▌   From a file  │
+      │  ⇑ Promote      │
+      │    Send preview │
+      ╰─────────────────╯
+      """
+    }
+  }
+
+  @Test
+  func `a Nerd Font glyph and its blank fill the mark column`() async throws {
+    let menu = Menu(
+      "Open",
+      items: [
+        MenuItem("copy", label: "Copy URL", icon: .file),
+        MenuItem("share", label: "Send preview"),
+      ]
+    ).open()
+    let picture = try await drawnPicture(menu, columns: 24, rows: 6, profile: .nerdFont)
+
+    // The glyph, a private-use codepoint, reads as `@` here.
+    let glyph = IconName.file.glyph(in: .nerdFont).text.prefix(1)
+    let rows = picture.rows.joined(separator: "\n").replacing(glyph, with: "@")
+    assertInlineSnapshot(of: rows, as: .lines) {
+      """
+      ▐Open▌
+      ╭─────────────────╮
+      │▌ @ Copy URL     │
+      │    Send preview │
+      ╰─────────────────╯
+
+      """
+    }
+  }
+
   @Test
   func `the menu reads with no colour`() async throws {
     let first = try await difference(

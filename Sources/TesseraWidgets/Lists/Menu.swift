@@ -77,9 +77,7 @@ import TesseraTerminalInput
       let ring = MenuRing(
         label: title ?? environment.commonProps.help ?? Self.role,
         levels: drawn.isShowing ? viewState.levels(of: items) : [],
-        isDense: variant == .dense
-          && environment.kindLooks.menuDenseDetail == .afterLabel,
-        marks: environment.kindLooks.menuMarks)
+        isDense: variant == .dense)
       button.cells(in: environment)
         .layer(
           isOpen: drawn.isShowing, policy: .exclusive,
