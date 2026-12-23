@@ -1,12 +1,12 @@
 +- Providers --------------------------+
 | o                             3 of 6 |
 +--------------------------------------+
-|> Anthropic  API key set, 3 models    |
-|  OpenAI  No key yet                  |
-|  Ollama  ollama is not running       |
-|                                      |
-|                                      |
-|                                      |
+|> [An] Anthropic                      |
+|>      API key set, 3 models          |
+|  [Op] OpenAI                         |
+|       No key yet                     |
+|  [Ol] Ollama                         |
+|       ollama is not running          |
 |                                      |
 |                                      |
 |                                      |

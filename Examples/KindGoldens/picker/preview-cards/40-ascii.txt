@@ -3,9 +3,12 @@
 +- Sign in to your providers ----- esc +
 | Search providers…            3 of 96 |
 +--------------------------------------+
-|  ChatGPT Plus/Pro  Not configured    |
-|> Anthropic (Claude Pro/Max)  Signed~ |
-|  Z.AI (GLM Coding Plan)  Not config~ |
+|  [CP] ChatGPT Plus/Pro               |
+|       Not configured                 |
+|> [AC] Anthropic (Claude Pro/Max)     |
+|>      Signed in                      |
+|  [ZA] Z.AI (GLM Coding Plan)         |
+|       Not configured                 |
 +--------------------------------------+
 |                            [Sign in] |
 +--------------------------------------+

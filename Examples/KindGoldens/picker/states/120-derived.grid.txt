@@ -14,7 +14,7 @@
 ── style ──
 
 
-..............................AA.BBBBBBBBCCC.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCA
+..............................AA.BBBBBBBBCCC.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.CCC.A
 ..............................A..DDDDDDDDDDDDDD..........................................A
 ..............................A..DDDDDDDDDDDDDDDDDDDDD...................................A
 ..............................A..DDDDDDDDDDDDDDD.........................................A

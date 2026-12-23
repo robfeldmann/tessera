@@ -4,23 +4,29 @@
                               ╭─ ⚷ Sign in to your providers  You can connect mor… ─ esc ╮
                               │ Search providers…                                3 of 96 │
                               ├──────────────────────────────────────────────────────────┤
-                              │  ● ChatGPT Plus/Pro  Not configured                      │
-                              │▌ ● Anthropic (Claude Pro/Max)  Signed in                 │
-                              │  ● Z.AI (GLM Coding Plan)  Not configured                │
+                              │  ▐CP▌ ChatGPT Plus/Pro                                   │
+                              │       ● Not configured                                   │
+                              │▌ ▐AC▌ Anthropic (Claude Pro/Max)                         │
+                              │▌      ● Signed in                                        │
+                              │  ▐ZA▌ Z.AI (GLM Coding Plan)                             │
+                              │       ● Not configured                                   │
                               ├──────────────────────────────────────────────────────────┤
                               │                                                ▐Sign in▌ │
                               ╰──────────────────────────────────────────────────────────╯
 ── style ──
 
 
-..............................AA.BBCCCCCCCCCCCCCCCCCCCCCCCCC..DDDDDDDDDDDDDDDDDDDB.ADDDDDA
+..............................AA.BBCCCCCCCCCCCCCCCCCCCCCCCCC..DDDDDDDDDDDDDDDDDDDB.A.DDD.A
 ..............................A.DDDDDDDDDDDDDDDDD................................DDDDDDD.A
 ..............................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-..............................A..D...................DDDDDDDDDDDDDD......................A
-..............................AEFGFFFFFFFFFFFFFFFFFFFFFFFFFFFFFHHHHHHHHHFFFFFFFFFFFFFFFFFA
-..............................A..D.........................DDDDDDDDDDDDDD................A
+..............................A..EFFE....................................................A
+..............................A.......D.DDDDDDDDDDDDDD...................................A
+..............................AGHIFFIHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHA
+..............................AGHHHHHHJHKKKKKKKKKHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHA
+..............................A..EFFE....................................................A
+..............................A.......D.DDDDDDDDDDDDDD...................................A
 ..............................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-..............................A................................................BIIIIIIIB.A
+..............................A................................................BLLLLLLLB.A
 ..............................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
@@ -28,8 +34,11 @@ A  fg=#707070
 B  fg=indexed(14)
 C  bold
 D  fg=#8b8b8b
-E  fg=indexed(14) bg=#194242
-F  bg=#194242
-G  fg=indexed(10) bg=#194242
-H  fg=#8b8b8b bg=#194242
-I  fg=#1e1e1e bg=indexed(14) bold
+E  fg=#2f2f2f
+F  fg=#8b8b8b bg=#2f2f2f
+G  fg=indexed(14) bg=#194242
+H  bg=#194242
+I  fg=#2f2f2f bg=#194242
+J  fg=indexed(10) bg=#194242
+K  fg=#8b8b8b bg=#194242
+L  fg=#1e1e1e bg=indexed(14) bold

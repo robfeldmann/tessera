@@ -13,14 +13,14 @@
 |                                                                              |
 |                                                                              |
 |                                                                              |
-|                                                                              |
-|                                                                              |
++------------------------------------------------------------------------------+
+| api: 272k runs today, health 82%.                                            |
 |                                                                              |
 |                                                                              |
 +------------------------------------------------------------------------------+
 ── style ──
 
-AA.BBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.BBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAA.A
 A.AAAAAAAAAAAAAAAA...........................................................A.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A..AAAAAAAAAAAAA......AAAAA..........AAAA..AAAAA..AAAAAA...AAAA..AAAAAA..AAAAA.A
@@ -33,7 +33,7 @@ A..............................................................................A
 A..............................................................................A
 A..............................................................................A
 A..............................................................................A
-A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A..............................................................................A
 A..............................................................................A
 A..............................................................................A

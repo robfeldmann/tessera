@@ -2,11 +2,11 @@
 ╭─ Fleet ───────────────────────── esc ╮
 │ Search services…                   3 │
 ├──────────────────────────────────────┤
-│   1,234  Owner          Runs  Health │
-│▌ api     Ada            272k  █████░ │
-│  web     Grace         14.5k  ██░░░░ │
+│  Running 1,234          Runs  Health │
+│▌ api  acme-api          272k  █████░ │
+│  web  acme-web         14.5k  ██░░░░ │
 │  Stopped 2                           │
-│  cron    Ada               3  ██████ │
+│  cron  acme-jobs           3  ██████ │
 │                                      │
 │                                      │
 │                                      │

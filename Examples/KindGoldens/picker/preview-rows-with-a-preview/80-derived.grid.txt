@@ -8,7 +8,11 @@
           │  ✔ Add a greet function                       now  2.0KB │
           │▌ ↺ Fix the flaky upload test                   1d  4.0KB │
           ├──────────────────────────────────────────────────────────┤
-          │                                     ▐Resume▌  Close  esc │
+          │ Fix the flaky upload test                                │
+          │                                                          │
+          │                                                          │
+          ├──────────────────────────────────────────────────────────┤
+          │                                     Close  esc  ▐Resume▌ │
           ╰──────────────────────────────────────────────────────────╯
 ── style ──
 
@@ -20,7 +24,11 @@
 ..........A..B............................................DDD..DDDDD.A
 ..........AEFEFGGGFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFHHFFHHHHHFA
 ..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-..........A.....................................BIIIIIIB.......DDDDD.A
+..........A..........................................................A
+..........A..........................................................A
+..........A..........................................................A
+..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..........A..........................................DDDDD..BIIIIIIB.A
 ..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default

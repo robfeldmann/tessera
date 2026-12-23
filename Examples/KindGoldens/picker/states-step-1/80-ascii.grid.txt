@@ -6,7 +6,7 @@
           |                                                          |
           |                                                          |
           +----------------------------------------------------------+
-          |                               [Retry  enter]  Close  esc |
+          |                               Close  esc  [Retry  enter] |
           +----------------------------------------------------------+
 ── style ──
 
@@ -16,7 +16,7 @@
 ..........A..........................................................A
 ..........A..........................................................A
 ..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-..........A...............................BCCCCCCCCCCCCB.......AAAAA.A
+..........A....................................AAAAA..BCCCCCCCCCCCCB.A
 ..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default

@@ -3,10 +3,10 @@
 +- Turns --------------------------------------------------------------------------------------------------------- esc +
 | Search turns…                                                                                                 4 of 9 |
 +----------------------------------------------------------------------------------------------------------------------+
-|  Fix the login redirect  09:12                                                                                       |
-|> bash: run tests  3 failed                                                                                           |
-|  Patched the redirect  09:14                                                                                         |
-|  bash: run tests again  all passed                                                                                   |
+|  * Fix the login redirect  09:12                                                                                     |
+|>   bash: run tests  3 failed                                                                                         |
+|  o Patched the redirect  09:14                                                                                       |
+|    bash: run tests again  all passed                                                                                 |
 |                                                                                                                      |
 |                                                                                                                      |
 |                                                                                                                      |
@@ -20,13 +20,13 @@
 +----------------------------------------------------------------------------------------------------------------------+
 ── style ──
 
-AA.BBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.BBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAA.A
 A.AAAAAAAAAAAAA.................................................................................................AAAAAA.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A..........................AAAAA.......................................................................................A
-ABCCCCCCCCCCCCCCCCCCDDDDDDDDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCA
-A........................AAAAA.........................................................................................A
-A.........................AAAAAAAAAA...................................................................................A
+A..B.........................AAAAA.....................................................................................A
+ABCCCCCCCCCCCCCCCCCCCCDDDDDDDDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCA
+A..A.......................AAAAA.......................................................................................A
+A...........................AAAAAAAAAA.................................................................................A
 A......................................................................................................................A
 A......................................................................................................................A
 A......................................................................................................................A

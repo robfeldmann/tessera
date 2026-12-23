@@ -13,18 +13,18 @@
 |                                      |
 |                                      |
 |                                      |
-|                                      |
-|                                      |
++--------------------------------------+
+| Show  [x All] |Failed|               |
 +--------------------------------------+
 |    [Pause]  [Retry]  [Delete]  [Run] |
 +--------------------------------------+
 ── style ──
 
-AA.BBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.BBBB.AAAAAAAAAAAAAAAAAAAAAAAAAA.AAA.A
 A..............................AAAAAAA.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A.........AAA..........................A
-AB.BBBBBBBBBBBBBB......................A
+A..BBBBBBBBBBBBBB......................A
 A..AAAAAAA..AAAAAA.....................A
 A......................................A
 A......................................A
@@ -33,8 +33,8 @@ A......................................A
 A......................................A
 A......................................A
 A......................................A
-A......................................A
-A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.AAAA..BBBBBBB.B......B...............A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A....CCCCCCC..AAAAAAA............BDDDB.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA

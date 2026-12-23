@@ -2,12 +2,12 @@
 ╭─ ✦ Providers ────────────────────────╮
 │ o                             3 of 6 │
 ├──────────────────────────────────────┤
-│▌ ● Anthropic  API key set, 3 models  │
-│  ● OpenAI  No key yet                │
-│  ● Ollama  ollama is not running     │
-│                                      │
-│                                      │
-│                                      │
+│▌ ▐An▌ Anthropic                      │
+│▌      ● API key set, 3 models        │
+│  ▐Op▌ OpenAI                         │
+│       ● No key yet                   │
+│  ▐Ol▌ Ollama                         │
+│       ● ollama is not running        │
 │                                      │
 │                                      │
 │                                      │
@@ -27,12 +27,12 @@
 AA.BBBBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAA
 A...............................AAAAAA.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-ABCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDDDDDCCA
-A....B.......AAAAAAAAAA................A
-A..A.AAAAAA..EEEEEEEEEEEEEEEEEEEEE.....A
-A......................................A
-A......................................A
-A......................................A
+ABCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCA
+ABCCCCCCCCDDDDDDDDDDDDDDDDDDDDDCCCCCCCCA
+A...CC..B..............................A
+A.........AAAAAAAAAA...................A
+A...CC..AAAAAA.........................A
+A.......A.EEEEEEEEEEEEEEEEEEEEE........A
 A......................................A
 A......................................A
 A......................................A

@@ -3,11 +3,11 @@
 +- Fleet ------------------------- esc +
 | Search services…                   3 |
 +--------------------------------------+
-|   1,234  Owner          Runs  Health |
-|> api     Ada            272k  #####. |
-|  web     Grace         14.5k  ##.... |
+|  Running 1,234          Runs  Health |
+|> api  acme-api          272k  #####. |
+|  web  acme-web         14.5k  ##.... |
 |  Stopped 2                           |
-|  cron    Ada               3  ###### |
+|  cron  acme-jobs           3  ###### |
 |                                      |
 |                                      |
 |                                      |
@@ -20,14 +20,14 @@
 +--------------------------------------+
 ── style ──
 
-AA.BBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.BBBBB.AAAAAAAAAAAAAAAAAAAAAAAAA.AAA.A
 A.AAAAAAAAAAAAAAAA...................A.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A..AAAAAA..AAAAA..........AAAA..AAAAAA.A
-ABCCCCCCCCCDDDCCCCCCCCCCCCDDDDCCEEEEEDCA
-A..........AAAAA.........AAAAA..BBAAAA.A
+A..AAAAAAAAAAAAA..........AAAA..AAAAAA.A
+ABCCCCCCDDDDDDDDCCCCCCCCCCDDDDCCEEEEEDCA
+A.......AAAAAAAA.........AAAAA..BBAAAA.A
 A..AAAAAAAAA...........................A
-A..........AAA...............A..BBBBBB.A
+A........AAAAAAAAA...........A..BBBBBB.A
 A......................................A
 A......................................A
 A......................................A

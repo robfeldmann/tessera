@@ -1,8 +1,9 @@
 ── chars ──
 
-+--------------------------------- esc +
++-  This week v  ----------------- esc +
 | Search sessions…            5 of 140 |
 +--------------------------------------+
+| [Recent 12] Starred  More 3 v        |
 |                        Turns     Age |
 |  Release review           14  12m34s |
 |> fix-login  acme-web       6   5m20s |
@@ -18,15 +19,15 @@
 |                                      |
 |                                      |
 |                                      |
-|                                      |
-|                                      |
-|                                      |
++--------------------------------------+
+| Filters  [x Errors] [Slow]           |
 +--------------------------------------+
 ── style ──
 
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA...............AAAAAAAAAAAAAAAAA.AAA.A
 A.AAAAAAAAAAAAAAAA............AAAAAAAA.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.BBBBBBBBBBB..........................A
 A........................AAAAA.....AAA.A
 A...........................AA..AAAAAA.A
 ABCDDDCCCCCCCCEEEEEEEECCCCCCCECCCEEEEECA
@@ -42,9 +43,8 @@ A......................................A
 A......................................A
 A......................................A
 A......................................A
-A......................................A
-A......................................A
-A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.AAAAAAA..BBBBBBBBBB..................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default

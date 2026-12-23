@@ -2,10 +2,10 @@
 +- Turns --------------------------------------------------------------------------------------------------------- esc +
 | Search turns…                                                                                                 4 of 9 |
 +----------------------------------------------------------------------------------------------------------------------+
-|  Fix the login redirect  09:12                                                                                       |
-|> bash: run tests  3 failed                                                                                           |
-|  Patched the redirect  09:14                                                                                         |
-|  bash: run tests again  all passed                                                                                   |
+|  * Fix the login redirect  09:12                                                                                     |
+|>   bash: run tests  3 failed                                                                                         |
+|  o Patched the redirect  09:14                                                                                       |
+|    bash: run tests again  all passed                                                                                 |
 |                                                                                                                      |
 |                                                                                                                      |
 |                                                                                                                      |

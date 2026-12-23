@@ -11,7 +11,7 @@ key Enter
 expect state role=picker selected "m2"
 expect text 3 "│ Filter models…                    12 │"
 expect text 7 "│▌ ✔ Sonnet 2  thorough            16k █"
-expect text 17 "│     ▐Use▌  ▐Remove▌  Refresh  [Back] │"
+expect text 17 "│     ▐Remove▌  Refresh  [Back]  ▐Use▌ │"
 key ArrowDown
 expect text 8 "│▌   Opus 3  quick                 24k █"
 expect text 19 "told select m3"
@@ -31,7 +31,7 @@ expect text 6 "│▌ ✔ Sonnet 2  thorough            16k │"
 expect text 19 "told select m2"
 key ArrowDown
 key Enter
-expect text 18 "model m3"
+expect text 18 "model m3  session none"
 expect text 19 "told action use"
 
 key Enter
@@ -62,5 +62,5 @@ expect text 19 "told action refresh"
 key Ctrl+r
 key Escape
 expect text 19 "told close"
-expect text 18 "model m3"
+expect text 18 "model m3  session none"
 check

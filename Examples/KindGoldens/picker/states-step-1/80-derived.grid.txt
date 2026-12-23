@@ -6,7 +6,7 @@
           │                                                          │
           │                                                          │
           ├──────────────────────────────────────────────────────────┤
-          │                                   ▐Retry  ⏎▌  Close  esc │
+          │                                   Close  esc  ▐Retry  ⏎▌ │
           ╰──────────────────────────────────────────────────────────╯
 ── style ──
 
@@ -16,14 +16,14 @@
 ..........A..........................................................A
 ..........A..........................................................A
 ..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-..........A...................................DEEEEEFFFD.......GGGGG.A
+..........A........................................DDDDD..EFFFFFGGGE.A
 ..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
 A  fg=#707070
 B  bold
 C  fg=#ff8080
-D  fg=indexed(14)
-E  fg=#1e1e1e bg=indexed(14) bold
-F  fg=#1e1e1e bg=indexed(14)
-G  fg=#8b8b8b
+D  fg=#8b8b8b
+E  fg=indexed(14)
+F  fg=#1e1e1e bg=indexed(14) bold
+G  fg=#1e1e1e bg=indexed(14)

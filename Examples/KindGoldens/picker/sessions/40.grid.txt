@@ -1,8 +1,9 @@
 ── chars ──
 
-╭───────────────────────────────── esc ╮
+╭─ ┃This week ▾┃ ───────────────── esc ╮
 │ Search sessions…            5 of 140 │
 ├──────────────────────────────────────┤
+│ ▐Recent 12▌ Starred  More 3 ˅        │
 │                        Turns     Age │
 │  ▶ Release review         14  12m34s │
 │▌ ⎇ fix-login  acme-w…      6   5m20s │
@@ -18,21 +19,21 @@
 │                                      │
 │                                      │
 │                                      │
-│                                      │
-│                                      │
-│                                      │
+├──────────────────────────────────────┤
+│ Filters  ▐✔ Errors▌  ● Slow          │
 ╰──────────────────────────────────────╯
 ── style ──
 
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.B...........B.AAAAAAAAAAAAAAAAA.AAA.A
 A.AAAAAAAAAAAAAAAA............AAAAAAAA.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..CCCCCCCCC...........................A
 A........................AAAAA.....AAA.A
 A..B........................AA..AAAAAA.A
-ABCDCDDDCCCCCCCCEEEEEEECCCCCCECCCEEEEECA
-A.................CC........AA...AAAAA.A
+AAAAADDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.................EE........AA...AAAAA.A
 A....AAAAAAAAAAAA............A...AAAAA.A
-A.............CC.......................A
+A.............EE.......................A
 A......................................A
 A......................................A
 A......................................A
@@ -42,14 +43,13 @@ A......................................A
 A......................................A
 A......................................A
 A......................................A
-A......................................A
-A......................................A
-A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.AAAAAAA...EEEEEEEE...................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
 A  dim
 B  bold
-C  reverse
-D  bold reverse
-E  dim reverse
+C  bold reverse
+D  bold dim
+E  reverse

@@ -13,8 +13,8 @@
 |                                                                              |
 |                                                                              |
 |                                                                              |
-|                                                                              |
-|                                                                              |
++------------------------------------------------------------------------------+
+| Show  [x All] |Failed|                                                       |
 +------------------------------------------------------------------------------+
 |                Close  esc  [Pause  shift-p]  [Retry]  [Delete]  [Run  enter] |
 +------------------------------------------------------------------------------+
@@ -24,7 +24,7 @@ AA.BBBB..AAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A......................................................................AAAAAAA.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A.........AAA..................................................................A
-AB.BBBBBBBBBBBBBB.......................................AAAAA.........AAAAAAA..A
+A..BBBBBBBBBBBBBB.......................................AAAAA.........AAAAAAA..A
 A..AAAAAAA..AAAAAA.............................................................A
 A..............................................................................A
 A..............................................................................A
@@ -33,8 +33,8 @@ A..............................................................................A
 A..............................................................................A
 A..............................................................................A
 A..............................................................................A
-A..............................................................................A
-A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.AAAA..BBBBBBB.B......B.......................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A.....................AAAAA..CCCCCCCCCCCCCCCC..AAAAAAA............BDDDDDDDDDDB.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA

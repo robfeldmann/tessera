@@ -1,8 +1,9 @@
 ── chars ──
 
-╭───────────────────────────────── esc ╮
+╭─  This week ▾  ───────────────── esc ╮
 │ Search sessions…            5 of 140 │
 ├──────────────────────────────────────┤
+│ ▐Recent 12▌ Starred  More 3 ˅        │
 │                        Turns     Age │
 │  ▶ Release review         14  12m34s │
 │▌ ⎇ fix-login  acme-w…      6   5m20s │
@@ -18,21 +19,21 @@
 │                                      │
 │                                      │
 │                                      │
-│                                      │
-│                                      │
-│                                      │
+├──────────────────────────────────────┤
+│ Filters  ▐✔ Errors▌ ▐● Slow▌         │
 ╰──────────────────────────────────────╯
 ── style ──
 
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBA
-A.BBBBBBBBBBBBBBBB............BBBBBBBB.A
+AA.BBBBBBBBBBBBB.AAAAAAAAAAAAAAAAA.CCC.A
+A.CCCCCCCCCCCCCCCC............CCCCCCCC.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A........................BBBBB.....BBB.A
-A..C........................BB..BBBBBB.A
-ADEDEFFFEEEEEEEEGGGGGGGEEEEEEGEEEGGGGGEA
-A..H.............IJJI.......BB...BBBBB.A
+A.DEEEEEEEEEDFFFFFFFFFFFFFFFFFFF.......A
+A........................CCCCC.....CCC.A
+A..D........................CC..CCCCCC.A
+AGHGHIIIHHHHHHHHJJJJJJJHHHHHHJHHHJJJJJHA
+A..K.............LMML.......CC...CCCCC.A
 A....AAAAAAAAAAAA............A...AAAAA.A
-A............IJJI......................A
+A............LMML......................A
 A......................................A
 A......................................A
 A......................................A
@@ -42,19 +43,24 @@ A......................................A
 A......................................A
 A......................................A
 A......................................A
-A......................................A
-A......................................A
-A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.CCCCCCC..NGGGGGGGGN.OPBBBBBO.........A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
 A  fg=#707070
-B  fg=#8b8b8b
-C  fg=indexed(14)
-D  fg=indexed(14) bg=#194242
-E  bg=#194242
-F  fg=indexed(14) bg=#194242 bold
-G  fg=#8b8b8b bg=#194242
-H  fg=indexed(11)
-I  fg=#2f2f2f
-J  fg=#8b8b8b bg=#2f2f2f
+B  bg=#2d2d2d
+C  fg=#8b8b8b
+D  fg=indexed(14)
+E  fg=#1e1e1e bg=indexed(14) bold
+F  fg=#8b8b8b bg=#2d2d2d
+G  fg=indexed(14) bg=#194242
+H  bg=#194242
+I  fg=indexed(14) bg=#194242 bold
+J  fg=#8b8b8b bg=#194242
+K  fg=indexed(11)
+L  fg=#2f2f2f
+M  fg=#8b8b8b bg=#2f2f2f
+N  fg=#194242
+O  fg=#2d2d2d
+P  fg=indexed(11) bg=#2d2d2d

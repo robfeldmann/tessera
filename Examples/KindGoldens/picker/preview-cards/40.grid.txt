@@ -4,27 +4,34 @@
 ╭─ ⚷ Sign in to your providers ─── esc ╮
 │ Search providers…            3 of 96 │
 ├──────────────────────────────────────┤
-│  ● ChatGPT Plus/Pro  Not configured  │
-│▌ ● Anthropic (Claude Pro/Max)        │
-│  ● Z.AI (GLM Coding Plan)  Not conf… │
+│  ▐CP▌ ChatGPT Plus/Pro               │
+│       ● Not configured               │
+│▌ ▐AC▌ Anthropic (Claude Pro/Max)     │
+│▌      ● Signed in                    │
+│  ▐ZA▌ Z.AI (GLM Coding Plan)         │
+│       ● Not configured               │
 ├──────────────────────────────────────┤
 │                            ▐Sign in▌ │
 ╰──────────────────────────────────────╯
 ── style ──
 
 
-AA.BBBBBBBBBBBBBBBBBBBBBBBBBBB.AAAAAAAAA
+AA.BBBBBBBBBBBBBBBBBBBBBBBBBBB.AAA.AAA.A
 A.AAAAAAAAAAAAAAAAA............AAAAAAA.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A..A...................AAAAAAAAAAAAAA..A
+A...CC.................................A
+A.......A.AAAAAAAAAAAAAA...............A
 ABCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCA
-A..A.........................AAAAAAAAA.A
+ABCCCCCCCCDDDDDDDDDCCCCCCCCCCCCCCCCCCCCA
+A...CC.................................A
+A.......A.AAAAAAAAAAAAAA...............A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.............................DDDDDDD..A
+A.............................EEEEEEE..A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
 A  dim
 B  bold
 C  reverse
-D  bold reverse
+D  dim reverse
+E  bold reverse

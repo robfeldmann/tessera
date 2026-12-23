@@ -1,23 +1,23 @@
 
 ╭───────────────────────────────────────────────────────────────────────────────────────────────────────────────── esc ╮
 │ Search sessions…                                                                                            5 of 140 │
-├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                                        Turns     Age │
-│  ▶ Release review  acme-api · 14 turns                                                                    14  12m34s │
-│▌ ⎇ fix-login  acme-web                                                                                     6   5m20s │
-│  ≡ retry-queue ▐slow▌ ▐error▌ ▐beta▌ ▐+1▌  acme-worker                                                    31   1h30m │
-│    docs/preview  Preview is still building                                                                 2   1m30s │
-│    scratch ▐local▌ ▐● auto▌  no repo                                                                                 │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
+├─────────────────────┬────────────────────────────────────────────────┬───────────────────────────────────────────────┤
+│  Time               │ ▐Recent 12▌ Starred  Failed 2  More 2 ˅        │ Select a session to see its turns.            │
+│    Today          4 │                                  Turns     Age │                                               │
+│▌ ● This week     12 │  ▶ Release review  acme-api · …     14  12m34s │                                               │
+│                     │▌ ⎇ fix-login  acme-web               6   5m20s │                                               │
+│  Owner              │  ≡ retry-queue ▐slow▌ ▐+3▌          31   1h30m │                                               │
+│    Mine             │    docs/preview  Preview is st…      2   1m30s │                                               │
+│    Team           ⚿ │    scratch ▐local▌ ▐● auto▌                    │                                               │
+│                     │                                                │                                               │
+│  ↺ Archived         │                                                │                                               │
+│                     │                                                │                                               │
+│                     │                                                │                                               │
+│                     │                                                │                                               │
+│                     │                                                │                                               │
+│                     │                                                │                                               │
+│                     │                                                │                                               │
+│                     │                                                │                                               │
+├─────────────────────┴────────────────────────────────────────────────┴───────────────────────────────────────────────┤
+│ Filters  ▐✔ Errors▌  ● Slow                                                                                          │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯

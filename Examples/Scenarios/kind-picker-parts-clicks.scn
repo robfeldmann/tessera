@@ -1,0 +1,39 @@
+# The parts around the picker kind's rows, driven by pointer: a press takes a scope, a tab
+# and a chip, a disabled scope takes none, the wheel over the preview scrolls it and leaves
+# the rows alone, and the menu of scopes closes without closing the sheet.
+app kinds/picker/driven
+size 120x24
+term colors=true theme=probe
+
+click 3,1
+click 40,7
+expect text 23 "told select s2"
+wheel down 1 90,8
+expect text 4 "│  Time               │ ▐All▌ Pinned  Long                             │ retry-queue turn 2                          █ │"
+expect text 7 "│  Any time           │▌ ▶ retry-queue ▐error▌  worker              31 │ retry-queue turn 5                          █ │"
+expect text 23 "told select s2"
+click 5,7
+expect text 23 "told scope 999"
+click 5,10
+expect text 23 "told scope 999"
+click 32,4
+expect text 23 "told tab pinned"
+click 18,21
+expect text 23 "told toggle web"
+expect text 4 "│  Time               │  All ▐Pinned▌ Long                             │ fix-login turn 1                              │"
+expect text 6 "│  This week          │▌ ⚲ fix-login  web                           12 │ fix-login turn 3                              │"
+expect text 21 "│ Only  ▐Errors▌ ┃✔ Web┃                                                                                               │"
+
+click 117,1
+expect text 23 "told close"
+resize 40x24
+click 3,1
+click 20,1
+expect text 4 "│ ▐All▌ Pinne│    Today             │  │"
+click 5,18
+expect text 23 "told close"
+expect text 1 "╭─ Sessions  ┃This week ▾┃ ─────── esc ╮"
+click 20,1
+click 18,4
+expect text 23 "told scope 1"
+check

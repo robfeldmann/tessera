@@ -4,21 +4,27 @@
           ╭─ ⚷ Sign in to your providers  You can connect mor… ─ esc ╮
           │ Search providers…                                3 of 96 │
           ├──────────────────────────────────────────────────────────┤
-          │  ● ChatGPT Plus/Pro  Not configured                      │
-          │▌ ● Anthropic (Claude Pro/Max)  Signed in                 │
-          │  ● Z.AI (GLM Coding Plan)  Not configured                │
+          │  ▐CP▌ ChatGPT Plus/Pro                                   │
+          │       ● Not configured                                   │
+          │▌ ▐AC▌ Anthropic (Claude Pro/Max)                         │
+          │▌      ● Signed in                                        │
+          │  ▐ZA▌ Z.AI (GLM Coding Plan)                             │
+          │       ● Not configured                                   │
           ├──────────────────────────────────────────────────────────┤
           │                                                ▐Sign in▌ │
           ╰──────────────────────────────────────────────────────────╯
 ── style ──
 
 
-..........AA.BBBBBBBBBBBBBBBBBBBBBBBBBBB..AAAAAAAAAAAAAAAAAAAB.AAAAAAA
+..........AA.BBBBBBBBBBBBBBBBBBBBBBBBBBB..AAAAAAAAAAAAAAAAAAAB.A.AAA.A
 ..........A.AAAAAAAAAAAAAAAAA................................AAAAAAA.A
 ..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-..........A..A...................AAAAAAAAAAAAAA......................A
-..........ABCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDDDDDDCCCCCCCCCCCCCCCCCA
-..........A..A.........................AAAAAAAAAAAAAA................A
+..........A...CC.....................................................A
+..........A.......A.AAAAAAAAAAAAAA...................................A
+..........ABCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCA
+..........ABCCCCCCCCDDDDDDDDDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCA
+..........A...CC.....................................................A
+..........A.......A.AAAAAAAAAAAAAA...................................A
 ..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ..........A.................................................EEEEEEE..A
 ..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA

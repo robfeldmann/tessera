@@ -2,9 +2,9 @@
 ╭─ Turns ───────────────────────────────────────────────────────────────────────────────────────────────────────── esc ╮
 │ Search turns…                                                                                                 4 of 9 │
 ├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
-│    Fix the login redirect  09:12                                                                                     │
+│  ● Fix the login redirect  09:12                                                                                     │
 │▌ ϟ bash: run tests  3 failed                                                                                         │
-│    Patched the redirect  09:14                                                                                       │
+│  ○ Patched the redirect  09:14                                                                                       │
 │  ϟ bash: run tests again  all passed                                                                                 │
 │                                                                                                                      │
 │                                                                                                                      │

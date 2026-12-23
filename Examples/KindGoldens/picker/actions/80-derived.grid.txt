@@ -13,8 +13,8 @@
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│                                                                              │
-│                                                                              │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ Show  ▐✔ All▌ ┃● Failed┃                                                     │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │                        Close  esc  ▐Pause  ⇧ p▌  [Retry]  ▐Delete▌  ▐Run  ⏎▌ │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -24,7 +24,7 @@ AA.BBCCCC..DDDDDDDD.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A......................................................................DDDDDDD.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A..E........DDD................................................................A
-AB.CCCCCCCCCCCCCC...........................................DDDDD..FGGGGGGGGGF.A
+AF.CCCCCCCCCCCCCC...........................................DDDDD..GHHHHHHHHHG.A
 A..A.AAAAAAA..AAAAAA...........................................................A
 A..............................................................................A
 A..............................................................................A
@@ -33,10 +33,10 @@ A..............................................................................A
 A..............................................................................A
 A..............................................................................A
 A..............................................................................A
-A..............................................................................A
-A..............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.............................DDDDD..HIIIIIIIIIIH..AAAAAAA..FGGGGGGF..BJJJKKKB.A
+A.DDDD..IJJJJJI.CKLLLLLLLC.....................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.............................DDDDD..IJJJJJJJJJJI..AAAAAAA..GHHHHHHG..BMMMNNNB.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
@@ -45,9 +45,12 @@ B  fg=indexed(14)
 C  bold
 D  fg=#8b8b8b
 E  fg=indexed(10)
-F  fg=#422e2e
-G  fg=#ff8080 bg=#422e2e
-H  fg=#194242
-I  fg=indexed(14) bg=#194242
-J  fg=#1e1e1e bg=indexed(14) bold
-K  fg=#1e1e1e bg=indexed(14)
+F  fg=#ff8080
+G  fg=#422e2e
+H  fg=#ff8080 bg=#422e2e
+I  fg=#194242
+J  fg=indexed(14) bg=#194242
+K  fg=#ff8080 bg=#2d2d2d
+L  bg=#2d2d2d
+M  fg=#1e1e1e bg=indexed(14) bold
+N  fg=#1e1e1e bg=indexed(14)

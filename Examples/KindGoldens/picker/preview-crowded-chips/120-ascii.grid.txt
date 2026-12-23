@@ -23,7 +23,7 @@
 ── style ──
 
 
-..............................AA.BBBBBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..............................AA.BBBBBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAA.A
 ..............................A.AAAAAAAAAAAAAAAAAAAA............................AAAAAAAA.A
 ..............................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ..............................A..AAAAAAAAA.....................AAA..AAA...AAA........AAA.A

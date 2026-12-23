@@ -18,16 +18,16 @@ expect text 7 "│▌   Flash 4  Not on this plan     32k │"
 expect text 19 "told select m4"
 double-click 10,8
 expect text 19 "told action use"
-expect text 18 "model m5"
+expect text 18 "model m5  session none"
 
 click 3,0
-click 16,17
+click 9,17
 expect text 19 "told action remove"
 click 18,10
 expect text 19 "told action cancel"
-click 36,17
+click 28,17
 expect text 19 "told action cancel"
-click 7,17
+click 35,17
 expect text 19 "told action use"
 
 click 3,0
