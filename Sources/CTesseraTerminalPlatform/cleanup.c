@@ -302,15 +302,20 @@ void tessera_termios_read_interrupt_keys(struct termios *attributes) {
 
 int tessera_can_suspend(int descriptor) {
   struct sigaction action;
-  return getsid(0) != getpid() && sigaction(SIGTSTP, NULL, &action) == 0 &&
+  return getsid(0) != getpgrp() && sigaction(SIGTSTP, NULL, &action) == 0 &&
          action.sa_handler != SIG_IGN && tcgetpgrp(descriptor) == getpgrp();
 }
 
-int tessera_suspend(int descriptor) {
+int tessera_suspend(int descriptor, const struct termios *attributes) {
   // A stop falls within the wait that follows its signal, so no SIGCONT is awaited, which
   // never comes when the kernel drops the stop, as it does for an orphaned group.
   const int stop_wait_milliseconds = 100;
   int result = 0;
+  if (attributes != NULL && tcsetattr(descriptor, TCSANOW, attributes) != 0) {
+    return errno;
+  }
+  struct tessera_cleanup_state *cleanup = atomic_exchange(&current_state, NULL);
+
   sigset_t stops;
   sigset_t previous;
   sigemptyset(&stops);
@@ -333,6 +338,7 @@ int tessera_suspend(int descriptor) {
     poll(NULL, 0, stop_wait_milliseconds);
   }
 
+  atomic_store(&current_state, cleanup);
   pthread_sigmask(SIG_SETMASK, &previous, NULL);
   return result;
 }

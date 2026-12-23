@@ -36,9 +36,15 @@ package struct TerminalDevice: Sendable {
   package var sizeChanges: @Sendable () -> AsyncStream<TerminalSize>
 
   /// Stops the program the way Ctrl-Z stops one that leaves the key to its terminal, and
-  /// returns once it runs in the foreground again; reads no input meanwhile, and drops the
-  /// input not yet read. The caller leaves every terminal mode first.
-  package var suspend: @Sendable () async throws -> Void
+  /// returns once it runs in the foreground again.
+  ///
+  /// The device stops reading input first and then calls its argument, which leaves every
+  /// terminal mode but raw mode. The device leaves raw mode itself, last before the stop, so
+  /// that the terminal sends no signal for a key pressed until then, and enters it again
+  /// before it reads on. Input not yet read at the stop is dropped.
+  package var suspend:
+    @Sendable (_ leaveModes: @escaping @Sendable () async throws -> Void) async throws ->
+      Void
 
   /// Performs one output write operation and returns the number of bytes written.
   ///
@@ -63,7 +69,9 @@ package struct TerminalDevice: Sendable {
     sizeChanges: @escaping @Sendable () -> AsyncStream<TerminalSize> = {
       AsyncStream { $0.finish() }
     },
-    suspend: @escaping @Sendable () async throws -> Void = {},
+    suspend:
+      @escaping @Sendable (_ leaveModes: @escaping @Sendable () async throws -> Void)
+      async throws -> Void = { _ in },
     write: @escaping @Sendable (ArraySlice<UInt8>) async throws -> Int
   ) {
     self.bytes = bytes

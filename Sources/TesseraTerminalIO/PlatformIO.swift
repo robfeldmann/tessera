@@ -37,7 +37,8 @@ package actor PlatformIO {
   /// buffered one, since only the latest size matters.
   package nonisolated let sizeChanges: AsyncStream<TerminalSize>
 
-  /// Whether ``suspend()`` would stop the program and hand the terminal back to a shell.
+  /// Whether ``suspend(leavingModesWith:)`` would stop the program and hand the terminal
+  /// back to a shell.
   package nonisolated var canSuspend: Bool {
     terminalDevice.canSuspend()
   }
@@ -224,9 +225,11 @@ package actor PlatformIO {
   }
 
   /// Stops the program and returns once it runs in the foreground again, as
-  /// ``TerminalDevice/suspend`` says.
-  package func suspend() async throws {
-    try await terminalDevice.suspend()
+  /// ``TerminalDevice/suspend`` says; `leaveModes` leaves every mode but raw mode.
+  package func suspend(
+    leavingModesWith leaveModes: @escaping @Sendable () async throws -> Void
+  ) async throws {
+    try await terminalDevice.suspend(leaveModes)
   }
 
   /// Enters the terminal's alternate screen buffer.

@@ -20,9 +20,37 @@
           try PTYFixture.adopt(path: path)
           try #require(isInputWaiting(for: 10_000))
 
-          try #require(tessera_suspend(STDIN_FILENO) == 0)
+          try #require(tessera_suspend(STDIN_FILENO, nil) == 0)
 
           try #require(!isInputWaiting(for: 0))
+        }
+      }
+      #expect(hasEnded)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `a stop leaves the attributes it is given and the cleanup there was`()
+      async throws
+    {
+      let pty = try PTYFixture()
+      defer { pty.closeAll() }
+
+      let hasEnded = await pty.reading {
+        await #expect(processExitsWith: .success) { [path = pty.path as String] in
+          try PTYFixture.adopt(path: path)
+          var cooked = termios()
+          try #require(tcgetattr(STDIN_FILENO, &cooked) == 0)
+          var raw = cooked
+          raw.c_lflag &= ~tcflag_t(ICANON)
+          try #require(tcsetattr(STDIN_FILENO, TCSANOW, &raw) == 0)
+          tessera_cleanup_install(STDIN_FILENO, STDOUT_FILENO, nil, 0, &cooked)
+
+          try #require(tessera_suspend(STDIN_FILENO, &cooked) == 0)
+
+          var left = termios()
+          try #require(tcgetattr(STDIN_FILENO, &left) == 0)
+          try #require(left.c_lflag & tcflag_t(ICANON) != 0)
+          try #require(tessera_cleanup_has_saved_termios_for_testing() == 1)
         }
       }
       #expect(hasEnded)

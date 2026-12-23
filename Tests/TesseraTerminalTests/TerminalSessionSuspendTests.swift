@@ -32,7 +32,10 @@ struct TerminalSessionSuspendTests {
         var terminal = await device.terminalDevice
         terminal.bytes = { self.input.stream }
         terminal.canSuspend = { true }
-        terminal.suspend = { await self.whileStopped.withLock(\.self)() }
+        terminal.suspend = { leaveModes in
+          try await leaveModes()
+          await self.whileStopped.withLock(\.self)()
+        }
         return terminal
       }
     }
@@ -178,7 +181,7 @@ struct TerminalSessionSuspendTests {
     let device = InMemoryTerminalDevice(size: TerminalSize(columns: 8, rows: 2))
     var terminal = await device.terminalDevice
     terminal.canSuspend = { true }
-    terminal.suspend = { throw StopFailure() }
+    terminal.suspend = { _ in throw StopFailure() }
 
     await #expect(throws: StopFailure.self) {
       try await TerminalSession.withApplicationTerminal(

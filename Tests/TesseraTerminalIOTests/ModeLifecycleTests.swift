@@ -1086,7 +1086,8 @@ func `enter and apply after a successful exit throw without writing`() async thr
 }
 
 @Test(.timeLimit(.minutes(1)))
-func `suspend turns every mode off and resume turns each on again`() async throws {
+func `suspend turns every mode but raw off and resume turns each on again`() async throws
+{
   let registry = TestCleanupRegistry()
   let device = LifecycleTestDevice(cleanupState: testCleanupState())
   let lifecycle = await makeLifecycle(device, cleanupRegistry: registry.client)
@@ -1101,10 +1102,10 @@ func `suspend turns every mode off and resume turns each on again`() async throw
 
   try await lifecycle.suspend()
 
-  // A program killed while it is stopped writes nothing to the shell's screen.
-  #expect(await registry.hasRegistration == false)
+  // Until the device leaves raw mode a signal still has it to restore.
+  #expect(await registry.hasRegistration)
   let left = await lifecycle.activeModes
-  expectNoDifference(left, [])
+  expectNoDifference(left, [.rawMode])
   let suspended = await Array(device.events.dropFirst(entered.count))
   expectNoDifference(
     suspended,
@@ -1117,13 +1118,12 @@ func `suspend turns every mode off and resume turns each on again`() async throw
       .flush(cursorStyleResetBytes),
       .flush(colorSchemeNotificationsDisableBytes),
       .disableAltScreen,
-      .disableRawMode,
     ])
 
   try await lifecycle.resume()
 
   let resumed = await Array(device.events.dropFirst(entered.count + suspended.count))
-  expectNoDifference(resumed, entered)
+  expectNoDifference([.enableRawMode] + resumed, entered)
   let activeModes = await lifecycle.activeModes
   expectNoDifference(activeModes, modes)
   let restored = await registry.teardownBytes

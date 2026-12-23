@@ -42,17 +42,22 @@ void tessera_cleanup_perform_and_reraise(int signal_number);
 void tessera_termios_read_interrupt_keys(struct termios *attributes);
 
 // Whether stopping this process's group would hand the terminal `descriptor` back to a
-// shell: this process does not lead its session, SIGTSTP is not ignored, and the group is
-// the terminal's foreground group.
+// shell: the group does not hold its session's leader, which no shell would resume, SIGTSTP
+// is not ignored, and the group is the terminal's foreground group.
 int tessera_can_suspend(int descriptor);
 
 // Stops this process's group the way Ctrl-Z stops a program that leaves the key to its
-// terminal, first dropping the input the terminal has not handed over yet, and returns 0
-// once the group runs in the foreground again. A group that runs again in the background
-// stops again. When nothing stops the group, as when no shell watches it, returns after a
-// short wait. Returns the `errno` when the terminal is gone. Restore the terminal first,
-// and call it on a thread that may block.
-int tessera_suspend(int descriptor);
+// terminal, and returns 0 once the group runs in the foreground again. A group that runs
+// again in the background stops again. When nothing stops the group, as when no shell
+// watches it, returns after a short wait. Returns the `errno` when the terminal is gone.
+//
+// Directly before the stop it gives the terminal `attributes`, unless they are NULL, drops
+// the input the terminal has not handed over yet, and sets the installed cleanup aside, so
+// that a program killed while it is stopped leaves the shell's terminal alone. The cleanup
+// is back when this returns; the attributes are the shell's. Turn every other mode off
+// first, let no one install or clear a cleanup meanwhile, and call it on a thread that may
+// block.
+int tessera_suspend(int descriptor, const struct termios *attributes);
 #endif
 
 // Ends the process the way Ctrl-C ends a program that leaves the key to its terminal: on

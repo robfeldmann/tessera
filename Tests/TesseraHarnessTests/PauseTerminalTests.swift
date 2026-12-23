@@ -44,6 +44,30 @@
       }
     }
 
+    /// The second press reaches the program, the terminal, or the shell, by its distance
+    /// from the first.
+    @Test(arguments: [0, 4, 12, 20, 40])
+    func `control z pressed twice takes one fg`(milliseconds: Int) async throws {
+      try await playShell { shell in
+        try await shell.launch()
+        // A program that has read a key has read the replies to its queries before it, which
+        // a pause waits for.
+        try shell.terminal.press("x")
+        try await shell.terminal.wait { $0.shows("text: abcx") }
+        let prompts = shell.prompts
+
+        try shell.terminal.press("\u{1A}")
+        try await Task.sleep(for: .milliseconds(milliseconds))
+        try shell.terminal.press("\u{1A}")
+        try await shell.terminal.wait { _ in shell.prompts > prompts }
+
+        try await shell.foreground(showing: "text: abcx")
+        try shell.terminal.press("y")
+        try await shell.terminal.wait { $0.shows("text: abcxy") }
+        try await shell.interrupt()
+      }
+    }
+
     @Test
     func `a size that changes while the program is stopped is drawn on fg`() async throws
     {
@@ -69,12 +93,13 @@
 
         let start = shell.terminal.output.bytes.count
         try await shell.run("bg")
-        try await shell.expectReadsKeys()
-        // The shell says where the job is each time it is asked.
+        // The shell tells of the stop once, before the prompt that follows it, so it is
+        // asked until it has.
         let deadline = ContinuousClock.now + .seconds(30)
         while try await !shell.run("jobs").contains("Stopped") {
           try #require(ContinuousClock.now < deadline)
         }
+        try await shell.expectReadsKeys()
         #expect(!shell.terminal.output.bytes.dropFirst(start).contains(0x1B))
         try shell.terminal.expectRestored()
 
@@ -150,13 +175,9 @@
 
       async let played: Void = terminal.play {
         let entries = terminal.output.alternateScreens
-        try terminal.press("\u{1A}")
-        // The kernel stops no group that is orphaned, so the screen only comes back.
-        try await terminal.wait {
-          $0.alternateScreens == entries + 1 && $0.shows("text: abc")
-        }
-        try terminal.press("x")
+        try terminal.press("\u{1A}x")
         try await terminal.wait { $0.shows("text: abcx") }
+        expectNoDifference(terminal.output.alternateScreens, entries)
         try terminal.press("\u{3}")
       }
       await #expect(processExitsWith: .signal(SIGINT)) { [path = path as String] in

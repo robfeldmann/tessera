@@ -16,15 +16,18 @@
     /// actor state because the reader is a blocking thread that cannot `await`, and
     /// cancelling must never queue behind it.
     package final class InputSource: Sendable {
-      /// What a caller wants done with the descriptor while the reader leaves it alone.
-      private struct Handover {
-        var work: @Sendable () throws -> Void
-        var continuation: CheckedContinuation<Void, any Error>
-      }
+      /// What a caller wants done with the descriptor while the reader leaves it alone. The
+      /// closure it returns tells the caller of the result.
+      private typealias Work = @Sendable () -> @Sendable () -> Void
 
-      private enum HandoverState {
+      private enum Handover {
         case none
-        case waiting(Handover)
+        /// A caller waits for the reader to stop reading; the answer is `false` when the
+        /// reader has ended.
+        case asked(CheckedContinuation<Bool, Never>)
+        /// The reader waits for the caller to let it go.
+        case parked
+        case letGo(Work)
         /// The reader has ended and takes no more.
         case ended
       }
@@ -32,7 +35,8 @@
       private let cancelReadDescriptor: CInt
       private let cancelWriteDescriptor: CInt
       private let fileDescriptor: CInt
-      private let handover = Mutex<HandoverState>(.none)
+      private let handover = Mutex<Handover>(.none)
+      private let isLetGo = DispatchSemaphore(value: 0)
       private let isStopRequested = Atomic<Bool>(false)
       private let originalFlags: CInt
       private let pollTimeoutMilliseconds: CInt
@@ -107,51 +111,91 @@
         }
       }
 
-      /// Runs `work` on the reader thread, which reads nothing until `work` returns, with the
-      /// descriptor's original flags restored; `work` may block.
+      /// Stops the reader, runs `prepare`, and then runs `work` on the reader thread with the
+      /// descriptor's original flags restored; `work` may block. The reader reads nothing
+      /// from before `prepare` until `work` returns.
       ///
-      /// The reader takes it up within a poll timeout. Returns without running `work` when
-      /// the reader has ended or ends first. One call runs at a time.
-      package func withReaderParked(_ work: @escaping @Sendable () throws -> Void)
-        async throws
-      {
-        try await withCheckedThrowingContinuation { continuation in
+      /// The reader stops within a poll timeout. An error of `prepare` skips `work`. Returns
+      /// `nil` and runs neither when the reader has ended or ends first. One call runs at a
+      /// time.
+      @discardableResult
+      package func withReaderParked<Value: Sendable>(
+        after prepare: @Sendable () async throws -> Void = {},
+        _ work: @escaping @Sendable () throws -> Value
+      ) async throws -> Value? {
+        guard await park() else {
+          return nil
+        }
+        do {
+          try await prepare()
+        } catch {
+          letGo(leaving: .none)
+          throw error
+        }
+        return try await withCheckedThrowingContinuation { continuation in
+          letGo(
+            leaving: .letGo {
+              let result = Result { try work() }
+              return { continuation.resume(with: result.map(Optional.some)) }
+            })
+        }
+      }
+
+      /// Waits until the reader has stopped reading, and answers whether it still runs.
+      private func park() async -> Bool {
+        await withCheckedContinuation { continuation in
           let hasEnded = handover.withLock { state in
             if case .ended = state {
               return true
             }
-            state = .waiting(Handover(work: work, continuation: continuation))
+            state = .asked(continuation)
             return false
           }
           if hasEnded {
-            continuation.resume()
+            continuation.resume(returning: false)
           }
         }
       }
 
-      /// Takes the waiting handover and leaves `next` in its place.
-      private func takeHandover(leaving next: HandoverState) -> Handover? {
+      private func letGo(leaving next: Handover) {
+        handover.withLock { $0 = next }
+        isLetGo.signal()
+      }
+
+      /// Puts `next` in place of the handover, and returns the one there was.
+      private func exchangeHandover(for next: Handover) -> Handover {
         handover.withLock { state in
           defer { state = next }
-          guard case .waiting(let handover) = state else {
-            return nil
-          }
-          return handover
+          return state
         }
       }
 
-      private func runHandover() {
-        guard let handover = takeHandover(leaving: .none) else {
+      /// On the reader thread: stops for the caller that asked, if one did, until it lets
+      /// the reader go, and does its work.
+      private func parkIfAsked() {
+        let caller = handover.withLock { state -> CheckedContinuation<Bool, Never>? in
+          guard case .asked(let caller) = state else {
+            return nil
+          }
+          state = .parked
+          return caller
+        }
+        guard let caller else {
+          return
+        }
+        caller.resume(returning: true)
+        isLetGo.wait()
+        guard case .letGo(let work) = exchangeHandover(for: .none) else {
           return
         }
         if originalFlags != -1 {
           _ = system.fcntlSet(fileDescriptor, F_SETFL, originalFlags)
         }
-        let result = Result { try handover.work() }
+        let tellCaller = work()
         if originalFlags != -1 {
           _ = system.fcntlSet(fileDescriptor, F_SETFL, originalFlags | O_NONBLOCK)
         }
-        handover.continuation.resume(with: result)
+        tellCaller()
       }
 
       private func run(_ continuation: AsyncStream<[UInt8]>.Continuation) {
@@ -167,14 +211,16 @@
           _ = system.fcntlSet(fileDescriptor, F_SETFL, originalFlags)
         }
         continuation.finish()
-        takeHandover(leaving: .ended)?.continuation.resume()
+        if case .asked(let caller) = exchangeHandover(for: .ended) {
+          caller.resume(returning: false)
+        }
       }
 
       // `nil` ends the input; an empty chunk is a timeout event.
       // swiftlint:disable:next discouraged_optional_collection
       private func nextChunk(into buffer: inout [UInt8]) -> [UInt8]? {
         while !isStopRequested.load(ordering: .acquiring) {
-          runHandover()
+          parkIfAsked()
           var descriptors = [
             pollfd(fd: fileDescriptor, events: Int16(POLLIN), revents: 0),
             pollfd(fd: cancelReadDescriptor, events: Int16(POLLIN), revents: 0),

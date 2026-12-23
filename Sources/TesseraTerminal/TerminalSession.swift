@@ -198,8 +198,8 @@ public actor TerminalSession {
   package var outputTap: (@Sendable ([UInt8]) -> Void)?
 
   /// Whether ``suspend()`` would stop the program and hand the terminal back to a shell. It
-  /// would not on Windows, nor where no shell watches the program: when the program leads
-  /// its session, or was started with SIGTSTP ignored.
+  /// would not on Windows, nor where no shell watches the program: when its process group
+  /// holds the leader of its session, or it was started with SIGTSTP ignored.
   package nonisolated var canSuspend: Bool {
     io.canSuspend
   }
@@ -1162,9 +1162,10 @@ public actor TerminalSession {
   }
 
   private func handTerminalOver() async throws {
-    try await restoreCursorVisibility()
-    try await modeLifecycle?.suspend()
-    try await io.suspend()
+    try await io.suspend {
+      try await self.restoreCursorVisibility()
+      try await self.modeLifecycle?.suspend()
+    }
     try await modeLifecycle?.resume()
     invalidateRenderer()
   }

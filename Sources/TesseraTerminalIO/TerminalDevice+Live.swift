@@ -79,7 +79,19 @@ extension TerminalDevice {
         exitRawMode: { try await mode.exitRawMode(fileDescriptor: stdin) },
         size: size,
         sizeChanges: { TerminalResizeRegistry.sizeChanges { try size() } },
-        suspend: { try await input.suspend(fileDescriptor: stdin) },
+        suspend: { leaveModes in
+          // No one enters or leaves raw mode while the program is being suspended, so this
+          // holds until the reader is parked.
+          let saved = await mode.savedTermios()
+          let left = try await input.withReaderParked(after: leaveModes) {
+            try suspendProgram(
+              fileDescriptor: stdin, restoring: saved,
+              readsInterruptKeys: readsInterruptKeys)
+          }
+          if case .some(.some(let left)) = left {
+            await mode.saveTermios(left)
+          }
+        },
         write: write
       )
     #elseif os(Windows)
@@ -138,14 +150,63 @@ extension TerminalDevice {
       return started.bytes
     }
 
-    func suspend(fileDescriptor: CInt) async throws {
-      try await source.withLock(\.self)?.withReaderParked {
-        let error = tessera_suspend(fileDescriptor)
-        guard error == 0 else {
-          throw Errno(rawValue: error)
-        }
-      }
+    /// Does what `InputSource.withReaderParked(after:_:)` does, or nothing before there is a
+    /// reader.
+    func withReaderParked<Value: Sendable>(
+      after prepare: @Sendable () async throws -> Void,
+      _ work: @escaping @Sendable () throws -> Value
+    ) async throws -> Value? {
+      try await source.withLock(\.self)?.withReaderParked(after: prepare, work)
     }
+  }
+
+  /// Stops the program with the terminal as `saved` describes it, or as it is when raw mode
+  /// is off, and enters raw mode again once the program is back. Returns the attributes the
+  /// shell left, for the end of raw mode.
+  private func suspendProgram(
+    fileDescriptor: CInt,
+    restoring saved: termios?,
+    readsInterruptKeys: Bool
+  ) throws -> termios? {
+    let error: CInt
+    if var saved {
+      error = tessera_suspend(fileDescriptor, &saved)
+    } else {
+      error = tessera_suspend(fileDescriptor, nil)
+    }
+    guard error == 0 else {
+      throw Errno(rawValue: error)
+    }
+    guard saved != nil else {
+      return nil
+    }
+    return try setRawMode(
+      fileDescriptor: fileDescriptor, readsInterruptKeys: readsInterruptKeys)
+  }
+
+  /// Sets the terminal's raw mode, and returns the attributes it had before.
+  private func setRawMode(fileDescriptor: CInt, readsInterruptKeys: Bool) throws
+    -> termios
+  {
+    var original = termios()
+    guard tcgetattr(fileDescriptor, &original) == 0 else {
+      throw PlatformIOError.rawModeFailed(errno: Errno(rawValue: errno))
+    }
+
+    var raw = original
+    raw.c_lflag &= ~tcflag_t(ICANON | ECHO)
+    // Enter sends a carriage return and Ctrl-J a line feed. A device that translates one
+    // into the other leaves no way to tell them apart. Flow control would keep Ctrl-S and
+    // Ctrl-Q for itself, and Ctrl-S would stop the output.
+    raw.c_iflag &= ~tcflag_t(ICRNL | IGNCR | INLCR | IXON)
+    if readsInterruptKeys {
+      tessera_termios_read_interrupt_keys(&raw)
+    }
+
+    guard tcsetattr(fileDescriptor, TCSANOW, &raw) == 0 else {
+      throw PlatformIOError.rawModeFailed(errno: Errno(rawValue: errno))
+    }
+    return original
   }
 
   private actor LiveTerminalMode {
@@ -156,26 +217,13 @@ extension TerminalDevice {
         return
       }
 
-      var original = termios()
-      guard tcgetattr(fileDescriptor, &original) == 0 else {
-        throw PlatformIOError.rawModeFailed(errno: Errno(rawValue: errno))
-      }
+      originalTermios = try setRawMode(
+        fileDescriptor: fileDescriptor, readsInterruptKeys: readsInterruptKeys)
+    }
 
-      var raw = original
-      raw.c_lflag &= ~tcflag_t(ICANON | ECHO)
-      // Enter sends a carriage return and Ctrl-J a line feed. A device that translates one
-      // into the other leaves no way to tell them apart. Flow control would keep Ctrl-S and
-      // Ctrl-Q for itself, and Ctrl-S would stop the output.
-      raw.c_iflag &= ~tcflag_t(ICRNL | IGNCR | INLCR | IXON)
-      if readsInterruptKeys {
-        tessera_termios_read_interrupt_keys(&raw)
-      }
-
-      guard tcsetattr(fileDescriptor, TCSANOW, &raw) == 0 else {
-        throw PlatformIOError.rawModeFailed(errno: Errno(rawValue: errno))
-      }
-
-      originalTermios = original
+    /// Takes `termios` as what the end of raw mode restores.
+    func saveTermios(_ termios: termios) {
+      originalTermios = termios
     }
 
     func exitRawMode(fileDescriptor: CInt) throws {
