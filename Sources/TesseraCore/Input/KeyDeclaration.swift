@@ -9,9 +9,11 @@ import TesseraTerminalInput
 ///
 /// For a letter, Shift held and the capital are one thing, whichever the terminal reports:
 /// `Alt-A` is Alt and Shift with `a` under every encoding, and `Ctrl-z` is not
-/// `Ctrl-Shift-z`. A small letter with no modifier but the locks is the exception: it
-/// matches the small letter the terminal reports even with Shift held. For a character
-/// with no case, Shift takes no part, since the keyboard's layout decides what it gives.
+/// `Ctrl-Shift-z`. In a chord a letter is named by its base character, since a layout's
+/// capital can belong to another letter. A small letter with no modifier but the locks is
+/// the exception to Shift counting: it matches the small letter the terminal reports even
+/// with Shift held. For a character with no case, Shift takes no part, since the
+/// keyboard's layout decides what it gives.
 ///
 /// A pattern keeps one spelling of a capital, so two spellings of one key are equal: with
 /// Ctrl, Alt, Super, Meta or Hyper, the small letter with Shift, as a terminal reports the
@@ -66,17 +68,24 @@ package struct KeyPattern: Equatable, Sendable {
     guard key.kind != .release else {
       return false
     }
-    var pressed = key.code
-    if key.modifiers.contains(.shift), let shifted = key.shiftedCode,
-      case .character = shifted
-    {
-      pressed = shifted
-    }
     var held = key.modifiers.subtracting([.capsLock, .numLock])
     var wanted = modifiers.subtracting([.capsLock, .numLock])
+    let isChord = !wanted.isDisjoint(with: Self.chording)
+    var pressed = key.code
+    if held.contains(.shift), case .character(let shifted)? = key.shiftedCode {
+      // A chord names a letter by its own key, since a layout's capital can be another
+      // letter's too.
+      if isChord, case .character(let base) = key.code, Self.cases(of: base) != nil,
+        Self.cases(of: shifted) != nil
+      {
+        pressed = key.code
+      } else {
+        pressed = .character(shifted)
+      }
+    }
     if case .character(let character) = pressed {
       if let letter = Self.cases(of: character) {
-        if !wanted.isDisjoint(with: Self.chording) {
+        if isChord {
           if character == letter.capital {
             held.insert(.shift)
           }

@@ -103,6 +103,31 @@ private struct Bound: DescribedView {
   }
 }
 
+/// A page that declares Ctrl-minus under an open layer that declares Ctrl-_.
+private struct Layered: DescribedView {
+  let told: Bound.Told
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "layered", label: "layered")
+  }
+
+  var body: some View {
+    Bound(keys: [("minus", KeyPattern(.character("-"), modifiers: .control))], told: told)
+      .layer(
+        isOpen: true, policy: .exclusive, placement: .screen(.center),
+        closeEvent: { _ in DescribedEvent(name: "close") },
+        content: {
+          Bound(
+            keys: [("underscore", KeyPattern(.character("_"), modifiers: .control))],
+            told: told)
+        })
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    .ignored
+  }
+}
+
 /// The names of the keys a view declaring `keys` is told as `events` are dispatched.
 @MainActor
 private func told(
@@ -150,6 +175,33 @@ struct KeyEncodingTests {
     }
 
     #expect(wrong.isEmpty)
+  }
+
+  @Test
+  func `a chord on a letter is taken where the layout's capital is another letter's`() {
+    // Turkish pairs `i` with `İ` and `ı` with `I`, and Greek ends a word on `ς`, whose
+    // capital `Σ` is the capital of `σ` too.
+    for (letter, sent) in [("i", "105:304"), ("ı", "305:73"), ("ς", "962:931")] {
+      let chord = KeyPattern(
+        .character(Character(letter)), modifiers: [.control, .shift])
+
+      #expect(
+        told(decoded("\u{1B}[\(sent);6u"), declaring: [(letter, chord)]) == [letter])
+    }
+  }
+
+  @Test
+  func `ctrl-minus reaches ctrl-underscore inside an open layer`() {
+    let told = Bound.Told()
+    let graph = ViewGraph(
+      root: { Layered(told: told) }, size: TerminalSize(columns: 20, rows: 3))
+    graph.layoutIfNeeded()
+    for event in decoded("\u{1B}[45;5u") {
+      _ = graph.dispatch(event)
+    }
+
+    // The layer keeps the page's keys out, so the page's ctrl-minus does not count.
+    #expect(told.names == ["underscore"])
   }
 
   @Test
