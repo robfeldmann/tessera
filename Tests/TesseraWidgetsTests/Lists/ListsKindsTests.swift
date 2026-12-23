@@ -385,15 +385,6 @@ private var samples: [any View] {
   ]
 }
 
-/// A picker with a long title and a line in its `preview` slot.
-@MainActor
-private var models: some View {
-  Picker(items: [PickerItem("Alpha", id: "a")], selection: "a") {
-    Text("preview text")
-  }
-  .title("Switch the model for the rest of this conversation")
-}
-
 @MainActor
 @Suite
 struct `Lists kinds` {
@@ -406,7 +397,7 @@ struct `Lists kinds` {
 
   @Test
   func `the Lists page's fallback count is the kinds that do not draw`() {
-    #expect(fallbackCount(ListsKinds.kinds) == 1)
+    #expect(fallbackCount(ListsKinds.kinds) == 0)
   }
 
   @Test
@@ -435,30 +426,5 @@ struct `Lists kinds` {
           ]),
         ])
     )
-  }
-
-  @Test
-  func `a picker's fallback box holds its name, its title and its preview at 80 columns`()
-  {
-    assertInlineSnapshot(of: drawnText(models, columns: 80, rows: 4), as: .lines) {
-      """
-      ┌╌ picker · Switch the model for the rest of this conversation ╌┐
-      ╎preview:                                                       ╎
-      ╎preview text                                                   ╎
-      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-      """
-    }
-  }
-
-  @Test
-  func `a picker's fallback box cuts its heading at 40 columns`() {
-    assertInlineSnapshot(of: drawnText(models, columns: 40, rows: 4), as: .lines) {
-      """
-      ┌╌ picker · Switch the model for the …╌┐
-      ╎preview:                              ╎
-      ╎preview text                          ╎
-      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-      """
-    }
   }
 }

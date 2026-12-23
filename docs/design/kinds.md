@@ -24,9 +24,9 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 
 | Cells    | Kinds |
 | -------- | ----- |
-| fallback | 34    |
+| fallback | 33    |
 | stand-in | 0     |
-| drawn    | 42    |
+| drawn    | 43    |
 
 ## Kinds
 
@@ -70,7 +70,7 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 | [`menubar`](kinds/menubar.md)         | `Menubar`      | Lists  | lists                | 2         | drawn    | yes       | implemented |
 | [`nav`](kinds/nav.md)                 | `Nav`          | Lists  | lists                | 2         | drawn    | yes       | implemented |
 | [`pager`](kinds/pager.md)             | `Pager`        | Lists  | lists                | 2         | drawn    | yes       | implemented |
-| [`picker`](kinds/picker.md)           | `Picker`       | Lists  | choices              | 3         | fallback | yes       | wireframed  |
+| [`picker`](kinds/picker.md)           | `Picker`       | Lists  | choices              | 3         | drawn    | yes       | implemented |
 | [`tabs`](kinds/tabs.md)               | `Tabs`         | Lists  | lists                | 2         | drawn    | yes       | implemented |
 | [`chart`](kinds/chart.md)             | `Chart`        | Motion | data                 | 4         | fallback | yes       | sketch      |
 | [`effort`](kinds/effort.md)           | `Effort`       | Motion | motion               | 4         | fallback | yes       | sketch      |

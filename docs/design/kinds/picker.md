@@ -1,12 +1,12 @@
 ---
 kind: view
-status: wireframed
+status: implemented
 wire: picker
 swift: Picker
 page: Lists
 group: choices
 milestone: 3
-cells: fallback
+cells: drawn
 described: true
 props:
 - actions
@@ -58,10 +58,10 @@ Use it for hundreds of options, or for options a person compares before choosing
 
 - **Sheet**: the ring of [Overlay](overlay.md), over a page drawn in `disabled`. `md` is 60 columns, its top on the third row; `lg` is up to 120 columns and leaves a row free above and below; `screen` fills the window. The sheet keeps its height while the query narrows its rows.
 - **Head**: icon, title and subtitle in the ring's top edge. `esc` stands at its right end when no action of the bar shows that key.
-- **Query line**: under the head, with the caret whenever the rows have focus, and the count at the right: what is listed, `of` the `total` when that is more.
+- **Query line**: under the head, with the caret whenever the rows have focus, on the first letter of the hint while the query is empty, and the count at the right: what is listed, `of` the `total` when that is more.
 - **Row**: the bar's cell, a blank, the lead column, the label, its badges and chips, the detail, and the facts in their columns. The lead column is there when a row has an icon, a dot or a check. A row in use (`current`) has `✔` in place of its icon.
-- **Badges and chips**: at most three badges, then the chips; those with no room are counted, `▐+2▌`.
-- **Group header**: in `secondary` with its count. The first one also carries the heads of the columns; with no groups the heads have a row of their own. The line with the heads stays while the rows scroll, and names the group of the first row in sight.
+- **Badges and chips**: at most three badges, then the chips; those with no room are counted, `▐+2▌`. A chip that is on draws no dot, since its look already says so.
+- **Group header**: in `secondary` with its count. The first one also carries the heads of the columns; with no groups the heads have a row of their own. The line with the heads stays while the rows scroll, and names the group of the first line in sight: the group before, when that line is another group's header.
 - **Scopes**: a column of 21 at the left from 96 columns; below that, one control in the head, `This week ▾`, that opens them as a [Menu](menu.md).
 - **Tabs, strip, preview, action bar**: rows of their own over and under the rows, each drawn only when it is given. The preview is beside the rows from 96 columns, under them from 60, and left out below that. The main button is the last of the bar.
 
@@ -101,7 +101,7 @@ Settings  acme-api
     Replicas   3
 
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
@@ -137,46 +137,46 @@ Settings  acme-api
     Replicas   3
 
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
-DDDDDDDD..DDDDDDDD
+xxxxxxxx..xxxxxxxx
 
-........DDLL.k.bbbbb..dddd.ddd.dddd.ddddddd.LLLLLLLLLLLLLLLLLLLLLLLLLL
-..........L...C.............................................d.dd.ddd.L
-......DDDDLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL........D
+........xxLL.k.bbbbb..dddd.ddd.dddd.ddddddd.LLLLLLLLLLLLLLLLLLLLLLLLLL
+..........L.ttC.............................................d.dd.ddd.L
+......xxxxLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL........x
 ..........L..ddddddddd.d.............................ddddddd.....ddd.L
-.......DDDLBSSSTTTTTTTTTTMMSSSSSSSSSSSSAPPPASSSSSSSSSSSSTTTTSSSSSSTTSL
+.......xxxLBSSSTTTTTTTTTTMMSSSSSSSSSSSSBPPPBSSSSSSSSSSSSTTTTSSSSSSTTSL
 ..........L..k.ddddddddddmm..........oOOOOOOOo..........dddd.....ddd.L
-.....DDDDDL..x.xxxxxxxxxxxxxxxxxxxxxx.w..xxx.xx.xxx.....xxxx......xx.L
+.....xxxxxL..x.xxxxxxxxxxxxxxxxxxxxxx.w..yyy.yy.yyy.....xxxx......xx.L
 ..........L..ddddd.d.................................................L
-......DDDDL..x.xxxxxxxxxxxxx..xxxxxx.xx.xxx.xxxxxxx.....xxxx....xxxx.L........D
+......xxxxL..x.xxxxxxxxxxxxx..yyyyyy.yy.yyy.yyyyyyy.....xxxx....xxxx.L........x
 ..........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-...DDD.DDDL............................................ddd..APPPQQQA.L........D
+...xxx.xxxL....................................tttttt..ddd..kPPPQQQk.L........x
 ..........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-....DDDDDDDD...D
+....xxxxxxxx...x
 
 
-DDDDD..DDD...DDDDDDD
+xxxxx..x.xx...xxxxxxx
 ── legend ──
 .  default
+x  fg=disabled -- the page behind a modal layer, or a disabled row or control
 L  fg=border -- rings and rules
-k  fg=accent -- icons, checks and scroll thumbs
-d  fg=secondary -- keys, details, headers and captions
+k  fg=accent -- icons, checks, scroll thumbs, and the caps of a primary button
 b  fg=primary bold -- a title
-B  fg=accent bg=selection.fill -- the selection bar, and an icon or mark on the current row
+d  fg=secondary -- keys, details, headers and captions
+t  fg=primary -- a quiet button, or a message that needs reading
+B  fg=accent bg=selection.fill -- the selection bar, and an icon, a mark or a cap on the current row
 S  bg=selection.fill -- the current row: the fill runs to the ring
 T  fg=secondary bg=selection.fill -- keys and details on the current row
 M  fg=accent bg=selection.fill bold -- a match on the current row
-m  fg=accent bold -- a match
-A  fg=accent -- the caps of a primary button
 P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
-Q  fg=contrast bg=accent -- the key of a primary button
+m  fg=accent bold -- a match
 o  fg=faint(accent) -- the caps of a pressed button or an active choice
 O  fg=accent bg=faint(accent) -- a pressed button or an active choice
-x  fg=disabled -- a disabled row or control
 w  fg=warning -- the warning tone
+y  fg=disabled italic -- why a row is disabled
+Q  fg=contrast bg=accent -- the key of a primary button
 C  fg=focus -- the caret, a stand-in for the terminal's own cursor
-D  fg=disabled -- the page behind a modal layer
 ```
 
 ```wireframe 40x18 id=models-40
@@ -197,7 +197,7 @@ Settings  acme-api
     Replicas   3
 
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 At 40 columns the subtitle and the details go, and a label with a `/` is cut before it, since what follows tells the rows apart. At 34 the fact with the lowest `priority` goes too.
@@ -220,10 +220,10 @@ Settings  acme-api
     Replicas   3
 
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
-The cursor on a disabled row: it can be selected, so its reason can be read, and the main button is disabled. The reason moves to the bar when the row has no room for it.
+The cursor on a disabled row: it can be selected, so its reason can be read, and the button Enter would take is disabled. The reason moves to the bar when the row has no room for it.
 
 ```wireframe 80x18 id=models-disabled-80
 Settings  acme-api
@@ -243,7 +243,7 @@ Settings  acme-api
     Replicas   3
 
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```wireframe 40x18 id=models-disabled-40
@@ -264,7 +264,7 @@ Settings  acme-api
     Replicas   3
 
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 No matches. `Clear search` empties the query, as Ctrl-u does.
@@ -287,7 +287,7 @@ Settings  acme-api
     Replicas   3
 
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
@@ -309,37 +309,37 @@ Settings  acme-api
     Replicas   3
 
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
-DDDDDDDD..DDDDDDDD
+xxxxxxxx..xxxxxxxx
 
-........DDLL.k.bbbbb..dddd.ddd.dddd.ddddddd.LLLLLLLLLLLLLLLLLLLLLLLLLL
-..........L........C........................................d.dd.ddd.L
-......DDDDLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL........D
-..........L.dd.dddddd.ddddd..........................................L
-.......DDDL.cuuuuuuuuuuuuc...........................................L
+........xxLL.k.bbbbb..dddd.ddd.dddd.ddddddd.LLLLLLLLLLLLLLLLLLLLLLLLLL
+..........L.tttttttC........................................d.dd.ddd.L
+......xxxxLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL........x
+..........L.dd.dddddd.ddddd.ddddddd..................................L
+.......xxxL.huuuuuuuuuuuuh...........................................L
 ..........L..........................................................L
-.....DDDDDL..........................................................L
+.....xxxxxL..........................................................L
 ..........L..........................................................L
-......DDDDL..........................................................L........D
+......xxxxL..........................................................L........x
 ..........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-...DDD.DDDL............................................ddd..xxxx..xx.L........D
+...xxx.xxxL....................................tttttt..ddd..xxxx..xx.L........x
 ..........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-....DDDDDDDD...D
+....xxxxxxxx...x
 
 
-DDDDD..DDD...DDDDDDD
+xxxxx..x.xx...xxxxxxx
 ── legend ──
 .  default
+x  fg=disabled -- the page behind a modal layer, or a disabled row or control
 L  fg=border -- rings and rules
-k  fg=accent -- icons, checks and scroll thumbs
-d  fg=secondary -- keys, details, headers and captions
+k  fg=accent -- icons, checks, scroll thumbs, and the caps of a primary button
 b  fg=primary bold -- a title
+d  fg=secondary -- keys, details, headers and captions
+t  fg=primary -- a quiet button, or a message that needs reading
+h  fg=surface -- a skeleton bar, or the caps of a raised control
 u  fg=primary bg=surface -- a field at rest, or the label of a raised control
-c  fg=surface -- the caps of a raised control, in its fill
-x  fg=disabled -- a disabled row or control
 C  fg=focus -- the caret, a stand-in for the terminal's own cursor
-D  fg=disabled -- the page behind a modal layer
 ```
 
 ```wireframe 40x18 id=models-none-40
@@ -360,7 +360,7 @@ Settings  acme-api
     Replicas   3
 
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ### models-step-1
@@ -385,7 +385,7 @@ Settings  acme-api
     Replicas   3
 
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```wireframe 40x18 id=models-step-1-40
@@ -406,7 +406,7 @@ Settings  acme-api
     Replicas   3
 
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ### sessions
@@ -1070,7 +1070,7 @@ Settings  acme-api
       Noti│  ████████████████████████                                │        ▾
           ╰──────────────────────────────────────────────────────────╯
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
@@ -1088,29 +1088,29 @@ Settings  acme-api
       Noti│  ████████████████████████                                │        ▾
           ╰──────────────────────────────────────────────────────────╯
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
-DDDDDDDD..DDDDDDDD
+xxxxxxxx..xxxxxxxx
 
-........DDLL.bbbbbbbb..b.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.ddd.L
+........xxLL.bbbbbbbb..d.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.ddd.L
 ..........L..hhhhhhhhhhhhhh..........................................L
-......DDDDL..hhhhhhhhhhhhhhhhhhhhh...................................L........D
+......xxxxL..hhhhhhhhhhhhhhhhhhhhh...................................L........x
 ..........L..hhhhhhhhhhhhhhh.........................................L
-.......DDDL..hhhhhhhhhhhhhhhhhhhhhh..................................L
+.......xxxL..hhhhhhhhhhhhhhhhhhhhhh..................................L
 ..........L..hhhhhhhhhhhhhhhh........................................L
-.....DDDDDL..hhhhhhhhhhhhhhhhhhhhhhh.................................L
+.....xxxxxL..hhhhhhhhhhhhhhhhhhhhhhh.................................L
 ..........L..hhhhhhhhhhhhhhhhh.......................................L
-......DDDDL..hhhhhhhhhhhhhhhhhhhhhhhh................................L........D
+......xxxxL..hhhhhhhhhhhhhhhhhhhhhhhh................................L........x
 ..........LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 
-DDDDD..DDD...DDDDDDD
+xxxxx..x.xx...xxxxxxx
 ── legend ──
 .  default
+x  fg=disabled -- the page behind a modal layer, or a disabled row or control
 L  fg=border -- rings and rules
-d  fg=secondary -- keys, details, headers and captions
 b  fg=primary bold -- a title
-h  fg=surface -- a skeleton bar
-D  fg=disabled -- the page behind a modal layer
+d  fg=secondary -- keys, details, headers and captions
+h  fg=surface -- a skeleton bar, or the caps of a raised control
 ```
 
 ```wireframe 40x14 id=states-40
@@ -1127,7 +1127,7 @@ Settings  acme-api
 │  ████████████████████████            │
 ╰──────────────────────────────────────╯
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ### states-step-1
@@ -1146,7 +1146,7 @@ Settings  acme-api
      Timeo╰──────────────────────────────────────────────────────────╯
 
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
@@ -1162,30 +1162,31 @@ Settings  acme-api
      Timeo╰──────────────────────────────────────────────────────────╯
 
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
-DDDDDDDD..DDDDDDDD
+xxxxxxxx..xxxxxxxx
 
-........DDLL.bbbbbbbb.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-..........L.e..........................eeeeeee.......................L
-......DDDDL..........................................................L........D
+........xxLL.bbbbbbbb.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+..........L.e.ttttt.ttt.tttt.ttttttttt.eeeeeee.......................L
+......xxxxL..........................................................L........x
 ..........L..........................................................L
-.......DDDLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-..........L..........................................ddd..APPPPPQQQA.L
-.....DDDDDLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+.......xxxLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+..........L...................................ttttt..ddd..kPPPPPQQQk.L
+.....xxxxxLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 
 
-DDDDD..DDD...DDDDDDD
+xxxxx..x.xx...xxxxxxx
 ── legend ──
 .  default
+x  fg=disabled -- the page behind a modal layer, or a disabled row or control
 L  fg=border -- rings and rules
-d  fg=secondary -- keys, details, headers and captions
 b  fg=primary bold -- a title
-A  fg=accent -- the caps of a primary button
+e  fg=error -- the error tone
+t  fg=primary -- a quiet button, or a message that needs reading
+d  fg=secondary -- keys, details, headers and captions
+k  fg=accent -- icons, checks, scroll thumbs, and the caps of a primary button
 P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
 Q  fg=contrast bg=accent -- the key of a primary button
-e  fg=error -- the error tone
-D  fg=disabled -- the page behind a modal layer
 ```
 
 ```wireframe 40x12 id=states-step-1-40
@@ -1200,7 +1201,7 @@ Settings  acme-api
 ╰──────────────────────────────────────╯
 
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ### states-step-2
@@ -1211,30 +1212,30 @@ Loaded, with nothing in it.
 Settings  acme-api
 
         Na╭─ Services ───────────────────────────────────────────────╮
-          │ ▏Search services…                                      0 │
+          │ ▏earch services…                                       0 │
       Regi├──────────────────────────────────────────────────────────┤        ▾
           │ No services yet                                          │
        Own│                                                          │
           ├──────────────────────────────────────────────────────────┤
-     Timeo│                              Close  esc  ▐New host  tab▌ │
+     Timeo│                                Close  esc  ▐New host  ⇥▌ │
           ╰──────────────────────────────────────────────────────────╯
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```wireframe 40x12 id=states-step-2-40
 Settings  acme-api
 
 ╭─ Services ───────────────────────────╮
-│ ▏Search services…                  0 │
+│ ▏earch services…                   0 │
 ├──────────────────────────────────────┤
 │ No services yet                      │
 │                                      │
 ├──────────────────────────────────────┤
-│          Close  esc  ▐New host  tab▌ │
+│            Close  esc  ▐New host  ⇥▌ │
 ╰──────────────────────────────────────╯
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ### columns
@@ -1525,7 +1526,7 @@ More rows than lines: the thumb stands in the sheet's right edge, from the first
 ```wireframe 80x22 id=preview-crowded-chips-80
 Settings  acme-api
 ╭─ ▣ Select model ──────────────────────────────────────────────────────── esc ╮
-│ ▏Search, @ for roles…                                               20 of 21 │
+│ ▏earch, @ for roles…                                                20 of 21 │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  Recent 12                                         Int  t/s   Ctx        $/M │
 │▌ ✔ claude-opus-5-5 ▐default▌ ▐slow▌ ▐plan▌ ▐+2▌     59   53    1M      $4·20 █
@@ -1544,14 +1545,14 @@ Settings  acme-api
 │    claude-3-7-sonnet                                33   60  200k      $3·15 │
 │    claude-3-5-haiku                                     110  200k     $0.8·4 │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
 ── chars ──
 Settings  acme-api
 ╭─ ▣ Select model ──────────────────────────────────────────────────────── esc ╮
-│ ▏Search, @ for roles…                                               20 of 21 │
+│ ▏earch, @ for roles…                                                20 of 21 │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  Recent 12                                         Int  t/s   Ctx        $/M │
 │▌ ✔ claude-opus-5-5 ▐default▌ ▐slow▌ ▐plan▌ ▐+2▌     59   53    1M      $4·20 █
@@ -1570,20 +1571,20 @@ Settings  acme-api
 │    claude-3-7-sonnet                                33   60  200k      $3·15 │
 │    claude-3-5-haiku                                     110  200k     $0.8·4 │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
-DDDDDDDD..DDDDDDDD
+xxxxxxxx..xxxxxxxx
 LL.k.bbbbbb.bbbbb.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.ddd.L
-L.Cddddddd.d.ddd.dddddd...............................................dd.dd.dd.L
+L.Cdddddd.d.ddd.dddddd................................................dd.dd.dd.L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 L..dddddd.dd.........................................ddd..ddd...ddd........ddd.L
-LBSBSSSSSSSSSSSSSSSSSoOOOOOOOoSoOOOOoSoOOOOoSaNNaSSSSSTTSSSTTSSSSTTSSSSSSTTTTTSk
+LBSBSSSSSSSSSSSSSSSSSqOOOOOOOqSqOOOOqSqOOOOqSvNNvSSSSSTTSSSTTSSSSTTSSSSSSTTTTTSk
 L.....................oOOOOo.aNNNNNNNNa.aNNa..........dd..ddd....dd...dddddddd.k
 L......................oOOOOOOo.......................dd...dd....dd......ddddd.k
 L.....................oOOOOOOOo.......................dd...dd....dd......ddddd.k
 L.....................................................dd...dd....dd.....dddddd.k
 L.....................................................dd...dd....dd......ddddd.k
-L....................APPPA.wzzzzw.wzzzzzzzzw...............dd....dd......ddddd.k
+L....................kPPPk.wzzzzw.wzzzzzzzzw...............dd....dd......ddddd.k
 L..........................................................dd..dddd.......dddd.k
 L.....................................................dd...dd..dddd......ddddd.k
 L.....................................................dd...dd..dddd.....dddddd.k
@@ -1593,32 +1594,33 @@ L..ddd.d.......................................................................L
 L.....................................................dd...dd..dddd......ddddd.L
 L.........................................................ddd..dddd.....dddddd.L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-DDDDD..DDD...DDDDDDD
+xxxxx..x.xx...xxxxxxx
 ── legend ──
 .  default
+x  fg=disabled -- the page behind a modal layer, or a disabled row or control
 L  fg=border -- rings and rules
-k  fg=accent -- icons, checks and scroll thumbs
-d  fg=secondary -- keys, details, headers and captions
+k  fg=accent -- icons, checks, scroll thumbs, and the caps of a primary button
 b  fg=primary bold -- a title
-B  fg=accent bg=selection.fill -- the selection bar, and an icon or mark on the current row
+d  fg=secondary -- keys, details, headers and captions
+B  fg=accent bg=selection.fill -- the selection bar, and an icon, a mark or a cap on the current row
 S  bg=selection.fill -- the current row: the fill runs to the ring
-T  fg=secondary bg=selection.fill -- keys and details on the current row
-A  fg=accent -- the caps of a primary button
-P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
-o  fg=faint(accent) -- the caps of a pressed button or an active choice
+q  fg=faint(accent) bg=selection.fill -- the caps of an active choice on the current row
 O  fg=accent bg=faint(accent) -- a pressed button or an active choice
-w  fg=warning -- the warning tone
-C  fg=focus -- the caret, a stand-in for the terminal's own cursor
-D  fg=disabled -- the page behind a modal layer
-a  fg=faint(secondary) -- the caps of an avatar or a quiet chip
+v  fg=faint(secondary) bg=selection.fill -- the caps of a quiet chip on the current row
 N  fg=secondary bg=faint(secondary) -- an avatar's initials, or a quiet chip
+T  fg=secondary bg=selection.fill -- keys and details on the current row
+o  fg=faint(accent) -- the caps of a pressed button or an active choice
+a  fg=faint(secondary) -- the caps of an avatar or a quiet chip
+P  fg=contrast bg=accent bold -- the label of a primary button, `solid(accent)`
+w  fg=warning -- the warning tone
 z  fg=contrast bg=warning bold -- a warning badge
+C  fg=focus -- the caret, a stand-in for the terminal's own cursor
 ```
 
 ```wireframe 40x22 id=preview-crowded-chips-40
 Settings  acme-api
 ╭─ ▣ Select model ──────────────── esc ╮
-│ ▏Search, @ for roles…       20 of 21 │
+│ ▏earch, @ for roles…        20 of 21 │
 ├──────────────────────────────────────┤
 │  Recent 12                  Int  t/s │
 │▌ ✔ claude-opus-5-5 ▐+5▌      59   53 █
@@ -1637,7 +1639,7 @@ Settings  acme-api
 │    claude-3-7-sonnet         33   60 │
 │    claude-3-5-haiku              110 │
 ╰──────────────────────────────────────╯
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ### preview-mention-palette
@@ -1795,7 +1797,7 @@ Settings  acme-api
     Replicas  │3                       │
 
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ```
 
 ```text
@@ -1817,57 +1819,60 @@ Settings  acme-api
     Replicas  │3                       │
 
 
-▐Save  ⌃s▌   Discard
+▐Save  ⌃ s▌   Discard
 ── style ──
 qqqqqqqq..qqqqqqqq
 
-.....KKKKK
-
-
-
-..ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ
-..........KK
-...q.qqqqqqqqqqqqqqqq.....qqqq......qq
-
-...q.qqqqqqqqqqqqq........qqqq....qqqq
-
-...............................ZZZZZZ
-
+qq.K.KKKKK.qqqqqqqqqqqqqqqqqqqqqqqqqqqqq
+q.............................q.qq.qqq.q
+qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
+q..qqqqqqqqq.q.........qqqqqqq.....qqq.q
+qKZZZTTTBBZZZZZZZZZZZZZZZZTTTTZZZZZZTTZq
+q..K.qqqqqKK..............qqqq.....qqq.q
+q..q.qqqqqqqqqqqqqqqq.....qqqq......qq.q
+q..qqqqq.q.............................q
+q..q.qqqqqqqqqqqqq........qqqq....qqqq.q
+qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
+q........................qqq...BBBBBB..q
+qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
 ....qqqqqqqq..qq.......................q
 
 
-qqqqq..qqq...qqqqqqq
+qqqqq..q.qq...qqqqqqq
 ── legend ──
 .  default
-K  bold -- the title, a match, or a focused field: its edges and its label
-q  dim -- a page behind a modal layer, or a disabled row
-Z  reverse -- the current row after its bar, or a raised button
+q  dim -- rings, rules, secondary text, the page behind, and a disabled row
+K  bold -- the title, an icon, a match, and the selection bar
+Z  reverse -- the current row after its bar
+T  dim reverse -- details on the current row
+B  bold reverse -- a match on the current row, or the main button
 ```
 
 ## Key table
 
-| Key                           | Precondition                                                                                    | Effect                                                                      | Consumed |
-| ----------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | -------- |
-| text, Backspace, ←, →, Ctrl-u | rows have focus, a query line                                                                   | edits the query, with the keys of an [Input](input.md)                      | yes      |
-| a letter or a digit           | another part has focus                                                                          | an action's own key; else into the query, and focus goes to the rows        | yes      |
-| ↑, ↓                          | rows have focus                                                                                 | previous or next row, disabled ones too, headers skipped; stops at the ends | yes      |
-| PgUp, PgDn                    | rows have focus                                                                                 | a page                                                                      | yes      |
-| Ctrl-Home, Ctrl-End           | rows have focus                                                                                 | first or last row; Home and End alone when there is no query line           | yes      |
-| →, ←                          | `tree`, the query empty                                                                         | opens the folder, or goes into it; closes it, or goes to its parent         | yes      |
-| Enter                         | rows have focus, an enabled row                                                                 | `activate`, and the bar's Enter action                                      | yes      |
-| Enter                         | rows have focus, a disabled row or none, and no enabled action has Enter                        | nothing                                                                     | yes      |
-| Tab, Shift-Tab                | no action has the key                                                                           | next or previous part, round from the last to the first                     | yes      |
-| ↑, ↓                          | scopes have focus                                                                               | previous or next enabled scope                                              | yes      |
-| ←, →                          | tabs or strip have focus                                                                        | previous or next tab; previous or next chip                                 | yes      |
-| Space, Enter                  | strip has focus                                                                                 | turns the chip on or off                                                    | yes      |
-| Enter, ↓                      | the scope control in the head has focus                                                         | opens the scopes as a menu                                                  | yes      |
-| ↑, ↓, PgUp, PgDn              | preview has focus                                                                               | scrolls it                                                                  | yes      |
-| an action's key               | the action enabled; a single letter only while the rows have no focus or there is no query line | that action                                                                 | yes      |
-| Enter                         | a question stands in the row                                                                    | does it                                                                     | yes      |
-| Escape                        | a question stands in the row                                                                    | keeps the row; the sheet stays                                              | yes      |
-| Escape                        | else                                                                                            | closes the sheet                                                            | yes      |
-| Ctrl-C                        | always                                                                                          | passes to the program                                                       | no       |
-| any other key                 | always                                                                                          | nothing                                                                     | yes      |
+| Key                           | Precondition                                                                                    | Effect                                                                            | Consumed |
+| ----------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | -------- |
+| text, Backspace, ←, →, Ctrl-u | rows have focus, a query line                                                                   | edits the query, with the keys of an [Input](input.md)                            | yes      |
+| a letter or a digit           | another part has focus                                                                          | an action's own key; else into the query, and focus goes to the rows              | yes      |
+| ↑, ↓                          | rows have focus                                                                                 | previous or next row, disabled ones too, headers skipped; stops at the ends       | yes      |
+| PgUp, PgDn                    | rows have focus                                                                                 | a page                                                                            | yes      |
+| Ctrl-Home, Ctrl-End           | rows have focus                                                                                 | first or last row; Home and End alone when there is no query line                 | yes      |
+| →, ←                          | `tree`, the query empty                                                                         | opens the folder, or goes into it; closes it, or goes to its parent               | yes      |
+| Enter                         | rows have focus, an enabled row                                                                 | `activate`, and the bar's Enter action                                            | yes      |
+| Enter                         | rows have focus, a disabled row or none, or the rows load                                       | nothing                                                                           | yes      |
+| Enter                         | rows have focus, an error stands in place of them                                               | the bar's Enter action, such as `Retry`                                           | yes      |
+| Tab, Shift-Tab                | no action has the key                                                                           | next or previous part, round from the last to the first                           | yes      |
+| ↑, ↓                          | scopes have focus                                                                               | previous or next enabled scope                                                    | yes      |
+| ←, →                          | tabs or strip have focus                                                                        | previous or next tab; previous or next chip                                       | yes      |
+| Space, Enter                  | strip has focus                                                                                 | turns the chip on or off                                                          | yes      |
+| Enter, ↓                      | the scope control in the head has focus                                                         | opens the scopes as a menu                                                        | yes      |
+| ↑, ↓, PgUp, PgDn              | preview has focus                                                                               | scrolls it                                                                        | yes      |
+| an action's key               | the action enabled; a single letter only while the rows have no focus or there is no query line | that action                                                                       | yes      |
+| Enter                         | a question stands in a row in sight                                                             | does it; until it is answered every key but Enter, Escape and Ctrl-C does nothing | yes      |
+| Escape                        | a question stands in a row                                                                      | keeps the row; the sheet stays                                                    | yes      |
+| Escape                        | else                                                                                            | closes the sheet                                                                  | yes      |
+| Ctrl-C                        | always                                                                                          | passes to the program                                                             | no       |
+| any other key                 | always                                                                                          | nothing                                                                           | yes      |
 
 ## Mouse table
 
@@ -1875,8 +1880,8 @@ Regions are the callouts of `models-80` and the parts of `sessions-120`. A press
 
 | Event      | Region                                | Precondition                           | Effect                                                                                                                                                              | Consumed |
 | ---------- | ------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| click      | Row                                   | always                                 | selects it on the press; the second press of a click activates it, and under [`.firstPress`](../guide.md#activating-a-row) its release on the same row activates it | yes      |
-| click      | Disabled row                          | always                                 | selects it; never activates                                                                                                                                         | yes      |
+| click      | Row                                   | no question stands in one              | selects it on the press; the second press of a click activates it, and under [`.firstPress`](../guide.md#activating-a-row) its release on the same row activates it | yes      |
+| click      | Disabled row                          | no question stands in one              | selects it; never activates                                                                                                                                         | yes      |
 | click      | Group                                 | always                                 | nothing                                                                                                                                                             | yes      |
 | click      | a folder's `▾` `▸`                    | `tree`                                 | opens or closes the folder; the selection stays                                                                                                                     | yes      |
 | click      | Query                                 | always                                 | puts the caret there                                                                                                                                                | yes      |
@@ -1899,9 +1904,9 @@ A swipe scrolls the rows, which the terminal sends as wheel events, and activate
 ## What it reports
 
 - `edit` with the query's text and its caret, a character offset into that text, for each change a person makes to the query.
-- `select` with the row's id, when a person moves the selection. When rows change under a new query, or the selected row goes, it is sent for the row that should be selected instead: the first match, the next row, else the one before.
-- `activate` with the row's id, for Enter and a press that activates. An action bound to Enter sends its `action` in place of it.
-- `action` with the action's id, or a question's `ok` and `cancel`, or `clear` for `Clear search`.
+- `select` with the row's id, when a person moves the selection. When rows change under a new query, or the selected row goes, another takes its place: the first match, the next row, else the one before. A row that comes back is selected again if the program still says so. The answer to a query that has the same rows and hits, or only adds rows after them, leaves the selection. A sheet that matches by itself sends it right after `edit`. Where the program sent the rows, the sheet draws the new row as selected at once and sends `select` before the next event a person causes, since a view reports nothing between events (owner to weigh).
+- `activate` with the row's id, for Enter and a press that activates. An action bound to Enter sends its `action` in place of it. A second press on a row does exactly what Enter does, so with such an action it sends that `action` (owner to weigh).
+- `action` with the action's id, or a question's `ok` and `cancel`, or `clear` for `Clear search`, which sends an empty `edit` too. A question is about the row that is selected when it is asked, to which the sheet scrolls: `ok` comes once, right after a `select` of that row, so a program that is late still has it selected (owner to weigh), and when the row goes or the program selects another, the question closes and the sheet sends `cancel` before the next event a person causes.
 - `scope`, `tab` and `toggle` with the id a person chose; `toggle` for a chip and for a folder.
 - `action` with the id of the action bound to Escape, else `close`, when a person closes the sheet. The sheet closes at once.
 
@@ -1920,6 +1925,7 @@ When the program sends `total` or `hits` it does the matching: the sheet lists t
 | `query`, caret        | program when it sets them, else kind | `String`, offset | a new `query` from the program wins                                                                 |
 | `scope`, `tab`, chips | program                              | ids              | move only when the program answers `scope`, `tab` or `toggle`                                       |
 | `focus`               | program when it sets it, else kind   | part             | a part that goes gives focus to the rows                                                            |
+| a question's row      | kind                                 | row id           | the row selected when it was asked; the question closes, as a `cancel`, when it is so no more       |
 | open folders          | program when it sets them, else kind | `Bool` per row   | a person's open or close holds until the program sends another value                                |
 | closed                | kind                                 | `Bool`           | [a person's close holds](overlay.md#the-layer-rule) until the program shows another picker          |
 | offsets               | kind                                 | lines            | keep the selected row in sight after a key; clamped on resize; the preview's is zero on another row |
@@ -1928,15 +1934,15 @@ When the program sends `total` or `hits` it does the matching: the sheet lists t
 
 ## Sizing
 
-| Proposal         | Result                                                      | Rule                                                                                              |
-| ---------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `md`             | 60 columns; its rows, from the third row down               | the height it opened with, while the query changes                                                |
-| `lg`             | up to 120 columns; the window less a row above and below    | scopes and preview at the sides from 96 columns                                                   |
-| `screen`         | the window                                                  | as `lg`                                                                                           |
-| under 96 columns | scopes in the head, preview under the rows                  | tabs with no room go into `More 2 ˅`                                                              |
-| under 60 columns | the sheet is as wide as the window; no preview, no subtitle | Escape's action leaves the bar for the head when the bar is full, then the keys leave the buttons |
-| a row            | label first, then facts, badges and chips, detail           | facts go by `priority`, lowest first, until the label has 16 cells or all it needs                |
-| under 9 rows     | head, query and the selected row                            | bar, strip and tabs go in that order                                                              |
+| Proposal         | Result                                                      | Rule                                                                                                                                           |
+| ---------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `md`             | 60 columns; its rows, from the third row down               | the height it opened with, while the query changes                                                                                             |
+| `lg`             | up to 120 columns; the window less a row above and below    | scopes and preview at the sides from 96 columns                                                                                                |
+| `screen`         | the window                                                  | as `lg`                                                                                                                                        |
+| under 96 columns | scopes in the head, preview under the rows                  | tabs with no room go into `More 2 ˅`                                                                                                           |
+| under 60 columns | the sheet is as wide as the window; no preview, no subtitle | when the bar is full Escape's action leaves it for the head, then the keys leave the buttons, then buttons go from the left, the main one last |
+| a row            | label first, then facts, badges and chips, detail           | facts go by `priority`, lowest first and those without one last, until the label has 16 cells or all it needs                                  |
+| a low window     | head, query and at least three rows of the list             | the preview goes first, then the bar, the strip and the tabs                                                                                   |
 
 ## Colour
 
@@ -1961,6 +1967,7 @@ When the program sends `total` or `hits` it does the matching: the sheet lists t
 ## Degradation
 
 - ASCII and no colour: drawn above. In ASCII a row has no icon and no dot, so what a dot says must stand in its detail too; a check is `x`.
+- Without colour a row of monospaced text looks like any other; the ring, details and heads are dim.
 - Provider logos have no glyph. A row draws its `icon` when it has one; a card draws the initials.
 - No pointer: every part has a key path.
 
