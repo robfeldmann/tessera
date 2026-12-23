@@ -1016,8 +1016,8 @@ extension InputPage {
 
 extension InputPage {
   /// A day's field above a range's, with the program owning each value and keeping neither
-  /// calendar's `open`. It refuses a day before today, and three rows tell what it holds and
-  /// what the fields told it.
+  /// calendar's `open`. It refuses a day before today and says why under that field until
+  /// the next pick it takes, and rows tell what it holds and what the fields told it.
   @MainActor
   package final class DrivenDates: Application {
     private static let today = "2026-10-12"
@@ -1029,6 +1029,26 @@ extension InputPage {
 
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
+        dayField
+        Field("Days") {
+          DateView(days)
+            .range()
+            .today(Self.today)
+            .onToggle { self.shown = !$0 }
+            .onChange {
+              self.days = $0
+              self.refused = nil
+            }
+        }
+        Text(held(day))
+        Text(held(days))
+        Text("calendar: \(shown ? "shown" : "closed")")
+        Text("refused: \(refused ?? "none")")
+      }
+    }
+
+    private var dayField: some View {
+      let field = Field("Day") {
         DateView(day)
           .today(Self.today)
           .latest("2026-10-31")
@@ -1042,17 +1062,10 @@ extension InputPage {
               return
             }
             self.day = $0
+            self.refused = nil
           }
-        DateView(days)
-          .range()
-          .today(Self.today)
-          .onToggle { self.shown = !$0 }
-          .onChange { self.days = $0 }
-        Text(held(day))
-        Text(held(days))
-        Text("calendar: \(shown ? "shown" : "closed")")
-        Text("refused: \(refused ?? "none")")
       }
+      return refused == nil ? field : field.error("Pick October 12 or later")
     }
 
     package init() {}
