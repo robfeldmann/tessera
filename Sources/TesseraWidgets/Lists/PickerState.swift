@@ -1,4 +1,5 @@
 import TesseraCore
+import TesseraTerminalCore
 import TesseraTerminalInput
 
 // MARK: - State
@@ -235,11 +236,13 @@ enum PickerEvent: Equatable {
   case fold(String)
   /// A press that does nothing, or not before it is let go.
   case hold(String)
+  /// Takes the strip's keys from the control for chips with no room to this chip.
+  case leaveStripMore(String)
   /// Moves the selection by rows; past either end it stops there.
   case move(Int)
-  /// Opens the menu of the parts with no room, on the rows with these ids: tabs, or for
-  /// the head's control the ids of ``PickerMenuRow``s.
-  case openMenu(PickerMenu.Kind, rows: [String])
+  /// Opens the menu of the parts with no room over a sheet of this size, on the rows with
+  /// these ids: tabs, or for the head's control the ids of ``PickerMenuRow``s.
+  case openMenu(PickerMenu.Kind, rows: [String], sheet: TerminalSize)
   case scope(String)
   case scroll(Int)
   case scrollScopes(Int)
@@ -267,12 +270,15 @@ enum PickerEvent: Equatable {
     case .fold(let id): DescribedEvent(name: "fold", value: .string(id))
     case .hold(let name): DescribedEvent(name: "hold", value: .string(name))
     case .move(let rows): DescribedEvent(name: "move", value: .integer(rows))
-    case .openMenu(let kind, let rows):
+    case .openMenu(let kind, let rows, let sheet):
       DescribedEvent(
         name: "openMenu",
         value: .record([
           "kind": .string(kind.rawValue), "rows": .list(rows.map { .string($0) }),
+          "columns": .integer(sheet.columns), "height": .integer(sheet.rows),
         ]))
+    case .leaveStripMore(let id):
+      DescribedEvent(name: "leaveStripMore", value: .string(id))
     case .scope(let id): DescribedEvent(name: "scope", value: .string(id))
     case .scroll(let lines): DescribedEvent(name: "scroll", value: .integer(lines))
     case .scrollScopes(let lines):
@@ -292,13 +298,13 @@ enum PickerEvent: Equatable {
     switch self {
     case .activate, .clear, .collapse, .expand, .fold, .move, .select: .list
     case .focus(let part): part
-    case .openMenu(.tabs, _): .tabs
-    case .openMenu(.head, let rows):
+    case .openMenu(.tabs, _, _): .tabs
+    case .openMenu(.head, let rows, _):
       rows.contains { if case .scope = PickerMenuRow($0) { true } else { false } }
         ? .scopes : .menu
     case .scope, .stepScope: .scopes
     case .stepTab, .tab: .tabs
-    case .openMenu(.strip, _), .stepChip, .toggle: .strip
+    case .openMenu(.strip, _, _), .leaveStripMore, .stepChip, .toggle: .strip
     case .action, .close, .confirm, .hold, .scroll, .scrollScopes: nil
     }
   }
@@ -342,7 +348,10 @@ enum PickerEvent: Equatable {
       return PickerFocus.allCases.first { $0.name == name }.map { .focus($0) }
     case ("openMenu", .record(let fields)?):
       guard case .string(let name)? = fields["kind"],
-        let kind = PickerMenu.Kind(rawValue: name), case .list(let rows)? = fields["rows"]
+        let kind = PickerMenu.Kind(rawValue: name),
+        case .list(let rows)? = fields["rows"],
+        case .integer(let columns)? = fields["columns"],
+        case .integer(let height)? = fields["height"]
       else {
         return nil
       }
@@ -350,7 +359,9 @@ enum PickerEvent: Equatable {
         kind,
         rows: rows.compactMap { row in
           if case .string(let id) = row { id } else { nil }
-        })
+        }, sheet: TerminalSize(columns: columns, rows: height))
+    case ("leaveStripMore", .string(let id)?):
+      return .leaveStripMore(id)
     default:
       return nil
     }
@@ -516,6 +527,29 @@ extension Picker {
         && (hasNewHits || state.listing.hasOtherMatches(than: last)))
     placeQuestion(&state)
     placeFocus(&state)
+    placeMenu(&state)
+  }
+
+  /// Brings the rows of an open menu up to the program's data: those a sheet of the size
+  /// it opened over has no room for. A sheet of another size closes the menu on other rows,
+  /// and so does one that has room for everything.
+  private func placeMenu(_ state: inout PickerViewState) {
+    guard var menu = state.menu, let environment = laidOut?.environment else {
+      return
+    }
+    var current = self
+    current.viewState = state
+    let plan = PickerPlan(
+      current.face.shown(in: menu.sheet, previewScrolls: false), size: menu.sheet,
+      environment: environment)
+    let rows = plan.menuRows(menu.kind)
+    guard rows != menu.rows, !rows.isEmpty else {
+      return
+    }
+    var replaced = menu
+    replaced.rows = rows
+    menu.replace(rows: rows, enabled: menuChoices(replaced, state))
+    state.menu = menu
   }
 
   /// Keeps the question on the row it was asked of, and closes it when that row goes or is
@@ -800,8 +834,11 @@ extension Picker {
       break
     case .move(let rows):
       move(by: rows, &state)
-    case .openMenu(let kind, let rows):
-      openMenu(kind, rows, &state)
+    case .openMenu(let kind, let rows, let sheet):
+      openMenu(kind, rows, sheet: sheet, &state)
+    case .leaveStripMore(let id):
+      state.chip = id
+      state.isOnStripMore = false
     case .scroll, .scrollScopes:
       return .ignored
     case .select(let id):
@@ -1039,9 +1076,10 @@ extension Picker {
   }
 
   private func openMenu(
-    _ kind: PickerMenu.Kind, _ rows: [String], _ state: inout PickerViewState
+    _ kind: PickerMenu.Kind, _ rows: [String], sheet: TerminalSize,
+    _ state: inout PickerViewState
   ) {
-    var menu = PickerMenu(kind: kind, rows: rows)
+    var menu = PickerMenu(kind: kind, rows: rows, sheet: sheet)
     let choices = menuChoices(menu, state)
     let chosen = scope.map { PickerMenuRow.scope($0).id }
     menu.cursor = choices.first { kind == .head && $0 == chosen } ?? choices.first

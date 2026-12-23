@@ -259,6 +259,20 @@ struct PickerPlan {
     face.listing.shape.layout == .tree
       ? labelStart + 2 * face.listing.row(at: place).level : labelStart
   }
+
+  /// The rows the menu of `kind` has in this sheet.
+  func menuRows(_ kind: PickerMenu.Kind) -> [String] {
+    switch kind {
+    case .head:
+      face.headRows(frame).map(\.id)
+    case .strip:
+      strip.cut.compactMap { place in
+        face.strip.map { PickerMenuRow.chip($0.items[place].id).id }
+      }
+    case .tabs:
+      tabs.hidden.map { face.tabs[$0].id }
+    }
+  }
 }
 
 // MARK: - Placing

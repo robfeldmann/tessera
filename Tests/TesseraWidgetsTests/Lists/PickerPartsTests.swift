@@ -33,6 +33,12 @@ private final class PartsApp: @MainActor Application {
   var tab: String? = "new"
   var isSlowOn = false
   var isLibraryOpen = true
+  /// The number each tab of ``countedTabs()`` shows.
+  var tabCount = 9
+  /// The tab the program no longer has among them.
+  var removedTab: String?
+  /// The chips of ``sixChips(on:)`` the program turns on.
+  var chipsOn: Set<String> = []
   /// The lines of the preview, more than any sheet here shows of it.
   var previewLines = 20
   /// Whether the program takes the folder a person opens or closes.
@@ -168,6 +174,49 @@ private func sixChips(on: Set<String> = []) -> PartsApp.Change {
     }
     return picker.strip(PickerStrip(label: "Filters", items: items))
   }
+}
+
+/// Six tabs, each with the program's count in its label.
+@MainActor
+private func countedTabs() -> PartsApp.Change {
+  { picker, app in
+    picker.tabs(
+      (0..<6).filter { "t\($0)" != app.removedTab }.map {
+        PickerTab("Tab\($0) \(app.tabCount)", id: "t\($0)")
+      })
+  }
+}
+
+/// The screen a host's closure saw, handed out of it.
+@MainActor
+private final class Shot {
+  var screen: ScreenGrid?
+}
+
+/// The screen `app` shows at `size` after `events`, the program's `change` to its data,
+/// and `then`.
+@MainActor
+private func show(
+  _ app: PartsApp, size: TerminalSize, _ events: [InputEvent],
+  then: [InputEvent] = [], change: @escaping @MainActor () -> Void
+) async throws -> ScreenGrid {
+  var registry = ApplicationRegistry()
+  registry.register("view", viewports: [.desktop]) { app }
+  let shot = Shot()
+  try await registry.withHeadlessHost(
+    "view", at: .custom(size), terminal: listProbe
+  ) { host in
+    for event in events {
+      try await host.send(event, queued: [])
+    }
+    change()
+    // Any event draws the program's data anew.
+    for event in [.focusGained] + then {
+      try await host.send(event, queued: [])
+    }
+    shot.screen = host.screen
+  }
+  return try #require(shot.screen)
 }
 
 @MainActor
@@ -640,6 +689,104 @@ struct `Picker focus and parts with no room` {
     let open = try await click("…", in: app, size: small, lowest: true)
     let wider = try await show(app, size: small, open + [.resize(wide)])
     #expect(wider.textRows.count { $0.contains("Foxtrot") } == 1)
+  }
+
+  @Test
+  func `an open More stays when the tab numbers grow, on the tab it was on`()
+    async throws
+  {
+    let size = TerminalSize(columns: 40, rows: 22)
+    let setUp: () -> PartsApp = {
+      let app = PartsApp(countedTabs())
+      app.tab = "t0"
+      return app
+    }
+    let shown = try await show(setUp(), size: size)
+    let first = try #require(
+      (0..<6).first { place in
+        !shown.textRows.contains { $0.contains("Tab\(place) 9") }
+      })
+    let open = try await click("More", in: setUp(), size: size)
+
+    let app = setUp()
+    let grown = try await show(app, size: size, open) { app.tabCount = 100 }
+    for place in 0..<6 {
+      #expect(grown.textRows.contains { $0.contains("Tab\(place) 100") })
+    }
+
+    let chosen = setUp()
+    _ = try await show(
+      chosen, size: size, open, then: [enter]
+    ) { chosen.tabCount = 100 }
+    #expect(chosen.reports == ["tab t\(first)"])
+  }
+
+  @Test
+  func `an open strip menu stays when all chips are turned on`() async throws {
+    let size = TerminalSize(columns: 40, rows: 22)
+    let all = ["alpha", "bravo", "cargo", "delta", "echo", "foxtrot"]
+    let setUp: () -> PartsApp = {
+      PartsApp { picker, app in sixChips(on: app.chipsOn)(picker, app) }
+    }
+    let shown = try await show(setUp(), size: size)
+    let first = try #require(
+      all.first { chip in
+        !shown.textRows.contains { $0.lowercased().contains(chip) }
+      })
+    let open = try await click("…", in: setUp(), size: size, lowest: true)
+
+    let app = setUp()
+    let on = try await show(app, size: size, open) { app.chipsOn = Set(all) }
+    for chip in all {
+      #expect(on.textRows.contains { $0.lowercased().contains(chip) })
+    }
+
+    let chosen = setUp()
+    _ = try await show(
+      chosen, size: size, open, then: [enter]
+    ) { chosen.chipsOn = Set(all) }
+    #expect(chosen.reports == ["toggle \(first)"])
+  }
+
+  @Test
+  func `the highlighted row of a menu goes to its neighbour when the program removes it`()
+    async throws
+  {
+    let size = TerminalSize(columns: 40, rows: 22)
+    let setUp: () -> PartsApp = {
+      let app = PartsApp(countedTabs())
+      app.tab = "t0"
+      return app
+    }
+    let shown = try await show(setUp(), size: size)
+    let first = try #require(
+      (0..<4).first { place in
+        !shown.textRows.contains { $0.contains("Tab\(place) 9") }
+      })
+    let open = try await click("More", in: setUp(), size: size)
+
+    let app = setUp()
+    _ = try await show(
+      app, size: size, open + [down], then: [enter]
+    ) { app.removedTab = "t\(first + 1)" }
+    #expect(app.reports == ["tab t\(first + 2)"])
+  }
+
+  @Test
+  func `Left from the strip's mark goes to the last chip shown`() async throws {
+    let size = TerminalSize(columns: 40, rows: 22)
+    let app = PartsApp(sixChips())
+    let shown = try await show(app, size: size)
+    let strip = try #require(shown.textRows.last { $0.contains("Alpha") })
+    let last = try #require(
+      ["Alpha", "Bravo", "Cargo", "Delta", "Echo", "Foxtrot"].last {
+        strip.contains($0)
+      })
+    #expect(last != "Alpha")
+
+    let open = try await click("…", in: app, size: size, lowest: true)
+    _ = try await show(app, size: size, open + [escape, left, space])
+    #expect(app.reports == ["toggle \(last.lowercased())"])
   }
 
   @Test

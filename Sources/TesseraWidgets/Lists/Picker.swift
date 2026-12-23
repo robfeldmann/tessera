@@ -7,7 +7,7 @@ import TesseraCore
 /// when the program answers ``onSelect(_:)`` with a new one.
 ///
 /// The `preview` slot holds the preview pane's content.
-@_spi(Kinds) public struct Picker<Preview: View>: KindView, StatefulView {
+@_spi(Kinds) public struct Picker<Preview: View>: KindView, StatefulView, SizeAwareView {
   package static var role: String { "picker" }
 
   package static var cells: KindCells { .drawn }
@@ -122,6 +122,8 @@ import TesseraCore
   private(set) var toggled: ((String) -> Void)?
 
   package var viewState = PickerViewState()
+  /// Read for the environment the sheet's parts are measured in: see `placeMenu`.
+  package var laidOut: LaidOutGeometry?
 
   private var isDrawnInPlace = false
   private let previewContent: Preview

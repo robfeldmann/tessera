@@ -257,6 +257,26 @@ struct PickerMenu: Equatable, Sendable {
   /// The row the keys are on.
   var cursor: String?
   var keyMoves = 0
+  /// The size of the sheet the menu opened over. Other rows at another size close it.
+  var sheet: TerminalSize
+
+  /// Takes `rows` in place of its own. The cursor stays on its row while that is one of
+  /// the `enabled` ones, and else goes to the nearest of them that was beside it.
+  mutating func replace(rows: [String], enabled: [String]) {
+    let old = self.rows
+    self.rows = rows
+    // The row the cursor is on may have moved out of sight.
+    keyMoves &+= 1
+    if let cursor, enabled.contains(cursor) {
+      return
+    }
+    let place = cursor.flatMap(old.firstIndex) ?? 0
+    cursor =
+      (1..<max(old.count, 1)).lazy
+      .flatMap { [place + $0, place - $0] }
+      .first { old.indices.contains($0) && enabled.contains(old[$0]) }
+      .map { old[$0] } ?? enabled.first
+  }
 
   /// Moves the cursor by `step` over the `enabled` rows, round from the last to the first.
   mutating func move(_ step: MenuCursor.Step, enabled: [String]) {

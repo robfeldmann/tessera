@@ -188,24 +188,16 @@ struct PickerSheet<Preview: View>: DescribedView, StatefulView, SizeAwareView,
     }
   }
 
-  /// The rows the menu of `kind` has in a sheet as `plan` lays it out.
-  private func menuRows(_ kind: PickerMenu.Kind, _ plan: PickerPlan) -> [String] {
-    switch kind {
-    case .head:
-      face.headRows(plan.frame).map(\.id)
-    case .strip:
-      plan.strip.cut.compactMap { place in
-        face.strip.map { PickerMenuRow.chip($0.items[place].id).id }
-      }
-    case .tabs:
-      plan.tabs.hidden.map { face.tabs[$0].id }
-    }
-  }
-
-  /// The name of the part the menu that is open stands beside. A sheet that now has other
-  /// rows for it, or none, makes it no part's, so the layer asks to be closed.
+  /// The name of the part the menu that is open stands beside. A sheet of another size
+  /// than it opened over that has other rows for it, and one that has none, make it no
+  /// part's, so the layer asks to be closed. The program's data changes the rows of a menu
+  /// that stays open.
   private func anchorLabel(_ menu: PickerMenu) -> String {
-    let isCurrent = shownPlan.map { menuRows(menu.kind, $0) == menu.rows } ?? true
+    let isCurrent =
+      shownPlan.map { plan in
+        let rows = plan.menuRows(menu.kind)
+        return rows == menu.rows || !rows.isEmpty && plan.size == menu.sheet
+      } ?? true
     return isCurrent ? controlLabel(menu.kind) : ""
   }
 
@@ -330,7 +322,7 @@ extension PickerSheet {
   private func openMenu(
     _ kind: PickerMenu.Kind, _ plan: PickerPlan
   ) -> PickerEvent {
-    .openMenu(kind, rows: menuRows(kind, plan))
+    .openMenu(kind, rows: plan.menuRows(kind), sheet: plan.size)
   }
 
   /// The keys of the part with focus that is not the rows. A preview has none: the scroll
@@ -356,9 +348,16 @@ extension PickerSheet {
       ]
     case .strip:
       let hasMore = plan.strip.more != nil
+      // Left from the control after the chips goes to the one beside it, whichever chip
+      // the keys were on last.
+      let back: PickerEvent =
+        if plan.isOnStripMore, let last = plan.strip.cells.last {
+          .leaveStripMore(last.id)
+        } else {
+          .stepChip(-1, hasMore: hasMore)
+        }
       let steps = [
-        Self.key(
-          KeyPattern(.left), "move", .stepChip(-1, hasMore: hasMore), priority: 2),
+        Self.key(KeyPattern(.left), "move", back, priority: 2),
         Self.key(
           KeyPattern(.right), "move", .stepChip(1, hasMore: hasMore), priority: 2),
       ]
