@@ -420,7 +420,8 @@ struct CalendarLeaf: Equatable, LeafView {
     let caps = CapShape.squared.caps(in: charset)
     let hasLeadCap = isChosen && day == days.span?.lowerBound
     let hasTrailCap = isChosen && day == days.span?.upperBound
-    let hasParens = isToday && !isChosen
+    // The parens of today draw as a pair: whatever takes one side drops the other.
+    let hasParens = isToday && !isChosen && !isCursor && days.marks[day] == nil
 
     // A chosen day and a day inside the range keep their own fill under the pointer.
     let isHovered = isUnderPointer && !isChosen && !bandsLead && !bandsTrail

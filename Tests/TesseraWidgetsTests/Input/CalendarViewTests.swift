@@ -542,6 +542,35 @@ struct `Calendar kind` {
     #expect(difference == nil, "\(difference ?? "")")
   }
 
+  @Test(arguments: [listProbe, listProbeASCII, listNoColour])
+  func `today's parens draw as a pair or not at all`(
+    profile: TerminalProfile
+  ) async throws {
+    let isASCII = profile == listProbeASCII
+    func screen(today: String, keys: [KeyCode] = []) async throws -> String {
+      try await listScreen(
+        of: {
+          CalendarApp { $0.range().today(today).marks(deployMarks) }
+        }, columns: 28, rows: 8, profile: profile, keys: keys.map { listKey($0) }
+      ).textRows.dropFirst(2).joined(separator: "\n")
+    }
+
+    let plain = try await screen(today: "2026-10-21")
+    #expect(plain.contains("(21)"))
+
+    // The cursor takes the left side, a mark the right, and the cap of an end its own.
+    for (today, keys, cell) in [
+      ("2026-10-21", toTheTwentyFirst, isASCII ? ">21 " : "❯21 "),
+      ("2026-10-08", [], isASCII ? " 8* " : " 8• "),
+      ("2026-10-16", [], isASCII ? "16]" : "16▌"),
+    ] {
+      let drawn = try await screen(today: today, keys: keys)
+
+      #expect(drawn.contains(cell))
+      #expect(!drawn.contains("(") && !drawn.contains(")"), "\(drawn)")
+    }
+  }
+
   @Test
   func `the calendar without colour is the page's wireframe`() async throws {
     let wireframe = try Wireframe.fence("docs/design/kinds/calendar.md", "no-colour-28")

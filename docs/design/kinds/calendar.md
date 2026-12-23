@@ -57,7 +57,7 @@ What a day is shows in its lead and trail as well as in its colour:
 | marked              | `8•`, `14⚠`    | the mark's own colour, on the trail          |
 | outside the limits  | `28`           | `disabled`                                   |
 
-- **What wins.** On the lead the cursor comes first, then the cap, then the paren of today. On the trail a mark comes first. The digits keep their style in every case, so a chosen day with a mark is still solid and today is still underlined.
+- **What wins.** On the lead the cursor comes first, then the cap. On the trail a mark comes first, then the cap. The parens of today come last and draw as a pair or not at all: under the cursor, at an end of the value and beside a mark, today has none, and its underline says which day it is. The digits keep their style in every case, so a chosen day with a mark is still solid and today is still underlined.
 - **Marks.** A mark without a tone is `•` in `accent`. One with a tone is the tone's own mark: `ℹ`, `✔`, `⚠` or `✘`.
 - **Weekends** draw as other days. A quieter weekend would look like a day that cannot be picked.
 - **Other months.** Days before the first and after the last are blank.
@@ -1099,7 +1099,7 @@ Two calendars side by side need 60 columns. Below that a program stacks them.
 
 ## Degradation
 
-- **`NO_COLOR`.** Caps, parens, `❯` and the marks carry every state; the ends of a range are bold against its days.
+- **`NO_COLOR`.** Caps, parens, `❯` and the marks carry every state; the ends of a range are bold against its days, and today keeps its underline where it has no parens.
 - **ASCII.** The caps are `[` and `]`, the cursor `>`, the steps `<` and `>`. A mark has one cell, so it is `*` plain, `i` info, `+` success, `!` warning and `x` error. The bar of a preset is `|`.
 - **Narrow.** The presets go above the strip. A month keeps its 28 columns.
 
