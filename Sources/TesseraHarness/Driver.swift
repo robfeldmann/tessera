@@ -393,6 +393,12 @@ final class Driver<App: Application> {
     }
   }
 
+  /// Whether the style roles already resolve from the colour depth and report the session
+  /// has now.
+  func hasCurrentColors() async -> Bool {
+    await Self.colorInputs(of: session, colorFGBG: colorFGBG) == colorInputs
+  }
+
   /// Resolves the style roles again when the session's colour depth or report changed.
   private func refreshColors() async {
     let inputs = await Self.colorInputs(of: session, colorFGBG: colorFGBG)

@@ -280,6 +280,20 @@ package struct TraceEvent: Codable, Equatable, Sendable {
   }
 }
 
+extension InputEvent {
+  /// Whether this is the terminal answering or telling the session something, rather than
+  /// input from the user or a change to the screen.
+  var isTerminalReply: Bool {
+    switch self {
+    case .colorReport, .colorSchemeChanged, .kittyGraphicsResponse,
+      .kittyKeyboardEnhancementFlags, .primaryDeviceAttributes, .privateModeStatus:
+      true
+    case .focusGained, .focusLost, .key, .mouse, .paste, .resize, .unknown:
+      false
+    }
+  }
+}
+
 /// One step of a run, as the trace records it: the event, why the frame was drawn, what it
 /// changed, and what it cost.
 ///

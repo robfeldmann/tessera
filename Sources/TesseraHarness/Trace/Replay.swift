@@ -170,17 +170,21 @@ enum Replayer {
           message: "the steps are numbered 0, 1, 2, …; this one is \(record.seq)")
       }
       for event in [record.event] + (record.queued ?? []) where event.inputEvent == nil {
-        let predatesMouse = record.version < 4 && event.detail?.hasPrefix("mouse") == true
+        let reason =
+          if record.version < 4 && event.detail?.hasPrefix("mouse") == true {
+            "a mouse event recorded before trace version 4 keeps no cell or time, so "
+              + "record the scenario again"
+          } else if event.detail == "terminalReply" {
+            "a live session records a terminal's reply when its colours change, which "
+              + "replay cannot reproduce"
+          } else {
+            "replay delivers keys, pastes, resizes, focus changes, and mouse events"
+          }
         return ScenarioFailure(
           line: offset + 1, statement: "step \(record.seq)", verb: "usage",
           message:
             "step \(record.seq) holds an event replay cannot deliver: "
-            + "\(event.summary); "
-            + (predatesMouse
-              ? "a mouse event recorded before trace version 4 keeps no cell or time, so "
-                + "record the scenario again"
-              : "replay delivers keys, pastes, resizes, focus changes, and mouse events")
-        )
+            + "\(event.summary); \(reason)")
       }
     }
     return nil

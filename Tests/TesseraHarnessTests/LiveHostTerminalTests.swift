@@ -186,6 +186,28 @@
       try terminal.expectRestored()
     }
 
+    @Test
+    func `a session launch records on a terminal that answers replays`() async throws {
+      let terminal = try PlayedTerminal()
+      defer { terminal.pty.closeAll() }
+      let scratch = try ScratchDirectory()
+      let trace = scratch.appending("keys.trace.jsonl")
+      let paths = [terminal.pty.path, trace]
+
+      async let played: Void = terminal.play {
+        try terminal.press("x")
+        try await terminal.wait { $0.shows("text: abcx") }
+        try terminal.press("\u{3}")
+      }
+      await #expect(processExitsWith: .signal(SIGINT)) { [paths = paths as [String]] in
+        try await launchKeys(at: paths[0], trace: paths[1])
+      }
+      try await played
+
+      let replay = await replayKeys(trace)
+      #expect(replay.exitCode == 0, "\(replay.stdout)\(replay.stderr)")
+    }
+
     @Test(arguments: [SIGINT, SIGTERM])
     func `a signal from outside restores the terminal`(signal: CInt) async throws {
       let terminal = try PlayedTerminal()
@@ -207,23 +229,39 @@
     }
   }
 
-  /// Runs `launch NAME` as the executable does, on the terminal at `path`.
   @MainActor
-  private func launchKeys(at path: String, name: String = "keys") async throws {
-    try PTYFixture.adopt(path: path)
-    // The child's colour depth is the played terminal's, whatever ran the tests.
-    setenv("COLORTERM", "truecolor", 1)
-    setenv("TERM", "xterm-256color", 1)
-    unsetenv("NO_COLOR")
+  private func keysRegistry() -> ApplicationRegistry {
     var registry = ApplicationRegistry()
     registry.register("keys", viewports: [.desktop]) { KeysApp() }
     registry.register("finishing", viewports: [.desktop]) {
       KeysApp(finishesOnInterrupt: true)
     }
+    return registry
+  }
+
+  @MainActor
+  private func replayKeys(_ trace: String) async -> CommandOutput {
+    await HarnessCLI.run(
+      arguments: ["replay", trace, "--app", "keys"], registry: keysRegistry(),
+      inputIsTerminal: false, outputIsTerminal: false, configuration: .default)
+  }
+
+  /// Runs `launch NAME` as the executable does, on the terminal at `path`, recording to
+  /// `trace` when one is given.
+  @MainActor
+  private func launchKeys(at path: String, name: String = "keys", trace: String? = nil)
+    async throws
+  {
+    try PTYFixture.adopt(path: path)
+    // The child's colour depth is the played terminal's, whatever ran the tests.
+    setenv("COLORTERM", "truecolor", 1)
+    setenv("TERM", "xterm-256color", 1)
+    unsetenv("NO_COLOR")
     let output = await HarnessCLI.run(
-      arguments: ["launch", name], registry: registry,
+      arguments: ["launch", name], registry: keysRegistry(),
       inputIsTerminal: true, outputIsTerminal: true,
-      configuration: HarnessCLI.launchConfiguration)
+      configuration: HarnessCLI.launchConfiguration,
+      environment: trace.map { ["TESSERA_TRACE": $0] } ?? [:])
     HarnessCLI.finish(output)
   }
 

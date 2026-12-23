@@ -83,8 +83,18 @@ enum LiveHost {
     }
     // Each event carries the time the session read it, so clicks that waited behind a slow
     // step keep the interval between them.
-    while let timed = await session.nextTimedEvent() {
-      let queued = await session.takeQueuedEvents()
+    while let next = await session.nextTimedEvent() {
+      var batch = await session.takeQueuedEvents()
+      batch.insert(next, at: 0)
+      // A reply that brings no new colour would step the application for nothing, and a
+      // trace that holds a reply cannot be replayed.
+      if await driver.hasCurrentColors() {
+        batch.removeAll { $0.event.isTerminalReply }
+      }
+      guard let timed = batch.first else {
+        continue
+      }
+      let queued = batch.dropFirst()
       try await driver.step(
         timed.event, at: origin.duration(to: timed.arrival), queued: queued.map(\.event),
         queuedAt: queued.map { origin.duration(to: $0.arrival) })
