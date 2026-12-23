@@ -1,5 +1,10 @@
 # ``TesseraRuntime``
 
+@Metadata {
+    @PageImage(purpose: icon, source: "runtime-icon", alt: "Hare icon.")
+    @PageImage(purpose: card, source: "runtime-card", alt: "Mosaic of a running hare.")
+}
+
 The application contract that Tessera's hosts drive.
 
 ## Overview

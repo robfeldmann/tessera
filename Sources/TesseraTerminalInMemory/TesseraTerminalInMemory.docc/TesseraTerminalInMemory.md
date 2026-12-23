@@ -1,5 +1,10 @@
 # ``TesseraTerminalInMemory``
 
+@Metadata {
+    @PageImage(purpose: icon, source: "in-memory-icon", alt: "Elephant icon.")
+    @PageImage(purpose: card, source: "in-memory-card", alt: "Mosaic of an elephant wearing a cloth of coloured cells.")
+}
+
 Run terminal-owning code against a terminal that lives in memory, and read back what it did.
 
 ``InMemoryTerminalDevice`` is a terminal device that is an actor holding a size, optional cell-pixel size, and input bytes. A `TerminalSession` opened over it records every mode change and every output flush, so a test or a development executable can assert lifecycle ordering or inspect the complete output stream without a real terminal and without waiting on wall-clock timing. ``InMemoryTerminalSession`` wraps a device in a scoped application terminal.

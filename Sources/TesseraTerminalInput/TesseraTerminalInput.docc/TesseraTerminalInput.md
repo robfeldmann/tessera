@@ -1,8 +1,8 @@
 # ``TesseraTerminalInput``
 
 @Metadata {
-    @PageImage(purpose: icon, source: "input-icon", alt: "Module icon.")
-    @PageImage(purpose: card, source: "input-card", alt: "Module card.")
+    @PageImage(purpose: icon, source: "input-icon", alt: "Fennec fox icon.")
+    @PageImage(purpose: card, source: "input-card", alt: "Mosaic of a fennec fox with very large ears.")
 }
 
 Terminal input events and parsing.
