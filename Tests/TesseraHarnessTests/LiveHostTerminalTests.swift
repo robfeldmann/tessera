@@ -1,6 +1,7 @@
 #if os(macOS)
   import CustomDump
   import Darwin
+  import Dispatch
   import TesseraCore
   import TesseraLayout
   import TesseraRuntime
@@ -13,13 +14,26 @@
   @testable import TesseraHarness
   @_spi(Kinds) import TesseraWidgets
 
+  /// The actor the played terminal runs on, with a queue of its own: the program waits only
+  /// so long for an answer, and other tests hold the main actor for longer than that.
+  @globalActor
+  actor TerminalPlayer {
+    static let shared = TerminalPlayer()
+
+    private let queue = DispatchSerialQueue(label: "tessera.tests.terminal-player")
+
+    nonisolated var unownedExecutor: UnownedSerialExecutor {
+      queue.asUnownedSerialExecutor()
+    }
+  }
+
   /// What a program `launch` runs does in a terminal of its own: how it starts, and the keys
   /// that end it.
   ///
   /// Each test runs `launch` in a child process whose controlling terminal is a
   /// pseudo-terminal, and plays the terminal from here: it answers what the program asks,
   /// sends bytes, reads the screen, and looks at the device after the child is gone.
-  @MainActor
+  @TerminalPlayer
   @Suite(.serialized, .timeLimit(.minutes(2)))
   struct LiveHostTerminalTests {
     /// Ctrl-A, then Shift-Right twice: the first two letters selected.
@@ -265,7 +279,7 @@
   }
 
   /// The terminal a child process runs in, played by the test.
-  @MainActor
+  @TerminalPlayer
   private final class PlayedTerminal {
     /// Everything the child has written, and the screen it makes.
     struct Output {
@@ -336,7 +350,7 @@
     /// finds it hung up and ends by itself.
     func play(
       typingWhileAsked early: String = "",
-      _ script: @MainActor () async throws -> Void
+      _ script: @TerminalPlayer () async throws -> Void
     ) async throws {
       do {
         if !early.isEmpty {
