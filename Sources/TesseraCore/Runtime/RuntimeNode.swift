@@ -113,6 +113,10 @@ package final class RuntimeNode {
   /// Whether the node's view is a ``_FocusWithinView``, which the graph tells whether it
   /// holds the focused view.
   package let readsFocusWithin: Bool
+  /// Whether the node's view is a ``_FocusRingHost``.
+  package let hostsFocusRing: Bool
+  /// Whether the node's view is a ``_FocusRingPart``.
+  package let drawsRingPart: Bool
   /// Whether the node's view is a ``_DeclaredKeysReading``, which reads the keys declared.
   package let readsDeclaredKeys: Bool
   /// Whether the node's view can be compared with the one that replaces it: it is an
@@ -242,6 +246,8 @@ package final class RuntimeNode {
     isScreenStack = Content.self is any _ScreenStackView.Type
     ranksDefaultFocus = Content.self is any _DefaultFocusPreferring.Type
     readsFocusWithin = Content.self is any _FocusWithinView.Type
+    hostsFocusRing = Content.self is any _FocusRingHost.Type
+    drawsRingPart = Content.self is any _FocusRingPart.Type
     readsDeclaredKeys = Content.self is any _DeclaredKeysReading.Type
     isComparable =
       Content.self is any _EquatableView.Type || Content.self is any Equatable.Type

@@ -238,6 +238,8 @@ public final class ViewGraph {
   /// The nodes whose body the last walk found out of date: it reads their size, which
   /// changed.
   private var outdatedNodes: [RuntimeNode] = []
+  /// The ring focus within tinted when the graph was last rendered.
+  private weak var renderedRingHost: RuntimeNode?
   // swiftformat:sort:end
 
   // MARK: Layout
@@ -281,6 +283,23 @@ public final class ViewGraph {
   /// Whether the graph has changes that require another render pass.
   public var needsRender: Bool {
     rootNode.needsRender || layers.contains(where: \.root.needsRender)
+      || tintedRingHost !== renderedRingHost
+  }
+
+  /// The view whose ring focus within tints: the nearest ``_FocusRingHost`` around the view
+  /// that draws focus, unless its environment turns the tint off.
+  ///
+  /// The walk ends at the root of a layer, so no ring under a layer is tinted for a view in
+  /// it.
+  private var tintedRingHost: RuntimeNode? {
+    guard let focused = focusRouter.node, focusRouter.drawsFocus(focused) else {
+      return nil
+    }
+    var ancestor = focused.parent
+    while let node = ancestor, !node.hostsFocusRing {
+      ancestor = node.parent
+    }
+    return ancestor.flatMap { $0.environment.focusWithinBorder ? $0 : nil }
   }
 
   /// Whether the graph must be measured and placed before rendering.
@@ -822,7 +841,8 @@ extension ViewGraph {
     var position: TerminalPosition?
     withUnsafeMutablePointer(to: &buffer) { buffer in
       withUnsafeMutablePointer(to: &position) { position in
-        render(node, into: Frame(buffer: buffer, cursorPosition: position))
+        // Only the caret is read, which no ring's tint moves.
+        render(node, into: Frame(buffer: buffer, cursorPosition: position), ringHost: nil)
       }
     }
     return position.map { Rect(column: $0.column, row: $0.row, columns: 1, rows: 1) }
@@ -931,9 +951,11 @@ extension ViewGraph {
     layoutIfNeeded()
 
     let start = now()
-    render(rootNode, into: frame)
+    let ringHost = tintedRingHost
+    renderedRingHost = ringHost
+    render(rootNode, into: frame, ringHost: ringHost)
     clearRenderFlags(rootNode)
-    renderLayers(into: frame)
+    renderLayers(into: frame, ringHost: ringHost)
     statistics.renderDuration = start.duration(to: now())
     viewportChangedSinceRender = false
   }
@@ -2535,7 +2557,11 @@ extension ViewGraph {
     return layoutValue(for: key, in: node.children[0])
   }
 
-  private func render(_ node: RuntimeNode, into frame: borrowing Frame) {
+  private func render(
+    _ node: RuntimeNode, into frame: borrowing Frame, ringHost: RuntimeNode?,
+    isRingTinted: Bool = false
+  ) {
+    let isRingTinted = node.hostsFocusRing ? node === ringHost : isRingTinted
     if let leafStorage = node.leafStorage, !node.clip.isEmpty {
       frame.withRenderRegion(in: node.frame, clip: node.clip) { region in
         if let line = leafStorage.lineStorage {
@@ -2546,32 +2572,58 @@ extension ViewGraph {
             paneLines.append(line.line(cells: node.clip, environment: node.environment))
           }
         } else {
-          leafStorage.render(in: &region, environment: node.environment)
+          leafStorage.render(
+            in: &region,
+            environment: isRingTinted ? ringTintedEnvironment(of: node) : node.environment
+          )
         }
       }
       statistics.renderedNodes += 1
     }
 
     if node.isPaneStack {
-      renderPaneStack(node, into: frame)
+      renderPaneStack(
+        node, into: frame, ringHost: ringHost, isRingTinted: isRingTinted)
       return
     }
     for child in node.children {
-      render(child, into: frame)
+      render(child, into: frame, ringHost: ringHost, isRingTinted: isRingTinted)
     }
   }
 
   /// Draws the panes of a ``_PaneStackView``, then the lines between them, which join the
   /// lines drawn inside the panes.
-  private func renderPaneStack(_ node: RuntimeNode, into frame: borrowing Frame) {
+  private func renderPaneStack(
+    _ node: RuntimeNode, into frame: borrowing Frame, ringHost: RuntimeNode?,
+    isRingTinted: Bool
+  ) {
     let outer = paneLines.enterStack()
     for child in node.children where child.isPane {
-      render(child, into: frame)
+      render(child, into: frame, ringHost: ringHost, isRingTinted: isRingTinted)
     }
     for child in node.children where !child.isPane {
-      render(child, into: frame)
+      render(child, into: frame, ringHost: ringHost, isRingTinted: isRingTinted)
     }
     paneLines.leaveStack(outer)
+  }
+
+  /// The environment a leaf under the tinted ring draws in: a part of the ring is told of
+  /// the tint, and the ring's title takes the `focus` role where it shows its base style.
+  private func ringTintedEnvironment(of node: RuntimeNode) -> EnvironmentValues {
+    var environment = node.environment
+    if node.drawsRingPart {
+      environment.drawsFocusWithinRing = true
+    } else if let base = environment.ringTitleBase,
+      environment.defaultStyle.attributes.contains(.bold),
+      environment.defaultStyle.foreground == base.foreground
+    {
+      let focused = environment.defaultStyle.merging(environment.styleRoles[.focus])
+      // The default `focus` role is the title's own bold, so nothing is copied for it.
+      if focused != environment.defaultStyle {
+        environment.defaultStyle = focused
+      }
+    }
+    return environment
   }
 
   /// Draws each layer that has a frame over what is drawn before it, in the list's order.
@@ -2581,7 +2633,7 @@ extension ViewGraph {
   /// owner has the keys and the caret is on its cells, and that of a view in a layer above
   /// it, or in any layer while the page has the keys, never. A layer drawn over a caret
   /// hides it.
-  private func renderLayers(into frame: borrowing Frame) {
+  private func renderLayers(into frame: borrowing Frame, ringHost: RuntimeNode?) {
     guard !layers.isEmpty else {
       return
     }
@@ -2598,7 +2650,7 @@ extension ViewGraph {
           frame.restyle(layer.opener.environment.styleRoles[.disabled])
         }
         let caret = frame.visibleCursor
-        render(layer.root, into: frame)
+        render(layer.root, into: frame, ringHost: ringHost)
         if index > holder ?? -1 {
           if let caret {
             frame.setCursorPosition(caret)

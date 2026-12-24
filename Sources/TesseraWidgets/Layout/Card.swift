@@ -440,7 +440,7 @@ struct _CardHead<Title: View, End: View>: View {
 
 /// The run of ring between a head's leading run and its trailing end, a blank cell inside
 /// each end of the run.
-struct _CardFiller: Equatable, LeafView {
+struct _CardFiller: Equatable, _FocusRingPart {
   typealias Body = Never
 
   let border: BorderStyle?
@@ -468,7 +468,11 @@ struct _CardFiller: Equatable, LeafView {
       at: TerminalPosition(column: 0, row: 0),
       style: plain
     )
-    let paint = plain.merging(ring == Style() ? environment.styleRoles[.border] : ring)
+    var line = ring == Style() ? environment.styleRoles[.border] : ring
+    if environment.drawsFocusWithinRing {
+      line = environment.focusWithinRingStyle
+    }
+    let paint = plain.merging(line)
     region.write(
       String(repeating: horizontal, count: columns - 2),
       at: TerminalPosition(column: 1, row: 0),

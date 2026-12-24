@@ -195,10 +195,14 @@ private struct _BoxLayout: Equatable, Layout {
 /// and it do not both fit with a rule cell between them. A box with several children stacks
 /// them top to bottom.
 ///
+/// While a view in the box has focus, and no box between the two, the ring and the title
+/// draw in the `focus` role at the border's own weight: focus within, which
+/// `focusWithinBorder(_:)` and `focusSection()` turn off.
+///
 /// A scroll view in the box set to `scrollIndicatorPlacement(.border)` draws the thumb of
 /// its vertical indicator on the box's right edge, on the rows beside its viewport between
 /// the corners, while its content overflows.
-public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost {
+public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost, _FocusRingHost {
   private let border: BorderStyle
   private let content: Content
   package var edgeRide: (() -> _ScrollEdgeRide?)?
@@ -214,18 +218,21 @@ public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost {
     // otherwise give the layout none or several. One view keeps the slot's whole region.
     return layout {
       _BorderRing(
-        style: border, lineStyle: ringStyle, isFocused: isFocused, edge: edgeRide)
+        style: border, lineStyle: ringStyle, isFocused: isFocused, followsHost: true,
+        edge: edgeRide)
       _BoxGap()
       _Stacked {
         content
       }
       _Clamped {
         EnvironmentReader { environment in
-          title
-            .lineLimit(1)
-            .truncationMode(.tail)
-            .bold()
-            .style(environment.styleRoles[.primary])
+          _StyleModifier(
+            content:
+              title
+              .lineLimit(1)
+              .truncationMode(.tail)
+              .bold(),
+            edit: .ringTitle(environment.styleRoles[.primary]))
         }
       }
       _BoxGap()

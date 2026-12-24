@@ -418,10 +418,8 @@ struct ScrollTests {
       }
     }
     try await run(app, columns: 40, rows: 8) { page in
-      // The ring in `focus` is the box's to draw, so the cells inside it are compared.
       #expect(page.focus() != nil)
-      self.expect(
-        page, shows: crop(fence, rows: 2..<7, columns: 1..<40), column: 1, row: 2)
+      self.expect(page, shows: fence)
     }
   }
 

@@ -26,20 +26,19 @@ BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC
 DEEEEEEEEEEEEED...........FGHHHHHHHHIIIF
 .CCCCCCCBBB..BBBBBBB..BBBBBBBB..BBBBBB
 DDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-AA.JKLLLLLJ..CCCCCCC.A.DMMEEEEEEEMMMD.AA
-A......................................A
-A.BBBBBB...............................A
-A.BBBBBB...............................A
-A.BBBB.................................A
-A.BBBB.................................A
-A......................................A
-A.DNONNNNNNNNNNNNNNNNNNNNNNNNNNPPPPPPN.A
-A...Q..........................BBBBBB..A
-A...Q..........................BBBBBB..A
-A...R.........................BBBBBBB..A
-A......................................A
-A.FSSSSSSSSSSSSSSSSTTTHHHHIIIF.........A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+...JKLLLLLJ..CCCCCCC...DMMEEEEEEEMMMD
+
+..BBBBBB
+..BBBBBB
+..BBBB
+..BBBB
+
+..DNONNNNNNNNNNNNNNNNNNNNNNNNNNPPPPPPN
+....Q..........................BBBBBB
+....Q..........................BBBBBB
+....R.........................BBBBBBB
+
+..FSSSSSSSSSSSSSSSSTTTHHHHIIIF
 ── legend ──
 .  default
 A  fg=#707070

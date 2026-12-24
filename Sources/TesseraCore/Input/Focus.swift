@@ -1,3 +1,4 @@
+import TesseraTerminalBuffer
 import TesseraTerminalInput
 
 /// Which way focus moves through the focus order.
@@ -495,6 +496,80 @@ package enum _IsFocusedKey: EnvironmentKey {
 /// ``EnvironmentValues/isFocusWithin``. A move of focus evaluates it again only when the
 /// answer changes, so none while focus moves between two views it holds.
 package protocol _FocusWithinView: View {}
+
+/// A view that draws a ring around what it holds, as a box does.
+///
+/// While a view it holds has focus and no other such view stands between the two, the graph
+/// tints its ring: focus within. The tint is told to the ring at render, so a move of focus
+/// evaluates and lays out nothing for it.
+package protocol _FocusRingHost: View {}
+
+/// A leaf that draws cells of the ring of the ``_FocusRingHost`` that holds it, and so is
+/// told at render, by ``EnvironmentValues/drawsFocusWithinRing``, whether focus within
+/// tints that ring.
+package protocol _FocusRingPart: LeafView {}
+
+package enum _FocusWithinBorderKey: EnvironmentKey {
+  package static var defaultValue: Bool { true }
+}
+
+package enum _DrawsFocusWithinRingKey: EnvironmentKey {
+  package static var defaultValue: Bool { false }
+}
+
+package enum _RingTitleBaseKey: EnvironmentKey {
+  package static var defaultValue: Style? { nil }
+}
+
+extension EnvironmentValues {
+  /// Whether a ring here is tinted while it is the nearest one around the view with focus.
+  ///
+  /// The ring reads it, so what is set below a box says nothing about the box's own ring.
+  /// A box that turns it off stays the nearest one: no ring around it is tinted instead.
+  package var focusWithinBorder: Bool {
+    get { self[_FocusWithinBorderKey.self] }
+    set { self[_FocusWithinBorderKey.self] = newValue }
+  }
+
+  /// Whether focus within tints the ring this leaf draws cells of. The graph sets it at
+  /// render for each ``_FocusRingPart`` under the tinted ``_FocusRingHost``.
+  package var drawsFocusWithinRing: Bool {
+    get { self[_DrawsFocusWithinRingKey.self] }
+    set { self[_DrawsFocusWithinRingKey.self] = newValue }
+  }
+
+  /// The style of a ring focus within tints: the `focus` role at the ring's own weight,
+  /// and bold where only weight can carry it, without color or in ASCII.
+  package var focusWithinRingStyle: Style {
+    var style = styleRoles[.focus]
+    if charset == .ascii || styleRoles.resolution(of: .focus).tier == .monochrome {
+      style.attributes.insert(.bold)
+    } else {
+      style.attributes.remove(.bold)
+    }
+    return style
+  }
+
+  /// The style a ring's title inherits where it sets none of its own, or `nil` outside a
+  /// title. Under the tinted ring, bold text still in this colour draws in the `focus` role.
+  package var ringTitleBase: Style? {
+    get { self[_RingTitleBaseKey.self] }
+    set { self[_RingTitleBaseKey.self] = newValue }
+  }
+}
+
+extension View {
+  /// Lets focus within tint the ring of the nearest bordered view around the view with
+  /// focus, or, with `false`, leaves the rings of this view and what it holds plain.
+  package func focusWithinBorder(_ isOn: Bool = true) -> some View {
+    environment(\.focusWithinBorder, isOn)
+  }
+
+  /// Marks a section of the screen whose rings focus within leaves plain.
+  package func focusSection() -> some View {
+    focusWithinBorder(false)
+  }
+}
 
 /// A view brought into sight whole when focus lands on a view it holds, as a field is for
 /// its control, so its label and what it says of the value are read with it. A view taller

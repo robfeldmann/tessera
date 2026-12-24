@@ -850,7 +850,7 @@ Callouts (40x8, 0-based):
 │ Notes                                █
 ╰──────────────────────────────────────╯
 ── style ──
-FF.BBBBBB.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+FF.ffffff.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 F......................................F
 F..........EppppppppssssssssssssssE....A
 F......................................A
@@ -861,9 +861,9 @@ FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 ── legend ──
 .  default
 A  fg=accent -- the thumb, spinners, marks and the caps of the pill
-B  bold -- the title
 E  fg=focus bg=surface bold -- the focused edge
-F  fg=focus -- the edges of the pane that holds focus
+F  fg=focus -- the ring of the box that holds focus
+f  fg=focus bold -- its title
 p  fg=primary bg=surface -- the value
 s  bg=surface -- the well
 ```
@@ -1525,7 +1525,9 @@ The semantic environment roles are complete `Style` values named `primary`, `sec
 - **The mark:** the eight styles, chosen with `.scrollIndicatorStyle(_:)`, in a column of its own or on a border with `.scrollIndicatorPlacement(.border)`. A scroll view short of the box's right side, a second overflowing scroll view under the same box, and one behind a bare `.border()` keep the column ([ScrollIndicator](../primitives/scroll-indicator.md#parent-contract-and-absence-states)).
 - **The kind:** all of its props. `stick` with its pill, `fade` with its quiet edges and its chip, and the bindings for the offset and for `pinned`.
 
-A [screen reader](#what-a-screen-reader-hears) hears the pill and the chip as buttons. That a scroll with `stick` is a log, and how far down it is, are designed and not built. The [`scroll` operation](#what-a-described-scroll-sends) is not built either. Nor is the ring of [focus within](#focus-within), which is the [Box's](../primitives/box.md#focus-within) to draw.
+The ring of [focus within](#focus-within) is the [Box's](../primitives/box.md#focus-within) to draw, and a box or a card around a scroll view draws it.
+
+A [screen reader](#what-a-screen-reader-hears) hears the pill and the chip as buttons. That a scroll with `stick` is a log, and how far down it is, are designed and not built. The [`scroll` operation](#what-a-described-scroll-sends) is not built either.
 
 ## Requirements
 
