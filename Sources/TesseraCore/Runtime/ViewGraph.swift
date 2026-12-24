@@ -431,7 +431,7 @@ extension ViewGraph {
     }
     for node in nodes where node.needsStateUpdate {
       _ = reconcile(
-        node: node, view: node.view, environment: node.environment,
+        node: node, view: node.value, environment: node.environment,
         environmentOverrides: node.environmentOverrides)
     }
   }
@@ -1207,7 +1207,7 @@ extension ViewGraph {
         in: environment,
         environmentOverrides: environmentOverrides
       ) { children.append($0) }
-      endNodeProps(below: view, in: environment, of: &children)
+      endNodeProps(below: node.view, in: environment, of: &children)
       node.children = children.map { child in
         buildNode(
           view: child.view,
@@ -1266,10 +1266,10 @@ extension ViewGraph {
     let sameEnvironment = node.environment._hasEqualValues(as: environment)
     let erasedContentTypeChanged =
       sameType && node.erasesContentType
-      && hasChangedErasedContentType(old: node.view, new: view)
+      && hasChangedErasedContentType(old: node.value, new: view)
 
     if sameType, sameEnvironment, !node.needsFocusUpdate, !node.needsStateUpdate,
-      node.isComparable, viewsAreEqual(node.view, view)
+      node.isComparable, viewsAreEqual(node.value, view)
     {
       statistics.equatableSkips += 1
       return node
@@ -1299,7 +1299,7 @@ extension ViewGraph {
     let oldView = node.view
     let oldEnvironment = node.environment
     let oldEnvironmentOverrides = node.environmentOverrides
-    node.view = view
+    node.value = view
     node.environment = environment
     node.environmentOverrides = environmentOverrides
     noteInputChanges(of: node, from: oldView, in: oldEnvironment, to: view)
@@ -1404,7 +1404,7 @@ extension ViewGraph {
         environmentOverrides: environmentOverrides
       ) { children.append($0) }
     }
-    endNodeProps(below: view, in: environment, of: &children)
+    endNodeProps(below: node.view, in: environment, of: &children)
     return children
   }
 
@@ -3601,7 +3601,7 @@ extension ViewGraph {
     let nodes = nodes.map { (depth(of: $0), $0) }.sorted { $0.0 < $1.0 }
     for (_, node) in nodes where node.needsFocusUpdate {
       _ = reconcile(
-        node: node, view: node.view, environment: node.environment,
+        node: node, view: node.value, environment: node.environment,
         environmentOverrides: node.environmentOverrides)
     }
   }

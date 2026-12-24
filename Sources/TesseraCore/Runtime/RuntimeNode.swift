@@ -13,7 +13,22 @@ package final class RuntimeNode {
   package let identity: NodeIdentity
   package let slot: _ViewSlot?
   package weak var parent: RuntimeNode?
+  /// The view the node answers for, which the graph casts to ask what it adopts: an empty
+  /// one for the node of an `Optional`, whose view is the node's child.
   package var view: any View
+  /// The `Optional` the node was built from, if it was built from one.
+  private var optional: (any View)?
+  /// The view the node was built from, which is compared and reconciled.
+  package var value: any View {
+    get { optional ?? view }
+    set {
+      if optional == nil {
+        view = newValue
+      } else {
+        optional = newValue
+      }
+    }
+  }
   package var viewType: ObjectIdentifier
   package var viewTypeName: String
   package var children: [RuntimeNode] = []
@@ -175,7 +190,9 @@ package final class RuntimeNode {
     self.identity = identity
     self.slot = slot
     self.parent = parent
-    self.view = view
+    let isOptional = Content.self is any _OptionalView.Type
+    self.view = isOptional ? EmptyView?.none : view
+    optional = isOptional ? view : nil
     viewType = ObjectIdentifier(Content.self)
     viewTypeName = String(reflecting: Content.self)
     holdsViewState = Content.self is any StatefulView.Type
@@ -206,7 +223,7 @@ package final class RuntimeNode {
       Content.self is any _ScrollEdgeHost.Type ? ScrollEdgeHosting() : nil
     self.environment = environment
     self.environmentOverrides = environmentOverrides
-    leafStorage = _makeLeafStorageIfNeeded(view)
+    leafStorage = isOptional ? nil : _makeLeafStorageIfNeeded(view)
     scrollEdgeHosting?.host = self
   }
 
