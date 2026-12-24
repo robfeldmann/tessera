@@ -254,10 +254,11 @@ package enum Ramp: CaseIterable, Sendable {
     }
   }
 
-  /// The step of `fraction`, clamped to 0 through 1 and rounded to the nearest step.
+  /// The step of `fraction`, clamped to 0 through 1 and rounded to the nearest step. A
+  /// fraction that is not a number counts as 0.
   package func step(_ fraction: Double, in charset: Charset) -> Glyph {
     let steps = steps(in: charset)
-    let clamped = min(max(fraction, 0), 1)
+    let clamped = fraction.isNaN ? 0 : min(max(fraction, 0), 1)
     return steps[Int((clamped * Double(steps.count - 1)).rounded())]
   }
 }

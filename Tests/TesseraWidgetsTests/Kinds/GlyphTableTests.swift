@@ -333,6 +333,8 @@ private func expectHolds(_ glyph: Glyph, in charset: Charset, _ name: String) {
     #expect(Ramp.ring.step(0.5, in: .unicode).text == "◑")
     #expect(Ramp.ring.step(-1, in: .unicode).text == "○")
     #expect(Ramp.ring.step(2, in: .ascii).text == "@")
+    // A fraction worked out as 0 / 0 is the emptiest step.
+    #expect(Ramp.eighths.step(.nan, in: .unicode).text == "▁")
   }
 
   @Test func `the caps`() {

@@ -1,11 +1,12 @@
 /// Lines drawn in the braille dots of a plot: `columns` by `rows` cells hold
 /// ``dotColumns`` by ``dotRows`` dots, two across and four down in each cell.
 ///
-/// A line is drawn point by point, left to right. Between two points the height
-/// runs straight and is rounded in each dot column, and where it steps by more
-/// than one dot the later column is filled, so a line has no holes. A cell
-/// keeps the dots of every line through it and belongs to the series that drew
-/// there last.
+/// A line is drawn whole, left to right: each point is in the dot column
+/// ``dotColumn(ofPoint:count:)`` gives, and a column that holds several points
+/// takes the largest of them. Between two columns the height runs straight and
+/// is rounded in each dot column, and where it steps by more than one dot the
+/// later column is filled, so a line has no holes. A cell keeps the dots of
+/// every line through it and belongs to the series that drew there last.
 ///
 /// The cells are one buffer, which ``reset(columns:rows:)`` reuses for the next
 /// frame.
@@ -31,8 +32,6 @@ package struct DotGrid: Sendable {
   package private(set) var rows = 0
 
   private var cells: [Cell] = []
-  private var pen: Pen?
-  private var series: UInt8 = 0
 
   /// The width of the plot, in dots.
   package var dotColumns: Int { columns * 2 }
@@ -53,66 +52,53 @@ package struct DotGrid: Sendable {
   package mutating func reset(columns: Int, rows: Int) {
     self.columns = max(columns, 0)
     self.rows = max(rows, 0)
-    pen = nil
-    series = 0
     cells.removeAll(keepingCapacity: true)
     cells.append(contentsOf: repeatElement(Cell(), count: self.columns * self.rows))
   }
 
-  /// The dot column of point `index` of `count`: the first is at the left edge
-  /// and the last at the right one. A single point is at the left edge.
+  /// The dot column of point `index` of `count`.
+  ///
+  /// Up to one point a dot column, the first point is at the left edge, the last
+  /// at the right one, and a point alone is at the right one. Beyond that, the
+  /// points are shared out in order, as many to each column as to any other or
+  /// one more.
   package func dotColumn(ofPoint index: Int, count: Int) -> Int {
+    if count > dotColumns {
+      return index * dotColumns / count
+    }
     guard count > 1 else {
-      return 0
+      return dotColumns - 1
     }
     return Int((Double(index * (dotColumns - 1)) / Double(count - 1)).rounded())
   }
 
-  /// Ends the line being drawn and starts one for `series`.
-  package mutating func startLine(series: UInt8) {
-    pen = nil
-    self.series = series
-  }
-
-  /// Draws the line on to `dotColumn`, at `height` dots above the bottom row.
+  /// Draws the line of `series` through its points, one height each, in dots
+  /// above the bottom row.
   ///
-  /// A height outside the plot is held at its edge. A `nil` height is a missing
-  /// value: nothing joins the points on either side of it.
-  ///
-  /// - Precondition: `dotColumn` is inside the grid and not left of the line's
-  ///   last point.
-  package mutating func addPoint(dotColumn: Int, height: Double?) {
-    guard let height, rows > 0 else {
-      pen = nil
+  /// A height outside the plot is held at its edge. A `nil` height, or one that
+  /// is not a number, is a missing value: it counts for nothing among the points
+  /// of its dot column, and nothing joins the columns on either side of one that
+  /// has no value at all.
+  package mutating func addLine(_ heights: some Collection<Double?>, series: UInt8) {
+    guard !cells.isEmpty else {
       return
     }
-    precondition(dotColumn >= 0 && dotColumn < dotColumns, "dot column outside the grid")
-    let top = Double(dotRows - 1)
-    let held = min(max(height, 0), top)
-    let target = Int(held.rounded())
-    guard var pen else {
-      set(dotColumn: dotColumn, height: target)
-      self.pen = Pen(column: dotColumn, height: held, dot: target)
-      return
-    }
-    precondition(dotColumn >= pen.column, "a line runs left to right")
-    if dotColumn == pen.column {
-      fill(dotColumn: dotColumn, from: pen.dot, to: target)
-      pen.dot = target
-    } else {
-      let slope = (held - pen.height) / Double(dotColumn - pen.column)
-      for column in (pen.column + 1)...dotColumn {
-        let dot =
-          column == dotColumn
-          ? target
-          : Int((pen.height + slope * Double(column - pen.column)).rounded())
-        fill(dotColumn: column, from: pen.dot, to: dot)
-        pen.dot = dot
+    let count = heights.count
+    var pen: Pen?
+    var column = 0
+    var largest: Double?
+    for (index, height) in heights.enumerated() {
+      let next = dotColumn(ofPoint: index, count: count)
+      if next != column {
+        draw(&pen, to: column, height: largest, series: series)
+        column = next
+        largest = nil
+      }
+      if let height, !height.isNaN {
+        largest = largest.map { max($0, height) } ?? height
       }
     }
-    pen.column = dotColumn
-    pen.height = held
-    self.pen = pen
+    draw(&pen, to: column, height: largest, series: series)
   }
 
   /// The braille character of the cell at `column` and `row`, row 0 at the top,
@@ -125,20 +111,49 @@ package struct DotGrid: Sendable {
     return (Character(scalar), cell.series)
   }
 
+  /// Draws `pen`'s line on to `dotColumn`, at `height`; a `nil` height lifts the
+  /// pen.
+  private mutating func draw(
+    _ pen: inout Pen?, to dotColumn: Int, height: Double?, series: UInt8
+  ) {
+    guard let height else {
+      pen = nil
+      return
+    }
+    let held = min(max(height, 0), Double(dotRows - 1))
+    let target = Int(held.rounded())
+    if var last = pen {
+      let slope = (held - last.height) / Double(dotColumn - last.column)
+      for column in (last.column + 1)...dotColumn {
+        let dot =
+          column == dotColumn
+          ? target
+          : Int((last.height + slope * Double(column - last.column)).rounded())
+        fill(dotColumn: column, from: last.dot, to: dot, series: series)
+        last.dot = dot
+      }
+    } else {
+      set(dotColumn: dotColumn, height: target, series: series)
+    }
+    pen = Pen(column: dotColumn, height: held, dot: target)
+  }
+
   /// Sets the dots of one column from the one beside `previous` to `dot`.
-  private mutating func fill(dotColumn: Int, from previous: Int, to dot: Int) {
+  private mutating func fill(
+    dotColumn: Int, from previous: Int, to dot: Int, series: UInt8
+  ) {
     guard abs(dot - previous) > 1 else {
-      set(dotColumn: dotColumn, height: dot)
+      set(dotColumn: dotColumn, height: dot, series: series)
       return
     }
     let first = dot > previous ? previous + 1 : dot
     let last = dot > previous ? dot : previous - 1
     for height in first...last {
-      set(dotColumn: dotColumn, height: height)
+      set(dotColumn: dotColumn, height: height, series: series)
     }
   }
 
-  private mutating func set(dotColumn: Int, height: Int) {
+  private mutating func set(dotColumn: Int, height: Int, series: UInt8) {
     let fromTop = dotRows - 1 - height
     let index = (fromTop / 4) * columns + dotColumn / 2
     // Braille numbers dots 1 to 3 down each column, then the fourth row's two.
