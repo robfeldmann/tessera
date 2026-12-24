@@ -436,6 +436,87 @@ struct `Text undo keys` {
   }
 
   @Test(arguments: UndoField.allCases)
+  @Test(arguments: UndoField.allCases, ["a", "y"] as [Character])
+  func `a letter still down when undo is pressed does not end its hold`(
+    field: UndoField, letter: Character
+  ) {
+    let session = Session(UndoApp(in: field))
+    session.type(String(letter))
+    let held = key(.character("z"), [.control, .shift], kind: .repeat)
+
+    session.send(
+      undo, key(.character(letter), [.control, .shift], kind: .release), held, held,
+      key(.character("z"), [.control, .shift], kind: .release))
+
+    #expect(session.text.isEmpty)
+    let released = Key(
+      code: .character(letter), modifiers: [.control, .shift], kind: .release)
+    expectNoDifference(session.app.passed, [released])
+  }
+
+  @Test(arguments: UndoField.allCases)
+  func `a key of the program let go while undo is held is let go in the program`(
+    field: UndoField
+  ) {
+    let session = Session(UndoApp(in: field))
+    session.type("a")
+    let held = key(.character("z"), [.control, .shift], kind: .repeat)
+
+    session.send(
+      key(.function(5)), undo, held, key(.function(5), kind: .release), held,
+      key(.character("z"), kind: .release))
+
+    expectNoDifference(
+      session.app.passed,
+      [Key(code: .function(5)), Key(code: .function(5), kind: .release)])
+  }
+
+  @Test(arguments: UndoField.allCases)
+  func `undo and redo held at once are each the field's until let go`(field: UndoField) {
+    let session = Session(UndoApp(in: field))
+    session.type("a")
+
+    session.send(
+      undo, redo, key(.character("z"), .control, kind: .release),
+      key(.character("y"), .control, kind: .repeat),
+      key(.character("y"), kind: .release))
+
+    #expect(session.text == "a")
+    #expect(session.app.passed.isEmpty)
+  }
+
+  /// What a terminal sends for a press, a repeat and the release of the keys that undo, by
+  /// which modifiers are still down at the release.
+  @Test(
+    arguments: UndoField.allCases,
+    [
+      // Ctrl-`_` on a layout whose `_` is Shift with `-`.
+      ["45:95;6", "45:95;6:2", "45:95;6:3"],
+      ["45:95;6", "45:95;6:2", "45;5:3"],
+      ["45:95;6", "45:95;6:2", "45:95;2:3"],
+      ["45:95;6", "45:95;6:2", "45;1:3"],
+      // Ctrl-Shift-Z on a Russian layout.
+      ["1103:1071:122;6", "1103:1071:122;6:2", "1103::122;5:3"],
+      ["1103:1071:122;6", "1103:1071:122;6:2", "1103::122;1:3"],
+    ])
+  func `a held undo key is let go in the field, whichever key goes up first`(
+    field: UndoField, reports: [String]
+  ) {
+    let session = Session(UndoApp(in: field))
+    session.type("a")
+    var parser = InputParser()
+    let events = reports.flatMap { parser.feed(contentsOf: Array("\u{1B}[\($0)u".utf8)) }
+    #expect(events.count == 3)
+
+    session.send(events)
+
+    #expect(session.text.isEmpty)
+    #expect(session.app.passed.isEmpty)
+    // The hold is over: the same key held again is the program's from its press on.
+    session.send(events)
+    #expect(session.app.passed.count == 3)
+  }
+
   func `a key held in a field with nothing to take back is the program's`(
     field: UndoField
   ) {

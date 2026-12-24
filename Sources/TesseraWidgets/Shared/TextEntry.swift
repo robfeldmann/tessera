@@ -86,9 +86,6 @@ package struct TextEntry: Equatable {
   /// is taken and does nothing.
   private static let heldUndo = DescribedEvent(name: "undo", value: .name("held"))
 
-  /// The release of a key that went through the history, which is taken.
-  private static let releasedUndo = DescribedEvent(name: "undo", value: .name("released"))
-
   /// The text the program gave.
   package var text: String
   /// How the text is divided into rows, how long it may be, and what Enter does.
@@ -151,6 +148,11 @@ package struct TextEntry: Equatable {
     isSecret ? String(repeating: "•", count: text.count) : text
   }
 
+  /// The release of a key that went through the history, which is taken.
+  private static func releasedEvent(_ key: TextEditHistoryKey) -> DescribedEvent {
+    DescribedEvent(name: key == .undo ? "undo" : "redo", value: .name("released"))
+  }
+
   /// The offset in UTF-8 bytes of `offset`, a UTF-16 one, or the nearest end of the text.
   static func byteOffset(ofUTF16 offset: Int, in text: String) -> Int {
     let units = text.utf16
@@ -186,7 +188,7 @@ package struct TextEntry: Equatable {
     settle(&state)
     if state.isFocused, !isFocused {
       state.history.endRun()
-      state.holdsHistoryKey = false
+      state.heldHistoryKeys = []
     }
     state.isFocused = isFocused
     if !isFocused, rules.lines == .single {
@@ -310,9 +312,10 @@ package struct TextEntry: Equatable {
     case .paste(let text):
       event = .edit(.paste(text))
     case .key(var key):
-      // The letter of a chord is often let go after its modifiers.
-      if state.holdsHistoryKey, key.kind == .release {
-        return Self.releasedUndo
+      if let released = TextEditKeys.released(key),
+        state.heldHistoryKeys.contains(released)
+      {
+        return Self.releasedEvent(released)
       }
       if isSecret, access == .edits, key.kind == .release {
         key.kind = .press
@@ -383,7 +386,7 @@ package struct TextEntry: Equatable {
     case .undo where state.history.canUndo:
       return TextEntryEvent.undo.described(isSecret: false)
     case .redo, .undo:
-      return isRepeat && state.holdsHistoryKey ? Self.heldUndo : nil
+      return isRepeat && state.heldHistoryKeys.contains(key) ? Self.heldUndo : nil
     }
   }
 
@@ -425,8 +428,8 @@ package struct TextEntry: Equatable {
     if doesNothing {
       return .handled
     }
-    if event == Self.releasedUndo {
-      state.holdsHistoryKey = false
+    for key in [TextEditHistoryKey.undo, .redo] where event == Self.releasedEvent(key) {
+      state.heldHistoryKeys.remove(key)
       return .handled
     }
     guard let event = TextEntryEvent(event), access == .edits || !event.changesText else {
@@ -462,9 +465,9 @@ package struct TextEntry: Equatable {
       // Both ask the host, through `clipboard(_:state:asking:over:)`.
       return .ignored
     case .undo:
-      return goThroughHistory(&state) { $0.undo(in: text) }
+      return goThroughHistory(&state, by: .undo) { $0.undo(in: text) }
     case .redo:
-      return goThroughHistory(&state) { $0.redo(in: text) }
+      return goThroughHistory(&state, by: .redo) { $0.redo(in: text) }
     case .replace(let new):
       return edit(&state) { $0.replaceAll(of: &$1, with: new, rules: rules) }
     case .edit(let command):
@@ -550,7 +553,7 @@ package struct TextEntry: Equatable {
   /// Makes the text the one `step` finds in the history. A program that refuses it leaves
   /// no history, so the key is not kept for an edit that cannot be taken back.
   private func goThroughHistory(
-    _ state: inout TextEntryState,
+    _ state: inout TextEntryState, by key: TextEditHistoryKey,
     _ step: (inout TextEditHistory) -> (text: String, caret: TextEditHistory.Caret)?
   ) -> Outcome {
     let before = state.edit
@@ -562,7 +565,7 @@ package struct TextEntry: Equatable {
       from: text, text: new, before: before, after: state.edit,
       historyBefore: TextEditHistory(), historyAfter: state.history,
       isFromHistory: true)
-    state.holdsHistoryKey = true
+    state.heldHistoryKeys.insert(key)
     state.unanswered.ask(new)
     state.text = new
     return .changed(new)
@@ -631,8 +634,8 @@ package struct TextEntryState: Equatable, Sendable {
   var unanswered = Unanswered<String>()
   /// The person's edits of ``text``.
   var history = TextEditHistory()
-  /// Whether the key that went through the history last may still be held.
-  var holdsHistoryKey = false
+  /// The keys that went through the history and were not let go since.
+  var heldHistoryKeys: Set<TextEditHistoryKey> = []
 
   /// Whether the caret stands at the end of the text with nothing selected.
   package var isAtEnd: Bool {

@@ -123,6 +123,26 @@ package enum TextEditKeys {
     (KeyPattern(.character("y"), modifiers: .control), .redo),
   ]
 
+  /// Which way the key that is let go went through the edits, or `nil` when it is none of
+  /// ``historyKeys``. Its modifiers do not count: they are often let go before it.
+  package static func released(_ key: Key) -> TextEditHistoryKey? {
+    guard key.kind == .release else {
+      return nil
+    }
+    return historyKeys.first { pattern, _ in
+      if pattern.code == .character("_") {
+        // Without Shift a terminal names the key by its other character, which is `-` on
+        // most layouts.
+        return [key.code, key.shiftedCode].contains(pattern.code)
+          || key.code == .character("-")
+      }
+      var chord = key
+      chord.kind = .press
+      chord.modifiers = pattern.modifiers
+      return pattern.matches(chord.standard)
+    }?.does
+  }
+
   /// The keys of a field with `rules`, no key twice.
   package static func bindings(for rules: TextEditRules) -> [TextEditBinding] {
     rules.codeLength == nil
