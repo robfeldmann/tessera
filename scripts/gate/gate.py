@@ -499,26 +499,51 @@ def tally(results: Mapping[str, Result]) -> tuple[Result, dict[str, int]]:
     return Result("FAIL" if problems else "PASS", problems=problems), counts
 
 
-def tree_state() -> dict[str, str]:
-    """Each file that differs from `HEAD` or is new, with a hash of what it holds."""
-    listing = subprocess.run(
-        ["git", "status", "--porcelain", "-z", "--untracked-files=all", "--no-renames"],
+@dataclass(frozen=True)
+class Tree:
+    """What a checkout holds: a commit, and a hash of each file that differs from it or is new."""
+
+    commit: str
+    files: Mapping[str, str]
+
+
+def git(*arguments: str) -> str:
+    # In a session of its own, so that a Ctrl-C does not end it too.
+    return subprocess.run(
+        ["git", *arguments],
         cwd=ROOT,
         capture_output=True,
         text=True,
         check=True,
+        start_new_session=True,
     ).stdout
-    state: dict[str, str] = {}
+
+
+def tree_state() -> Tree:
+    listing = git("status", "--porcelain", "-z", "--untracked-files=all", "--no-renames")
+    files: dict[str, str] = {}
     for entry in filter(None, listing.split("\0")):
         path = ROOT / entry[3:]
         digest = hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else "gone"
-        state[entry[3:]] = digest
-    return state
+        files[entry[3:]] = digest
+    return Tree(git("rev-parse", "HEAD").strip(), files)
 
 
-def tree_result(before: dict[str, str], after: dict[str, str]) -> Result:
-    changed = sorted(p for p in before.keys() | after.keys() if before.get(p) != after.get(p))
-    problems = [f"changed during the gate: {path}" for path in changed]
+def tree_result(before: Tree, after: Tree) -> Result:
+    """Fails when the checkout's files or its commit are not what they were.
+
+    It compares the two ends of the run, so an edit undone before the end passes.
+    """
+    problems = []
+    names = before.files.keys() | after.files.keys()
+    changed = {name for name in names if before.files.get(name) != after.files.get(name)}
+    if before.commit != after.commit:
+        problems.append(
+            f"the commit changed during the gate: {before.commit[:12]} to {after.commit[:12]}"
+        )
+        listing = git("diff", "--name-only", "--no-renames", "-z", before.commit, after.commit)
+        changed.update(filter(None, listing.split("\0")))
+    problems += [f"changed during the gate: {name}" for name in sorted(changed)]
     return Result("FAIL" if problems else "PASS", problems=problems)
 
 

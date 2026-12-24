@@ -130,12 +130,50 @@ class ShardTests(unittest.TestCase):
 
 
 class TreeTests(unittest.TestCase):
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+        patch = mock.patch.object(gate, "ROOT", self.folder)
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.git("init", "--quiet")
+        (self.folder / "a").write_text("1")
+        self.commit()
+
+    def git(self, *arguments: str) -> None:
+        identity = ("-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false")
+        hooks = ("-c", "core.hooksPath=/dev/null")
+        subprocess.run(["git", *identity, *hooks, *arguments], cwd=self.folder, check=True)
+
+    def commit(self) -> str:
+        self.git("add", "--all")
+        self.git("commit", "--quiet", "--message", "c")
+        return gate.tree_state().commit
+
     def test_a_file_that_changed_came_or_went_fails(self) -> None:
-        result = gate.tree_result({"a": "1", "b": "1", "c": "1"}, {"a": "1", "b": "2", "d": "1"})
+        (self.folder / "b").write_text("1")
+        before = gate.tree_state()
+        self.assertEqual(gate.tree_result(before, gate.tree_state()).status, "PASS")
+        (self.folder / "a").write_text("2")
+        (self.folder / "b").unlink()
+        (self.folder / "c").write_text("1")
         self.assertEqual(
-            result.problems, [f"changed during the gate: {name}" for name in ("b", "c", "d")]
+            gate.tree_result(before, gate.tree_state()).problems,
+            [f"changed during the gate: {name}" for name in ("a", "b", "c")],
         )
-        self.assertEqual(gate.tree_result({"a": "1"}, {"a": "1"}).status, "PASS")
+
+    def test_a_commit_fails_and_names_what_it_changed(self) -> None:
+        before = gate.tree_state()
+        (self.folder / "a").write_text("2")
+        after = self.commit()
+        self.assertEqual(
+            gate.tree_result(before, gate.tree_state()).problems,
+            [
+                f"the commit changed during the gate: {before.commit[:12]} to {after[:12]}",
+                "changed during the gate: a",
+            ],
+        )
 
 
 class RunTests(unittest.TestCase):
