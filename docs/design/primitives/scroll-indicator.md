@@ -30,18 +30,13 @@ public struct ScrollIndicator: View {
     )
 }
 
-extension EnvironmentValues {
-    public var scrollIndicatorStyle: ScrollIndicatorStyle { get set }          // default .standard
-    public var scrollIndicatorPlacement: ScrollIndicatorPlacement { get set }  // default .reserved
-}
-
 extension View {
     public func scrollIndicatorStyle(_ style: ScrollIndicatorStyle) -> some View
     public func scrollIndicatorPlacement(_ placement: ScrollIndicatorPlacement) -> some View
 }
 ```
 
-`ScrollIndicatorStyle` is the closed list of eight presets in [Variants](#variants), and `ScrollIndicatorPlacement` is `.reserved` or `.border`. Each modifier writes its environment value for the subtree, and the nearest ancestor wins, as [Text](text.md)'s `lineLimit` and `truncationMode` do. Parents read the placement to decide what to reserve, and the indicator reads the preset to pick its glyphs.
+`ScrollIndicatorStyle` is the closed list of eight presets in [Variants](#variants), and `ScrollIndicatorPlacement` is `.reserved` or `.border`. Each modifier writes a value for its subtree into the environment, and the nearest ancestor wins, as [Text](text.md)'s `lineLimit` and `truncationMode` do; without one the values are `.standard` and `.reserved`. The modifiers are the only public way to set them: the environment values themselves are the library's own. Parents read the placement to decide what to reserve, and the indicator reads the preset to pick its glyphs.
 
 `axis` is exactly one axis, never `Axis.Set`: `.vertical` makes a one-column strip and `.horizontal` makes a one-row strip. `contentExtent` and `viewportExtent` are cell counts on that axis; `effectiveOffset` is the parent-clamped first visible content cell on that axis. The allocated primary-axis length is the track length `T`; it comes from layout, not from a fifth public metric. The cross axis is always one cell.
 
@@ -217,7 +212,7 @@ Callouts (25x8, 0-based):
 
 Vertical strips, one preset per column in the same order as the horizontal sheet. The thumb sits in rows r4-r6 in every column, on the centred track:
 
-```wireframe 75x10
+```wireframe 75x10 id=preset-columns
 ┌─ Vertical presets ──────────────────────────────────────────────────────┐
 │ standard   thin    inner    outer    dashed   dotted   heavy  thumbOnly │
 │    │        │        │        │        ╎        ┊        ┃              │
@@ -257,7 +252,7 @@ Callouts (75x10, 0-based):
 │    │        │        │        │        ╎        ┊        ┃              │
 └─────────────────────────────────────────────────────────────────────────┘
 ── style ──
-RRRTTTTTTTTRTTTTTTTRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+RR.TTTTTTTTTTTTTTTT.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
 R.HHHHHHHH...HHHH....HHHHH....HHHHH....HHHHHH...HHHHHH...HHHHH..HHHHHHHHH.R
 R....A........A........A........A........A........A........A..............R
 R....A........A........A........A........A........A........A..............R
@@ -424,7 +419,7 @@ Curated presets exclude mismatched pairs. A type-level split into free thumb and
 
 Placement adds `.border` beside the default `.reserved` mode, set by its own modifier, `.scrollIndicatorPlacement(_:)`, separate from the preset. `.border` is the deliberate exception to reserving a trailing cell: it rides the nearest Box's ring, uses that line as the track, and paints only the thumb. It changes reservation and track ownership, never the thumb equation or the input-free contract.
 
-Both modifiers write environment values, `scrollIndicatorStyle` and `scrollIndicatorPlacement`, read by the parent and the indicator. Key B12 makes a closed set of looks a style modifier read from the environment, as `.buttonStyle(_:)` and `.toggleStyle(_:)` are, and key A11 gives each concern its own environment key; the spelling follows Text's `lineLimit` and `truncationMode` keys. This settles the environment spelling that was the doc's last open question.
+Both modifiers write environment values of the library's own, `scrollIndicatorStyle` and `scrollIndicatorPlacement`, read by the parent and the indicator. Key B12 makes a closed set of looks a style modifier read from the environment, as `.buttonStyle(_:)` and `.toggleStyle(_:)` are, and key A11 gives each concern its own environment key; the spelling follows Text's `lineLimit` and `truncationMode` keys. This settles the environment spelling that was the doc's last open question.
 
 Owner decision, 2026-10-10: a custom presentation surface beyond the curated presets (an environment protocol with a resolved configuration, or a closure-style environment value) stays deferred to [Slice 3](../../spec/phase-4/slice-03-styling-and-decoration.md). Any such surface must receive complete semantic `Style` roles and resolved geometry, never raw colors or control state, and must not change the normalized geometry or input-free nature. Indicators stay output-only in 1.0: Slice 5's [pointer cutover](../../spec/phase-4/slice-05-mouse-and-hit-testing.md#pointer-cutover-for-controls-fields-panes-and-viewports) has clicks and drags on them return `.ignored`, and omp2's click-to-jump is rejected (key F2). Any later hit target layered over an indicator must retain this primitive's input-free API and reuse its resolved geometry rather than reimplementing thumb math.
 

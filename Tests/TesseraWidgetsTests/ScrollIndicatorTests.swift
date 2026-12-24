@@ -33,6 +33,65 @@ private final class StripApp<Root: View>: @MainActor Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// The name over a preset in the pages' sheets.
+private struct SecondaryName: View {
+  let name: String
+
+  var body: some View {
+    EnvironmentReader { environment in
+      TesseraCore.Text(name).style(environment.styleRoles[.secondary])
+    }
+  }
+}
+
+/// The eight jobs of the pages' sheets in a scroll view, of which five fit.
+private struct PresetJobs: View {
+  let style: ScrollIndicatorStyle
+
+  var body: some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 0) {
+        ForEach(
+          [
+            "compile tui", "compile cli", "link binaries", "run tests", "run lints",
+            "sign", "package", "upload",
+          ], id: \.self
+        ) { job in
+          TesseraCore.Text(job)
+        }
+      }
+    }
+    .scrollIndicatorStyle(style)
+  }
+}
+
+/// The presets in two rows of four, `spacing` columns apart, with a blank row between.
+private struct PresetSheet<Sample: View>: View {
+  let spacing: Int
+  let sample: (_ preset: (name: String, style: ScrollIndicatorStyle)) -> Sample
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 1) {
+      ForEach([0, 4], id: \.self) { first in
+        HStack(spacing: spacing) {
+          ForEach(presets[first..<first + 4], id: \.name) { preset in
+            sample(preset)
+          }
+        }
+      }
+    }
+  }
+
+  init(
+    spacing: Int,
+    @ViewBuilder sample:
+      @escaping (_ preset: (name: String, style: ScrollIndicatorStyle)) -> Sample
+  ) {
+    self.spacing = spacing
+    self.sample = sample
+  }
+}
+
 /// The screen of `root` on a screen of `columns` by `rows`.
 @MainActor
 private func screen<Root: View>(
@@ -394,6 +453,71 @@ struct ScrollIndicatorTests {
 
       """
     }
+  }
+
+  @Test
+  func `the vertical sheet of the presets is the page's wireframe`() async throws {
+    let nameColumns = [11, 8, 9, 9, 9, 9, 7, 9]
+    let screen = try await screen(75, 10, profile: nerdFontProbe) {
+      Box(title: "Vertical presets", border: .single) {
+        VStack(alignment: .leading, spacing: 0) {
+          HStack(spacing: 0) {
+            ForEach(Array(zip(presets, nameColumns)), id: \.0.name) { preset, columns in
+              SecondaryName(name: preset.name).bold().frame(width: columns)
+            }
+          }
+          HStack(spacing: 8) {
+            ForEach(presets, id: \.name) { preset in
+              ScrollIndicator(
+                axis: .vertical, contentExtent: 14, viewportExtent: 7, effectiveOffset: 4
+              ).scrollIndicatorStyle(preset.style)
+            }
+          }
+          .padding(EdgeInsets(top: 0, leading: 3, bottom: 0, trailing: 0))
+        }
+      }
+    }
+    let wireframe = try Wireframe.fence(
+      "docs/design/primitives/scroll-indicator.md", "preset-columns")
+    let difference = wireframe.difference(
+      from: screen, column: 0, row: 0, isWholeScreen: true)
+    #expect(difference == nil, "\(difference.map { "\($0)" } ?? "")")
+  }
+
+  @Test
+  func `a scroll view in each preset is the page's wireframe`() async throws {
+    let screen = try await screen(80, 13, profile: nerdFontProbe) {
+      PresetSheet(spacing: 2) { preset in
+        VStack(alignment: .leading, spacing: 0) {
+          SecondaryName(name: preset.name)
+          PresetJobs(style: preset.style).frame(width: 18, height: 5)
+        }
+      }
+    }
+    let wireframe = try Wireframe.fence("docs/design/kinds/scroll.md", "presets-80")
+    let difference = wireframe.difference(
+      from: screen, column: 0, row: 0, isWholeScreen: true)
+    #expect(difference == nil, "\(difference.map { "\($0)" } ?? "")")
+  }
+
+  @Test
+  func `a thumb on a border in each preset is the page's wireframe`() async throws {
+    let screen = try await screen(80, 15, profile: nerdFontProbe) {
+      PresetSheet(spacing: 1) { preset in
+        Box(title: preset.name) {
+          PresetJobs(style: preset.style)
+        }
+        .scrollIndicatorPlacement(.border)
+        .frame(width: 19, height: 7)
+      }
+    }
+    var wireframe = try Wireframe.fence(
+      "docs/design/kinds/scroll.md", "presets-border-80")
+    // The page's box titles are `secondary`, and those of a `Box` are not.
+    wireframe.styled = nil
+    let difference = wireframe.difference(
+      from: screen, column: 0, row: 0, isWholeScreen: true)
+    #expect(difference == nil, "\(difference.map { "\($0)" } ?? "")")
   }
 
   @Test

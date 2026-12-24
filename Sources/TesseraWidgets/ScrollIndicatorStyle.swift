@@ -112,8 +112,9 @@ extension View {
   /// whether a ``ScrollView``, a list, a table, a tree, or a text editor draws it, or it is
   /// a ``ScrollIndicator`` placed by hand; ``ScrollIndicatorStyle/standard`` is the
   /// default. A thumb drawn on the edge of a box has its style's thumb, and the edge
-  /// stands for the track. A terminal that draws a view itself, from its description,
-  /// draws its own mark: the style is not part of the description.
+  /// stands for the track. The popups of a select, a menu, and a picker keep the standard
+  /// thumb. A terminal that draws a view itself, from its description, draws its own mark:
+  /// the style is not part of the description.
   ///
   /// ```swift
   /// ScrollView {
