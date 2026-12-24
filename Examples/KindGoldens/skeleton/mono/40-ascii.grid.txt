@@ -1,0 +1,19 @@
+── chars ──
+...............::####::...............
+...............::####::............
+...............::####:
+
+. .............:                  ......
+. ..........                      ......
+. .............::#                ......
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAA
+
+A.AAAAAAAAAAAAAA..................AAAAAA
+A.AAAAAAAAAA......................AAAAAA
+A.AAAAAAAAAAAAAAAA................AAAAAA
+── legend ──
+.  default
+A  dim

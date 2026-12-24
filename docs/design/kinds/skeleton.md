@@ -1,12 +1,12 @@
 ---
 kind: view
-status: ready
+status: implemented
 wire: skeleton
 swift: Skeleton
 page: Motion
 group: motion
 milestone: 4
-cells: fallback
+cells: drawn
 described: true
 props:
 - lines
@@ -443,7 +443,7 @@ a  fg=off.fill -- the shapes
 ⚠ scheduler                       12 min
 ● web                               41 s
 ── style ──
-a.bb.a..ccc.cccc
+abbbba..ccc.cccc
 ........dd.dddd
 
 e.fff................................d.d

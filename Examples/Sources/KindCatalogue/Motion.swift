@@ -21,8 +21,20 @@ extension MotionPage {
       },
 
       KindState("skeleton", "variants") { skeletonVariants() },
+      KindState("skeleton", "variants-later", at: .milliseconds(960)) {
+        skeletonVariants()
+      },
+      KindState("skeleton", "shimmer-later", at: .milliseconds(960)) {
+        skeletonShapes(.shimmer)
+      },
+      KindState("skeleton", "pulse-later", at: .seconds(1)) {
+        skeletonShapes(.pulse)
+      },
       KindState("skeleton", "options") { skeletonOptions() },
       KindState("skeleton", "preview") { skeletonPreview() },
+      KindState("skeleton", "mono", at: .milliseconds(960)) {
+        skeletonParagraphAndRows()
+      },
 
       KindState("elapsed", "default") { elapsed(building: true) },
       KindState("elapsed", "default-step-1") { elapsed(building: false) },
@@ -169,6 +181,14 @@ extension MotionPage {
     Skeleton(.card, variant: .pulse).tiles(8).accessibilityLabel("Loading stats")
     Skeleton(.rows, variant: .wire).rows(6).tone(.info)
     Skeleton()
+  }
+
+  /// A paragraph and rows apart, for the look of the band without colour.
+  @ViewBuilder
+  private static func skeletonParagraphAndRows() -> some View {
+    Skeleton(.text)
+    Skeleton(.rows).rows(3).padding(
+      EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
   }
 
   /// The skeleton preview: each shape and look.

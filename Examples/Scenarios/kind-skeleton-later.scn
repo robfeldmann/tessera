@@ -1,0 +1,8 @@
+# The skeleton kind's band at 960 ms, as docs/design/kinds/skeleton.md draws it: one light
+# across every shape.
+app kinds/skeleton/shimmer-later
+size 80x17
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/skeleton.md variants-later-80
+check

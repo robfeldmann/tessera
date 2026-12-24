@@ -1,0 +1,19 @@
+── chars ──
+..................................::####::..................................
+..................................::####::............................
+..................................::####::..
+
+. ................................:                                       ......
+. .........................                                               ......
+. ................................::####:                                 ......
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+A.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.......................................AAAAAA
+A.AAAAAAAAAAAAAAAAAAAAAAAAA...............................................AAAAAA
+A.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.................................AAAAAA
+── legend ──
+.  default
+A  dim

@@ -1,0 +1,476 @@
+import InlineSnapshotTesting
+import SnapshotTesting
+@_spi(Kinds) import TesseraCore
+import TesseraLayout
+import TesseraRuntime
+import TesseraTerminalBuffer
+import TesseraTerminalCore
+import TesseraTerminalInput
+import TesseraTerminalSnapshotSupport
+import Testing
+
+@testable import TesseraHarness
+@_spi(Kinds) @testable import TesseraWidgets
+
+private func span(_ text: String, _ tokens: SpanToken...) -> TextSpan {
+  TextSpan(text, tokens: tokens)
+}
+
+/// A surface of `columns` by `rows` that stacks `content` with no gaps, in ASCII, whose
+/// shades tell the light apart by glyph alone.
+@MainActor
+private func asciiGraph<Content: View>(
+  columns: Int, rows: Int, @ViewBuilder _ content: @escaping @MainActor () -> Content
+) -> ViewGraph {
+  ViewGraph(
+    root: {
+      VStack(alignment: .leading, spacing: 0) { content() }
+        .environment(\.charset, .ascii)
+    },
+    size: TerminalSize(columns: columns, rows: rows))
+}
+
+/// The text of `graph` after its clock reaches `milliseconds`.
+@MainActor
+private func text(of graph: ViewGraph, at milliseconds: Int, columns: Int, rows: Int)
+  -> String
+{
+  _ = graph.advance(to: .milliseconds(milliseconds))
+  graph.layoutIfNeeded()
+  return drawnText(of: graph, columns: columns, rows: rows)
+}
+
+/// The first row of `graph`, 20 cells, after its clock reaches `milliseconds`.
+@MainActor
+private func cells(of graph: ViewGraph, at milliseconds: Int) -> [Cell] {
+  _ = graph.advance(to: .milliseconds(milliseconds))
+  graph.layoutIfNeeded()
+  var buffer = Buffer(size: TerminalSize(columns: 20, rows: 1))
+  var cursorPosition: TerminalPosition?
+  withUnsafeMutablePointer(to: &buffer) { bufferStorage in
+    withUnsafeMutablePointer(to: &cursorPosition) { cursorStorage in
+      graph.render(into: Frame(buffer: bufferStorage, cursorPosition: cursorStorage))
+    }
+  }
+  return (0..<20).map { buffer[0, $0] }
+}
+
+private final class ShownApp<Content: View>: @MainActor Application {
+  let body: Content
+
+  init(_ body: Content) {
+    self.body = body
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+@MainActor
+private final class ShownScreen {
+  var screen: ScreenGrid?
+}
+
+/// The styled grid of `content` on a terminal of `profile`, at time zero.
+@MainActor
+private func grid<Content: View>(
+  _ content: Content, profile: TerminalProfile, columns: Int, rows: Int
+) async throws -> String {
+  var registry = ApplicationRegistry()
+  registry.register("show", viewports: [.desktop]) { ShownApp(content) }
+  let shot = ShownScreen()
+  try await registry.withHeadlessHost(
+    "show", at: .custom(TerminalSize(columns: columns, rows: rows)), terminal: profile
+  ) { host in
+    shot.screen = host.screen
+  }
+  return try #require(shot.screen).styledGridText()
+}
+
+@MainActor
+@Suite
+struct `Skeleton's light` {
+  @Test
+  func `passes one band over every line`() {
+    let graph = asciiGraph(columns: 20, rows: 2) { Skeleton().lines(2) }
+    let drawn = stride(from: 0, through: 2_000, by: 400)
+      .map { "\($0)\n\(text(of: graph, at: $0, columns: 20, rows: 2))" }
+      .joined(separator: "\n")
+
+    assertInlineSnapshot(of: drawn, as: .lines) {
+      """
+      0
+      ...................
+      ...........
+      400
+      ###::..............
+      ###::......
+      800
+      ...::####::........
+      ...::####::
+      1200
+      ........::####::...
+      ........::#
+      1600
+      ..............::###
+      ...........
+      2000
+      ...................
+      ...........
+      """
+    }
+  }
+
+  @Test
+  func `has the band of a shimmer of the same width`() {
+    let size = TerminalSize(columns: 20, rows: 1)
+    let skeleton = ViewGraph(
+      root: { Skeleton(.block).frame(minHeight: .lines(1)) }, size: size)
+    let shimmer = ViewGraph(
+      root: { Shimmer(String(repeating: "a", count: 20)) }, size: size)
+    // A skeleton tells its light by the shade here, a shimmer by the style.
+    let low = cells(of: shimmer, at: 0)[0].style
+
+    for milliseconds in stride(from: 0, through: 2_000, by: 80) {
+      let blocks = cells(of: skeleton, at: milliseconds)
+      let letters = cells(of: shimmer, at: milliseconds)
+      #expect(
+        blocks.map { $0.content != .grapheme("░") } == letters.map { $0.style != low },
+        "at \(milliseconds) ms")
+    }
+  }
+
+  @Test
+  func `makes every block a step brighter every other second when it pulses`() {
+    let graph = asciiGraph(columns: 24, rows: 2) { Skeleton(.avatar, variant: .pulse) }
+    let drawn = [0, 960, 1_000, 1_920, 2_000]
+      .map { "\($0)\n\(text(of: graph, at: $0, columns: 24, rows: 2))" }
+      .joined(separator: "\n")
+
+    assertInlineSnapshot(of: drawn, as: .lines) {
+      """
+      0
+      ......  ................
+      ......  ..........
+      960
+      ......  ................
+      ......  ..........
+      1000
+      ::::::  ::::::::::::::::
+      ::::::  ::::::::::
+      1920
+      ::::::  ::::::::::::::::
+      ::::::  ::::::::::
+      2000
+      ......  ................
+      ......  ..........
+      """
+    }
+  }
+
+  @Test
+  func `lights two skeletons of one width together wherever they stand`() {
+    let graph = ViewGraph(
+      root: {
+        HStack(alignment: .top, spacing: 1) {
+          Skeleton(.rows).rows(1).frame(width: 20)
+          Skeleton(.rows).rows(1).frame(width: 20)
+        }
+        .environment(\.charset, .ascii)
+      },
+      size: TerminalSize(columns: 41, rows: 1))
+    let drawn = text(of: graph, at: 960, columns: 41, rows: 1)
+
+    #expect(drawn.prefix(20) == drawn.suffix(20))
+    #expect(drawn.contains(":"))
+  }
+
+  @Test
+  func `draws the band of its new width after a resize between beats`() {
+    let resized = asciiGraph(columns: 40, rows: 1) { Skeleton().lines(1) }
+    let wide = text(of: resized, at: 960, columns: 40, rows: 1)
+    resized.resize(to: TerminalSize(columns: 20, rows: 1))
+    resized.layoutIfNeeded()
+    let narrow = drawnText(of: resized, columns: 20, rows: 1)
+    let fresh = asciiGraph(columns: 20, rows: 1) { Skeleton().lines(1) }
+
+    #expect(narrow == text(of: fresh, at: 960, columns: 20, rows: 1))
+    #expect(narrow != String(wide.prefix(narrow.count)))
+  }
+
+  @Test
+  func `draws the blocks of time zero where motion is reduced`() {
+    for variant in [SkeletonVariant.shimmer, .pulse] {
+      let graph = asciiGraph(columns: 24, rows: 2) {
+        Skeleton(.avatar, variant: variant).environment(\.reducesMotion, true)
+      }
+      let atZero = text(of: graph, at: 0, columns: 24, rows: 2)
+
+      #expect(text(of: graph, at: 1_200, columns: 24, rows: 2) == atZero, "\(variant)")
+      #expect(!atZero.contains(":"), "\(variant)")
+    }
+  }
+
+  @Test
+  func `draws nothing in no columns`() {
+    let graph = ViewGraph(
+      root: { Skeleton(.block).frame(width: 0) }, size: TerminalSize(columns: 10, rows: 4)
+    )
+
+    #expect(text(of: graph, at: 960, columns: 10, rows: 4) == "\n\n\n")
+  }
+}
+
+@MainActor
+@Suite
+struct `Skeleton's clock` {
+  private static let size = TerminalSize(columns: 40, rows: 4)
+
+  @Test
+  func `asks to be drawn every 80 ms as a shimmer and every second as a pulse`() {
+    let shimmer = ViewGraph(root: { Skeleton() }, size: Self.size)
+    shimmer.layoutIfNeeded()
+    let pulse = ViewGraph(root: { Skeleton(variant: .pulse) }, size: Self.size)
+    pulse.layoutIfNeeded()
+
+    #expect(shimmer.nextTick == .milliseconds(80))
+    #expect(pulse.nextTick == .seconds(1))
+  }
+
+  @Test
+  func `asks for no instant as a wire or where motion is reduced`() {
+    let wire = ViewGraph(root: { Skeleton(variant: .wire) }, size: Self.size)
+    wire.layoutIfNeeded()
+    let still = ViewGraph(
+      root: {
+        VStack(alignment: .leading, spacing: 0) {
+          Skeleton().lines(1)
+          Skeleton(variant: .pulse).lines(1)
+        }
+        .environment(\.reducesMotion, true)
+      },
+      size: Self.size)
+    still.layoutIfNeeded()
+
+    #expect(wire.nextTick == nil)
+    #expect(still.nextTick == nil)
+  }
+
+  @Test
+  func `asks for no instant on a described surface`() {
+    let graph = ViewGraph(root: { Skeleton() }, size: Self.size)
+    var environment = EnvironmentValues()
+    environment.surfaceKind = .described
+    graph.setEnvironment(environment)
+    graph.update()
+    graph.layoutIfNeeded()
+
+    #expect(graph.nextTick == nil)
+  }
+}
+
+@MainActor
+@Suite
+struct `Skeleton's size and colours` {
+  @Test
+  func `gives a block its least height, else four rows or a lower greatest height`() {
+    let drawn = drawnText(
+      HStack(alignment: .top, spacing: 1) {
+        Skeleton(.block, variant: .wire).frame(width: 4)
+        Skeleton(.block, variant: .wire).frame(minHeight: .lines(6)).frame(width: 4)
+        Skeleton(.block, variant: .wire).frame(maxHeight: .lines(2)).frame(width: 4)
+        Skeleton(.block, variant: .wire).frame(maxHeight: .lines(9)).frame(width: 4)
+      }
+      .environment(\.charset, .ascii),
+      columns: 19, rows: 7)
+
+    assertInlineSnapshot(of: drawn, as: .lines) {
+      """
+      +--+ +--+ +--+ +--+
+      :  : :  : +--+ :  :
+      :  : :  :      :  :
+      +--+ :  :      +--+
+           :  :
+           +--+
+
+      """
+    }
+  }
+
+  @Test
+  func `draws shades in the border colour or the tone with 16 colours`() async throws {
+    let drawn = try await grid(
+      VStack(alignment: .leading, spacing: 0) {
+        Skeleton().lines(1)
+        Skeleton(.rows, variant: .wire).rows(1)
+        Skeleton().lines(1).tone(.error)
+      },
+      profile: TerminalProfile(colors: .ansi16), columns: 20, rows: 3)
+
+    assertInlineSnapshot(of: drawn, as: .lines) {
+      """
+      ── chars ──
+      ░░░░░░░░░░░
+      ╌ ╌╌╌╌        ╌╌╌╌╌╌
+      ░░░░░░░░░░░
+      ── style ──
+      AAAAAAAAAAA
+      A.AAAA........AAAAAA
+      BBBBBBBBBBB
+      ── legend ──
+      .  default
+      A  dim
+      B  fg=indexed(9)
+
+      """
+    }
+  }
+
+  @Test
+  func `draws every block dim and drops the tone without colour`() async throws {
+    let drawn = try await grid(
+      VStack(alignment: .leading, spacing: 0) {
+        Skeleton().lines(1)
+        Skeleton(.rows, variant: .wire).rows(1).tone(.error)
+        Skeleton().lines(1).tone(.error)
+      },
+      profile: TerminalProfile(colors: .none, theme: .probe), columns: 20, rows: 3)
+
+    assertInlineSnapshot(of: drawn, as: .lines) {
+      """
+      ── chars ──
+      ░░░░░░░░░░░
+      ╌ ╌╌╌╌        ╌╌╌╌╌╌
+      ░░░░░░░░░░░
+      ── style ──
+      AAAAAAAAAAA
+      A.AAAA........AAAAAA
+      AAAAAAAAAAA
+      ── legend ──
+      .  default
+      A  dim
+
+      """
+    }
+  }
+}
+
+/// The line every page in these fences is headed by.
+@MainActor
+private var pageTitle: TesseraWidgets.Text {
+  TesseraWidgets.Text(span("Services", .strong), span("  "), span("acme-api", .muted))
+}
+
+/// A page of stat tiles, a table of three rows and a paragraph, still on its way.
+@MainActor
+private var loadingPage: some View {
+  VStack(alignment: .leading, spacing: 1) {
+    pageTitle
+    Skeleton(.card).tiles(3)
+    Skeleton(.rows).rows(5)
+    Skeleton().lines(3)
+  }
+}
+
+/// The same page with its content, ending in `paragraph`.
+@MainActor
+private func loadedPage(_ paragraph: String) -> some View {
+  VStack(alignment: .leading, spacing: 1) {
+    pageTitle
+    Stats([
+      StatsItem("Services", value: "24", sub: "2 lagging"),
+      StatsItem("Failure rate", value: "0.42%", sub: "last hour"),
+      StatsItem("Response time", value: "182 ms", sub: "target 250 ms"),
+    ])
+    Table(
+      columns: [
+        TableColumn("pod", head: "Pod", grow: 1),
+        TableColumn("cpu", head: "CPU", alignment: .end),
+      ],
+      rows: [
+        TableRow("api", cells: ["pod": "api-x2kqp", "cpu": "120m"]),
+        TableRow("worker", cells: ["pod": "worker-m7lzt", "cpu": "860m"]),
+        TableRow("scheduler", cells: ["pod": "scheduler-qq8rn", "cpu": "35m"]),
+      ])
+    TesseraWidgets.Text(paragraph)
+  }
+}
+
+/// A row of a list of services: its mark and name, and its age at the far edge.
+@MainActor
+private func service(_ mark: TextSpan, _ name: String, _ age: String) -> some View {
+  HStack(spacing: 0) {
+    TesseraWidgets.Text(mark, span(" \(name)"))
+    Spacer()
+    TesseraWidgets.Text(span(age, .muted))
+  }
+}
+
+@MainActor
+@Suite
+struct `Skeleton in the wireframes of its page` {
+  @Test
+  func `takes the rows its loaded page takes at 80 columns`() async throws {
+    try await pinWireframe(
+      Wireframe.fence("docs/design/kinds/skeleton.md", "page-loading-80"), loadingPage)
+    try await pinWireframe(
+      Wireframe.fence("docs/design/kinds/skeleton.md", "page-loaded-80"),
+      loadedPage(
+        """
+        Two services lag behind the release of this morning. Both wait for the same
+        queue, which drains at about 40 jobs a second and should be empty
+        before noon.
+        """))
+  }
+
+  @Test
+  func `takes the rows its loaded page takes at 40 columns`() async throws {
+    try await pinWireframe(
+      Wireframe.fence("docs/design/kinds/skeleton.md", "page-loading-40"), loadingPage)
+    try await pinWireframe(
+      Wireframe.fence("docs/design/kinds/skeleton.md", "page-loaded-40"),
+      loadedPage(
+        """
+        Two services lag behind the release of
+        this morning. Both wait for the same
+        queue.
+        """))
+  }
+
+  @Test
+  func `takes the rows its loaded list takes`() async throws {
+    try await pinWireframe(
+      Wireframe.fence("docs/design/kinds/skeleton.md", "list-loading-40"),
+      VStack(alignment: .leading, spacing: 1) {
+        Skeleton(.avatar)
+        Skeleton(.rows).rows(4)
+      })
+    try await pinWireframe(
+      Wireframe.fence("docs/design/kinds/skeleton.md", "list-loaded-40"),
+      VStack(alignment: .leading, spacing: 1) {
+        HStack(alignment: .top, spacing: 2) {
+          Avatar("AD")
+          VStack(alignment: .leading, spacing: 0) {
+            TesseraWidgets.Text(span("Ada Diaz", .strong))
+            TesseraWidgets.Text(span("on call", .muted))
+          }
+        }
+        VStack(alignment: .leading, spacing: 0) {
+          service(span("●", .success), "api", "3 d")
+          service(span("●", .success), "worker", "3 d")
+          service(span("⚠", .warning), "scheduler", "12 min")
+          service(span("●", .success), "web", "41 s")
+        }
+      })
+  }
+
+  @Test
+  func `stands a tile alone and keeps the value of its rows in 14 columns`() async throws
+  {
+    try await pinWireframe(
+      Wireframe.fence("docs/design/kinds/skeleton.md", "narrow-14"),
+      VStack(alignment: .leading, spacing: 1) {
+        Skeleton(.rows).rows(3)
+        Skeleton(.card).tiles(1)
+      })
+  }
+}
