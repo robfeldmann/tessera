@@ -5,7 +5,7 @@ term colors=true theme=probe motion=off
 
 wait 252s
 key K
-shot log-back-80
+expect wireframe docs/design/kinds/split.md log-back-80
 wait 38s
-shot log-back-grown-80
+expect wireframe docs/design/kinds/split.md log-back-grown-80
 check

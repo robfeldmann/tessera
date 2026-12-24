@@ -29,7 +29,7 @@ expect text 21 "↑↓ move · ⇥ divider · J/K page · q quit"
 
 key Tab
 expect text 21 "←→ move · = reset · ⇥ list · J/K page · q quit"
-expect text 4 "│▌ ● api-gateway   60 /min ┃ 12:04:54 info  GET /v1/orders 200 14ms            │"
+expect wireframe docs/design/kinds/split.md log-divider-80
 key ArrowRight
 shot divider-moved
 key =

@@ -39,11 +39,8 @@ public final class LiveLogApp: @MainActor Application {
   var logGeometry = LogGeometry()
   /// The row asked of the log, which it holds while it does not follow its end.
   var logOffset = Int.max
-  var panes = [
-    SplitViewPane(
-      id: "services", sizing: SplitViewPaneSizing(minimum: 26, ideal: 35)),
-    SplitViewPane(id: "log", sizing: SplitViewPaneSizing(minimum: 40, ideal: 82)),
-  ]
+  /// The parts of the row that the list and the log have, as the divider was left.
+  var paneSizes = [35.0, 82.0]
   private(set) var service = LogStream.Service.apiGateway
 
   public var body: some View {

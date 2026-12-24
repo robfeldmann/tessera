@@ -1,7 +1,7 @@
 Logs  production                                                  ⠋ Live  4m 52s
 Lines   600   Errors  37   Rate  142 /min
 
-╭──────────────────────────────────────────────────────────────────────────────╮
+╭──────────────────────────┬───────────────────────────────────────────────────╮
 │▌ ● api-gateway   60 /min │ 12:04:41 warn  retry 1 of 3: inventory timed out… │
 │  ● worker        64 /min │ 12:04:42 info  GET /v1/orders/9931 200 9ms        │
 │  ✘ billing        failed │ 12:04:43 error inventory: connection refused…     │
@@ -18,5 +18,5 @@ Lines   600   Errors  37   Rate  142 /min
 │ ▁▂▄▃▂▅▆▄▅▇▆▄▅▇█▇▇▆▇▆▇ 24 │ 12:04:54 info  GET /v1/orders 200 14ms            │
 │ █████████████████████    │ 12:04:55 info  GET /v1/stock/118 200 3ms          │
 │ █████████████████████    │ 12:04:56 info  POST /v1/orders 201▐˅ 38 new lines▌│
-╰──────────────────────────────────────────────────────────────────────────────╯
+╰──────────────────────────┴───────────────────────────────────────────────────╯
 ↑↓ move · ⇥ divider · J/K page · f follow · q quit

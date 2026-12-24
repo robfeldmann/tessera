@@ -4,7 +4,7 @@ size 80x22
 term colors=true theme=probe motion=off
 
 wait 252s
-shot log-80
+expect wireframe docs/design/kinds/split.md log-80
 wait 2s
-shot log-grown-80
+expect wireframe docs/design/kinds/split.md log-grown-80
 check

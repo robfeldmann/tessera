@@ -36,14 +36,16 @@ extension LiveLogApp {
     }
   }
 
-  /// The ring around the list and the log, and the divider between them.
+  /// The list and the log in one ring, with the divider between them, under the three rows
+  /// of the head and the strip and over the key legend.
   private var paneSplit: some View {
-    ring(
-      under: 3,
-      SplitView(panes: Binding(get: { self.panes }, set: { self.panes = $0 })) {
-        services(opensOnEnter: false)
-        log
-      })
+    Split(sizes: Binding(get: { self.paneSizes }, set: { self.paneSizes = $0 })) {
+      services(opensOnEnter: false).grow(1)
+      log
+    }
+    .minimums([.characters(26), .characters(40)])
+    .height(.lines(max(rows - 4, 3)))
+    .inset()
   }
 
   /// The narrow page: the list, and over it the log of the service that was opened.

@@ -4,8 +4,8 @@ size 120x24
 term colors=true theme=probe motion=off
 
 wait 252s
-shot log-120
+expect wireframe docs/design/kinds/split.md log-120
 key K
 wait 38s
-shot log-back-grown-120
+expect wireframe docs/design/kinds/split.md log-back-grown-120
 check

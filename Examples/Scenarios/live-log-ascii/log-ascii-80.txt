@@ -1,7 +1,7 @@
 Logs  production                                                  | Live  4m 50s
 Lines   595   Errors  37   Rate  142 /min
 
-+------------------------------------------------------------------------------+
++--------------------------+---------------------------------------------------+
 |> ● api-gateway   60 /min | 12:04:39 info  GET /v1/stock/118 200 3ms          |
 |  ● worker        64 /min | 12:04:40 info  POST /v1/orders 201 41ms           |
 |  ✘ billing        failed | 12:04:41 warn  retry 1 of 3: inventory timed out~ |
@@ -18,5 +18,5 @@ Lines   595   Errors  37   Rate  142 /min
 | ..#..################ 24 | 12:04:52 info  GET /healthz 200 1ms               |
 | #####################    | 12:04:53 info  GET /v1/orders 200 12ms            |
 | #####################    | 12:04:54 info  GET /v1/orders 200 [v 38 new lines]|
-+------------------------------------------------------------------------------+
++--------------------------+---------------------------------------------------+
 up/down move | tab divider | J/K page | f follow | q quit

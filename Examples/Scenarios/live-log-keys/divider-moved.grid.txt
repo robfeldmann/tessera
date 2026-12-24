@@ -2,7 +2,7 @@
 Logs  production                                                  ⠋ Live  4m 12s
 Lines   506   Errors  32   Rate  142 /min
 
-╭──────────────────────────────────────────────────────────────────────────────╮
+╭────────────────────── 35% ┳ 65% ─────────────────────────────────────────────╮
 │▌ ● api-gateway    60 /min ┃ 12:04:54 info  GET /v1/orders 200 14ms           │
 │  ● worker         64 /min ┃ 12:04:55 info  GET /v1/stock/118 200 3ms         │
 │  ✘ billing         failed ┃ 12:04:56 info  POST /v1/orders 201 41ms          │
@@ -19,31 +19,31 @@ Lines   506   Errors  32   Rate  142 /min
 │ ┈┈▂▁┈▂▄▃▂▅▆▄▅▇▆▄▅▇▆█▇▇ 24 ┃ 12:05:07 error inventory: connection refused…    │
 │ ▆███▇█████████████████    ┃ 12:05:08 info  GET /healthz 200 1ms              │
 │ ██████████████████████    ┃ 12:05:09 info  GET /v1/orders 200 12ms           █
-╰──────────────────────────────────────────────────────────────────────────────╯
+╰───────────────────────────┻──────────────────────────────────────────────────╯
 ←→ move · = reset · ⇥ list · J/K page · q quit
 ── style ──
 AAAABBBBBBBBBBBB..................................................C.DDDD..BB.BBB
 BBBBBBDDDDDBBBBBBBBBBEEEBBBBBBBB.DDD.BBBB
 
-FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-FBGHGGGGGGGGGGGGGGGGIIIIIIIGJ.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDD...........F
-F..K................BBBBBBB.J.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDD.........F
-F..E.................BBBBBB.J.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDD..........F
-F..K................BBBBBBB.J.BBBBBBBBDLLLLLDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD....F
-F..B...................BBBB.J.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDDDD.......F
-F...........................J.BBBBBBBBDEEEEEDEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE....F
-F...........................J.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDD..............F
-F...........................J.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDD...........F
-F...........................J.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDD...........F
-F...........................J.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDD.........F
-F...........................J.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDD..........F
-F...........................J.BBBBBBBBDLLLLLDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD....F
-F.BBBBBBBBBBBBBBBBBBBBBB....J.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDDDD.......F
-F.MMNNMNNNNNNNNNNNNNNNNN.AA.J.BBBBBBBBDEEEEEDEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE....F
-F.NNNNNNNNNNNNNNNNNNNNNN....J.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDD..............F
-F.NNNNNNNNNNNNNNNNNNNNNN....J.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDD...........C
-FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-OOBBBBBMMMOBBBBBBMMMOBBBBBMMMOOOBBBBBMMMOBBBBB
+FFFFFFFFFFFFFFFFFFFFFFFGGGGGGGGGGGFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+FBHIHHHHHHHHHHHHHHHHJJJJJJJHG.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDD...........F
+F..K................BBBBBBB.G.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDD.........F
+F..E.................BBBBBB.G.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDD..........F
+F..K................BBBBBBB.G.BBBBBBBBDLLLLLDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD....F
+F..B...................BBBB.G.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDDDD.......F
+F...........................G.BBBBBBBBDEEEEEDEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE....F
+F...........................G.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDD..............F
+F...........................G.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDD...........F
+F...........................G.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDD...........F
+F...........................G.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDD.........F
+F...........................G.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDD..........F
+F...........................G.BBBBBBBBDLLLLLDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD....F
+F.BBBBBBBBBBBBBBBBBBBBBB....G.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDDDD.......F
+F.FFMMFMMMMMMMMMMMMMMMMM.AA.G.BBBBBBBBDEEEEEDEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE....F
+F.MMMMMMMMMMMMMMMMMMMMMM....G.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDD..............F
+F.MMMMMMMMMMMMMMMMMMMMMM....G.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDD...........C
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFGFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+NNBBBBBFFFNBBBBBBFFFNBBBBBFFFNNNBBBBBFFFNBBBBB
 ── legend ──
 .  default
 A  fg=primary bold
@@ -51,13 +51,12 @@ B  fg=secondary
 C  fg=accent
 D  fg=primary
 E  fg=error
-F  fg=focus
-G  bg=selection.inactive
-H  fg=success bg=selection.inactive
-I  fg=secondary bg=selection.inactive
-J  fg=focus bold
+F  fg=border
+G  fg=focus bold
+H  bg=selection.inactive
+I  fg=success bg=selection.inactive
+J  fg=secondary bg=selection.inactive
 K  fg=success
 L  fg=warning
-M  fg=border
-N  fg=soft(accent)
-O  fg=secondary bold
+M  fg=soft(accent)
+N  fg=secondary bold
