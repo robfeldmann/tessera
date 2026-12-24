@@ -1426,7 +1426,7 @@ Ctrl-j is the one line-break chord every terminal sends; Shift-Enter arrives onl
 
 A paste goes in as one edit with its line breaks kept, `\r\n` and `\r` each written as `\n`; it never submits. Esc is not the editor's.
 
-A line break is a step of its own for Ctrl-Shift-z, so a line typed after it comes back without the break. A program that clears the editor when it sends starts its history over, so undo never brings a sent message back.
+A line break is a step of its own for Ctrl-Shift-z, so a line typed after it comes back without the break. A program that clears the editor when it sends starts its history over, so undo never brings a sent message back. A button that declares a key that undoes or redoes goes on showing it, and the key presses the button while there is no such step.
 
 ## Mouse table
 
