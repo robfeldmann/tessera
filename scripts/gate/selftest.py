@@ -49,7 +49,10 @@ TASKS = {
 
 @dataclass(frozen=True)
 class Fault:
-    """An edit to one file, the lane that must fail on it, and what its log must say."""
+    """An edit to one file, the lane that must fail on it, and what its log must say.
+
+    `lane` may name a group whose lanes share the work by no rule a fault could name.
+    """
 
     name: str
     lane: str
@@ -74,7 +77,7 @@ def failing(name: str, lane: str, path: str, suite: str) -> Fault:
         path,
         END,
         f"\nextension {suite} {{\n  @Test func `seeded fault`() {{\n"
-        "    #expect(Bool(false), \"a seeded fault\")\n  }\n}\n",
+        '    #expect(Bool(false), "a seeded fault")\n  }\n}\n',
         "a seeded fault",
     )
 
@@ -115,16 +118,40 @@ FAULTS = [
         WARNING,
         WARNED,
     ),
-    failing("test-package", "tests", "Tests/TesseraTernTests/ShapeTests.swift", "ShapeTests"),
+    failing(
+        "test-timing",
+        "tests/timing",
+        "Tests/TesseraHarnessTests/PauseTerminalTests.swift",
+        "PauseTerminalTests",
+    ),
+    failing(
+        "test-picker",
+        "tests/picker",
+        "Tests/TesseraWidgetsTests/Lists/PickerTests.swift",
+        "`Picker rows`",
+    ),
+    failing("test-tern", "tests/tern", "Tests/TesseraTernTests/ShapeTests.swift", "ShapeTests"),
+    failing(
+        "test-harness",
+        "tests/harness",
+        "Tests/TesseraHarnessTests/RegistryTests.swift",
+        "ViewportTests",
+    ),
+    failing(
+        "test-rest",
+        "tests/rest",
+        "Tests/TesseraLayoutTests/DecorationTests.swift",
+        "BorderTests",
+    ),
     failing(
         "test-examples",
-        "examples",
+        "examples/rest",
         "Examples/Tests/DemoSupportTests/QuitKeyTests.swift",
         "QuitKeyTests",
     ),
     Fault(
         "test-crash",
-        "tests",
+        "tests/tern",
         "Tests/TesseraTernTests/ShapeTests.swift",
         END,
         "\nextension ShapeTests {\n  @Test func `seeded crash`() {\n"
@@ -133,7 +160,7 @@ FAULTS = [
     ),
     Fault(
         "golden-kind",
-        "examples",
+        "examples/goldens",
         "Examples/KindGoldens/tree/tone/40.txt",
         "untoned",
         "untined",
@@ -197,7 +224,9 @@ FAULTS = [
         "design/kinds.md is stale",
     ),
     Fault("hub-plans", "lint", "docs/plans.md", END, "\nSeeded.\n", "docs/plans.md is stale"),
-    Fault("spelling", "lint", "CONTRIBUTING.md", END, "\nWe rec" "ieve it.\n", "==> receive"),
+    Fault(
+        "spelling", "lint", "CONTRIBUTING.md", END, "\nWe rec{}ve it.\n".format("ie"), "==> receive"
+    ),
     Fault("markdown", "lint", "CONTRIBUTING.md", END, "\n\n\nSeeded.\n", "MD012"),
     Fault(
         "swift-format",
@@ -308,13 +337,19 @@ def lane_verdict(fault: Fault) -> str | None:
     if not (out / "summary.json").exists():
         return f"the gate did not end: {said[-300:]}"
     lanes = json.loads((out / "summary.json").read_text(encoding="utf-8"))["lanes"]
-    verdict = lanes.get(fault.lane, {}).get("status")
-    if status == 0 or verdict != "FAIL":
-        return f"{fault.lane} was {verdict}, and the gate's exit status {status}"
-    stem = gate.file_stem(fault.lane)
-    for file in (out / f"{stem}.log", out / f"{stem}.jsonl"):
-        if file.exists():
-            said += file.read_text(encoding="utf-8", errors="replace")
+    owners = {
+        name: lane["status"]
+        for name, lane in lanes.items()
+        if name == fault.lane or name.startswith(f"{fault.lane}/")
+    }
+    failed = [name for name, verdict in owners.items() if verdict == "FAIL"]
+    if status == 0 or not failed:
+        return f"{owners or fault.lane} did not fail, and the gate's exit status was {status}"
+    said = ""
+    for stem in map(gate.file_stem, failed):
+        for file in (out / f"{stem}.log", out / f"{stem}.jsonl"):
+            if file.exists():
+                said += file.read_text(encoding="utf-8", errors="replace")
     return None if fault.says in said else f"{fault.lane} failed without saying `{fault.says}`"
 
 

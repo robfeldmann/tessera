@@ -115,6 +115,20 @@ class TallyTests(unittest.TestCase):
         self.assertEqual(gate.tally(results), (gate.Result("PASS"), {}))
 
 
+class ShardTests(unittest.TestCase):
+    def test_a_test_runs_in_the_first_shard_that_matches_it(self) -> None:
+        shards = (gate.Shard("a", "A"), gate.Shard("b", "B"))
+        with mock.patch.dict(gate.SHARDS, {"tests": shards}):
+            chosen = [
+                [a for a in lane.command if a in ("--filter", "--skip", "A", "B")]
+                for lane in gate.test_lanes("tests")
+            ]
+        self.assertEqual(
+            chosen,
+            [["--filter", "A"], ["--filter", "B", "--skip", "A"], ["--skip", "A", "--skip", "B"]],
+        )
+
+
 class TreeTests(unittest.TestCase):
     def test_a_file_that_changed_came_or_went_fails(self) -> None:
         result = gate.tree_result({"a": "1", "b": "1", "c": "1"}, {"a": "1", "b": "2", "d": "1"})

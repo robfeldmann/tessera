@@ -20,7 +20,9 @@ every scenario file, each once. The `tree` lane fails a run that changed a file 
 checkout, or during which somebody else did.
 
 Everything is built with warnings as errors, and once: the test lanes run what the build
-lane built, with `--skip-build`.
+lane built, with `--skip-build`. A package's tests are split over the processes that `SHARDS`
+names, since most of the slow ones hold the main actor and gain nothing from running side by
+side in one process.
 """
 
 from __future__ import annotations
@@ -46,6 +48,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / ".build" / "gate"
 SCENARIOS = Path("Examples/Scenarios")
 TESSERA = Path("Examples/.build/debug/tessera")
+DOCS_SCRATCH = Path(".build/docc-scratch")
 
 # Swift 6.3 would otherwise rewrite the Swift 6.4 `Package.resolved`
 # (docs/architecture/toolchain-lanes.md).
@@ -207,12 +210,52 @@ def swift(package: str, *arguments: str) -> tuple[str, ...]:
     return ("swift", *arguments, RESOLVED, *path)
 
 
-def test_lane(package: str) -> Lane:
-    name = package
+@dataclass(frozen=True)
+class Shard:
+    """The tests of a package that one process runs: those whose name `pattern` matches."""
+
+    name: str
+    pattern: str
+
+
+# A test runs in the first shard that matches it, and in `rest` when none does, so a new test
+# always runs. The tests of `timing` wait on a clock or a real terminal device.
+SHARDS = {
+    "tests": (
+        Shard(
+            "timing",
+            r"PauseTerminalTests|LiveHostTerminalTests|TesseraTerminalIOTests"
+            r"|TerminalSessionSuspendTests",
+        ),
+        Shard("picker", r"TesseraWidgetsTests\.`Picker"),
+        Shard("tern", r"TesseraTernTests"),
+        Shard("harness", r"TesseraHarnessTests"),
+    ),
+    "examples": (Shard("goldens", r"a state matches its goldens"),),
+}
+
+# How many processes the scenarios are dealt to.
+CORPUS_SHARDS = 4
+
+
+def test_lanes(package: str) -> list[Lane]:
+    shards = SHARDS[package]
+    patterns = [shard.pattern for shard in shards]
+    chosen = [
+        test_lane(package, shard.name, ("--filter", shard.pattern), patterns[:index])
+        for index, shard in enumerate(shards)
+    ]
+    return [*chosen, test_lane(package, "rest", (), patterns)]
+
+
+def test_lane(package: str, shard: str, chosen: tuple[str, ...], skipped: Sequence[str]) -> Lane:
+    name = f"{package}/{shard}"
     return Lane(
         name,
         (
-            *swift(package, "test", "--skip-build", "--no-parallel"),
+            *swift(package, "test", "--skip-build", "--no-parallel", "--ignore-lock"),
+            *chosen,
+            *(argument for pattern in skipped for argument in ("--skip", pattern)),
             "--event-stream-output-path",
             str(OUT / f"{file_stem(name)}.jsonl"),
             "--event-stream-version",
@@ -226,7 +269,9 @@ def test_lane(package: str) -> Lane:
 def list_lane(package: str) -> Lane:
     """The names of a package's tests, which `tally` compares with those that ran."""
     return Lane(
-        f"list/{package}", swift(package, "test", "list", "--skip-build"), (f"build/{package}",)
+        f"list/{package}",
+        swift(package, "test", "list", "--skip-build", "--ignore-lock"),
+        (f"build/{package}",),
     )
 
 
@@ -245,20 +290,30 @@ def scenario_files() -> list[Path]:
 
 
 def lanes() -> list[Lane]:
+    """Every lane, the ones that hold up the end of the gate first."""
+    files = scenario_files()
     return [
         Lane("build/tests", swift("tests", "build", "--build-tests")),
         Lane("build/examples", swift("examples", "build", "--build-tests")),
-        list_lane("tests"),
-        list_lane("examples"),
-        test_lane("tests"),
-        test_lane("examples"),
-        corpus_lane("corpus", scenario_files()),
-        # `summary` prints the output of the checks that failed alone.
+        # Builds in a folder of its own, so it waits for no build and changes none.
+        Lane(
+            "docs", ("env", f"TESSERA_DOCS_SCRATCH_PATH={DOCS_SCRATCH}", "mise", "run", "docs:lint")
+        ),
+        *(
+            corpus_lane(f"corpus/{index + 1}", files[index::CORPUS_SHARDS])
+            for index in range(CORPUS_SHARDS)
+        ),
+        *test_lanes("examples"),
+        *reversed(test_lanes("tests")),
+        # Some of its checks build, in the folders the build lanes fill. `summary` prints the
+        # output of the checks that failed alone.
         Lane(
             "lint",
             ("mise", "run", "--continue-on-error", "--output", "summary", "quality:lint"),
+            needs=("build/tests", "build/examples"),
         ),
-        Lane("docs", ("mise", "run", "docs:lint")),
+        list_lane("tests"),
+        list_lane("examples"),
     ]
 
 
@@ -508,10 +563,26 @@ def cancel(number: int, _frame: object) -> None:
     raise Cancelled(signal.Signals(number).name)
 
 
+def default_pool() -> int:
+    """One lane for each core that is not an efficiency core, less one for the rest of the Mac."""
+
+    def sysctl(name: str) -> str:
+        command = ["sysctl", "-n", name]
+        return subprocess.run(command, capture_output=True, text=True, check=False).stdout.strip()
+
+    levels = range(int(sysctl("hw.nperflevels") or 0))
+    cores = sum(
+        int(sysctl(f"hw.perflevel{level}.physicalcpu"))
+        for level in levels
+        if sysctl(f"hw.perflevel{level}.name") != "Efficiency"
+    )
+    return max(1, (cores or os.cpu_count() or 1) - 1)
+
+
 def main(arguments: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="ci:gate", description="Run the whole gate.")
     parser.add_argument("--only", action="append", default=[], metavar="LANE")
-    parser.add_argument("--pool", type=int, default=1, metavar="N")
+    parser.add_argument("--pool", type=int, default=default_pool(), metavar="N")
     parser.add_argument("--list", action="store_true", help="print the lanes and stop")
     options = parser.parse_args(arguments)
     if options.pool < 1:
