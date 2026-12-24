@@ -347,6 +347,8 @@ extension Editor {
   /// The name of the event of a turn of the wheel, in rows.
   private static let scroll = "scroll"
 
+  package var isDisabled: Bool { disabled != nil }
+
   package var isFocusable: Bool { disabled == nil }
 
   package var pointerInterest: PointerInterest {

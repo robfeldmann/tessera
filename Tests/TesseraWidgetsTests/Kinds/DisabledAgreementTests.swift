@@ -35,4 +35,16 @@ struct DisabledAgreementTests {
     // A list has no `disabled` of its own: its rows are disabled one by one.
     expectAgreement(List { Item("a").disabled() }, isDisabled: false)
   }
+
+  @Test
+  func `a text control says it is disabled exactly when its state says so`() {
+    #expect(!Input("v").isDisabled)
+    #expect(Input("v").stateDescription["disabled"] == nil)
+    #expect(Input("v").disabled().isDisabled)
+    #expect(Input("v").disabled().stateDescription["disabled"] != nil)
+    #expect(!Editor("v").isDisabled)
+    #expect(Editor("v").stateDescription["disabled"] == nil)
+    #expect(Editor("v").disabled(reason: "why").isDisabled)
+    #expect(Editor("v").disabled(reason: "why").stateDescription["disabled"] != nil)
+  }
 }

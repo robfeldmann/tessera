@@ -384,6 +384,8 @@ extension Input {
   /// The name of the event that clears, steps or runs a button.
   private static let action = "action"
 
+  package var isDisabled: Bool { disabled != nil }
+
   package var isFocusable: Bool { disabled == nil }
 
   package var pointerInterest: PointerInterest {

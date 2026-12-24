@@ -415,6 +415,18 @@ private enum TextControlCase: CaseIterable {
   case editor
   case input
 
+  var role: String {
+    self == .editor ? "editor" : "input"
+  }
+
+  @MainActor
+  var disabled: AnyView {
+    switch self {
+    case .editor: AnyView(Editor("abc").disabled())
+    case .input: AnyView(Input("abc").disabled(reason: "Locked"))
+    }
+  }
+
   @MainActor
   func view(in app: FieldApp) -> AnyView {
     let ask = { (text: String) in app.asked.append(text) }
@@ -591,9 +603,15 @@ private func lines<Root: View>(
 /// The accessible names of the switches in `graph`, `-` for one with none.
 @MainActor
 private func switchNames(in graph: ViewGraph) -> [String] {
+  names(of: "switch", in: graph)
+}
+
+/// The accessibility label of each described view with `role`, `-` where it has none.
+@MainActor
+private func names(of role: String, in graph: ViewGraph) -> [String] {
   var names: [String] = []
   func visit(_ node: DescribedNode) {
-    if node.viewDescription?.role == "switch" {
+    if node.viewDescription?.role == role {
       names.append(node.nodeProps["accessibilityLabel"].map { "\($0)" } ?? "-")
     }
     node.children.forEach(visit)
@@ -996,6 +1014,38 @@ struct `Field kind` {
     graph.layoutIfNeeded()
 
     #expect(switchNames(in: graph) == [#"string("One")"#, "-", "-", #"string("own")"#])
+  }
+
+  @Test(arguments: TextControlCase.allCases)
+  private func `a disabled text control stays its field's control`(
+    control: TextControlCase
+  ) {
+    let app = FieldApp { app in
+      Field("Name") {
+        control.disabled
+        app.toggle(0)
+      }
+    }
+    let graph = app.makeGraph(rows: 8)
+    let before = graph.focusedIdentity
+
+    app.click(column: 0, row: 0, graph)
+
+    #expect(app.asked.isEmpty)
+    #expect(graph.focusedIdentity == before)
+    #expect(switchNames(in: graph) == ["-"])
+  }
+
+  @Test(arguments: TextControlCase.allCases)
+  private func `a disabled text control alone takes the field's name`(
+    control: TextControlCase
+  ) {
+    let graph = ViewGraph(
+      root: { Field("Name") { control.disabled } },
+      size: TerminalSize(columns: 40, rows: 8))
+    graph.layoutIfNeeded()
+
+    #expect(names(of: control.role, in: graph) == [#"string("Name")"#])
   }
 
   @Test func `the only control takes the field's name through views of the program`() {
