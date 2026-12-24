@@ -295,6 +295,22 @@ func `a decorative requirement asks for nothing on a described surface`() {
 // MARK: - A tick
 
 @Test
+func `motion is not reduced until the environment says so`() {
+  var environment = EnvironmentValues()
+  #expect(!environment.reducesMotion)
+  environment.reducesMotion = true
+  #expect(environment.reducesMotion)
+}
+
+@Test
+func `a decorative requirement asks for nothing where motion is reduced`() {
+  var environment = EnvironmentValues()
+  environment.reducesMotion = true
+  #expect(TickRequirement.every(.milliseconds(80)).decorative(in: environment) == .none)
+  #expect(TickRequirement.at(.seconds(1)).decorative(in: environment) == .none)
+}
+
+@Test
 func `a leaf that is due is drawn, with nothing evaluated, measured, or placed`() {
   let page = Page()
   page.requirements["a"] = .every(.milliseconds(80))

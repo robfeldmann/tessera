@@ -57,8 +57,23 @@ public enum TickRequirement: Equatable, Sendable {
   }
 
   /// This requirement for a view that moves for looks alone, such as a spinner:
-  /// ``none`` on a described surface, which animates such views itself.
+  /// ``none`` on a described surface, which animates such views itself, and where motion
+  /// is reduced, where such a view stays still.
   package func decorative(in environment: EnvironmentValues) -> Self {
-    environment.surfaceKind == .described ? .none : self
+    environment.surfaceKind == .described || environment.reducesMotion ? .none : self
+  }
+}
+
+private enum ReducesMotionKey: EnvironmentKey {
+  static let defaultValue = false
+}
+
+extension EnvironmentValues {
+  /// Whether nothing moves for looks alone: a view that moves so draws its still state and
+  /// asks for no ticks. A view whose change is its content, such as a running timer, goes
+  /// on as before.
+  package var reducesMotion: Bool {
+    get { self[ReducesMotionKey.self] }
+    set { self[ReducesMotionKey.self] = newValue }
   }
 }
