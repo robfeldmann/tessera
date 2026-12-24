@@ -468,6 +468,8 @@ S  fg=secondary -- times, captions, chips and content fading at an edge
 
 While a divider is held or has focus, a tip gives the shares of the two panes beside it, in percent. Side by side the tip stands on the top edge, where no pane has content. Stacked, there is no edge free of content, so the tip stands on the divider, and `↑` and `↓` say which share is above and which below.
 
+In a split in a lower pane, the line above that pane is the top edge, and the tip stands on it. It is left out where one of its two shares would cover a cell that line needs: its own tip, its grip under the pointer, or a joint with another divider.
+
 There is no tip when either pane beside the divider is narrower than 6 columns, or, stacked, when the split is narrower than 17: a share would not fit on its own pane.
 
 ### Focus on a pane or a divider
@@ -612,6 +614,7 @@ The panes give up cells down to their minimums, in proportion to their shares. B
 Callouts (40x6, 0-based):
 1. r1-r4 c1-c18  Pane -- at its minimum of 18
 2. r1-r4 c20-c38  Pane -- 19 of its 30 columns; the rest is cut at the ring, with no mark
+3. r0-r5 c19  Divider -- in `disabled`: neither pane can give a cell
 ```
 
 ```text
@@ -623,26 +626,29 @@ Callouts (40x6, 0-based):
 │                  │                   │
 ╰──────────────────┴───────────────────╯
 ── style ──
-RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
-R..................R...................R
-R..................R...................R
-R..................R...................R
-R..................R...................R
-RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRRRRRDRRRRRRRRRRRRRRRRRRRR
+R..................D...................R
+R..................D...................R
+R..................D...................R
+R..................D...................R
+RRRRRRRRRRRRRRRRRRRDRRRRRRRRRRRRRRRRRRRR
 ── legend ──
 .  default
+D  fg=disabled -- the divider that cannot move
 R  fg=border -- rings, dividers and tracks
 ```
 
 A page that is read at 40 columns shows one pane at a time instead: a list that opens a screen, as [the live log](#a-live-log) does.
 
-A pane keeps a blank column between its edges and its content, except beside a list, whose selection runs from edge to edge. In Swift, `inset()` leaves those columns out of every pane, for a pane that holds a list among other views; `split` has no such prop, so a described split always has them.
+A pane keeps a blank column between its edges and its content, except beside a list, whose selection runs from edge to edge. In Swift, `inset()` leaves those columns out of every pane, for a pane that holds a list among other views; `split` has no such prop, so a described split always has them. Beside a divider, such a pane with content taller than itself, or with one scroll view as its content, keeps its last column for the thumb.
 
 A pane taller than the split scrolls, as a [Scroll](scroll.md) does, with its mark on the edge at its right: the ring for the last pane, and for the others the blank column before the divider, as a thumb with no track. It is not on the divider, where it could be taken for a grip.
 
 ### Collapse
 
 Only the program collapses a pane, from a key of its own or a check of the width. The pane and the divider beside it go, the others take the room, and the pane comes back with the share it had. A described page does it by leaving the child out.
+
+In Swift, a hidden child keeps its place: `sizes`, the minimums and the shares the split hands back have an entry for each child, hidden or not, and a divider moved meanwhile leaves the hidden child's share as it was. The panes in sight share the room in the proportion of theirs. `active` counts the same way: it names the divider after the child in that place.
 
 ### The split in ASCII and without colour
 
@@ -693,7 +699,7 @@ On a touch terminal a drag on the divider arrives as a mouse drag. Between panes
 
 ### What a described split sends
 
-`change` when a held divider is let go somewhere new, and after a double-click that moved something. The value has one share for each pane, as drawn, with four decimals, and adds up to one:
+`change` when a held divider is let go somewhere new, and after a double-click that moved something. The value has one share for each child, as drawn, with four decimals, and adds up to one:
 
 ```text
 { ev = "change", id = "main.browser", value = { 0.3, 0.7 } }
@@ -707,11 +713,11 @@ On a described page the divider is not a stop of Tab, and the program has the ke
 
 The [state model](#state-model) of the panes holds, with these for a described split.
 
-| State           | Owner                  | Type                     | Reset or clamp rule                                                                                              |
-| --------------- | ---------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| Shares          | the node, by its `key` | a fraction for each pane | Start as `sizes`. Changed `sizes` win. A pane added or removed goes back to `sizes`                              |
-| Cells of a pane | derived                | Int                      | The share of the room without the dividers, rounded, never under `min`; the last pane takes what rounding leaves |
-| Held divider    | the node               | an index, or none        | Set by a press, cleared by the release. `active` draws the same look and does not hold it                        |
+| State           | Owner                  | Type                      | Reset or clamp rule                                                                                              |
+| --------------- | ---------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Shares          | the node, by its `key` | a fraction for each child | Start as `sizes`. Changed `sizes` win. A child added or removed goes back to `sizes`                             |
+| Cells of a pane | derived                | Int                       | The share of the room without the dividers, rounded, never under `min`; the last pane takes what rounding leaves |
+| Held divider    | the node               | an index, or none         | Set by a press, cleared by the release. `active` draws the same look and does not hold it                        |
 
 A resize keeps the shares, not the cells, so a wider window widens every pane.
 

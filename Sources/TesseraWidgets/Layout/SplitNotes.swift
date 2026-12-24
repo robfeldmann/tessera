@@ -4,6 +4,10 @@ import TesseraLayout
 /// What a ``Split`` keeps for its node: the shares the person gave the panes, and the cells
 /// the last layout gave them.
 ///
+/// The shares are those of the split's children, in order, a hidden one's among them: it is
+/// no pane, and its share waits for it. The cells are those of the panes, the children in
+/// sight.
+///
 /// The layout writes it as it measures and places the panes, and the dividers read it as
 /// they take input and draw. A graph's passes run one at a time, so no write runs beside a
 /// read.
@@ -11,7 +15,8 @@ package final class SplitNotes: Equatable, @unchecked Sendable {
   /// The pane of another split a split stands in.
   struct Place: Equatable {
     let split: SplitNotes
-    let index: Int
+    /// Whether the pane is the last in sight.
+    let isLast: Bool
   }
 
   /// The parts of a share a program is told: four decimals.
@@ -26,8 +31,11 @@ package final class SplitNotes: Equatable, @unchecked Sendable {
   /// The pane this split draws its lines into, in place of a ring of its own.
   var place: Place?
 
-  /// The part of the panes' cells each pane has.
+  /// The part of the whole each child has. The panes share the cells in the proportion of
+  /// theirs.
   private var shares: [Double] = []
+  /// Which of the children are the panes.
+  private var shown: [Int] = []
   /// The parts a reset shares the cells of two panes by.
   private var defaults: [Double] = []
   /// The sizes the shares were last read from.
@@ -38,23 +46,28 @@ package final class SplitNotes: Equatable, @unchecked Sendable {
 
   /// The shares as the program is told them: four decimals each, that add up to one.
   var change: [Double] {
+    var change = shares
     var sum = 0.0
     var told = 0
-    return shares.map { share in
-      sum += share
+    // The hidden children go first, so that what the panes' shares are rounded by leaves
+    // theirs alone.
+    for index in shares.indices.filter({ !shown.contains($0) }) + shown {
+      sum += shares[index]
       let end = Int((sum * Double(Self.parts)).rounded())
-      defer { told = end }
-      return Double(end - told) / Double(Self.parts)
+      change[index] = Double(end - told) / Double(Self.parts)
+      told = end
     }
+    return change
   }
 
-  /// The panes as their dividers see them, each asking for the cells it has.
+  /// The panes as their dividers see them, each named by its place among the children and
+  /// asking for the cells it has.
   var panes: [SplitViewPane] {
-    cells.indices.map { index in
+    zip(shown, cells).map { index, cells in
       SplitViewPane(
         id: index,
         sizing: SplitViewPaneSizing(
-          ideal: cells[index],
+          ideal: cells,
           defaultIdeal: Int((defaults[index] * Double(Self.parts)).rounded())))
     }
   }
@@ -82,13 +95,13 @@ package final class SplitNotes: Equatable, @unchecked Sendable {
     return given.map { ($0 ?? rest) / whole }
   }
 
-  /// Whether the pane at `index` ends at the ring around the outermost split, so its right
-  /// edge is that ring.
-  func meetsRing(at index: Int) -> Bool {
-    guard !isUpright || index == cells.count - 1 else {
+  /// Whether a pane, the last in sight or not, ends at the ring around the outermost split,
+  /// so its right edge is that ring.
+  func meetsRing(isLast: Bool) -> Bool {
+    guard !isUpright || isLast else {
       return false
     }
-    return place.map { $0.split.meetsRing(at: $0.index) } ?? true
+    return place.map { $0.split.meetsRing(isLast: $0.isLast) } ?? true
   }
 
   /// Whether the shares follow `sizes` already.
@@ -96,9 +109,14 @@ package final class SplitNotes: Equatable, @unchecked Sendable {
     seen == sizes
   }
 
-  /// Reads the shares of `count` panes from `sizes`, unless that is what they were last read
-  /// from, when the panes keep the shares the person gave them.
-  func adopt(_ sizes: [Double], count: Int) {
+  /// Reads the shares of the children from `sizes`, unless that is what they were last read
+  /// from, when they keep the shares the person gave them. A split with no pane in sight
+  /// keeps what it has.
+  func adopt(_ sizes: [Double], places: [SplitPanePlace]) {
+    guard let count = places.first?.count else {
+      return
+    }
+    shown = places.map(\.index)
     let isSameCount = count == shares.count
     guard !isSameCount || sizes != seen else {
       return
@@ -123,12 +141,15 @@ package final class SplitNotes: Equatable, @unchecked Sendable {
   /// without, they are kept here.
   func move(to cells: [Int], writes: (([Double]) -> Void)?) {
     let total = cells.reduce(0, +)
-    guard cells.count == shares.count, total > 0 else {
+    guard cells.count == shown.count, total > 0 else {
       return
     }
     self.cells = cells
     let held = shares
-    shares = cells.map { Double($0) / Double(total) }
+    let whole = shown.reduce(0) { $0 + shares[$1] }
+    for (index, cells) in zip(shown, cells) {
+      shares[index] = Double(cells) / Double(total) * whole
+    }
     if let writes {
       let change = change
       // The shares are the program's until it hands them back.
@@ -142,6 +163,7 @@ package final class SplitNotes: Equatable, @unchecked Sendable {
   /// The panes at their floors leave the others less, which share it in the same
   /// proportion; the last of those takes what rounding leaves.
   func cells(of room: Int, floors: [Int]) -> [Int] {
+    let shares = shown.map { self.shares[$0] }
     var cells = floors
     var open = Array(shares.indices)
     var free = room

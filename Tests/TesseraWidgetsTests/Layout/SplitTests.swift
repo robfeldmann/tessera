@@ -19,6 +19,8 @@ private final class SplitApp: @MainActor Application {
   var sent: [[Double]] = []
   /// How many panes the split has.
   var count = 2
+  /// Whether the program hides the pane that the split's tests hide.
+  var hides = false
   private let root: @MainActor (SplitApp) -> AnyView
 
   var body: some View { root(self) }
@@ -39,6 +41,7 @@ private final class SplitApp: @MainActor Application {
     }
     switch key.code {
     case .character("a"): sizes = [0.2, 0.8]
+    case .character("h"): hides.toggle()
     case .character("p"): count += 1
     default: break
     }
@@ -339,6 +342,66 @@ struct `Split behaviour` {
     }
   }
 
+  @Test
+  func `a divider in a lower pane has its tip on the line above it`() async throws {
+    let app = SplitApp { app in
+      AnyView(
+        Split(.col, sizes: [1, 1]) {
+          Text("top")
+          Split(sizes: app.bound) {
+            Text("a")
+            Text("b")
+          }
+        }
+        .height(.lines(7)))
+    }
+    try await run(app, rows: 7) { host in
+      // The divider has focus from the start.
+      #expect(host.screenRows[3] == "├───── 50% ┳ 50% ─────┤")
+      #expect(style(host, 7, 3) == "fg=focus bold")
+      #expect(style(host, 5, 3) == "fg=border")
+      try await drag(host, from: (11, 4), to: (13, 4), letsGo: false)
+      #expect(host.screenRows[3] == "├─────── 60% ┳ 40% ───┤")
+    }
+  }
+
+  @Test
+  func `a tip in a lower pane gives way to what stands on the line`() async throws {
+    func line(
+      upper: [Double] = [], lower: [Double] = [0.65, 0.35], active: Int? = nil,
+      pointed: Bool = false
+    ) async throws -> String {
+      var line = ""
+      let app = SplitApp { _ in
+        AnyView(
+          Split(.col, sizes: [1, 1]) {
+            Split(sizes: upper) { ForEach(upper, id: \.self) { Text("\($0)") } }
+            Split(sizes: lower) {
+              Text("a")
+              Text("b")
+            }
+            .active(0)
+          }
+          .active(active).height(.lines(7)).onChange { _ in })
+      }
+      try await run(app, rows: 7) { host in
+        if pointed {
+          try await mouse(host, .move, 3, 3)
+        }
+        line = host.screenRows[3]
+      }
+      return line
+    }
+    let alone = try await line()
+    #expect(alone == "├──────── 65% ┳ 35% ──┤")
+    let isHeld = try await line(active: 0)
+    #expect(isHeld == "┣━━━ ↑ 50% ━ ↓ 50% ━━━┫")
+    let isPointedAt = try await line(pointed: true)
+    #expect(isPointedAt == "├──────────⠿──┳───────┤")
+    let isJoined = try await line(upper: [0.55, 0.45])
+    #expect(isJoined == "├───────────┴─┳───────┤")
+  }
+
   // MARK: Joints
 
   @Test
@@ -466,6 +529,86 @@ struct `Split behaviour` {
     }
     try await run(app) { host in
       #expect(host.screenRows[1] == "│ a        │ c        │")
+    }
+  }
+
+  @Test(arguments: [true, false])
+  func `a pane comes back with the share it had`(isBound: Bool) async throws {
+    let app = SplitApp([0.2, 0.3, 0.5]) { app in
+      let split = Split(sizes: isBound ? app.bound : .constant(app.sizes)) {
+        Text("a")
+        Text("b").hidden(app.hides)
+        Text("c")
+      }
+      return AnyView(isBound ? split : split.onChange { app.sent.append($0) })
+    }
+    /// The panes' row, whether or not a divider has focus.
+    func panes(_ host: any ScenarioHost) -> String {
+      String(host.screenRows[1].map { $0 == "┃" ? "│" : $0 })
+    }
+    try await run(app, columns: 34) { host in
+      try await host.send(listKey("h"), queued: [])
+      #expect(panes(host) == "│ a       │ c                    │")
+      try await drag(host, from: (10, 1), to: (11, 1))
+      #expect(panes(host) == "│ a        │ c                   │")
+      #expect((isBound ? app.sizes : app.sent.last) == [0.2258, 0.3, 0.4742])
+      try await host.send(listKey("h"), queued: [])
+      #expect(panes(host) == "│ a     │ b       │ c            │")
+    }
+  }
+
+  @Test
+  func `a hidden pane keeps its minimum and its handle to itself`() async throws {
+    let app = SplitApp { app in
+      AnyView(
+        Split(sizes: [0.5, 0.2, 0.3]) {
+          Text("a").hidden(app.hides)
+          Text("b").hidden(!app.hides)
+          Text("c")
+        }
+        .minimums([nil, .characters(20)]).active(1))
+    }
+    try await run(app, columns: 34) { host in
+      #expect(host.screenRows[1] == "│ a                 │ c          │")
+      try await host.send(listKey("h"), queued: [])
+      #expect(host.screenRows[1] == "│ b                  ┃ c         │")
+    }
+  }
+
+  @Test(arguments: [SplitDir.row, .col], [SplitVariant.hairline, .gutter])
+  func `a minimum past any screen leaves the first pane in sight`(
+    direction: SplitDir, look: SplitVariant
+  ) async throws {
+    let app = SplitApp { app in
+      AnyView(
+        described(app, look, direction, ["a", "b", "c"]).minimum(.characters(.max)))
+    }
+    try await run(app, rows: 12) { host in
+      #expect(host.screenRows[1].hasPrefix("│ a"))
+      #expect(!screen(host).contains("b"))
+    }
+  }
+
+  @Test
+  func `a pane without blank columns keeps one for its thumb`() async throws {
+    let rows = Array(repeating: "abcdefghi", count: 5).joined(separator: "\n")
+    let app = SplitApp { app in
+      AnyView(
+        Split(sizes: [1, 1]) {
+          if app.hides {
+            Scroll { Text(rows) }
+          } else {
+            Text(rows)
+          }
+          Text(rows + "\nj")
+        }
+        .inset().height(.lines(5)))
+    }
+    try await run(app, columns: 21, rows: 5) { host in
+      #expect(host.screenRows[1] == "│abcdefgh█│abcdefghi█")
+      #expect(host.screenRows[2] == "│i        │abcdefghi│")
+      try await host.send(listKey("h"), queued: [])
+      #expect(host.screenRows[1] == "│abcdefgh█│abcdefghi█")
     }
   }
 

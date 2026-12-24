@@ -278,6 +278,7 @@ struct `Split wireframes` {
       }
       .minimums([.characters(18), .characters(30)])
       .height(.lines(6))
+      .onChange { _ in }
     }
   }
 

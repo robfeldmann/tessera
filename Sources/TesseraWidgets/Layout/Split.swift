@@ -28,13 +28,14 @@ import TesseraCore
   public var variant: SplitVariant?
   /// Whether the panes sit side by side or stacked.
   public var direction: SplitDir?
-  /// Each pane's share, in child order; empty for equal panes.
+  /// Each child's share, in order, a hidden one's among them; empty for equal panes.
   public var sizes: [Double]
   /// The panes' least sizes along the split.
   public var minimum: SplitMinimum?
   /// The split's height.
   public var height: Extent?
-  /// The handle the program is moving, `0` being the one after the first pane.
+  /// The handle the program is moving, `0` being the one after the first child. Hidden
+  /// children count.
   public var activeHandle: Int?
 
   private var changeAction: (([Double]) -> Void)?
@@ -99,13 +100,18 @@ import TesseraCore
     setting(\.height, height)
   }
 
-  /// This split with its handle `handle` held, or none when `nil`.
+  /// This split with its handle `handle` held, or none when `nil`: `0` is the one after the
+  /// first child, hidden children counted.
   public func active(_ handle: Int?) -> Self {
     setting(\.activeHandle, handle)
   }
 
   /// This split with no blank columns between its panes' edges and their content, for a pane
   /// that holds rows drawn from edge to edge among others. A pane that is a list has none.
+  ///
+  /// Beside a divider, a pane whose content is taller than it, or is one ``Scroll``, keeps
+  /// its last column for the thumb. The thumb of a view that scrolls among others in the
+  /// pane is drawn over the last cell of that view's rows.
   public func inset(_ inset: Bool = true) -> Self {
     setting(\.isInset, inset)
   }
@@ -115,13 +121,15 @@ import TesseraCore
     setting(\.minimum, .every(minimum))
   }
 
-  /// This split with each pane, in child order, at least its entry of `minimums`.
+  /// This split with each pane at least its entry of `minimums`, which has one for each
+  /// child, in order, a hidden one's among them.
   public func minimums(_ minimums: [Extent?]) -> Self {
     setting(\.minimum, minimums.isEmpty ? nil : .each(minimums))
   }
 
-  /// This split doing `action` with the share of each pane, which add up to one, once the
-  /// person let a divider go somewhere new or put its two panes back.
+  /// This split doing `action` with the share of each child, which add up to one, once the
+  /// person let a divider go somewhere new or put its two panes back. A hidden child has the
+  /// share it had.
   public func onChange(_ action: @escaping ([Double]) -> Void) -> Self {
     setting(\.changeAction, action)
   }

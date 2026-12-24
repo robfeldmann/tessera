@@ -578,8 +578,22 @@ private struct _SplitViewRule: Equatable, _LineLeaf {
           column: isUpright ? 0 : length / 2, row: isUpright ? length / 2 : 0),
         style: grip)
     }
-    if !isUpright, let shares {
-      drawTip(shares, in: &region, columns: length, pen: pen, environment: environment)
+    guard !isUpright else {
+      return
+    }
+    var taken: Range<Int>?
+    if let shares {
+      taken = drawTip(
+        shares, in: &region, columns: length, pen: pen, environment: environment)
+    } else if ink == .hovered {
+      taken = (length / 2)..<(length / 2 + 1)
+    }
+    if !isBetweenCards {
+      // The line is the top edge of the panes of a split below it that joins it.
+      pen.drawTips(
+        in: &region, row: 0, columns: 0..<length, gap: 0,
+        of: { $0.joins && $0.cells.origin.row == origin.row + 1 },
+        over: { taken?.overlaps($0) != true && !pen.hasJoint(in: $0, row: 0) })
     }
   }
 
@@ -602,22 +616,23 @@ private struct _SplitViewRule: Equatable, _LineLeaf {
   }
 
   /// Draws the shares on the line itself, in its middle, where no edge of the panes is free
-  /// of content.
+  /// of content, and returns the columns they take, or `nil` where they do not fit.
   private func drawTip(
     _ shares: (leading: Int, trailing: Int), in region: inout RenderRegion, columns: Int,
     pen: SplitLinePen, environment: EnvironmentValues
-  ) {
+  ) -> Range<Int>? {
     let isASCII = environment.charset == .ascii
     let above = " \(isASCII ? "^" : "↑") \(shares.leading)% "
     let below = " \(isASCII ? "v" : "↓") \(shares.trailing)% "
     let length = above.count + 1 + below.count
     guard columns >= length + (isBetweenCards ? 2 : 0) else {
-      return
+      return nil
     }
     let start = (columns - length) / 2
     let style = pen.style(.held)
     region.write(above, at: TerminalPosition(column: start, row: 0), style: style)
     region.write(
       below, at: TerminalPosition(column: start + above.count + 1, row: 0), style: style)
+    return start..<(start + length)
   }
 }

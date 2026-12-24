@@ -87,11 +87,11 @@ struct SplitLinePen {
   }
 
   /// Draws on `row` the tip of each upright line `isShown` accepts, a text on each side of
-  /// the line and `gap` cells from it. A tip that does not fit between `columns` is left
-  /// out.
+  /// the line and `gap` cells from it. A tip that does not fit between `columns`, or has a
+  /// text over columns that are not `isFree`, is left out.
   func drawTips(
     in region: inout RenderRegion, row: Int, columns: Range<Int>, gap: Int,
-    of isShown: (_DrawnLine) -> Bool
+    of isShown: (_DrawnLine) -> Bool, over isFree: (Range<Int>) -> Bool = { _ in true }
   ) {
     for line in around.lines where line.isUpright && isShown(line) {
       guard let tip = line.tip else {
@@ -101,7 +101,10 @@ struct SplitLinePen {
       // The texts are digits, blanks and a percent sign, a cell each.
       let leading = column - gap - tip.before.count
       let trailing = column + 1 + gap
-      if leading >= columns.lowerBound, trailing + tip.after.count <= columns.upperBound {
+      if leading >= columns.lowerBound, trailing + tip.after.count <= columns.upperBound,
+        isFree(leading..<(leading + tip.before.count)),
+        isFree(trailing..<(trailing + tip.after.count))
+      {
         region.write(
           tip.before, at: TerminalPosition(column: leading, row: row), style: style(.held)
         )
@@ -109,6 +112,15 @@ struct SplitLinePen {
           tip.after, at: TerminalPosition(column: trailing, row: row), style: style(.held)
         )
       }
+    }
+  }
+
+  /// Whether an upright line ends beside one of the cells `columns` of the line on `row`.
+  func hasJoint(in columns: Range<Int>, row: Int) -> Bool {
+    let row = origin.row + row
+    return around.lines.contains {
+      $0.joins && $0.isUpright && ($0.reaches(row - 1) || $0.reaches(row + 1))
+        && columns.contains($0.cells.origin.column - origin.column)
     }
   }
 
