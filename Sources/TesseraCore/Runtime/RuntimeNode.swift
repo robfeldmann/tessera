@@ -67,6 +67,22 @@ package final class RuntimeNode {
   /// Whether the node's view is a ``DescribedView``, which the node's type keeps fixed, so
   /// a view that is not one is never cast to find out.
   package let isDescribed: Bool
+  /// Whether the node's view is a ``_StructuralView``, which has children, not a body.
+  package let isStructural: Bool
+  /// Whether the node's view is a ``_LayoutView``, which places what it holds.
+  package let isLayout: Bool
+  /// Whether the node's view is a ``_ViewList``, whose views the layout around it places.
+  package let isViewList: Bool
+  /// Whether the node's view is a ``_LayoutValueProvider``, which the layout around it
+  /// reads values from.
+  package let givesLayoutValues: Bool
+  /// Whether the node's view is a ``_ProgramKeyView``, which the program declares keys on.
+  package let holdsProgramKeys: Bool
+  /// Whether the node's view is a ``_ScreenStackView``.
+  package let isScreenStack: Bool
+  /// Whether the node's view is a ``_DefaultFocusPreferring``, which says whether what it
+  /// holds is preferred for default focus.
+  package let ranksDefaultFocus: Bool
   /// Whether the node's view is a ``_LayerView``, which can open a layer above the page.
   package let opensLayer: Bool
   /// Whether the node's view says whether what it holds is inert.
@@ -152,6 +168,13 @@ package final class RuntimeNode {
     ridesScrollEdge = Content.self is any _ScrollEdgeRider.Type
     barsScrollEdge = Content.self is any _ScrollEdgeBarrier.Type
     isDescribed = Content.self is any DescribedView.Type
+    isStructural = Content.self is any _StructuralView.Type
+    isLayout = Content.self is any _LayoutView.Type
+    isViewList = Content.self is any _ViewList.Type
+    givesLayoutValues = Content.self is any _LayoutValueProvider.Type
+    holdsProgramKeys = Content.self is any _ProgramKeyView.Type
+    isScreenStack = Content.self is any _ScreenStackView.Type
+    ranksDefaultFocus = Content.self is any _DefaultFocusPreferring.Type
     opensLayer = Content.self is any _LayerView.Type
     canBeInert = Content.self is any _InertView.Type
     namesFocus = Content.self is any _FocusNaming.Type

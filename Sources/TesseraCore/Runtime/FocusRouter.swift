@@ -1635,14 +1635,16 @@ extension FocusRouter {
     guard !node.isHidden else {
       return true
     }
-    if let inert = node.view as? any _InertView, inert.isInert,
+    if node.canBeInert, let inert = node.view as? any _InertView, inert.isInert,
       !(entersDisabled && inert.ownsKeys)
     {
       return true
     }
     let isOnChain = depth < chain.count && chain[depth] === node
     let reached = node.isVisible || isOnChain
-    if reached, let view = node.view as? any DescribedView, !body(node, view) {
+    if reached, node.isDescribed, let view = node.view as? any DescribedView,
+      !body(node, view)
+    {
       return false
     }
     let childRoom = scrolledAway.flatMap {
@@ -1656,7 +1658,9 @@ extension FocusRouter {
     {
       return false
     }
-    if let program, reached, let view = node.view as? any _ProgramKeyView {
+    if let program, reached, node.holdsProgramKeys,
+      let view = node.view as? any _ProgramKeyView
+    {
       program(node, view)
     }
     return true

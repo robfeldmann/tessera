@@ -40,10 +40,10 @@ extension RuntimeNode {
   /// because it is not a layout or it is a layout that modifies the one view it holds, as a
   /// frame or padding does.
   var isSubviewWrapper: Bool {
-    guard leafStorage == nil, children.count == 1, !(view is any _ViewList) else {
+    guard leafStorage == nil, children.count == 1, !isViewList else {
       return false
     }
-    guard let layout = view as? any _LayoutView else {
+    guard isLayout, let layout = view as? any _LayoutView else {
       return true
     }
     return layout._modifiesEachSubview
@@ -59,7 +59,7 @@ extension RuntimeNode {
   func appliesToEachSubview(given spread: _SubviewSpread) -> Bool {
     switch spread.count {
     case 0:
-      !(view is any _LayoutView)
+      !isLayout
     case 1:
       spread.isListed && view is any _SubviewFittedModifier
     default:
@@ -69,7 +69,7 @@ extension RuntimeNode {
 
   /// How many layout subviews this node gives, from how many each node it holds gives.
   func subviewSpread(of child: (RuntimeNode) -> _SubviewSpread) -> _SubviewSpread {
-    if view is any _ViewList {
+    if isViewList {
       var count = 0
       for node in children where count < 2 {
         count += child(node).count
