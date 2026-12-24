@@ -298,7 +298,7 @@ One note per key row: what the omp2 concept covers, then the rule that settles i
 - **L2.** `PaintCtx::wake`, `wake_layout`, `Ui::tick`, and `Ui::next_wake`. Each motion view declares a tick requirement with its frame interval, aggregated over live nodes like `TerminalRequirements`. No per-node deadlines: whoever drives the graph redraws at the aggregated cadence and stops when no motion view is live. Step 16.1 settles the Swift spellings.
 - **L3.** A periodic glyph cycle with `at(now)` and `next_change`. Tessera derives the index as `(now / interval) mod count`. Recomputed each render, never stored.
 - **L4.** `anim`, `ease`, and `spin` on any component. General animation is not Phase 4 ([performance posture](../spec/phase-4/performance-posture.md)); the catalog moves only what [motion](tokens.md#motion) lists.
-- **L5.** A brightness crest sweeping across text. No catalog doc defines one yet; see Open questions.
+- **L5.** A brightness crest sweeping across text. [Shimmer](kinds/shimmer.md) defines it; see Open questions.
 - **L6.** `Reveal`, `RevealState`, and `partial`: streamed text paced grapheme by grapheme. Markdown re-renders a changed source in full ([Markdown](kinds/md.md#state-model)).
 
 ### M: Component behaviours
