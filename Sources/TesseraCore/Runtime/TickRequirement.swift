@@ -19,6 +19,9 @@ public enum TickRequirement: Equatable, Sendable {
   ///
   /// Views with the same interval beat together, whenever each of them appeared. An
   /// interval of zero or less never beats.
+  ///
+  /// No interval is too short to ask for. A live program draws once a beat, so an interval
+  /// shorter than a frame a person can see costs processor time for nothing.
   case every(Duration, until: Duration? = nil)
 
   /// The view draws the same whatever the time.
