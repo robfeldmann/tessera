@@ -1185,11 +1185,15 @@ extension PointerRouter {
     passingBlanks: Bool = false
   ) -> RuntimeNode? {
     walkVisits += 1
-    // The cells a child is grabbed by are its own, whatever its siblings draw there.
+    // The cells a child is grabbed by are its own, whatever its siblings draw there: the
+    // one of them drawn at the position first, then one that reaches it from beside.
     if !wheel, node.holdsGrabClip,
       let grabbed = node.children.last(where: {
-        !$0.isHidden && $0.grabClip?.contains(position) == true
+        !$0.isHidden && $0.grabClip != nil && $0.clip.contains(position)
       })
+        ?? node.children.last(where: {
+          !$0.isHidden && $0.grabClip?.contains(position) == true
+        })
     {
       return grabbed
     }

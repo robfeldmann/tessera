@@ -234,7 +234,8 @@ package protocol DescribedView: View {
   /// arrived in, and sends it once for each arrival. By default the view sends none.
   var focusEvent: DescribedEvent? { get }
   /// The cells beyond each edge of the view where a press reaches it as though on it, ahead
-  /// of what is drawn there; none by default.
+  /// of what is drawn there; none by default. A sibling that has such cells of its own and
+  /// is drawn there keeps the press.
   ///
   /// The view draws nothing in them, and they are cut to the frame of the view around it.
   /// Only a view that asks for pointer input has them: its ``pointerInterest`` says for
