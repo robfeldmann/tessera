@@ -23,7 +23,7 @@ Two or three panes that share the room, with a divider between them that the per
 
 TSP reference: `elements/layout.md#split`.
 
-[The kind](#the-kind) is what a page asks for and what a person sees. [The panes](#the-panes) is the machine under it, `SplitView`: how it shares out cells, joins its lines and routes keys. Sharing out cells, collapsing a pane, and the divider with its keys, its drag, its reset and its heavy look are built; joining the lines of nested splits, and the kind's rings and looks, are designed here and not built.
+[The kind](#the-kind) is what a page asks for and what a person sees. [The panes](#the-panes) is the machine under it, `SplitView`: how it shares out cells, joins its lines and routes keys. Sharing out cells, collapsing a pane, the divider with its keys, its drag, its reset and its heavy look, and joining the dividers of nested splits are built; the kind's rings and looks are designed here and not built.
 
 ## The kind
 
@@ -2535,9 +2535,9 @@ Callouts (24x8, 0-based):
 
 ### Nested layout with junctions
 
-`files` is the leading pane of the outer SplitView. The middle column is a nested vertical SplitView holding `editor` over `terminal`; `inspector` is the trailing pane. The inner handle meets both outer handles, so each boundary joins instead of crossing or stopping: `├` where it meets the leading handle and `┤` where it meets the trailing one. SplitView sets `divider.blending` on its divider cells, so each junction is the arm-union of the crossing light rules.
+`files` is the leading pane of the outer SplitView. The middle column is a nested vertical SplitView holding `editor` over `terminal`; `inspector` is the trailing pane. The inner handle meets both outer handles, so each boundary joins instead of crossing or stopping: `├` where it meets the leading handle and `┤` where it meets the trailing one. The outer handle draws the junction, in its own cell, with an arm towards each inner handle that ends beside that cell.
 
-```wireframe 80x14
+```wireframe 80x14 id=junctions-80
  Files       │ main.swift                                   │ Inspector
  ▾ Sources   │ import Tessera                               │ Size   1.2 KB
    App.swift │                                              │ Lines  48
@@ -2611,7 +2611,7 @@ K  fg=success
 
 The handle between `editor` and `terminal` has keyboard focus. It draws the `heavy` line `━` in the focus role, foreground-only bold, with no background. This replaces the accent colour the catalog used before (owner decision, omp2 review, 2026-10). Its junctions on the focused side use the heavy set's junction glyphs, `┣` and `┫` (owner decision, 2026-10-10), so the joint is heavy rather than mixed-weight (focus border rule 4; [Focus](../tokens.md#focus)).
 
-```wireframe 80x14
+```wireframe 80x14 id=junctions-inner-focus-80
  Files       │ main.swift                                   │ Inspector
  ▾ Sources   │ import Tessera                               │ Size   1.2 KB
    App.swift │                                              │ Lines  48
@@ -2689,7 +2689,7 @@ K  fg=success
 
 The handle between `files` and the nested column has focus. It draws the `heavy` line `┃` in the focus role, foreground-only bold, with no background. This replaces the accent colour the catalog used before (owner decision, omp2 review, 2026-10). The inner `light` handle meets it at `┣`, the heavy-set junction (owner decision, 2026-10-10).
 
-```wireframe 80x14
+```wireframe 80x14 id=junctions-outer-focus-80
  Files       ┃ main.swift                                   │ Inspector
  ▾ Sources   ┃ import Tessera                               │ Size   1.2 KB
    App.swift ┃                                              │ Lines  48
@@ -2938,7 +2938,7 @@ The table is fixture-specific so every result is exact:
 - `focus` -- applied as a bold foreground-only overlay to a focused divider (owner decision, 2026-10-19: the terminal's default foreground, no hue). The focus role has no background and no rounded corner glyphs (owner decision, 2026-10-10). A focused handle draws the `heavy` line of Divider's glyph table, and its junctions are the heavy set's `┣ ┫ ┳ ┻ ╋` (owner decision, 2026-10-10). The heavy junction column is in [border sets](../tokens.md#border-sets).
 - `disabled` -- applied to a nonresizable divider handle.
 - `divider.style` -- [Divider](../primitives/divider.md) glyph selection. SplitView draws `light` by default, switches a focused handle to `heavy`, and receives identical geometry for every glyph style.
-- `divider.blending` -- `.blended` on SplitView's divider cells, so crossing light handles join as `├`, `┤`, `┬`, `┴`, or `┼`; ASCII junctions are `+`.
+- The outer of two nested handles draws their junction in its own cell: `├`, `┤`, `┬`, `┴`, or `┼` where every handle is light, the heavy set where one of them has focus or is held, and `+` in ASCII. It joins the handles of splits in its panes, however deep, whose end cell lies beside it. It joins nothing else: not a handle that ends short of it, not a Divider, and not text that looks like a line. `divider.blending`, which would join a [Divider](../primitives/divider.md) too, plays no part.
 - The [Focus](../tokens.md#focus) rules (rule 4 for split dividers and rule 6 for ASCII) -- provide the foreground-only focus presentation for the one-cell handle without inventing a component-specific focus color, and without the background or rounded corner glyphs of the focus border (owner decision, 2026-10-10).
 - `truncation.mark` and the degradation ladder in [tokens.md](../tokens.md) -- consumed by pane content and the split's ASCII fallback; SplitView never cuts a grapheme itself.
 
@@ -2956,9 +2956,9 @@ SplitView depends on neither Form nor Outline. Source browsing, directory mappin
 
 ## What is built
 
-`SplitView` with its ordered panes; for each, a minimum in cells or `.content`, an `ideal`, a `defaultIdeal` and a maximum; collapsed panes; a light divider in the `border` role, ASCII in the ASCII character set, that does not join the lines it meets; and focus that leaves a pane as it collapses and comes back as it opens ([Focus, collapse, and restoration](#focus-collapse-and-restoration)). The divider is a stop of Tab, with its keys, its drag, its reset and its heavy look, so a terminal without a mouse still draws every divider and the keys move it.
+`SplitView` with its ordered panes; for each, a minimum in cells or `.content`, an `ideal`, a `defaultIdeal` and a maximum; collapsed panes; a light divider in the `border` role, ASCII in the ASCII character set; and focus that leaves a pane as it collapses and comes back as it opens ([Focus, collapse, and restoration](#focus-collapse-and-restoration)). The divider is a stop of Tab, with its keys, its drag, its reset and its heavy look, so a terminal without a mouse still draws every divider and the keys move it. Where the divider of a split in a pane ends at it, it draws the junction ([Nested layout with junctions](#nested-layout-with-junctions)), light or heavy, and `+` in ASCII.
 
-Designed and not built: the light a divider takes under the pointer; its blended junctions; and the lines of nested splits joined into one another.
+Designed and not built: the light a divider takes under the pointer; and the junction of a divider with a [Divider](../primitives/divider.md) or with a ring.
 
 ## Requirements
 

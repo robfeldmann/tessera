@@ -393,7 +393,10 @@ enum SplitDividerEvent: Equatable {
 
 /// The divider's one line of cells. It reads the layout as it draws, which follows the pass
 /// that writes it.
-private struct _SplitViewRule: Equatable, LeafView {
+///
+/// Where the divider of a split in one of the panes ends beside it, the line is drawn with
+/// an arm towards that divider. The joint is heavy when either of the lines it joins is.
+private struct _SplitViewRule: Equatable, _LineLeaf {
   typealias Body = Never
 
   let axis: Axis
@@ -403,6 +406,23 @@ private struct _SplitViewRule: Equatable, LeafView {
   /// the divider could move.
   let isFixed: Bool
   let geometry: SplitDividerGeometry?
+
+  var isUpright: Bool {
+    axis == .horizontal
+  }
+
+  /// Whether the divider takes no input for want of cells to move, or is disabled.
+  private var isStuck: Bool {
+    !isEnabled || (!isFixed && geometry?.isAdjustable != true)
+  }
+
+  private var isHeavy: Bool {
+    isLit && !isStuck && !isFixed
+  }
+
+  func isHeavy(in environment: EnvironmentValues) -> Bool {
+    isHeavy
+  }
 
   func sizeThatFits(
     _ proposal: ProposedSize,
@@ -417,29 +437,90 @@ private struct _SplitViewRule: Equatable, LeafView {
 
   func render(
     in region: inout RenderRegion,
-    state: inout Void,
-    environment: EnvironmentValues
+    environment: EnvironmentValues,
+    at origin: TerminalPosition,
+    meeting lines: ArraySlice<_DrawnLine>
   ) {
     let roles = environment.styleRoles
-    let isStuck = !isEnabled || (!isFixed && geometry?.isAdjustable != true)
-    let isHeavy = isLit && !isStuck && !isFixed
-    let ink =
-      isStuck
-      ? roles[.disabled]
-      : isHeavy ? roles[.focus].merging(Style(attributes: .bold)) : roles[.border]
-    let style = environment.defaultStyle.merging(ink)
     let isASCII = environment.charset == .ascii
-    switch axis {
-    case .horizontal:
-      let line = isASCII ? "|" : isHeavy ? "┃" : "│"
-      for row in 0..<region.bounds.size.rows {
-        region.write(line, at: TerminalPosition(column: 0, row: row), style: style)
+    func ink(isHeavy: Bool) -> Style {
+      environment.defaultStyle.merging(
+        isHeavy
+          ? roles[.focus].merging(Style(attributes: .bold))
+          : roles[isStuck ? .disabled : .border])
+    }
+
+    let style = ink(isHeavy: isHeavy)
+    let glyph =
+      if isUpright {
+        isASCII ? "|" : isHeavy ? "┃" : "│"
+      } else {
+        isASCII ? "-" : isHeavy ? "━" : "─"
       }
-    case .vertical:
-      let line = isASCII ? "-" : isHeavy ? "━" : "─"
-      for column in 0..<region.bounds.size.columns {
-        region.write(line, at: TerminalPosition(column: column, row: 0), style: style)
+    let size = region.bounds.size
+    for cell in 0..<(isUpright ? size.rows : size.columns) {
+      region.write(glyph, at: position(of: cell), style: style)
+    }
+
+    for line in lines where line.isUpright != isUpright {
+      let cell =
+        isUpright
+        ? line.cells.origin.row - origin.row : line.cells.origin.column - origin.column
+      let joint = SplitViewJoint(
+        of: lines, isUpright: isUpright,
+        at: TerminalPosition(
+          column: isUpright ? origin.column : line.cells.origin.column,
+          row: isUpright ? line.cells.origin.row : origin.row))
+      if let joint {
+        let isHeavyJoint = isHeavy || joint.isHeavy
+        region.write(
+          isASCII ? "+" : joint.glyph(isUpright: isUpright, isHeavy: isHeavyJoint),
+          at: position(of: cell),
+          style: isHeavyJoint == isHeavy ? style : ink(isHeavy: true))
       }
+    }
+  }
+
+  private func position(of cell: Int) -> TerminalPosition {
+    isUpright
+      ? TerminalPosition(column: 0, row: cell) : TerminalPosition(column: cell, row: 0)
+  }
+}
+
+/// What ends beside one cell of a divider: the dividers of splits in the panes before and
+/// after it.
+private struct SplitViewJoint {
+  private var meetsBefore = false
+  private var meetsAfter = false
+  /// Whether one of the lines that end there is heavy.
+  private(set) var isHeavy = false
+
+  /// The joint at `cell`, a cell of a line that is upright or not, or `nil` when none of
+  /// `lines` ends beside it.
+  init?(of lines: ArraySlice<_DrawnLine>, isUpright: Bool, at cell: TerminalPosition) {
+    let columns = isUpright ? 1 : 0
+    let rows = 1 - columns
+    for line in lines where line.isUpright != isUpright {
+      let isBefore = line.cells.contains(
+        column: cell.column - columns, row: cell.row - rows)
+      let isAfter = line.cells.contains(
+        column: cell.column + columns, row: cell.row + rows)
+      meetsBefore = meetsBefore || isBefore
+      meetsAfter = meetsAfter || isAfter
+      isHeavy = isHeavy || (line.isHeavy && (isBefore || isAfter))
+    }
+    if !meetsBefore, !meetsAfter {
+      return nil
+    }
+  }
+
+  func glyph(isUpright: Bool, isHeavy: Bool) -> String {
+    switch (meetsBefore, meetsAfter) {
+    case (true, true): isHeavy ? "╋" : "┼"
+    case (true, false):
+      isUpright ? (isHeavy ? "┫" : "┤") : (isHeavy ? "┻" : "┴")
+    default:
+      isUpright ? (isHeavy ? "┣" : "├") : (isHeavy ? "┳" : "┬")
     }
   }
 }

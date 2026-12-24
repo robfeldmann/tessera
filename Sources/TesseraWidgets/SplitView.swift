@@ -123,6 +123,9 @@ public struct SplitViewPane: Identifiable, Hashable {
 /// ``SplitViewPaneSizing/ideal`` through the binding, so a split over a constant binding
 /// has dividers that take no input.
 ///
+/// Where the divider of a split in one of the panes, however deep, ends at a divider of this
+/// one, the two join.
+///
 /// When the pane that holds focus collapses, focus goes to the first view of the next open
 /// pane, else of the one before, and to no divider on the way; else to none, or in a layer
 /// to the layer's owner. When the pane opens again, the view that had focus takes it back,
