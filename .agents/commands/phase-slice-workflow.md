@@ -82,8 +82,8 @@ During implementation:
 Before committing:
 
 ```fish
-mise run quality:lint
-swift test
+mise run quality:format
+mise run ci:gate
 ```
 
 ## Commit/review flow
