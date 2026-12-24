@@ -50,7 +50,7 @@ A shape is made of blocks filled with a shade in `border`, or in the role of `to
 
 ## Frames
 
-`shimmer` is the band of [`Shimmer`](shimmer.md#frames) with `W` the skeleton's whole width: `k = floor(now / 80) mod 25`, and its first column is `floor(k * (W + 8) / 25) - 8`. Every block shows the part of the band that is over it, so one light crosses the whole shape. Hairlines are not lit. Six of the 25 frames of three lines in 24 columns, in order:
+`shimmer` is the band of [`Shimmer`](shimmer.md#frames) with `W` the width the skeleton is laid out at, not that of its longest bar: `k = floor(now / 80) mod 25`, and its first column is `floor(k * (W + 8) / 25) - 8`. Every block shows the part of the band that is over it, so one light crosses the whole shape, and skeletons of one width and left edge light up together, whatever their shapes. Hairlines are not lit. Six of the 25 frames of three lines in 24 columns, in order:
 
 ```text
     0 ms   ░░░░░░░░░░░░░░░░░░░░░░░
@@ -1583,16 +1583,16 @@ One element named "Loading", or the name the program sets ("Loading stats"), mar
 
 ## Sizing
 
-| Proposal                                             | Result  | Rule                                         |
-| ---------------------------------------------------- | ------- | -------------------------------------------- |
-| 80 x nil, `text`                                     | 80x3    | it fills the width, whatever its longest bar |
-| 80 x nil, `rows`                                     | 80x4    | the values stand at the right edge           |
-| 80 x nil, `card`, 8 tiles                            | 80x7    | four tiles on a row                          |
-| 40 x nil, `card`, 3 tiles                            | 40x7    | two tiles on a row                           |
-| 80 x nil, `avatar`                                   | 24x2    | its content                                  |
-| 80 x nil, `block`                                    | 80x4    | four rows unless bounded                     |
-| 80 x nil, `block`, at most 30% wide, at least 5 rows | 24x5    | the common `min` and `max`                   |
-| nil x nil, `text`, `rows`, `block`                   | 24 wide | a skeleton with no width to fill             |
+| Proposal                                             | Result  | Rule                                                       |
+| ---------------------------------------------------- | ------- | ---------------------------------------------------------- |
+| 80 x nil, `text`                                     | 80x3    | it fills the width, whatever its longest bar               |
+| 80 x nil, `rows`                                     | 80x4    | the values stand at the right edge                         |
+| 80 x nil, `card`, 8 tiles                            | 80x7    | four tiles on a row                                        |
+| 40 x nil, `card`, 3 tiles                            | 40x7    | two tiles on a row                                         |
+| 80 x nil, `avatar`                                   | 80x2    | it fills the width as `text` does; its bars stay 16 and 10 |
+| 80 x nil, `block`                                    | 80x4    | four rows unless bounded                                   |
+| 80 x nil, `block`, at most 30% wide, at least 5 rows | 24x5    | the common `min` and `max`                                 |
+| nil x nil, `text`, `avatar`, `rows`, `block`         | 24 wide | a skeleton with no width to fill                           |
 
 No frame changes the size.
 
