@@ -286,11 +286,9 @@ struct TimelineViewTests {
       }
     }
 
-    withKnownIssue("A view whose frame has no cells asks for no tick.") {
-      #expect(graph.nextTick == .seconds(1))
-      graph.advance(to: .seconds(1))
-      #expect(draw(graph) == ["above", "late", ""])
-    }
+    #expect(graph.nextTick == .seconds(1))
+    graph.advance(to: .seconds(1))
+    #expect(draw(graph) == ["above", "late", ""])
   }
 
   @Test

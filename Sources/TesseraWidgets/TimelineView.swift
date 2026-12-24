@@ -1,7 +1,7 @@
 import TesseraCore
 
 /// The times a ``TimelineView`` hands its content, each counted from the program's start.
-public struct TimelineContext {
+public struct TimelineContext: Equatable, Sendable {
   /// The time since the program started.
   public let now: Duration
 
