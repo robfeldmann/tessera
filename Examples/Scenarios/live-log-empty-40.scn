@@ -1,0 +1,13 @@
+# The log of a service that has written nothing, on the narrow page's second screen.
+app live-log
+size 40x20
+term colors=true theme=probe motion=off
+
+wait 252s
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key Enter
+expect wireframe docs/design/kinds/split.md log-empty-40
+check

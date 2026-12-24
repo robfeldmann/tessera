@@ -1,0 +1,20 @@
+‹ Services  api-gateway        ✘ Offline
+Lines   506  Errors  32  Rate    – /min
+╭──────────────────────────────────────╮
+│ 04:56 · POST /v1/orders 201 41ms     │
+│ 04:57 ! retry 1 of 3: inventory…     │
+│ 04:58 · GET /v1/orders/9931 200 9ms  │
+│ 04:59 x inventory: connection…       │
+│ 05:00 · GET /healthz 200 1ms         │
+│ 05:01 · GET /v1/orders 200 12ms      │
+│ 05:02 · GET /v1/orders 200 14ms      │
+│ 05:03 · GET /v1/stock/118 200 3ms    │
+│ 05:04 · POST /v1/orders 201 41ms     │
+│ 05:05 ! retry 1 of 3: inventory…     │
+│ 05:06 · GET /v1/orders/9931 200 9ms  │
+│ 05:07 x inventory: connection…       │
+│ 05:08 · GET /healthz 200 1ms         │
+│ 05:09 · GET /v1/orders 200 12ms      │
+│ ✘ The stream closed.  ▐Retry  r▌     █
+╰──────────────────────────────────────╯
+esc back · J/K page · q quit · ⇟ scroll

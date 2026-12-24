@@ -13,7 +13,7 @@ key K
 expect text "▐˅▌"
 shot back
 wait 38s
-expect text "12:04:56 info  POST /v1/orders 201▐˅ 38 new lines▌"
+expect text "12:04:56 info  POST /v1/orders 20▐˅ 38 new lines▌"
 expect text 4 "│▌ ● api-gateway   60 /min │ 12:04:41 warn  retry 1 of 3: inventory timed out… │"
 shot held
 key f
@@ -27,3 +27,8 @@ key f
 key K
 expect text 21 "↑↓ move · ⇥ divider · J/K page · f follow · q quit"
 check
+
+# A list narrowed to one screen opens the log at the row that was held.
+resize 60x22
+key Enter
+expect text 21 "esc back · J/K page · f follow · q quit · ⇟ scroll"

@@ -3,11 +3,11 @@ Logs  production                                                  | Live  4m 50s
 Lines   595   Errors  37   Rate  142 /min
 
 +--------------------------+---------------------------------------------------+
-|> ● api-gateway   60 /min | 12:04:39 info  GET /v1/stock/118 200 3ms          |
-|  ● worker        64 /min | 12:04:40 info  POST /v1/orders 201 41ms           |
-|  ✘ billing        failed | 12:04:41 warn  retry 1 of 3: inventory timed out~ |
-|  ● search        18 /min | 12:04:42 info  GET /v1/orders/9931 200 9ms        |
-|  ○ cron             idle | 12:04:43 error inventory: connection refused~     |
+|> * api-gateway   60 /min | 12:04:39 info  GET /v1/stock/118 200 3ms          |
+|  * worker        64 /min | 12:04:40 info  POST /v1/orders 201 41ms           |
+|  x billing        failed | 12:04:41 warn  retry 1 of 3: inventory timed out~ |
+|  * search        18 /min | 12:04:42 info  GET /v1/orders/9931 200 9ms        |
+|  o cron             idle | 12:04:43 error inventory: connection refused~     |
 |                          | 12:04:44 info  GET /healthz 200 1ms               |
 |                          | 12:04:45 info  GET /v1/orders 200 12ms            |
 |                          | 12:04:46 info  GET /v1/orders 200 14ms            |
@@ -18,7 +18,7 @@ Lines   595   Errors  37   Rate  142 /min
 | Lines every 10 seconds   | 12:04:51 error inventory: connection refused~     #
 | ..#..################ 24 | 12:04:52 info  GET /healthz 200 1ms               |
 | #####################    | 12:04:53 info  GET /v1/orders 200 12ms            |
-| #####################    | 12:04:54 info  GET /v1/orders 200 [v 38 new lines]|
+| #####################    | 12:04:54 info  GET /v1/orders 200[v 38 new lines] |
 +--------------------------+---------------------------------------------------+
 up/down move | tab divider | J/K page | f follow | q quit
 ── style ──
@@ -41,7 +41,7 @@ F..........................F.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDDDD........G
 F.BBBBBBBBBBBBBBBBBBBBBB...F.BBBBBBBBDEEEEEDEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.....C
 F.GGMGGMMMMMMMMMMMMMMMM.AA.F.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDD...............G
 F.MMMMMMMMMMMMMMMMMMMMM....F.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDD............G
-F.MMMMMMMMMMMMMMMMMMMMM....F.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDCCCCCCCCCCCCCCCCG
+F.MMMMMMMMMMMMMMMMMMMMM....F.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDCCCCCCCCCCCCCCCC.G
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
 NNNNNNNBBBBBGGGNNNBBBBBBBBGGGNNNBBBBBGGGNBBBBBBBGGGNBBBBB
 ── legend ──

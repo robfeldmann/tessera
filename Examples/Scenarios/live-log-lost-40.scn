@@ -1,0 +1,16 @@
+# The closed stream under 69 columns. The list has no Retry button, so the legend lists R.
+# Retry from the log's screen loads it again where the person is.
+app live-log/lost
+size 40x20
+term colors=true theme=probe motion=off
+
+wait 12300ms
+expect text 19 "↑↓ move · ⏎ open · r retry · q quit"
+key Enter
+expect text "✘ The stream closed.  ▐Retry  r▌"
+shot log-lost-40
+key r
+expect wireframe docs/design/kinds/split.md log-loading-40
+wait 2400ms
+expect text "‹ Services  api-gateway"
+expect text "Live"

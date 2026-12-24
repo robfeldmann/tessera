@@ -17,6 +17,6 @@ Lines   600   Errors  37   Rate  142 /min
 │ Lines every 10 seconds   │ 12:05:31 error inventory: connection refused…     │
 │ ▁▂▄▃▂▅▆▄▅▇▆▄▅▇█▇▇▆▇▆▇ 24 │ 12:05:32 info  GET /healthz 200 1ms               │
 │ █████████████████████    │ 12:05:33 info  GET /v1/orders 200 12ms            █
-│ █████████████████████    │ 12:05:34 info  GET /v1/orders 200 14ms         ▐˅▌│
+│ █████████████████████    │ 12:05:34 info  GET /v1/orders 200 14ms        ▐˅▌ │
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
 ↑↓ move · ⇥ divider · J/K page · f follow · q quit

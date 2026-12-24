@@ -4,79 +4,90 @@
 // MARK: - The page
 
 extension LiveLogApp {
-  var page: some View {
-    VStack(alignment: .leading, spacing: 0) {
-      switch connection {
-      case .live:
-        if isCompact {
-          screens
-        } else {
-          split
-        }
+  func page(_ session: Session) -> some View {
+    let hasPages = isLogShown && session.connection.hasLog && service.status == .running
+    return VStack(alignment: .leading, spacing: 0) {
+      if isCompact {
+        screens(session)
+      } else {
+        split(session)
       }
       KeyLegend()
     }
     .frame(minWidth: .fraction(1), minHeight: .fraction(1))
-    .keyBinding("J", label: "page", priority: 1, isEnabled: isLogShown) { self.page(1) }
-    .keyBinding("K", label: "page", priority: 1, isEnabled: isLogShown) { self.page(-1) }
-    .keyBinding("f", label: "follow", priority: 1, isEnabled: isLogShown && !isFollowing)
-    {
+    .keyBinding("J", label: "page", priority: 1, isEnabled: hasPages) { self.page(1) }
+    .keyBinding("K", label: "page", priority: 1, isEnabled: hasPages) { self.page(-1) }
+    .keyBinding("f", label: "follow", priority: 1, isEnabled: hasPages && !isFollowing) {
       self.follow(true)
+    }
+    // A Retry button on screen draws its own key, and the legend then leaves this out.
+    .keyBinding("r", label: "retry", isEnabled: session.connection.isOffline) {
+      self.retry()
     }
     .keyBinding("q", label: "quit", priority: 1) { self.quit() }
   }
 
   /// The head and the strip over the list and the log, side by side.
-  private var split: some View {
+  private func split(_ session: Session) -> some View {
     VStack(alignment: .leading, spacing: 0) {
-      head
-      strip
+      head(session)
+      strip(session)
         .padding(EdgeInsets(top: 0, leading: 0, bottom: 1, trailing: 0))
-      paneSplit
+      paneSplit(session)
     }
   }
 
   /// The list and the log in one ring, with the divider between them, under the three rows
-  /// of the head and the strip and over the key legend.
-  private var paneSplit: some View {
+  /// of the head and the strip and over the key legend. While the stream is opening there
+  /// is nothing to choose and the divider cannot move.
+  private func paneSplit(_ session: Session) -> some View {
     Split(sizes: Binding(get: { self.paneSizes }, set: { self.paneSizes = $0 })) {
-      services(opensOnEnter: false).grow(1)
-      log
+      services(session, opensOnEnter: false, rows: ringRows(under: 3)).grow(1)
+      // A message that fills nothing stands in the middle of the pane.
+      log(session, rows: ringRows(under: 3)).frame(height: ringRows(under: 3))
     }
     .minimums([.characters(26), .characters(40)])
     .height(.lines(max(rows - 4, 3)))
     .inset()
+    .disabledContent(session.connection == .connecting)
   }
 
   /// The narrow page: the list, and over it the log of the service that was opened.
-  private var screens: some View {
+  private func screens(_ session: Session) -> some View {
     NavigationStack(
       path: Binding(
         get: { self.isLogOpen ? [self.service] : [] },
         set: { self.isLogOpen = !$0.isEmpty })
     ) {
       VStack(alignment: .leading, spacing: 0) {
-        self.head
-        self.strip
-        self.ring(under: 2, self.services(opensOnEnter: true))
+        self.head(session)
+        self.strip(session)
+        self.ring(
+          under: 2,
+          self.services(session, opensOnEnter: true, rows: self.ringRows(under: 2)))
       }
     } destination: { service in
       VStack(alignment: .leading, spacing: 0) {
-        self.logHead(service)
-        self.strip
-        self.ring(under: 2, self.log)
+        self.logHead(service, session)
+        self.strip(session)
+        self.ring(under: 2, self.log(session, rows: self.ringRows(under: 2)))
       }
     }
   }
 
-  /// A ring around `content` that takes the rest of the screen, under `head` rows of the
+  /// The rows within a ring that takes the rest of the screen, under `head` rows of the
   /// page and over the key legend.
+  private func ringRows(under head: Int) -> Int {
+    max(rows - head - 3, 1)
+  }
+
+  /// A ring around `content` that takes the rest of the screen under `head` rows.
   ///
   /// A card is as tall as its content, so one that is to take the rest of the screen is
   /// told how tall its content is.
   private func ring(under head: Int, _ content: some View) -> some View {
     Card("") {
-      content.frame(height: max(rows - head - 3, 1))
+      content.frame(height: ringRows(under: head))
     }
     .inset()
   }
@@ -85,55 +96,99 @@ extension LiveLogApp {
 // MARK: - The head and the strip
 
 extension LiveLogApp {
-  private var head: some View {
+  /// What stands for a number that is not known.
+  private static var unknown: TextSpan { TextSpan("–", ascii: "-") }
+
+  private var offline: some View {
+    TesseraWidgets.Text([
+      TextSpan("✘", ascii: "x", tokens: [.error]), TextSpan(" Offline"),
+    ])
+    .lineLimit(1)
+  }
+
+  /// `number` at the end of `width` cells, or a dash there when there is none.
+  private static func padded(
+    _ number: Int?, to width: Int, tokens: [SpanToken] = []
+  ) -> [TextSpan] {
+    let digits = number.map(String.init)
+    let blanks = String(repeating: " ", count: max(0, width - (digits?.count ?? 1)))
+    return [
+      TextSpan(blanks, tokens: tokens),
+      digits.map { TextSpan($0, tokens: tokens) } ?? unknown,
+    ]
+  }
+
+  /// A time that stood `age` when it was drawn and counts on.
+  private func elapsed(_ session: Session) -> some View {
+    TimelineView(.none) { context in
+      // Offered less than the cells it keeps, a time takes only its own.
+      Elapsed(age: Int((context.now - session.start) / .milliseconds(1)))
+        .frame(maxWidth: 6)
+    }
+  }
+
+  private func head(_ session: Session) -> some View {
     Row(alignment: .center, spacing: .sm) {
       TesseraWidgets.Text([
         TextSpan("Logs", tokens: [.title]), TextSpan("  production", tokens: [.muted]),
       ])
       .lineLimit(1)
-      // The elapsed time keeps a cell more than it now needs, at its left.
-      Row(alignment: .center, spacing: .xs) {
-        Spinner("Live")
-        TimelineView(.none) { context in
-          Elapsed(age: Int(context.now / .milliseconds(1)))
+      Row(alignment: .center, spacing: .sm) {
+        switch session.connection {
+        case .connecting:
+          Spinner("Connecting")
+          elapsed(session)
+        case .live:
+          Spinner("Live")
+          elapsed(session)
+        case .failed, .lost:
+          offline
+          elapsed(session)
         }
       }
     }
     .justify(.between)
   }
 
-  private var strip: some View {
+  private func strip(_ session: Session) -> some View {
     let gap = isCompact ? "  " : "   "
-    return TimelineView(.every(.seconds(1))) { context in
-      let stream = LogStream(openedFor: context.now)
+    return TimelineView(session.beat(every: .seconds(1))) { context in
+      let stream = session.stream(at: context.now)
       Row(alignment: .center, spacing: .none) {
-        TesseraWidgets.Text([
-          TextSpan("Lines ", tokens: [.muted]),
-          TextSpan(Self.padded(stream.lineCount, to: 5)),
-          TextSpan("\(gap)Errors ", tokens: [.muted]),
-          TextSpan(Self.padded(stream.errorCount, to: 3), tokens: [.error]),
-          TextSpan("\(gap)Rate ", tokens: [.muted]),
-        ])
+        TesseraWidgets.Text(
+          [TextSpan("Lines ", tokens: [.muted])]
+            + Self.padded(stream?.lineCount, to: 5)
+            + [TextSpan("\(gap)Errors ", tokens: [.muted])]
+            + Self.padded(
+              stream?.errorCount, to: 3, tokens: stream == nil ? [] : [.error])
+            + [TextSpan("\(gap)Rate ", tokens: [.muted])]
+        )
         .lineLimit(1)
-        Rate(Double(stream.rate), unit: "/min")
+        if let stream, session.connection == .live {
+          Rate(Double(stream.rate), unit: "/min")
+        } else {
+          TesseraWidgets.Text(
+            Self.padded(nil, to: 4) + [TextSpan(" /min", tokens: [.muted])]
+          )
+          .lineLimit(1)
+        }
       }
     }
   }
 
-  private static func padded(_ number: Int, to width: Int) -> String {
-    let digits = String(number)
-    return String(repeating: " ", count: max(0, width - digits.count)) + digits
-  }
-
-  private func logHead(_ service: LogStream.Service) -> some View {
+  private func logHead(_ service: LogStream.Service, _ session: Session) -> some View {
     Row(alignment: .center, spacing: .sm) {
       Row(alignment: .center, spacing: .none) {
-        Button("‹ Services") { self.isLogOpen = false }
+        Button("Services", icon: .back) { self.isLogOpen = false }
           .variant(.quiet)
         TesseraWidgets.Text([TextSpan("  \(service.name)", tokens: [.title])])
           .lineLimit(1)
       }
-      Spinner("Live")
+      switch session.connection {
+      case .connecting: Spinner("Connecting")
+      case .live: Spinner("Live")
+      case .failed, .lost: offline
+      }
     }
     .justify(.between)
   }
@@ -145,79 +200,194 @@ extension LiveLogApp {
   /// The lines of a log that are kept to scroll back through.
   private static var scrollback: Int { 1_000 }
 
-  private var log: some View {
-    let service = self.service
-    let isCompact = self.isCompact
-    return TimelineView(.every(.seconds(1))) { context in
-      let lines = LogStream(openedFor: context.now).lines(of: service)
-      let showsTrace = !isCompact && self.logGeometry.columns >= 72
-      Scroll(
-        offset: Binding(
-          get: { TerminalPosition(column: 0, row: self.logOffset) },
-          set: { self.logOffset = $0.row })
-      ) {
-        ForEach(lines.suffix(Self.scrollback)) { line in
-          LogRow(line: line, isCompact: isCompact, showsTrace: showsTrace)
-        }
-      }
-      .stick(.end)
-      .noun("line")
-      .pinned(Binding(get: { self.isFollowing }, set: { self.follow($0) }))
-      .onScrollGeometryChange(for: LogGeometry.self) {
-        LogGeometry(
-          columns: $0.containerSize.columns, maximumOffset: $0.maximumOffset.row,
-          offset: $0.contentOffset.row, rows: $0.containerSize.rows)
-      } action: { _, geometry in
-        self.logGeometry = geometry
-      }
-      .id(service.name)
+  private var openError: some View {
+    Empty("Could not open the log", text: "connect ECONNREFUSED\nlogs.internal:443") {
+      retryButton
+    }
+    .tone(.error)
+  }
+
+  private var retryButton: some View {
+    Button("Retry") { self.retry() }
+      .variant(.primary)
+      .keyboardShortcut("r")
+  }
+
+  /// The last row of a log whose stream closed.
+  private var closedRow: some View {
+    Row(alignment: .center, spacing: .none) {
+      TesseraWidgets.Text([
+        TextSpan("✘", ascii: "x", tokens: [.error]),
+        TextSpan(" The stream closed.  "),
+      ])
+      .lineLimit(1)
+      retryButton
+    }
+    .padding(EdgeInsets(top: 0, leading: 1, bottom: 0, trailing: 1))
+  }
+
+  private static func line(_ span: TextSpan) -> some View {
+    TesseraWidgets.Text([span])
+      .lineLimit(1)
+  }
+
+  private static func mark(_ status: LogStream.Status?) -> TextSpan {
+    switch status {
+    case .failed: TextSpan("✘", ascii: "x", tokens: [.error])
+    case .idle: TextSpan("○", ascii: "o", tokens: [.muted])
+    case .running: TextSpan("●", ascii: "*", tokens: [.success])
+    // Nothing is known of a service while the stream is closed.
+    case nil: TextSpan("?", tokens: [.muted])
     }
   }
 
-  private static func mark(_ status: LogStream.Status) -> TextSpan {
-    switch status {
-    case .failed: TextSpan("✘", tokens: [.error])
-    case .idle: TextSpan("○", tokens: [.muted])
-    case .running: TextSpan("●", tokens: [.success])
+  /// Why `service`'s log holds no line.
+  private static func silence(of service: LogStream.Service) -> String {
+    switch service.status {
+    case .failed: "\(service.name) has failed and writes nothing."
+    case .idle: "cron runs at 13:00 and writes\nits first line then."
+    case .running: "\(service.name) has not written one yet."
     }
   }
 
   private static func value(
     of service: LogStream.Service, in stream: LogStream
-  ) -> String {
+  ) -> TextSpan {
     switch service.status {
-    case .failed: "failed"
-    case .idle: "idle"
-    case .running: "\(stream.rate(of: service)) /min"
+    case .failed: TextSpan("failed")
+    case .idle: TextSpan("idle")
+    case .running: TextSpan("\(stream.rate(of: service)) /min")
     }
   }
 
-  private func services(opensOnEnter: Bool) -> some View {
-    VStack(alignment: .leading, spacing: 0) {
-      TimelineView(.every(.seconds(10))) { context in
-        self.serviceList(
-          LogStream(openedFor: context.now), opensOnEnter: opensOnEnter)
+  @ViewBuilder
+  private func log(_ session: Session, rows: Int) -> some View {
+    switch session.connection {
+    case .connecting:
+      Skeleton(.text)
+        .lines(rows)
+        .padding(EdgeInsets(top: 0, leading: 1, bottom: 0, trailing: 1))
+    case .failed:
+      openError
+    case .live, .lost:
+      lines(session)
+    }
+  }
+
+  private func lines(_ session: Session) -> some View {
+    let service = self.service
+    let isCompact = self.isCompact
+    let isLost = session.connection == .lost
+    return TimelineView(session.beat(every: .seconds(1))) { context in
+      let lines = session.stream(at: context.now)?.lines(of: service)
+      let showsTrace = !isCompact && self.logGeometry.columns >= 72
+      if let lines, !lines.isEmpty || isLost {
+        Scroll(
+          offset: Binding(
+            get: { TerminalPosition(column: 0, row: self.logOffset) },
+            set: { self.logOffset = $0.row })
+        ) {
+          ForEach(lines.suffix(Self.scrollback)) { line in
+            LogRow(line: line, isCompact: isCompact, showsTrace: showsTrace)
+          }
+          if isLost {
+            self.closedRow
+          }
+        }
+        .stick(.end)
+        .noun("line")
+        .pinned(Binding(get: { self.isFollowing }, set: { self.follow($0) }))
+        .onScrollGeometryChange(for: LogGeometry.self) {
+          LogGeometry(
+            columns: $0.containerSize.columns, maximumOffset: $0.maximumOffset.row,
+            offset: $0.contentOffset.row, rows: $0.containerSize.rows)
+        } action: { _, geometry in
+          self.logGeometry = geometry
+          // A scroll view writes the offset back for its own keys and wheel alone, and one
+          // asked for the row already asked for does not move: a page could do nothing.
+          if geometry.offset < geometry.maximumOffset {
+            self.logOffset = geometry.offset
+          } else if self.isFollowing {
+            self.logOffset = .max
+          }
+        }
+        .id(service.name)
+      } else {
+        Empty("No lines yet", text: Self.silence(of: service))
+      }
+    }
+  }
+
+  private func services(_ session: Session, opensOnEnter: Bool, rows: Int) -> some View {
+    // Two screens have no room for the message beside the list, so it stands under it.
+    let listed = LogStream.Service.allCases.count
+    // The message takes five rows, and the chart under its caption takes four.
+    let showsMessage = opensOnEnter && session.connection == .failed && rows >= listed + 5
+    let rowsForChart = listed + (showsMessage ? 5 : 0) + 4
+    return VStack(alignment: .leading, spacing: 0) {
+      if session.connection == .connecting {
+        Skeleton(.rows)
+          .rows(LogStream.Service.allCases.count)
+          .padding(EdgeInsets(top: 0, leading: 2, bottom: 0, trailing: 1))
+      } else {
+        TimelineView(session.beat(every: .seconds(10))) { context in
+          self.serviceList(
+            session.connection == .live ? session.stream(at: context.now) : nil,
+            opensOnEnter: opensOnEnter)
+        }
+      }
+      if showsMessage {
+        VStack(alignment: .leading, spacing: 0) {
+          self.centred(Self.line(TextSpan("Could not open the log", tokens: [.strong])))
+          self.centred(Self.line(TextSpan("connect ECONNREFUSED", tokens: [.muted])))
+          self.centred(Self.line(TextSpan("logs.internal:443", tokens: [.muted])))
+          self.centred(self.retryButton)
+        }
+        .padding(EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
       }
       Spacer(minLength: 0)
-      TimelineView(.every(.seconds(10))) { context in
-        VStack(alignment: .leading, spacing: 0) {
-          TesseraWidgets.Text([TextSpan("Lines every 10 seconds", tokens: [.muted])])
-            .lineLimit(1)
-          Chart(area: LogStream(openedFor: context.now).counts.map(Double.init))
-            .size(.sm)
-            .last(true)
+      if rows >= rowsForChart {
+        TimelineView(session.beat(every: .seconds(10))) { context in
+          VStack(alignment: .leading, spacing: 0) {
+            TesseraWidgets.Text([TextSpan("Lines every 10 seconds", tokens: [.muted])])
+              .lineLimit(1)
+            self.chart(session, at: context.now)
+          }
+          .padding(EdgeInsets(top: 0, leading: 1, bottom: 0, trailing: 1))
         }
-        .padding(EdgeInsets(top: 0, leading: 1, bottom: 0, trailing: 1))
       }
     }
   }
 
-  private func serviceList(_ stream: LogStream, opensOnEnter: Bool) -> some View {
+  /// `content` in the middle of the ring.
+  private func centred(_ content: some View) -> some View {
+    content.frame(width: max(columns - 2, 0), alignment: .center)
+  }
+
+  /// The chart of the lines every service writes, in three rows.
+  @ViewBuilder
+  private func chart(_ session: Session, at now: Duration) -> some View {
+    if let stream = session.stream(at: now) {
+      Chart(area: stream.counts.map(Double.init))
+        .size(.sm)
+        .last(true)
+    } else if session.connection == .connecting {
+      Skeleton(.block)
+        .frame(minHeight: .lines(3))
+    } else {
+      TesseraWidgets.Text([TextSpan("No data", tokens: [.muted])])
+        .frame(height: 3, alignment: .topLeading)
+    }
+  }
+
+  private func serviceList(_ stream: LogStream?, opensOnEnter: Bool) -> some View {
     var list = List(selection: service.name) {
       ForEach(LogStream.Service.allCases, id: \.name) { service in
-        Item([Self.mark(service.status), TextSpan(" \(service.name)")])
-          .value(Self.value(of: service, in: stream))
-          .id(service.name)
+        Item([
+          Self.mark(stream == nil ? nil : service.status), TextSpan(" \(service.name)"),
+        ])
+        .value(stream.map { Self.value(of: service, in: $0) } ?? Self.unknown)
+        .id(service.name)
       }
     }
     .onSelect { name in
@@ -243,7 +413,7 @@ extension LiveLogApp {
 
 // MARK: - A line of the log
 
-private struct LogRow: View {
+private struct LogRow: View, Equatable {
   let line: LogStream.Line
   let isCompact: Bool
   let showsTrace: Bool
@@ -264,18 +434,27 @@ private struct LogRow: View {
 
   /// The time, the level and the message. The narrow page drops the hour and writes the
   /// level as one character, which leaves more of the row to the message.
+  private var tokens: [SpanToken] {
+    switch line.level {
+    case .error: [.error]
+    case .info: [.muted]
+    case .warn: [.warning]
+    }
+  }
+
   private var spans: [TextSpan] {
     let time = isCompact ? String(line.clock.dropFirst(3)) : line.clock
-    let (level, tokens): (String, [SpanToken]) =
+    let level =
       switch line.level {
-      case .error: (isCompact ? "x" : "error", [.error])
-      case .info: (isCompact ? "·" : "info ", [.muted])
-      case .warn: (isCompact ? "!" : "warn ", [.warning])
+      case .error: TextSpan(isCompact ? "x" : "error", tokens: tokens)
+      case .info where isCompact: TextSpan("·", ascii: ".", tokens: tokens)
+      case .info: TextSpan("info ", tokens: tokens)
+      case .warn: TextSpan(isCompact ? "!" : "warn ", tokens: tokens)
       }
     return [
       TextSpan(time, tokens: [.muted]),
       TextSpan(" "),
-      TextSpan(level, tokens: tokens),
+      level,
       TextSpan(" "),
       TextSpan(line.message, tokens: line.level == .error ? tokens : []),
     ]

@@ -1,0 +1,14 @@
+# The stream closes after lines have come: the lines stay, the services are unknown, and the
+# last line of the log says what happened and how to fix it.
+app live-log/lost
+size 80x22
+term colors=true theme=probe motion=off
+
+wait 12300ms
+expect wireframe docs/design/kinds/split.md log-lost-80
+check
+key r
+expect text "Connecting  0.0s"
+wait 2400ms
+expect text "Live"
+expect text "▌ ● api-gateway"

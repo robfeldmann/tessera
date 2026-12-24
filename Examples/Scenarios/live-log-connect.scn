@@ -1,0 +1,14 @@
+# The live log page as it starts: the stream takes 2.4 seconds to open, and the skeletons
+# then give way to the services, the chart and the log.
+app live-log
+size 80x22
+term colors=true theme=probe motion=off
+
+wait 2399ms
+expect text "Connecting"
+expect text "Lines     –"
+wait 1ms
+expect text "Live"
+expect text "▌ ● api-gateway"
+expect text 21 "↑↓ move · ⇥ divider · J/K page · q quit"
+check

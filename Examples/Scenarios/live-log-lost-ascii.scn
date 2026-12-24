@@ -1,0 +1,7 @@
+# The closed stream in ASCII: the marks of the unknown services, the failure and the button.
+app live-log/lost
+size 80x22
+term colors=true glyphs=ascii theme=probe motion=off
+
+wait 12300ms
+shot log-lost-ascii-80
