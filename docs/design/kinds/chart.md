@@ -2133,6 +2133,6 @@ What gives way as a plot narrows, in this order: the scale when the plot would b
 
 - **ASCII and no colour:** drawn above.
 - **Fonts:** a line has no fallback of its own. The default [spinner](../tokens.md#spinners) is braille too, so a terminal that shows Tessera's Unicode shows this.
-- **Sixteen colours:** the six hues are the terminal's own. On a dark background `soft` is the normal slot of the hue in place of the bright one. On a light one the hue already is the normal slot, so an area draws at full strength.
+- **Sixteen colours:** the six hues are the terminal's own. On either background `soft` is the normal slot of the hue in place of the bright one; where the hue already takes the normal slot, an area draws at full strength.
 - **No pointer motion:** no reading; the last value, the scale and the values on bars carry the chart.
 - **No motion:** nothing here moves by itself.
