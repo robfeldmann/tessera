@@ -2205,11 +2205,14 @@ extension TableKindTests {
         #expect(
           drawing.frame(width: width, in: environment).lines.count == heights.natural,
           "\(name) at \(width)")
+        // The fewest lines keep what stands around the rows, and one row of them.
+        let spare = max(table.rows.count - 1, 0)
+        #expect(heights.minimum == heights.natural - spare, "\(name) at \(width)")
+        let shortest = drawing.frame(
+          width: width, height: heights.minimum, in: environment)
+        #expect(shortest.lines.count == heights.minimum, "\(name) at \(width)")
         #expect(
-          drawing.frame(width: width, height: heights.minimum, in: environment).lines
-            .count
-            == heights.minimum,
-          "\(name) at \(width)")
+          shortest.rowLines.count == min(table.rows.count, 1), "\(name) at \(width)")
       }
     }
   }
