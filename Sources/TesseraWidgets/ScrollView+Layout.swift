@@ -119,6 +119,13 @@ extension ScrollView {
           ))
       }
     }
+    if pane.sticks {
+      visit(
+        _ViewChild(
+          slot: .explicit("scroll.tag.gap"), view: ScrollTagGap(),
+          environment: environment,
+          environmentOverrides: environmentOverrides))
+    }
     if pane.sticks || pane.fades {
       let reader = nodePort ?? { nil }
       visit(
@@ -162,7 +169,7 @@ extension ScrollView {
     let all = Subviews(subviews)
     let content = all.filter(\.isContent)
     let measured = resolved(all, proposal: proposal, viewport: bounds.size)
-    let port = port(of: measured, in: bounds)
+    let port = port(of: measured, in: bounds, subviews: all)
     let translation = port.offset
     let origin = TerminalPosition(
       column: translated(bounds.origin.column, by: translation.column),
@@ -236,12 +243,15 @@ extension ScrollView {
     proposal: ProposedSize,
     subviews: _LayoutSubviewsProxy
   ) -> ScrollPort {
-    port(
-      of: resolved(Subviews(subviews), proposal: proposal, viewport: bounds.size),
-      in: bounds)
+    let all = Subviews(subviews)
+    return port(
+      of: resolved(all, proposal: proposal, viewport: bounds.size), in: bounds,
+      subviews: all)
   }
 
-  private func port(of measured: Measured, in bounds: Rect) -> ScrollPort {
+  private func port(
+    of measured: Measured, in bounds: Rect, subviews: Subviews
+  ) -> ScrollPort {
     var port = ScrollPort(
       offset: TerminalPosition(column: 0, row: 0),
       contentSize: measured.content,
@@ -270,6 +280,12 @@ extension ScrollView {
       port.childrenBelow =
         children.count - children.count(above: port.offset.row + port.viewportSize.rows)
     }
+    // A mark that keeps a column of its own stands between the rows and any ring.
+    port.isBesideRing =
+      pane?.sticks == true && measured.marks.columns == 0
+      && subviews.contains {
+        $0[ScrollEdgeMarkKey.self] && $0[_ScrollEdgeBesideRingKey.self]
+      }
     return port
   }
 

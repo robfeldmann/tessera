@@ -2182,6 +2182,33 @@ extension ViewGraph {
   private func reachesScrollEdge(
     _ rider: RuntimeNode, of hosting: ScrollEdgeHosting
   ) -> Bool {
+    guard let edge = scrollEdge(of: rider, hosting) else {
+      return true
+    }
+    let inset = edge.host.edgeInset(
+      columns: edge.hostFrame.size.columns, surfaceColumns: size.columns)
+    return edge.scrollerFrame.origin.column + edge.scrollerFrame.size.columns
+      >= edge.hostFrame.origin.column + edge.hostFrame.size.columns - inset
+  }
+
+  /// Whether the ring of the nearest host above `rider` stands right beside its scroll
+  /// view, as the two were last placed.
+  private func scrollEdgeIsBesideRing(at rider: RuntimeNode) -> Bool {
+    guard let hosting = scrollEdgeHosting(above: rider),
+      let edge = scrollEdge(of: rider, hosting),
+      let ring = edge.host.ringColumn(columns: edge.hostFrame.size.columns)
+    else {
+      return false
+    }
+    return edge.scrollerFrame.origin.column + edge.scrollerFrame.size.columns
+      >= edge.hostFrame.origin.column + ring
+  }
+
+  /// `rider`'s scroll view and the host `hosting` keeps, where each was last placed; `nil`
+  /// before either is.
+  private func scrollEdge(
+    of rider: RuntimeNode, _ hosting: ScrollEdgeHosting
+  ) -> (scrollerFrame: Rect, host: any _ScrollEdgeHost, hostFrame: Rect)? {
     var ancestor = rider.parent
     while let current = ancestor, !current.holdsScrollPort {
       ancestor = current.parent
@@ -2190,12 +2217,9 @@ extension ViewGraph {
       let view = host.view as? any _ScrollEdgeHost,
       scroller.frame.size.columns > 0, host.frame.size.columns > 0
     else {
-      return true
+      return nil
     }
-    let inset = view.edgeInset(
-      columns: host.frame.size.columns, surfaceColumns: size.columns)
-    return scroller.frame.origin.column + scroller.frame.size.columns
-      >= host.frame.origin.column + host.frame.size.columns - inset
+    return (scroller.frame, view, host.frame)
   }
 
   /// What the nearest scroll edge host above `rider` keeps of its rider, or `nil` when a
@@ -2574,6 +2598,9 @@ extension ViewGraph {
   private func layoutValue(for key: ObjectIdentifier, in node: RuntimeNode) -> Any? {
     if node.ridesScrollEdge, key == ObjectIdentifier(_ScrollEdgeTakenKey.self) {
       return scrollEdgeTaken(at: node)
+    }
+    if node.ridesScrollEdge, key == ObjectIdentifier(_ScrollEdgeBesideRingKey.self) {
+      return scrollEdgeIsBesideRing(at: node)
     }
     if node.givesLayoutValues,
       let provider = node.view as? any _LayoutValueProvider,

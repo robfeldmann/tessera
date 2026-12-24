@@ -378,6 +378,11 @@ private struct SplitPane<Content: View>: View, _FocusRingHost, _LayoutView, _Pan
     1
   }
 
+  // The ring around the split stands past the pane's last column, not on it.
+  func ringColumn(columns: Int) -> Int? {
+    notes.meetsRing(at: index) ? columns : nil
+  }
+
   func _hasSameLayout(as other: any View) -> Bool {
     other is Self
   }

@@ -10,6 +10,7 @@ struct ScrollPane: Equatable {
   /// A part drawn over the rows in sight.
   enum Part {
     case bottom
+    case gap
     case tag
     case top
   }
@@ -47,8 +48,15 @@ struct ScrollPane: Equatable {
     case .tag:
       return ScrollTag(over: port, in: self).map { tag in
         Rect(
-          column: size.columns - tag.columns, row: size.rows - 1, columns: tag.columns,
-          rows: 1)
+          column: size.columns - tag.blankAfter - tag.columns, row: size.rows - 1,
+          columns: tag.columns, rows: 1)
+      }
+    case .gap:
+      return ScrollTag(over: port, in: self).flatMap { tag in
+        tag.blankAfter > 0
+          ? Rect(
+            column: size.columns - tag.blankAfter, row: size.rows - 1,
+            columns: tag.blankAfter, rows: 1) : nil
       }
     case .top:
       // In a view of one row, one recolour is enough for both edges.
@@ -71,6 +79,10 @@ struct ScrollTag: Equatable {
   /// What a press does, for one who hears the screen.
   let label: String
 
+  /// The cells blank between the tag and the right side of the view: one for a pill beside
+  /// a ring. A chip ends in a blank of its own.
+  let blankAfter: Int
+
   /// The cells the tag takes: the arrow, its words a blank beside it, and a cap or a blank
   /// at each end.
   var columns: Int {
@@ -80,9 +92,13 @@ struct ScrollTag: Equatable {
   /// The tag over the viewport of `port`; `nil` where there is none.
   init?(over port: ScrollPort, in pane: ScrollPane) {
     let size = port.viewportSize
-    guard size.columns >= 6, size.rows > 0 else {
+    let blankAfter = pane.sticks && port.isBesideRing ? 1 : 0
+    // What the tag and the row under it have to share.
+    let columns = size.columns - blankAfter
+    guard columns >= 6, size.rows > 0 else {
       return nil
     }
+    self.blankAfter = blankAfter
     let count: Int
     if pane.sticks {
       guard let anchor = port.anchor, !anchor.isFollowing else {
@@ -107,14 +123,14 @@ struct ScrollTag: Equatable {
     } else {
       label = "\(long ?? short ?? "More") below, scroll down"
     }
-    guard size.rows > 1, size.columns >= 12 else {
+    guard size.rows > 1, columns >= 12 else {
       words = nil
       return
     }
     // The chip's leading blank is one of the columns its row keeps.
     let lead = isPill ? 0 : 1
-    if let long, size.columns >= 20,
-      size.columns - (cellWidth(of: long) + 4) + lead >= Self.leastText
+    if let long, columns >= 20,
+      columns - (cellWidth(of: long) + 4) + lead >= Self.leastText
     {
       words = long
     } else {
@@ -181,6 +197,28 @@ struct ScrollFade: Equatable, _BlankLeafView, _LayoutValueProvider {
 
   func _layoutValue(for key: ObjectIdentifier) -> Any? {
     key == ObjectIdentifier(ScrollPane.PartKey.self) ? part : nil
+  }
+}
+
+/// The blank cell between a pill and the ring beside its view, over whatever the row
+/// reaches there. A press on it goes to what is under it.
+struct ScrollTagGap: Equatable, _BlankLeafView, _LayoutValueProvider {
+  typealias Body = Never
+
+  func sizeThatFits(
+    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+  ) -> TerminalSize {
+    TerminalSize(columns: proposal.width ?? 0, rows: proposal.height ?? 0)
+  }
+
+  func render(
+    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+  ) {
+    region.write(" ", at: TerminalPosition(column: 0, row: 0), style: Style())
+  }
+
+  func _layoutValue(for key: ObjectIdentifier) -> Any? {
+    key == ObjectIdentifier(ScrollPane.PartKey.self) ? ScrollPane.Part.gap : nil
   }
 }
 

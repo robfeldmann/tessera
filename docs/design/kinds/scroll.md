@@ -530,6 +530,8 @@ The pill lies over the last row, because a row of its own would move the text ea
 
 It stands at the right, where log lines are most often blank and where the mark is.
 
+Where the mark is drawn on a ring around the view, one blank cell stands between the pill and the ring, over whatever the row reaches there; a press on that cell is not one on the pill. A mark that keeps a column of its own already stands between, so the pill is flush against it.
+
 ```wireframe 80x9 id=pill-room-80
 count and noun                            count               arrow
 GET /v1/orders 200 14ms              █    GET /v1/orders █    GET /v1/█
@@ -1006,6 +1008,8 @@ The scroll takes the width it is offered. Its height is the smallest of its cont
 | under 6            | no pill            | no chip            |
 
 A count and a noun that would leave fewer than five columns of the row give up the noun. A view of one row draws the arrow alone. A count over 999 reads `999+`.
+
+Beside a ring the blank cell beside the pill comes out of these widths, so the pill needs one column more for each: the arrow alone from 7, the count from 13, the noun from 21. The chip ends in a blank of its own and keeps the widths above.
 
 ### Kind colour
 

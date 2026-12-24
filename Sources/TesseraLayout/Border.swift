@@ -270,6 +270,10 @@ extension _ScrollEdgeTakenKey: LayoutValueKey {
   package static let defaultValue = false
 }
 
+extension _ScrollEdgeBesideRingKey: LayoutValueKey {
+  package static let defaultValue = false
+}
+
 /// Lays the ring, its first subview, over the whole bounds and the rest, the content, in the
 /// interior by ``_StackedLayout``.
 private struct _BorderLayout: Equatable, _ScrollEdgeBarrierLayout {

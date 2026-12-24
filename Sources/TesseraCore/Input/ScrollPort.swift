@@ -23,6 +23,9 @@ package struct ScrollPort: Equatable {
   /// How many children of the content start below the viewport, in a view that tells its
   /// user so; 0 in any other.
   package var childrenBelow = 0
+  /// Whether the ring the view's thumb stands on is right beside the viewport, in a view
+  /// that draws a pill over its rows.
+  package var isBesideRing = false
 
   /// The largest offset that still fills the viewport, `max(content - viewport, 0)` on
   /// each axis the view scrolls and zero on the other.
@@ -149,6 +152,14 @@ package protocol _ScrollEdgeHost: View {
   /// The columns between the right side of the view's content and its own right side,
   /// while the view is `columns` wide on a surface `surfaceColumns` wide.
   func edgeInset(columns: Int, surfaceColumns: Int) -> Int
+  /// The column of the ring the thumb stands on, counted from the view's first, while the
+  /// view is `columns` wide; `nil` while the thumb stands in a blank column instead. Unless
+  /// a view says otherwise, its ring is its last column.
+  func ringColumn(columns: Int) -> Int?
+}
+
+extension _ScrollEdgeHost {
+  package func ringColumn(columns: Int) -> Int? { columns - 1 }
 }
 
 /// A view whose children ride no ``_ScrollEdgeHost`` above it, as a ring that is not the
@@ -159,6 +170,10 @@ package protocol _ScrollEdgeBarrier: View {}
 /// a column of its own, as it does when it falls short of the right side of the nearest
 /// host's content or another rider holds that host's edge in the layout under way.
 package enum _ScrollEdgeTakenKey {}
+
+/// The layout value the graph gives a ``_ScrollEdgeRider``: whether the ring of the nearest
+/// host is right beside its scroll view, with no blank column between them.
+package enum _ScrollEdgeBesideRingKey {}
 
 private enum _HasScrollEdgeHostKey: EnvironmentKey {
   static let defaultValue = false

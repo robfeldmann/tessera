@@ -191,6 +191,52 @@ private struct Pane<Content: View>: View {
 
 private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
 
+/// The boxes and panes whose ring a scroll view's mark stands on: one that pads what it
+/// holds, and others whose content runs up to the ring.
+enum Ringed: CaseIterable {
+  case box, card, insetSplit, insetTiles, split
+
+  @MainActor
+  @ViewBuilder
+  func around(_ scroll: some View) -> some View {
+    switch self {
+    case .box: Box(title: "Log") { scroll }
+    case .card: Card("Log") { scroll }.inset()
+    case .insetSplit:
+      Split {
+        Text("list")
+        scroll
+      }.inset().height(.lines(6))
+    case .insetTiles:
+      Split {
+        Text("list")
+        scroll
+      }.variant(.tiles).inset().height(.lines(6))
+    case .split:
+      Split {
+        Text("list")
+        scroll
+      }.height(.lines(6))
+    }
+  }
+}
+
+/// Nine lines that run past the right side of any view here, four rows in sight, with the
+/// view let go at its start: the pill counts the five below.
+@MainActor private var longLog: some View {
+  Scroll {
+    ForEach(0..<9, id: \.self) { line in
+      Text("\(line) " + String(repeating: "x", count: 80))
+        .lineLimit(1)
+        .truncationMode(.clip)
+    }
+  }
+  .stick(.end)
+  .pinned(false)
+  .noun("line")
+  .frame(maxHeight: .lines(4))
+}
+
 @MainActor
 @Suite
 struct ScrollTests {
@@ -580,6 +626,62 @@ struct ScrollTests {
 
         #expect(try page.grid.contains("underline"))
         #expect(page.text == text)
+      }
+    }
+  }
+
+  // MARK: - The pill beside a ring
+
+  @Test(arguments: Ringed.allCases)
+  func `a pill beside a ring leaves one blank cell before it`(host: Ringed) async throws {
+    let app = PageApp(()) { _ in host.around(longLog) }
+    try await run(app, columns: 60, rows: 6) { page in
+      let row = try #require(page.host.screen.textRows.first { $0.contains("▐") })
+      #expect(row.hasSuffix("▌ │"))
+      #expect(!row.hasSuffix("▌  │"))
+    }
+  }
+
+  @Test
+  func `a pill beside a mark in a column of its own is flush against it`() async throws {
+    let app = PageApp(()) { _ in
+      Card("Log") { longLog.scrollIndicatorPlacement(.reserved) }.inset()
+    }
+    try await run(app, columns: 40, rows: 6) { page in
+      #expect(page.host.screen.textRows[4].hasSuffix("▐˅ 5 new lines▌││"))
+    }
+  }
+
+  @Test(arguments: [(23, true), (37, true), (38, false)])
+  func `a press beside a ring follows the end from the pill's cells alone`(
+    column: Int, follows: Bool
+  ) async throws {
+    let app = PageApp(()) { _ in Card("Log") { longLog }.inset() }
+    try await run(app, columns: 40, rows: 6) { page in
+      #expect(page.host.screen.textRows[4].hasSuffix("x▐˅ 5 new lines▌ │"))
+
+      try await page.click(column, 4)
+
+      #expect((page.tagLabel() == nil) == follows)
+      #expect(page.host.screen.textRows[4].hasPrefix(follows ? "│8 " : "│3 "))
+    }
+  }
+
+  @Test(arguments: [
+    (23, "▐˅ 5 new lines▌"), (22, "▐˅ 5 new▌"), (15, "▐˅ 5 new▌"), (14, "▐˅▌"),
+    (9, "▐˅▌"), (8, ""),
+  ])
+  func `a narrow view beside a ring counts the blank cell among its columns`(
+    columns: Int, pill: String
+  ) async throws {
+    let app = PageApp(()) { _ in Card("") { longLog }.inset() }
+    try await run(app, columns: columns, rows: 6) { page in
+      let row = page.host.screen.textRows[4]
+      if pill.isEmpty {
+        #expect(!row.contains("▐"))
+      } else {
+        #expect(row.hasSuffix("x" + pill + " │") || row.hasSuffix("3" + pill + " │"))
+        #expect(row.hasPrefix("│"))
       }
     }
   }
