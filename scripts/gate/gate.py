@@ -80,6 +80,8 @@ class Lane:
     command: tuple[str, ...]
     needs: tuple[str, ...] = ()
     judge: Callable[[], list[str]] = field(default=lambda: [])
+    # Keeps what the command says on standard error out of its log, for a log that is read.
+    errors_apart: bool = False
 
 
 @dataclass
@@ -272,6 +274,7 @@ def list_lane(package: str) -> Lane:
         f"list/{package}",
         swift(package, "test", "list", "--skip-build", "--ignore-lock"),
         (f"build/{package}",),
+        errors_apart=True,
     )
 
 
@@ -378,16 +381,23 @@ class Running:
 
 
 def start(lane: Lane, environment: dict[str, str]) -> Running:
-    for suffix in ("jsonl", "log"):
-        (OUT / f"{file_stem(lane.name)}.{suffix}").unlink(missing_ok=True)
-    with (OUT / f"{file_stem(lane.name)}.log").open("wb") as log:
+    stem = file_stem(lane.name)
+    for suffix in ("jsonl", "log", "err"):
+        (OUT / f"{stem}.{suffix}").unlink(missing_ok=True)
+    with contextlib.ExitStack() as files:
+        log = files.enter_context((OUT / f"{stem}.log").open("wb"))
+        errors = (
+            files.enter_context((OUT / f"{stem}.err").open("wb"))
+            if lane.errors_apart
+            else subprocess.STDOUT
+        )
         process = subprocess.Popen(
             lane.command,
             cwd=ROOT,
             env=environment,
             stdin=subprocess.DEVNULL,
             stdout=log,
-            stderr=subprocess.STDOUT,
+            stderr=errors,
             # A Ctrl-C reaches the gate alone, which then ends its lanes itself.
             start_new_session=True,
         )
@@ -526,12 +536,13 @@ def printed(name: str, result: Result) -> None:
         print(f"      {problem}")
     if len(result.problems) > LOG_LINES:
         print(f"      and {len(result.problems) - LOG_LINES} more")
-    log = OUT / f"{file_stem(name)}.log"
-    if log.exists():
-        print(f"      --- the end of {log.relative_to(ROOT)}")
-        text = log.read_text(encoding="utf-8", errors="replace")
-        for line in text.splitlines()[-LOG_LINES:]:
-            print(f"      {line}")
+    for suffix in ("log", "err"):
+        log = OUT / f"{file_stem(name)}.{suffix}"
+        if log.exists():
+            print(f"      --- the end of {log.relative_to(ROOT)}")
+            text = log.read_text(encoding="utf-8", errors="replace")
+            for line in text.splitlines()[-LOG_LINES:]:
+                print(f"      {line}")
     sys.stdout.flush()
 
 

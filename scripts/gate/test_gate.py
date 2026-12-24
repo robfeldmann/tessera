@@ -172,6 +172,10 @@ class RunTests(unittest.TestCase):
         self.assertEqual(self.run_lanes(lane, limit=0.5), {"slow": "FAIL"})
         self.assertNotIn(int(marker.read_text()), gate.process_table())
 
+    def test_a_log_that_is_read_holds_nothing_from_standard_error(self) -> None:
+        self.run_lanes(self.shell("list", "printf warning >&2; echo name", errors_apart=True))
+        self.assertEqual((self.folder / "list.log").read_text(), "name\n")
+
     def test_a_pool_of_one_runs_one_lane_at_a_time(self) -> None:
         held = self.folder / "held"
         script = f"mkdir {held} && sleep 0.2 && rmdir {held}"

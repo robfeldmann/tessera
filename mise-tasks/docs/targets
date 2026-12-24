@@ -23,16 +23,20 @@ base_targets=(
   TesseraTerminalTestSupport
   TesseraWidgets
 )
+# One call for them all, since each call plans the package anew. With more than one target,
+# the plugin names each archive after its target.
+target_args=()
 for target in "${base_targets[@]}"; do
-  swift package --only-use-versions-from-resolved-file --scratch-path "$scratch" \
-    --allow-writing-to-directory .build/doccarchives/targets \
-    generate-documentation \
-    --target "$target" \
-    --disable-indexing \
-    --warnings-as-errors \
-    --enable-experimental-external-link-support \
-    --output-path ".build/doccarchives/targets/$target.doccarchive"
+  target_args+=(--target "$target")
 done
+swift package --only-use-versions-from-resolved-file --scratch-path "$scratch" \
+  --allow-writing-to-directory .build/doccarchives/targets \
+  generate-documentation \
+  "${target_args[@]}" \
+  --disable-indexing \
+  --warnings-as-errors \
+  --enable-experimental-external-link-support \
+  --output-path .build/doccarchives/targets
 dependency_args=()
 for archive in .build/doccarchives/targets/TesseraTerminal*.doccarchive; do
   if [[ "$archive" != *"/TesseraTerminal.doccarchive" ]]; then
