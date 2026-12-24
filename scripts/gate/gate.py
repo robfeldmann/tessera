@@ -477,6 +477,8 @@ def run(
                     stop([entry.process])
                     running.remove(entry)
                     if result.status == "FAIL" and database_was_busy(entry.lane):
+                        busy = f"the build database was busy after {result.seconds:.0f}s"
+                        print(f"AGAIN {entry.lane.name}: {busy}", flush=True)
                         running.append(start(entry.lane, environment, entry.began))
                     else:
                         settle(entry.lane, result)

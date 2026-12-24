@@ -224,11 +224,14 @@ class RunTests(unittest.TestCase):
 
     def test_a_lane_that_found_the_build_database_busy_runs_again(self) -> None:
         script = f"mkdir {self.folder}/ran || exit 0; echo error: {gate.DATABASE_BUSY}; exit 1"
-        self.assertEqual(self.run_lanes(self.shell("a", script)), {"a": "PASS"})
+        with contextlib.redirect_stdout(io.StringIO()) as printed:
+            self.assertEqual(self.run_lanes(self.shell("a", script)), {"a": "PASS"})
+        self.assertEqual(printed.getvalue().count("AGAIN a: "), 1)
 
     def test_a_lane_that_always_finds_the_build_database_busy_fails_at_its_limit(self) -> None:
         script = f"echo error: {gate.DATABASE_BUSY}; sleep 0.2; exit 1"
-        self.assertEqual(self.run_lanes(self.shell("a", script), limit=1), {"a": "FAIL"})
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(self.run_lanes(self.shell("a", script), limit=1), {"a": "FAIL"})
 
 
 class BuildTests(unittest.TestCase):
