@@ -730,22 +730,47 @@ The density ramp is ten steps, a space then `.:-=+*#%@`. With `L` the cell's bri
 
 ### Spinners
 
-Frame sets for ProgressView's indeterminate style (owner decision, 2026-10-19). A spinner frame is followed by one space, then the label. A one-cell frame adds that space as the gap; a Nerd Font frame is two cells, and its blank cell is the gap ([Nerd Font cells](#nerd-font-cells)). Either way the label starts two cells in and never shifts.
+Frame sets for ProgressView's indeterminate style (owner decision, 2026-10-19). A spinner frame is followed by one space, then the label. A one-cell frame adds that space as the gap; a Nerd Font frame is two cells, and its blank cell is the gap ([Nerd Font cells](#nerd-font-cells)). Either way the label starts two cells in and never shifts. `dots` is three cells wide, so its label starts four cells in.
 
-| Set                 | Frames                                            | Interval     | Without its charset                 |
-| ------------------- | ------------------------------------------------- | ------------ | ----------------------------------- |
-| `braille` (default) | ⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏                               | 80 ms        | ASCII: `line`                       |
-| `orbit`             | ⣾ ⣽ ⣻ ⢿ ⡿ ⣟ ⣯ ⣷                                   | 80 ms        | ASCII: `line`                       |
-| `clock`             | Nerd Font U+F1456, U+F144B to U+F1455 (12 frames) | 80 ms        | `orbit`; ASCII: `line`              |
-| `arc`               | Nerd Font U+EE06 to U+EE0B                        | 100 ms       | `orbit`; ASCII: `line`              |
-| `slices`            | Nerd Font U+F0A9E to U+F0AA5                      | 125 ms       | `orbit`; ASCII: `line`              |
-| `halves`            | ◐ ◓ ◑ ◒                                           | 120 ms       | ASCII: `line`                       |
-| `line`              | `\|` `/` `-` `\`                                  | 120 ms       | already ASCII                       |
-| custom              | app frames and interval                           | app interval | the app's ASCII frames, else `line` |
+| Set                 | Frames                                            | Interval     | Without its charset                      |
+| ------------------- | ------------------------------------------------- | ------------ | ---------------------------------------- |
+| `braille` (default) | ⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏                               | 80 ms        | ASCII: `line`                            |
+| `orbit`             | ⣾ ⣽ ⣻ ⢿ ⡿ ⣟ ⣯ ⣷                                   | 80 ms        | ASCII: `line`                            |
+| `clock`             | Nerd Font U+F1456, U+F144B to U+F1455 (12 frames) | 80 ms        | `orbit`; ASCII: `line`                   |
+| `arc`               | Nerd Font U+EE06 to U+EE0B                        | 100 ms       | `orbit`; ASCII: `line`                   |
+| `slices`            | Nerd Font U+F0A9E to U+F0AA5                      | 125 ms       | `orbit`; ASCII: `line`                   |
+| `halves`            | ◐ ◓ ◑ ◒                                           | 120 ms       | ASCII: `line`                            |
+| `starburst`         | · ✢ ✳ ✶ ✻ ✽ ✻ ✶ ✳ ✢                               | 120 ms       | ASCII: `line`                            |
+| `dots`              | `•··` `·•·` `··•` `···`                           | 320 ms       | ASCII: `o..` `.o.` `..o` `...` at 320 ms |
+| `line`              | `\|` `/` `-` `\`                                  | 120 ms       | already ASCII                            |
+| custom              | app frames and interval                           | app interval | the app's ASCII frames, else `line`      |
 
 A fallback set runs at its own interval. `quarters` and the trial `quadrant` set are dropped: Maple Mono NF carries only `◶` of the quarters, so the frames jump between fonts. `halves` stays at the owner's request, although Geometric Shapes glyphs are absent from many coding fonts (Maple Mono NF included) and render from a fallback font; an app-supplied custom set such as `◢ ◣ ◤ ◥` has the same font dependence.
 
-The spinner glyph is `accent`. Frames derive from the injected clock; a spinner stores no state. Tessera has no reduced-motion setting in 1.0: terminals report no such preference, and the spinner is the only animation in the catalog. Whether shimmer and elapsed time join it in 1.0 is an [open question](kinds/progress.md#open-questions).
+The spinner glyph is `accent`, or the tone's role. Its frames follow the rules every moving kind shares ([motion](#motion)).
+
+### Motion
+
+Seven kinds move: [`Spinner`](kinds/spinner.md), [`ProgressView`](kinds/progress.md) with no value, [`Shimmer`](kinds/shimmer.md), [`Skeleton`](kinds/skeleton.md), [`Elapsed`](kinds/elapsed.md), [`Rate`](kinds/rate.md), and [`Toast`](kinds/toast.md), which goes away by itself. They read one clock from the environment and store no timer.
+
+- **One clock.** It counts milliseconds from the start of the program, where it is zero. A frame is worked out from the clock, `floor(now / interval) mod frames`, and never from the moment a view appeared, so kinds with one interval change in the same frame wherever they stand.
+- **Time zero.** Every kind draws its first frame. Snapshots and still pictures are taken there unless they name another instant.
+- **Beats.** A frame is drawn at the multiples of each interval in use: with 80 ms and 1000 ms on one page, at 80, 160, 240 and so on, and at 1000. A frame that comes late is drawn for the instant it is drawn at; the frames missed are skipped.
+- **Asking for ticks.** A kind asks for its interval only while it moves and a cell of it is in view. With nothing asking, the program sleeps. A view covered by a layer keeps moving. (owner to weigh) The alternative holds it until the layer goes.
+- **A single instant.** A toast needs no beat but one wake-up, when its time is over. It counts from the moment it shows, so its end need not fall on a beat.
+- **Motion off.** Terminals report no such preference, so the program sets it, in the environment. Then nothing decorative moves: a spinner keeps its first frame, a shimmer is plain text, a skeleton plain blocks, and a rate goes to its value at once. `Elapsed` keeps counting and a toast still goes away, because there the change is the content. (owner to weigh)
+- **On a described surface** the terminal does the moving, and no kind asks for ticks.
+
+| Kind                      | Interval                                                      | Most cells changed in a frame            |
+| ------------------------- | ------------------------------------------------------------- | ---------------------------------------- |
+| `Spinner`, `ProgressView` | its frame set's, 80 to 320 ms                                 | 1; 2 for `dots`; 2 for a Nerd Font glyph |
+| `Shimmer`                 | 80 ms                                                         | 4 for each cell the band moves, a row    |
+| `Skeleton`                | 80 ms, or 1000 ms for `pulse`; none for `wire`                | as `Shimmer`; all its blocks for `pulse` |
+| `Elapsed`                 | 100 ms while it shows tenths, else 1000 ms; none when stopped | its digits                               |
+| `Rate`                    | 80 ms for 480 ms after a new value, else none                 | its digits                               |
+| `Toast`                   | one instant, 2.2 s or 5.2 s after it shows                    | its box                                  |
+
+`Effort` and every other kind hold still.
 
 ### Truncation
 
@@ -868,7 +893,7 @@ ASCII substitutes only these shared glyph families; layout geometry never change
 - `legacy computing thumbs draw only in the nerd font charset` (scroll indicators)
 - `on-border placement rides the edge and reserves no cell` (scroll indicators: placement)
 - `image density ramp inverts on a light scheme` (bars and ramps)
-- `spinner label starts two cells in for every frame set` (spinners; nerd font cells)
+- `spinner label starts two cells in for every frame set but dots` (spinners; nerd font cells)
 - `nerd font spinner sets fall back to orbit at its own interval` (spinners)
 - `ascii spinner draws line at one hundred twenty milliseconds` (spinners)
 
