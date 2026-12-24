@@ -81,7 +81,17 @@ class JudgeTests(unittest.TestCase):
 class CompareTests(unittest.TestCase):
     def test_a_list_names_tests_as_their_events_do(self) -> None:
         lines = ["Building for debugging...", f"{SUITE}/a(b:)", "Core.`x y`()/Foo.swift:8:2"]
-        self.assertEqual(gate.listed_tests(lines), [f"{SUITE}/a(b:)", "Core.`x y`()"])
+        listed = [f"{SUITE}/a(b:)", "Core.`x y`()/Foo.swift:8:2"]
+        self.assertEqual(gate.listed_tests(lines), listed)
+        ran = [f"{SUITE}/a(b:)/Foo.swift:1:2", "Core.`x y`()/Foo.swift:8:2"]
+        self.assertEqual(gate.named_as_listed(ran, listed), listed)
+
+    def test_a_test_that_shares_its_name_and_did_not_run_is_missed(self) -> None:
+        listed = ["Core.same()/A.swift:1:2", "Core.same()/B.swift:1:2"]
+        ran = gate.named_as_listed(["Core.same()/A.swift:1:2"], listed)
+        self.assertEqual(
+            gate.compare("test", listed, ran), ["test did not run: Core.same()/B.swift:1:2"]
+        )
 
     def test_a_name_that_ran_never_twice_or_unlisted_is_a_problem(self) -> None:
         self.assertEqual(

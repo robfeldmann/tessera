@@ -117,7 +117,7 @@ class TestRun:
 
 
 # `Module.Suite/test()/File.swift:12:4`. An event always has the location, and the list of
-# tests has it for a function whose name two modules share.
+# tests has it for a function that shares its name with another.
 LOCATION = re.compile(r"/[^/]+\.swift:\d+:\d+$")
 
 
@@ -133,7 +133,7 @@ def read_events(lines: Iterable[str]) -> TestRun:
             continue
         payload = record["payload"]
         kind = payload["kind"]
-        test = LOCATION.sub("", payload.get("id") or payload.get("testID") or "")
+        test = payload.get("id") or payload.get("testID") or ""
         if record["kind"] == "test":
             (functions if kind == "function" else run.suites).add(test)
         elif kind == "testCaseStarted":
@@ -146,7 +146,7 @@ def read_events(lines: Iterable[str]) -> TestRun:
             run.skipped.add(test)
         elif kind == "issueRecorded" and not payload.get("issue", {}).get("isKnown"):
             messages = [m["text"] for m in payload.get("messages", [])]
-            run.failures.append(f"{test}: {' '.join(messages)}")
+            run.failures.append(f"{LOCATION.sub('', test)}: {' '.join(messages)}")
         elif kind == "runEnded":
             run.finished = True
     return run
@@ -154,8 +154,13 @@ def read_events(lines: Iterable[str]) -> TestRun:
 
 def listed_tests(lines: Iterable[str]) -> list[str]:
     """The tests `swift test list` printed, among SwiftPM's own lines."""
-    names = (LOCATION.sub("", line) for line in lines)
-    return [name for name in names if re.match(r"\w+\.\S.*\)$", name)]
+    return [line for line in lines if re.match(r"\w+\.\S.*\)$", LOCATION.sub("", line))]
+
+
+def named_as_listed(tests: Iterable[str], listed: Iterable[str]) -> list[str]:
+    """The names of `tests` from their events, with a location only where the list has it."""
+    located = {name for name in listed if LOCATION.search(name)}
+    return [test if test in located else LOCATION.sub("", test) for test in tests]
 
 
 def judge_tests(run: TestRun) -> list[str]:
@@ -163,7 +168,7 @@ def judge_tests(run: TestRun) -> list[str]:
     problems = list(run.failures)
     if not run.finished:
         problems.append("the test process ended before its run did")
-        problems += [f"{test}: started and did not end" for test in unended(run)]
+        problems += [f"{LOCATION.sub('', test)}: started and did not end" for test in unended(run)]
     if not run.started:
         problems.append("no test ran")
     return problems
@@ -511,9 +516,8 @@ def tally(results: Mapping[str, Result]) -> tuple[Result, dict[str, int]]:
         listing = (OUT / f"list-{package}.log").read_text(encoding="utf-8")
         listed = listed_tests(listing.splitlines())
         runs = [lane_events(name) for name in group]
-        problems += compare(
-            f"{package}: test", listed, [t for r in runs for t in r.started | r.skipped]
-        )
+        ran = named_as_listed((t for r in runs for t in r.started | r.skipped), listed)
+        problems += compare(f"{package}: test", listed, ran)
         counts[f"{package}.tests"] = sum(len(r.started | r.skipped) for r in runs)
         counts[f"{package}.suites"] = len(set().union(*(r.suites for r in runs)))
         counts[f"{package}.cases"] = sum(r.cases for r in runs)
