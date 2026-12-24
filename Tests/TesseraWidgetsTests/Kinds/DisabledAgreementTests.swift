@@ -1,0 +1,38 @@
+import Testing
+
+@_spi(Kinds) @testable import TesseraWidgets
+
+/// Holds `kind` to the rule that it is disabled when its `disabled` prop holds a value.
+private func expectAgreement<Kind: InteractiveKind>(
+  _ kind: Kind, isDisabled: Bool, sourceLocation: SourceLocation = #_sourceLocation
+) {
+  let prop = Kind.props.first { $0.name == "disabled" }.flatMap { $0.value(kind) }
+
+  #expect(kind.isDisabled == isDisabled, "\(Kind.role)", sourceLocation: sourceLocation)
+  #expect((prop != nil) == isDisabled, "\(Kind.role)", sourceLocation: sourceLocation)
+}
+
+struct DisabledAgreementTests {
+  @Test
+  func `a kind is disabled exactly when its disabled prop holds a value`() {
+    expectAgreement(Button("b"), isDisabled: false)
+    expectAgreement(Button("b").disabled(), isDisabled: true)
+    expectAgreement(Button("b").disabled(reason: "why"), isDisabled: true)
+    expectAgreement(DateView(), isDisabled: false)
+    expectAgreement(DateView().disabled(), isDisabled: true)
+    expectAgreement(Item("a"), isDisabled: false)
+    expectAgreement(Item("a").disabled(), isDisabled: true)
+    expectAgreement(Menu("m", items: ["a"]), isDisabled: false)
+    expectAgreement(Menu("m", items: ["a"]).disabled(), isDisabled: true)
+    expectAgreement(Otp("1", length: 4), isDisabled: false)
+    expectAgreement(Otp("1", length: 4).disabled(), isDisabled: true)
+    expectAgreement(Select(["a"], selection: "a"), isDisabled: false)
+    expectAgreement(Select(["a"], selection: "a").disabled(), isDisabled: true)
+    expectAgreement(Slider(value: 1, in: 0...10), isDisabled: false)
+    expectAgreement(Slider(value: 1, in: 0...10).disabled(), isDisabled: true)
+    expectAgreement(Switch(isOn: false), isDisabled: false)
+    expectAgreement(Switch(isOn: false).disabled(), isDisabled: true)
+    // A list has no `disabled` of its own: its rows are disabled one by one.
+    expectAgreement(List { Item("a").disabled() }, isDisabled: false)
+  }
+}
