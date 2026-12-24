@@ -344,6 +344,8 @@ The look follows the six rules in [Focus border](primitives/border.md#focus-bord
 
 A well, the `surface` row an Input, Editor, Select or Date draws its value in, has no ring to make heavy. Every well keeps its fill, with focus and without, and only the one with focus has a solid half block at each end: in a form, a well that lost its fill would make its filled neighbour look like the selected one. The half blocks are bold, on the fill, in the first and last cell, on every row of an Editor: `▌` and `▐` in `focus`, or in `error` when the value fails too. Failing without focus draws `│` in `error`. The edge cells are blank at rest, so no column moves. `NO_COLOR` and the light `slots` tier have no fill and draw `│` at rest, which the half blocks of focus stay apart from without colour. ASCII draws `|` where there is no fill, and `>` and `<` with focus: a bold `|` looks like `|`, and `[` `]` mean disabled. A Picker's own focused control stands between heavy bars, `┃`, or `>` and `<` in ASCII.
 
+Rule 2 changes a ring drawn in `border` alone: one in another role, as a toned or selected card's and a drop zone held over are, keeps it, and the focused control shows itself.
+
 Borderless controls take the `focus` role on their own content. Controls may add a cue of their own: a standalone Toggle underlines the label, and a segmented control brightens its unselected labels.
 
 ### Selection

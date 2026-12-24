@@ -274,6 +274,91 @@ struct `Focus within a box` {
   }
 
   @Test
+  func
+    `only a ring in the border role is tinted: a selected or toned card keeps its own`()
+    async throws
+  {
+    let page = PageApp {
+      VStack(spacing: 0) {
+        Card("Selected") { Input("a") }.selected()
+        Card("Failed") { Input("b") }.tone(.error)
+        Card("Plain") { Input("c") }
+      }
+    }
+    try await run(page, rows: 12) { page in
+      #expect(page.style(0, 0) == "fg=accent")
+      try await page.tab()
+      #expect(page.style(0, 3) == "fg=error")
+      try await page.tab()
+      #expect(page.style(0, 6) == "fg=focus")
+    }
+  }
+
+  @Test(arguments: [(false, "fg=focus"), (true, "fg=accent")])
+  func `a drop zone's ring is tinted while nothing is held over it`(
+    over: Bool, ring: String
+  ) async throws {
+    let page = PageApp {
+      Empty("Files") { Input("path") }.variant(.drop).over(over)
+    }
+    try await run(page, columns: 30, rows: 9) { page in
+      #expect(page.host.screen.textRows.contains { $0.contains("▌path") })
+      #expect(page.style(0, 0) == ring)
+    }
+  }
+
+  @Test
+  func `a title run that is not bold takes focus and stays so`() async throws {
+    let page = PageApp {
+      Box {
+        Input("a")
+      } title: {
+        HStack(spacing: 1) {
+          Text("Log")
+          Text("tail").bold(false)
+        }
+      }
+    }
+    try await run(page) { page in
+      #expect(page.style(3, 0) == "fg=focus bold")
+      #expect(page.style(7, 0) == "fg=focus")
+    }
+  }
+
+  @Test
+  func `what a box's title opens in a layer takes nothing from the title`() async throws {
+    let page = PageApp {
+      EnvironmentReader { environment in
+        Box {
+          Input("page")
+        } title: {
+          HStack {
+            Text("T")
+            Overlay("Ask") {
+              Box {
+                Text("body").bold()
+                Input("asked")
+              }
+            }
+            .modal()
+          }
+        }
+        .environment(\.styleRoles, redFocus(environment.styleRoles))
+      }
+    }
+    try await run(page, columns: 60, rows: 20) { page in
+      let rows = page.host.screen.textRows
+      let row = try #require(rows.firstIndex { $0.contains("body") })
+      let body = try #require(rows[row].firstRange(of: "body"))
+      let column = rows[row].distance(from: rows[row].startIndex, to: body.lowerBound)
+      #expect(
+        !page.style(column, row).contains("indexed(1)"), "\(page.style(column, row))")
+      // The box around it holds focus and is tinted.
+      #expect(page.style(column - 2, row - 1) == "fg=indexed(1) bold")
+    }
+  }
+
+  @Test
   func `a move of focus redraws both rings with no body evaluated and no layout`() {
     let size = TerminalSize(columns: 20, rows: 6)
     let graph = ViewGraph(root: { twoBoxes() }, size: size)

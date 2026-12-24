@@ -287,7 +287,8 @@ public final class ViewGraph {
   }
 
   /// The view whose ring focus within tints: the nearest ``_FocusRingHost`` around the view
-  /// that draws focus, unless its environment turns the tint off.
+  /// that draws focus, unless it draws in a style of its own or its environment turns the
+  /// tint off.
   ///
   /// The walk ends at the root of a layer, so no ring under a layer is tinted for a view in
   /// it.
@@ -299,7 +300,12 @@ public final class ViewGraph {
     while let node = ancestor, !node.hostsFocusRing {
       ancestor = node.parent
     }
-    return ancestor.flatMap { $0.environment.focusWithinBorder ? $0 : nil }
+    guard let ancestor, ancestor.environment.focusWithinBorder,
+      (ancestor.view as? any _FocusRingHost)?.takesFocusWithinTint == true
+    else {
+      return nil
+    }
+    return ancestor
   }
 
   /// Whether the graph must be measured and placed before rendering.
@@ -2606,16 +2612,19 @@ extension ViewGraph {
   }
 
   /// The environment a leaf under the tinted ring draws in: a part of the ring is told of
-  /// the tint, and the ring's title takes the `focus` role where it shows its base style.
+  /// the tint, and the ring's title takes the `focus` role where it sets no colour of its
+  /// own, keeping its own weight.
   private func ringTintedEnvironment(of node: RuntimeNode) -> EnvironmentValues {
     var environment = node.environment
     if node.drawsRingPart {
       environment.drawsFocusWithinRing = true
     } else if let base = environment.ringTitleBase,
-      environment.defaultStyle.attributes.contains(.bold),
       environment.defaultStyle.foreground == base.foreground
     {
-      let focused = environment.defaultStyle.merging(environment.styleRoles[.focus])
+      var focused = environment.defaultStyle.merging(environment.styleRoles[.focus])
+      if !environment.defaultStyle.attributes.contains(.bold) {
+        focused.attributes.remove(.bold)
+      }
       // The default `focus` role is the title's own bold, so nothing is copied for it.
       if focused != environment.defaultStyle {
         environment.defaultStyle = focused

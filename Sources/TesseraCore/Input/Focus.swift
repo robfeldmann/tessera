@@ -502,7 +502,11 @@ package protocol _FocusWithinView: View {}
 /// While a view it holds has focus and no other such view stands between the two, the graph
 /// tints its ring: focus within. The tint is told to the ring at render, so a move of focus
 /// evaluates and lays out nothing for it.
-package protocol _FocusRingHost: View {}
+package protocol _FocusRingHost: View {
+  /// Whether focus within may tint the ring: a ring drawn in a style of its own says
+  /// something the tint would hide, so it keeps it.
+  var takesFocusWithinTint: Bool { get }
+}
 
 /// A leaf that draws cells of the ring of the ``_FocusRingHost`` that holds it, and so is
 /// told at render, by ``EnvironmentValues/drawsFocusWithinRing``, whether focus within
@@ -517,7 +521,7 @@ package enum _DrawsFocusWithinRingKey: EnvironmentKey {
   package static var defaultValue: Bool { false }
 }
 
-package enum _RingTitleBaseKey: EnvironmentKey {
+package enum _RingTitleBaseKey: _LayerLocalKey {
   package static var defaultValue: Style? { nil }
 }
 
