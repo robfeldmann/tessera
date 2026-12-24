@@ -83,6 +83,22 @@ package final class RuntimeNode {
   /// Whether the node's view is a ``_DefaultFocusPreferring``, which says whether what it
   /// holds is preferred for default focus.
   package let ranksDefaultFocus: Bool
+  /// Whether the node's view is a ``_FocusWithinView``, which the graph tells whether it
+  /// holds the focused view.
+  package let readsFocusWithin: Bool
+  /// Whether the node's view is a ``_DeclaredKeysReading``, which reads the keys declared.
+  package let readsDeclaredKeys: Bool
+  /// Whether the node's view can be compared with the one that replaces it: it is an
+  /// ``_EquatableView`` or `Equatable`.
+  package let isComparable: Bool
+  /// Whether the node's view is an ``_AnyViewIdentityBarrier``, whose content can change
+  /// type while its own stays.
+  package let erasesContentType: Bool
+  /// Whether the node's view is an ``_EquatableEnvironmentModifier``.
+  package let setsEnvironment: Bool
+  /// Whether the node's view is a ``_DescriptionWalkable``, which says how the described
+  /// tree treats it.
+  package let guidesDescription: Bool
   /// Whether the node's view is a ``_LayerView``, which can open a layer above the page.
   package let opensLayer: Bool
   /// Whether the node's view says whether what it holds is inert.
@@ -175,6 +191,13 @@ package final class RuntimeNode {
     holdsProgramKeys = Content.self is any _ProgramKeyView.Type
     isScreenStack = Content.self is any _ScreenStackView.Type
     ranksDefaultFocus = Content.self is any _DefaultFocusPreferring.Type
+    readsFocusWithin = Content.self is any _FocusWithinView.Type
+    readsDeclaredKeys = Content.self is any _DeclaredKeysReading.Type
+    isComparable =
+      Content.self is any _EquatableView.Type || Content.self is any Equatable.Type
+    erasesContentType = Content.self is any _AnyViewIdentityBarrier.Type
+    setsEnvironment = Content.self is any _EquatableEnvironmentModifier.Type
+    guidesDescription = Content.self is any _DescriptionWalkable.Type
     opensLayer = Content.self is any _LayerView.Type
     canBeInert = Content.self is any _InertView.Type
     namesFocus = Content.self is any _FocusNaming.Type

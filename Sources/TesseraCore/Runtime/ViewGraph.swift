@@ -502,7 +502,7 @@ extension ViewGraph {
   private func owner(of layer: Layer) -> RuntimeNode {
     var ancestor = parentAcrossLayers(of: layer.opener)
     while let node = ancestor {
-      if node.isDescribed, !(node.view is any _StructuralView) {
+      if node.isDescribed, !node.isStructural {
         return node
       }
       ancestor = parentAcrossLayers(of: node)
@@ -1180,13 +1180,13 @@ extension ViewGraph {
       node.view = view
     }
     statistics.nodesCreated += 1
-    if view is any _DeclaredKeysReading {
+    if node.readsDeclaredKeys {
       keyReaders.append(node)
     }
     if node.isLayerMark {
       layerMarks.append(node)
     }
-    if view is any _FocusWithinView {
+    if node.readsFocusWithin {
       focusWithinViews.append(node)
     }
     if node.namesFocus {
@@ -1201,7 +1201,7 @@ extension ViewGraph {
     }
 
     let environment = childEnvironment(of: view, at: node, environment)
-    if let structural = view as? any _StructuralView {
+    if node.isStructural, let structural = view as? any _StructuralView {
       var children: [_ViewChild] = []
       structural._visitChildren(
         in: environment,
@@ -1264,13 +1264,12 @@ extension ViewGraph {
       view = lendingScrollEdge(view, reader: hosting.reader)
     }
     let sameEnvironment = node.environment._hasEqualValues(as: environment)
-    let erasedContentTypeChanged = hasChangedErasedContentType(
-      old: node.view,
-      new: view
-    )
+    let erasedContentTypeChanged =
+      sameType && node.erasesContentType
+      && hasChangedErasedContentType(old: node.view, new: view)
 
     if sameType, sameEnvironment, !node.needsFocusUpdate, !node.needsStateUpdate,
-      viewsAreEqual(node.view, view)
+      node.isComparable, viewsAreEqual(node.view, view)
     {
       statistics.equatableSkips += 1
       return node
@@ -1374,7 +1373,7 @@ extension ViewGraph {
     let environment = node.environment
     let environmentOverrides = node.environmentOverrides
     let innerEnvironment = childEnvironment(of: view, at: node, environment)
-    guard let structural = view as? any _StructuralView else {
+    guard node.isStructural, let structural = view as? any _StructuralView else {
       statistics.bodyEvaluations += 1
       return [
         _ViewChild(
@@ -1387,7 +1386,7 @@ extension ViewGraph {
     }
 
     var children: [_ViewChild] = []
-    if let modifier = view as? any _EquatableEnvironmentModifier {
+    if node.setsEnvironment, let modifier = view as? any _EquatableEnvironmentModifier {
       modifier._visitChildren(
         in: environment,
         environmentOverrides: environmentOverrides,
@@ -1916,13 +1915,13 @@ extension ViewGraph {
     node.needsFocusUpdate = false
     node.needsStateUpdate = false
     pointerRouter.forget(node)
-    if node.view is any _DeclaredKeysReading {
+    if node.readsDeclaredKeys {
       keyReaders.removeAll { $0 === node }
     }
     if node.isLayerMark {
       layerMarks.removeAll { $0 === node }
     }
-    if node.view is any _FocusWithinView {
+    if node.readsFocusWithin {
       focusWithinViews.removeAll { $0 === node }
     }
     for child in node.children {
@@ -2656,7 +2655,7 @@ extension ViewGraph {
       needsRender: node.needsRender
     )
     diagnostics.viewDescription = view?.viewDescription
-    diagnostics.isStructural = node.isStructural && isStructural(node.view)
+    diagnostics.isStructural = isStructural(node)
     diagnostics.isFocusable = described?.isFocusable == true
     diagnostics.isFocused = node === focusRouter.node
     diagnostics.isInert = inert
@@ -2689,15 +2688,17 @@ extension ViewGraph {
     }
   }
 
-  /// Whether `view` is one of the library's structural nodes: a view list, a slot, a
-  /// modifier, an identity wrapper, or a layout the described tree passes through, such as
-  /// `frame` or `padding`. A layout drawn as cells, an app's own included, is not one.
-  private func isStructural(_ view: any View) -> Bool {
-    guard view is any _StructuralView else {
+  /// Whether the view of `node` is one of the library's structural nodes: a view list, a
+  /// slot, a modifier, an identity wrapper, or a layout the described tree passes through,
+  /// such as `frame` or `padding`. A layout drawn as cells, an app's own included, is not
+  /// one.
+  private func isStructural(_ node: RuntimeNode) -> Bool {
+    guard node.isStructural else {
       return false
     }
-    guard let walkable = view as? any _DescriptionWalkable else {
-      return !(view is any _LayoutView)
+    guard node.guidesDescription, let walkable = node.view as? any _DescriptionWalkable
+    else {
+      return !node.isLayout
     }
     if case .cells = walkable._descriptionWalkTreatment {
       return false
@@ -3617,11 +3618,11 @@ extension ViewGraph {
     } else if node.barsScrollEdge, environment.hasScrollEdgeHost {
       environment.hasScrollEdgeHost = false
     }
-    if view is any _FocusWithinView {
+    if node.readsFocusWithin {
       node.holdsFocusWithin = focusRouter.isFocusWithin(node)
       environment.isFocusWithin = node.holdsFocusWithin
     }
-    if let reader = view as? any _DeclaredKeysReading {
+    if node.readsDeclaredKeys, let reader = view as? any _DeclaredKeysReading {
       let keys = declaredKeys(for: reader, at: node)
       node.keyReading = reader._reading(of: keys)
       var inner = environment
