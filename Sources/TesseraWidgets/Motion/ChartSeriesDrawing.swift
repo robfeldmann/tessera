@@ -50,12 +50,16 @@ extension ChartPlotPlan {
   }
 
   /// Draws the stroke through `points`, the line of the series at `index`: its braille dots
-  /// into `dots`, which are written once every line is in them, or in ASCII its cells at
-  /// once.
+  /// into `dots`, which are written once every line is in them, or its cells at once where
+  /// it has corners or is in ASCII.
   private func drawStroke(
     _ points: [ChartValue], of index: Int, with ink: ChartInk, dots: inout DotGrid,
     in region: inout RenderRegion
   ) {
+    if isJoined {
+      drawCorners(points, of: index, with: ink, in: &region)
+      return
+    }
     guard isBraille else {
       let style = ink.style(hue(of: index))
       var last: (column: Int, row: Int)?
@@ -81,6 +85,32 @@ extension ChartPlotPlan {
       (0..<pointCount).lazy.map { point in
         finiteValue(at: point, of: points).map { scale.height(of: $0, highest: highest) }
       }, series: UInt8(truncatingIfNeeded: index))
+  }
+
+  /// Draws the line through `points` one row high: level in a column, and where its row
+  /// changes, turning in the later column.
+  private func drawCorners(
+    _ points: [ChartValue], of index: Int, with ink: ChartInk,
+    in region: inout RenderRegion
+  ) {
+    let style = ink.style(hue(of: index))
+    var last: (column: Int, row: Int)?
+    walk(points, across: width) { column, value in
+      let row = lineRow(of: value)
+      let x = left + column
+      var glyph = "─"
+      if let last, last.column == column - 1, row != last.row {
+        let isRise = row < last.row
+        ink.write(
+          isRise ? "╯" : "╮", column: x, row: top + last.row, style: style, in: &region)
+        for between in (min(row, last.row) + 1)..<max(row, last.row) {
+          ink.write("│", column: x, row: top + between, style: style, in: &region)
+        }
+        glyph = isRise ? "╭" : "╰"
+      }
+      ink.write(glyph, column: x, row: top + row, style: style, in: &region)
+      last = (column, row)
+    }
   }
 
   private func drawLoneMarks(
@@ -287,48 +317,12 @@ extension ChartPlotPlan {
   }
 
   /// Calls `body` with each of `columns` columns the line through `points` passes, left to
-  /// right, and the value it has there: in the column of a point the largest of the values
-  /// that share it, and straight between two neighbours. A column whose points have no
-  /// value breaks the line.
+  /// right, and the value it has there, by the rule of ``DotGrid/walk(_:across:_:)``.
   private func walk(
     _ points: [ChartValue], across columns: Int, _ body: (Int, Double) -> Void
   ) {
-    var previous: (column: Int, value: Double)?
-    var column = 0
-    var largest: Double?
-    func pass() {
-      guard let value = largest else {
-        // No point of this column has a value, or none was in it yet.
-        previous = nil
-        return
-      }
-      if let previous {
-        let rise = value - previous.value
-        let span = Double(column - previous.column)
-        for between in (previous.column + 1)..<column {
-          let step = Double(between - previous.column)
-          // Two values as far apart as numbers go have a rise past every number.
-          body(
-            between,
-            rise.isFinite
-              ? previous.value + rise / span * step
-              : previous.value * (1 - step / span) + value * (step / span))
-        }
-      }
-      body(column, value)
-      previous = (column, value)
-    }
-    for index in 0..<pointCount where columns > 0 {
-      let next = DotGrid.column(ofPoint: index, count: pointCount, in: columns)
-      if index > 0 && next != column {
-        pass()
-        largest = nil
-      }
-      column = next
-      if let value = finiteValue(at: index, of: points) {
-        largest = max(value, largest ?? value)
-      }
-    }
-    pass()
+    DotGrid.walk(
+      (0..<pointCount).lazy.map { finiteValue(at: $0, of: points) }, across: columns, body
+    )
   }
 }

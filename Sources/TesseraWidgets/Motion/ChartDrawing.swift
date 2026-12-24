@@ -30,7 +30,8 @@ struct ChartCells: Equatable, LeafView {
     environment: EnvironmentValues
   ) {
     let plan = ChartPlan(
-      chart, width: region.bounds.size.columns, charset: environment.charset)
+      chart, width: region.bounds.size.columns, charset: environment.charset,
+      lineStyle: environment.chartLineStyle)
     plan.draw(reading: part, with: ChartInk(environment), scratch: &state, in: &region)
   }
 }
@@ -53,18 +54,21 @@ enum ChartPlan {
   }
 
   /// The plan of `chart` in `width` columns, or at its own width without one.
-  init(_ chart: Chart, width: Int?, charset: Charset) {
+  init(
+    _ chart: Chart, width: Int?, charset: Charset, lineStyle: ChartLineStyle = .braille
+  ) {
     let width = width.map { max($0, 0) }
     switch chart.data {
     case .area(let values):
       self = .plot(
         ChartPlotPlan(
           chart, series: [ChartSeries(values: values)], isArea: true, width: width,
-          charset: charset))
+          charset: charset, lineStyle: lineStyle))
     case .areas(let series):
       self = .plot(
         ChartPlotPlan(
-          chart, series: series, isArea: true, width: width, charset: charset))
+          chart, series: series, isArea: true, width: width, charset: charset,
+          lineStyle: lineStyle))
     case .bars(let bars):
       self = .columns(
         ChartColumnsPlan(
@@ -79,11 +83,12 @@ enum ChartPlan {
       self = .plot(
         ChartPlotPlan(
           chart, series: [ChartSeries(values: values)], isArea: false, width: width,
-          charset: charset))
+          charset: charset, lineStyle: lineStyle))
     case .lines(let series):
       self = .plot(
         ChartPlotPlan(
-          chart, series: series, isArea: false, width: width, charset: charset))
+          chart, series: series, isArea: false, width: width, charset: charset,
+          lineStyle: lineStyle))
     case .spark(let bars):
       self = .columns(
         ChartColumnsPlan(

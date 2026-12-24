@@ -24,6 +24,8 @@ struct ChartPlotPlan {
   private let isArea: Bool
   /// Whether the series are lines of braille dots, two to a column.
   let isBraille: Bool
+  /// Whether the series are lines one row high, with a corner at every step.
+  let isJoined: Bool
   let scale: ChartScale
   /// The points of the longest series.
   let pointCount: Int
@@ -69,12 +71,14 @@ struct ChartPlotPlan {
 
   init(
     _ chart: Chart, series: [ChartSeries], isArea: Bool, width offered: Int?,
-    charset: Charset
+    charset: Charset, lineStyle: ChartLineStyle
   ) {
     self.chart = chart
     self.series = series
     self.isArea = isArea
-    self.isBraille = !isArea && charset != .ascii
+    let isDotsOrCorners = !isArea && charset != .ascii
+    self.isBraille = isDotsOrCorners && lineStyle == .braille
+    self.isJoined = isDotsOrCorners && lineStyle == .joined
     let values = series.lazy.flatMap { $0.values.lazy.compactMap(\.value) }
     self.scale = .plot(values, marks: chart.marks, min: chart.min, max: chart.max)
     self.pointCount = series.map(\.values.count).max() ?? 0
@@ -155,9 +159,17 @@ struct ChartPlotPlan {
   /// The row of the plot the mark of `value` stands in: that of its height, or the one the
   /// fill of an area ends in.
   func row(of value: Double) -> Int {
+    isArea
+      ? rows - 1 - (scale.eighths(of: value, rows: rows) - 1) / 8 : lineRow(of: value)
+  }
+
+  /// The row of the plot a line, a grid line or a mark line at `value` stands in: the one
+  /// that holds its height in quarter rows, or where a line has one height a row the
+  /// nearest to the value.
+  func lineRow(of value: Double) -> Int {
     let level =
-      isArea
-      ? (scale.eighths(of: value, rows: rows) - 1) / 8
+      isJoined
+      ? Int(scale.height(of: value, highest: rows - 1).rounded())
       : scale.quarters(of: value, rows: rows) / 4
     return rows - 1 - level
   }
@@ -209,7 +221,7 @@ struct ChartPlotPlan {
         // Zero where the scale runs below it, else halfway.
         let value =
           scale.min < 0 && scale.max > 0 ? 0 : scale.min / 2 + scale.max / 2
-        let row = rows - 1 - scale.quarters(of: value, rows: rows) / 4
+        let row = lineRow(of: value)
         // On the row of an end of the scale it would write over that number.
         if row > 0 && row < rows - 1 {
           numbers.append((row, ChartNumber.text(value, in: charset)))
@@ -360,7 +372,7 @@ struct ChartPlotPlan {
     var worded: UInt64 = lastRow.map { 1 << $0 } ?? 0
     var crossed: UInt64 = 0
     for mark in chart.marks where mark.value.isFinite {
-      let row = rows - 1 - scale.quarters(of: mark.value, rows: rows) / 4
+      let row = lineRow(of: mark.value)
       crossed |= 1 << row
       ink.write(
         line, column: left, row: top + row, mark.tone?.role ?? .secondary, in: &region)

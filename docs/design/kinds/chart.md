@@ -893,7 +893,28 @@ B  fg=primary bold -- the last value, the total, a reading
 
 `chartLineStyle(.joined)`, an environment modifier, draws the lines of every chart inside it as one solid stroke with a corner at every step. It is the clearer of the two for a value that holds and then jumps; the default, `.braille`, is the clearer one for a value that moves, since a slope looks like a slope. A described chart has no field for it and draws the default. Areas, bars, sparklines and ASCII draw the same in both styles. The same values:
 
-```text standalone
+```wireframe 80x18 id=joined-80
+200 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈╭╮┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+                                ╭──╯╰──╮
+              ╭╮             ╭──╯      ╰─╮                  ╭───────────● 142 ms
+100 ┈┈┈┈┈┈╭───╯╰─────────────╯┈┈┈┈┈┈┈┈┈┈┈╰─────╮┈┈┈┈┈┈┈╭────╯┈┈┈┈┈┈┈┈┈┈┈┈
+    ──────╯                                    ╰───────╯
+
+  0 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+    Mon                 Wed                       Fri                 Sun
+
+       ● read   ■ write
+150 ms ─────╮┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈╭─╮┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+            ╰─────╮   ╭──                       ╭───────╯ ╰──────╮
+                 ╭╰────────╮       ─────╭───────╯                ╰──────╮──────●
+    75 ┈┈┈┈┈┈╭───╯┈┈┈┈┈┈┈┈┈╰────────────╯┈┈┈┈╰─────────╮┈┈┈┈┈╭────────╯┈╰──────■
+       ──────╯                                         ╰─────╯
+
+     0 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+       Mon                  Wed                         Fri                  Sun
+```
+
+```text
 ── chars ──
 200 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈╭╮┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
                                 ╭──╯╰──╮

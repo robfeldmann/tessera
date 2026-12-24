@@ -126,6 +126,14 @@ private let areaCharts = [
     .summary("disk used")
 ]
 
+/// Two lines that cross in the middle of a short plot.
+@MainActor
+private let crossedSteps = Chart(lines: [
+  ChartSeries("a", values: [0, 0, 10, 10]),
+  ChartSeries("b", values: [10, 10, 0, 0]),
+])
+.size(.sm)
+
 @MainActor
 private let lineCharts = [
   Chart(line: latencyBefore)
@@ -275,10 +283,11 @@ private func expect(
 @MainActor
 private func rows(
   _ chart: Chart, part: Int? = nil, columns: Int = 40, rows: Int = 12,
-  profile: PictureProfile = .unicode
+  profile: PictureProfile = .unicode, lineStyle: ChartLineStyle = .braille
 ) async throws -> [String] {
   var drawn = try await drawnPicture(
-    ChartCells(chart: chart, part: part), columns: columns, rows: rows, profile: profile
+    ChartCells(chart: chart, part: part).chartLineStyle(lineStyle), columns: columns,
+    rows: rows, profile: profile
   ).rows
   while drawn.last?.isEmpty == true {
     drawn.removeLast()
@@ -506,6 +515,13 @@ struct `Chart drawing` {
     page: Wireframe
   ) async throws {
     try await expect(crossingCharts, is: page)
+  }
+
+  @Test
+  func `draws joined lines one row high, with a corner at every step`() async throws {
+    try await expect(
+      view: stack(crossingCharts, part: nil).chartLineStyle(.joined),
+      is: try Wireframe.fence("docs/design/kinds/chart.md", "joined-80"))
   }
 
   @Test
@@ -816,6 +832,90 @@ struct `Chart drawing` {
     let fill = drawn.rows[2][19].cell
     #expect(fill.character == "█")
     #expect(fill.foreground == .indexed(1))
+  }
+
+  @Test(arguments: [
+    (1, ["●", "", "┈"]),
+    (2, ["─╮", " │", "┈●"]),
+    (3, ["┈╭╮", " ││", "─╯●"]),
+    (4, ["┈┈╭╮", " ╭╯│", "─╯┈●"]),
+    (5, ["┈┈╭╮┈", " ╭╯╰╮", "─╯┈┈●"]),
+  ])
+  func `draws a joined line on the narrowest plots`(
+    columns: Int, expected: [String]
+  ) async throws {
+    let drawn = try await rows(
+      Chart(line: [0.0, 10, 0]).size(.sm).last(false), columns: columns,
+      lineStyle: .joined)
+    #expect(drawn == expected)
+  }
+
+  @Test
+  func `turns a steep jump in one column, with the rows between upright`() async throws {
+    let drawn = try await rows(
+      Chart(line: [0.0, 0, 0, 0, 10, 10, 10, 10]).last(false), columns: 8,
+      lineStyle: .joined)
+    #expect(
+      drawn == [
+        "┈┈┈┈╭──●", "    │", "    │", "┈┈┈┈│┈┈┈", "    │", "    │", "────╯┈┈┈",
+      ])
+  }
+
+  @Test
+  func `breaks a joined line at a gap and marks a value with none beside it`()
+    async throws
+  {
+    let drawn = try await rows(
+      Chart(line: [10.0, 10, nil, 4, nil, 0, 0]).size(.sm).last(false), columns: 13,
+      lineStyle: .joined)
+    #expect(drawn == ["───┈┈┈┈┈┈┈┈┈┈", "      ●", "┈┈┈┈┈┈┈┈┈┈──●"])
+  }
+
+  @Test
+  func `covers the cell of an earlier joined line with a later one`() async throws {
+    let drawn = try await rows(crossedSteps, columns: 10, lineStyle: .joined)
+    #expect(drawn == ["● a   ■ b", "────╮┈╭──●", "    ╰─╮", "────╯┈╰──■"])
+  }
+
+  @Test
+  func `keeps each joined line in its own colour on sixteen colors`() async throws {
+    let chart = crossedSteps
+    let drawn = try await screen(
+      of: { ChartCells(chart: chart, part: nil).chartLineStyle(.joined) }, columns: 10,
+      rows: 4, profile: TerminalProfile(colors: .ansi16))
+    let (first, second) = (drawn.rows[0][0].cell, drawn.rows[0][6].cell)
+    #expect(drawn.rows[3][4].cell.character == "╯")
+    #expect(drawn.rows[3][4].cell.foreground == first.foreground)
+    #expect(drawn.rows[3][6].cell.character == "╰")
+    #expect(drawn.rows[3][6].cell.foreground == second.foreground)
+    #expect(first.foreground != second.foreground)
+  }
+
+  @Test
+  func `draws joined lines in ASCII as it draws every line there`() async throws {
+    for chart in [crossedSteps, latency(latencyBefore)] {
+      let joined = try await rows(chart, profile: .ascii, lineStyle: .joined)
+      let braille = try await rows(chart, profile: .ascii)
+      #expect(joined == braille)
+    }
+  }
+
+  @Test
+  func `draws an area the same in both line styles`() async throws {
+    let area = Chart(area: [0.0, 7, 13, 30])
+      .domain(min: 0, max: 30).unit("GB").marks([ChartMark(3, title: "quota")])
+    let joined = try await rows(area, lineStyle: .joined)
+    let braille = try await rows(area)
+    #expect(joined == braille)
+  }
+
+  @Test
+  func `says nothing of the line style in a chart's description`() throws {
+    let joined = try describedRoot(Chart(line: [1.0, 2]).chartLineStyle(.joined))
+    let plain = try describedRoot(Chart(line: [1.0, 2]))
+    #expect(joined.viewDescription != nil)
+    #expect(joined.viewDescription == plain.viewDescription)
+    #expect(joined.nodeProps == plain.nodeProps)
   }
 
   @Test

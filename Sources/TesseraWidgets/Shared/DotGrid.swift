@@ -17,15 +17,6 @@ package struct DotGrid: Sendable {
     var series: UInt8 = 0
   }
 
-  /// Where the line being drawn has got to.
-  private struct Pen {
-    var column: Int
-    /// The height as given, which the next segment starts from.
-    var height: Double
-    /// The dot set last, which the next step is filled from.
-    var dot: Int
-  }
-
   /// The width of the plot, in cells.
   package private(set) var columns = 0
   /// The height of the plot, in cells.
@@ -59,6 +50,58 @@ package struct DotGrid: Sendable {
     return Int((Double(index * (columns - 1)) / Double(count - 1)).rounded())
   }
 
+  /// Calls `body` with each of `columns` columns a line through `heights` passes, left to
+  /// right, and the height it has there: in the column of a point the largest of the
+  /// heights that share it, and straight between two neighbours. A height that is `nil` or
+  /// not a number counts for nothing, and a column whose points have no height breaks the
+  /// line, so that no column given before it is beside one given after it.
+  package static func walk(
+    _ heights: some Collection<Double?>, across columns: Int,
+    _ body: (_ column: Int, _ height: Double) -> Void
+  ) {
+    guard columns > 0 else {
+      return
+    }
+    let count = heights.count
+    var previous: (column: Int, height: Double)?
+    var current = 0
+    var largest: Double?
+    func pass() {
+      guard let height = largest else {
+        // No point of this column has a height, or none was in it yet.
+        previous = nil
+        return
+      }
+      if let previous {
+        let rise = height - previous.height
+        let span = Double(current - previous.column)
+        for between in (previous.column + 1)..<current {
+          let step = Double(between - previous.column)
+          // Two heights as far apart as numbers go have a rise past every number.
+          body(
+            between,
+            rise.isFinite
+              ? previous.height + rise / span * step
+              : previous.height * (1 - step / span) + height * (step / span))
+        }
+      }
+      body(current, height)
+      previous = (current, height)
+    }
+    for (index, height) in heights.enumerated() {
+      let next = column(ofPoint: index, count: count, in: columns)
+      if index > 0 && next != current {
+        pass()
+        largest = nil
+      }
+      current = next
+      if let height, !height.isNaN {
+        largest = largest.map { max($0, height) } ?? height
+      }
+    }
+    pass()
+  }
+
   /// Clears every dot and sizes the grid to `columns` by `rows` cells, keeping
   /// the buffer.
   package mutating func reset(columns: Int, rows: Int) {
@@ -89,22 +132,21 @@ package struct DotGrid: Sendable {
     guard !cells.isEmpty else {
       return
     }
-    let count = heights.count
-    var pen: Pen?
-    var column = 0
-    var largest: Double?
-    for (index, height) in heights.enumerated() {
-      let next = dotColumn(ofPoint: index, count: count)
-      if next != column {
-        draw(&pen, to: column, height: largest, series: series)
-        column = next
-        largest = nil
-      }
-      if let height, !height.isNaN {
-        largest = largest.map { max($0, height) } ?? height
-      }
+    let highest = Double(dotRows - 1)
+    let held = heights.lazy.map { height in
+      height.flatMap { $0.isNaN ? nil : min(max($0, 0), highest) }
     }
-    draw(&pen, to: column, height: largest, series: series)
+    // The dot set last and its column, from which the next step is filled.
+    var last: (column: Int, dot: Int)?
+    Self.walk(held, across: dotColumns) { column, height in
+      let dot = Int(height.rounded())
+      if let last, last.column == column - 1 {
+        fill(dotColumn: column, from: last.dot, to: dot, series: series)
+      } else {
+        set(dotColumn: column, height: dot, series: series)
+      }
+      last = (column, dot)
+    }
   }
 
   /// The braille character of the cell at `column` and `row`, row 0 at the top,
@@ -115,33 +157,6 @@ package struct DotGrid: Sendable {
       return nil
     }
     return (Character(scalar), cell.series)
-  }
-
-  /// Draws `pen`'s line on to `dotColumn`, at `height`; a `nil` height lifts the
-  /// pen.
-  private mutating func draw(
-    _ pen: inout Pen?, to dotColumn: Int, height: Double?, series: UInt8
-  ) {
-    guard let height else {
-      pen = nil
-      return
-    }
-    let held = min(max(height, 0), Double(dotRows - 1))
-    let target = Int(held.rounded())
-    if var last = pen {
-      let slope = (held - last.height) / Double(dotColumn - last.column)
-      for column in (last.column + 1)...dotColumn {
-        let dot =
-          column == dotColumn
-          ? target
-          : Int((last.height + slope * Double(column - last.column)).rounded())
-        fill(dotColumn: column, from: last.dot, to: dot, series: series)
-        last.dot = dot
-      }
-    } else {
-      set(dotColumn: dotColumn, height: target, series: series)
-    }
-    pen = Pen(column: dotColumn, height: held, dot: target)
   }
 
   /// Sets the dots of one column from the one beside `previous` to `dot`.

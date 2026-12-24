@@ -83,6 +83,7 @@ extension MotionPage {
       KindState("chart", "line-moving") { chartLineMoving(values: latencyBefore) },
       KindState("chart", "line-moving-step-1") { chartLineMoving(values: latencyAfter) },
       KindState("chart", "series") { chartSeries() },
+      KindState("chart", "joined") { chartJoined() },
       KindState("chart", "area") { chartArea() },
       KindState("chart", "donut") { chartDonut() },
 
@@ -495,6 +496,29 @@ extension MotionPage {
     .size(.sm)
     .unit("MB/s")
     .labels(["06h", "12h", "18h", "24h"])
+  }
+
+  /// The section `chart joined`: a line, then two lines that cross and break, in the
+  /// joined line style.
+  @ViewBuilder
+  private static func chartJoined() -> some View {
+    VStack(alignment: .leading, spacing: 1) {
+      Chart(
+        line: [62, 80, 118, 104, 96, 128, 188, 112, 84, 70, 92, 130, 148, 142] as [Double]
+      )
+      .unit("ms")
+      .labels(dayLabels)
+      Chart(lines: [
+        ChartSeries(
+          "read", values: [40, 66, 98, 120, nil, 110, 96, 84, 70, 58, 64, 82, 96, 104]),
+        ChartSeries(
+          "write",
+          values: [150, 132, 112, 92, 84, 78, 88, 104, 128, 140, 122, 100, 84, 72]),
+      ])
+      .unit("ms")
+      .labels(dayLabels)
+    }
+    .chartLineStyle(.joined)
   }
 
   /// The section `chart area`: an area with a domain, a mark, and a summary.
