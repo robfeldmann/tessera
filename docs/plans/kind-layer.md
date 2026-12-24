@@ -123,7 +123,7 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [ ] 4.4p `chart`: lines and areas
   - [x] 4.4q `carousel` — `40db061e` and `433d6500`; one critic round
   - [ ] 4.4r `chart`: lines with joined corners
-  - [ ] 4.4s The ring of a box that holds focus
+  - [x] 4.4s The ring of a box that holds focus — `2aead39e` and `f9de00b4`; one critic round, whose fixes the lead read
   - [ ] 4.5 The live log demo and its review — five sub-slices, 4.5a to 4.5e
   - [x] 4.5a The stream as a function of time — `70d56f9a`; one critic round
   - [ ] 4.5b The page
