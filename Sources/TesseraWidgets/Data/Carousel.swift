@@ -95,8 +95,8 @@ import TesseraTerminalInput
     setting(\.isLooping, loop)
   }
 
-  /// This carousel's slides as tall as `height`: a picture covers it, any other slide sits
-  /// inside it with a margin and is clipped.
+  /// This carousel's slides as tall as `height`: a picture or a view with a ring of its own
+  /// covers it, and any other slide sits inside a ring with a margin and is clipped.
   public func slideHeight(_ height: CarouselHeight) -> Self {
     setting(\.slideHeight, height)
   }

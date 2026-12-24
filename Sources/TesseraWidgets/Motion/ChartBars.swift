@@ -110,8 +110,8 @@ struct ChartColumnsPlan {
         }
         values.append(ChartLabel(column: start, text: text))
       }
-      // Where two values would touch, every second or third bar that has one keeps it,
-      // counted back from the last.
+      // Where two values would touch, every second bar that has one keeps it, or every
+      // third, or as few as keep them apart, counted back from the last.
       let present =
         values.contains(where: \.text.isEmpty)
         ? values.filter { !$0.text.isEmpty } : values
