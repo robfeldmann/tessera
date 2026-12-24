@@ -202,7 +202,7 @@ private func openMenu(
     for event in events {
       try await host.send(event, queued: [])
     }
-    shot.screen = try host.screen
+    shot.screen = host.screen
     names = host.projection.parts.filter { $0.role == "menuRow" }.compactMap(\.label)
   }
   return (try #require(shot.screen).textRows.joined(separator: "\n"), names)
