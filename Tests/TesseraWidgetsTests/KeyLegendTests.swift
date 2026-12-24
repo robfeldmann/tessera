@@ -900,11 +900,11 @@ struct KeyLegendTabStopTests {
   }
 
   @Test
-  func `tab is dropped after the keys below it and before those above it`() async throws {
+  func `tab is dropped after a key of no tier and before one of tier two`() async throws {
     let panes = Panes()
     var rows: [String] = []
 
-    for columns in [40, 24, 20] {
+    for columns in [40, 30, 24] {
       rows += try await legendRows(tabs: 0, columns: columns) {
         VStack(alignment: .leading, spacing: 0) {
           SplitView(panes: panes.binding) {
@@ -912,7 +912,8 @@ struct KeyLegendTabStopTests {
               "a",
               keys: [
                 declare(.character("m"), "move", priority: 5),
-                declare(.character("v"), "viewing things", priority: 1),
+                declare(.character("o"), "open", priority: 2),
+                declare(.character("v"), "viewing"),
               ])
             stop("b")
           }
@@ -923,9 +924,90 @@ struct KeyLegendTabStopTests {
 
     #expect(
       rows == [
-        "m move · v viewing things · ⇥ divider", "m move · ⇥ divider",
-        "m move · ⇥ divider",
+        "m move · o open · v viewing · ⇥ divider", "m move · o open · ⇥ divider",
+        "m move · o open",
       ])
+  }
+
+  @Test
+  func `tab never pushes a list's page or open key out`() async throws {
+    let panes = Panes()
+    var rows: [String] = []
+
+    for columns in [48, 40, 36] {
+      rows += try await legendRows(tabs: 0, columns: columns) {
+        VStack(alignment: .leading, spacing: 0) {
+          SplitView(panes: panes.binding) {
+            List(selection: "a") {
+              Item("a").id("a")
+              Item("b").id("b")
+              Item("c").id("c")
+              Item("d").id("d")
+              Item("e").id("e")
+            }
+            .max(.lines(2))
+            .onSelect { _ in }
+            .onActivate { _ in }
+            stop("b")
+          }
+          KeyLegend()
+        }
+        .keyBinding("q", label: "quit", priority: 4) {}
+      }
+    }
+
+    #expect(
+      rows == [
+        "↑↓ move · ⇞/⇟ page · ⏎ open · ⇥ divider · q quit",
+        "↑↓ move · ⇞/⇟ page · ⏎ open · q quit", "↑↓ move · ⇞/⇟ page · ⏎ open · q quit",
+      ])
+  }
+
+  @Test
+  func `a button's tab is not listed while tab is listed for the next stop`() async throws
+  {
+    let rows = try await legendRows(tabs: 0) {
+      VStack(alignment: .leading, spacing: 0) {
+        stop("z")
+        stop("y").tabStopName("y")
+        Button("Next") {}.keyboardShortcut("tab")
+        KeyLegend()
+      }
+    }
+
+    #expect(rows == ["⇥ y"])
+  }
+
+  @Test
+  func `a view's tab that the graph takes is not listed for the next stop`() async throws
+  {
+    let rows = try await legendRows(tabs: 0) {
+      VStack(alignment: .leading, spacing: 0) {
+        stop("z", keys: [declare(.tab, "indent")])
+        stop("y").tabStopName("y")
+        Spacer()
+        KeyLegend()
+      }
+    }
+
+    #expect(rows == ["⇥ y"])
+  }
+
+  @Test
+  func `tab keeps an entry of its own beside a key with the stop's name`() async throws {
+    let rows = try await legendRows(tabs: 1) {
+      VStack(alignment: .leading, spacing: 0) {
+        Holder(
+          keys: [declare(.character("l"), "list")], content: stop("field"),
+          takesFocus: true
+        )
+        .tabStopName("list")
+        Spacer()
+        KeyLegend()
+      }
+    }
+
+    #expect(rows == ["l list", "l list · ⇥ list"])
   }
 }
 

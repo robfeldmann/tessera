@@ -194,7 +194,8 @@ package struct DispatchRecord: Equatable, Sendable {
 /// A key a visible view, or a button a scroll view alone has scrolled out of sight,
 /// declares, with where routing would offer it to that view.
 package struct DeclaredKey: Equatable, Sendable {
-  /// The view that declares the key.
+  /// The view that declares the key, or for the graph's own Tab, at
+  /// ``DispatchStage/focusMove``, the stop it leads to.
   package var node: NodeIdentity
 
   /// The declaration.
@@ -203,6 +204,7 @@ package struct DeclaredKey: Equatable, Sendable {
   /// Where the view stands in routing: ``DispatchStage/inputCapture`` for a view that
   /// captures input, ``DispatchStage/focused``, ``DispatchStage/ancestor`` for a view on
   /// the focus chain, ``DispatchStage/program`` for a key the program declares,
+  /// ``DispatchStage/focusMove`` for the Tab the graph lists itself,
   /// ``DispatchStage/layer`` for the Escape that closes an open layer, whose view is the
   /// layer's owner, and otherwise ``DispatchStage/declared``.
   package var stage: DispatchStage
@@ -290,7 +292,9 @@ extension DeclaredKey {
   /// first and which the drawn one does not do. A key two declarations share is listed
   /// once, at its first. The Tab the graph lists itself, at ``DispatchStage/focusMove``,
   /// comes after the views' keys, and the keys a program declares after it, in the order
-  /// routing offers them: routing answers Tab before any of the program's. A key that is not listed, because another entry stands for it, is
+  /// routing offers them: routing answers Tab before any of the program's. While the graph
+  /// lists Tab, no other declaration of it is listed or drawn but a companion layer's, as
+  /// the graph takes the key. A key that is not listed, because another entry stands for it, is
   /// left out, and still holds its key against a declaration of the same key further out,
   /// which routing never reaches. Ctrl-`_` is left out too when another listed key of the
   /// same view has its label: it is the key for a terminal that cannot send the other.
@@ -304,6 +308,14 @@ extension DeclaredKey {
         }
         seen.append(key.declaration.key)
         return key.declaration.isListed
+      }
+    }
+    let focusMove = declared.filter { $0.stage == .focusMove }
+    var declared = declared
+    if !focusMove.isEmpty {
+      declared.removeAll {
+        $0.stage != .focusMove && $0.stage != .companion
+          && $0.declaration.key.matches(Key(code: .tab))
       }
     }
     let layer = declared.filter { $0.stage == .layer }
@@ -326,7 +338,6 @@ extension DeclaredKey {
     let others = declared.filter { $0.stage == .declared && !$0.requiresFocus }
     let program = declared.filter { $0.stage == .program }
     let companion = declared.filter { $0.stage == .companion }
-    let focusMove = declared.filter { $0.stage == .focusMove }
     var seen: [KeyPattern] = []
     var listed: [Self] = []
     let routed =

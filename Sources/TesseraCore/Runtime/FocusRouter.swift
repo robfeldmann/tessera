@@ -1462,7 +1462,7 @@ extension FocusRouter {
       return nil
     }
     let declaration = KeyDeclaration(
-      KeyPattern(.tab), label: name, event: DescribedEvent(name: "focus"), priority: 3)
+      KeyPattern(.tab), label: name, event: DescribedEvent(name: "focus"), priority: 1)
     return DeclaredKey(
       node: next.identity, declaration: declaration, stage: .focusMove,
       requiresFocus: false)

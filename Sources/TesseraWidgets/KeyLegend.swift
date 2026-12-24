@@ -72,9 +72,12 @@ public struct KeyLegend: View {
 }
 
 extension View {
-  /// Names the Tab stops in this view for the key legend, which lists Tab as `⇥ name`
-  /// while Tab leads to one of them. A kind that names itself, as a ``SplitView`` divider
-  /// does, keeps its own name.
+  /// Names the Tab stop in this view for the key legend, which lists Tab as `⇥ name`
+  /// while Tab leads to it.
+  ///
+  /// It is meant for one stop: on a view that holds several, each takes the name, and the
+  /// legend lists it while focus is already among them. A kind that names itself, as a
+  /// ``SplitView`` divider does, keeps its own name.
   @_spi(Kinds) public func tabStopName(_ name: String) -> some View {
     environment(\.tabStopName, name)
   }
@@ -95,19 +98,23 @@ package struct KeyLegendEntry: Equatable, Sendable {
   /// The entries the legend shows for `declared`, in the order it shows them.
   ///
   /// The keys are the ones ``DeclaredKey/legendKeys(from:)`` lists. The keys one view
-  /// declares with one description are one entry; the keys of two views never are.
+  /// declares with one description are one entry; the keys of two views never are, and the
+  /// Tab the graph lists, which no view declares, is an entry of its own.
   package static func entries(from declared: [DeclaredKey]) -> [Self] {
     var entries: [Self] = []
-    var owners: [NodeIdentity] = []
+    var owners: [NodeIdentity?] = []
     for key in DeclaredKey.legendKeys(from: declared) {
       let declaration = key.declaration
-      if let index = entries.indices.first(where: {
-        owners[$0] == key.node && entries[$0].label == declaration.label
-      }) {
+      let owner = key.stage == .focusMove ? nil : key.node
+      if let owner,
+        let index = entries.indices.first(where: {
+          owners[$0] == owner && entries[$0].label == declaration.label
+        })
+      {
         entries[index].keys.append(declaration.key)
         entries[index].priority = max(entries[index].priority, declaration.priority)
       } else {
-        owners.append(key.node)
+        owners.append(owner)
         entries.append(
           Self(
             keys: [declaration.key], label: declaration.label,

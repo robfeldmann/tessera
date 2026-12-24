@@ -3235,6 +3235,9 @@ extension ViewGraph {
   /// whose `receive` takes it wins. While a layer that takes the keys is open, the list
   /// holds the keys of the topmost one and ends with the Escape that closes it, at
   /// ``DispatchStage/layer``, unless a view captures input.
+  ///
+  /// While Tab leads to a stop with a name, the list also holds that Tab, at
+  /// ``DispatchStage/focusMove``: no view declares it, and its node is the stop.
   package func keyDeclarations() -> [DeclaredKey] {
     layoutIfNeeded()
     return collectKeyDeclarations()
