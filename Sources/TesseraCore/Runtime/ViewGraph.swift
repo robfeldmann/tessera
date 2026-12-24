@@ -511,7 +511,7 @@ extension ViewGraph {
   private func owner(of layer: Layer) -> RuntimeNode {
     var ancestor = parentAcrossLayers(of: layer.opener)
     while let node = ancestor {
-      if node.isDescribed, !node.isStructural {
+      if node.isDescribedInTree, !node.isStructural {
         return node
       }
       ancestor = parentAcrossLayers(of: node)
@@ -574,7 +574,8 @@ extension ViewGraph {
       refreshInputTargets()
       // A view that comes to tick with its instant passed is brought up to date in this
       // frame, and the pass that takes is not counted. Each is due once at a given time,
-      // since its next instant is later than it, so this ends.
+      // since its next instant is later than it, so this ends; a run of views that each
+      // vanish as they come into sight costs a layout pass each.
       if settleLapsedNodes() {
         continue
       }
@@ -3979,8 +3980,9 @@ extension ViewGraph {
     if reach == .covered {
       targets.pointer.collectUnseen(node)
     }
-    // A view of no cells has nothing to clip away, so it ticks wherever nothing hides it.
-    if !node.isVisible, node.frame.isEmpty {
+    // A view with a body and no cells has nothing to clip away, so it ticks wherever
+    // nothing hides it. A leaf of no cells has nothing to draw at any time.
+    if !node.isVisible, node.frame.isEmpty, node.leafStorage == nil {
       collectTick(node, node.isDescribed ? node.view as? any DescribedView : nil)
     }
     node.isHitTarget = isTarget

@@ -116,6 +116,12 @@ package final class RuntimeNode {
   /// Whether the node's view is a ``_DescriptionWalkable``, which says how the described
   /// tree treats it.
   package let guidesDescription: Bool
+  /// Whether the described tree has the node as a described view: its view is a
+  /// ``DescribedView`` that does not also tell the walk how to treat it, as a timeline view
+  /// does to stand aside for its content.
+  package var isDescribedInTree: Bool {
+    isDescribed && !guidesDescription
+  }
   /// Whether the node's view is a ``_LayerView``, which can open a layer above the page.
   package let opensLayer: Bool
 

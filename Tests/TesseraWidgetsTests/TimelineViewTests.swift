@@ -61,6 +61,48 @@ private struct Since: StatefulView {
   }
 }
 
+/// A view that puts its content in a slot under a timeline.
+private struct Framed: DescribedView {
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "framed")
+  }
+
+  var body: some View {
+    TimelineView(.none) { _ in
+      Slot(Text("a"))
+    }
+  }
+}
+
+/// A view that opens a layer from inside a timeline.
+private struct Popup: DescribedView {
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "popup")
+  }
+
+  var body: some View {
+    TimelineView(.none) { _ in
+      Text("page").layer(
+        isOpen: true, policy: .exclusive, placement: .screen(.bottom),
+        closeEvent: { _ in DescribedEvent(name: "close") },
+        content: { Text("up") })
+    }
+  }
+}
+
+/// Two views that no one view of the described tree holds.
+private struct Pair: View {
+  var body: some View {
+    Text("a")
+    Text("b")
+  }
+}
+
+/// The identities of `nodes` and of every node below them.
+private func identities(_ nodes: [DescribedNode]) -> [NodeIdentity] {
+  nodes.flatMap { [$0.identity] + identities($0.children) }
+}
+
 private let size = TerminalSize(columns: 20, rows: 3)
 
 /// Renders the graph and answers its rows without their trailing blanks.
@@ -335,5 +377,72 @@ struct TimelineViewTests {
     }
 
     #expect(graph.describedNodes().first?.nodeProps["tone"] != nil)
+  }
+
+  @Test
+  func `a key declared on it is recorded at a node of the described tree`() {
+    let graph = drawnGraph {
+      TimelineView(.none) { _ in
+        Text("a")
+      }
+      .keyBinding("q", label: "quit") {}
+    }
+
+    let tree = identities(graph.describedNodes())
+    let keys = graph.keyDeclarations()
+
+    #expect(keys.count == 1)
+    #expect(keys.allSatisfy { tree.contains($0.node) })
+  }
+
+  @Test
+  func `a key on views inside it stands at the described view around it`() {
+    let graph = drawnGraph {
+      VStack {
+        TimelineView(.none) { _ in
+          Pair()
+            .keyBinding("q", label: "quit") {}
+        }
+      }
+    }
+
+    let tree = identities(graph.describedNodes())
+    let keys = graph.keyDeclarations()
+
+    #expect(keys.count == 1)
+    #expect(keys.allSatisfy { tree.contains($0.node) })
+  }
+
+  @Test
+  func `an event for an undescribed node inside it is not blamed on it`() throws {
+    let graph = drawnGraph {
+      TimelineView(.none) { _ in
+        Text("a")
+      }
+    }
+    let inside = try #require(
+      graph.diagnostics.nodes.first { $0.viewType.contains("EnvironmentReader") })
+
+    let error = #expect(throws: EventDeliveryError.self) {
+      try graph.deliver(DescribedEvent(name: "select"), to: inside.identity)
+    }
+
+    #expect(error == .notDescribed(inside.identity, .cells))
+  }
+
+  @Test
+  func `a slot under it is a slot of the view around it`() {
+    let graph = drawnGraph { Framed() }
+
+    #expect(outline(graph.describedNodes()) == ["framed", "  cells"])
+  }
+
+  @Test
+  func `a layer opened inside it belongs to the view around it`() throws {
+    let graph = drawnGraph { Popup() }
+    let popup = try #require(graph.describedNodes().first)
+
+    #expect(popup.viewDescription?.role == "popup")
+    #expect(graph.dump().contains("layer owner=\(popup.identity) "))
   }
 }

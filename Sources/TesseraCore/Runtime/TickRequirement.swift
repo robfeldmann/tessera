@@ -5,10 +5,11 @@
 /// in sight; none of them holds a timer. A view derives what it draws from the time it
 /// reads, so an instant that is met late, or missed with others, costs one evaluation.
 ///
-/// A view is in sight while a cell of it is. A view whose own frame has no cells, such as
-/// one that is empty until its instant or one that only holds a layer open, has nothing to
-/// clip away, so it is heeded while nothing hides it. A view with cells that are all
-/// clipped or scrolled away is not asked for until it comes back.
+/// A view is in sight while a cell of it is. A view with a body whose own frame has no
+/// cells, such as one that is empty until its instant or one that only holds a layer open,
+/// has nothing to clip away, so it is heeded while nothing hides it; a leaf of no cells is
+/// not, since time never changes its size. A view with cells that are all clipped or
+/// scrolled away is not asked for until it comes back.
 public enum TickRequirement: Equatable, Sendable {
   /// One instant.
   case at(Duration)

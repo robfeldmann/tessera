@@ -1829,7 +1829,7 @@ extension FocusRouter {
   /// around it stands in, and the graph's root where there is none.
   private static func standIn(for node: RuntimeNode) -> RuntimeNode {
     func isInTree(_ node: RuntimeNode) -> Bool {
-      node.view is any DescribedView || node.leafStorage != nil
+      node.isDescribedInTree || node.leafStorage != nil
     }
     var below = node
     while !isInTree(below), below.children.count == 1 {
@@ -1841,7 +1841,7 @@ extension FocusRouter {
     var above = node
     while let parent = above.parent {
       above = parent
-      if above.view is any DescribedView {
+      if above.isDescribedInTree {
         return above
       }
     }

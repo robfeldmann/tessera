@@ -13,6 +13,7 @@ private final class Page {
   var log: [String] = []
   var requirements: [String: TickRequirement] = [:]
   var scroll = 0
+  var handColumns = 4
 
   func note(_ what: String, at time: Duration) {
     log.append("\(what) \(Int(time / .milliseconds(1)))")
@@ -32,7 +33,7 @@ private struct Hand: _TickingLeaf {
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
   ) -> TerminalSize {
-    TerminalSize(columns: 4, rows: 1)
+    TerminalSize(columns: page.handColumns, rows: 1)
   }
 
   func render(
@@ -550,6 +551,17 @@ func `a view of no cells asks while not hidden, and closes what it holds open`()
   #expect(graph.advance(to: .seconds(2)))
   #expect(bottom().isEmpty)
   #expect(graph.nextTick == nil)
+}
+
+@Test
+func `a leaf of no cells asks for nothing, since time never gives it one`() {
+  let page = Page()
+  page.requirements = ["a": .every(.milliseconds(80))]
+  page.handColumns = 0
+  let graph = drawnGraph(page) { Hand(name: "a", page: page) }
+
+  #expect(graph.nextTick == nil)
+  #expect(!graph.advance(to: .milliseconds(80)))
 }
 
 @Test

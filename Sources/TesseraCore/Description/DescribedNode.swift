@@ -262,7 +262,7 @@ enum DescriptionWalk {
     if node.isHidden, !hidden {
       return []
     }
-    if !node.guidesDescription, let described = node.view as? any DescribedView {
+    if node.isDescribedInTree, let described = node.view as? any DescribedView {
       let description = described.viewDescription
       return [
         describedNode(
@@ -449,7 +449,7 @@ enum DescriptionWalk {
     -> EventDeliveryError.Reason?
   {
     func isKind(_ node: RuntimeNode) -> Bool {
-      node.view is any DescribedView && node.leafStorage == nil
+      node.isDescribedInTree && node.leafStorage == nil
         && !(node.view is any _StructuralView)
     }
     var index = ancestors.startIndex
@@ -663,7 +663,7 @@ enum DescriptionWalk {
       }
       return
     }
-    if node.view is any DescribedView, node.leafStorage == nil,
+    if node.isDescribedInTree, node.leafStorage == nil,
       !(node.view is any _StructuralView)
     {
       nesting += 1
