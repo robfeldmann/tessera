@@ -209,9 +209,11 @@ private final class LogPage {
     return answer
   }
 
+  /// Resizes the page and lays it out once, with what else changed on it.
   func resize(rows: Int, columns: Int = 7) {
     size = TerminalSize(columns: columns, rows: rows)
     graph.resize(to: size)
+    graph.update()
     graph.layoutIfNeeded()
   }
 
@@ -399,6 +401,38 @@ struct ScrollAnchorTests {
     page.resize(rows: 5)
 
     #expect(page.shown() == "33 34 35 36 37")
+  }
+
+  @Test
+  func `rows that come in after a viewport grew leave the rows in sight where they are`()
+    throws
+  {
+    let page = LogPage(0..<40, pin: .end)
+    try page.scroll(to: 33)
+    page.resize(rows: 25)
+    let grown = page.shown()
+    #expect(grown.hasPrefix("15 16 17 "))
+
+    for id in 40..<60 {
+      page.change { $0.lines.append(LogLine(id: id)) }
+      #expect(page.shown() == grown)
+    }
+
+    page.resize(rows: 5)
+    #expect(page.shown() == "15 16 17 18 19")
+  }
+
+  @Test
+  func `rows that come in as a grown viewport is resized do not move it further`() throws
+  {
+    let page = LogPage(0..<40, pin: .end)
+    try page.scroll(to: 33)
+    page.resize(rows: 10)
+
+    page.lines += (40..<50).map { LogLine(id: $0) }
+    page.resize(rows: 9)
+
+    #expect(page.shown() == "31 32 33 34 35 36 37 38 39")
   }
 
   @Test

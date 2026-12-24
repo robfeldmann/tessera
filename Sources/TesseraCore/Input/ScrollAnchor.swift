@@ -42,7 +42,9 @@ package struct ScrollChild: Equatable {
 /// Nothing else moves it, so a taller viewport or a child removed below that brings the
 /// last row into sight leaves a view that let go as it is. Where too few rows are left
 /// below its child to fill the viewport, it draws the last row at the bottom edge and the
-/// child further down, and the child is back at the top edge once enough rows are there.
+/// child further down, and the child is back at the top edge once the viewport is short
+/// enough again. Rows that come in below meanwhile move nothing: the view then holds the
+/// child it draws at its top edge instead.
 package protocol _ScrollAnchoring: _LayoutView {
   /// Where the scroll view opens, or `nil` to be drawn at the offset asked for, as content
   /// that does not adopt the protocol is. A view whose pin is taken away stays at the
@@ -126,6 +128,11 @@ extension ScrollPort {
   /// A move is read against `last`, whose content the one who made it saw. An offset the
   /// program asked for without a move is read against this port's content, which the program
   /// has already changed.
+  ///
+  /// Where `last` could not draw the held place at the top edge, most often because too few
+  /// rows were left below it, the place stays held until a change of the content would move the rows in sight. The row
+  /// drawn at the top edge is the place from then on. A viewport resized in the same layout
+  /// counts as resized before the content changed.
   package mutating func keepPlace(
     after last: ScrollPort?,
     pin: ScrollPin?,
@@ -168,6 +175,17 @@ extension ScrollPort {
           lastPlace = ScrollPlace(row: row, in: anchor.children)
         }
         place = lastPlace.moved(from: anchor.children, to: children)
+        // The top row the last content has at this size. Another width lays the rows out
+        // anew, and none of them stays the row it was.
+        let heldRow = lastPlace.row(in: anchor.children)
+        let top = max(min(heldRow, last.contentSize.rows - viewportSize.rows), 0)
+        if top != heldRow, last.viewportSize.columns == viewportSize.columns {
+          let drawn = ScrollPlace(row: top, in: anchor.children)
+            .moved(from: anchor.children, to: children)
+          if row(drawnAt: drawn, in: children) != row(drawnAt: place, in: children) {
+            place = drawn
+          }
+        }
       }
     } else if pin != .end {
       place = ScrollPlace(row: max(asked.row, 0), in: children)
@@ -181,10 +199,16 @@ extension ScrollPort {
       }
     }
     offset = TerminalPosition(
-      column: wanted.column,
-      row: place.map { min(max($0.row(in: children), 0), end) } ?? end)
+      column: wanted.column, row: row(drawnAt: place, in: children))
     anchor = ScrollAnchor(
       pin: pin, children: children, asked: asked, moves: kept.moves, place: place)
+  }
+
+  /// The row of this port's content drawn at the top edge by a view that holds `place`, or
+  /// that follows the last row when it is `nil`.
+  private func row(drawnAt place: ScrollPlace?, in children: [ScrollChild]) -> Int {
+    let end = maximumOffset.row
+    return place.map { min(max($0.row(in: children), 0), end) } ?? end
   }
 }
 
