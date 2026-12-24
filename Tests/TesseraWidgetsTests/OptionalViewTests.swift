@@ -18,7 +18,9 @@ private func graph<Content: View>(@ViewBuilder _ content: @escaping () -> Conten
 }
 
 @MainActor
-private func lines(of graph: ViewGraph) -> [String] {
+private func screen(of graph: ViewGraph) -> (
+  buffer: Buffer, cursor: TerminalPosition?
+) {
   let size = TerminalSize(columns: 20, rows: 12)
   var buffer = Buffer(size: size)
   var cursorPosition: TerminalPosition?
@@ -27,6 +29,13 @@ private func lines(of graph: ViewGraph) -> [String] {
       graph.render(into: Frame(buffer: bufferStorage, cursorPosition: cursorStorage))
     }
   }
+  return (buffer, cursorPosition)
+}
+
+@MainActor
+private func lines(of graph: ViewGraph) -> [String] {
+  let buffer = screen(of: graph).buffer
+  let size = buffer.size
   return (0..<size.rows).map { row in
     String(
       (0..<size.columns).map { column -> Character in
@@ -57,6 +66,30 @@ private struct Declining: DescribedView {
   func receive(_ event: DescribedEvent) -> EventDisposition {
     log.events.append(event.name)
     return .ignored
+  }
+}
+
+/// An owner of a layer, which an update passes over for as long as it is the same.
+private struct Opener<Layered: View>: DescribedView, Equatable {
+  let layered: Layered
+
+  var viewDescription: ViewDescription { ViewDescription(role: "opener") }
+
+  var body: some View {
+    // A closure of its own, which no view builder reaches, so the layer holds the content
+    // with nothing built around it.
+    let content: () -> Layered = { layered }
+    return TesseraCore.Text("opener").layer(
+      isOpen: true, policy: .exclusive, placement: .screen(.center),
+      closeEvent: { _ in DescribedEvent(name: "close") }, content: content)
+  }
+
+  static func == (lhs: Self, rhs: Self) -> Bool {
+    true
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    .handled
   }
 }
 
@@ -113,6 +146,28 @@ struct OptionalViewTests {
     let graph = graph { VStack { optional } }
 
     #expect(roles(graph.describedNodes()) == ["col", "declining"])
+  }
+
+  @Test
+  func `a layer of an optional draws focus where it moved`() {
+    func drawnAfterTab<Layered: View>(_ layered: Layered) -> (
+      buffer: Buffer, cursor: TerminalPosition?
+    ) {
+      let graph = graph { Opener(layered: layered) }
+      graph.advanceFocus(.forward)
+      graph.update()
+      graph.layoutIfNeeded()
+      return screen(of: graph)
+    }
+    let fields = VStack(spacing: 0) {
+      Input("first")
+      Input("second")
+    }
+    let plain = drawnAfterTab(fields)
+    let optional = drawnAfterTab(Optional(fields))
+
+    #expect(optional.buffer == plain.buffer)
+    #expect(optional.cursor == plain.cursor)
   }
 
   @Test

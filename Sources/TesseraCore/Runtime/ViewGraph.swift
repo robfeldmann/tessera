@@ -430,9 +430,7 @@ extension ViewGraph {
       nodes = nodes.map { (depth(of: $0), $0) }.sorted { $0.0 < $1.0 }.map(\.1)
     }
     for node in nodes where node.needsStateUpdate {
-      _ = reconcile(
-        node: node, view: node.value, environment: node.environment,
-        environmentOverrides: node.environmentOverrides)
+      reconcileInPlace(node)
     }
   }
 
@@ -445,9 +443,7 @@ extension ViewGraph {
     while index < layers.count {
       let root = layers[index].root
       if root.needsFocusUpdate {
-        _ = reconcile(
-          node: root, view: root.view, environment: root.environment,
-          environmentOverrides: root.environmentOverrides)
+        reconcileInPlace(root)
       }
       index += 1
     }
@@ -3206,9 +3202,7 @@ extension ViewGraph {
         continue
       }
       reader.needsFocusUpdate = true
-      _ = reconcile(
-        node: reader, view: reader.view, environment: reader.environment,
-        environmentOverrides: reader.environmentOverrides)
+      reconcileInPlace(reader)
     }
     return layoutIsPending
   }
@@ -3595,14 +3589,22 @@ extension ViewGraph {
     }
   }
 
+  /// Reconciles `node` with the view it was built from, in the environment it holds: its
+  /// body is evaluated again, and nothing above it.
+  private func reconcileInPlace(_ node: RuntimeNode) {
+    // Its `value`, not its `view`: the view of an `Optional`'s node is of another type,
+    // and reconciling with it would replace the node.
+    _ = reconcile(
+      node: node, view: node.value, environment: node.environment,
+      environmentOverrides: node.environmentOverrides)
+  }
+
   /// Evaluates the bodies of those of `nodes` still marked, and nothing above them, an
   /// ancestor before a view it holds.
   private func reconcileInPlace(_ nodes: [RuntimeNode]) {
     let nodes = nodes.map { (depth(of: $0), $0) }.sorted { $0.0 < $1.0 }
     for (_, node) in nodes where node.needsFocusUpdate {
-      _ = reconcile(
-        node: node, view: node.value, environment: node.environment,
-        environmentOverrides: node.environmentOverrides)
+      reconcileInPlace(node)
     }
   }
 

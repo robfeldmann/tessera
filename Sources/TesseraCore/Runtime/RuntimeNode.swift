@@ -13,12 +13,14 @@ package final class RuntimeNode {
   package let identity: NodeIdentity
   package let slot: _ViewSlot?
   package weak var parent: RuntimeNode?
-  /// The view the node answers for, which the graph casts to ask what it adopts: an empty
-  /// one for the node of an `Optional`, whose view is the node's child.
+  /// The view the node answers for, to cast and ask what it adopts: an empty one for the
+  /// node of an `Optional`, whose view is the node's child. To compare or reconcile, take
+  /// ``value``.
   package var view: any View
   /// The `Optional` the node was built from, if it was built from one.
   private var optional: (any View)?
-  /// The view the node was built from, which is compared and reconciled.
+  /// The view the node was built from, of the type ``viewType`` names: the one to compare
+  /// with the next and to reconcile the node with.
   package var value: any View {
     get { optional ?? view }
     set {
