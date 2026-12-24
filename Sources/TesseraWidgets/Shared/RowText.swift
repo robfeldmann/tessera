@@ -3,7 +3,10 @@ import TesseraTerminalBuffer
 
 /// The terminal cells `text` takes.
 func cellWidth(of text: String) -> Int {
-  text.reduce(0) { $0 + terminalCellWidth(of: String($1)) }
+  if text.utf8.allSatisfy({ (0x20..<0x7F).contains($0) }) {
+    return text.utf8.count
+  }
+  return text.reduce(0) { $0 + terminalCellWidth(of: String($1)) }
 }
 
 extension StyleRoles {

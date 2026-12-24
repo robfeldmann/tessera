@@ -3,6 +3,10 @@ import DisplayWidth
 private let displayWidth = DisplayWidth()
 
 package func terminalCellWidth(of grapheme: String) -> Int {
+  if let width = commonGlyphWidth(of: grapheme) {
+    return width
+  }
+
   if isHalfwidthKatakanaSoundMark(grapheme) {
     // Terminals render these marks as spacing halfwidth characters even when width tables
     // vary.
@@ -28,6 +32,24 @@ package func isPrintableStoredGrapheme(_ grapheme: String) -> Bool {
 
 package func isSupportedStoredGrapheme(_ grapheme: String) -> Bool {
   isPrintableStoredGrapheme(grapheme) && terminalCellWidth(of: grapheme) <= 2
+}
+
+/// The width of a lone ASCII character, box drawing line, or block element, which need no
+/// search of the width tables; nil for anything else.
+private func commonGlyphWidth(of grapheme: String) -> Int? {
+  switch grapheme.utf8.count {
+  case 1:
+    return grapheme.utf8.first.map { (0x20..<0x7F).contains($0) ? 1 : 0 }
+  case 3:
+    guard let scalar = grapheme.unicodeScalars.first,
+      (0x2500...0x259F).contains(scalar.value)
+    else {
+      return nil
+    }
+    return 1
+  default:
+    return nil
+  }
 }
 
 private func isHalfwidthKatakanaSoundMark(_ grapheme: String) -> Bool {
