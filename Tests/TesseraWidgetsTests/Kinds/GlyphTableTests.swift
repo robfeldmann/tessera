@@ -302,7 +302,7 @@ private func expectHolds(_ glyph: Glyph, in charset: Charset, _ name: String) {
     }
   }
 
-  @Test func `the ramps run from empty to full one cell a step`() {
+  @Test func `the ramps run from the emptiest step to the fullest one cell a step`() {
     let rows = Ramp.allCases.flatMap { ramp in
       tiers.map { charset in
         "\(ramp) \(charset): "
@@ -314,6 +314,9 @@ private func expectHolds(_ glyph: Glyph, in charset: Charset, _ name: String) {
       density nerdFont:   . : - = + * # % @
       density unicode:   . : - = + * # % @
       density ascii:   . : - = + * # % @
+      eighths nerdFont: ▁ ▂ ▃ ▄ ▅ ▆ ▇ █
+      eighths unicode: ▁ ▂ ▃ ▄ ▅ ▆ ▇ █
+      eighths ascii: _ , - : + * # @
       ring nerdFont: ○ ◔ ◑ ◕ ●
       ring unicode: ○ ◔ ◑ ◕ ●
       ring ascii: . : o O @

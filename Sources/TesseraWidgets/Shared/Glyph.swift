@@ -221,22 +221,37 @@ package enum BarGlyph: CaseIterable, Sendable {
   }
 }
 
-/// A ramp of one-cell glyphs from empty to full.
+/// A ramp of one-cell glyphs, from its emptiest step to its fullest.
 package enum Ramp: CaseIterable, Sendable {
   /// An image's ink density, ten steps from a space to `@`, the same in every charset.
   case density
+  /// The eighths of a row, `▁ ▂ ▃ ▄ ▅ ▆ ▇ █`, and in ASCII `_ , - : + * # @`. A
+  /// sparkline and a chart's bars take their steps from it.
+  case eighths
   /// A meter's ring, zero to four quarters: `○ ◔ ◑ ◕ ●`, `. : o O @` in ASCII.
   case ring
 
-  /// The steps in `charset`, emptiest first.
+  private static let densitySteps: [Glyph] =
+    [" ", ".", ":", "-", "=", "+", "*", "#", "%", "@"].map(Glyph.init)
+  private static let eighthsSteps: [Glyph] =
+    ["▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"].map(Glyph.init)
+  private static let eighthsASCIISteps: [Glyph] =
+    ["_", ",", "-", ":", "+", "*", "#", "@"].map(Glyph.init)
+  private static let ringSteps: [Glyph] =
+    ["○", "◔", "◑", "◕", "●"].map(Glyph.init)
+  private static let ringASCIISteps: [Glyph] =
+    [".", ":", "o", "O", "@"].map(Glyph.init)
+
+  /// The steps in `charset`, emptiest first. They are built once, so reading them
+  /// allocates nothing.
   package func steps(in charset: Charset) -> [Glyph] {
-    let steps: [String] =
-      switch (self, charset) {
-      case (.density, _): [" ", ".", ":", "-", "=", "+", "*", "#", "%", "@"]
-      case (.ring, .ascii): [".", ":", "o", "O", "@"]
-      case (.ring, .nerdFont), (.ring, .unicode): ["○", "◔", "◑", "◕", "●"]
-      }
-    return steps.map(Glyph.init)
+    switch (self, charset) {
+    case (.density, _): Self.densitySteps
+    case (.eighths, .ascii): Self.eighthsASCIISteps
+    case (.eighths, _): Self.eighthsSteps
+    case (.ring, .ascii): Self.ringASCIISteps
+    case (.ring, .nerdFont), (.ring, .unicode): Self.ringSteps
+    }
   }
 
   /// The step of `fraction`, clamped to 0 through 1 and rounded to the nearest step.

@@ -1,5 +1,5 @@
   Service                              State         p95  Latency
 --------------------------------------------------------------------------------
   * api-gateway                        [live]     182 ms  -*_@-
-> * billing                            [waiting]   96 ms  _.=@      [Promote  p]
+> * billing                            [waiting]   96 ms  _,:@      [Promote  p]
   * worker                             [down]
