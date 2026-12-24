@@ -1,0 +1,60 @@
+── chars ──
++--------------------------------+  +---
+| Slide 2                        |  | Sl
+|                                |  |
+| Some release notes.            |  | So
+|                                |  |
+|                                |  |
++--------------------------------+  +---
+                              2 / 3  < >
+
+  +----------------------------------+
+  | Slide 2                          |
+  |                                  |
+< | Some release notes.              | >
+  |                                  |
+  |                                  |
+  +----------------------------------+
+                 o * o
+
++--------------------------------------+
+| Slide 2                              |
+|                                      |
+| Some release notes.                  |
+|                                      |
+|                                      |
++--------------------------------------+
+ 1  [2]  3
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAA
+A.BBBBBBB........................A..A.AA
+A................................A..A
+A................................A..A.AA
+A................................A..A
+A................................A..A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAA
+..............................A.A.A
+
+..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..A.BBBBBBB..........................A
+..A..................................A
+..A..................................A
+..A..................................A
+..A..................................A
+..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.................A.C.A
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.BBBBBBB..............................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.A..CDC..A
+── legend ──
+.  default
+A  dim
+B  bold underline
+C  bold
+D  bold reverse

@@ -177,9 +177,9 @@ The legend a `KeyLegend` would draw is in the projection too, as `legend`: one e
 | Rule | Severity | Catches |
 | --- | --- | --- |
 | `no-dirty-after-pass` | error | a node still marked for layout or rendering after the pass that drew the screen |
-| `frame-inside-clip` | warning | a leaf whose frame reaches past its clip, so some of its content is not drawn; leaves under the library's `ScrollView` are skipped, and an app's own type of that name is not one |
+| `frame-inside-clip` | warning | a leaf whose frame reaches past its clip, so some of its content is not drawn; leaves under the library's `ScrollView` and `Carousel` are skipped, and an app's own type of either name is not one |
 | `measured-within-proposal` | error | a node that measured more than the size it was offered on a constrained axis; a node that was never placed is skipped |
-| `siblings-disjoint` | error | two children of one container that show a cell in common (a child shows its frame clipped to its clip), such as every `ForEach` item on one frame; the library's `ZStack` is exempt (an app's own type or `Layout` named `ZStack` is not), and so are the layers a `ForEach`, an `if`, or a group of views builds under one, since layout looks through a list to the container that places it |
+| `siblings-disjoint` | error | two children of one container that show a cell in common (a child shows its frame clipped to its clip), such as every `ForEach` item on one frame; the library's `ZStack` is exempt (an app's own type or `Layout` named `ZStack` is not), as is a `Carousel`, whose rings lie under its slides, and so are the layers a `ForEach`, an `if`, or a group of views builds under one, since layout looks through a list to the container that places it |
 | `requirements-aggregate` | error | a terminal requirement that a node asks for and the graph does not request, or one the graph requests that no node asks for |
 | `exactly-one-focus` | error | more than one node flagged focused, a flagged node that is not the graph's focused view, or a focused view no node is flagged for; no node focused passes |
 | `focus-resolves` | error | the graph's focused view, or a view of its focus order, that is not a node of the projection |

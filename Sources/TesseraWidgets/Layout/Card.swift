@@ -144,8 +144,8 @@ import TesseraTerminalCore
       }
     } else {
       _CardFrame(
-        border: border, ring: ring, isInset: isInset, heading: head,
-        interior: _Clamped { body })
+        border: border, ring: ring, isInset: isInset, isFilling: environment.fillsSlide,
+        heading: head, interior: _Clamped { body })
     }
   }
 
@@ -303,17 +303,44 @@ private struct _CardFrame<Heading: View, Interior: View>: View {
   let border: BorderStyle
   let ring: Style
   let isInset: Bool
+  /// Whether the card is a carousel's slide, whose height its ring takes.
+  let isFilling: Bool
   let heading: Heading
   let interior: Interior
 
   var body: some View {
-    let box = Box(border: border, content: { interior }, title: { heading }).ringStyle(
+    if isFilling {
+      // A card inside this one is no slide.
+      framed(_CardFill { interior.environment(\.fillsSlide, false) })
+    } else {
+      framed(interior)
+    }
+  }
+
+  @ViewBuilder
+  private func framed(_ content: some View) -> some View {
+    let box = Box(border: border, content: { content }, title: { heading }).ringStyle(
       ring)
     if isInset {
       box.unpadded()
     } else {
       box
     }
+  }
+}
+
+/// As tall as it is offered, its content at the top.
+private struct _CardFill: Equatable, Layout {
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    let fitted =
+      subviews.first?.sizeThatFits(proposal) ?? TerminalSize(columns: 0, rows: 0)
+    return TerminalSize(columns: fitted.columns, rows: proposal.height ?? fitted.rows)
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    subviews.first?.place(
+      at: bounds.origin,
+      proposal: ProposedSize(width: bounds.size.columns, height: bounds.size.rows))
   }
 }
 

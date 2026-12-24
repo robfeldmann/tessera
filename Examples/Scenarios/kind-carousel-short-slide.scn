@@ -1,0 +1,7 @@
+# The carousel kind's `short-slide` state at 40 columns.
+app kinds/carousel/short-slide
+size 40x8
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/carousel.md short-slide-40
+check

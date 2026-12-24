@@ -1,0 +1,24 @@
+── chars ──
+  ╭──────────────────────────────────╮
+  │ Slide 1                          │
+  │                                  │
+  │ Some release notes.              │ ›
+  │                                  │
+  │                                  │
+  ╰──────────────────────────────────╯
+                 ● ○ ○
+── style ──
+..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..A.BBBBBBB..........................A
+..A..................................A
+..A..................................A
+..A..................................A
+..A..................................A
+..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.................C.D.D
+── legend ──
+.  default
+A  fg=#707070
+B  bold underline
+C  fg=indexed(14)
+D  fg=#8b8b8b

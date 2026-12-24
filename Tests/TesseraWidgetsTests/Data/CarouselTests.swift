@@ -1,0 +1,354 @@
+import InlineSnapshotTesting
+import TesseraCore
+import TesseraLayout
+import TesseraRuntime
+import TesseraTerminalCore
+import TesseraTerminalInput
+import Testing
+
+@_spi(Kinds) @testable import TesseraHarness
+@_spi(Kinds) @testable import TesseraWidgets
+
+/// The slides each move of a carousel told the program.
+@MainActor
+private final class Moves {
+  var slides: [Int] = []
+}
+
+/// Slides named `Slide 1` to `Slide count`, each a line that says so.
+@MainActor
+private func numbered(_ count: Int) -> some View {
+  ForEach(Array(1...count), id: \.self) { number in
+    Text("Slide \(number)").help("Slide \(number)")
+  }
+}
+
+/// `carousel` as it is once the graph has reconciled it with `state`.
+@MainActor
+private func reconciled<Content: View>(
+  _ carousel: Carousel<Content>, _ state: inout CarouselState
+) -> Carousel<Content> {
+  carousel.reconcile(&state, isFocused: false)
+  var carousel = carousel
+  carousel.viewState = state
+  return carousel
+}
+
+/// A turn of the wheel `step` slides on, at `milliseconds`.
+private func swipe(_ step: Int, at milliseconds: Int) -> DescribedEvent {
+  DescribedEvent(name: "swipe", value: .list([.integer(step), .integer(milliseconds)]))
+}
+
+/// The rows `screen` shows, without the blanks that end them.
+private func lines(of screen: ScreenGrid) -> String {
+  screen.rows.map { row in
+    var line = String(row.filter { !$0.isContinuation }.map(\.cell.character))
+    while line.last == " " {
+      line.removeLast()
+    }
+    return line
+  }.joined(separator: "\n")
+}
+
+/// What `root` draws at `columns` by `rows`.
+@MainActor
+private func drawn<Root: View>(
+  columns: Int, rows: Int, _ root: @escaping @MainActor () -> Root
+) async throws -> String {
+  try await lines(
+    of: listScreen(of: { ListViewApp(root) }, columns: columns, rows: rows))
+}
+
+/// A carousel of each look over three slides of release notes, on the second.
+@MainActor
+private func threeLooks() -> some View {
+  VStack(alignment: .leading, spacing: 1) {
+    ForEach(Array([CarouselVariant.peek, .arrows, .strip].enumerated()), id: \.offset) {
+      Carousel(index: 1) {
+        ForEach(Array(1...3), id: \.self) { number in
+          VStack(alignment: .leading, spacing: 0) {
+            Text("Slide \(number)").bold().underline()
+            Text("")
+            Text("Some release notes.")
+          }
+        }
+      }
+      .variant($0.element)
+      .slideHeight(.pixels(120))
+      .onChange { _ in }
+    }
+  }
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct `Carousel kind` {
+  @Test
+  func `each carousel with focus shows it where the page draws it`() async throws {
+    let wireframe = try Wireframe.fence("docs/design/kinds/carousel.md", "focused-40")
+    // The page draws the three focused together and a screen focuses one, so each
+    // carousel's rows come from a screen where it has the focus: the first from launch,
+    // and each Tab the next.
+    let rows = [0..<9, 9..<18, 18..<26]
+    var composed: ScreenGrid?
+    for (index, range) in rows.enumerated() {
+      let screen = try await listScreen(
+        of: { ListViewApp { threeLooks() } }, columns: 40, rows: wireframe.rowCount,
+        keys: Array(repeating: listKey(.tab), count: index))
+      if composed == nil {
+        composed = screen
+      } else {
+        composed?.rows.replaceSubrange(range, with: screen.rows[range])
+      }
+    }
+    let difference = wireframe.difference(
+      from: try #require(composed), column: 0, row: 0, isWholeScreen: true)
+
+    #expect(difference == nil, "\(String(describing: difference))")
+  }
+
+  @Test
+  func `one swipe of many turns moves one slide until a quiet or a turn back`() {
+    let moves = Moves()
+    let carousel = Carousel { numbered(5) }.onChange { moves.slides.append($0) }
+    var state = CarouselState()
+    let shown = reconciled(carousel, &state)
+
+    let turns = [
+      // One swipe: each turn within 150 ms of the one before.
+      (1, 0), (1, 100), (1, 200), (1, 349),
+      // 150 ms of quiet begins another.
+      (1, 499),
+      // A turn back begins another at once.
+      (-1, 500), (-1, 510),
+    ]
+    let handled = turns.map { shown.receive(swipe($0.0, at: $0.1), state: &state) }
+
+    #expect(moves.slides == [1, 2, 1])
+    #expect(handled == Array(repeating: .handled, count: turns.count))
+  }
+
+  @Test
+  func `a swipe at an end goes to the page, and loop takes it round`() {
+    let moves = Moves()
+    let ended = Carousel { numbered(3) }.onChange { moves.slides.append($0) }
+    var state = CarouselState()
+
+    #expect(
+      reconciled(ended, &state).receive(swipe(-1, at: 0), state: &state) == .ignored)
+    #expect(moves.slides.isEmpty)
+
+    let looping = ended.loop()
+
+    #expect(
+      reconciled(looping, &state).receive(swipe(-1, at: 0), state: &state) == .handled)
+    #expect(moves.slides == [2])
+  }
+
+  @Test
+  func `a change of index replaces the slide the user moved to`() {
+    var state = CarouselState()
+    let carousel = Carousel(index: 1) { numbered(4) }.onChange { _ in }
+    let change = DescribedEvent(name: "change", value: .integer(3))
+
+    var positions: [Int] = []
+    let first = reconciled(carousel, &state)
+    positions.append(state.position)
+    _ = first.receive(change, state: &state)
+    positions.append(state.position)
+    // The same index keeps the place the user moved to.
+    _ = reconciled(carousel, &state)
+    positions.append(state.position)
+    _ = reconciled(Carousel(index: 2) { numbered(4) }, &state)
+    positions.append(state.position)
+    // Past the last slide shows the last, and so does fewer slides than the place.
+    _ = reconciled(Carousel(index: 9) { numbered(4) }, &state)
+    positions.append(state.position)
+    _ = reconciled(Carousel(index: 9) { numbered(2) }, &state)
+    positions.append(state.position)
+
+    #expect(positions == [1, 3, 3, 2, 3, 1])
+  }
+
+  @Test
+  func `a change to the slide shown or to one that is not there moves nothing`() {
+    let moves = Moves()
+    let carousel = Carousel { numbered(3) }.onChange { moves.slides.append($0) }
+    var state = CarouselState()
+    let shown = reconciled(carousel, &state)
+
+    let handled = [0, -1, 3].map {
+      shown.receive(DescribedEvent(name: "change", value: .integer($0)), state: &state)
+    }
+
+    #expect(handled == [.ignored, .ignored, .ignored])
+    #expect(moves.slides.isEmpty)
+  }
+
+  @Test
+  func `a hidden view is no slide and each element of a list is one`() {
+    var state = CarouselState()
+    _ = reconciled(
+      Carousel {
+        Button("Run") {}
+        Text("secret").hidden()
+        ForEach(["a", "b"], id: \.self) { Text($0).help($0) }
+      }, &state)
+
+    #expect(state.slides.map(\.name) == ["Run", "a", "b"])
+  }
+
+  @Test
+  func
+    `a carousel nobody listens to takes no focus, keys, or pointer and draws no arrows`()
+    async throws
+  {
+    var state = CarouselState()
+    let carousel = reconciled(Carousel { numbered(3) }, &state)
+
+    #expect(!carousel.takesFocus)
+    #expect(carousel.keyBindings.isEmpty)
+    #expect(carousel.pointerEvents.isEmpty)
+    let size = TerminalSize(columns: 30, rows: 6)
+    #expect(carousel.describedParts(in: size, charset: .unicode).isEmpty)
+
+    let screen = try await drawn(columns: 30, rows: 6) {
+      Carousel { numbered(3) }.variant(.arrows).slideHeight(.lines(5))
+    }
+
+    assertInlineSnapshot(of: screen, as: .lines) {
+      """
+        ╭────────────────────────╮
+        │ Slide 1                │
+        │                        │
+        │                        │
+        ╰────────────────────────╯
+                  ● ○ ○
+      """
+    }
+  }
+
+  @Test
+  func `no slides take no rows, and one slide has no count or arrows`() async throws {
+    let screen = try await drawn(columns: 30, rows: 8) {
+      VStack(alignment: .leading, spacing: 0) {
+        Carousel {}.onChange { _ in }
+        Text("after none")
+        Carousel { numbered(1) }.slideHeight(.lines(3)).onChange { _ in }
+        Carousel { numbered(1) }.variant(.arrows).slideHeight(.lines(3))
+          .onChange { _ in }
+      }
+    }
+
+    assertInlineSnapshot(of: screen, as: .lines) {
+      """
+      after none
+      ╭────────────────────────────╮
+      │ Slide 1                    │
+      ╰────────────────────────────╯
+      Slide 1
+      ╭────────────────────────────╮
+      │ Slide 1                    │
+      ╰────────────────────────────╯
+      """
+    }
+  }
+
+  @Test
+  func `under twelve columns the count goes and then the name, and the arrows stay`()
+    async throws
+  {
+    let screen = try await drawn(columns: 11, rows: 4) {
+      Carousel { numbered(3) }.slideHeight(.lines(3)).onChange { _ in }
+    }
+
+    assertInlineSnapshot(of: screen, as: .lines) {
+      """
+      ╭─────────╮
+      │ Slide 1 │
+      ╰─────────╯
+      Slide…  ‹ ›
+      """
+    }
+  }
+
+  @Test
+  func `tiles that do not fit show numbers around the slide shown`() async throws {
+    let screen = try await drawn(columns: 30, rows: 12) {
+      VStack(alignment: .leading, spacing: 0) {
+        ForEach([0, 16, 39], id: \.self) { index in
+          Carousel(index: index) { numbered(40) }
+            .variant(.strip).slideHeight(.lines(3)).onChange { _ in }
+        }
+      }
+    }
+
+    assertInlineSnapshot(of: screen, as: .lines) {
+      """
+      ╭────────────────────────────╮
+      │ Slide 1                    │
+      ╰────────────────────────────╯
+      ▐1 ▌  2    3    4    5       …
+      ╭────────────────────────────╮
+      │ Slide 17                   │
+      ╰────────────────────────────╯
+      …  15   16  ▐17▌  18   19    …
+      ╭────────────────────────────╮
+      │ Slide 40                   │
+      ╰────────────────────────────╯
+      …  36   37   38   39  ▐40▌
+      """
+    }
+  }
+
+  @Test
+  func `dots that do not fit give way to the count`() async throws {
+    let screen = try await drawn(columns: 30, rows: 4) {
+      Carousel(index: 16) { numbered(40) }
+        .variant(.arrows).slideHeight(.lines(3)).onChange { _ in }
+    }
+
+    assertInlineSnapshot(of: screen, as: .lines) {
+      """
+        ╭────────────────────────╮
+      ‹ │ Slide 17               │ ›
+        ╰────────────────────────╯
+                 17 / 40
+      """
+    }
+  }
+
+  @Test
+  func `each look describes what a press moves it with`() {
+    let size = TerminalSize(columns: 40, rows: 6)
+    let parts = [CarouselVariant.peek, .arrows, .strip].map { variant in
+      var state = CarouselState()
+      let carousel = reconciled(
+        Carousel(index: 2) { numbered(3) }
+          .variant(variant).slideHeight(.lines(5)).onChange { _ in }, &state)
+      return carousel.describedParts(in: size, charset: .unicode).map { part in
+        let rect = part.rect
+        let props = part.props.sorted { $0.key < $1.key }
+          .map { "\($0.key)=\($0.value)" }.joined(separator: " ")
+        return "\(variant) \(part.role) \(part.label) "
+          + "\(rect.origin.column),\(rect.origin.row),"
+          + "\(rect.size.columns)x\(rect.size.rows) \(props)"
+      }.joined(separator: "\n")
+    }.joined(separator: "\n")
+
+    assertInlineSnapshot(of: parts, as: .lines) {
+      """
+      peek slidePeek Slide 2, Slide 2 0,0,4x5 current=bool(false)
+      peek slideArrow previous 36,5,2x1 disabled=bool(false)
+      peek slideArrow next 38,5,2x1 disabled=bool(true)
+      arrows slideArrow previous 0,0,2x5 disabled=bool(false)
+      arrows slideDot Slide 1, Slide 1 17,5,2x1 current=bool(false)
+      arrows slideDot Slide 2, Slide 2 19,5,2x1 current=bool(false)
+      arrows slideDot Slide 3, Slide 3 21,5,2x1 current=bool(true)
+      strip slideTile Slide 1, Slide 1 0,5,9x1 current=bool(false)
+      strip slideTile Slide 2, Slide 2 10,5,9x1 current=bool(false)
+      strip slideTile Slide 3, Slide 3 20,5,9x1 current=bool(true)
+      """
+    }
+  }
+}

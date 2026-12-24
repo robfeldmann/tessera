@@ -1,12 +1,12 @@
 ---
 kind: view
-status: ready
+status: implemented
 wire: carousel
 swift: Carousel
 page: Data
 group: data
 milestone: 4
-cells: fallback
+cells: drawn
 described: true
 props:
 - h

@@ -49,8 +49,62 @@ extension DataPage {
 
       KindState("image", "default") { image() },
 
-      KindState("carousel", "default") { carousel() },
+      KindState("carousel", "default", contentCharacters: "•") { carousel() },
       KindState("carousel", "preview") { carouselPreview() },
+      KindState("carousel", "focused") { carouselFocused() },
+      KindState("carousel", "first-peek") { numberedCarousel(.peek, index: 0).inert() },
+      KindState("carousel", "last-peek") { numberedCarousel(.peek, index: 2).inert() },
+      KindState("carousel", "first-arrows") {
+        numberedCarousel(.arrows, index: 0).inert()
+      },
+      KindState("carousel", "last-arrows") {
+        numberedCarousel(.arrows, index: 2).inert()
+      },
+      KindState("carousel", "loop-peek") {
+        numberedCarousel(.peek, index: 2, loop: true).inert()
+      },
+      KindState("carousel", "loop-arrows") {
+        numberedCarousel(.arrows, index: 2, loop: true).inert()
+      },
+      KindState("carousel", "short-slide", contentCharacters: "•") {
+        unevenCarousel(index: 0).inert()
+      },
+      KindState("carousel", "tall-slide", contentCharacters: "•") {
+        unevenCarousel(index: 1).inert()
+      },
+      KindState("carousel", "wide-slide") {
+        Carousel {
+          Text("a line that is far wider than the slide that holds it, and is cut there")
+            .frame(width: 140)
+          Text("the next slide")
+        }
+        .slideHeight(.lines(3))
+        .onChange { _ in }
+        .inert()
+      },
+      KindState("carousel", "one-peek") {
+        Carousel { slide(nil, "All checks passed.").help("Summary") }
+          .slideHeight(.lines(5))
+          .onChange { _ in }
+          .inert()
+      },
+      KindState("carousel", "one-strip") {
+        Carousel { slide("Slide 1", "Some release notes.") }
+          .variant(.strip)
+          .slideHeight(.lines(5))
+          .onChange { _ in }
+          .inert()
+      },
+      KindState("carousel", "none") {
+        VStack(alignment: .leading, spacing: 0) {
+          Text("before")
+          Carousel {}
+          Text("after")
+        }
+      },
+      KindState("carousel", "many-arrows") { manyCarousel(.arrows).inert() },
+      KindState("carousel", "many-strip") { manyCarousel(.strip).inert() },
+      KindState("carousel", "narrow", contentCharacters: "•") { narrowCarousels() },
 
       KindState("media", "default") { media() },
 
@@ -1207,42 +1261,169 @@ extension DataPage {
   /// arrows, and a strip.
   @ViewBuilder
   private static func carousel() -> some View {
-    Carousel(index: 1) {
-      Image(blob: "photo", alt: "Mountain").help("screenshot-1.png")
-      Image(blob: "chart", alt: "Chart").help("screenshot-2.png")
-      Md("## Release notes\n\n- faster sync")
+    Col(spacing: .sm) {
+      Carousel(index: 1) {
+        Image(blob: "photo", alt: "Mountain").help("screenshot-1.png")
+        Image(blob: "chart", alt: "Chart").help("screenshot-2.png")
+        releaseNotes()
+      }
+      .variant(.peek)
+      .slideHeight(.pixels(200))
+      .onChange { _ in }
+      .help("Screenshots")
+      .inert()
+      Carousel(index: 2) {
+        Image(blob: "photo", alt: "Mountain").help("frame-1.png")
+        Image(blob: "chart", alt: "Chart").help("frame-2.png")
+        releaseNotes()
+      }
+      .variant(.arrows)
+      .loop()
+      .slideHeight(.lines(10))
+      .onChange { _ in }
+      .inert()
+      Carousel {
+        Image(blob: "photo", alt: "Mountain").help("frame-1.png")
+        releaseNotes()
+      }
+      .variant(.strip)
+      .loop(false)
+      .slideHeight(.characters(40))
+      .onChange { _ in }
+      .inert()
     }
-    .variant(.peek)
-    .slideHeight(.pixels(200))
-    .help("Screenshots")
-    Carousel(index: 2) {
-      Image(blob: "photo", alt: "Mountain").help("frame-1.png")
-      Image(blob: "chart", alt: "Chart").help("frame-2.png")
-      Md("## Release notes\n\n- faster sync")
-    }
-    .variant(.arrows)
-    .loop()
-    .slideHeight(.lines(10))
-    Carousel {
-      Image(blob: "photo", alt: "Mountain").help("frame-1.png")
-      Md("## Release notes\n\n- faster sync")
-    }
-    .variant(.strip)
-    .loop(false)
-    .slideHeight(.characters(40))
   }
 
   /// The preview of `carousel`: three slides of text in each look.
   @ViewBuilder
   private static func carouselPreview() -> some View {
-    ForEach(Array([CarouselVariant.peek, .arrows, .strip].enumerated()), id: \.offset) {
-      Carousel(index: 1) {
-        ForEach(Array(1...3), id: \.self) { number in
-          Md("**Slide \(number)**\n\nSome release notes.")
+    carouselLooks { $0.inert() }
+  }
+
+  /// The preview with its carousels live: the first has focus, and Tab goes to the next.
+  @ViewBuilder
+  private static func carouselFocused() -> some View {
+    carouselLooks { $0 }
+  }
+
+  /// Three slides of text in each look, on the second, each as `drawn` shows it.
+  @ViewBuilder
+  private static func carouselLooks<Drawn: View>(
+    _ drawn: @escaping (AnyView) -> Drawn
+  ) -> some View {
+    Col(spacing: .sm) {
+      ForEach(Array([CarouselVariant.peek, .arrows, .strip].enumerated()), id: \.offset) {
+        drawn(AnyView(numberedCarousel($0.element, index: 1)))
+      }
+    }
+  }
+
+  /// Three slides of text in the look `variant`, showing the one at `index`.
+  private static func numberedCarousel(
+    _ variant: CarouselVariant, index: Int, loop: Bool = false
+  ) -> some View {
+    Carousel(index: index) {
+      ForEach(Array(1...3), id: \.self) { number in
+        slide("Slide \(number)", "Some release notes.")
+      }
+    }
+    .variant(variant)
+    .loop(loop)
+    .slideHeight(.pixels(120))
+    .onChange { _ in }
+  }
+
+  /// A short slide beside a tall one, showing the one at `index`.
+  private static func unevenCarousel(index: Int) -> some View {
+    Carousel(index: index) {
+      slide(nil, "All checks passed.").help("Summary")
+      slide(
+        "Migration guide", "• rename the old keys", "• run the check",
+        "• restart the workers", "• clear the cache"
+      )
+      .help("Migration guide")
+    }
+    .slideHeight(.pixels(120))
+    .onChange { _ in }
+  }
+
+  /// Forty pictures, on the seventeenth, in the look `variant`.
+  private static func manyCarousel(_ variant: CarouselVariant) -> some View {
+    Carousel(index: 16) {
+      ForEach(Array(1...40), id: \.self) { number in
+        Image(blob: "frame-\(number)", alt: "Frame \(number)")
+      }
+    }
+    .variant(variant)
+    .slideHeight(.lines(5))
+    .onChange { _ in }
+  }
+
+  /// Three slides of release notes in each look, on the second, for a narrow surface.
+  @ViewBuilder
+  private static func narrowCarousels() -> some View {
+    Col(spacing: .sm) {
+      ForEach(Array([CarouselVariant.peek, .arrows, .strip].enumerated()), id: \.offset) {
+        Carousel(index: 1) {
+          ForEach(Array(1...3), id: \.self) { _ in
+            releaseNotes().help("Release notes")
+          }
+        }
+        .variant($0.element)
+        .slideHeight(.lines(6))
+        .onChange { _ in }
+        .inert()
+      }
+    }
+  }
+
+  /// A slide of text: `heading` over a blank row and `lines`, or `lines` alone.
+  private static func slide(_ heading: String?, _ lines: String...) -> some View {
+    VStack(alignment: .leading, spacing: 0) {
+      if let heading {
+        Text(heading).bold().underline()
+        Text("")
+      }
+      ForEach(lines, id: \.self) { Text($0) }
+    }
+  }
+
+  private static func releaseNotes() -> some View {
+    slide("Release notes", "• faster sync")
+  }
+}
+
+// MARK: - Carousel, driven
+
+extension DataPage {
+  /// A carousel of each look over the same three slides, and under them the slides they
+  /// have moved to, in order.
+  @MainActor
+  package final class DrivenCarousel: Application {
+    private var moves: [String] = []
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        carousel(.peek, "peek")
+        carousel(.arrows, "arrows")
+        carousel(.strip, "strip")
+        Text("moves: \(moves.joined(separator: " "))")
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+
+    private func carousel(_ variant: CarouselVariant, _ name: String) -> some View {
+      Carousel {
+        ForEach(Array(1...4), id: \.self) { number in
+          Text("Slide \(number)").bold().underline()
         }
       }
-      .variant($0.element)
-      .slideHeight(.pixels(120))
+      .variant(variant)
+      .slideHeight(.lines(4))
+      .onChange { self.moves.append("\(name)=\($0 + 1)") }
     }
   }
 }

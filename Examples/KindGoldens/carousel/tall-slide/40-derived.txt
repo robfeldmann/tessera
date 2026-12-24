@@ -1,0 +1,8 @@
+───╮  ╭────────────────────────────────╮
+   │  │ Migration guide                │
+   │  │                                │
+   │  │ • rename the old keys          │
+   │  │ • run the check                │
+   │  │ • restart the workers          │
+───╯  ╰────────────────────────────────╯
+Migration guide               2 / 2  ‹ ›

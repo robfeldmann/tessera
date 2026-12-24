@@ -143,6 +143,12 @@ extension View {
     chainedProps.props
   }
 
+  /// The kind the run of modifiers that is this view holds, or this view itself when it is
+  /// a kind, `nil` when neither is one.
+  package var heldKind: (any KindView)? {
+    heldKind(over: nil)
+  }
+
   /// The props the run of modifiers that is this view sets, none when it is not one.
   fileprivate var chainedProps: _ChainedProps {
     chainedProps(over: nil)
@@ -182,6 +188,16 @@ extension View {
       bounds[keyPath: keyPath] = own[keyPath: keyPath]
     }
     return bounds
+  }
+
+  fileprivate func heldKind(over element: (any View)?) -> (any KindView)? {
+    if let link = self as? any _CommonPropsLink {
+      return link.linkedView.heldKind(over: element ?? link.element)
+    }
+    if let kind = self as? any KindView {
+      return kind
+    }
+    return self is any _ViewList ? element?.heldKind : nil
   }
 
   fileprivate func isDrawnByFallbackBox(over element: (any View)?) -> Bool {

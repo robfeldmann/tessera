@@ -1,0 +1,13 @@
+── chars ──
++-----------------------------------------------------------------+  +----------
+| a line that is far wider than the slide that holds it, and is c |  | the next
++-----------------------------------------------------------------+  +----------
+                                                                      1 / 2  < >
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAAAAAAAAA
+A.................................................................A..A.AAA.AAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAAAAAAAAA
+......................................................................A.A.A..A
+── legend ──
+.  default
+A  dim

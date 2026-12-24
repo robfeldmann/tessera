@@ -1,0 +1,22 @@
+── chars ──
+---+  +--------------------------------+
+   |  | Migration guide                |
+   |  |                                |
+   |  | • rename the old keys          |
+   |  | • run the check                |
+   |  | • restart the workers          |
+---+  +--------------------------------+
+Migration guide               2 / 2  < >
+── style ──
+AAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+...A..A.BBBBBBBBBBBBBBB................A
+...A..A................................A
+...A..A................................A
+...A..A................................A
+...A..A................................A
+AAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..............................A.A.A....A
+── legend ──
+.  default
+A  dim
+B  bold underline

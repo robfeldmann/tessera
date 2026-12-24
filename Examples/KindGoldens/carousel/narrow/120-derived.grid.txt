@@ -1,0 +1,55 @@
+── chars ──
+╭───────────────────────────────────────────────────────────────────────────────────────────────────╮  ╭────────────────
+│ Release notes                                                                                     │  │ Release notes
+│                                                                                                   │  │
+│ • faster sync                                                                                     │  │ • faster sync
+│                                                                                                   │  │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────╯  ╰────────────────
+Release notes                                                                                                 2 / 3  ‹ ›
+
+  ╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+  │ Release notes                                                                                                    │
+  │                                                                                                                  │
+‹ │ • faster sync                                                                                                    │ ›
+  │                                                                                                                  │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+                                                         ○ ● ○
+
+╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Release notes                                                                                                        │
+│                                                                                                                      │
+│ • faster sync                                                                                                        │
+│                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ Release notes  ▐Release notes▌  Release notes
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAA
+A.BBBBBBBBBBBBB.....................................................................................A..A.AAAAAAA.AAAAA
+A...................................................................................................A..A
+A...................................................................................................A..A.A.AAAAAA.AAAA
+A...................................................................................................A..A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAA
+..............................................................................................................C.C.C
+
+..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..A.BBBBBBBBBBBBB....................................................................................................A
+..A..................................................................................................................A
+..A..................................................................................................................A
+..A..................................................................................................................A
+..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.........................................................C.D.C
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.BBBBBBBBBBBBB........................................................................................................A
+A......................................................................................................................A
+A......................................................................................................................A
+A......................................................................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.CCCCCCCCCCCCC..DEEEEEEEEEEEEED..CCCCCCCCCCCCC
+── legend ──
+.  default
+A  fg=#707070
+B  bold underline
+C  fg=#8b8b8b
+D  fg=indexed(14)
+E  fg=#1e1e1e bg=indexed(14) bold
