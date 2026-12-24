@@ -61,6 +61,8 @@ class Fault:
     old: str
     new: str
     says: str
+    # A module that no target makes, which the fault leaves in the build folder.
+    leftover: str = ""
 
     def seeded(self, text: str) -> str:
         if self.old == END:
@@ -87,6 +89,15 @@ WARNING = "\nprivate func seededFault() {\n  let unusedByTheFault = 1\n}\n"
 WARNED = "'unusedByTheFault' was never used"
 
 FAULTS = [
+    Fault(
+        "deleted-module",
+        "build/tests",
+        "Sources/TesseraLayout/Box.swift",
+        END,
+        "\nimport TesseraDeleted\n",
+        "no such module 'TesseraDeleted'",
+        leftover="TesseraDeleted",
+    ),
     Fault(
         "warning-package",
         "build/tests",
@@ -307,15 +318,28 @@ def seeded(fault: Fault) -> Iterator[None]:
     before = path.read_bytes()
     faulty = fault.seeded(before.decode()).encode()
     replace(path, faulty)
+    module = gate.ROOT / f".build/debug/Modules/{fault.leftover}.swiftmodule"
     try:
+        if fault.leftover:
+            compile_module(module)
         yield
     finally:
+        if fault.leftover:
+            module.unlink(missing_ok=True)
         if path.read_bytes() != faulty:
             raise SystemExit(
                 f"gate-selftest: {fault.path} was edited while `{fault.name}` was seeded in it; "
                 "the file is as you left it, so take the fault out by hand"
             )
         replace(path, before)
+
+
+def compile_module(path: Path) -> None:
+    """Make an empty module, for a system old enough that any target may import it."""
+    target = f"{os.uname().machine}-apple-macosx11.0"
+    command = ["swiftc", "-emit-module", "-parse-as-library", "-module-name", path.stem]
+    command += ["-target", target, "-emit-module-path", str(path), "-"]
+    subprocess.run(command, input=b"", cwd=gate.OUT, check=True, capture_output=True)
 
 
 def replace(path: Path, content: bytes) -> None:
@@ -426,6 +450,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
         print("\n".join(["the self-test seeded nothing:", *problems]), file=sys.stderr)
         return 2
 
+    gate.refuse_network_volume()
     gate.join_queue()
     for number in (signal.SIGHUP, signal.SIGINT, signal.SIGTERM):
         signal.signal(number, gate.cancel)

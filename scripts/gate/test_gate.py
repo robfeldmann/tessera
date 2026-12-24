@@ -18,6 +18,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build  # noqa: E402
 import gate  # noqa: E402
 import selftest  # noqa: E402
 
@@ -221,6 +222,49 @@ class RunTests(unittest.TestCase):
         lanes = [self.shell(name, script) for name in "abc"]
         self.assertEqual(set(self.run_lanes(*lanes, pool=1).values()), {"PASS"})
 
+    def test_a_lane_that_found_the_build_database_busy_runs_again(self) -> None:
+        script = f"mkdir {self.folder}/ran || exit 0; echo error: {gate.DATABASE_BUSY}; exit 1"
+        self.assertEqual(self.run_lanes(self.shell("a", script)), {"a": "PASS"})
+
+    def test_a_lane_that_always_finds_the_build_database_busy_fails_at_its_limit(self) -> None:
+        script = f"echo error: {gate.DATABASE_BUSY}; sleep 0.2; exit 1"
+        self.assertEqual(self.run_lanes(self.shell("a", script), limit=1), {"a": "FAIL"})
+
+
+class BuildTests(unittest.TestCase):
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.scratch = Path(folder.name).resolve()
+        self.products = self.scratch / "arm64/debug"
+        (self.products / "Modules").mkdir(parents=True)
+        (self.scratch / "debug").symlink_to("arm64/debug")
+        self.plan()
+
+    def plan(self, *products: str) -> None:
+        lines = [f'"{self.products}/{product}"' for product in products]
+        (self.scratch / "debug.yaml").write_text("\n".join(lines))
+
+    def test_what_the_last_build_does_not_list_is_stale(self) -> None:
+        for name in ("Modules/A.swiftmodule", "Modules/Gone.swiftmodule", "app", "gone"):
+            (self.products / name).touch(0o755)
+        (self.products / "notes").touch(0o644)
+        self.plan("Modules/A.swiftmodule", "app")
+        self.assertEqual(build.stale(self.scratch), ["Modules/Gone.swiftmodule", "gone"])
+
+    def test_a_folder_made_at_another_path_was_made_elsewhere(self) -> None:
+        self.plan("app")
+        self.assertFalse(build.made_elsewhere(self.scratch))
+        (self.scratch / "debug.yaml").write_text('"/another/.build/arm64/debug/app"')
+        self.assertTrue(build.made_elsewhere(self.scratch))
+
+    def test_a_folder_never_built_was_not_made_elsewhere(self) -> None:
+        self.assertFalse(build.made_elsewhere(self.scratch / "none"))
+
+    def test_a_discarded_folder_leaves_nothing(self) -> None:
+        build.discard(self.scratch)
+        self.assertEqual(list((self.scratch / "arm64").iterdir()), [])
+
 
 class StopTests(unittest.TestCase):
     # A lane whose child leads a session of its own and ignores the polite signal.
@@ -348,6 +392,7 @@ class MainTests(unittest.TestCase):
             "join_queue": lambda: None,
             "lanes": lambda: lanes,
             "received": [],
+            "refuse_network_volume": lambda: None,
             "tally": lambda _: (gate.Result("PASS"), {}),
             "tree_state": lambda: gate.Tree("c0ffee", {}),
         }.items():

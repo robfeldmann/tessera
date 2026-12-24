@@ -49,7 +49,6 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / ".build" / "gate"
 SCENARIOS = Path("Examples/Scenarios")
 TESSERA = Path("Examples/.build/debug/tessera")
-DOCS_SCRATCH = Path(".build/docc-scratch")
 
 # Swift 6.3 would otherwise rewrite the Swift 6.4 `Package.resolved`
 # (docs/architecture/toolchain-lanes.md).
@@ -65,6 +64,9 @@ RECORDING_VARIABLES = (
 # Longer than any lane takes on a loaded machine; a lane that reaches it hangs.
 LANE_LIMIT = 1800.0
 
+# What SwiftPM says when other builds and tests of the package kept its build database for the
+# five seconds that it waits.
+DATABASE_BUSY = "unable to attach DB"
 # How many lines of a failed lane's log are printed.
 LOG_LINES = 40
 
@@ -262,6 +264,10 @@ def test_lane(package: str, shard: str, chosen: tuple[str, ...], skipped: Sequen
     )
 
 
+def build_lane(package: str) -> Lane:
+    return Lane(f"build/{package}", (sys.executable, "scripts/gate/build.py", package))
+
+
 def list_lane(package: str) -> Lane:
     """Every test of a package, which `tally` compares with those that ran.
 
@@ -280,7 +286,8 @@ def corpus_lane(name: str, files: Sequence[Path]) -> Lane:
     """The scenarios in `files`, twice over: a second pass that differs from the first fails."""
     return Lane(
         name,
-        (str(TESSERA), "run", "--repeat", "2", "--pretty", *map(str, files)),
+        # `env` says so, and fails, when there is no such program.
+        ("env", str(TESSERA), "run", "--repeat", "2", "--pretty", *map(str, files)),
         needs=("build/examples",),
         judge=lambda: [] if lane_scenarios(name) else ["no scenario ran"],
     )
@@ -295,12 +302,12 @@ def lanes() -> list[Lane]:
     files = scenario_files()
     *shards, rest = test_lanes("tests")
     return [
-        Lane("build/tests", swift("tests", "build", "--build-tests")),
-        Lane("build/examples", swift("examples", "build", "--build-tests")),
+        build_lane("tests"),
+        build_lane("examples"),
         # Builds in a folder of its own, so it waits for no build and changes none.
         Lane(
             "docs",
-            ("env", f"TESSERA_DOCS_SCRATCH_PATH={DOCS_SCRATCH}", "mise", "run", "docs:lint"),
+            ("mise", "run", "docs:lint"),
         ),
         rest,
         # Some of its checks build, in the folders the build lanes fill. `summary` prints the
@@ -405,7 +412,7 @@ class Running:
     began: float
 
 
-def start(lane: Lane, environment: dict[str, str]) -> Running:
+def start(lane: Lane, environment: dict[str, str], began: float | None = None) -> Running:
     stem = file_stem(lane.name)
     for suffix in ("jsonl", "log"):
         (OUT / f"{stem}.{suffix}").unlink(missing_ok=True)
@@ -420,7 +427,12 @@ def start(lane: Lane, environment: dict[str, str]) -> Running:
             # A Ctrl-C reaches the gate alone, which then ends its lanes itself.
             start_new_session=True,
         )
-    return Running(lane, process, time.monotonic())
+    return Running(lane, process, time.monotonic() if began is None else began)
+
+
+def database_was_busy(lane: Lane) -> bool:
+    log = (OUT / f"{file_stem(lane.name)}.log").read_text(encoding="utf-8", errors="replace")
+    return DATABASE_BUSY in log
 
 
 def finish(running: Running) -> Result:
@@ -441,7 +453,10 @@ def run(
     report: Callable[[Lane, Result], None],
     limit: float = LANE_LIMIT,
 ) -> dict[str, Result]:
-    """Run the lanes and return how each ended. Raises `Cancelled` with none left running."""
+    """Run the lanes and return how each ended. Raises `Cancelled` with none left running.
+
+    A lane that failed because the build database was busy starts again, within its one limit.
+    """
     parent = os.getppid()
     waiting = list(selected)
     running: list[Running] = []
@@ -461,7 +476,10 @@ def run(
                     result = finish(entry)
                     stop([entry.process])
                     running.remove(entry)
-                    settle(entry.lane, result)
+                    if result.status == "FAIL" and database_was_busy(entry.lane):
+                        running.append(start(entry.lane, environment, entry.began))
+                    else:
+                        settle(entry.lane, result)
                 elif time.monotonic() - entry.began > limit:
                     stop([entry.process])
                     running.remove(entry)
@@ -604,6 +622,15 @@ def only_gate_here() -> Iterator[None]:
         yield
 
 
+def refuse_network_volume() -> None:
+    """Every lane builds or needs a build, and compilers and DocC share files that they still write."""
+    if subprocess.run(["/bin/df", "-l", str(ROOT)], capture_output=True, check=False).returncode:
+        raise SystemExit(
+            "gate: this checkout is on a network volume, where builds and DocC fail at random; "
+            "commit, and run the gate on that commit in a checkout on a local disk"
+        )
+
+
 def join_queue() -> None:
     """Start over inside one turn of `xq`, where an agent's builds wait for a turn each.
 
@@ -646,6 +673,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
         print("\n".join(lane.name for lane in selected))
         return 0
 
+    refuse_network_volume()
     join_queue()
     environment = {k: v for k, v in os.environ.items() if k not in RECORDING_VARIABLES}
     environment["TESSERA_WARNINGS_AS_ERRORS"] = "1"

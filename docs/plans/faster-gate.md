@@ -84,9 +84,14 @@ Delivers: a capped run that looks for more time in the corpus, the root suite, a
 - 2026-12-24 `docs:lint` runs in every gate, although it bounds a cold one: 355 to 379 s beside the other lanes, 220 s alone, where the next longest path is a build and its longest shard. Warm it takes 114 to 130 s, about as long as the longest test shard. The alternative is to run it only when a change touches documentation, which misses a symbol that is renamed or removed under a link. (owner to weigh)
 - 2026-12-24 The report on test time advises and fails nothing, and names a change's new tests when they take over 10 s together. The alternatives are another budget, or a gate that fails over it. (owner to weigh)
 - 2026-12-24 The corpus runs in four shards, each twice in one process (`--repeat 2`), so state that one scenario leaks into another is caught within a shard and not across shards. The alternative is one lane for the whole corpus, which would then bound a warm gate. (owner to weigh)
+- 2026-12-24 `ci:gate` and its self-test refuse to run on a network volume, also for `--only`, since every lane builds or needs a build. Work done in such a checkout is gated as a commit, in a warm checkout on a local disk. The alternative is to keep its build folders on a local disk through links, which writes outside the checkout. (owner to weigh)
+- 2026-12-24 A build that leaves products its package no longer makes deletes the build folder and builds again, because only a clean build shows what still names them. It costs one cold build after a target or product is removed or renamed. (lead)
+- 2026-12-24 A lane that fails because SwiftPM's build database was busy starts again within its one limit, because SwiftPM waits five seconds for it and gives no option to wait longer. (lead)
 
 ## Discoveries
 
 - The corpus runs on one thread: a sample used 9.41 s of CPU in 9.57 s.
 - The registry's `kinds/` names are not all catalogue states: 21 driven pages, such as `kinds/menu/driven`, have no golden, so the viewport test leaves out the catalogue's states by name and still draws those pages.
 - Each page's recording has the same bytes every time it is made, in either order of the pages, so a test that reads a shared one sees what a fresh one would show.
+- SwiftPM keeps the products of a removed target. With the module of a deleted target still in the build folder, `build/tests` passed a source that imported it, and the corpus passed on the `tessera` program after its product was renamed. `debug.yaml` lists what the last build makes, dependencies too, so what is not in it is stale.
+- On an ovnfs copy's network volume, DocC failed 7 of 12 runs, and cold builds of the Examples 3 of 6: a module cache cut short, and a library that could not be copied.

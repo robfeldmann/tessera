@@ -2,8 +2,14 @@
 #MISE description="Generate DocC archives for all documented package targets"
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
-# A gate builds the documentation beside other builds, so it names a folder of its own.
-scratch="${TESSERA_DOCS_SCRATCH_PATH:-.build}"
+# A folder of its own, since a gate builds the documentation beside other builds.
+scratch=.build/docc-scratch
+mkdir -p "$scratch"
+# The module of a target that is gone would still satisfy an import.
+if ! cmp -s Package.swift "$scratch/Package.swift"; then
+  rm -rf "$scratch"/*-apple-macosx "$scratch/plugins"
+  cp Package.swift "$scratch/Package.swift"
+fi
 echo "▶ Building documentation for Tessera targets..."
 base_targets=(
   TesseraCore
