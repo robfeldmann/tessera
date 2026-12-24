@@ -10,14 +10,14 @@ package enum ScrollPin: Equatable, Sendable {
 }
 
 /// A child of a scroll view's content and the rows of the content it covers.
-package struct ScrollChild: Equatable {
+package struct ScrollChild: Equatable, Sendable {
   /// What tells the child from its siblings, and stays the child's while others come and
   /// go.
-  package let id: AnyHashable
+  package let id: Int
   /// The rows the child covers, counted from the content's first row.
   package let rows: Range<Int>
 
-  package init(id: AnyHashable, rows: Range<Int>) {
+  package init(id: Int, rows: Range<Int>) {
     self.id = id
     self.rows = rows
   }
@@ -102,6 +102,9 @@ package struct ScrollAnchor: Equatable {
   let asked: TerminalPosition
   /// The ``KeptScrollOffset/moves`` the layout answered.
   let moves: Int
+  /// The index in ``children`` of the lowest child that was ever in sight, the last child
+  /// while the view follows; -1 when no child was.
+  let furthest: Int
   /// The place the view holds among ``children``, which it is drawn away from where too
   /// few rows are left below it; `nil` while it follows.
   fileprivate let place: ScrollPlace?
@@ -109,14 +112,18 @@ package struct ScrollAnchor: Equatable {
   /// Whether the view follows the last row of its content.
   package var isFollowing: Bool { place == nil }
 
+  /// How many children came in below the lowest one that was ever in sight.
+  package var newBelow: Int { children.count - 1 - furthest }
+
   fileprivate init(
     pin: ScrollPin?, children: [ScrollChild], asked: TerminalPosition, moves: Int,
-    place: ScrollPlace?
+    furthest: Int, place: ScrollPlace?
   ) {
     self.pin = pin
     self.children = children
     self.asked = asked
     self.moves = moves
+    self.furthest = furthest
     self.place = place
   }
 }
@@ -130,8 +137,8 @@ extension ScrollPort {
   /// has already changed.
   ///
   /// Where `last` could not draw the held place at the top edge, most often because too few
-  /// rows were left below it, the place stays held until a change of the content would move the rows in sight. The row
-  /// drawn at the top edge is the place from then on. A viewport resized in the same layout
+  /// rows were left below it, the place stays held until a change of the content would move
+  /// the rows in sight. The row drawn at the top edge is the place from then on. A viewport resized in the same layout
   /// counts as resized before the content changed.
   package mutating func keepPlace(
     after last: ScrollPort?,
@@ -200,8 +207,14 @@ extension ScrollPort {
     }
     offset = TerminalPosition(
       column: wanted.column, row: row(drawnAt: place, in: children))
+    let inSight = children.count(above: offset.row + viewportSize.rows) - 1
+    let furthest =
+      place == nil
+      ? children.count - 1
+      : max(last?.anchor?.furthest(in: children) ?? -1, inSight)
     anchor = ScrollAnchor(
-      pin: pin, children: children, asked: asked, moves: kept.moves, place: place)
+      pin: pin, children: children, asked: asked, moves: kept.moves,
+      furthest: furthest, place: place)
   }
 
   /// The row of this port's content drawn at the top edge by a view that holds `place`, or
@@ -209,6 +222,65 @@ extension ScrollPort {
   private func row(drawnAt place: ScrollPlace?, in children: [ScrollChild]) -> Int {
     let end = maximumOffset.row
     return place.map { min(max($0.row(in: children), 0), end) } ?? end
+  }
+}
+
+extension ScrollAnchor {
+  /// The index among `current` of the child at ``furthest``, or of the nearest one above it
+  /// that is still there; -1 when none is.
+  fileprivate func furthest(in current: [ScrollChild]) -> Int {
+    guard furthest >= 0, children != current else {
+      return furthest
+    }
+    if let index = current.index(of: children[furthest].id, near: furthest) {
+      return index
+    }
+    let indices = current.indicesByID()
+    return children[..<furthest].reversed().lazy.compactMap { indices[$0.id] }.first ?? -1
+  }
+}
+
+extension [ScrollChild] {
+  /// How many children start above `row`.
+  package func count(above row: Int) -> Int {
+    var low = 0
+    var high = count
+    while low < high {
+      let middle = low + (high - low) / 2
+      if self[middle].rows.lowerBound < row {
+        low = middle + 1
+      } else {
+        high = middle
+      }
+    }
+    return low
+  }
+
+  /// The index of the child of `id`, looked for outward from `index`, where it was: rows
+  /// dropped above a long content move it by few places.
+  fileprivate func index(of id: Int, near index: Int) -> Int? {
+    var before = Swift.min(index, count - 1)
+    var after = before + 1
+    while before >= 0 || after < count {
+      if before >= 0 {
+        if self[before].id == id {
+          return before
+        }
+        before -= 1
+      }
+      if after < count {
+        if self[after].id == id {
+          return after
+        }
+        after += 1
+      }
+    }
+    return nil
+  }
+
+  /// The index of every child, by its id.
+  fileprivate func indicesByID() -> [Int: Int] {
+    Dictionary(indices.lazy.map { (self[$0].id, $0) }) { first, _ in first }
   }
 }
 
@@ -228,30 +300,6 @@ extension ScrollPlace {
     self =
       low < children.count
       ? .child(index: low, rowsAbove: row - children[low].rows.lowerBound) : .row(row)
-  }
-
-  /// The index in `children` of the child of `id`, looked for outward from `index`, where
-  /// it was: rows dropped above a long content move it by few places.
-  private static func index(
-    of id: AnyHashable, near index: Int, in children: [ScrollChild]
-  ) -> Int? {
-    var before = min(index, children.count - 1)
-    var after = before + 1
-    while before >= 0 || after < children.count {
-      if before >= 0 {
-        if children[before].id == id {
-          return before
-        }
-        before -= 1
-      }
-      if after < children.count {
-        if children[after].id == id {
-          return after
-        }
-        after += 1
-      }
-    }
-    return nil
   }
 
   /// The row of content made of `children` that is at the place: the child's last row while
@@ -274,12 +322,10 @@ extension ScrollPlace {
     guard case .child(let index, let rowsAbove) = self, !current.isEmpty else {
       return Self(row: row(in: old), in: current)
     }
-    if let index = Self.index(of: old[index].id, near: index, in: current) {
+    if let index = current.index(of: old[index].id, near: index) {
       return .child(index: index, rowsAbove: rowsAbove)
     }
-    let indices = Dictionary(
-      current.indices.lazy.map { (current[$0].id, $0) }
-    ) { first, _ in first }
+    let indices = current.indicesByID()
     for later in old[(index + 1)...] {
       if let index = indices[later.id] {
         return .child(index: index, rowsAbove: 0)

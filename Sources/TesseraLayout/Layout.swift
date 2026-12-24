@@ -38,6 +38,10 @@ public struct Subviews: RandomAccessCollection {
       self[_SpacerLayoutValueKey.self]
     }
 
+    /// What tells this child from its siblings, and stays the child's while others come and
+    /// go.
+    package var id: Int { proxy.id }
+
     fileprivate let proxy: _LayoutSubviewProxy
 
     package init(_ proxy: _LayoutSubviewProxy) {
@@ -91,6 +95,7 @@ public struct Subviews: RandomAccessCollection {
         }
         let inner = subview.proxy
         return _LayoutSubviewProxy(
+          id: inner.id,
           measure: inner.measure,
           place: { origin, proposal, _ in inner.placeClipped(origin, proposal, clip) },
           value: inner.value

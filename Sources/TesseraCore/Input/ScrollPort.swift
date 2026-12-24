@@ -20,6 +20,9 @@ package struct ScrollPort: Equatable {
   /// How the view held its place in its content; `nil` when the view keeps none, or its
   /// content has never had a ``_ScrollAnchoring/scrollPin``.
   package internal(set) var anchor: ScrollAnchor?
+  /// How many children of the content start below the viewport, in a view that tells its
+  /// user so; 0 in any other.
+  package var childrenBelow = 0
 
   /// The largest offset that still fills the viewport, `max(content - viewport, 0)` on
   /// each axis the view scrolls and zero on the other.

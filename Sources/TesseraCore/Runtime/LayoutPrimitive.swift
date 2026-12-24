@@ -2,16 +2,21 @@ import TesseraTerminalCore
 
 /// Type-erased callbacks that let a downstream layout module measure and place one child.
 package struct _LayoutSubviewProxy {
+  /// What tells the child from its siblings, and stays the child's while others come and
+  /// go.
+  package let id: Int
   package let measure: (ProposedSize) -> TerminalSize
   package let place: (TerminalPosition, ProposedSize) -> Void
   package let placeClipped: (TerminalPosition, ProposedSize, Rect) -> Void
   package let value: (ObjectIdentifier) -> Any?
 
   package init(
+    id: Int,
     measure: @escaping (ProposedSize) -> TerminalSize,
     place: @escaping (TerminalPosition, ProposedSize) -> Void,
     value: @escaping (ObjectIdentifier) -> Any?
   ) {
+    self.id = id
     self.measure = measure
     self.place = place
     placeClipped = { origin, proposal, _ in
@@ -21,10 +26,12 @@ package struct _LayoutSubviewProxy {
   }
 
   package init(
+    id: Int,
     measure: @escaping (ProposedSize) -> TerminalSize,
     place: @escaping (TerminalPosition, ProposedSize, Rect?) -> Void,
     value: @escaping (ObjectIdentifier) -> Any?
   ) {
+    self.id = id
     self.measure = measure
     self.place = { origin, proposal in
       place(origin, proposal, nil)

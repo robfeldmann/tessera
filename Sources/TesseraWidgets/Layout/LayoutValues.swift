@@ -85,6 +85,14 @@ import TesseraLayout
       .record(["regular": .string(singular)])
     }
   }
+
+  /// What `count` of the things are called.
+  func name(of count: Int) -> String {
+    switch self {
+    case .irregular(let singular, let plural): count == 1 ? singular : plural
+    case .regular(let singular): count == 1 ? singular : singular + "s"
+    }
+  }
 }
 
 /// Which end a scroll box keeps in view while its content grows.

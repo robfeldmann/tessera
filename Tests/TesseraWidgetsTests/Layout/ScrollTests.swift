@@ -1,0 +1,358 @@
+import InlineSnapshotTesting
+import TesseraCore
+import TesseraLayout
+import TesseraRuntime
+import TesseraTerminalCore
+import TesseraTerminalInput
+import Testing
+
+@testable import TesseraHarness
+@_spi(Kinds) @testable import TesseraWidgets
+
+/// The core text view, which the Text page's kind of the same name would hide.
+private typealias Text = TesseraCore.Text
+
+/// A program whose page is `page` over what a test holds in `state`.
+private final class PageApp<State, Page: View>: Application {
+  var state: State
+  private let page: (Binding<State>) -> Page
+
+  var body: some View {
+    page(Binding(get: { self.state }, set: { self.state = $0 }))
+  }
+
+  init(_ state: State, @ViewBuilder page: @escaping (Binding<State>) -> Page) {
+    self.state = state
+    self.page = page
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// The host of a running ``PageApp``.
+@MainActor
+private struct Running {
+  let host: any ScenarioHost
+
+  /// The screen's text.
+  var text: String { host.screen.textRows.joined(separator: "\n") }
+
+  /// The screen's text and styles.
+  var grid: String {
+    get throws { try host.screen.styledGridText() }
+  }
+
+  func key(_ code: KeyCode) async throws {
+    try await host.send(.key(Key(code: code)))
+  }
+
+  /// Draws the page again, by a key that no view declares.
+  func redraw() async throws {
+    try await key(.function(9))
+  }
+
+  func mouse(_ kind: MouseEventKind, _ column: Int, _ row: Int) async throws {
+    try await host.send(
+      .mouse(
+        MouseEvent(kind: kind, position: TerminalPosition(column: column, row: row))))
+  }
+
+  func click(_ column: Int, _ row: Int) async throws {
+    try await mouse(.press(.left), column, row)
+    try await mouse(.release(.left), column, row)
+  }
+
+  /// The label of the pill or the chip in sight.
+  func tagLabel() -> String? {
+    host.projection.nodes.first { $0.type == "ScrollTagButton" }?.label
+  }
+}
+
+/// Runs `app` at `columns` by `rows`.
+@MainActor
+private func run<State, Page: View>(
+  _ app: PageApp<State, Page>, columns: Int = 24, rows: Int = 6,
+  terminal: TerminalProfile = TerminalProfile(colors: .truecolor, theme: .probe),
+  _ body: @escaping @MainActor (Running) async throws -> Void
+) async throws {
+  var registry = ApplicationRegistry()
+  registry.register("page", viewports: [.desktop]) { app }
+  try await registry.withHeadlessHost(
+    "page", at: .custom(TerminalSize(columns: columns, rows: rows)), terminal: terminal
+  ) { host in
+    try await body(Running(host: host))
+  }
+}
+
+/// The lines `ids` name, as a program's log holds them.
+@MainActor
+private func lines(_ ids: Range<Int>) -> some View {
+  ForEach(ids, id: \.self) { Text("line \($0)") }
+}
+
+/// A request of a server's log, numbered `id`.
+@MainActor
+private func requests(_ ids: Range<Int>) -> some View {
+  ForEach(ids, id: \.self) { Text("\($0) GET /v1/orders 200") }
+}
+
+/// The lines of a list of ten changes.
+private let changes = [
+  "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+]
+
+/// A log that a program writes to and sends to its end or its start.
+private struct LogState {
+  var ids: Range<Int>
+  var isPinned = true
+}
+
+@MainActor
+private func log(_ state: LogState) -> some View {
+  Scroll { requests(state.ids) }.stick(.end).pinned(state.isPinned).noun("line")
+}
+
+/// The first `count` changes, `offset` rows down, fading at the edges.
+@MainActor
+private func changeList(_ count: Int, at offset: Int = 0, noun: String? = nil)
+  -> some View
+{
+  Scroll(offset: .constant(TerminalPosition(column: 0, row: offset))) {
+    ForEach(changes.prefix(count), id: \.self) { Text("change \($0)") }
+  }
+  .variant(.fade)
+  .modifying { noun == nil ? $0 : $0.noun(noun ?? "") }
+}
+
+extension Scroll {
+  fileprivate func modifying(_ change: (Self) -> Self) -> Self {
+    change(self)
+  }
+}
+
+/// The cells of `wireframe` in `rows` and `columns`.
+private func crop(_ wireframe: Wireframe, rows: Range<Int>, columns: Range<Int>)
+  -> Wireframe
+{
+  func cut(_ lines: [String]) -> [String] {
+    rows.map { row in
+      lines.indices.contains(row)
+        ? String(lines[row].dropFirst(columns.lowerBound).prefix(columns.count)) : ""
+    }
+  }
+  var cropped = wireframe
+  cropped.columns = columns.count
+  cropped.rows = cut(wireframe.rows)
+  cropped.styled?.rows = cut(wireframe.styled?.rows ?? [])
+  cropped.monochrome?.rows = cut(wireframe.monochrome?.rows ?? [])
+  return cropped
+}
+
+private func leading(_ columns: Int) -> EdgeInsets {
+  EdgeInsets(top: 0, leading: columns, bottom: 0, trailing: 0)
+}
+
+/// The box with a title that the page draws around a scroll.
+private struct Pane<Content: View>: View {
+  let title: String
+  @ViewBuilder let content: Content
+
+  var body: some View {
+    Box(title: title) { VStack(alignment: .leading, spacing: 0) { content } }
+      .scrollIndicatorPlacement(.border)
+  }
+}
+
+private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
+
+@MainActor
+@Suite
+struct ScrollTests {
+  // MARK: - The page's wireframes
+
+  /// Holds the running page to the cells of `wireframe`.
+  private func expect(
+    _ page: Running, shows wireframe: Wireframe,
+    sourceLocation: SourceLocation = #_sourceLocation
+  ) {
+    let difference = wireframe.difference(
+      from: page.host.screen, column: 0, row: 0, isWholeScreen: true)
+    #expect(
+      difference == nil, "\(difference.map { "\($0)" } ?? "")\n\(page.text)",
+      sourceLocation: sourceLocation)
+  }
+
+  @Test
+  func `a log that lets go keeps its rows, counts what comes, and follows again`()
+    async throws
+  {
+    let fence = try Wireframe.fence("docs/design/kinds/scroll.md", "stick-parts-80")
+    let app = PageApp((title: "Following", log: LogState(ids: 41..<53))) { state in
+      Pane(title: state.wrappedValue.title) { log(state.wrappedValue.log) }
+    }
+    try await run(app, columns: 39, rows: 7) { page in
+      self.expect(page, shows: crop(fence, rows: 0..<7, columns: 0..<39))
+
+      app.state.title = "Let go"
+      for _ in 0..<3 {
+        try await page.key(.up)
+      }
+      self.expect(page, shows: crop(fence, rows: 0..<7, columns: 41..<80))
+
+      app.state.title = "Let go, three more came"
+      app.state.log.ids = 41..<56
+      try await page.redraw()
+      self.expect(page, shows: crop(fence, rows: 8..<15, columns: 0..<39))
+
+      app.state.title = "Followed again"
+      try await page.key(.end)
+      self.expect(page, shows: crop(fence, rows: 8..<15, columns: 41..<80))
+    }
+  }
+
+  @Test
+  func `the pill gives way to a narrow view and to one of a single row`() async throws {
+    let fence = try Wireframe.fence("docs/design/kinds/scroll.md", "pill-room-80")
+    let cases: [(rows: Range<Int>, columns: Range<Int>)] = [
+      (1..<4, 0..<38), (1..<4, 42..<58), (1..<4, 62..<71), (6..<7, 0..<38),
+      (6..<9, 42..<45),
+    ]
+    for (rows, columns) in cases {
+      let count = rows.count == 1 ? 9 : rows.count + 3
+      let app = PageApp(()) { _ in
+        Scroll {
+          ForEach(0..<count, id: \.self) { _ in
+            Text("GET /v1/orders 200 14ms").lineLimit(1).truncationMode(.clip)
+          }
+        }
+        .stick(.end)
+        .pinned(false)
+        .noun("line")
+      }
+      try await run(app, columns: columns.count, rows: rows.count) { page in
+        self.expect(page, shows: crop(fence, rows: rows, columns: columns))
+      }
+    }
+  }
+
+  @Test
+  func `the edges beyond which a fading view goes on are quiet`() async throws {
+    let fence = try Wireframe.fence("docs/design/kinds/scroll.md", "fade-80")
+    let app = PageApp(()) { _ in
+      HStack(spacing: 0) {
+        Pane(title: "At the start") { changeList(10) }.frame(width: 25)
+        Pane(title: "In the middle") { changeList(10, at: 2) }
+          .frame(width: 25).padding(leading(2))
+        Pane(title: "At the end") { changeList(10, at: 4) }
+          .frame(width: 25).padding(leading(3))
+      }
+    }
+    try await run(app, columns: 80, rows: 8) { page in
+      self.expect(page, shows: fence)
+    }
+  }
+
+  @Test
+  func `a head above the scroll stays while its rows move beside the mark`() async throws
+  {
+    let fence = try Wireframe.fence("docs/design/kinds/scroll.md", "head-40")
+    let names = [
+      "docs", "web", "mail", "worker", "billing", "search", "cron", "api-gateway",
+      "queue", "cache", "proxy", "auth", "audit",
+    ]
+    let app = PageApp(()) { _ in
+      Pane(title: "Deploys") {
+        Row {
+          TesseraWidgets.Text([TextSpan("Service", tokens: [.strong, .muted])])
+          TesseraWidgets.Text([TextSpan("Result", tokens: [.strong, .muted])])
+        }
+        .justify(.between)
+        Scroll(offset: .constant(TerminalPosition(column: 0, row: 3))) {
+          ForEach(names, id: \.self) { name in
+            let result = name == "billing" ? "failed" : "ok"
+            Row {
+              Text(name)
+              TesseraWidgets.Text([
+                TextSpan(result, tokens: [result == "ok" ? .muted : .error])
+              ])
+            }
+            .justify(.between)
+          }
+        }
+      }
+    }
+    try await run(app, columns: 40, rows: 8) { page in
+      self.expect(page, shows: fence)
+    }
+  }
+
+  @Test(arguments: [
+    TerminalProfile(colors: .truecolor, glyphs: .ascii, theme: .probe),
+    TerminalProfile(colors: .none, theme: .probe),
+  ])
+  func `the pill and the chip are read without colour and in ASCII`(
+    terminal: TerminalProfile
+  ) async throws {
+    let fence =
+      terminal.glyphs == .ascii
+      ? try Wireframe.fence("docs/design/kinds/scroll.md", "ascii-80")
+      : try Wireframe.fence("docs/design/kinds/scroll.md", "mono-80")
+    let app = PageApp(LogState(ids: 41..<53)) { state in
+      HStack(spacing: 2) {
+        Pane(title: "Release notes") { changeList(9, at: 1, noun: "change") }.frame(
+          width: 39)
+        Pane(title: "Log") { log(state.wrappedValue) }.frame(width: 39)
+      }
+    }
+    try await run(app, columns: 80, rows: 7, terminal: terminal) { page in
+      for _ in 0..<3 {
+        try await page.mouse(.scroll(.up), 50, 2)
+      }
+      app.state.ids = 41..<56
+      try await page.redraw()
+      self.expect(page, shows: fence)
+    }
+  }
+
+  @Test
+  func `the words of the pill and the chip are underlined under the pointer`()
+    async throws
+  {
+    let fence = try Wireframe.fence("docs/design/kinds/scroll.md", "pointer-80")
+    let texts = [
+      "GET /v1/orders 200 14ms", "GET /v1/stock/118 200 3ms",
+      "POST /v1/orders 201 41ms", "GET /healthz 200 1ms",
+    ]
+    let pill = PageApp(9) { count in
+      Pane(title: "The pill") {
+        Scroll {
+          ForEach(0..<count.wrappedValue, id: \.self) { Text(texts[$0 % texts.count]) }
+        }
+        .stick(.end)
+        .noun("line")
+      }
+    }
+    try await run(pill, columns: 38, rows: 6) { page in
+      try await page.key(.home)
+      pill.state = 12
+      try await page.redraw()
+      try await page.mouse(.move, 22, 4)
+      self.expect(page, shows: crop(fence, rows: 0..<6, columns: 0..<38))
+    }
+    let chip = PageApp(()) { _ in
+      Pane(title: "The chip") {
+        // The last change takes three rows, which the chip counts as one.
+        Scroll {
+          ForEach(changes.prefix(8), id: \.self) {
+            Text($0 == "eight" ? "change eight\nits\ndetails" : "change \($0)")
+          }
+        }
+        .variant(.fade)
+      }
+    }
+    try await run(chip, columns: 38, rows: 6) { page in
+      try await page.mouse(.move, 30, 4)
+      self.expect(page, shows: crop(fence, rows: 0..<6, columns: 41..<79))
+    }
+  }
+}

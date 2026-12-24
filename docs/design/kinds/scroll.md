@@ -499,7 +499,7 @@ Callouts (80x15, 0-based):
 │ 49 GET /v1/orders 20▐˅ 3 new lines▌ │  │ 55 GET /v1/orders 200               █
 ╰─────────────────────────────────────╯  ╰─────────────────────────────────────╯
 ── style ──
-RRBBBBBBBBBBBRRRRRRRRRRRRRRRRRRRRRRRRRR..RRBBBBBBBBRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+RR.BBBBBBBBB.RRRRRRRRRRRRRRRRRRRRRRRRRR..RR.BBBBBB.RRRRRRRRRRRRRRRRRRRRRRRRRRRRR
 R.....................................R..R.....................................R
 R.....................................R..R.....................................A
 R.....................................R..R.....................................A
@@ -507,7 +507,7 @@ R.....................................A..R.....................................R
 R.....................................A..R.................................APA.R
 RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR..RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
 
-RRBBBBBBBBBBBBBBBBBBBBBBBBBRRRRRRRRRRRR..RRBBBBBBBBBBBBBBBBRRRRRRRRRRRRRRRRRRRRR
+RR.BBBBBBBBBBBBBBBBBBBBBBB.RRRRRRRRRRRR..RR.BBBBBBBBBBBBBB.RRRRRRRRRRRRRRRRRRRRR
 R.....................................R..R.....................................R
 R.....................................A..R.....................................R
 R.....................................R..R.....................................R
@@ -616,7 +616,7 @@ Callouts (80x8, 0-based):
 │ change six  4 more ˅  │  │ change eigh 2 more ˅  │   │ change ten            █
 ╰───────────────────────╯  ╰───────────────────────╯   ╰───────────────────────╯
 ── style ──
-RRBBBBBBBBBBBBBBRRRRRRRRR..RRBBBBBBBBBBBBBBBRRRRRRRR...RRBBBBBBBBBBBBRRRRRRRRRRR
+RR.BBBBBBBBBBBB.RRRRRRRRR..RR.BBBBBBBBBBBBB.RRRRRRRR...RR.BBBBBBBBBB.RRRRRRRRRRR
 R.......................A..R.SSSSSSSSSSSS..........R...R.SSSSSSSSSSS...........R
 R.......................A..R.......................A...R.......................R
 R.......................A..R.......................A...R.......................R
@@ -667,7 +667,7 @@ Callouts (40x8, 0-based):
 │ api-gateway                       ok │
 ╰──────────────────────────────────────╯
 ── style ──
-RRBBBBBBBBBRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+RR.BBBBBBB.RRRRRRRRRRRRRRRRRRRRRRRRRRRRR
 R.HHHHHHH.......................HHHHHH.R
 R...................................SS.R
 R...............................eeeeee.A
@@ -850,7 +850,7 @@ Callouts (40x8, 0-based):
 │ Notes                                █
 ╰──────────────────────────────────────╯
 ── style ──
-FFBBBBBBBBFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+FF.BBBBBB.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 F......................................F
 F..........G......................G....A
 F......................................A
@@ -902,12 +902,12 @@ Without colour the pill is reversed and the quiet edge is dim. Where a terminal 
 │ change six        3 more changes ˅  │  │ 49 GET /v1/orders 20▐˅ 3 new lines▌ │
 ╰─────────────────────────────────────╯  ╰─────────────────────────────────────╯
 ── style ──
-ddbbbbbbbbbbbbbbbdddddddddddddddddddddd..ddbbbbbdddddddddddddddddddddddddddddddd
+dd.bbbbbbbbbbbbb.dddddddddddddddddddddd..dd.bbb.dddddddddddddddddddddddddddddddd
 d.dddddddddd..........................b..d.....................................d
 d.....................................b..d.....................................b
 d.....................................d..d.....................................d
 d.....................................d..d.....................................d
-d.dddddddddd.......dddddddddddddddddd.d..d.....................bzzzzzzzzzzzzzb.d
+d.dddddddddd.......dddddddddddddddddd.d..d......................zzzzzzzzzzzzz..d
 ddddddddddddddddddddddddddddddddddddddd..ddddddddddddddddddddddddddddddddddddddd
 ── legend ──
 .  default
@@ -955,7 +955,7 @@ Callouts (80x6, 0-based):
 │ GET /healthz 200 1m▐˅ 3 new lines▌ │   │ change four              4 more ˅  │
 ╰────────────────────────────────────╯   ╰────────────────────────────────────╯
 ── style ──
-RRBBBBBBBBBBRRRRRRRRRRRRRRRRRRRRRRRRRR...RRBBBBBBBBBBRRRRRRRRRRRRRRRRRRRRRRRRRR
+RR.BBBBBBBB.RRRRRRRRRRRRRRRRRRRRRRRRRR...RR.BBBBBBBB.RRRRRRRRRRRRRRRRRRRRRRRRRR
 R....................................A...R....................................A
 R....................................R...R....................................R
 R....................................R...R....................................R

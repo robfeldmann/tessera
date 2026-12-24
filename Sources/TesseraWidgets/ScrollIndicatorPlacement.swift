@@ -31,14 +31,22 @@ public struct ScrollIndicatorPlacement: Equatable, Hashable, Sendable {
 }
 
 private enum ScrollIndicatorPlacementKey: EnvironmentKey {
-  static let defaultValue = ScrollIndicatorPlacement.reserved
+  static let defaultValue: ScrollIndicatorPlacement? = nil
 }
 
 extension EnvironmentValues {
-  /// Where the nearest scroll view draws the indicator of an axis its content overflows.
-  package var scrollIndicatorPlacement: ScrollIndicatorPlacement {
+  /// Where the program asked for the indicator of the nearest scroll view, or `nil` to
+  /// leave it to the view: a ``ScrollView`` reserves cells for it, and a `scroll` puts it on
+  /// the edge of the box around it.
+  package var askedScrollIndicatorPlacement: ScrollIndicatorPlacement? {
     get { self[ScrollIndicatorPlacementKey.self] }
     set { self[ScrollIndicatorPlacementKey.self] = newValue }
+  }
+
+  /// Where the nearest ``ScrollView`` draws the indicator of an axis its content overflows.
+  package var scrollIndicatorPlacement: ScrollIndicatorPlacement {
+    get { askedScrollIndicatorPlacement ?? .reserved }
+    set { askedScrollIndicatorPlacement = newValue }
   }
 }
 

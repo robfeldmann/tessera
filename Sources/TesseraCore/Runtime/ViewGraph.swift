@@ -145,6 +145,8 @@ public final class ViewGraph {
   private var baseEnvironment: EnvironmentValues
   /// Whether the environment the root reads was replaced since the last update.
   private var baseEnvironmentIsStale = false
+  /// How many nodes the graph has built, the last one's ``RuntimeNode/serial``.
+  private var builtNodes = 0
   /// The most UTF-8 bytes of a text the host puts on the clipboard for a view, or `nil`,
   /// the default, when it puts none there. A host with a clipboard says so before it sends
   /// the first event; ``HostRequests/copy(_:)`` answers by it.
@@ -1181,8 +1183,10 @@ extension ViewGraph {
     environmentOverrides: [EnvironmentOverride]
   ) -> RuntimeNode {
     var view = view
+    builtNodes += 1
     let node = RuntimeNode(
       identity: identity,
+      serial: builtNodes,
       slot: slot,
       parent: parent,
       view: view,
@@ -2328,6 +2332,7 @@ extension ViewGraph {
       if wrappers.isEmpty {
         subviews.append(
           _LayoutSubviewProxy(
+            id: child.serial,
             measure: { [weak self, child] proposal in
               guard let self else {
                 return TerminalSize(columns: 0, rows: 0)
@@ -2375,6 +2380,7 @@ extension ViewGraph {
   ) -> _LayoutSubviewProxy {
     let modifier = wrappers.firstIndex { $0.view is any _LayoutView }
     return _LayoutSubviewProxy(
+      id: child.serial,
       measure: { [weak self, child] proposal in
         guard let self else {
           return TerminalSize(columns: 0, rows: 0)
@@ -2422,6 +2428,7 @@ extension ViewGraph {
           proposal: proposal,
           subviews: _LayoutSubviewsProxy([
             _LayoutSubviewProxy(
+              id: inner.id,
               measure: inner.measure,
               place: { innerOrigin, innerProposal, innerClip in
                 if let innerClip = Self.intersection(of: clip, innerClip, at: innerOrigin)

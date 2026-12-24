@@ -12,6 +12,9 @@ package final class RuntimeNode {
 
   package let identity: NodeIdentity
   package let slot: _ViewSlot?
+  /// What tells the node from every other its graph has built, which its place in the tree
+  /// and its address in memory do not once it is gone.
+  package let serial: Int
   package weak var parent: RuntimeNode?
   /// The view the node answers for, to cast and ask what it adopts: an empty one for the
   /// node of an `Optional`, whose view is the node's child. To compare or reconcile, take
@@ -201,6 +204,7 @@ package final class RuntimeNode {
 
   package init<Content: View>(
     identity: NodeIdentity,
+    serial: Int,
     slot: _ViewSlot?,
     parent: RuntimeNode?,
     view: Content,
@@ -208,6 +212,7 @@ package final class RuntimeNode {
     environmentOverrides: [EnvironmentOverride]
   ) {
     self.identity = identity
+    self.serial = serial
     self.slot = slot
     self.parent = parent
     let isOptional = Content.self is any _OptionalView.Type

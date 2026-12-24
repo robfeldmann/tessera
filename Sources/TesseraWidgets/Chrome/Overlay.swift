@@ -690,7 +690,7 @@ private struct _OverlayFrame<End: View, Content: View, Foot: View>: View, _Scrol
           .vertical, spacing: nil, alignment: nil, justification: nil, wraps: false,
           content: Slot(content)
         )
-        .scrollIndicatorPlacement(.reserved)
+        .environment(\.askedScrollIndicatorPlacement, nil)
       }
       .scrollIndicatorPlacement(.border)
       _OverlayRule(shape: shape)

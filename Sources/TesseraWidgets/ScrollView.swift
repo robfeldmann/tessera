@@ -55,6 +55,8 @@ public struct ScrollView<Content: View>: View, _ScrollPortView {
   /// Whether the view was made to keep its place in its content, so a view that was not
   /// never casts its content to find out.
   private(set) var keepsPlace = false
+  /// What the view adds as the pane of a ``Scroll``; `nil` in a scroll view of its own.
+  private(set) var pane: ScrollPane?
 
   public init(
     _ axes: Axis.Set = .vertical,
@@ -79,6 +81,15 @@ public struct ScrollView<Content: View>: View, _ScrollPortView {
     binding = offset
     self.content = content
     keepsPlace = true
+  }
+
+  /// The scroll view of a ``Scroll``, which keeps its place in `content` and draws what
+  /// `pane` adds over the rows in sight.
+  init(
+    offset: Binding<TerminalPosition>?, pane: ScrollPane, keepingPlaceIn content: Content
+  ) where Content: _ScrollAnchoring {
+    self.init(offset: offset, keepingPlaceIn: content)
+    self.pane = pane
   }
 
   /// This view, declaring its keys only if `offersKeys`: a layer whose owner has its keys
