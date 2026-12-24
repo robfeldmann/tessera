@@ -98,13 +98,27 @@ struct TernRecordingTests {
   /// Where `mise run tern:record` asks the recordings to be written.
   static let directory = ProcessInfo.processInfo.environment["TESSERA_TERN_RECORDINGS"]
 
+  /// The bytes of each recording made so far, by the title of its page.
+  private static var recordings: [String: (raw: [UInt8], messages: [UInt8])] = [:]
+
+  /// The bytes of the recording of the page called `title`, which is made once for all the
+  /// tests that read it.
+  static func recording(of title: String) throws -> (raw: [UInt8], messages: [UInt8]) {
+    if let recording = recordings[title] {
+      return recording
+    }
+    let page = try #require(Catalogue.pages.first { $0.title == title })
+    let recorded = try record(page)
+    let recording = (raw: recorded.raw, messages: recorded.messages)
+    recordings[title] = recording
+    return recording
+  }
+
   @Test(arguments: Catalogue.pages.map(\.title))
   func `a scripted session of a catalogue page records each message the program wrote`(
     title: String
   ) throws {
-    let page = try #require(Catalogue.pages.first { $0.title == title })
-
-    let recording = try record(page)
+    let recording = try Self.recording(of: title)
 
     let lines = try recording.messages.split(separator: UInt8(ascii: "\n")).map { line in
       try JSONValue(parsing: Array(line))

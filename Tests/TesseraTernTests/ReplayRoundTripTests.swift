@@ -11,8 +11,8 @@ import Testing
 struct ReplayRoundTripTests {
   /// The emitter's recording of the page called `title`, read as the bench reads a file.
   private func read(_ title: String) throws -> Recording {
-    let page = try #require(Catalogue.pages.first { $0.title == title })
-    let messages = try #require(String(bytes: try record(page).messages, encoding: .utf8))
+    let recorded = try TernRecordingTests.recording(of: title)
+    let messages = try #require(String(bytes: recorded.messages, encoding: .utf8))
     let lines =
       messages
       .split(separator: "\n", omittingEmptySubsequences: false)
