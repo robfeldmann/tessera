@@ -26,6 +26,20 @@ package func isControlGrapheme(_ grapheme: String) -> Bool {
   }
 }
 
+/// The cells `grapheme` takes in a buffer, one or two; `nil` for a control character or a
+/// grapheme of no width, which no cell stores.
+package func storedCellWidth(of grapheme: String) -> Int? {
+  let width: Int
+  if let common = commonGlyphWidth(of: grapheme) {
+    width = common
+  } else if isControlGrapheme(grapheme) {
+    return nil
+  } else {
+    width = terminalCellWidth(of: grapheme)
+  }
+  return width > 0 ? width : nil
+}
+
 package func isPrintableStoredGrapheme(_ grapheme: String) -> Bool {
   !isControlGrapheme(grapheme) && terminalCellWidth(of: grapheme) > 0
 }
