@@ -255,15 +255,6 @@ class BuildTests(unittest.TestCase):
         self.plan("Modules/A.swiftmodule", "app")
         self.assertEqual(build.stale(self.scratch), ["Modules/Gone.swiftmodule", "gone"])
 
-    def test_a_folder_made_at_another_path_was_made_elsewhere(self) -> None:
-        self.plan("app")
-        self.assertFalse(build.made_elsewhere(self.scratch))
-        (self.scratch / "debug.yaml").write_text('"/another/.build/arm64/debug/app"')
-        self.assertTrue(build.made_elsewhere(self.scratch))
-
-    def test_a_folder_never_built_was_not_made_elsewhere(self) -> None:
-        self.assertFalse(build.made_elsewhere(self.scratch / "none"))
-
     def test_a_discarded_folder_leaves_nothing(self) -> None:
         build.discard(self.scratch)
         self.assertEqual(list((self.scratch / "arm64").iterdir()), [])

@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
 """Prove that the gate still fails on what it is there to catch.
 
-    mise run ci:gate-selftest [--only FAULT]... [--gate lanes|tasks] [--list]
+    mise run ci:gate-selftest [--only FAULT]... [--list]
 
 Seeds one fault at a time in this checkout, runs the lane that owns it, and requires that
 lane to fail and its output to name the fault. A fault whose lane passes, or fails for
 another reason, is a hole in the gate, and the exit status is 1.
-
-`--gate tasks` seeds the same faults and runs the mise task that catches each one without
-the gate runner, which shows whether the runner lost a check or none had it.
 
 Every file is put back before the next fault, also after Ctrl-C. A file with changes of its
 own is never touched: the self-test stops before it seeds anything.
@@ -37,15 +34,6 @@ END = ""
 
 # Set for what runs while a fault is seeded.
 SEEDED = "TESSERA_SEEDED_FAULT"
-
-TASKS = {
-    "build": "ci:build-test",
-    "tests": "core:test",
-    "examples": "ci:build-test",
-    "corpus": "ci:build-test",
-    "lint": "quality:lint",
-    "docs": "docs:lint",
-}
 
 
 @dataclass(frozen=True)
@@ -409,7 +397,7 @@ def unproving(faults: Sequence[Fault]) -> list[str]:
     ]
 
 
-def lane_verdict(fault: Fault) -> str | None:
+def verdict(fault: Fault) -> str | None:
     """Runs the fault's lane; says what is wrong, or `None` when the lane caught it."""
     results, printed = run_lanes([fault.lane])
     if not results:
@@ -422,21 +410,9 @@ def lane_verdict(fault: Fault) -> str | None:
     return None
 
 
-def task_verdict(fault: Fault) -> str | None:
-    """As `lane_verdict`, for the mise task that catches the fault without the runner."""
-    log = gate.OUT / "selftest.log"
-    task = TASKS[fault.lane.split("/")[0]]
-    status = run(["mise", "run", "--continue-on-error", task], log)
-    if status == 0:
-        return f"{task} passed"
-    said = log.read_text(encoding="utf-8", errors="replace")
-    return None if fault.says in said else f"{task} failed without saying `{fault.says}`"
-
-
 def main(arguments: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="ci:gate-selftest", description="Seed faults.")
     parser.add_argument("--only", action="append", default=[], metavar="FAULT")
-    parser.add_argument("--gate", choices=("lanes", "tasks"), default="lanes")
     parser.add_argument("--list", action="store_true", help="print the faults and stop")
     options = parser.parse_args(arguments)
     known = {fault.name for fault in FAULTS}
@@ -455,20 +431,18 @@ def main(arguments: Sequence[str] | None = None) -> int:
     for number in (signal.SIGHUP, signal.SIGINT, signal.SIGTERM):
         signal.signal(number, gate.cancel)
     gate.OUT.mkdir(parents=True, exist_ok=True)
-    verdict = lane_verdict if options.gate == "lanes" else task_verdict
     before = gate.tree_state()
     missed = 0
     try:
-        if options.gate == "lanes":
-            began = time.monotonic()
-            results, printed = run_lanes(sorted({fault.lane for fault in faults}))
-            if set(results.values()) != {"PASS"}:
-                print(f"the lanes fail with no fault seeded:\n{printed[-3000:]}")
-                return 1
-            if problems := unproving(faults):
-                print("\n".join(problems))
-                return 1
-            print(f"passed  without a fault ({time.monotonic() - began:.0f}s)", flush=True)
+        began = time.monotonic()
+        results, printed = run_lanes(sorted({fault.lane for fault in faults}))
+        if set(results.values()) != {"PASS"}:
+            print(f"the lanes fail with no fault seeded:\n{printed[-3000:]}")
+            return 1
+        if problems := unproving(faults):
+            print("\n".join(problems))
+            return 1
+        print(f"passed  without a fault ({time.monotonic() - began:.0f}s)", flush=True)
         for fault in faults:
             began = time.monotonic()
             with seeded(fault):

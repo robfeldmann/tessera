@@ -31,24 +31,13 @@ def stale(scratch: Path) -> list[str]:
     return sorted(product for product in kept if f'/debug/{product}"' not in plan)
 
 
-def made_elsewhere(scratch: Path) -> bool:
-    """Whether the checkout was moved or copied since: a module cache only loads where it was made."""
-    plan = scratch / "debug.yaml"
-    return plan.exists() and f'"{scratch}/' not in plan.read_text(encoding="utf-8")
-
-
 def discard(scratch: Path) -> None:
-    folder = (scratch / "debug").resolve()
-    if folder.exists():
-        shutil.rmtree(folder)
+    shutil.rmtree((scratch / "debug").resolve())
 
 
 def main(package: str) -> int:
     scratch = SCRATCH[package]
     command = gate.swift(package, "build", "--build-tests")
-    if made_elsewhere(scratch):
-        print("the build folder was made at another path: building anew", flush=True)
-        discard(scratch)
     status = subprocess.run(command, check=False).returncode
     if status == 0 and (old := stale(scratch)):
         print(f"no longer made: {', '.join(old)}: building anew", flush=True)
