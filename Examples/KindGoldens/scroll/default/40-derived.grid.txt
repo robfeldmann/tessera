@@ -63,7 +63,7 @@ gap lg                                 █
 .......................................A
 .......................................A
 .......................................A
-BBBBBBBBBBBB..........BBBBBBBBBBBBBBBBBC
+BBBBBB.BBBBB..........BBBBBBBBBBBBBBBBBC
 
 
 
