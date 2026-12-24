@@ -330,7 +330,7 @@ jobs per day
 ███ ███ ███
 ```
 
-Values stand on the bars when every one of them fits its bar and the blank after it, and none do otherwise. A value wider than its bar starts at the bar's left edge, and one that would pass the width ends at it. A value of four cells has two blanks between its bars, where those fit the width. Where two values would still touch, every second or third of them is written, counted back from the last, so that a blank stands between any two. They cost a row, and a terminal without a pointer has no other way to read them; they also tell a zero from a missing value and show a value past the end of the scale, as `12` does here. A title does not fit over a bar and shows only as a [reading](#reading-a-value).
+Values stand on the bars when every one of them fits its bar and the blank after it, and none do otherwise. A value wider than its bar starts at the bar's left edge, and one that would pass the width ends at it. A value of four cells has two blanks between its bars, where those fit the width. Where two values would still touch, every second or third of them is written, counted back from the last over the bars that have one, so that a blank stands between any two. They cost a row, and a terminal without a pointer has no other way to read them; they also tell a zero from a missing value and show a value past the end of the scale, as `12` does here. A title does not fit over a bar and shows only as a [reading](#reading-a-value).
 
 ### bars-grow
 

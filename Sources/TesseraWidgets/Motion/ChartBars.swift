@@ -20,10 +20,9 @@ struct ChartColumnsPlan {
   /// The columns of bars.
   private let count: Int
   /// What stands on top of each column of bars, in a row kept for the tallest: nothing at
-  /// all when the values do not fit, and no text for a value that is not a number.
+  /// all when the values do not fit, and no text for a value that is not a number or that
+  /// gives way to its neighbours.
   private var values: [ChartLabel] = []
-  /// Of the values, each which is written, counted back from the last.
-  private var valueStride = 1
   private var labels: [ChartLabel] = []
   private let labelRow: Int?
   private let summaryRow: Int?
@@ -111,7 +110,21 @@ struct ChartColumnsPlan {
         }
         values.append(ChartLabel(column: start, text: text))
       }
-      valueStride = ChartLabel.spacing(of: values, blanks: 1, cap: .max)
+      // Where two values would touch, every second or third bar that has one keeps it,
+      // counted back from the last.
+      let present =
+        values.contains(where: \.text.isEmpty)
+        ? values.filter { !$0.text.isEmpty } : values
+      let every = ChartLabel.spacing(of: present, blanks: 1, cap: .max)
+      if every > 1 {
+        var later = 0
+        for column in values.indices.reversed() where !values[column].text.isEmpty {
+          if !later.isMultiple(of: every) {
+            values[column] = ChartLabel(column: values[column].column, text: "")
+          }
+          later += 1
+        }
+      }
     }
     let hasLabels = !isSpark && bars.contains { !($0.label ?? "").isEmpty }
     let plotRows = (values.isEmpty ? 0 : 1) + rows
@@ -277,8 +290,7 @@ struct ChartColumnsPlan {
 
   /// Whether the value of the bars in `column` is written on top of them.
   private func writesValue(on column: Int) -> Bool {
-    column < values.count && (count - 1 - column).isMultiple(of: valueStride)
-      && !values[column].text.isEmpty
+    column < values.count && !values[column].text.isEmpty
   }
 
   private func drawValues(with ink: ChartInk, in region: inout RenderRegion) {

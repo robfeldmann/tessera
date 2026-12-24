@@ -738,6 +738,18 @@ struct `Chart drawing` {
   }
 
   @Test
+  func `reads under the pointer the point a joined line has in the column`() async throws
+  {
+    // 5 points on 11 columns: joined, column 1 is nearest point 0, and in braille point 1.
+    let chart = Chart(line: [10.0, 20, 30, 40, 50]).last(false).summary("s")
+    let read = try #require(part(chart, column: 1, row: 0, width: 11))
+    let reading = try await rows(
+      chart, part: read, columns: 11, lineStyle: .joined
+    ).last
+    #expect(reading?.filter { $0 != " " } == "10", "\(reading ?? "")")
+  }
+
+  @Test
   func `ends an area in its fill, with no mark`() async throws {
     let one = try await rows(Chart(area: [1.0, 2, 3]).size(.sm))
     #expect(!one.joined().contains("●"), "\(one)")
@@ -779,6 +791,16 @@ struct `Chart drawing` {
     let values = [1_100.0, 1_200, 1_300, 1_400, 1_500, 1_600, 1_700, 1_800, 1_900, 2_100]
     let drawn = try await rows(Chart(bars: values.map { ChartBar($0) }).size(.sm))
     #expect(drawn.first == "    1.2k    1.4k    1.6k    1.8k    2.1k", "\(drawn)")
+  }
+
+  @Test
+  func `counts only the bars that have a value when it drops every second one`()
+    async throws
+  {
+    let chart = Chart(bars: [100, .nan, 100, 9].map { ChartBar($0) }).size(.sm).unit("%")
+    let drawn = try await rows(chart, columns: 15)
+    // The first bar and the last keep their values, each on top of its own bar.
+    #expect(drawn == ["100%", "███     ███ 9%", "███ ▁▁▁ ███ ▂▂▂"], "\(drawn)")
   }
 
   @Test
