@@ -43,7 +43,8 @@ package struct ScrollChild: Equatable {
 /// last row into sight leaves a view that let go as it is.
 package protocol _ScrollAnchoring: _LayoutView {
   /// Where the scroll view opens, or `nil` to be drawn at the offset asked for, as content
-  /// that does not adopt the protocol is.
+  /// that does not adopt the protocol is. A view whose pin is taken away stays at the
+  /// offset it is drawn at.
   ///
   /// ``_LayoutView/_hasSameLayout(as:)`` compares it, so a new value lays the scroll view
   /// out again.
