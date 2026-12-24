@@ -141,6 +141,9 @@ package enum _DescriptionWalkTreatment {
 
 /// A view that tells the walk how to treat it.
 ///
+/// A ``DescribedView`` that is one, such as a timeline view, which is described only to
+/// hold state and to tick, is not a node of the tree: the walk treats it as this says.
+///
 /// Without this, a layout view is a cells node, and every other view that is not a leaf is
 /// passed through.
 package protocol _DescriptionWalkable {
@@ -259,7 +262,7 @@ enum DescriptionWalk {
     if node.isHidden, !hidden {
       return []
     }
-    if let described = node.view as? any DescribedView {
+    if !node.guidesDescription, let described = node.view as? any DescribedView {
       let description = described.viewDescription
       return [
         describedNode(
