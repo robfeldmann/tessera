@@ -62,9 +62,9 @@ package final class RuntimeNode {
   package var needsFocusUpdate = false
   /// For a node whose view is a ``_FocusWithinView``, what the graph last told it.
   package var holdsFocusWithin = false
-  /// Whether an event changed the state of the node's ``StatefulView`` since the graph
-  /// last brought the node up to date, so the graph reconciles it even when its view is
-  /// unchanged.
+  /// Whether an event changed the state of the node's ``StatefulView``, or an instant its
+  /// view asked for came, since the graph last brought the node up to date, so the graph
+  /// reconciles it even when its view is unchanged.
   package var needsStateUpdate = false
   /// Whether the node's view is a ``StatefulView``, which the node's type keeps fixed, so a
   /// view without state is never cast to find out.
@@ -118,6 +118,10 @@ package final class RuntimeNode {
   package let guidesDescription: Bool
   /// Whether the node's view is a ``_LayerView``, which can open a layer above the page.
   package let opensLayer: Bool
+
+  /// The next instant the node's view asked for: for a view with a body, the time from
+  /// which what its body gave is out of date. `nil` when it asks for none.
+  package var dueAt: Duration?
   /// Whether the node's view says whether what it holds is inert.
   package let canBeInert: Bool
   /// Whether the node's view is a ``_FocusNaming``, which has a name in a focus value of the
@@ -313,36 +317,50 @@ package protocol _LeafStorage: AnyObject {
   func sizeThatFits(_ proposal: ProposedSize, environment: EnvironmentValues)
     -> TerminalSize
   func render(in region: inout RenderRegion, environment: EnvironmentValues)
+  /// When the leaf is to be drawn again as time passes.
+  func tickRequirement(in environment: EnvironmentValues) -> TickRequirement
 }
 
-private final class ConcreteLeafStorage<Leaf: LeafView>: _LeafStorage {
-  private var leaf: Leaf
-  private var state: Leaf.NodeState
+private class ConcreteLeafStorage<Leaf: LeafView>: _LeafStorage {
+  fileprivate final var leaf: Leaf
+  fileprivate final var state: Leaf.NodeState
 
   /// Fixed by the leaf's type, so the walk after each layout reads it without a cast.
-  let isBlank = Leaf.self is any _BlankLeafView.Type
+  final let isBlank = Leaf.self is any _BlankLeafView.Type
 
   init(_ leaf: Leaf) {
     self.leaf = leaf
     state = leaf.makeState()
   }
 
-  func update(from view: any View) {
+  final func update(from view: any View) {
     guard let leaf = view as? Leaf else {
       preconditionFailure("A leaf storage can only receive its original leaf type.")
     }
     self.leaf = leaf
   }
 
-  func sizeThatFits(
+  final func sizeThatFits(
     _ proposal: ProposedSize,
     environment: EnvironmentValues
   ) -> TerminalSize {
     leaf.sizeThatFits(proposal, state: &state, environment: environment)
   }
 
-  func render(in region: inout RenderRegion, environment: EnvironmentValues) {
+  final func render(in region: inout RenderRegion, environment: EnvironmentValues) {
     leaf.render(in: &region, state: &state, environment: environment)
+  }
+
+  func tickRequirement(in environment: EnvironmentValues) -> TickRequirement {
+    .none
+  }
+}
+
+/// The storage of a leaf that asks for ticks, apart so that no other leaf is cast to find
+/// out.
+private final class TickingLeafStorage<Leaf: _TickingLeaf>: ConcreteLeafStorage<Leaf> {
+  override func tickRequirement(in environment: EnvironmentValues) -> TickRequirement {
+    leaf.tickRequirement(state: state, environment: environment)
   }
 }
 
@@ -352,7 +370,16 @@ private func _makeLeafStorageIfNeeded<Content: View>(
   guard let leaf = view as? any LeafView else {
     return nil
   }
+  if let leaf = leaf as? any _TickingLeaf {
+    return _openTickingLeafStorage(leaf)
+  }
   return _openLeafStorage(leaf)
+}
+
+private func _openTickingLeafStorage<Leaf: _TickingLeaf>(
+  _ leaf: Leaf
+) -> any _LeafStorage {
+  TickingLeafStorage(leaf)
 }
 
 private func _openLeafStorage<Leaf: LeafView>(_ leaf: Leaf) -> any _LeafStorage {

@@ -1,0 +1,55 @@
+/// When a view asks to be brought up to date by the passing of time.
+///
+/// Every instant is a time of the graph's clock, counted from the program's first frame.
+/// A view declares one, and the graph asks its host for the earliest instant of the views
+/// in sight; none of them holds a timer. A view derives what it draws from the time it
+/// reads, so an instant that is met late, or missed with others, costs one evaluation.
+public enum TickRequirement: Equatable, Sendable {
+  /// One instant.
+  case at(Duration)
+
+  /// Beats at the whole multiples of an interval, counted from time zero, up to and
+  /// including `until` when it is given.
+  ///
+  /// Views with the same interval beat together, whenever each of them appeared. An
+  /// interval of zero or less never beats.
+  case every(Duration, until: Duration? = nil)
+
+  /// The view draws the same whatever the time.
+  case none
+
+  /// Whether the instants asked for come to an end, so that waiting for them does too.
+  package var isBounded: Bool {
+    switch self {
+    case .at, .none: true
+    case .every(_, let end): end != nil
+    }
+  }
+
+  /// The first instant asked for that is later than `now`, or `nil` when none is left.
+  package func next(after now: Duration) -> Duration? {
+    switch self {
+    case .at(let instant):
+      return instant > now ? instant : nil
+    case .every(let interval, let end):
+      guard interval > .zero else {
+        return nil
+      }
+      let elapsed = now.attoseconds
+      let length = interval.attoseconds
+      let beat = Duration(attoseconds: elapsed - elapsed % length + length)
+      if let end, beat > end {
+        return nil
+      }
+      return beat
+    case .none:
+      return nil
+    }
+  }
+
+  /// This requirement for a view that moves for looks alone, such as a spinner:
+  /// ``none`` on a described surface, which animates such views itself.
+  package func decorative(in environment: EnvironmentValues) -> Self {
+    environment.surfaceKind == .described ? .none : self
+  }
+}

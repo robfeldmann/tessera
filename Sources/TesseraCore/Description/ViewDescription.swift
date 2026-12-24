@@ -315,6 +315,16 @@ package protocol DescribedView: View {
   /// otherwise, as a table does where the program turned its rows' hover off.
   func drawsHover(in environment: EnvironmentValues) -> Bool
 
+  /// When the view's body is to be evaluated again as time passes, in `environment`, its
+  /// own; never, unless the view says so.
+  ///
+  /// A view whose body draws from ``EnvironmentValues/now`` declares it here. The graph
+  /// asks after each evaluation of the body and after each layout, and heeds the answer
+  /// only while a cell of the view is in sight: one that is hidden, clipped or scrolled
+  /// away is brought up to date when it comes back instead. An instant evaluates this
+  /// view's body, and neither the root nor any view that did not ask for it.
+  func tickRequirement(in environment: EnvironmentValues) -> TickRequirement
+
   /// Whether `event`, which a press or its release sent this view, acts for the app, as a
   /// row's activation or a chosen menu item does, rather than choosing, moving or folding
   /// something in the view. A button's click does not: a button that replaces itself on
@@ -428,6 +438,11 @@ extension DescribedView {
   /// A view that draws hover everywhere it asks for it.
   package func drawsHover(in environment: EnvironmentValues) -> Bool {
     true
+  }
+
+  /// A view that draws the same whatever the time.
+  package func tickRequirement(in environment: EnvironmentValues) -> TickRequirement {
+    .none
   }
 
   /// The pointer input the view asks for in `environment`, its own.

@@ -149,6 +149,8 @@ public final class ViewGraph {
   /// the default, when it puts none there. A host with a clipboard says so before it sends
   /// the first event; ``HostRequests/copy(_:)`` answers by it.
   package var clipboardLimit: Int?
+  /// The time the views read, which only ``advance(to:)`` moves.
+  private let clock = ViewClock()
   /// What a view asked the host to put on the clipboard while it took the latest event,
   /// until ``takeCopyRequest()`` hands it over or the next event forgets it.
   private var copyRequest: CopyRequest?
@@ -190,11 +192,15 @@ public final class ViewGraph {
   /// ``pointerTracking`` ask the terminal for no pointer input.
   package var routesInput = true
   private var size: TerminalSize
-  /// The nodes whose ``StatefulView`` state an event changed since the graph last brought
-  /// them up to date, oldest first.
+  /// The nodes whose ``StatefulView`` state an event changed, and those whose instant came,
+  /// since the graph last brought them up to date, oldest first.
   private var stateChangedNodes: [RuntimeNode] = []
   /// Work recorded by the most recently completed graph passes.
   public private(set) var statistics = GraphStatistics()
+  /// The nodes in sight whose views asked for an instant when the input targets were last
+  /// collected. One that has been brought up to date since may ask for none; its
+  /// ``RuntimeNode/dueAt`` says.
+  private var tickingNodes: [RuntimeNode] = []
   /// Whether a resize has changed the size since the last render pass drew it, so the update
   /// that starts the next pass still names the viewport as a cause.
   private var viewportChangedSinceRender = false
@@ -221,8 +227,9 @@ public final class ViewGraph {
   /// The nodes that hold a ``DeclaredKeysReader``, oldest first. Without one, settling
   /// costs nothing.
   private var keyReaders: [RuntimeNode] = []
-  /// The nodes whose body reads their size, which the last walk found changed.
-  private var sizeReaders: [RuntimeNode] = []
+  /// The nodes whose body the last walk found out of date: it reads their size, which
+  /// changed, or an instant they asked for passed while they were out of sight.
+  private var outdatedNodes: [RuntimeNode] = []
   // swiftformat:sort:end
 
   // MARK: Layout
@@ -309,6 +316,7 @@ public final class ViewGraph {
     makeRoot = root
     self.size = Self.sanitized(size)
     baseEnvironment = environment
+    baseEnvironment.viewClock = clock
     // Building the root asks whether a view draws its focus.
     focusRouter = FocusRouter()
     scrollSettler = ScrollSettler()
@@ -328,6 +336,7 @@ extension ViewGraph {
   /// whose environment changed with it.
   package func setEnvironment(_ environment: EnvironmentValues) {
     baseEnvironment = environment
+    baseEnvironment.viewClock = clock
     baseEnvironmentIsStale = true
   }
 
@@ -414,9 +423,9 @@ extension ViewGraph {
     }
   }
 
-  /// Brings up to date, in place, each node whose state an event changed and no update
-  /// has reconciled since: its body is evaluated again with the new state and nothing
-  /// above it, so no other view's body runs.
+  /// Brings up to date, in place, each node whose state an event changed, or whose instant
+  /// came, and no update has reconciled since: its body is evaluated again with the new
+  /// state and nothing above it, so no other view's body runs.
   ///
   /// Ancestors come first, so a node whose ancestor also changed is brought up to date
   /// once, by the ancestor's body, and then passed over.
@@ -1164,7 +1173,7 @@ extension ViewGraph {
       environmentOverrides: environmentOverrides
     )
     if node.holdsViewState {
-      view = startingViewState(view, identity: identity)
+      view = startingViewState(view, identity: identity, in: environment)
       node.view = view
     }
     if node.holdsScrollPort {
@@ -1290,7 +1299,7 @@ extension ViewGraph {
     }
 
     if node.holdsViewState {
-      view = reconcilingViewState(view, at: node)
+      view = reconcilingViewState(view, at: node, in: environment)
     }
     let oldView = node.view
     let oldEnvironment = node.environment
@@ -1575,14 +1584,16 @@ extension ViewGraph {
   /// `view`, a ``StatefulView`` for a new node with `identity`, holding its new state
   /// reconciled with it.
   private func startingViewState<Content: View>(
-    _ view: Content, identity: NodeIdentity
+    _ view: Content, identity: NodeIdentity, in environment: EnvironmentValues
   ) -> Content {
     guard let stateful = view as? any StatefulView else {
       preconditionFailure("A node that holds state holds a stateful view.")
     }
     let isFocused = identity == focusRouter.identity && focusRouter.node == nil
     return unerased(
-      stateful._adoptingViewState(from: nil)._reconciled(isFocused: isFocused), as: view)
+      stateful._adoptingViewState(from: nil)
+        ._reconciled(isFocused: isFocused, in: environment),
+      as: view)
   }
 
   /// `view`, a value of the ``StatefulView`` `node` holds, holding `node`'s state as it
@@ -1635,7 +1646,7 @@ extension ViewGraph {
   /// `view`, holding `node`'s state, with that state reconciled with it and with whether
   /// `node` has focus.
   private func reconcilingViewState<Content: View>(
-    _ view: Content, at node: RuntimeNode
+    _ view: Content, at node: RuntimeNode, in environment: EnvironmentValues
   ) -> Content {
     guard let stateful = view as? any StatefulView else {
       preconditionFailure("A node that holds state holds a stateful view.")
@@ -1643,7 +1654,7 @@ extension ViewGraph {
     let isFocused =
       node.identity == focusRouter.identity
       && (focusRouter.node == nil || focusRouter.node === node)
-    return unerased(stateful._reconciled(isFocused: isFocused), as: view)
+    return unerased(stateful._reconciled(isFocused: isFocused, in: environment), as: view)
   }
 
   /// `stateful` as the type of `view`, which it is a value of.
@@ -2775,6 +2786,99 @@ extension ViewGraph {
   }
 }
 
+// MARK: - Time
+
+extension ViewGraph {
+  /// The time the views read, counted from the program's first frame. It stands at zero
+  /// until ``advance(to:)`` moves it.
+  package var time: Duration {
+    clock.now
+  }
+
+  /// The earliest instant, later than ``time``, that a view in sight asks for, or `nil`
+  /// when none asks for one: the time a host next calls ``advance(to:)``.
+  ///
+  /// The graph lays out first when layout is pending. A view asks only while a cell of it
+  /// is in sight, under an open layer or not: one that is hidden, or clipped or scrolled
+  /// away, asks for nothing until it comes back. The value is collected with the focus
+  /// order, so reading it walks no tree.
+  package var nextTick: Duration? {
+    layoutIfNeeded()
+    var earliest: Duration?
+    for node in tickingNodes {
+      // An instant already past belongs to a view the next layout brings up to date.
+      guard let dueAt = node.dueAt, dueAt > clock.now else {
+        continue
+      }
+      earliest = earliest.map { min($0, dueAt) } ?? dueAt
+    }
+    return earliest
+  }
+
+  /// What the views in sight that ask for an instant to come ask for, in document order,
+  /// the page before the layers. ``nextTick`` is the earliest of their instants; a host
+  /// that waits for motion to end reads here whether any of it does.
+  package var tickRequirements: [TickRequirement] {
+    layoutIfNeeded()
+    return tickingNodes.compactMap { node in
+      guard node.dueAt != nil else {
+        return nil
+      }
+      return tickRequirement(of: node)
+    }
+  }
+
+  /// Moves the views' time on to `time` and marks each view in sight whose instant has
+  /// come, and answers whether there was one, so that the graph is to be rendered.
+  ///
+  /// A leaf that is due is drawn again and not laid out; a view with a body has it
+  /// evaluated again before the graph next lays out, as one whose state an event changed.
+  /// The root and the views that are not due are not evaluated, unless the root's
+  /// environment was replaced since the last ``update()``, which is then made. However
+  /// many instants of a view have passed, it is brought up to date once, at `time`. A time
+  /// that is not later than ``time`` changes nothing.
+  @discardableResult
+  package func advance(to time: Duration) -> Bool {
+    guard time > clock.now else {
+      return false
+    }
+    // What is pending is of the time before, and decides which views are in sight.
+    layoutIfNeeded()
+    clock.advance(to: time)
+    var isDue = false
+    for node in tickingNodes {
+      guard let dueAt = node.dueAt, dueAt <= time else {
+        continue
+      }
+      isDue = true
+      if node.leafStorage != nil {
+        node.dueAt = tickRequirement(of: node).next(after: time)
+      } else if !node.needsStateUpdate {
+        node.needsStateUpdate = true
+        stateChangedNodes.append(node)
+      }
+      node.markNeedsRender()
+    }
+    guard isDue else {
+      return false
+    }
+    if baseEnvironmentIsStale {
+      update()
+    } else {
+      statistics = GraphStatistics()
+    }
+    return true
+  }
+
+  private func tickRequirement(of node: RuntimeNode) -> TickRequirement {
+    if let leafStorage = node.leafStorage {
+      return leafStorage.tickRequirement(in: node.environment)
+    }
+    return (node.view as? any DescribedView)?.tickRequirement(in: node.environment)
+      ?? .none
+  }
+}
+
 // MARK: - Focus, keys, and settling
 
 extension ViewGraph {
@@ -3070,7 +3174,7 @@ extension ViewGraph {
     }
     // Before the owed events: what a new body puts in a layer decides whether the layer
     // has somewhere to be drawn.
-    if settleSizeReaders() {
+    if settleOutdatedNodes() {
       return .pending
     }
     if sendOwedEvents() {
@@ -3084,15 +3188,15 @@ extension ViewGraph {
     return programChanged || keysChanged ? .pending : .settled
   }
 
-  /// Evaluates again the bodies that read a size the walk found changed, and answers
-  /// whether that left layout pending.
-  private func settleSizeReaders() -> Bool {
-    guard !sizeReaders.isEmpty else {
+  /// Evaluates again the bodies the walk found out of date, and answers whether that left
+  /// layout pending.
+  private func settleOutdatedNodes() -> Bool {
+    guard !outdatedNodes.isEmpty else {
       return false
     }
-    let readers = sizeReaders
-    sizeReaders.removeAll(keepingCapacity: true)
-    reconcileInPlace(readers)
+    let nodes = outdatedNodes
+    outdatedNodes.removeAll(keepingCapacity: true)
+    reconcileInPlace(nodes)
     return layoutIsPending
   }
 
@@ -3477,6 +3581,7 @@ extension ViewGraph {
   /// port the graph is to report after it.
   private func refreshInputTargets() {
     var targets = InputTargets()
+    tickingNodes.removeAll(keepingCapacity: true)
     scrollSettler.beginCollection()
     for index in layers.indices {
       (layers[index].isInert, layers[index].isCovered) = holders(of: layers[index].opener)
@@ -3611,6 +3716,9 @@ extension ViewGraph {
   /// The environment `view`'s `node` gives what it holds: for a focusable view,
   /// `environment` saying whether the view draws its focus, and for a view that takes the
   /// pointer, which part of it the pointer rests on.
+  ///
+  /// It is asked for once with each evaluation of what the node holds, so the instant that
+  /// puts the evaluation out of date is recorded on `node` here.
   private func childEnvironment(
     of view: any View, at node: RuntimeNode, _ environment: EnvironmentValues
   ) -> EnvironmentValues {
@@ -3634,6 +3742,12 @@ extension ViewGraph {
     guard node.isDescribed, let described = view as? any DescribedView else {
       return environment
     }
+    let dueAt = described.tickRequirement(in: node.environment).next(after: clock.now)
+    if dueAt != nil, node.dueAt == nil {
+      // The last walk may have left the node out of the ones that tick.
+      inputTargetsAreStale = true
+    }
+    node.dueAt = dueAt
     if described.isFocusable {
       let isFocused = focusRouter.drawsFocus(node)
       if environment.isFocused != isFocused {
@@ -3764,7 +3878,9 @@ extension ViewGraph {
       }
     }
     if node.isVisible {
-      if reach == .full, node.isDescribed, let view = node.view as? any DescribedView {
+      let described = node.isDescribed ? node.view as? any DescribedView : nil
+      collectTick(node, described)
+      if reach == .full, let view = described {
         let interest = view.pointerInterest(in: node.environment)
         let isFocusable = view.isFocusable
         focusRouter.collect(
@@ -3772,9 +3888,7 @@ extension ViewGraph {
           userScrolled: userScrolled, into: &targets.focus)
         targets.pointer.collect(node, asking: interest)
         isTarget = isFocusable || !interest.isEmpty
-      } else if reach == .pointer, node.isDescribed,
-        let view = node.view as? any DescribedView
-      {
+      } else if reach == .pointer, let view = described {
         let interest = view.pointerInterest(in: node.environment)
           .subtracting([.outsidePresses, .outsideWheel])
         targets.pointer.collect(node, asking: interest)
@@ -3815,6 +3929,31 @@ extension ViewGraph {
     return bounds
   }
 
+  /// Notes the instant the view of `node`, which is in sight, asks for: `described`, or the
+  /// leaf the node draws.
+  ///
+  /// What a layer covers or `inert(_:)` holds is drawn, so it ticks too. A view whose last
+  /// instant passed while it was out of sight is noted to be evaluated again after the
+  /// walk; a leaf needs none, as it is drawn from the time it reads.
+  private func collectTick(_ node: RuntimeNode, _ described: (any DescribedView)?) {
+    if let described {
+      if let dueAt = node.dueAt, dueAt <= clock.now {
+        node.needsFocusUpdate = true
+        outdatedNodes.append(node)
+        // The evaluation says when it is due next.
+        tickingNodes.append(node)
+        return
+      }
+      node.dueAt = described.tickRequirement(in: node.environment).next(after: clock.now)
+    } else if let leafStorage = node.leafStorage {
+      node.dueAt = leafStorage.tickRequirement(in: node.environment)
+        .next(after: clock.now)
+    }
+    if node.dueAt != nil {
+      tickingNodes.append(node)
+    }
+  }
+
   /// Hands the frame size and the visible part to the ``SizeAwareView`` of `node`, unless it
   /// holds them already or the graph routes no input.
   ///
@@ -3838,7 +3977,7 @@ extension ViewGraph {
     node.view = told
     if sized.laidOutSize != node.frame.size, told.bodyReadsLaidOutSize {
       node.needsFocusUpdate = true
-      sizeReaders.append(node)
+      outdatedNodes.append(node)
     }
   }
 
