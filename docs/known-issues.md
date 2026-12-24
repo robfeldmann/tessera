@@ -15,6 +15,10 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 
 - **A `ForEach` or an `if` among the panes of a `SplitView` counts as one pane.** The panes then do not match the sizes the program gave, and the split draws nothing. Writing each pane out by itself avoids it.
 
+## Languages and regions
+
+- **The calendar and the date field are in English only.** Their names of days and months are written into the library, two letters for each day. The owner requires them gone before a tagged release, with as many languages and regions as can be supported (2026-12-24). Foundation has the names and the first day of the week for each region, and its internationalization library comes with the Swift toolchains of Linux and Windows.
+
 ## Frames in a `VStack`
 
 - **A greatest height given as a fraction is applied twice in a `VStack`.** A `Text` with `.frame(maxHeight: .fraction(0.5))` in a `VStack` of 20 rows is given 9 rows and draws 4. In a `Col` it is applied once.
