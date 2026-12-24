@@ -1013,13 +1013,20 @@ struct `Chart drawing` {
 
   @Test
   func `draws more values than a plot has columns`() async throws {
-    let line = (0..<600).map {
-      (60 + 30 * sin(Double($0) / 18) + 12 * sin(Double($0) / 4)).rounded()
+    // Typed step by step: in one expression this is too slow to compile on Linux.
+    let line = (0..<600).map { (index: Int) -> Double in
+      let place = Double(index)
+      let slow: Double = 30 * sin(place / 18)
+      let fast: Double = 12 * sin(place / 4)
+      return (60 + slow + fast).rounded()
     }
     try await expect(
       [Chart(line: line).unit("ms")],
       is: try Wireframe.fence("docs/design/kinds/chart.md", "many-points-40"))
-    let bars = (0..<200).map { ChartBar((60 + 30 * sin(Double($0) / 18)).rounded()) }
+    let bars = (0..<200).map { (index: Int) -> ChartBar in
+      let wave: Double = 30 * sin(Double(index) / 18)
+      return ChartBar((60 + wave).rounded())
+    }
     try await expect(
       [Chart(bars: bars)],
       is: try Wireframe.fence("docs/design/kinds/chart.md", "many-bars-40"))
