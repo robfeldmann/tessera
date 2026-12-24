@@ -31,9 +31,10 @@ import TesseraTerminalInput
 /// asks to be drawn, and ``advance(to:)`` takes the step that draws it. The driver reads no
 /// clock and waits for nothing; its host does both, or neither.
 ///
-/// Before every step that delivers something the driver reads the session's colour depth and colour report, and when
-/// either changed it resolves the style roles again and hands them to the graph, so a view
-/// draws in the roles of the terminal at hand from the step the report arrives in.
+/// Before every step that delivers something the driver reads the session's colour depth and
+/// colour report, and when either changed it resolves the style roles again and hands them
+/// to the graph, so a view draws in the roles of the terminal at hand from the step the
+/// report arrives in.
 ///
 /// After every step the driver asks the session for the mouse tracking the graph's visible
 /// views need, and never less than the session was configured with: an application whose
