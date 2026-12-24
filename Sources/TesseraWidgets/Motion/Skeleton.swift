@@ -215,10 +215,13 @@ private struct SkeletonBlocks: Equatable, _TickingLeaf {
   /// The rows of a block: its least height when it has one, else four rows or its greatest
   /// height when that is under four.
   private func blockRows(offered: Int?) -> Int {
-    if let least = leastRows?.cells(of: offered) {
+    // A frame offers at most its greatest height, so a fraction is taken of the parent
+    // that offer is the greatest fraction of.
+    let parent = offered.map { mostRows?.length(comingTo: $0) ?? $0 }
+    if let least = leastRows?.cells(of: parent) {
       return least
     }
-    return min(4, mostRows?.cells(of: offered) ?? 4)
+    return min(4, mostRows?.cells(of: parent) ?? 4)
   }
 
   private func tilesPerRow(in width: Int) -> Int {
@@ -295,7 +298,7 @@ private struct SkeletonPen {
     }
   }
 
-  /// A bar of `length` cells: the top half of a block, or a dash.
+  /// A bar of `length` cells: the lower half of a block, or a dash.
   func bar(in region: inout RenderRegion, row: Int, column: Int, length: Int) {
     draw(in: &region, row: row, column: column, length: length, half: true)
   }

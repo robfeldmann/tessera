@@ -107,18 +107,14 @@ private struct ShimmerText: Equatable, _TickingLeaf {
   func render(
     in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
   ) {
-    text.render(in: &region, state: &state, environment: environment)
     let size = region.bounds.size
     let band = LightBand(over: size.columns, at: environment.now, mode: mode)
     let columns = band.columns(below: size.columns)
-    guard !columns.isEmpty else {
-      return
-    }
     let mid = environment.defaultStyle.merging(environment.styleRoles[mid])
     var high = environment.defaultStyle.merging(environment.styleRoles[high])
     high.attributes.insert(.bold)
-    for row in 0..<size.rows {
-      for column in columns {
+    text.render(in: &region, environment: environment) { region, row, written in
+      for column in written.clamped(to: columns) {
         let position = TerminalPosition(column: column, row: row)
         guard var cell = region.cell(at: position), cell != .blank,
           cell.content != .continuation

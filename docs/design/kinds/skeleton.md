@@ -200,8 +200,8 @@ worker-m7lzt                                                                860m
 scheduler-qq8rn                                                              35m
 
 Two services lag behind the release of this morning. Both wait for the same
-queue, which drains at about 40 jobs a second and should be empty
-before noon.
+queue, which drains at about 40 jobs a second and should be empty before noon,
+an hour ahead of the next release.
 ```
 
 ```text
@@ -219,8 +219,8 @@ worker-m7lzt                                                                860m
 scheduler-qq8rn                                                              35m
 
 Two services lag behind the release of this morning. Both wait for the same
-queue, which drains at about 40 jobs a second and should be empty
-before noon.
+queue, which drains at about 40 jobs a second and should be empty before noon,
+an hour ahead of the next release.
 ── style ──
 aaaaaaaa..bbbbbbbb
 
@@ -1607,7 +1607,7 @@ Focus never lands in content that is loading. When the content takes the skeleto
 
 ## Accessibility
 
-One element named "Loading", or the name the program sets ("Loading stats"), marked busy. The blocks are never read out. The content's own announcement, not the skeleton's going, says that it has arrived.
+One element named "Loading", or the name the program sets ("Loading stats"), marked busy. The blocks are never read out. The content's own announcement, not the skeleton's going, says that it has arrived. The element is specified and not yet built.
 
 ## Sizing
 

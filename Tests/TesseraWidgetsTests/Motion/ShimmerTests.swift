@@ -149,6 +149,54 @@ struct `Shimmer's clock` {
   }
 
   @Test
+  func `moves its band without evaluating, measuring, or placing`() {
+    let graph = ViewGraph(
+      root: { Shimmer("Thinking...") }, size: TerminalSize(columns: 40, rows: 1))
+    var frames = [styles(of: graph, at: .zero, count: 11)]
+    var work = 0
+    for milliseconds in [480, 960, 1_280] {
+      frames.append(styles(of: graph, at: .milliseconds(milliseconds), count: 11))
+      let statistics = graph.statistics
+      work += statistics.bodyEvaluations + statistics.measurements + statistics.placements
+    }
+
+    #expect(work == 0)
+    #expect(zip(frames, frames.dropFirst()).allSatisfy { $0 != $1 })
+  }
+
+  @Test
+  func `lights only the cells its text wrote, not what a short row leaves showing`() {
+    let fill = String(repeating: "x", count: 18)
+    let size = TerminalSize(columns: 18, rows: 2)
+    let graph = ViewGraph(
+      root: {
+        ZStack(alignment: .topLeading) {
+          TesseraCore.Text("\(fill)\n\(fill)")
+          Shimmer("Compacting history\nab")
+        }
+      },
+      size: size)
+    var lit: Set<Int> = []
+    var showing: [Style] = []
+    for milliseconds in stride(from: 0, through: 2_000, by: 80) {
+      _ = graph.advance(to: .milliseconds(milliseconds))
+      graph.layoutIfNeeded()
+      var buffer = Buffer(size: size)
+      var cursorPosition: TerminalPosition?
+      withUnsafeMutablePointer(to: &buffer) { bufferStorage in
+        withUnsafeMutablePointer(to: &cursorPosition) { cursorStorage in
+          graph.render(into: Frame(buffer: bufferStorage, cursorPosition: cursorStorage))
+        }
+      }
+      lit.formUnion((0..<18).filter { buffer[0, $0].style.attributes.contains(.bold) })
+      showing += (2..<18).map { buffer[1, $0].style }
+    }
+
+    #expect(lit.count == 18)
+    #expect(showing.allSatisfy { $0 == Style() })
+  }
+
+  @Test
   func `asks to be drawn again at each frame while it has text`() {
     let graph = ViewGraph(
       root: { Shimmer("Thinking...") }, size: TerminalSize(columns: 40, rows: 1))

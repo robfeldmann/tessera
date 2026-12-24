@@ -226,6 +226,24 @@ struct `Skeleton's clock` {
   private static let size = TerminalSize(columns: 40, rows: 4)
 
   @Test
+  func `moves its light without evaluating, measuring, or placing`() {
+    let graph = asciiGraph(columns: 24, rows: 4) {
+      Skeleton(.avatar)
+      Skeleton(variant: .pulse).lines(2)
+    }
+    var frames = [text(of: graph, at: 0, columns: 24, rows: 4)]
+    var work = 0
+    for milliseconds in [480, 960, 1_280] {
+      frames.append(text(of: graph, at: milliseconds, columns: 24, rows: 4))
+      let statistics = graph.statistics
+      work += statistics.bodyEvaluations + statistics.measurements + statistics.placements
+    }
+
+    #expect(work == 0)
+    #expect(Set(frames).count == frames.count)
+  }
+
+  @Test
   func `asks to be drawn every 80 ms as a shimmer and every second as a pulse`() {
     let shimmer = ViewGraph(root: { Skeleton() }, size: Self.size)
     shimmer.layoutIfNeeded()
@@ -294,6 +312,31 @@ struct `Skeleton's size and colours` {
 
       """
     }
+  }
+
+  @Test
+  func `takes a height bound that is a fraction of the rows it is offered once`() {
+    func rows(_ least: Extent?, _ most: Extent?) -> [Int] {
+      let block = Skeleton(.block).frame(minHeight: least, maxHeight: most)
+      let alone = drawnText(block, columns: 8, rows: 20)
+      let column = drawnText(
+        Col {
+          block
+          TesseraWidgets.Text("next")
+        }, columns: 8, rows: 20)
+      return [
+        alone.split(separator: "\n").count,
+        column.split(separator: "\n", omittingEmptySubsequences: false)
+          .firstIndex { $0.hasPrefix("next") } ?? -1,
+      ]
+    }
+
+    #expect(rows(nil, .fraction(0.1)) == [2, 2])
+    #expect(rows(nil, .fraction(0.2)) == [4, 4])
+    #expect(rows(nil, .fraction(0.3)) == [4, 4])
+    #expect(rows(.fraction(0.5), .fraction(0.5)) == [10, 10])
+    #expect(rows(.fraction(0.25), .fraction(0.5)) == [5, 5])
+    #expect(rows(.fraction(0.5), nil) == [10, 10])
   }
 
   @Test
@@ -416,9 +459,9 @@ struct `Skeleton in the wireframes of its page` {
       Wireframe.fence("docs/design/kinds/skeleton.md", "page-loaded-80"),
       loadedPage(
         """
-        Two services lag behind the release of this morning. Both wait for the same
-        queue, which drains at about 40 jobs a second and should be empty
-        before noon.
+        Two services lag behind the release of this morning. Both wait for \
+        the same queue, which drains at about 40 jobs a second and should be \
+        empty before noon, an hour ahead of the next release.
         """))
   }
 
@@ -430,9 +473,8 @@ struct `Skeleton in the wireframes of its page` {
       Wireframe.fence("docs/design/kinds/skeleton.md", "page-loaded-40"),
       loadedPage(
         """
-        Two services lag behind the release of
-        this morning. Both wait for the same
-        queue.
+        Two services lag behind the release of this morning. Both wait for \
+        the same queue.
         """))
   }
 
