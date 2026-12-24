@@ -1,3 +1,5 @@
+import Foundation
+
 /// The part of a text that differs from the text it was: `old` in the one, `new` in the other.
 ///
 /// The texts are compared as bytes. Two spellings of one accented letter are equal as strings,
@@ -205,6 +207,22 @@ extension Character {
 }
 
 extension String {
+  /// Whether the texts are the same byte for byte, which equal strings need not be.
+  func hasSameBytes(as other: String) -> Bool {
+    guard utf8.count == other.utf8.count else {
+      return false
+    }
+    var (first, second) = (self, other)
+    return first.withUTF8 { first in
+      second.withUTF8 { second in
+        guard let old = first.baseAddress, let new = second.baseAddress, old != new else {
+          return true
+        }
+        return memcmp(old, new, first.count) == 0
+      }
+    }
+  }
+
   /// The count of UTF-8 bytes before `index`.
   func offset(of index: Index) -> Int {
     utf8.distance(from: startIndex, to: index)

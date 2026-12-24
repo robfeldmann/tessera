@@ -165,7 +165,8 @@ package struct TextEntry: Equatable {
   /// Whether a byte of one text is at the same place in the other. Two spellings of an
   /// accented letter are equal strings and differ in length.
   private static func isSame(_ first: String, _ second: String) -> Bool {
-    first.utf8.count == second.utf8.count && first == second
+    first.hasSameBytes(as: second)
+      || first.utf8.count == second.utf8.count && first == second
   }
 
   /// Whether the text draws as dots.
@@ -242,11 +243,14 @@ package struct TextEntry: Equatable {
         state.sent = nil
         _ = state.unanswered.answers(text)
       }
+      takeSpelling(&state, of: state.text)
+      state.text = text
       return
     }
     if let sent = state.sent, Self.isSame(sent.text, text) {
       state.edit.takeCaret(of: sent.after)
       state.history = sent.historyAfter
+      takeSpelling(&state, of: sent.text)
       state.sent = nil
       _ = state.unanswered.answers(text)
     } else if let sent = state.sent, Self.isSame(sent.from, text),
@@ -258,6 +262,7 @@ package struct TextEntry: Equatable {
         state.edit.takeCaret(of: sent.before)
       }
       state.history = sent.historyBefore
+      takeSpelling(&state, of: sent.from)
     } else {
       state.edit.follow(text, from: state.text)
       state.history = TextEditHistory()
@@ -266,6 +271,17 @@ package struct TextEntry: Equatable {
       }
     }
     state.text = text
+  }
+
+  /// Drops the history when the program spells `old`, an equal text, in other bytes: a step
+  /// is found in the text by its bytes. The caret stays, or goes to the end of the character
+  /// it is inside now.
+  private func takeSpelling(_ state: inout TextEntryState, of old: String) {
+    guard !old.hasSameBytes(as: text) else {
+      return
+    }
+    state.history = TextEditHistory()
+    state.edit = state.edit.mapped { text.boundary(atOrAfter: $0) }
   }
 
   /// What the node's state says in a description: where the caret and the selection's other

@@ -1,4 +1,5 @@
 import CustomDump
+import Foundation
 import TesseraCore
 import TesseraLayout
 import TesseraRuntime
@@ -435,7 +436,6 @@ struct `Text undo keys` {
     #expect(session.app.passed.count == 3)
   }
 
-  @Test(arguments: UndoField.allCases)
   @Test(arguments: UndoField.allCases, ["a", "y"] as [Character])
   func `a letter still down when undo is pressed does not end its hold`(
     field: UndoField, letter: Character
@@ -517,6 +517,7 @@ struct `Text undo keys` {
     #expect(session.app.passed.count == 3)
   }
 
+  @Test(arguments: UndoField.allCases)
   func `a key held in a field with nothing to take back is the program's`(
     field: UndoField
   ) {
@@ -655,6 +656,59 @@ struct `Text undo and the program` {
 
     #expect(session.text == "cdX")
     #expect(app.passed.count == 1)
+  }
+
+  /// The program spells what is typed in composed form, where U+F900 is U+8C48: another
+  /// character of as many bytes, and an equal string.
+  @Test(arguments: UndoField.allCases)
+  func `an answer spelled in other bytes leaves only the edits after it to take back`(
+    field: UndoField
+  ) {
+    let app = UndoApp(in: field)
+    app.answer = \.precomposedStringWithCanonicalMapping
+    let session = Session(app)
+    session.type("a \u{F900} b")
+
+    let texts = session.texts(after: 3)
+
+    expectNoDifference(
+      bytes(texts), bytes(["a \u{8C48} ", "a \u{8C48}", "a \u{8C48}"]))
+    #expect(app.passed.count == 1)
+  }
+
+  @Test(arguments: UndoField.allCases)
+  func `undo held after an answer spelled in other bytes stays the field's`(
+    field: UndoField
+  ) {
+    let app = UndoApp(in: field)
+    app.answer = \.precomposedStringWithCanonicalMapping
+    let session = Session(app)
+    session.type("a \u{F900} b")
+    let held = key(.character("z"), [.control, .shift], kind: .repeat)
+
+    session.send(undo, held, held, held, key(.character("z"), kind: .release))
+
+    expectNoDifference(bytes([session.text]), bytes(["a \u{8C48}"]))
+    #expect(app.passed.isEmpty)
+  }
+
+  /// A deletion has no bytes of its own to find in the text, so only the history knows that
+  /// it does not fit.
+  @Test
+  func `a deletion is not taken back in a text spelled in other bytes`() {
+    var entry = TextEntry("\u{E9}xe\u{301}")
+    var state = TextEntryState(entry)
+    state.edit.place(at: 3)
+    let backspace = TextEntryEvent.edit(.delete(.characterBack)).described(
+      isSecret: false)
+    #expect(entry.receive(backspace, state: &state) == .changed("\u{E9}e\u{301}"))
+
+    entry.text = "e\u{301}\u{E9}"
+    entry.settle(&state)
+
+    #expect(!state.history.canUndo)
+    // The place the caret had is inside the first letter now.
+    #expect(state.edit.cursor == 3)
   }
 
   @Test(arguments: UndoField.allCases)
