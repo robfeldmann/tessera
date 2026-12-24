@@ -2,6 +2,10 @@
 #MISE description="Generate DocC archives for all documented package targets"
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
+if ! /bin/df -l . >/dev/null 2>&1; then
+  echo "docs: this checkout is on a network volume, where DocC fails at random; commit, and run this on that commit in a checkout on a local disk" >&2
+  exit 1
+fi
 # A folder of its own, since a gate builds the documentation beside other builds.
 scratch=.build/docc-scratch
 mkdir -p "$scratch"
