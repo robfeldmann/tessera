@@ -360,14 +360,14 @@ The value is clamped to 0 through 1. The label is a string or spans, and `tone(_
 
 Schema: [README](../../design.md#state-model-table). The `Binding` rows are app-owned display data, plain initializer parameters redeclared on every update (key D2); the view writes none of them.
 
-| State            | Owner       | Type                    | Reset or clamp rule                                                                                                                 |
-| ---------------- | ----------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| value            | Binding     | `Double?`               | clamped to 0 through 1 each render; `nil` selects the spinner                                                                       |
-| label            | Binding     | `Text` spans            | app content; wraps in its column                                                                                                    |
-| tone             | Binding     | `tone(_:)` role         | colours the fill; none or `neutral` draws in `accent`                                                                               |
-| clock            | Environment | instant                 | graph-owned (key L1): counts from the start of the program; the view stores none; with motion off the spinner keeps its first frame |
-| spinner frame    | derived     | frame of the set        | recomputed each render from the clock as `(now / interval) mod frames`; never stored (key L3)                                       |
-| tick requirement | derived     | frame interval, or none | while indeterminate, the spinner set's interval; none when determinate; none with motion off or out of sight (key L2)               |
+| State            | Owner       | Type                    | Reset or clamp rule                                                                                                        |
+| ---------------- | ----------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| value            | Binding     | `Double?`               | clamped to 0 through 1 each render; `nil` selects the spinner                                                              |
+| label            | Binding     | `Text` spans            | app content; wraps in its column                                                                                           |
+| tone             | Binding     | `tone(_:)` role         | colours the fill; none or `neutral` draws in `accent`                                                                      |
+| clock            | Environment | instant                 | graph-owned (key L1): counts from the first frame; the view stores none; with motion off the spinner keeps its first frame |
+| spinner frame    | derived     | frame of the set        | recomputed each render from the clock as `(now / interval) mod frames`; never stored (key L3)                              |
+| tick requirement | derived     | frame interval, or none | while indeterminate, the spinner set's interval; none when determinate; none with motion off or out of sight (key L2)      |
 
 The view stores no state, so it has no `NodeState` row and no responder.
 

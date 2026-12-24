@@ -518,7 +518,7 @@ b  dim -- the muted glyph
 | State                | Owner       | Type                  | Reset or clamp rule                                                              |
 | -------------------- | ----------- | --------------------- | -------------------------------------------------------------------------------- |
 | label, `style`, tone | program     | props                 | an unknown style is `braille`                                                    |
-| now                  | environment | milliseconds          | the shared clock; zero when the program starts                                   |
+| now                  | environment | milliseconds          | the shared clock; zero at the first frame                                        |
 | motion off           | environment | `Bool`                | `TESSERA_REDUCE_MOTION`, unless the program sets it; then the frame is the first |
 | frame                | derived     | an index into the set | worked out at each draw, never stored                                            |
 | tick requirement     | derived     | an interval, or none  | the set's interval while in view; none when still or on a described surface      |

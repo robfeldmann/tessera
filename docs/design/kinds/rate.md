@@ -337,7 +337,7 @@ With motion off the number goes to its new value in one frame: a moving number i
 | --------------------- | ----------- | ---------------------- | ----------------------------------------------------------------------------------------- |
 | `value`, `unit`, tone | program     | props                  | a value that is not finite counts as none                                                 |
 | from, start           | kind        | a number, milliseconds | set when `value` becomes another number; dropped when the glide ends or there is no value |
-| now                   | environment | milliseconds           | the shared clock; zero when the program starts                                            |
+| now                   | environment | milliseconds           | the shared clock; zero at the first frame                                                 |
 | motion off            | environment | `Bool`                 | `TESSERA_REDUCE_MOTION`, unless the program sets it; then there is no glide               |
 | number shown          | derived     | a number               | worked out at each draw                                                                   |
 | tick requirement      | derived     | an interval, or none   | 80 ms while it glides in view; else none                                                  |

@@ -428,7 +428,7 @@ With motion off a timer keeps counting: the number is the content, not decoratio
 | -------------------------- | ----------- | -------------------- | ---------------------------------------------------------------------------------------------------- |
 | `age`, `stopped`, `format` | program     | props                | no `age` is 0; a negative `stopped` is 0                                                             |
 | arrived                    | kind        | milliseconds         | set to the clock when the timer appears and when `age` becomes another number                        |
-| now                        | environment | milliseconds         | the shared clock; zero when the program starts                                                       |
+| now                        | environment | milliseconds         | the shared clock; zero at the first frame                                                            |
 | time shown                 | derived     | milliseconds         | worked out at each draw; never stored                                                                |
 | tick requirement           | derived     | an interval, or none | 100 ms with tenths, else 1000 ms; none when stopped, at zero, out of view, or on a described surface |
 

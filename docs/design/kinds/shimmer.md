@@ -366,7 +366,7 @@ c  fg=secondary -- the muted span
 | State                              | Owner       | Type                 | Reset or clamp rule                                                   |
 | ---------------------------------- | ----------- | -------------------- | --------------------------------------------------------------------- |
 | `text`, `spans`, `mode`, `palette` | program     | props                | a new text keeps the band's phase; its width sets the new place       |
-| now                                | environment | milliseconds         | the shared clock; zero when the program starts                        |
+| now                                | environment | milliseconds         | the shared clock; zero at the first frame                             |
 | motion off                         | environment | `Bool`               | `TESSERA_REDUCE_MOTION`, unless the program sets it; then no band     |
 | band                               | derived     | a column             | worked out at each draw from the clock and the laid-out width         |
 | tick requirement                   | derived     | an interval, or none | 80 ms while in view; none when empty, still or on a described surface |
