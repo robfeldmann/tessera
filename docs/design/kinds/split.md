@@ -23,7 +23,7 @@ Two or three panes that share the room, with a divider between them that the per
 
 TSP reference: `elements/layout.md#split`.
 
-[The kind](#the-kind) is what a page asks for and what a person sees. [The panes](#the-panes) is the machine under it, `SplitView`: how it shares out cells, joins its lines and routes keys. Sharing out cells, collapsing a pane and drawing a light divider are built; everything that moves a divider, and the kind's rings and looks, is designed here and not built.
+[The kind](#the-kind) is what a page asks for and what a person sees. [The panes](#the-panes) is the machine under it, `SplitView`: how it shares out cells, joins its lines and routes keys. Sharing out cells, collapsing a pane, and the divider with its keys, its drag, its reset and its heavy look are built; joining the lines of nested splits, and the kind's rings and looks, are designed here and not built.
 
 ## The kind
 
@@ -684,7 +684,7 @@ b  bold -- the title, keys, thumbs and marks
 
 The [key table](#key-table) and the [mouse table](#mouse-table) below hold for the kind: an arrow along the split moves the focused divider one cell, with Shift five; `=` puts its two panes back; the pointer's movement lights the divider under it; a drag moves that divider; a double-click does what `=` does. A divider moves only the two panes beside it and stops at a minimum.
 
-`=` and a double-click share the room the pair has now in the proportion of their `sizes`, so a third pane keeps its cells and no pane moves that the person did not touch.
+`=` and a double-click share the cells the pair has now in the proportion of the two panes' `defaultIdeal`, each held within its minimum and maximum, and write the result to their `ideal` as a drag there would. If both defaults are 0 the pair shares evenly. A described split uses its `sizes` as that proportion. Other panes keep their cells.
 
 On a touch terminal a drag on the divider arrives as a mouse drag. Its grab zone is three columns wide, one on each side of the line.
 
@@ -2495,7 +2495,7 @@ Callouts (40x10, 0-based):
 
 ### Declared minimum
 
-For this two-pane fixture, the declared floor is **17x4**: two children each report an 8-cell main-axis floor, and their one divider reports one. This is a measurement floor, not a mandate that the parent provide enough cells; an undersized parent clips the placed result as shown above.
+For this two-pane fixture, the declared minimum is **17x4**: two children each report an 8-cell main-axis floor, their one divider reports one, and the fixture's content is 4 rows. SplitView takes whatever rows it is offered, so only the 17 columns are its own floor. This is a measurement floor, not a mandate that the parent provide enough cells; an undersized parent clips the placed result as shown above.
 
 ```wireframe 17x4
  Files  │Body
@@ -2772,7 +2772,7 @@ At 40 columns `files` uses the content minimum: it keeps the 13 cells its rows n
    App.swift │
    main.swift│ @main
  ▸ Tests     │ struct Demo: App {
-             │     var body: some Sce…
+             │     var body: some Scene…
              │ }
              │
 ```
@@ -2793,7 +2793,7 @@ Callouts (40x8, 0-based):
    App.swift │
    main.swift│ @main
  ▸ Tests     │ struct Demo: App {
-             │     var body: some Sce…
+             │     var body: some Scene…
              │ }
              │
 ── style ──
@@ -2802,7 +2802,7 @@ Callouts (40x8, 0-based):
 .PPPPPPPPPPP.D
 .SSSSSSSSSSSSD.AAAAA
 .PPPPPPP.....D.PPPPPPPPPPPPPPPPPP
-.............D.PPPPPPPPPPPPPPPPPPPPPPP
+.............D.PPPPPPPPPPPPPPPPPPPPPPPPP
 .............D.P
 .............D
 ── legend ──
@@ -2834,7 +2834,7 @@ The fixtures cover natural two-pane and three-pane arrangements, a completed dra
 | collapse focus target     | derived      | `FocusID?`                                                                                               | When a focused descendant is hidden, choose the first focusable descendant in the next visible pane, then the previous visible pane, otherwise nil; recompute whenever visibility or focusability changes.                                  |
 | split view styles         | Environment  | role `Style` values                                                                                      | Resolve `primary`, `border`, `focus`, and `disabled` each render; never retain style in widget state.                                                                                                                                       |
 
-A pane's ID is stable across a sizing or visibility mutation. Reordering the binding is an explicit application operation; SplitView must not interpret a changed index as the old pane. `SplitViewPaneSizing` validates its bounds at construction, and a `.content` minimum is measured at layout. A visible pane's actual allocation is derived, so over-constraint can shrink or clip it without mutating the binding.
+A pane's ID is stable across a sizing or visibility mutation. Reordering the binding is an explicit application operation; SplitView must not interpret a changed index as the old pane. `SplitViewPaneSizing` clamps its values to its bounds at construction, and a `.content` minimum is measured at layout. A visible pane's actual allocation is derived, so over-constraint can shrink or clip it without mutating the binding.
 
 ## Interaction
 
@@ -2848,19 +2848,19 @@ When the application collapses a pane containing the graph's focused descendant,
 
 ### Key table
 
-| Key         | Precondition                                             | Effect                                                                                                                                                                                               | Consumed |
-| ----------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| Left        | `focused divider handle` is set and `axis` is horizontal | Decrements the leading adjacent pane's `sizing.ideal` by one and increments the trailing adjacent pane's `sizing.ideal` by one through `pane configuration`; clamps at the negotiated pair bounds.   | yes      |
-| Right       | `focused divider handle` is set and `axis` is horizontal | Increments the leading adjacent pane's `sizing.ideal` by one and decrements the trailing adjacent pane's `sizing.ideal` by one through `pane configuration`; clamps at the negotiated pair bounds.   | yes      |
-| Up          | `focused divider handle` is set and `axis` is vertical   | Decrements the leading adjacent pane's `sizing.ideal` by one and increments the trailing adjacent pane's `sizing.ideal` by one through `pane configuration`; clamps at the negotiated pair bounds.   | yes      |
-| Down        | `focused divider handle` is set and `axis` is vertical   | Increments the leading adjacent pane's `sizing.ideal` by one and decrements the trailing adjacent pane's `sizing.ideal` by one through `pane configuration`; clamps at the negotiated pair bounds.   | yes      |
-| Shift-Left  | `focused divider handle` is set and `axis` is horizontal | Decrements the leading adjacent pane's `sizing.ideal` by five and increments the trailing adjacent pane's `sizing.ideal` by five through `pane configuration`; clamps at the negotiated pair bounds. | yes      |
-| Shift-Right | `focused divider handle` is set and `axis` is horizontal | Increments the leading adjacent pane's `sizing.ideal` by five and decrements the trailing adjacent pane's `sizing.ideal` by five through `pane configuration`; clamps at the negotiated pair bounds. | yes      |
-| Shift-Up    | `focused divider handle` is set and `axis` is vertical   | Decrements the leading adjacent pane's `sizing.ideal` by five and increments the trailing adjacent pane's `sizing.ideal` by five through `pane configuration`; clamps at the negotiated pair bounds. | yes      |
-| Shift-Down  | `focused divider handle` is set and `axis` is vertical   | Increments the leading adjacent pane's `sizing.ideal` by five and decrements the trailing adjacent pane's `sizing.ideal` by five through `pane configuration`; clamps at the negotiated pair bounds. | yes      |
-| `=`         | `focused divider handle` is set                          | Sets the leading and trailing adjacent panes' `sizing.ideal` to their `sizing.defaultIdeal` through `pane configuration`; other panes are unchanged.                                                 | yes      |
-| Tab         | `focused divider handle` is set                          | Leaves focus routing to the application's installed handler; does not mutate `pane configuration`.                                                                                                   | no       |
-| Esc         | `focused divider handle` is set                          | Leaves the event available to ancestors and the application; does not mutate `pane configuration`.                                                                                                   | no       |
+| Key         | Precondition                                             | Effect                                                                                                                                                                                                                                                                                                                 | Consumed |
+| ----------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| Left        | `focused divider handle` is set and `axis` is horizontal | Decrements the leading adjacent pane's `sizing.ideal` by one and increments the trailing adjacent pane's `sizing.ideal` by one through `pane configuration`; clamps at the negotiated pair bounds.                                                                                                                     | yes      |
+| Right       | `focused divider handle` is set and `axis` is horizontal | Increments the leading adjacent pane's `sizing.ideal` by one and decrements the trailing adjacent pane's `sizing.ideal` by one through `pane configuration`; clamps at the negotiated pair bounds.                                                                                                                     | yes      |
+| Up          | `focused divider handle` is set and `axis` is vertical   | Decrements the leading adjacent pane's `sizing.ideal` by one and increments the trailing adjacent pane's `sizing.ideal` by one through `pane configuration`; clamps at the negotiated pair bounds.                                                                                                                     | yes      |
+| Down        | `focused divider handle` is set and `axis` is vertical   | Increments the leading adjacent pane's `sizing.ideal` by one and decrements the trailing adjacent pane's `sizing.ideal` by one through `pane configuration`; clamps at the negotiated pair bounds.                                                                                                                     | yes      |
+| Shift-Left  | `focused divider handle` is set and `axis` is horizontal | Decrements the leading adjacent pane's `sizing.ideal` by five and increments the trailing adjacent pane's `sizing.ideal` by five through `pane configuration`; clamps at the negotiated pair bounds.                                                                                                                   | yes      |
+| Shift-Right | `focused divider handle` is set and `axis` is horizontal | Increments the leading adjacent pane's `sizing.ideal` by five and decrements the trailing adjacent pane's `sizing.ideal` by five through `pane configuration`; clamps at the negotiated pair bounds.                                                                                                                   | yes      |
+| Shift-Up    | `focused divider handle` is set and `axis` is vertical   | Decrements the leading adjacent pane's `sizing.ideal` by five and increments the trailing adjacent pane's `sizing.ideal` by five through `pane configuration`; clamps at the negotiated pair bounds.                                                                                                                   | yes      |
+| Shift-Down  | `focused divider handle` is set and `axis` is vertical   | Increments the leading adjacent pane's `sizing.ideal` by five and decrements the trailing adjacent pane's `sizing.ideal` by five through `pane configuration`; clamps at the negotiated pair bounds.                                                                                                                   | yes      |
+| `=`         | `focused divider handle` is set                          | Shares the cells the leading and trailing adjacent panes have now in the proportion of their `sizing.defaultIdeal`, each held within its minimum and maximum, evenly when both are 0, and writes the result to their `sizing.ideal` through `pane configuration`, as a drag there would; other panes keep their cells. | yes      |
+| Tab         | `focused divider handle` is set                          | Leaves focus routing to the application's installed handler; does not mutate `pane configuration`.                                                                                                                                                                                                                     | no       |
+| Esc         | `focused divider handle` is set                          | Leaves the event available to ancestors and the application; does not mutate `pane configuration`.                                                                                                                                                                                                                     | no       |
 
 With the flexible, slack-absorbing pane at the higher priority, each successful arrow-key resize moves the resolved divider boundary on its first key press rather than consuming slack by refilling a fixed side pane.
 
@@ -2871,30 +2871,35 @@ With the flexible, slack-absorbing pane at the higher priority, each successful 
 | click        | Divider handle | `pointer drag` is empty and the handle's pair exists in `visible pane sequence`                             | Focuses the corresponding `focused divider handle`; leaves `pane configuration` unchanged.                                                                                                                                                                      | yes      |
 | drag         | Divider handle | the handle's pair exists in `visible pane sequence` and both panes have capacity within their sizing bounds | On the first event, records `pointer drag`; on each event, converts pointer displacement on `axis` to an integer delta, then updates only the pair's `sizing.ideal` values through `pane configuration`, preserving the pair total whenever both bounds permit. | yes      |
 | drag         | Divider handle | `pointer drag` is set and its pair is absent from `visible pane sequence`                                   | Clears `pointer drag` and leaves `pane configuration` unchanged.                                                                                                                                                                                                | yes      |
-| double-click | Divider handle | the handle's pair exists in `visible pane sequence`                                                         | Focuses the handle as a click does, then sets the pair's `sizing.ideal` values to their `sizing.defaultIdeal` through `pane configuration`, as `=` does.                                                                                                        | yes      |
+| double-click | Divider handle | the handle's pair exists in `visible pane sequence`                                                         | Focuses the handle as a click does, then does what `=` does: shares the pair's cells in the proportion of their `sizing.defaultIdeal`, and other panes keep theirs.                                                                                             | yes      |
 
-Dragging accepts displacement only along the main axis: vertical movement on a vertical handle, and horizontal movement on a horizontal handle. The grab zone is the one-cell handle plus one cell on each side in the direction the handle moves (left and right for a vertical divider, up and down for a horizontal one). Those extra cells take hit-test precedence over pane content but draw nothing, so the rendered divider stays one cell. Double-click on a handle, or `=` while it is focused, resets the pair to `sizing.defaultIdeal`. A handle that can move is lit while the pointer is over its grab zone, as [the kind](#three-looks) draws it, in a terminal that reports the pointer's movements. No wheel or click-to-collapse behavior is specified: visibility stays entirely under app control, and nothing collapses automatically when panes are clipped.
+Dragging accepts displacement only along the main axis: vertical movement on a vertical handle, and horizontal movement on a horizontal handle. The grab zone is the one-cell handle plus one cell on each side in the direction the handle moves (left and right for a vertical divider, up and down for a horizontal one). Those extra cells take hit-test precedence over pane content but draw nothing, so the rendered divider stays one cell. Double-click on a handle, or `=` while it is focused, resets the pair: its cells are shared in the proportion of the two `sizing.defaultIdeal` values, and other panes keep theirs. A handle that can move is lit while the pointer is over its grab zone, as [the kind](#three-looks) draws it, in a terminal that reports the pointer's movements. No wheel or click-to-collapse behavior is specified: visibility stays entirely under app control, and nothing collapses automatically when panes are clipped.
 
 ## Sizing
 
 The public controlled sizing value is independent of `FlexConstraint`:
 
 ```swift
-public struct SplitViewPaneSizing: Equatable, Sendable {
-  public enum Minimum: Equatable, Sendable, ExpressibleByIntegerLiteral {
+public struct SplitViewPaneSizing: Hashable, Sendable {
+  public enum Minimum: ExpressibleByIntegerLiteral, Hashable, Sendable {
     case cells(Int)
-    case content  // the child's natural size along the split's axis
+    case content  // the content's natural size along the split's axis, capped at `maximum`
 
     public init(integerLiteral value: Int) { self = .cells(value) }
   }
+
+  public let minimum: Minimum
+  public var ideal: Int
+  public var defaultIdeal: Int
+  public let maximum: Int?
 
   public init(minimum: Minimum = .cells(0), ideal: Int, defaultIdeal: Int? = nil, maximum: Int? = nil)
 }
 ```
 
-All values are whole cells. For `.cells(n)`, construction requires `0 <= n <= ideal <= maximum` when maximum is present; `.content` is checked against `maximum` only, and `defaultIdeal` is checked like `ideal`. `nil` maximum is unbounded. The pane's child may render an intrinsic ideal larger than its assigned segment; explicit pane sizing wins. Text children lay out again at the assigned width (they wrap or mark their last visible row); non-text geometry clips, rather than silently changing application state.
+All values are whole cells. Construction clamps them instead of refusing them: a negative `.cells(n)` is 0, a `maximum` below it is raised to it, and `ideal` and `defaultIdeal` are each held between the minimum's cells (0 for `.content`) and `maximum`, also when they are set later. A `nil` maximum is unbounded, and `defaultIdeal` is `ideal` when `nil`. The pane's child may render an intrinsic ideal larger than its assigned segment; explicit pane sizing wins. Text children lay out again at the assigned width (they wrap or mark their last visible row); non-text geometry clips, rather than silently changing application state.
 
-`.content` is a floor measured on every layout from the child's natural size along the split's axis and capped at `maximum`: in a horizontal split the widest line the pane's views have, in a vertical split the sum of their heights at the pane's width. It is not the least the child can take, which for Text, lists and trees is zero. Prose floors at its longest line, so give such a pane a `maximum`. The floor is never stored: the resolver raises the initial allocation to the floor when the floor is larger, and the binding's `ideal` is unchanged. `ideal` is the requested size; `defaultIdeal` is the reset target. It defaults to `ideal` and changes only through the binding, never through drag or keys. Drag and keys change `ideal` alone, and `=` or a double-click moves the pair back to `defaultIdeal`.
+`.content` is a floor measured on every layout from the child's natural size along the split's axis and capped at `maximum`: in a horizontal split the widest line the pane's views have, in a vertical split the sum of their heights at the pane's width. It is not the least the child can take, which for Text, lists and trees is zero. Content that is long along the axis floors at its whole length: prose at its longest line in a horizontal split, a scroll view at all its rows in a vertical one. Give such a pane a `maximum`. The floor is never stored: the resolver raises the initial allocation to the floor when the floor is larger, and the binding's `ideal` is unchanged. `ideal` is the requested size; `defaultIdeal` is the proportion a reset shares by. It defaults to `ideal` and changes only through the binding, never through drag or keys. Drag and keys change `ideal` alone. `=` and a double-click share the cells the pair has now in the proportion of the two panes' `defaultIdeal`, each held within its minimum and maximum, and write the result to their `ideal` as a drag there would. If both defaults are 0 the pair shares evenly. A described split uses its `sizes` as that proportion. Other panes keep their cells.
 
 SplitView reserves one cell per adjacent visible pair, then lowers each visible pane to the exact [Flex resolver item fields](../primitives/flex.md#constraint-resolution):
 
@@ -2903,9 +2908,9 @@ SplitView reserves one cell per adjacent visible pair, then lowers each visible 
 | `sizing.minimum`       | `floor`: `.cells(n)` gives `n`; `.content` gives the child's natural size, capped at `maximum` |
 | `sizing.ideal`         | `initial allocation`; raised to the floor when the floor is larger                             |
 | `sizing.maximum`       | `growth cap`; nil remains unbounded                                                            |
-| `sizing.defaultIdeal`  | none; reset target only, never a resolver item                                                 |
+| `sizing.defaultIdeal`  | none; read by a reset only, never a resolver item                                              |
 | range adapter          | `growth weight = 1`; `compression phase = minimum`                                             |
-| child `layoutPriority` | separate priority metadata; never copied into the resolver item                                |
+| child `layoutPriority` | the item's `priority`, read from the pane's child; `SplitViewPane` stores none                 |
 | `isCollapsed == true`  | no resolver item, zero rect, no handle; retain every controlled bound value                    |
 
 The resolver begins at requested ideals. Positive remainder grows higher-priority panes first up to their maxima, with earliest-source integer remainder. Negative remainder compresses lower-priority panes first toward their minima, with later-source remainder yielding first. A container that needs immediate divider response gives its flexible, slack-absorbing pane the higher priority, so fixed side panes remain at their requested ideals instead of being refilled from slack. If visible minima plus handles still exceed the proposal, SplitView reports that floor and the parent clips trailing placement. It never writes reconciled sizes back to the binding.
@@ -2914,15 +2919,15 @@ A pane that does not fit is clipped at the trailing edge of the parent's clip re
 
 The table is fixture-specific so every result is exact:
 
-| Proposal                                        | Result | Rule                                                                                                                               |
-| ----------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| nil x nil                                       | 80x10  | Natural three-pane requested ideals sum 16 + 1 + 46 + 1 + 16; cross-axis ideal is 10.                                              |
-| 80x10                                           | 80x10  | Tight proposal exactly matches the natural three-pane requested ideals.                                                            |
-| 12x3                                            | 17x4   | Two pane minima plus one handle report the 17x4 floor; a parent assigning 12x3 clips placement.                                    |
-| 120x20                                          | 80x10  | All fixture panes have reached their maxima, so SplitView reports 80x10 and leaves parent slack unused.                            |
-| 40x nil                                         | 40x10  | Mobile's controlled 8 + 1 + 24 + 1 + 6 requested allocation fills the main axis; cross-axis ideal is 10 at natural height.         |
-| 24x6 parent allocation after a 30x6 measurement | 30x6   | Three pane minima and handles measure 8 + 1 + 12 + 1 + 8; graph clipping produces the 24x6 over-constrained rendering.             |
-| 40x8                                            | 40x8   | `files` is `.content` and keeps the 13 cells its rows need; collapsed `inspector` has no item, so `editor` takes the remaining 26. |
+| Proposal                                        | Result | Rule                                                                                                                                                      |
+| ----------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| nil x nil                                       | 80x10  | Natural three-pane requested ideals sum 16 + 1 + 46 + 1 + 16; cross-axis ideal is 10.                                                                     |
+| 80x10                                           | 80x10  | Tight proposal exactly matches the natural three-pane requested ideals.                                                                                   |
+| 12x3                                            | 17x3   | Two pane minima plus one handle report the 17-cell floor along the axis and take the 3 rows offered; a parent assigning 12x3 clips placement.             |
+| 120x20                                          | 80x20  | All fixture panes have reached their maxima, so SplitView reports their 80 cells along the axis and takes the 20 rows offered, leaving 40 columns unused. |
+| 40x nil                                         | 40x10  | Mobile's controlled 8 + 1 + 24 + 1 + 6 requested allocation fills the main axis; cross-axis ideal is 10 at natural height.                                |
+| 24x6 parent allocation after a 30x6 measurement | 30x6   | Three pane minima and handles measure 8 + 1 + 12 + 1 + 8; graph clipping produces the 24x6 over-constrained rendering.                                    |
+| 40x8                                            | 40x8   | `files` is `.content` and keeps the 13 cells its rows need; collapsed `inspector` has no item, so `editor` takes the remaining 26.                        |
 
 ## Environment
 
@@ -2949,9 +2954,9 @@ SplitView depends on neither Form nor Outline. Source browsing, directory mappin
 
 ## What is built
 
-`SplitView` with its ordered panes, a minimum, a requested ideal and a maximum in whole cells, collapsed panes, and a light divider that joins the lines it meets. The code spells the ideal `requestedIdeal`.
+`SplitView` with its ordered panes; for each, a minimum in cells or `.content`, an `ideal`, a `defaultIdeal` and a maximum; collapsed panes; and a light divider, ASCII in the ASCII character set, that does not join the lines it meets. The divider is a stop of Tab, with its keys, its drag, its reset and its heavy look, so a terminal without a mouse still draws every divider and the keys move it.
 
-Designed and not built: `defaultIdeal` and the `.content` minimum; the divider as a stop of Tab, its keys, its drag, its reset and its heavy look; and giving focus back when a collapsed pane returns. A terminal without a mouse still draws every divider, and the keys move it.
+Designed and not built: the divider's `border` role at rest and its blended junctions; the lines of nested splits joined into one another; and giving focus back when a collapsed pane returns.
 
 ## Requirements
 
@@ -2982,7 +2987,8 @@ Designed and not built: `defaultIdeal` and the `.content` minimum; the divider a
 - `split view leaves tab and escape available to application routing` (key table: Tab and Esc)
 - `focused divider styling overlays only a bold focus foreground with no background` (environment: `focus`)
 - `split view moves a focused divider five cells with shift arrow keys` (key table: Shift-Left, Shift-Right, Shift-Up, Shift-Down)
-- `split view resets a focused divider pair to defaultIdeal with equals` (key table: `=`)
+- `split view shares a focused divider pair's cells by defaultIdeal with equals` (key table: `=`)
+- `resetting one divider leaves a third pane's cells unchanged after another divider was dragged` (key table: `=`; mouse table: double-click row)
 - `focused divider draws the heavy line in the focus style` (nested-focused and divider-focused anatomy; environment: `focus`)
 - `focused divider junctions render heavy junction glyphs` (nested-focused anatomy; owner decision, 2026-10-10)
 - `ascii fallback draws plus at junctions and bolds a focused divider` (degradation: ASCII-only)
@@ -2997,7 +3003,7 @@ Designed and not built: `defaultIdeal` and the `.content` minimum; the divider a
 - `active split drag survives reconciliation for a stable pane pair` (state model: pointer drag)
 - `split view cancels a stale drag when its pane pair disappears` (mouse table: second drag row)
 - `split view transposes divider hit geometry for vertical axis` (horizontal divider anatomy)
-- `split view resets a divider pair to defaultIdeal on double-click` (mouse table: double-click row)
+- `split view shares a divider pair's cells by defaultIdeal on double-click` (mouse table: double-click row)
 - `divider grab zone hit-tests one cell to each side without drawing extra cells` (interaction: grab zone; nested anatomy)
 - `clicking a divider handle focuses it and leaves pane configuration unchanged` (mouse table: click)
 - `divider drag follows the main axis only and ignores cross-axis movement` (mouse table: drag)
@@ -3021,8 +3027,8 @@ Designed and not built: `defaultIdeal` and the `.content` minimum; the divider a
 - **Programmatic expansion focus:** A saved descendant is restored only while focus is nil. Expansion never steals a newer focus selection.
 - **Pane removal during drag:** Removing either stable pane cancels the drag. SplitView never retargets by positional index.
 - **Nested junctions:** nested splits join where their handles meet, using blended light junctions; a focused heavy handle's junctions use the heavy set's `┣ ┫ ┳ ┻ ╋` (owner decision, 2026-10-10). Blended light junctions: owner decision, omp2 review, 2026-10.
-- **Content minimum:** each pane chooses a fixed cell minimum or `.content`, the child's measured minimum. Owner decision, omp2 review, 2026-10.
-- **Keyboard step and reset:** Shift-arrow keys move a focused divider five cells; `=` and double-click reset the pair to `sizing.defaultIdeal`. Owner decision, omp2 review, 2026-10.
+- **Content minimum:** each pane chooses a fixed cell minimum or `.content`, the content's natural size capped at `maximum`. Owner decision, omp2 review, 2026-10.
+- **Keyboard step and reset:** Shift-arrow keys move a focused divider five cells, and `=` and double-click reset the pair (owner decision, omp2 review, 2026-10). A reset shares the pair's cells in the proportion of their `sizing.defaultIdeal`, so no other pane moves.
 - **Grab zone:** a handle hit-tests one cell to each side; drawn cells are unchanged. Owner decision, omp2 review, 2026-10.
 - **Clipping:** a parent too small for every minimum clips trailing panes with no ellipsis; nothing collapses automatically, and an app may collapse explicitly. Owner decision, omp2 review, 2026-10.
 - **ASCII focus:** junctions are `+`, and a focused divider is bold. Owner decision, omp2 review, 2026-10.

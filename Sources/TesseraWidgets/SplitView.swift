@@ -38,7 +38,8 @@ public struct SplitViewPaneSizing: Hashable, Sendable {
     }
   }
 
-  /// The extent a reset returns ``ideal`` to, kept within the same bounds. Only the
+  /// The pane's part of a reset, which shares the cells of the two panes beside a divider
+  /// in the proportion of these values. Kept within the same bounds as ``ideal``. Only the
   /// application changes it.
   public var defaultIdeal: Int {
     didSet {
