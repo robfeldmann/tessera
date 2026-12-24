@@ -458,7 +458,7 @@ package struct PagerFigures: Equatable {
 // MARK: - The leaf
 
 /// The row or rows drawn by ``Pager``.
-private struct PagerLeaf: Equatable, LeafView {
+private struct PagerLeaf: Equatable, _TickingLeaf {
   var figures: PagerFigures
 
   func sizeThatFits(
@@ -500,9 +500,15 @@ private struct PagerLeaf: Equatable, LeafView {
     }
   }
 
-  /// The frame a pager draws for a spinner: `⠋`, or `-` of the line set in ASCII.
-  private func spinner(in charset: Charset) -> String {
-    SpinnerFrames.braille.frame(charset == .ascii ? 2 : 0, in: charset).text
+  func tickRequirement(
+    state: Void, environment: EnvironmentValues
+  ) -> TickRequirement {
+    figures.isLoading ? SpinnerFrames.braille.tickRequirement(in: environment) : .none
+  }
+
+  /// The frame a loading pager's spinner draws now.
+  private func spinner(in environment: EnvironmentValues) -> String {
+    SpinnerFrames.braille.currentFrame(in: environment).text
   }
 
   private func arrow(
@@ -532,7 +538,7 @@ private struct PagerLeaf: Equatable, LeafView {
     }
     if figures.isLoading {
       region.write(
-        spinner(in: charset), at: TerminalPosition(column: column + 1, row: 0),
+        spinner(in: environment), at: TerminalPosition(column: column + 1, row: 0),
         style: roles[.accent])
     }
     let arrows = figures.rangeArrows(within: columns)
@@ -602,7 +608,7 @@ private struct PagerLeaf: Equatable, LeafView {
           style: capStyle?.ending(.closingBracket) ?? solid)
         if figures.isLoading {
           region.write(
-            spinner(in: charset),
+            spinner(in: environment),
             at: TerminalPosition(column: start + digits, row: 0), style: quiet)
         } else {
           region.write(
@@ -637,7 +643,7 @@ private struct PagerLeaf: Equatable, LeafView {
       let separator = charset == .ascii ? "|" : "·"
       let words = figures.isLoading ? PagerFigures.loadingWords(in: charset) : ask
       let glyph =
-        figures.isLoading ? spinner(in: charset) : (charset == .ascii ? "v" : "˅")
+        figures.isLoading ? spinner(in: environment) : (charset == .ascii ? "v" : "˅")
       let remainder = left.map { " \(separator) \($0)" } ?? ""
       let chipWidth = cellWidth(of: words) + 4
       let span = PagerFigures.moreColumns(

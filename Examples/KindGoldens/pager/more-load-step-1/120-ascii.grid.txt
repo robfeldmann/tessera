@@ -1,6 +1,6 @@
 ── chars ──
 ------------------------------------------------------------------------------------------------------------------------
-                                               [Loading... -] | 212 left
+                                               [Loading... |] | 212 left
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ...........................................................B.AAAAAAAAAAA

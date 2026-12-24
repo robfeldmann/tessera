@@ -155,7 +155,7 @@ The dash, the arrows and the spinner take their ASCII forms; widths do not chang
 1-3 of 3 deployments                 < >
 449,951-450,000 of 1,048,576 rows    < >
 Page 3 of 26                         < >
-37-48 of 312 rows -                  < >
+37-48 of 312 rows |                  < >
 0 of 0 rows                          < >
 ```
 
@@ -174,7 +174,7 @@ Callouts (40x8, 0-based):
 1-3 of 3 deployments                 < >
 449,951-450,000 of 1,048,576 rows    < >
 Page 3 of 26                         < >
-37-48 of 312 rows -                  < >
+37-48 of 312 rows |                  < >
 0 of 0 rows                          < >
 ── style ──
 BBBBBddddBBBddddd....................a.a
@@ -308,7 +308,7 @@ Arrows, caps, the gap and the spinner take their ASCII forms; every slot keeps i
 <  1 [2] 3  >
 < [1] >
 <    1    ~  262 [263] 264    ~  525  >
-<   1   ~  12 [ -] 14   ~  26  >
+<   1   ~  12 [ |] 14   ~  26  >
 ```
 
 ```text
@@ -327,7 +327,7 @@ Callouts (40x8, 0-based):
 <  1 [2] 3  >
 < [1] >
 <    1    ~  262 [263] 264    ~  525  >
-<   1   ~  12 [ -] 14   ~  26  >
+<   1   ~  12 [ |] 14   ~  26  >
 ── style ──
 x.pPPp..d...d...d...d...d..dd..a
 a...d...d.pPPp..d...d...d..dd..a

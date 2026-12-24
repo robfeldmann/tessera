@@ -34,10 +34,7 @@ struct _SpinnerLeaf: _TickingLeaf, Equatable {
     in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
   ) {
     let frames = fitted(region.bounds.size.columns)
-    let glyph =
-      environment.reducesMotion
-      ? frames.frame(0, in: environment.charset)
-      : frames.frame(at: environment.now, in: environment.charset)
+    let glyph = frames.currentFrame(in: environment)
     let style = environment.defaultStyle.merging(environment.styleRoles[role])
     region.write(glyph.text, at: TerminalPosition(column: 0, row: 0), style: style)
     guard let word else {
@@ -63,7 +60,20 @@ struct _SpinnerLeaf: _TickingLeaf, Equatable {
   func tickRequirement(
     state: Void, environment: EnvironmentValues
   ) -> TickRequirement {
-    TickRequirement.every(frames.interval(in: environment.charset))
-      .decorative(in: environment)
+    frames.tickRequirement(in: environment)
+  }
+}
+
+extension SpinnerFrames {
+  /// The frame a spinner of this set draws now: the first where motion is reduced.
+  func currentFrame(in environment: EnvironmentValues) -> Glyph {
+    environment.reducesMotion
+      ? frame(0, in: environment.charset)
+      : frame(at: environment.now, in: environment.charset)
+  }
+
+  /// When a spinner of this set that is in sight is to be drawn again.
+  func tickRequirement(in environment: EnvironmentValues) -> TickRequirement {
+    TickRequirement.every(interval(in: environment.charset)).decorative(in: environment)
   }
 }

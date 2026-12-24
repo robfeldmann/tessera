@@ -189,6 +189,8 @@ struct ButtonRun: Equatable {
   /// The mark the text ends with where its button is cut, or `nil` for a run that stays
   /// whole.
   var cutMark: String?
+  /// Whether the run's first cell is a spinner's, which turns as time passes.
+  var spins = false
 
   /// The cells the text takes.
   var width: Int {
@@ -202,7 +204,7 @@ struct ButtonRun: Equatable {
 ///
 /// A button after the first of a joined group leads with its divider. Offered no more than
 /// its cells without it, the button leaves the divider out: it is the first the group kept.
-struct ButtonCells: Equatable, LeafView {
+struct ButtonCells: Equatable, _TickingLeaf {
   typealias Body = Never
 
   var runs: [ButtonRun]
@@ -253,7 +255,19 @@ struct ButtonCells: Equatable, LeafView {
       region.write(
         text, at: TerminalPosition(column: column, row: 0),
         style: base.merging(run.style))
+      if run.spins {
+        region.write(
+          SpinnerFrames.braille.currentFrame(in: environment).text,
+          at: TerminalPosition(column: column, row: 0), style: base.merging(run.style))
+      }
       column += cellWidth(of: text)
     }
+  }
+
+  func tickRequirement(
+    state: Void, environment: EnvironmentValues
+  ) -> TickRequirement {
+    runs.contains(where: \.spins)
+      ? SpinnerFrames.braille.tickRequirement(in: environment) : .none
   }
 }

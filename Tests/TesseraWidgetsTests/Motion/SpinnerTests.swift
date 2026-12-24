@@ -65,6 +65,18 @@ private func everyStyle() -> some View {
   }
 }
 
+/// A view that waits: a button whose spinner leads its label, one whose spinner takes its
+/// key's cell, and a pager.
+@MainActor
+@ViewBuilder
+private func waiting(_ part: Int) -> some View {
+  switch part {
+  case 0: Button("Go").busy()
+  case 1: Button("Go").keyboardShortcut("r").busy()
+  default: Pager(page: 1, pages: 3).variant(.pages).loading()
+  }
+}
+
 @MainActor
 @Suite
 struct `Spinner kind` {
@@ -156,6 +168,46 @@ struct `Spinner kind` {
 
       """#
     }
+  }
+
+  @Test
+  func `turns in a busy button and a loading pager until motion is reduced`() {
+    var frames: [String] = []
+    for reducesMotion in [false, true] {
+      for part in 0..<3 {
+        let graph = graph(
+          environment: { $0.reducesMotion = reducesMotion }, content: { waiting(part) })
+        let first = rows(graph)
+        let tick = graph.nextTick.map { "\($0)" } ?? "no tick"
+        graph.advance(to: .milliseconds(80))
+        frames.append("\(first) \(tick) \(rows(graph))")
+      }
+    }
+
+    assertInlineSnapshot(of: frames, as: .dump) {
+      #"""
+      ▿ 6 elements
+        - "[\"▐⠋ Go▌\"] 0.08 seconds [\"▐⠙ Go▌\"]"
+        - "[\"▐Go  ⠋▌\"] 0.08 seconds [\"▐Go  ⠙▌\"]"
+        - "[\"‹ ▐⠋▌ 2  3  ›\"] 0.08 seconds [\"‹ ▐⠙▌ 2  3  ›\"]"
+        - "[\"▐⠋ Go▌\"] no tick [\"▐⠋ Go▌\"]"
+        - "[\"▐Go  ⠋▌\"] no tick [\"▐Go  ⠋▌\"]"
+        - "[\"‹ ▐⠋▌ 2  3  ›\"] no tick [\"‹ ▐⠋▌ 2  3  ›\"]"
+
+      """#
+    }
+  }
+
+  @Test
+  func `asks for no tick where no button is busy and no page loads`() {
+    let idle = graph {
+      VStack(alignment: .leading, spacing: 0) {
+        Button("Save")
+        Pager(page: 1, pages: 3).variant(.pages)
+      }
+    }
+
+    #expect(idle.nextTick == nil)
   }
 
   @Test
