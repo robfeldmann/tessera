@@ -572,6 +572,11 @@ enum DescriptionWalk {
     var described = DescribedNode(
       identity: node.identity, key: key, layout: layout, viewDescription: description,
       nodeProps: node.environment.nodeProps?.describedProps ?? [:])
+    if node.isSightAware,
+      (node.view as? any SightAwareView)?.hasLeft(at: node.environment.now) == true
+    {
+      described.hasLeft = true
+    }
     var name = name
     if let name, name.control === node {
       if described.nodeProps["accessibilityLabel"] == nil {
@@ -643,11 +648,6 @@ enum DescriptionWalk {
     }
     var nesting = nesting
     let single = claimed && node.children.count == 1
-    if nesting == 0, node.isSightAware,
-      (node.view as? any SightAwareView)?.hasLeft(at: node.environment.now) == true
-    {
-      described.hasLeft = true
-    }
     if let marker = node.view as? any _SlotMarker {
       guard nesting == 0 else {
         for child in node.children {

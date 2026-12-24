@@ -1011,6 +1011,8 @@ Nothing when it shows, ends or is taken down. The button sends `action` with the
 
 Scrolling the node away and back does not show it again. A toast's time counts from when it is first in sight, not from when the node is added, and once started it runs on whether or not the toast is in sight. So a toast the layout hides, as in a `ViewThatFits` choice that does not fit, shows when it comes into sight, and one that was in sight and is hidden past its time does not come back. A change to what it shows starts its own time the same way. A surface that draws the toast itself counts that time, so the program asks for no tick there, and a toast whose time is up is left out of the page the next time the page is sent; with motion off a toast still leaves at its time.
 
+A described surface keeps a toast with a button for 6 s, whatever its tone: the TSP SDK says a toast with an action "then stays 6 s" (`Kinds/Chrome.swift` of swift-tern-sdk). So there the page holds such a toast for 6 s, or its shorter `ttl`; on cells the times are those of the table. The surface draws the button and sends the act as the toast's own event, which runs the action once and takes the toast down.
+
 ## Sizing
 
 | Proposal                   | Result                      | Rule                                                                                |
