@@ -583,10 +583,12 @@ class RoleTableTests(unittest.TestCase):
         for name in ("solid(R)", "faint(R)", "selection.bar", "selection.member", "ink2"):
             self.assertNotIn(name, roles)
 
-    def test_faint_takes_a_role(self) -> None:
+    def test_faint_and_soft_take_a_role(self) -> None:
         roles = checker.load_roles()
         self.assertTrue(checker.is_role("faint(accent)", roles))
         self.assertTrue(checker.is_role("faint(disabled)", roles))
+        self.assertTrue(checker.is_role("soft(accent)", roles))
+        self.assertFalse(checker.is_role("soft(faint(accent))", roles))
         self.assertFalse(checker.is_role("faint(R)", roles))
         self.assertFalse(checker.is_role("faint(faint(accent))", roles))
 

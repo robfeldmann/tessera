@@ -687,9 +687,9 @@ class RoleTableError(Exception):
 @functools.cache
 def load_roles(tokens: Path = TOKENS_PATH) -> frozenset[str]:
     """The role names a legend may use: the backticked first column of the role tables
-    (`Role` and `Style` columns) under `## Roles` in tokens.md. `solid(R)` and `faint(R)`
-    are functions of a role, not roles; a legend spells the first `fg=contrast bg=R bold`
-    and the second `faint(R)`."""
+    (`Role` and `Style` columns) under `## Roles` in tokens.md. `solid(R)`, `faint(R)` and
+    `soft(R)` are functions of a role, not roles; a legend spells the first
+    `fg=contrast bg=R bold` and the others as they are."""
     try:
         lines = tokens.read_text(encoding="utf-8").splitlines()
     except OSError as error:
@@ -718,10 +718,9 @@ def load_roles(tokens: Path = TOKENS_PATH) -> frozenset[str]:
 
 
 def is_role(name: str, roles: frozenset[str]) -> bool:
-    """A role of tokens.md, or `faint(R)` with `R` a role."""
-    if name.startswith("faint(") and name.endswith(")"):
-        return name[6:-1] in roles
-    return name in roles
+    """A role of tokens.md, or `faint(R)` or `soft(R)` with `R` a role."""
+    function = re.fullmatch(r"(?:faint|soft)\((.*)\)", name)
+    return (function.group(1) if function else name) in roles
 
 
 # ` -- ` opens a legend entry's free-text description; so does a trailing ` --`.
