@@ -11,10 +11,12 @@ import TesseraTerminalCore
 /// focus is under that place, the notice is on the window's second row. A window holds one
 /// toast: a newer one takes the older one's place.
 ///
-/// A press on the notice takes it down and goes no further; a press on its button runs the
-/// action, then takes it down. It stays down until its text, detail, tone, button or time
-/// limit changes, or the node leaves the page and returns; a change to one that still shows
-/// makes it the newer one. The time limit is kept and described, and takes no notice down.
+/// The notice leaves by itself: 2.2 seconds after it was shown with the ``Tone/success``
+/// tone, 5.2 with any other, or sooner when its time limit is shorter. A surface that draws
+/// the toast itself counts that time itself. A press on the notice takes it down at once and
+/// goes no further; a press on its button runs the action, then takes it down. It stays down
+/// until its text, detail, tone, button or time limit changes, or the node leaves the page
+/// and returns; a change to one that still shows makes it the newer one, with its own time.
 ///
 /// The notice is at most 70 columns wide. A detail that does not fit beside the message goes
 /// under it, cut with `…`, and a message that does not fit wraps to at most three rows. A
@@ -97,8 +99,7 @@ import TesseraTerminalCore
     setting(\.hint, [first] + more)
   }
 
-  /// This toast with a time limit of `milliseconds`, which is described and takes no notice
-  /// down.
+  /// This toast leaving after `milliseconds`, when that is sooner than its tone gives it.
   public func ttl(_ milliseconds: Int?) -> Self {
     setting(\.ttl, milliseconds)
   }
@@ -123,6 +124,12 @@ private struct ToastShown: Equatable, Sendable {
   var label: String?
   var hint: [String]
   var ttl: Int?
+
+  /// How long the toast stays unless it is pressed or replaced.
+  var life: Duration {
+    let life: Duration = tone == .success ? .milliseconds(2_200) : .milliseconds(5_200)
+    return ttl.map { min(life, .milliseconds(max($0, 0))) } ?? life
+  }
 }
 
 private struct ToastState: Equatable, Sendable {
@@ -130,6 +137,9 @@ private struct ToastState: Equatable, Sendable {
   /// Counts the changes to what the toast shows: each gives it a new layer, which takes
   /// the place of an open one and finds its own.
   var generation = 0
+  /// The instant at which the time of what ``shown`` says is up, counted from when it was
+  /// added or changed, shown or not.
+  var leavesAt: Duration = .zero
   var isDown = false
 }
 
@@ -156,24 +166,40 @@ private struct ToastHolder: StatefulView {
   }
 
   var body: some View {
-    EmptyView().layer(
-      isOpen: !viewState.isDown, policy: .passive, placement: .screen(.bottom),
-      avoidsFocus: true, margin: EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0),
-      clearsDock: true, group: "toast",
-      closeEvent: { reason in
-        // A toast whose owner is out of sight is shown when the owner is again.
-        reason == .anchorHidden ? Self.keep : Self.takeDown
-      },
-      content: { ToastNotice(toast: toast, tone: tone) }
-    )
+    EnvironmentReader { environment in
+      EmptyView().layer(
+        isOpen: !viewState.isDown && environment.now < viewState.leavesAt,
+        policy: .passive, placement: .screen(.bottom), avoidsFocus: true,
+        margin: EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0), clearsDock: true,
+        group: "toast",
+        closeEvent: { reason in
+          // A toast whose owner is out of sight is shown when the owner is again.
+          reason == .anchorHidden ? Self.keep : Self.takeDown
+        },
+        content: { ToastNotice(toast: toast, tone: tone) }
+      )
+    }
     .id(viewState.generation)
   }
 
-  func reconcile(_ state: inout ToastState, isFocused: Bool) {
+  func reconcile(
+    _ state: inout ToastState, isFocused: Bool, in environment: EnvironmentValues
+  ) {
     let shown = toast.shown(tone: tone)
     if state.shown != shown {
-      state = ToastState(shown: shown, generation: state.generation + 1)
+      state = ToastState(
+        shown: shown, generation: state.generation + 1,
+        leavesAt: environment.now + shown.life)
     }
+  }
+
+  /// The toast's body is evaluated again when its time is up, which closes its layer. It
+  /// moves no look, so it is asked for also where motion is off; a described surface takes
+  /// the toast down itself.
+  func tickRequirement(
+    state: ToastState, in environment: EnvironmentValues
+  ) -> TickRequirement {
+    state.isDown || environment.surfaceKind == .described ? .none : .at(state.leavesAt)
   }
 
   func receive(_ event: DescribedEvent, state: inout ToastState) -> EventDisposition {

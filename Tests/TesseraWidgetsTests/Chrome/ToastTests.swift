@@ -738,7 +738,7 @@ private final class NotingApp: Application {
           }
           .tone(tone)
         } else {
-          Toast(message, sub: detail).tone(tone)
+          Toast(message, sub: detail).ttl(ttl).tone(tone)
         }
       }
       if let newer {
@@ -989,5 +989,148 @@ struct `Toast behaviour` {
     #expect(atFirst == [7])
     #expect(underFocus == [1])
     #expect(noticeRows(graph) == [1])
+  }
+}
+
+/// Moves `graph`'s time on to `milliseconds` and lays out what that changes.
+@MainActor
+private func pass(to milliseconds: Int, _ graph: ViewGraph) {
+  graph.advance(to: .milliseconds(milliseconds))
+  graph.layoutIfNeeded()
+}
+
+@MainActor
+@Suite
+struct `Toast time` {
+  @Test(
+    arguments: [
+      (nil, nil, 2_200), (.error, nil, 5_200), (.warning, nil, 5_200),
+      (.success, 60_000, 2_200),
+      (.success, 500, 500), (.error, 3_000, 3_000),
+    ] as [(Tone?, Int?, Int)])
+  func `a toast leaves when its tone's time or its shorter time limit is up`(
+    tone: Tone?, ttl: Int?, life: Int
+  ) {
+    let app = NotingApp()
+    app.tone = tone
+    app.ttl = ttl
+    let graph = makeGraph(for: app)
+    #expect(graph.nextTick == .milliseconds(life))
+
+    pass(to: life - 1, graph)
+    #expect(noticeRows(graph) == [7])
+    pass(to: life, graph)
+    #expect(noticeRows(graph).isEmpty)
+    #expect(graph.nextTick == nil)
+
+    // Where the notice was, a press reaches the page.
+    click(column: 20, row: 9, in: app, graph: graph)
+    #expect(app.pressed == 1)
+  }
+
+  @Test
+  func `a press takes the notice down and leaves no tick asked for`() {
+    let app = NotingApp()
+    let graph = makeGraph(for: app)
+
+    click(column: 20, row: 8, in: app, graph: graph)
+
+    #expect(noticeRows(graph).isEmpty)
+    #expect(graph.nextTick == nil)
+  }
+
+  @Test
+  func `a press on the button just before the toast leaves runs the action`() throws {
+    let app = NotingApp()
+    app.tone = .success
+    app.hasAction = true
+    let graph = makeGraph(for: app)
+    pass(to: 2_199, graph)
+    let button = try #require(
+      graph.diagnostics.nodes.first {
+        $0.viewDescription?.props["title"] == .string("Undo")
+      })
+
+    click(
+      column: button.frame.origin.column + 1, row: button.frame.origin.row, in: app,
+      graph: graph)
+
+    #expect(app.undone == 1)
+    #expect(noticeRows(graph).isEmpty)
+    #expect(graph.nextTick == nil)
+  }
+
+  @Test
+  func `a newer toast takes the older one's place and starts its own time`() {
+    let app = NotingApp()
+    app.tone = .success
+    let graph = makeGraph(for: app)
+    pass(to: 1_000, graph)
+
+    app.newer = "Sync stalled"
+    send(press(.character("x")), to: app, graph: graph)
+    #expect(noticeRows(graph) == [7])
+    #expect(graph.nextTick == .milliseconds(6_200))
+
+    // The older one's time passes without a change, and it does not return.
+    pass(to: 2_200, graph)
+    #expect(noticeRows(graph) == [7])
+    pass(to: 6_199, graph)
+    #expect(noticeRows(graph) == [7])
+    pass(to: 6_200, graph)
+    #expect(noticeRows(graph).isEmpty)
+    #expect(graph.nextTick == nil)
+  }
+
+  @Test
+  func `a toast that left is shown again for its whole time`() {
+    let app = NotingApp()
+    app.tone = .success
+    let graph = makeGraph(for: app)
+    pass(to: 3_000, graph)
+    send(press(.character("x")), to: app, graph: graph)
+    #expect(noticeRows(graph).isEmpty)
+
+    app.message = "Saved again"
+    send(press(.character("x")), to: app, graph: graph)
+    #expect(noticeRows(graph) == [7])
+    #expect(graph.nextTick == .milliseconds(5_200))
+
+    pass(to: 5_200, graph)
+    app.shows = false
+    send(press(.character("x")), to: app, graph: graph)
+    app.shows = true
+    send(press(.character("x")), to: app, graph: graph)
+    #expect(noticeRows(graph) == [7])
+    #expect(graph.nextTick == .milliseconds(7_400))
+  }
+
+  @Test
+  func `the time runs while the toast is out of sight`() {
+    let app = HiddenToastApp()
+    let graph = ViewGraph(root: { app.body }, size: windowSize)
+    graph.layoutIfNeeded()
+    #expect(graph.nextTick == nil)
+
+    pass(to: 6_000, graph)
+    app.title = "w"
+    _ = Step.run(
+      app, graph: graph, event: press(.character("x")), isolation: MainActor.shared)
+    graph.layoutIfNeeded()
+
+    #expect(noticeRows(graph).isEmpty)
+    #expect(graph.nextTick == nil)
+  }
+
+  @Test
+  func `a described surface is asked for no tick`() {
+    let app = NotingApp()
+    let graph = makeGraph(for: app)
+    var environment = EnvironmentValues()
+    environment.surfaceKind = .described
+    graph.setEnvironment(environment)
+    graph.update()
+
+    #expect(graph.nextTick == nil)
   }
 }

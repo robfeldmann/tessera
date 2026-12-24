@@ -1008,7 +1008,7 @@ Nothing when it shows, ends or is taken down. The button sends `action` with the
 | showing                    | runtime, one for the window | a node's id and an end time | cleared by time, by a press, by the node leaving, or by a newer toast   |
 | already shown              | kind                        | the props last shown        | reset when the node leaves: added again, it shows again                 |
 
-Scrolling the node away and back does not show it again.
+Scrolling the node away and back does not show it again. Its time counts from when the node is added or what it shows changes, also while the node is out of sight, so one that stays out of sight for its whole time is never drawn. A surface that draws the toast itself counts that time, so the program asks for no tick there; with motion off a toast still leaves at its time.
 
 ## Sizing
 

@@ -321,6 +321,9 @@ private struct _CardFrame<Heading: View, Interior: View>: View {
 struct _CardChip {
   var full: [TextSpan] = []
   var short: [TextSpan] = []
+  /// The word of a chip whose mark is a spinner, which draws both widths in place of the
+  /// spans.
+  var spinning: String?
 
   init(_ status: WorkStatus?, in charset: Charset) {
     guard let status else {
@@ -333,9 +336,8 @@ struct _CardChip {
     case .pending:
       (glyph, word, role) = (IconName.clock.glyph(in: charset), "Pending", .pending)
     case .running:
-      (glyph, word, role) = (
-        SpinnerFrames.braille.frame(0, in: charset), "Running", .accent
-      )
+      spinning = "Running"
+      return
     case .done:
       (glyph, word, role) = (IconName.check.glyph(in: charset), "Done", .success)
     case .error: (glyph, word, role) = (IconName.x.glyph(in: charset), "Failed", .error)
@@ -373,8 +375,20 @@ struct _CardHead<Title: View, End: View>: View {
       _Clamped { title }
       _Clamped { TesseraCore.Text(meta).lineLimit(1).truncationMode(.tail).bold(false) }
       _Clamped { Slot("end", end).bold(false) }
-      _Clamped { TesseraCore.Text(chip.full).lineLimit(1).bold(false) }
-      _Clamped { TesseraCore.Text(chip.short).lineLimit(1).bold(false) }
+      _Clamped {
+        if let word = chip.spinning {
+          _SpinnerLeaf(frames: .braille, role: .accent, word: word).bold(false)
+        } else {
+          TesseraCore.Text(chip.full).lineLimit(1).bold(false)
+        }
+      }
+      _Clamped {
+        if chip.spinning != nil {
+          _SpinnerLeaf(frames: .braille, role: .accent).bold(false)
+        } else {
+          TesseraCore.Text(chip.short).lineLimit(1).bold(false)
+        }
+      }
       _CardFiller(border: filler, ring: ring)
     }
   }

@@ -1,0 +1,17 @@
+# The status page's spinner turning: the running deploy's chip draws the next frame every
+# 80 ms, and the page asks for no tick once the chip is scrolled out of sight.
+app status-page
+size desktop
+term colors=true theme=dark
+
+expect ticks every 80ms
+expect text "⠋ Running"
+wait 80ms
+expect text "⠙ Running"
+expect cost bodies<=0 measures<=0 placements<=0
+wait 160ms
+expect text "⠸ Running"
+
+key End
+expect ticks none
+key q

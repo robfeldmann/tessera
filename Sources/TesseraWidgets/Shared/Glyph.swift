@@ -268,8 +268,9 @@ package enum Ramp: CaseIterable, Sendable {
 /// A set of spinner frames, as an indeterminate progress view and a running chip draw
 /// them.
 ///
-/// A spinner keeps no state and reads no clock: a kind asks for the frame of a tick
-/// index. A set a charset cannot draw falls back to one it can, which runs at its own
+/// A spinner keeps no state and reads no clock: a kind asks for the frame of a time, which
+/// counts from zero, so every spinner of one set shows the same frame at once, however
+/// long it has been on screen. A set a charset cannot draw falls back to one it can, which runs at its own
 /// interval: the Nerd Font sets to ``orbit``, and every set but ``line`` to ``line`` in
 /// ASCII.
 package enum SpinnerFrames: CaseIterable, Sendable {
@@ -288,6 +289,17 @@ package enum SpinnerFrames: CaseIterable, Sendable {
   /// Eight Nerd Font pie slices every 125 ms.
   case slices
 
+  private static let arcFrames = nerdFont(0xEE06...0xEE0B)
+  private static let brailleFrames: [Glyph] =
+    ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"].map(Glyph.init)
+  private static let clockFrames =
+    [Glyph(nerdFont: "\u{F1456}")] + nerdFont(0xF144B...0xF1455)
+  private static let halvesFrames: [Glyph] = ["◐", "◓", "◑", "◒"].map(Glyph.init)
+  private static let lineFrames: [Glyph] = ["|", "/", "-", "\\"].map(Glyph.init)
+  private static let orbitFrames: [Glyph] =
+    ["⣾", "⣽", "⣻", "⢿", "⡿", "⣟", "⣯", "⣷"].map(Glyph.init)
+  private static let slicesFrames = nerdFont(0xF0A9E...0xF0AA5)
+
   private static func nerdFont(_ codepoints: ClosedRange<UInt32>) -> [Glyph] {
     codepoints.compactMap(Unicode.Scalar.init).map { Glyph(nerdFont: $0) }
   }
@@ -302,16 +314,17 @@ package enum SpinnerFrames: CaseIterable, Sendable {
   }
 
   /// The frames in `charset`, in order: one cell each, or a Nerd Font glyph and its blank
-  /// cell.
+  /// cell, all of a set as wide as its first. They are built once, so reading them
+  /// allocates nothing.
   package func frames(in charset: Charset) -> [Glyph] {
     switch resolved(in: charset) {
-    case .arc: Self.nerdFont(0xEE06...0xEE0B)
-    case .braille: ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"].map(Glyph.init)
-    case .clock: [Glyph(nerdFont: "\u{F1456}")] + Self.nerdFont(0xF144B...0xF1455)
-    case .halves: ["◐", "◓", "◑", "◒"].map(Glyph.init)
-    case .line: ["|", "/", "-", "\\"].map(Glyph.init)
-    case .orbit: ["⣾", "⣽", "⣻", "⢿", "⡿", "⣟", "⣯", "⣷"].map(Glyph.init)
-    case .slices: Self.nerdFont(0xF0A9E...0xF0AA5)
+    case .arc: Self.arcFrames
+    case .braille: Self.brailleFrames
+    case .clock: Self.clockFrames
+    case .halves: Self.halvesFrames
+    case .line: Self.lineFrames
+    case .orbit: Self.orbitFrames
+    case .slices: Self.slicesFrames
     }
   }
 
@@ -319,6 +332,11 @@ package enum SpinnerFrames: CaseIterable, Sendable {
   package func frame(_ index: Int, in charset: Charset) -> Glyph {
     let frames = frames(in: charset)
     return frames[((index % frames.count) + frames.count) % frames.count]
+  }
+
+  /// The frame shown at `time`, counted from zero, where the set shows its first.
+  package func frame(at time: Duration, in charset: Charset) -> Glyph {
+    frame(Int(time.attoseconds / interval(in: charset).attoseconds), in: charset)
   }
 
   /// The time each frame of the set that draws in `charset` shows.
