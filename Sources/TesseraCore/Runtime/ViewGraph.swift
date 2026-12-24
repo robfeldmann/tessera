@@ -177,6 +177,12 @@ public final class ViewGraph {
   /// its place.
   private var newGroupedOpeners: [RuntimeNode] = []
   private let now: () -> ContinuousClock.Instant
+  /// Whether the paint pass enters every node, also those with nothing in sight, which a
+  /// test turns on to compare the two.
+  package var paintsEverything = false
+  /// The nodes the paint pass has entered since the graph was made. A test reads it to keep
+  /// the cost of a frame bounded by what is in sight, not by the size of the tree.
+  package private(set) var paintVisits = 0
   /// The lines drawn inside the panes of the pane stacks being drawn.
   private var paneLines = _PaneLines()
   private lazy var rootNode = buildNode(
@@ -686,7 +692,7 @@ extension ViewGraph {
     }
     _ = measure(rootNode, proposal: ProposedSize(width: size.columns, height: size.rows))
     place(rootNode, in: surface, clip: surface, requestedClip: nil)
-    clearLayoutFlags(rootNode)
+    finishLayout(rootNode)
   }
 
   /// Measures the layer at `index` and places it where its placement says, unless nothing
@@ -759,7 +765,7 @@ extension ViewGraph {
       layers[index].basis?.avoiding = nil
     }
     layers[index].frame = frame
-    clearLayoutFlags(root)
+    finishLayout(root)
   }
 
   /// The cells in sight of the control `layer` follows, or `nil` when there are none, or
@@ -2619,6 +2625,7 @@ extension ViewGraph {
     _ node: RuntimeNode, into frame: borrowing Frame, ringHost: RuntimeNode?,
     isRingTinted: Bool = false
   ) {
+    paintVisits += 1
     let isRingTinted = node.hostsFocusRing ? node === ringHost : isRingTinted
     if node.isPane, node === ringHost {
       paneLines.focusedPane = node.clip
@@ -2649,9 +2656,15 @@ extension ViewGraph {
         node, into: frame, ringHost: ringHost, isRingTinted: isRingTinted)
       return
     }
-    for child in node.children {
+    for child in childrenToPaint(of: node) {
       render(child, into: frame, ringHost: ringHost, isRingTinted: isRingTinted)
     }
+  }
+
+  /// The children of `node` the paint pass visits: none before the first, and none after the
+  /// last, that has something in sight.
+  private func childrenToPaint(of node: RuntimeNode) -> ArraySlice<RuntimeNode> {
+    paintsEverything ? node.children[...] : node.children[node.drawnChildren]
   }
 
   /// Draws the panes of a ``_PaneStackView``, then the lines between and around them, which
@@ -2661,10 +2674,10 @@ extension ViewGraph {
     isRingTinted: Bool
   ) {
     let outer = paneLines.enterStack()
-    for child in node.children where child.isPane {
+    for child in childrenToPaint(of: node) where child.isPane {
       render(child, into: frame, ringHost: ringHost, isRingTinted: isRingTinted)
     }
-    for child in node.children where !child.isPane {
+    for child in childrenToPaint(of: node) where !child.isPane {
       render(child, into: frame, ringHost: ringHost, isRingTinted: isRingTinted)
     }
     paneLines.leaveStack(outer)
@@ -2744,14 +2757,34 @@ extension ViewGraph {
     }
   }
 
-  private func clearLayoutFlags(_ node: RuntimeNode) {
+  /// Ends the layout of `node` and everything below it: nothing there needs layout, and
+  /// each node knows which of its children the paint pass has to visit.
+  ///
+  /// What counts is the clip of the leaves, since a view whose own clip is empty can hold
+  /// one that is in sight: a view list has no clip of its own, and a wrapper's may be
+  /// smaller than what it wraps. A pane counts wherever it is, since the focused one tells
+  /// the lines around it where it lies.
+  ///
+  /// - Returns: Whether the paint pass has to visit `node`.
+  @discardableResult
+  private func finishLayout(_ node: RuntimeNode) -> Bool {
     node.needsLayout = false
-    for child in node.children {
-      clearLayoutFlags(child)
+    var first: Int?
+    var last = 0
+    for (index, child) in node.children.enumerated() where finishLayout(child) {
+      first = first ?? index
+      last = index
     }
+    node.drawnChildren = first.map { $0..<(last + 1) } ?? 0..<0
+    return first != nil || node.isPane || (node.leafStorage != nil && !node.clip.isEmpty)
   }
 
+  /// Marks `node` and everything below it as drawn. A node is only ever marked together
+  /// with those above it, so there is nothing to clear below one that is not.
   private func clearRenderFlags(_ node: RuntimeNode) {
+    guard node.needsRender else {
+      return
+    }
     node.needsRender = false
     for child in node.children {
       clearRenderFlags(child)
