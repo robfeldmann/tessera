@@ -10,6 +10,7 @@ One plan per piece of work, in order. This page is rendered from each plan's fro
 ## Active
 
 - [Build the kind layer](plans/kind-layer.md): Make `TesseraWidgets` a library of the 76 kinds of Tern's inventory, the reference's 74, `doc` and `shell`, each a Tessera view with a cell drawing and a neutral description that an optional product sends as TSP, in seven milestones that are demo apps.
+- [Make the gate fast](plans/faster-gate.md): Cut the gate a change passes before review from about 25 minutes to under 8 cold and about 5 warm, with every test, scenario, and check it runs today.
 
 ## Next
 

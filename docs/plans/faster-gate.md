@@ -1,0 +1,84 @@
+---
+type: plan
+stage: active
+created: 2026-12-24
+order: 41
+description: Cut the gate a change passes before review from about 25 minutes to under 8 cold and about 5 warm, with every test, scenario, and check it runs today.
+---
+
+# Make the gate fast
+
+Goal: a change's whole gate takes about 5 minutes on a warm checkout and under 8 on a cold one, against 24.6 minutes today, and still fails on everything today's gate fails on. One command, `mise run ci:gate`, runs it anywhere; a set of seeded faults proves that each check still catches what it is there for.
+
+## Progress
+
+- [ ] 1 Seeded faults
+- [ ] 2 One configuration
+- [ ] 3 Lanes and shards
+- [ ] 4 A warm checkout and a queue
+- [ ] 5 Trims
+- [ ] 6 A ratchet on test time
+- [ ] 7 Autoresearch
+
+Next: slices 1, 2, and 5 start together.
+
+## Approach
+
+Baseline: the gate of `8008a9f1` on the work Mac (M3 Pro, 6 performance and 6 efficiency cores), 1475 s: setup 85, `quality:format` 21, `core:test` 340 (build 114, tests 226), `quality:lint` 59, `ci:build-test` 741 (builds and test builds 121, root tests 225, Examples tests 111, corpus about 273), repeated kinds, wireframes, and conform checks 26, `docs:lint` 203. The counts then: 4715 tests in 296 suites in the package, 143 in 22 in the Examples, 393 scenarios.
+
+Where it goes: the root suite runs twice; `TESSERA_WARNINGS_AS_ERRORS` changes three times and recompiles the project's targets each time; every gate builds its dependencies cold; and 631 s of test work runs on one thread.
+
+- Shards are separate processes over one build, because most slow suites are on the main actor and gain little from parallelism inside a process. `swift test --skip-build --ignore-lock` runs them; `--ignore-lock` never goes on a command that builds.
+- Shards are named `--filter` patterns plus a rest shard that skips all of them, so a new test cannot fall through.
+- Suites that depend on real time (`PauseTerminalTests`, `LiveHostTerminalTests`, the `TesseraTerminalIO` live suites) have a process of their own.
+- DocC builds in its own scratch path, so it neither waits for the main build's lock nor disturbs its products.
+- Ten test files bake `#filePath` into the binary, so a `.build` is never copied to another path for a gate: the warm checkout stays at one fixed path.
+
+Not in scope: dropping `--repeat 2`, cutting a search's depth, golden widths, or a timeout, release-mode tests, hosted CI's caches, and skipping a check by the paths a change touches.
+
+## Slices
+
+### 1 Seeded faults
+
+Delivers: `mise run ci:gate-selftest` seeds about 15 one-line faults, one at a time (a warning in the package and in the Examples, a failing test per shard, a drifted golden, a missing pin, a broken DocC link, a misspelling, and so on), and requires the lane that owns each to fail. Verify: it passes against the serial gate and against the sharded one, and leaves the tree as it found it.
+
+### 2 One configuration
+
+Delivers: `mise run ci:gate` builds once with warnings as errors, runs each suite once, and drops the repeated checks; formatting is checked, not applied. Verify: the counts equal the baseline's, and it is under 19 minutes cold.
+
+### 3 Lanes and shards
+
+Delivers: the root suite, the Examples suite, the corpus, lint, and DocC run side by side, printing `PASS|FAIL <lane> (<s>s)` for each and writing logs and test events under `.build/gate/`. Verify: the shards' test identifiers together equal `swift test list`; the lane of timing suites passes 20 times under load; the seeded faults all fail their lane.
+
+### 4 A warm checkout and a queue
+
+Delivers: the work Mac's gate reuses one checkout at a fixed path, runs one gate at a time, cancels a run a newer commit of the same branch replaces, and starts when review starts; `--cold` builds from nothing. Verify: a second gate of the same commit compiles nothing, and a warm gate of a different commit gives the cold gate's counts.
+
+### 5 Trims
+
+Delivers: `ReplayRoundTripTests` and `TernRecordingTests` record each page once, `CounterDemoTests` leaves out catalogue states `GoldenTests` already compares, and `GoldenTests` measures each state and width once. Verify: the same tests and cases, no golden changed, and each suite faster.
+
+### 6 A ratchet on test time
+
+Delivers: a report that names the new tests a change adds and their time, and any suite that grew by more than half relative to the rest; advisory. Verify: replaying recorded logs names the picker's search and stays silent on a noisy run.
+
+### 7 Autoresearch
+
+Delivers: a capped run that looks for more time in the corpus, the root suite, and the Examples suite, measured by a script outside the checkout it edits, which prints no number when a test, a case, a golden, a scenario, or an assertion went missing. Verify: what it keeps passes the unsharded gate, the seeded faults, and review.
+
+## Acceptance
+
+- [ ] A cold gate under 8 minutes and a warm one of about 5 on the work Mac, three runs each
+- [ ] The same tests, cases, scenarios, and checks as the baseline, less only what a Decision names
+- [ ] The seeded faults each fail the lane that owns them
+- [ ] The old serial gate passes on the branch's tip
+- [ ] `AGENTS.md` and `CONTRIBUTING.md` name the one command
+
+## Decisions
+
+- 2026-12-24 The gate checks formatting instead of applying it, because each fixing step has a strict checking twin and a gate that edits what it judges passes a commit nobody made. (lead)
+- 2026-12-24 `quality:format`, `core:test`, and `quality:lint` stay as they are for contributors; `ci:gate` joins them, because small focused runs are still how work is done between gates. (lead)
+
+## Discoveries
+
+- The corpus runs on one thread: a sample used 9.41 s of CPU in 9.57 s.
