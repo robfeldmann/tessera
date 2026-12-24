@@ -11,8 +11,8 @@ pool holds, each once the lanes it needs have passed. Each prints one line when 
     SKIP  tests (build failed)
 
 A lane that fails stops no other, but a failed build skips the lanes that run what it builds.
-The exit status is 1 when any failed. Logs,
-test events, and `summary.json` are in `.build/gate/`.
+The exit status is 1 when any failed. Logs, test events, and `summary.json` are in
+`.build/gate/`.
 
 An exit status alone does not pass a test lane: `swift test` succeeds when its filter
 matches nothing, so the lane's test events must show tests that all ran to their end. The
@@ -291,21 +291,18 @@ def scenario_files() -> list[Path]:
 
 
 def lanes() -> list[Lane]:
-    """Every lane, the ones that hold up the end of the gate first."""
+    """Every lane. After the builds, the longest come first, so that none starts last."""
     files = scenario_files()
+    *shards, rest = test_lanes("tests")
     return [
         Lane("build/tests", swift("tests", "build", "--build-tests")),
         Lane("build/examples", swift("examples", "build", "--build-tests")),
         # Builds in a folder of its own, so it waits for no build and changes none.
         Lane(
-            "docs", ("env", f"TESSERA_DOCS_SCRATCH_PATH={DOCS_SCRATCH}", "mise", "run", "docs:lint")
+            "docs",
+            ("env", f"TESSERA_DOCS_SCRATCH_PATH={DOCS_SCRATCH}", "mise", "run", "docs:lint"),
         ),
-        *(
-            corpus_lane(f"corpus/{index + 1}", files[index::CORPUS_SHARDS])
-            for index in range(CORPUS_SHARDS)
-        ),
-        *test_lanes("examples"),
-        *reversed(test_lanes("tests")),
+        rest,
         # Some of its checks build, in the folders the build lanes fill. `summary` prints the
         # output of the checks that failed alone.
         Lane(
@@ -313,6 +310,12 @@ def lanes() -> list[Lane]:
             ("mise", "run", "--continue-on-error", "--output", "summary", "quality:lint"),
             needs=("build/tests", "build/examples"),
         ),
+        *(
+            corpus_lane(f"corpus/{index + 1}", files[index::CORPUS_SHARDS])
+            for index in range(CORPUS_SHARDS)
+        ),
+        *test_lanes("examples"),
+        *reversed(shards),
         list_lane("tests"),
         list_lane("examples"),
     ]
@@ -627,26 +630,10 @@ def raise_if_cancelled() -> None:
         raise Cancelled(received[0])
 
 
-def default_pool() -> int:
-    """One lane for each core that is not an efficiency core, less one for the rest of the Mac."""
-
-    def sysctl(name: str) -> str:
-        command = ["sysctl", "-n", name]
-        return subprocess.run(command, capture_output=True, text=True, check=False).stdout.strip()
-
-    levels = range(int(sysctl("hw.nperflevels") or 0))
-    cores = sum(
-        int(sysctl(f"hw.perflevel{level}.physicalcpu"))
-        for level in levels
-        if sysctl(f"hw.perflevel{level}.name") != "Efficiency"
-    )
-    return max(1, (cores or os.cpu_count() or 1) - 1)
-
-
 def main(arguments: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="ci:gate", description="Run the whole gate.")
     parser.add_argument("--only", action="append", default=[], metavar="LANE")
-    parser.add_argument("--pool", type=int, default=default_pool(), metavar="N")
+    parser.add_argument("--pool", type=int, default=os.cpu_count() or 1, metavar="N")
     parser.add_argument("--list", action="store_true", help="print the lanes and stop")
     options = parser.parse_args(arguments)
     if options.pool < 1:
