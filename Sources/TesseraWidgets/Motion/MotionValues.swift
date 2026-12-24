@@ -84,21 +84,21 @@ import TesseraCore
 
 /// The rung an effort glyph shows.
 @_spi(Kinds) public enum EffortLevel: NamedOption {
-  /// Not resolved yet: a dashed empty ring.
+  /// Not resolved yet.
   case auto
-  /// Four sixths, in the warning color.
+  /// Four of six steps.
   case high
-  /// Two sixths, in the info color.
+  /// Two of six steps.
   case low
-  /// A full ring on fire.
+  /// Every step.
   case max
-  /// Three sixths, in the accent color.
+  /// Three of six steps.
   case medium
-  /// One sixth, muted.
+  /// One of six steps.
   case minimal
-  /// No arc.
+  /// No steps.
   case off
-  /// Five sixths, in the error color.
+  /// Five of six steps.
   case xhigh
 }
 

@@ -17,8 +17,9 @@ public struct SplitViewPaneSizing: Hashable, Sendable {
     /// pane's width. It is never stored, so ``SplitViewPaneSizing/ideal`` keeps its value
     /// when the content is larger.
     ///
-    /// Prose in a horizontal split floors at its longest line, so give such a pane a
-    /// maximum.
+    /// Content that is long along the axis floors at its whole length: prose at its
+    /// longest line in a horizontal split, a scroll view at all its rows in a vertical
+    /// one. Give such a pane a maximum.
     case content
 
     /// Creates a fixed minimum of `value` cells.
