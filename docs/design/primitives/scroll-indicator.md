@@ -348,14 +348,14 @@ The system/default rendering consumes only catalog tokens and complete semantic 
 
 The standard style never synthesizes a color, ANSI sequence, or partial foreground value. `NO_COLOR` and 16-color resolution happen when the track and thumb roles resolve, exactly as defined in [tokens.md](../tokens.md#roles). A future custom component style must receive the resolved axis and geometry plus complete track/thumb semantic styles; it may change presentation but may not change the normalized geometry, input-free nature, or parent-owned overflow policy. Its environment key and protocol are deferred to Slice 3 (see [Decisions](#decisions)).
 
-## Dependencies and readiness cutover
+## Dependencies
 
 - Slice 2 layout/render substrate -- `Axis`, finite and nil `ProposedSize`, placement, and buffer painting are needed to allocate the one-cell strip.
 - Slice 3 environment style resolution -- supplies the full `border` (track; [scroll indicators](../tokens.md#scroll-indicators)) and `accent` (thumb) `Style` values and the degradation capability selection.
 - [Box](box.md) -- `.border` placement rides its ring, and Box paints the thumb there.
 - [ScrollView](../kinds/scroll.md), List, and [Table](../kinds/table.md) depend on this primitive's geometry and output contract. They own their own measurement, effective offset, visibility, and reservation; they do not carry a duplicate thumb calculation or an indicator state/protocol.
 
-This primitive is the single resolution of the shared ScrollView/List/Table indicator question. Its API spelling is settled; once plan 032 step 9.4 implements it, ScrollView and Table can remove their respective shared-indicator readiness blocker without waiting for a separate renderer or an independently rounded formula. It creates no dependency on Form, Outline, source browsing, or source mapping.
+This primitive is the one owner of the indicator for ScrollView, List and Table. The primitive, its `standard` preset and `.border` placement are built; the other seven presets and `.scrollIndicatorStyle(_:)` are not. [Scroll](../kinds/scroll.md#the-mark) draws all eight on real content, in a column and on a border. It creates no dependency on Form, Outline, source browsing, or source mapping.
 
 ## Requirements
 
