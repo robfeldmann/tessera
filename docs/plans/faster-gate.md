@@ -17,10 +17,10 @@ Goal: a change's whole gate takes about 5 minutes on a warm checkout and under 8
 - [x] 3 Lanes and shards: 356 to 379 s cold on the work Mac in three runs (404 to 474 with setup) and 141 to 145 s warm, against 1085 s in one lane; on the MacBook Pro 164 s cold and 80 to 117 s warm, against 535 s. The counts were the baseline's in every run. The timing lane passed 20 of 20 beside 27 busy loops on the MacBook Pro. The faults were each caught by their lane, 27 in one run and the last one alone after its seed was corrected.
 - [x] 4 A warm checkout and a queue: a second gate of the same commit was ready in 0 s, compiled only SwiftPM's command plugins, and took 141 s with the cold gate's counts. A gate of another name waited its turn, a newer commit of the same name cancelled the older one, and closing the connection, in setup and in the middle of the tests, left no process behind.
 - [x] 5 Trims: `ReplayRoundTripTests` and `TernRecordingTests` take about 9 s together against 28, the viewport test 9.3 against 10.6, `GoldenTests` 31 against 33. No golden, test, or case changed.
-- [ ] 6 A ratchet on test time
+- [x] 6 A ratchet on test time: `mise run ci:gate-times <before> <after>...`. Replayed over the 112 recorded gates that ran the root suite twice, it names the picker's search (33 of the 39 s its change added) and the pause tests' waits; two runs of one commit, 224 comparisons, name a suite in 4, all from three gates the machine slowed, and a second run of the slow suite clears it.
 - [ ] 7 Autoresearch
 
-Next: slice 6.
+Next: slice 7.
 
 ## Approach
 
@@ -82,6 +82,7 @@ Delivers: a capped run that looks for more time in the corpus, the root suite, a
 - 2026-12-24 The gate fails when a file of the checkout changes while it runs. The alternative is to let an edit during a gate pass unnoticed, which judges a commit nobody made. (owner to weigh)
 - 2026-12-24 The gate runs as many lanes at once as the machine has cores, longest first, because the lanes are mostly single threads and a smaller pool left cores idle. (lead)
 - 2026-12-24 `docs:lint` runs in every gate, although it bounds a cold one: 355 to 379 s beside the other lanes, 220 s alone, where the next longest path is a build and its longest shard. Warm it takes 114 to 130 s, about as long as the longest test shard. The alternative is to run it only when a change touches documentation, which misses a symbol that is renamed or removed under a link. (owner to weigh)
+- 2026-12-24 The report on test time advises and fails nothing, and names a change's new tests when they take over 10 s together. The alternatives are another budget, or a gate that fails over it. (owner to weigh)
 - 2026-12-24 The corpus runs in four shards, each twice in one process (`--repeat 2`), so state that one scenario leaks into another is caught within a shard and not across shards. The alternative is one lane for the whole corpus, which would then bound a warm gate. (owner to weigh)
 
 ## Discoveries
