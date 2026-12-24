@@ -593,7 +593,7 @@ RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
 R  fg=border -- rings, dividers and tracks
 ```
 
-A page that is read at 40 columns shows one pane at a time instead: a list that opens a screen, as a phone does.
+A page that is read at 40 columns shows one pane at a time instead: a list that opens a screen, as [the live log](#a-live-log) does.
 
 A pane taller than the split scrolls, as a [Scroll](scroll.md) does, with its mark on the edge at its right: the ring for the last pane, and for the others the blank column before the divider, as a thumb with no track (owner to weigh). The alternative puts the thumb on the divider, where it could be taken for a grip.
 
@@ -685,6 +685,1486 @@ A resize keeps the shares, not the cells, so a wider window widens every pane.
 ### What a screen reader hears
 
 Each divider is a separator named "Resize panes". Its value is the share of the pane before it, in percent, with 0 and 100 as its ends, and it says whether it lies upright or flat. The grip and the tip are decoration: the value already says what they show.
+
+### A live log
+
+A page that watches five services: what each is doing, how much it writes, and the log of the one that is chosen. It is the composition that `split`, `scroll` and the kinds that move are judged by together.
+
+The list and the chart share the left pane of a `hairline` split, at least 26 columns; the log has the right one, at least 40. The head and the strip stand above the split, the [Key legend](../widgets/key-legend.md) below it.
+
+At 120 columns the log also shows a trace:
+
+```wireframe 120x24 id=log-120
+Logs  production                                                                                          ⠹ Live  4m 12s
+Lines 12,480   Errors 3   Rate 142/min ▂▃▃▅▄▆▅▇▆█▇█
+
+╭───────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────╮
+│▌ ⠹ api-gateway             86/min │ 12:04:52 info  GET /healthz 200 1ms                                 trace 8f21e7 │
+│  ⠹ worker                  31/min │ 12:04:53 info  GET /v1/orders 200 12ms                              trace 8f21ea │
+│  ✘ billing                 22/min │ 12:04:54 info  GET /v1/orders 200 14ms                              trace 8f21c0 │
+│  ⠹ search                   3/min │ 12:04:55 info  GET /v1/stock/118 200 3ms                            trace 8f21c4 │
+│  ○ cron                      idle │ 12:04:56 info  POST /v1/orders 201 41ms                             trace 8f21d1 │
+│                                   │ 12:04:57 warn  retry 1 of 3: inventory timed out after 2s           trace 8f21d1 │
+│                                   │ 12:04:58 info  GET /v1/orders/9931 200 9ms                          trace 8f21e0 │
+│                                   │ 12:04:59 error inventory: connection refused 10.0.4.12:8443         trace 8f21d1 │
+│                                   │ 12:05:00 info  GET /healthz 200 1ms                                 trace 8f21e7 │
+│                                   │ 12:05:01 info  GET /v1/orders 200 12ms                              trace 8f21ea │
+│                                   │ 12:05:02 info  GET /v1/orders 200 14ms                              trace 8f21c0 │
+│                                   │ 12:05:03 info  GET /v1/stock/118 200 3ms                            trace 8f21c4 │
+│ Lines a minute                    │ 12:05:04 info  POST /v1/orders 201 41ms                             trace 8f21d1 │
+│                           ▃▂ ▃▆▅▆ │ 12:05:05 warn  retry 1 of 3: inventory timed out after 2s           trace 8f21d1 │
+│               ▂  ▂▅▃▁▅▇▆▄███▇████ │ 12:05:06 info  GET /v1/orders/9931 200 9ms                          trace 8f21e0 │
+│     ▃▂ ▄▆▅█▆▅▇██▇████████████████ │ 12:05:07 error inventory: connection refused 10.0.4.12:8443         trace 8f21d1 │
+│ ▃▆▅███▇██████████████████████████ │ 12:05:08 info  GET /healthz 200 1ms                                 trace 8f21e7 │
+│ █████████████████████████████████ │ 12:05:09 info  GET /v1/orders 200 12ms                              trace 8f21ea █
+╰───────────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────╯
+↑↓ choose · J K scroll · tab divider · q quit
+```
+
+```text
+Callouts (120x24, 0-based):
+1. r0 c0-c119  Head -- the page's title; at the right a [Spinner](spinner.md) and an [Elapsed](elapsed.md), how long the stream has been open
+2. r1 c0-c119  Strip -- counts and a [Rate](rate.md); at 80 columns and up a [Chart](chart.md) of the last minutes as a sparkline
+3. r4-r8 c1-c35  Services -- a [List](list.md): a mark, the name, the rate; its part of the ring is in `focus`
+4. r16-r21 c1-c35  Chart -- a [Chart](chart.md) with `bars`: the lines of all services, minute by minute
+5. r3-r22 c36  Divider -- a stop of its own: Tab goes from the list to it
+6. r4-r21 c38-c117  Log -- a [Scroll](scroll.md) with `stick`; the newest line is the last row
+7. r21 c119  Mark -- on the ring, on the last row: the end is in sight
+8. r23  Key legend -- the keys that do something now
+```
+
+```text
+── chars ──
+Logs  production                                                                                          ⠹ Live  4m 12s
+Lines 12,480   Errors 3   Rate 142/min ▂▃▃▅▄▆▅▇▆█▇█
+
+╭───────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────╮
+│▌ ⠹ api-gateway             86/min │ 12:04:52 info  GET /healthz 200 1ms                                 trace 8f21e7 │
+│  ⠹ worker                  31/min │ 12:04:53 info  GET /v1/orders 200 12ms                              trace 8f21ea │
+│  ✘ billing                 22/min │ 12:04:54 info  GET /v1/orders 200 14ms                              trace 8f21c0 │
+│  ⠹ search                   3/min │ 12:04:55 info  GET /v1/stock/118 200 3ms                            trace 8f21c4 │
+│  ○ cron                      idle │ 12:04:56 info  POST /v1/orders 201 41ms                             trace 8f21d1 │
+│                                   │ 12:04:57 warn  retry 1 of 3: inventory timed out after 2s           trace 8f21d1 │
+│                                   │ 12:04:58 info  GET /v1/orders/9931 200 9ms                          trace 8f21e0 │
+│                                   │ 12:04:59 error inventory: connection refused 10.0.4.12:8443         trace 8f21d1 │
+│                                   │ 12:05:00 info  GET /healthz 200 1ms                                 trace 8f21e7 │
+│                                   │ 12:05:01 info  GET /v1/orders 200 12ms                              trace 8f21ea │
+│                                   │ 12:05:02 info  GET /v1/orders 200 14ms                              trace 8f21c0 │
+│                                   │ 12:05:03 info  GET /v1/stock/118 200 3ms                            trace 8f21c4 │
+│ Lines a minute                    │ 12:05:04 info  POST /v1/orders 201 41ms                             trace 8f21d1 │
+│                           ▃▂ ▃▆▅▆ │ 12:05:05 warn  retry 1 of 3: inventory timed out after 2s           trace 8f21d1 │
+│               ▂  ▂▅▃▁▅▇▆▄███▇████ │ 12:05:06 info  GET /v1/orders/9931 200 9ms                          trace 8f21e0 │
+│     ▃▂ ▄▆▅█▆▅▇██▇████████████████ │ 12:05:07 error inventory: connection refused 10.0.4.12:8443         trace 8f21d1 │
+│ ▃▆▅███▇██████████████████████████ │ 12:05:08 info  GET /healthz 200 1ms                                 trace 8f21e7 │
+│ █████████████████████████████████ │ 12:05:09 info  GET /v1/orders 200 12ms                              trace 8f21ea █
+╰───────────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────╯
+↑↓ choose · J K scroll · tab divider · q quit
+── style ──
+BBBBSSSSSSSSSSSS..........................................................................................A.....SSSSSSSS
+SSSSSS.........SSSSSSSe...SSSSS........AAAAAAAAAAAA
+
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+FAsusssssssssssssssssssssssssttttttsF.SSSSSSSS.SSSSSS.....................................................SSSSSSSSSSSS.R
+F..A.........................SSSSSS.F.SSSSSSSS.SSSSSS.....................................................SSSSSSSSSSSS.R
+F..e.........................SSSSSS.F.SSSSSSSS.SSSSSS.....................................................SSSSSSSSSSSS.R
+F..A..........................SSSSS.F.SSSSSSSS.SSSSSS.....................................................SSSSSSSSSSSS.R
+F..S...........................SSSS.F.SSSSSSSS.SSSSSS.....................................................SSSSSSSSSSSS.R
+F...................................F.SSSSSSSS.wwwwww.....................................................SSSSSSSSSSSS.R
+F...................................F.SSSSSSSS.SSSSSS.....................................................SSSSSSSSSSSS.R
+F...................................F.SSSSSSSS.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.........SSSSSSSSSSSS.R
+F...................................F.SSSSSSSS.SSSSSS.....................................................SSSSSSSSSSSS.R
+F...................................F.SSSSSSSS.SSSSSS.....................................................SSSSSSSSSSSS.R
+F...................................F.SSSSSSSS.SSSSSS.....................................................SSSSSSSSSSSS.R
+F...................................F.SSSSSSSS.SSSSSS.....................................................SSSSSSSSSSSS.R
+F.SSSSSSSSSSSSSS....................F.SSSSSSSS.SSSSSS.....................................................SSSSSSSSSSSS.R
+F...........................AA.AAAA.F.SSSSSSSS.wwwwww.....................................................SSSSSSSSSSSS.R
+F...............A..AAAAAAAAAAAAAAAA.F.SSSSSSSS.SSSSSS.....................................................SSSSSSSSSSSS.R
+F.....AA.AAAAAAAAAAAAAAAAAAAAAAAAAA.F.SSSSSSSS.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.........SSSSSSSSSSSS.R
+F.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.F.SSSSSSSS.SSSSSS.....................................................SSSSSSSSSSSS.R
+F.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.F.SSSSSSSS.SSSSSS.....................................................SSSSSSSSSSSS.A
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+HHSSSSSSSRRRHHHSSSSSSSRRRHHHSSSSSSSSRRRHSSSSS
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+A  fg=accent -- the thumb, spinners, marks and the caps of the pill
+S  fg=secondary -- times, captions, chips and content fading at an edge
+H  fg=secondary bold -- keys and column captions
+B  bold -- the title
+F  fg=focus -- the edges of the pane that holds focus
+s  bg=selection.fill -- the chosen row
+t  fg=secondary bg=selection.fill -- the quiet end of the chosen row
+u  fg=accent bg=selection.fill -- the mark of the chosen row
+e  fg=error -- errors
+w  fg=warning -- warnings
+```
+
+At 80:
+
+```wireframe 80x22 id=log-80
+Logs  production                                                  ⠹ Live  4m 12s
+Lines 12,480   Errors 3   Rate 142/min ▂▃▃▅▄▆▅▇▆█▇█
+
+╭──────────────────────────┬───────────────────────────────────────────────────╮
+│▌ ⠹ api-gateway    86/min │ 12:04:54 info  GET /v1/orders 200 14ms            │
+│  ⠹ worker         31/min │ 12:04:55 info  GET /v1/stock/118 200 3ms          │
+│  ✘ billing        22/min │ 12:04:56 info  POST /v1/orders 201 41ms           │
+│  ⠹ search          3/min │ 12:04:57 warn  retry 1 of 3: inventory timed out… │
+│  ○ cron             idle │ 12:04:58 info  GET /v1/orders/9931 200 9ms        │
+│                          │ 12:04:59 error inventory: connection refused 10.… │
+│                          │ 12:05:00 info  GET /healthz 200 1ms               │
+│                          │ 12:05:01 info  GET /v1/orders 200 12ms            │
+│                          │ 12:05:02 info  GET /v1/orders 200 14ms            │
+│                          │ 12:05:03 info  GET /v1/stock/118 200 3ms          │
+│ Lines a minute           │ 12:05:04 info  POST /v1/orders 201 41ms           │
+│                  ▃▂ ▃▆▅▆ │ 12:05:05 warn  retry 1 of 3: inventory timed out… │
+│      ▂  ▂▅▃▁▅▇▆▄███▇████ │ 12:05:06 info  GET /v1/orders/9931 200 9ms        │
+│ ▅█▆▅▇██▇████████████████ │ 12:05:07 error inventory: connection refused 10.… │
+│ ████████████████████████ │ 12:05:08 info  GET /healthz 200 1ms               │
+│ ████████████████████████ │ 12:05:09 info  GET /v1/orders 200 12ms            █
+╰──────────────────────────┴───────────────────────────────────────────────────╯
+↑↓ choose · J K scroll · tab divider · q quit
+```
+
+```text
+Callouts (80x22, 0-based):
+1. r0 c0-c79  Head -- the page's title; at the right a [Spinner](spinner.md) and an [Elapsed](elapsed.md), how long the stream has been open
+2. r1 c0-c79  Strip -- counts and a [Rate](rate.md); at 80 columns and up a [Chart](chart.md) of the last minutes as a sparkline
+3. r4-r8 c1-c26  Services -- a [List](list.md): a mark, the name, the rate; its part of the ring is in `focus`
+4. r14-r19 c1-c26  Chart -- a [Chart](chart.md) with `bars`: the lines of all services, minute by minute
+5. r3-r20 c27  Divider -- a stop of its own: Tab goes from the list to it
+6. r4-r19 c29-c77  Log -- a [Scroll](scroll.md) with `stick`; the newest line is the last row
+7. r19 c79  Mark -- on the ring, on the last row: the end is in sight
+8. r21  Key legend -- the keys that do something now
+```
+
+```text
+── chars ──
+Logs  production                                                  ⠹ Live  4m 12s
+Lines 12,480   Errors 3   Rate 142/min ▂▃▃▅▄▆▅▇▆█▇█
+
+╭──────────────────────────┬───────────────────────────────────────────────────╮
+│▌ ⠹ api-gateway    86/min │ 12:04:54 info  GET /v1/orders 200 14ms            │
+│  ⠹ worker         31/min │ 12:04:55 info  GET /v1/stock/118 200 3ms          │
+│  ✘ billing        22/min │ 12:04:56 info  POST /v1/orders 201 41ms           │
+│  ⠹ search          3/min │ 12:04:57 warn  retry 1 of 3: inventory timed out… │
+│  ○ cron             idle │ 12:04:58 info  GET /v1/orders/9931 200 9ms        │
+│                          │ 12:04:59 error inventory: connection refused 10.… │
+│                          │ 12:05:00 info  GET /healthz 200 1ms               │
+│                          │ 12:05:01 info  GET /v1/orders 200 12ms            │
+│                          │ 12:05:02 info  GET /v1/orders 200 14ms            │
+│                          │ 12:05:03 info  GET /v1/stock/118 200 3ms          │
+│ Lines a minute           │ 12:05:04 info  POST /v1/orders 201 41ms           │
+│                  ▃▂ ▃▆▅▆ │ 12:05:05 warn  retry 1 of 3: inventory timed out… │
+│      ▂  ▂▅▃▁▅▇▆▄███▇████ │ 12:05:06 info  GET /v1/orders/9931 200 9ms        │
+│ ▅█▆▅▇██▇████████████████ │ 12:05:07 error inventory: connection refused 10.… │
+│ ████████████████████████ │ 12:05:08 info  GET /healthz 200 1ms               │
+│ ████████████████████████ │ 12:05:09 info  GET /v1/orders 200 12ms            █
+╰──────────────────────────┴───────────────────────────────────────────────────╯
+↑↓ choose · J K scroll · tab divider · q quit
+── style ──
+BBBBSSSSSSSSSSSS..................................................A.....SSSSSSSS
+SSSSSS.........SSSSSSSe...SSSSS........AAAAAAAAAAAA
+
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+FAsussssssssssssssssttttttsF.SSSSSSSS.SSSSSS...................................R
+F..A................SSSSSS.F.SSSSSSSS.SSSSSS...................................R
+F..e................SSSSSS.F.SSSSSSSS.SSSSSS...................................R
+F..A.................SSSSS.F.SSSSSSSS.wwwwww...................................R
+F..S..................SSSS.F.SSSSSSSS.SSSSSS...................................R
+F..........................F.SSSSSSSS.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.R
+F..........................F.SSSSSSSS.SSSSSS...................................R
+F..........................F.SSSSSSSS.SSSSSS...................................R
+F..........................F.SSSSSSSS.SSSSSS...................................R
+F..........................F.SSSSSSSS.SSSSSS...................................R
+F.SSSSSSSSSSSSSS...........F.SSSSSSSS.SSSSSS...................................R
+F..................AA.AAAA.F.SSSSSSSS.wwwwww...................................R
+F......A..AAAAAAAAAAAAAAAA.F.SSSSSSSS.SSSSSS...................................R
+F.AAAAAAAAAAAAAAAAAAAAAAAA.F.SSSSSSSS.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.R
+F.AAAAAAAAAAAAAAAAAAAAAAAA.F.SSSSSSSS.SSSSSS...................................R
+F.AAAAAAAAAAAAAAAAAAAAAAAA.F.SSSSSSSS.SSSSSS...................................A
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+HHSSSSSSSRRRHHHSSSSSSSRRRHHHSSSSSSSSRRRHSSSSS
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+A  fg=accent -- the thumb, spinners, marks and the caps of the pill
+S  fg=secondary -- times, captions, chips and content fading at an edge
+H  fg=secondary bold -- keys and column captions
+B  bold -- the title
+F  fg=focus -- the edges of the pane that holds focus
+s  bg=selection.fill -- the chosen row
+t  fg=secondary bg=selection.fill -- the quiet end of the chosen row
+u  fg=accent bg=selection.fill -- the mark of the chosen row
+e  fg=error -- errors
+w  fg=warning -- warnings
+```
+
+At 40 columns the panes become two screens. The list is the first:
+
+```wireframe 40x20 id=log-list-40
+Logs  production          ⠹ Live  4m 12s
+Lines 12,480   Errors 3   Rate 142/min
+╭──────────────────────────────────────╮
+│▌ ⠹ api-gateway                86/min │
+│  ⠹ worker                     31/min │
+│  ✘ billing                    22/min │
+│  ⠹ search                      3/min │
+│  ○ cron                         idle │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│ Lines a minute                       │
+│                       ▁  ▂▄▃▁▄▆▅▆    │
+│         ▁▁▃▂ ▃▄▃▂▅▇▆▄▇██▆████████    │
+│ ▁▃▂▅▇▆▄██████████████████████████    │
+│ █████████████████████████████████    │
+╰──────────────────────────────────────╯
+↑↓ choose · ⏎ open
+```
+
+```text
+Callouts (40x20, 0-based):
+1. r0 c26-c39  State -- at the right of the title
+2. r3-r7 c1-c38  Services -- a [List](list.md): a mark, the name, the rate; its part of the ring is in `focus`
+3. r13-r17 c1-c38  Chart -- a [Chart](chart.md) with `bars`: the lines of all services, minute by minute
+4. r19  Key legend -- Enter opens the chosen service's log
+```
+
+```text
+── chars ──
+Logs  production          ⠹ Live  4m 12s
+Lines 12,480   Errors 3   Rate 142/min
+╭──────────────────────────────────────╮
+│▌ ⠹ api-gateway                86/min │
+│  ⠹ worker                     31/min │
+│  ✘ billing                    22/min │
+│  ⠹ search                      3/min │
+│  ○ cron                         idle │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│ Lines a minute                       │
+│                       ▁  ▂▄▃▁▄▆▅▆    │
+│         ▁▁▃▂ ▃▄▃▂▅▇▆▄▇██▆████████    │
+│ ▁▃▂▅▇▆▄██████████████████████████    │
+│ █████████████████████████████████    │
+╰──────────────────────────────────────╯
+↑↓ choose · ⏎ open
+── style ──
+BBBBSSSSSSSSSSSS..........A.....SSSSSSSS
+SSSSSS.........SSSSSSSe...SSSSS
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+FAsussssssssssssssssssssssssssssttttttsF
+F..A............................SSSSSS.F
+F..e............................SSSSSS.F
+F..A.............................SSSSS.F
+F..S..............................SSSS.F
+F......................................F
+F......................................F
+F......................................F
+F......................................F
+F......................................F
+F.SSSSSSSSSSSSSS.......................F
+F.......................A..AAAAAAAA....F
+F.........AAAA.AAAAAAAAAAAAAAAAAAAA....F
+F.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA....F
+F.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA....F
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+HHSSSSSSSRRRHSSSSS
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+A  fg=accent -- the thumb, spinners, marks and the caps of the pill
+S  fg=secondary -- times, captions, chips and content fading at an edge
+H  fg=secondary bold -- keys and column captions
+B  bold -- the title
+F  fg=focus -- the edges of the pane that holds focus
+s  bg=selection.fill -- the chosen row
+t  fg=secondary bg=selection.fill -- the quiet end of the chosen row
+u  fg=accent bg=selection.fill -- the mark of the chosen row
+e  fg=error -- errors
+```
+
+Enter opens the log of the chosen service, with a title that leads back:
+
+```wireframe 40x20 id=log-40
+‹ Services  api-gateway           ⠹ Live
+Lines 12,480   Errors 3   Rate 142/min
+╭──────────────────────────────────────╮
+│ 12:04:55 · GET /v1/stock/118 200 3ms │
+│ 12:04:56 · POST /v1/orders 201 41ms  │
+│ 12:04:57 ! retry 1 of 3: inventory … │
+│ 12:04:58 · GET /v1/orders/9931 200 … │
+│ 12:04:59 x inventory: connection re… │
+│ 12:05:00 · GET /healthz 200 1ms      │
+│ 12:05:01 · GET /v1/orders 200 12ms   │
+│ 12:05:02 · GET /v1/orders 200 14ms   │
+│ 12:05:03 · GET /v1/stock/118 200 3ms │
+│ 12:05:04 · POST /v1/orders 201 41ms  │
+│ 12:05:05 ! retry 1 of 3: inventory … │
+│ 12:05:06 · GET /v1/orders/9931 200 … │
+│ 12:05:07 x inventory: connection re… │
+│ 12:05:08 · GET /healthz 200 1ms      │
+│ 12:05:09 · GET /v1/orders 200 12ms   █
+╰──────────────────────────────────────╯
+J K scroll · esc back
+```
+
+```text
+Callouts (40x20, 0-based):
+1. r0 c0-c9  Back -- to the list, as Escape
+2. r0 c12-c22  Title -- the service whose log this is
+3. r3-r17 c1-c38  Log -- the level is one character here: `·`, `!` or `x`
+4. r17 c39  Mark -- on the ring
+```
+
+```text
+── chars ──
+‹ Services  api-gateway           ⠹ Live
+Lines 12,480   Errors 3   Rate 142/min
+╭──────────────────────────────────────╮
+│ 12:04:55 · GET /v1/stock/118 200 3ms │
+│ 12:04:56 · POST /v1/orders 201 41ms  │
+│ 12:04:57 ! retry 1 of 3: inventory … │
+│ 12:04:58 · GET /v1/orders/9931 200 … │
+│ 12:04:59 x inventory: connection re… │
+│ 12:05:00 · GET /healthz 200 1ms      │
+│ 12:05:01 · GET /v1/orders 200 12ms   │
+│ 12:05:02 · GET /v1/orders 200 14ms   │
+│ 12:05:03 · GET /v1/stock/118 200 3ms │
+│ 12:05:04 · POST /v1/orders 201 41ms  │
+│ 12:05:05 ! retry 1 of 3: inventory … │
+│ 12:05:06 · GET /v1/orders/9931 200 … │
+│ 12:05:07 x inventory: connection re… │
+│ 12:05:08 · GET /healthz 200 1ms      │
+│ 12:05:09 · GET /v1/orders 200 12ms   █
+╰──────────────────────────────────────╯
+J K scroll · esc back
+── style ──
+AA........BBBBBBBBBBBBB...........A
+SSSSSS.........SSSSSSSe...SSSSS
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+R.SSSSSSSS.SS..........................R
+R.SSSSSSSS.SS..........................R
+R.SSSSSSSS.ww..........................R
+R.SSSSSSSS.SS..........................R
+R.SSSSSSSS.eeeeeeeeeeeeeeeeeeeeeeeeeee.R
+R.SSSSSSSS.SS..........................R
+R.SSSSSSSS.SS..........................R
+R.SSSSSSSS.SS..........................R
+R.SSSSSSSS.SS..........................R
+R.SSSSSSSS.SS..........................R
+R.SSSSSSSS.ww..........................R
+R.SSSSSSSS.SS..........................R
+R.SSSSSSSS.eeeeeeeeeeeeeeeeeeeeeeeeeee.R
+R.SSSSSSSS.SS..........................R
+R.SSSSSSSS.SS..........................A
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+HHHSSSSSSSRRRHHHSSSSS
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+A  fg=accent -- the thumb, spinners, marks and the caps of the pill
+S  fg=secondary -- times, captions, chips and content fading at an edge
+H  fg=secondary bold -- keys and column captions
+B  bold -- the title
+e  fg=error -- errors
+w  fg=warning -- warnings
+```
+
+#### Its keys
+
+| Key              | Where                | Effect                                                                  |
+| ---------------- | -------------------- | ----------------------------------------------------------------------- |
+| Up, Down         | the list             | Chooses a service; the log follows the choice at once and shows its end |
+| Enter, Escape    | at 40 columns        | Opens the log; goes back to the list                                    |
+| J, K             | anywhere             | Moves the log down or up by one row; Shift for a page                   |
+| F                | the log is let go    | Follows the end again, as a press on the pill                           |
+| Tab              | anywhere             | List, divider, and the button that tries again when there is one        |
+| Left, Right, `=` | the divider          | Moves it; puts it back                                                  |
+| R                | the stream is closed | Tries again                                                             |
+| Q                | anywhere             | Quits                                                                   |
+
+The log takes no focus: a scroll never does. J and K reach it from the list, so a person reads the log without leaving the row they chose. The legend lists only the keys that do something now.
+
+#### While it follows
+
+Two more lines have come in. Compare with the page at 80 columns above: every row of the log moved up by two, in the frame that brought the lines, and nothing else moved but the count.
+
+```wireframe 80x22 id=log-grown-80
+Logs  production                                                  ⠹ Live  4m 12s
+Lines 12,482   Errors 3   Rate 142/min ▂▃▃▅▄▆▅▇▆█▇█
+
+╭──────────────────────────┬───────────────────────────────────────────────────╮
+│▌ ⠹ api-gateway    86/min │ 12:04:56 info  POST /v1/orders 201 41ms           │
+│  ⠹ worker         31/min │ 12:04:57 warn  retry 1 of 3: inventory timed out… │
+│  ✘ billing        22/min │ 12:04:58 info  GET /v1/orders/9931 200 9ms        │
+│  ⠹ search          3/min │ 12:04:59 error inventory: connection refused 10.… │
+│  ○ cron             idle │ 12:05:00 info  GET /healthz 200 1ms               │
+│                          │ 12:05:01 info  GET /v1/orders 200 12ms            │
+│                          │ 12:05:02 info  GET /v1/orders 200 14ms            │
+│                          │ 12:05:03 info  GET /v1/stock/118 200 3ms          │
+│                          │ 12:05:04 info  POST /v1/orders 201 41ms           │
+│                          │ 12:05:05 warn  retry 1 of 3: inventory timed out… │
+│ Lines a minute           │ 12:05:06 info  GET /v1/orders/9931 200 9ms        │
+│                  ▃▂ ▃▆▅▆ │ 12:05:07 error inventory: connection refused 10.… │
+│      ▂  ▂▅▃▁▅▇▆▄███▇████ │ 12:05:08 info  GET /healthz 200 1ms               │
+│ ▅█▆▅▇██▇████████████████ │ 12:05:09 info  GET /v1/orders 200 12ms            │
+│ ████████████████████████ │ 12:05:10 info  GET /v1/orders 200 14ms            │
+│ ████████████████████████ │ 12:05:11 info  GET /v1/stock/118 200 3ms          █
+╰──────────────────────────┴───────────────────────────────────────────────────╯
+↑↓ choose · J K scroll · tab divider · q quit
+```
+
+```text
+Callouts (80x22, 0-based):
+1. r19 c29-c77  New line -- two lines came in; each row moved up by two
+2. r1 c6-c11  Count -- `Lines` went up by two in the same frame
+```
+
+#### While it is let go
+
+K has moved the log up. The end is one press away, on the pill or on F:
+
+```wireframe 80x22 id=log-back-80
+Logs  production                                                  ⠹ Live  4m 12s
+Lines 12,480   Errors 3   Rate 142/min ▂▃▃▅▄▆▅▇▆█▇█
+
+╭──────────────────────────┬───────────────────────────────────────────────────╮
+│▌ ⠹ api-gateway    86/min │ 12:04:48 info  POST /v1/orders 201 41ms           │
+│  ⠹ worker         31/min │ 12:04:49 warn  retry 1 of 3: inventory timed out… │
+│  ✘ billing        22/min │ 12:04:50 info  GET /v1/orders/9931 200 9ms        │
+│  ⠹ search          3/min │ 12:04:51 error inventory: connection refused 10.… │
+│  ○ cron             idle │ 12:04:52 info  GET /healthz 200 1ms               │
+│                          │ 12:04:53 info  GET /v1/orders 200 12ms            │
+│                          │ 12:04:54 info  GET /v1/orders 200 14ms            │
+│                          │ 12:04:55 info  GET /v1/stock/118 200 3ms          │
+│                          │ 12:04:56 info  POST /v1/orders 201 41ms           │
+│                          │ 12:04:57 warn  retry 1 of 3: inventory timed out… │
+│ Lines a minute           │ 12:04:58 info  GET /v1/orders/9931 200 9ms        │
+│                  ▃▂ ▃▆▅▆ │ 12:04:59 error inventory: connection refused 10.… │
+│      ▂  ▂▅▃▁▅▇▆▄███▇████ │ 12:05:00 info  GET /healthz 200 1ms               │
+│ ▅█▆▅▇██▇████████████████ │ 12:05:01 info  GET /v1/orders 200 12ms            │
+│ ████████████████████████ │ 12:05:02 info  GET /v1/orders 200 14ms            █
+│ ████████████████████████ │ 12:05:03 info  GET /v1/stock/118 200 3ms      ▐˅▌ │
+╰──────────────────────────┴───────────────────────────────────────────────────╯
+↑↓ choose · J K scroll · f follow · tab divider · q quit
+```
+
+```text
+Callouts (80x22, 0-based):
+1. r19 c75-c77  Pill -- the end is below; nothing has come in since
+2. r18 c79  Mark -- one row above the bottom of the ring
+3. r21  Key legend -- `f follow` is listed while the log is let go
+```
+
+```text
+── chars ──
+Logs  production                                                  ⠹ Live  4m 12s
+Lines 12,480   Errors 3   Rate 142/min ▂▃▃▅▄▆▅▇▆█▇█
+
+╭──────────────────────────┬───────────────────────────────────────────────────╮
+│▌ ⠹ api-gateway    86/min │ 12:04:48 info  POST /v1/orders 201 41ms           │
+│  ⠹ worker         31/min │ 12:04:49 warn  retry 1 of 3: inventory timed out… │
+│  ✘ billing        22/min │ 12:04:50 info  GET /v1/orders/9931 200 9ms        │
+│  ⠹ search          3/min │ 12:04:51 error inventory: connection refused 10.… │
+│  ○ cron             idle │ 12:04:52 info  GET /healthz 200 1ms               │
+│                          │ 12:04:53 info  GET /v1/orders 200 12ms            │
+│                          │ 12:04:54 info  GET /v1/orders 200 14ms            │
+│                          │ 12:04:55 info  GET /v1/stock/118 200 3ms          │
+│                          │ 12:04:56 info  POST /v1/orders 201 41ms           │
+│                          │ 12:04:57 warn  retry 1 of 3: inventory timed out… │
+│ Lines a minute           │ 12:04:58 info  GET /v1/orders/9931 200 9ms        │
+│                  ▃▂ ▃▆▅▆ │ 12:04:59 error inventory: connection refused 10.… │
+│      ▂  ▂▅▃▁▅▇▆▄███▇████ │ 12:05:00 info  GET /healthz 200 1ms               │
+│ ▅█▆▅▇██▇████████████████ │ 12:05:01 info  GET /v1/orders 200 12ms            │
+│ ████████████████████████ │ 12:05:02 info  GET /v1/orders 200 14ms            █
+│ ████████████████████████ │ 12:05:03 info  GET /v1/stock/118 200 3ms      ▐˅▌ │
+╰──────────────────────────┴───────────────────────────────────────────────────╯
+↑↓ choose · J K scroll · f follow · tab divider · q quit
+── style ──
+BBBBSSSSSSSSSSSS..................................................A.....SSSSSSSS
+SSSSSS.........SSSSSSSe...SSSSS........AAAAAAAAAAAA
+
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+FAsussssssssssssssssttttttsF.SSSSSSSS.SSSSSS...................................R
+F..A................SSSSSS.F.SSSSSSSS.wwwwww...................................R
+F..e................SSSSSS.F.SSSSSSSS.SSSSSS...................................R
+F..A.................SSSSS.F.SSSSSSSS.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.R
+F..S..................SSSS.F.SSSSSSSS.SSSSSS...................................R
+F..........................F.SSSSSSSS.SSSSSS...................................R
+F..........................F.SSSSSSSS.SSSSSS...................................R
+F..........................F.SSSSSSSS.SSSSSS...................................R
+F..........................F.SSSSSSSS.SSSSSS...................................R
+F..........................F.SSSSSSSS.wwwwww...................................R
+F.SSSSSSSSSSSSSS...........F.SSSSSSSS.SSSSSS...................................R
+F..................AA.AAAA.F.SSSSSSSS.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.R
+F......A..AAAAAAAAAAAAAAAA.F.SSSSSSSS.SSSSSS...................................R
+F.AAAAAAAAAAAAAAAAAAAAAAAA.F.SSSSSSSS.SSSSSS...................................R
+F.AAAAAAAAAAAAAAAAAAAAAAAA.F.SSSSSSSS.SSSSSS...................................A
+F.AAAAAAAAAAAAAAAAAAAAAAAA.F.SSSSSSSS.SSSSSS...............................APA.R
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+HHSSSSSSSRRRHHHSSSSSSSRRRHSSSSSSSRRRHHHSSSSSSSSRRRHSSSSS
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+A  fg=accent -- the thumb, spinners, marks and the caps of the pill
+S  fg=secondary -- times, captions, chips and content fading at an edge
+H  fg=secondary bold -- keys and column captions
+B  bold -- the title
+F  fg=focus -- the edges of the pane that holds focus
+P  fg=contrast bg=accent bold -- the label of a raised button or pill
+s  bg=selection.fill -- the chosen row
+t  fg=secondary bg=selection.fill -- the quiet end of the chosen row
+u  fg=accent bg=selection.fill -- the mark of the chosen row
+e  fg=error -- errors
+w  fg=warning -- warnings
+```
+
+A while later 38 lines have come in. The rows in sight are the rows that were in sight; the thumb is smaller and higher, and the pill counts:
+
+```wireframe 80x22 id=log-back-grown-80
+Logs  production                                                  ⠹ Live  4m 12s
+Lines 12,518   Errors 3   Rate 142/min ▂▃▃▅▄▆▅▇▆█▇█
+
+╭──────────────────────────┬───────────────────────────────────────────────────╮
+│▌ ⠹ api-gateway    86/min │ 12:04:48 info  POST /v1/orders 201 41ms           │
+│  ⠹ worker         31/min │ 12:04:49 warn  retry 1 of 3: inventory timed out… │
+│  ✘ billing        22/min │ 12:04:50 info  GET /v1/orders/9931 200 9ms        │
+│  ⠹ search          3/min │ 12:04:51 error inventory: connection refused 10.… │
+│  ○ cron             idle │ 12:04:52 info  GET /healthz 200 1ms               │
+│                          │ 12:04:53 info  GET /v1/orders 200 12ms            │
+│                          │ 12:04:54 info  GET /v1/orders 200 14ms            │
+│                          │ 12:04:55 info  GET /v1/stock/118 200 3ms          │
+│                          │ 12:04:56 info  POST /v1/orders 201 41ms           │
+│                          │ 12:04:57 warn  retry 1 of 3: inventory timed out… │
+│ Lines a minute           │ 12:04:58 info  GET /v1/orders/9931 200 9ms        │
+│                  ▃▂ ▃▆▅▆ │ 12:04:59 error inventory: connection refused 10.… │
+│      ▂  ▂▅▃▁▅▇▆▄███▇████ │ 12:05:00 info  GET /healthz 200 1ms               │
+│ ▅█▆▅▇██▇████████████████ │ 12:05:01 info  GET /v1/orders 200 12ms            │
+│ ████████████████████████ │ 12:05:02 info  GET /v1/orders 200 14ms            █
+│ ████████████████████████ │ 12:05:03 info  GET /v1/stock/118 ▐˅ 38 new lines▌ │
+╰──────────────────────────┴───────────────────────────────────────────────────╯
+↑↓ choose · J K scroll · f follow · tab divider · q quit
+```
+
+```text
+Callouts (80x22, 0-based):
+1. r19  Pill -- 38 lines came in; the rows in sight are the same as before
+```
+
+```text
+── chars ──
+Logs  production                                                  ⠹ Live  4m 12s
+Lines 12,518   Errors 3   Rate 142/min ▂▃▃▅▄▆▅▇▆█▇█
+
+╭──────────────────────────┬───────────────────────────────────────────────────╮
+│▌ ⠹ api-gateway    86/min │ 12:04:48 info  POST /v1/orders 201 41ms           │
+│  ⠹ worker         31/min │ 12:04:49 warn  retry 1 of 3: inventory timed out… │
+│  ✘ billing        22/min │ 12:04:50 info  GET /v1/orders/9931 200 9ms        │
+│  ⠹ search          3/min │ 12:04:51 error inventory: connection refused 10.… │
+│  ○ cron             idle │ 12:04:52 info  GET /healthz 200 1ms               │
+│                          │ 12:04:53 info  GET /v1/orders 200 12ms            │
+│                          │ 12:04:54 info  GET /v1/orders 200 14ms            │
+│                          │ 12:04:55 info  GET /v1/stock/118 200 3ms          │
+│                          │ 12:04:56 info  POST /v1/orders 201 41ms           │
+│                          │ 12:04:57 warn  retry 1 of 3: inventory timed out… │
+│ Lines a minute           │ 12:04:58 info  GET /v1/orders/9931 200 9ms        │
+│                  ▃▂ ▃▆▅▆ │ 12:04:59 error inventory: connection refused 10.… │
+│      ▂  ▂▅▃▁▅▇▆▄███▇████ │ 12:05:00 info  GET /healthz 200 1ms               │
+│ ▅█▆▅▇██▇████████████████ │ 12:05:01 info  GET /v1/orders 200 12ms            │
+│ ████████████████████████ │ 12:05:02 info  GET /v1/orders 200 14ms            █
+│ ████████████████████████ │ 12:05:03 info  GET /v1/stock/118 ▐˅ 38 new lines▌ │
+╰──────────────────────────┴───────────────────────────────────────────────────╯
+↑↓ choose · J K scroll · f follow · tab divider · q quit
+── style ──
+BBBBSSSSSSSSSSSS..................................................A.....SSSSSSSS
+SSSSSS.........SSSSSSSe...SSSSS........AAAAAAAAAAAA
+
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+FAsussssssssssssssssttttttsF.SSSSSSSS.SSSSSS...................................R
+F..A................SSSSSS.F.SSSSSSSS.wwwwww...................................R
+F..e................SSSSSS.F.SSSSSSSS.SSSSSS...................................R
+F..A.................SSSSS.F.SSSSSSSS.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.R
+F..S..................SSSS.F.SSSSSSSS.SSSSSS...................................R
+F..........................F.SSSSSSSS.SSSSSS...................................R
+F..........................F.SSSSSSSS.SSSSSS...................................R
+F..........................F.SSSSSSSS.SSSSSS...................................R
+F..........................F.SSSSSSSS.SSSSSS...................................R
+F..........................F.SSSSSSSS.wwwwww...................................R
+F.SSSSSSSSSSSSSS...........F.SSSSSSSS.SSSSSS...................................R
+F..................AA.AAAA.F.SSSSSSSS.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.R
+F......A..AAAAAAAAAAAAAAAA.F.SSSSSSSS.SSSSSS...................................R
+F.AAAAAAAAAAAAAAAAAAAAAAAA.F.SSSSSSSS.SSSSSS...................................R
+F.AAAAAAAAAAAAAAAAAAAAAAAA.F.SSSSSSSS.SSSSSS...................................A
+F.AAAAAAAAAAAAAAAAAAAAAAAA.F.SSSSSSSS.SSSSSS..................APPPPPPPPPPPPPPA.R
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+HHSSSSSSSRRRHHHSSSSSSSRRRHSSSSSSSRRRHHHSSSSSSSSRRRHSSSSS
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+A  fg=accent -- the thumb, spinners, marks and the caps of the pill
+S  fg=secondary -- times, captions, chips and content fading at an edge
+H  fg=secondary bold -- keys and column captions
+B  bold -- the title
+F  fg=focus -- the edges of the pane that holds focus
+P  fg=contrast bg=accent bold -- the label of a raised button or pill
+s  bg=selection.fill -- the chosen row
+t  fg=secondary bg=selection.fill -- the quiet end of the chosen row
+u  fg=accent bg=selection.fill -- the mark of the chosen row
+e  fg=error -- errors
+w  fg=warning -- warnings
+```
+
+```wireframe 120x24 id=log-back-grown-120
+Logs  production                                                                                          ⠹ Live  4m 12s
+Lines 12,518   Errors 3   Rate 142/min ▂▃▃▅▄▆▅▇▆█▇█
+
+╭───────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────╮
+│▌ ⠹ api-gateway             86/min │ 12:04:46 info  GET /v1/orders 200 14ms                              trace 8f21c0 │
+│  ⠹ worker                  31/min │ 12:04:47 info  GET /v1/stock/118 200 3ms                            trace 8f21c4 │
+│  ✘ billing                 22/min │ 12:04:48 info  POST /v1/orders 201 41ms                             trace 8f21d1 │
+│  ⠹ search                   3/min │ 12:04:49 warn  retry 1 of 3: inventory timed out after 2s           trace 8f21d1 │
+│  ○ cron                      idle │ 12:04:50 info  GET /v1/orders/9931 200 9ms                          trace 8f21e0 │
+│                                   │ 12:04:51 error inventory: connection refused 10.0.4.12:8443         trace 8f21d1 │
+│                                   │ 12:04:52 info  GET /healthz 200 1ms                                 trace 8f21e7 │
+│                                   │ 12:04:53 info  GET /v1/orders 200 12ms                              trace 8f21ea │
+│                                   │ 12:04:54 info  GET /v1/orders 200 14ms                              trace 8f21c0 │
+│                                   │ 12:04:55 info  GET /v1/stock/118 200 3ms                            trace 8f21c4 │
+│                                   │ 12:04:56 info  POST /v1/orders 201 41ms                             trace 8f21d1 │
+│                                   │ 12:04:57 warn  retry 1 of 3: inventory timed out after 2s           trace 8f21d1 │
+│ Lines a minute                    │ 12:04:58 info  GET /v1/orders/9931 200 9ms                          trace 8f21e0 │
+│                           ▃▂ ▃▆▅▆ │ 12:04:59 error inventory: connection refused 10.0.4.12:8443         trace 8f21d1 │
+│               ▂  ▂▅▃▁▅▇▆▄███▇████ │ 12:05:00 info  GET /healthz 200 1ms                                 trace 8f21e7 │
+│     ▃▂ ▄▆▅█▆▅▇██▇████████████████ │ 12:05:01 info  GET /v1/orders 200 12ms                              trace 8f21ea │
+│ ▃▆▅███▇██████████████████████████ │ 12:05:02 info  GET /v1/orders 200 14ms                              trace 8f21c0 █
+│ █████████████████████████████████ │ 12:05:03 info  GET /v1/stock/118 200 3ms                        ▐˅ 38 new lines▌ │
+╰───────────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────╯
+↑↓ choose · J K scroll · f follow · tab divider · q quit
+```
+
+```text
+Callouts (120x24, 0-based):
+1. r21  Pill -- 38 lines came in; the rows in sight are the same as before
+```
+
+```wireframe 40x20 id=log-back-grown-40
+‹ Services  api-gateway           ⠹ Live
+Lines 12,518   Errors 3   Rate 142/min
+╭──────────────────────────────────────╮
+│ 12:04:49 ! retry 1 of 3: inventory … │
+│ 12:04:50 · GET /v1/orders/9931 200 … │
+│ 12:04:51 x inventory: connection re… │
+│ 12:04:52 · GET /healthz 200 1ms      │
+│ 12:04:53 · GET /v1/orders 200 12ms   │
+│ 12:04:54 · GET /v1/orders 200 14ms   │
+│ 12:04:55 · GET /v1/stock/118 200 3ms │
+│ 12:04:56 · POST /v1/orders 201 41ms  │
+│ 12:04:57 ! retry 1 of 3: inventory … │
+│ 12:04:58 · GET /v1/orders/9931 200 … │
+│ 12:04:59 x inventory: connection re… │
+│ 12:05:00 · GET /healthz 200 1ms      │
+│ 12:05:01 · GET /v1/orders 200 12ms   │
+│ 12:05:02 · GET /v1/orders 200 14ms   █
+│ 12:05:03 · GET /v1/s▐˅ 38 new lines▌ │
+╰──────────────────────────────────────╯
+J K scroll · f follow · esc back
+```
+
+```text
+Callouts (40x20, 0-based):
+1. r17  Pill -- 38 lines came in; the rows in sight are the same as before
+```
+
+#### With focus on the divider
+
+```wireframe 80x22 id=log-divider-80
+Logs  production                                                  ⠹ Live  4m 12s
+Lines 12,480   Errors 3   Rate 142/min ▂▃▃▅▄▆▅▇▆█▇█
+
+╭───────────────────── 34% ┳ 66% ──────────────────────────────────────────────╮
+│▌ ⠹ api-gateway    86/min ┃ 12:04:54 info  GET /v1/orders 200 14ms            │
+│  ⠹ worker         31/min ┃ 12:04:55 info  GET /v1/stock/118 200 3ms          │
+│  ✘ billing        22/min ┃ 12:04:56 info  POST /v1/orders 201 41ms           │
+│  ⠹ search          3/min ┃ 12:04:57 warn  retry 1 of 3: inventory timed out… │
+│  ○ cron             idle ┃ 12:04:58 info  GET /v1/orders/9931 200 9ms        │
+│                          ┃ 12:04:59 error inventory: connection refused 10.… │
+│                          ┃ 12:05:00 info  GET /healthz 200 1ms               │
+│                          ┃ 12:05:01 info  GET /v1/orders 200 12ms            │
+│                          ┃ 12:05:02 info  GET /v1/orders 200 14ms            │
+│                          ┃ 12:05:03 info  GET /v1/stock/118 200 3ms          │
+│ Lines a minute           ┃ 12:05:04 info  POST /v1/orders 201 41ms           │
+│                  ▃▂ ▃▆▅▆ ┃ 12:05:05 warn  retry 1 of 3: inventory timed out… │
+│      ▂  ▂▅▃▁▅▇▆▄███▇████ ┃ 12:05:06 info  GET /v1/orders/9931 200 9ms        │
+│ ▅█▆▅▇██▇████████████████ ┃ 12:05:07 error inventory: connection refused 10.… │
+│ ████████████████████████ ┃ 12:05:08 info  GET /healthz 200 1ms               │
+│ ████████████████████████ ┃ 12:05:09 info  GET /v1/orders 200 12ms            █
+╰──────────────────────────┻───────────────────────────────────────────────────╯
+←→ move · = reset · J K scroll · tab list · q quit
+```
+
+```text
+Callouts (80x22, 0-based):
+1. r3-r20 c27  Divider -- it has focus: heavy, bold, with the shares of the two panes on the top edge
+2. r4 c1-c26  Row -- the chosen service, quiet while focus is elsewhere
+3. r21  Key legend -- the divider's keys
+```
+
+```text
+── chars ──
+Logs  production                                                  ⠹ Live  4m 12s
+Lines 12,480   Errors 3   Rate 142/min ▂▃▃▅▄▆▅▇▆█▇█
+
+╭───────────────────── 34% ┳ 66% ──────────────────────────────────────────────╮
+│▌ ⠹ api-gateway    86/min ┃ 12:04:54 info  GET /v1/orders 200 14ms            │
+│  ⠹ worker         31/min ┃ 12:04:55 info  GET /v1/stock/118 200 3ms          │
+│  ✘ billing        22/min ┃ 12:04:56 info  POST /v1/orders 201 41ms           │
+│  ⠹ search          3/min ┃ 12:04:57 warn  retry 1 of 3: inventory timed out… │
+│  ○ cron             idle ┃ 12:04:58 info  GET /v1/orders/9931 200 9ms        │
+│                          ┃ 12:04:59 error inventory: connection refused 10.… │
+│                          ┃ 12:05:00 info  GET /healthz 200 1ms               │
+│                          ┃ 12:05:01 info  GET /v1/orders 200 12ms            │
+│                          ┃ 12:05:02 info  GET /v1/orders 200 14ms            │
+│                          ┃ 12:05:03 info  GET /v1/stock/118 200 3ms          │
+│ Lines a minute           ┃ 12:05:04 info  POST /v1/orders 201 41ms           │
+│                  ▃▂ ▃▆▅▆ ┃ 12:05:05 warn  retry 1 of 3: inventory timed out… │
+│      ▂  ▂▅▃▁▅▇▆▄███▇████ ┃ 12:05:06 info  GET /v1/orders/9931 200 9ms        │
+│ ▅█▆▅▇██▇████████████████ ┃ 12:05:07 error inventory: connection refused 10.… │
+│ ████████████████████████ ┃ 12:05:08 info  GET /healthz 200 1ms               │
+│ ████████████████████████ ┃ 12:05:09 info  GET /v1/orders 200 12ms            █
+╰──────────────────────────┻───────────────────────────────────────────────────╯
+←→ move · = reset · J K scroll · tab list · q quit
+── style ──
+BBBBSSSSSSSSSSSS..................................................A.....SSSSSSSS
+SSSSSS.........SSSSSSSe...SSSSS........AAAAAAAAAAAA
+
+RRRRRRRRRRRRRRRRRRRRRRGGGGGGGGGGGRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+RSikiiiiiiiiiiiiiiiijjjjjjiG.SSSSSSSS.SSSSSS...................................R
+R..A................SSSSSS.G.SSSSSSSS.SSSSSS...................................R
+R..e................SSSSSS.G.SSSSSSSS.SSSSSS...................................R
+R..A.................SSSSS.G.SSSSSSSS.wwwwww...................................R
+R..S..................SSSS.G.SSSSSSSS.SSSSSS...................................R
+R..........................G.SSSSSSSS.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.R
+R..........................G.SSSSSSSS.SSSSSS...................................R
+R..........................G.SSSSSSSS.SSSSSS...................................R
+R..........................G.SSSSSSSS.SSSSSS...................................R
+R..........................G.SSSSSSSS.SSSSSS...................................R
+R.SSSSSSSSSSSSSS...........G.SSSSSSSS.SSSSSS...................................R
+R..................AA.AAAA.G.SSSSSSSS.wwwwww...................................R
+R......A..AAAAAAAAAAAAAAAA.G.SSSSSSSS.SSSSSS...................................R
+R.AAAAAAAAAAAAAAAAAAAAAAAA.G.SSSSSSSS.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.R
+R.AAAAAAAAAAAAAAAAAAAAAAAA.G.SSSSSSSS.SSSSSS...................................R
+R.AAAAAAAAAAAAAAAAAAAAAAAA.G.SSSSSSSS.SSSSSS...................................A
+RRRRRRRRRRRRRRRRRRRRRRRRRRRGRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+HHSSSSSRRRHSSSSSSRRRHHHSSSSSSSRRRHHHSSSSSRRRHSSSSS
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+A  fg=accent -- the thumb, spinners, marks and the caps of the pill
+S  fg=secondary -- times, captions, chips and content fading at an edge
+H  fg=secondary bold -- keys and column captions
+B  bold -- the title
+G  fg=focus bold -- the divider with focus or in hand, and its tip
+i  bg=selection.inactive -- the chosen row while focus is elsewhere
+j  fg=secondary bg=selection.inactive -- its quiet end
+k  fg=accent bg=selection.inactive -- its mark
+e  fg=error -- errors
+w  fg=warning -- warnings
+```
+
+#### Loading
+
+The panes stand where they will stand, so nothing jumps when the first lines come. The head names the wait and counts it.
+
+```wireframe 80x22 id=log-loading-80
+Logs  production                                                ⠹ Connecting  2s
+Lines ░░░░░░   Errors ░   Rate ░░░░░
+
+╭──────────────────────────┬───────────────────────────────────────────────────╮
+│  ░░░░░░░░░░░         ░░░ │ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░       │
+│  ░░░░░░              ░░░ │ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+│  ░░░░░░░             ░░░ │ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░            │
+│  ░░░░░░              ░░░ │ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   │
+│                          │ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+│                          │ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░        │
+│                          │ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+│                          │ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░              │
+│                          │                                                   │
+│                          │                                                   │
+│ Lines a minute           │                                                   │
+│                          │                                                   │
+│                          │                                                   │
+│                          │                                                   │
+│ ░░░░░░░░░░░░░░░░░░░░░░░░ │                                                   │
+│ ░░░░░░░░░░░░░░░░░░░░░░░░ │                                                   │
+╰──────────────────────────┴───────────────────────────────────────────────────╯
+q quit
+```
+
+```text
+Callouts (80x22, 0-based):
+1. r0  Head -- a spinner that names the work, and how long it has taken
+2. r1  Strip -- the labels stand; each value is a [Skeleton](skeleton.md)
+3. r4-r11 c29-c77  Log -- skeleton rows in the shape of log lines
+4. r21  Key legend -- nothing can be chosen yet
+```
+
+```text
+── chars ──
+Logs  production                                                ⠹ Connecting  2s
+Lines ░░░░░░   Errors ░   Rate ░░░░░
+
+╭──────────────────────────┬───────────────────────────────────────────────────╮
+│  ░░░░░░░░░░░         ░░░ │ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░       │
+│  ░░░░░░              ░░░ │ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+│  ░░░░░░░             ░░░ │ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░            │
+│  ░░░░░░              ░░░ │ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   │
+│                          │ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+│                          │ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░        │
+│                          │ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+│                          │ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░              │
+│                          │                                                   │
+│                          │                                                   │
+│ Lines a minute           │                                                   │
+│                          │                                                   │
+│                          │                                                   │
+│                          │                                                   │
+│ ░░░░░░░░░░░░░░░░░░░░░░░░ │                                                   │
+│ ░░░░░░░░░░░░░░░░░░░░░░░░ │                                                   │
+╰──────────────────────────┴───────────────────────────────────────────────────╯
+q quit
+── style ──
+BBBBSSSSSSSSSSSS................................................A...........SSSS
+SSSSSSRRRRRR...SSSSSSSR...SSSSSRRRRR
+
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+F..RRRRRRRRRRR.........RRR.F.RRRRRRRR.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.......R
+F..RRRRRR..............RRR.F.RRRRRRRR.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.R
+F..RRRRRRR.............RRR.F.RRRRRRRR.RRRRRRRRRRRRRRRRRRRRRRRRRRRRR............R
+F..RRRRRR..............RRR.F.RRRRRRRR.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...R
+F..........................F.RRRRRRRR.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.R
+F..........................F.RRRRRRRR.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR........R
+F..........................F.RRRRRRRR.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.R
+F..........................F.RRRRRRRR.RRRRRRRRRRRRRRRRRRRRRRRRRRR..............R
+F..........................F...................................................R
+F..........................F...................................................R
+F.SSSSSSSSSSSSSS...........F...................................................R
+F..........................F...................................................R
+F..........................F...................................................R
+F..........................F...................................................R
+F.RRRRRRRRRRRRRRRRRRRRRRRR.F...................................................R
+F.RRRRRRRRRRRRRRRRRRRRRRRR.F...................................................R
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+HSSSSS
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+A  fg=accent -- the thumb, spinners, marks and the caps of the pill
+S  fg=secondary -- times, captions, chips and content fading at an edge
+H  fg=secondary bold -- keys and column captions
+B  bold -- the title
+F  fg=focus -- the edges of the pane that holds focus
+```
+
+```wireframe 120x24 id=log-loading-120
+Logs  production                                                                                        ⠹ Connecting  2s
+Lines ░░░░░░   Errors ░   Rate ░░░░░
+
+╭───────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────╮
+│  ░░░░░░░░░░░                  ░░░ │ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                      │
+│  ░░░░░░                       ░░░ │ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                               │
+│  ░░░░░░░                      ░░░ │ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                           │
+│  ░░░░░░                       ░░░ │ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                  │
+│                                   │ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                           │
+│                                   │ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                       │
+│                                   │ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                │
+│                                   │ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░                                             │
+│                                   │                                                                                  │
+│                                   │                                                                                  │
+│                                   │                                                                                  │
+│                                   │                                                                                  │
+│ Lines a minute                    │                                                                                  │
+│                                   │                                                                                  │
+│                                   │                                                                                  │
+│                                   │                                                                                  │
+│ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │                                                                                  │
+│ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │                                                                                  │
+╰───────────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────╯
+q quit
+```
+
+```text
+Callouts (120x24, 0-based):
+1. r0  Head -- a spinner that names the work, and how long it has taken
+2. r1  Strip -- the labels stand; each value is a [Skeleton](skeleton.md)
+3. r4-r11 c38-c117  Log -- skeleton rows in the shape of log lines
+4. r23  Key legend -- nothing can be chosen yet
+```
+
+```wireframe 40x20 id=log-loading-40
+‹ Services  api-gateway     ⠹ Connecting
+Lines ░░░░░░   Errors ░   Rate ░░░░░
+╭──────────────────────────────────────╮
+│ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+│ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+│ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+│ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+│ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+│ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+│ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+│ ░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+╰──────────────────────────────────────╯
+q quit
+```
+
+```text
+Callouts (40x20, 0-based):
+1. r0  Head -- a spinner that names the work, and how long it has taken
+2. r1  Strip -- the labels stand; each value is a [Skeleton](skeleton.md)
+3. r3-r10 c2-c37  Log -- skeleton rows in the shape of log lines
+4. r19  Key legend -- nothing can be chosen yet
+```
+
+#### Empty
+
+The stream is open and the chosen service has written nothing. The other panes go on as before.
+
+```wireframe 80x22 id=log-empty-80
+Logs  production                                                  ⠹ Live  4m 12s
+Lines 12,480   Errors 3   Rate 142/min ▂▃▃▅▄▆▅▇▆█▇█
+
+╭──────────────────────────┬───────────────────────────────────────────────────╮
+│  ⠹ api-gateway    86/min │                                                   │
+│  ⠹ worker         31/min │                                                   │
+│  ✘ billing        22/min │                                                   │
+│  ⠹ search          3/min │                                                   │
+│▌ ○ cron             idle │                                                   │
+│                          │                         ⚐                         │
+│                          │                                                   │
+│                          │                   No lines yet                    │
+│                          │           cron runs at 13:00 and writes           │
+│                          │               its first line then.                │
+│ Lines a minute           │                                                   │
+│                  ▃▂ ▃▆▅▆ │                                                   │
+│      ▂  ▂▅▃▁▅▇▆▄███▇████ │                                                   │
+│ ▅█▆▅▇██▇████████████████ │                                                   │
+│ ████████████████████████ │                                                   │
+│ ████████████████████████ │                                                   │
+╰──────────────────────────┴───────────────────────────────────────────────────╯
+↑↓ choose · tab divider · q quit
+```
+
+```text
+Callouts (80x22, 0-based):
+1. r9 c29-c77  Empty -- an [Empty](empty.md) from this row: what is missing and when it comes; no button, since nothing here fixes it
+```
+
+```text
+── chars ──
+Logs  production                                                  ⠹ Live  4m 12s
+Lines 12,480   Errors 3   Rate 142/min ▂▃▃▅▄▆▅▇▆█▇█
+
+╭──────────────────────────┬───────────────────────────────────────────────────╮
+│  ⠹ api-gateway    86/min │                                                   │
+│  ⠹ worker         31/min │                                                   │
+│  ✘ billing        22/min │                                                   │
+│  ⠹ search          3/min │                                                   │
+│▌ ○ cron             idle │                                                   │
+│                          │                         ⚐                         │
+│                          │                                                   │
+│                          │                   No lines yet                    │
+│                          │           cron runs at 13:00 and writes           │
+│                          │               its first line then.                │
+│ Lines a minute           │                                                   │
+│                  ▃▂ ▃▆▅▆ │                                                   │
+│      ▂  ▂▅▃▁▅▇▆▄███▇████ │                                                   │
+│ ▅█▆▅▇██▇████████████████ │                                                   │
+│ ████████████████████████ │                                                   │
+│ ████████████████████████ │                                                   │
+╰──────────────────────────┴───────────────────────────────────────────────────╯
+↑↓ choose · tab divider · q quit
+── style ──
+BBBBSSSSSSSSSSSS..................................................A.....SSSSSSSS
+SSSSSS.........SSSSSSSe...SSSSS........AAAAAAAAAAAA
+
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+F..A................SSSSSS.F...................................................R
+F..A................SSSSSS.F...................................................R
+F..e................SSSSSS.F...................................................R
+F..A.................SSSSS.F...................................................R
+FAstssssssssssssssssssttttsF...................................................R
+F..........................F.........................S.........................R
+F..........................F...................................................R
+F..........................F...................BBBBBBBBBBBB....................R
+F..........................F...........SSSSSSSSSSSSSSSSSSSSSSSSSSSSS...........R
+F..........................F...............SSSSSSSSSSSSSSSSSSSS................R
+F.SSSSSSSSSSSSSS...........F...................................................R
+F..................AA.AAAA.F...................................................R
+F......A..AAAAAAAAAAAAAAAA.F...................................................R
+F.AAAAAAAAAAAAAAAAAAAAAAAA.F...................................................R
+F.AAAAAAAAAAAAAAAAAAAAAAAA.F...................................................R
+F.AAAAAAAAAAAAAAAAAAAAAAAA.F...................................................R
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+HHSSSSSSSRRRHHHSSSSSSSSRRRHSSSSS
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+A  fg=accent -- the thumb, spinners, marks and the caps of the pill
+S  fg=secondary -- times, captions, chips and content fading at an edge
+H  fg=secondary bold -- keys and column captions
+B  bold -- the title
+F  fg=focus -- the edges of the pane that holds focus
+s  bg=selection.fill -- the chosen row
+t  fg=secondary bg=selection.fill -- the quiet end of the chosen row
+e  fg=error -- errors
+```
+
+```wireframe 120x24 id=log-empty-120
+Logs  production                                                                                          ⠹ Live  4m 12s
+Lines 12,480   Errors 3   Rate 142/min ▂▃▃▅▄▆▅▇▆█▇█
+
+╭───────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────╮
+│  ⠹ api-gateway             86/min │                                                                                  │
+│  ⠹ worker                  31/min │                                                                                  │
+│  ✘ billing                 22/min │                                                                                  │
+│  ⠹ search                   3/min │                                                                                  │
+│▌ ○ cron                      idle │                                                                                  │
+│                                   │                                                                                  │
+│                                   │                                        ⚐                                         │
+│                                   │                                                                                  │
+│                                   │                                   No lines yet                                   │
+│                                   │                          cron runs at 13:00 and writes                           │
+│                                   │                               its first line then.                               │
+│                                   │                                                                                  │
+│ Lines a minute                    │                                                                                  │
+│                           ▃▂ ▃▆▅▆ │                                                                                  │
+│               ▂  ▂▅▃▁▅▇▆▄███▇████ │                                                                                  │
+│     ▃▂ ▄▆▅█▆▅▇██▇████████████████ │                                                                                  │
+│ ▃▆▅███▇██████████████████████████ │                                                                                  │
+│ █████████████████████████████████ │                                                                                  │
+╰───────────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────╯
+↑↓ choose · tab divider · q quit
+```
+
+```text
+Callouts (120x24, 0-based):
+1. r10 c38-c117  Empty -- an [Empty](empty.md) from this row: what is missing and when it comes; no button, since nothing here fixes it
+```
+
+```wireframe 40x20 id=log-empty-40
+‹ Services  cron                  ⠹ Live
+Lines 12,480   Errors 3   Rate 142/min
+╭──────────────────────────────────────╮
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                  ⚐                   │
+│                                      │
+│             No lines yet             │
+│    cron runs at 13:00 and writes     │
+│         its first line then.         │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+╰──────────────────────────────────────╯
+esc back
+```
+
+```text
+Callouts (40x20, 0-based):
+1. r8 c2-c37  Empty -- an [Empty](empty.md) from this row: what is missing and when it comes; no button, since nothing here fixes it
+```
+
+#### Error
+
+The stream could not be opened, so there is no line to show. The button has focus, and R does the same from anywhere.
+
+```wireframe 80x22 id=log-error-80
+Logs  production                                                  ✘ Offline  12s
+Lines 0   Errors 0   Rate 0/min
+
+╭──────────────────────────┬───────────────────────────────────────────────────╮
+│▌ ○ api-gateway         — │                                                   │
+│  ○ worker              — │                                                   │
+│  ○ billing             — │                                                   │
+│  ○ search              — │                                                   │
+│  ○ cron                — │                         ✘                         │
+│                          │                                                   │
+│                          │              Could not open the log               │
+│                          │               connect ECONNREFUSED                │
+│                          │                 logs.internal:443                 │
+│                          │                                                   │
+│ Lines a minute           │                    ▐Retry  r▌                     │
+│                          │                                                   │
+│                          │                                                   │
+│                          │                                                   │
+│ No data                  │                                                   │
+│                          │                                                   │
+╰──────────────────────────┴───────────────────────────────────────────────────╯
+r retry · q quit
+```
+
+```text
+Callouts (80x22, 0-based):
+1. r0  Head -- `✘ Offline`, and for how long
+2. r8 c29-c77  Error -- an [Empty](empty.md) in the `error` tone from this row: what failed, the tool's own message, and what to do
+3. r4 c1-c26  Row -- the services stay; their rates are unknown, `—`
+4. r3-r20 c27-c79  Pane -- in `focus`: the button in it holds focus
+```
+
+```text
+── chars ──
+Logs  production                                                  ✘ Offline  12s
+Lines 0   Errors 0   Rate 0/min
+
+╭──────────────────────────┬───────────────────────────────────────────────────╮
+│▌ ○ api-gateway         — │                                                   │
+│  ○ worker              — │                                                   │
+│  ○ billing             — │                                                   │
+│  ○ search              — │                                                   │
+│  ○ cron                — │                         ✘                         │
+│                          │                                                   │
+│                          │              Could not open the log               │
+│                          │               connect ECONNREFUSED                │
+│                          │                 logs.internal:443                 │
+│                          │                                                   │
+│ Lines a minute           │                    ▐Retry  r▌                     │
+│                          │                                                   │
+│                          │                                                   │
+│                          │                                                   │
+│ No data                  │                                                   │
+│                          │                                                   │
+╰──────────────────────────┴───────────────────────────────────────────────────╯
+r retry · q quit
+── style ──
+BBBBSSSSSSSSSSSS..................................................e........SSSSS
+SSSSSS....SSSSSSS....SSSSS
+
+RRRRRRRRRRRRRRRRRRRRRRRRRRRFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+RSijiiiiiiiiiiiiiiiiiiiiijiF...................................................F
+R..S.....................S.F...................................................F
+R..S.....................S.F...................................................F
+R..S.....................S.F...................................................F
+R..S.....................S.F.........................e.........................F
+R..........................F...................................................F
+R..........................F..............BBBBBBBBBBBBBBBBBBBBBB...............F
+R..........................F...............SSSSSSSSSSSSSSSSSSSS................F
+R..........................F.................SSSSSSSSSSSSSSSSS.................F
+R..........................F...................................................F
+R.SSSSSSSSSSSSSS...........F....................APPPPPPQQA.....................F
+R..........................F...................................................F
+R..........................F...................................................F
+R..........................F...................................................F
+R.SSSSSSS..................F...................................................F
+R..........................F...................................................F
+RRRRRRRRRRRRRRRRRRRRRRRRRRRFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+HSSSSSSRRRHSSSSS
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+A  fg=accent -- the thumb, spinners, marks and the caps of the pill
+S  fg=secondary -- times, captions, chips and content fading at an edge
+H  fg=secondary bold -- keys and column captions
+B  bold -- the title
+F  fg=focus -- the edges of the pane that holds focus
+P  fg=contrast bg=accent bold -- the label of a raised button or pill
+Q  fg=contrast bg=accent -- its key
+i  bg=selection.inactive -- the chosen row while focus is elsewhere
+j  fg=secondary bg=selection.inactive -- its quiet end
+e  fg=error -- errors
+```
+
+```wireframe 120x24 id=log-error-120
+Logs  production                                                                                          ✘ Offline  12s
+Lines 0   Errors 0   Rate 0/min
+
+╭───────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────╮
+│▌ ○ api-gateway                  — │                                                                                  │
+│  ○ worker                       — │                                                                                  │
+│  ○ billing                      — │                                                                                  │
+│  ○ search                       — │                                                                                  │
+│  ○ cron                         — │                                                                                  │
+│                                   │                                        ✘                                         │
+│                                   │                                                                                  │
+│                                   │                              Could not open the log                              │
+│                                   │                               connect ECONNREFUSED                               │
+│                                   │                                logs.internal:443                                 │
+│                                   │                                                                                  │
+│                                   │                                    ▐Retry  r▌                                    │
+│ Lines a minute                    │                                                                                  │
+│                                   │                                                                                  │
+│                                   │                                                                                  │
+│                                   │                                                                                  │
+│ No data                           │                                                                                  │
+│                                   │                                                                                  │
+╰───────────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────╯
+r retry · q quit
+```
+
+```text
+Callouts (120x24, 0-based):
+1. r0  Head -- `✘ Offline`, and for how long
+2. r9 c38-c117  Error -- an [Empty](empty.md) in the `error` tone from this row: what failed, the tool's own message, and what to do
+3. r4 c1-c35  Row -- the services stay; their rates are unknown, `—`
+4. r3-r22 c36-c119  Pane -- in `focus`: the button in it holds focus
+```
+
+```wireframe 40x20 id=log-error-40
+‹ Services  api-gateway        ✘ Offline
+Lines 0   Errors 0   Rate 0/min
+╭──────────────────────────────────────╮
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                  ✘                   │
+│                                      │
+│        Could not open the log        │
+│         connect ECONNREFUSED         │
+│          logs.internal:443           │
+│                                      │
+│              ▐Retry  r▌              │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+╰──────────────────────────────────────╯
+r retry · q quit
+```
+
+```text
+Callouts (40x20, 0-based):
+1. r0  Head -- `✘ Offline`, and for how long
+2. r7 c2-c37  Error -- an [Empty](empty.md) in the `error` tone from this row: what failed, the tool's own message, and what to do
+```
+
+When the stream closes after lines have come, the lines stay: they are what the person came to read. The failure is the last line of the log.
+
+```wireframe 80x22 id=log-lost-80
+Logs  production                                                  ✘ Offline  12s
+Lines 12,480   Errors 3   Rate 0/min
+
+╭──────────────────────────┬───────────────────────────────────────────────────╮
+│▌ ○ api-gateway         — │ 12:04:55 info  GET /v1/stock/118 200 3ms          │
+│  ○ worker              — │ 12:04:56 info  POST /v1/orders 201 41ms           │
+│  ○ billing             — │ 12:04:57 warn  retry 1 of 3: inventory timed out… │
+│  ○ search              — │ 12:04:58 info  GET /v1/orders/9931 200 9ms        │
+│  ○ cron                — │ 12:04:59 error inventory: connection refused 10.… │
+│                          │ 12:05:00 info  GET /healthz 200 1ms               │
+│                          │ 12:05:01 info  GET /v1/orders 200 12ms            │
+│                          │ 12:05:02 info  GET /v1/orders 200 14ms            │
+│                          │ 12:05:03 info  GET /v1/stock/118 200 3ms          │
+│                          │ 12:05:04 info  POST /v1/orders 201 41ms           │
+│ Lines a minute           │ 12:05:05 warn  retry 1 of 3: inventory timed out… │
+│                  ▃▂ ▃▆▅▆ │ 12:05:06 info  GET /v1/orders/9931 200 9ms        │
+│      ▂  ▂▅▃▁▅▇▆▄███▇████ │ 12:05:07 error inventory: connection refused 10.… │
+│ ▅█▆▅▇██▇████████████████ │ 12:05:08 info  GET /healthz 200 1ms               │
+│ ████████████████████████ │ 12:05:09 info  GET /v1/orders 200 12ms            │
+│ ████████████████████████ │ ✘ The stream closed.  ▐Retry  r▌                  █
+╰──────────────────────────┴───────────────────────────────────────────────────╯
+↑↓ choose · J K scroll · r retry · q quit
+```
+
+```text
+Callouts (80x22, 0-based):
+1. r19 c29-c77  Last row -- a line of the log itself: what happened, and the button that fixes it
+2. r4-r8 c1-c26  Services -- each with `○` and no rate
+```
+
+```text
+── chars ──
+Logs  production                                                  ✘ Offline  12s
+Lines 12,480   Errors 3   Rate 0/min
+
+╭──────────────────────────┬───────────────────────────────────────────────────╮
+│▌ ○ api-gateway         — │ 12:04:55 info  GET /v1/stock/118 200 3ms          │
+│  ○ worker              — │ 12:04:56 info  POST /v1/orders 201 41ms           │
+│  ○ billing             — │ 12:04:57 warn  retry 1 of 3: inventory timed out… │
+│  ○ search              — │ 12:04:58 info  GET /v1/orders/9931 200 9ms        │
+│  ○ cron                — │ 12:04:59 error inventory: connection refused 10.… │
+│                          │ 12:05:00 info  GET /healthz 200 1ms               │
+│                          │ 12:05:01 info  GET /v1/orders 200 12ms            │
+│                          │ 12:05:02 info  GET /v1/orders 200 14ms            │
+│                          │ 12:05:03 info  GET /v1/stock/118 200 3ms          │
+│                          │ 12:05:04 info  POST /v1/orders 201 41ms           │
+│ Lines a minute           │ 12:05:05 warn  retry 1 of 3: inventory timed out… │
+│                  ▃▂ ▃▆▅▆ │ 12:05:06 info  GET /v1/orders/9931 200 9ms        │
+│      ▂  ▂▅▃▁▅▇▆▄███▇████ │ 12:05:07 error inventory: connection refused 10.… │
+│ ▅█▆▅▇██▇████████████████ │ 12:05:08 info  GET /healthz 200 1ms               │
+│ ████████████████████████ │ 12:05:09 info  GET /v1/orders 200 12ms            │
+│ ████████████████████████ │ ✘ The stream closed.  ▐Retry  r▌                  █
+╰──────────────────────────┴───────────────────────────────────────────────────╯
+↑↓ choose · J K scroll · r retry · q quit
+── style ──
+BBBBSSSSSSSSSSSS..................................................e........SSSSS
+SSSSSS.........SSSSSSSe...SSSSS
+
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+FAstssssssssssssssssssssstsF.SSSSSSSS.SSSSSS...................................R
+F..S.....................S.F.SSSSSSSS.SSSSSS...................................R
+F..S.....................S.F.SSSSSSSS.wwwwww...................................R
+F..S.....................S.F.SSSSSSSS.SSSSSS...................................R
+F..S.....................S.F.SSSSSSSS.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.R
+F..........................F.SSSSSSSS.SSSSSS...................................R
+F..........................F.SSSSSSSS.SSSSSS...................................R
+F..........................F.SSSSSSSS.SSSSSS...................................R
+F..........................F.SSSSSSSS.SSSSSS...................................R
+F..........................F.SSSSSSSS.SSSSSS...................................R
+F.SSSSSSSSSSSSSS...........F.SSSSSSSS.wwwwww...................................R
+F..................AA.AAAA.F.SSSSSSSS.SSSSSS...................................R
+F......A..AAAAAAAAAAAAAAAA.F.SSSSSSSS.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.R
+F.AAAAAAAAAAAAAAAAAAAAAAAA.F.SSSSSSSS.SSSSSS...................................R
+F.AAAAAAAAAAAAAAAAAAAAAAAA.F.SSSSSSSS.SSSSSS...................................R
+F.AAAAAAAAAAAAAAAAAAAAAAAA.F.ee....................APPPPPPQQA..................A
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+HHSSSSSSSRRRHHHSSSSSSSRRRHSSSSSSRRRHSSSSS
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+A  fg=accent -- the thumb, spinners, marks and the caps of the pill
+S  fg=secondary -- times, captions, chips and content fading at an edge
+H  fg=secondary bold -- keys and column captions
+B  bold -- the title
+F  fg=focus -- the edges of the pane that holds focus
+P  fg=contrast bg=accent bold -- the label of a raised button or pill
+Q  fg=contrast bg=accent -- its key
+s  bg=selection.fill -- the chosen row
+t  fg=secondary bg=selection.fill -- the quiet end of the chosen row
+e  fg=error -- errors
+w  fg=warning -- warnings
+```
+
+#### The page in ASCII and without colour
+
+```wireframe 80x22 id=log-ascii-80
+Logs  production                                                  | Live  4m 12s
+Lines 12,518   Errors 3   Rate 142/min :--+=*+%*#%#
+
++--------------------------+---------------------------------------------------+
+|> |    api-gateway 86/min | 12:04:48 info  POST /v1/orders 201 41ms           |
+|  |    worker      31/min | 12:04:49 warn  retry 1 of 3: inventory timed out~ |
+|  [!!] billing     22/min | 12:04:50 info  GET /v1/orders/9931 200 9ms        |
+|  |    search       3/min | 12:04:51 error inventory: connection refused 10.~ |
+|  o    cron          idle | 12:04:52 info  GET /healthz 200 1ms               |
+|                          | 12:04:53 info  GET /v1/orders 200 12ms            |
+|                          | 12:04:54 info  GET /v1/orders 200 14ms            |
+|                          | 12:04:55 info  GET /v1/stock/118 200 3ms          |
+|                          | 12:04:56 info  POST /v1/orders 201 41ms           |
+|                          | 12:04:57 warn  retry 1 of 3: inventory timed out~ |
+| Lines a minute           | 12:04:58 info  GET /v1/orders/9931 200 9ms        |
+|                  -: -*+* | 12:04:59 error inventory: connection refused 10.~ |
+|      :  :+-.+%*=###%#### | 12:05:00 info  GET /healthz 200 1ms               |
+| +#*+%##%################ | 12:05:01 info  GET /v1/orders 200 12ms            |
+| ######################## | 12:05:02 info  GET /v1/orders 200 14ms            #
+| ######################## | 12:05:03 info  GET /v1/stock/118 [v 38 new lines] |
++--------------------------+---------------------------------------------------+
+^v choose - J K scroll - f follow - tab divider - q quit
+```
+
+```text
+Callouts (80x22, 0-based):
+1. r4-r8 c1-c26  Services -- the mark column is four wide, for `[!!]`
+```
+
+```wireframe 80x22 id=log-mono-80
+Logs  production                                                  ⠹ Live  4m 12s
+Lines 12,480   Errors 3   Rate 142/min ▂▃▃▅▄▆▅▇▆█▇█
+
+╭──────────────────────────┬───────────────────────────────────────────────────╮
+│▌ ⠹ api-gateway    86/min │ 12:04:54 info  GET /v1/orders 200 14ms            │
+│  ⠹ worker         31/min │ 12:04:55 info  GET /v1/stock/118 200 3ms          │
+│  ✘ billing        22/min │ 12:04:56 info  POST /v1/orders 201 41ms           │
+│  ⠹ search          3/min │ 12:04:57 warn  retry 1 of 3: inventory timed out… │
+│  ○ cron             idle │ 12:04:58 info  GET /v1/orders/9931 200 9ms        │
+│                          │ 12:04:59 error inventory: connection refused 10.… │
+│                          │ 12:05:00 info  GET /healthz 200 1ms               │
+│                          │ 12:05:01 info  GET /v1/orders 200 12ms            │
+│                          │ 12:05:02 info  GET /v1/orders 200 14ms            │
+│                          │ 12:05:03 info  GET /v1/stock/118 200 3ms          │
+│ Lines a minute           │ 12:05:04 info  POST /v1/orders 201 41ms           │
+│                  ▃▂ ▃▆▅▆ │ 12:05:05 warn  retry 1 of 3: inventory timed out… │
+│      ▂  ▂▅▃▁▅▇▆▄███▇████ │ 12:05:06 info  GET /v1/orders/9931 200 9ms        │
+│ ▅█▆▅▇██▇████████████████ │ 12:05:07 error inventory: connection refused 10.… │
+│ ████████████████████████ │ 12:05:08 info  GET /healthz 200 1ms               │
+│ ████████████████████████ │ 12:05:09 info  GET /v1/orders 200 12ms            █
+╰──────────────────────────┴───────────────────────────────────────────────────╯
+↑↓ choose · J K scroll · tab divider · q quit
+```
+
+```text
+Callouts (80x22, 0-based):
+1. r4 c1-c26  Row -- reversed: the list has focus
+```
+
+```text
+── chars ──
+Logs  production                                                  ⠹ Live  4m 12s
+Lines 12,480   Errors 3   Rate 142/min ▂▃▃▅▄▆▅▇▆█▇█
+
+╭──────────────────────────┬───────────────────────────────────────────────────╮
+│▌ ⠹ api-gateway    86/min │ 12:04:54 info  GET /v1/orders 200 14ms            │
+│  ⠹ worker         31/min │ 12:04:55 info  GET /v1/stock/118 200 3ms          │
+│  ✘ billing        22/min │ 12:04:56 info  POST /v1/orders 201 41ms           │
+│  ⠹ search          3/min │ 12:04:57 warn  retry 1 of 3: inventory timed out… │
+│  ○ cron             idle │ 12:04:58 info  GET /v1/orders/9931 200 9ms        │
+│                          │ 12:04:59 error inventory: connection refused 10.… │
+│                          │ 12:05:00 info  GET /healthz 200 1ms               │
+│                          │ 12:05:01 info  GET /v1/orders 200 12ms            │
+│                          │ 12:05:02 info  GET /v1/orders 200 14ms            │
+│                          │ 12:05:03 info  GET /v1/stock/118 200 3ms          │
+│ Lines a minute           │ 12:05:04 info  POST /v1/orders 201 41ms           │
+│                  ▃▂ ▃▆▅▆ │ 12:05:05 warn  retry 1 of 3: inventory timed out… │
+│      ▂  ▂▅▃▁▅▇▆▄███▇████ │ 12:05:06 info  GET /v1/orders/9931 200 9ms        │
+│ ▅█▆▅▇██▇████████████████ │ 12:05:07 error inventory: connection refused 10.… │
+│ ████████████████████████ │ 12:05:08 info  GET /healthz 200 1ms               │
+│ ████████████████████████ │ 12:05:09 info  GET /v1/orders 200 12ms            █
+╰──────────────────────────┴───────────────────────────────────────────────────╯
+↑↓ choose · J K scroll · tab divider · q quit
+── style ──
+bbbbdddddddddddd..................................................b.....dddddddd
+dddddd.........ddddddd....ddddd........bbbbbbbbbbbb
+
+............................dddddddddddddddddddddddddddddddddddddddddddddddddddd
+.brrrrrrrrrrrrrrrrrrrrrrrrr..dddddddd.dddddd...................................d
+...b................dddddd...dddddddd.dddddd...................................d
+....................dddddd...dddddddd.dddddd...................................d
+...b.................ddddd...dddddddd..........................................d
+...d..................dddd...dddddddd.dddddd...................................d
+.............................dddddddd..........................................d
+.............................dddddddd.dddddd...................................d
+.............................dddddddd.dddddd...................................d
+.............................dddddddd.dddddd...................................d
+.............................dddddddd.dddddd...................................d
+..dddddddddddddd.............dddddddd.dddddd...................................d
+...................bb.bbbb...dddddddd..........................................d
+.......b..bbbbbbbbbbbbbbbb...dddddddd.dddddd...................................d
+..bbbbbbbbbbbbbbbbbbbbbbbb...dddddddd..........................................d
+..bbbbbbbbbbbbbbbbbbbbbbbb...dddddddd.dddddd...................................d
+..bbbbbbbbbbbbbbbbbbbbbbbb...dddddddd.dddddd...................................b
+............................dddddddddddddddddddddddddddddddddddddddddddddddddddd
+bbddddddddddbbbddddddddddbbbdddddddddddbddddd
+── legend ──
+.  default
+d  dim -- `secondary`, `border`: times, captions, rings and tracks
+b  bold -- the title, keys, thumbs and marks
+r  reverse -- the chosen row in the focused list
+```
 
 ## The panes
 
@@ -1445,6 +2925,101 @@ So would dropping the minimums and keeping the shares, with narrow panes that cu
 ```
 
 Proposal: keep the cut. A split that changes direction by itself moves the divider's keys from Left and Right to Up and Down, and needs a height it was not given.
+
+**Whether the log of the live page is a stop of its own.** Proposal: no, as drawn above, with J and K from anywhere. The alternative makes the pane a stop, with a heavy ring, and gives it the plain arrows while it has focus. The keys are then the ones every scroll has, and reading the log takes Tab twice, past the divider.
+
+```wireframe 80x22 id=log-focus-option-80
+Logs  production                                                  ⠹ Live  4m 12s
+Lines 12,480   Errors 3   Rate 142/min ▂▃▃▅▄▆▅▇▆█▇█
+
+╭──────────────────────────┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+│▌ ⠹ api-gateway    86/min ┃ 12:04:54 info  GET /v1/orders 200 14ms            ┃
+│  ⠹ worker         31/min ┃ 12:04:55 info  GET /v1/stock/118 200 3ms          ┃
+│  ✘ billing        22/min ┃ 12:04:56 info  POST /v1/orders 201 41ms           ┃
+│  ⠹ search          3/min ┃ 12:04:57 warn  retry 1 of 3: inventory timed out… ┃
+│  ○ cron             idle ┃ 12:04:58 info  GET /v1/orders/9931 200 9ms        ┃
+│                          ┃ 12:04:59 error inventory: connection refused 10.… ┃
+│                          ┃ 12:05:00 info  GET /healthz 200 1ms               ┃
+│                          ┃ 12:05:01 info  GET /v1/orders 200 12ms            ┃
+│                          ┃ 12:05:02 info  GET /v1/orders 200 14ms            ┃
+│                          ┃ 12:05:03 info  GET /v1/stock/118 200 3ms          ┃
+│ Lines a minute           ┃ 12:05:04 info  POST /v1/orders 201 41ms           ┃
+│                  ▃▂ ▃▆▅▆ ┃ 12:05:05 warn  retry 1 of 3: inventory timed out… ┃
+│      ▂  ▂▅▃▁▅▇▆▄███▇████ ┃ 12:05:06 info  GET /v1/orders/9931 200 9ms        ┃
+│ ▅█▆▅▇██▇████████████████ ┃ 12:05:07 error inventory: connection refused 10.… ┃
+│ ████████████████████████ ┃ 12:05:08 info  GET /healthz 200 1ms               ┃
+│ ████████████████████████ ┃ 12:05:09 info  GET /v1/orders 200 12ms            █
+╰──────────────────────────┻━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+↑↓ scroll · tab list · q quit
+```
+
+```text
+Callouts (80x22, 0-based):
+1. r3-r20 c27-c79  Pane -- a stop of Tab: a heavy ring in `focus`, bold
+2. r21  Key legend -- the plain arrows scroll while the log has focus
+```
+
+```text
+── chars ──
+Logs  production                                                  ⠹ Live  4m 12s
+Lines 12,480   Errors 3   Rate 142/min ▂▃▃▅▄▆▅▇▆█▇█
+
+╭──────────────────────────┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+│▌ ⠹ api-gateway    86/min ┃ 12:04:54 info  GET /v1/orders 200 14ms            ┃
+│  ⠹ worker         31/min ┃ 12:04:55 info  GET /v1/stock/118 200 3ms          ┃
+│  ✘ billing        22/min ┃ 12:04:56 info  POST /v1/orders 201 41ms           ┃
+│  ⠹ search          3/min ┃ 12:04:57 warn  retry 1 of 3: inventory timed out… ┃
+│  ○ cron             idle ┃ 12:04:58 info  GET /v1/orders/9931 200 9ms        ┃
+│                          ┃ 12:04:59 error inventory: connection refused 10.… ┃
+│                          ┃ 12:05:00 info  GET /healthz 200 1ms               ┃
+│                          ┃ 12:05:01 info  GET /v1/orders 200 12ms            ┃
+│                          ┃ 12:05:02 info  GET /v1/orders 200 14ms            ┃
+│                          ┃ 12:05:03 info  GET /v1/stock/118 200 3ms          ┃
+│ Lines a minute           ┃ 12:05:04 info  POST /v1/orders 201 41ms           ┃
+│                  ▃▂ ▃▆▅▆ ┃ 12:05:05 warn  retry 1 of 3: inventory timed out… ┃
+│      ▂  ▂▅▃▁▅▇▆▄███▇████ ┃ 12:05:06 info  GET /v1/orders/9931 200 9ms        ┃
+│ ▅█▆▅▇██▇████████████████ ┃ 12:05:07 error inventory: connection refused 10.… ┃
+│ ████████████████████████ ┃ 12:05:08 info  GET /healthz 200 1ms               ┃
+│ ████████████████████████ ┃ 12:05:09 info  GET /v1/orders 200 12ms            █
+╰──────────────────────────┻━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+↑↓ scroll · tab list · q quit
+── style ──
+BBBBSSSSSSSSSSSS..................................................A.....SSSSSSSS
+SSSSSS.........SSSSSSSe...SSSSS........AAAAAAAAAAAA
+
+RRRRRRRRRRRRRRRRRRRRRRRRRRRGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+RSikiiiiiiiiiiiiiiiijjjjjjiG.SSSSSSSS.SSSSSS...................................G
+R..A................SSSSSS.G.SSSSSSSS.SSSSSS...................................G
+R..e................SSSSSS.G.SSSSSSSS.SSSSSS...................................G
+R..A.................SSSSS.G.SSSSSSSS.wwwwww...................................G
+R..S..................SSSS.G.SSSSSSSS.SSSSSS...................................G
+R..........................G.SSSSSSSS.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.G
+R..........................G.SSSSSSSS.SSSSSS...................................G
+R..........................G.SSSSSSSS.SSSSSS...................................G
+R..........................G.SSSSSSSS.SSSSSS...................................G
+R..........................G.SSSSSSSS.SSSSSS...................................G
+R.SSSSSSSSSSSSSS...........G.SSSSSSSS.SSSSSS...................................G
+R..................AA.AAAA.G.SSSSSSSS.wwwwww...................................G
+R......A..AAAAAAAAAAAAAAAA.G.SSSSSSSS.SSSSSS...................................G
+R.AAAAAAAAAAAAAAAAAAAAAAAA.G.SSSSSSSS.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.G
+R.AAAAAAAAAAAAAAAAAAAAAAAA.G.SSSSSSSS.SSSSSS...................................G
+R.AAAAAAAAAAAAAAAAAAAAAAAA.G.SSSSSSSS.SSSSSS...................................A
+RRRRRRRRRRRRRRRRRRRRRRRRRRRGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+HHSSSSSSSRRRHHHSSSSSRRRHSSSSS
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+A  fg=accent -- the thumb, spinners, marks and the caps of the pill
+S  fg=secondary -- times, captions, chips and content fading at an edge
+H  fg=secondary bold -- keys and column captions
+B  bold -- the title
+G  fg=focus bold -- the divider with focus or in hand, and its tip
+i  bg=selection.inactive -- the chosen row while focus is elsewhere
+j  fg=secondary bg=selection.inactive -- its quiet end
+k  fg=accent bg=selection.inactive -- its mark
+e  fg=error -- errors
+w  fg=warning -- warnings
+```
 
 ## Inspiration
 
