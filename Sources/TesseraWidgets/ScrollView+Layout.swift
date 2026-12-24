@@ -14,7 +14,7 @@ extension ScrollView {
   /// The offset asked for: the binding's value when the program gave one, and otherwise
   /// the node's own.
   private var askedOffset: TerminalPosition {
-    offset ?? nodeOffset?.wrappedValue ?? TerminalPosition(column: 0, row: 0)
+    offset ?? nodeOffset?.wrappedValue.offset ?? TerminalPosition(column: 0, row: 0)
   }
 
   package func _hasSameLayout(as other: any View) -> Bool {
@@ -171,7 +171,19 @@ extension ScrollView {
       scrollsRows: axes.contains(.vertical),
       scrollsColumns: axes.contains(.horizontal)
     )
-    port.offset = port.held(askedOffset)
+    if keepsPlace, port.scrollsRows, let content = content as? any _ScrollAnchoring,
+      content.scrollPin != nil || self.port?.anchor != nil
+    {
+      let pin = content.scrollPin
+      port.keepPlace(
+        after: self.port,
+        pin: pin,
+        children: pin == nil ? [] : content._scrollChildren(at: measured.proposal),
+        asked: askedOffset,
+        moves: nodeOffset?.wrappedValue.moves ?? 0)
+    } else {
+      port.offset = port.held(askedOffset)
+    }
     return port
   }
 

@@ -46,11 +46,14 @@ public struct ScrollView<Content: View>: View, _ScrollPortView {
   let binding: Binding<TerminalPosition>?
   let content: Content
 
-  package var nodeOffset: Binding<TerminalPosition>?
+  package var nodeOffset: Binding<KeptScrollOffset>?
   package var nodePort: (() -> ScrollPort?)?
   package var port: ScrollPort?
   /// Whether the view declares keys while its content overflows.
   private(set) var offersKeys = true
+  /// Whether the view was made to keep its place in its content, so a view that was not
+  /// never casts its content to find out.
+  private(set) var keepsPlace = false
 
   public init(
     _ axes: Axis.Set = .vertical,
@@ -61,6 +64,20 @@ public struct ScrollView<Content: View>: View, _ScrollPortView {
     self.offset = offset?.wrappedValue
     binding = offset
     self.content = content()
+  }
+
+  /// A scroll view that keeps its place in `content`, as ``_ScrollAnchoring`` says. The
+  /// content is given whole, as a builder would wrap it in a view that keeps no place.
+  package init(
+    _ axes: Axis.Set = .vertical,
+    offset: Binding<TerminalPosition>? = nil,
+    keepingPlaceIn content: Content
+  ) where Content: _ScrollAnchoring {
+    self.axes = axes
+    self.offset = offset?.wrappedValue
+    binding = offset
+    self.content = content
+    keepsPlace = true
   }
 
   /// This view, declaring its keys only if `offersKeys`: a layer whose owner has its keys

@@ -141,25 +141,26 @@ package final class RuntimeNode {
   package var scrollEdgeTaken = false
   /// The offset a scroll view keeps when the program gives it no binding: zero when the
   /// node is built, and kept for as long as the node lasts, whatever its view's body does.
-  package var scrollOffset = TerminalPosition(column: 0, row: 0)
+  package var scrollOffset: TerminalPosition { keptScrollOffset.offset }
+  private var keptScrollOffset = KeptScrollOffset()
   /// Whether the user moved the node's scroll port last, rather than a program bringing a
   /// view into sight.
   package var isScrolledByUser = false
   /// The port the graph last gave the node's ``_ScrollPortObserver``, or `nil` before its
   /// first.
   package var reportedScrollPort: ScrollPort?
-  /// The binding onto ``scrollOffset`` that the graph lends the node's scroll view, made
-  /// once for the node. Moving the offset through it lays the node out again without
-  /// evaluating any view's body.
-  package private(set) lazy var scrollOffsetBinding = Binding<TerminalPosition>(
+  /// The binding onto ``scrollOffset`` and the count of the view's moves that the graph
+  /// lends the node's scroll view, made once for the node. Writing either through it lays
+  /// the node out again without evaluating any view's body.
+  package private(set) lazy var scrollOffsetBinding = Binding<KeptScrollOffset>(
     get: { [weak self] in
-      self?.scrollOffset ?? TerminalPosition(column: 0, row: 0)
+      self?.keptScrollOffset ?? KeptScrollOffset()
     },
-    set: { [weak self] offset in
-      guard let self, offset != scrollOffset else {
+    set: { [weak self] kept in
+      guard let self, kept != keptScrollOffset else {
         return
       }
-      scrollOffset = offset
+      keptScrollOffset = kept
       markNeedsLayout()
     }
   )

@@ -6,7 +6,7 @@ import TesseraTerminalInput
 ///
 /// An axis the view does not scroll has a maximum offset of zero, so the view draws it at
 /// zero whatever its content measures.
-package struct ScrollPort: Equatable, Sendable {
+package struct ScrollPort: Equatable {
   /// The offset the content was drawn at, held to `0...maximumOffset` on each axis.
   package var offset: TerminalPosition
   /// The size the content measured at.
@@ -17,6 +17,9 @@ package struct ScrollPort: Equatable, Sendable {
   package var scrollsRows: Bool
   /// Whether the view moves its content left and right.
   package var scrollsColumns: Bool
+  /// How the view held its place in its content; `nil` when the view keeps none, or its
+  /// content has never had a ``_ScrollAnchoring/scrollPin``.
+  package internal(set) var anchor: ScrollAnchor?
 
   /// The largest offset that still fills the viewport, `max(content - viewport, 0)` on
   /// each axis the view scrolls and zero on the other.
@@ -66,7 +69,7 @@ package struct ScrollPort: Equatable, Sendable {
 package protocol _ScrollPortView: _LayoutView {
   /// A binding onto the offset the view's node keeps, which the graph lends the view
   /// before it reads it; `nil` while no graph holds the view.
-  var nodeOffset: Binding<TerminalPosition>? { get set }
+  var nodeOffset: Binding<KeptScrollOffset>? { get set }
 
   /// What the view drew at its last layout; `nil` before its first.
   var port: ScrollPort? { get set }
@@ -87,7 +90,9 @@ package protocol _ScrollPortView: _LayoutView {
   /// the view's binding, or its node's when the program gave none. Answers `.ignored`,
   /// writing nothing, when that is the offset already drawn or the view has not been laid
   /// out, and answers `.ignored` too when the binding refuses the write, so the move can
-  /// pass to the next scrolling view out.
+  /// pass to the next scrolling view out. A view that let go of the end of its content, a
+  /// ``_ScrollAnchoring``, takes a move to the last row even where it is drawn there, and
+  /// follows the end.
   func scroll(to offset: TerminalPosition) -> EventDisposition
 
   /// Moves the content for a turn of the wheel the graph offers the view, which no view
