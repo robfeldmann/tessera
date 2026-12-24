@@ -119,10 +119,10 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [x] 4.4l `skeleton` — `487a1fc3` and `343a3fc6`; one critic round. What a fraction of the height still gets wrong is in the known issues.
   - [x] 4.4m `elapsed` — `6d42da7c`; one critic round
   - [x] 4.4n `rate` — `fabce388` and `4c903bae`; one critic round
-  - [ ] 4.4o `chart`: heat map, bars, sparkline, and donut
-  - [ ] 4.4p `chart`: lines and areas
+  - [x] 4.4o `chart`: heat map, bars, sparkline, and donut — `b2177a3b`, `59cbedf9`, and `59e4b1c4`; two critic rounds
+  - [x] 4.4p `chart`: lines and areas — `28026fae`, `59cbedf9`, and `59e4b1c4`; two critic rounds
   - [x] 4.4q `carousel` — `40db061e` and `433d6500`; one critic round
-  - [ ] 4.4r `chart`: lines with joined corners
+  - [x] 4.4r `chart`: lines with joined corners — `f46a59bf`; one critic round
   - [x] 4.4s The ring of a box that holds focus — `2aead39e` and `f9de00b4`; one critic round, whose fixes the lead read
   - [ ] 4.5 The live log demo and its review — five sub-slices, 4.5a to 4.5e
   - [x] 4.5a The stream as a function of time — `70d56f9a`; one critic round
@@ -1048,6 +1048,9 @@ This plan's own.
 - 2026-12-24 Calls made while focus learned to leave a closing pane (owner to weigh). Focus goes to a control in another pane and never to a divider. A pane that opens again gives focus back to the view that had it.
 - 2026-12-24 Calls made while nested dividers learned to join (owner to weigh). The joint on a divider that cannot move takes the `disabled` role, like the rest of its line. Where one of the two lines is heavy the whole joint is `╋`. An inner divider at the very end of the outer one draws `├`. A view drawn over the end of an inner divider does not remove the joint, which the page says; the alternative reads the drawn cell of every line in every frame.
 - 2026-12-24 Calls made while the kinds of the log were drawn (owner to weigh). A space in a restyled run is left unstyled, so no blank cell carries a colour. The pager's spinner in ASCII follows the clock like the others. A short scroll view beside a long one in a column shrinks with it. A shimmer lights only the columns its text wrote, and fewer of them on very wide text. A carousel names a slide that is a program's own view only by its `help`, and draws a picture as a shaded field. A sideways swipe that ends inside a slide goes on to move the carousel; the remedy is a wheel gesture that stays with the view it began in, which the runtime does not have.
+- 2026-12-24 Calls made while the charts were drawn (owner to weigh). `chartLineStyle(_:)` is reached the way `Chart` itself is and is not public yet. Bars whose values do not fit side by side show every second or third value, at every bar width, and never a cut one.
+- 2026-12-24 A chart is planned again on every beat of a spinner beside it, since the engine draws every leaf. No plan is kept between beats: for the log's 24 values the cost is small, and most of it is drawing. A page with thousands of points beside motion would need it; the first step is to stop writing every point as text (`ChartPlot.swift`).
+- 2026-12-24 The key legend says where Tab goes when the stop it leads to has a name (owner to weigh), so that a divider is found by a person without a mouse: `⇥ divider`. The log's page drew this and nothing in the legend could say it; the alternative leaves the divider to be found.
 - 2026-12-24 Calls made for motion off (owner to weigh). The modifier is `reducesMotion(_:)`. Any value of `TESSERA_REDUCE_MOTION` that is not empty turns motion off, `0` and `false` included, as `NO_COLOR` works. The host behind `tessera launch` reads the variable; a program that opens its own `TerminalSession` does not get it, as with `COLORFGBG`.
 - 2026-12-24 The ring of a box that holds focus (4.4s) tints only where it is drawn in `border` (owner to weigh). A selected card keeps its `accent`, and a card with a tone keeps the tone, since rule 2 of `tokens.md` speaks of `border` alone and the focused control shows itself; the alternative turns a toned ring to `focus` too.
 - 2026-12-24 Three things that the pages design for a screen reader are not built (owner to weigh): that a scroll following its end is a log and how far down it is, and the names and values of the skeleton and the charts. No kind builds accessibility values yet, so they belong together in a slice of their own. The described `scroll` operation is not built either.
