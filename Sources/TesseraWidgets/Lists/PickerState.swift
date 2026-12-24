@@ -530,9 +530,10 @@ extension Picker {
     placeMenu(&state)
   }
 
-  /// Brings the rows of an open menu up to the program's data: those a sheet of the size
-  /// it opened over has no room for. A sheet of another size closes the menu on other rows,
-  /// and so does one that has room for everything.
+  /// Brings an open menu up to the program's data: its rows are those a sheet of the size
+  /// it opened over has no room for, and its cursor is on an enabled one. A sheet of
+  /// another size closes the menu on other rows, and so does one that has room for
+  /// everything.
   private func placeMenu(_ state: inout PickerViewState) {
     guard var menu = state.menu, let environment = laidOut?.environment else {
       return
@@ -543,12 +544,16 @@ extension Picker {
       current.face.shown(in: menu.sheet, previewScrolls: false), size: menu.sheet,
       environment: environment)
     let rows = plan.menuRows(menu.kind)
-    guard rows != menu.rows, !rows.isEmpty else {
+    guard !rows.isEmpty else {
       return
     }
     var replaced = menu
     replaced.rows = rows
-    menu.replace(rows: rows, enabled: menuChoices(replaced, state))
+    let enabled = menuChoices(replaced, state)
+    guard rows != menu.rows || menu.cursor.map(enabled.contains) != true else {
+      return
+    }
+    menu.replace(rows: rows, enabled: enabled)
     state.menu = menu
   }
 

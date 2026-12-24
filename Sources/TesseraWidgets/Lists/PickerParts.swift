@@ -265,17 +265,17 @@ struct PickerMenu: Equatable, Sendable {
   mutating func replace(rows: [String], enabled: [String]) {
     let old = self.rows
     self.rows = rows
-    // The row the cursor is on may have moved out of sight.
-    keyMoves &+= 1
     if let cursor, enabled.contains(cursor) {
       return
     }
     let place = cursor.flatMap(old.firstIndex) ?? 0
     cursor =
-      (1..<max(old.count, 1)).lazy
+      (0..<old.count).lazy
       .flatMap { [place + $0, place - $0] }
       .first { old.indices.contains($0) && enabled.contains(old[$0]) }
       .map { old[$0] } ?? enabled.first
+    // The ring brings the row the cursor went to into sight.
+    keyMoves &+= 1
   }
 
   /// Moves the cursor by `step` over the `enabled` rows, round from the last to the first.
@@ -529,7 +529,8 @@ extension PickerPainter {
       : item.isOn && face.focus != .strip
         ? quietChosen(text)
         : .capped(
-          text, fillStyle: fill, role: item.isOn ? .accent : .primary, isChosen: item.isOn,
+          text, fillStyle: fill, role: item.isOn ? .accent : .primary,
+          isChosen: item.isOn,
           in: environment)
     if !item.isOn, let dot = item.dot, charset != .ascii {
       var cells = line.cells

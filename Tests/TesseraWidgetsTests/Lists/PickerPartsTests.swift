@@ -35,6 +35,10 @@ private final class PartsApp: @MainActor Application {
   var isLibraryOpen = true
   /// The number each tab of ``countedTabs()`` shows.
   var tabCount = 9
+  /// How many tabs ``countedTabs()`` has.
+  var tabTotal = 6
+  /// The scope of ``switchableScopes()`` that the program has turned off.
+  var disabledScope: String?
   /// The tab the program no longer has among them.
   var removedTab: String?
   /// The chips of ``sixChips(on:)`` the program turns on.
@@ -176,13 +180,25 @@ private func sixChips(on: Set<String> = []) -> PartsApp.Change {
   }
 }
 
-/// Six tabs, each with the program's count in its label.
+/// Tabs, each with the program's count in its label.
 @MainActor
 private func countedTabs() -> PartsApp.Change {
   { picker, app in
     picker.tabs(
-      (0..<6).filter { "t\($0)" != app.removedTab }.map {
+      (0..<app.tabTotal).filter { "t\($0)" != app.removedTab }.map {
         PickerTab("Tab\($0) \(app.tabCount)", id: "t\($0)")
+      })
+  }
+}
+
+/// Three scopes, one of which the program can turn off.
+@MainActor
+private func switchableScopes() -> PartsApp.Change {
+  { picker, app in
+    picker.scopes(
+      ["today", "week", "ever"].map { id in
+        let scope = PickerScope(id.capitalized, id: id)
+        return id == app.disabledScope ? scope.disabled(reason: "Off") : scope
       })
   }
 }
@@ -770,6 +786,49 @@ struct `Picker focus and parts with no room` {
       app, size: size, open + [down], then: [enter]
     ) { app.removedTab = "t\(first + 1)" }
     #expect(app.reports == ["tab t\(first + 2)"])
+  }
+
+  @Test
+  func
+    `the highlighted row of a menu goes to its neighbour when the program disables it`()
+    async throws
+  {
+    let app = PartsApp(switchableScopes())
+    _ = try await show(
+      app, size: TerminalSize(columns: 60, rows: 22), [tab, enter], then: [enter]
+    ) { app.disabledScope = "week" }
+    #expect(app.reports == ["scope ever"])
+  }
+
+  @Test
+  func `an open menu stays where the wheel left it when its rows change`() async throws {
+    let size = TerminalSize(columns: 40, rows: 22)
+    let setUp: () -> PartsApp = {
+      let app = PartsApp(countedTabs())
+      app.tab = "t0"
+      app.tabTotal = 40
+      return app
+    }
+    func tabs(on screen: ScreenGrid, counting count: Int) -> [Int] {
+      (0..<40).filter { place in
+        screen.textRows.contains { $0.contains("Tab\(place) \(count)") }
+      }
+    }
+    let open = try await click("More", in: setUp(), size: size)
+    let opened = try await show(setUp(), size: size, open)
+    let position = try lowestPlace(of: "Tab", in: opened)
+    let wheel = Array(
+      repeating: InputEvent.mouse(
+        MouseEvent(kind: .scroll(.down), position: position)),
+      count: 5)
+    let scrolled = try await show(setUp(), size: size, open + wheel)
+    let top = try #require(tabs(on: opened, counting: 9).last)
+    let kept = try #require(tabs(on: scrolled, counting: 9).last) - 3
+    #expect(kept > top)
+
+    let app = setUp()
+    let grown = try await show(app, size: size, open + wheel) { app.tabCount = 100 }
+    #expect(tabs(on: grown, counting: 100).contains(kept))
   }
 
   @Test
