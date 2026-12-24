@@ -4,13 +4,13 @@ import TesseraTerminalInput
 /// The one loop body that every host runs once per input event.
 ///
 /// A host owns an application and a ``ViewGraph`` in its own isolation and calls
-/// ``run(_:graph:event:time:viewTime:isolation:)`` for each event it receives. The function is
-/// nonisolated and takes that isolation as a parameter, so the compiler proves that the application is
-/// only ever touched from the host that owns it: a main-actor host passes `MainActor.shared`,
-/// which accepts an application with a main-actor isolated conformance, and a host on any
-/// other actor passes `self`, which rejects it at the call site. There is no default for the
-/// parameter, so a caller must name an isolation: a synchronous nonisolated caller cannot
-/// compile the call, and an async caller that passes another actor hops to it.
+/// ``run(_:graph:event:time:viewTime:isolation:dueViews:)`` for each event it receives. The
+/// function is nonisolated and takes that isolation as a parameter, so the compiler proves
+/// that the application is only ever touched from the host that owns it: a main-actor host
+/// passes `MainActor.shared`, which accepts an application with a main-actor isolated
+/// conformance, and a host on any other actor passes `self`, which rejects it at the call
+/// site. There is no default for the parameter, so a caller must name an isolation: a synchronous
+/// nonisolated caller cannot compile the call, and an async one that passes another actor hops.
 package enum Step {
   /// Delivers one input event to the graph and the application, then updates the graph.
   ///
