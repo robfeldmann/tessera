@@ -84,7 +84,7 @@ private final class Program: @MainActor Application {
   }
 
   /// Letters, which no divider takes, act from the program's side: c collapses the second
-  /// pane, and k shows it again.
+  /// pane, k shows it again, and h collapses the first.
   func apply(_ event: InputEvent) {
     guard case .key(let key) = event else {
       return
@@ -95,6 +95,8 @@ private final class Program: @MainActor Application {
       panes[1].isCollapsed = true
     case .character("k"):
       panes[1].isCollapsed = false
+    case .character("h"):
+      panes[0].isCollapsed = true
     default:
       break
     }
@@ -341,6 +343,22 @@ struct SplitViewDividerTests {
   }
 
   @Test
+  func `a divider's own cell is its own beside another divider's grab zone`() async throws
+  {
+    let program = Program([pane("a", 6), pane("b", 6, minimum: 0), pane("c", 6)])
+    try await run(program, columns: 20) { host in
+      try await send(
+        host, mouse(.press(.left), 13), mouse(.drag(.left), 7),
+        mouse(.release(.left), 7))
+      #expect(dividers(host) == [6, 7])
+      try await send(
+        host, mouse(.press(.left), 6), mouse(.drag(.left), 3),
+        mouse(.release(.left), 3))
+      #expect(dividers(host) == [3, 7])
+    }
+  }
+
+  @Test
   func `a press two cells from the divider is the pane's`() async throws {
     let program = Program([pane("abcdefghij", 10), pane("b", 10)], hasButtons: true)
     try await run(program) { host in
@@ -374,29 +392,81 @@ struct SplitViewDividerTests {
   }
 
   @Test
-  func `a drag of a stacked split reads rows, one beside the handle too`() async throws {
+  func `a drag of a stacked split reads rows from the handle's own`() async throws {
     let program = Program(
       [pane("a", 4), pane("b", 4)], axis: .vertical, hasButtons: true)
     try await run(program, columns: 6, rows: 9) { host in
       try await send(
-        host, mouse(.press(.left), 0, 5), mouse(.drag(.left), 5, 7),
-        mouse(.release(.left), 5, 7))
+        host, mouse(.press(.left), 0, 4), mouse(.drag(.left), 5, 6),
+        mouse(.release(.left), 5, 6))
       #expect(stackedDividers(host) == [6])
       #expect(program.ideals == [6, 2])
       #expect(program.pressed.isEmpty)
       try await send(
-        host, mouse(.press(.left), 3, 5), mouse(.drag(.left), 3, 3),
-        mouse(.release(.left), 3, 3))
+        host, mouse(.press(.left), 3, 6), mouse(.drag(.left), 3, 4),
+        mouse(.release(.left), 3, 4))
       #expect(stackedDividers(host) == [4])
     }
   }
 
   @Test
-  func `a release with no drag before it moves the divider to it`() async throws {
-    let program = Program(pair())
-    try await run(program) { host in
-      try await send(host, mouse(.press(.left), 10), mouse(.release(.left), 7))
-      #expect(dividers(host) == [7])
+  func `the row on each side of a stacked split's divider is the pane's`() async throws {
+    let program = Program(
+      [pane("a", 4), pane("b", 4)], axis: .vertical, hasButtons: true)
+    try await run(program, columns: 6, rows: 9) { host in
+      #expect(stackedDividers(host) == [4])
+      try await send(host, mouse(.press(.left), 0, 5), mouse(.release(.left), 0, 5))
+      #expect(program.pressed == ["b"])
+      try await send(host, mouse(.press(.left), 0, 3), mouse(.drag(.left), 0, 7))
+      #expect(program.asked.isEmpty)
+    }
+  }
+
+  @Test
+  func `a held divider stays under the pointer when the split is resized`() async throws {
+    let program = Program([pane("a", 10), pane("b", 10), pane("c", 10)])
+    try await run(program, columns: 32) { host in
+      #expect(dividers(host) == [10, 21])
+      // Held by the cell right of the second divider.
+      try await send(
+        host, mouse(.press(.left), 22), .resize(TerminalSize(columns: 62, rows: 3)))
+      #expect(dividers(host) == [20, 41])
+      try await send(host, mouse(.drag(.left), 24))
+      #expect(dividers(host) == [20, 23])
+      try await send(host, mouse(.drag(.left), 24))
+      #expect(dividers(host) == [20, 23])
+      #expect(program.asked.count == 1)
+    }
+  }
+
+  @Test
+  func `a held divider stays under the pointer when a pane before it goes`() async throws
+  {
+    let program = Program([pane("a", 6), pane("b", 6), pane("c", 6)])
+    try await run(program, columns: 20) { host in
+      try await send(
+        host, mouse(.press(.left), 13), mouse(.drag(.left), 14), key(.character("h")))
+      try await send(host, mouse(.drag(.left), 14))
+      #expect(dividers(host) == [14])
+      let asked = program.asked.count
+      try await send(host, mouse(.drag(.left), 14))
+      #expect(dividers(host) == [14])
+      #expect(program.asked.count == asked)
+    }
+  }
+
+  @Test
+  func `a release with no drag since the press writes nothing`() async throws {
+    let program = Program([pane("a", 10), pane("b", 10), pane("c", 10)])
+    try await run(program, columns: 32) { host in
+      try await send(host, mouse(.press(.left), 21), mouse(.release(.left), 18))
+      #expect(program.asked.isEmpty)
+      // The layout moves the divider away from the pointer, which has not moved.
+      try await send(
+        host, mouse(.press(.left), 21), .resize(TerminalSize(columns: 62, rows: 3)),
+        mouse(.release(.left), 21))
+      #expect(program.asked.isEmpty)
+      #expect(dividers(host) == [20, 41])
     }
   }
 

@@ -118,9 +118,10 @@ public struct SplitViewPane: Identifiable, Hashable {
 ///
 /// A divider takes focus and moves the two panes beside it: the arrows along the split's axis
 /// by a cell, with Shift by five, `=` and a double click back to the proportion of the two
-/// panes' ``SplitViewPaneSizing/defaultIdeal``, and a drag from the divider or the cell beside
-/// it wherever the pointer goes. Each writes the panes' ``SplitViewPaneSizing/ideal`` through
-/// the binding, so a split over a constant binding has dividers that take no input.
+/// panes' ``SplitViewPaneSizing/defaultIdeal``, and a drag from the divider, or side by side
+/// from the column beside it, wherever the pointer goes. Each writes the panes'
+/// ``SplitViewPaneSizing/ideal`` through the binding, so a split over a constant binding
+/// has dividers that take no input.
 ///
 /// When the pane that holds focus collapses, focus goes to the first view of the next open
 /// pane, else of the one before, else to none. When the pane opens again, the view that had
@@ -395,7 +396,6 @@ package struct _SplitViewLayout: Layout {
       subviews[subviewIndex][_SplitDividerGeometryKey.self]?.adopt(
         available: main(of: proposal),
         items: allocations.items,
-        origin: main(of: dividerFrame.origin),
         pair: shownBefore,
         leading: allocations.paneMain[index],
         trailing: allocations.paneMain[following]

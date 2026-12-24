@@ -1,5 +1,5 @@
-# A divider drags both ways on both axes, from its own cell or the cell beside it, and a
-# double click puts the pair back. A press two cells away takes hold of nothing.
+# A divider drags both ways on both axes, and a double click puts the pair back. Side by
+# side it is held by its own cell or the cell beside it, stacked by its own row alone.
 app split
 size desktop
 
@@ -23,19 +23,21 @@ double-click 25,5
 expect node id=root/index(0)/index(2)/id(list) frame 0,2,20x19
 expect node id=root/index(0)/index(2)/id(work) frame 21,2,59x19
 
-# The row above the editor's divider, at row 15.
-drag 40,14 to 40,10
+# The editor's divider, at row 15, by its own row.
+drag 40,15 to 40,11
 expect node id=root/index(0)/index(2)/id(work)/index(0)/id(editor) frame 21,2,59x9
 expect node id=root/index(0)/index(2)/id(work)/index(0)/id(log) frame 21,12,59x9
-# The row below it, then its own row.
+# The rows above and below it are the panes'.
+drag 40,10 to 40,6
+expect node id=root/index(0)/index(2)/id(work)/index(0)/id(editor) frame 21,2,59x9
+expect node id=root/index(0)/index(2)/id(work)/index(0)/id(log) frame 21,12,59x9
 drag 40,12 to 40,17
+expect node id=root/index(0)/index(2)/id(work)/index(0)/id(editor) frame 21,2,59x9
+expect node id=root/index(0)/index(2)/id(work)/index(0)/id(log) frame 21,12,59x9
+drag 40,11 to 40,16
 expect node id=root/index(0)/index(2)/id(work)/index(0)/id(editor) frame 21,2,59x14
 expect node id=root/index(0)/index(2)/id(work)/index(0)/id(log) frame 21,17,59x4
 drag 40,16 to 40,13
-expect node id=root/index(0)/index(2)/id(work)/index(0)/id(editor) frame 21,2,59x11
-expect node id=root/index(0)/index(2)/id(work)/index(0)/id(log) frame 21,14,59x7
-# Two rows away takes nothing.
-drag 40,11 to 40,5
 expect node id=root/index(0)/index(2)/id(work)/index(0)/id(editor) frame 21,2,59x11
 expect node id=root/index(0)/index(2)/id(work)/index(0)/id(log) frame 21,14,59x7
 double-click 40,13

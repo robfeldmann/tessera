@@ -7,7 +7,7 @@ import TesseraHarness
 ///
 /// `Tab` moves between the two lists and the dividers, the arrows along a divider's axis move it
 /// a cell, and `=` shares the two panes' cells as their default ideals do. A drag or a double
-/// click does the same with the pointer, from the divider or the cell beside it.
+/// click does the same with the pointer, from the divider or, side by side, the column beside it.
 ///
 /// `s` collapses and opens the list's pane, `l` the log's. Focus leaves a pane that collapses
 /// under it for the next pane of its split, or for none where that pane takes none, until the

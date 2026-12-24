@@ -98,11 +98,13 @@ extension _SplitViewDivider {
     ]
   }
 
-  /// The handle and one cell to each side of it along the split's axis.
+  /// Between panes side by side, one column each side of the handle is its own too. A row
+  /// is about as tall as two columns are wide, so between stacked panes the handle is held
+  /// by its own row, and the lower pane's first row takes its presses.
   var hitOutsets: EdgeInsets {
     switch axis {
     case .horizontal: EdgeInsets(top: 0, leading: 1, bottom: 0, trailing: 1)
-    case .vertical: EdgeInsets(top: 1, leading: 0, bottom: 1, trailing: 0)
+    case .vertical: .zero
     }
   }
 
@@ -159,16 +161,18 @@ extension _SplitViewDivider {
       // Written even where the pair keeps its cells, so the ideals follow the defaults.
       write(pair, leading: pair.clamped(pair.defaultShare))
     case .press(let cell):
-      state.held = SplitDividerHold(cell: cell + geometry.origin, leading: pair.leading)
+      state.held = SplitDividerHold(cell: cell)
     case .drag(let cell):
       if let held = state.held {
-        move(pair, leadingTo: held.leading(at: cell + geometry.origin))
+        state.held?.isDragged = true
+        move(pair, leadingTo: geometry.leading + cell - held.cell)
       }
     case .release(let cell):
-      if let held = state.held {
-        move(pair, leadingTo: held.leading(at: cell + geometry.origin))
-        state.held = nil
+      // With no drag, the pointer asked for no move, wherever the layout put the divider.
+      if let held = state.held, held.isDragged {
+        move(pair, leadingTo: geometry.leading + cell - held.cell)
       }
+      state.held = nil
     }
     return .handled
   }
@@ -232,16 +236,13 @@ struct SplitDividerState: Equatable, Sendable {
   var isFocused = false
 }
 
-/// A held press: the cell of the screen it landed on, along the split's axis, and the cells
-/// the leading pane had then.
+/// A held press.
 struct SplitDividerHold: Equatable, Sendable {
-  var cell: Int
-  var leading: Int
-
-  /// The cells the leading pane asks for with the pointer at `cell`.
-  func leading(at cell: Int) -> Int {
-    leading + (cell - self.cell)
-  }
+  /// The cell it took hold by, along the split's axis from the divider's own. The divider
+  /// follows the pointer at that distance, wherever the layout puts it.
+  let cell: Int
+  /// Whether the pointer was dragged since.
+  var isDragged = false
 }
 
 /// The two panes beside a divider, among all the split's panes.
@@ -289,8 +290,8 @@ final class SplitDividerGeometry: Equatable, @unchecked Sendable {
   private var items: [_FlexResolverItem] = []
   /// Whether either pane beside the divider can give the other a cell.
   private(set) var isAdjustable = false
-  /// The divider's cell of the screen along the split's axis.
-  private(set) var origin = 0
+  /// The cells the pane before the divider was laid out with.
+  private(set) var leading = 0
 
   var paneCount: Int { (items.count + 1) / 2 }
 
@@ -298,15 +299,14 @@ final class SplitDividerGeometry: Equatable, @unchecked Sendable {
     lhs === rhs
   }
 
-  /// Takes one layout: the divider stands at `origin` after the pane in sight at `pair`,
-  /// which has `leading` cells, and before one that has `trailing`.
+  /// Takes one layout: the divider stands after the pane in sight at `pair`, which has
+  /// `leading` cells, and before one that has `trailing`.
   func adopt(
-    available: Int?, items: [_FlexResolverItem], origin: Int, pair: Int, leading: Int,
-    trailing: Int
+    available: Int?, items: [_FlexResolverItem], pair: Int, leading: Int, trailing: Int
   ) {
     self.available = available
     self.items = items
-    self.origin = origin
+    self.leading = leading
     isAdjustable = range(pair: pair, leading: leading, trailing: trailing).count > 1
   }
 
