@@ -79,18 +79,12 @@ class JudgeTests(unittest.TestCase):
 
 
 class CompareTests(unittest.TestCase):
-    def test_a_list_names_tests_as_their_events_do(self) -> None:
-        lines = ["Building for debugging...", f"{SUITE}/a(b:)", "Core.`x y`()/Foo.swift:8:2"]
-        listed = [f"{SUITE}/a(b:)", "Core.`x y`()/Foo.swift:8:2"]
-        self.assertEqual(gate.listed_tests(lines), listed)
-        ran = [f"{SUITE}/a(b:)/Foo.swift:1:2", "Core.`x y`()/Foo.swift:8:2"]
-        self.assertEqual(gate.named_as_listed(ran, listed), listed)
-
     def test_a_test_that_shares_its_name_and_did_not_run_is_missed(self) -> None:
-        listed = ["Core.same()/A.swift:1:2", "Core.same()/B.swift:1:2"]
-        ran = gate.named_as_listed(["Core.same()/A.swift:1:2"], listed)
+        same = events(f"{SUITE}/a()")
+        moved = [line.replace("Foo.swift:1:2", "Foo.swift:9:2") for line in same]
+        listed, ran = gate.read_events([*same, *moved]).found, gate.read_events(same).started
         self.assertEqual(
-            gate.compare("test", listed, ran), ["test did not run: Core.same()/B.swift:1:2"]
+            gate.compare("test", listed, ran), [f"test did not run: {SUITE}/a()/Foo.swift:9:2"]
         )
 
     def test_a_name_that_ran_never_twice_or_unlisted_is_a_problem(self) -> None:
@@ -220,10 +214,6 @@ class RunTests(unittest.TestCase):
         lane = self.shell("slow", f"sleep 60 & echo $! > {marker}; wait")
         self.assertEqual(self.run_lanes(lane, limit=0.5), {"slow": "FAIL"})
         self.assertNotIn(int(marker.read_text()), gate.process_table())
-
-    def test_a_log_that_is_read_holds_nothing_from_standard_error(self) -> None:
-        self.run_lanes(self.shell("list", "printf warning >&2; echo name", errors_apart=True))
-        self.assertEqual((self.folder / "list.log").read_text(), "name\n")
 
     def test_a_pool_of_one_runs_one_lane_at_a_time(self) -> None:
         held = self.folder / "held"

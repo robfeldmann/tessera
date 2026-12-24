@@ -10,12 +10,13 @@ pool holds, each once the lanes it needs have passed. Each prints one line when 
     FAIL  docs (12s)          followed by what it reported
     SKIP  tests (build failed)
 
-Every lane runs whatever another one does, and the exit status is 1 when any failed. Logs,
+A lane that fails stops no other, but a failed build skips the lanes that run what it builds.
+The exit status is 1 when any failed. Logs,
 test events, and `summary.json` are in `.build/gate/`.
 
 An exit status alone does not pass a test lane: `swift test` succeeds when its filter
 matches nothing, so the lane's test events must show tests that all ran to their end. The
-`tally` lane then holds what ran against what exists: every test `swift test list` names and
+`tally` lane then holds what ran against what exists: every test `swift test list` finds and
 every scenario file, each once. The `tree` lane fails a run that changed a file of the
 checkout, or during which somebody else did.
 
@@ -80,8 +81,6 @@ class Lane:
     command: tuple[str, ...]
     needs: tuple[str, ...] = ()
     judge: Callable[[], list[str]] = field(default=lambda: [])
-    # Keeps what the command says on standard error out of its log, for a log that is read.
-    errors_apart: bool = False
 
 
 @dataclass
@@ -110,21 +109,20 @@ class TestRun:
     ended: set[str] = field(default_factory=set)
     failures: list[str] = field(default_factory=list)
     finished: bool = False
+    found: set[str] = field(default_factory=set)
     cases: int = 0
     skipped: set[str] = field(default_factory=set)
     started: set[str] = field(default_factory=set)
     suites: set[str] = field(default_factory=set)
 
 
-# `Module.Suite/test()/File.swift:12:4`. An event always has the location, and the list of
-# tests has it for a function that shares its name with another.
+# The end of `Module.Suite/test()/File.swift:12:4`, which tells apart tests that share a name.
 LOCATION = re.compile(r"/[^/]+\.swift:\d+:\d+$")
 
 
 def read_events(lines: Iterable[str]) -> TestRun:
     """Read a Swift Testing event stream, cut short or not."""
     run = TestRun()
-    functions: set[str] = set()
     for line in lines:
         try:
             record = json.loads(line)
@@ -135,14 +133,14 @@ def read_events(lines: Iterable[str]) -> TestRun:
         kind = payload["kind"]
         test = payload.get("id") or payload.get("testID") or ""
         if record["kind"] == "test":
-            (functions if kind == "function" else run.suites).add(test)
+            (run.found if kind == "function" else run.suites).add(test)
         elif kind == "testCaseStarted":
             run.cases += 1
-        elif kind == "testStarted" and test in functions:
+        elif kind == "testStarted" and test in run.found:
             run.started.add(test)
-        elif kind == "testEnded" and test in functions:
+        elif kind == "testEnded" and test in run.found:
             run.ended.add(test)
-        elif kind == "testSkipped" and test in functions:
+        elif kind == "testSkipped" and test in run.found:
             run.skipped.add(test)
         elif kind == "issueRecorded" and not payload.get("issue", {}).get("isKnown"):
             messages = [m["text"] for m in payload.get("messages", [])]
@@ -150,17 +148,6 @@ def read_events(lines: Iterable[str]) -> TestRun:
         elif kind == "runEnded":
             run.finished = True
     return run
-
-
-def listed_tests(lines: Iterable[str]) -> list[str]:
-    """The tests `swift test list` printed, among SwiftPM's own lines."""
-    return [line for line in lines if re.match(r"\w+\.\S.*\)$", LOCATION.sub("", line))]
-
-
-def named_as_listed(tests: Iterable[str], listed: Iterable[str]) -> list[str]:
-    """The names of `tests` from their events, with a location only where the list has it."""
-    located = {name for name in listed if LOCATION.search(name)}
-    return [test if test in located else LOCATION.sub("", test) for test in tests]
 
 
 def judge_tests(run: TestRun) -> list[str]:
@@ -245,6 +232,11 @@ SHARDS = {
 CORPUS_SHARDS = 4
 
 
+def event_stream(name: str) -> tuple[str, ...]:
+    path = str(OUT / f"{file_stem(name)}.jsonl")
+    return ("--event-stream-output-path", path, "--event-stream-version", "0")
+
+
 def test_lanes(package: str) -> list[Lane]:
     shards = SHARDS[package]
     patterns = [shard.pattern for shard in shards]
@@ -263,10 +255,7 @@ def test_lane(package: str, shard: str, chosen: tuple[str, ...], skipped: Sequen
             *swift(package, "test", "--skip-build", "--no-parallel", "--ignore-lock"),
             *chosen,
             *(argument for pattern in skipped for argument in ("--skip", pattern)),
-            "--event-stream-output-path",
-            str(OUT / f"{file_stem(name)}.jsonl"),
-            "--event-stream-version",
-            "0",
+            *event_stream(name),
         ),
         needs=(f"build/{package}",),
         judge=lambda: judge_tests(lane_events(name)),
@@ -274,12 +263,16 @@ def test_lane(package: str, shard: str, chosen: tuple[str, ...], skipped: Sequen
 
 
 def list_lane(package: str) -> Lane:
-    """The names of a package's tests, which `tally` compares with those that ran."""
+    """Every test of a package, which `tally` compares with those that ran.
+
+    It takes them from the events: `swift test list` can lose some of the names it prints.
+    """
+    name = f"list/{package}"
     return Lane(
-        f"list/{package}",
-        swift(package, "test", "list", "--skip-build", "--ignore-lock"),
-        (f"build/{package}",),
-        errors_apart=True,
+        name,
+        (*swift(package, "test", "list", "--skip-build", "--ignore-lock"), *event_stream(name)),
+        needs=(f"build/{package}",),
+        judge=lambda: [] if lane_events(name).found else ["no test is listed"],
     )
 
 
@@ -411,22 +404,16 @@ class Running:
 
 def start(lane: Lane, environment: dict[str, str]) -> Running:
     stem = file_stem(lane.name)
-    for suffix in ("jsonl", "log", "err"):
+    for suffix in ("jsonl", "log"):
         (OUT / f"{stem}.{suffix}").unlink(missing_ok=True)
-    with contextlib.ExitStack() as files:
-        log = files.enter_context((OUT / f"{stem}.log").open("wb"))
-        errors = (
-            files.enter_context((OUT / f"{stem}.err").open("wb"))
-            if lane.errors_apart
-            else subprocess.STDOUT
-        )
+    with (OUT / f"{stem}.log").open("wb") as log:
         process = subprocess.Popen(
             lane.command,
             cwd=ROOT,
             env=environment,
             stdin=subprocess.DEVNULL,
             stdout=log,
-            stderr=errors,
+            stderr=subprocess.STDOUT,
             # A Ctrl-C reaches the gate alone, which then ends its lanes itself.
             start_new_session=True,
         )
@@ -513,11 +500,12 @@ def tally(results: Mapping[str, Result]) -> tuple[Result, dict[str, int]]:
         group = [n for n in every if n.split("/")[0] == package]
         if not present.issuperset([f"list/{package}", *group]):
             continue
-        listing = (OUT / f"list-{package}.log").read_text(encoding="utf-8")
-        listed = listed_tests(listing.splitlines())
         runs = [lane_events(name) for name in group]
-        ran = named_as_listed((t for r in runs for t in r.started | r.skipped), listed)
-        problems += compare(f"{package}: test", listed, ran)
+        problems += compare(
+            f"{package}: test",
+            lane_events(f"list/{package}").found,
+            [test for run in runs for test in run.started | run.skipped],
+        )
         counts[f"{package}.tests"] = sum(len(r.started | r.skipped) for r in runs)
         counts[f"{package}.suites"] = len(set().union(*(r.suites for r in runs)))
         counts[f"{package}.cases"] = sum(r.cases for r in runs)
@@ -592,13 +580,12 @@ def printed(name: str, result: Result) -> None:
         print(f"      {problem}")
     if len(result.problems) > LOG_LINES:
         print(f"      and {len(result.problems) - LOG_LINES} more")
-    for suffix in ("log", "err"):
-        log = OUT / f"{file_stem(name)}.{suffix}"
-        if log.exists():
-            print(f"      --- the end of {log.relative_to(ROOT)}")
-            text = log.read_text(encoding="utf-8", errors="replace")
-            for line in text.splitlines()[-LOG_LINES:]:
-                print(f"      {line}")
+    log = OUT / f"{file_stem(name)}.log"
+    if log.exists():
+        print(f"      --- the end of {log.relative_to(ROOT)}")
+        text = log.read_text(encoding="utf-8", errors="replace")
+        for line in text.splitlines()[-LOG_LINES:]:
+            print(f"      {line}")
     sys.stdout.flush()
 
 
