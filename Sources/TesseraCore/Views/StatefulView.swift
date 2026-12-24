@@ -173,6 +173,38 @@ extension StatefulView {
   }
 }
 
+/// A ``StatefulView`` that keeps when it was first in sight, for what it counts from
+/// there: a toast, whose time starts then.
+///
+/// The graph tells it in the walk that follows each layout, for a node the layout does not
+/// hide, whether or not any of its cells show, under a described surface too. Like the
+/// geometry a ``SizeAwareView`` is told, the write is not a state change and costs no body
+/// evaluation, so only the view's ``StatefulView/tickRequirement(state:in:)``, its
+/// ``hasLeft(at:)`` and a later evaluation may depend on it.
+package protocol SightAwareView: StatefulView {
+  /// Notes in `state` that the view is in sight at `now`. The graph calls this after every
+  /// layout, so it changes nothing once `state` holds the instant.
+  func see(_ state: inout ViewState, at now: Duration)
+
+  /// Whether what the view shows has left by `now`, so that a described surface is sent
+  /// its page without it. It asks for no tick: the next page sent leaves it out.
+  func hasLeft(at now: Duration) -> Bool
+}
+
+extension SightAwareView {
+  /// This value holding that it is in sight at `now`, or `nil` when it holds that already.
+  func _seen(at now: Duration) -> Self? {
+    var state = viewState
+    see(&state, at: now)
+    guard state != viewState else {
+      return nil
+    }
+    var copy = self
+    copy.viewState = state
+    return copy
+  }
+}
+
 /// Where a node was last laid out: the size of its frame, the part of that frame that is
 /// on screen, and the environment it is drawn in.
 package struct LaidOutGeometry: Equatable {

@@ -754,14 +754,38 @@ private final class NotingApp: Application {
 /// A page whose toast the layout hides while `title` is wider than the window.
 private final class HiddenToastApp: Application {
   var title = String(repeating: "w", count: 50)
+  var message = "Saved"
 
   var body: some View {
     ViewThatFits {
       VStack(alignment: .leading, spacing: 0) {
         TesseraCore.Text(title)
-        Toast("Saved")
+        Toast(message)
       }
       TesseraCore.Text("narrow")
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// A page with an error toast and, once `saved`, a success toast that only a window wider
+/// than 50 columns has in sight.
+private final class WideToastApp: Application {
+  var saved = false
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Toast("Sync stalled").tone(.error)
+      if saved {
+        ViewThatFits {
+          VStack(alignment: .leading, spacing: 0) {
+            TesseraCore.Text(String(repeating: "w", count: 50))
+            Toast("Saved")
+          }
+          TesseraCore.Text("narrow")
+        }
+      }
     }
   }
 
@@ -1106,7 +1130,7 @@ struct `Toast time` {
   }
 
   @Test
-  func `the time runs while the toast is out of sight`() {
+  func `a toast's time starts when it is first in sight`() {
     let app = HiddenToastApp()
     let graph = ViewGraph(root: { app.body }, size: windowSize)
     graph.layoutIfNeeded()
@@ -1117,6 +1141,89 @@ struct `Toast time` {
     _ = Step.run(
       app, graph: graph, event: press(.character("x")), isolation: MainActor.shared)
     graph.layoutIfNeeded()
+    #expect(noticeRows(graph).count == 1)
+    #expect(graph.nextTick == .milliseconds(8_200))
+
+    pass(to: 8_199, graph)
+    #expect(noticeRows(graph).count == 1)
+    pass(to: 8_200, graph)
+    #expect(noticeRows(graph).isEmpty)
+    #expect(graph.nextTick == nil)
+  }
+
+  @Test(arguments: [(back: 1_000, shows: true), (back: 3_000, shows: false)])
+  func `a time that has started runs on while the toast is out of sight`(
+    back: Int, shows: Bool
+  ) {
+    let app = HiddenToastApp()
+    app.title = "w"
+    let graph = ViewGraph(root: { app.body }, size: windowSize)
+    graph.layoutIfNeeded()
+
+    app.title = String(repeating: "w", count: 50)
+    _ = Step.run(
+      app, graph: graph, event: press(.character("x")), isolation: MainActor.shared)
+    graph.layoutIfNeeded()
+    pass(to: back, graph)
+    app.title = "w"
+    _ = Step.run(
+      app, graph: graph, event: press(.character("x")), isolation: MainActor.shared)
+    graph.layoutIfNeeded()
+
+    #expect(noticeRows(graph).count == (shows ? 1 : 0))
+    #expect(graph.nextTick == (shows ? .milliseconds(2_200) : nil))
+  }
+
+  @Test
+  func `a toast that changes out of sight has its whole time once in sight`() {
+    let app = HiddenToastApp()
+    app.title = "w"
+    let graph = ViewGraph(root: { app.body }, size: windowSize)
+    graph.layoutIfNeeded()
+
+    app.title = String(repeating: "w", count: 50)
+    app.message = "Saved again"
+    _ = Step.run(
+      app, graph: graph, event: press(.character("x")), isolation: MainActor.shared)
+    graph.layoutIfNeeded()
+    pass(to: 6_000, graph)
+    app.title = "w"
+    _ = Step.run(
+      app, graph: graph, event: press(.character("x")), isolation: MainActor.shared)
+    graph.layoutIfNeeded()
+
+    #expect(noticeRows(graph).count == 1)
+    #expect(graph.nextTick == .milliseconds(8_200))
+  }
+
+  @Test
+  func `a newer toast a resize brings into sight takes the place with its own time`()
+    throws
+  {
+    let app = WideToastApp()
+    let graph = ViewGraph(root: { app.body }, size: windowSize)
+    graph.layoutIfNeeded()
+    pass(to: 100, graph)
+    app.saved = true
+    _ = Step.run(
+      app, graph: graph, event: press(.character("x")), isolation: MainActor.shared)
+    graph.layoutIfNeeded()
+    #expect(graph.nextTick == .milliseconds(5_200))
+
+    pass(to: 3_100, graph)
+    graph.resize(to: TerminalSize(columns: 60, rows: 10))
+    graph.layoutIfNeeded()
+
+    let notices = graph.openLayers.compactMap(\.frame)
+    #expect(notices.map(\.size.columns) == ["Saved".count + 6])
+    #expect(graph.nextTick == .milliseconds(5_300))
+  }
+
+  @Test
+  func `a toast with no time never shows`() {
+    let app = NotingApp()
+    app.ttl = 0
+    let graph = makeGraph(for: app)
 
     #expect(noticeRows(graph).isEmpty)
     #expect(graph.nextTick == nil)

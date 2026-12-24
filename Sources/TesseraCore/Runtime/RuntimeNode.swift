@@ -75,6 +75,9 @@ package final class RuntimeNode {
   /// Whether the node's view is a ``SizeAwareView``, which the graph tells its frame size
   /// after each layout.
   package let readsLaidOutSize: Bool
+  /// Whether the node's view is a ``SightAwareView``, which the graph tells when the
+  /// layout first does not hide it.
+  package let isSightAware: Bool
   /// Whether the node's view is a ``_ScrollPortView``, which the graph lends the node's
   /// offset and writes the port of each layout.
   package let holdsScrollPort: Bool
@@ -222,6 +225,7 @@ package final class RuntimeNode {
     viewTypeName = String(reflecting: Content.self)
     holdsViewState = Content.self is any StatefulView.Type
     readsLaidOutSize = Content.self is any SizeAwareView.Type
+    isSightAware = Content.self is any SightAwareView.Type
     holdsScrollPort = Content.self is any _ScrollPortView.Type
     ridesScrollEdge = Content.self is any _ScrollEdgeRider.Type
     barsScrollEdge = Content.self is any _ScrollEdgeBarrier.Type

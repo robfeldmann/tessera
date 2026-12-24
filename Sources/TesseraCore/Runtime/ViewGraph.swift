@@ -3941,6 +3941,9 @@ extension ViewGraph {
     if node.readsLaidOutSize {
       tellLaidOut(node)
     }
+    if node.isSightAware {
+      tellSeen(node)
+    }
     if node.holdsScrollPort {
       // A graph that routes no input reports no port: the surface it draws on owns the
       // offset there.
@@ -4044,6 +4047,15 @@ extension ViewGraph {
     if node.dueAt != nil {
       tickingNodes.append(node)
     }
+  }
+
+  /// Tells the ``SightAwareView`` of `node`, which the layout does not hide, the time, in
+  /// place as ``tellLaidOut(_:)`` does.
+  private func tellSeen(_ node: RuntimeNode) {
+    guard let seen = (node.view as? any SightAwareView)?._seen(at: clock.now) else {
+      return
+    }
+    node.view = seen
   }
 
   /// Hands the frame size and the visible part to the ``SizeAwareView`` of `node`, unless it

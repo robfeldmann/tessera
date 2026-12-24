@@ -46,7 +46,9 @@ package struct CellsNode: Equatable {
 /// `SurfaceRegions.childID` derives from the node's place, its `key` prop being the
 /// described node's key. A named slot's content follows the node's children, under the key
 /// of the slot's wire name, in a `row` when it is several nodes; the node's prop of that
-/// name holds the content's id. An empty slot is left out, and so is its prop.
+/// name holds the content's id. An empty slot is left out, and so is its prop. A node that
+/// has left, as a toast whose time is up, is left out too, so the siblings after it that
+/// have no key take the places before theirs.
 package struct SurfaceWalk {
   /// The wire form of each described view.
   package var lowering: Lowering
@@ -65,6 +67,7 @@ package struct SurfaceWalk {
   /// The surface `tree`, the described tree of an app's root, becomes.
   package func view(of tree: [DescribedNode]) -> SurfaceView {
     var view = SurfaceView()
+    let tree = tree.filter { !$0.hasLeft }
     guard !tree.isEmpty else {
       return view
     }
@@ -95,7 +98,8 @@ package struct SurfaceWalk {
     let contentAxis = Lowering.axis(of: lowered.kind) ?? .vertical
     var props = lowered.props
     var content = children(described.children, under: id, along: contentAxis, into: &view)
-    for (name, slotted) in described.slots.sorted(by: { $0.key < $1.key }) {
+    for (name, held) in described.slots.sorted(by: { $0.key < $1.key }) {
+      let slotted = held.filter { !$0.hasLeft }
       guard !slotted.isEmpty else {
         continue
       }
@@ -130,7 +134,7 @@ package struct SurfaceWalk {
     startingAt offset: Int = 0,
     into view: inout SurfaceView
   ) -> [Node] {
-    nodes.enumerated().map { index, child in
+    nodes.filter { !$0.hasLeft }.enumerated().map { index, child in
       let key = child.key.map(JSONValue.string)
       let id = SurfaceRegions.childID(parent: parent, key: key, index: offset + index)
       var lowered = node(child, id: id, along: axis, into: &view)

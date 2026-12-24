@@ -11,12 +11,16 @@ import TesseraTerminalCore
 /// focus is under that place, the notice is on the window's second row. A window holds one
 /// toast: a newer one takes the older one's place.
 ///
-/// The notice leaves by itself: 2.2 seconds after it was shown with the ``Tone/success``
-/// tone, 5.2 with any other, or sooner when its time limit is shorter. A surface that draws
-/// the toast itself counts that time itself. A press on the notice takes it down at once and
-/// goes no further; a press on its button runs the action, then takes it down. It stays down
-/// until its text, detail, tone, button or time limit changes, or the node leaves the page
-/// and returns; a change to one that still shows makes it the newer one, with its own time.
+/// The notice leaves by itself: 2.2 seconds after it is first in sight with the
+/// ``Tone/success`` tone, 5.2 with any other, or sooner when its time limit is shorter. A
+/// toast the layout hides has not started; once started, the time runs on whether or not
+/// the toast is in sight. A surface that draws the toast itself counts that time itself,
+/// and is sent its page without a toast whose time is up. A press on the notice takes it
+/// down at once and goes no further; a press on its button runs the action, then takes it
+/// down. It stays down until its text, detail, tone, button or time limit changes, or the
+/// node leaves the page and returns; a change to one that still shows makes it the newer
+/// one. A toast shown again starts its own time the same way. To show the same message
+/// again, give the toast a new identity each time, such as `.id(count)`.
 ///
 /// The notice is at most 70 columns wide. A detail that does not fit beside the message goes
 /// under it, cut with `…`, and a message that does not fit wraps to at most three rows. A
@@ -138,13 +142,13 @@ private struct ToastState: Equatable, Sendable {
   /// the place of an open one and finds its own.
   var generation = 0
   /// The instant at which the time of what ``shown`` says is up, counted from when it was
-  /// added or changed, shown or not.
-  var leavesAt: Duration = .zero
+  /// first in sight; `nil` until then.
+  var leavesAt: Duration?
   var isDown = false
 }
 
 /// The view in a toast's body, which holds the toast's layer and whether it was taken down.
-private struct ToastHolder: StatefulView {
+private struct ToastHolder: SightAwareView {
   private static let takeDown = DescribedEvent(name: "takeDown")
   private static let keep = DescribedEvent(name: "keep")
 
@@ -168,7 +172,7 @@ private struct ToastHolder: StatefulView {
   var body: some View {
     EnvironmentReader { environment in
       EmptyView().layer(
-        isOpen: !viewState.isDown && environment.now < viewState.leavesAt,
+        isOpen: !viewState.isDown && !hasLeft(at: environment.now),
         policy: .passive, placement: .screen(.bottom), avoidsFocus: true,
         margin: EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0), clearsDock: true,
         group: "toast",
@@ -187,10 +191,21 @@ private struct ToastHolder: StatefulView {
   ) {
     let shown = toast.shown(tone: tone)
     if state.shown != shown {
+      // A toast with no time has left before it can be in sight.
       state = ToastState(
         shown: shown, generation: state.generation + 1,
-        leavesAt: environment.now + shown.life)
+        leavesAt: shown.life > .zero ? nil : environment.now)
     }
+  }
+
+  func see(_ state: inout ToastState, at now: Duration) {
+    if state.leavesAt == nil, let life = state.shown?.life {
+      state.leavesAt = now + life
+    }
+  }
+
+  func hasLeft(at now: Duration) -> Bool {
+    viewState.leavesAt.map { now >= $0 } ?? false
   }
 
   /// The toast's body is evaluated again when its time is up, which closes its layer. It
@@ -199,7 +214,12 @@ private struct ToastHolder: StatefulView {
   func tickRequirement(
     state: ToastState, in environment: EnvironmentValues
   ) -> TickRequirement {
-    state.isDown || environment.surfaceKind == .described ? .none : .at(state.leavesAt)
+    guard !state.isDown, environment.surfaceKind != .described,
+      let leavesAt = state.leavesAt
+    else {
+      return .none
+    }
+    return .at(leavesAt)
   }
 
   func receive(_ event: DescribedEvent, state: inout ToastState) -> EventDisposition {

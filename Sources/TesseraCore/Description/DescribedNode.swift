@@ -34,6 +34,9 @@ package struct DescribedNode: Equatable, Sendable {
   /// their own names; see ``NodeProps``. A cells node can hold them too.
   package var nodeProps: [String: DescriptionValue]
 
+  /// Whether what the node shows has left, as a toast whose time is up: a described surface
+  /// is sent its page without it, while an event for it still finds it.
+  package var hasLeft = false
   /// What the default slot holds, or for a stack the views it arranges, in order.
   package var children: [Self]
 
@@ -640,6 +643,11 @@ enum DescriptionWalk {
     }
     var nesting = nesting
     let single = claimed && node.children.count == 1
+    if nesting == 0, node.isSightAware,
+      (node.view as? any SightAwareView)?.hasLeft(at: node.environment.now) == true
+    {
+      described.hasLeft = true
+    }
     if let marker = node.view as? any _SlotMarker {
       guard nesting == 0 else {
         for child in node.children {
