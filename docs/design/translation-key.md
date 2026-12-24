@@ -294,8 +294,8 @@ One note per key row: what the omp2 concept covers, then the rule that settles i
 
 ### L: Motion
 
-- **L1.** `PaintCtx.now` and `UiContext.now`. The view reads an instant and stores no timer and no state; a frame is a pure function of it, as in omp2.
-- **L2.** `PaintCtx::wake`, `wake_layout`, `Ui::tick`, and `Ui::next_wake`. Each motion view declares a tick requirement with its frame interval, aggregated over live nodes like `TerminalRequirements`. No per-node deadlines: whoever drives the graph redraws at the aggregated cadence and stops when no motion view is live. Step 16.1 settles the Swift spellings.
+- **L1.** `PaintCtx.now` and `UiContext.now`. A program reads the time through [`TimelineView`](../spec/phase-4/motion-views-and-the-tick-requirement.md#time-in-a-program). The view reads an instant and stores no timer and no state; a frame is a pure function of it, as in omp2.
+- **L2.** `PaintCtx::wake`, `wake_layout`, `Ui::tick`, and `Ui::next_wake`. Each motion view declares a [tick requirement](../spec/phase-4/motion-views-and-the-tick-requirement.md#the-tick-requirement): beats of the shared clock, or one instant. The graph collects them from the views that have a cell in sight, and whoever drives it wakes at the earliest and sleeps when there is none.
 - **L3.** A periodic glyph cycle with `at(now)` and `next_change`. Tessera derives the index as `(now / interval) mod count`. Recomputed each render, never stored.
 - **L4.** `anim`, `ease`, and `spin` on any component. General animation is not Phase 4 ([performance posture](../spec/phase-4/performance-posture.md)); the catalog moves only what [motion](tokens.md#motion) lists.
 - **L5.** A brightness crest sweeping across text. [Shimmer](kinds/shimmer.md) defines it; see Open questions.

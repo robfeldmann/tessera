@@ -1,6 +1,6 @@
 ---
 kind: view
-status: wireframed
+status: ready
 wire: elapsed
 swift: Elapsed
 page: Motion
@@ -333,6 +333,40 @@ a  fg=secondary -- the time
 a  fg=secondary -- the time
 ```
 
+### In a column
+
+Units stand under each other, and nothing beside a time moves when it gets longer. The first job goes from `9.9s` to `10.0s`:
+
+```wireframe 40x6 id=column-40
+build      9.9s  acme-api
+
+build     10.0s  acme-api
+tests     18.5s  acme-api
+deploy   4m 05s  acme-api
+image    1h 02m  acme-api
+```
+
+```text
+── chars ──
+build      9.9s  acme-api
+
+build     10.0s  acme-api
+tests     18.5s  acme-api
+deploy   4m 05s  acme-api
+image    1h 02m  acme-api
+── style ──
+aaaaa......bbbb..aaaaaaaa
+
+aaaaa.....bbbbb..aaaaaaaa
+aaaaa.....bbbbb..aaaaaaaa
+aaaaaa...bb.bbb..aaaaaaaa
+aaaaa....bb.bbb..aaaaaaaa
+── legend ──
+.  default
+a  fg=primary -- the label beside it
+b  fg=secondary -- the time
+```
+
 ### Without colour
 
 `secondary` is dim, so the time is.
@@ -398,7 +432,7 @@ With motion off a timer keeps counting: the number is the content, not decoratio
 | time shown                 | derived     | milliseconds         | worked out at each draw; never stored                                                                |
 | tick requirement           | derived     | an interval, or none | 100 ms with tenths, else 1000 ms; none when stopped, at zero, out of view, or on a described surface |
 
-A program draws its whole view again on every update, so an `age` that is the same number again leaves the count running. (owner to weigh) The reference starts the count again at every `age` that arrives; with it, any update of the page would throw a timer back.
+A program draws its whole view again on every update, so an `age` that is the same number again leaves the count running; otherwise any update of the page would throw a timer back.
 
 A timer that scrolls out of view and back, or whose view is covered, shows the right time at once.
 
@@ -433,121 +467,3 @@ A `tone` colours the time in its role, for a countdown that runs out or a job th
 
 - **ASCII.** Digits, letters and `:` only.
 - **Terminal under load.** The next frame shows the right time; no beat is caught up.
-
-## Open questions
-
-- **Fixed-width numbers, or their own width.** One question for this kind and [`Rate`](rate.md). Proposed: a fixed width with the digits at the right, seven cells for a time and four for a rate, so units stand under each other in a column and nothing beside a number moves. The cost is a few blanks before a short one. The first job here goes from `9.9s` to `10.0s`:
-
-```wireframe 40x6 id=look-seven-40
-build      9.9s  acme-api
-
-build     10.0s  acme-api
-tests     18.5s  acme-api
-deploy   4m 05s  acme-api
-image    1h 02m  acme-api
-```
-
-```text
-── chars ──
-build      9.9s  acme-api
-
-build     10.0s  acme-api
-tests     18.5s  acme-api
-deploy   4m 05s  acme-api
-image    1h 02m  acme-api
-── style ──
-aaaaa......bbbb..aaaaaaaa
-
-aaaaa.....bbbbb..aaaaaaaa
-aaaaa.....bbbbb..aaaaaaaa
-aaaaaa...bb.bbb..aaaaaaaa
-aaaaa....bb.bbb..aaaaaaaa
-── legend ──
-.  default
-a  fg=primary -- the label beside it
-b  fg=secondary -- the time
-```
-
-The same with a rate at 8.4, 42.3, 104 and 1234:
-
-```wireframe 40x4 id=look-rate-four-40
-in  8.4 tok/s  gpt-5
-in 42.3 tok/s  gpt-5
-in  104 tok/s  gpt-5
-in 1234 tok/s  gpt-5
-```
-
-```text
-── chars ──
-in  8.4 tok/s  gpt-5
-in 42.3 tok/s  gpt-5
-in  104 tok/s  gpt-5
-in 1234 tok/s  gpt-5
-── style ──
-aa..bbb.aaaaa..aaaaa
-aa.bbbb.aaaaa..aaaaa
-aa..bbb.aaaaa..aaaaa
-aa.bbbb.aaaaa..aaaaa
-── legend ──
-.  default
-a  fg=secondary -- the unit, and the text around the rate
-b  fg=primary -- the number
-```
-
-The alternative is each number's own width. A single timer sits close to its label, and what follows it moves by a cell a few times in its life:
-
-```wireframe 40x6 id=look-natural-40
-build   9.9s  acme-api
-
-build   10.0s  acme-api
-tests   18.5s  acme-api
-deploy  4m 05s  acme-api
-image   1h 02m  acme-api
-```
-
-```text
-── chars ──
-build   9.9s  acme-api
-
-build   10.0s  acme-api
-tests   18.5s  acme-api
-deploy  4m 05s  acme-api
-image   1h 02m  acme-api
-── style ──
-aaaaa...bbbb..aaaaaaaa
-
-aaaaa...bbbbb..aaaaaaaa
-aaaaa...bbbbb..aaaaaaaa
-aaaaaa..bb.bbb..aaaaaaaa
-aaaaa...bb.bbb..aaaaaaaa
-── legend ──
-.  default
-a  fg=primary -- the label beside it
-b  fg=secondary -- the time
-```
-
-A rate changes its length often, and a glide can do it within half a second, so what follows it moves much more:
-
-```wireframe 40x4 id=look-rate-natural-40
-in 8.4 tok/s  gpt-5
-in 42.3 tok/s  gpt-5
-in 104 tok/s  gpt-5
-in 1234 tok/s  gpt-5
-```
-
-```text
-── chars ──
-in 8.4 tok/s  gpt-5
-in 42.3 tok/s  gpt-5
-in 104 tok/s  gpt-5
-in 1234 tok/s  gpt-5
-── style ──
-aa.bbb.aaaaa..aaaaa
-aa.bbbb.aaaaa..aaaaa
-aa.bbb.aaaaa..aaaaa
-aa.bbbb.aaaaa..aaaaa
-── legend ──
-.  default
-a  fg=secondary -- the unit, and the text around the rate
-b  fg=primary -- the number
-```

@@ -1,6 +1,6 @@
 ---
 kind: view
-status: wireframed
+status: ready
 wire: carousel
 swift: Carousel
 page: Data
@@ -27,14 +27,14 @@ Use a carousel for a handful of things of one kind that the user flips through: 
 
 One slide shows at a time, always `h` rows tall, so a move never shifts the page under it. The row under the slide says where the user is.
 
-- **Slides.** A picture fills its slide from edge to edge. Any other slide stands in a ring in `border`, with a blank column inside it, so its edge shows where it stops and where the next one begins; without the ring only a gap would say that the words at the right are another slide. (owner to weigh) A [`Card`](card.md) keeps its own ring and gets no second one. In these drawings a picture is a field of `░` with its `alt`; the real one is its pixels, as [`Image`](image.md) draws them.
+- **Slides.** A picture fills its slide from edge to edge. Any other slide stands in a ring in `border`, with a blank column inside it, so its edge shows where it stops and where the next one begins; without the ring only a gap would say that the words at the right are another slide. A [`Card`](card.md) keeps its own ring and gets no second one. In these drawings a picture is a field of `░` with its `alt`; the real one is its pixels, as [`Image`](image.md) draws them.
 - **`peek`** (the default): the slide takes 84% of the width, two columns stay blank, and the near edge of the next slide fills the rest, all of it in `disabled`. On the last slide the one before shows its far edge at the left. The caption row under it holds the slide's title, the count and the two arrows, one cell apart, as on a [`Pager`](pager.md).
 - **`arrows`:** the slide with `‹` and `›` beside it, halfway down, each in a column of its own with a blank to the slide. Dots centred under it, `●` in `accent` for the slide shown and `○` for the others. Dots that would not fit in the slide's width give way to the count, `17 / 40`.
-- **`strip`:** the slide at the full width, and a row of tiles under it with every slide's title, all as wide as the longest. The current tile is `solid(accent)`. Small pictures in the tiles would take three rows more, and 16 by 6 pixels show a colour and not a shape. (owner to weigh) When the titles do not all fit, every tile shows its number instead, since titles cut short look alike; when the numbers do not fit, the tiles around the current one show, with it in the middle where it can be and `…` where more follow.
+- **`strip`:** the slide at the full width, and a row of tiles under it with every slide's title, all as wide as the longest. The current tile is `solid(accent)`. Small pictures in the tiles would take three rows more, and 16 by 6 pixels show a colour and not a shape. When the titles do not all fit, every tile shows its number instead, since titles cut short look alike; when the numbers do not fit, the tiles around the current one show, with it in the middle where it can be and `…` where more follow.
 - **Title.** A slide's `title`, else a picture's `alt`. A slide with neither leaves the caption row's left blank, and its tile shows its number.
 - **Ends.** Without `loop` the arrow at an end is in `disabled` in `peek`, and blank in `arrows`. With `loop` both arrows always show, and the last slide moves on to the first.
-- **Focus.** The part that says where the user is turns to `focus`, bold: the count and the current dot underlined, and the caps of the current tile. The slide itself never changes.
-- **Moving** takes one frame. The reference glides; a track that slides by whole cells flickers more than it explains. (owner to weigh)
+- **Focus.** A carousel is one stop of Tab, and ← and → move it, so it works without a pointer. The part that says where the user is turns to `focus`, bold: the count and the current dot underlined, and the caps of the current tile. The slide itself never changes.
+- **Moving** takes one frame; a track that slides by whole cells flickers more than it explains.
 
 ## State model
 
@@ -713,7 +713,7 @@ Summary
 
 ### No slides
 
-Nothing draws and no rows are taken. The words for "nothing yet" are the program's, in an [`Empty`](empty.md) in its place. (owner to weigh)
+Nothing draws and no rows are taken. The words for "nothing yet" are the program's, in an [`Empty`](empty.md) in its place.
 
 ### Many slides
 
@@ -997,7 +997,7 @@ As in a [`List`](list.md), a key that moves nothing is passed on, so a page that
 | wheel-down              | Carousel                            | always                        | goes to the page                                           | no       |
 | move                    | Arrow, peeking slide, dot, tile     | a press there would move      | draws it in `accent`; the peeking slide in its own colours | no       |
 
-- **One swipe, one slide.** A trackpad sends many wheel events for one swipe. The first moves the carousel, and the rest are swallowed until none has come for 150 ms or the direction turns, so a swipe that reaches the last slide does not run on into the page. (owner to weigh)
+- **One swipe, one slide.** A trackpad sends many wheel events for one swipe. The first moves the carousel, and the rest are swallowed until none has come for 150 ms or the direction turns, so a swipe that reaches the last slide does not run on into the page.
 - **A press on a control moves focus** to the carousel; a press inside the slide does what the slide does with it.
 
 ### Touch
@@ -1054,72 +1054,3 @@ To assistive technology it is a group named by its `title` with the value `Slide
 - **ASCII and no colour:** drawn above. The tiles' caps are `[` and `]`, the dots `*` and `o`.
 - **No pictures:** an `Image` draws its own fallback inside the slide; a picture that peeks in and cannot be faded draws as `░` in `border`.
 - **No horizontal wheel:** the arrows, the peeking slide and the keys do the same.
-
-## Open questions
-
-### Keys
-
-Proposed: the carousel takes focus, a Tab stop, and moves with ← and →, so it works without a pointer. (owner to weigh) The count of the focused one is bold and underlined:
-
-```text standalone
-── chars ──
-╭────────────────────────────────────────────────╮  ╭───────
-│ Slide 2                                        │  │ Slide
-│                                                │  │
-│ Some release notes.                            │  │ Some r
-│                                                │  │
-│                                                │  │
-╰────────────────────────────────────────────────╯  ╰───────
-                                                  2 / 3  ‹ ›
-── style ──
-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..kkkkkkkk
-b.HHHHHHH........................................b..k.kkkkk
-b................................................b..k
-b................................................b..k.kkkk.k
-b................................................b..k
-b................................................b..k
-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..kkkkkkkk
-..................................................FFFFF..A.A
-── legend ──
-.  default
-H  fg=primary bold underline -- a heading
-b  fg=border -- a ring
-k  fg=disabled -- the slide that peeks in
-A  fg=primary -- an arrow that can move
-F  fg=focus bold underline -- the count of a focused carousel
-```
-
-The alternative is the reference's: no focus, and the program binds keys and sets `index`. That saves a Tab stop where a page already has keys for it, and leaves a carousel nobody bound out of the keyboard's reach. The carousel then never changes its looks, and the keys stand in the program's legend at the bottom of the page:
-
-```text standalone
-── chars ──
-╭────────────────────────────────────────────────╮  ╭───────
-│ Slide 2                                        │  │ Slide
-│                                                │  │
-│ Some release notes.                            │  │ Some r
-│                                                │  │
-│                                                │  │
-╰────────────────────────────────────────────────╯  ╰───────
-                                                  2 / 3  ‹ ›
-
-[ ] slide · esc back
-── style ──
-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..kkkkkkkk
-b.HHHHHHH........................................b..k.kkkkk
-b................................................b..k
-b................................................b..k.kkkk.k
-b................................................b..k
-b................................................b..k
-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..kkkkkkkk
-..................................................d.d.d..A.A
-
-K.K.ddddd.d.KKK.dddd
-── legend ──
-.  default
-H  fg=primary bold underline -- a heading
-d  fg=secondary -- the count, a dot, a tile, a picture's name
-b  fg=border -- a ring
-k  fg=disabled -- the slide that peeks in
-A  fg=primary -- an arrow that can move
-K  fg=primary bold -- a key in the legend
-```

@@ -1,6 +1,6 @@
 ---
 kind: view
-status: wireframed
+status: ready
 wire: shimmer
 swift: Shimmer
 page: Motion
@@ -27,7 +27,7 @@ Use it where the words themselves are the sign of life: "Thinking...", "Compacti
 
 - **Text.** `spans`, or `text` when there are no spans. It is content: it wraps as [text](text.md) does and is never hidden by the band.
 - **Band.** Eight cells that move over the text from left to right: two in `mid`, four in `high`, two in `mid`. Every other cell is `low`.
-- **Colours.** `low` is `secondary`, `mid` is `primary` and `high` is `primary`. `palette` sets any of the three to a token's colour; a missing or unknown token, or one that names no colour, keeps the default. `high` is always bold, whatever its colour, so the band shows without colour. The three are roles, so they look alike on every theme and need no mixed colours. (owner to weigh) The reference blends smoothly, which needs 24-bit colour.
+- **Colours.** `low` is `secondary`, `mid` is `primary` and `high` is `primary`. `palette` sets any of the three to a token's colour; a missing or unknown token, or one that names no colour, keeps the default. `high` is always bold, whatever its colour, so the band shows without colour. The three are roles, so they look alike on every theme and need no mixed colours.
 - **Spans.** While the band runs, a span's colour does not show and its other tokens do: a `strong` span is bold throughout.
 - **`mode`.** `classic` starts again at the left; `kitt` goes back the way it came. An unknown mode is `classic`.
 
@@ -367,7 +367,7 @@ c  fg=secondary -- the muted span
 | ---------------------------------- | ----------- | -------------------- | --------------------------------------------------------------------- |
 | `text`, `spans`, `mode`, `palette` | program     | props                | a new text keeps the band's phase; its width sets the new place       |
 | now                                | environment | milliseconds         | the shared clock; zero when the program starts                        |
-| motion off                         | environment | `Bool`               | `false` unless the program sets it; then no band                      |
+| motion off                         | environment | `Bool`               | `TESSERA_REDUCE_MOTION`, unless the program sets it; then no band     |
 | band                               | derived     | a column             | worked out at each draw from the clock and the laid-out width         |
 | tick requirement                   | derived     | an interval, or none | 80 ms while in view; none when empty, still or on a described surface |
 

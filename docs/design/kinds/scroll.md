@@ -1,6 +1,6 @@
 ---
 kind: view
-status: wireframed
+status: ready
 wire: scroll
 swift: Scroll
 page: Layout
@@ -38,7 +38,7 @@ The children stack from the top, `gap` apart, and the box shows as many rows as 
 | `gap`     | `none`, `xs`, `sm`, `md`, `lg`         | `none`  | Blank rows between children, as a [Col](col.md)'s: 0, 0, 1, 1, 2                |
 | `noun`    | a word, or its singular and its plural | none    | What the counts name: `4 more lines`. Without one, `4 more`                     |
 
-`auto` and `always` draw the same. The reference hides its thumb while nothing moves, because the thumb floats over the content; a terminal's mark has a cell of its own, and a mark that comes and goes would change the width of the text beside it (owner to weigh). The alternative gives `always` its column even when everything fits, with a track and no thumb.
+`auto` and `always` draw the same, and neither takes a column while everything fits. A terminal's mark has a cell of its own, and one that hid while nothing moves would change the width of the text beside it.
 
 ### Catalogue states
 
@@ -522,11 +522,11 @@ P  fg=contrast bg=accent bold -- the label of a raised button or pill
 
 The pill has the caps and the fill of a solid button in `accent`. It is the arrow alone while everything below has been in sight before, and the arrow, a count and the `noun` once there are children below that never were. The count goes down as the person moves over them. Four things follow the end again: a press on the pill, End, reaching the last row by any move, and the program's `end`.
 
-With `pinned` false the view opens at its start and lets go at once, so every child below the edge counts as new (owner to weigh). The reference draws it so; the alternative starts the count at zero and shows the arrow alone.
+With `pinned` false the view opens at its start and lets go at once, so every child below the edge counts as new.
 
 The pill lies over the last row, because a row of its own would move the text each time it came or went. At its widest, `▐˅ 999+ new lines▌`, it covers 18 cells. It gives way as the view narrows.
 
-It stands at the right, where log lines are most often blank and where the mark is (owner to weigh). The alternatives are the middle, as in the reference, which covers the middle of a line, and the top edge of the box, which covers nothing but stands far from the end it leads to and needs a box.
+It stands at the right, where log lines are most often blank and where the mark is.
 
 ```wireframe 80x9 id=pill-room-80
 count and noun                            count               arrow
@@ -582,7 +582,7 @@ P  fg=contrast bg=accent bold -- the label of a raised button or pill
 
 `variant` `fade` is for a preview: the person should see at a glance that there is more. The row at an edge beyond which content goes on is drawn in `secondary`, every cell of it, whatever colour the child gave it. At the lower edge a chip counts the children wholly below: `4 more ˅`. When the only thing below is the rest of the last child in sight, there is nothing to count and it reads `More ˅`. A press on the chip moves the view down by its height less one row, as Page Down does.
 
-The chip lies over the right end of the last row, on content that is quiet already (owner to weigh). It costs no row and names what the edge hides. The alternatives are a row of its own, taken from content that is short of rows, and the top edge of the box, which stands far from what the chip counts and needs a box.
+The chip lies over the right end of the last row, on content that is quiet already. It costs no row and names what the edge hides.
 
 ```wireframe 80x8 id=fade-80
 ╭─ At the start ────────╮  ╭─ In the middle ───────╮   ╭─ At the end ──────────╮
@@ -683,7 +683,7 @@ B  bold -- the title
 e  fg=error -- errors
 ```
 
-A head for each group inside the scroll that stays while its group passes, as in a contact list, is not part of the kind (owner to weigh). The alternative is a second viewport rule: the last head above the edge draws over the first row.
+A head for each group inside the scroll that stays while its group passes, as in a contact list, is not part of the kind.
 
 ### The mark
 
@@ -970,7 +970,7 @@ p  fg=contrast bg=accent bold underline -- the words of the pill under the point
 c  fg=secondary underline -- the words of the chip under the pointer
 ```
 
-The pill and the chip are not stops of Tab: End and Page Down do the same (owner to weigh). The alternative makes each a stop while it shows, which puts a stop on the page that comes and goes as lines arrive.
+The pill and the chip are not stops of Tab: End and Page Down do the same, and a stop that comes and goes as lines arrive would move the Tab order under the person.
 
 On a touch terminal a drag arrives as wheel events, one row each. The pill and the chip are one row high and at least three columns wide.
 
@@ -1684,10 +1684,6 @@ The other seven styles with `.scrollIndicatorStyle(_:)`, following the end, the 
 - **Cross-axis proposal and rows (owner decision, 2026-10-18):** a vertical ScrollView proposes its finite content width so content wraps, and a horizontal one proposes a `nil` width. The vertical offset, indicator, and paging count rows; items may differ in height; a partially visible item draws its visible rows. List, Picker menus, and Form build on this contract rather than scrolling by whole items.
 
 This design was reviewed against the [Phase 4 theses](../../spec/phase-4.md): content is controlled, a bound position is controlled and an unbound one lives in the viewport's node, input changes integer state synchronously, and rendering is a translated clipped region.
-
-## Open questions
-
-None. The calls that had an alternative are marked where they are made.
 
 ## Inspiration
 

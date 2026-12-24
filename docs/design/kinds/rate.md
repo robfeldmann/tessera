@@ -1,6 +1,6 @@
 ---
 kind: view
-status: wireframed
+status: ready
 wire: rate
 swift: Rate
 page: Motion
@@ -23,7 +23,7 @@ TSP reference: `elements/motion.md#rate`.
 
 - **Number.** In `primary`, right-aligned in four cells. One decimal below 100 and none from 100 up: `7.5`, `42.3`, `104`, `1234`. It is rounded to the nearest, so 99.96 is `100`. There are no thousands marks and no `k`; a program that wants `1.2M` divides and says so in the unit.
 - **Unit.** One blank after the number, in `secondary`. Without one the number stands alone.
-- **No value.** `–` in `primary`, at the right of the four cells, with the unit after it. A value that is not a number draws the same. (owner to weigh) The reference draws `0.0`, which says that nothing arrives, not that nothing is known.
+- **No value.** `–` in `primary`, at the right of the four cells, with the unit after it. A value that is not a number draws the same. It is not `0.0`, which says that nothing arrives and not that nothing is known.
 
 A number longer than four cells, `12345` or `-12.5`, takes the cells it needs.
 
@@ -254,6 +254,34 @@ a  fg=primary -- the number
 b  fg=secondary -- the unit
 ```
 
+### In a column
+
+Units stand under each other, and nothing beside a number moves when it gets longer, not even during a glide:
+
+```wireframe 40x4 id=column-40
+in  8.4 tok/s  gpt-5
+in 42.3 tok/s  gpt-5
+in  104 tok/s  gpt-5
+in 1234 tok/s  gpt-5
+```
+
+```text
+── chars ──
+in  8.4 tok/s  gpt-5
+in 42.3 tok/s  gpt-5
+in  104 tok/s  gpt-5
+in 1234 tok/s  gpt-5
+── style ──
+aa..bbb.aaaaa..aaaaa
+aa.bbbb.aaaaa..aaaaa
+aa..bbb.aaaaa..aaaaa
+aa.bbbb.aaaaa..aaaaa
+── legend ──
+.  default
+a  fg=secondary -- the unit, and the text around the rate
+b  fg=primary -- the number
+```
+
 ### Without colour
 
 `secondary` is dim, so a stale number is told from a fresh one by its weight. The same four rows:
@@ -283,7 +311,7 @@ a  dim -- the unit, and a stale number
 
 ### Still
 
-With motion off the number goes to its new value in one frame. (owner to weigh) The reference keeps the glide; here a moving number is motion like any other.
+With motion off the number goes to its new value in one frame: a moving number is motion like any other.
 
 ### Too narrow
 
@@ -310,7 +338,7 @@ With motion off the number goes to its new value in one frame. (owner to weigh) 
 | `value`, `unit`, tone | program     | props                  | a value that is not finite counts as none                                                 |
 | from, start           | kind        | a number, milliseconds | set when `value` becomes another number; dropped when the glide ends or there is no value |
 | now                   | environment | milliseconds           | the shared clock; zero when the program starts                                            |
-| motion off            | environment | `Bool`                 | `false` unless the program sets it; then there is no glide                                |
+| motion off            | environment | `Bool`                 | `TESSERA_REDUCE_MOTION`, unless the program sets it; then there is no glide               |
 | number shown          | derived     | a number               | worked out at each draw                                                                   |
 | tick requirement      | derived     | an interval, or none   | 80 ms while it glides in view; else none                                                  |
 
@@ -348,7 +376,3 @@ During a glide the size is that of the wider of the number shown and the value, 
 
 - **ASCII.** The dash is `-`.
 - **Terminal under load.** Missed frames are skipped, and the glide still ends 420 ms after it began.
-
-## Open questions
-
-- **Fixed-width numbers, or their own width.** Asked once for both kinds, with this one drawn both ways, in [Elapsed](elapsed.md#open-questions). This page draws the proposal, four cells.

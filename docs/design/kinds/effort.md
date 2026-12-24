@@ -1,6 +1,6 @@
 ---
 kind: view
-status: wireframed
+status: ready
 wire: effort
 swift: Effort
 page: Motion
@@ -35,12 +35,12 @@ Six pips in six cells, the [step glyphs of `Meter`](meter.md#glyphs): `▮` lit 
 
 - Unlit pips and the dashes are in `border`.
 - The dashes say that the level is not known yet, as `auto` before it is resolved. That is not `off`, where the pips are there and none is lit.
-- **Six pips.** They can be counted and read without colour. (owner to weigh) The reference draws a ring; in one cell a ring has five fills for seven levels and needs a digit beside it.
+- **Six pips.** They can be counted and read without colour. A ring in one cell has five fills for seven levels, and would need a digit beside it.
 - It has no label of its own. The program writes the level's name beside it where there is room.
 
 ## Frames
 
-Effort does not move. A new level is drawn in one frame, `max` holds still like the rest, and it asks for no ticks. At time zero, in snapshots, with motion off and on a described surface the drawing is the same. (owner to weigh) The reference sweeps to the new level and lets `max` flicker like fire; here a setting is not work in progress, and next to a spinner a second moving mark would take the eye from it.
+Effort does not move. A new level is drawn in one frame, `max` holds still like the rest, and it asks for no ticks. At time zero, in snapshots, with motion off and on a described surface the drawing is the same. A setting is not work in progress, and next to a spinner a second moving mark would take the eye from it.
 
 What changes from one level to the next is the pips that light or go out, and the lit ones when the colour changes: six cells at most.
 

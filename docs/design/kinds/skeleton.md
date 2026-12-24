@@ -1,6 +1,6 @@
 ---
 kind: view
-status: wireframed
+status: ready
 wire: skeleton
 swift: Skeleton
 page: Motion
@@ -26,12 +26,12 @@ A skeleton is the loading state of a view ([the four states](../guide.md#the-fou
 
 ## Anatomy
 
-A shape is made of blocks filled with a shade in `border`, or in the role of `tone`. Blocks hold no text.
+A shape is made of blocks: bars of half a cell's height, so that rows stand apart like lines of text. Blocks hold no text.
 
 | `shape`          | Stands for                       | Blocks                                                                                                                                              | Rows                                                                        |
 | ---------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | `text` (default) | a paragraph                      | a bar on each line: 96, 88, 100, 92 and 84 parts in a hundred of the width, then again from the first; the last line 56                             | `lines`, 1 to 24, 3 unless set                                              |
-| `avatar`         | a person and a line about them   | a tile of 6 cells, 2 blanks, a bar of 16; under the bar one of 10                                                                                   | 2                                                                           |
+| `avatar`         | a person and a line about them   | a tile of 6 cells on both rows, 2 blanks, a bar of 16; under the bar one of 10                                                                      | 2                                                                           |
 | `rows`           | a list or a table                | a mark of 1 cell, a blank, a bar, and a value of 6 cells at the right edge; the bar is 48, 36, 56, 42 or 30 parts in a hundred of the width less 10 | `rows`, 1 to 50, 4 unless set                                               |
 | `card`           | the tiles of [`Stats`](stats.md) | in each tile of 14 cells, a bar of 8, one of 5 and one of 11, with the hairlines and the wrapping of `Stats`                                        | 3 for each row of tiles, a blank row between; `tiles`, 1 to 8, 3 unless set |
 | `block`          | a chart, an image, an editor     | the whole rectangle                                                                                                                                 | 4, or what `min` and `max` give                                             |
@@ -40,17 +40,33 @@ A shape is made of blocks filled with a shade in `border`, or in the role of `to
 - **Counts** outside their range go to the nearest end of it.
 - **An unknown `shape`** is `text`, and an unknown `variant` is `shimmer`.
 
-| `variant`           | Drawn                                                         | Moves                 |
-| ------------------- | ------------------------------------------------------------- | --------------------- |
-| `shimmer` (default) | `░`, and in the band `▒▒▓▓▓▓▒▒`                               | the band, every 80 ms |
-| `pulse`             | all `░` for one second, all `▒` for the next                  | every second          |
-| `wire`              | `╌` for every bar; a `block` is a dashed frame of `╌` and `╎` | never                 |
+| `variant`           | Drawn                                                                              | Moves                 |
+| ------------------- | ---------------------------------------------------------------------------------- | --------------------- |
+| `shimmer` (default) | the blocks, and over them a band of 8 cells, one step brighter                     | the band, every 80 ms |
+| `pulse`             | every block one way for one second, and one step brighter for the next             | every second          |
+| `wire`              | `╌` for every bar; the tile is one bar; a `block` is a dashed frame of `╌` and `╎` | never                 |
+
+The glyphs, and what one step is, follow the terminal:
+
+| Terminal                                                          | Blocks                                        | One step brighter                                            |
+| ----------------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------ |
+| true colour, foreground and background known                      | `▄` and `█` in `off.fill`                     | the same glyphs in `border`                                  |
+| 256 colours, foreground and background known                      | the same, at the nearest index                | the same, at the nearest index                               |
+| 16 colours, or a foreground, background or tone that is not known | `░` in `border`                               | `▒▒▓▓▓▓▒▒` for the band, `▒` for `pulse`, in `border`        |
+| `NO_COLOR`                                                        | `░`, dim                                      | `▒▒▓▓▓▓▒▒` for the band, `▒` for `pulse`, dim                |
+| ASCII, with any colours                                           | `.`, coloured as `░` is in the two rows above | `::####::` for the band, `:` for `pulse`, coloured as `▒` is |
+
+- **Half-height glyphs.** A bar, the mark of `rows` and its value are `▄`; a mark of one cell is about square. The tile of `avatar` and a `block` are `▄` on their first row and `█` below, so each is one solid shape whose top is level with the bars beside it. A `block` of one row is a bar.
+- **Shades.** Every cell of a block, the tile and the `block` too, is the shade. At 16 colours `border` is the dim foreground and `off.fill` is at best a background, so the two steps could not be told apart there; the shades tell them by their glyphs.
+- **The band is calm.** Its one step has no softer edge, and it stays well below `primary`, so it is never as bright as text.
+- **A `tone`** `R` other than `neutral` and `muted` draws the blocks in `faint(R)` and the step in `soft(R)`, or the shades in `R`. `neutral` and `muted` draw as no tone does.
+- **`wire`** has no fill: its dashes are `border`, or `R` with a tone, in every terminal. The hairlines of `card` are `border` whatever the tone.
 
 `pulse` suits a page with many skeletons, and `wire` a view that waits for the person and not for data ("Choose a service").
 
 ## Frames
 
-`shimmer` is the band of [`Shimmer`](shimmer.md#frames) with `W` the width the skeleton is laid out at, not that of its longest bar: `k = floor(now / 80) mod 25`, and its first column is `floor(k * (W + 8) / 25) - 8`. Every block shows the part of the band that is over it, so one light crosses the whole shape, and skeletons of one width and left edge light up together, whatever their shapes. Hairlines are not lit. Six of the 25 frames of three lines in 24 columns, in order:
+`shimmer` is the band of [`Shimmer`](shimmer.md#frames) with `W` the width the skeleton is laid out at, not that of its longest bar: `k = floor(now / 80) mod 25`, and its first column is `floor(k * (W + 8) / 25) - 8`. Every block shows the part of the band that is over it, so one light crosses the whole shape, and skeletons of one width and left edge light up together, whatever their shapes. Hairlines are not lit. Six of the 25 frames of three lines in 24 columns, in order, in the shades, where the characters show the band. With `▄` all 8 cells of the band are `border`, on the same columns:
 
 ```text
     0 ms   ░░░░░░░░░░░░░░░░░░░░░░░
@@ -78,7 +94,7 @@ A shape is made of blocks filled with a shade in `border`, or in the role of `to
            ░░░░░░░░░░░░░
 ```
 
-`pulse` has two frames, and `floor(now / 1000) mod 2` picks one:
+`pulse` has two frames, and `floor(now / 1000) mod 2` picks one, here in the shades; with `▄` the first is all `off.fill` and the second all `border`:
 
 ```text
     0 ms   ░░░░░░░░░░░░░░░░░░░░░░░
@@ -90,9 +106,9 @@ A shape is made of blocks filled with a shade in `border`, or in the role of `to
            ▒▒▒▒▒▒▒▒▒▒▒▒▒
 ```
 
-- **At time zero** both are plain `░`, which is also the still form, so snapshots and still pictures show the plain blocks.
+- **At time zero** both draw the blocks with no step, which is also the still form, so snapshots and still pictures show the plain blocks.
 - **In step.** Skeletons of one width have their band in the same columns; skeletons of different widths start and end the pass together, as do shimmering texts. All `pulse` skeletons change in the same frame.
-- **What changes.** With `shimmer`, on each row as many cells as [a shimmering text](shimmer.md#frames) of that width: at most 12 in 80 columns. With `pulse`, every cell of every block, once a second.
+- **What changes.** With `shimmer`, at most 8 cells on each row in 80 columns, and 12 in the shades, as in [a shimmering text](shimmer.md#frames) of that width. With `pulse`, every cell of every block, once a second.
 - **Ticks.** While a block is in view, `shimmer` asks for a frame every 80 ms and `pulse` every 1000 ms. `wire`, a still skeleton, one out of view, and one on a described surface ask for none.
 
 ## From loading to loaded
@@ -112,44 +128,44 @@ A page of tiles, a table of three rows and a paragraph, loading:
 ```wireframe 80x15 id=page-loading-80
 Services  acme-api
 
-░░░░░░░░        │  ░░░░░░░░        │  ░░░░░░░░
-░░░░░           │  ░░░░░           │  ░░░░░
-░░░░░░░░░░░     │  ░░░░░░░░░░░     │  ░░░░░░░░░░░
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
 
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                       ░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░                                               ░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                 ░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                           ░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░                                                   ░░░░░░
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                       ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                               ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                 ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                           ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                                   ▄▄▄▄▄▄
 
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
 ```
 
 ```text
 ── chars ──
 Services  acme-api
 
-░░░░░░░░        │  ░░░░░░░░        │  ░░░░░░░░
-░░░░░           │  ░░░░░           │  ░░░░░
-░░░░░░░░░░░     │  ░░░░░░░░░░░     │  ░░░░░░░░░░░
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
 
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                       ░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░                                               ░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                 ░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                           ░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░                                                   ░░░░░░
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                       ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                               ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                 ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                           ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                                   ▄▄▄▄▄▄
 
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
 ── style ──
 aaaaaaaa..bbbbbbbb
 
-cccccccc........c..cccccccc........c..cccccccc
-ccccc...........c..ccccc...........c..ccccc
-ccccccccccc.....c..ccccccccccc.....c..ccccccccccc
+cccccccc........d..cccccccc........d..cccccccc
+ccccc...........d..ccccc...........d..ccccc
+ccccccccccc.....d..ccccccccccc.....d..ccccccccccc
 
 c.ccccccccccccccccccccccccccccccccc.......................................cccccc
 c.ccccccccccccccccccccccccc...............................................cccccc
@@ -164,7 +180,8 @@ cccccccccccccccccccccccccccccccccccccccccccc
 .  default
 a  fg=primary bold -- the title and the values
 b  fg=secondary -- labels, sub lines and heads
-c  fg=border -- the shapes, the hairlines and the rule
+c  fg=off.fill -- the shapes
+d  fg=border -- the hairline between tiles
 ```
 
 The same page, loaded. Every part starts on the row it started on:
@@ -233,52 +250,52 @@ The same in 40 columns, loading and loaded:
 ```wireframe 40x19 id=page-loading-40
 Services  acme-api
 
-░░░░░░░░        │  ░░░░░░░░
-░░░░░           │  ░░░░░
-░░░░░░░░░░░     │  ░░░░░░░░░░░
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
 
-░░░░░░░░
-░░░░░
-░░░░░░░░░░░
+▄▄▄▄▄▄▄▄
+▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄
 
-░ ░░░░░░░░░░░░░░                  ░░░░░░
-░ ░░░░░░░░░░                      ░░░░░░
-░ ░░░░░░░░░░░░░░░░                ░░░░░░
-░ ░░░░░░░░░░░░                    ░░░░░░
-░ ░░░░░░░░░                       ░░░░░░
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄                  ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄                      ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄                    ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄                       ▄▄▄▄▄▄
 
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
 ```
 
 ```text
 ── chars ──
 Services  acme-api
 
-░░░░░░░░        │  ░░░░░░░░
-░░░░░           │  ░░░░░
-░░░░░░░░░░░     │  ░░░░░░░░░░░
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
 
-░░░░░░░░
-░░░░░
-░░░░░░░░░░░
+▄▄▄▄▄▄▄▄
+▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄
 
-░ ░░░░░░░░░░░░░░                  ░░░░░░
-░ ░░░░░░░░░░                      ░░░░░░
-░ ░░░░░░░░░░░░░░░░                ░░░░░░
-░ ░░░░░░░░░░░░                    ░░░░░░
-░ ░░░░░░░░░                       ░░░░░░
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄                  ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄                      ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄                    ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄                       ▄▄▄▄▄▄
 
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
 ── style ──
 aaaaaaaa..bbbbbbbb
 
-cccccccc........c..cccccccc
-ccccc...........c..ccccc
-ccccccccccc.....c..ccccccccccc
+cccccccc........d..cccccccc
+ccccc...........d..ccccc
+ccccccccccc.....d..ccccccccccc
 
 cccccccc
 ccccc
@@ -297,7 +314,8 @@ cccccccccccccccccccccc
 .  default
 a  fg=primary bold -- the title and the values
 b  fg=secondary -- labels, sub lines and heads
-c  fg=border -- the shapes, the hairlines and the rule
+c  fg=off.fill -- the shapes
+d  fg=border -- the hairline between tiles
 ```
 
 ```wireframe 40x19 id=page-loaded-40
@@ -374,27 +392,27 @@ d  fg=primary -- content
 A person and a list, loading and loaded:
 
 ```wireframe 40x7 id=list-loading-40
-░░░░░░  ░░░░░░░░░░░░░░░░
-        ░░░░░░░░░░
+▄▄▄▄▄▄  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+██████  ▄▄▄▄▄▄▄▄▄▄
 
-░ ░░░░░░░░░░░░░░                  ░░░░░░
-░ ░░░░░░░░░░                      ░░░░░░
-░ ░░░░░░░░░░░░░░░░                ░░░░░░
-░ ░░░░░░░░░░░░                    ░░░░░░
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄                  ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄                      ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄                    ▄▄▄▄▄▄
 ```
 
 ```text
 ── chars ──
-░░░░░░  ░░░░░░░░░░░░░░░░
-        ░░░░░░░░░░
+▄▄▄▄▄▄  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+██████  ▄▄▄▄▄▄▄▄▄▄
 
-░ ░░░░░░░░░░░░░░                  ░░░░░░
-░ ░░░░░░░░░░                      ░░░░░░
-░ ░░░░░░░░░░░░░░░░                ░░░░░░
-░ ░░░░░░░░░░░░                    ░░░░░░
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄                  ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄                      ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄                    ▄▄▄▄▄▄
 ── style ──
 aaaaaa..aaaaaaaaaaaaaaaa
-........aaaaaaaaaa
+aaaaaa..aaaaaaaaaa
 
 a.aaaaaaaaaaaaaa..................aaaaaa
 a.aaaaaaaaaa......................aaaaaa
@@ -402,7 +420,7 @@ a.aaaaaaaaaaaaaaaa................aaaaaa
 a.aaaaaaaaaaaa....................aaaaaa
 ── legend ──
 .  default
-a  fg=border -- the shapes, the hairlines and the rule
+a  fg=off.fill -- the shapes
 ```
 
 ```wireframe 40x7 id=list-loaded-40
@@ -450,40 +468,40 @@ g  fg=warning -- the mark of a service in trouble
 Every shape in every look, one under the other with no gap. At time zero:
 
 ```wireframe 80x51 id=variants-80
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░  ░░░░░░░░░░░░░░░░
-        ░░░░░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                       ░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░                                               ░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                 ░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                           ░░░░░░
-░░░░░░░░        │  ░░░░░░░░        │  ░░░░░░░░
-░░░░░           │  ░░░░░           │  ░░░░░
-░░░░░░░░░░░     │  ░░░░░░░░░░░     │  ░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░  ░░░░░░░░░░░░░░░░
-        ░░░░░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                       ░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░                                               ░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                 ░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                           ░░░░░░
-░░░░░░░░        │  ░░░░░░░░        │  ░░░░░░░░
-░░░░░           │  ░░░░░           │  ░░░░░
-░░░░░░░░░░░     │  ░░░░░░░░░░░     │  ░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+██████  ▄▄▄▄▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                       ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                               ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                 ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                           ▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+████████████████████████████████████████████████████████████████████████████████
+████████████████████████████████████████████████████████████████████████████████
+████████████████████████████████████████████████████████████████████████████████
+████████████████████████████████████████████████████████████████████████████████
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+██████  ▄▄▄▄▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                       ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                               ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                 ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                           ▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+████████████████████████████████████████████████████████████████████████████████
+████████████████████████████████████████████████████████████████████████████████
+████████████████████████████████████████████████████████████████████████████████
+████████████████████████████████████████████████████████████████████████████████
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
@@ -516,40 +534,40 @@ Callouts (80x51, 0-based):
 
 ```text
 ── chars ──
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░  ░░░░░░░░░░░░░░░░
-        ░░░░░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                       ░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░                                               ░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                 ░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                           ░░░░░░
-░░░░░░░░        │  ░░░░░░░░        │  ░░░░░░░░
-░░░░░           │  ░░░░░           │  ░░░░░
-░░░░░░░░░░░     │  ░░░░░░░░░░░     │  ░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░  ░░░░░░░░░░░░░░░░
-        ░░░░░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                       ░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░                                               ░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                 ░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                           ░░░░░░
-░░░░░░░░        │  ░░░░░░░░        │  ░░░░░░░░
-░░░░░           │  ░░░░░           │  ░░░░░
-░░░░░░░░░░░     │  ░░░░░░░░░░░     │  ░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+██████  ▄▄▄▄▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                       ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                               ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                 ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                           ▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+████████████████████████████████████████████████████████████████████████████████
+████████████████████████████████████████████████████████████████████████████████
+████████████████████████████████████████████████████████████████████████████████
+████████████████████████████████████████████████████████████████████████████████
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+██████  ▄▄▄▄▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                       ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                               ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                 ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                           ▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+████████████████████████████████████████████████████████████████████████████████
+████████████████████████████████████████████████████████████████████████████████
+████████████████████████████████████████████████████████████████████████████████
+████████████████████████████████████████████████████████████████████████████████
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
@@ -572,14 +590,14 @@ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaa..aaaaaaaaaaaaaaaa
-........aaaaaaaaaa
+aaaaaa..aaaaaaaaaa
 a.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.......................................aaaaaa
 a.aaaaaaaaaaaaaaaaaaaaaaaaa...............................................aaaaaa
 a.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.................................aaaaaa
 a.aaaaaaaaaaaaaaaaaaaaaaaaaaaaa...........................................aaaaaa
-aaaaaaaa........a..aaaaaaaa........a..aaaaaaaa
-aaaaa...........a..aaaaa...........a..aaaaa
-aaaaaaaaaaa.....a..aaaaaaaaaaa.....a..aaaaaaaaaaa
+aaaaaaaa........b..aaaaaaaa........b..aaaaaaaa
+aaaaa...........b..aaaaa...........b..aaaaa
+aaaaaaaaaaa.....b..aaaaaaaaaaa.....b..aaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
@@ -589,150 +607,154 @@ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaa..aaaaaaaaaaaaaaaa
-........aaaaaaaaaa
+aaaaaa..aaaaaaaaaa
 a.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.......................................aaaaaa
 a.aaaaaaaaaaaaaaaaaaaaaaaaa...............................................aaaaaa
 a.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.................................aaaaaa
 a.aaaaaaaaaaaaaaaaaaaaaaaaaaaaa...........................................aaaaaa
-aaaaaaaa........a..aaaaaaaa........a..aaaaaaaa
-aaaaa...........a..aaaaa...........a..aaaaa
-aaaaaaaaaaa.....a..aaaaaaaaaaa.....a..aaaaaaaaaaa
+aaaaaaaa........b..aaaaaaaa........b..aaaaaaaa
+aaaaa...........b..aaaaa...........b..aaaaa
+aaaaaaaaaaa.....b..aaaaaaaaaaa.....b..aaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaa..aaaaaaaaaaaaaaaa
-........aaaaaaaaaa
-a.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.......................................aaaaaa
-a.aaaaaaaaaaaaaaaaaaaaaaaaa...............................................aaaaaa
-a.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.................................aaaaaa
-a.aaaaaaaaaaaaaaaaaaaaaaaaaaaaa...........................................aaaaaa
-aaaaaaaa........a..aaaaaaaa........a..aaaaaaaa
-aaaaa...........a..aaaaa...........a..aaaaa
-aaaaaaaaaaa.....a..aaaaaaaaaaa.....a..aaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-a..............................................................................a
-a..............................................................................a
-a..............................................................................a
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccc
+cccccc..cccccccccccccccc
+........cccccccccc
+c.ccccccccccccccccccccccccccccccccc.......................................cccccc
+c.ccccccccccccccccccccccccc...............................................cccccc
+c.ccccccccccccccccccccccccccccccccccccccc.................................cccccc
+c.ccccccccccccccccccccccccccccc...........................................cccccc
+cccccccc........b..cccccccc........b..cccccccc
+ccccc...........b..ccccc...........b..ccccc
+ccccccccccc.....b..ccccccccccc.....b..ccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+c..............................................................................c
+c..............................................................................c
+c..............................................................................c
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
 ── legend ──
 .  default
-a  fg=border -- the shapes, and the hairline between tiles
+a  fg=off.fill -- the shapes
+b  fg=border -- the hairline between tiles
+c  fg=border -- the dashes of `wire`
 ```
 
 The first 17 rows at 960 ms:
 
 ```wireframe 80x17 id=variants-later-80
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░▒▒▓▓▓▓▒▒░░
-░░░░░░  ░░░░░░░░░░░░░░░░
-        ░░░░░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░▒                                       ░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░                                               ░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░▒▒▓▓▓▓▒                                 ░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                           ░░░░░░
-░░░░░░░░        │  ░░░░░░░░        │  ▓▓▒▒░░░░
-░░░░░           │  ░░░░░           │  ▓▓▒▒░
-░░░░░░░░░░░     │  ░░░░░░░░░░░     │  ▓▓▒▒░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+██████  ▄▄▄▄▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                       ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                               ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                 ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                           ▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+████████████████████████████████████████████████████████████████████████████████
+████████████████████████████████████████████████████████████████████████████████
+████████████████████████████████████████████████████████████████████████████████
+████████████████████████████████████████████████████████████████████████████████
 ```
 
 ```text
 ── chars ──
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░▒▒▓▓▓▓▒▒░░
-░░░░░░  ░░░░░░░░░░░░░░░░
-        ░░░░░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░▒                                       ░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░                                               ░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░▒▒▓▓▓▓▒                                 ░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                           ░░░░░░
-░░░░░░░░        │  ░░░░░░░░        │  ▓▓▒▒░░░░
-░░░░░           │  ░░░░░           │  ▓▓▒▒░
-░░░░░░░░░░░     │  ░░░░░░░░░░░     │  ▓▓▒▒░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+██████  ▄▄▄▄▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                       ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                               ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                 ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                           ▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+████████████████████████████████████████████████████████████████████████████████
+████████████████████████████████████████████████████████████████████████████████
+████████████████████████████████████████████████████████████████████████████████
+████████████████████████████████████████████████████████████████████████████████
 ── style ──
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbaa
 aaaaaa..aaaaaaaaaaaaaaaa
-........aaaaaaaaaa
-a.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.......................................aaaaaa
+aaaaaa..aaaaaaaaaa
+a.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab.......................................aaaaaa
 a.aaaaaaaaaaaaaaaaaaaaaaaaa...............................................aaaaaa
-a.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.................................aaaaaa
+a.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbb.................................aaaaaa
 a.aaaaaaaaaaaaaaaaaaaaaaaaaaaaa...........................................aaaaaa
-aaaaaaaa........a..aaaaaaaa........a..aaaaaaaa
-aaaaa...........a..aaaaa...........a..aaaaa
-aaaaaaaaaaa.....a..aaaaaaaaaaa.....a..aaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaa........c..aaaaaaaa........c..bbbbaaaa
+aaaaa...........c..aaaaa...........c..bbbba
+aaaaaaaaaaa.....c..aaaaaaaaaaa.....c..bbbbaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 ── legend ──
 .  default
-a  fg=border -- the shapes, and the hairline between tiles
+a  fg=off.fill -- the shapes
+b  fg=border -- the band
+c  fg=border -- the hairline between tiles
 ```
 
 In 40 columns the third tile goes under the first:
 
 ```wireframe 40x63 id=variants-40
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░  ░░░░░░░░░░░░░░░░
-        ░░░░░░░░░░
-░ ░░░░░░░░░░░░░░                  ░░░░░░
-░ ░░░░░░░░░░                      ░░░░░░
-░ ░░░░░░░░░░░░░░░░                ░░░░░░
-░ ░░░░░░░░░░░░                    ░░░░░░
-░░░░░░░░        │  ░░░░░░░░
-░░░░░           │  ░░░░░
-░░░░░░░░░░░     │  ░░░░░░░░░░░
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+██████  ▄▄▄▄▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄                  ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄                      ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄                    ▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
 
-░░░░░░░░
-░░░░░
-░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░  ░░░░░░░░░░░░░░░░
-        ░░░░░░░░░░
-░ ░░░░░░░░░░░░░░                  ░░░░░░
-░ ░░░░░░░░░░                      ░░░░░░
-░ ░░░░░░░░░░░░░░░░                ░░░░░░
-░ ░░░░░░░░░░░░                    ░░░░░░
-░░░░░░░░        │  ░░░░░░░░
-░░░░░           │  ░░░░░
-░░░░░░░░░░░     │  ░░░░░░░░░░░
+▄▄▄▄▄▄▄▄
+▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+████████████████████████████████████████
+████████████████████████████████████████
+████████████████████████████████████████
+████████████████████████████████████████
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+██████  ▄▄▄▄▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄                  ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄                      ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄                    ▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
 
-░░░░░░░░
-░░░░░
-░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+▄▄▄▄▄▄▄▄
+▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+████████████████████████████████████████
+████████████████████████████████████████
+████████████████████████████████████████
+████████████████████████████████████████
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
@@ -758,48 +780,48 @@ In 40 columns the third tile goes under the first:
 
 ```text
 ── chars ──
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░  ░░░░░░░░░░░░░░░░
-        ░░░░░░░░░░
-░ ░░░░░░░░░░░░░░                  ░░░░░░
-░ ░░░░░░░░░░                      ░░░░░░
-░ ░░░░░░░░░░░░░░░░                ░░░░░░
-░ ░░░░░░░░░░░░                    ░░░░░░
-░░░░░░░░        │  ░░░░░░░░
-░░░░░           │  ░░░░░
-░░░░░░░░░░░     │  ░░░░░░░░░░░
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+██████  ▄▄▄▄▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄                  ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄                      ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄                    ▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
 
-░░░░░░░░
-░░░░░
-░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░  ░░░░░░░░░░░░░░░░
-        ░░░░░░░░░░
-░ ░░░░░░░░░░░░░░                  ░░░░░░
-░ ░░░░░░░░░░                      ░░░░░░
-░ ░░░░░░░░░░░░░░░░                ░░░░░░
-░ ░░░░░░░░░░░░                    ░░░░░░
-░░░░░░░░        │  ░░░░░░░░
-░░░░░           │  ░░░░░
-░░░░░░░░░░░     │  ░░░░░░░░░░░
+▄▄▄▄▄▄▄▄
+▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+████████████████████████████████████████
+████████████████████████████████████████
+████████████████████████████████████████
+████████████████████████████████████████
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+██████  ▄▄▄▄▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄                  ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄                      ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄                    ▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
 
-░░░░░░░░
-░░░░░
-░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+▄▄▄▄▄▄▄▄
+▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+████████████████████████████████████████
+████████████████████████████████████████
+████████████████████████████████████████
+████████████████████████████████████████
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
@@ -826,14 +848,14 @@ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaa
 aaaaaa..aaaaaaaaaaaaaaaa
-........aaaaaaaaaa
+aaaaaa..aaaaaaaaaa
 a.aaaaaaaaaaaaaa..................aaaaaa
 a.aaaaaaaaaa......................aaaaaa
 a.aaaaaaaaaaaaaaaa................aaaaaa
 a.aaaaaaaaaaaa....................aaaaaa
-aaaaaaaa........a..aaaaaaaa
-aaaaa...........a..aaaaa
-aaaaaaaaaaa.....a..aaaaaaaaaaa
+aaaaaaaa........b..aaaaaaaa
+aaaaa...........b..aaaaa
+aaaaaaaaaaa.....b..aaaaaaaaaaa
 
 aaaaaaaa
 aaaaa
@@ -847,14 +869,14 @@ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaa
 aaaaaa..aaaaaaaaaaaaaaaa
-........aaaaaaaaaa
+aaaaaa..aaaaaaaaaa
 a.aaaaaaaaaaaaaa..................aaaaaa
 a.aaaaaaaaaa......................aaaaaa
 a.aaaaaaaaaaaaaaaa................aaaaaa
 a.aaaaaaaaaaaa....................aaaaaa
-aaaaaaaa........a..aaaaaaaa
-aaaaa...........a..aaaaa
-aaaaaaaaaaa.....a..aaaaaaaaaaa
+aaaaaaaa........b..aaaaaaaa
+aaaaa...........b..aaaaa
+aaaaaaaaaaa.....b..aaaaaaaaaaa
 
 aaaaaaaa
 aaaaa
@@ -864,40 +886,42 @@ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaa
-aaaaaa..aaaaaaaaaaaaaaaa
-........aaaaaaaaaa
-a.aaaaaaaaaaaaaa..................aaaaaa
-a.aaaaaaaaaa......................aaaaaa
-a.aaaaaaaaaaaaaaaa................aaaaaa
-a.aaaaaaaaaaaa....................aaaaaa
-aaaaaaaa........a..aaaaaaaa
-aaaaa...........a..aaaaa
-aaaaaaaaaaa.....a..aaaaaaaaaaa
+cccccccccccccccccccccccccccccccccccccc
+ccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccc
+cccccc..cccccccccccccccc
+........cccccccccc
+c.cccccccccccccc..................cccccc
+c.cccccccccc......................cccccc
+c.cccccccccccccccc................cccccc
+c.cccccccccccc....................cccccc
+cccccccc........b..cccccccc
+ccccc...........b..ccccc
+ccccccccccc.....b..ccccccccccc
 
-aaaaaaaa
-aaaaa
-aaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-a......................................a
-a......................................a
-a......................................a
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+cccccccc
+ccccc
+ccccccccccc
+cccccccccccccccccccccccccccccccccccccccc
+c......................................c
+c......................................c
+c......................................c
+cccccccccccccccccccccccccccccccccccccccc
 ── legend ──
 .  default
-a  fg=border -- the shapes, and the hairline between tiles
+a  fg=off.fill -- the shapes
+b  fg=border -- the hairline between tiles
+c  fg=border -- the dashes of `wire`
 ```
 
-In ASCII the shades are `.`, `:` and `#`, dashes are `-`, and a dashed frame has `:` sides and `+` corners. At 960 ms, when `pulse` is still in its first second:
+In ASCII the blocks are `.` with `:` and `#` in the band, dashes are `-`, and a dashed frame has `:` sides and `+` corners. At 960 ms, when `pulse` is still in its first second:
 
 ```wireframe 40x63 id=variants-ascii-40
 ...............::####::...............
 ...............::####::............
 ...............::####:
 ......  .......::####::.
-        .......::#
+......  .......::#
 . .............:                  ......
 . ..........                      ......
 . .............::#                ......
@@ -918,7 +942,7 @@ In ASCII the shades are `.`, `:` and `#`, dashes are `-`, and a dashed frame has
 ...................................
 ......................
 ......  ................
-        ..........
+......  ..........
 . ..............                  ......
 . ..........                      ......
 . ................                ......
@@ -964,7 +988,7 @@ In ASCII the shades are `.`, `:` and `#`, dashes are `-`, and a dashed frame has
 ...............::####::............
 ...............::####:
 ......  .......::####::.
-        .......::#
+......  .......::#
 . .............:                  ......
 . ..........                      ......
 . .............::#                ......
@@ -985,7 +1009,7 @@ In ASCII the shades are `.`, `:` and `#`, dashes are `-`, and a dashed frame has
 ...................................
 ......................
 ......  ................
-        ..........
+......  ..........
 . ..............                  ......
 . ..........                      ......
 . ................                ......
@@ -1028,7 +1052,7 @@ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaa
 aaaaaa..aaaaaaaaaaaaaaaa
-........aaaaaaaaaa
+aaaaaa..aaaaaaaaaa
 a.aaaaaaaaaaaaaa..................aaaaaa
 a.aaaaaaaaaa......................aaaaaa
 a.aaaaaaaaaaaaaaaa................aaaaaa
@@ -1049,7 +1073,7 @@ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaa
 aaaaaa..aaaaaaaaaaaaaaaa
-........aaaaaaaaaa
+aaaaaa..aaaaaaaaaa
 a.aaaaaaaaaaaaaa..................aaaaaa
 a.aaaaaaaaaa......................aaaaaa
 a.aaaaaaaaaaaaaaaa................aaaaaa
@@ -1097,66 +1121,66 @@ a  fg=border -- the shapes, and the hairline between tiles
 A block with a tone and bounds, one line, six lines, eight tiles, six rows, and the default.
 
 ```wireframe 80x28 id=options-80
-░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░        │  ░░░░░░░░        │  ░░░░░░░░        │  ░░░░░░░░
-░░░░░           │  ░░░░░           │  ░░░░░           │  ░░░░░
-░░░░░░░░░░░     │  ░░░░░░░░░░░     │  ░░░░░░░░░░░     │  ░░░░░░░░░░░
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+████████████████████████
+████████████████████████
+████████████████████████
+████████████████████████
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄           │  ▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
 
-░░░░░░░░        │  ░░░░░░░░        │  ░░░░░░░░        │  ░░░░░░░░
-░░░░░           │  ░░░░░           │  ░░░░░           │  ░░░░░
-░░░░░░░░░░░     │  ░░░░░░░░░░░     │  ░░░░░░░░░░░     │  ░░░░░░░░░░░
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄           │  ▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
 ╌ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌                                       ╌╌╌╌╌╌
 ╌ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌                                               ╌╌╌╌╌╌
 ╌ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌                                 ╌╌╌╌╌╌
 ╌ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌                                           ╌╌╌╌╌╌
 ╌ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌                                                   ╌╌╌╌╌╌
 ╌ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌                                       ╌╌╌╌╌╌
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
 ```
 
 ```text
 ── chars ──
-░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░        │  ░░░░░░░░        │  ░░░░░░░░        │  ░░░░░░░░
-░░░░░           │  ░░░░░           │  ░░░░░           │  ░░░░░
-░░░░░░░░░░░     │  ░░░░░░░░░░░     │  ░░░░░░░░░░░     │  ░░░░░░░░░░░
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+████████████████████████
+████████████████████████
+████████████████████████
+████████████████████████
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄           │  ▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
 
-░░░░░░░░        │  ░░░░░░░░        │  ░░░░░░░░        │  ░░░░░░░░
-░░░░░           │  ░░░░░           │  ░░░░░           │  ░░░░░
-░░░░░░░░░░░     │  ░░░░░░░░░░░     │  ░░░░░░░░░░░     │  ░░░░░░░░░░░
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄           │  ▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
 ╌ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌                                       ╌╌╌╌╌╌
 ╌ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌                                               ╌╌╌╌╌╌
 ╌ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌                                 ╌╌╌╌╌╌
 ╌ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌                                           ╌╌╌╌╌╌
 ╌ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌                                                   ╌╌╌╌╌╌
 ╌ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌                                       ╌╌╌╌╌╌
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
 ── style ──
 aaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaa
@@ -1164,19 +1188,19 @@ aaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaa
 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-cccccccccccccccccccccccccccccccccccccccccccc
-bbbbbbbb........b..bbbbbbbb........b..bbbbbbbb........b..bbbbbbbb
-bbbbb...........b..bbbbb...........b..bbbbb...........b..bbbbb
-bbbbbbbbbbb.....b..bbbbbbbbbbb.....b..bbbbbbbbbbb.....b..bbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbb........c..bbbbbbbb........c..bbbbbbbb........c..bbbbbbbb
+bbbbb...........c..bbbbb...........c..bbbbb...........c..bbbbb
+bbbbbbbbbbb.....c..bbbbbbbbbbb.....c..bbbbbbbbbbb.....c..bbbbbbbbbbb
 
-bbbbbbbb........b..bbbbbbbb........b..bbbbbbbb........b..bbbbbbbb
-bbbbb...........b..bbbbb...........b..bbbbb...........b..bbbbb
-bbbbbbbbbbb.....b..bbbbbbbbbbb.....b..bbbbbbbbbbb.....b..bbbbbbbbbbb
+bbbbbbbb........c..bbbbbbbb........c..bbbbbbbb........c..bbbbbbbb
+bbbbb...........c..bbbbb...........c..bbbbb...........c..bbbbb
+bbbbbbbbbbb.....c..bbbbbbbbbbb.....c..bbbbbbbbbbb.....c..bbbbbbbbbbb
 d.ddddddddddddddddddddddddddddddddd.......................................dddddd
 d.ddddddddddddddddddddddddd...............................................dddddd
 d.ddddddddddddddddddddddddddddddddddddddd.................................dddddd
@@ -1188,89 +1212,89 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 ── legend ──
 .  default
-a  fg=accent -- the shapes, tone accent
-b  fg=border -- the shapes, and the hairline between tiles
-c  fg=secondary -- the shapes, tone muted
-d  fg=info -- the shapes, tone info
+a  fg=faint(accent) -- the shapes, tone accent
+b  fg=off.fill -- the shapes
+c  fg=border -- the hairline between tiles
+d  fg=info -- the dashes, tone info
 ```
 
 ```wireframe 40x36 id=options-40
-░░░░░░░░░░░░
-░░░░░░░░░░░░
-░░░░░░░░░░░░
-░░░░░░░░░░░░
-░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░        │  ░░░░░░░░
-░░░░░           │  ░░░░░
-░░░░░░░░░░░     │  ░░░░░░░░░░░
+▄▄▄▄▄▄▄▄▄▄▄▄
+████████████
+████████████
+████████████
+████████████
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
 
-░░░░░░░░        │  ░░░░░░░░
-░░░░░           │  ░░░░░
-░░░░░░░░░░░     │  ░░░░░░░░░░░
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
 
-░░░░░░░░        │  ░░░░░░░░
-░░░░░           │  ░░░░░
-░░░░░░░░░░░     │  ░░░░░░░░░░░
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
 
-░░░░░░░░        │  ░░░░░░░░
-░░░░░           │  ░░░░░
-░░░░░░░░░░░     │  ░░░░░░░░░░░
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
 ╌ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌                  ╌╌╌╌╌╌
 ╌ ╌╌╌╌╌╌╌╌╌╌                      ╌╌╌╌╌╌
 ╌ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌                ╌╌╌╌╌╌
 ╌ ╌╌╌╌╌╌╌╌╌╌╌╌                    ╌╌╌╌╌╌
 ╌ ╌╌╌╌╌╌╌╌╌                       ╌╌╌╌╌╌
 ╌ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌                  ╌╌╌╌╌╌
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
 ```
 
 ```text
 ── chars ──
-░░░░░░░░░░░░
-░░░░░░░░░░░░
-░░░░░░░░░░░░
-░░░░░░░░░░░░
-░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░        │  ░░░░░░░░
-░░░░░           │  ░░░░░
-░░░░░░░░░░░     │  ░░░░░░░░░░░
+▄▄▄▄▄▄▄▄▄▄▄▄
+████████████
+████████████
+████████████
+████████████
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
 
-░░░░░░░░        │  ░░░░░░░░
-░░░░░           │  ░░░░░
-░░░░░░░░░░░     │  ░░░░░░░░░░░
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
 
-░░░░░░░░        │  ░░░░░░░░
-░░░░░           │  ░░░░░
-░░░░░░░░░░░     │  ░░░░░░░░░░░
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
 
-░░░░░░░░        │  ░░░░░░░░
-░░░░░           │  ░░░░░
-░░░░░░░░░░░     │  ░░░░░░░░░░░
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
 ╌ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌                  ╌╌╌╌╌╌
 ╌ ╌╌╌╌╌╌╌╌╌╌                      ╌╌╌╌╌╌
 ╌ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌                ╌╌╌╌╌╌
 ╌ ╌╌╌╌╌╌╌╌╌╌╌╌                    ╌╌╌╌╌╌
 ╌ ╌╌╌╌╌╌╌╌╌                       ╌╌╌╌╌╌
 ╌ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌                  ╌╌╌╌╌╌
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
 ── style ──
 aaaaaaaaaaaa
 aaaaaaaaaaaa
@@ -1278,27 +1302,27 @@ aaaaaaaaaaaa
 aaaaaaaaaaaa
 aaaaaaaaaaaa
 bbbbbbbbbbbbbbbbbbbbbb
-cccccccccccccccccccccccccccccccccccccc
-ccccccccccccccccccccccccccccccccccc
-cccccccccccccccccccccccccccccccccccccccc
-cccccccccccccccccccccccccccccccccccc
-ccccccccccccccccccccccccccccccccc
-cccccccccccccccccccccc
-bbbbbbbb........b..bbbbbbbb
-bbbbb...........b..bbbbb
-bbbbbbbbbbb.....b..bbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbb........c..bbbbbbbb
+bbbbb...........c..bbbbb
+bbbbbbbbbbb.....c..bbbbbbbbbbb
 
-bbbbbbbb........b..bbbbbbbb
-bbbbb...........b..bbbbb
-bbbbbbbbbbb.....b..bbbbbbbbbbb
+bbbbbbbb........c..bbbbbbbb
+bbbbb...........c..bbbbb
+bbbbbbbbbbb.....c..bbbbbbbbbbb
 
-bbbbbbbb........b..bbbbbbbb
-bbbbb...........b..bbbbb
-bbbbbbbbbbb.....b..bbbbbbbbbbb
+bbbbbbbb........c..bbbbbbbb
+bbbbb...........c..bbbbb
+bbbbbbbbbbb.....c..bbbbbbbbbbb
 
-bbbbbbbb........b..bbbbbbbb
-bbbbb...........b..bbbbb
-bbbbbbbbbbb.....b..bbbbbbbbbbb
+bbbbbbbb........c..bbbbbbbb
+bbbbb...........c..bbbbb
+bbbbbbbbbbb.....c..bbbbbbbbbbb
 d.dddddddddddddd..................dddddd
 d.dddddddddd......................dddddd
 d.dddddddddddddddd................dddddd
@@ -1310,93 +1334,95 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 bbbbbbbbbbbbbbbbbbbbbb
 ── legend ──
 .  default
-a  fg=accent -- the shapes, tone accent
-b  fg=border -- the shapes, and the hairline between tiles
-c  fg=secondary -- the shapes, tone muted
-d  fg=info -- the shapes, tone info
+a  fg=faint(accent) -- the shapes, tone accent
+b  fg=off.fill -- the shapes
+c  fg=border -- the hairline between tiles
+d  fg=info -- the dashes, tone info
 ```
 
 ### preview
 
 ```wireframe 80x17 id=preview-80
-░░░░░░  ░░░░░░░░░░░░░░░░
-        ░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░        │  ░░░░░░░░        │  ░░░░░░░░
-░░░░░           │  ░░░░░           │  ░░░░░
-░░░░░░░░░░░     │  ░░░░░░░░░░░     │  ░░░░░░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                       ░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░                                               ░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                 ░░░░░░
+▄▄▄▄▄▄  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+██████  ▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                       ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                               ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                 ▄▄▄▄▄▄
 ╌╌╌╌╌╌╌╌        │  ╌╌╌╌╌╌╌╌        │  ╌╌╌╌╌╌╌╌
 ╌╌╌╌╌           │  ╌╌╌╌╌           │  ╌╌╌╌╌
 ╌╌╌╌╌╌╌╌╌╌╌     │  ╌╌╌╌╌╌╌╌╌╌╌     │  ╌╌╌╌╌╌╌╌╌╌╌
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+████████████████████████████████████████████████████████████████████████████████
+████████████████████████████████████████████████████████████████████████████████
 ```
 
 ```text
 ── chars ──
-░░░░░░  ░░░░░░░░░░░░░░░░
-        ░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░        │  ░░░░░░░░        │  ░░░░░░░░
-░░░░░           │  ░░░░░           │  ░░░░░
-░░░░░░░░░░░     │  ░░░░░░░░░░░     │  ░░░░░░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                       ░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░                                               ░░░░░░
-░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                 ░░░░░░
+▄▄▄▄▄▄  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+██████  ▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                       ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                               ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                 ▄▄▄▄▄▄
 ╌╌╌╌╌╌╌╌        │  ╌╌╌╌╌╌╌╌        │  ╌╌╌╌╌╌╌╌
 ╌╌╌╌╌           │  ╌╌╌╌╌           │  ╌╌╌╌╌
 ╌╌╌╌╌╌╌╌╌╌╌     │  ╌╌╌╌╌╌╌╌╌╌╌     │  ╌╌╌╌╌╌╌╌╌╌╌
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+████████████████████████████████████████████████████████████████████████████████
+████████████████████████████████████████████████████████████████████████████████
 ── style ──
 aaaaaa..aaaaaaaaaaaaaaaa
-........aaaaaaaaaa
+aaaaaa..aaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaa........a..aaaaaaaa........a..aaaaaaaa
-aaaaa...........a..aaaaa...........a..aaaaa
-aaaaaaaaaaa.....a..aaaaaaaaaaa.....a..aaaaaaaaaaa
+aaaaaaaa........b..aaaaaaaa........b..aaaaaaaa
+aaaaa...........b..aaaaa...........b..aaaaa
+aaaaaaaaaaa.....b..aaaaaaaaaaa.....b..aaaaaaaaaaa
 a.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.......................................aaaaaa
 a.aaaaaaaaaaaaaaaaaaaaaaaaa...............................................aaaaaa
 a.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.................................aaaaaa
-aaaaaaaa........a..aaaaaaaa........a..aaaaaaaa
-aaaaa...........a..aaaaa...........a..aaaaa
-aaaaaaaaaaa.....a..aaaaaaaaaaa.....a..aaaaaaaaaaa
-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccccc........b..cccccccc........b..cccccccc
+ccccc...........b..ccccc...........b..ccccc
+ccccccccccc.....b..ccccccccccc.....b..ccccccccccc
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 ── legend ──
 .  default
-a  fg=border -- the shapes, and the hairline between tiles
-b  fg=accent -- the shapes, tone accent
+a  fg=off.fill -- the shapes
+b  fg=border -- the hairline between tiles
+c  fg=border -- the dashes of `wire`
+d  fg=faint(accent) -- the shapes, tone accent
 ```
 
 ```wireframe 40x25 id=preview-40
-░░░░░░  ░░░░░░░░░░░░░░░░
-        ░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░        │  ░░░░░░░░
-░░░░░           │  ░░░░░
-░░░░░░░░░░░     │  ░░░░░░░░░░░
+▄▄▄▄▄▄  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+██████  ▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
 
-░░░░░░░░
-░░░░░
-░░░░░░░░░░░
-░ ░░░░░░░░░░░░░░                  ░░░░░░
-░ ░░░░░░░░░░                      ░░░░░░
-░ ░░░░░░░░░░░░░░░░                ░░░░░░
+▄▄▄▄▄▄▄▄
+▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄                  ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄                      ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                ▄▄▄▄▄▄
 ╌╌╌╌╌╌╌╌        │  ╌╌╌╌╌╌╌╌
 ╌╌╌╌╌           │  ╌╌╌╌╌
 ╌╌╌╌╌╌╌╌╌╌╌     │  ╌╌╌╌╌╌╌╌╌╌╌
@@ -1404,28 +1430,28 @@ b  fg=accent -- the shapes, tone accent
 ╌╌╌╌╌╌╌╌
 ╌╌╌╌╌
 ╌╌╌╌╌╌╌╌╌╌╌
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+████████████████████████████████████████
+████████████████████████████████████████
 ```
 
 ```text
 ── chars ──
-░░░░░░  ░░░░░░░░░░░░░░░░
-        ░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░        │  ░░░░░░░░
-░░░░░           │  ░░░░░
-░░░░░░░░░░░     │  ░░░░░░░░░░░
+▄▄▄▄▄▄  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+██████  ▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
 
-░░░░░░░░
-░░░░░
-░░░░░░░░░░░
-░ ░░░░░░░░░░░░░░                  ░░░░░░
-░ ░░░░░░░░░░                      ░░░░░░
-░ ░░░░░░░░░░░░░░░░                ░░░░░░
+▄▄▄▄▄▄▄▄
+▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄                  ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄                      ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                ▄▄▄▄▄▄
 ╌╌╌╌╌╌╌╌        │  ╌╌╌╌╌╌╌╌
 ╌╌╌╌╌           │  ╌╌╌╌╌
 ╌╌╌╌╌╌╌╌╌╌╌     │  ╌╌╌╌╌╌╌╌╌╌╌
@@ -1433,18 +1459,18 @@ b  fg=accent -- the shapes, tone accent
 ╌╌╌╌╌╌╌╌
 ╌╌╌╌╌
 ╌╌╌╌╌╌╌╌╌╌╌
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+████████████████████████████████████████
+████████████████████████████████████████
 ── style ──
 aaaaaa..aaaaaaaaaaaaaaaa
-........aaaaaaaaaa
+aaaaaa..aaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaa........a..aaaaaaaa
-aaaaa...........a..aaaaa
-aaaaaaaaaaa.....a..aaaaaaaaaaa
+aaaaaaaa........b..aaaaaaaa
+aaaaa...........b..aaaaa
+aaaaaaaaaaa.....b..aaaaaaaaaaa
 
 aaaaaaaa
 aaaaa
@@ -1452,25 +1478,27 @@ aaaaaaaaaaa
 a.aaaaaaaaaaaaaa..................aaaaaa
 a.aaaaaaaaaa......................aaaaaa
 a.aaaaaaaaaaaaaaaa................aaaaaa
-aaaaaaaa........a..aaaaaaaa
-aaaaa...........a..aaaaa
-aaaaaaaaaaa.....a..aaaaaaaaaaa
+cccccccc........b..cccccccc
+ccccc...........b..ccccc
+ccccccccccc.....b..ccccccccccc
 
-aaaaaaaa
-aaaaa
-aaaaaaaaaaa
-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccccc
+ccccc
+ccccccccccc
+dddddddddddddddddddddddddddddddddddddddd
+dddddddddddddddddddddddddddddddddddddddd
+dddddddddddddddddddddddddddddddddddddddd
 ── legend ──
 .  default
-a  fg=border -- the shapes, and the hairline between tiles
-b  fg=accent -- the shapes, tone accent
+a  fg=off.fill -- the shapes
+b  fg=border -- the hairline between tiles
+c  fg=border -- the dashes of `wire`
+d  fg=faint(accent) -- the shapes, tone accent
 ```
 
 ### Without colour
 
-The shades are glyphs, so the band shows as it does in colour; every block is dim. A `tone` is lost. At 960 ms:
+The blocks are shades, so the band shows by its glyphs; every block is dim. A `tone` is lost. With 16 colours the drawing is the same, in `border` or the tone. At 960 ms:
 
 ```wireframe 40x7 id=mono-40
 ░░░░░░░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░
@@ -1506,31 +1534,31 @@ a  dim -- every block
 
 ### Still
 
-With motion off, `shimmer` and `pulse` draw plain `░` blocks: the drawing of time zero.
+With motion off, `shimmer` and `pulse` draw the plain blocks, with no step: the drawing of time zero.
 
 ### Too narrow
 
 In 14 columns a tile stands alone on its row, and a `rows` bar still has its value:
 
 ```wireframe 14x7 id=narrow-14
-░ ░     ░░░░░░
-░ ░     ░░░░░░
-░ ░░    ░░░░░░
+▄ ▄     ▄▄▄▄▄▄
+▄ ▄     ▄▄▄▄▄▄
+▄ ▄▄    ▄▄▄▄▄▄
 
-░░░░░░░░
-░░░░░
-░░░░░░░░░░░
+▄▄▄▄▄▄▄▄
+▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄
 ```
 
 ```text
 ── chars ──
-░ ░     ░░░░░░
-░ ░     ░░░░░░
-░ ░░    ░░░░░░
+▄ ▄     ▄▄▄▄▄▄
+▄ ▄     ▄▄▄▄▄▄
+▄ ▄▄    ▄▄▄▄▄▄
 
-░░░░░░░░
-░░░░░
-░░░░░░░░░░░
+▄▄▄▄▄▄▄▄
+▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄
 ── style ──
 a.a.....aaaaaa
 a.a.....aaaaaa
@@ -1541,7 +1569,7 @@ aaaaa
 aaaaaaaaaaa
 ── legend ──
 .  default
-a  fg=border -- the shapes, and the hairline between tiles
+a  fg=off.fill -- the shapes
 ```
 
 - `rows` under 12 columns loses the value, and its bar takes its share of the width less 2.
@@ -1569,8 +1597,8 @@ Focus never lands in content that is loading. When the content takes the skeleto
 | -------------------------------------------------- | ----------- | -------------------- | ------------------------------------------------------------------------------------- |
 | `shape`, `variant`, `lines`, `rows`, `tiles`, tone | program     | props                | counts clamp to their range; an unknown shape is `text`, an unknown variant `shimmer` |
 | now                                                | environment | milliseconds         | the shared clock; zero when the program starts                                        |
-| motion off                                         | environment | `Bool`               | `false` unless the program sets it; then the blocks are plain                         |
-| band, breath                                       | derived     | a column, a shade    | worked out at each draw; never stored                                                 |
+| motion off                                         | environment | `Bool`               | `TESSERA_REDUCE_MOTION`, unless the program sets it; then the blocks are plain        |
+| band, pulse                                        | derived     | a column, a step     | worked out at each draw; never stored                                                 |
 | tick requirement                                   | derived     | an interval, or none | 80 ms, 1000 ms, or none for `wire`, out of view, still, and a described surface       |
 
 ## Described form
@@ -1598,171 +1626,15 @@ No frame changes the size.
 
 ## Colour
 
-| Part      | Role                    | `NO_COLOR`                |
-| --------- | ----------------------- | ------------------------- |
-| blocks    | `border`, or the tone's | dim; the shade is a glyph |
-| hairlines | `border`                | dim                       |
+| Part                  | Role                                  | 16 colours            | `NO_COLOR`                |
+| --------------------- | ------------------------------------- | --------------------- | ------------------------- |
+| blocks                | `off.fill`, or `faint(R)` with a tone | `border`, or the tone | dim; the shade is a glyph |
+| band, and `pulse` lit | `border`, or `soft(R)` with a tone    | `border`, or the tone | dim; the shade is a glyph |
+| dashes of `wire`      | `border`, or the tone's               | the same              | dim                       |
+| hairlines             | `border`                              | the same              | dim                       |
 
 ## Degradation
 
 - **ASCII.** Drawn above.
-- **16 colours.** The band is told by its glyphs and needs no second colour.
+- **16 colours.** The blocks are shades, so the band is told by its glyphs and needs no second colour.
 - **Terminal under load.** Missed frames are skipped. A program on a slow connection chooses `pulse` or `wire`.
-
-## Open questions
-
-- **What the blocks are made of.** Proposed: A. The drawings above are all in B, and stay so until this is picked.
-
-A, half-height bars with a calm band. A bar is `▄` in `off.fill`, and the whole band is `border`: one step, with no softer edge. The band is well below `primary`, and rows stand apart like lines of text. The shapes `text`, `rows`, `card`, `avatar` and `block` at 960 ms:
-
-```wireframe 40x24 id=look-calm-40
-▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-
-▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄                  ▄▄▄▄▄▄
-▄ ▄▄▄▄▄▄▄▄▄▄                      ▄▄▄▄▄▄
-▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                ▄▄▄▄▄▄
-▄ ▄▄▄▄▄▄▄▄▄▄▄▄                    ▄▄▄▄▄▄
-
-▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
-▄▄▄▄▄           │  ▄▄▄▄▄
-▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
-
-▄▄▄▄▄▄▄▄
-▄▄▄▄▄
-▄▄▄▄▄▄▄▄▄▄▄
-
-▄▄▄▄▄▄  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-██████  ▄▄▄▄▄▄▄▄▄▄
-
-▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-████████████████████████████████████████
-████████████████████████████████████████
-████████████████████████████████████████
-```
-
-```text
-── chars ──
-▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-
-▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄                  ▄▄▄▄▄▄
-▄ ▄▄▄▄▄▄▄▄▄▄                      ▄▄▄▄▄▄
-▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                ▄▄▄▄▄▄
-▄ ▄▄▄▄▄▄▄▄▄▄▄▄                    ▄▄▄▄▄▄
-
-▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
-▄▄▄▄▄           │  ▄▄▄▄▄
-▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
-
-▄▄▄▄▄▄▄▄
-▄▄▄▄▄
-▄▄▄▄▄▄▄▄▄▄▄
-
-▄▄▄▄▄▄  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-██████  ▄▄▄▄▄▄▄▄▄▄
-
-▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-████████████████████████████████████████
-████████████████████████████████████████
-████████████████████████████████████████
-── style ──
-aaaaaaaaaaaaaaabbbbbbbbaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaabbbbbbbbaaaaaaaaaaaa
-aaaaaaaaaaaaaaabbbbbbb
-
-a.aaaaaaaaaaaaab..................aaaaaa
-a.aaaaaaaaaa......................aaaaaa
-a.aaaaaaaaaaaaabbb................aaaaaa
-a.aaaaaaaaaaaa....................aaaaaa
-
-aaaaaaaa........h..bbbbaaaa
-aaaaa...........h..bbbba
-aaaaaaaaaaa.....h..bbbbaaaaaaa
-
-aaaaaaaa
-aaaaa
-aaaaaaaaaaa
-
-aaaaaa..aaaaaaabbbbbbbba
-aaaaaa..aaaaaaabbb
-
-aaaaaaaaaaaaaaabbbbbbbbaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaabbbbbbbbaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaabbbbbbbbaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaabbbbbbbbaaaaaaaaaaaaaaaaa
-── legend ──
-.  default
-a  fg=off.fill -- the shapes
-b  fg=border -- the band
-h  fg=border -- the hairline between tiles
-```
-
-- **Bars, the marks of `rows` and the values** are `▄`. A mark is one cell, about square.
-- **The tile of `avatar`, and a `block`,** are `▄` on their first row and `█` below, so that they are one solid shape whose top is level with the bars beside it. A `block` of one row is a bar.
-- **`pulse`** is all `off.fill` for one second and all `border` for the next. **`wire`** and the hairlines do not change.
-- **A `tone`** `R` other than `neutral` and `muted` draws in `faint(R)` with the band in `soft(R)`. Those two draw as no tone does.
-
-| Terminal                                                          | Form                                                      |
-| ----------------------------------------------------------------- | --------------------------------------------------------- |
-| true colour, foreground and background known                      | `▄` and `█`, `off.fill` with the band in `border`         |
-| 256 colours, foreground and background known                      | the same, each at its nearest index                       |
-| 16 colours, or a foreground, background or tone that is not known | the shades of B: `░`, band `▒▒▓▓▓▓▒▒`, in `border` or `R` |
-| `NO_COLOR`                                                        | the shades of B, dim                                      |
-| ASCII, with any colours                                           | B's ASCII form: `.`, band `::####::`                      |
-
-At 16 colours `border` is the dim foreground and `off.fill` is at best a background, so the two steps could not be told apart there.
-
-B, shades everywhere: `░` with a band of `▒` and `▓` in one colour. The band shows the same way in every terminal, but bars on neighbouring rows touch and a paragraph looks like one slab:
-
-```wireframe 40x4 id=look-shades-40
-░░░░░░░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░
-░░░░░░░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░▒▒▓▓▓▓▒
-```
-
-```text
-── chars ──
-░░░░░░░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░
-░░░░░░░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░▒▒▓▓▓▓▒
-── style ──
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaa
-── legend ──
-.  default
-a  fg=border -- the shapes, and the hairline between tiles
-```
-
-C, half-height bars with a bright band, `border` with steps in `secondary` and `primary`. Rows stand apart, but the band is as bright as real text, and it needs the shades wherever A does:
-
-```wireframe 40x4 id=look-half-40
-▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-```
-
-```text
-── chars ──
-▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-── style ──
-aaaaaaaaaaaaaaabbccccbbaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaabbccccbbaaaaaaaaaaaa
-aaaaaaaaaaaaaaabbccccbbaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaabbccccb
-── legend ──
-.  default
-a  fg=border -- low
-b  fg=secondary -- mid
-c  fg=primary -- high
-```

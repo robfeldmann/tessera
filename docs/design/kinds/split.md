@@ -1,6 +1,6 @@
 ---
 kind: view
-status: wireframed
+status: ready
 wire: split
 swift: Split
 page: Layout
@@ -465,7 +465,7 @@ A  fg=accent -- the divider under the pointer
 S  fg=secondary -- times, captions, chips and content fading at an edge
 ```
 
-While a divider is held or has focus, a tip gives the shares of the two panes beside it, in percent. Side by side the tip stands on the top edge, where no pane has content (owner to weigh). The alternatives are the divider itself, as the reference has it, which covers a row of both panes, and no tip, since the panes show what the person is doing. Stacked, there is no edge free of content, so the tip stands on the divider, and `↑` and `↓` say which share is above and which below.
+While a divider is held or has focus, a tip gives the shares of the two panes beside it, in percent. Side by side the tip stands on the top edge, where no pane has content. Stacked, there is no edge free of content, so the tip stands on the divider, and `↑` and `↓` say which share is above and which below.
 
 There is no tip when either pane beside the divider is narrower than 6 columns, or, stacked, when the split is narrower than 17: a share would not fit on its own pane.
 
@@ -596,7 +596,7 @@ G  fg=focus bold -- the divider with focus or in hand, and its tip
 
 ### Too little room
 
-The panes give up cells down to their minimums, in proportion to their shares. Below that the last pane is cut at the ring, with no mark: nothing collapses and nothing stacks by itself (owner to weigh). A split that stacked would move the divider's keys from Left and Right to Up and Down, and need a height it was not given; one that dropped its minimums would leave two panes that cut their own lines.
+The panes give up cells down to their minimums, in proportion to their shares. Below that the last pane is cut at the ring, with no mark: nothing collapses and nothing stacks by itself. A split that stacked would move the divider's keys from Left and Right to Up and Down, and need a height it was not given; one that dropped its minimums would leave two panes that cut their own lines.
 
 ```wireframe 40x6 id=kind-narrow-40
 ╭──────────────────┬───────────────────╮
@@ -635,7 +635,7 @@ R  fg=border -- rings, dividers and tracks
 
 A page that is read at 40 columns shows one pane at a time instead: a list that opens a screen, as [the live log](#a-live-log) does.
 
-A pane taller than the split scrolls, as a [Scroll](scroll.md) does, with its mark on the edge at its right: the ring for the last pane, and for the others the blank column before the divider, as a thumb with no track (owner to weigh). The alternative puts the thumb on the divider, where it could be taken for a grip.
+A pane taller than the split scrolls, as a [Scroll](scroll.md) does, with its mark on the edge at its right: the ring for the last pane, and for the others the blank column before the divider, as a thumb with no track. It is not on the divider, where it could be taken for a grip.
 
 ### Collapse
 
@@ -684,7 +684,7 @@ b  bold -- the title, keys, thumbs and marks
 
 The [key table](#key-table) and the [mouse table](#mouse-table) below hold for the kind: an arrow along the split moves the focused divider one cell, with Shift five; `=` puts its two panes back; the pointer's movement lights the divider under it; a drag moves that divider; a double-click does what `=` does. A divider moves only the two panes beside it and stops at a minimum.
 
-`=` and a double-click share the room the pair has now in the proportion of their `sizes`, so a third pane keeps its cells (owner to weigh). The reference puts every pane back to `sizes`; the alternative does that, and moves panes the person did not touch.
+`=` and a double-click share the room the pair has now in the proportion of their `sizes`, so a third pane keeps its cells and no pane moves that the person did not touch.
 
 On a touch terminal a drag on the divider arrives as a mouse drag. Its grab zone is three columns wide, one on each side of the line.
 
@@ -751,7 +751,7 @@ That is 142 lines a minute, the rate in the strip. `api-gateway` writes a line e
 | 4m 14s   | 12:05:11                     | 511   | 32     | the page a moment later                 |
 | 4m 50s   | 12:05:47                     | 595   | 37     | the log let go, 38 lines later          |
 
-A service has one mark, one cell wide in every charset. `?` stands for one of which nothing is known, because the stream is closed. The marks do not move: the page has one spinner, in the head, for the stream itself. In ASCII they are `*`, `x`, `o` and `?`; the failed mark is not the `[!!]` of the [icons](../tokens.md), which takes three more cells from every name (owner to weigh).
+A service has one mark, one cell wide in every charset. `?` stands for one of which nothing is known, because the stream is closed. The marks do not move: the page has one spinner, in the head, for the stream itself. In ASCII they are `*`, `x`, `o` and `?`; the failed mark is not the `[!!]` of the [icons](../tokens.md), which takes three more cells from every name.
 
 #### The page
 
@@ -1064,7 +1064,7 @@ g  fg=success -- the mark of a running service
 m  fg=success bg=selection.fill -- the mark of the chosen row
 ```
 
-Enter opens the log of the chosen service, with a title that leads back. Its times are minutes and seconds, which leaves three more columns for the message (owner to weigh):
+Enter opens the log of the chosen service, with a title that leads back. Its times are minutes and seconds, which leaves three more columns for the message:
 
 ```wireframe 40x20 id=log-40
 ‹ Services  api-gateway           ⠋ Live
@@ -1165,7 +1165,7 @@ w  fg=warning -- warnings
 | R                | the stream is closed | Tries again, as a press on the button                                             |
 | Q                | anywhere             | Quits                                                                             |
 
-The log is not a stop of Tab: a scroll never is (owner to weigh). Shift-J and Shift-K reach it from the list, so a person reads the log without leaving the row they chose, and plain `j` and `k` stay the list's own. They move a page, since nobody reads back through a log one row at a time; the wheel moves it by single rows. The alternative makes the pane a stop with a ring of its own, gives it the plain arrows, and puts it two presses of Tab away, past the divider.
+The log is not a stop of Tab: a scroll never is. Shift-J and Shift-K reach it from the list, so a person reads the log without leaving the row they chose, and plain `j` and `k` stay the list's own. They move a page, since nobody reads back through a log one row at a time; the wheel moves it by single rows.
 
 A button takes no focus, so the list keeps it when the stream fails, and R works from anywhere. The legend lists only the keys that do something now.
 
@@ -1577,22 +1577,22 @@ Logs  production                                              ⠋ Connecting  2.
 Lines     –   Errors   –   Rate    – /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│  ▓ ▓▓▒▒░░         ░░░░░░ │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   │
-│  ▓ ▓▓▒▒           ░░░░░░ │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░       │
-│  ▓ ▓▓▒▒░░░        ░░░░░░ │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
-│  ▓ ▓▓▒▒░          ░░░░░░ │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░     │
-│  ▓ ▓▓▒            ░░░░░░ │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░         │
-│                          │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   │
-│                          │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░       │
-│                          │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
-│                          │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░     │
-│                          │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░         │
-│                          │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   │
-│                          │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░       │
-│ Lines every 10 seconds   │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
-│ ▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░ │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░     │
-│ ▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░ │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░         │
-│ ▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░ │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░                       │
+│  ▄ ▄▄▄▄▄▄         ▄▄▄▄▄▄ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄   │
+│  ▄ ▄▄▄▄           ▄▄▄▄▄▄ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄       │
+│  ▄ ▄▄▄▄▄▄▄        ▄▄▄▄▄▄ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
+│  ▄ ▄▄▄▄▄          ▄▄▄▄▄▄ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄     │
+│  ▄ ▄▄▄            ▄▄▄▄▄▄ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄         │
+│                          │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄   │
+│                          │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄       │
+│                          │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
+│                          │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄     │
+│                          │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄         │
+│                          │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄   │
+│                          │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄       │
+│ Lines every 10 seconds   │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
+│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄     │
+│ ████████████████████████ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄         │
+│ ████████████████████████ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                       │
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
 q quit
 ```
@@ -1614,22 +1614,22 @@ Logs  production                                              ⠋ Connecting  2.
 Lines     –   Errors   –   Rate    – /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│  ▓ ▓▓▒▒░░         ░░░░░░ │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   │
-│  ▓ ▓▓▒▒           ░░░░░░ │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░       │
-│  ▓ ▓▓▒▒░░░        ░░░░░░ │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
-│  ▓ ▓▓▒▒░          ░░░░░░ │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░     │
-│  ▓ ▓▓▒            ░░░░░░ │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░         │
-│                          │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   │
-│                          │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░       │
-│                          │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
-│                          │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░     │
-│                          │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░         │
-│                          │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   │
-│                          │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░       │
-│ Lines every 10 seconds   │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
-│ ▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░ │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░     │
-│ ▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░ │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░         │
-│ ▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░ │ ░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░                       │
+│  ▄ ▄▄▄▄▄▄         ▄▄▄▄▄▄ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄   │
+│  ▄ ▄▄▄▄           ▄▄▄▄▄▄ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄       │
+│  ▄ ▄▄▄▄▄▄▄        ▄▄▄▄▄▄ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
+│  ▄ ▄▄▄▄▄          ▄▄▄▄▄▄ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄     │
+│  ▄ ▄▄▄            ▄▄▄▄▄▄ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄         │
+│                          │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄   │
+│                          │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄       │
+│                          │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
+│                          │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄     │
+│                          │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄         │
+│                          │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄   │
+│                          │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄       │
+│ Lines every 10 seconds   │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
+│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄     │
+│ ████████████████████████ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄         │
+│ ████████████████████████ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                       │
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
 q quit
 ── style ──
@@ -1637,27 +1637,28 @@ BBBBSSSSSSSSSSSS..............................................A...........SSSSSS
 SSSSSS.....SSSSSSSSSS...SSSSSSSS....SSSSS
 
 RRRRRRRRRRRRRRRRRRRRRRRRRRRDRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
-R..R.RRRRRR.........RRRRRR.D.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...R
-R..R.RRRR...........RRRRRR.D.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.......R
-R..R.RRRRRRR........RRRRRR.D.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.R
-R..R.RRRRR..........RRRRRR.D.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.....R
-R..R.RRR............RRRRRR.D.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.........R
-R..........................D.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...R
-R..........................D.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.......R
-R..........................D.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.R
-R..........................D.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.....R
-R..........................D.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.........R
-R..........................D.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...R
-R..........................D.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.......R
-R.SSSSSSSSSSSSSSSSSSSSSS...D.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.R
-R.RRRRRRRRRRRRRRRRRRRRRRRR.D.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.....R
-R.RRRRRRRRRRRRRRRRRRRRRRRR.D.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.........R
-R.RRRRRRRRRRRRRRRRRRRRRRRR.D.RRRRRRRRRRRRRRRRRRRRRRRRRRR.......................R
+R..R.RRRRNN.........NNNNNN.D.NNNRRRRRRRRNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN...R
+R..R.RRRR...........NNNNNN.D.NNNRRRRRRRRNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN.......R
+R..R.RRRRNNN........NNNNNN.D.NNNRRRRRRRRNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN.R
+R..R.RRRRN..........NNNNNN.D.NNNRRRRRRRRNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN.....R
+R..R.RRR............NNNNNN.D.NNNRRRRRRRRNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN.........R
+R..........................D.NNNRRRRRRRRNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN...R
+R..........................D.NNNRRRRRRRRNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN.......R
+R..........................D.NNNRRRRRRRRNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN.R
+R..........................D.NNNRRRRRRRRNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN.....R
+R..........................D.NNNRRRRRRRRNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN.........R
+R..........................D.NNNRRRRRRRRNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN...R
+R..........................D.NNNRRRRRRRRNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN.......R
+R.SSSSSSSSSSSSSSSSSSSSSS...D.NNNRRRRRRRRNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN.R
+R.RRRRRRNNNNNNNNNNNNNNNNNN.D.NNNRRRRRRRRNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN.....R
+R.RRRRRRNNNNNNNNNNNNNNNNNN.D.NNNRRRRRRRRNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN.........R
+R.RRRRRRNNNNNNNNNNNNNNNNNN.D.NNNRRRRRRRRNNNNNNNNNNNNNNNN.......................R
 RRRRRRRRRRRRRRRRRRRRRRRRRRRDRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
 HSSSSS
 ── legend ──
 .  default
-R  fg=border -- rings, dividers and tracks
+R  fg=border -- rings, dividers, tracks and the band of a skeleton
+N  fg=off.fill -- the blocks of a skeleton
 A  fg=accent -- the thumb, the spinner and the caps of a button or the pill
 S  fg=secondary -- times, captions, rates and the marks of idle and unknown
 H  fg=secondary bold -- keys and column captions
@@ -1670,24 +1671,24 @@ Logs  production                                                                
 Lines     –   Errors   –   Rate    – /min
 
 ╭───────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────╮
-│  ▒ ▓▓▓▓▒▒░░░░              ░░░░░░ │ ░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░     │
-│  ▒ ▓▓▓▓▒▒░                 ░░░░░░ │ ░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░           │
-│  ▒ ▓▓▓▓▒▒░░░░░░            ░░░░░░ │ ░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
-│  ▒ ▓▓▓▓▒▒░░░               ░░░░░░ │ ░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░        │
-│  ▒ ▓▓▓▓▒▒                  ░░░░░░ │ ░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░              │
-│                                   │ ░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░     │
-│                                   │ ░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░           │
-│                                   │ ░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
-│                                   │ ░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░        │
-│                                   │ ░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░              │
-│                                   │ ░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░     │
-│                                   │ ░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░           │
-│                                   │ ░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
-│                                   │ ░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░        │
-│ Lines every 10 seconds            │ ░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░              │
-│ ▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░ │ ░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░     │
-│ ▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░ │ ░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░           │
-│ ▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░ │ ░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░                                     │
+│  ▄ ▄▄▄▄▄▄▄▄▄▄              ▄▄▄▄▄▄ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄     │
+│  ▄ ▄▄▄▄▄▄▄                 ▄▄▄▄▄▄ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄           │
+│  ▄ ▄▄▄▄▄▄▄▄▄▄▄▄            ▄▄▄▄▄▄ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
+│  ▄ ▄▄▄▄▄▄▄▄▄               ▄▄▄▄▄▄ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄        │
+│  ▄ ▄▄▄▄▄▄                  ▄▄▄▄▄▄ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄              │
+│                                   │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄     │
+│                                   │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄           │
+│                                   │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
+│                                   │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄        │
+│                                   │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄              │
+│                                   │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄     │
+│                                   │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄           │
+│                                   │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
+│                                   │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄        │
+│ Lines every 10 seconds            │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄              │
+│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄     │
+│ █████████████████████████████████ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄           │
+│ █████████████████████████████████ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                     │
 ╰───────────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────╯
 q quit
 ```
@@ -1709,11 +1710,11 @@ On two screens the list comes first. The other drawing is a page that was opened
 Logs  production      ⠋ Connecting  2.4s
 Lines     –  Errors   –  Rate    – /min
 ╭──────────────────────────────────────╮
-│  ▒ ▓▓▓▓▒▒░░░░░░               ░░░░░░ │
-│  ▒ ▓▓▓▓▒▒░░░                  ░░░░░░ │
-│  ▒ ▓▓▓▓▒▒░░░░░░░░             ░░░░░░ │
-│  ▒ ▓▓▓▓▒▒░░░░                 ░░░░░░ │
-│  ▒ ▓▓▓▓▒▒░                    ░░░░░░ │
+│  ▄ ▄▄▄▄▄▄▄▄▄▄▄▄               ▄▄▄▄▄▄ │
+│  ▄ ▄▄▄▄▄▄▄▄▄                  ▄▄▄▄▄▄ │
+│  ▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄             ▄▄▄▄▄▄ │
+│  ▄ ▄▄▄▄▄▄▄▄▄▄                 ▄▄▄▄▄▄ │
+│  ▄ ▄▄▄▄▄▄▄                    ▄▄▄▄▄▄ │
 │                                      │
 │                                      │
 │                                      │
@@ -1721,9 +1722,9 @@ Lines     –  Errors   –  Rate    – /min
 │                                      │
 │                                      │
 │ Lines every 10 seconds               │
-│ ▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
-│ ▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
-│ ▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
+│ ████████████████████████████████████ │
+│ ████████████████████████████████████ │
 ╰──────────────────────────────────────╯
 q quit
 ```
@@ -1738,21 +1739,21 @@ Callouts (40x20, 0-based):
 ‹ Services  api-gateway     ⠋ Connecting
 Lines     –  Errors   –  Rate    – /min
 ╭──────────────────────────────────────╮
-│ ▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░   │
-│ ▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░      │
-│ ▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
-│ ▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░    │
-│ ▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░       │
-│ ▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░   │
-│ ▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░      │
-│ ▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
-│ ▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░    │
-│ ▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░       │
-│ ▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░   │
-│ ▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░      │
-│ ▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
-│ ▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░░░░░░░░░░░    │
-│ ▒▒▓▓▓▓▒▒░░░░░░░░░░░░                 │
+│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄   │
+│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄      │
+│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
+│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄    │
+│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄       │
+│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄   │
+│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄      │
+│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
+│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄    │
+│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄       │
+│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄   │
+│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄      │
+│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
+│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄    │
+│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                 │
 ╰──────────────────────────────────────╯
 esc back · q quit
 ```
@@ -3028,10 +3029,6 @@ Designed and not built: `defaultIdeal` and the `.content` minimum; the divider a
 - **Divider focus identity (key E1):** dividers take manager-only focus IDs derived from their stable adjacent pane pair and axis (see [Focus, collapse, and restoration](#focus-collapse-and-restoration)); every other focus stop keeps key E1's explicit, caller-composed ID. Collapse restoration covers a hidden pane only: a removed focused node still clears focus, as key E1 requires.
 
 This design was reviewed against the [Phase 4 theses](../../spec/phase-4.md): pane data is controlled, drag state is ephemeral and identity-bound, input is routed explicitly, and all geometry is deterministic integer-cell output.
-
-## Open questions
-
-None. The calls that had an alternative are marked where they are made.
 
 ## Inspiration
 

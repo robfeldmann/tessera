@@ -35,7 +35,7 @@ Format: `- YYYY-MM-DD -- thought`
 Owner decision 9 (omp2 review, 2026-10-08): out-of-scope and post-1.0 ideas go to GitHub Discussions in the "Feature Requests, Ideas" category. Plan 032 step 4.2 filed the first twelve of these on 2026-10-08, and later ideas that fit the rule join the list. They are not inbox entries to triage; the assessment's parenthetical names are the omp2 components each idea came from.
 
 - [#28](https://github.com/robfeldmann/tessera/discussions/28) -- Canvas view (Shader).
-- [#29](https://github.com/robfeldmann/tessera/discussions/29) -- Sub-cell raster: braille and half-block.
+- [#29](https://github.com/robfeldmann/tessera/discussions/29) -- Sub-cell raster: braille and half-block. Post-1.0, except the lines of a [Chart](kinds/chart.md), which are braille dots (owner decision, 2026-12-24).
 - [#30](https://github.com/robfeldmann/tessera/discussions/30) -- Gradient fills (Brand).
 - [#31](https://github.com/robfeldmann/tessera/discussions/31) -- Math typesetting in Markdown (Latex).
 - [#32](https://github.com/robfeldmann/tessera/discussions/32) -- Scroll overview track (DiffPane minimap).
