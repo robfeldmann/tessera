@@ -56,7 +56,7 @@ The program owns the data and sends it whole; the chart draws it and keeps nothi
 - **`donut`:** the shares are one bar cut into parts. The total and the caption stand above it, and a row for each part under it: mark, label, value and share. A ring of cells would need colour to tell its parts apart and nine rows for four of them, and could not show a part under 3%. (owner to weigh)
 - **`heatmap`:** the default kind. A cell of the grid is one, two or three columns wide at `sm`, `md` and `lg`, in one of five levels.
 - **Grid lines** are `┈` in `border`, at the lowest value, the middle and the highest; on three rows the middle one goes. Where the scale runs below zero the middle one is at zero instead, and it shows through the fill of an area.
-- **Marks** are a `╌` line in their tone, over the grid and over a full fill, behind a line. Their title stands right of the plot, unless the last value is on that row. A sparkline draws no marks, for it has no row to spare; they still count in its scale. (owner to weigh)
+- **Marks** are a `╌` line in their tone, behind a line. Where a mark crosses the grid or a full cell of a fill, its cell takes their place and has no background, so the tone keeps its contrast; the cost is a cut one row high in the fill. (owner to weigh) Their title stands right of the plot, unless the last value is on that row. A sparkline draws no marks, for it has no row to spare; they still count in its scale. (owner to weigh)
 - **Summary:** a row under the chart, in `secondary`, cut at the width.
 
 ## From a value to a cell
@@ -251,7 +251,7 @@ aaa.aaa.aaa.aaa.aaa.aaa.aaa
 ddd.ddd.ddd.ddd.ddd.ddd.ddd
 
 
-...wssswwwww444wwww.dddddd
+...wssswwwwwwwwwwww.dddddd
 aaa.sss.....eee
 aaa.sss.....eee
 aaa.sss.bbb.eee.bbb
@@ -276,7 +276,6 @@ i  fg=info -- the same in `info`
 e  fg=error -- the same in `error`
 b  fg=border -- grid lines, stubs, the empty level
 d  fg=secondary -- scale numbers, labels, series names, the summary
-4  fg=warning bg=error -- a mark over an `error` bar
 ```
 
 ```wireframe 40x22 id=bars-40
@@ -822,7 +821,7 @@ disk used
 ── style ──
 dd.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 ..........................................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBBB
-...AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA99999999999999999999999999999999999.ddddd
+...AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww.ddddd
 dd.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ...AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ...AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -835,7 +834,7 @@ b  fg=border -- grid lines, stubs, the empty level
 d  fg=secondary -- scale numbers, labels, series names, the summary
 B  fg=primary bold -- the last value, the total, a reading
 A  fg=soft(accent) -- the fill of a single area in `accent`
-9  fg=warning bg=soft(accent) -- a mark over the fill
+w  fg=warning -- a mark, in place of the fill
 ```
 
 ```wireframe 40x9 id=area-40
@@ -1966,17 +1965,17 @@ What gives way as a plot narrows, in this order: the scale when the plot would b
 
 ## Colour
 
-| Part                             | Role                                                                        | `NO_COLOR`                |
-| -------------------------------- | --------------------------------------------------------------------------- | ------------------------- |
-| fill, stroke, marks of a series  | `token`, else `accent`, then the order in [Described form](#described-form) | plain                     |
-| fill of a single area            | `soft` of that hue                                                          | dim                       |
-| a cell of two fills              | the front one on the back one as background                                 | one fill, whole cells     |
-| stub, grid, level 0, empty donut | `border`                                                                    | dim                       |
-| zero line over a fill            | `contrast` on the fill                                                      | dim, in place of the fill |
-| mark line                        | its tone, else `secondary`                                                  | plain                     |
-| scale, labels, names, summary    | `secondary`                                                                 | dim                       |
-| values on bars, donut rows       | `primary`                                                                   | plain                     |
-| last value, total, reading       | `primary` bold                                                              | bold                      |
+| Part                             | Role                                                                        | `NO_COLOR`                  |
+| -------------------------------- | --------------------------------------------------------------------------- | --------------------------- |
+| fill, stroke, marks of a series  | `token`, else `accent`, then the order in [Described form](#described-form) | plain                       |
+| fill of a single area            | `soft` of that hue                                                          | dim                         |
+| a cell of two fills              | the front one on the back one as background                                 | one fill, whole cells       |
+| stub, grid, level 0, empty donut | `border`                                                                    | dim                         |
+| zero line over a fill            | `contrast` on the fill                                                      | dim, in place of the fill   |
+| mark line                        | its tone, else `secondary`, in place of the fill                            | plain, in place of the fill |
+| scale, labels, names, summary    | `secondary`                                                                 | dim                         |
+| values on bars, donut rows       | `primary`                                                                   | plain                       |
+| last value, total, reading       | `primary` bold                                                              | bold                        |
 
 ## Degradation
 
