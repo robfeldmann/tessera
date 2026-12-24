@@ -619,7 +619,7 @@ Delivers: `ScrollIndicatorStyle`, the eight presets of "Indicator styles" in `sc
 
 #### 4.4d The block ramp
 
-Delivers: the eighths `▁▂▃▄▅▆▇█` and their ASCII steps as a `Ramp` in `Sources/TesseraWidgets/Shared/Glyph.swift`, read by the table's sparkline in place of its literal, for the chart's bars, sparkline, and area. Files: those two. Verify: the table's goldens are unchanged. Depends on: nothing. (task)
+Delivers: the eighths `▁▂▃▄▅▆▇█` and their ASCII steps `_,-:+*#@` ("Chart glyphs" of `docs/design/tokens.md`) as a `Ramp` in `Sources/TesseraWidgets/Shared/Glyph.swift`, read by the table's sparkline in place of its literal, for the chart's bars, sparkline, and area. The table's sparkline keeps its scale, the range of its own values where no `min` or `max` is given, as the reference has it; a chart's starts at 0. Files: `Glyph.swift` and `Sources/TesseraWidgets/Data/TableDrawing.swift`. Verify: the table's goldens change only in ASCII, where its literal is `_.-=+*#@` today. Depends on: nothing. (task)
 
 #### 4.4e The soft fill
 
