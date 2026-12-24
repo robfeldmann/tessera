@@ -2883,7 +2883,7 @@ The public controlled sizing value is independent of `FlexConstraint`:
 public struct SplitViewPaneSizing: Equatable, Sendable {
   public enum Minimum: Equatable, Sendable, ExpressibleByIntegerLiteral {
     case cells(Int)
-    case content  // the child's measured main-axis minimum
+    case content  // the child's natural size along the split's axis
 
     public init(integerLiteral value: Int) { self = .cells(value) }
   }
@@ -2894,19 +2894,19 @@ public struct SplitViewPaneSizing: Equatable, Sendable {
 
 All values are whole cells. For `.cells(n)`, construction requires `0 <= n <= ideal <= maximum` when maximum is present; `.content` is checked against `maximum` only, and `defaultIdeal` is checked like `ideal`. `nil` maximum is unbounded. The pane's child may render an intrinsic ideal larger than its assigned segment; explicit pane sizing wins. Text children lay out again at the assigned width (they wrap or mark their last visible row); non-text geometry clips, rather than silently changing application state.
 
-`.content` is a floor measured on every layout from the child's main-axis minimum and capped at `maximum`. It is never stored: the resolver raises the initial allocation to the floor when the floor is larger, and the binding's `ideal` is unchanged. `ideal` is the requested size; `defaultIdeal` is the reset target. It defaults to `ideal` and changes only through the binding, never through drag or keys. Drag and keys change `ideal` alone, and `=` or a double-click moves the pair back to `defaultIdeal`.
+`.content` is a floor measured on every layout from the child's natural size along the split's axis and capped at `maximum`: in a horizontal split the widest line the pane's views have, in a vertical split the sum of their heights at the pane's width. It is not the least the child can take, which for Text, lists and trees is zero. Prose floors at its longest line, so give such a pane a `maximum`. The floor is never stored: the resolver raises the initial allocation to the floor when the floor is larger, and the binding's `ideal` is unchanged. `ideal` is the requested size; `defaultIdeal` is the reset target. It defaults to `ideal` and changes only through the binding, never through drag or keys. Drag and keys change `ideal` alone, and `=` or a double-click moves the pair back to `defaultIdeal`.
 
 SplitView reserves one cell per adjacent visible pair, then lowers each visible pane to the exact [Flex resolver item fields](../primitives/flex.md#constraint-resolution):
 
-| Pane input             | Flex resolver field                                                                                |
-| ---------------------- | -------------------------------------------------------------------------------------------------- |
-| `sizing.minimum`       | `floor`: `.cells(n)` gives `n`; `.content` gives the child's measured minimum, capped at `maximum` |
-| `sizing.ideal`         | `initial allocation`; raised to the floor when the floor is larger                                 |
-| `sizing.maximum`       | `growth cap`; nil remains unbounded                                                                |
-| `sizing.defaultIdeal`  | none; reset target only, never a resolver item                                                     |
-| range adapter          | `growth weight = 1`; `compression phase = minimum`                                                 |
-| child `layoutPriority` | separate priority metadata; never copied into the resolver item                                    |
-| `isCollapsed == true`  | no resolver item, zero rect, no handle; retain every controlled bound value                        |
+| Pane input             | Flex resolver field                                                                            |
+| ---------------------- | ---------------------------------------------------------------------------------------------- |
+| `sizing.minimum`       | `floor`: `.cells(n)` gives `n`; `.content` gives the child's natural size, capped at `maximum` |
+| `sizing.ideal`         | `initial allocation`; raised to the floor when the floor is larger                             |
+| `sizing.maximum`       | `growth cap`; nil remains unbounded                                                            |
+| `sizing.defaultIdeal`  | none; reset target only, never a resolver item                                                 |
+| range adapter          | `growth weight = 1`; `compression phase = minimum`                                             |
+| child `layoutPriority` | separate priority metadata; never copied into the resolver item                                |
+| `isCollapsed == true`  | no resolver item, zero rect, no handle; retain every controlled bound value                    |
 
 The resolver begins at requested ideals. Positive remainder grows higher-priority panes first up to their maxima, with earliest-source integer remainder. Negative remainder compresses lower-priority panes first toward their minima, with later-source remainder yielding first. A container that needs immediate divider response gives its flexible, slack-absorbing pane the higher priority, so fixed side panes remain at their requested ideals instead of being refilled from slack. If visible minima plus handles still exceed the proposal, SplitView reports that floor and the parent clips trailing placement. It never writes reconciled sizes back to the binding.
 

@@ -32,9 +32,9 @@ final class Workspace: Demo {
   private var scrollOffset = TerminalPosition(column: 0, row: 0)
   private var panes = [
     SplitViewPane(
-      id: "catalog", sizing: SplitViewPaneSizing(minimum: 16, requestedIdeal: 24)),
+      id: "catalog", sizing: SplitViewPaneSizing(minimum: 16, ideal: 24)),
     SplitViewPane(
-      id: "inspector", sizing: SplitViewPaneSizing(minimum: 16, requestedIdeal: 40)),
+      id: "inspector", sizing: SplitViewPaneSizing(minimum: 16, ideal: 40)),
   ]
 
   private var visiblePanes: [SplitViewPane] {

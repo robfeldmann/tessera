@@ -49,8 +49,8 @@ private func paneFrame(_ graph: ViewGraph, id: String) throws -> Rect {
 func `split view renders two horizontal panes and divider`() {
   let size = TerminalSize(columns: 8, rows: 2)
   let model = SplitViewModel([
-    SplitViewPane(id: "left", sizing: .init(requestedIdeal: 3)),
-    SplitViewPane(id: "right", sizing: .init(requestedIdeal: 4)),
+    SplitViewPane(id: "left", sizing: .init(ideal: 3)),
+    SplitViewPane(id: "right", sizing: .init(ideal: 4)),
   ])
   let graph = ViewGraph(
     root: {
@@ -87,9 +87,9 @@ func `split view renders two horizontal panes and divider`() {
 func `split view renders three panes in vertical order`() {
   let size = TerminalSize(columns: 3, rows: 8)
   let model = SplitViewModel([
-    SplitViewPane(id: "top", sizing: .init(requestedIdeal: 2)),
-    SplitViewPane(id: "middle", sizing: .init(requestedIdeal: 2)),
-    SplitViewPane(id: "bottom", sizing: .init(requestedIdeal: 2)),
+    SplitViewPane(id: "top", sizing: .init(ideal: 2)),
+    SplitViewPane(id: "middle", sizing: .init(ideal: 2)),
+    SplitViewPane(id: "bottom", sizing: .init(ideal: 2)),
   ])
   model.axis = .vertical
   let graph = ViewGraph(
@@ -137,9 +137,9 @@ func `split view renders three panes in vertical order`() {
 func `split view leaves collapsed panes unplaced and removes their dividers`() {
   let size = TerminalSize(columns: 8, rows: 1)
   let model = SplitViewModel([
-    SplitViewPane(id: "left", sizing: .init(requestedIdeal: 2)),
-    SplitViewPane(id: "middle", sizing: .init(requestedIdeal: 2), isCollapsed: true),
-    SplitViewPane(id: "right", sizing: .init(requestedIdeal: 5)),
+    SplitViewPane(id: "left", sizing: .init(ideal: 2)),
+    SplitViewPane(id: "middle", sizing: .init(ideal: 2), isCollapsed: true),
+    SplitViewPane(id: "right", sizing: .init(ideal: 5)),
   ])
   let graph = ViewGraph(
     root: {
@@ -178,8 +178,8 @@ func `split view leaves collapsed panes unplaced and removes their dividers`() {
 func `split view clips over constrained allocations without mutating panes`() {
   let size = TerminalSize(columns: 5, rows: 1)
   let model = SplitViewModel([
-    SplitViewPane(id: "leading", sizing: .init(minimum: 3, requestedIdeal: 3)),
-    SplitViewPane(id: "trailing", sizing: .init(minimum: 3, requestedIdeal: 3)),
+    SplitViewPane(id: "leading", sizing: .init(minimum: 3, ideal: 3)),
+    SplitViewPane(id: "trailing", sizing: .init(minimum: 3, ideal: 3)),
   ])
   let graph = ViewGraph(
     root: {
@@ -209,14 +209,14 @@ func `split view clips over constrained allocations without mutating panes`() {
     requirements: requested=[] effective=unavailable
     """
   }
-  #expect(model.panes.map(\.sizing.requestedIdeal) == [3, 3])
+  #expect(model.panes.map(\.sizing.ideal) == [3, 3])
 }
 
 @Test
 func `split view keeps a requested pane smaller than its child ideal`() throws {
   let model = SplitViewModel([
-    SplitViewPane(id: "left", sizing: .init(requestedIdeal: 0)),
-    SplitViewPane(id: "right", sizing: .init(requestedIdeal: 2)),
+    SplitViewPane(id: "left", sizing: .init(ideal: 0)),
+    SplitViewPane(id: "right", sizing: .init(ideal: 2)),
   ])
   let graph = ViewGraph(
     root: {
@@ -233,14 +233,14 @@ func `split view keeps a requested pane smaller than its child ideal`() throws {
     graph.diagnostics.nodes.first { $0.identity.description == "root/id(left)" }
   )
   #expect(left.frame.size.columns == 0)
-  #expect(model.panes[0].sizing.requestedIdeal == 0)
+  #expect(model.panes[0].sizing.ideal == 0)
 }
 
 @Test
 func `split view retains controlled pane sizes across resize`() {
   let model = SplitViewModel([
-    SplitViewPane(id: "left", sizing: .init(requestedIdeal: 2)),
-    SplitViewPane(id: "right", sizing: .init(requestedIdeal: 4)),
+    SplitViewPane(id: "left", sizing: .init(ideal: 2)),
+    SplitViewPane(id: "right", sizing: .init(ideal: 4)),
   ])
   let graph = ViewGraph(
     root: {
@@ -263,15 +263,15 @@ func `split view retains controlled pane sizes across resize`() {
     │ R ·
     """
   }
-  #expect(model.panes.map(\.sizing.requestedIdeal) == [2, 4])
+  #expect(model.panes.map(\.sizing.ideal) == [2, 4])
 }
 
 @Test
 func `split view omits dividers with fewer than two visible panes`() {
   let size = TerminalSize(columns: 2, rows: 1)
   let model = SplitViewModel([
-    SplitViewPane(id: "hidden", sizing: .init(requestedIdeal: 2), isCollapsed: true),
-    SplitViewPane(id: "visible", sizing: .init(requestedIdeal: 2)),
+    SplitViewPane(id: "hidden", sizing: .init(ideal: 2), isCollapsed: true),
+    SplitViewPane(id: "visible", sizing: .init(ideal: 2)),
   ])
   let graph = ViewGraph(
     root: {
@@ -306,8 +306,8 @@ func `split view omits dividers with fewer than two visible panes`() {
 func `split view rejects duplicate IDs and count mismatches without placing children`() {
   let size = TerminalSize(columns: 4, rows: 1)
   let model = SplitViewModel([
-    SplitViewPane(id: "duplicate", sizing: .init(requestedIdeal: 2)),
-    SplitViewPane(id: "duplicate", sizing: .init(requestedIdeal: 2)),
+    SplitViewPane(id: "duplicate", sizing: .init(ideal: 2)),
+    SplitViewPane(id: "duplicate", sizing: .init(ideal: 2)),
   ])
   let graph = ViewGraph(
     root: {
@@ -326,7 +326,7 @@ func `split view rejects duplicate IDs and count mismatches without placing chil
     """
   }
 
-  model.panes = [SplitViewPane(id: "only", sizing: .init(requestedIdeal: 2))]
+  model.panes = [SplitViewPane(id: "only", sizing: .init(ideal: 2))]
   graph.update()
   let countMismatchBuffer = renderSplitView(size: size) { graph.render(into: $0) }
   assertInlineSnapshot(of: countMismatchBuffer, as: .bufferState) {
@@ -338,21 +338,21 @@ func `split view rejects duplicate IDs and count mismatches without placing chil
 
 @Test
 func `split view pane sizing clamps to a valid range`() {
-  var sizing = SplitViewPaneSizing(minimum: -1, requestedIdeal: 8, maximum: 3)
+  var sizing = SplitViewPaneSizing(minimum: -1, ideal: 8, maximum: 3)
   #expect(sizing.minimum == 0)
   #expect(sizing.maximum == 3)
-  #expect(sizing.requestedIdeal == 3)
+  #expect(sizing.ideal == 3)
 
-  sizing.requestedIdeal = -1
-  #expect(sizing.requestedIdeal == 0)
+  sizing.ideal = -1
+  #expect(sizing.ideal == 0)
 }
 
 @Test
 func `split view grows capped sides before flexible middle`() throws {
   let model = SplitViewModel([
-    SplitViewPane(id: "left", sizing: .init(minimum: 1, requestedIdeal: 2, maximum: 3)),
-    SplitViewPane(id: "middle", sizing: .init(minimum: 1, requestedIdeal: 2)),
-    SplitViewPane(id: "right", sizing: .init(minimum: 1, requestedIdeal: 2, maximum: 3)),
+    SplitViewPane(id: "left", sizing: .init(minimum: 1, ideal: 2, maximum: 3)),
+    SplitViewPane(id: "middle", sizing: .init(minimum: 1, ideal: 2)),
+    SplitViewPane(id: "right", sizing: .init(minimum: 1, ideal: 2, maximum: 3)),
   ])
   let graph = ViewGraph(
     root: {
@@ -374,8 +374,8 @@ func `split view grows capped sides before flexible middle`() throws {
 @Test
 func `split view resolves priorities and deterministic remainder`() throws {
   let prioritized = SplitViewModel([
-    SplitViewPane(id: "priority", sizing: .init(requestedIdeal: 1)),
-    SplitViewPane(id: "ordinary", sizing: .init(requestedIdeal: 1)),
+    SplitViewPane(id: "priority", sizing: .init(ideal: 1)),
+    SplitViewPane(id: "ordinary", sizing: .init(ideal: 1)),
   ])
   let prioritizedGraph = ViewGraph(
     root: {
@@ -391,9 +391,9 @@ func `split view resolves priorities and deterministic remainder`() throws {
   #expect(try paneFrame(prioritizedGraph, id: "ordinary").size.columns == 1)
 
   let equal = SplitViewModel([
-    SplitViewPane(id: "first", sizing: .init(requestedIdeal: 0)),
-    SplitViewPane(id: "second", sizing: .init(requestedIdeal: 0)),
-    SplitViewPane(id: "third", sizing: .init(requestedIdeal: 0)),
+    SplitViewPane(id: "first", sizing: .init(ideal: 0)),
+    SplitViewPane(id: "second", sizing: .init(ideal: 0)),
+    SplitViewPane(id: "third", sizing: .init(ideal: 0)),
   ])
   let equalGraph = ViewGraph(
     root: {
@@ -414,8 +414,8 @@ func `split view resolves priorities and deterministic remainder`() throws {
 @Test
 func `split view uses one cell dividers symmetrically on both axes`() throws {
   let horizontal = SplitViewModel([
-    SplitViewPane(id: "leading", sizing: .init(requestedIdeal: 2)),
-    SplitViewPane(id: "trailing", sizing: .init(requestedIdeal: 2)),
+    SplitViewPane(id: "leading", sizing: .init(ideal: 2)),
+    SplitViewPane(id: "trailing", sizing: .init(ideal: 2)),
   ])
   let horizontalGraph = ViewGraph(
     root: {
@@ -431,8 +431,8 @@ func `split view uses one cell dividers symmetrically on both axes`() throws {
   #expect(try paneFrame(horizontalGraph, id: "trailing").origin.column == 3)
 
   let vertical = SplitViewModel([
-    SplitViewPane(id: "leading", sizing: .init(requestedIdeal: 2)),
-    SplitViewPane(id: "trailing", sizing: .init(requestedIdeal: 2)),
+    SplitViewPane(id: "leading", sizing: .init(ideal: 2)),
+    SplitViewPane(id: "trailing", sizing: .init(ideal: 2)),
   ])
   vertical.axis = .vertical
   let verticalGraph = ViewGraph(
@@ -452,9 +452,9 @@ func `split view uses one cell dividers symmetrically on both axes`() throws {
 @Test
 func `split view restores a collapsed pane without mutating its sizing`() throws {
   let model = SplitViewModel([
-    SplitViewPane(id: "left", sizing: .init(requestedIdeal: 2)),
-    SplitViewPane(id: "middle", sizing: .init(requestedIdeal: 3), isCollapsed: true),
-    SplitViewPane(id: "right", sizing: .init(requestedIdeal: 2)),
+    SplitViewPane(id: "left", sizing: .init(ideal: 2)),
+    SplitViewPane(id: "middle", sizing: .init(ideal: 3), isCollapsed: true),
+    SplitViewPane(id: "right", sizing: .init(ideal: 2)),
   ])
   let graph = ViewGraph(
     root: {
@@ -474,7 +474,7 @@ func `split view restores a collapsed pane without mutating its sizing`() throws
   graph.update()
   graph.layoutIfNeeded()
   #expect(try paneFrame(graph, id: "middle").size.columns == 3)
-  #expect(model.panes[1].sizing.requestedIdeal == 3)
+  #expect(model.panes[1].sizing.ideal == 3)
 }
 
 private final class ResolvedFrameRecorder {
@@ -518,8 +518,8 @@ private struct ProposalFillingLeaf: LeafView {
 @Test
 func `resolved pane frames match the SplitView placement path`() throws {
   let panes = [
-    SplitViewPane(id: "left", sizing: .init(requestedIdeal: 3)),
-    SplitViewPane(id: "right", sizing: .init(requestedIdeal: 4)),
+    SplitViewPane(id: "left", sizing: .init(ideal: 3)),
+    SplitViewPane(id: "right", sizing: .init(ideal: 4)),
   ]
   let recorder = ResolvedFrameRecorder()
   let layout = ResolvedFrameProbeLayout(
@@ -566,8 +566,8 @@ private struct WrappedSplitView: View {
 func `split view divider fills the area proposed through a wrapper view`() {
   let size = TerminalSize(columns: 8, rows: 5)
   let model = SplitViewModel([
-    SplitViewPane(id: "left", sizing: .init(requestedIdeal: 3)),
-    SplitViewPane(id: "right", sizing: .init(requestedIdeal: 4)),
+    SplitViewPane(id: "left", sizing: .init(ideal: 3)),
+    SplitViewPane(id: "right", sizing: .init(ideal: 4)),
   ])
   let graph = ViewGraph(
     root: { WrappedSplitView(panes: model.panesBinding) },
