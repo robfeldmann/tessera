@@ -1,0 +1,7 @@
+| braille
+| starburst
+o.. dots
+| orbit
+o.. Syncing 3 repos
+|
+| Fetching

@@ -14,7 +14,8 @@ Where settings disagree:
 
 1. For colour, the person wins: `NO_COLOR` and `TERM=dumb` beat anything the program asks for.
 2. A value the program sets in its configuration beats what Tessera detects about the terminal.
-3. On views, the modifier nearest to a view wins.
+3. For motion, the program wins: `reducesMotion(_:)` on a view beats `TESSERA_REDUCE_MOTION`, both ways.
+4. On views, the modifier nearest to a view wins.
 
 ## Set by the person running the program
 
@@ -47,6 +48,13 @@ Tessera reads these variables for a program running in a real terminal. The harn
 - **Default:** unset, which means a dark background.
 - **Changes:** a last field of `7` or `15` selects the light colour scheme, anything else the dark one. It changes `EnvironmentValues.colorScheme` and the colours of style roles. Only the view host behind `tessera launch` reads it; a ``/TesseraTerminal/TerminalSession`` does not.
 - **Conflicts:** the background colour the terminal reports beats it. A terminal is asked only under active capability detection.
+
+### TESSERA_REDUCE_MOTION
+
+- **Values:** any value that is not empty, `0` and `false` included. An empty `TESSERA_REDUCE_MOTION` counts as unset.
+- **Default:** unset, which leaves motion on.
+- **Changes:** motion that is for looks alone is off: a spinner keeps its first frame, a shimmer has no band, a skeleton neither sweeps nor pulses, and a rate goes to a new value at once, and none of them asks for a tick. What changes is content goes on as before: a running timer counts, a `TimelineView` follows its schedule, and a toast leaves when its time is up. Only the view host behind `tessera launch` reads it; a ``/TesseraTerminal/TerminalSession`` does not.
+- **Conflicts:** `reducesMotion(_:)` on a view beats it, both ways.
 
 ### TERMINFO and TERMINFO_DIRS
 
@@ -219,6 +227,13 @@ A modifier applies to a view and everything inside it. When the same setting is 
 - **Default:** `.tail`.
 - **Changes:** where a `Text` cuts its last row when rows are hidden, and so where it draws the truncation mark. `.clip` draws none.
 - **Conflicts:** none.
+
+### reducesMotion(_:)
+
+- **Values:** a `Bool`, `true` when none is given.
+- **Default:** what `TESSERA_REDUCE_MOTION` says, which leaves motion on when unset.
+- **Changes:** whether the view and the views in it move for looks alone, as `TESSERA_REDUCE_MOTION` describes.
+- **Conflicts:** beats the variable, so `reducesMotion(false)` keeps a view moving for a person who turned motion off. A terminal that draws a view itself, from its description, animates it its own way and ignores the setting.
 
 ### scrollIndicators(_:)
 

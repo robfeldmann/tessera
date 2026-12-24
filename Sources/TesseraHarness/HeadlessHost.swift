@@ -300,6 +300,8 @@ final class HeadlessHost<App: Application>: ScenarioHost {
         probing ? { ProbePalette.roles(for: $0) } : { StyleRoles($0) }
       var environment = EnvironmentValues()
       environment.charset = profile.glyphs.charset
+      environment.reducesMotion = EnvironmentValues.reducesMotion(
+        variables: profile.environment)
       let driver = Driver(
         app: app, size: size, session: session, environment: environment,
         colorInputs: await Driver<App>.colorInputs(of: session, colorFGBG: colorFGBG),

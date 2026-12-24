@@ -76,4 +76,33 @@ extension EnvironmentValues {
     get { self[ReducesMotionKey.self] }
     set { self[ReducesMotionKey.self] = newValue }
   }
+
+  /// Whether the environment variables `variables` turn motion off, as a
+  /// `TESSERA_REDUCE_MOTION` that is not empty does. A host reads them as it starts and
+  /// sets ``reducesMotion`` for its whole tree.
+  package static func reducesMotion(variables: [String: String]) -> Bool {
+    variables["TESSERA_REDUCE_MOTION"]?.isEmpty == false
+  }
+}
+
+extension View {
+  /// This view with motion turned off, or with `false` turned on, whatever the person
+  /// running the program set in `TESSERA_REDUCE_MOTION`.
+  ///
+  /// With motion off nothing in the view moves for looks alone: a spinner keeps its first
+  /// frame, a shimmer has no band, a skeleton neither sweeps nor pulses, and a rate goes to
+  /// a new value at once, and none of them asks for a tick. What changes is content goes on
+  /// as before: a running timer counts, a `TimelineView` follows its schedule, and a toast
+  /// leaves when its time is up. A described surface animates these views itself, so this
+  /// changes nothing there.
+  ///
+  /// ```swift
+  /// Spinner("Syncing").reducesMotion()
+  /// ```
+  ///
+  /// - Parameter reducesMotion: Whether motion is off in the view and the views in it:
+  ///   `true` by default.
+  public func reducesMotion(_ reducesMotion: Bool = true) -> some View {
+    environment(\.reducesMotion, reducesMotion)
+  }
 }

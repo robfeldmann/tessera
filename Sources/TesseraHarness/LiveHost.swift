@@ -1,3 +1,4 @@
+import TesseraCore
 import TesseraRuntime
 import TesseraTerminal
 
@@ -46,9 +47,11 @@ enum LiveHost {
     // The session's scope hands this function value, not the generic driver, to the main
     // actor, so the application's conformance never crosses out of it.
     let loop: @MainActor (TerminalSession) async throws -> Ending = { session in
-      try await drive(
+      let variables = TerminalCapabilityDetector.currentEnvironment()
+      return try await drive(
         app, in: session,
-        colorFGBG: TerminalCapabilityDetector.currentEnvironment()["COLORFGBG"],
+        colorFGBG: variables["COLORFGBG"],
+        reducesMotion: EnvironmentValues.reducesMotion(variables: variables),
         trace: trace)
     }
     return try await TerminalSession.withApplicationTerminal(configuration: configuration)
@@ -78,6 +81,7 @@ enum LiveHost {
     _ app: App,
     in session: TerminalSession,
     colorFGBG: String?,
+    reducesMotion: Bool = false,
     trace: TraceWriter? = nil
   ) async throws -> Ending {
     var onRecord: (@MainActor (TraceRecord) -> Void)?
@@ -86,8 +90,10 @@ enum LiveHost {
     }
     let clock = session.clock
     let origin = clock.now()
+    var environment = EnvironmentValues()
+    environment.reducesMotion = reducesMotion
     let driver = Driver(
-      app: app, size: try await session.size, session: session,
+      app: app, size: try await session.size, session: session, environment: environment,
       colorInputs: await Driver<App>.colorInputs(of: session, colorFGBG: colorFGBG),
       colorFGBG: colorFGBG, endsOnInterrupt: true,
       pausesOnSuspendKey: session.canSuspend, onRecord: onRecord

@@ -1,0 +1,9 @@
+# The `skeleton` kind with motion off, 960 ms in, where every shape is its plain blocks:
+# cell for cell with the wireframe of time zero of docs/design/kinds/skeleton.md.
+app kinds/skeleton/variants-still
+size 80x51
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/skeleton.md variants-80
+expect ticks none
+check

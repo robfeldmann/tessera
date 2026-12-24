@@ -172,6 +172,18 @@ struct ViewClockHostTests {
     }
   }
 
+  @Test(.timeLimit(.minutes(1)), arguments: [false, true])
+  func `a live run tells its views whether motion is off`(reducesMotion: Bool)
+    async throws
+  {
+    let app = DialApp(asks: .every(Self.beat))
+    try await withLiveRun(of: app, reducesMotion: reducesMotion) { live in
+      await live.clock.sleep(1)
+
+      #expect(app.motionRead.last == reducesMotion)
+    }
+  }
+
   @Test(.timeLimit(.minutes(1)))
   func `cancelling a live run ends its sleep`() async throws {
     let app = DialApp(asks: .every(Self.beat))
@@ -293,6 +305,7 @@ struct ViewClockHostTests {
   /// Runs `scope` beside a live run of `app`, and ends the run after it.
   private func withLiveRun(
     of app: DialApp,
+    reducesMotion: Bool = false,
     whileSuspended: (@Sendable (TestClock, InMemoryTerminalDevice) async -> Void)? = nil,
     _ scope: @MainActor (LiveRun) async throws -> Void
   ) async throws {
@@ -311,7 +324,8 @@ struct ViewClockHostTests {
     let io = PlatformIO(terminalDevice: seam)
     // The session's scope hands on this function value, not the application.
     let drive: @MainActor (TerminalSession) async throws -> Void = { session in
-      _ = try await LiveHost.drive(app, in: session, colorFGBG: nil)
+      _ = try await LiveHost.drive(
+        app, in: session, colorFGBG: nil, reducesMotion: reducesMotion)
     }
     let running = Task {
       try await TerminalSession.withApplicationTerminal(
@@ -463,7 +477,9 @@ private final class DialApp: @MainActor Application {
 
     var body: some View {
       EnvironmentReader { environment in
-        text(at: environment.now)
+        let isStill = environment.reducesMotion
+        MainActor.assumeIsolated { app.motionRead.append(isStill) }
+        return text(at: environment.now)
       }
     }
 
@@ -505,6 +521,8 @@ private final class DialApp: @MainActor Application {
   var framed: [Int] = []
   /// The times the view read since the test last emptied the list, in milliseconds.
   var drawn: [Int] = []
+  /// Whether motion was off, each time the view read its environment.
+  var motionRead: [Bool] = []
   var onApply: (() -> Void)?
   var onDraw: (() -> Void)?
   private let asks: TickRequirement

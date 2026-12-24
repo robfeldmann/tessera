@@ -1,0 +1,13 @@
+# The `shimmer` kind with motion off, 960 ms in, which draws its text in its own colours
+# with no band, as the still state of docs/design/kinds/shimmer.md has it.
+app kinds/shimmer/still
+size 40x4
+term colors=true theme=probe
+
+expect cell 0,0 fg=primary
+expect cell 1,0 fg=primary
+expect cell 2,0 bold fg=primary
+expect cell 2,11 fg=secondary
+expect cell 3,0 fg=primary
+expect ticks none
+check

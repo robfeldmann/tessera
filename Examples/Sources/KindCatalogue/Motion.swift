@@ -12,6 +12,9 @@ extension MotionPage {
       KindState("spinner", "tones") { spinnerTones() },
       KindState("spinner", "looks-later", at: .milliseconds(360)) { spinnerLooks() },
       KindState("spinner", "narrow") { spinnerNarrow() },
+      KindState("spinner", "looks-still", at: .milliseconds(360)) {
+        spinnerLooks().reducesMotion()
+      },
 
       KindState("shimmer", "default") { shimmer() },
       KindState("shimmer", "default-later", at: .milliseconds(960)) { shimmer() },
@@ -19,6 +22,7 @@ extension MotionPage {
       KindState("shimmer", "wrapped", at: .milliseconds(960)) {
         Shimmer("Rewriting the deploy script for staging...")
       },
+      KindState("shimmer", "still", at: .milliseconds(960)) { shimmer().reducesMotion() },
 
       KindState("skeleton", "variants") { skeletonVariants() },
       KindState("skeleton", "variants-later", at: .milliseconds(960)) {
@@ -35,6 +39,9 @@ extension MotionPage {
       KindState("skeleton", "mono", at: .milliseconds(960)) {
         skeletonParagraphAndRows()
       },
+      KindState("skeleton", "variants-still", at: .milliseconds(960)) {
+        skeletonVariants().reducesMotion()
+      },
 
       KindState("elapsed", "default") { elapsed(building: true) },
       KindState("elapsed", "default-step-1") { elapsed(building: false) },
@@ -44,6 +51,9 @@ extension MotionPage {
       KindState("rate", "default-step-1") { rate(tokens: 88.5, idle: 7.5) },
       KindState("rate", "default-step-1-moving", at: .milliseconds(160)) {
         rateArriving()
+      },
+      KindState("rate", "default-step-1-still", at: .milliseconds(160)) {
+        rateArriving().reducesMotion()
       },
 
       KindState("progress", "default", contentCharacters: "…") { progress() },
