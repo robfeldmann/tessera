@@ -1,0 +1,43 @@
+# The overlay kind with a program that opens its cards, by pointer. A press on a row opens
+# one. A press outside a modal card closes it, the program counts one close, and the row
+# under the press does not get it. A press on a button of the card runs that button's own
+# action, which closes the card from the program and reports no close.
+app kinds/overlay/driven
+size 80x12
+term colors=true theme=probe
+
+click 4,0
+expect text 3 "closed: 0           ╭─ Delete? ──────────────────────── x ─╮"
+click 4,1
+expect text 1 "  billing"
+expect text 3 "closed: 1"
+expect text 6 ""
+
+click 4,0
+click 34,6
+expect text 2 "last: cancelled"
+click 4,0
+click 48,6
+expect text 2 "last: deleted"
+click 4,0
+click 56,3
+expect text 2 "last: dismissed"
+expect text 3 "closed: 1"
+
+click 4,1
+expect text 0 "  api-gateway                 │ Details                                     esc"
+check
+click 4,0
+expect text 1 "▌ billing"
+expect text 3 "closed: 2"
+expect focused role=list
+
+# A card with no button that leaves it has `esc` at the right of its head, and a press
+# there does what Escape does.
+resize 35x30
+click 4,1
+expect text 0 " Details                       esc"
+expect text 2 " replicas: 3"
+click 33,0
+expect text 3 "closed: 3"
+expect focused role=list

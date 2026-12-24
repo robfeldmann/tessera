@@ -1,25 +1,24 @@
 ── chars ──
  o Overview  Deploys ^  Usage  [!] Issues 3  > Settings
 ------------===========---------------------------------------------------------
-            +------------------------------------------+
-            |> ^ Production        Live in each region |
-            |  History             Full history, undos |
-            |  o Previews                           12 |
-            |  ! Hooks       Smoke tests before a push |
-            +------------------------------------------+
+            +----------------------------------------+
+            |> Production        Live in each region |
+            |  History           Full history, undos |
+            |  Previews                           12 |
+            |  Hooks       Smoke tests before a push |
+            +----------------------------------------+
 ── style ──
 .A...........AAAAAAAAB....................B..A
 BBBBBBBBBBBBAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-............BACDCCCCCCCCCCCCCCCCCCCEEEEEEEEEEEEEEEEEEECB
-............B......................BBBBBBBBBBBBBBBBBBB.B
-............B..A....................................BB.B
-............B..A.............BBBBBBBBBBBBBBBBBBBBBBBBB.B
-............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+............BACCCCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDDDCB
+............B....................BBBBBBBBBBBBBBBBBBB.B
+............B.....................................BB.B
+............B..............BBBBBBBBBBBBBBBBBBBBBBBBB.B
+............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
 A  bold
 B  dim
 C  reverse
-D  bold reverse
-E  dim reverse
+D  dim reverse

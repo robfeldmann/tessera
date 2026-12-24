@@ -244,13 +244,18 @@ private func expectHolds(_ glyph: Glyph, in charset: Charset, _ name: String) {
       as: .lines
     ) {
       """
+      boxChecked | U+F14A (2) | ☑(1) | [x](3)
+      boxEmpty | U+F096 (2) | ☐(1) | [ ](3)
+      boxTick | ✓(1) | ✓(1) | x(1)
       cursor | U+F054 (2) | ❯(1) | >(1)
       disclosureCollapsed | ▸(1) | ▸(1) | +(1)
       disclosureExpanded | ▾(1) | ▾(1) | -(1)
       dotHollow | ○(1) | ○(1) | o(1)
       dropdown | ▾(1) | ▾(1) | v(1)
       hairline | ─(1) | ─(1) | -(1)
+      presetBar | ▌(1) | ▌(1) | |(1)
       rail | │(1) | │(1) | |(1)
+      required | *(1) | *(1) | *(1)
       selectionBar | ▌(1) | ▌(1) | >(1)
       selectionMember | ●(1) | ●(1) | *(1)
       separator | ·(1) | ·(1) | |(1)

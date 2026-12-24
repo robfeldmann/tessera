@@ -1,0 +1,28 @@
+── chars ──
+          Name  >users                                                                                                 <
+
+        Region  |eu-west-1                                                                                            v|
+                [!] Almost at its limit
+
+                            Replicas  |3                                                                               |
+                                      [!!] This region allows at most 2 replicas
+
+        Public  false
+                Visible to anyone with the URL
+
+                Back up daily                                                                                        [x]
+── style ──
+..........AAAA..A......................................................................................................A
+
+................B.....................................................................................................BB
+
+
+
+
+
+................BBBBB
+................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim

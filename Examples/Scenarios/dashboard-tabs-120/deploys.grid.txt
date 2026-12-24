@@ -18,7 +18,7 @@ acme › checkout-api › production  eu-west-1                                 
   v2.12.6  Trim cart payloads                              ● reverted    Thu │  │   ✔ Migrations               passed  │
   v2.12.5  New Postgres driver                             ● replaced    Thu │  │   ◷ Soak, 30 min            running  │
   v2.12.4  Rename tax service                              ● replaced    Wed │  │                                      │
-  v2.12.3  Index the orders table                          ● replaced    Wed │  │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌         │
+  v2.12.3  Index the orders table                          ● replaced    Wed │  │ ▐↩ Roll back  ⇧ r ┊ Logs  l▌         │
   v2.12.2  Drop the old coupon API                         ● replaced    Wed │  ╰──────────────────────────────────────╯
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

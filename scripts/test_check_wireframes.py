@@ -145,6 +145,20 @@ class GeometryTests(unittest.TestCase):
         for thumb in "█▐▌":
             self.assert_geometry_clean(["┌──┐┌──┐", "│ a││ a│", f"│ b{thumb}│ b{thumb}", "└──┘└──┘"])
 
+        # The thumb of the pane under a rule starts right below the rule's junction.
+        self.assert_geometry_clean(
+            ["┌──┬──┐", "│  │  │", "├──┴──┤", "│ b   █", "│ b   │", "└─────┘"]
+        )
+        # A block under a junction is a thumb only when its run ends in an edge.
+        for broken in (
+            ["╭──┬──╮", "│a ▌b │", "╰─────╯"],
+            ["╭──┬──╮", "│a █b │", "│  █  │", "╰─────╯"],
+        ):
+            errors = checker.check_wireframe_geometry(broken, 1)
+            self.assertTrue(
+                any("junction lacks a reciprocal connection south" in e for e in errors),
+                broken,
+            )
         errors = checker.check_wireframe_geometry(["┌──┐", "│ a│", "│ b █", "└──┘"], 1)
         self.assertTrue(any("vertical edge lacks a reciprocal connection below" in e for e in errors))
         self.assert_geometry_clean(["█", "│"])

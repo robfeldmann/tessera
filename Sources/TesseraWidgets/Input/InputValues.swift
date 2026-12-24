@@ -454,7 +454,7 @@ public struct SelectOption: ExpressibleByStringLiteral, Hashable, PropValue,
 @_spi(Kinds) public enum SliderFormat: NamedOption {
   /// Milliseconds as `0`, `200 ms`, `1.2 s`, `1 min 30 s`.
   case duration
-  /// The value with the step's decimals, then the unit.
+  /// The value with no more decimals than the step has, then the unit.
   case number
   /// A fraction as a percentage: `0.9` reads `90%`.
   case percent
@@ -538,9 +538,9 @@ public struct SelectOption: ExpressibleByStringLiteral, Hashable, PropValue,
 
 /// How a switch draws.
 @_spi(Kinds) public enum SwitchVariant: NamedOption {
-  /// A pill; with a label it fills its row as a settings row.
+  /// A mark; with a label it fills its row as a settings row, the mark at the right.
   case `default`
-  /// A smaller pill with its label to the right, for dense lists.
+  /// The mark and then its label, as wide as the two, for dense lists.
   case compact
   /// A segmented control of two words, off first.
   case segment

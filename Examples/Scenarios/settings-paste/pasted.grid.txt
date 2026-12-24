@@ -1,0 +1,66 @@
+── chars ──
+api-gateway settings   ▐1 unsaved change▌             ▐More  ⌃ o ▾▌  ▐Save  ⌃ s▌
+                                                                               █
+      Name *  ▌api-gateway 👩‍💻 Zoé                                            ▐ █
+                                                                               █
+     Email *   ops@example.com                                                 █
+              Where alerts go                                                  █
+                                                                               █
+      Region   us-east-1                                                    ▾  █
+                                                                               █
+Deploys from  main                                               ▐Change  ⌃ p▌ █
+                                                                               █
+     Retries   3                                                      │ ˄ │ ˅  █
+              At most 10                                                       █
+                                                                               █
+ Scale up at   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●──────────────────      70% █
+              Processor use that adds a pod                                    █
+                                                                               █
+   API token   ••••••••••••••••                                        │ Show  │
+                                                                               │
+      Alerts   Off ▐On▌                                                        │
+              An email on each failed deploy                                   │
+                                                                               │
+────────────────────────────────────────────────────────────────────────────────
+ ⌃t  rotate token   esc  leave   ⇟  scroll
+── style ──
+AAAAAAAAAAABBBBBBBBB...CDDDDDDDDDDDDDDDDC.............EFFFFGGGGGGGE..HIIIIJJJJJH
+...............................................................................H
+......AAAAKK..LFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFL.H
+...............................................................................H
+..........KK..FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.H
+..............BBBBBBBBBBBBBBB..................................................H
+...............................................................................H
+..............FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFGF.H
+...............................................................................H
+.................................................................EFFFFFFGGGGGE.H
+...............................................................................H
+..............FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFMFFFMFFF.H
+..............BBBBBBBBBB.......................................................H
+...............................................................................H
+...............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.NNNNNNNNNNNNNNNNNN......BBB.H
+..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBB....................................H
+...............................................................................H
+..............FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFMFFFFFF.N
+...............................................................................N
+..............GGGGGHIIH........................................................N
+..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...................................N
+...............................................................................N
+NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+FFFFBBBBBBBBBBBBB..FFFFFBBBBBB..FFFBBBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=indexed(11)
+D  fg=#1e1e1e bg=indexed(11) bold
+E  fg=#2d2d2d
+F  bg=#2d2d2d
+G  fg=#8b8b8b bg=#2d2d2d
+H  fg=indexed(14)
+I  fg=#1e1e1e bg=indexed(14) bold
+J  fg=#1e1e1e bg=indexed(14)
+K  fg=#ff8080
+L  bg=#2d2d2d bold
+M  fg=#707070 bg=#2d2d2d
+N  fg=#707070

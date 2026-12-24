@@ -1,0 +1,22 @@
+# At 80 and 40 columns. A row under the pointer takes the `hover` fill over its whole
+# width; the cursor's row keeps the selection's.
+app kinds/tree/driven
+size 80x10
+term colors=true theme=probe
+
+expect mouse-tracking motion
+move role=treeRow label=main.rs
+expect cell 3,0 bg=hover
+expect cell 3,79 bg=hover
+expect cell 2,8 bg=selection.fill
+shot at-80
+move role=treeRow label=src
+expect cell 2,8 bg=selection.fill
+expect cell 3,8 fg=primary
+
+resize 40x10
+move role=treeRow label=docs
+expect cell 6,0 bg=hover
+expect cell 6,39 bg=hover
+shot at-40
+check

@@ -18,7 +18,7 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
   v2.9.0   Add order no  ● replaced    Tue │  │   ✔ Migrations         passed  │
   v2.8.9   Retire the v  ● replaced    Mon │  │   ✔ Soak, 30 min       passed  │
   v2.8.8   Tune the con  ● replaced    Mon █  │                                │
-  v2.8.7   Index the or  ● replaced    Sun █  │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌   │
+  v2.8.7   Index the or  ● replaced    Sun █  │ ▐↩ Roll back  ⇧ r ┊ Logs  l▌   │
 ▌ v2.8.6   Drop the old  ● replaced    Sun █  ╰────────────────────────────────╯
 
 ────────────────────────────────────────────────────────────────────────────────

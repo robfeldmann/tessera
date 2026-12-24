@@ -1,0 +1,24 @@
+# The field kind driven by keys, by a program that owns the states of the switches in its
+# fields: the first line says what the program holds and how often a switch asked it for a
+# state (`xN`). A field is no focus stop, so `Tab` goes from control to control. It ends as
+# kind-field-mouse.scn ends.
+app kinds/field/driven
+size 40x7
+term colors=true theme=probe
+
+expect focused role=switch nth=0
+expect text 0 "notify: off telemetry: off x0"
+key Space
+expect text 0 "notify: on telemetry: off x1"
+key Tab
+expect focused role=switch nth=1
+key Space
+expect text 0 "notify: on telemetry: on x2"
+key Space
+expect text 0 "notify: on telemetry: off x3"
+key Space
+expect text 0 "notify: on telemetry: on x4"
+expect text 2 "true"
+expect text 4 "Telemetry                           true"
+expect text 5 "⚠ Needed for alerts"
+check

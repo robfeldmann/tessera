@@ -1,0 +1,27 @@
+── chars ──
+▐View  m▌
+╭────────────────╮
+│  ✔ Tail output │
+│  ≡ Open logs   │
+├────────────────┤╭────────╮
+│▌ ⇩ Export    ▸ ││  JSON  │
+╰────────────────╯│  CSV   │
+                  ╰────────╯
+── style ──
+ABBBBBBBA
+CCCCCCCCCCCCCCCCCC
+C..D.............C
+C..D.............C
+CCCCCCCCCCCCCCCCCCCCCCCCCCCC
+CEFEFFFFFFFFFFFGFCC........C
+CCCCCCCCCCCCCCCCCCC........C
+..................CCCCCCCCCC
+── legend ──
+.  default
+A  fg=faint(accent)
+B  fg=accent bg=faint(accent)
+C  fg=border
+D  fg=accent
+E  fg=accent bg=selection.fill
+F  bg=selection.fill
+G  fg=secondary bg=selection.fill

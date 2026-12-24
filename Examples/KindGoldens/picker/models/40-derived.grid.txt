@@ -1,0 +1,43 @@
+── chars ──
+
+
+╭─ ✦ Model ────────────────────────────╮
+│ cl                          4 of 140 │
+├──────────────────────────────────────┤
+│  Anthropic 3         Context     $/M │
+│▌   a…/claude-sonnet     200k      $3 │
+│  ✔ ant…/claude-opus     200k     $15 │
+│  ✦ an…/claude-haiku     200k      $1 │
+│  Local 1                             │
+│  ● ollama/llama3        8.2k    free │
+├──────────────────────────────────────┤
+│                Cancel  esc  ▐Use  ⏎▌ │
+╰──────────────────────────────────────╯
+── style ──
+
+
+AA.BBCCCCC.AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.............................DDDDDDDD.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..DDDDDDDDDDD.........DDDDDDD.....DDD.A
+AEFFFGGGHHFFFFFFFFFFFFFFFFGGGGFFFFFFGGFA
+A..B.DDDDDII..............DDDD.....DDD.A
+A..A.AAAAAAAAAAAAAAAA.....AAAA......AA.A
+A..DDDDDDD.............................A
+A..A.AAAAAAAAAAAAA........AAAA....AAAA.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A......................DDDDD..BJJJKKKB.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  fg=indexed(14)
+C  bold
+D  fg=#8b8b8b
+E  fg=indexed(14) bg=#194242
+F  bg=#194242
+G  fg=#8b8b8b bg=#194242
+H  fg=indexed(14) bg=#194242 bold
+I  fg=indexed(14) bold
+J  fg=#1e1e1e bg=indexed(14) bold
+K  fg=#1e1e1e bg=indexed(14)

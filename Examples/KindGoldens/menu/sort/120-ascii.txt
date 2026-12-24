@@ -1,0 +1,11 @@
+[Sort]
++--------------------------+
+|  Sort by                 |
+|  * Name                  |
+|    Last run            d |
+|>   Size                  |
++--------------------------+
+|  Show                    |
+|  x Hidden hosts  shift-h |
+|    Archived              |
++--------------------------+

@@ -1,0 +1,28 @@
+── chars ──
+▌café                                 █▐
+▌one                                  █▐
+▌two                                  │▐
+                                  ▐Send▌
+text: café|one|two|three
+sent:
+▐Quit 0  q▌
+── style ──
+ABBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDA
+ABBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDA
+ABBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCEA
+..................................FGGGGF
+HHHHHHHHHHHHHHHHHHHHHHHH
+HHHHHH
+IBBBBBBJJJI
+── legend ──
+.  default
+A  fg=focus bg=surface bold
+B  fg=primary bg=surface
+C  bg=surface
+D  fg=accent bg=surface
+E  fg=border bg=surface
+F  fg=accent
+G  fg=contrast bg=accent bold
+H  fg=primary
+I  fg=surface
+J  fg=secondary bg=surface

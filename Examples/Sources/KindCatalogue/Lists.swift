@@ -25,20 +25,27 @@ extension ListsPage {
       KindState("item", "tones", contentCharacters: "↓") { itemTones() },
 
       KindState("menu", "more") { moreMenu(open: false) },
-      KindState("menu", "more-step-1") { moreMenu(open: true) },
-      KindState("menu", "sort") { sortMenu() },
+      // A menu is a layer too, so its open states hold their rows the same way.
+      KindState("menu", "more-step-1", rows: 17, contentCharacters: "…") {
+        moreMenu(open: true)
+      },
+      KindState("menu", "sort", rows: 11) { sortMenu() },
       KindState("menu", "triggers") { menuTriggers() },
       KindState("menu", "preview") { menuPreview() },
 
-      KindState("menubar", "strip") { stripMenubar(open: "view", active: "zoom-out") },
-      KindState("menubar", "strip-step-1", contentCharacters: "…") {
+      // A menu is a layer over the screen and adds nothing to its bar's height, so a state
+      // with an open menu says how many rows hold both.
+      KindState("menubar", "strip", rows: 10) {
+        stripMenubar(open: "view", active: "zoom-out")
+      },
+      KindState("menubar", "strip-step-1", rows: 8, contentCharacters: "…") {
         stripMenubar(open: "file", active: "open")
       },
       KindState("menubar", "pill") { pillMenubar(open: nil, active: nil) },
-      KindState("menubar", "pill-step-1", contentCharacters: "…") {
+      KindState("menubar", "pill-step-1", rows: 10, contentCharacters: "…") {
         pillMenubar(open: "services", active: "degraded")
       },
-      KindState("menubar", "dock", contentCharacters: "…") { dockMenubar() },
+      KindState("menubar", "dock", rows: 8, contentCharacters: "…") { dockMenubar() },
       KindState("menubar", "preview") { menubarPreview() },
 
       KindState("tabs", "default") { underlineTabs(selection: "files") },
@@ -46,13 +53,15 @@ extension ListsPage {
       KindState("tabs", "segmented") { segmentedTabs() },
       KindState("tabs", "preview") { tabsPreview() },
 
-      KindState("nav", "pills") { pillsNav(active: "production", open: "deploys") },
+      KindState("nav", "pills", rows: 7) {
+        pillsNav(active: "production", open: "deploys")
+      },
       KindState("nav", "pills-step-1") { pillsNav(active: "usage", open: nil) },
-      KindState("nav", "links") { linksNav() },
+      KindState("nav", "links", rows: 8) { linksNav() },
       KindState("nav", "preview") { navPreview() },
 
       KindState("breadcrumb", "chevron") { chevronBreadcrumbs() },
-      KindState("breadcrumb", "fold") { foldedBreadcrumbs() },
+      KindState("breadcrumb", "fold", rows: 7) { foldedBreadcrumbs() },
       KindState("breadcrumb", "long") { longBreadcrumb() },
       KindState("breadcrumb", "preview") { breadcrumbPreview() },
 
@@ -65,21 +74,63 @@ extension ListsPage {
       KindState("pager", "more-load-step-2") { loadingPager(page: 2, loading: false) },
       KindState("pager", "preview") { pagerPreview() },
 
-      KindState("picker", "models") { modelsPicker(updated: false) },
-      KindState("picker", "models-step-1") { modelsPicker(updated: true) },
-      KindState("picker", "sessions") { sessionsPicker(focus: .scopes) },
-      KindState("picker", "sessions-step-1") { sessionsPicker(focus: .preview) },
-      KindState("picker", "screen") { providersPicker() },
-      KindState("picker", "timeline") { turnsPicker() },
-      KindState("picker", "tree") { filesPicker() },
-      KindState("picker", "states") { servicesPicker(.loading) },
-      KindState("picker", "states-step-1") { servicesPicker(.failed) },
-      KindState("picker", "states-step-2") { servicesPicker(.empty) },
-      KindState("picker", "columns") { fleetPicker() },
-      KindState("picker", "actions") { jobsPicker() },
-      KindState("picker", "preview-cards") { cardsPickerPreview() },
-      KindState("picker", "preview-rows-with-a-preview") { rowsPickerPreview() },
-      KindState("picker", "preview-crowded-chips") { crowdedChipsPickerPreview() },
+      KindState("picker", "models", rows: 18, coversScreen: true) {
+        modelsPicker(updated: false)
+      },
+      KindState("picker", "models-step-1", rows: 18, coversScreen: true) {
+        modelsPicker(updated: true)
+      },
+      KindState(
+        "picker", "sessions", rows: 24, coversScreen: true, contentCharacters: "…·"
+      ) {
+        sessionsPicker(focus: .scopes)
+      },
+      KindState(
+        "picker", "sessions-step-1", rows: 24, coversScreen: true, contentCharacters: "…·"
+      ) {
+        sessionsPicker(focus: .preview)
+      },
+      KindState("picker", "screen", rows: 24, coversScreen: true) {
+        providersPicker()
+      },
+      KindState(
+        "picker", "timeline", rows: 20, coversScreen: true, contentCharacters: "…"
+      ) {
+        turnsPicker()
+      },
+      KindState("picker", "tree", rows: 20, coversScreen: true) {
+        filesPicker()
+      },
+      KindState("picker", "states", rows: 16, coversScreen: true) {
+        servicesPicker(.loading)
+      },
+      KindState("picker", "states-step-1", rows: 12, coversScreen: true) {
+        servicesPicker(.failed)
+      },
+      KindState("picker", "states-step-2", rows: 12, coversScreen: true) {
+        servicesPicker(.empty)
+      },
+      KindState("picker", "columns", rows: 20, coversScreen: true, contentCharacters: "…")
+      {
+        fleetPicker()
+      },
+      KindState("picker", "actions", rows: 20, coversScreen: true) {
+        jobsPicker()
+      },
+      KindState(
+        "picker", "preview-cards", rows: 24, coversScreen: true, contentCharacters: "…"
+      ) {
+        cardsPickerPreview()
+      },
+      KindState("picker", "preview-rows-with-a-preview", rows: 24, coversScreen: true) {
+        rowsPickerPreview()
+      },
+      KindState(
+        "picker", "preview-crowded-chips", rows: 22, coversScreen: true,
+        contentCharacters: "…·"
+      ) {
+        crowdedChipsPickerPreview()
+      },
     ]
   }
 
@@ -511,9 +562,10 @@ extension ListsPage {
   }
 
   /// The section `menubar dock`: a strip with two menus, the first open, as the reference
-  /// docks it; the dock is the surface's, so the bar draws as it does in the main region.
+  /// docks it, on the last rows of the screen, so its menu opens above it.
   @ViewBuilder
   private static func dockMenubar() -> some View {
+    Spacer()
     Menubar([
       MenubarMenu(
         "File", id: "file",
@@ -1004,6 +1056,30 @@ extension ListsPage {
 // MARK: - Picker
 
 extension ListsPage {
+  /// A preview longer than its pane at every width, so that it takes focus and scrolls.
+  private static let sessionLog = """
+    fix-login: 6 turns, last one ran the tests.
+    1  read the login handler
+    2  found the expired token path
+    3  wrote a failing test
+    4  refreshed the token before it expires
+    5  updated the session store
+    6  ran the tests
+
+    Files
+       Sources/Auth/LoginHandler.swift
+       Sources/Auth/TokenStore.swift
+       Tests/AuthTests/LoginTests.swift
+
+    Tests
+       passed  refreshes an expiring token
+       passed  rejects a revoked token
+       passed  keeps the session after a refresh
+       passed  signs out on a second failure
+
+    Next: review the refresh window with the api team.
+    """
+
   /// The columns of the `models` picker: a compact context and a price.
   private static var modelColumns: [PickerColumn] {
     [
@@ -1070,7 +1146,7 @@ extension ListsPage {
     .state(.ready)
     .empty("No models yet")
     .current(["opus"])
-    .hits(["sonnet": [PickerHit(0, 2)], "opus": [PickerHit(0, 2)]])
+    .hits(["sonnet": [PickerHit(10, 12)], "opus": [PickerHit(10, 12)]])
     .columns(modelColumns)
     .actions(modelActions)
     if updated {
@@ -1081,7 +1157,6 @@ extension ListsPage {
             .mono()
             .mark(PickerMark("OpenAI", seed: "openai"))
             .facts(["ctx": 128_000, "price": "$5"])
-            .hits([PickerHit(0, 2)])
         ])
         .itemsDel(["local-llama"])
         .order([
@@ -1141,10 +1216,7 @@ extension ListsPage {
       ],
       selection: "s-2"
     ) {
-      Text(
-        focus == .preview
-          ? "fix-login: 6 turns, last one ran the tests."
-          : "Select a session to see its turns.")
+      Text(focus == .preview ? sessionLog : "Select a session to see its turns.")
     }
     .size(.lg)
     .layout(.rows)
@@ -1663,6 +1735,53 @@ extension ListsPage {
     package func apply(_ event: InputEvent) {}
   }
 
+  /// A menu the program owns: it opens and closes it, turns its check row, and shows the
+  /// row chosen last and the last character key that reached the app.
+  package final class DrivenMenu: Application {
+    private var isOpen = false
+    private var follows = true
+    private var chosen = "nothing"
+    private var lastKey = "none"
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        Menu(
+          "View",
+          items: [
+            MenuItem("follow", label: "Tail output").checked(follows),
+            MenuItem("open", label: "Open logs", icon: .list),
+            "-",
+            MenuItem("export", label: "Export", icon: .download).submenu([
+              MenuItem("json", label: "JSON"),
+              MenuItem("csv", label: "CSV"),
+            ]),
+          ]
+        )
+        .keyboardShortcut("m")
+        .open(isOpen)
+        .onToggle { self.isOpen = $0 }
+        .onAction { id, checked in
+          self.chosen = checked.map { "\(id) \($0 ? "on" : "off")" } ?? id
+          if let checked {
+            self.follows = checked
+          }
+        }
+        Text("chosen: \(chosen)")
+        Text("app key: \(lastKey)")
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {
+      if case .key(let key) = event, key.kind != .release,
+        case .character(let character) = key.code
+      {
+        lastKey = String(character)
+      }
+    }
+  }
+
   /// The `strip` menubar with the program owning the open menu, and a line under it that
   /// tells the row last chosen: `F10` opens the first menu, `down` moves to the next row,
   /// `enter` chooses it and closes the menu. While a menu is open the menubar takes every
@@ -1693,7 +1812,9 @@ extension ListsPage {
     package init() {}
 
     package func apply(_ event: InputEvent) {
-      if case .key(let key) = event, case .character(let character) = key.code {
+      if case .key(let key) = event, key.kind != .release,
+        case .character(let character) = key.code
+      {
         lastKey = String(character)
       }
     }

@@ -1,15 +1,25 @@
 ── chars ──
-┌╌ select · Branch ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+▌Branch  feature/very-long-branch-na… ▾▐
 
-┌╌ select · Effort ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+[Effort  high ▾]
+Locked by the
+plan
 
-┌╌ select ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+ ⎇ main ▾
 
-┌╌ select ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+ Pick a host ▾
 ── style ──
+ABBBBBB...............................BA
+
+BBBBBBB..BBBB.BB
+CCCCCC.CC.CCC
+CCCC
+
+BAA.....BB
+
+BBBBBBBBBBBB.BB
 ── legend ──
 .  default
+A  bold
+B  dim
+C  dim italic

@@ -1,0 +1,24 @@
+api-gateway-eu settings   [1 problem]           [More  ctrl-o v]  [Save  ctrl-s]
+                                                                               #
+      Name *  |api-gateway-eu                                                | #
+                                                                               #
+     Email *  |ops@example.com                                               | #
+              Where alerts go                                                  #
+                                                                               #
+      Region  |us-east-1                                                    v| #
+                                                                               #
+Deploys fr+- [!] Leave without saving? ------------------------ esc -+ ctrl-p] #
+          | Not saved: Retries.                                      |         #
+     Retri+----------------------------------------------------------+| ^ | v| #
+          |               [Discard  ctrl-d]  [Save and leave  enter] |         #
+          +----------------------------------------------------------+         #
+ Scale up at   ===================================*------------------      70% #
+              Processor use that adds a pod                                    #
+                                                                               #
+   API token  |****************                                        | Show| |
+                                                                               |
+      Alerts   Off [On]                                                        |
+              An email on each failed deploy                                   |
+                                                                               |
+--------------------------------------------------------------------------------
+esc close

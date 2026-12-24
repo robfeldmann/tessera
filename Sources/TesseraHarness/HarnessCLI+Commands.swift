@@ -180,10 +180,18 @@ struct LaunchCommand: HarnessCommand {
     abstract: "Run one application in this terminal.",
     discussion: """
       Runs the named application at the terminal's size, until the application finishes. \
-      The harness has no quit key of its own: the application decides which key quits.
+      The application decides which key quits. Ctrl-C ends it too, unless a view takes \
+      the key: over selected text it copies. Ctrl-Z pauses it until the shell's `fg`, \
+      unless a view declares the key; on Windows it does nothing.
+
+      A copy in the application is sent to the terminal's clipboard with OSC 52. Inside \
+      tmux it arrives only after `set -s set-clipboard on`. A terminal may ignore a copy \
+      without a word: Terminal.app does, and iTerm2 does until its setting that lets \
+      applications access the clipboard is on.
 
       Exits 2 for an unknown name, and 3 for a duplicate registration or when standard \
-      input or output is not a terminal.
+      input or output is not a terminal. A Ctrl-C that ends the application ends the \
+      command as an interrupt, which a shell reports as 130.
 
       When the environment variable TESSERA_TRACE names a file, the session writes its \
       trace there, one JSON record per step, so `replay` can run it again. A file that \
@@ -226,8 +234,9 @@ struct LaunchCommand: HarnessCommand {
           error.description, exitCode: 3, command: "launch", json: context.asJSON)
       }
     }
+    let ending: LiveHost.Ending
     do {
-      try await entry.live(context.configuration, trace)
+      ending = try await entry.live(context.configuration, trace)
     } catch {
       trace?.close()
       return HarnessCLI.failure(
@@ -235,10 +244,14 @@ struct LaunchCommand: HarnessCommand {
         exitCode: 3, command: "launch", json: context.asJSON)
     }
     trace?.close()
+    var output = CommandOutput(exitCode: 0)
     if let message = trace?.failure {
-      return HarnessCLI.failure(
+      output = HarnessCLI.failure(
         message, exitCode: 3, command: "launch", json: context.asJSON)
     }
-    return CommandOutput(exitCode: 0)
+    if ending == .interrupted {
+      output.exitCode = CommandOutput.interruptedExitCode
+    }
+    return output
   }
 }

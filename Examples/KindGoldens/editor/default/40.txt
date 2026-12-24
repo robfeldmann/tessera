@@ -1,25 +1,27 @@
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+▌> Post the changelog after @review    ▐
+▌                                      ▐
 
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+╭──────────────────────────────────────╮
+│Write a reply, Enter to send          │
+╰──────────────────────────────────────╯
+                           [+] ▐Send  ⏎▌
 
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+│2 | print(total)                     ││
+│3 |                                  █│
 
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+│Ship the notes to the teamm.          │
 
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+│$ pnpm test                           │
 
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+│git status                            │
+ INSERT
 
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+│git status                            │
+ NORMAL
 
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+ Two files changed, one test added.
+
+╭──────────────────────────────────────╮
+│> Summarize the failing test          │
+╰──────────────────────────────────────╯
+             [+] ❐ [✘] ▐⠋ Run▌ ▐Send  ⏎▌

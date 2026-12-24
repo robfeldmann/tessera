@@ -1,18 +1,15 @@
 ── chars ──
-┌╌ overlay · Remove 3 notes? ╌╌╌╌╌╌╌╌╌╌┐
-╎end:                                  ╎
-╎✘                                     ╎
-╎This can't be undone.                 ╎
-╎foot:                                 ╎
-╎              Cancel  esc  [Delete  ⏎]╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ ⌫ Remove 3 notes?  in acme-api ─ ✘ ─╮
+│ This can't be undone.                │
+├──────────────────────────────────────┤
+│             Cancel  esc  [Delete  ⏎] │
+╰──────────────────────────────────────╯
 ── style ──
-
-.AAAA
-.B
-
-.AAAAA
-.....................AAAAA.........AAA
+AA.BBBBBBBBBBBBBBBBB..AAAAAAAAAAA.A.B.AA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A...................AAAAA.........AAA..A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
 A  dim

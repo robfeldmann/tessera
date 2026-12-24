@@ -1,0 +1,24 @@
+api-gateway settings   All changes saved              ▐More  ⌃ o ▾▌  [Save  ⌃ s]
+              Where alerts go                                                  │
+                                                                               │
+      Region   us-east-1                                                    ▾  │
+                                                                               │
+Deploys from  main                                               ▐Change  ⌃ p▌ █
+                                                                               █
+     Retries   3                                                      │ ˄ │ ˅  █
+              ╭────────────────────────────╮                                   █
+              │ October 2026         ◂   ▸ │                                   █
+ Scale up at  │ Mo  Tu  We  Th  Fr  Sa  Su │━━━━━━●──────────────────      70% █
+              │              1   2   3   4 │                                   █
+              │  5   6   7   8   9  10  11 │                                   █
+   API token  │ 12  13  14  15  16  17  18 │                           │ Show  █
+              │ 19  20 (21) 22  23  24  25 │                                   █
+      Alerts  │ 26  27 ❯28  29  30  31     │                                   █
+              │                            │                                   █
+              ╰────────────────────────────╯                                   █
+Freeze until  ▌No freeze            ▾▐                                         █
+              No deploys before this day                                       █
+                                                                               █
+       Notes   What should the next person know?                               │
+────────────────────────────────────────────────────────────────────────────────
+ ←→  day   ↑↓  week   ⇞/⇟  month   ⏎  pick   t  today   esc  close

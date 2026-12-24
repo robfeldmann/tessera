@@ -1,0 +1,23 @@
+# The slider kind's `drag` slider driven by a program that keeps the temperature, by keys:
+# the slider has focus from launch, two ArrowRights take it from 0.6 to 0.8, and Home and
+# End take it to the ends. The frame at 0.8 is the `drag-step-2` wireframe.
+app kinds/slider/driven
+size 80x4
+term colors=true theme=probe
+
+expect focused role=slider
+expect text 3 "temperature: 0.6"
+key ArrowRight
+key ArrowRight
+expect text 3 "temperature: 0.8"
+expect wireframe docs/design/kinds/slider.md drag-step-2-80 at role=slider
+check
+
+resize 40x4
+expect wireframe docs/design/kinds/slider.md drag-step-2-40 at role=slider
+check
+
+key End
+expect text 3 "temperature: 1.0"
+key Home
+expect text 3 "temperature: 0.0"

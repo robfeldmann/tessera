@@ -1,0 +1,47 @@
+── chars ──
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃alice                                                                        ⊗┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+ 4096                                                             bytes │ ˄ │ ˅
+
+ https://│⛓ deploy.acme                                          │.com  ▐↗ Open▌
+
+ ••••••••••••••                                                      │ Show  ▐❐▌
+
+ sk-live-4f9a2c                                                          │ Hide
+
+ Summarize the logs            ▐Send  ⏎▌ ✘ ▐Stop  esc▌ [Save] ▐Fast▌ ▐⠋ Run▌ [⌫]
+
+ Search                                                                     esc
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A............................................................................BBA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDDDCECCCECCC
+
+CDDDDDDDDEDDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCEDDDDC.FGCCCCCF
+
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCECCCCCC.FGF
+
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCECCCCCC
+
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCC.HIIIIJJJH.H.KLLLLLLLLLK.MMMMMM.FCCCCF.HJJIIIH.MMM
+
+CDDDDDDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDC
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  bg=#2d2d2d
+D  fg=#8b8b8b bg=#2d2d2d
+E  fg=#707070 bg=#2d2d2d
+F  fg=#2d2d2d
+G  fg=indexed(14) bg=#2d2d2d
+H  fg=indexed(14)
+I  fg=#1e1e1e bg=indexed(14) bold
+J  fg=#1e1e1e bg=indexed(14)
+K  fg=#422e2e
+L  fg=#ff8080 bg=#422e2e
+M  fg=#707070

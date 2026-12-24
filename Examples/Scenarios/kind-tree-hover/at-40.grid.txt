@@ -1,0 +1,29 @@
+── chars ──
+cursor: src x0
+fold: none
+▌ ▾   src
+  │   ▯ main.rs
+  │   ▯ lib.rs
+  │ ▸   kinds
+      docs
+      Cargo.toml
+── style ──
+AAAAAAAAAAAAAA
+AAAAAAAAAA
+BCDCCCEEECCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+..F...B.AAAAAAA
+..F...B.GGGGGG
+..F.G...AAAAA
+HHHHHHIIIIHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+......AAAAAAAAAA
+── legend ──
+.  default
+A  fg=primary
+B  fg=accent
+C  bg=selection.fill
+D  fg=secondary bg=selection.fill
+E  fg=primary bg=selection.fill
+F  fg=border
+G  fg=secondary
+H  bg=hover
+I  fg=primary bg=hover

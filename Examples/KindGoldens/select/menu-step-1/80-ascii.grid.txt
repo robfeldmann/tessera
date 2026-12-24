@@ -1,0 +1,12 @@
+── chars ──
+>Model  Opus 4.1                                                              v<
+
+ Model  Opus 4.1 v
+── style ──
+ABBBBB........................................................................BA
+
+BBBBBB...........BB
+── legend ──
+.  default
+A  bold
+B  dim

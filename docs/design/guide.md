@@ -115,7 +115,7 @@ A [`Table`](kinds/table.md) sizes its columns, hides the least important ones wh
 
 ## Activating a row
 
-A row of a [`Table`](kinds/table.md), a [`List`](kinds/list.md) or a [`Tree`](kinds/tree.md) is chosen, then activated. Choosing moves the selection, or the tree's cursor; activating opens the row, as Enter does. `rowActivates(on:)` on a view sets which press activates a row in every table, list and tree inside it, nested ones included. No other kind reads it: an [`Item`](kinds/item.md) outside a list, a nav, a menu, tabs and a breadcrumb ignore it.
+A row of a [`Table`](kinds/table.md), a [`List`](kinds/list.md), a [`Tree`](kinds/tree.md) or a [`Picker`](kinds/picker.md) is chosen, then activated. Choosing moves the selection, or the tree's cursor; activating opens the row, as Enter does. `rowActivates(on:)` on a view sets which press activates a row in every table, list, tree and picker inside it, nested ones included. No other kind reads it: an [`Item`](kinds/item.md) outside a list, a nav, a menu, tabs and a breadcrumb ignore it.
 
 | Value          | A press                                                       | Its release                                                           | The second press of a click | A third or later press |
 | -------------- | ------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------- | ---------------------- |
@@ -130,7 +130,7 @@ A row of a [`Table`](kinds/table.md), a [`List`](kinds/list.md) or a [`Tree`](ki
 - Set the value on the view whose rows it governs. Set on a screen around it, it reaches every list on the screen, such as a list of checks inside a card that opens its own detail on a double press.
 - A table reads it only when it is `selectable` and not `multi`: on a `multi` table a press picks or unpicks the row, and only the double press and Enter activate. Button cells, bar buttons, Clear and sortable heads do their own action and never choose or activate.
 - On a tree, a press on a chevron folds under either value and never activates. A group's label folds where a leaf's activates: on the double press under `.secondPress`, on the release under `.firstPress`.
-- A disabled row, the scroll mark's column, a table's header, and the empty space below the rows never choose or activate.
+- A disabled row, the scroll mark's column, a table's header, and the empty space below the rows never choose or activate. A picker's disabled row is the exception: a press chooses it, so its reason can be read, and nothing activates it.
 
 ## Letting go on a button
 
@@ -142,7 +142,7 @@ A [`Button`](kinds/button.md), a member of a [`Buttons`](kinds/buttons.md) group
 - A button is the same one while its place in the view tree is the same: when its label or action changed during the press, the release runs the action it has then, so a label that counts loses no click. Give a button that must not take over another's press an `id` or a branch of its own. A table's button is known by its row, its column or its place in the bar, and its act, so a cell whose act changed runs nothing.
 - A button's key acts at once: there is nothing to drag off.
 - A double click is two clicks. When the first replaced the button or the page, it did so on its release, so the second press reaches what is there now, as a single press, and a button there acts when it is let go. That lets `Play` turn to `Pause` and back under one finger; a program that opens a page from a button keeps a `danger` action off that cell, or asks in a confirm.
-- Tabs, nav items, menu titles and rows, breadcrumbs, pagers, sortable heads and a tree's chevrons act on the press; the rows of tables, lists and trees follow [Activating a row](#activating-a-row).
+- Tabs, nav items, menu titles and rows, breadcrumbs, pagers, sortable heads and a tree's chevrons act on the press; the rows of tables, lists, trees and pickers follow [Activating a row](#activating-a-row).
 
 ## Pressing a button from the row beside it
 
@@ -179,6 +179,8 @@ Every action the pointer reaches, a key reaches, and the keys show.
 - The program owns the keys. A button never takes focus from the program, so a click leaves the keys where they were. A confirm is the one exception: while it asks it takes every key but Ctrl-C, and the view that has focus keeps it and draws as unfocused. Left, Right, Tab and Shift-Tab move its highlight between its two buttons, and Return presses the highlighted one.
 - Show each key where its action is: on the button, and the page's other keys in the legend in the dock.
 - One view has focus from launch, so the keys work before anything is pressed. Mark the view the screen is about, such as its main table, with `prefersDefaultFocus()`; otherwise focus starts on the first view that takes it. A live sample on a page whose keys are the program's is `inert()`.
+- A failed save sends focus to the first field that keeps the form from being saved, and scrolls to it. Name the fields with `focused(_:equals:)` and set the value. Give each field a second name for this, such as `.problem(.email)` around `.field(.email)`, so that a second failed save scrolls back to a field that still has focus.
+- To check a field when it is left, do it when the focus value changes from the field's name. With a second name for a failed save, `.problem(.email)` still means the email field, so a change between a field's two names leaves no field. A button takes no focus, so pressing Save leaves no field either.
 - Use the usual ones: Tab and Shift-Tab move focus, `[` and `]` switch views, the arrows and `j`/`k` move the selection of a list, a table and a tree, Home and End or `g` and `G` go to its first and its last row, Return opens it, `r` refreshes, `/` filters.
 - Escape backs out one layer at a time: a confirm, then a filter or search, then an open detail. A selection is not a layer, so Escape does not clear it. With nothing left to back out of, Escape and `q` quit a full-screen app.
 - Moving the selection by key changes the selection and the table scrolls it into view. Nothing animates what happens a hundred times a day.

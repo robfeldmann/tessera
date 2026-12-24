@@ -1,0 +1,21 @@
+# The settings form with no colour and only ASCII says what is unsaved, wrong and saved in words.
+app settings
+size 80x24
+term colors=none theme=dark glyphs=ascii
+
+type "-eu"
+expect text "1 unsaved change"
+key Ctrl+S
+expect text "Settings saved"
+shot saved
+key Tab
+key Tab
+key Tab
+type "x"
+key Ctrl+S
+expect text "1 problem"
+expect text "Enter a number from 0 to 10"
+shot problem
+key Escape
+shot asks
+check

@@ -8,7 +8,7 @@ import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
-import TesseraWidgets
+@_spi(Kinds) import TesseraWidgets
 import Testing
 
 @testable import TesseraHarness
@@ -146,10 +146,29 @@ private final class PlainApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// An app that draws what it was given.
+private final class ContentApp<Content: View>: Application {
+  private let content: () -> Content
+
+  var body: some View {
+    content()
+  }
+
+  init(content: @escaping () -> Content) {
+    self.content = content
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 @MainActor
 private func registry() -> ApplicationRegistry {
   var registry = ApplicationRegistry()
   registry.register("form", viewports: [.desktop]) { FormApp() }
+  // A menubar holds focus while its menu is open and is never a Tab stop.
+  registry.register("menu", viewports: [.desktop]) {
+    ContentApp { Menubar([MenubarMenu("File", id: "file", items: ["new"])]) }
+  }
   registry.register("plain", viewports: [.desktop]) { PlainApp() }
   registry.register("eq", viewports: [.desktop]) { EqApp() }
   registry.register("scroll", viewports: [.desktop]) { ScrollFormApp() }
@@ -158,7 +177,7 @@ private func registry() -> ApplicationRegistry {
 
 private func parse(_ source: String) throws -> Scenario {
   try ScenarioParser.parse(
-    source, file: "t.scn", knownApps: ["eq", "form", "plain", "scroll"])
+    source, file: "t.scn", knownApps: ["eq", "form", "menu", "plain", "scroll"])
 }
 
 @MainActor
@@ -266,6 +285,28 @@ struct FocusStatementPlayerTests {
   }
 
   @Test
+  func `expect focused accepts the view that holds focus and is no Tab stop`()
+    async throws
+  {
+    let report = try await play(
+      """
+      app menu
+      size 30x8
+      key F10
+      expect focused role=menubar
+      key Escape
+      expect focused none
+      expect focused role=menubar
+      """)
+
+    assertInlineSnapshot(of: failures(report), as: .lines) {
+      """
+      7 expect focused: `root/index(0)` (Menubar) is not focusable: it takes no focus and Tab does not reach it
+      """
+    }
+  }
+
+  @Test
   func `expect focused fails with the node that does hold focus`() async throws {
     let report = try await play(
       """
@@ -289,7 +330,7 @@ struct FocusStatementPlayerTests {
   }
 
   @Test
-  func `expect focused passes on the focused view out of sight, and focus refuses it`()
+  func `focus takes a view scrolled out of sight, though the program keeps the offset`()
     async throws
   {
     let report = try await play(
@@ -300,14 +341,32 @@ struct FocusStatementPlayerTests {
       key PageDown
       expect text "f4"
       expect focused label=f0
-      focus label=f0
+      focus label=f1
+      expect focused label=f1
       """)
 
-    assertInlineSnapshot(of: failures(report), as: .lines) {
+    expectNoDifference(failures(report), "")
+  }
+
+  @Test
+  func `tree and dump mark the controls a scroll view holds out of sight`() async throws {
+    let report = try await play(
       """
-      7 focus: `root/index(0)/index(0)/index(0)/index(0)/id(0)/index(0)` asks for focus and is not visible, so it is not in the focus order
-      """
-    }
+      app scroll
+      size 30x8
+      tree
+      dump
+      """)
+
+    expectNoDifference(failures(report), "")
+    let lines = try #require(report.observations.first { $0.verb == "tree" }?.lines)
+    #expect(lines.filter { $0.contains(" focusable out-of-sight") }.count == 4)
+    #expect(lines.filter { $0.contains(" focusable") }.count == 6)
+    let dumped = try #require(
+      report.observations.first { $0.verb == "dump" }?.projection)
+    expectNoDifference(
+      dumped.nodes.filter { $0.outOfSight == true }.map(\.label),
+      ["f2", "f3", "f4", "f5"])
   }
 
   @Test
@@ -429,10 +488,10 @@ struct FocusRuleTests {
   private func node(
     _ path: String, focusable: Bool = true, focused: Bool = false,
     frame: Projection.Box = Projection.Box(column: 0, row: 0, columns: 4, rows: 1),
-    clip: Projection.Box? = nil
+    clip: Projection.Box? = nil, parent: String? = nil
   ) -> Projection.Node {
     Projection.Node(
-      path: path, parent: nil, children: [], depth: 0, paintOrder: 0, type: "Text",
+      path: path, parent: parent, children: [], depth: 0, paintOrder: 0, type: "Text",
       module: "TesseraLayout", layout: nil, isList: false, proposal: nil, measured: nil,
       frame: frame, clip: clip ?? frame, needsLayout: false, needsRender: false,
       environmentOverrides: [], handlerKinds: [], focusable: focusable, focused: focused,
@@ -447,7 +506,8 @@ struct FocusRuleTests {
       pass: 1, nodes: nodes,
       requirements: Projection.Requirements(effective: nil, requested: []),
       screen: Projection.Screen(
-        columns: 10, cursor: Projection.Screen.Cursor(column: 0, row: 0), rows: [],
+        columns: 10, cursor: Projection.Screen.Cursor(column: 0, row: 0, visible: false),
+        rows: [],
         styles: []),
       statistics: Projection.Statistics(
         bodyEvaluations: 0, equatableSkips: 0, focusChanges: 0, invalidationReasons: [],
@@ -623,6 +683,43 @@ struct FocusRuleTests {
   }
 
   @Test
+  func `a stop a scroll view holds out of sight passes where scrolling can show it`() {
+    let box = { (row: Int, rows: Int) in
+      Projection.Box(column: 0, row: row, columns: 4, rows: rows)
+    }
+    func scrollView(_ path: String, rows: Int, clip: Int, parent: String? = nil)
+      -> Projection.Node
+    {
+      var view = node(
+        path, focusable: false, frame: box(0, rows), clip: box(0, clip), parent: parent)
+      view.type = "ScrollView"
+      view.module = "TesseraWidgets"
+      view.state = ["scroll": "0", "viewport": "\(rows)", "content": "10"]
+      return view
+    }
+    func stop(row: Int, rows: Int = 1) -> Projection.Node {
+      node("a", frame: box(row, rows), clip: box(0, 0), parent: "s")
+    }
+    let open = scrollView("s", rows: 2, clip: 2)
+    // The frame around this one is four of its eight rows tall, so no scrolling shows the
+    // last row of its content.
+    let outer = node("o", focusable: false, frame: box(0, 4))
+    let cut = scrollView("s", rows: 8, clip: 4, parent: "o")
+
+    #expect(
+      run(.tabCycleTerminates, projection([open, stop(row: 6)], order: ["a"])).isEmpty)
+    #expect(
+      run(.tabCycleTerminates, projection([outer, cut, stop(row: 5)], order: ["a"]))
+        .isEmpty)
+    #expect(
+      run(.tabCycleTerminates, projection([outer, cut, stop(row: 9)], order: ["a"]))
+        .count == 1)
+    #expect(
+      run(.tabCycleTerminates, projection([open, stop(row: 6, rows: 0)], order: ["a"]))
+        .count == 1)
+  }
+
+  @Test
   func `a focused view outside the focus order fails`() {
     let outside = projection(
       [node("a"), node("b", focused: true)], focused: "b", order: ["a"])
@@ -632,6 +729,31 @@ struct FocusRuleTests {
       [
         "b: is the graph's focused view and is not in the focus order, so Tab cannot return to it"
       ])
+  }
+
+  @Test
+  func `the owner of a layer with no stop in it keeps focus outside the order`() {
+    var bare = projection(
+      [node("a", focused: true), node("a/layer", focusable: false)], focused: "a",
+      order: [])
+    bare.layers = [
+      Projection.Layer(root: "a/layer", owner: "a", policy: "exclusive", keyHolder: "a")
+    ]
+    var stopped = projection(
+      [node("a", focused: true), node("a/layer")], focused: "a", order: ["a/layer"])
+    stopped.layers = bare.layers
+    var unlisted = projection(
+      [node("a", focused: true), node("a/layer")], focused: "a", order: [])
+    unlisted.layers = bare.layers
+    var outside = projection(
+      [node("a", focused: true), node("a/layer", focusable: false), node("b")],
+      focused: "a", order: ["b"])
+    outside.layers = bare.layers
+
+    #expect(run(.tabCycleTerminates, bare).isEmpty)
+    #expect(run(.tabCycleTerminates, stopped).count == 1)
+    #expect(run(.tabCycleTerminates, unlisted).count == 1)
+    #expect(run(.tabCycleTerminates, outside).count == 1)
   }
 
   @Test
@@ -707,7 +829,8 @@ struct FocusCheckPlayerTests {
     #expect(
       ran.hasSuffix(
         "exactly-one-focus, focus-resolves, focused-visible, selection-visible, "
-          + "tab-cycle-terminates, legend-keys-handled, unique-collection-ids, presses-have-keys"
+          + "tab-cycle-terminates, legend-keys-handled, layer-has-way-out, "
+          + "layer-anchor-resolves, unique-collection-ids, presses-have-keys"
       ))
   }
 }
@@ -736,7 +859,7 @@ struct FocusTraceTests {
       key x
       """)
 
-    #expect(records.map(\.version) == [5, 5, 5, 5])
+    #expect(records.map(\.version) == [6, 6, 6, 6])
     assertInlineSnapshot(of: records.map(\.dispatch), as: .customDump) {
       """
       [

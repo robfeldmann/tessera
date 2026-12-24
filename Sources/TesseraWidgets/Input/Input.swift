@@ -1,22 +1,43 @@
 import TesseraCore
+import TesseraTerminalCore
+import TesseraTerminalInput
 
 /// A one-line text field the program owns (`input`): a search box, a command line, a URL,
 /// a secret.
 ///
 /// It takes an editor's text, caret, decoration and editing props, and addons: an icon, a
-/// key hint, a clear button, a prefix, a suffix, a unit, a stepper, an eye and buttons.
-@_spi(Kinds) public struct Input: KindView {
+/// key hint, a clear button, a prefix, a suffix, a unit, a stepper, the word `Show` or
+/// `Hide` of a secret, and buttons.
+///
+/// The text is the program's. An edit writes it through the binding the input was made
+/// with, or calls `onChange(_:)`, and the input draws whatever text the program gives it
+/// next. The input keeps the caret, the selection and whether a secret shows; `cursor` and
+/// `anchor` move them when they change. Clearing, stepping and the buttons write nothing:
+/// they call `onAction(_:)`, since only the program knows what an empty or a next value is.
+///
+/// While the input has focus it takes the keys that edit a line, the letters a person types
+/// and a paste before the program sees them. Enter is the program's unless `onSubmit(_:)`
+/// says what it does, and Escape is unless there is text and a clear mark to clear it.
+///
+/// Ctrl-Shift-Z, or Ctrl-_ in a terminal that cannot send it, takes back an edit, and Ctrl-Y
+/// makes it again. With nothing to take back the key is the program's. A text the program
+/// changes on its own starts over, and a secret keeps none of it.
+/// Give an input that goes on to show another record an identity of its own with `id(_:)`, or
+/// an edit of the one can be taken back in the other when their texts are the same.
+///
+/// A secret's text never enters the input's description, which says its dots.
+@_spi(Kinds) public struct Input: Disablable, InteractiveKind, SizeAwareView {
   package static var role: String { "input" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
-      KindProp("text", \.text),
+      KindProp("text", \.describedText),
       KindProp("cursor", \.cursor),
       KindProp("anchor", \.anchor),
       KindProp("decor", \.decorations),
-      KindProp("ghost", \.ghost),
+      KindProp("ghost", \.describedGhost),
       KindProp("placeholder", \.placeholder),
       KindProp("prompt", \.prompt),
       KindProp("mode", \.mode),
@@ -85,13 +106,76 @@ import TesseraCore
   /// The buttons attached to the input, in order.
   public var buttons: [EditorButton] = []
 
+  /// Whether the input is dimmed and inert, and why.
+  public var disabled: Disabling?
+  /// What the program does with an edited text.
+  public var onChange: ((String) -> Void)?
+  /// What Enter does.
+  public var onSubmit: (() -> Void)?
+  /// What clearing, stepping and the buttons do.
+  public var onAction: ((Act) -> Void)?
+
+  package var viewState = TextEntryState(TextEntry(""))
+  package var laidOut: LaidOutGeometry?
+
   public var body: some View {
-    FallbackBox(Self.role) {}
+    EnvironmentReader { environment in
+      let drawn = disabled(in: environment)
+      let model = drawn.model(
+        in: environment, isFocused: environment.isFocused || environment.drawsAsFocused)
+      InputLayout(model: model) {
+        InputCells(model)
+        if let mode = model.mode, !mode.isEmpty {
+          InputMode(label: mode, status: model.status)
+        }
+        ForEach(buttons.indices, id: \.self) { index in
+          drawn.button(at: index)
+        }
+      }
+      .reasoned(drawn.disabled)
+    }
   }
 
   /// An input holding `text`.
   public init(_ text: String? = nil) {
     self.text = text
+  }
+
+  /// An input that edits the text of `binding`.
+  public init(_ binding: Binding<String>) {
+    text = binding.wrappedValue
+    onChange = { binding.wrappedValue = $0 }
+  }
+
+  /// This input calling `action` with the text an edit made, after the binding is written
+  /// when it has one.
+  public func onChange(_ action: @escaping (String) -> Void) -> Self {
+    let write = onChange
+    return setting(\.onChange) {
+      write?($0)
+      action($0)
+    }
+  }
+
+  /// This input calling `action` on Enter, which goes to the program without it.
+  public func onSubmit(_ action: @escaping () -> Void) -> Self {
+    setting(\.onSubmit, action)
+  }
+
+  /// This input calling `action` with `clear` when its clear mark is pressed, `inc` or `dec`
+  /// when its value is stepped, and a button's act when the button is.
+  public func onAction(_ action: @escaping (Act) -> Void) -> Self {
+    setting(\.onAction, action)
+  }
+
+  /// This input dimmed and inert when `disabled` is true.
+  public func disabled(_ disabled: Bool = true) -> Self {
+    setting(\.disabled, disabled ? .yes : nil)
+  }
+
+  /// This input dimmed and inert, with `reason` in italic under it.
+  public func disabled(reason: String) -> Self {
+    setting(\.disabled, .reason(reason))
   }
 
   /// This input with the icon `icon` leading it.
@@ -147,7 +231,8 @@ import TesseraCore
     setting(\.hasStepper, stepper)
   }
 
-  /// This input drawing a dot per UTF-16 unit of its text, with an eye that reveals it.
+  /// This input drawing a dot per UTF-16 unit of its text, with the word `Show` that
+  /// reveals it.
   public func secret(_ secret: Bool = true) -> Self {
     setting(\.isSecret, secret)
   }
@@ -215,5 +300,406 @@ import TesseraCore
   /// This input with `buttons` attached, in order.
   public func buttons(_ buttons: [EditorButton]) -> Self {
     setting(\.buttons, buttons)
+  }
+}
+
+// MARK: - The text
+
+extension Input {
+  /// The mode in which keys edit, as they do with none. In any other the program's own keys
+  /// move the caret, through `cursor`.
+  static let insertMode = "INSERT"
+
+  /// The text as the description says it.
+  fileprivate var describedText: String? {
+    text.map { TextEntry.described($0, isSecret: isSecret) }
+  }
+
+  /// The ghost as the description says it.
+  fileprivate var describedGhost: String? {
+    ghost.map { TextEntry.described($0, isSecret: isSecret) }
+  }
+
+  /// The text and what a person may do to it.
+  private var entry: TextEntry {
+    var entry = TextEntry(text ?? "")
+    entry.copies = true
+    entry.rules = TextEditRules(enter: onSubmit == nil ? .bubbles : .submits)
+    if disabled != nil {
+      entry.access = .disabled
+    } else if let mode, mode != Self.insertMode {
+      entry.access = .none
+    } else {
+      entry.access = isReadonly ? .reads : .edits
+    }
+    entry.cursor = cursor
+    entry.anchor = anchor
+    entry.ghost = isSecret ? nil : ghost
+    entry.isSecret = isSecret
+    entry.isRevealed = isRevealed
+    return entry
+  }
+
+  package var stateDescription: [String: DescriptionValue] {
+    var described = entry.stateDescription(viewState)
+    described["disabled"] = disabled?.descriptionValue
+    return described
+  }
+
+  /// The text as it draws: less the ranges its decorations hide, and with no styles while
+  /// the input is disabled. A masked text has no decorations, which would tell of it.
+  private func decorated(_ entry: TextEntry, _ state: TextEntryState) -> DecoratedText {
+    DecoratedText(
+      entry.text,
+      decorations: entry.isMasked(state)
+        ? []
+        : disabled == nil ? decorations : decorations.filter { $0.style.contains(.hide) })
+  }
+
+  package func makeViewState() -> TextEntryState {
+    TextEntryState(entry)
+  }
+
+  package func reconcile(_ state: inout TextEntryState, isFocused: Bool) {
+    entry.reconcile(&state, isFocused: isFocused)
+    revealCaret(&state)
+  }
+
+  /// Scrolls by the least that shows the caret in the width the input was last laid out in.
+  private func revealCaret(_ state: inout TextEntryState) {
+    guard state.isFocused, let laidOut else {
+      return
+    }
+    let model = model(in: laidOut.environment, state: state, isFocused: true)
+    let plan = InputPlan(model, width: laidOut.size.columns)
+    model.entry.revealCaret(&state, size: plan.textSize, over: model.decorated)
+  }
+}
+
+// MARK: - Interaction
+
+extension Input {
+  /// The name of the event a press on a part that acts on release sends.
+  private static let press = "press"
+  /// The name of the event that clears, steps or runs a button.
+  private static let action = "action"
+
+  package var isFocusable: Bool { disabled == nil }
+
+  package var pointerInterest: PointerInterest {
+    disabled == nil ? [.hover, .presses] : []
+  }
+
+  package var declaredKeys: [KeyDeclaration] {
+    guard disabled == nil else {
+      return []
+    }
+    var keys = entry.keys
+    if canStep {
+      keys += [
+        KeyDeclaration(KeyPattern(.up), label: "increase", event: Self.act("inc")),
+        KeyDeclaration(KeyPattern(.down), label: "decrease", event: Self.act("dec")),
+      ]
+    }
+    if canClear {
+      keys.append(
+        KeyDeclaration(KeyPattern(.escape), label: "clear", event: Self.act("clear")))
+    }
+    // The input's own keys win over a button's.
+    let taken = keys.map(\.key)
+    return keys
+      + ButtonEntry.keyBindings(of: buttonEntries).filter { !taken.contains($0.key) }
+  }
+
+  package var ownedKeys: [KeyPattern] {
+    declaredKeys.map(\.key) + ButtonEntry.ownedKeys(of: buttonEntries)
+  }
+
+  private var canStep: Bool { hasStepper && disabled == nil && !isReadonly }
+  private var canClear: Bool {
+    isClearable && disabled == nil && !isReadonly && !(text ?? "").isEmpty
+  }
+
+  private var buttonEntries: [ButtonEntry] {
+    buttons.map { button in
+      ButtonEntry(button: kind(of: button), help: button.help)
+    }
+  }
+
+  private static func act(_ name: String) -> DescribedEvent {
+    DescribedEvent(name: action, value: .name(name))
+  }
+
+  package func describedEvent(for input: InputEvent) -> DescribedEvent? {
+    disabled == nil ? entry.event(for: input, state: viewState) : nil
+  }
+
+  package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    guard disabled == nil else {
+      return nil
+    }
+    let model = model(in: pointer.environment, isFocused: viewState.isFocused)
+    let plan = InputPlan(model, width: pointer.size.columns)
+    let target = plan.target(at: pointer.position)
+    switch pointer.kind {
+    case .press(.left):
+      guard let target else {
+        return nil
+      }
+      if let name = target.name {
+        return isOffered(target)
+          ? DescribedEvent(name: Self.press, value: .name(name)) : nil
+      }
+      guard case .text(let cell) = target else {
+        return place(at: target, model: model)
+      }
+      let character = character(atCell: cell, plan: plan, model: model)
+      return model.entry.press(
+        at: character.place, holdsRowEnd: false, by: pointer, in: model.decorated)
+    case .drag(.left):
+      // The cell of the text's room, which is past it where the drag left it.
+      let character = character(
+        atCell: pointer.position.column - plan.text.lowerBound, plan: plan, model: model)
+      return model.entry.drag(
+        to: character.place, holdsRowEnd: false, following: pointer.pressEvent,
+        in: model.decorated)
+    case .release(.left), .release(nil):
+      guard let target, let name = target.name, isOffered(target),
+        pointer.isOnPressedView,
+        pointer.pressEvent == DescribedEvent(name: Self.press, value: .name(name))
+      else {
+        return nil
+      }
+      return target == .reveal ? entry.toggleReveal(viewState) : Self.act(name)
+    default:
+      return nil
+    }
+  }
+
+  /// Whether a press on `target` does anything now.
+  private func isOffered(_ target: InputPlan.Target) -> Bool {
+    switch target {
+    case .clear: canClear
+    case .decrement, .increment: canStep
+    case .end, .reveal, .start, .text: true
+    }
+  }
+
+  /// The part of the well a press under the pointer would act on: the clear mark, the word
+  /// that reveals a secret, or a half of the stepper.
+  package func hoverPart(at pointer: PointerEvent) -> Int? {
+    let model = model(in: pointer.environment, isFocused: viewState.isFocused)
+    let plan = InputPlan(model, width: pointer.size.columns)
+    return plan.target(at: pointer.position).flatMap {
+      isOffered($0) ? $0.hoverPart : nil
+    }
+  }
+
+  /// The character drawn on `cell` of the room the text has, or past an end of it.
+  private func character(
+    atCell cell: Int, plan: InputPlan, model: InputModel
+  ) -> (place: Int, holdsRowEnd: Bool) {
+    model.drawing(in: plan.textSize)
+      .character(at: TerminalPosition(column: cell, row: 0))
+  }
+
+  /// The event of a press beside the text, which puts the caret at its start or its end.
+  private func place(
+    at target: InputPlan.Target, model: InputModel
+  ) -> DescribedEvent {
+    let place =
+      switch target {
+      case .end: model.decorated.text.count
+      default: 0
+      }
+    return model.entry.place(place, in: model.decorated)
+  }
+
+  package func receive(
+    _ event: DescribedEvent, state: inout TextEntryState, asking host: inout HostRequests
+  ) -> EventDisposition {
+    let entry = entry
+    let outcome = entry.clipboard(event, state: &state, asking: &host) {
+      decorated(entry, $0)
+    }
+    guard let outcome else {
+      return receive(event, state: &state)
+    }
+    return take(outcome, state: &state)
+  }
+
+  package func receive(
+    _ event: DescribedEvent, state: inout TextEntryState
+  ) -> EventDisposition {
+    guard disabled == nil else {
+      return .ignored
+    }
+    switch (event.name, event.value) {
+    case (Self.press, .name?):
+      return .handled
+    case (Self.action, .name(let name)?), (Self.action, .string(let name)?):
+      return perform(name, state: &state)
+    case (Button.click.name, _):
+      return ButtonEntry.press(event, in: buttonEntries)
+    default:
+      break
+    }
+    let entry = entry
+    let outcome = entry.receive(event, state: &state) { decorated(entry, $0) }
+    return take(outcome, state: &state)
+  }
+
+  /// Shows what `outcome` did to the text and tells the program.
+  private func take(
+    _ outcome: TextEntry.Outcome, state: inout TextEntryState
+  ) -> EventDisposition {
+    switch outcome {
+    case .changed(let text):
+      onChange?(text)
+      return .handled
+    case .handled:
+      revealCaret(&state)
+      return .handled
+    case .ignored:
+      return .ignored
+    case .submitted:
+      onSubmit?()
+      return onSubmit == nil ? .ignored : .handled
+    }
+  }
+
+  /// Clears, steps, or runs the button whose act is `name`.
+  private func perform(
+    _ name: String, state: inout TextEntryState
+  ) -> EventDisposition {
+    if name == "clear" && canClear || ["dec", "inc"].contains(name) && canStep {
+      if name == "clear" {
+        entry.expectClear(&state)
+      }
+      onAction?(Act(name))
+      return .handled
+    }
+    guard let index = buttons.firstIndex(where: { $0.act.name == name }) else {
+      return .ignored
+    }
+    return kind(of: buttons[index]).receive(Button.click)
+  }
+
+  package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
+  {
+    var environment = laidOut?.environment ?? EnvironmentValues()
+    environment.charset = charset
+    guard disabled(in: environment).disabled == nil else {
+      return []
+    }
+    let plan = InputPlan(
+      model(in: environment, isFocused: viewState.isFocused), width: size.columns)
+    let targets: [InputPlan.Target] = [.clear, .reveal, .increment, .decrement]
+    return targets.compactMap { target in
+      guard let name = target.name, isOffered(target), let rect = plan.rect(of: target)
+      else {
+        return nil
+      }
+      return DescribedPart(role: "control", label: name, rect: rect)
+    }
+  }
+}
+
+// MARK: - Drawing
+
+extension Input {
+  /// What the input draws in `environment`.
+  private func model(
+    in environment: EnvironmentValues, state: TextEntryState? = nil, isFocused: Bool
+  ) -> InputModel {
+    let charset = environment.charset
+    var state = state ?? viewState
+    let entry = entry
+    entry.reconcile(&state, isFocused: isFocused)
+    var status = TextEntryStatus()
+    status.isFocused = isFocused && disabled == nil
+    status.isInvalid = environment.isFieldInvalid
+    status.isDisabled = disabled != nil
+    status.isReadonly = isReadonly
+    status.isRinged = variant == .field
+    var model = InputModel(
+      entry: entry, state: state, status: status,
+      placeholder: (placeholder?.runs ?? []).drawnAsText(in: charset),
+      prompt: (prompt?.runs ?? []).drawnAsText(in: charset),
+      decorated: decorated(entry, state),
+      buttonWidths: buttons.map { button in
+        var props = CommonProps()
+        props.help = button.help
+        var environment = environment
+        environment.nodeProps = props
+        return kind(of: button).width(in: environment)
+      },
+      line: charset == .ascii ? "|" : "│", mask: charset == .ascii ? "*" : "•")
+    if let glyph = icon?.glyph(in: charset), !glyph.isNone {
+      model.icon = glyph.text
+    }
+    model.keys = keys.map { KeyGlyph.label($0, in: charset) }
+      .joined(separator: charset == .ascii ? "-" : " ")
+    model.prefix = prefix ?? ""
+    model.suffix = suffix ?? ""
+    model.unit = unit ?? ""
+    model.mode = mode
+    model.remaining = environment.characterLimit.map { $0 - entry.text.count }
+    if isClearable, disabled == nil, !isReadonly {
+      model.clearMark = IconName.xCircle.glyph(in: charset).text
+    }
+    if isSecret {
+      model.revealWord = entry.isMasked(state) ? "Show" : "Hide"
+    }
+    if hasStepper {
+      model.steps = charset == .ascii ? ("^", "v") : ("˄", "˅")
+    }
+    return model
+  }
+
+  /// The kind `Button` of `button`, whose key the input binds. A disabled input disables it.
+  private func kind(of button: EditorButton) -> Button {
+    var kind = Button(icon: button.icon ?? .x) { onAction?(button.act) }
+    kind.icon = button.icon
+    kind.title = button.text
+    kind.keys = button.keys
+    kind.variant = button.variant
+    kind.disabled = disabled ?? button.disabled
+    kind.isBusy = button.isBusy
+    return kind
+  }
+
+  @ViewBuilder
+  private func button(at index: Int) -> some View {
+    let kind = kind(of: buttons[index]).setting(\.bindsKey, false)
+    if let help = buttons[index].help {
+      kind.help(help)
+    } else {
+      kind
+    }
+  }
+}
+
+// MARK: - The limit
+
+private enum CharacterLimitKey: EnvironmentKey {
+  static let defaultValue: Int? = nil
+}
+
+extension EnvironmentValues {
+  /// The number of characters the text fields here are made for.
+  var characterLimit: Int? {
+    get { self[CharacterLimitKey.self] }
+    set { self[CharacterLimitKey.self] = newValue }
+  }
+}
+
+extension View {
+  /// Counts down from `limit` characters in the text fields of this view.
+  ///
+  /// The limit never stops a person typing: past it the count says how many characters are
+  /// too many, and the program decides what to do with the text.
+  @_spi(Kinds) public func characterLimit(_ limit: Int?) -> some View {
+    environment(\.characterLimit, limit)
   }
 }

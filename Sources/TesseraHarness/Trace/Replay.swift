@@ -9,9 +9,10 @@ import TesseraTerminalCore
 /// step the replay compares its own record with the recorded one on what the recording
 /// promises to hold on any terminal: which queued events the step delivered, who each key
 /// went to, how focus moved, why the frame was drawn, which nodes and rows changed, which
-/// state the kinds that own it changed, and what the step cost. The bytes a frame wrote are
-/// left out, because they depend on the terminal the recording ran on. A step that differs
-/// is a `replay` failure, and the run goes on to report the rest.
+/// state the kinds that own it changed, what text the step asked to put on the clipboard,
+/// and what the step cost. The bytes a frame wrote and what became of the text are left
+/// out, because they depend on the terminal the recording ran on. A step that differs is a
+/// `replay` failure, and the run goes on to report the rest.
 ///
 /// A mouse event replays at the cell, button, modifiers, and time the recording kept, so a
 /// press that continued a click in the recording continues it in the replay. A trace that
@@ -169,17 +170,21 @@ enum Replayer {
           message: "the steps are numbered 0, 1, 2, …; this one is \(record.seq)")
       }
       for event in [record.event] + (record.queued ?? []) where event.inputEvent == nil {
-        let predatesMouse = record.version < 4 && event.detail?.hasPrefix("mouse") == true
+        let reason =
+          if record.version < 4 && event.detail?.hasPrefix("mouse") == true {
+            "a mouse event recorded before trace version 4 keeps no cell or time, so "
+              + "record the scenario again"
+          } else if event.detail == "terminalReply" {
+            "a live session records a terminal's reply when its colours change, which "
+              + "replay cannot reproduce"
+          } else {
+            "replay delivers keys, pastes, resizes, focus changes, and mouse events"
+          }
         return ScenarioFailure(
           line: offset + 1, statement: "step \(record.seq)", verb: "usage",
           message:
             "step \(record.seq) holds an event replay cannot deliver: "
-            + "\(event.summary); "
-            + (predatesMouse
-              ? "a mouse event recorded before trace version 4 keeps no cell or time, so "
-                + "record the scenario again"
-              : "replay delivers keys, pastes, resizes, focus changes, and mouse events")
-        )
+            + "\(event.summary); \(reason)")
       }
     }
     return nil
@@ -223,6 +228,15 @@ enum Replayer {
         JSONText.string(for: replayed.state ?? [])
       )
     }
+    if expected.version >= 6,
+      (expected.copied == nil) != (replayed.copied == nil)
+        || expected.copied?.text != replayed.copied?.text
+    {
+      return (
+        "the text the step asked to put on the clipboard differs from the recording",
+        expected.copied.summary, replayed.copied.summary
+      )
+    }
     if expected.drew != replayed.drew {
       return (
         "the recording \(expected.drew ? "drew a frame" : "drew none") and the replay "
@@ -259,6 +273,16 @@ enum Replayer {
       )
     }
     return nil
+  }
+}
+
+extension TraceRecord.Copied? {
+  /// The text asked for in quotes, or that there was none or that the record leaves it out.
+  fileprivate var summary: String {
+    guard let self else {
+      return "(nothing copied)"
+    }
+    return self.text.map(Tokenizer.quoted) ?? "(text left out of the record)"
   }
 }
 

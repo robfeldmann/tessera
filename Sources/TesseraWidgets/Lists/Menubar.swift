@@ -8,9 +8,9 @@ import TesseraTerminalInput
 /// The program's `open` opens a menu; a person can always close it, with Esc, a press
 /// outside or a choice, and the close holds until the program gives `open` another value.
 /// Where the bar sits, at the top or the bottom of a window, comes from its place in the
-/// layout. Put it in a `ZStack` over the content: an open menu is drawn over what is below
-/// it, and in a `VStack` it would push the content down instead.
-@_spi(Kinds) public struct Menubar: InteractiveKind, StatefulView {
+/// layout. An open menu is a layer beside its title, drawn over the page: it takes no room
+/// in the layout, so the bar can lie in a `VStack` with the content under it.
+@_spi(Kinds) public struct Menubar: InteractiveKind, SizeAwareView {
   package static var role: String { "menubar" }
 
   package static var cells: KindCells { .drawn }
@@ -40,13 +40,31 @@ import TesseraTerminalInput
   private var toggled: ((String, Bool) -> Void)?
   private var acted: ((String) -> Void)?
 
+  /// Where the bar was last laid out, which tells whether the open menu's title is in it.
+  package var laidOut: LaidOutGeometry?
+
   public var body: some View {
+    let model = model
+    let open = model.openMenu(viewState)
+    let id = open?.id ?? ""
+    let close = OwnedMenuEvent.toggle(id, open: false).described
     MenubarCells(model: model, state: viewState)
+      .layer(
+        isOpen: open != nil, policy: .exclusive,
+        placement: .besideOwner(
+          part: anchorPart(open.map { $0.label ?? $0.id }),
+          model.layout == .dock ? .above : .below),
+        closeEvent: { _ in close },
+        content: {
+          if let open {
+            popover(of: open, dismiss: close)
+          }
+        })
   }
 
-  /// Whether a menu is open, which takes every key until it closes.
-  package var capturesKeys: Bool {
-    model.openMenu(viewState) != nil
+  /// Where the layer hangs depends on the bar's width while a menu is open.
+  package var bodyReadsLaidOutSize: Bool {
+    model.openID(viewState) != nil
   }
 
   /// The F10 key while no menu is open; while one is, the keys that move among the menus
@@ -105,9 +123,21 @@ import TesseraTerminalInput
     return declarations
   }
 
-  /// Presses and, while a menu is open, the pointer's moves and the presses outside.
+  /// The bar's keys, and those the disabled rows of its open menu show.
+  package var ownedKeys: [KeyPattern] {
+    let items = model.openMenu(viewState)?.items ?? []
+    return keyBindings.map(\.key)
+      + items.compactMap { item in
+        guard case .row(let facts) = item.shape, facts.isDisabled else {
+          return nil
+        }
+        return KeyPattern(chord: facts.keys)
+      }
+  }
+
+  /// Presses, the title under the pointer and, while a menu is open, the pointer's moves.
   package var pointerEvents: PointerInterest {
-    model.openMenu(viewState) == nil ? .presses : [.presses, .motion, .outsidePresses]
+    model.openMenu(viewState) == nil ? [.hover, .presses] : [.hover, .motion, .presses]
   }
 
   /// The cursor the menubar keeps for itself; the graph holds it per node.
@@ -178,10 +208,9 @@ import TesseraTerminalInput
 
   package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
   {
-    let state = viewState
     let plan = hitPlan(width: size.columns, charset: charset)
-    let openID = model.openID(state)
-    var parts = plan.titles.map { title in
+    let openID = model.openID(viewState)
+    return plan.titles.map { title in
       let menu = model.menus[title.index]
       return DescribedPart(
         role: "menuTitle", label: title.label,
@@ -190,51 +219,32 @@ import TesseraTerminalInput
           columns: title.columns.count, rows: 1),
         props: ["id": .string(menu.id), "open": .bool(menu.id == openID)])
     }
-    if let popover = plan.popover, let open = model.openMenu(state) {
-      for line in popover.rows.indices {
-        guard case .row(let facts) = open.items[plan.itemIndexes[line]].shape else {
-          continue
-        }
-        parts.append(
-          DescribedPart(
-            role: "menuRow", label: facts.label,
-            rect: Rect(
-              column: plan.popoverColumn + 1, row: plan.popoverRow + 1 + line,
-              columns: popover.innerWidth, rows: 1),
-            props: ["id": .string(facts.id), "disabled": .bool(facts.isDisabled)]))
-      }
-    }
-    return parts
   }
 
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
-    let state = viewState
-    let openID = model.openID(state)
     let plan = hitPlan(width: pointer.size.columns, charset: pointer.charset)
-    let hit =
-      pointer.isInside
-      ? plan.hit(
-        column: pointer.position.column, row: pointer.position.row, menubar: model,
-        state: state)
-      : .none
-    let event: OwnedMenuEvent?
-    switch (pointer.kind, hit) {
-    case (.press(.left), .title(let id)):
-      event = .toggle(id, open: model.openID(state) != id)
-    case (.move, .title(let id)) where openID != nil && openID != id:
-      event = .toggle(id, open: true)
-    case (.move, .row(let id)):
-      event = .point(id)
-    case (.press(.left), .row(let id)):
-      event = .select(id)
-    case (.press(.left), .menu):
-      event = .consume
-    case (.press(.left), .none) where model.openMenu(state) != nil:
-      event = openID.map { .toggle($0, open: false) }
-    default:
-      event = nil
+    guard pointer.isInside,
+      let title = plan.title(
+        column: pointer.position.column, row: pointer.position.row)
+    else {
+      return nil
     }
-    return event?.described
+    let id = model.menus[title.index].id
+    let openID = model.openID(viewState)
+    switch pointer.kind {
+    case .press(.left):
+      return OwnedMenuEvent.toggle(id, open: openID != id).described
+    case .move where openID != nil && openID != id:
+      return OwnedMenuEvent.toggle(id, open: true).described
+    default:
+      return nil
+    }
+  }
+
+  /// The index of the menu whose title is under the pointer.
+  package func hoverPart(at pointer: PointerEvent) -> Int? {
+    let plan = hitPlan(width: pointer.size.columns, charset: pointer.charset)
+    return plan.title(column: pointer.position.column, row: pointer.position.row)?.index
   }
 
   /// Choosing a menu's row acts for the app; opening or closing a menu does not.
@@ -269,13 +279,31 @@ import TesseraTerminalInput
     return .handled
   }
 
+  /// The layer's rows for `menu`, which the pointer moves to and chooses.
+  func popover(of menu: MenubarMenu, dismiss: DescribedEvent) -> MenuPopover {
+    let lines = menu.items.map { item -> MenuLine in
+      guard case .row(let facts) = item.shape else {
+        return .blank
+      }
+      return MenuLine(
+        label: facts.label,
+        props: ["id": .string(facts.id), "disabled": .bool(facts.isDisabled)],
+        point: facts.isDisabled ? nil : OwnedMenuEvent.point(facts.id).described,
+        select: facts.isDisabled ? nil : OwnedMenuEvent.select(facts.id).described)
+    }
+    return MenuPopover(
+      role: "menuRow", label: menu.label ?? menu.id,
+      rows: .menubar(menu, cursor: model.cursorIndex(in: menu, state: viewState)),
+      lines: lines, gap: model.layout == .dock ? .below(1) : .above(1), dismiss: dismiss)
+  }
+
   private func hitPlan(width: Int, charset: Charset) -> MenubarPlan {
     MenubarPlan(
       model, state: viewState, width: width, roles: StyleRoles(), charset: charset)
   }
 }
 
-/// The cells of a menubar: its titles, its hairline or ring, and its open menu.
+/// The cells of a menubar: its titles and its hairline or ring.
 private struct MenubarCells: Equatable, LeafView {
   typealias Body = Never
 
@@ -293,8 +321,9 @@ private struct MenubarCells: Equatable, LeafView {
   ) {
     let plan = plan(region.bounds.size.columns, environment)
     plan.canvas(
-      for: model, state: self.state, roles: environment.styleRoles,
-      charset: environment.charset, looks: environment.kindLooks
+      hovered: environment.hoveredPart,
+      roles: environment.styleRoles, charset: environment.charset,
+      looks: environment.kindLooks
     ).render(in: &region, base: environment.defaultStyle)
   }
 

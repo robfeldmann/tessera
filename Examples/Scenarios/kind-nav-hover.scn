@@ -1,0 +1,24 @@
+# At 80 and 40 columns. An item under the pointer takes the `hover` fill over all its
+# cells, with a group's menu open too; the active one keeps its pill.
+app kinds/nav/driven
+size 80x9
+term colors=true theme=probe
+
+expect mouse-tracking motion
+move 26,0
+expect cell 0,23 bg=hover
+expect cell 0,33 bg=hover
+expect cell 0,34 fg=primary bg=surface
+shot at-80
+move 4,0
+expect cell 0,0 bg=hover
+expect cell 0,11 bg=hover
+expect cell 0,24 fg=primary bg=surface
+
+resize 40x9
+move 26,0
+expect cell 0,24 bg=hover
+expect cell 0,31 bg=hover
+expect cell 0,13 fg=contrast bg=accent bold
+shot at-40
+check

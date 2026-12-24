@@ -1,0 +1,10 @@
+── chars ──
+▌日本語で挨拶する関数を追加して 🚀 café                                        ▐
+                                                                              ⏎
+── style ──
+ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
+.............................................................................BBB
+── legend ──
+.  default
+A  bg=#2d2d2d bold
+B  bg=#2d2d2d

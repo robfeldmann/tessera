@@ -350,6 +350,7 @@ Statuses below are the documents' own. Plan 032 step 5.2 wrote the owner's omp2 
 | [NavigationSplitView](design/widgets/navigation-split-view.md) | widget    | wireframed | post-1.0 (owner decision, 2026-10-10)                           |
 | [Overlay](design/primitives/overlay.md)                        | primitive | ready      | —                                                               |
 | [Padding](design/primitives/padding.md)                        | primitive | ready      | —                                                               |
+| [Picker](design/widgets/picker.md)                             | widget    | ready      | —                                                               |
 | [Priority row](design/primitives/priority-row.md)              | primitive | specified  | owner answer: public name                                       |
 | [Readable width](design/primitives/readable-width.md)          | primitive | ready      | —                                                               |
 | [ScrollIndicator](design/primitives/scroll-indicator.md)       | primitive | ready      | —                                                               |

@@ -19,8 +19,12 @@ package enum Step {
   /// 1. A `.resize` event resizes the graph first, so every later stage sees the new size.
   /// 2. The graph dispatches the event to its views.
   /// 3. The application applies the event when the graph left it `.ignored`, and always when it
-  ///    is a resize.
+  ///    is a resize. It gets a key as the key it stands for, which a view may name as reported.
   /// 4. The graph updates, so the next render reflects whatever the application changed.
+  ///
+  /// A move of the pointer that no view took and that the terminal reports only so views
+  /// can draw what is under it stops at the graph: the application neither hears of it nor
+  /// evaluates its body again, and only the views the pointer came to or left are drawn.
   ///
   /// A graph that routes no input, as a described surface's host sets it, answers every
   /// event `.ignored`, so each reaches the application.
@@ -54,8 +58,16 @@ package enum Step {
       graph.resize(to: size)
     }
     let disposition = graph.dispatch(event, at: time)
+    if graph.lastDispatch?.stage == .hover {
+      graph.updateHover()
+      return disposition
+    }
     if disposition == .ignored || isResize {
-      app.apply(event)
+      if case .key(let key) = event {
+        app.apply(.key(key.applied))
+      } else {
+        app.apply(event)
+      }
     }
     graph.update()
     return disposition

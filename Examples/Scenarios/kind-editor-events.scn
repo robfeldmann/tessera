@@ -1,0 +1,31 @@
+# The text of `kind-editor-keys` made with described events, as a surface that hosts the view
+# sends them: moves by row, a place past a row, the wheel, and the send button's action.
+app kinds/editor/driven
+size 40x10
+term colors=true theme=probe
+
+event role=editor insert "café"
+event role=editor insert "\n日本qq"
+expect text 3 "text: café|日本qq"
+event role=editor move rowUp
+expect state role=editor cursor 4
+event role=editor select rowDown
+expect state role=editor cursor 9
+expect state role=editor anchor 4
+event role=editor paste "\none\ntwo\nthree"
+expect text 4 "text: café|one|two|three"
+expect state role=editor cursor 18
+event role=editor scroll -3
+shot scrolled-back
+event role=editor place 2
+expect state role=editor cursor 2
+event role=editor delete lineEnd
+expect text 4 "text: ca|one|two|three"
+event role=editor action send
+expect text 5 "sent: ca|one|two|three"
+event role=editor change "done"
+expect text 3 "sent: ca|one|two|three"
+expect text 2 "text: done"
+event role=editor submit
+expect text 3 "sent: done"
+check

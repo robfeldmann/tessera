@@ -1,0 +1,38 @@
+── chars ──
+Deployments: api-gateway, billing, search
+
+
+
+
+
+
+
+
+ ╭─ ↻ Restart acme-api? ──────────────────────────────────────────────────────────────────────────────────────────────╮
+ │ Running requests end.                                                                                              │
+ ├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │                                                                                          Cancel  esc  ▐Restart  ⏎▌ │
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+
+
+
+
+
+
+.AA.BBCCCCCCCCCCCCCCCCC.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.A....................................................................................................................A
+.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.A................................................................................................DDDDD..EFFFFFFFFFFE.A
+.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  fg=indexed(14)
+C  bold
+D  fg=#8b8b8b
+E  fg=#422e2e
+F  fg=#ff8080 bg=#422e2e

@@ -260,6 +260,40 @@ let commonPropsElsewhere: [String: String] = [
   "key": "the node's key, from `.id(_:)`",
 ]
 
+/// A kind with no drawing of its own, so it always draws the fallback box: the sample of a
+/// test about that box, which holds whichever kinds have drawings.
+struct Fixture<Content: View, End: View>: KindView {
+  static var role: String { "fixture" }
+  static var cells: KindCells { .fallback }
+  static var props: [KindProp<Self>] {
+    [KindProp("title", \.title)]
+  }
+
+  var title: String
+  private let content: Content
+  private let end: End
+
+  var body: some View {
+    FallbackBox(Self.role, title: descriptionLabel) {
+      LabeledSlot("end", end)
+      Slot(content)
+    }
+  }
+
+  init(_ title: String, @ViewBuilder content: () -> Content, @ViewBuilder end: () -> End)
+  {
+    self.title = title
+    self.content = content()
+    self.end = end()
+  }
+}
+
+extension Fixture where End == TesseraCore.EmptyView {
+  init(_ title: String, @ViewBuilder content: () -> Content) {
+    self.init(title, content: content) {}
+  }
+}
+
 /// How many of `kinds` draw the fallback box.
 func fallbackCount(_ kinds: [any KindView.Type]) -> Int {
   kinds.count { $0.cells == .fallback }
@@ -276,9 +310,16 @@ func describedRoot<Root: View>(_ view: Root) throws -> DescribedNode {
 /// The text `view` draws at `columns` by `rows`, each line's trailing spaces trimmed.
 @MainActor
 func drawnText<Root: View>(_ view: Root, columns: Int, rows: Int) -> String {
-  let size = TerminalSize(columns: columns, rows: rows)
-  let graph = ViewGraph(root: { view }, size: size)
-  var buffer = Buffer(size: size)
+  drawnText(
+    of: ViewGraph(root: { view }, size: TerminalSize(columns: columns, rows: rows)),
+    columns: columns, rows: rows)
+}
+
+/// The text `graph`, a surface of `columns` by `rows`, draws now, each line's trailing
+/// spaces trimmed.
+@MainActor
+func drawnText(of graph: ViewGraph, columns: Int, rows: Int) -> String {
+  var buffer = Buffer(size: TerminalSize(columns: columns, rows: rows))
   var cursorPosition: TerminalPosition?
   withUnsafeMutablePointer(to: &buffer) { bufferStorage in
     withUnsafeMutablePointer(to: &cursorPosition) { cursorStorage in
@@ -504,13 +545,14 @@ struct DrawnPicture {
 
 /// How a picture is drawn: with the probe palette, which names each colour by its role, in a
 /// dark or a light terminal's own colours at 16 colours or in true colour, or with no
-/// colour, and in the Unicode or the ASCII glyphs.
+/// colour, and in the Unicode, the Nerd Font or the ASCII glyphs.
 enum PictureProfile {
   case ascii
   case dark
   case dark16
   case light
   case light16
+  case nerdFont
   case noColor
   case roles
   case unicode
@@ -522,6 +564,7 @@ enum PictureProfile {
     case .dark16: TerminalProfile(colors: .ansi16, theme: .dark)
     case .light: TerminalProfile(colors: .truecolor, theme: .light)
     case .light16: TerminalProfile(colors: .ansi16, theme: .light)
+    case .nerdFont: TerminalProfile(colors: .truecolor, glyphs: .nerdFont, theme: .probe)
     case .noColor: TerminalProfile(colors: .none)
     case .roles, .unicode: TerminalProfile(colors: .truecolor, theme: .probe)
     }

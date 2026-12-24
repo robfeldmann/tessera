@@ -1,0 +1,9 @@
+── chars ──
+>/git-sync [base branch]                                                       <
+                                                                          enter
+── style ──
+A..........BBBBBBBBBBBBB.......................................................A
+── legend ──
+.  default
+A  bold
+B  dim

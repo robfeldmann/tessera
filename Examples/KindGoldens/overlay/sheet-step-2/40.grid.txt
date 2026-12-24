@@ -1,18 +1,23 @@
 ── chars ──
 Deployments: api-gateway, billing,
 search
-┌╌ overlay · Logs ╌┐
-╎end:              ╎
-╎✘                 ╎
-╎GET /health 200   ╎
-╎GET /search 503   ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+
+
+
+
+── Logs  api-gateway ────────────── ✘ ──
+ GET /health 200
+ GET /search 503
 ── style ──
 
 
 
-.AAAA
-.B
+
+
+
+
+AA.BBBB..AAAAAAAAAAA.AAAAAAAAAAAAAA.B.AA
 .AAAAAAAAAAAA
 .AAAAAAAAAAAA
 ── legend ──

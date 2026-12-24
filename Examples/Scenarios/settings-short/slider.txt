@@ -1,0 +1,12 @@
+api-gateway settings         ▐1 unsaved▌
+              ▐More  ⌃ o ▾▌  ▐Save  ⌃ s▌
+                                       │
+     Retries   3              │ ˄ │ ˅  │
+              At most 10               █
+                                       █
+ Scale up at                       75% │
+              ▌━━━━━━━━━━━━━━━●──────▐ │
+              Processor use that adds  │
+              a pod                    │
+────────────────────────────────────────
+ ←  lower   →  higher   esc  leave

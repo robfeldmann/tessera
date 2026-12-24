@@ -1,0 +1,38 @@
+── chars ──
+          Name  ▌users                                                                                                 ▐
+
+        Region   eu-west-1                                                                                            ▾
+                ⚠ Almost at its limit
+
+                            Replicas  │3                                                                               │
+                                      ✘ This region allows at most 2 replicas
+
+        Public  false
+                Visible to anyone with the URL
+
+                Back up daily                                                                                        ▐✓▌
+── style ──
+..........AAAA..BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
+
+................CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDC
+................EEEEEEEEEEEEEEEEEEEEE
+
+............................FFFFFFFF..GCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCG
+......................................FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+
+................HHHHH
+................HHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+
+.....................................................................................................................IJI
+── legend ──
+.  default
+A  bold
+B  bg=#2d2d2d bold
+C  bg=#2d2d2d
+D  fg=#8b8b8b bg=#2d2d2d
+E  fg=indexed(11)
+F  fg=#ff8080
+G  fg=#ff8080 bg=#2d2d2d
+H  fg=#8b8b8b
+I  fg=indexed(14)
+J  fg=#1e1e1e bg=indexed(14) bold

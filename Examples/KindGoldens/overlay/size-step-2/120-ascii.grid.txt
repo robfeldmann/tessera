@@ -1,0 +1,24 @@
+── chars ──
+The overlay size changes in turn.
+
+
+
+
+
+               +- Large -------------------------------------------------------------------------- esc -+
+               | 600 px wide                                                                            |
+               +----------------------------------------------------------------------------------------+
+── style ──
+
+
+
+
+
+
+...............AA.BBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAA.AA
+...............A........................................................................................A
+...............AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold

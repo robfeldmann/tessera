@@ -1,5 +1,6 @@
 import Foundation
 import TesseraCore
+import TesseraTerminal
 import TesseraTerminalCore
 import TesseraTerminalInput
 
@@ -58,7 +59,8 @@ package struct StepCost: Codable, Equatable, Sendable {
 /// reply, a mouse event with a modifier that has no name) is
 /// recorded as `other`, so the trace stays complete and `replay` can refuse it by name. A
 /// scenario's `focus` statement moves focus to one node without input, so it is recorded as
-/// `focus` with the node that took it, and `replay` refuses it by name too.
+/// `focus` with the node that took it, and `replay` refuses it by name too. A key or a paste
+/// that carried a secret is `other` as well, and says neither the key nor the text.
 package struct TraceEvent: Codable, Equatable, Sendable {
   /// `key`, `paste`, `resize`, `focusGained`, `focusLost`, `mouse`, `event`, `focus`, or
   /// `other`.
@@ -199,23 +201,31 @@ package struct TraceEvent: Codable, Equatable, Sendable {
     self.node = node.description
   }
 
-  /// The record of described event `event` delivered to the node at `node`.
+  /// The record of described event `event` delivered to the node at `node`, without its value
+  /// when it carries a secret.
   package init(_ event: DescribedEvent, node: NodeIdentity) {
     type = "event"
     self.node = node.description
     name = event.name
-    value = event.value.map(DescriptionText.text)
+    value = event.isSecret ? nil : event.value.map(DescriptionText.text)
   }
 
   /// The record of `event`, which arrived at `time` on the host's input clock when the host
   /// keeps one. Every event keeps its time, so a queue that mixes keys and mouse events
-  /// replays with each event at the time it had.
-  package init(_ event: InputEvent, at time: Duration? = nil) {
+  /// replays with each event at the time it had. A key or a paste that carries a secret, as
+  /// `isSecret` says, keeps nothing of what was typed.
+  package init(_ event: InputEvent, at time: Duration? = nil, isSecret: Bool = false) {
     type = "other"
     at = time.map(PointerName.nanoseconds)
     switch event {
+    case .key where isSecret:
+      detail = "a key typed into a secret"
+    case .paste where isSecret:
+      detail = "a paste into a secret"
     case .key(let key):
-      if let name = KeyName.name(of: key) {
+      // A name spells no lock key, number pad key or base-layout code, so it spells the key
+      // as an application gets it.
+      if let name = KeyName.name(of: key.applied) {
         type = "key"
         self.key = name
         switch key.kind {
@@ -272,6 +282,20 @@ package struct TraceEvent: Codable, Equatable, Sendable {
   }
 }
 
+extension InputEvent {
+  /// Whether this is the terminal answering or telling the session something, rather than
+  /// input from the user or a change to the screen.
+  var isTerminalReply: Bool {
+    switch self {
+    case .colorReport, .colorSchemeChanged, .kittyGraphicsResponse,
+      .kittyKeyboardEnhancementFlags, .primaryDeviceAttributes, .privateModeStatus:
+      true
+    case .focusGained, .focusLost, .key, .mouse, .paste, .resize, .unknown:
+      false
+    }
+  }
+}
+
 /// One step of a run, as the trace records it: the event, why the frame was drawn, what it
 /// changed, and what it cost.
 ///
@@ -288,16 +312,18 @@ package struct TraceRecord: Codable, Equatable, Sendable {
     /// `handled`, or `ignored` when the event went on to the application.
     package var disposition: String
 
-    /// The identity path of the view that took the event; absent when none did and when the
-    /// graph itself moved focus.
+    /// The identity path of the view that took the event; absent when none did, when the
+    /// graph itself moved focus, and when an open layer only kept the event.
     package var handledBy: String?
 
     /// Where in the routing the event was taken: for a key `inputCapture`, `focused`,
     /// `ancestor`, `declared`, or `program` (a key the program declares); for a paste
     /// `inputCapture`, `focused`, or `ancestor`; for a mouse event `hit`, `ancestor`,
     /// `captured`, `outside`, or `near` (a button the press landed one row beside);
-    /// `focusMove` for Tab or Shift-Tab, or a press, that the graph
-    /// took by moving focus; absent when it was ignored.
+    /// `focusMove` for Tab or Shift-Tab, or a press, that the graph took by moving focus;
+    /// `layer` for an event an open layer kept from the page and the program, or was asked
+    /// to close by, and for the drag and the release after a press it kept; absent when it
+    /// was ignored.
     package var stage: String?
 
     /// The described event the view received, as `name` or `name value`; absent when no view
@@ -336,6 +362,20 @@ package struct TraceRecord: Codable, Equatable, Sendable {
     package var to: String?
   }
 
+  /// What a view asked the host to put on the clipboard, and what became of it.
+  package struct Copied: Codable, Equatable, Sendable {
+    /// The text, as a paste keeps its own; absent when the view that asked, or one that
+    /// holds it, describes itself as holding a secret before or after the step, and when
+    /// that view is in the tree at neither time, which can then not say.
+    package var text: String?
+
+    /// `sent` when the terminal was sent the text, which is all a host can know: a terminal
+    /// may ignore it. Otherwise why it was not: `disabledByConfiguration`,
+    /// `missingUserIntent`, `nestedTerminal`, `payloadTooLarge`, or `selectionNotAllowed`
+    /// when the session's policy denied it, and `failed` when the write itself failed.
+    package var result: String
+  }
+
   /// The nodes a step changed, by identity path.
   package struct NodeChanges: Codable, Equatable, Sendable {
     /// Nodes that did not exist before the step.
@@ -352,8 +392,9 @@ package struct TraceRecord: Codable, Equatable, Sendable {
   /// version 1 reader would take a step's first event for all of its events; it refuses
   /// this version instead. A version 2 record has no ``dispatch`` and no ``focus``. A
   /// version 3 record keeps a mouse event as `other`, with no cell, button, or time, so it
-  /// cannot be replayed. A version 4 record has no ``state``.
-  package static let currentVersion = 5
+  /// cannot be replayed. A version 4 record has no ``state``, and a version 5 record has no
+  /// ``copied``.
+  package static let currentVersion = 6
 
   /// The schema versions a trace file is read in: a version 1 trace reads as one in which
   /// no step delivered queued events.
@@ -388,6 +429,11 @@ package struct TraceRecord: Codable, Equatable, Sendable {
   /// none. A node the step added or removed is in ``nodes`` and not here.
   package var state: [StateChange]?
   // swiftlint:enable discouraged_optional_collection
+
+  /// What the step put on the clipboard, or was kept from putting there; absent when no view
+  /// asked. A step that delivered several events holds the last text asked for, which is the
+  /// one written; one the session refuses never replaces one it accepts.
+  package var copied: Copied?
 
   /// Whether the step drew a frame; a step that leaves the graph clean draws none.
   package var drew: Bool
@@ -425,9 +471,9 @@ package struct TraceRecord: Codable, Equatable, Sendable {
 }
 
 extension TraceRecord.Dispatch {
-  /// The dispatch of `input` that `record` describes.
-  init(_ record: DispatchRecord) {
-    event = TraceEvent(record.event).summary
+  /// The dispatch that `record` describes, without what was typed when it `isSecret`.
+  init(_ record: DispatchRecord, isSecret: Bool) {
+    event = TraceEvent(record.event, isSecret: isSecret).summary
     disposition =
       switch record.disposition {
       case .handled: "handled"
@@ -436,9 +482,33 @@ extension TraceRecord.Dispatch {
     handledBy = record.handler?.description
     stage = record.stage?.name
     described = record.describedEvent.map { event in
-      event.value.map { "\(event.name) \(DescriptionText.text($0))" } ?? event.name
+      guard !isSecret, let value = event.value else {
+        return event.name
+      }
+      return "\(event.name) \(DescriptionText.text(value))"
     }
     path = record.path.map(\.description)
+  }
+}
+
+extension TraceRecord.Copied {
+  /// The ``result`` of a text the terminal was sent.
+  static let sent = "sent"
+
+  /// The copy of `text`, `nil` for one a record leaves out, that the session answered with
+  /// `result`, `nil` for a write that failed.
+  init(text: String?, result: ClipboardWriteResult?) {
+    self.text = text
+    self.result =
+      switch result {
+      case .sent: Self.sent
+      case .denied(.disabledByConfiguration): "disabledByConfiguration"
+      case .denied(.missingUserIntent): "missingUserIntent"
+      case .denied(.nestedTerminalRequiresExplicitPassthrough): "nestedTerminal"
+      case .denied(.payloadTooLarge): "payloadTooLarge"
+      case .denied(.selectionNotAllowed): "selectionNotAllowed"
+      case nil: "failed"
+      }
   }
 }
 
@@ -450,8 +520,12 @@ extension TraceRecord.FocusMove {
       switch change.cause {
       case .click: "click"
       case .defaultFocus: "default"
+      case .layerClosed: "layer closed"
+      case .layerOpened: "layer opened"
       case .programmatic: "programmatic"
       case .removed: "removed"
+      case .screenReturned: "screen returned"
+      case .screenShown: "screen shown"
       case .tab: "tab"
       }
   }
@@ -561,11 +635,15 @@ extension DispatchStage {
     switch self {
     case .ancestor: "ancestor"
     case .captured: "captured"
+    case .companion: "companion"
     case .declared: "declared"
     case .focused: "focused"
     case .focusMove: "focusMove"
     case .hit: "hit"
+    case .hover: "hover"
     case .inputCapture: "inputCapture"
+    case .label: "label"
+    case .layer: "layer"
     case .near: "near"
     case .outside: "outside"
     case .program: "program"

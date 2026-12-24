@@ -557,25 +557,32 @@ struct TableKeys {
     return keys
   }
 
-  /// The keys of the buttons in the cursor row and in the selection bar.
+  /// The keys of the enabled buttons in the cursor row and in the selection bar.
   private var buttons: [KeyDeclaration] {
-    var keys: [KeyDeclaration] = []
-    guard reads.action else {
-      return keys
+    keyedButtons.filter { !$0.button.disabled }.flatMap { button, event in
+      button.keys.compactMap(Self.pattern).map { pattern in
+        KeyDeclaration(
+          pattern, label: button.text ?? TableEvent.act(of: button).name,
+          event: event.described, priority: 2, isDrawn: true)
+      }
     }
-    func declare(_ button: TableButton, _ event: TableEvent) {
-      guard !button.disabled else {
-        return
-      }
-      for text in button.keys {
-        guard let pattern = Self.pattern(text) else {
-          continue
-        }
-        keys.append(
-          KeyDeclaration(
-            pattern, label: button.text ?? TableEvent.act(of: button).name,
-            event: event.described, priority: 2, isDrawn: true))
-      }
+  }
+
+  /// The keys the disabled buttons in the cursor row and in the selection bar show.
+  var disabledButtons: [KeyPattern] {
+    guard table.takesFocus else {
+      return []
+    }
+    return keyedButtons.filter(\.button.disabled)
+      .flatMap { $0.button.keys.compactMap(Self.pattern) }
+  }
+
+  /// The buttons whose keys the table binds while they are enabled, each with the event it
+  /// sends: those in the cursor row and in the selection bar.
+  private var keyedButtons: [(button: TableButton, event: TableEvent)] {
+    var buttons: [(button: TableButton, event: TableEvent)] = []
+    guard reads.action else {
+      return buttons
     }
     if let id = state.cursor, table.enabledRow(id) != nil,
       let row = table.rows.first(where: { $0.id == id })
@@ -589,16 +596,16 @@ struct TableKeys {
       }
       let shown = cells.isEmpty ? [] : shownColumns
       for (column, button) in cells where shown.contains(column) {
-        declare(button, .action(TableEvent.act(of: button), item: id))
+        buttons.append((button, .action(TableEvent.act(of: button), item: id)))
       }
     }
     let picks = table.pickedIDs
     if !picks.isEmpty {
       for button in table.bar {
-        declare(button, .barAction(TableEvent.act(of: button), picks: picks))
+        buttons.append((button, .barAction(TableEvent.act(of: button), picks: picks)))
       }
     }
-    return keys
+    return buttons
   }
 
   /// The ids of the columns drawn at least in part on screen; every column before the

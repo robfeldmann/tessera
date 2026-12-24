@@ -1,0 +1,9 @@
+── chars ──
+Wrap text                            [x]
+Fold lines to fit the pane
+── style ──
+
+AAAA.AAAAA.AA.AAA.AAA.AAAA
+── legend ──
+.  default
+A  dim

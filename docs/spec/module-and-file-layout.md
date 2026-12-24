@@ -127,6 +127,7 @@ Sources/
     CleanupRegistry.swift
     SignalHandling+POSIX.swift
     SignalHandling+Windows.swift
+    ProcessInterrupt.swift
 
   TesseraTerminalSnapshotSupport/ // Phase 1+ test harness support
     VirtualTerminal.swift
@@ -135,6 +136,7 @@ Sources/
 
   TesseraTerminalTestSupport/
     TesseraTerminalTestSupport.swift  // re-exports TesseraTerminalInMemory
+    PTYFixture.swift
     BufferSnapshotting.swift
     VirtualTerminalSnapshotting.swift
 
@@ -182,6 +184,7 @@ Sources/
       IdentifiedView.swift        // .id() and its structural wrapper
       StructuralView.swift        // structural slots and child lowering
       ForEach.swift
+      Layer.swift                 // the layer above the page that a kind opens, and its policies (package)
       LeafView.swift              // third-party primitive seam
       ProposedSize.swift
       Binding.swift
@@ -192,7 +195,11 @@ Sources/
       EnvironmentModifier.swift
       EnvironmentReader.swift
     Runtime/
-      ViewGraph.swift              // update/layout/render passes, dispatch, dump
+      ViewGraph.swift              // update/layout/render passes, the settle order, the input target walk, dispatch, dump
+      FocusRouter.swift            // where focus is and moves, routing of keys and pastes (internal)
+      PointerRouter.swift          // the held press, hit testing, routing of mouse events (internal)
+      LayerPlacement.swift         // where a layer goes beside its anchor or on the surface (package)
+      ScrollSettler.swift          // revealing the focused view, reporting scroll ports (internal)
       RuntimeNode.swift            // node storage, NodeState, and dirty flags
       NodeIdentity.swift
       TerminalRequirements.swift   // declarative requirements aggregation

@@ -1,0 +1,21 @@
+# Without colour, at 80 and 40 columns. A closed title under the pointer underlines its
+# label.
+app kinds/menubar/driven
+size 80x8
+term colors=none
+
+expect mouse-tracking motion
+move 14,0
+expect cell 0,13 underline
+expect cell 0,16 underline
+expect cell 0,12 default
+expect cell 0,17 default
+shot at-80
+
+resize 40x8
+move 2,0
+expect cell 0,1 underline
+expect cell 0,4 underline
+expect cell 0,13 default
+shot at-40
+check

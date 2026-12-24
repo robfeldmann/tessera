@@ -244,7 +244,7 @@ struct DriverTests {
     let app = CounterApp()
 
     try await inSession(over: device) { session in
-      try await LiveHost.drive(app, in: session, colorFGBG: nil, trace: trace)
+      _ = try await LiveHost.drive(app, in: session, colorFGBG: nil, trace: trace)
     }
     trace.close()
 

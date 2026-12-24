@@ -1,0 +1,38 @@
+── chars ──
+
+
+                              +- Model  Used for this session ---------------------------+
+                              | cl                                              4 of 140 |
+                              +----------------------------------------------------------+
+                              |  Anthropic 3                             Context     $/M |
+                              |>   anthropic/claude-sonnet [new]            200k      $3 |
+                              |  x anthropic/claude-opus [current]          200k     $15 |
+                              |    anthropic/claude-haiku  Not on this~     200k      $1 |
+                              |  Local 1                                                 |
+                              |    ollama/llama3  ollama is not running     8.2k    free |
+                              +----------------------------------------------------------+
+                              |                                Cancel  esc  [Use  enter] |
+                              +----------------------------------------------------------+
+── style ──
+
+
+..............................AA.BBBBB..AAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..............................A.................................................AAAAAAAA.A
+..............................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..............................A..AAAAAAAAAAA.............................AAAAAAA.....AAA.A
+..............................ABCCCDDDDDDDDDDEECCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDCCCCCCDDCA
+..............................A..B.AAAAAAAAAABB..........BBBBBBBBB..........AAAA.....AAA.A
+..............................A....AAAAAAAAAAAAAAAAAAAAAA..FFFFFFFFFFFF.....AAAA......AA.A
+..............................A..AAAAAAA.................................................A
+..............................A....AAAAAAAAAAAAA..FFFFFFFFFFFFFFFFFFFFF.....AAAA....AAAA.A
+..............................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..............................A......................................AAAAA..BEEEEEEEEEEB.A
+..............................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  reverse
+D  dim reverse
+E  bold reverse
+F  dim italic

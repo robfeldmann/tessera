@@ -1,0 +1,63 @@
+── chars ──
+api-gateway settings   All changes saved                                                      ▐More  ⌃ o ▾▌  [Save  ⌃ s]
+                                                                                                                       █
+      Name *  ▌api-gateway                                                    ▐                                        █
+                                                                                                                       █
+     Email *   ops@example.com                                                                                         █
+              Where alerts go                                                                                          █
+                                                                                                                       █
+      Region   us-east-1                                                     ▾                                         █
+                                                                                                                       █
+Deploys from  main                                                ▐Change  ⌃ p▌                                        █
+                                                                                                                       █
+     Retries   3                                                       │ ˄ │ ˅                                         █
+              At most 10                                                                                               █
+                                                                                                                       █
+ Scale up at   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●──────────────────      70%                                        █
+              Processor use that adds a pod                                                                            █
+                                                                                                                       █
+   API token   ••••••••••••••••                                         │ Show                                         │
+                                                                                                                       │
+      Alerts   Off ▐On▌                                                                                                │
+              An email on each failed deploy                                                                           │
+                                                                                                                       │
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ⌃t  rotate token   esc  leave   ⇟  scroll
+── style ──
+AAAAAAAAAAABBBBBBBBB...BBBBBBBBBBBBBBBBB......................................................CDDDDEEEEEEEC..FFFFFFFFFFF
+.......................................................................................................................G
+......AAAAHH..IDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDI........................................G
+.......................................................................................................................G
+..........HH..DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD........................................G
+..............BBBBBBBBBBBBBBB..........................................................................................G
+.......................................................................................................................G
+..............DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDED........................................G
+.......................................................................................................................G
+..................................................................CDDDDDDEEEEEC........................................G
+.......................................................................................................................G
+..............DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDJDDDJDDD........................................G
+..............BBBBBBBBBB...............................................................................................G
+.......................................................................................................................G
+...............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.FFFFFFFFFFFFFFFFFF......BBB........................................G
+..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBB............................................................................G
+.......................................................................................................................G
+..............DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDJDDDDDD........................................F
+.......................................................................................................................F
+..............EEEEEGKKG................................................................................................F
+..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...........................................................................F
+.......................................................................................................................F
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+DDDDBBBBBBBBBBBBB..DDDDDBBBBBB..DDDBBBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=#2d2d2d
+D  bg=#2d2d2d
+E  fg=#8b8b8b bg=#2d2d2d
+F  fg=#707070
+G  fg=indexed(14)
+H  fg=#ff8080
+I  bg=#2d2d2d bold
+J  fg=#707070 bg=#2d2d2d
+K  fg=#1e1e1e bg=indexed(14) bold

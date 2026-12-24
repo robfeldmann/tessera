@@ -1,0 +1,16 @@
+  neutral
+  accent
+  info
+  success
+  warning
+  error
+  pending
+  muted
+  user
+  deploy staging  3 hosts            ↓5
+
+  ▶ Deploy  production           ⌘   ⏎
+
+  ⌫ Stop                         ⌘   .
+
+  Roll back         v2.2.0   ⌘   ⇧   r

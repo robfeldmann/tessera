@@ -1,0 +1,8 @@
+cursor: src x0
+fold: none
+▌ ▾   src
+  │   ▯ main.rs
+  │   ▯ lib.rs
+  │ ▸   kinds
+      docs
+      Cargo.toml

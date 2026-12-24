@@ -2,8 +2,8 @@
 ────────────────────────────────────────────────────────────────────────────────
 acme › ch╭──────────────────╮ion  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌
          │  ⇑ Promote     p │
- Deploys │  ↺ Roll back  ⇧r │y  Config
-━━━━━━━━━│▌ Logs          l │───────────────────────────────────────────────────
+ Deploys │  ↩ Roll back  ⇧r │y  Config
+━━━━━━━━━│▌   Logs        l │───────────────────────────────────────────────────
          ├──────────────────┤
   Version│  ↻ Refresh     r │e        When    ╭─ v2.14.0 ───── ▐⇑ Promote  p▌ ─╮
 ─────────╰──────────────────╯───────────────  │ Cache cart totals              │
@@ -17,7 +17,7 @@ acme › ch╭──────────────────╮ion  eu-w
   v2.12.6  Trim cart pa  ● reverted    Thu │  │   ✔ Migrations         passed  │
   v2.12.5  New Postgres  ● replaced    Thu │  │   ◷ Soak, 30 min      running  │
   v2.12.4  Rename tax s  ● replaced    Wed │  │                                │
-  v2.12.3  Index the or  ● replaced    Wed │  │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌   │
+  v2.12.3  Index the or  ● replaced    Wed │  │ ▐↩ Roll back  ⇧ r ┊ Logs  l▌   │
   v2.12.2  Drop the old  ● replaced    Wed │  ╰────────────────────────────────╯
 
 ────────────────────────────────────────────────────────────────────────────────

@@ -1,0 +1,22 @@
+# The edits of `kind-otp-keys` made with described events, as a surface that hosts the view
+# sends them.
+app kinds/otp/driven
+size 40x7
+term colors=true theme=probe
+
+event role=otp insert "4819"
+event role=otp insert "q"
+event role=otp insert "7"
+expect text 3 "✘ Incorrect code"
+event role=otp move characterBack
+event role=otp delete characterBack
+event role=otp insert "2"
+event role=otp insert "7"
+expect text 3 "✔ Verified"
+expect text 4 "code: 481927"
+expect state role=otp cursor 5
+event role=otp paste "12-34"
+expect text 4 "code: 1234"
+expect state role=otp cursor 4
+check
+shot sent

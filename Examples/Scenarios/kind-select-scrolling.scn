@@ -1,0 +1,25 @@
+# A select among the lines of a scroll view: it opens and chooses where it stands, the
+# wheel over its closed trigger scrolls the list, and once scrolled its menu opens at its
+# new place.
+app kinds/select/scrolling
+size 40x20
+term colors=true theme=probe
+
+expect text 3 "Release checklist"
+click 5,7
+expect state role=select nth=0 open true
+click 5,10
+expect state role=select nth=0 open false
+expect text 0 "releasing from release/2.0"
+expect text 1 "toggles: 2"
+
+wheel down 5,7
+expect text "5. Publish the release notes"
+click 5,6
+expect state role=select nth=0 open true
+expect state role=select nth=0 active "release/2.0"
+key ArrowUp
+key Enter
+expect text 0 "releasing from main"
+expect text 1 "toggles: 4"
+check

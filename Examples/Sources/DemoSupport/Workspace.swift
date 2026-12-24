@@ -115,7 +115,7 @@ final class Workspace: Demo {
     switch event {
     case .resize(let newSize):
       size = newSize
-    case .key(let key):
+    case .key(let key) where key.kind != .release:
       lastKey = Self.describe(key)
       applyKey(key)
     default:

@@ -1,0 +1,29 @@
+# The switch kind turned by keys, by a program that owns both states: the first line says
+# what the program holds and how often a switch asked it for a state (`xN`). `Space` and
+# `Enter` ask for the other state; on a segment `Right` and `Left` ask for their side, and
+# a key for the side it already is asks nothing. It ends as kind-switch-mouse.scn ends.
+app kinds/switch/driven
+size 40x6
+term colors=true theme=probe
+
+expect focused role=switch label="Wrap text"
+expect text 0 "wrap: off theme: light x0"
+key Space
+expect text 0 "wrap: on theme: light x1"
+key Enter
+expect text 0 "wrap: off theme: light x2"
+key Space
+expect text 0 "wrap: on theme: light x3"
+key Tab
+expect focused role=switch label=Theme
+key ArrowRight
+expect text 0 "wrap: on theme: dark x4"
+key ArrowRight
+expect text 0 "wrap: on theme: dark x4"
+key ArrowLeft
+expect text 0 "wrap: on theme: light x5"
+key ArrowRight
+expect text 0 "wrap: on theme: dark x6"
+expect text 1 "Wrap text                            ▐✓▌"
+expect text 3 "Theme                       Light ▐Dark▌"
+check

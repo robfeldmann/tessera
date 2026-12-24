@@ -1,0 +1,24 @@
+api-gateway settings   ▐1 unsaved change▌             ▐More  ⌃ o ▾▌  ▐Save  ⌃ s▌
+                                                                               │
+      Region   us-east-1                                                    ▾  │
+                                                                               │
+Deploys from  main                                               ▐Change  ⌃ p▌ │
+                                                                               █
+     Retries   3                                                      │ ˄ │ ˅  █
+              At most 10                                                       █
+                                                                               █
+ Scale up at   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●──────────────────      70% █
+              Processor use that adds a pod                                    █
+                                                                               █
+   API token   ••••••••••••••••                                        │ Show  █
+                                                                               █
+      Alerts   Off ▐On▌                                                        █
+              An email on each failed deploy                                   █
+                                                                               █
+Freeze until   No freeze            ▾                                          █
+              No deploys before this day                                       █
+                                                                               █
+       Notes  ▌Page Mia                                                      ▐ █
+              ▌Zoé 👩‍💻                                                        ▐ │
+────────────────────────────────────────────────────────────────────────────────
+ ⌃t  rotate token   esc  leave

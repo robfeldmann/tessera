@@ -1,0 +1,29 @@
+── chars ──
+▌Branch  feature/very-long-branch-name-for-the-release-train ▾▐
+
+ Effort  high ▾
+Locked by the
+plan
+
+ ⎇ main ▾
+
+ Pick a host ▾
+── style ──
+ABBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCBA
+
+DDDDDDD..DDDD.DD
+EEEEEE.EE.EEE
+EEEE
+
+.FF.....G
+
+.GGGGGGGGGGG.G
+── legend ──
+.  default
+A  bg=#2d2d2d bold
+B  fg=#8b8b8b bg=#2d2d2d
+C  bg=#2d2d2d
+D  fg=#707070
+E  fg=#707070 italic
+F  fg=indexed(14)
+G  fg=#8b8b8b

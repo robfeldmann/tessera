@@ -1,3 +1,5 @@
+import CTesseraTerminalPlatform
+import Synchronization
 import SystemPackage
 import TesseraTerminalCore
 
@@ -34,8 +36,19 @@ extension TerminalDevice {
     )
   }
 
-  package static func live(handles: PlatformHandles) -> Self {
+  /// The device behind `handles`.
+  ///
+  /// A session that reads them is still ended by Ctrl-`\`: the device raises `SIGQUIT` for
+  /// it, and where the terminal sends it as a key, the input reader raises it.
+  ///
+  /// - Parameter readsInterruptKeys: Whether raw mode hands Ctrl-C and Ctrl-Z to the reader
+  ///   as bytes, in place of the signals a POSIX device sends for them. A Windows console in
+  ///   raw mode always does.
+  package static func live(handles: PlatformHandles, readsInterruptKeys: Bool = false)
+    -> Self
+  {
     #if os(macOS) || os(Linux)
+      let input = LiveInput()
       let mode = LiveTerminalMode()
       let stdin = handles.stdin.rawValue
       let stdout = handles.stdout.rawValue
@@ -46,18 +59,29 @@ extension TerminalDevice {
         try writeOnce(bytes, to: stdout)
       }
 
+      let quit: (@Sendable () -> Void)? =
+        readsInterruptKeys ? { @Sendable in tessera_end_quit(stdin) } : nil
       return Self(
-        bytes: { POSIXInputLoop.bytes(fileDescriptor: stdin) },
+        bytes: { input.bytes(fileDescriptor: stdin, quit: quit) },
+        canSuspend: { tessera_can_suspend(stdin) != 0 },
         cellPixelSize: { readCellPixelSize(fileDescriptor: stdout) },
         cleanupState: PlatformCleanupState(
           inputFileDescriptor: stdin,
           outputFileDescriptor: stdout
         ) { await mode.savedTermios() },
+        dropInput: { answers, ask in
+          _ = try await input.withReaderParked(after: ask) { source in
+            source.dropInput(untilAnswers: answers)
+          }
+        },
         enterAltScreen: {
           // DEC private mode 1049: enter alternate screen, `CSI ? 1049 h`.
           try writeAll(Array("\u{1B}[?1049h".utf8), to: stdout)
         },
-        enterRawMode: { try await mode.enterRawMode(fileDescriptor: stdin) },
+        enterRawMode: {
+          try await mode.enterRawMode(
+            fileDescriptor: stdin, readsInterruptKeys: readsInterruptKeys)
+        },
         exitAltScreen: {
           // DEC private mode 1049: leave alternate screen, `CSI ? 1049 l`.
           try writeAll(Array("\u{1B}[?1049l".utf8), to: stdout)
@@ -65,6 +89,22 @@ extension TerminalDevice {
         exitRawMode: { try await mode.exitRawMode(fileDescriptor: stdin) },
         size: size,
         sizeChanges: { TerminalResizeRegistry.sizeChanges { try size() } },
+        suspend: { answers, leaveModes in
+          // No one enters or leaves raw mode while the program is being suspended, so this
+          // holds until the reader is parked.
+          let saved = await mode.savedTermios()
+          let left = try await input.withReaderParked(after: leaveModes) { source in
+            if let answers {
+              source.dropInput(untilAnswers: answers)
+            }
+            return try suspendProgram(
+              fileDescriptor: stdin, restoring: saved,
+              readsInterruptKeys: readsInterruptKeys)
+          }
+          if case .some(.some(let left)) = left {
+            await mode.saveTermios(left)
+          }
+        },
         write: write
       )
     #elseif os(Windows)
@@ -110,27 +150,100 @@ extension TerminalDevice {
 }
 
 #if os(macOS) || os(Linux)
+  /// The reader of a live device's input, kept so that a suspend can park it.
+  private final class LiveInput: Sendable {
+    private let source = Mutex<POSIXInputLoop.InputSource?>(nil)
+
+    func bytes(fileDescriptor: CInt, quit: (@Sendable () -> Void)?) -> AsyncStream<
+      [UInt8]
+    > {
+      guard
+        let started = POSIXInputLoop.InputSource.start(
+          fileDescriptor: fileDescriptor, quit: quit)
+      else {
+        return AsyncStream { $0.finish() }
+      }
+      source.withLock { $0 = started.source }
+      return started.bytes
+    }
+
+    /// Does what `InputSource.withReaderParked(after:_:)` does, or nothing before there is a
+    /// reader, and hands the reader to `work`.
+    func withReaderParked<Value: Sendable>(
+      after prepare: @Sendable () async throws -> Void,
+      _ work: @escaping @Sendable (POSIXInputLoop.InputSource) throws -> Value
+    ) async throws -> Value? {
+      guard let source = source.withLock(\.self) else {
+        return nil
+      }
+      return try await source.withReaderParked(after: prepare) { try work(source) }
+    }
+  }
+
+  /// Stops the program with the terminal as `saved` describes it, or as it is when raw mode
+  /// is off, and enters raw mode again once the program is back. Returns the attributes the
+  /// shell left, for the end of raw mode.
+  private func suspendProgram(
+    fileDescriptor: CInt,
+    restoring saved: termios?,
+    readsInterruptKeys: Bool
+  ) throws -> termios? {
+    let error: CInt
+    if var saved {
+      error = tessera_suspend(fileDescriptor, &saved)
+    } else {
+      error = tessera_suspend(fileDescriptor, nil)
+    }
+    guard error == 0 else {
+      throw Errno(rawValue: error)
+    }
+    guard saved != nil else {
+      return nil
+    }
+    return try setRawMode(
+      fileDescriptor: fileDescriptor, readsInterruptKeys: readsInterruptKeys)
+  }
+
+  /// Sets the terminal's raw mode, and returns the attributes it had before.
+  private func setRawMode(fileDescriptor: CInt, readsInterruptKeys: Bool) throws
+    -> termios
+  {
+    var original = termios()
+    guard tcgetattr(fileDescriptor, &original) == 0 else {
+      throw PlatformIOError.rawModeFailed(errno: Errno(rawValue: errno))
+    }
+
+    var raw = original
+    raw.c_lflag &= ~tcflag_t(ICANON | ECHO)
+    // Enter sends a carriage return and Ctrl-J a line feed. A device that translates one
+    // into the other leaves no way to tell them apart. Flow control would keep Ctrl-S and
+    // Ctrl-Q for itself, and Ctrl-S would stop the output.
+    raw.c_iflag &= ~tcflag_t(ICRNL | IGNCR | INLCR | IXON)
+    if readsInterruptKeys {
+      tessera_termios_read_interrupt_keys(&raw)
+    }
+
+    guard tcsetattr(fileDescriptor, TCSANOW, &raw) == 0 else {
+      throw PlatformIOError.rawModeFailed(errno: Errno(rawValue: errno))
+    }
+    return original
+  }
+
   private actor LiveTerminalMode {
     private var originalTermios: termios?
 
-    func enterRawMode(fileDescriptor: CInt) throws {
+    func enterRawMode(fileDescriptor: CInt, readsInterruptKeys: Bool) throws {
       if originalTermios != nil {
         return
       }
 
-      var original = termios()
-      guard tcgetattr(fileDescriptor, &original) == 0 else {
-        throw PlatformIOError.rawModeFailed(errno: Errno(rawValue: errno))
-      }
+      originalTermios = try setRawMode(
+        fileDescriptor: fileDescriptor, readsInterruptKeys: readsInterruptKeys)
+    }
 
-      var raw = original
-      raw.c_lflag &= ~tcflag_t(ICANON | ECHO)
-
-      guard tcsetattr(fileDescriptor, TCSANOW, &raw) == 0 else {
-        throw PlatformIOError.rawModeFailed(errno: Errno(rawValue: errno))
-      }
-
-      originalTermios = original
+    /// Takes `termios` as what the end of raw mode restores.
+    func saveTermios(_ termios: termios) {
+      originalTermios = termios
     }
 
     func exitRawMode(fileDescriptor: CInt) throws {
@@ -241,6 +354,13 @@ extension TerminalDevice {
     guard bytes.isEmpty == false else {
       return 0
     }
+
+    // The rest of a frame would land on the restored screen of a process that is ending.
+    let announcement = tessera_cleanup_write_begin()
+    guard announcement >= 0 else {
+      return bytes.count
+    }
+    defer { tessera_cleanup_write_end(announcement) }
 
     let count = min(bytes.count, Int(UInt32.max))
     guard

@@ -1,0 +1,45 @@
+# In ASCII on a phone the count beside the name is whole, with every field changed, a long name, and problems too.
+app settings
+size 40x30
+term colors=true theme=dark
+
+type "-that-serves-the-whole-of-eur"
+key Ctrl+S
+click role=menu label=More
+click role=menuRow label=ASCII
+type "x"
+expect text "[1 unsaved]"
+focus type=Input nth=1
+type "x"
+focus role=select
+key Enter
+key ArrowDown
+key Enter
+key Ctrl+P
+key ArrowDown
+key Enter
+focus type=Input nth=2
+key ArrowUp
+key Tab
+key ArrowRight
+key Tab
+type "x"
+key Tab
+key Space
+key Tab
+key Enter
+key Enter
+key Tab
+type "x"
+expect text "[10 unsaved]"
+shot unsaved
+focus type=Input nth=2
+type "x"
+key Ctrl+S
+expect text "[2 problems]"
+shot problem
+focus type=Input nth=3
+paste "a b"
+key Ctrl+S
+expect text "[3 problems]"
+check

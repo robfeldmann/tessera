@@ -1,8 +1,9 @@
 ── chars ──
-┌╌ field · Port ╌┐
-╎┌╌ input ╌┐     ╎
-╎└╌╌╌╌╌╌╌╌╌┘     ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Port
+▌8080                                  ▐
 ── style ──
+AAAA
+A......................................A
 ── legend ──
 .  default
+A  bold

@@ -1,0 +1,14 @@
+── chars ──
+▌Open                                                                          ▐
+▌/Users/example/projects/greeting-service/packages/core/src/templates/localize ▐
+▌d/ja/welcome-message-template-with-a-very-long-name.json                      ▐
+                                                                              ⏎
+── style ──
+ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
+ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
+ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
+.............................................................................BBB
+── legend ──
+.  default
+A  bg=#2d2d2d bold
+B  bg=#2d2d2d

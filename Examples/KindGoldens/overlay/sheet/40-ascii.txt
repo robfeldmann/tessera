@@ -1,0 +1,15 @@
+ Inspector                         [!!]
+----------------------------------------
+ service: api-gateway
+ replicas: 3
+
+
+
+
+
+
+
+
+
+----------------------------------------
+            Cancel  esc  [Apply  enter]

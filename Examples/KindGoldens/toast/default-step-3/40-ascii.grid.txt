@@ -1,0 +1,13 @@
+── chars ──
+
+          +-----------------+
+          | (i) Link copied |
+          +-----------------+
+── style ──
+
+..........AAAAAAAAAAAAAAAAAAA
+..........A.AAA.............A
+..........AAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  bold

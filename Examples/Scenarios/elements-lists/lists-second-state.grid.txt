@@ -38,25 +38,25 @@ item/tones
   info
   success
   warning
-  error
-  pending
-  muted
-  user
-  deploy staging  3 hosts                                                                        ↓5
+╭──────────────────────╮
+│  Deployment          │
+│  ≡ Open logs      ⌘l │
+│  ✔ Tail output       │
+├──────────────────────┤s                                                                        ↓5
+│    Copy URL      ⌘⇧c │
+│  ⇩ Send preview      │                                                                     ⌘   ⏎
+│    Expires in 7 days │
+│    Bookmark service  │                                                                     ⌘   .
+│    Needs a sidebar   │╭───────────────╮
+│▌ ⇩ Export          ▸ ││  JSON         │                                       v2.2.0   ⌘   ⇧   r
+├──────────────────────┤│  CSV          │
+│    Mute alerts       ││  Spreadsheet  │
+│  ⌫ Delete…           ││  Logs text    │
+│    Open file         │╰───────────────╯
+╰──────────────────────╯
+▐≡ More▌
 
-  ▶ Deploy  production                                                                       ⌘   ⏎
 
-  ⌫ Stop                                                                                     ⌘   .
-
-  Roll back                                                                     v2.2.0   ⌘   ⇧   r
-
-menu/more
-┌╌ menu ╌┐
-└╌╌╌╌╌╌╌╌┘
-
-menu/more-step-1
-┌╌ menu ╌┐
-└╌╌╌╌╌╌╌╌┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 [ ] page  ↑↓ jk state  Home top  q quit
 ── style ──
@@ -99,23 +99,23 @@ AAAAAAAAAA
 
 
 
-
-
-..BBBBB
-
-.........AAAAAAA..BBBBBBB........................................................................BB
-
-..A.........BBBBBBBBBB
-
-..B.BBBB....................................................................................BBBBBBB
-
-................................................................................BBBBBB
-
-AAAAAAAAA
-
-
-
-AAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBB
+B..BBBBBBBBBB..........B
+B..A................BB.B
+B..A...................B
+BBBBBBBBBBBBBBBBBBBBBBBBB........................................................................BB
+B..................BBB.B
+B..A...................B
+B....BBBBBBBBBBBBBBBBB.B
+B....BBBBBBBBBBBBBBBB..B....................................................................BBBBBBB
+B....BBBBBBBBBBBBBBB...BBBBBBBBBBBBBBBBBB
+BADEDDDDDDDDDDDDDDDDDFDBB...............B.......................................BBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBB...............B
+B....BBBBBBBBBBB.......BB..BBBBBBBBBBB..B
+B......................BB...............B
+B......................BBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBB
+.DDDDDD
 
 
 
@@ -125,3 +125,6 @@ BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 A  bold
 B  dim
 C  bold dim
+D  reverse
+E  bold reverse
+F  dim reverse

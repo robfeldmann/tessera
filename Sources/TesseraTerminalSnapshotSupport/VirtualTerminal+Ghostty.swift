@@ -224,7 +224,9 @@
           }
           rows.append(row)
         }
-        return ScreenSnapshot(cells: rows, cursor: handles.cursorPosition())
+        var snapshot = ScreenSnapshot(cells: rows, cursor: handles.cursorPosition())
+        snapshot.isCursorVisible = handles.isCursorVisible()
+        return snapshot
       }
     }
 
@@ -357,6 +359,19 @@
         )
       }
       return TerminalPosition(column: Int(column), row: Int(row))
+    }
+
+    /// Whether the cursor is shown, as of the last update of the render state.
+    func isCursorVisible() -> Bool {
+      var isVisible = false
+      withUnsafeMutablePointer(to: &isVisible) { pointer in
+        self.getRenderStateData(
+          GHOSTTY_RENDER_STATE_DATA_CURSOR_VISIBLE,
+          out: pointer,
+          "ghostty_render_state_get cursor visible"
+        )
+      }
+      return isVisible
     }
 
     mutating func kittyImages() -> [RenderedKittyImage] {

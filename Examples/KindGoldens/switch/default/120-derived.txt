@@ -1,0 +1,22 @@
+Wrap text                                                                                                            ▐✓▌
+Fold lines to fit the pane
+
+Clock on lines                                                                                                       ▐ ▌
+
+Sync preferences                                                                                                     ▐✓▌
+Managed by your team
+
+Offline mode                                                                                                         ▐ ▌
+
+▐✓▌ Auto-scroll
+
+▐ ▌ Show dotfiles
+
+▐✓▌ Group by owner
+    Locked
+
+Telemetry                                                                                                      ▐Off▌ On
+
+Theme                                                                                                       Light ▐Dark▌
+
+Mode                                                                                                         ▐dry▌ live

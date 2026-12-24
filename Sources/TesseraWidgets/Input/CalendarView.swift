@@ -1,11 +1,13 @@
 import TesseraCore
+import TesseraTerminalCore
+import TesseraTerminalInput
 
 /// A calendar to pick a day or a range from (`calendar`): a month grid, or presets beside
 /// a week strip.
-@_spi(Kinds) public struct CalendarView: KindView {
+@_spi(Kinds) public struct CalendarView: InteractiveKind, StatefulView {
   package static var role: String { "calendarView" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -43,7 +45,8 @@ import TesseraCore
   public var weekStart: CalendarWeekStart?
   /// The days carrying a dot.
   public var marks: [CalendarMark] = []
-  /// The day the keys are on, drawn with a focus ring.
+  /// The day the keys are on, drawn with a focus ring while the calendar has the focus, or
+  /// always on a read-only calendar.
   public var cursor: String?
   /// The presets in the week look's column; none hides the column.
   public var presets: [CalendarPreset] = []
@@ -52,8 +55,32 @@ import TesseraCore
   /// A muted line under the days.
   public var note: String?
 
+  private var changeAction: ((CalendarValue) -> Void)?
+  private var selectAction: ((String) -> Void)?
+  private var monthAction: ((String) -> Void)?
+
+  package var viewState = CalendarState()
+  /// The weeks of the month drawn: all six, or the ones a date field's short layer shows.
+  var weeks = 0..<CalendarMonth.gridWeeks
+
+  package var takesFocus: Bool {
+    changeAction != nil
+  }
+
+  package var pointerEvents: PointerInterest {
+    changeAction == nil ? [] : [.presses, .hover]
+  }
+
   public var body: some View {
-    FallbackBox(Self.role) {}
+    leaf
+  }
+
+  /// The calendar's drawing.
+  var leaf: CalendarLeaf {
+    CalendarLeaf(
+      days: days(viewState), month: viewState.month, variant: variant,
+      weekStart: firstWeekday, presets: presets, preset: preset, note: note,
+      isReadOnly: changeAction == nil, weeks: weeks)
   }
 
   /// A calendar whose selection is `selection`.
@@ -87,7 +114,8 @@ import TesseraCore
     setting(\.month, month)
   }
 
-  /// This calendar ringing `day` as today.
+  /// This calendar ringing `day` as today. The key `t` moves the cursor to it, unless the
+  /// limits or a week's strip leave it out.
   public func today(_ day: String) -> Self {
     setting(\.today, day)
   }
@@ -112,7 +140,9 @@ import TesseraCore
     setting(\.marks, marks)
   }
 
-  /// This calendar with `cursor` as the day its keys are on, drawn with a focus ring.
+  /// This calendar with `cursor` as the day its keys are on, drawn with a focus ring while
+  /// the calendar has the focus. A read-only calendar draws the ring only for a `cursor`
+  /// passed here, and draws it always.
   public func cursor(_ day: String) -> Self {
     setting(\.cursor, day)
   }
@@ -120,5 +150,554 @@ import TesseraCore
   /// This calendar with `note` as a muted line under its days.
   public func note(_ note: String) -> Self {
     setting(\.note, note)
+  }
+
+  /// This calendar reporting a day or a range a person picked to `action`. A calendar with
+  /// no such action is read-only: it takes no focus and no input. The value drawn changes
+  /// when the program sets it.
+  public func onChange(_ action: @escaping (CalendarValue) -> Void) -> Self {
+    var calendar = self
+    calendar.changeAction = action
+    return calendar
+  }
+
+  /// This calendar reporting the id of another preset a person chose to `action`.
+  public func onSelect(_ action: @escaping (String) -> Void) -> Self {
+    var calendar = self
+    calendar.selectAction = action
+    return calendar
+  }
+
+  /// This calendar reporting the month, `YYYY-MM`, that a step, a key or the cursor turned
+  /// it to. The calendar turns the page whether or not `action` sets ``month``.
+  public func onMonth(_ action: @escaping (String) -> Void) -> Self {
+    var calendar = self
+    calendar.monthAction = action
+    return calendar
+  }
+}
+
+/// What a calendar holds of its own: the month it shows, the day its keys are on, and the
+/// first end of a range being picked.
+package struct CalendarState: Equatable, Sendable {
+  /// The props the state was last brought in line with.
+  struct Seen: Equatable, Sendable {
+    var month: String?
+    var cursor: String?
+    var value: CalendarValue?
+  }
+
+  var month: CalendarMonth?
+  var cursor: CalendarDay?
+  var firstEnd: CalendarDay?
+  var unanswered = Unanswered<CalendarValue>()
+  var seen: Seen?
+  var isFocused = false
+}
+
+// MARK: The days
+
+extension CalendarView {
+  private var isWeek: Bool {
+    variant == .week
+  }
+
+  /// The weekday a week starts on, 0 for Monday.
+  var firstWeekday: Int {
+    weekStart == .sun ? 6 : 0
+  }
+
+  /// The days of the value the program holds, earlier first.
+  private var valueDays: [CalendarDay] {
+    switch selection {
+    case .day(let day): [CalendarDay(day)].compactMap(\.self)
+    case .range(let from, let to):
+      [CalendarDay(from), CalendarDay(to)].compactMap(\.self).sorted()
+    case nil: []
+    }
+  }
+
+  /// The end a range of the program's waits from.
+  private var waitingEnd: CalendarDay? {
+    guard case .range(let from, nil) = selection else {
+      return nil
+    }
+    return CalendarDay(from)
+  }
+
+  /// The last day of the week strip.
+  private var stripEnd: CalendarDay? {
+    valueDays.last
+      ?? (CalendarDay(today) ?? CalendarDay(cursor))?
+      .clamped(earliest: CalendarDay(earliest), latest: CalendarDay(latest))
+  }
+
+  func days(_ state: CalendarState) -> CalendarDays {
+    var days = CalendarDays()
+    days.today = CalendarDay(today)
+    days.earliest = CalendarDay(earliest)
+    days.latest = CalendarDay(latest)
+    days.marks = Dictionary(
+      marks.compactMap { mark in CalendarDay(mark.date).map { ($0, mark.tone) } }
+    ) { _, last in last }
+    days.cursor = changeAction == nil ? CalendarDay(cursor) : state.cursor
+    if isWeek {
+      days.grid = CalendarDays.week(endingOn: stripEnd)
+    } else if let month = state.month {
+      days.grid = CalendarDays.weeks(of: month, weekStart: firstWeekday)
+    }
+    if let first = state.firstEnd {
+      let other = state.cursor ?? first
+      days.chosen = [first]
+      days.span = min(first, other)...max(first, other)
+    } else {
+      days.chosen = valueDays
+      if let first = days.chosen.first, let last = days.chosen.last {
+        days.span = first...last
+      }
+    }
+    return days
+  }
+}
+
+// MARK: State
+
+extension CalendarView {
+  package var stateDescription: [String: DescriptionValue] {
+    var values: [String: DescriptionValue] = [:]
+    if let month = viewState.month, !isWeek {
+      values["month"] = .string(month.text)
+    }
+    if let day = viewState.cursor {
+      values["cursor"] = .string(day.text)
+    }
+    if let day = viewState.firstEnd {
+      values["firstEnd"] = .string(day.text)
+    }
+    return values
+  }
+
+  /// The day and the month the calendar opens on. The day is that of its cursor, else of its
+  /// value, else of today, moved inside the limits. The month is ``month``, else the
+  /// value's, else that day's, else that of the first limit, else of the last.
+  private var opening: (day: CalendarDay?, month: CalendarMonth?) {
+    let last = valueDays.last.map(clamped)
+    let day = CalendarDay(cursor).map(clamped) ?? last ?? CalendarDay(today).map(clamped)
+    return (
+      day,
+      CalendarMonth(month) ?? last?.month ?? day?.month
+        ?? CalendarDay(earliest)?.month ?? CalendarDay(latest)?.month
+    )
+  }
+
+  /// Whether the props give a month to open on.
+  var hasMonth: Bool {
+    opening.month != nil
+  }
+
+  package func reconcile(_ state: inout CalendarState, isFocused: Bool) {
+    let seen = CalendarState.Seen(month: month, cursor: cursor, value: selection)
+    if state.month == nil {
+      open(&state)
+    } else if let previous = state.seen, previous != seen {
+      follow(seen, after: previous, in: &state)
+    }
+    state.seen = seen
+    if isWeek {
+      let strip = CalendarDays.week(endingOn: stripEnd).compactMap(\.self)
+      let day = state.cursor.flatMap { strip.contains($0) ? $0 : nil } ?? strip.last
+      state.cursor = day.map(clamped).flatMap { strip.contains($0) ? $0 : nil } ?? day
+    } else if let shown = state.month {
+      // The cursor is always in the month shown, inside the limits where the month has a
+      // day there.
+      let day = (state.cursor ?? shown.first).moved(to: shown)
+      state.cursor = clamped(day).month == shown ? clamped(day) : day
+    }
+    if let first = state.firstEnd, clamped(first) != first {
+      state.firstEnd = nil
+    }
+    if !isRange || (state.isFocused && !isFocused) {
+      state.firstEnd = nil
+    }
+    state.isFocused = isFocused
+  }
+
+  /// Opens on ``opening``. With nothing to choose by, the calendar waits for a prop that
+  /// gives it a month.
+  private func open(_ state: inout CalendarState) {
+    (state.cursor, state.month) = opening
+  }
+
+  /// Makes `state` that of a calendar out of sight, which starts afresh the next time it
+  /// shows. It keeps only what the program has yet to answer, so that an answer that comes
+  /// back later is not taken for a value of the program's own.
+  func settle(_ state: inout CalendarState) {
+    var settled = CalendarState()
+    if let seen = state.seen, !state.unanswered.values.isEmpty {
+      settled.unanswered = state.unanswered
+      if seen.value != selection {
+        _ = settled.unanswered.answers(selection)
+      }
+      settled.seen = CalendarState.Seen(month: month, cursor: cursor, value: selection)
+    }
+    state = settled
+  }
+
+  /// The day inside the limits nearest to `day`.
+  private func clamped(_ day: CalendarDay) -> CalendarDay {
+    day.clamped(earliest: CalendarDay(earliest), latest: CalendarDay(latest))
+  }
+
+  /// Takes the props the program changed into `state`.
+  private func follow(
+    _ seen: CalendarState.Seen, after previous: CalendarState.Seen,
+    in state: inout CalendarState
+  ) {
+    if seen.month != previous.month, let month = CalendarMonth(seen.month) {
+      state.month = month
+    }
+    if seen.value != previous.value {
+      // A value the calendar sent, coming back, is old news to the person, who may have
+      // gone on since. Any other is the program's own, and overrides what is still unanswered.
+      if !state.unanswered.answers(seen.value) {
+        state.firstEnd = nil
+        follow(valueDays, shownIsFixed: seen.month != nil, in: &state)
+      }
+    }
+    if seen.cursor != previous.cursor, let day = CalendarDay(seen.cursor) {
+      state.cursor = day
+      if seen.month == nil {
+        state.month = day.month
+      }
+    }
+  }
+
+  /// Moves the cursor after the ends of a new value. It stays on an end it is on, else it
+  /// goes to the last end the page shows. A value with no end there turns the page to its
+  /// last one, unless the program fixes the month.
+  private func follow(
+    _ ends: [CalendarDay], shownIsFixed: Bool, in state: inout CalendarState
+  ) {
+    guard let last = ends.last, state.cursor.map(ends.contains) != true else {
+      return
+    }
+    if isWeek {
+      state.cursor = last
+    } else if let shown = ends.last(where: { $0.month == state.month }) {
+      state.cursor = shown
+    } else if !shownIsFixed {
+      state.month = last.month
+      state.cursor = last
+    }
+  }
+}
+
+// MARK: Keys
+
+extension CalendarView {
+  package var keyBindings: [KeyDeclaration] {
+    guard changeAction != nil else {
+      return []
+    }
+    let days = days(viewState)
+    let current = viewState.cursor
+    let strip = isWeek ? days.grid.compactMap(\.self) : []
+
+    func move(to target: (CalendarDay) -> CalendarDay?) -> DescribedEvent {
+      guard let current, let target = target(current) else {
+        return RowCursor.stay
+      }
+      var day = target.clamped(earliest: days.earliest, latest: days.latest)
+      if let first = strip.first, let last = strip.last {
+        day = day.clamped(earliest: first, latest: last)
+      }
+      guard day != current, days.isAllowed(day) else {
+        return RowCursor.stay
+      }
+      return DescribedEvent(name: "cursor", value: .string(day.text))
+    }
+    func key(
+      _ code: KeyCode, _ label: String, _ event: DescribedEvent, priority: Double,
+      isListed: Bool = true
+    ) -> KeyDeclaration {
+      KeyDeclaration(
+        KeyPattern(code), label: label, event: event, priority: priority,
+        isListed: isListed)
+    }
+
+    var keys = [
+      key(.left, "day", move { $0.adding(days: -1) }, priority: 4),
+      key(.right, "day", move { $0.adding(days: 1) }, priority: 4),
+    ]
+    if !isWeek {
+      func turn(by offset: Int) -> DescribedEvent {
+        guard let month = viewState.month.flatMap({ days.month(offset, from: $0) })
+        else {
+          return RowCursor.stay
+        }
+        return Self.turn(to: month)
+      }
+      keys += [
+        key(.up, "week", move { $0.adding(days: -7) }, priority: 4),
+        key(.down, "week", move { $0.adding(days: 7) }, priority: 4),
+        key(.pageUp, "month", turn(by: -1), priority: 2),
+        key(.pageDown, "month", turn(by: 1), priority: 2),
+      ]
+    } else if !presets.isEmpty {
+      keys += [
+        key(.up, "preset", choice(-1), priority: 4),
+        key(.down, "preset", choice(1), priority: 4),
+      ]
+    }
+    // Home and End go to the ends of the cursor's week, and no further than its month.
+    let toStart = move { day in
+      strip.first
+        ?? day.adding(days: -((day.weekday - firstWeekday + 7) % 7))
+        .map { max($0, day.month.first) }
+        ?? day.month.first
+    }
+    let toEnd = move { day in
+      strip.last
+        ?? day.adding(days: 6 - (day.weekday - firstWeekday + 7) % 7)
+        .map { min($0, day.month.last) }
+        ?? day.month.last
+    }
+    let pick =
+      current.flatMap { day in
+        days.isAllowed(day) ? DescribedEvent(name: "pick", value: .string(day.text)) : nil
+      } ?? RowCursor.stay
+    keys += [
+      key(.home, "start", toStart, priority: 1, isListed: false),
+      key(.end, "end", toEnd, priority: 1, isListed: false),
+      key(.enter, "pick", pick, priority: 5),
+      key(.character(" "), "pick", pick, priority: 5, isListed: false),
+    ]
+    if let today = days.today, days.isAllowed(today),
+      !isWeek || days.grid.contains(today)
+    {
+      keys.append(key(.character("t"), "today", move { _ in today }, priority: 1))
+    }
+    if viewState.firstEnd != nil {
+      keys.append(key(.escape, "cancel", DescribedEvent(name: "cancel"), priority: 3))
+    }
+    return keys
+  }
+
+  private static func turn(to month: CalendarMonth) -> DescribedEvent {
+    DescribedEvent(
+      name: "action",
+      value: .record(["act": .name("month"), "value": .string(month.text)]))
+  }
+
+  /// The `select` of the preset `offset` rows from the active one, stopping at the ends; with
+  /// none active, the first for a step down and the last for a step up.
+  private func choice(_ offset: Int) -> DescribedEvent {
+    let active = presets.firstIndex { $0.id == preset }
+    let index = active.map { $0 + offset } ?? (offset > 0 ? 0 : presets.count - 1)
+    guard presets.indices.contains(index) else {
+      return RowCursor.stay
+    }
+    return DescribedEvent(name: "select", value: .string(presets[index].id))
+  }
+}
+
+// MARK: Events
+
+extension CalendarView {
+  package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
+  {
+    let layout = layout(width: size.columns)
+    let days = days(viewState)
+    let isReadOnly = changeAction == nil
+    func press(_ isEnabled: Bool) -> DescribedPart.Press {
+      isEnabled && !isReadOnly ? .middle : .nowhere
+    }
+    var parts: [DescribedPart] = []
+    for (row, item) in presets.prefix(layout.presetCount).enumerated() {
+      parts.append(
+        DescribedPart(
+          role: "calendarPreset", label: item.label ?? item.id,
+          rect: Rect(column: 0, row: row, columns: layout.presetColumns, rows: 1),
+          props: ["id": .string(item.id), "active": .bool(item.id == preset)],
+          press: press(true)))
+    }
+    if layout.hasSteps, let month = viewState.month {
+      for offset in [-1, 1] {
+        let isEnabled = days.month(offset, from: month) != nil
+        let position = layout.position(ofStep: offset)
+        parts.append(
+          DescribedPart(
+            role: "calendarStep", label: offset < 0 ? "previous" : "next",
+            rect: Rect(
+              column: position.column, row: position.row,
+              columns: CalendarLayout.stepColumns, rows: 1),
+            props: ["disabled": .bool(!isEnabled)], press: press(isEnabled)))
+      }
+    }
+    for (index, day) in days.grid.enumerated() {
+      guard let day, layout.shows(index) else {
+        continue
+      }
+      let position = layout.position(ofDay: index)
+      let isAllowed = days.isAllowed(day)
+      parts.append(
+        DescribedPart(
+          role: "calendarDay", label: day.text,
+          rect: Rect(
+            column: position.column, row: position.row,
+            columns: CalendarLayout.dayColumns, rows: 1),
+          props: [
+            "selected": .bool(days.chosen.contains(day)), "disabled": .bool(!isAllowed),
+          ],
+          press: press(isAllowed)))
+    }
+    return parts
+  }
+
+  /// A press on a day puts the cursor on it, the cursor follows a drag, and the release
+  /// picks, so a finger a row off can slide before it picks. A press on a step or a preset
+  /// acts at once.
+  package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    let layout = layout(width: pointer.size.columns)
+    let days = days(viewState)
+    let day = openDay(at: pointer.position, of: days, in: layout)
+      .flatMap { days.grid[$0] }
+    let isOnDay = pointer.pressEvent?.name == "cursor"
+    switch pointer.kind {
+    case .press(.left):
+      if let day {
+        return DescribedEvent(name: "cursor", value: .string(day.text))
+      }
+      if let offset = layout.step(at: pointer.position),
+        let month = viewState.month.flatMap({ days.month(offset, from: $0) })
+      {
+        return Self.turn(to: month)
+      }
+      if let row = layout.preset(at: pointer.position) {
+        return DescribedEvent(name: "select", value: .string(presets[row].id))
+      }
+      return RowCursor.stay
+    case .drag(.left):
+      guard isOnDay, let day else {
+        return RowCursor.stay
+      }
+      return DescribedEvent(name: "cursor", value: .string(day.text))
+    case .release(.left), .release(nil):
+      guard isOnDay, pointer.isOnPressedView, let day else {
+        return RowCursor.stay
+      }
+      return DescribedEvent(name: "pick", value: .string(day.text))
+    default:
+      return nil
+    }
+  }
+
+  /// What a press under the pointer would act on: a day that can be picked, or a preset's
+  /// row. A step draws nothing under the pointer, as a button that is only a glyph does.
+  package func hoverPart(at pointer: PointerEvent) -> Int? {
+    let layout = layout(width: pointer.size.columns)
+    if let row = layout.preset(at: pointer.position) {
+      return CalendarLayout.part(ofPreset: row)
+    }
+    return openDay(at: pointer.position, of: days(viewState), in: layout)
+  }
+
+  private func layout(width: Int) -> CalendarLayout {
+    CalendarLayout(
+      variant: variant, presets: presets, note: note, width: width, weeks: weeks)
+  }
+
+  /// The index on the grid of the day at `position` that can be picked.
+  private func openDay(
+    at position: TerminalPosition, of days: CalendarDays, in layout: CalendarLayout
+  ) -> Int? {
+    layout.day(at: position).flatMap { index in
+      days.grid.indices.contains(index) && days.grid[index].map(days.isAllowed) == true
+        ? index : nil
+    }
+  }
+
+  package func receive(
+    _ event: DescribedEvent, state: inout CalendarState
+  ) -> EventDisposition {
+    guard changeAction != nil else {
+      return .ignored
+    }
+    switch event.name {
+    case "move":
+      return .handled
+    case "cancel":
+      state.firstEnd = nil
+      return .handled
+    case "cursor", "pick":
+      guard case .string(let text)? = event.value, let day = CalendarDay(text),
+        isOpen(day)
+      else {
+        return .ignored
+      }
+      state.cursor = day
+      if !isWeek, day.month != state.month {
+        state.month = day.month
+        monthAction?(day.month.text)
+      }
+      if event.name == "pick" {
+        pick(day, state: &state)
+      }
+      return .handled
+    case "action":
+      guard !isWeek, case .record(let record)? = event.value,
+        record["act"] == .name("month"),
+        case .string(let text)? = record["value"], let month = CalendarMonth(text),
+        let shown = state.month, days(state).leads(from: shown, to: month)
+      else {
+        return .ignored
+      }
+      state.month = month
+      let day = (state.cursor ?? month.first).moved(to: month)
+      let clamped = day.clamped(
+        earliest: CalendarDay(earliest), latest: CalendarDay(latest))
+      state.cursor = clamped.month == month ? clamped : day
+      monthAction?(month.text)
+      return .handled
+    case "select":
+      guard case .string(let id)? = event.value, presets.contains(where: { $0.id == id })
+      else {
+        return .ignored
+      }
+      if id != preset {
+        selectAction?(id)
+      }
+      return .handled
+    default:
+      return .ignored
+    }
+  }
+
+  /// Whether the cursor can go to `day`: inside the limits, and on the strip of a week.
+  private func isOpen(_ day: CalendarDay) -> Bool {
+    let days = days(viewState)
+    return days.isAllowed(day) && (!isWeek || days.grid.contains(day))
+  }
+
+  /// Takes `day` as the value of a single day, or as the next end of a range: the first
+  /// waits for the second, which sends both, earlier first.
+  private func pick(_ day: CalendarDay, state: inout CalendarState) {
+    guard isRange else {
+      send(.day(day.text), state: &state)
+      return
+    }
+    let open = waitingEnd.flatMap { clamped($0) == $0 ? $0 : nil }
+    guard let first = state.firstEnd ?? open else {
+      state.firstEnd = day
+      return
+    }
+    state.firstEnd = nil
+    send(.range(min(first, day).text, max(first, day).text), state: &state)
+  }
+
+  /// Sends `value` to the program and keeps it until the program answers with it.
+  private func send(_ value: CalendarValue, state: inout CalendarState) {
+    state.unanswered.ask(value)
+    changeAction?(value)
   }
 }

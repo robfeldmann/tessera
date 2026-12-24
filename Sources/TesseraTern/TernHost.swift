@@ -26,6 +26,11 @@ package struct TernHostOutput: Equatable {
   /// The waits the session asks its owner to start, each with how long.
   package var waits: [ProgramSessionWait] = []
 
+  /// Whether the user pressed Ctrl-C and nothing took it, which ends the program: the
+  /// owner writes ``writes``, closes the host, and ends its process. It stays `false` when
+  /// the application finished on that key.
+  package var isInterrupted = false
+
   /// Every byte of ``writes``, in order.
   package var bytes: [UInt8] { writes.flatMap(\.bytes) }
 }
@@ -46,6 +51,11 @@ package struct TernHostOutput: Equatable {
 /// focus and routes no key to a view, Tab included. A `resize` sets the surface's width.
 /// After each read the host renders the surface again, and the session sends only what
 /// changed since the last frame.
+///
+/// A graph that routes no input tells no view where it was laid out. A breadcrumb needs
+/// that to know which crumbs its width folded, so a fold the program opens shows in the
+/// described tree, which keeps the breadcrumb's `open`, and not in the cells the graph
+/// draws (owner to weigh).
 @MainActor
 package final class TernHost<App: Application> {
   /// The width a surface is drawn at when the terminal's `hello` reply names none.
@@ -101,9 +111,7 @@ package final class TernHost<App: Application> {
     var output = try handle(withSession { session in session.timeOut(reason) })
     if reason == .undecidedInput {
       let events = parser.flushPendingEscape()
-      for event in events {
-        Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
-      }
+      run(events, into: &output)
       if !events.isEmpty {
         try render(into: &output)
       }
@@ -145,7 +153,7 @@ package final class TernHost<App: Application> {
   ) throws(ProgramSessionError) -> TernHostOutput {
     var output = TernHostOutput(writes: response.writes, waits: response.waits)
     var changed = false
-    for input in response.inputs {
+    for input in response.inputs where !output.isInterrupted {
       switch input {
       case .handshake(.answered), .handshake(.assumed):
         guard surface == nil else {
@@ -168,10 +176,9 @@ package final class TernHost<App: Application> {
       case .event(let routed):
         changed = take(routed, into: &output) || changed
       case .bytes(let bytes):
-        for event in parser.feed(contentsOf: bytes) {
-          Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
-          changed = true
-        }
+        let events = parser.feed(contentsOf: bytes)
+        run(events, into: &output)
+        changed = changed || !events.isEmpty
       case .surfaceGone(let gone):
         if gone == surface {
           surface = nil
@@ -184,6 +191,17 @@ package final class TernHost<App: Application> {
       try render(into: &output)
     }
     return output
+  }
+
+  /// Runs the application on input the protocol does not own, up to a Ctrl-C that ends it.
+  private func run(_ events: [InputEvent], into output: inout TernHostOutput) {
+    for event in events {
+      Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+      if !app.isFinished, graph.lastDispatch?.isUntakenInterrupt == true {
+        output.isInterrupted = true
+        return
+      }
+    }
   }
 
   /// Takes one routed event: an `error` or a `gone` goes to the host's owner, a `resize` of

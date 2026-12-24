@@ -39,9 +39,12 @@ package final class RuntimeNode {
   /// Whether the enclosing layout did not place this node, so it and everything under it has
   /// a zero-size frame and draws nothing.
   package var isHidden = false
-  /// Whether focus moved to or from this node or a node below it since the last update, so
-  /// the next update reconciles the node even when its view and environment are unchanged.
+  /// Whether focus moved to or from this node or a node below it, or the pointer to or from
+  /// a part of this node, since the last update, so the next update reconciles the node
+  /// even when its view and environment are unchanged.
   package var needsFocusUpdate = false
+  /// For a node whose view is a ``_FocusWithinView``, what the graph last told it.
+  package var holdsFocusWithin = false
   /// Whether an event changed the state of the node's ``StatefulView`` since the graph
   /// last brought the node up to date, so the graph reconciles it even when its view is
   /// unchanged.
@@ -64,6 +67,18 @@ package final class RuntimeNode {
   /// Whether the node's view is a ``DescribedView``, which the node's type keeps fixed, so
   /// a view that is not one is never cast to find out.
   package let isDescribed: Bool
+  /// Whether the node's view is a ``_LayerView``, which can open a layer above the page.
+  package let opensLayer: Bool
+  /// Whether the node's view says whether what it holds is inert.
+  package let canBeInert: Bool
+  /// Whether the node's view is a ``_FocusNaming``, which has a name in a focus value of the
+  /// program.
+  package let namesFocus: Bool
+  /// Whether the node's view is a ``_LayerMark``, which open layers are placed by.
+  package let isLayerMark: Bool
+  /// For a node whose view is a ``_LayerView``, the root of its open layer; `nil` while
+  /// the layer is closed, and for every other node.
+  package internal(set) var layerRoot: RuntimeNode?
   /// For a node whose view is a ``_ScrollEdgeHost``, the rider the last layout gave it and
   /// the reader the graph lends the view; `nil` for every other node.
   package let scrollEdgeHosting: ScrollEdgeHosting?
@@ -137,6 +152,10 @@ package final class RuntimeNode {
     ridesScrollEdge = Content.self is any _ScrollEdgeRider.Type
     barsScrollEdge = Content.self is any _ScrollEdgeBarrier.Type
     isDescribed = Content.self is any DescribedView.Type
+    opensLayer = Content.self is any _LayerView.Type
+    canBeInert = Content.self is any _InertView.Type
+    namesFocus = Content.self is any _FocusNaming.Type
+    isLayerMark = Content.self is any _LayerMark.Type
     scrollEdgeHosting =
       Content.self is any _ScrollEdgeHost.Type ? ScrollEdgeHosting() : nil
     self.environment = environment
@@ -189,6 +208,21 @@ package final class RuntimeNode {
     for child in children {
       child.clearDirtyFlagsRecursively()
     }
+  }
+}
+
+extension RuntimeNode {
+  /// Whether the last layout placed the node and its clip keeps room: whether the graph
+  /// draws it.
+  var isVisible: Bool {
+    !isHidden && clip.size.columns > 0 && clip.size.rows > 0
+  }
+
+  /// Whether a turn of the wheel over the node can move it: it is a visible scroll view
+  /// whose content overflows it at its last layout.
+  var takesWheel: Bool {
+    holdsScrollPort && isVisible
+      && (view as? any _ScrollPortView)?.port?.overflows == true
   }
 }
 

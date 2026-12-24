@@ -76,7 +76,8 @@ expect text "╭─ v2.12.9"
 
 click role=menuTitle label=Deploy
 expect text 23 " ←  previous   →  next   ↑↓  move   esc  close   ⏎  choose"
-click role=tableRow label=v2.12.5
+# The row of v2.12.5 is under the menu's layer, so the press is aimed at its cell.
+click 2,16
 expect state role=table cursor "v2.12.9"
 expect text 23 " ↑↓  move   ⇞/⇟  page   [/]  view   F10  menus   q  quit"
 check

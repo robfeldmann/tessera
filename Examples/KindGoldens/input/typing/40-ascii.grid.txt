@@ -1,0 +1,8 @@
+── chars ──
+>[/] al                               x<
+── style ──
+ABBBB................................BBA
+── legend ──
+.  default
+A  bold
+B  dim

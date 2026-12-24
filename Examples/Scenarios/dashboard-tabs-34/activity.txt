@@ -1,0 +1,20 @@
+ Service  Deploy  View  Help
+──────────────────────────────────
+acme › checkout-api › production
+▐canary running▌    ▐↻ Refresh  r▌
+ Deploys 48  Pods 12  Activity  ›
+─────────────────────━━━━━━━━━━───
+  ⇑ Canary at 25%  v2.14…  14:20 █
+  ✔ Contract tests passed  14:12 │
+  ✔ Smoke tests passed     14:06 │
+▌ ▶ Deploy started    14:02   ⏎  │
+  ℹ Grace Hopper went on…  12:00 │
+  ✔ Deploy finished  v2.…  11:52 │
+  ▶ Deploy started  v2.1…  11:40 │
+  ↩ Rolled back  v2.13.1…  09:31 │
+  ⚠ Error rate over SLO    09:24 │
+  ▶ Deploy started  v2.1…  09:15 │
+  ℹ Config changed  cana…  08:50 │
+  ✔ Deploy finished  v2.13…  Mon │
+  ▶ Deploy started  v2.12.…  Mon │
+  ✔ Smoke tests passed       Mon │

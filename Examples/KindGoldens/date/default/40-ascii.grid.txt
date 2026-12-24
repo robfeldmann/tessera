@@ -1,0 +1,19 @@
+── chars ──
+|Oct 30, 2026         v|
+
+|Start day            v|
+
+|Oct 19 - 30, 2026    v|
+
+|Choose days          v|
+── style ──
+A.....................AA
+
+AAAAAA.AAA............AA
+
+A.....................AA
+
+AAAAAAA.AAAA..........AA
+── legend ──
+.  default
+A  dim

@@ -1,0 +1,32 @@
+── chars ──
+▌four                                 │▐
+▌five                                 │▐
+▌six                                  █▐
+                                  ▐Send▌
+text: one two three four five six seven
+eight nine ten|four|five|six
+sent: one two three four five six seven
+eight nine ten|four|five|six
+▐Quit 0  q▌
+── style ──
+ABBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDA
+ABBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDA
+ABBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCEA
+..................................FGGGGF
+HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHHHHHHHHHHHHHH
+IBBBBBBJJJI
+── legend ──
+.  default
+A  fg=focus bg=surface bold
+B  fg=primary bg=surface
+C  bg=surface
+D  fg=border bg=surface
+E  fg=accent bg=surface
+F  fg=accent
+G  fg=contrast bg=accent bold underline
+H  fg=primary
+I  fg=surface
+J  fg=secondary bg=surface

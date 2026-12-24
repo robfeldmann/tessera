@@ -1,0 +1,7 @@
+▌café                                 █▐
+▌one                                  █▐
+▌two                                  │▐
+                                  ▐Send▌
+text: café|one|two|three
+sent:
+▐Quit 0  q▌

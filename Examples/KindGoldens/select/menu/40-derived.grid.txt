@@ -1,0 +1,37 @@
+── chars ──
+▌Model  Heron 4.5                     ▾▐
+╭──────────────────────────────────────╮
+│  Anthropic                           │
+╭────────────────────────╮    $3 / $15 │
+│  Anthropic             │   $15 / $75 │
+│  ✔ Heron 4.5  $3 / $15 │     $1 / $5 │
+│    Opus 4.1  $15 / $75 │     retired │
+│▌   Haiku 4.5   $1 / $5 │─────────────┤
+│    Sonnet 3    retired │             │
+├────────────────────────┤─────────────╯
+│    auto                │
+╰────────────────────────╯
+── style ──
+ABBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCBA
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+D..EEEEEEEEE...........................D
+DDDDDDDDDDDDDDDDDDDDDDDDDD....EEEEEEEE.D
+D..EEEEEEEEE.............DFFFGGGGGGGGGFD
+D..HH...........EEEEEEEE.D.....EEEEEEE.D
+D..............EEEEEEEEE.D.....DDDDDDD.D
+DIFFFFFFFFFFFFFFFGGGGGGGFDDDDDDDDDDDDDDD
+D....DDDDDDDD....DDDDDDD.D.............D
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+D........................D
+DDDDDDDDDDDDDDDDDDDDDDDDDD
+── legend ──
+.  default
+A  bg=#2d2d2d bold
+B  fg=#8b8b8b bg=#2d2d2d
+C  bg=#2d2d2d
+D  fg=#707070
+E  fg=#8b8b8b
+F  bg=#194242
+G  fg=#8b8b8b bg=#194242
+H  fg=indexed(14)
+I  fg=indexed(14) bg=#194242

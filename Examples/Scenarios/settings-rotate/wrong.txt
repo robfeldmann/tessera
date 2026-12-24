@@ -1,0 +1,23 @@
+api-gateway settings    1 unsaved change              [More  ⌃ o ▾]  [Save  ⌃ s]
+                                                                               █
+      Name *   api-gateway-eu                                                  █
+                                                                               █
+     Email *   ops@example.com                                                 █
+              Where alerts go                                                  █
+                    ╭─ ↻ Rotate the API token? ────────────╮                   █
+      Region   us-ea│ The token in use stops working at    │                ▾  █
+                    │ once. Enter the code from your app.  │                   █
+Deploys from  main  │                                      │     [Change  ⌃ p] █
+                    │ ┏━┓╭─╮╭─╮   ╭─╮╭─╮╭─╮                │                   █
+     Retries   3    │ ┃ ┃│ ││ │ – │ ││ ││ │                │          │ ˄ │ ˅  █
+              At mos│ ┗━┛╰─╯╰─╯   ╰─╯╰─╯╰─╯                │                   █
+                    │ ✘ Wrong code. It is 246810 here.     │                   █
+ Scale up at   ━━━━━├──────────────────────────────────────┤─────────      70% █
+              Proces│             Cancel  esc  [Rotate  ⏎] │                   █
+                    ╰──────────────────────────────────────╯                   █
+   API token   ••••••••••••••••                                        │ Show  │
+                                                                               │
+      Alerts   Off [On]                                                        │
+              An email on each failed deploy                                   │
+                                                                               │
+────────────────────────────────────────────────────────────────────────────────

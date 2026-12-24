@@ -1,0 +1,40 @@
+── chars ──
+ Inspector                          esc
+────────────────────────────────────────
+ replica 1: healthy                    █
+ replica 2: healthy                    █
+ replica 3: healthy                    █
+ replica 4: healthy                    │
+ replica 5: healthy                    │
+ replica 6: healthy                    │
+ replica 7: healthy                    │
+ replica 8: healthy                    │
+ replica 9: healthy                    │
+ replica 10: healthy                   │
+ replica 11: healthy                   │
+────────────────────────────────────────
+                                ▐Apply▌
+── style ──
+.AAAAAAAAA..........................BBB
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+.......................................D
+.......................................D
+.......................................D
+.......................................C
+.......................................C
+.......................................C
+.......................................C
+.......................................C
+.......................................C
+.......................................C
+.......................................C
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+................................EFFFFFE
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=#707070
+D  fg=indexed(14)
+E  fg=#2d2d2d
+F  bg=#2d2d2d

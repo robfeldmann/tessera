@@ -1,0 +1,22 @@
+# At 80 and 40 columns. The label of a tab under the pointer turns `primary`; its count
+# and the active tab stay as they are.
+app kinds/tabs/driven
+size 80x5
+term colors=true theme=probe
+
+expect mouse-tracking motion
+move 10,0
+expect cell 0,8 fg=primary
+expect cell 0,14 fg=primary
+expect cell 0,16 fg=secondary
+expect cell 0,1 fg=primary bold
+expect cell 0,20 fg=secondary
+shot at-80
+
+resize 40x5
+move 22,0
+expect cell 0,20 fg=primary
+expect cell 0,25 fg=primary
+expect cell 0,8 fg=secondary
+shot at-40
+check

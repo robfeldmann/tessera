@@ -6,24 +6,24 @@ app deploy-dashboard
 size 39x30
 
 key Enter
-expect text 18 "│ [↺ Roll back  ⇧ r ┊ Logs  l]        │"
+expect text 18 "│ [↩ Roll back  ⇧ r ┊ Logs  l]        │"
 expect hit 27,17 role=button label=Logs
 click 27,17
-expect text 18 "│ [↺ Roll back  ⇧ r ┊ Checks  l]      │"
+expect text 18 "│ [↩ Roll back  ⇧ r ┊ Checks  l]      │"
 click 27,17
-expect text 18 "│ [↺ Roll back  ⇧ r ┊ Logs  l]        │"
+expect text 18 "│ [↩ Roll back  ⇧ r ┊ Logs  l]        │"
 click 24,17
-expect text 18 "│ [↺ Roll back  ⇧ r ┊ Checks  l]      │"
+expect text 18 "│ [↩ Roll back  ⇧ r ┊ Checks  l]      │"
 click 25,17
-expect text 18 "│ [↺ Roll back  ⇧ r ┊ Logs  l]        │"
+expect text 18 "│ [↩ Roll back  ⇧ r ┊ Logs  l]        │"
 click 23,19
-expect text 18 "│ [↺ Roll back  ⇧ r ┊ Checks  l]      │"
+expect text 18 "│ [↩ Roll back  ⇧ r ┊ Checks  l]      │"
 
 # Two rows off, past the group's end, and the card's title row: nothing.
 click 27,20
 click 34,17
 click 20,6
-expect text 18 "│ [↺ Roll back  ⇧ r ┊ Checks  l]      │"
+expect text 18 "│ [↩ Roll back  ⇧ r ┊ Checks  l]      │"
 
 # The text under Back and the tab strip's rule over Promote are drawn: nothing.
 click 5,7
@@ -36,7 +36,7 @@ expect text 29 "[/] view · esc back · q quit"
 click 5,17
 expect text "⚠ Roll back v2.14.0?"
 click 25,17
-expect text 18 "│ [↺ Roll back  ⇧ r ┊ Checks  l]      │"
+expect text 18 "│ [↩ Roll back  ⇧ r ┊ Checks  l]      │"
 expect text 29 "[/] view · esc back · q quit"
 check
 

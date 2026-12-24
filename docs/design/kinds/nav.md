@@ -28,13 +28,13 @@ Each item is its icon and one blank cell, its label, then `˅` when it is a grou
 - `links`: the items on one row, then a hairline in `border` across the full width; under the active item, padding included, it turns to `━` in `accent`, the [Tabs](tabs.md) underline. The active label is bold; counts are `secondary`.
 - `pills` (the default): the items on the `surface` well. The active item is `solid(accent)` between [caps](../tokens.md#caps); counts are `secondary`, `contrast` on the solid.
 
-An open group hangs its sub-items under it as a menu, the [Menubar](menubar.md) menu: a rounded ring, then the icon, the label, and the detail at the right edge in `secondary`. The menu's current row is a cursor the nav keeps by itself: it starts on the active sub-item, else on the first, moves with ↑ and ↓, stopping at the ends, and follows the pointer, and it is drawn as the [current row](../tokens.md#selection), `▌` in `accent` and `selection.fill` to the ring. A menu narrower than its rows cuts the details with `…`.
+An open group hangs its sub-items under it as a menu, the [Menubar](menubar.md) menu: a rounded ring, then an icon column when any row has an icon that shows, the label, and the detail at the right edge in `secondary`. The icon column is blank in a row with no icon and in one whose icon does not show, having no glyph or one wider than a cell such as `image`'s `[img]`, so the labels line up, and ASCII draws none. The menu's current row is a cursor the nav keeps by itself: it starts on the active sub-item, else on the first, moves with ↑ and ↓, stopping at the ends, and follows the pointer, and it is drawn as the [current row](../tokens.md#selection), `▌` in `accent` and `selection.fill` to the ring. A menu narrower than its rows cuts the details with `…`.
 
 The nav keeps one row. When its items do not all fit, it ends in a `More N ˅` item, `N` the count of the items it holds, drawn as a closed group is, `˄` while its menu is open. The items that show are the longest run from the first that fits together with `More`. The active item and an open group always show, since an open group's menu needs its pill to hang from: one the run leaves out takes the last place of the run, and the item there goes into `More`, so `More` holds the items it does not show in their order. A click on `More` opens a menu of those items under it, the group's menu with its ring, cursor, keys and clicks; each row is the item's icon and label with its count at the right edge, where a sub-item has its detail. Choosing a row sends `select` with its id and closes the menu, and once the program sets `active` the item shows in the last place before `More`. An item that is a group is chosen whole from that menu, as its digit chooses it: the row sends `select` with the group's id, and the program decides what the group shows; once active it shows in the strip, where a click or its digit opens its own menu. While `More` is open it keeps the items it opened on, whatever the width, so its menu does not change under the pointer; the strip fits its width again once the menu closes. When even the kept items and `More` do not fit, `More` takes the strip's last cells, whole, and the kept items are cut where `More` starts, so `More` always shows while the strip is at least as wide as it; narrower than that, the frame cuts `More` too. A click lands on the cells drawn: on what shows of a cut item, and on `More`.
 
-The nav's size includes its open menu, so the menu takes rows of its own: in a `VStack` an open group pushes what is below it down. Put the nav in a `ZStack` over the content, as the [Menubar](menubar.md) is, and the menu is drawn over what is below and moves none of it; the program leaves the nav's closed rows free in the content, one row for `pills` and two for `links`, its hairline included. A view cannot draw outside its own frame, so the nav draws no menu over siblings of a stack.
+The nav's size is its closed rows, one row for `pills` and two for `links`, its hairline included. An open menu is a [layer](overlay.md) over the page and takes no room in the layout, so the nav lies in a `VStack` with the content under it. A nav too narrow to show the open group's pill keeps the menu open and hangs it under the nav.
 
-A nav does not take focus. While no group is open it declares the digits `1` to `9` for its first nine items, which the key legend lists as one entry, `section`. A nav of one item that is no group declares no digit, since none changes anything. An item's digit sends `select` with its id, a group's included, and the program decides what a group shows, such as its first sub-item. The digit of the active item opens its group, and is taken and does nothing when the active item is no group. A digit counts the items in order, so the digit of an item `More` holds still selects it. While `More` shows, `0` opens its menu and closes it again, as a group's digit does, so the items past the ninth are in reach of the keyboard too; the legend lists it as `more`, and a nav whose items all fit declares no `0`. While a group or `More` is open the nav takes every key, as an open [Menubar](menubar.md) menu does: ↑ and ↓ move the cursor, Enter chooses the sub-item under it and closes the group, Esc and the group's digit, or `0` for `More`, close it and choose nothing, and every other key does nothing, so a program's `q` or another digit waits until the group closes. The program sets `active` itself. The digits are the nav's own, as the arrows are a list's, and a kind's key beats a program's key of the same name, so a program binds no digit of its own beside a nav. A click on an item or a sub-item sends `select` with its id; a click on a group opens or closes it, which the nav keeps by itself, since the reference sends no event for it. A group the program names in `open` is open. A person can always close it, with Esc, a press outside or a choice; the close holds until the program gives `open` another value, whatever the program does with what the nav tells it. The same rule holds for the [Menubar](menubar.md) and the [Breadcrumb](breadcrumb.md).
+A nav is no focus stop, though an open menu of its holds focus and gives it back on close. While no group is open it declares the digits `1` to `9` for its first nine items, which the key legend lists as one entry, `section`. A nav of one item that is no group declares no digit, since none changes anything. An item's digit sends `select` with its id, a group's included, and the program decides what a group shows, such as its first sub-item. The digit of the active item opens its group, and is taken and does nothing when the active item is no group. A digit counts the items in order, so the digit of an item `More` holds still selects it. While `More` shows, `0` opens its menu and closes it again, as a group's digit does, so the items past the ninth are in reach of the keyboard too; the legend lists it as `more`, and a nav whose items all fit declares no `0`. While a group or `More` is open the nav takes every key, as an open [Menubar](menubar.md) menu does: ↑ and ↓ move the cursor, Enter chooses the sub-item under it and closes the group, Esc and the group's digit, or `0` for `More`, close it and choose nothing, and every other key does nothing, so a program's `q` or another digit waits until the group closes. The program sets `active` itself. The digits are the nav's own, as the arrows are a list's, and a kind's key beats a program's key of the same name, so a program binds no digit of its own beside a nav. A click on an item or a sub-item sends `select` with its id; a click on a group opens or closes it, which the nav keeps by itself, since the reference sends no event for it. A group the program names in `open` is open. A person can always close it, with Esc, a press outside or a choice; the close holds until the program gives `open` another value, whatever the program does with what the nav tells it. The same rule holds for the [Menubar](menubar.md) and the [Breadcrumb](breadcrumb.md).
 
 ## States
 
@@ -152,10 +152,10 @@ Caps become `[` `]`, the chevron `^`, rings `+-|`, and the current row's bar `>`
 ```wireframe 40x7 id=pills-ascii-40
  o Overview [Deploys ^] More 2 v
 +--------------------------------------+
-|> ^ Production    Live in each region |
+|> Production      Live in each region |
 |  History         Full history, undos |
-|  o Previews                       12 |
-|  ! Hooks       Smoke tests before a~ |
+|  Previews                         12 |
+|  Hooks       Smoke tests before a p~ |
 +--------------------------------------+
 ```
 
@@ -163,31 +163,30 @@ Caps become `[` `]`, the chevron `^`, rings `+-|`, and the current row's bar `>`
 Callouts (40x7, 0-based):
 1. r0 c11-c21  Group -- the active pill between `[` `]`; reverse video carries the solid
 2. r2-r2 c1-c1  Current row -- `>` in the bar's cell; the fill is reverse video
-3. r1-r6 c0-c39  Menu -- rings in `+`, `-` and `|`; icons take their ASCII forms, and `history` has none and takes no cell; cuts end in `~`
+3. r1-r6 c0-c39  Menu -- rings in `+`, `-` and `|`; the menu draws no icons; cuts end in `~`
 ```
 
 ```text
 ── chars ──
  o Overview [Deploys ^] More 2 v
 +--------------------------------------+
-|> ^ Production    Live in each region |
+|> Production      Live in each region |
 |  History         Full history, undos |
-|  o Previews                       12 |
-|  ! Hooks       Smoke tests before a~ |
+|  Previews                         12 |
+|  Hooks       Smoke tests before a p~ |
 +--------------------------------------+
 ── style ──
 wIwwwwwwwwwwpPPPPPPPPPpwwwwwwnwww
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-LBSJSSSSSSSSSSSSSSSTTTTTTTTTTTTTTTTTTTSL
+LBSSSSSSSSSSSSSSSSSTTTTTTTTTTTTTTTTTTTSL
 L..................ddddddddddddddddddd.L
-L..i................................dd.L
-L..i.............ddddddddddddddddddddd.L
+L...................................dd.L
+L..............ddddddddddddddddddddddd.L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ── legend ──
 .  default
 L  fg=border -- rings, hairlines and menu separators
 d  fg=secondary -- keys, details and headers
-i  fg=accent -- an icon, in its default role
 w  fg=primary bg=surface -- an item on the pills' well
 n  fg=secondary bg=surface -- a count on the well
 P  fg=contrast bg=accent bold -- the active pill, solid(accent)
@@ -196,7 +195,6 @@ I  fg=accent bg=surface -- an icon on the well
 B  fg=accent bg=selection.fill -- the selection bar on the current row
 S  bg=selection.fill -- the current row: the fill runs to the ring
 T  fg=secondary bg=selection.fill -- keys and details on the current row
-J  fg=accent bg=selection.fill -- an icon or check on the current row
 ```
 
 #### 40 columns, More open
@@ -410,10 +408,10 @@ The underline is `=` on a `-` hairline.
  o Overview  Deploys ^  Usage  More 2 v
 ------------===========-----------------
 +--------------------------------------+
-|> ^ Production    Live in each region |
+|> Production      Live in each region |
 |  History         Full history, undos |
-|  o Previews                       12 |
-|  ! Hooks       Smoke tests before a~ |
+|  Previews                         12 |
+|  Hooks       Smoke tests before a p~ |
 +--------------------------------------+
 ```
 
@@ -429,19 +427,19 @@ Callouts (40x8, 0-based):
  o Overview  Deploys ^  Usage  More 2 v
 ------------===========-----------------
 +--------------------------------------+
-|> ^ Production    Live in each region |
+|> Production      Live in each region |
 |  History         Full history, undos |
-|  o Previews                       12 |
-|  ! Hooks       Smoke tests before a~ |
+|  Previews                         12 |
+|  Hooks       Smoke tests before a p~ |
 +--------------------------------------+
 ── style ──
 .i...........AAAAAAAAD..............D.D
 LLLLLLLLLLLLUUUUUUUUUUULLLLLLLLLLLLLLLLL
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-LBSJSSSSSSSSSSSSSSSTTTTTTTTTTTTTTTTTTTSL
+LBSSSSSSSSSSSSSSSSSTTTTTTTTTTTTTTTTTTTSL
 L..................ddddddddddddddddddd.L
-L..i................................dd.L
-L..i.............ddddddddddddddddddddd.L
+L...................................dd.L
+L..............ddddddddddddddddddddddd.L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ── legend ──
 .  default
@@ -454,7 +452,6 @@ U  fg=accent -- the active link's underline
 B  fg=accent bg=selection.fill -- the selection bar on the current row
 S  bg=selection.fill -- the current row: the fill runs to the ring
 T  fg=secondary bg=selection.fill -- keys and details on the current row
-J  fg=accent bg=selection.fill -- an icon or check on the current row
 ```
 
 ### preview
@@ -571,7 +568,7 @@ The rows from Menu row on are the [Menubar menu](menubar.md#mouse-table)'s rows;
 | click | Disabled row | always       | none; the menu stays open                            | yes      |
 | click | Outside      | a menu open  | closes the menu, no event; the click goes no further | yes      |
 
-The `move` row on an item is specified and not yet built: a nav never draws item hover, and with a group open it acts on motion only over the menu rows. The `move` row on a menu row is built.
+The `hover` fill shows under an item, a group and `More`, with a menu open or closed, and under the active link; the active pill keeps its own fill.
 
 ## Colour
 

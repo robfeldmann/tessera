@@ -81,6 +81,8 @@ struct ScrollEdgeMark: Equatable, LeafView, _LayoutValueProvider, _ScrollEdgeRid
 
   let port: () -> ScrollPort?
 
+  var scrollPort: ScrollPort? { port() }
+
   static func == (lhs: Self, rhs: Self) -> Bool {
     true
   }

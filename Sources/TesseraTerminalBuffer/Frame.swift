@@ -18,6 +18,12 @@ public struct Frame: ~Copyable, ~Escapable {
     buffer.pointee.size
   }
 
+  /// Where the cursor is to be visible after this frame is drawn, as set so far, or `nil`
+  /// while it is hidden.
+  package var visibleCursor: TerminalPosition? {
+    cursorPosition.pointee
+  }
+
   /// Creates a frame that writes into caller-owned `buffer` storage.
   ///
   /// The frame borrows `buffer` for its entire lifetime; the storage must outlive every
@@ -140,6 +146,17 @@ public struct Frame: ~Copyable, ~Escapable {
   /// when an insertion point should be visible.
   public borrowing func setCursorPosition(_ position: TerminalPosition) {
     cursorPosition.pointee = position
+  }
+
+  /// Hides a cursor made visible before.
+  package borrowing func hideCursor() {
+    cursorPosition.pointee = nil
+  }
+
+  /// Gives every cell drawn so far `style` in place of its own, as ``Buffer/restyle(_:)``
+  /// says.
+  package borrowing func restyle(_ style: Style) {
+    buffer.pointee.restyle(style)
   }
 }
 

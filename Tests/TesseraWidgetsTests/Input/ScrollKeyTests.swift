@@ -357,3 +357,54 @@ struct `Scroll view keys` {
     #expect(tally.quits == 0)
   }
 }
+
+/// An editor, focused, under a companion layer that shows a list of `rows` rows, which
+/// pages only while the three lines it has do not hold them.
+private struct Companioned: DescribedView {
+  var text: Binding<String>
+  var rows: Int
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "companioned")
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Editor(text)
+    }
+    .layer(
+      isOpen: true, policy: .companion, placement: .screen(.bottom),
+      closeEvent: { _ in DescribedEvent(name: "close") },
+      content: {
+        List(selection: "1") {
+          ForEach(0..<rows, id: \.self) { Item("card \($0)").id("\($0)") }
+        }
+        .max(.lines(3))
+        .onSelect { _ in }
+      })
+  }
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct `Page keys beside a companion layer` {
+  @Test(arguments: [(2, DispatchStage.focused), (20, DispatchStage.companion)])
+  func `a layer takes a page key only while a view in it pages`(
+    rows: Int, stage: DispatchStage
+  ) {
+    var text = tall
+    let graph = routedGraph(rows: 10) {
+      Companioned(text: Binding(get: { text }, set: { text = $0 }), rows: rows)
+    }
+
+    // The list pages down and back; the editor, whose cursor starts at the end of its
+    // text, moves up only when the list does not page.
+    let down = press(graph, .pageDown)
+    let up = press(graph, .pageUp)
+    press(graph, .character("x"))
+
+    #expect(down.stage == stage)
+    #expect(up.stage == stage)
+    #expect(text.hasSuffix("x") == (stage == .companion), "\(text)")
+  }
+}

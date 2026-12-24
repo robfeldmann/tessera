@@ -1,3 +1,2 @@
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+▌/git-sync [base branch]               ▐
                                       ⏎

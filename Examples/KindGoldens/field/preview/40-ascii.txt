@@ -1,0 +1,24 @@
+Service name *
+>api-gateway                           <
+Lowercase letters, digits and dashes
+
+Port
+|70000                                 |
+[!!] Must be 1–65535
+
+Region
+|eu-west-1                            v|
+[!] Near its quota
+
+Auto-update       |Daily              v|
+Check daily, install on quit
+
+Launch at login                     true
+Start when you sign in
+
+Telemetry                          false
+[!!] Blocked by your organization
+
+    Replicas  |3                       |
+              [!!] Quota allows 2
+                   replicas

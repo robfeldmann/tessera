@@ -1,0 +1,16 @@
+── chars ──
++- Remove 3 notes? ------------- [!!] -+
+| This can't be undone.                |
++--------------------------------------+
+|         Cancel  esc  [Delete  enter] |
++--------------------------------------+
+── style ──
+AA.BBBBBBBBBBBBBBB.AAAAAAAAAAAAA.BBBB.AA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A...............AAAAA.........AAAAAAA..A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold

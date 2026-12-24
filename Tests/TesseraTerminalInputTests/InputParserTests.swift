@@ -1,3 +1,4 @@
+import CustomDump
 import Foundation
 import InlineSnapshotTesting
 import SnapshotTesting
@@ -363,9 +364,14 @@ func `parser maps control bytes to key codes`() {
   var parser = InputParser()
 
   #expect(parser.feed(0x00) == [.key(Key(code: .character(" "), modifiers: .control))])
-  #expect(parser.feed(0x01) == [.key(Key(code: .character("A"), modifiers: .control))])
-  #expect(parser.feed(0x08) == [.key(Key(code: .character("H"), modifiers: .control))])
-  #expect(parser.feed(0x1A) == [.key(Key(code: .character("Z"), modifiers: .control))])
+  #expect(parser.feed(0x01) == [.key(Key(code: .character("a"), modifiers: .control))])
+  #expect(parser.feed(0x08) == [.key(Key(code: .character("h"), modifiers: .control))])
+  #expect(parser.feed(0x0A) == [.key(Key(code: .character("j"), modifiers: .control))])
+  #expect(parser.feed(0x1A) == [.key(Key(code: .character("z"), modifiers: .control))])
+  #expect(parser.feed(0x1C) == [.key(Key(code: .character("\\"), modifiers: .control))])
+  #expect(parser.feed(0x1D) == [.key(Key(code: .character("]"), modifiers: .control))])
+  #expect(parser.feed(0x1E) == [.key(Key(code: .character("^"), modifiers: .control))])
+  #expect(parser.feed(0x1F) == [.key(Key(code: .character("_"), modifiers: .control))])
 }
 
 @Test
@@ -373,7 +379,6 @@ func `parser maps tab enter and backspace controls to key codes`() {
   var parser = InputParser()
 
   #expect(parser.feed(0x09) == [.key(Key(code: .tab))])
-  #expect(parser.feed(0x0A) == [.key(Key(code: .enter))])
   #expect(parser.feed(0x0D) == [.key(Key(code: .enter))])
   #expect(parser.feed(0x7F) == [.key(Key(code: .backspace))])
 }
@@ -404,6 +409,42 @@ func `parser maps escape followed by printable character to alt key`() {
 }
 
 @Test
+func `parser maps escape followed by enter or backspace to alt key`() {
+  var parser = InputParser()
+
+  #expect(
+    parser.feed(contentsOf: [0x1B, 0x0D]) == [.key(Key(code: .enter, modifiers: .alt))])
+  #expect(
+    parser.feed(contentsOf: [0x1B, 0x7F])
+      == [.key(Key(code: .backspace, modifiers: .alt))])
+  #expect(parser.feed(0x0D) == [.key(Key(code: .enter))])
+}
+
+/// The control bytes a key after Escape sends, and that key: no terminal sends Alt with them
+/// as one key that is worth more than the two.
+private let controlsAfterEscape: [(UInt8, Key)] = [
+  (0x00, Key(code: .character(" "), modifiers: .control)),
+  (0x03, Key(code: .character("c"), modifiers: .control)),
+  (0x09, Key(code: .tab)),
+  (0x13, Key(code: .character("s"), modifiers: .control)),
+]
+
+@Test(arguments: controlsAfterEscape)
+func `parser reports escape and then the control key that follows it`(
+  byte: UInt8, key: Key
+) {
+  let expected: [InputEvent] = [.key(Key(code: .escape)), .key(key)]
+  var whole = InputParser()
+  expectNoDifference(whole.feed(contentsOf: [0x1B, byte]), expected)
+  expectNoDifference(whole.flush(), [])
+
+  var split = InputParser()
+  let first = split.feed(contentsOf: [0x1B])
+  expectNoDifference(first + split.feed(contentsOf: [byte]), expected)
+  expectNoDifference(split.flush(), [])
+}
+
+@Test
 func `parser keeps escape separated when flushed before next character`() {
   var parser = InputParser()
 
@@ -431,6 +472,99 @@ func `parser flushes incomplete csi and ss3 sequences as unknown`() {
 
   #expect(ss3Parser.feed(contentsOf: [0x1B, 0x4F]).isEmpty)
   #expect(ss3Parser.flush() == [.unknown([0x1B, 0x4F])])
+}
+
+/// Bytes in which a key arrives while the parser is still in what came before it:
+/// `events` come as they are fed, and `flushed` when input then goes idle.
+struct RestartCase: Sendable {
+  var bytes: [UInt8]
+  var events: [InputEvent]
+  var flushed: [InputEvent]
+
+  init(_ bytes: [UInt8], _ events: [InputEvent], flushed: [InputEvent] = []) {
+    self.bytes = bytes
+    self.events = events
+    self.flushed = flushed
+  }
+}
+
+private let escapeKey = InputEvent.key(Key(code: .escape))
+private let controlC = InputEvent.key(Key(code: .character("c"), modifiers: .control))
+private let controlSpace = InputEvent.key(Key(code: .character(" "), modifiers: .control))
+private let altUnderscore = InputEvent.key(Key(code: .character("_"), modifiers: .alt))
+private let controlUnderscore = InputEvent.key(
+  Key(code: .character("_"), modifiers: .control))
+
+private let restartCases: [RestartCase] = [
+  RestartCase([0x1B, 0x1B], [escapeKey], flushed: [escapeKey]),
+  RestartCase([0x1B, 0x1B, 0x1B], [escapeKey, escapeKey], flushed: [escapeKey]),
+  RestartCase(
+    [0x1B, 0x1B, 0x5B, 0x41], [escapeKey, .key(Key(code: .up))]),
+  RestartCase([0x1B, 0x1B, 0x5B, 0x4F], [escapeKey, .focusLost]),
+  // SS3, CSI, and UTF-8 cut short by an Escape.
+  RestartCase(
+    [0x1B, 0x4F, 0x1B], [.unknown([0x1B, 0x4F])], flushed: [escapeKey]),
+  RestartCase(
+    [0x1B, 0x5B, 0x31, 0x1B, 0x5B, 0x41],
+    [.unknown([0x1B, 0x5B, 0x31]), .key(Key(code: .up))]),
+  RestartCase([0xC3, 0x1B], [.unknown([0xC3])], flushed: [escapeKey]),
+  // An OSC reply cut short by two Escapes.
+  RestartCase(
+    [0x1B, 0x5D, 0x31, 0x1B, 0x1B],
+    [.unknown([0x1B, 0x5D, 0x31]), escapeKey],
+    flushed: [escapeKey]),
+  // SS3, CSI, and UTF-8 cut short by a control key.
+  RestartCase([0x1B, 0x4F, 0x03], [.unknown([0x1B, 0x4F]), controlC]),
+  RestartCase([0x1B, 0x4F, 0x00], [.unknown([0x1B, 0x4F]), controlSpace]),
+  RestartCase([0x1B, 0x5B, 0x03], [.unknown([0x1B, 0x5B]), controlC]),
+  RestartCase(
+    [0x1B, 0x5B, 0x31, 0x3B, 0x03], [.unknown([0x1B, 0x5B, 0x31, 0x3B]), controlC]),
+  RestartCase([0x1B, 0x5B, 0x00], [.unknown([0x1B, 0x5B]), controlSpace]),
+  RestartCase([0xE2, 0x03], [.unknown([0xE2]), controlC]),
+  RestartCase([0xE2, 0x82, 0x03], [.unknown([0xE2, 0x82]), controlC]),
+  RestartCase([0xE2, 0x00], [.unknown([0xE2]), controlSpace]),
+  RestartCase([0x1B, 0x4F, 0x1F], [.unknown([0x1B, 0x4F]), controlUnderscore]),
+  RestartCase([0x1B, 0x5B, 0x1F], [.unknown([0x1B, 0x5B]), controlUnderscore]),
+  RestartCase([0xE2, 0x1F], [.unknown([0xE2]), controlUnderscore]),
+  RestartCase(
+    [0x1B, 0x5F, 0x47, 0x1F], [.unknown([0x1B, 0x5F, 0x47]), controlUnderscore]),
+  // Alt+`_` and what is typed after it, which starts as a Kitty graphics response does.
+  RestartCase([0x1B, 0x5F], [], flushed: [altUnderscore]),
+  RestartCase([0x1B, 0x5F, 0x03], [altUnderscore, controlC]),
+  RestartCase([0x1B, 0x5F, 0x1B], [altUnderscore], flushed: [escapeKey]),
+  RestartCase([0x1B, 0x5F, 0x1B, 0x5B, 0x41], [altUnderscore, .key(Key(code: .up))]),
+  RestartCase(
+    [0x1B, 0x5F, 0x68, 0x69],
+    [
+      altUnderscore, .key(Key(code: .character("h"))), .key(Key(code: .character("i"))),
+    ]),
+  // A Kitty graphics response cut short.
+  RestartCase([0x1B, 0x5F, 0x47, 0x03], [.unknown([0x1B, 0x5F, 0x47]), controlC]),
+  RestartCase([0x1B, 0x5F, 0x47, 0x00], [.unknown([0x1B, 0x5F, 0x47]), controlSpace]),
+  RestartCase(
+    [0x1B, 0x5F, 0x47, 0x69, 0x1B, 0x03],
+    [.unknown([0x1B, 0x5F, 0x47, 0x69]), escapeKey, controlC]),
+  RestartCase(
+    [0x1B, 0x5F, 0x47, 0x69, 0x1B, 0x5B, 0x41],
+    [.unknown([0x1B, 0x5F, 0x47, 0x69]), .key(Key(code: .up))]),
+]
+
+@Test(arguments: restartCases)
+func `parser loses no key that cuts short what came before it`(_ testCase: RestartCase) {
+  var parser = InputParser()
+  let byteByByte = testCase.bytes.flatMap { parser.feed($0) }
+  expectNoDifference(byteByByte, testCase.events)
+  expectNoDifference(parser.flushPendingEscape(), testCase.flushed)
+
+  // In two reads cut at every point, one of the two being empty at either end.
+  for cut in 0...testCase.bytes.count {
+    var parser = InputParser()
+    let events =
+      parser.feed(contentsOf: testCase.bytes[..<cut])
+      + parser.feed(contentsOf: testCase.bytes[cut...])
+    expectNoDifference(events, testCase.events, "cut at \(cut)")
+    expectNoDifference(parser.flushPendingEscape(), testCase.flushed, "cut at \(cut)")
+  }
 }
 
 @Test(arguments: csiKeyCases)
@@ -1132,19 +1266,6 @@ func `parser decodes byte by byte Kitty graphics OK response as one event`() {
 }
 
 @Test
-func `parser does not regress APC introducer ESC underscore into Alt underscore key`() {
-  var parser = InputParser()
-
-  #expect(parser.feed(0x1B).isEmpty)
-  #expect(parser.feed(0x5F).isEmpty)
-  #expect(
-    parser.feed(contentsOf: Array("Xhello\u{1B}\\".utf8)) == [
-      .unknown(apc("Xhello"))
-    ]
-  )
-}
-
-@Test
 func `parser decodes Kitty graphics response placement id`() throws {
   var parser = InputParser()
 
@@ -1172,14 +1293,6 @@ func `parser decodes Kitty graphics error response with success false`() throws 
   #expect(response.placement == nil)
   #expect(response.message == "ENOENT:no such image")
   #expect(response.success == false)
-}
-
-@Test
-func `parser emits one unknown event for non G APC`() {
-  var parser = InputParser()
-  let bytes = apc("Xhello")
-
-  #expect(parser.feed(contentsOf: bytes) == [.unknown(bytes)])
 }
 
 @Test
@@ -1232,7 +1345,7 @@ func `parser flushes unterminated APC as unknown bytes`() {
 @Test
 func `parser emits unknown for APC byte cap overflow and resynchronizes`() {
   var parser = InputParser()
-  let overflow = [0x1B, 0x5F] + Array(repeating: UInt8(ascii: "x"), count: 4_094)
+  let overflow = [0x1B, 0x5F, 0x47] + Array(repeating: UInt8(ascii: "x"), count: 4_093)
   let events = parser.feed(contentsOf: overflow + [UInt8(ascii: "z")])
 
   #expect(
@@ -1257,7 +1370,8 @@ func `parser keeps Kitty graphics APC literal inside bracketed paste`() throws {
 func `parser keeps APC responses interleaved with ordinary keys in order`() {
   var parser = InputParser()
   let bytes =
-    Array("a".utf8) + kittyGraphicsAPC("i=3;OK") + Array("b".utf8) + apc("Xignored")
+    Array("a".utf8) + kittyGraphicsAPC("i=3;OK") + Array("b".utf8)
+    + kittyGraphicsAPC("i=3")
     + Array("c".utf8)
 
   assertInlineSnapshot(of: eventLog(parser.feed(contentsOf: bytes)), as: .lines) {
@@ -1265,7 +1379,7 @@ func `parser keeps APC responses interleaved with ordinary keys in order`() {
     key(character("a"), modifiers: none)
     kitty graphics response(id: 3, placement: nil, success: true, message: "OK")
     key(character("b"), modifiers: none)
-    unknown(1B 5F 58 69 67 6E 6F 72 65 64 1B 5C)
+    unknown(1B 5F 47 69 3D 33 1B 5C)
     key(character("c"), modifiers: none)
     """
   }

@@ -1,0 +1,24 @@
+── chars ──
+ ◉ Overview ▐Deploys ˄▌ Usage new  Issues 3
+            ╭──────────────────────────────────────────╮
+            │▌ ⇑ Production        Live in each region │
+            │  ↺ History           Full history, undos │
+            │  ◉ Previews                           12 │
+            │  ϟ Hooks       Smoke tests before a push │
+            ╰──────────────────────────────────────────╯
+── style ──
+.A...........BBBBBBBBB..CCCCC.DDD.........D
+............DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+............DAEBEEEEEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFFED
+............D..A...................DDDDDDDDDDDDDDDDDDD.D
+............D..A....................................DD.D
+............D..A.............DDDDDDDDDDDDDDDDDDDDDDDDD.D
+............DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+── legend ──
+.  default
+A  bold
+B  bold reverse
+C  underline
+D  dim
+E  reverse
+F  dim reverse

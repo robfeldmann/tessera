@@ -1,0 +1,18 @@
+# Without colour, at 80 and 40 columns. An item that can be clicked underlines its label
+# under the pointer.
+app kinds/item/tones
+size 80x17
+term colors=none
+
+expect mouse-tracking motion
+move role=item label=accent
+expect cell 1,2 underline
+expect cell 1,7 underline
+expect cell 0,2 default
+shot at-80
+
+resize 40x17
+move 20,9
+expect cell 9,2 underline
+shot at-40
+check

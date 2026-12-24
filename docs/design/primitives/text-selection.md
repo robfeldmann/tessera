@@ -5,9 +5,21 @@ status: sketch
 
 # Text selection
 
+Two kinds select their own text today: see [In an input and an editor](#in-an-input-and-an-editor). The rest of this page is the sketch for the text no field holds.
+
 Text selection is Tessera's application-owned interaction system for selecting rendered text without inheriting the terminal emulator's layout-unaware row selection. It will map pointer and keyboard gestures through `ViewGraph` frames, clips, wrapping, and scrolling to semantic text ranges owned by the application. Adjacent `SplitView`, Grid, and Table columns must remain independent selection regions even when they occupy the same terminal rows.
 
 This system does not make `Text` retain state or consume pointer events directly. It is expected to compose selection scopes, controlled range state, rendering highlights, and copy actions around otherwise stateless text. Terminal-native selection remains a separate capability with an explicitly documented coexistence policy.
+
+## In an input and an editor
+
+An [Input](../kinds/input.md#mouse-table) and an [Editor](../kinds/editor.md#mouse-table) own the selection of their text, as an anchor and a cursor counted in characters. A drag selects, a double click takes a word, a triple click the whole text of an input or a logical line of an editor, and a press with Shift extends. The field captures the pointer for the length of a drag and scrolls to the cursor, and a selection never splits a grapheme, a wide character or hidden text.
+
+Cmd-c, Alt-w, Ctrl-Shift-c and Ctrl-Insert copy it, and Ctrl-c does while there is a selection; Cmd-x, Ctrl-x and Shift-Delete cut it. In a `mode` other than `INSERT` the keys that copy still do, and the keys that cut are the program's. A copy holds the text as it shows, with the line breaks the text has and none where a line wraps. A secret is never copied.
+
+A terminal may keep Cmd-c or Ctrl-Shift-c for itself, and may ignore the request to set the clipboard (Terminal.app does). While a program tracks the mouse, a terminal's own selection is behind a modifier of its choosing, often Shift, and such a press does not reach the program.
+
+Nothing else on the screen is selected this way: text outside a field is the terminal's to select.
 
 ## Prior art
 
@@ -22,16 +34,18 @@ This system does not make `Text` retain state or consume pointer events directly
 The candidate system has five conceptual regions rather than settled visible chrome:
 
 1. **Selection scope** — the layout-local boundary that owns or delegates a range.
-2. **Selectable fragment** — semantic source text plus the rendered-cell mapping produced by wrapping, truncation, clipping, and scrolling.
+2. **Selectable fragment** — semantic source text plus a mapping from whatever draws it, after wrapping, truncation, clipping, and scrolling. The mapping answers two questions: which place in the text is nearest to a point, and which areas a range covers.
 3. **Anchor and head** — controlled semantic endpoints; drag direction does not reorder application state implicitly.
 4. **Rendered segments** — visible highlights derived from the semantic range during a completed layout pass.
 5. **Copy action** — an explicit application command that resolves selected semantic text and requests policy-gated clipboard output.
+
+Anchor, head, and range are places in the source text, never cells. Every drawing answers the two questions in whole cells today, and the mapping needs no type that is general over other units until a drawing answers in one.
 
 Wireframes and callout coordinates are deferred to plan 032 step 11.3, which decides whether [Slice 5](../../spec/phase-4/slice-05-mouse-and-hit-testing.md) adopts this contract, as a modifier, scope container, environment facility, or view-layer service, or records its deferral.
 
 ## Variants
 
-The first specification must decide whether read-only text selection and editable `TextField` range selection share one range model or only share coordinate-mapping primitives. Word, line, and select-all gestures are candidate interaction variants, not accepted behavior at sketch status.
+The first specification must decide whether read-only text selection shares the range model of the fields or only coordinate-mapping primitives. Word, line, and select-all gestures over rendered text are candidate interaction variants, not accepted behavior at sketch status.
 
 ## Sizing
 
@@ -47,7 +61,7 @@ Normative requirement names are intentionally deferred until the selection state
 
 ## Degradation
 
-Selection must remain geometrically correct without color and must not depend on [OSC 52](../../spec/phase-3/slice-09-osc-52-clipboard.md) availability. When clipboard output is unavailable or denied by session policy, the selected semantic range and its visible highlight remain valid; the copy action reports or ignores denial according to the future responder contract. ASCII-only presentation must use an accepted shared token rather than altering selected text.
+Selection must remain geometrically correct without color and must not depend on [OSC 52](../../spec/phase-3/slice-09-osc-52-clipboard.md) availability. When clipboard output is unavailable or denied by session policy, the selected semantic range and its visible highlight remain valid; the copy action is told that the text was refused, so a cut leaves it in place, as [copying from a view](../../spec/phase-3/slice-09-osc-52-clipboard.md#copying-from-a-view) says. ASCII-only presentation must use an accepted shared token rather than altering selected text.
 
 ## Open questions
 
@@ -59,11 +73,10 @@ Every question below is deferred to plan 032 step 11.3, which answers it in the 
 - Which responder captures a drag after the pointer leaves the originating fragment or viewport?
 - How do wrapped rows, truncation, tabs, combining sequences, emoji clusters, and double-width cells map back to source offsets?
 - How do ScrollView content offsets and clipped-away fragments participate in range extension and autoscroll?
-- Are double-click word selection, triple-click line selection, select-all, and shift-extended keyboard selection required for 1.0?
+- Do double-click word selection, triple-click line selection, select-all, and shift-extended keyboard selection reach rendered text?
 - How does application-owned selection coexist with the terminal emulator's native selection modifier while mouse tracking is effective?
-- Does copy preserve source newlines and spacing, or reconstruct visual rows after layout?
-- Which operation authorizes OSC 52, and what observable result represents policy denial?
-- Can `TextField` reuse the same range and highlight model without violating its controlled-value boundary?
+- Does a copy of rendered text preserve source newlines and spacing, as a field's does, or reconstruct visual rows after layout?
+- Can the range and highlight of rendered text be the model the fields use?
 - Which immutable diagnostics are safe to expose without leaking selected text content?
 - Can a subtree opt out of selection, as omp2's `noselect` marks chrome (key B15), and is that a scope boundary or a per-fragment flag?
 

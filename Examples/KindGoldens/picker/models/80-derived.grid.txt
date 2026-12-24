@@ -1,0 +1,46 @@
+── chars ──
+
+
+          ╭─ ✦ Model  Used for this session ─────────────────────────╮
+          │ cl                                              4 of 140 │
+          ├──────────────────────────────────────────────────────────┤
+          │  Anthropic 3                             Context     $/M │
+          │▌   anthropic/claude-sonnet ▐new▌            200k      $3 │
+          │  ✔ anthropic/claude-opus ▐current▌          200k     $15 │
+          │  ✦ anthropic/claude-haiku ●  Not on th…     200k      $1 │
+          │  Local 1                                                 │
+          │  ● ollama/llama3  ollama is not running     8.2k    free │
+          ├──────────────────────────────────────────────────────────┤
+          │                                    Cancel  esc  ▐Use  ⏎▌ │
+          ╰──────────────────────────────────────────────────────────╯
+── style ──
+
+
+..........AA.BBCCCCC..DDDDDDDDDDDDDDDDDDDDD.AAAAAAAAAAAAAAAAAAAAAAAAAA
+..........A.................................................DDDDDDDD.A
+..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..........A..DDDDDDDDDDD.............................DDDDDDD.....DDD.A
+..........AEFFFGGGGGGGGGGHHFFFFFFFFFFFFEIIIEFFFFFFFFFFFFGGGGFFFFFFGGFA
+..........A..B.DDDDDDDDDDJJ..........KEEEEEEEK..........DDDD.....DDD.A
+..........A..A.AAAAAAAAAAAAAAAAAAAAAA.L..MMMMMMMMMM.....AAAA......AA.A
+..........A..DDDDDDD.................................................A
+..........A..A.AAAAAAAAAAAAA..MMMMMMMMMMMMMMMMMMMMM.....AAAA....AAAA.A
+..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..........A..........................................DDDDD..BIIINNNB.A
+..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  fg=indexed(14)
+C  bold
+D  fg=#8b8b8b
+E  fg=indexed(14) bg=#194242
+F  bg=#194242
+G  fg=#8b8b8b bg=#194242
+H  fg=indexed(14) bg=#194242 bold
+I  fg=#1e1e1e bg=indexed(14) bold
+J  fg=indexed(14) bold
+K  fg=#194242
+L  fg=indexed(11)
+M  fg=#707070 italic
+N  fg=#1e1e1e bg=indexed(14)

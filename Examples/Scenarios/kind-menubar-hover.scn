@@ -1,0 +1,21 @@
+# At 80 and 40 columns. A closed title under the pointer takes the `hover` fill over all
+# its cells.
+app kinds/menubar/driven
+size 80x8
+term colors=true theme=probe
+
+expect mouse-tracking motion
+move 14,0
+expect cell 0,11 fg=primary
+expect cell 0,12 bg=hover
+expect cell 0,17 bg=hover
+expect cell 0,18 fg=primary
+shot at-80
+
+resize 40x8
+move 2,0
+expect cell 0,0 bg=hover
+expect cell 0,5 bg=hover
+expect cell 0,12 fg=primary
+shot at-40
+check

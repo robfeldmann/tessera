@@ -1,0 +1,20 @@
+# Without colour, at 80 and 40 columns. A crumb under the pointer is underlined, the
+# marks between crumbs are not.
+app kinds/breadcrumb/chevron
+size 80x3
+term colors=none
+
+expect mouse-tracking motion
+move role=crumb label=infra
+expect cell 0,7 dim underline
+expect cell 0,11 dim underline
+expect cell 0,5 dim
+shot at-80
+
+resize 40x3
+move role=crumb label=acme
+expect cell 0,0 underline
+expect cell 0,3 underline
+expect cell 0,7 dim
+shot at-40
+check

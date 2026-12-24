@@ -1,0 +1,18 @@
+# Changes thrown away from the settings form's menu come back with undo.
+app settings
+size 80x24
+term colors=true theme=dark
+
+type "-eu"
+key Tab
+type "x"
+key Ctrl+O
+shot menu
+key Enter
+expect text "Changes discarded"
+expect text "All changes saved"
+key Ctrl+Shift+Z
+expect text "2 unsaved changes"
+expect text "api-gateway-eu"
+expect focused type=Input nth=1
+check

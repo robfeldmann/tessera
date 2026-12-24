@@ -1,0 +1,36 @@
+── chars ──
+
+╭──────────────────────────────────────╮
+│ above the target                     │
+╰──────────────────────────────────────╯
+Target
+
+
+
+
+
+
+
+
+
+ /re
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+
+
+
+
+
+
+
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  fg=#707070
+B  bg=#2d2d2d

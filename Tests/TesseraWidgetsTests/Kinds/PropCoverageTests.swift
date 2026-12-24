@@ -101,14 +101,6 @@ struct `Prop coverage` {
   }
 }
 
-/// The props the kinds lack, each kind's by its reference name, with why.
-///
-/// Each is a prop its kind page lists that no row of the kind's table names and that is
-/// not one of the common props the samples set that ``CommonProps`` holds. A prop that
-/// gains a row leaves this list, and the test fails until it does.
-private let toastButton =
-  "`Toast` has no button: the SDK's `onAction` sends its `action` and `label`"
-
 private let leftOut: [String: [String: String]] = [
   "agent": ["hovercard": "a modifier cannot add a slot to the node"],
   "button": ["actions": "pointer actions arrive with events"],
@@ -149,10 +141,6 @@ private let leftOut: [String: [String: String]] = [
   "text": [
     "actions": "pointer actions arrive with events",
     "spend": "`Text` has no cost to show beside its spans",
-  ],
-  "toast": [
-    "action": toastButton,
-    "label": toastButton,
   ],
   "tool": ["access": "`Tool` has no access to show"],
 ]

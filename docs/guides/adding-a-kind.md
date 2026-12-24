@@ -96,6 +96,15 @@ Event handlers (`on…`) and the reference's `actions` are not props of a kind.
 - Initializers mirror the SDK builder's labels and defaults. A slot the SDK defaults to empty gets a constrained extension (`where End == EmptyView`) that passes `{}`. Where the SDK's default is "unset", split it into an initializer without the argument and one with it non-optional rather than adding a `none` case.
 - Modifiers mirror the SDK's, one line each: `setting(\.x, value)`.
 
+### A press on a field's label
+
+A press on a field's label goes to the field's first control. A kind says whether it is one on the control with `actsOnLabelPress`:
+
+- `true` where a press does the same wherever it lands (`Button`, `Switch`, an `Item`).
+- `false`, the default, where the place pressed says something (a text input, `Slider`, `CalendarView`, a list, a table, a tree, a strip of tabs): the label gives the kind the focus, sends it nothing and lights nothing.
+
+A kind that opens at a press, as a select or a date field does, is `true`.
+
 ### The label
 
 A kind never chooses its label, which is also the box's title. `KindView` takes it from the props' names: the text of the first prop named `title`, `head`, `label`, `name`, `path` or `tag` that holds text. The label is what a person reads to tell two views of one kind apart in a list of boxes, never the kind's content: a toast's text, an avatar's initials, an image's alt text or a chart's summary is no label. A kind whose name prop is spelled otherwise has no label.

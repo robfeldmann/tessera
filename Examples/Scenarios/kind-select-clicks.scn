@@ -1,0 +1,45 @@
+# The select kind driven by pointer: a press on a trigger opens its menu and a second one
+# closes it, a press on an option chooses it, the wheel scrolls the options of an open
+# menu, the cursor follows the pointer, and a press outside closes. The select on the last
+# row opens above itself, and a disabled one takes no press.
+app kinds/select/driven
+size 40x20
+term colors=true theme=probe
+
+click 5,3
+expect state role=select nth=0 open true
+wheel down 3 5,9
+expect state role=select nth=0 active "m2"
+expect text 5 "│    Model 5                           │"
+click 5,6
+expect state role=select nth=0 open false
+expect text 0 "model m6, region -, theme dark"
+
+click 5,3
+click 5,3
+expect state role=select nth=0 open false
+click 5,3
+move 10,7
+expect state role=select nth=0 active "m4"
+click 39,17
+expect state role=select nth=0 open false
+expect text 0 "model m6, region -, theme dark"
+expect text 1 "toggles: 6 query:"
+
+click 5,5
+expect state role=select nth=1 open true
+type "大"
+click 5,7
+expect text 0 "model m6, region osaka, theme dark"
+click 5,5
+type "a!"
+expect state role=select nth=1 open false
+click 5,5
+expect state role=select nth=1 open false
+
+resize 40x8
+click 5,7
+expect state role=select nth=2 open true
+click 6,3
+expect text 0 "model m6, region osaka, theme light"
+check

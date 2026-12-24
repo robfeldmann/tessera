@@ -7,7 +7,7 @@ acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻
 ─────────────────────━━━━━━━━━━─────────────────────────────────────────────────
 
   ℹ Config changed  Production                                           14:24 █
-  ↺ Rolled back  v2.14.0                                                 14:23 │
+  ↩ Rolled back  v2.14.0                                                 14:23 │
   ✔ Deploy finished  v2.14.0                                             14:22 │
   ⇑ Canary at 50%  v2.14.0                                               14:21 │
   ⇑ Canary at 25%  v2.14.0, Ada Lovelace                                 14:20 │
@@ -17,7 +17,7 @@ acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻
   ℹ Grace Hopper went on call  until Fri 09:00                           12:00 │
   ✔ Deploy finished  v2.13.2, Grace Hopper                               11:52 │
   ▶ Deploy started  v2.13.2, Grace Hopper                                11:40 │
-  ↺ Rolled back  v2.13.1, error rate 2.1%                                09:31 │
+  ↩ Rolled back  v2.13.1, error rate 2.1%                                09:31 │
   ⚠ Error rate over SLO  2.1% against 0.50%                              09:24 │
   ▶ Deploy started  v2.13.1, Ada Lovelace                                09:15 │
 

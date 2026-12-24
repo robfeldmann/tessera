@@ -1,4 +1,3 @@
-┌╌ field · Port ╌┐
-╎┌╌ input ╌┐     ╎
-╎└╌╌╌╌╌╌╌╌╌┘     ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Port
+▌70000                                                                                                                 ▐
+✘ Enter a valid port number

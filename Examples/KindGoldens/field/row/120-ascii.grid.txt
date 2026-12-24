@@ -1,0 +1,31 @@
+── chars ──
+Auto-update                                                                                     >daily                v<
+Check daily, install on restart
+------------------------------------------------------------------------------------------------------------------------
+Retries                                                                                         |3              | ^ | v|
+------------------------------------------------------------------------------------------------------------------------
+Endpoint                                                                                        |https://ci.example.com|
+[!] Slow to respond, retrying
+------------------------------------------------------------------------------------------------------------------------
+Open at login                                                                                                       true
+Start acme-api when you sign in
+------------------------------------------------------------------------------------------------------------------------
+Telemetry                                                                                                          false
+[!!] Turned off by your admin
+── style ──
+AAAAAAAAAAA.....................................................................................A.....................BA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+................................................................................................B...............B...B..B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+................................................................................................B......................B
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+...................................................................................................................BBBBB
+── legend ──
+.  default
+A  bold
+B  dim

@@ -33,12 +33,13 @@ extension View {
   /// While any view on screen takes focus, one has it. The graph gives it by default when
   /// no view has it, as at launch, and when the focused view stops taking focus: it is
   /// removed, as the content of a tab is when another tab is chosen, hidden, disabled, or
-  /// made inert. Focus then goes to the first view in the focus order that prefers default
-  /// focus, or, when none does, to the first view in the focus order. A focused view
-  /// scrolled out of sight keeps focus.
+  /// made inert. Focus then goes to the first view on screen, in document order, that
+  /// prefers default focus, or, when none does, to the first view on screen that takes
+  /// focus. A focused view scrolled out of sight keeps focus, and a view scrolled out of
+  /// sight is given none by default.
   ///
   /// The view it is written on is preferred when it takes focus, and otherwise the views
-  /// in it that take focus are, the first of them in the focus order winning. A preference
+  /// in it that take focus are, the first of them on screen winning. A preference
   /// holds only while its view is on screen, so the content of each tab can name its own
   /// first view, and a nearer `prefersDefaultFocus(false)` takes it back for what it holds.
   /// Tab, Shift-Tab, a click and every other way focus moves are unchanged by it.

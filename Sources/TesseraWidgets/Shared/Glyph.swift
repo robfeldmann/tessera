@@ -102,6 +102,12 @@ extension Tone {
 /// core's own line and keeps its own glyphs. A truncation mark is the one `Text` draws when
 /// it cuts, and is not a mark here.
 package enum GlyphMark: CaseIterable, Sendable {
+  /// `☑`, `[x]` in ASCII: a ticked box.
+  case boxChecked
+  /// `☐`, `[ ]` in ASCII: an empty box.
+  case boxEmpty
+  /// `✓`, `x` in ASCII: the tick inside a box of three cells.
+  case boxTick
   /// `❯`, `>` in ASCII: the cursor of a form, picker, or tab row.
   case cursor
   /// `▸`, `+` in ASCII: a closed disclosure, in `secondary`.
@@ -114,8 +120,12 @@ package enum GlyphMark: CaseIterable, Sendable {
   case dropdown
   /// `─`, `-` in ASCII: the hairline of a rule, repeated across its width.
   case hairline
+  /// `▌`, `|` in ASCII: the bar at the start of the active preset's row of a calendar.
+  case presetBar
   /// `│`, `|` in ASCII: the rail down a section's body, repeated down its height.
   case rail
+  /// `*` in every charset: the mark of a field that must be filled.
+  case required
   /// `▌`, `>` in ASCII: the bar at the start of a selected row.
   case selectionBar
   /// `●`, `*` in ASCII: a selected member of a multiple selection.
@@ -131,13 +141,18 @@ package enum GlyphMark: CaseIterable, Sendable {
 
   private var row: GlyphRow {
     switch self {
+    case .boxChecked: GlyphRow(nerdFont: "\u{F14A}", "☑", ascii: "[x]")
+    case .boxEmpty: GlyphRow(nerdFont: "\u{F096}", "☐", ascii: "[ ]")
+    case .boxTick: GlyphRow("✓", ascii: "x")
     case .cursor: GlyphRow(nerdFont: "\u{F054}", "❯", ascii: ">")
     case .disclosureCollapsed: GlyphRow("▸", ascii: "+")
     case .disclosureExpanded: GlyphRow("▾", ascii: "-")
     case .dotHollow: GlyphRow("○", ascii: "o")
     case .dropdown: GlyphRow("▾", ascii: "v")
     case .hairline: GlyphRow("─", ascii: "-")
+    case .presetBar: GlyphRow("▌", ascii: "|")
     case .rail: GlyphRow("│", ascii: "|")
+    case .required: GlyphRow("*", ascii: "*")
     case .selectionBar: GlyphRow("▌", ascii: ">")
     case .selectionMember: GlyphRow("●", ascii: "*")
     case .separator: GlyphRow("·", ascii: "|")

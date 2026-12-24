@@ -1,0 +1,25 @@
+── chars ──
+The overlay size changes in turn.
+
+
+
+
+
+                              ╭─ Medium ─────────────────────────────────────────── esc ─╮
+                              │ 480 px wide                                              │
+                              ╰──────────────────────────────────────────────────────────╯
+── style ──
+
+
+
+
+
+
+..............................AA.BBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.CCC.AA
+..............................A..........................................................A
+..............................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  bold
+C  fg=#8b8b8b

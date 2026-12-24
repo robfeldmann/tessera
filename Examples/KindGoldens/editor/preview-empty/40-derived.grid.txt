@@ -1,0 +1,11 @@
+── chars ──
+▌What are we cooking?                  ▐
+                                      ⏎
+── style ──
+ABBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCA
+.....................................CCC
+── legend ──
+.  default
+A  bg=#2d2d2d bold
+B  fg=#8b8b8b bg=#2d2d2d
+C  bg=#2d2d2d

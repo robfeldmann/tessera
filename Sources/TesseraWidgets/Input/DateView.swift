@@ -1,10 +1,23 @@
 import TesseraCore
+import TesseraTerminalCore
+import TesseraTerminalInput
 
 /// A field that opens a calendar to pick a day or a range from (`date`).
-@_spi(Kinds) public struct DateView: KindView {
+///
+/// The field shows the value. Enter, Space, the down arrow and a click open the month of a
+/// ``CalendarView`` in a layer beside it, which closes on the pick, on Escape and on a press
+/// outside. A field with no ``onChange(_:)`` is read-only, and a disabled one is dimmed and
+/// inert.
+///
+/// ```swift
+/// DateView(expires)
+///   .today("2026-10-21")
+///   .onChange { expires = $0 }
+/// ```
+@_spi(Kinds) public struct DateView: Disablable, InteractiveKind, SizeAwareView {
   package static var role: String { "dateView" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -20,6 +33,7 @@ import TesseraCore
       KindProp("marks", \.marks),
       KindProp("cursor", \.cursor),
       KindProp("note", \.note),
+      KindProp("disabled", \.disabled),
     ]
   }
 
@@ -48,8 +62,45 @@ import TesseraCore
   /// A muted line under the days.
   public var note: String?
 
+  /// Whether the field is dimmed and inert, and why.
+  public var disabled: Disabling?
+
+  private var changeAction: ((CalendarValue) -> Void)?
+  private var toggleAction: ((Bool) -> Void)?
+  private var monthAction: ((String) -> Void)?
+
+  package var viewState = DateState()
+  package var laidOut: LaidOutGeometry?
+
+  package var takesFocus: Bool {
+    changeAction != nil
+  }
+
+  package var pointerEvents: PointerInterest {
+    changeAction == nil ? [] : [.presses]
+  }
+
   public var body: some View {
-    FallbackBox(Self.role) {}
+    EnvironmentReader { environment in
+      let drawn = disabled(in: environment)
+      let isDisabled = drawn.disabled != nil
+      DateFieldLeaf(
+        shown: shown, held: isHalfPicked ? value : nil, isReadOnly: changeAction == nil,
+        isDisabled: isDisabled
+      )
+      .layer(
+        // Before its first layout `reconcile` cannot tell that the views around disable it.
+        isOpen: viewState.isOpen && !isDisabled, policy: .exclusive,
+        placement: .besideOwner(.below), coversAnchorWhenShort: true,
+        closeEvent: { _ in DescribedEvent(name: "close") },
+        content: {
+          DatePopover(calendar: calendar(viewState.calendar))
+            // The field holds the keys its calendar takes, so the cursor shows.
+            .environment(\.isFocused, true)
+        }
+      )
+      .reasoned(drawn.disabled)
+    }
   }
 
   /// A date field whose selection is `selection`.
@@ -57,7 +108,8 @@ import TesseraCore
     self.selection = selection
   }
 
-  /// This date field with its popover showing when `on` is true.
+  /// This date field with its popover showing when `on` is true. The field opens and closes
+  /// the popover itself, and takes `on` whenever it changes.
   public func open(_ on: Bool = true) -> Self {
     setting(\.isOpen, on)
   }
@@ -77,7 +129,14 @@ import TesseraCore
     setting(\.month, month)
   }
 
-  /// This date field ringing `day` as today.
+  /// This date field ringing `day` as today. In the open calendar the key `t` moves the
+  /// cursor to it, where the limits leave it open.
+  ///
+  /// The calendar opens on ``month``, else on the month of the value, of the cursor, of
+  /// today, of ``earliest`` or of ``latest``, in that order. A field with none of them has
+  /// no month to show: it does not open, and takes no Enter, Space or down arrow; a press
+  /// only focuses it. A field that can be empty, with no month or limit of its own, needs
+  /// today, which the program owns.
   public func today(_ day: String) -> Self {
     setting(\.today, day)
   }
@@ -102,6 +161,17 @@ import TesseraCore
     setting(\.marks, marks)
   }
 
+  /// This date field dimmed and inert when `disabled` is true. A calendar it had open
+  /// closes.
+  public func disabled(_ disabled: Bool = true) -> Self {
+    setting(\.disabled, disabled ? .yes : nil)
+  }
+
+  /// This date field dimmed and inert, with `reason` in italics under it, within its width.
+  public func disabled(reason: String) -> Self {
+    setting(\.disabled, .reason(reason))
+  }
+
   /// This date field with `cursor` as the day its keys are on, drawn with a focus ring.
   public func cursor(_ day: String) -> Self {
     setting(\.cursor, day)
@@ -110,5 +180,225 @@ import TesseraCore
   /// This date field with `note` as a muted line under its days.
   public func note(_ note: String) -> Self {
     setting(\.note, note)
+  }
+
+  /// This date field reporting a day or a range a person picked to `action`. A field with
+  /// no such action is read-only: it takes no focus and no input. The value shown changes
+  /// when the program sets it.
+  public func onChange(_ action: @escaping (CalendarValue) -> Void) -> Self {
+    var field = self
+    field.changeAction = action
+    return field
+  }
+
+  /// This date field telling `action` that a key, a press or a pick showed its calendar,
+  /// with `false`, or closed it, with `true`. The field opens and closes whether or not
+  /// `action` sets ``isOpen``.
+  public func onToggle(_ action: @escaping (Bool) -> Void) -> Self {
+    var field = self
+    field.toggleAction = action
+    return field
+  }
+
+  /// This date field reporting the month, `YYYY-MM`, its calendar was turned to.
+  public func onMonth(_ action: @escaping (String) -> Void) -> Self {
+    var field = self
+    field.monthAction = action
+    return field
+  }
+}
+
+/// What a date field holds of its own.
+package struct DateState: Equatable, Sendable {
+  var isOpen = false
+  /// The `open` prop the state was last brought in line with.
+  var openProp: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  /// The calendar's view state, which starts afresh each time it opens.
+  var calendar = CalendarState()
+}
+
+// MARK: The calendar
+
+extension DateView {
+  /// Whether the calendar holds the first day of a range, which the field shows.
+  private var isHalfPicked: Bool {
+    viewState.isOpen && viewState.calendar.firstEnd != nil
+  }
+
+  /// What the field's one row shows.
+  private var shown: DateFieldLeaf.Shown {
+    if viewState.isOpen, let first = viewState.calendar.firstEnd {
+      return .range(first, nil)
+    }
+    return value
+  }
+
+  /// The program's value as the field words it.
+  private var value: DateFieldLeaf.Shown {
+    switch selection {
+    case .day(let text):
+      if let day = CalendarDay(text) {
+        return .day(day)
+      }
+    case .range(let from, let to):
+      if let from = CalendarDay(from) {
+        guard let to = CalendarDay(to) else {
+          return .range(from, nil)
+        }
+        return .range(min(from, to), max(from, to))
+      }
+    case nil:
+      break
+    }
+    return .placeholder(placeholder ?? (isRange ? "Pick dates" : "Pick a date"))
+  }
+
+  /// Whether there is a month to open on.
+  private var canOpen: Bool {
+    calendar(CalendarState()).hasMonth
+  }
+
+  /// The calendar the field opens, holding `state`.
+  private func calendar(_ state: CalendarState) -> CalendarView {
+    var calendar = CalendarView(selection)
+    calendar.isRange = isRange
+    calendar.month = month
+    calendar.today = today
+    calendar.earliest = earliest
+    calendar.latest = latest
+    calendar.weekStart = weekStart
+    calendar.marks = marks
+    calendar.cursor = cursor
+    calendar.note = note
+    calendar.viewState = state
+    // A calendar with no action is read-only; the field's own takes its place in
+    // `receive`.
+    return calendar.onChange { _ in }
+  }
+}
+
+// MARK: State and input
+
+extension DateView {
+  package var stateDescription: [String: DescriptionValue] {
+    var values: [String: DescriptionValue] = [:]
+    if viewState.isOpen {
+      values = calendar(viewState.calendar).stateDescription
+    }
+    values["open"] = .bool(viewState.isOpen)
+    return values
+  }
+
+  package var keyBindings: [KeyDeclaration] {
+    guard changeAction != nil else {
+      return []
+    }
+    let close = DescribedEvent(name: "close")
+    guard viewState.isOpen else {
+      guard canOpen else {
+        return []
+      }
+      let open = DescribedEvent(name: "open")
+      return [
+        KeyDeclaration(KeyPattern(.enter), label: "open", event: open, priority: 5),
+        KeyDeclaration(
+          KeyPattern(.character(" ")), label: "open", event: open, priority: 5,
+          isListed: false),
+        KeyDeclaration(
+          KeyPattern(.down), label: "open", event: open, priority: 4, isListed: false),
+      ]
+    }
+    // Escape closes the calendar, half a range or not.
+    let escape = KeyPattern(.escape)
+    return calendar(viewState.calendar).keyBindings.filter { $0.key != escape } + [
+      KeyDeclaration(escape, label: "close", event: close, priority: 3)
+    ]
+  }
+
+  package func reconcile(_ state: inout DateState, isFocused: Bool) {
+    // An `open` that there is no month for yet waits for one.
+    if state.openProp != isOpen, !isOpen || canOpen {
+      state.openProp = isOpen
+      state.isOpen = isOpen
+    }
+    let environment = laidOut?.environment ?? EnvironmentValues()
+    if changeAction == nil || disabled(in: environment).disabled != nil {
+      state.isOpen = false
+    }
+    if state.isOpen {
+      calendar(state.calendar).reconcile(&state.calendar, isFocused: isFocused)
+    } else if state.calendar.seen != nil {
+      calendar(state.calendar).settle(&state.calendar)
+    }
+  }
+
+  /// A click opens the calendar. While it is up the field takes no press, so a press on the
+  /// field closes it as one anywhere outside does. With no month to open on, a press only
+  /// focuses the field.
+  package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    guard !viewState.isOpen else {
+      return nil
+    }
+    switch pointer.kind {
+    case .press(.left):
+      return DescribedEvent(name: "press")
+    case .release(.left), .release(nil):
+      return pointer.pressEvent?.name == "press" && pointer.isOnPressedView
+        ? DescribedEvent(name: "open") : nil
+    default:
+      return nil
+    }
+  }
+
+  package func receive(
+    _ event: DescribedEvent, state: inout DateState
+  ) -> EventDisposition {
+    guard changeAction != nil else {
+      return .ignored
+    }
+    switch event.name {
+    case "press":
+      return .handled
+    case "open":
+      if !state.isOpen {
+        guard canOpen else {
+          return .ignored
+        }
+        state.isOpen = true
+        calendar(state.calendar).reconcile(&state.calendar, isFocused: true)
+        toggleAction?(false)
+      }
+      return .handled
+    case "close":
+      guard state.isOpen else {
+        return .ignored
+      }
+      close(&state)
+      return .handled
+    default:
+      guard state.isOpen else {
+        return .ignored
+      }
+      var picked = false
+      var grid = calendar(state.calendar)
+        .onChange {
+          picked = true
+          changeAction?($0)
+        }
+      if let monthAction {
+        grid = grid.onMonth(monthAction)
+      }
+      let disposition = grid.receive(event, state: &state.calendar)
+      if picked {
+        close(&state)
+      }
+      return disposition
+    }
+  }
+
+  private func close(_ state: inout DateState) {
+    state.isOpen = false
+    calendar(state.calendar).settle(&state.calendar)
+    toggleAction?(true)
   }
 }

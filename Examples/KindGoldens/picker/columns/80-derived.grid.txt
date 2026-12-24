@@ -1,0 +1,49 @@
+── chars ──
+
+╭─ Fleet ───────────────────────────────────────────────────────────────── esc ╮
+│ Search services…                                                           3 │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  Running 1,234      Owner          Runs  $/day  Health   Seen  Uptime  Share │
+│▌ api  acme-api      Ada            272k    $12  █████░  09:14    2h6m    46% │
+│  web  acme-web      Grace         14.5k     $3  ██░░░░  09:02      2m    24% │
+│  Stopped 2                                                                   │
+│  cron  acme-jobs    Ada               3     $0  ██████  08:45    1d1h     3% │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ api: 272k runs today, health 82%.                                            │
+│                                                                              │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+── style ──
+
+AA.BBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.CCC.A
+A.CCCCCCCCCCCCCCCC...........................................................C.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..CCCCCCCCCCCCC......CCCCC..........CCCC..CCCCC..CCCCCC...CCCC..CCCCCC..CCCCC.A
+ADEEEEEEFFFFFFFFEEEEEEFFFEEEEEEEEEEEEFFFFEEEEFFFEEDDDDDFEEFFFFFEEEEFFFFEEEEFFFEA
+A.......CCCCCCCC......CCCCC.........CCCCC.....CC..GGCCCC..CCCCC......CC....CCC.A
+A..CCCCCCCCC...................................................................A
+A........CCCCCCCCC....CCC...............C.....CC..GGGGGG..CCCCC....CCCC.....CC.A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  bold
+C  fg=#8b8b8b
+D  fg=indexed(14) bg=#194242
+E  bg=#194242
+F  fg=#8b8b8b bg=#194242
+G  fg=indexed(14)

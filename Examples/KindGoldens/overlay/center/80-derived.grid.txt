@@ -1,0 +1,30 @@
+── chars ──
+Notes: 3 selected
+
+
+
+
+                    ╭─ ⌫ Remove 3 notes?  in acme-api ─ ✘ ─╮
+                    │ This can't be undone.                │
+                    ├──────────────────────────────────────┤
+                    │             Cancel  esc  ▐Delete  ⏎▌ │
+                    ╰──────────────────────────────────────╯
+── style ──
+AAAAAAAAAAAAAAAAA
+
+
+
+
+....................AA.BBCCCCCCCCCCCCCCC..DDDDDDDDDDD.A.B.AA
+....................A.DDDDDDDDDDDDDDDDDDDDD................A
+....................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+....................A...................DDDDD..EFFFFFFFFFE.A
+....................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  fg=indexed(14)
+C  bold
+D  fg=#8b8b8b
+E  fg=#422e2e
+F  fg=#ff8080 bg=#422e2e

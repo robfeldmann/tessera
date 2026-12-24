@@ -1,0 +1,32 @@
+── chars ──
+>Model  Heron 4.5                                                                                                     v<
++----------------------------------------------------------------------------------------------------------------------+
+|  Anthropic                                                                                                           |
++------------------------+                                                                                    $3 / $15 |
+|  Anthropic             |                                                                                   $15 / $75 |
+|  x Heron 4.5  $3 / $15 |                                                                                     $1 / $5 |
+|    Opus 4.1  $15 / $75 |                                                                                     retired |
+|>   Haiku 4.5   $1 / $5 |---------------------------------------------------------------------------------------------+
+|    Sonnet 3    retired |                                                                                             |
++------------------------+---------------------------------------------------------------------------------------------+
+|    auto                |
++------------------------+
+── style ──
+ABBBBB................................................................................................................BA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B..BBBBBBBBB...........................................................................................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBB....................................................................................BBBBBBBB.B
+B..BBBBBBBBB.............BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDDDDDDCB
+B..AA...........BBBBBBBB.B.....................................................................................BBBBBBB.B
+B..............BBBBBBBBB.B.....................................................................................BBBBBBB.B
+BACCCCCCCCCCCCCCCDDDDDDDCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B....BBBBBBBB....BBBBBBB.B.............................................................................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B........................B
+BBBBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  reverse
+D  dim reverse

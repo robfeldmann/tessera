@@ -77,9 +77,20 @@ extension InteractiveKind {
     takesFocus && !isDisabled
   }
 
+  /// Whether the kind takes focus or presses, or would were it enabled. A kind that states
+  /// ``isFocusable`` or ``pointerInterest`` itself is asked those.
+  package var isControl: Bool {
+    isDisabled || isFocusable || pointerInterest.contains(.presses)
+  }
+
   /// The kind's keys while it is enabled, and none while it is disabled.
   package var declaredKeys: [KeyDeclaration] {
     isDisabled ? [] : keyBindings
+  }
+
+  /// The kind's keys, disabled or not.
+  package var ownedKeys: [KeyPattern] {
+    keyBindings.map(\.key)
   }
 
   /// Whether the kind captures input now: it says so and is enabled.

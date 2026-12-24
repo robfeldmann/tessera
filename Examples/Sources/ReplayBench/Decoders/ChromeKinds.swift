@@ -29,6 +29,8 @@ extension KindDecoders {
       var v = Toast("")
       r.set(&v, "text", \.text)
       r.set(&v, "sub", \.sub)
+      r.set(&v, "action", \.action)
+      r.set(&v, "label", \.label)
       r.set(&v, "ttl", \.ttl)
       return AnyView(v)
     }

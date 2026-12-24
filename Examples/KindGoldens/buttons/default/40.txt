@@ -1,4 +1,4 @@
-[↶ Undo]    [←]    [Keep ┊ Discard]
+[↩ Undo]    [←]    [Keep ┊ Discard]
 
 ▐⇑ Deploy ┊ ˅▌    [▶ Run ┊ ˅]
 

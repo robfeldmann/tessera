@@ -916,4 +916,41 @@ struct `Status keys` {
     #expect(app.confirms == 0)
     #expect(graph.keyDeclarations().isEmpty)
   }
+  @Test
+  func `a toast is on the row above a strip, and above a confirmation`() {
+    func toastFrame(@ViewBuilder over strip: @escaping () -> some View) -> Rect? {
+      let graph = ViewGraph(
+        root: { Toasting(strip: strip) }, size: TerminalSize(columns: 40, rows: 8))
+      graph.layoutIfNeeded()
+      return graph.openLayers.first?.frame
+    }
+
+    #expect(
+      toastFrame { Status { Seg("main") } }
+        == Rect(column: 17, row: 5, columns: 5, rows: 1))
+    #expect(
+      toastFrame { Confirm("Deploy?", action: "Deploy") }?.origin.row == 5)
+    #expect(toastFrame { TesseraCore.Text("main") }?.origin.row == 7)
+  }
+}
+
+/// The owner of a passive layer on the bottom edge, over a page that ends with `strip`.
+private struct Toasting<Strip: View>: DescribedView {
+  @ViewBuilder let strip: () -> Strip
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "toasting")
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Spacer()
+      strip()
+    }
+    .layer(
+      isOpen: true, policy: .passive, placement: .screen(.bottom),
+      margin: EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0), clearsDock: true,
+      closeEvent: { _ in DescribedEvent(name: "close") },
+      content: { TesseraCore.Text("Saved") })
+  }
 }

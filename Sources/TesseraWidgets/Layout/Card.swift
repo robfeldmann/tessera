@@ -318,7 +318,7 @@ private struct _CardFrame<Heading: View, Interior: View>: View {
 }
 
 /// The status chip in its two widths: the mark and the word, and the mark alone.
-private struct _CardChip {
+struct _CardChip {
   var full: [TextSpan] = []
   var short: [TextSpan] = []
 
@@ -353,7 +353,7 @@ private struct _CardChip {
 
 /// A card's head: the leading run, the ring between, and the trailing end, laid out by
 /// ``_CardHeadLayout``.
-private struct _CardHead<Title: View, End: View>: View {
+struct _CardHead<Title: View, End: View>: View {
   let prefix: [TextSpan]
   let title: Title
   let meta: [TextSpan]
@@ -363,9 +363,11 @@ private struct _CardHead<Title: View, End: View>: View {
   let filler: BorderStyle?
   let ring: Style
   let minGap: Int
+  /// Whether `end` stays however short of room the head is, the title cut to make room.
+  var keepsEnd = false
 
   var body: some View {
-    let layout = _CardHeadLayout(minGap: minGap)
+    let layout = _CardHeadLayout(minGap: minGap, keepsEnd: keepsEnd)
     layout {
       _Clamped { TesseraCore.Text(prefix).lineLimit(1).bold(false) }
       _Clamped { title }
@@ -380,7 +382,7 @@ private struct _CardHead<Title: View, End: View>: View {
 
 /// The run of ring between a head's leading run and its trailing end, a blank cell inside
 /// each end of the run.
-private struct _CardFiller: Equatable, LeafView {
+struct _CardFiller: Equatable, LeafView {
   typealias Body = Never
 
   let border: BorderStyle?
@@ -425,7 +427,7 @@ private struct _CardFiller: Equatable, LeafView {
 /// and the ring fills what the leading run leaves, at least `minGap` cells. When the width
 /// is short, the chip gives up its word, then the meta goes, then the title truncates, then
 /// the `end` slot and the chip go.
-private struct _CardHeadLayout: Equatable, Layout {
+struct _CardHeadLayout: Equatable, Layout {
   /// The cells each child takes, and whether the chip shows its word.
   private struct Plan {
     var prefix = 0
@@ -441,6 +443,7 @@ private struct _CardHeadLayout: Equatable, Layout {
   private static let endGap = 2
 
   let minGap: Int
+  let keepsEnd: Bool
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     guard subviews.count == 7 else {
@@ -530,7 +533,9 @@ private struct _CardHeadLayout: Equatable, Layout {
     where width(title: title, meta: showsMeta, end: true, chip: chip) <= run {
       return plan(title: title, meta: showsMeta, end: true, chip: chip, word: showsWord)
     }
-    for (showsEnd, chip) in [(true, mark), (false, mark), (false, 0)] {
+    let shortened =
+      keepsEnd ? [(true, mark)] : [(true, mark), (false, mark), (false, 0)]
+    for (showsEnd, chip) in shortened {
       let trailing = right(end: showsEnd, chip: chip)
       let room = run - prefix - (trailing > 0 ? minGap + trailing : 0)
       if room >= min(2, title) {
@@ -538,7 +543,7 @@ private struct _CardHeadLayout: Equatable, Layout {
           title: min(title, room), meta: false, end: showsEnd, chip: chip, word: false)
       }
     }
-    return plan(title: 0, meta: false, end: false, chip: 0, word: false)
+    return plan(title: 0, meta: false, end: keepsEnd, chip: 0, word: false)
   }
 }
 
@@ -584,7 +589,7 @@ private struct _CardBody<Content: View>: View {
       _Clamped {
         KindStack(
           .vertical, spacing: nil, alignment: nil, justification: nil, wraps: false,
-          content: Slot(content))
+          content: Slot(FieldRows(content, spacing: nil)))
       }
       more
     }

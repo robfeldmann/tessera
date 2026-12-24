@@ -158,7 +158,7 @@ struct HarnessCLIScenarioTests {
       CommandOutput(
         exitCode: 2,
         stdout: """
-          {"command":"run","exitCode":2,"scenarios":[{"failures":[{"line":2,"message":"unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, wheel, drag, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe, expect hit, expect state, expect mouse-tracking","statement":"blink","verb":"parse"}],"observations":[],"passed":false,"scenario":"<scratch>/bad.scn"}]}
+          {"command":"run","exitCode":2,"scenarios":[{"failures":[{"line":2,"message":"unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, wheel, drag, move, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe, expect hit, expect state, expect mouse-tracking, expect clipboard","statement":"blink","verb":"parse"}],"observations":[],"passed":false,"scenario":"<scratch>/bad.scn"}]}
           
           """,
         stderr: ""
@@ -663,7 +663,7 @@ struct HarnessCLIScenarioTests {
       CommandOutput(
         exitCode: 0,
         stdout: """
-          {"app":"layers","command":"check","exitCode":0,"rules":["no-dirty-after-pass","frame-inside-clip","measured-within-proposal","siblings-disjoint","requirements-aggregate","scroll-offset-within-content","exactly-one-focus","focus-resolves","focused-visible","selection-visible","tab-cycle-terminates","legend-keys-handled","unique-collection-ids","presses-have-keys"],"size":"40x6","violations":[]}
+          {"app":"layers","command":"check","exitCode":0,"rules":["no-dirty-after-pass","frame-inside-clip","measured-within-proposal","siblings-disjoint","requirements-aggregate","scroll-offset-within-content","exactly-one-focus","focus-resolves","focused-visible","selection-visible","tab-cycle-terminates","legend-keys-handled","layer-has-way-out","layer-anchor-resolves","unique-collection-ids","presses-have-keys"],"size":"40x6","violations":[]}
           
           """,
         stderr: ""
@@ -681,7 +681,7 @@ struct HarnessCLIScenarioTests {
       CommandOutput(
         exitCode: 0,
         stdout: """
-          {"app":"dropped","command":"check","exitCode":0,"rules":["no-dirty-after-pass","frame-inside-clip","measured-within-proposal","siblings-disjoint","requirements-aggregate","scroll-offset-within-content","exactly-one-focus","focus-resolves","focused-visible","selection-visible","tab-cycle-terminates","legend-keys-handled","unique-collection-ids","presses-have-keys"],"size":"80x24","violations":[]}
+          {"app":"dropped","command":"check","exitCode":0,"rules":["no-dirty-after-pass","frame-inside-clip","measured-within-proposal","siblings-disjoint","requirements-aggregate","scroll-offset-within-content","exactly-one-focus","focus-resolves","focused-visible","selection-visible","tab-cycle-terminates","legend-keys-handled","layer-has-way-out","layer-anchor-resolves","unique-collection-ids","presses-have-keys"],"size":"80x24","violations":[]}
           
           """,
         stderr: ""
@@ -701,7 +701,7 @@ struct HarnessCLIScenarioTests {
       CommandOutput(
         exitCode: 1,
         stdout: """
-          {"app":"overlap","command":"check","exitCode":1,"rules":["no-dirty-after-pass","frame-inside-clip","measured-within-proposal","siblings-disjoint","requirements-aggregate","scroll-offset-within-content","exactly-one-focus","focus-resolves","focused-visible","selection-visible","tab-cycle-terminates","legend-keys-handled","unique-collection-ids","presses-have-keys"],"size":"80x24","violations":[{"detail":"shows 0,0,6x1, which overlaps sibling root/index(0)/index(0) showing 0,0,5x1 under Overlap","node":"root/index(0)/index(1)","rule":"siblings-disjoint","severity":"error"}]}
+          {"app":"overlap","command":"check","exitCode":1,"rules":["no-dirty-after-pass","frame-inside-clip","measured-within-proposal","siblings-disjoint","requirements-aggregate","scroll-offset-within-content","exactly-one-focus","focus-resolves","focused-visible","selection-visible","tab-cycle-terminates","legend-keys-handled","layer-has-way-out","layer-anchor-resolves","unique-collection-ids","presses-have-keys"],"size":"80x24","violations":[{"detail":"shows 0,0,6x1, which overlaps sibling root/index(0)/index(0) showing 0,0,5x1 under Overlap","node":"root/index(0)/index(1)","rule":"siblings-disjoint","severity":"error"}]}
           
           """,
         stderr: ""
@@ -724,7 +724,7 @@ struct HarnessCLIScenarioTests {
         [0]: CommandOutput(
           exitCode: 1,
           stdout: """
-            {"app":"overflow","command":"check","exitCode":1,"rules":["no-dirty-after-pass","frame-inside-clip","measured-within-proposal","siblings-disjoint","requirements-aggregate","scroll-offset-within-content","exactly-one-focus","focus-resolves","focused-visible","selection-visible","tab-cycle-terminates","legend-keys-handled","unique-collection-ids","presses-have-keys"],"size":"80x24","violations":[{"detail":"frame 0,0,12x1 is clipped to 0,0,4x1 (visible text `wide`)","node":"root/index(0)/index(0)/index(0)/index(0)","rule":"frame-inside-clip","severity":"warning"},{"detail":"measured 12 columns where 4 were offered","node":"root/index(0)/index(0)/index(0)","rule":"measured-within-proposal","severity":"error"}]}
+            {"app":"overflow","command":"check","exitCode":1,"rules":["no-dirty-after-pass","frame-inside-clip","measured-within-proposal","siblings-disjoint","requirements-aggregate","scroll-offset-within-content","exactly-one-focus","focus-resolves","focused-visible","selection-visible","tab-cycle-terminates","legend-keys-handled","layer-has-way-out","layer-anchor-resolves","unique-collection-ids","presses-have-keys"],"size":"80x24","violations":[{"detail":"frame 0,0,12x1 is clipped to 0,0,4x1 (visible text `wide`)","node":"root/index(0)/index(0)/index(0)/index(0)","rule":"frame-inside-clip","severity":"warning"},{"detail":"measured 12 columns where 4 were offered","node":"root/index(0)/index(0)/index(0)","rule":"measured-within-proposal","severity":"error"}]}
             
             """,
           stderr: ""
@@ -732,7 +732,7 @@ struct HarnessCLIScenarioTests {
         [1]: CommandOutput(
           exitCode: 1,
           stdout: """
-            check overflow at 80x24 against 14 rules: no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, scroll-offset-within-content, exactly-one-focus, focus-resolves, focused-visible, selection-visible, tab-cycle-terminates, legend-keys-handled, unique-collection-ids, presses-have-keys
+            check overflow at 80x24 against 16 rules: no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, scroll-offset-within-content, exactly-one-focus, focus-resolves, focused-visible, selection-visible, tab-cycle-terminates, legend-keys-handled, layer-has-way-out, layer-anchor-resolves, unique-collection-ids, presses-have-keys
               warning frame-inside-clip root/index(0)/index(0)/index(0)/index(0): frame 0,0,12x1 is clipped to 0,0,4x1 (visible text `wide`)
               error measured-within-proposal root/index(0)/index(0)/index(0): measured 12 columns where 4 were offered
             FAIL overflow: 1 error, 1 warning
@@ -743,7 +743,7 @@ struct HarnessCLIScenarioTests {
         [2]: CommandOutput(
           exitCode: 0,
           stdout: """
-            check layers at 80x24 against 14 rules: no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, scroll-offset-within-content, exactly-one-focus, focus-resolves, focused-visible, selection-visible, tab-cycle-terminates, legend-keys-handled, unique-collection-ids, presses-have-keys
+            check layers at 80x24 against 16 rules: no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, scroll-offset-within-content, exactly-one-focus, focus-resolves, focused-visible, selection-visible, tab-cycle-terminates, legend-keys-handled, layer-has-way-out, layer-anchor-resolves, unique-collection-ids, presses-have-keys
             PASS layers
             
             """,

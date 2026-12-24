@@ -1,0 +1,53 @@
+# The sign-off page at 40x14: Tab reaches the switches and the list below the page's fold in
+# document order, the page brings each into sight, and Shift-Tab walks back up.
+app scroll/sign-off
+size 40x14
+term colors=true theme=dark
+
+expect focused role=switch label="Announce the window: confirmed"
+key Tab
+expect focused role=switch label="Freeze deploys: confirmed"
+expect state id=page scroll 0
+expect node role=switch label="Rotate the keys: confirmed" clipped
+key Tab
+expect focused role=switch label="Rotate the keys: confirmed"
+expect node role=switch label="Rotate the keys: confirmed" visible
+expect state id=page scroll 4
+key Tab
+expect focused role=switch label="Verify the signatures: confirmed"
+expect node role=switch label="Verify the signatures: confirmed" visible
+expect state id=page scroll 10
+key Tab
+expect focused role=list
+expect node role=list visible
+expect state id=page scroll 16
+shot list-by-tab
+check
+
+# Forward from the last stop wraps to the first, and the page goes back up to it.
+key Tab
+expect focused role=switch label="Announce the window: confirmed"
+expect node role=switch label="Announce the window: confirmed" visible
+expect state id=page scroll 3
+
+# Backward from the first stop wraps to the last, and on up the page.
+key Shift+Tab
+expect focused role=list
+key Shift+Tab
+expect focused role=switch label="Verify the signatures: confirmed"
+key Shift+Tab
+expect focused role=switch label="Rotate the keys: confirmed"
+key Space
+expect text "Rotate the keys: confirmed   ▐✓▌"
+key Shift+Tab
+expect focused role=switch label="Freeze deploys: confirmed"
+key Shift+Tab
+expect focused role=switch label="Announce the window: confirmed"
+expect node role=switch label="Announce the window: confirmed" visible
+check
+
+# A request for a view below the fold is granted and shown.
+key Home
+focus role=list
+expect focused role=list
+expect node role=list visible

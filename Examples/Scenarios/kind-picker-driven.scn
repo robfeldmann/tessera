@@ -1,0 +1,66 @@
+# The picker kind driven by keys, with a program that owns the selection and the model in
+# use. Typing filters and selects the first match, the arrows select, Enter runs the bar's
+# main action, a disabled row takes no Enter, an action's keys work while a query stands, a
+# question takes the keys until it is answered, a query with no match selects nothing,
+# loading keeps only the actions, and Escape closes.
+app kinds/picker/driven
+size 40x20
+term colors=true theme=probe
+
+key Enter
+expect state role=picker selected "m2"
+expect text 3 "│ Filter models…                    12 │"
+expect text 7 "│▌ ✔ Sonnet 2  thorough            16k █"
+expect text 17 "│     ▐Remove▌  Refresh  [Back]  ▐Use▌ │"
+key ArrowDown
+expect text 8 "│▌   Opus 3  quick                 24k █"
+expect text 19 "told select m3"
+key ArrowDown
+expect text 9 "│▌   Flash 4  Not on this plan     32k █"
+key Enter
+expect text 19 "told select m4"
+key PageDown
+expect text 15 "│▌   Maverick 12  thorough         96k █"
+key PageUp
+expect text 6 "│▌ ✔ Sonnet 2  thorough            16k │"
+key ArrowDown
+
+type "o"
+expect text 3 "│ o                            7 of 12 │"
+expect text 6 "│▌ ✔ Sonnet 2  thorough            16k │"
+expect text 19 "told select m2"
+key ArrowDown
+key Enter
+expect text 18 "model m3  session none"
+expect text 19 "told action use"
+
+key Enter
+type "大"
+expect text 6 "│▌   大きい 6  thorough            48k │"
+key Backspace
+key Ctrl+b
+expect text 3 "│ Filter models…                    12 │"
+key Ctrl+d
+expect text 19 "told action remove"
+type "x"
+expect text 19 "told action remove"
+key Escape
+expect text 19 "told action cancel"
+key Ctrl+d
+key Enter
+expect text 19 "told action ok"
+expect text 3 "│ Filter models…                    11 │"
+
+type "zz"
+expect text 5 "│ No models match zz                   │"
+key Enter
+expect text 19 "told edit zz"
+key Ctrl+r
+expect text 2 "╭─ Model  … ────────────────────── esc ╮"
+type "a"
+expect text 19 "told action refresh"
+key Ctrl+r
+key Escape
+expect text 19 "told close"
+expect text 18 "model m3  session none"
+check

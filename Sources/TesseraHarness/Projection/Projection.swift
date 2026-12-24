@@ -99,14 +99,23 @@ package struct Projection: Encodable, Equatable, Sendable {
     var measured: Extent?
     var frame: Box
     var clip: Box
+
+    /// The number of the open layer whose tree holds the node, as ``Projection/layers``
+    /// lists them from 1; absent for a node of the page.
+    var layer: Int?
     var needsLayout: Bool
     var needsRender: Bool
     var environmentOverrides: [String]
     var handlerKinds: [String]
 
-    /// Whether the node's view asks to be in the focus order. A view that asks and is not
-    /// visible is not in ``Projection/Focus/order``.
+    /// Whether the node's view asks to be in the focus order. A view that asks and shows no
+    /// cell is in ``Projection/Focus/order`` only when a scroll view holds it out of sight,
+    /// and one in a layer that takes no focus is not in it.
     var focusable = false
+
+    /// `true` for a focusable node whose frame, cut by its clip, shows no cell, as one a
+    /// scroll view has scrolled away; absent otherwise.
+    var outOfSight: Bool?  // swiftlint:disable:this discouraged_optional_boolean
 
     /// Whether the node's view holds focus.
     var focused = false
@@ -160,14 +169,125 @@ package struct Projection: Encodable, Equatable, Sendable {
     /// the view that answers it: the release's where the view acts on the release, as a
     /// button does, and otherwise the press's. For a part it is a click on its ``press``
     /// cell, sent to its owner; for a node whose view asks for presses, a click on the
-    /// middle of its clip. Absent when no press there
-    /// reaches the view or the view has no event for it, and in a projection taken without
-    /// press events, as ``ScenarioHost/projection`` is: a host reads them only for the
+    /// middle of its clip, or on its first cell no open layer covers when one covers the
+    /// middle. Absent when no press there reaches the view or the view has no event for it,
+    /// and in a projection taken without press events, as ``ScenarioHost/projection`` is: a host reads them only for the
     /// `presses-have-keys` check, a `dump`, and a one-off command's picture.
     var pressEvent: String?
 
     var isLeaf: Bool {
       children.isEmpty
+    }
+  }
+
+  /// One open layer, drawn above the page and above the layers listed before it.
+  struct Layer: Encodable, Equatable, Sendable {
+    /// The identity path of the root of the layer's views, a tree apart from the page's.
+    var root: String
+
+    /// The identity path of the view that owns the layer.
+    var owner: String
+
+    /// `companion`, `exclusive`, `passive`, or `shared`.
+    var policy: String
+
+    /// `true` for a layer in an inert view, which is drawn and takes no part in input;
+    /// absent for every other layer.
+    var inert: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+
+    /// `true` for a layer whose owner is on a screen under another, which takes no part in
+    /// input until the screen is shown; absent for every other layer.
+    var covered: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+
+    /// Where the layer is drawn; absent when it is not drawn.
+    var frame: Box?
+
+    /// The identity path of the view that holds the layer's keys, a view in the layer or
+    /// its owner; absent for a layer that does not have the keys.
+    var keyHolder: String?
+
+    /// The identity path of the view focus goes back to when the layer closes; absent for
+    /// a layer that takes no focus, or when no view had focus as it opened.
+    var returnTo: String?
+
+    /// Whether the layer takes focus and keys from everything below it, as a shared one
+    /// that has the keys does not.
+    var takesKeys: Bool {
+      policy == "exclusive" && inert != true && covered != true
+    }
+
+    init(
+      root: String, owner: String, policy: String, isInert: Bool = false,
+      isCovered: Bool = false, frame: Box? = nil,
+      keyHolder: String? = nil, returnTo: String? = nil
+    ) {
+      self.root = root
+      self.owner = owner
+      self.policy = policy
+      inert = isInert ? true : nil
+      covered = isCovered ? true : nil
+      self.frame = frame
+      self.keyHolder = keyHolder
+      self.returnTo = returnTo
+    }
+
+    /// The graph's open layers, in the order it draws them.
+    static func open(in graph: ViewGraph) -> [Self] {
+      graph.openLayers.map { layer in
+        let policy =
+          switch layer.policy {
+          case .companion: "companion"
+          case .exclusive: "exclusive"
+          case .passive: "passive"
+          case .shared: "shared"
+          }
+        return Self(
+          root: layer.root.description, owner: layer.owner.description, policy: policy,
+          isInert: layer.isInert, isCovered: layer.isCovered,
+          frame: layer.frame.map(Box.init),
+          keyHolder: layer.holdsKeys ? graph.focusedIdentity?.description : nil,
+          returnTo: layer.returnTo?.description)
+      }
+    }
+  }
+
+  /// A name a layer opens beside that does not say which view it means.
+  struct AnchorProblem: Encodable, Equatable, Sendable {
+    /// `missing` when no view has the name, so the layer is not drawn, or `shared` when
+    /// more than one view in sight has it, so the layer is beside the first.
+    var kind: String
+    var name: String
+
+    /// The identity path of the view that owns the layer.
+    var owner: String
+
+    /// The problem as a person reads it.
+    var text: String {
+      switch kind {
+      case "missing":
+        "opens a layer beside `\(name)`, a name no view has, so the layer closes"
+      default:
+        "opens a layer beside `\(name)`, a name more than one view in sight has, so it is "
+          + "beside the first"
+      }
+    }
+
+    /// The problems of the graph's latest step; `nil` when it had none.
+    static func noted(by graph: ViewGraph)
+      -> [Self]?  // swiftlint:disable:this discouraged_optional_collection
+    {
+      let problems = graph.layerAnchorProblems
+      guard !problems.isEmpty else {
+        return nil
+      }
+      return problems.map { problem in
+        let kind =
+          switch problem.kind {
+          case .missing: "missing"
+          case .shared: "shared"
+          }
+        return Self(kind: kind, name: problem.name, owner: problem.owner.description)
+      }
     }
   }
 
@@ -291,10 +411,12 @@ package struct Projection: Encodable, Equatable, Sendable {
 
   /// The screen the pass drew.
   struct Screen: Encodable, Equatable, Sendable {
-    /// Where the cursor is.
+    /// Where the cursor is, and whether the terminal shows it: a view that asks for the
+    /// cursor shows it, unless an open layer keeps it from that view.
     struct Cursor: Encodable, Equatable, Sendable {
       var column: Int
       var row: Int
+      var visible: Bool
     }
 
     /// A run of non-default style.
@@ -333,7 +455,7 @@ package struct Projection: Encodable, Equatable, Sendable {
   }
 
   /// The schema version the JSON carries.
-  package static let currentVersion = 5
+  package static let currentVersion = 6
 
   var version = Self.currentVersion
 
@@ -341,7 +463,19 @@ package struct Projection: Encodable, Equatable, Sendable {
   /// scenario delivers adds one. A projection is only taken between steps, after the pass has
   /// laid out and drawn, which is why a node that is still dirty is a finding.
   var pass: Int
+
+  /// The nodes of the graph in the order they are drawn: the page's, then each layer's.
   var nodes: [Node]
+
+  /// The open layers, in the order they are drawn; empty while none is open.
+  var layers: [Layer] = []
+
+  // swiftlint:disable discouraged_optional_collection
+  /// The names layers opened beside in the pass's step that do not say which view they
+  /// mean, those of a layer that closed for it included; left out of the JSON when there
+  /// are none.
+  var layerAnchorProblems: [AnchorProblem]?
+  // swiftlint:enable discouraged_optional_collection
 
   /// The parts of the nodes' views that a tool can address, such as a tab or a table row,
   /// each a node of type `part` whose `owner` is the node that draws it. They are listed
@@ -376,10 +510,14 @@ package struct Projection: Encodable, Equatable, Sendable {
   init(
     pass: Int, nodes: [Node], requirements: Requirements, screen: Screen,
     statistics: Statistics, focus: Focus = Focus(), legend: [LegendKey] = [],
-    declarations: [Declaration] = [], parts: [Node] = []
+    declarations: [Declaration] = [], parts: [Node] = [], layers: [Layer] = [],
+    // swiftlint:disable:next discouraged_optional_collection
+    layerAnchorProblems: [AnchorProblem]? = nil
   ) {
     self.pass = pass
     self.nodes = nodes
+    self.layers = layers
+    self.layerAnchorProblems = layerAnchorProblems
     self.parts = parts
     self.focus = focus
     self.legend = legend
@@ -389,13 +527,16 @@ package struct Projection: Encodable, Equatable, Sendable {
     self.statistics = statistics
   }
 
-  /// Projects `diagnostics` and the screen drawn by the same pass, with `focus`, `legend`
-  /// and `declarations` as the graph answers them, and, when `pressEvent` is given, each
-  /// press's event as it answers it for a cell and the view it is sent to. `typeNames`
-  /// names each node's reflected type.
+  /// Projects `diagnostics` and the screen drawn by the same pass, with `focus`, `legend`,
+  /// `declarations`, `layers` and `layerAnchorProblems` as the graph answers them, and, when
+  /// `pressEvent` is given, each press's event as it answers it for a cell and the view it
+  /// is sent to. `typeNames` names each node's reflected type.
   init(
     diagnostics: GraphDiagnostics, screen grid: ScreenGrid, pass: Int,
     focus: Focus = Focus(), legend: [LegendKey] = [], declarations: [Declaration] = [],
+    layers: [Layer] = [],
+    // swiftlint:disable:next discouraged_optional_collection
+    layerAnchorProblems: [AnchorProblem]? = nil,
     describedParts: [NodeIdentity: [DescribedPart]] = [:],
     pressEvent: ((TerminalPosition, NodeIdentity) -> DescribedEvent?)? = nil,
     typeNames: (String) -> TypeName.Names = TypeName.Names.init
@@ -407,14 +548,13 @@ package struct Projection: Encodable, Equatable, Sendable {
         node, names: typeNames(node.viewType), depth: depths[index],
         paintOrder: orders[index])
     }
-    for (index, node) in diagnostics.nodes.enumerated()
-    where pressEvent != nil && node.pointerInterest.contains(.presses)
-      && !nodes[index].clip.isEmpty
-    {
-      let clip = nodes[index].clip
-      let middle = TerminalPosition(
-        column: clip.column + clip.columns / 2, row: clip.row + clip.rows / 2)
-      nodes[index].pressEvent = pressEvent?(middle, node.identity)?.name
+    Self.numberLayers(of: &nodes)
+    if let pressEvent {
+      for (index, node) in diagnostics.nodes.enumerated()
+      where node.pointerInterest.contains(.presses) {
+        nodes[index].pressEvent = Self.clickCell(of: nodes[index], under: layers)
+          .flatMap { pressEvent($0, node.identity)?.name }
+      }
     }
     ScreenText(grid: grid).attribute(to: &nodes)
     for (index, node) in diagnostics.nodes.enumerated()
@@ -444,14 +584,60 @@ package struct Projection: Encodable, Equatable, Sendable {
         requested: Self.names(diagnostics.requestedTerminalRequirements)),
       screen: Screen(
         columns: grid.columns,
-        cursor: Screen.Cursor(column: grid.cursor.column, row: grid.cursor.row),
+        cursor: Screen.Cursor(
+          column: grid.cursor.column, row: grid.cursor.row,
+          visible: grid.isCursorVisible),
         rows: grid.textRows,
         styles: grid.styleRuns.map {
           Screen.StyleRun(
             row: $0.row, column: $0.column, columns: $0.columns, style: $0.style)
         }),
       statistics: Statistics(diagnostics.statistics), focus: focus, legend: legend,
-      declarations: declarations, parts: parts)
+      declarations: declarations, parts: parts, layers: layers,
+      layerAnchorProblems: layerAnchorProblems)
+  }
+
+  /// The middle of what `node` shows, or its first cell none of `layers` covers when one
+  /// covers the middle; `nil` when none is left.
+  private static func clickCell(of node: Node, under layers: [Layer]) -> TerminalPosition?
+  {
+    guard !node.clip.isEmpty else {
+      return nil
+    }
+    let covers = layers.dropFirst(node.layer ?? 0).compactMap(\.frame?.rect)
+    func isFree(_ cell: TerminalPosition) -> Bool {
+      !covers.contains { $0.contains(cell) }
+    }
+    let middle = TerminalPosition(
+      column: node.clip.column + node.clip.columns / 2,
+      row: node.clip.row + node.clip.rows / 2)
+    if isFree(middle) {
+      return middle
+    }
+    for row in 0..<node.clip.rows {
+      for column in 0..<node.clip.columns {
+        let cell = TerminalPosition(
+          column: node.clip.column + column, row: node.clip.row + row)
+        if isFree(cell) {
+          return cell
+        }
+      }
+    }
+    return nil
+  }
+
+  /// Numbers the nodes of each layer's tree. The page's tree is first and each layer's
+  /// follows it, each starting at a node with no parent.
+  private static func numberLayers(of nodes: inout [Node]) {
+    var layer = 0
+    for index in nodes.indices.dropFirst() {
+      if nodes[index].parent == nil {
+        layer += 1
+      }
+      if layer > 0 {
+        nodes[index].layer = layer
+      }
+    }
   }
 
   private static func depths(of nodes: [NodeDiagnostics]) -> [Int] {
@@ -524,6 +710,9 @@ extension Projection.Node {
     focusable = node.isFocusable
     focused = node.isFocused
     inert = node.isInert ? true : nil
+    outOfSight =
+      node.isFocusable && (node.frame.intersection(node.clip)?.isEmpty ?? true)
+      ? true : nil
     requirements = Projection.names(node.requestedTerminalRequirements)
     text = nil
     role =
@@ -584,6 +773,7 @@ extension Projection.Node {
         clip: shown
           ?? Projection.Box(column: frame.column, row: frame.row, columns: 0, rows: 0))
       node.label = part.label
+      node.layer = owner.layer
       return node
     }
   }

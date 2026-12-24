@@ -1,0 +1,17 @@
+▐≡ More▌
+╭──────────────────────╮
+│  Deployment          │
+│  ≡ Open logs      ⌘l │
+│  ✔ Tail output       │
+├────╭───────────────╮─┤
+│    │  JSON         │ │
+│  ⇩ │  CSV          │ │
+│    │  Spreadsheet  │ │
+│    │  Logs text    │ │
+│    ╰───────────────╯ │
+│▌ ⇩ Export          ▸ │
+├──────────────────────┤
+│    Mute alerts       │
+│  ⌫ Delete…           │
+│    Open file         │
+╰──────────────────────╯

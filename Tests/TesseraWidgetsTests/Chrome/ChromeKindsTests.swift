@@ -1,4 +1,3 @@
-import InlineSnapshotTesting
 import TesseraCore
 import TesseraLayout
 import Testing
@@ -38,6 +37,8 @@ let chromeTable: [KindTableRow] = [
     props: [
       TableProp("text", "text", .string),
       TableProp("sub", "sub", .string),
+      TableProp("action", "action", .name, names: spelled("copy", "open")),
+      TableProp("label", "label", .string),
       TableProp("ttl", "ttl", .integer),
     ],
     common: ["tone"]
@@ -90,6 +91,7 @@ private var samples: [any View] {
     Seg("main", icon: .folder, side: .right, priority: 3) { Text("a") },
     Seg(icon: .terminal),
     Toast("Saved", sub: "disk full")
+      .onAction(.copy, label: "Copy") {}
       .ttl(1_500),
     Overlay(
       "Delete 3 notes?",
@@ -125,25 +127,6 @@ private var samples: [any View] {
   ]
 }
 
-/// A dialog with a title, an icon, a body, and a view in each of its slots.
-@MainActor
-private var confirm: some View {
-  Overlay(
-    "Delete the 3 selected notes from the Deploys list?",
-    icon: .trash,
-    meta: "undo later",
-    side: .right,
-    size: .full
-  ) {
-    Text("This can't be undone.")
-  } end: {
-    Text("x")
-  } foot: {
-    Text("Cancel  Delete")
-  }
-  .modal()
-}
-
 @MainActor
 @Suite
 struct `Chrome kinds` {
@@ -156,7 +139,7 @@ struct `Chrome kinds` {
 
   @Test
   func `the Chrome page's fallback count is the kinds that do not draw`() {
-    #expect(fallbackCount(ChromeKinds.kinds) == 2)
+    #expect(fallbackCount(ChromeKinds.kinds) == 0)
   }
 
   @Test
@@ -176,39 +159,5 @@ struct `Chrome kinds` {
     let description = try #require(describedRoot(Toast("Saved")).viewDescription)
     #expect(description.label == nil)
     #expect(description.props["text"] == .string("Saved"))
-  }
-
-  @Test
-  func
-    `an overlay's fallback box holds its name, its title, and its slots at 80 columns`()
-  {
-    assertInlineSnapshot(of: drawnText(confirm, columns: 80, rows: 8), as: .lines) {
-      """
-      ┌╌ overlay · Delete the 3 selected notes from the Deploys list? ╌┐
-      ╎end:                                                            ╎
-      ╎x                                                               ╎
-      ╎This can't be undone.                                           ╎
-      ╎foot:                                                           ╎
-      ╎Cancel  Delete                                                  ╎
-      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-      """
-    }
-  }
-
-  @Test
-  func `an overlay's fallback box cuts its heading at 40 columns`() {
-    assertInlineSnapshot(of: drawnText(confirm, columns: 40, rows: 8), as: .lines) {
-      """
-      ┌╌ overlay · Delete the 3 selected no…╌┐
-      ╎end:                                  ╎
-      ╎x                                     ╎
-      ╎This can't be undone.                 ╎
-      ╎foot:                                 ╎
-      ╎Cancel  Delete                        ╎
-      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-      """
-    }
   }
 }

@@ -22,13 +22,20 @@ import TesseraTerminal
 /// and `help [COMMAND]`.
 ///
 /// Exit codes are 0 for success, 1 when an expectation failed, 2 for a usage or parse error,
-/// and 3 for a harness error. When standard output is not a terminal, each command writes one
+/// and 3 for a harness error. A `launch` the user ends with Ctrl-C ends as an interrupt, which
+/// a shell reports as 130. When standard output is not a terminal, each command writes one
 /// JSON object to it; `--json` forces that form and `--pretty` forces the text form.
 ///
 /// The executable also prints a completion script for fish, zsh, and bash, which completes
 /// the registered application names: `--generate-completion-script SHELL`.
 public enum HarnessCLI {
   /// Runs the command in the process's arguments and exits with its status.
+  ///
+  /// `launch` lets the application write the terminal's clipboard, where a session is
+  /// otherwise configured to write none: a view copies only when the user presses a key or
+  /// the mouse to do it. It writes in a nested terminal too, which
+  /// `ClipboardWritePolicy.default` denies, and its help names what the
+  /// user sets in tmux. A terminal may ignore the write, and nothing tells the application.
   ///
   /// - Parameter registry: The applications the commands can list, launch, and run
   ///   scenarios against.
@@ -39,16 +46,25 @@ public enum HarnessCLI {
       registry: registry,
       inputIsTerminal: StandardStreams.inputIsTerminal,
       outputIsTerminal: StandardStreams.outputIsTerminal,
-      configuration: .default,
+      configuration: launchConfiguration,
       environment: ProcessInfo.processInfo.environment,
       executableName: ProcessInfo.processInfo.processName,
       columns: nil
     )
+    finish(output)
+  }
+
+  /// Writes what a command printed and ends the process with its exit code, or, when the
+  /// user ended the command with Ctrl-C, as that key ends any program.
+  static func finish(_ output: CommandOutput) -> Never {
     if !output.stdout.isEmpty {
       FileHandle.standardOutput.write(Data(output.stdout.utf8))
     }
     if !output.stderr.isEmpty {
       FileHandle.standardError.write(Data(output.stderr.utf8))
+    }
+    if output.exitCode == CommandOutput.interruptedExitCode {
+      ProcessInterrupt.end()
     }
     exit(output.exitCode)
   }
@@ -56,6 +72,10 @@ public enum HarnessCLI {
 
 /// What a command printed and how it ended.
 struct CommandOutput: Equatable {
+  /// The exit code of a command the user ended with Ctrl-C: what a shell reports for a
+  /// command SIGINT ended.
+  static let interruptedExitCode: Int32 = 130
+
   var exitCode: Int32
   var stdout = ""
   var stderr = ""
@@ -90,6 +110,27 @@ extension HarnessCLI {
       try container.encode(exitCode, forKey: .exitCode)
       try container.encode(message, forKey: .message)
     }
+  }
+
+  /// The configuration `launch` opens its terminal session with.
+  ///
+  /// Capability detection is active: the session asks the terminal what it supports and for
+  /// its colors before the first frame, so style roles draw in shades of the terminal's own
+  /// palette. A terminal that answers nothing delays the first frame by one
+  /// `activeProbeTimeout` for the mode round and one for the color round.
+  ///
+  /// The keyboard uses the Kitty protocol where the terminal reports it, which tells apart
+  /// keys that the legacy encoding sends as one, such as Ctrl-Z and Ctrl-Shift-Z. Ctrl-`\`
+  /// still ends an application that has stopped reading its input: the protocol sends it as
+  /// a key, which the session's input reader turns into `SIGQUIT`.
+  static var launchConfiguration: TerminalApplicationConfiguration {
+    var policy = ClipboardWritePolicy.default
+    policy.allowsNestedTerminalPassthrough = true
+    var configuration = TerminalApplicationConfiguration.default
+    configuration.capabilityDetection = .active
+    configuration.clipboardWriting = .enabled(policy)
+    configuration.keyboardProtocol = .kittyIfAvailable
+    return configuration
   }
 
   static let commands: [any HarnessCommand.Type] = [

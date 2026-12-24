@@ -96,6 +96,8 @@ package enum StyleRole: CaseIterable, Hashable, Sendable {
   case hover
   /// Neutral information.
   case info
+  /// The background of a control that is off.
+  case offFill
   /// Work waiting on someone: queued, awaiting approval, not started.
   case pending
   /// Ordinary content.
@@ -183,6 +185,9 @@ package struct StyleRoles: Equatable, Sendable {
   /// The colour scheme the inputs name.
   package let scheme: ColorScheme
   private var resolved: [StyleRole: Resolved] = [:]
+  /// Whether `selectionFill` is a style given by `override(_:with:)`, not one made from the
+  /// accent.
+  private var overridesSelectionFill = false
 
   /// Resolves every role from `inputs`.
   package init(_ inputs: TerminalColorInputs = TerminalColorInputs()) {
@@ -265,6 +270,21 @@ package struct StyleRoles: Equatable, Sendable {
     return style
   }
 
+  /// The selection on a field's `well`. Where the well has a fill and `selectionFill` is the
+  /// tint the roles derive, the accent is mixed into the well's colour, on which the tint of
+  /// the background is too faint; everywhere else it is `selectionFill`.
+  package func selectionFill(on well: Style) -> Style {
+    let fill = resolution(of: .selectionFill)
+    guard !overridesSelectionFill, fill.tier == .derived,
+      case .rgb(let red, let green, let blue) = well.background,
+      let accent = resolution(of: .accent).rgb
+    else {
+      return fill.style
+    }
+    let surface = TerminalRGBColor(red: red, green: green, blue: blue)
+    return Style(background: Self.color(surface.mixed(with: accent, percent: 16)))
+  }
+
   /// Replaces `role` with `style` verbatim; an `accent` override also moves the selection fill.
   package mutating func override(_ role: StyleRole, with style: Style) {
     let rgb = rgb(of: style.foreground)
@@ -273,6 +293,9 @@ package struct StyleRoles: Equatable, Sendable {
     if role == .accent {
       resolved[.selectionFill] = Resolver(inputs: inputs, scheme: scheme)
         .selectionFill(accent: resolution(of: .accent))
+      overridesSelectionFill = false
+    } else if role == .selectionFill {
+      overridesSelectionFill = true
     }
   }
 
@@ -350,7 +373,7 @@ private struct Resolver {
       Style(attributes: .reverse)
     case .syntaxComment:
       Style(attributes: [.dim, .italic])
-    case .destructive, .error, .info, .pending, .primary, .success, .surface,
+    case .destructive, .error, .info, .offFill, .pending, .primary, .success, .surface,
       .syntaxConstant, .syntaxFunction, .syntaxKeyword, .syntaxPlain, .syntaxString,
       .syntaxType, .user, .warning:
       Style()
@@ -392,7 +415,7 @@ private struct Resolver {
     let dark = scheme == .dark
     let style: Style
     switch role {
-    case .surface:
+    case .offFill, .surface:
       style = dark ? Style(background: .ansi(.brightBlack)) : Style()
     default:
       style = monochrome(role)
@@ -443,6 +466,8 @@ private struct Resolver {
       return fill(12)
     case .selectionInactive:
       return fill(16)
+    case .offFill:
+      return fill(24)
     case .focus:
       return StyleRoles.Resolved(
         style: Style(attributes: .bold), tier: .derived, rgb: foreground)

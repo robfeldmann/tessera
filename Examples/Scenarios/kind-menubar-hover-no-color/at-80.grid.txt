@@ -1,0 +1,12 @@
+── chars ──
+ File  Edit  View  Go  Help
+────────────────────────────────────────────────────────────────────────────────
+chosen: nothing
+app key: none
+── style ──
+.............AAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  underline
+B  dim

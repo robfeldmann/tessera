@@ -1,5 +1,7 @@
 import CustomDump
 import TesseraTerminalCore
+import TesseraTerminalInput
+import TesseraTerminalTestSupport
 import Testing
 
 @testable import TesseraTerminalIO
@@ -8,8 +10,21 @@ import Testing
   // Serialized because every test drives a real PTY pair (`openpty`, `tcsetattr` and
   // `TIOCSWINSZ` on the replica). The suite injects `.disabled` cleanup, so it never
   // reaches the `tessera_cleanup_*` shim.
+  /// The device over the standard handles of a child that has adopted a pty.
+  private func standardIO(readsInterruptKeys: Bool) -> PlatformIO {
+    let handles = PlatformHandles(
+      stdin: FileDescriptor(rawValue: STDIN_FILENO),
+      stdout: FileDescriptor(rawValue: STDOUT_FILENO))
+    return PlatformIO(
+      terminalDevice: .live(handles: handles, readsInterruptKeys: readsInterruptKeys),
+      cleanupRegistry: .disabled)
+  }
+
   @Suite(.serialized)
   struct TerminalDeviceLiveTests {
+    /// The key as the Kitty protocol sends it, which the device raises nothing for.
+    private static let quitKey = "\u{1B}[92;5u"
+
     @Test
     func `live terminal writes alternate screen bytes to pty`() async throws {
       let pty = try PTYFixture()
@@ -41,6 +56,160 @@ import Testing
       #expect(raw.c_lflag & tcflag_t(ICANON) == 0)
       #expect(raw.c_lflag & tcflag_t(ECHO) == 0)
       expectNoDifference(restored.c_lflag & rawModeMask, original.c_lflag & rawModeMask)
+    }
+
+    @Test
+    func `live raw mode leaves control c and control z to the device by default`()
+      async throws
+    {
+      let pty = try PTYFixture()
+      defer { pty.closeAll() }
+      let original = try pty.attributes
+      let io = pty.io()
+
+      try await io.enableRawMode()
+      let raw = try pty.attributes
+      try await io.disableRawMode()
+
+      let extended = tcflag_t(ISIG | IEXTEN)
+      expectNoDifference(raw.local & extended, extended)
+      expectNoDifference(raw.characters, original.characters)
+    }
+
+    @Test
+    func `live raw mode reads the interrupt keys as keys and leaves control backslash`()
+      async throws
+    {
+      let pty = try PTYFixture()
+      defer { pty.closeAll() }
+      let before = try pty.attributes
+      let io = pty.io(readsInterruptKeys: true)
+
+      try await io.enableRawMode()
+      let raw = try pty.attributes
+      // Ctrl-C, Ctrl-Z, Ctrl-V, Ctrl-O, Ctrl-Y.
+      try pty.send([0x03, 0x1A, 0x16, 0x0F, 0x19])
+      var events = io.events.makeAsyncIterator()
+      var keys: [InputEvent?] = []
+      for _ in 0..<5 {
+        keys.append(await events.next())
+      }
+      try await io.disableRawMode()
+
+      #expect(raw.local & tcflag_t(ISIG) != 0)
+      #expect(raw.characters[Int(VQUIT)] == before.characters[Int(VQUIT)])
+      expectNoDifference(
+        keys,
+        "czvoy".map { .key(Key(code: .character($0), modifiers: .control)) })
+      expectNoDifference(try pty.attributes, before)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `control backslash sent as a key ends a session that reads the interrupt keys`()
+      async throws
+    {
+      let pty = try PTYFixture()
+      defer { pty.closeAll() }
+      try pty.send(Array(Self.quitKey.utf8))
+
+      let hasEnded = await pty.reading {
+        await #expect(processExitsWith: .signal(SIGQUIT)) { [path = pty.path as String] in
+          try PTYFixture.adopt(path: path)
+          let io = standardIO(readsInterruptKeys: true)
+          try await io.enableRawMode()
+          // Nothing takes the events, as with a program that hangs.
+          let events = io.events
+          try await Task.sleep(for: .seconds(20))
+          withExtendedLifetime(events) {}
+        }
+      }
+      #expect(hasEnded)
+    }
+
+    /// The key is pressed again and again, so that one press falls after the second the
+    /// reader gives the paste, however long the child takes to start. The presses are
+    /// further apart than that second.
+    @Test(.timeLimit(.minutes(1)))
+    func `control backslash ends a session whose terminal lost the end of a paste`()
+      async throws
+    {
+      let pty = try PTYFixture()
+      defer { pty.closeAll() }
+      try pty.send(Array("\u{1B}[200~abc".utf8))
+      let quitKey = Array(Self.quitKey.utf8)
+      let presses = Task {
+        while !Task.isCancelled {
+          try? await Task.sleep(for: .seconds(2))
+          try? pty.send(quitKey)
+        }
+      }
+      defer { presses.cancel() }
+
+      let hasEnded = await pty.reading {
+        await #expect(processExitsWith: .signal(SIGQUIT)) { [path = pty.path as String] in
+          try PTYFixture.adopt(path: path)
+          let io = standardIO(readsInterruptKeys: true)
+          try await io.enableRawMode()
+          let events = io.events
+          try await Task.sleep(for: .seconds(20))
+          withExtendedLifetime(events) {}
+        }
+      }
+      #expect(hasEnded)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `control backslash sent as a key stays a key in any other session`() async throws
+    {
+      let pty = try PTYFixture()
+      defer { pty.closeAll() }
+      try pty.send(Array(Self.quitKey.utf8))
+
+      let hasEnded = await pty.reading {
+        await #expect(processExitsWith: .success) { [path = pty.path as String] in
+          try PTYFixture.adopt(path: path)
+          let io = standardIO(readsInterruptKeys: false)
+          try await io.enableRawMode()
+          var events = io.events.makeAsyncIterator()
+          let event = await events.next()
+          try await io.disableRawMode()
+          try #require(event == .key(Key(code: .character("\\"), modifiers: .control)))
+        }
+      }
+      #expect(hasEnded)
+    }
+
+    @Test
+    func `live raw mode tells enter from control j`() async throws {
+      let pty = try PTYFixture()
+      defer { pty.closeAll() }
+
+      let io = pty.io()
+      try await io.enableRawMode()
+      try pty.send([0x0D, 0x0A])
+      var events = io.events.makeAsyncIterator()
+      let first = await events.next()
+      let second = await events.next()
+      try await io.disableRawMode()
+
+      expectNoDifference(first, .key(Key(code: .enter)))
+      expectNoDifference(second, .key(Key(code: .character("j"), modifiers: .control)))
+    }
+
+    @Test
+    func `live raw mode hands control s and control q to the program`() async throws {
+      let pty = try PTYFixture()
+      defer { pty.closeAll() }
+
+      let io = pty.io()
+      try await io.enableRawMode()
+      // With flow control on, the device keeps the first two and Enter arrives first.
+      try pty.send([0x13, 0x11, 0x0D])
+      var events = io.events.makeAsyncIterator()
+      let first = await events.next()
+      try await io.disableRawMode()
+
+      expectNoDifference(first, .key(Key(code: .character("s"), modifiers: .control)))
     }
 
     @Test
@@ -106,97 +275,6 @@ import Testing
       await #expect(throws: PlatformIOError.rawModeFailed(errno: .badFileDescriptor)) {
         try await io.enableRawMode()
       }
-    }
-  }
-
-  // Each test creates its fixture, uses it on its own task, and closes it in `defer`; the
-  // fixture is never shared, and only its descriptor values reach `PlatformIO`.
-  private final class PTYFixture {
-    private var primaryFileDescriptor: CInt = -1
-    private var replicaFileDescriptor: CInt = -1
-
-    init() throws {
-      guard
-        openpty(
-          &primaryFileDescriptor,
-          &replicaFileDescriptor,
-          nil,
-          nil,
-          nil
-        ) == 0
-      else {
-        throw PlatformIOError.writeFailed(errno: .init(rawValue: errno))
-      }
-      let flags = fcntl(primaryFileDescriptor, F_GETFL)
-      _ = fcntl(primaryFileDescriptor, F_SETFL, flags | O_NONBLOCK)
-    }
-
-    func io() -> PlatformIO {
-      PlatformIO(terminalDevice: .live(handles: handles()), cleanupRegistry: .disabled)
-    }
-
-    func handles() -> PlatformHandles {
-      PlatformHandles(
-        stdin: FileDescriptor(rawValue: replicaFileDescriptor),
-        stdout: FileDescriptor(rawValue: replicaFileDescriptor)
-      )
-    }
-
-    func closeAll() {
-      if primaryFileDescriptor >= 0 {
-        close(primaryFileDescriptor)
-        primaryFileDescriptor = -1
-      }
-      if replicaFileDescriptor >= 0 {
-        close(replicaFileDescriptor)
-        replicaFileDescriptor = -1
-      }
-    }
-
-    func readAvailable() throws -> [UInt8] {
-      var bytes: [UInt8] = []
-      var buffer = [UInt8](repeating: 0, count: 1_024)
-      while true {
-        let count = buffer.withUnsafeMutableBufferPointer { pointer in
-          read(primaryFileDescriptor, pointer.baseAddress, pointer.count)
-        }
-        if count > 0 {
-          bytes.append(contentsOf: buffer.prefix(count))
-        } else if count < 0, errno == EAGAIN || errno == EWOULDBLOCK {
-          return bytes
-        } else if count == 0 {
-          return bytes
-        } else if errno == EINTR {
-          continue
-        } else {
-          throw PlatformIOError.writeFailed(errno: .init(rawValue: errno))
-        }
-      }
-    }
-
-    func setSize(
-      columns: UInt16,
-      rows: UInt16,
-      xPixels: UInt16 = 0,
-      yPixels: UInt16 = 0
-    ) throws {
-      var size = winsize(
-        ws_row: rows,
-        ws_col: columns,
-        ws_xpixel: xPixels,
-        ws_ypixel: yPixels
-      )
-      guard ioctl(replicaFileDescriptor, UInt(TIOCSWINSZ), &size) == 0 else {
-        throw PlatformIOError.terminalSizeUnavailable(errno: .init(rawValue: errno))
-      }
-    }
-
-    func termios() throws -> termios {
-      var value = Darwin.termios()
-      guard tcgetattr(replicaFileDescriptor, &value) == 0 else {
-        throw PlatformIOError.rawModeFailed(errno: .init(rawValue: errno))
-      }
-      return value
     }
   }
 #endif

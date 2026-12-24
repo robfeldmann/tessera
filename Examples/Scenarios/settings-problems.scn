@@ -1,0 +1,34 @@
+# A save that fails sends focus to the first field that is wrong, and the messages leave as the fields are put right.
+app settings
+size 80x24
+term colors=true theme=dark
+
+key Tab
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+expect text "1 unsaved change"
+key Tab
+key Tab
+type "x"
+expect text "2 unsaved changes"
+key Ctrl+S
+expect text "2 problems"
+expect text "Enter an address like ops@example.com"
+expect focused type=Input nth=1
+shot failed
+key Tab
+key Tab
+expect focused type=Input nth=2
+key Ctrl+S
+expect focused type=Input nth=1
+type ".org"
+expect text "1 problem"
+key Ctrl+S
+expect focused type=Input nth=2
+key Backspace
+expect text "1 unsaved change"
+key Ctrl+S
+expect text "Settings saved"
+check

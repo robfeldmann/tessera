@@ -1,0 +1,6 @@
+▌4. Update the README example                                                 │▐
+▌5. Run the suite with coverage                                               │▐
+▌6. Check the docs build                                                      │▐
+▌7. Bump the version                                                          █▐
+▌8. Write the changelog entry                                                 █▐
+                                                                              ⏎

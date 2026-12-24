@@ -1,0 +1,23 @@
+── chars ──
+‹   1   2 ▐ 3▌  4   5   …  26  ›
+page: 3
+────────────────────────────────────────────────────────────────────────────────
+                      ▐Show 50 more commits ˅▌ · 262 left
+commits: 50
+── style ──
+A...B.CCDCEFFE..B...B...B..BB..A
+AAAAAAA
+GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+......................HIIIIIIIIIIIIIIIIIIIIIIHBBBBBBBBBBB
+AAAAAAAAAAA
+── legend ──
+.  default
+A  fg=primary
+B  fg=secondary
+C  bg=hover
+D  fg=secondary bg=hover
+E  fg=accent
+F  fg=contrast bg=accent bold
+G  fg=border
+H  fg=surface
+I  fg=primary bg=surface

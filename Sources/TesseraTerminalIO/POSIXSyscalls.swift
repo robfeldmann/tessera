@@ -1,5 +1,6 @@
 #if os(macOS) || os(Linux)
 
+  import CTesseraTerminalPlatform
   import SystemPackage
 
   /// POSIX syscall wrappers used by platform I/O.
@@ -17,6 +18,13 @@
       guard bytes.isEmpty == false else {
         return 0
       }
+
+      // The rest of a frame would land on the restored screen of a process that is ending.
+      let announcement = tessera_cleanup_write_begin()
+      guard announcement >= 0 else {
+        return bytes.count
+      }
+      defer { tessera_cleanup_write_end(announcement) }
 
       let system = POSIXSystem.current
       let written = bytes.withUnsafeBufferPointer { buffer in

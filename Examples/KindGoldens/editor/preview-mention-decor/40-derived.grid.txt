@@ -1,0 +1,11 @@
+── chars ──
+▌Explain @src/greet.py to me           ▐
+                                      ⏎
+── style ──
+ABBBBBBBBCCCCCCCCCCCCCBBBBBBBBBBBBBBBBBA
+.....................................BBB
+── legend ──
+.  default
+A  bg=#2d2d2d bold
+B  bg=#2d2d2d
+C  fg=indexed(14) bg=#2d2d2d bold

@@ -1,6 +1,8 @@
 ── chars ──
-┌╌ input ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+▌al                                   ⊗▐
 ── style ──
+A....................................BBA
 ── legend ──
 .  default
+A  bold
+B  dim

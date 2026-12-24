@@ -1,0 +1,12 @@
+── chars ──
+Port ✘
+▌                                                                                                                      ▐
+── style ──
+AAAABB
+CDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDC
+── legend ──
+.  default
+A  fg=#ff8080 bold
+B  fg=#ff8080
+C  fg=#ff8080 bg=#2d2d2d bold
+D  bg=#2d2d2d

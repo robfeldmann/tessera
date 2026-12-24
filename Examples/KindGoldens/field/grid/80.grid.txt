@@ -1,28 +1,28 @@
 ── chars ──
-┌╌ field · Name ╌┐
-╎┌╌ input ╌┐     ╎
-╎└╌╌╌╌╌╌╌╌╌┘     ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+          Name  ▌users                                                         ▐
 
-┌╌ field · Region ╌┐
-╎┌╌ select ╌┐      ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘      ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+        Region  │eu-west-1                                                    ▾│
+                ⚠ Almost at its limit
 
-┌╌ field · Replicas ╌┐
-╎┌╌ input ╌┐         ╎
-╎└╌╌╌╌╌╌╌╌╌┘         ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+                Replicas  │3                                                   │
+                          ✘ This region allows at most 2 replicas
 
-┌╌ field · Public ╌┐
-╎┌╌ switch ╌┐      ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘      ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+        Public  false
+                Visible to anyone with the URL
 
-┌╌ field ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎┌╌ switch · Back up daily ╌┐╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+                Back up daily                                                [✓]
 ── style ──
+..........AAAA..A..............................................................A
+
+................B.............................................................BB
+
+
+
+
+
+................BBBBB
+................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
+A  bold
+B  dim

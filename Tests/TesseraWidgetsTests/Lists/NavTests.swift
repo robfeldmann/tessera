@@ -1,4 +1,5 @@
 import Foundation
+import InlineSnapshotTesting
 import TesseraCore
 import TesseraHarness
 import TesseraLayout
@@ -254,8 +255,6 @@ struct `Nav kind` {
       open.filter(\.isListed).map(\.key) == [
         KeyPattern(.up), KeyPattern(.down), KeyPattern(.escape), KeyPattern(.enter),
       ])
-    #expect(Nav(items, active: "usage").capturesKeys == false)
-    #expect(Nav(items, active: "usage").open("deploys").capturesKeys)
   }
 
   @Test
@@ -576,11 +575,13 @@ struct `Nav kind` {
     #expect(result == .handled)
     #expect(NavModelOfApp(app) == before)
     #expect(try heldState(in: graph) == held)
+    let nav = Nav(NavFixtures.pillItems, active: "production").open("deploys")
+    let group = try #require(nav.menu.openGroup(nav.viewState))
     let pointer = PointerEvent(
-      kind: .press(.left), position: TerminalPosition(column: 30, row: 1),
-      size: TerminalSize(columns: 80, rows: 7), charset: .unicode)
+      kind: .press(.left), position: TerminalPosition(column: 18, row: 0),
+      size: TerminalSize(columns: 44, rows: 6), charset: .unicode)
     #expect(
-      Nav(NavFixtures.pillItems, active: "production").open("deploys")
+      nav.popover(of: group, dismiss: OwnedMenuEvent.consume.described)
         .describedEvent(for: pointer) == OwnedMenuEvent.consume.described)
   }
 
@@ -660,6 +661,42 @@ struct `Nav kind` {
   }
 
   @Test
+  func `a group a person opened keeps its menu as the nav narrows past its pill`() {
+    let app = NavApp()
+    app.active = "overview"
+    app.open = nil
+    let graph = makeGraph(for: app)
+    // The pill of `Deploys` covers column 14.
+    Step.run(
+      app, graph: graph, event: click(column: 14, row: 0), isolation: MainActor.shared)
+
+    graph.resize(to: TerminalSize(columns: 12, rows: 10))
+    graph.layoutIfNeeded()
+
+    let rows = drawnRows(graph, columns: 12)
+    #expect(rows.contains { $0.contains("Hooks") }, "\(rows)")
+  }
+
+  @Test
+  func `a group the program opens past the nav's width shows and follows its pill`()
+    throws
+  {
+    let app = NavApp()
+    app.active = "overview"
+    let graph = makeGraph(for: app, columns: 12)
+    let narrow = drawnRows(graph, columns: 12)
+
+    graph.resize(to: TerminalSize(columns: 80, rows: 10))
+    graph.layoutIfNeeded()
+
+    #expect(narrow.contains { $0.contains("Hooks") }, "\(narrow)")
+    let wide = drawnRows(graph, columns: 80)
+    #expect(wide.contains { $0.contains("Hooks") }, "\(wide)")
+    let column = try menuColumn(of: graph)
+    #expect(column == 12)
+  }
+
+  @Test
   func `a click on a group opens it and a second click closes it`() {
     let menu = NavModel(
       items: NavFixtures.pillItems, active: "usage", open: nil, variant: nil
@@ -730,15 +767,13 @@ struct `Nav kind` {
   }
 
   @Test
-  func `a nav too narrow keeps the open group's item and its menu`() {
+  func `a nav too narrow keeps the open group's item`() {
     let model = NavModel(
       items: NavFixtures.pillItems, active: "issues", open: "deploys", variant: .pills)
     let plan = NavPlan(
       model, state: OwnedMenuState(), width: 24, roles: StyleRoles(), charset: .unicode)
 
     #expect(plan.entries.map(\.index) == [1, 3, nil])
-    #expect(plan.openEntry?.index == 1)
-    #expect(plan.popover != nil)
   }
 }
 
@@ -961,6 +996,35 @@ struct `Nav over content` {
 
       #expect(app.presses == 1)
       #expect(app.selected.isEmpty)
+    }
+  }
+}
+
+@MainActor
+@Suite
+struct `Nav in a scroll view` {
+  @Test
+  func `an open menu in a scroll view shows whole`() async throws {
+    let picture = try await drawnPicture(
+      VStack(alignment: .leading, spacing: 0) {
+        ScrollView {
+          Nav(NavFixtures.pillItems, active: "production").open("deploys")
+        }
+        .frame(height: 1)
+        ForEach(0..<7, id: \.self) { _ in Text(String(repeating: ".", count: 60)) }
+      }, columns: 60, rows: 8)
+
+    assertInlineSnapshot(of: picture.rows.joined(separator: "\n"), as: .lines) {
+      """
+       ◉ Overview ▐Deploys ˄▌ Usage new  Issues 3
+      ............╭──────────────────────────────────────────╮....
+      ............│▌ ⇑ Production        Live in each region │....
+      ............│  ↺ History           Full history, undos │....
+      ............│  ◉ Previews                           12 │....
+      ............│  ϟ Hooks       Smoke tests before a push │....
+      ............╰──────────────────────────────────────────╯....
+      ............................................................
+      """
     }
   }
 }

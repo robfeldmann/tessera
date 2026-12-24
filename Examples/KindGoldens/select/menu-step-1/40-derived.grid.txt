@@ -1,0 +1,14 @@
+── chars ──
+▌Model  Opus 4.1                      ▾▐
+
+ Model  Opus 4.1 ▾
+── style ──
+ABBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCBA
+
+.DDDDD...........D
+── legend ──
+.  default
+A  bg=#2d2d2d bold
+B  fg=#8b8b8b bg=#2d2d2d
+C  bg=#2d2d2d
+D  fg=#8b8b8b

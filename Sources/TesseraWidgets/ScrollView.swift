@@ -19,12 +19,13 @@ import TesseraTerminalCore
 /// While its content overflows an axis it scrolls, the view takes the arrow keys, Page Up,
 /// Page Down, Home and End, as the library's fallback: after every key the views in focus
 /// and the views of the kinds take, and after every key the program declares with
-/// `keyBinding`. The view takes no focus. The keys are on offer while the view holds the
-/// focused view and while no view on screen takes focus, and a key that moves nothing goes
-/// on to the next view offered it. A program that handles keys only in
+/// `keyBinding`. The view takes no focus. Tab reaches the views it has scrolled away, and a
+/// view that takes focus there is brought into sight. The keys are on offer while the view
+/// holds the focused view and while no view on screen takes focus, and a key that moves
+/// nothing goes on to the next view offered it. A program that handles keys only in
 /// `Application.apply` is invisible to the view's routing, so declare those keys with
 /// `keyBinding`. A binding that refuses every write leaves the keys declared and
-/// unanswered.
+/// unanswered, and focus that lands on a view out of sight stays there, unseen.
 ///
 /// A view whose content overflows rows draws a ``ScrollIndicator`` in its last column,
 /// which it takes from the content's width, and one whose content overflows columns draws
@@ -48,6 +49,8 @@ public struct ScrollView<Content: View>: View, _ScrollPortView {
   package var nodeOffset: Binding<TerminalPosition>?
   package var nodePort: (() -> ScrollPort?)?
   package var port: ScrollPort?
+  /// Whether the view declares keys while its content overflows.
+  private(set) var offersKeys = true
 
   public init(
     _ axes: Axis.Set = .vertical,
@@ -58,5 +61,13 @@ public struct ScrollView<Content: View>: View, _ScrollPortView {
     self.offset = offset?.wrappedValue
     binding = offset
     self.content = content()
+  }
+
+  /// This view, declaring its keys only if `offersKeys`: a layer whose owner has its keys
+  /// is offered those of a scroll view in it before what the layer declined.
+  func offeringKeys(_ offersKeys: Bool) -> Self {
+    var view = self
+    view.offersKeys = offersKeys
+    return view
   }
 }

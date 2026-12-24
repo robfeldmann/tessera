@@ -1,0 +1,58 @@
+── chars ──
+api-gateway settings    1 unsaved change              [More  ⌃ o ▾]  [Save  ⌃ s]
+                                                                               █
+      Name *   api-gateway-eu                                                  █
+                                                                               █
+     Email *   ops@example.com                                                 █
+              Where alerts go                                                  █
+                    ╭─ ↻ Rotate the API token? ────────────╮                   █
+      Region   us-ea│ The token in use stops working at    │                ▾  █
+                    │ once. Enter the code from your app.  │                   █
+Deploys from  main  │                                      │     [Change  ⌃ p] █
+                    │ ┏━┓╭─╮╭─╮   ╭─╮╭─╮╭─╮                │                   █
+     Retries   3    │ ┃ ┃│ ││ │ – │ ││ ││ │                │          │ ˄ │ ˅  █
+              At mos│ ┗━┛╰─╯╰─╯   ╰─╯╰─╯╰─╯                │                   █
+                    │ ✘ Wrong code. It is 246810 here.     │                   █
+ Scale up at   ━━━━━├──────────────────────────────────────┤─────────      70% █
+              Proces│             Cancel  esc  [Rotate  ⏎] │                   █
+                    ╰──────────────────────────────────────╯                   █
+   API token   ••••••••••••••••                                        │ Show  │
+                                                                               │
+      Alerts   Off [On]                                                        │
+              An email on each failed deploy                                   │
+                                                                               │
+────────────────────────────────────────────────────────────────────────────────
+
+── style ──
+AAAAAAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA..............AAAAAAAAAAAAA..AAAAAAAAAAA
+...............................................................................A
+......AAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
+...............................................................................A
+.....AAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
+..............AAAAAAAAAAAAAAA..................................................A
+....................AA.BBCCCCCCCCCCCCCCCCCCCCC.AAAAAAAAAAAAA...................A
+......AAAAAA..AAAAAAA......................................AAAAAAAAAAAAAAAAAAA.A
+....................A......................................A...................A
+AAAAAAAAAAAA..AAAA..A......................................A.....AAAAAAAAAAAAA.A
+....................A.DDDEEEEEE...EEEEEEEEE................A...................A
+.....AAAAAAA..AAAAAAA.D.DE.EE.E.F.E.EE.EE.E................AAAAAAAAAAAAAAAAAAA.A
+..............AAAAAAA.DDDEEEEEE...EEEEEEEEE................A...................A
+....................A.E.EEEEE.EEEEE.EE.EE.EEEEEE.EEEEE.....A...................A
+.AAAAAAAAAAA...AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA......AAA.A
+..............AAAAAAA...................FFFFF..AAAAAAAAAAA.A...................A
+....................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...................A
+...AAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
+...............................................................................A
+......AAAAAA..AAAAAAAAA........................................................A
+..............AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...................................A
+...............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  fg=indexed(14)
+C  bold
+D  fg=#ff8080 bold
+E  fg=#ff8080
+F  fg=#8b8b8b

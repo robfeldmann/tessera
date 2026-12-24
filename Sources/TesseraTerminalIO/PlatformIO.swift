@@ -37,14 +37,27 @@ package actor PlatformIO {
   /// buffered one, since only the latest size matters.
   package nonisolated let sizeChanges: AsyncStream<TerminalSize>
 
+  /// Whether ``suspend(leavingModesWith:)`` would stop the program and hand the terminal
+  /// back to a shell.
+  package nonisolated var canSuspend: Bool {
+    terminalDevice.canSuspend()
+  }
+
   /// Creates platform I/O from the live terminal device.
   package init() {
     self.init(terminalDevice: .live, cleanupRegistry: .live)
   }
 
   /// Creates platform I/O from owned platform handles.
-  package init(handles: consuming PlatformHandles) throws {
-    self.init(terminalDevice: .live(handles: handles), cleanupRegistry: .live)
+  ///
+  /// - Parameter readsInterruptKeys: Whether raw mode reads Ctrl-C and Ctrl-Z as keys, as
+  ///   ``TerminalDevice/live(handles:readsInterruptKeys:)`` says.
+  package init(handles: consuming PlatformHandles, readsInterruptKeys: Bool = false)
+    throws
+  {
+    self.init(
+      terminalDevice: .live(handles: handles, readsInterruptKeys: readsInterruptKeys),
+      cleanupRegistry: .live)
   }
 
   /// Creates platform I/O from an owned package-internal terminal device seam.
@@ -209,6 +222,24 @@ package actor PlatformIO {
   /// Reads the terminal size from the output terminal.
   package func size() async throws -> TerminalSize {
     try await terminalDevice.size()
+  }
+
+  /// Stops the program and returns once it runs in the foreground again, as
+  /// ``TerminalDevice/suspend`` says; `leaveModes` leaves every mode but raw mode.
+  package func suspend(
+    droppingInputUntilAnswers answers: Int? = nil,
+    leavingModesWith leaveModes: @escaping @Sendable () async throws -> Void
+  ) async throws {
+    try await terminalDevice.suspend(answers, leaveModes)
+  }
+
+  /// Discards input up to the terminal's answers to `ask` and what came before it, as
+  /// ``TerminalDevice/dropInput`` says.
+  package func dropInput(
+    untilAnswers answers: Int,
+    after ask: @escaping @Sendable () async throws -> Void
+  ) async throws {
+    try await terminalDevice.dropInput(answers, ask)
   }
 
   /// Enters the terminal's alternate screen buffer.

@@ -1,10 +1,25 @@
 import TesseraCore
+import TesseraTerminalInput
 
-/// A value, or a range, dragged along a track (`slider`).
-@_spi(Kinds) public struct Slider: KindView {
+/// A value, or a range of two, dragged along a track (`slider`).
+///
+/// The slider is a line with a thumb, its ticks on the line. It draws the program's value,
+/// moved to the nearest step within the bounds, and asks for another through
+/// ``onChange(_:)``; it changes when the program sets it. While a thumb is held the slider
+/// draws the held value, and asks for it on the release. While the slider is disabled with a
+/// reason, the reason draws in italic under its label, and under the track without one.
+///
+/// While the pointer is over the track of a slider with an ``onChange(_:)``, the thumb a
+/// press there would move draws in the accent colour.
+///
+/// The arrows move a thumb one step, Home and End take it to the ends, and Space takes the
+/// other thumb of a range. A press on the track brings the nearest thumb there, which then
+/// follows the pointer whatever row it is on; Esc puts it back. Where the label and the
+/// value leave a track too few cells beside them, the track takes a row of its own.
+@_spi(Kinds) public struct Slider: Disablable, InteractiveKind, StatefulView {
   package static var role: String { "slider" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -32,15 +47,35 @@ import TesseraCore
   public var unit: String?
   /// How the value reads.
   public var format: SliderFormat?
-  /// The ticks under the track.
+  /// The ticks on the track.
   public var ticks: SliderTicks?
   /// The slider's look.
   public var variant: SliderVariant?
   /// Whether the slider is dimmed and inert, and why.
   public var disabled: Disabling?
 
+  private var changeAction: ((SliderValue) -> Void)?
+
+  package var viewState = SliderState()
+
+  package var takesFocus: Bool { true }
+
+  /// Presses, and the pointer over a slider that has an ``onChange(_:)``: one without is
+  /// read-only, and looks the same under it.
+  package var pointerEvents: PointerInterest {
+    changeAction == nil ? .presses : [.hover, .presses]
+  }
+
   public var body: some View {
-    FallbackBox(Self.role, title: descriptionLabel) {}
+    EnvironmentReader { environment in
+      let drawn = disabled(in: environment)
+      // A part left by a view around the slider is not one of its thumbs.
+      let part = drawn.pointerInterest.contains(.hover) ? environment.hoveredPart : nil
+      SliderCells(
+        drawing: drawn.drawing(
+          isFocused: environment.isFocused,
+          hovered: part.map { $0 == 0 ? .low : .high }))
+    }
   }
 
   /// A slider named `label` at `value`, between the ends of `bounds` and moving by `step`.
@@ -66,6 +101,11 @@ import TesseraCore
     self.step = step
   }
 
+  /// This slider asking for another value with `action`.
+  public func onChange(_ action: @escaping (SliderValue) -> Void) -> Self {
+    setting(\.changeAction, action)
+  }
+
   /// This slider writing its number after `unit`.
   public func unit(_ unit: String) -> Self {
     setting(\.unit, unit)
@@ -76,7 +116,7 @@ import TesseraCore
     setting(\.format, format)
   }
 
-  /// This slider with `ticks` under its track.
+  /// This slider with `ticks` on its track.
   public func ticks(_ ticks: SliderTicks) -> Self {
     setting(\.ticks, ticks)
   }
@@ -91,8 +131,339 @@ import TesseraCore
     setting(\.disabled, disabled ? .yes : nil)
   }
 
-  /// This slider dimmed and inert, with `reason` as its tooltip.
+  /// This slider dimmed and inert, with `reason` in italic under its label.
   public func disabled(reason: String) -> Self {
     setting(\.disabled, .reason(reason))
+  }
+}
+
+// MARK: - Interaction
+
+extension Slider {
+  /// The keys that move the active thumb, take the other one, and let go of a held one.
+  package var keyBindings: [KeyDeclaration] {
+    let scale = scale
+    let current = scale.normalized(value)
+    let thumb = viewState.active
+    let index = scale.index(of: current[thumb])
+    func move(
+      _ code: KeyCode, _ label: String, to target: Double, isListed: Bool = true
+    ) -> KeyDeclaration {
+      KeyDeclaration(
+        KeyPattern(code), label: label,
+        event: SliderEvent.change(current.moving(thumb, to: target)).described,
+        priority: 4, isListed: isListed)
+    }
+    var declarations = [
+      move(.left, "lower", to: scale.value(at: index - 1)),
+      move(.right, "higher", to: scale.value(at: index + 1)),
+      move(.home, "lowest", to: scale.lowerBound, isListed: false),
+      move(.end, "highest", to: scale.value(at: scale.lastIndex), isListed: false),
+    ]
+    if !current.isSingle {
+      declarations.append(
+        KeyDeclaration(
+          KeyPattern(.character(" ")), label: "other thumb",
+          event: SliderEvent.swap.described, priority: 3))
+    }
+    if viewState.held != nil {
+      declarations.append(
+        KeyDeclaration(
+          KeyPattern(.escape), label: "cancel", event: SliderEvent.cancel.described,
+          priority: 5))
+    }
+    return declarations
+  }
+
+  package var stateDescription: [String: DescriptionValue] {
+    var state: [String: DescriptionValue] = [:]
+    if let held = viewState.held {
+      state["held"] = held.value.descriptionValue
+    }
+    if !value.isSingle {
+      state["active"] = .string(viewState.active.rawValue)
+    }
+    return state
+  }
+
+  /// A thumb stays held while the slider keeps focus and the program's value is the one the
+  /// press landed on, or one the slider asked for before it.
+  package func reconcile(_ state: inout SliderState, isFocused: Bool) {
+    let scale = scale
+    let current = scale.normalized(value)
+    var isOwnAnswer = false
+    if let seen = state.seen, seen != value {
+      isOwnAnswer = state.unanswered.answers(current)
+    }
+    state.seen = value
+    // A slider that loses focus, as one the views around it lock does, is told nothing of
+    // the release.
+    let lostFocus = state.isFocused && !isFocused
+    state.isFocused = isFocused
+    guard var held = state.held else {
+      return
+    }
+    if isOwnAnswer {
+      held.value = held.thumb.map { current.moving($0, to: held.value[$0]) } ?? current
+      held.base = current
+    }
+    // The limits may have changed under the held value.
+    held.value = scale.normalized(held.value)
+    state.held = disabled == nil && !lostFocus && held.base == current ? held : nil
+  }
+
+  package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    let isPress: Bool
+    switch pointer.kind {
+    case .press(.left):
+      isPress = true
+    case .drag(.left), .release(.left), .release(nil):
+      // Only a press on the track holds a thumb.
+      guard viewState.held != nil else {
+        return nil
+      }
+      isPress = false
+    default:
+      return nil
+    }
+    let plan = plan(under: pointer)
+    // The label, the value and the ends take the press, which moves focus and nothing else.
+    // A thumb let go where no track is left goes back.
+    guard let track = plan.track else {
+      if case .release = pointer.kind {
+        return SliderEvent.cancel.described
+      }
+      return SliderEvent.consume.described
+    }
+    let column = pointer.position.column
+    let cell = column - track.column
+    guard isPress else {
+      if case .drag = pointer.kind {
+        return SliderEvent.drag(cell: cell, width: track.width).described
+      }
+      return SliderEvent.release(cell: cell, width: track.width).described
+    }
+    guard pointer.position.row == track.row, track.reach.contains(column) else {
+      return SliderEvent.consume.described
+    }
+    // A press beside the track keeps its cell, which asks for that end's value.
+    return SliderEvent.press(cell: cell, width: track.width).described
+  }
+
+  /// Without colour no thumb has a hovered look.
+  package func drawsHover(in environment: EnvironmentValues) -> Bool {
+    environment.styleRoles.inputs.tier != .monochrome
+  }
+
+  /// The thumb a press where the pointer rests would move, `0` for the low one and `1` for
+  /// the high one, and none off the track. From two thumbs on one cell, which a press on
+  /// that cell leaves for the drag to tell apart, it is the one the keys move.
+  package func hoverPart(at pointer: PointerEvent) -> Int? {
+    let column = pointer.position.column
+    guard let track = plan(under: pointer).track, pointer.position.row == track.row,
+      track.reach.contains(column)
+    else {
+      return nil
+    }
+    let scale = scale
+    let thumb = scale.thumb(
+      atCell: min(max(column - track.column, 0), track.width - 1), width: track.width,
+      of: scale.normalized(value), active: viewState.active)
+    return (thumb ?? viewState.active) == .low ? 0 : 1
+  }
+
+  /// Where the parts stand in the view `pointer` is on.
+  private func plan(under pointer: PointerEvent) -> SliderPlan {
+    SliderPlan(
+      drawing(isFocused: false), width: pointer.size.columns, charset: pointer.charset,
+      environment: pointer.environment)
+  }
+
+  package func receive(_ event: DescribedEvent, state: inout SliderState)
+    -> EventDisposition
+  {
+    guard disabled == nil, let event = SliderEvent(event) else {
+      return .ignored
+    }
+    let scale = scale
+    switch event {
+    case .change(let asked):
+      guard asked.isSingle == value.isSingle else {
+        return .ignored
+      }
+      // Nothing is asked while a thumb is held.
+      if state.held == nil {
+        send(asked, state: &state)
+      }
+    case .swap:
+      state.active = state.active == .low ? .high : .low
+    case .cancel:
+      state.held = nil
+    case .consume:
+      break
+    case .press(let cell, let width):
+      let base = scale.normalized(value)
+      let thumb = scale.thumb(
+        atCell: min(max(cell, 0), width - 1), width: width, of: base, active: state.active
+      )
+      let hold = SliderHold(base: base, value: base, thumb: thumb)
+      drag(hold, toCell: cell, width: width, state: &state)
+    case .drag(let cell, let width):
+      if let hold = state.held {
+        drag(hold, toCell: cell, width: width, state: &state)
+      }
+    case .release(let cell, let width):
+      if let hold = state.held {
+        drag(hold, toCell: cell, width: width, state: &state)
+        if let value = state.held?.value {
+          send(value, state: &state)
+        }
+        state.held = nil
+      }
+    }
+    return .handled
+  }
+
+  private func drag(
+    _ hold: SliderHold, toCell cell: Int, width: Int, state: inout SliderState
+  ) {
+    let hold = scale.dragging(hold, toCell: cell, width: width)
+    state.held = hold
+    if let thumb = hold.thumb {
+      state.active = thumb
+    }
+  }
+
+  /// Asks the program for `asked`, unless it holds that value and nothing asked before is
+  /// about to change it.
+  private func send(_ asked: SliderValue, state: inout SliderState) {
+    let asked = scale.normalized(asked)
+    let pending = state.unanswered.values.last
+    if asked != scale.normalized(value) || (pending != nil && pending != asked) {
+      state.unanswered.ask(asked)
+      changeAction?(asked)
+    }
+  }
+}
+
+// MARK: - Drawing
+
+extension Slider {
+  private var scale: SliderScale {
+    SliderScale(bounds: bounds, step: step)
+  }
+
+  /// What the slider draws: the held value while a thumb is held, else the program's, and
+  /// the pointer's thumb `hovered` only without a held one.
+  private func drawing(isFocused: Bool, hovered: SliderThumb? = nil) -> SliderDrawing {
+    let scale = scale
+    // Nothing releases a thumb held as the slider is disabled.
+    let held = disabled == nil ? viewState.held : nil
+    return SliderDrawing(
+      label: label,
+      value: held?.value ?? scale.normalized(value),
+      scale: scale,
+      text: SliderText(format: format, unit: unit, decimals: scale.shownDecimals),
+      ticks: ticks,
+      isAccent: variant == .accent,
+      isDisabled: disabled != nil,
+      isFocused: isFocused,
+      active: viewState.active,
+      heldThumb: held?.thumb,
+      isHeld: held != nil,
+      hoveredThumb: held == nil ? hovered : nil,
+      note: ControlNote(hint: nil, disabled: disabled))
+  }
+}
+
+/// What a slider holds for itself: the thumb the keys move, the one under a held press, and
+/// what it has asked for.
+package struct SliderState: Equatable, Sendable {
+  var active = SliderThumb.low
+  var held: SliderHold?
+  /// Whether the slider was focused at the last pass.
+  var isFocused = false
+  var unanswered = Unanswered<SliderValue>()
+  /// The program's value at the last pass.
+  var seen: SliderValue?
+}
+
+/// The described events a slider takes.
+enum SliderEvent: Equatable {
+  /// Lets go of a held thumb, which goes back.
+  case cancel
+  /// Asks the program for a value.
+  case change(SliderValue)
+  /// A press that moves focus and nothing else.
+  case consume
+  /// The pointer moved to a cell of a track with a thumb held.
+  case drag(cell: Int, width: Int)
+  /// A press on a cell of a track.
+  case press(cell: Int, width: Int)
+  /// The held thumb was let go over a cell of a track.
+  case release(cell: Int, width: Int)
+  /// Takes the other thumb of a range.
+  case swap
+
+  var described: DescribedEvent {
+    func cells(_ name: String, _ cell: Int, _ width: Int) -> DescribedEvent {
+      DescribedEvent(
+        name: name, value: .record(["cell": .integer(cell), "width": .integer(width)]))
+    }
+    return switch self {
+    case .cancel: DescribedEvent(name: "cancel")
+    case .change(.single(let number)):
+      DescribedEvent(name: "change", value: .number(number))
+    case .change(.range(let range)):
+      DescribedEvent(
+        name: "change",
+        value: .list([.number(range.lowerBound), .number(range.upperBound)]))
+    case .consume: DescribedEvent(name: "consume")
+    case .drag(let cell, let width): cells("drag", cell, width)
+    case .press(let cell, let width): cells("press", cell, width)
+    case .release(let cell, let width): cells("release", cell, width)
+    case .swap: DescribedEvent(name: "swap")
+    }
+  }
+
+  init?(_ event: DescribedEvent) {
+    func number(_ value: DescriptionValue) -> Double? {
+      switch value {
+      case .integer(let number): Double(number)
+      case .number(let number): number
+      default: nil
+      }
+    }
+    switch (event.name, event.value) {
+    case ("cancel", nil):
+      self = .cancel
+    case ("consume", nil):
+      self = .consume
+    case ("swap", nil):
+      self = .swap
+    case ("change", .list(let ends)?):
+      guard ends.count == 2, let low = number(ends[0]), let high = number(ends[1]) else {
+        return nil
+      }
+      self = .change(.range(min(low, high)...max(low, high)))
+    case ("change", let value?):
+      guard let value = number(value) else {
+        return nil
+      }
+      self = .change(.single(value))
+    case ("press", .record(let at)?), ("drag", .record(let at)?),
+      ("release", .record(let at)?):
+      guard case .integer(let cell)? = at["cell"], case .integer(let width)? = at["width"]
+      else {
+        return nil
+      }
+      switch event.name {
+      case "press": self = .press(cell: cell, width: width)
+      case "drag": self = .drag(cell: cell, width: width)
+      default: self = .release(cell: cell, width: width)
+      }
+    default:
+      return nil
+    }
   }
 }

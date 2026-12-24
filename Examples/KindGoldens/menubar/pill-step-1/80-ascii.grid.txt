@@ -2,24 +2,24 @@
 +-------------------------------------+
 | ! Deploys [Services] Logs  Settings |
 +-------------------------------------+
-            +------------------------+
-            |  list Every service    |
-            |> [!] Degraded          |
-            |  Paused                |
-            +------------------------+
-            |  New host…           n |
-            +------------------------+
+            +-------------------+
+            |  Every service    |
+            |> Degraded         |
+            |  Paused           |
+            +-------------------+
+            |  New host…      n |
+            +-------------------+
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A.B..........CCCCCCCC.................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-............AAAAAAAAAAAAAAAAAAAAAAAAAA
-............A..BBBB..................A
-............ABDCCCDDDDDDDDDDDDDDDDDDDA
-............A........................A
-............AAAAAAAAAAAAAAAAAAAAAAAAAA
-............A......................A.A
-............AAAAAAAAAAAAAAAAAAAAAAAAAA
+............AAAAAAAAAAAAAAAAAAAAA
+............A...................A
+............ABDDDDDDDDDDDDDDDDDDA
+............A...................A
+............AAAAAAAAAAAAAAAAAAAAA
+............A.................A.A
+............AAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
 A  dim

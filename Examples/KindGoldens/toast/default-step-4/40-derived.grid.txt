@@ -1,0 +1,14 @@
+── chars ──
+
+      ╭─────────────────────────╮
+      │ ⚠ Sync queued  acme-api │
+      ╰─────────────────────────╯
+── style ──
+
+......AAAAAAAAAAAAAAAAAAAAAAAAAAA
+......A.A..............BBBBBBBB.A
+......AAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=indexed(11)
+B  fg=#8b8b8b

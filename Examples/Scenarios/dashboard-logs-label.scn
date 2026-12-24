@@ -18,4 +18,4 @@ click role=button label=Logs
 expect text "┊ Checks  l▌"
 key F10
 key ArrowRight
-expect text "│  Checks        l │"
+expect text "│    Checks      l │"

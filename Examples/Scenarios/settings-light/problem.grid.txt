@@ -1,0 +1,61 @@
+── chars ──
+api-gateway-eu settings   ▐1 problem▌                 [More  ⌃ o ▾]  ▐Save  ⌃ s▌
+                                                                               █
+      Name *  │api-gateway-eu                                                │ █
+                                                                               █
+     Email *  │ops@example.com                                               │ █
+              Where alerts go                                                  █
+                                                                               █
+      Region  │us-east-1                                                    ▾│ █
+                                                                               █
+Deploys from  main                                               [Change  ⌃ p] █
+                                                                               █
+     Retries  ▌3x                                                     │ ˄ │ ˅▐ █
+              ✘ Enter a number from 0 to 10                                    █
+                                                                               █
+ Scale up at   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●──────────────────      70% █
+              Processor use that adds a pod                                    █
+                                                                               █
+   API token  │••••••••••••••••                                        │ Show│ │
+                                                                               │
+      Alerts   Off ▐On▌                                                        │
+              An email on each failed deploy                                   │
+                                                                               │
+────────────────────────────────────────────────────────────────────────────────
+↑ increase · ↓ decrease · ⌃t rotate token · esc leave · ⇟ scroll
+── style ──
+AAAAAAAAAAAAAABBBBBBBBB...CDDDDDDDDDC......................BBBBBBB...EFFFFGGGGGE
+...............................................................................E
+..........CC..B..............................................................B.E
+...............................................................................E
+..........CC..B..............................................................B.E
+..............BBBBBBBBBBBBBBB..................................................E
+...............................................................................E
+..............B.............................................................BB.E
+...............................................................................E
+........................................................................BBBBB..E
+...............................................................................E
+.....HHHHHHH..H.......................................................B...B..H.E
+..............CCCCCCCCCCCCCCCCCCCCCCCCCCCCC....................................E
+...............................................................................E
+...............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.BBBBBBBBBBBBBBBBBB......BBB.E
+..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBB....................................E
+...............................................................................E
+..............B........................................................B.....B.B
+...............................................................................B
+...............BBB.EFFE........................................................B
+..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...................................B
+...............................................................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+IBBBBBBBBBBBBIBBBBBBBBBBBBIIBBBBBBBBBBBBBBBBIIIBBBBBBBBBIBBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  fg=indexed(1)
+D  fg=indexed(1) bold reverse
+E  fg=indexed(6)
+F  fg=indexed(6) bold reverse
+G  fg=indexed(6) reverse
+H  fg=indexed(1) bold
+I  bold dim

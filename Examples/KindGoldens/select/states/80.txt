@@ -1,11 +1,9 @@
-┌╌ select · Branch ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+▌Branch  feature/very-long-branch-name-for-the-release-train ▾▐
 
-┌╌ select · Effort ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+[Effort  high ▾]
+Locked by the
+plan
 
-┌╌ select ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+ ⎇ main ▾
 
-┌╌ select ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+ Pick a host ▾

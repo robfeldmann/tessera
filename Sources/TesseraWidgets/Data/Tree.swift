@@ -168,7 +168,7 @@ import TesseraTerminalInput
   }
 
   package var pointerEvents: PointerInterest {
-    [.presses, .wheel]
+    [.hover, .presses, .wheel]
   }
 
   /// The cursor's move to the first row, sent as focus arrives while the program owns the
@@ -375,6 +375,24 @@ import TesseraTerminalInput
       return activation.described
     }
     return TreeEvent.cursor(row.id).described
+  }
+
+  package func drawsHover(in environment: EnvironmentValues) -> Bool {
+    environment.rowHover
+  }
+
+  /// The index of the row under the pointer, outside the scroll mark's column.
+  package func hoverPart(at pointer: PointerEvent) -> Int? {
+    let drawing = TreeDrawing(
+      nodes: nodes, state: viewState, source: source, isFocused: true)
+    let window = drawing.window(height: pointer.size.rows)
+    let position = pointer.position
+    guard (0..<window.count).contains(position.row),
+      (0..<drawing.rowsWidth(pointer.size.columns, in: window)).contains(position.column)
+    else {
+      return nil
+    }
+    return window.first + position.row
   }
 
   /// Activating a row acts for the app; moving the cursor and folding do not.
@@ -926,8 +944,10 @@ struct TreeDrawing: Equatable, Sendable {
     let primary = roles[.primary]
     let bar = GlyphMark.selectionBar.glyph(in: charset).text
     let rail = GlyphMark.rail.glyph(in: charset).text
-    return allRows[range ?? allRows.indices].map { row in
+    return (range ?? allRows.indices).map { index in
+      let row = allRows[index]
       let isCursor = row.id == cursor
+      let isHovered = !isCursor && index == environment.hoveredPart
       var line = RowLine()
       line.append(
         isCursor ? bar : " ",
@@ -959,13 +979,16 @@ struct TreeDrawing: Equatable, Sendable {
         label = label.truncated(
           to: max(width - line.width, 0), mark: charset.truncationMark)
       }
+      if isHovered {
+        label = label.restyled(roles.hovered(Style(), isLabel: true), from: 0)
+      }
       line.append(label)
       guard let width else {
         return line
       }
       line = line.cropped(to: width)
       guard isCursor else {
-        return line
+        return isHovered ? line.hovered(to: width, roles: roles) : line
       }
       return line.filled(roles.currentRowFill(isFocused: isFocused), from: 1, to: width)
     }

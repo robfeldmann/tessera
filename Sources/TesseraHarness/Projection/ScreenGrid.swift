@@ -46,6 +46,9 @@ package struct ScreenGrid: Equatable, Sendable {
   /// Where the cursor is, in cells.
   var cursor: TerminalPosition
 
+  /// Whether the terminal shows the cursor.
+  var isCursorVisible: Bool
+
   /// The palette that names a colour as a role, or `nil` to spell every colour in RGB.
   var palette: ProbePalette?
 
@@ -91,6 +94,7 @@ package struct ScreenGrid: Equatable, Sendable {
   ) {
     rows = snapshot.cells.map(Self.cells(of:))
     cursor = snapshot.cursor
+    isCursorVisible = snapshot.isCursorVisible
     self.palette = palette
     self.drawsNoColor = drawsNoColor
   }

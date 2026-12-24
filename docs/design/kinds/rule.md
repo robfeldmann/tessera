@@ -23,7 +23,7 @@ TSP reference: `elements/layout.md#rule`.
 
 ## States
 
-The catalogue's one state, drawn at 80 and at 40 columns at its natural height. Icons draw the glyphs of the [icon catalog](../tokens.md#icon-catalog): the save point `↺` (history), the joins `◯` (user), the warning `⚠` (warn) and the restore `↶` (undo). In ASCII the hairline is `-` and the tee `+-`, and the icons draw their ASCII marks.
+The catalogue's one state, drawn at 80 and at 40 columns at its natural height. Icons draw the glyphs of the [icon catalog](../tokens.md#icon-catalog): the save point `↺` (history), the joins `◯` (user), the warning `⚠` (warn) and the restore `↩` (undo). In ASCII the hairline is `-` and the tee `+-`, and the icons draw their ASCII marks.
 
 A `line` rule is a [Divider](../primitives/divider.md): a hairline the full width, with the label, icon and time centred in it, one cell clear of the line on each side, the label in the secondary role and the time dim. An end control sits after the hairline at the right. A `note` is a muted row with the time at the right edge; with an end control it is framed in a rounded [Border](../primitives/border.md). A `pin` is a tee and a pill: a `├─` tee in the border role, then the label on a raised surface. All of it draws from `Divider`, `HStack`, text, a border and a background; nothing needs a new primitive. Tone colours the line, the frame or the pill; with colour off the icon carries it, and a pin with colour off is marked by its tee.
 
@@ -56,7 +56,7 @@ today
 
 ├─ ↺ Save point 3 · 14:02
 
-├─ ◯ Joined · 14:05  ↶ Restore
+├─ ◯ Joined · 14:05  ↩ Restore
 ```
 
 ```text
@@ -96,7 +96,7 @@ today
 
 ├─ ↺ Save point 3 · 14:02
 
-├─ ◯ Joined · 14:05  ↶ Restore
+├─ ◯ Joined · 14:05  ↩ Restore
 ```
 
 ```text

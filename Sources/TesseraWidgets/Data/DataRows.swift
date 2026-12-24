@@ -139,7 +139,9 @@ struct RowLine: Equatable, Sendable {
       return cropped(to: width)
     }
     let cells = self.cells
-    let style = cells.first?.style ?? Style()
+    var style = cells.first?.style ?? Style()
+    // The mark is text: it ends no fill.
+    style.fillEnd = nil
     let markCells = mark.map { RowCell(character: $0, style: style) }
     switch cut {
     case .end:
@@ -153,6 +155,26 @@ struct RowLine: Equatable, Sendable {
       let tail = Self.suffix(of: cells, fitting: room / 2)
       return Self(cells: head + markCells + tail).padded(to: width)
     }
+  }
+
+  /// This row with `change` merged over the style of every cell from `column` on.
+  func restyled(_ change: Style, from column: Int) -> Self {
+    var used = 0
+    return Self(
+      cells: cells.map { cell in
+        defer { used += cell.width }
+        guard used >= column else {
+          return cell
+        }
+        return RowCell(character: cell.character, style: cell.style.merging(change))
+      })
+  }
+
+  /// This row, `width` cells of it, on the fill of the row under the pointer; where the
+  /// fill does not draw, as it is, its label being underlined.
+  func hovered(to width: Int, roles: StyleRoles) -> Self {
+    let fill = roles.hovered(Style())
+    return fill == Style() ? self : filled(fill, from: 0, to: width)
   }
 
   /// This row with `fill` under every cell from `column` on, and blanks in the fill up to

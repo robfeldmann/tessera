@@ -56,6 +56,19 @@ extension View {
   /// with the modifiers first in a chord, as in `"cmd", "s"`. A key the terminal has no
   /// name for, or an empty name, is never on offer.
   ///
+  /// In a chord with `ctrl`, `alt` or `cmd`, a letter is taken with Shift only when the
+  /// chord names Shift or the capital: `"ctrl", "z"` is not `"ctrl", "shift", "z"`. A
+  /// terminal without the kitty keyboard protocol sends those two alike, so bind
+  /// `"ctrl", "_"` as well where a chord with Shift must work there; under the same label
+  /// as another listed key of the same view, the legend leaves it out. `"ctrl", "_"` also
+  /// takes Ctrl with `-`, which such a terminal sends alike, unless a view declares
+  /// `"ctrl", "-"`.
+  ///
+  /// Ctrl-Z pauses a program that runs in a terminal of its own, unless a view declares it.
+  /// A binding for it owns the key as long as the view is on screen, also while it is
+  /// disabled, while the view it is scoped to has no focus, and while a dialog is open over
+  /// it: there the key does nothing.
+  ///
   /// ```swift
   /// VStack {
   ///   Report()
@@ -74,7 +87,8 @@ extension View {
   ///     kinds' own uses their small numbers; 0, the default, drops first.
   ///   - scope: When the key is on offer: ``KeyBindingScope/always`` by default.
   ///   - isEnabled: Whether the key is on offer at all. A key that is not is not listed and
-  ///     goes on to the program's own handling of input as any key no view takes does.
+  ///     goes on to the program's own handling of input as any key no view takes does, but
+  ///     a disabled Ctrl-Z still does not pause the program.
   ///   - action: What the key does. It runs once for each press of the key that is taken.
   public func keyBinding(
     _ first: String, _ more: String..., label: String, priority: Double = 0,
@@ -119,6 +133,10 @@ struct KeyBindingView<Content: View>: _ProgramKeyView, _StructuralView {
       return []
     }
     return [KeyDeclaration(pattern, label: label, event: press, priority: priority)]
+  }
+
+  var ownedKeys: [KeyPattern] {
+    KeyPattern(chord: chord).map { [$0] } ?? []
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {

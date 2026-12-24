@@ -1,0 +1,23 @@
+
+╭─ ┃This week ▾┃ ───────────────── esc ╮
+│ Search sessions…            5 of 140 │
+├──────────────────────────────────────┤
+│ ▐Recent 12▌ Starred  More 3 ˅        │
+│                        Turns     Age │
+│  ▶ Release review         14  12m34s │
+│▌ ⎇ fix-login  acme-w…      6   5m20s │
+│  ≡ retry-queue ▐+4▌       31   1h30m │
+│    docs/preview            2   1m30s │
+│    scratch ▐+2▌                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+├──────────────────────────────────────┤
+│ Filters  ▐✔ Errors▌ ▐● Slow▌         │
+╰──────────────────────────────────────╯

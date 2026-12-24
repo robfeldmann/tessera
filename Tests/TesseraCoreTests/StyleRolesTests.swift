@@ -63,6 +63,46 @@ private func table(_ roles: StyleRoles) -> String {
   }.joined(separator: "\n")
 }
 
+/// A theme of the catalog's review set, and the selection on a well it resolves.
+private struct ReviewTheme: CustomTestStringConvertible, Sendable {
+  static let all = [
+    Self(
+      testDescription: "Miniwinter Dark", foreground: rgb(0xD8, 0xD4, 0xCD),
+      background: rgb(0x11, 0x26, 0x2D),
+      cyan: (rgb(0x88, 0xD4, 0xD5), rgb(0xA6, 0xE1, 0xE2)), selection: "#365055"),
+    Self(
+      testDescription: "Miniwinter Light", foreground: rgb(0x31, 0x2E, 0x29),
+      background: rgb(0xDC, 0xE4, 0xE8),
+      cyan: (rgb(0x00, 0x6F, 0x71), rgb(0x00, 0x56, 0x57)), selection: "#adc1c4"),
+    Self(
+      testDescription: "Catppuccin Mocha", foreground: rgb(0xCD, 0xD6, 0xF4),
+      background: rgb(0x1E, 0x1E, 0x2E),
+      cyan: (rgb(0x94, 0xE2, 0xD5), rgb(0xB1, 0xEA, 0xE1)), selection: "#414b58"),
+    Self(
+      testDescription: "Catppuccin Latte", foreground: rgb(0x4C, 0x4F, 0x69),
+      background: rgb(0xEF, 0xF1, 0xF5),
+      cyan: (rgb(0x17, 0x92, 0x99), rgb(0x19, 0xA1, 0xA8)), selection: "#c0d0d6"),
+    Self(
+      testDescription: "xterm", foreground: rgb(0x00, 0x00, 0x00),
+      background: rgb(0xFF, 0xFF, 0xFF),
+      cyan: (rgb(0x00, 0xCD, 0xCD), rgb(0x00, 0xFF, 0xFF)), selection: "#c5d6d6"),
+  ]
+
+  var testDescription: String
+  var foreground: TerminalRGBColor
+  var background: TerminalRGBColor
+  /// Slots 6 and 14, the accent's pair.
+  var cyan: (normal: TerminalRGBColor, bright: TerminalRGBColor)
+  var selection: String
+
+  var roles: StyleRoles {
+    StyleRoles(
+      TerminalColorInputs(
+        depth: .truecolor, foreground: foreground, background: background,
+        slots: [6: cyan.normal, 14: cyan.bright]))
+  }
+}
+
 @Suite
 struct StyleRolesTests {
   @Test
@@ -86,6 +126,7 @@ struct StyleRolesTests {
       focus             derived    bold
       hover             derived    bg=#343434
       info              derived    fg=#9d9dff
+      offFill           derived    bg=#4a4a4a
       pending           derived    fg=#ff66ff
       primary           derived    plain
       secondary         derived    fg=#8b8b8b
@@ -128,6 +169,7 @@ struct StyleRolesTests {
       focus             derived    bold
       hover             derived    bg=#e4e4e4
       info              derived    fg=blue
+      offFill           derived    bg=#c9c9c9
       pending           derived    fg=#a400a4
       primary           derived    plain
       secondary         derived    fg=#6d6d6d
@@ -163,6 +205,7 @@ struct StyleRolesTests {
       focus             slots      bold
       hover             slots      underline=single
       info              slots      fg=brightBlue
+      offFill           slots      bg=brightBlack
       pending           slots      fg=brightMagenta
       primary           slots      plain
       secondary         slots      dim
@@ -199,6 +242,7 @@ struct StyleRolesTests {
       focus             slots      bold
       hover             slots      underline=single
       info              slots      fg=blue
+      offFill           slots      plain
       pending           slots      fg=magenta
       primary           slots      plain
       secondary         slots      dim
@@ -240,6 +284,7 @@ struct StyleRolesTests {
       focus             monochrome bold
       hover             monochrome underline=single
       info              monochrome plain
+      offFill           monochrome plain
       pending           monochrome plain
       primary           monochrome plain
       secondary         monochrome dim
@@ -327,6 +372,51 @@ struct StyleRolesTests {
 
     #expect(roles.resolution(of: .accent).tier == .derived)
     #expect(roles[.selectionFill] == Style(attributes: .reverse))
+  }
+
+  @Test(arguments: ReviewTheme.all)
+  fileprivate func
+    `a tinted selection on a well is mixed from the well and keeps its text`(
+      theme: ReviewTheme
+    ) throws
+  {
+    let roles = theme.roles
+    let fill = roles.selectionFill(on: roles[.surface])
+
+    #expect(describe(fill) == "bg=\(theme.selection)")
+    #expect(fill != roles[.selectionFill])
+    guard case .rgb(let red, let green, let blue) = fill.background else {
+      Issue.record("the selection on a well is a colour")
+      return
+    }
+    #expect(rgb(red, green, blue).contrast(with: theme.foreground) >= 4.5)
+  }
+
+  @Test
+  func `a selection off a well, and one that is no tint, is the selection fill`() {
+    var roles = ReviewTheme.all[0].roles
+    #expect(roles.selectionFill(on: Style()) == roles[.selectionFill])
+
+    let reverse = StyleRoles(
+      TerminalColorInputs(
+        depth: .indexed256, foreground: rgb(0xD4, 0xD4, 0xD4),
+        background: rgb(0x1E, 0x1E, 0x1E), slots: xtermSlots))
+    #expect(reverse.selectionFill(on: reverse[.surface]) == Style(attributes: .reverse))
+
+    let given = Style(background: .rgb(0x40, 0x00, 0x40))
+    roles.override(.selectionFill, with: given)
+    #expect(roles.selectionFill(on: roles[.surface]) == given)
+  }
+
+  @Test
+  func `a tint moves the selection on a well with the accent`() {
+    var roles = ReviewTheme.all[0].roles
+    let untinted = roles.selectionFill(on: roles[.surface])
+    roles.tint(.rgb(0xFF, 0x00, 0xFF))
+
+    // `mix(surface, accent, 16)`: #21343a toward #ff00ff.
+    #expect(describe(roles.selectionFill(on: roles[.surface])) == "bg=#452c5a")
+    #expect(roles.selectionFill(on: roles[.surface]) != untinted)
   }
 
   @Test

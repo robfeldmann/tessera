@@ -20,6 +20,7 @@ public enum Demos {
     register(FramePaddingDemo.self, into: &registry)
     register(LooksDemo.self, into: &registry)
     register(ScrollDemo.self, into: &registry)
+    register(SettingsDemo.self, into: &registry)
     register(StacksDemo.self, into: &registry)
     register(StatusPageDemo.self, into: &registry)
     register(TextDemo.self, into: &registry)
@@ -28,14 +29,38 @@ public enum Demos {
     register(Workspace.self, into: &registry)
     register(ZStackDemo.self, into: &registry)
     KindStateApp.registerCatalogue(into: &registry)
+    registry.register("kinds/calendar/driven", viewports: [.mobile]) {
+      InputPage.DrivenCalendar()
+    }
+    registry.register("kinds/calendar/pair", viewports: [.mobile]) {
+      InputPage.DrivenCalendars()
+    }
+    registry.register("kinds/date/driven", viewports: [.mobile]) {
+      InputPage.DrivenDates()
+    }
+    registry.register("kinds/select/driven", viewports: [.mobileScreen]) {
+      InputPage.DrivenSelect()
+    }
+    registry.register("kinds/select/scrolling", viewports: [.mobileScreen]) {
+      InputPage.DrivenScrollingSelect()
+    }
+    registry.register("kinds/picker/driven", viewports: [.mobileScreen]) {
+      ListsPage.DrivenPicker()
+    }
     registry.register("kinds/list/driven", viewports: [.mobile]) {
       ListsPage.DrivenFileList()
     }
     registry.register("kinds/tabs/driven", viewports: [.mobile]) {
       ListsPage.DrivenTabs()
     }
+    registry.register("kinds/overlay/driven", viewports: [.mobile]) {
+      ChromePage.DrivenOverlay()
+    }
     registry.register("kinds/pager/driven", viewports: [.mobile]) {
       ListsPage.DrivenPager()
+    }
+    registry.register("kinds/menu/driven", viewports: [.mobile]) {
+      ListsPage.DrivenMenu()
     }
     registry.register("kinds/menubar/driven", viewports: [.mobile]) {
       ListsPage.DrivenMenubar()
@@ -45,6 +70,27 @@ public enum Demos {
     }
     registry.register("kinds/tree/driven", viewports: [.mobile]) {
       DataPage.DrivenTree()
+    }
+    registry.register("kinds/toast/driven", viewports: [.mobile]) {
+      ChromePage.DrivenToast()
+    }
+    registry.register("kinds/switch/driven", viewports: [.mobile]) {
+      InputPage.DrivenSwitch()
+    }
+    registry.register("kinds/slider/driven", viewports: [.mobile]) {
+      InputPage.DrivenSlider()
+    }
+    registry.register("kinds/editor/driven", viewports: [.mobile]) {
+      InputPage.DrivenEditor()
+    }
+    registry.register("kinds/input/driven", viewports: [.mobile]) {
+      InputPage.DrivenInput()
+    }
+    registry.register("kinds/otp/driven", viewports: [.mobile]) {
+      InputPage.DrivenOtp()
+    }
+    registry.register("kinds/field/driven", viewports: [.mobile]) {
+      InputPage.DrivenField()
     }
     ReplayApp.registerFromEnvironment(
       ProcessInfo.processInfo.environment, into: &registry)

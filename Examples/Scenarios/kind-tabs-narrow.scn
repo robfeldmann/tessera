@@ -1,0 +1,25 @@
+# A tabs strip too narrow for its tabs slides along with the active one. At 24 columns two of
+# the three tabs fit beside a chevron; a click on a chevron picks the nearest tab cut on its
+# side, `]` on the last tab goes round to the first, and at 14 columns the active tab is cut
+# between its two chevrons.
+app kinds/tabs/driven
+size 24x2
+term colors=true theme=probe
+
+expect text 0 " Files  Commits 12  ›"
+expect node role=tabArrow label=next frame 19,0,2x1
+check
+click role=tabArrow label=next
+expect text 0 "‹  Commits 12  Checks"
+expect text 1 "──────────────━━━━━━━━──"
+expect node role=tabArrow label=previous frame 0,0,2x1
+check
+key ]
+expect text 0 " Files  Commits 12  ›"
+key ]
+resize 14x2
+expect text 0 "‹  Commits…  ›"
+expect text 1 "──━━━━━━━━━━──"
+check
+click role=tabArrow label=previous
+expect text 0 " Files  ›"

@@ -95,7 +95,7 @@ A described surface keeps these; a cell drawing drops them, however well the kin
 - **The sans font and the two densities.** A terminal has one font and one row height, so a cell drawing has one density, and Tessera's design guide leaves out the TSP guide's "open in sans" and its two control sizes.
 - **The surface's layout.** On a described surface the program says `grow`, `min`, and `max` and the surface lays out. In cells Tessera decides every position, so each kind's cell layout is written down on its page.
 - **The surface's clock and scroll.** A described surface animates a spinner and holds a scroll position with no help from the program. In cells the program's runtime does both: ticks and redraws for motion, and scroll offsets held as state.
-- **The pointer's hover.** Clicks and the wheel work where the terminal reports the mouse; hover cards, the hand cursor, and context menus do not. A link survives as a terminal hyperlink.
+- **The pointer's hover.** Clicks, the wheel, and the look under the pointer work where the terminal reports the mouse; hover cards, the hand cursor, and context menus do not. A link survives as a terminal hyperlink.
 - **Read-aloud and structured copy.** A cell drawing is read and copied as text.
 - **CSS.** An `el` with CSS is approximated from its structure and text.
 - **Typeset math.** `math` shows its source.

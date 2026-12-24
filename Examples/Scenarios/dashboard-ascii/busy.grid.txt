@@ -18,11 +18,11 @@ acme > checkout-api > production  eu-west-1        [canary at 50%]  [Refresh  |]
   v2.12.6  Trim cart pa  * reverted    Thu |  |   [ok] Migrations      passed  |
   v2.12.5  New Postgres  * replaced    Thu |  |   [*] Soak, 30 min    running  |
   v2.12.4  Rename tax s  * replaced    Wed |  |                                |
-  v2.12.3  Index the or  * replaced    Wed |  | [Roll back  shift-r | Logs  l] |
+  v2.12.3  Index the or  * replaced    Wed |  | [< Roll back  shift-r]         |
   v2.12.2  Drop the old  * replaced    Wed |  +--------------------------------+
 
 --------------------------------------------------------------------------------
-up/down move | pgdn page | [/] view | F10 menus | q quit
+up/down move | pgdn page | [/] view | l logs | F10 menus | q quit
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -43,11 +43,11 @@ BDDDDDDDDDDDDDDDDDDDDDDDDCDDDDDDDDDDDDDDDDDB..A.AAAAAA.........................A
 ...........................................A..A........................AAAAAA..A
 .........................A.................A..A.......................AAAAAAA..A
 .........................A.................A..A................................A
-.........................A.................A..A...........AAAAAAAAAAAA....AAA..A
+.........................A.................A..A..B..........AAAAAAAAA..........A
 .........................A.................A..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-EEEEEEEAAAAAAAAEEEEAAAAAAAAEEEAAAAAAAAEEEAAAAAAAAAEAAAAA
+EEEEEEEAAAAAAAAEEEEAAAAAAAAEEEAAAAAAAAEAAAAAAAAEEEAAAAAAAAAEAAAAA
 ── legend ──
 .  default
 A  dim

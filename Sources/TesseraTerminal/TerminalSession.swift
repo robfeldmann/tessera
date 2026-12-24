@@ -142,6 +142,9 @@ public actor TerminalSession {
   private var inputPump: Task<Void, Never>?
   private let io: PlatformIO
   private var isClosed = false
+
+  /// Whether ``suspend()`` has the terminal, so that writes wait.
+  private var isSuspended = false
   private var lastDrawnBuffer: Buffer?
   private let modeLifecycle: ModeLifecycle?
   private let modeTransitionGate = ModeLifecycleTransitionGate()
@@ -159,6 +162,13 @@ public actor TerminalSession {
   package var queuedDrawCount: Int {
     get async {
       await drawGate.waiterCount
+    }
+  }
+
+  /// The number of callers queued behind the probe round in flight; a test seam.
+  package var queuedProbeRoundCount: Int {
+    get async {
+      await probeCoordinator.queuedRoundCount
     }
   }
 
@@ -186,6 +196,13 @@ public actor TerminalSession {
   /// Receives the encoded bytes of each draw just before they are written, in write order;
   /// a test and harness seam.
   package var outputTap: (@Sendable ([UInt8]) -> Void)?
+
+  /// Whether ``suspend()`` would stop the program and hand the terminal back to a shell. It
+  /// would not on Windows, nor where no shell watches the program: when its process group
+  /// holds the leader of its session, or it was started with SIGTSTP ignored.
+  package nonisolated var canSuspend: Bool {
+    io.canSuspend
+  }
 
   /// The terminal's current size; a test and harness seam.
   package var size: TerminalSize {
@@ -322,6 +339,18 @@ public actor TerminalSession {
     }
   }
 
+  /// The most raw bytes the policy lets the user write to the terminal's clipboard, or
+  /// `nil` when it denies every write. It stays the same while the session is open.
+  package var clipboardWriteLimit: Int? {
+    guard
+      case .enabled(let policy) = clipboardWriting,
+      clipboardDenial(of: 0, to: .clipboard, intent: .userInitiated) == nil
+    else {
+      return nil
+    }
+    return policy.maximumPayloadBytes
+  }
+
   private var isNestedClipboardTerminal: Bool {
     capabilities.isNested
       || capabilities.identity.kind == .tmux
@@ -451,7 +480,9 @@ public actor TerminalSession {
     configuration: TerminalApplicationConfiguration,
     _ body: (isolated TerminalSession) async throws -> sending R
   ) async throws -> sending R {
-    let io = try PlatformIO(handles: PlatformHandles.standard())
+    let io = try PlatformIO(
+      handles: PlatformHandles.standard(),
+      readsInterruptKeys: configuration.readsInterruptKeys)
     return try await withApplicationTerminal(configuration: configuration, io: io, body)
   }
 
@@ -514,8 +545,9 @@ public actor TerminalSession {
         try await constructedSession.restoreCursorVisibility()
       }
       lifecycleExitAttempted = true
+      let answers = await constructedSession.probeCoordinator.answersDue
       try await runUncancellableTeardown {
-        try await lifecycle.exit()
+        try await lifecycle.exit(droppingInputUntilAnswers: answers)
       }
       return result
     } catch {
@@ -528,8 +560,9 @@ public actor TerminalSession {
       }
       if !lifecycleExitAttempted {
         lifecycleExitAttempted = true
+        let answers = await session?.probeCoordinator.answersDue
         try? await runUncancellableTeardown {
-          try await lifecycle.exit()
+          try await lifecycle.exit(droppingInputUntilAnswers: answers)
         }
       }
       throw error
@@ -599,36 +632,47 @@ public actor TerminalSession {
     _ write: ClipboardWrite,
     intent: ClipboardUserIntent?
   ) async throws -> ClipboardWriteResult {
+    try await waitUntilResumed()
     try checkOpen()
-    guard case .enabled(let policy) = clipboardWriting else {
-      return .denied(.disabledByConfiguration)
-    }
-
-    guard intent != nil else {
-      return .denied(.missingUserIntent)
-    }
-
-    if isNestedClipboardTerminal && !policy.allowsNestedTerminalPassthrough {
-      return .denied(.nestedTerminalRequiresExplicitPassthrough(capabilities.identity))
-    }
-
-    if write.selection.targets.contains(where: { !policy.allowedTargets.contains($0) }) {
-      return .denied(.selectionNotAllowed(write.selection))
-    }
-
-    if write.bytes.count > policy.maximumPayloadBytes {
-      return .denied(
-        .payloadTooLarge(
-          actualBytes: write.bytes.count,
-          maximumBytes: policy.maximumPayloadBytes
-        )
-      )
+    if let reason = clipboardDenial(
+      of: write.bytes.count, to: write.selection, intent: intent)
+    {
+      return .denied(reason)
     }
 
     let bytes = ControlSequence.copyToClipboard(write).bytes
     await io.write(bytes)
     try await io.flush()
     return .sent(bytesWritten: bytes.count)
+  }
+
+  /// Why the policy denies a write of `byteCount` raw bytes to `selection`, or `nil` when
+  /// it allows the write.
+  private func clipboardDenial(
+    of byteCount: Int, to selection: ClipboardSelection, intent: ClipboardUserIntent?
+  ) -> ClipboardWriteDenialReason? {
+    guard case .enabled(let policy) = clipboardWriting else {
+      return .disabledByConfiguration
+    }
+
+    guard intent != nil else {
+      return .missingUserIntent
+    }
+
+    if isNestedClipboardTerminal && !policy.allowsNestedTerminalPassthrough {
+      return .nestedTerminalRequiresExplicitPassthrough(capabilities.identity)
+    }
+
+    if selection.targets.contains(where: { !policy.allowedTargets.contains($0) }) {
+      return .selectionNotAllowed(selection)
+    }
+
+    if byteCount > policy.maximumPayloadBytes {
+      return .payloadTooLarge(
+        actualBytes: byteCount, maximumBytes: policy.maximumPayloadBytes)
+    }
+
+    return nil
   }
 
   /// Changes this session's cursor style at runtime through the mode lifecycle.
@@ -908,6 +952,7 @@ public actor TerminalSession {
 
   /// Transmits image data over the tty. Session-scoped, outside draw.
   public func transmitImage(_ transmission: KittyGraphicsTransmission) async throws {
+    try await waitUntilResumed()
     try checkOpen()
     await io.write(ControlSequence.kittyGraphics(.transmit(transmission)).bytes)
     try await io.flush()
@@ -915,6 +960,7 @@ public actor TerminalSession {
 
   /// Deletes Kitty Graphics Protocol images or placements immediately.
   public func deleteImages(_ delete: KittyGraphicsDelete) async throws {
+    try await waitUntilResumed()
     try checkOpen()
     await io.write(ControlSequence.kittyGraphics(.delete(delete)).bytes)
     try await io.flush()
@@ -1071,9 +1117,78 @@ public actor TerminalSession {
     try await io.flush()
   }
 
+  /// Pauses the program as Ctrl-Z pauses one that leaves the key to its terminal, and
+  /// answers whether it did, once the program is back in the foreground.
+  ///
+  /// A probe round in flight ends first, by its replies or its timeout. The terminal is the
+  /// shell's then: every mode is off, no input is read, and draws,
+  /// mode changes, and other writes wait. When this returns the modes are on again, the
+  /// input that was waiting when the pause began is dropped, and the next draw repaints the
+  /// whole screen. The size may have changed. Call ``resumeAfterSuspend()`` once that frame
+  /// is drawn. Where ``canSuspend`` is `false` nothing happens. An error leaves the session
+  /// fit only to be closed.
+  package func suspend() async throws -> Bool {
+    guard canSuspend else {
+      return false
+    }
+    try await Self.runUncancellableTeardown {
+      try await self.performSuspend()
+    }
+    return true
+  }
+
+  private func performSuspend() async throws {
+    // The replies to a probe round in flight would go to the shell. Draws go on until the
+    // round ends.
+    await probeCoordinator.holdRounds()
+    // The task is never cancelled, so neither gate can refuse it.
+    _ = await drawGate.acquire()
+    _ = await modeTransitionGate.acquire()
+    let result: Result<Void, any Error>
+    do {
+      try checkOpen()
+      isSuspended = true
+      try await handTerminalOver()
+      result = .success(())
+    } catch {
+      result = .failure(error)
+    }
+    // What was read before the reader stopped, which no one has taken yet.
+    _ = await inputEvents.takeBuffered()
+    isSuspended = false
+    await refreshLifecycleState()
+    await modeTransitionGate.release()
+    await drawGate.release()
+    await probeCoordinator.releaseRounds()
+    try result.get()
+  }
+
+  private func handTerminalOver() async throws {
+    // Keys sent under the Kitty protocol have releases, which may still be on their way.
+    let isKittyPushed =
+      await modeLifecycle?.activeModes.contains(.kittyKeyboard) == true
+    let answers = isKittyPushed ? await probeCoordinator.answersDue : nil
+    try await io.suspend(droppingInputUntilAnswers: answers) {
+      try await self.restoreCursorVisibility()
+      try await self.modeLifecycle?.suspend(asking: answers != nil)
+    }
+    try await modeLifecycle?.resume()
+    invalidateRenderer()
+  }
+
+  /// Waits while ``suspend()`` has the terminal.
+  private func waitUntilResumed() async throws {
+    while isSuspended {
+      guard await drawGate.acquire() else {
+        throw CancellationError()
+      }
+      await drawGate.release()
+    }
+  }
+
   /// Asks the terminal for its colors again after the process resumes from a suspend.
   ///
-  /// The session's suspend path calls this once the terminal is back. It does nothing
+  /// A host calls this once the first frame after ``suspend()`` is drawn. It does nothing
   /// unless active detection ran the session's probe generation, because `.passive` and
   /// `.disabled` detection send no color queries. Replies fill ``capabilities``'s
   /// ``TerminalCapabilities/colorReport`` as they arrive.

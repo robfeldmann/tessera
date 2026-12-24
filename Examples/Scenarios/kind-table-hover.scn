@@ -1,0 +1,27 @@
+# At 80 and 40 columns. A row under the pointer takes the `hover` fill over its whole
+# width; the cursor's row keeps the selection's, and a disabled row stays as it is.
+app kinds/table/pick
+size 80x7
+term colors=true theme=probe
+
+expect mouse-tracking motion
+move role=tableRow label=api-gateway
+expect cell 2,0 bg=hover
+expect cell 2,79 bg=hover
+expect cell 3,4 bg=selection.fill
+shot at-80
+move role=tableRow label=billing
+expect cell 3,4 bg=selection.fill
+expect cell 2,4 fg=primary
+
+resize 40x7
+move 6,4
+expect cell 4,0 bg=hover
+expect cell 4,20 bg=hover
+expect cell 2,4 fg=primary
+shot at-40
+move 6,5
+expect cell 5,0 default
+expect cell 4,0 default
+expect cell 5,4 fg=disabled
+check

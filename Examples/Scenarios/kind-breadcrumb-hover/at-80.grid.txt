@@ -1,0 +1,15 @@
+── chars ──
+acme › infra › k8s › clusters › prod-eu
+
+work / src / main.ts
+── style ──
+AAAAAAABBBBBAAAAAAAAACCCCCCCCAAADDDDDDD
+
+AAAAAAAAAAAAAEEEEEEE
+── legend ──
+.  default
+A  fg=secondary
+B  fg=secondary bg=hover
+C  fg=primary bg=hover underline
+D  fg=primary bold underline
+E  fg=primary bold

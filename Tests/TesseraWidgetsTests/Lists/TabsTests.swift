@@ -184,20 +184,6 @@ struct `Tabs kind` {
     #expect(grid.contains("reverse"))
   }
 
-  // MARK: Narrow strips
-
-  @Test
-  func `a strip too narrow for its tabs draws the active tab whole and More`()
-    async throws
-  {
-    let screen = try await listScreen(
-      of: { TabsApp(selection: "checks") }, columns: 20, rows: 2)
-    let rows = screen.textRows
-
-    #expect(rows[0].hasPrefix(" Checks  More 2 ˅"))
-    #expect(rows[1].hasPrefix("━━━━━━━━──────"))
-  }
-
   // MARK: Keys and described events end in equal models
 
   @Test

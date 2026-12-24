@@ -1,0 +1,29 @@
+── chars ──
+▌one two three four five six seven     ▐
+▌eight nine ten                        ▐
+▌second line                           ▐
+                                  ▐Send▌
+text: one two three four five six seven
+eight nine ten|second line
+sent:
+▐Quit 0  q▌
+── style ──
+ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCCCCCA
+ABBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCA
+ABBBDDDDDDDDCCCCCCCCCCCCCCCCCCCCCCCCCCCA
+..................................EFFFFE
+GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGGGGGGGGGGGG
+GGGGGG
+HDDDDDDIIIH
+── legend ──
+.  default
+A  fg=focus bg=surface bold
+B  fg=primary bg=selection.fill
+C  bg=surface
+D  fg=primary bg=surface
+E  fg=accent
+F  fg=contrast bg=accent bold
+G  fg=primary
+H  fg=surface
+I  fg=secondary bg=surface

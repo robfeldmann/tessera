@@ -1,6 +1,13 @@
 ── chars ──
-┌╌ toast ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+
+           ╭────────────────╮
+           │ ℹ Build passed │
+           ╰────────────────╯
 ── style ──
+
+...........AAAAAAAAAAAAAAAAAA
+...........A................A
+...........AAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim

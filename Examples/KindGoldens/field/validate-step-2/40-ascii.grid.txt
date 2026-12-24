@@ -1,0 +1,9 @@
+── chars ──
+Port [!!]
+>                                      <
+── style ──
+AAAA
+A......................................A
+── legend ──
+.  default
+A  bold

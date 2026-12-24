@@ -1,0 +1,12 @@
+# The calendar kind's `default-step-1` state: the program turned the first calendar to
+# November and moved the second one's day.
+app kinds/calendar/default-step-1
+size 80x9
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/calendar.md default-step-1-80
+check
+
+resize 40x9
+expect wireframe docs/design/kinds/calendar.md default-step-1-40
+check

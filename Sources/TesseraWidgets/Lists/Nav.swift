@@ -26,8 +26,8 @@ import TesseraTerminalInput
 ///
 /// The program's `open` opens a group; a person can always close it, with Esc, a press
 /// outside or a choice, and the close holds until the program gives `open` another value.
-/// Put the nav in a `ZStack` over the content: an open group is drawn over what is below
-/// it, and in a `VStack` it would push the content down instead.
+/// An open group's menu is a layer beside its item, drawn over the page: it takes no room
+/// in the layout, so the nav can lie in a `VStack` with the content under it.
 @_spi(Kinds) public struct Nav: InteractiveKind, SizeAwareView {
   package static var role: String { "nav" }
 
@@ -56,15 +56,27 @@ import TesseraTerminalInput
 
   private var selected: ((String) -> Void)?
 
-  /// Where the nav was last laid out, which tells the keys the items `More` holds.
+  /// Where the nav was last laid out, which tells the keys the items `More` holds, and
+  /// whether the open group's pill is in it.
   package var laidOut: LaidOutGeometry?
 
   public var body: some View {
+    let group = menu.openGroup(viewState)
+    let close = group.map { OwnedMenuModel.closing($0).described }
     NavCells(model: model, state: viewState)
+      .layer(
+        isOpen: group != nil, policy: .exclusive,
+        placement: .besideOwner(part: anchorPart(group.map(itemLabel)), .below),
+        closeEvent: { _ in close ?? OwnedMenuEvent.consume.described },
+        content: {
+          if let group, let close {
+            popover(of: group, dismiss: close)
+          }
+        })
   }
 
-  /// Whether a group is open, which takes every key until it closes.
-  package var capturesKeys: Bool {
+  /// Where the layer hangs depends on the nav's width while a group is open.
+  package var bodyReadsLaidOutSize: Bool {
     menu.openGroup(viewState) != nil
   }
 
@@ -135,10 +147,9 @@ import TesseraTerminalInput
     ]
   }
 
-  /// Presses and, while a group is open, the pointer's moves and the presses outside.
+  /// Presses and the item under the pointer.
   package var pointerEvents: PointerInterest {
-    menu.openGroup(viewState) == nil
-      ? .presses : [.presses, .motion, .outsidePresses]
+    [.hover, .presses]
   }
 
   /// What the nav keeps for itself, the open group a person chose, the items an open
@@ -163,7 +174,7 @@ import TesseraTerminalInput
     NavModel(items: items, active: active, open: open, variant: variant)
   }
 
-  private var menu: OwnedMenuModel {
+  var menu: OwnedMenuModel {
     model.menu
   }
 
@@ -201,9 +212,9 @@ import TesseraTerminalInput
   package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
   {
     let plan = hitPlan(width: size.columns, state: viewState, charset: charset)
-    var parts = plan.entries.compactMap { entry -> DescribedPart? in
+    let parts = plan.entries.compactMap { entry -> DescribedPart? in
       guard
-        let rect = StripMore.shownRect(
+        let rect = NavMore.shownRect(
           column: entry.columns.lowerBound, width: entry.columns.count,
           within: size.columns)
       else {
@@ -211,7 +222,7 @@ import TesseraTerminalInput
       }
       guard let index = entry.index else {
         return DescribedPart(
-          role: "navPill", label: StripMore.label, rect: rect,
+          role: "navPill", label: NavMore.label, rect: rect,
           props: [
             "count": .integer(plan.hidden.count), "more": .bool(true),
             "open": .bool(entry.isGroupOpen),
@@ -225,18 +236,6 @@ import TesseraTerminalInput
           "open": .bool(entry.isGroupOpen),
         ])
     }
-    if let popover = plan.popover {
-      for (line, row) in plan.menuRows.enumerated()
-      where popover.rows.indices.contains(line) {
-        parts.append(
-          DescribedPart(
-            role: "navItem", label: row.label.map(\.text).joined(),
-            rect: Rect(
-              column: plan.popoverColumn + 1, row: plan.popoverRow + 1 + line,
-              columns: popover.innerWidth, rows: 1),
-            props: ["id": .string(row.id), "active": .bool(row.id == model.active)]))
-      }
-    }
     return parts
   }
 
@@ -244,34 +243,38 @@ import TesseraTerminalInput
     let state = viewState
     let plan = hitPlan(
       width: pointer.size.columns, state: state, charset: pointer.charset)
-    let hit =
-      pointer.isInside
-      ? plan.hit(
+    guard pointer.kind == .press(.left), pointer.isInside,
+      let hit = plan.hit(
         column: pointer.position.column, row: pointer.position.row, nav: model)
-      : .none
+    else {
+      return nil
+    }
     let openGroup = menu.openGroup(state)
     let openID = openGroup.flatMap { $0.isMore ? nil : $0.id }
-    let event: OwnedMenuEvent?
-    switch (pointer.kind, hit) {
-    case (.press(.left), .group(let id)):
+    let event: OwnedMenuEvent
+    switch hit {
+    case .group(let id):
       event = .toggle(id, open: openID != id)
-    case (.press(.left), .more):
+    case .more:
       event =
         openGroup?.isMore == true
         ? .more(open: false, rows: [])
         : .more(open: true, rows: plan.hidden.map { model.items[$0].id })
-    case (.press(.left), .item(let id)), (.press(.left), .row(let id)):
+    case .item(let id):
       event = .select(id)
-    case (.move, .row(let id)):
-      event = .point(id)
-    case (.press(.left), .menu):
-      event = .consume
-    case (.press(.left), .none) where openGroup != nil:
-      event = openGroup.map(OwnedMenuModel.closing)
-    default:
-      event = nil
     }
-    return event?.described
+    return event.described
+  }
+
+  /// The index of the item under the pointer, one past the last for `More`.
+  package func hoverPart(at pointer: PointerEvent) -> Int? {
+    guard pointer.position.row == 0 else {
+      return nil
+    }
+    let plan = hitPlan(
+      width: pointer.size.columns, state: viewState, charset: pointer.charset)
+    return plan.entries.first { $0.columns.contains(pointer.position.column) }
+      .map { $0.index ?? items.count }
   }
 
   /// Choosing an item acts for the app; opening or closing a group does not.
@@ -303,12 +306,38 @@ import TesseraTerminalInput
     return .handled
   }
 
+  /// The name of the item the menu of `group` opens from.
+  private func itemLabel(of group: OwnedMenuModel.Group) -> String {
+    guard !group.isMore, let item = items.first(where: { $0.id == group.id }) else {
+      return NavMore.label
+    }
+    return item.label ?? item.id
+  }
+
+  /// The layer's rows for `group`, which the pointer moves to and chooses.
+  func popover(
+    of group: OwnedMenuModel.Group, dismiss: DescribedEvent
+  ) -> MenuPopover {
+    let rows = model.menuRows(of: group)
+    let lines = rows.map { row in
+      MenuLine(
+        label: row.label,
+        props: ["id": .string(row.id), "active": .bool(row.id == model.active)],
+        point: OwnedMenuEvent.point(row.id).described,
+        select: OwnedMenuEvent.select(row.id).described)
+    }
+    return MenuPopover(
+      role: "navItem", label: itemLabel(of: group),
+      rows: .nav(rows, cursor: menu.activeRow(viewState)), lines: lines,
+      gap: .above(variant == .links ? 1 : 0), dismiss: dismiss)
+  }
+
   private func hitPlan(width: Int, state: OwnedMenuState, charset: Charset) -> NavPlan {
     NavPlan(model, state: state, width: width, roles: StyleRoles(), charset: charset)
   }
 }
 
-/// The cells of a nav: its items, its hairline, and its open menu.
+/// The cells of a nav: its items and its hairline.
 private struct NavCells: Equatable, LeafView {
   typealias Body = Never
 
@@ -326,6 +355,9 @@ private struct NavCells: Equatable, LeafView {
   ) {
     let plan = plan(region.bounds.size.columns, environment)
     plan.canvas(
+      hovered: environment.hoveredPart.map {
+        model.items.indices.contains($0) ? $0 : nil
+      },
       roles: environment.styleRoles, charset: environment.charset,
       looks: environment.kindLooks
     ).render(in: &region, base: environment.defaultStyle)

@@ -1,6 +1,6 @@
-┌╌ switch · Wrap long lines ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ switch · Follow output ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ switch · Theme ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Wrap long lines                                                              [✓]
+Soft-wrap instead of scrolling
+
+[✓] Follow output
+
+Theme                                                               Light ▐Dark▌

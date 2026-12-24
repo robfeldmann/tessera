@@ -66,11 +66,25 @@ package actor ActiveCapabilityProbeCoordinator {
   /// generation or color re-run that was cancelled or failed leaves its own in flight, so
   /// only the reply that brings this to zero can be the current round's sentinel.
   private var pendingSentinels = 0
+  private var hasHeardAnswer = false
+
+  /// The DA1 replies the terminal owes once one more is asked, or `nil` when it has answered
+  /// no query of this session, so that none should be waited for.
+  package var answersDue: Int? {
+    hasHeardAnswer ? pendingSentinels + 1 : nil
+  }
   private var round: Round = .none
   private let roundGate = ModeLifecycleTransitionGate()
   private var roundResponseObserved = false
   private var roundResolved = false
   private var waiter: Waiter?
+
+  /// The number of callers queued behind the round in flight; a test seam.
+  package var queuedRoundCount: Int {
+    get async {
+      await roundGate.waiterCount
+    }
+  }
 
   package init() {}
 
@@ -111,6 +125,14 @@ package actor ActiveCapabilityProbeCoordinator {
   }
 
   package func observe(_ event: InputEvent) {
+    switch event {
+    case .colorReport, .kittyGraphicsResponse, .kittyKeyboardEnhancementFlags,
+      .primaryDeviceAttributes, .privateModeStatus:
+      hasHeardAnswer = true
+    case .colorSchemeChanged, .focusGained, .focusLost, .key, .mouse, .paste, .resize,
+      .unknown:
+      break
+    }
     if case .primaryDeviceAttributes = event {
       pendingSentinels = max(pendingSentinels - 1, 0)
       guard pendingSentinels == 0 else {
@@ -311,6 +333,20 @@ package actor ActiveCapabilityProbeCoordinator {
     }
   }
 
+  /// Waits for the rounds in flight to end, and lets no other start until
+  /// ``releaseRounds()``.
+  ///
+  /// A session whose terminal is about to be another program's calls this first, so that
+  /// no reply to it arrives there, uncounted here. The caller's task must not be
+  /// cancelled.
+  package func holdRounds() async {
+    _ = await roundGate.acquire()
+  }
+
+  package func releaseRounds() async {
+    await roundGate.release()
+  }
+
   /// Ends any round in flight and stops later color rounds from asking.
   package func close() {
     isClosed = true
@@ -333,10 +369,11 @@ package actor ActiveCapabilityProbeCoordinator {
   /// Writes one round's request, counting its DA1 first, because a write that throws
   /// part-way may still have sent it, and an uncounted DA1 would let its reply end a later
   /// round early. The count never heals: a DA1 that is counted but never answered (dropped
-  /// buffered output, a reply the parser rejects, input lost across a suspend) leaves it
-  /// one too high for the session, so every later round ends by timeout, a generation
-  /// still to run caches Kitty keyboard and graphics as unknown, and each color re-run
-  /// waits out its timeout. An empty request asks nothing and sends no DA1.
+  /// buffered output, a reply the parser rejects, one that arrives after its round's
+  /// timeout and while another program has the terminal) leaves it one too high for the
+  /// session, so every later round ends by timeout, a generation still to run caches Kitty
+  /// keyboard and graphics as unknown, and each color re-run waits out its timeout. An
+  /// empty request asks nothing and sends no DA1.
   private func emitCountingSentinel(_ bytes: [UInt8], emit: Emit) async throws {
     if !bytes.isEmpty {
       pendingSentinels += 1

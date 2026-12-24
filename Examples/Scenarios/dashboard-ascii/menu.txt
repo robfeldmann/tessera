@@ -1,7 +1,7 @@
  Service [Deploy] View  Help
 --------------------------------------------------------------------------------
 acme > ch+---------------------+  eu-west-1        [canary at 50%]  [Refresh  |]
-         |> ^ Promote        p |
+         |> Promote          p |
  Deploys |  Roll back  shift-r |Config
 =========|  Logs             l |------------------------------------------------
          +---------------------+
@@ -17,7 +17,7 @@ acme > ch+---------------------+  eu-west-1        [canary at 50%]  [Refresh  |]
   v2.12.6  Trim cart pa  * reverted    Thu |  |   [ok] Migrations      passed  |
   v2.12.5  New Postgres  * replaced    Thu |  |   [*] Soak, 30 min    running  |
   v2.12.4  Rename tax s  * replaced    Wed |  |                                |
-  v2.12.3  Index the or  * replaced    Wed |  | [Roll back  shift-r | Logs  l] |
+  v2.12.3  Index the or  * replaced    Wed |  | [< Roll back  shift-r]         |
   v2.12.2  Drop the old  * replaced    Wed |  +--------------------------------+
 
 --------------------------------------------------------------------------------

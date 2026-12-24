@@ -1,0 +1,36 @@
+── chars ──
+Anchors place the card in turn.
+Target
+
+
+
+
+
+
+
+
+                              +- Bottom ------------------------------------------- esc -+
+                              | 12 px from the bottom                                    |
+                              +----------------------------------------------------------+
+
+|/re                                                                                                                   |
+── style ──
+
+
+
+
+
+
+
+
+
+
+..............................AA.BBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAA.AA
+..............................A..........................................................A
+..............................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+A......................................................................................................................A
+── legend ──
+.  default
+A  dim
+B  bold

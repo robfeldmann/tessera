@@ -1,0 +1,25 @@
+── chars ──
+>Branch  feature/very-long-branch-na~ v<
+
+[Effort  high v]
+Locked by the
+plan
+
+ main v
+
+ Pick a host v
+── style ──
+ABBBBBB...............................BA
+
+BBBBBBB..BBBB.BB
+CCCCCC.CC.CCC
+CCCC
+
+B.....BB
+
+BBBBBBBBBBBB.BB
+── legend ──
+.  default
+A  bold
+B  dim
+C  dim italic

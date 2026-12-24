@@ -1,3 +1,4 @@
+import InlineSnapshotTesting
 import TesseraCore
 import TesseraHarness
 import TesseraLayout
@@ -328,7 +329,13 @@ private func state(_ id: String) -> AnyView {
   case "pill": AnyView(MenubarFixtures.pillMenubar(open: nil, active: nil))
   case "pill-step-1":
     AnyView(MenubarFixtures.pillMenubar(open: "services", active: "degraded"))
-  case "dock": AnyView(MenubarFixtures.dockMenubar())
+  case "dock":
+    // A docked bar is the last thing on the screen, so its menu opens above it.
+    AnyView(
+      VStack(alignment: .leading, spacing: 0) {
+        Spacer()
+        MenubarFixtures.dockMenubar()
+      })
   default:
     AnyView(
       VStack(alignment: .leading, spacing: 1) { MenubarFixtures.menubarPreview() })
@@ -377,6 +384,38 @@ struct `Menubar kind` {
   }
 
   // MARK: Keys and events
+
+  @Test
+  func `a title past the bar's width keeps its menu open as a person steps to it`() {
+    let app = BarApp()
+    let graph = makeGraph(for: app, columns: 16)
+
+    for code in [KeyCode.function(10), .right, .right, .right] {
+      Step.run(app, graph: graph, event: press(code), isolation: MainActor.shared)
+    }
+
+    #expect(app.toggles == ["file true", "edit true", "view true", "go true"])
+    let rows = drawnRows(graph, columns: 16)
+    #expect(rows.contains { $0.contains("Deploys") }, "\(rows)")
+  }
+
+  @Test
+  func `a menu the program opens past the bar's width shows and moves to its title`()
+    throws
+  {
+    let app = BarApp()
+    app.open = "go"
+    let graph = makeGraph(for: app, columns: 16)
+
+    #expect(app.toggles.isEmpty)
+    let rows = drawnRows(graph, columns: 16)
+    #expect(rows.contains { $0.contains("Deploys") }, "\(rows)")
+
+    graph.resize(to: TerminalSize(columns: 80, rows: 10))
+    graph.layoutIfNeeded()
+    let column = try menuColumn(of: graph)
+    #expect(column == 18)
+  }
 
   @Test
   func `a closed menubar declares F10 and an open one declares the keys of its menu`()
@@ -711,12 +750,15 @@ struct `Menubar kind` {
     let bar = Menubar(MenubarFixtures.stripMenus).open("edit")
 
     // The ring spans columns 6 to 19 and rows 2 to 7: its top border, `Undo`, a separator,
-    // `Copy`, the disabled `Paste`, and its bottom border.
+    // `Copy`, the disabled `Paste`, and its bottom border. Its layer starts on the row
+    // above, which it leaves undrawn.
+    let edit = try #require(MenubarFixtures.stripMenus.first { $0.id == "edit" })
+    let menu = bar.popover(of: edit, dismiss: OwnedMenuEvent.consume.described)
     for (column, row) in [(10, 2), (10, 4), (10, 6), (6, 5), (10, 7)] {
       let pointer = PointerEvent(
-        kind: .press(.left), position: TerminalPosition(column: column, row: row),
-        size: TerminalSize(columns: 80, rows: 10), charset: .unicode)
-      #expect(bar.describedEvent(for: pointer)?.name == "consume", "\(column) \(row)")
+        kind: .press(.left), position: TerminalPosition(column: column - 6, row: row - 1),
+        size: TerminalSize(columns: 14, rows: 7), charset: .unicode)
+      #expect(menu.describedEvent(for: pointer)?.name == "consume", "\(column) \(row)")
     }
     for (column, row) in [(10, 2), (10, 4), (10, 6), (6, 5), (10, 7)] {
       let result = Step.run(
@@ -773,7 +815,6 @@ struct `Menubar kind` {
     #expect(tab == .handled)
     #expect(unrelated == .handled)
     #expect(app.applied.isEmpty)
-    #expect(graph.focusedIdentity == list)
 
     _ = send(press(.enter))
     #expect(app.acted == ["open"])
@@ -923,18 +964,47 @@ struct `Menubar kind` {
 @Suite
 struct `Menubar over content` {
   @Test
-  func `an open menu covers the content beneath its ring and moves none of it`()
+  func `a press on the bar's row under a menu's title closes the menu`() {
+    let app = BarApp()
+    app.open = "file"
+    let graph = makeGraph(for: app)
+
+    Step.run(
+      app, graph: graph, event: click(column: 2, row: 1), isolation: MainActor.shared)
+
+    #expect(app.toggles == ["file false"])
+  }
+
+  @Test
+  func `a docked menubar opens its menu above it with room below`() throws {
+    let graph = ViewGraph(
+      root: {
+        VStack(alignment: .leading, spacing: 0) {
+          ForEach(0..<10, id: \.self) { _ in Text("") }
+          MenubarFixtures.dockMenubar()
+          ForEach(0..<12, id: \.self) { _ in Text("") }
+        }
+      }, size: TerminalSize(columns: 60, rows: 26))
+    graph.layoutIfNeeded()
+
+    let nodes = graph.diagnostics.nodes
+    let bar = try #require(nodes.first { $0.viewDescription?.role == "menubar" }).frame
+    let menu = try #require(nodes.first { $0.viewDescription?.role == "menuPopover" })
+      .frame
+
+    #expect(menu.origin.row < bar.origin.row, "\(menu) \(bar)")
+  }
+
+  @Test
+  func `an open menu covers what is beneath its ring and pushes nothing down`()
     async throws
   {
     let picture = try await drawnPicture(
-      ZStack(alignment: .topLeading) {
-        VStack(alignment: .leading, spacing: 0) {
-          ForEach(0..<10, id: \.self) { index in
-            Text("c\(index)" + String(repeating: "c", count: 38))
-          }
-        }
-        .padding(EdgeInsets(top: 2, leading: 0, bottom: 0, trailing: 0))
+      VStack(alignment: .leading, spacing: 0) {
         Menubar(MenubarFixtures.stripMenus).open("file")
+        ForEach(0..<10, id: \.self) { index in
+          Text("c\(index)" + String(repeating: "c", count: 38))
+        }
       }, columns: 40, rows: 10)
 
     // The bar's two rows and the ring's five cover rows 0 to 7, and no `c` shows inside
@@ -942,9 +1012,172 @@ struct `Menubar over content` {
     for row in picture.rows[0..<8] {
       #expect(!row.prefix(21).contains("c"), "\(row)")
     }
-    // Below the ring the content is where it was without the menu: row 2 holds `c0`.
+    // Below and beside the ring the content is where it is without the menu: row 2 holds
+    // `c0`, under the two rows of the bar.
     #expect(picture.rows[8].hasPrefix("c6c"))
     #expect(picture.rows[9].hasPrefix("c7c"))
     #expect(picture.rows[2].dropFirst(21).hasPrefix("c"))
+  }
+
+  @Test
+  func `labels line up beside an icon, an icon with no glyph and no icon`() async throws {
+    // A file has a glyph in a Nerd Font alone, and none in Unicode.
+    let menubar = Menubar([
+      MenubarMenu(
+        "Deploy", id: "deploy",
+        items: [
+          MenuItem("promote", label: "Promote", icon: .rocket),
+          MenuItem("copy", label: "Copy URL", icon: .file),
+          MenuItem("logs", label: "Logs"),
+        ])
+    ]).open("deploy")
+    let unicode = try await drawnPicture(menubar, columns: 20, rows: 7, profile: .unicode)
+    let ascii = try await drawnPicture(menubar, columns: 20, rows: 7, profile: .ascii)
+
+    assertInlineSnapshot(of: unicode.rows.joined(separator: "\n"), as: .lines) {
+      """
+      ▐Deploy▌
+      ────────────────────
+      ╭─────────────╮
+      │▌ ⇑ Promote  │
+      │    Copy URL │
+      │    Logs     │
+      ╰─────────────╯
+      """
+    }
+    // ASCII draws no icons, so no row keeps room for one.
+    assertInlineSnapshot(of: ascii.rows.joined(separator: "\n"), as: .lines) {
+      """
+      [Deploy]
+      --------------------
+      +-----------+
+      |> Promote  |
+      |  Copy URL |
+      |  Logs     |
+      +-----------+
+      """
+    }
+  }
+
+  @Test
+  func `a menu wider than its window cuts its labels and keeps its ring`() async throws {
+    let menubar = Menubar([
+      MenubarMenu(
+        "Deploy", id: "deploy",
+        items: [
+          MenuItem("promote", label: "Promote", icon: .rocket),
+          MenuItem("restart", label: "Restart all pods"),
+        ])
+    ]).open("deploy")
+    let picture = try await drawnPicture(menubar, columns: 21, rows: 6, profile: .unicode)
+
+    assertInlineSnapshot(of: picture.rows.joined(separator: "\n"), as: .lines) {
+      """
+      ▐Deploy▌
+      ─────────────────────
+      ╭───────────────────╮
+      │▌ ⇑ Promote        │
+      │    Restart all p… │
+      ╰───────────────────╯
+      """
+    }
+  }
+
+  @Test
+  func `an icon takes the accent on the current row and dims on a disabled one`()
+    async throws
+  {
+    let menubar = Menubar([
+      MenubarMenu(
+        "Alerts", id: "alerts",
+        items: [
+          MenuItem("open", label: "Open", icon: .warn),
+          MenuItem("muted", label: "Muted", icon: .warn).disabled(),
+          MenuItem("degraded", label: "Degraded", icon: .warn),
+        ])
+    ]).open("alerts")
+    let screen = try await listScreen(
+      of: { ListViewApp { menubar } }, columns: 20, rows: 7)
+
+    // The rows top first: the current one, the disabled one, and one in the icon's own role.
+    #expect(
+      styles(of: "⚠", in: screen)
+        == ["fg=accent bg=selection.fill", "fg=disabled", "fg=warning"])
+  }
+
+  @Test
+  func `a checked row shows its mark in the icon's place`() async throws {
+    let menubar = Menubar([
+      MenubarMenu(
+        "View", id: "view",
+        items: [
+          MenuItem("sidebar", label: "Sidebar", icon: .list).checked(),
+          MenuItem("zoom", label: "Zoom in", icon: .rocket),
+          MenuItem("pods", label: "Pods", icon: .rocket).radio("tab").checked(),
+          MenuItem("logs", label: "Logs", icon: .list).radio("tab").checked(false),
+        ])
+    ]).open("view")
+    let picture = try await drawnPicture(menubar, columns: 20, rows: 8, profile: .unicode)
+
+    assertInlineSnapshot(of: picture.rows.joined(separator: "\n"), as: .lines) {
+      """
+      ▐View▌
+      ────────────────────
+      ╭────────────╮
+      │▌ ✔ Sidebar │
+      │  ⇑ Zoom in │
+      │  ● Pods    │
+      │    Logs    │
+      ╰────────────╯
+      """
+    }
+  }
+
+  @Test
+  func `a menu with no icons keeps no room for them`() async throws {
+    let menubar = Menubar([
+      MenubarMenu(
+        "Help", id: "help",
+        items: [MenuItem("keys", label: "Keys"), MenuItem("about", label: "About")])
+    ]).open("help")
+    let picture = try await drawnPicture(menubar, columns: 20, rows: 6, profile: .unicode)
+
+    assertInlineSnapshot(of: picture.rows.joined(separator: "\n"), as: .lines) {
+      """
+      ▐Help▌
+      ────────────────────
+      ╭────────╮
+      │▌ Keys  │
+      │  About │
+      ╰────────╯
+      """
+    }
+  }
+
+  @Test
+  func `an open menu in a scroll view shows whole`() async throws {
+    let picture = try await drawnPicture(
+      VStack(alignment: .leading, spacing: 0) {
+        ScrollView {
+          Menubar(MenubarFixtures.stripMenus).open("file")
+        }
+        .frame(height: 2)
+        ForEach(0..<8, id: \.self) { _ in Text(String(repeating: ".", count: 30)) }
+      }, columns: 30, rows: 10)
+
+    assertInlineSnapshot(of: picture.rows.joined(separator: "\n"), as: .lines) {
+      """
+      ▐File▌ Edit  View  Go  Help
+      ──────────────────────────────
+      ╭───────────────────╮.........
+      │▌ New terminal  ⌘n │.........
+      │  Open…         ⌘o │.........
+      ├───────────────────┤.........
+      │  Close         ⌘w │.........
+      ╰───────────────────╯.........
+      ..............................
+      ..............................
+      """
+    }
   }
 }

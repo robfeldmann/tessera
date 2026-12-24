@@ -1,33 +1,52 @@
 ── chars ──
-┌╌ switch · Wrap text ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Wrap text                                                                                                            [✓]
+Fold lines to fit the pane
 
-┌╌ switch · Clock on lines ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Clock on lines                                                                                                       [ ]
 
-┌╌ switch · Sync preferences ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Sync preferences                                                                                                     [✓]
+Managed by your team
 
-┌╌ switch · Offline mode ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Offline mode                                                                                                         [ ]
 
-┌╌ switch · Auto-scroll ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+[✓] Auto-scroll
 
-┌╌ switch · Show dotfiles ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+[ ] Show dotfiles
 
-┌╌ switch · Group by owner ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+[✓] Group by owner
+    Locked
 
-┌╌ switch · Telemetry ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Telemetry                                                                                                      ▐Off▌ On
 
-┌╌ switch · Theme ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Theme                                                                                                       Light ▐Dark▌
 
-┌╌ switch · Mode ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Mode                                                                                                         ▐dry▌ live
 ── style ──
+
+AAAA.AAAAA.AA.AAA.AAA.AAAA
+
+.....................................................................................................................A.A
+
+AAAA.AAAAAAAAAAA.....................................................................................................AAA
+BBBBBBB.BB.BBBB.BBBB
+
+AAAAAAA.AAAA.........................................................................................................A.A
+
+
+
+A.A
+
+AAA.AAAAA.AA.AAAAA
+....BBBBBB
+
+................................................................................................................CCC..AA
+
+............................................................................................................AAAAA..CCCC
+
+AAAA.........................................................................................................ADDDA.AAAA
 ── legend ──
 .  default
+A  dim
+B  dim italic
+C  bold reverse
+D  dim reverse

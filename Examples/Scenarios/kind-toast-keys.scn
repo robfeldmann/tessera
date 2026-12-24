@@ -1,0 +1,25 @@
+# The toast kind driven by keys, by a program that says on its first line what it holds: a
+# save shows a toast with an `Undo` button and the chord the program binds, which takes the
+# save back and shows that in the toast's place. `ctrl-_` takes it back too, and `ctrl-z`
+# does not. The toast takes no focus.
+app kinds/toast/driven
+size 40x8
+term colors=true theme=probe
+
+expect text 0 "saved: 0 undone: 0"
+key Ctrl+S
+expect text 0 "saved: 1 undone: 0"
+expect text 6 "   │ ✔ Saved  save 1  ▐Undo  ⌃ ⇧ z▌ │"
+key Ctrl+Z
+expect text 0 "saved: 1 undone: 0"
+key Ctrl+Shift+Z
+expect text 0 "saved: 1 undone: 1"
+expect text 6 "           │ ℹ Save undone │"
+key Ctrl+Shift+Z
+expect text 0 "saved: 1 undone: 1"
+key Ctrl+S
+expect text 6 "   │ ✔ Saved  save 2  ▐Undo  ⌃ ⇧ z▌ │"
+key Ctrl+_
+expect text 0 "saved: 2 undone: 2"
+expect focused none
+check

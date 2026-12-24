@@ -10,4 +10,3 @@ expect text "B · alternative"
 expect text "[Retry]"
 expect text "Promote"
 check
-shot colour

@@ -1,6 +1,51 @@
 ── chars ──
-┌╌ picker · Select model ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+
+          ╭─ ▣ Select model ──────────────────────────────────── esc ╮
+          │ Search, @ for roles…                            20 of 21 │
+          ├──────────────────────────────────────────────────────────┤
+          │  Recent 12                     Int  t/s   Ctx        $/M │
+          │▌ ✔ claude-opus-5-5 [+5]         59   53    1M      $4·20 █
+          │    claude-haiku-5-5 ▐+10▌       37  194    1M   $0.1·0.5 █
+          │    claude-sonnet-5-5 ▐medium▌   55   75    1M      $2·10 █
+          │    claude-fable-5-2 ▐x-large▌   65   88    1M      $8·40 █
+          │    claude-fable-5-1             49   71    1M     $10·50 █
+          │    claude-opus-5                44   63    1M      $5·25 █
+          │    claude-sonnet-5 ▐new▌ ▐+2▌        87    1M      $2·10 █
+          │    claude-haiku-4-5                  51  200k       $1·5 █
+          │    claude-sonnet-4-5            41   69  200k      $3·15 █
+          │    claude-opus-4-1              38   30  200k     $15·75 │
+          │    claude-opus-4                36   28  200k     $15·75 │
+          │    claude-sonnet-4              35   65  200k      $3·15 │
+          │  All 8                                                   │
+          │    claude-3-7-sonnet            33   60  200k      $3·15 │
+          ╰──────────────────────────────────────────────────────────╯
 ── style ──
+
+
+..........AA.BBBBBBBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAA.A
+..........A.AAAAAAAAAAAAAAAAAAAA............................AAAAAAAA.A
+..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..........A..AAAAAAAAA.....................AAA..AAA...AAA........AAA.A
+..........ABCDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCEECCCEECCCCEECCCCCCEEEEECB
+..........A......................CCC........AA..AAA....AA...AAAAAAAA.B
+..........A.......................CCCCCC....AA...AA....AA......AAAAA.B
+..........A......................CCCCCCC....AA...AA....AA......AAAAA.B
+..........A.................................AA...AA....AA.....AAAAAA.B
+..........A.................................AA...AA....AA......AAAAA.B
+..........A.....................DDD...CC.........AA....AA......AAAAA.B
+..........A......................................AA..AAAA.......AAAA.B
+..........A.................................AA...AA..AAAA......AAAAA.B
+..........A.................................AA...AA..AAAA.....AAAAAA.A
+..........A.................................AA...AA..AAAA.....AAAAAA.A
+..........A.................................AA...AA..AAAA......AAAAA.A
+..........A..AAAAA...................................................A
+..........A.................................AA...AA..AAAA......AAAAA.A
+..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim
+B  bold
+C  reverse
+D  bold reverse
+E  dim reverse

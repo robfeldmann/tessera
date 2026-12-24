@@ -1,0 +1,73 @@
+── chars ──
+api-gateway settings          1 unsaved
+              [More  ⌃ o ▾]  [Save  ⌃ s]
+                                       █
+      Name *   api-gateway             █
+                                       █
+     Email *   ops@example.comx        █
+              Where alerts go          █
+                                       █
+      Region   us-east-1            ▾  █
+                                       █
+Deploys from  main       [Change  ⌃ p] █
+                                       █
+╭─ ⚠ Leave without saving? ────── esc ─╮
+│ Not saved: Email.                    │
+├──────────────────────────────────────┤
+│  ▐Discard  ⌃ d▌  ▐Save and leave  ⏎▌ │
+╰──────────────────────────────────────╯
+              Processor use that adds  █
+              a pod                    █
+                                       █
+   API token   ••••••••••••••… │ Show  █
+                                       █
+      Alerts   Off [On]                █
+              An email on each failed  █
+              deploy                   │
+                                       │
+Freeze until   No freeze            ▾  │
+              No deploys before this   │
+────────────────────────────────────────
+ esc  close
+── style ──
+AAAAAAAAAAAAAAAAAAAA..........AAAAAAAAA
+..............AAAAAAAAAAAAA..AAAAAAAAAAA
+.......................................A
+......AAAAAA..AAAAAAAAAAAAAAAAAAAAAAAA.A
+.......................................A
+.....AAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAA.A
+..............AAAAAAAAAAAAAAA..........A
+.......................................A
+......AAAAAA..AAAAAAAAAAAAAAAAAAAAAAAA.A
+.......................................A
+AAAAAAAAAAAA..AAAA.......AAAAAAAAAAAAA.A
+.......................................A
+AA.BBCCCCCCCCCCCCCCCCCCCCC.AAAAAA.DDD.AA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..EFFFFFFFFFFFFE..GHHHHHHHHHHHHHHIIIG.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..............AAAAAAAAAAAAAAAAAAAAAAA..A
+..............AAAAA....................A
+.......................................A
+...AAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAA.A
+.......................................A
+......AAAAAA..AAAAAAAAA................A
+..............AAAAAAAAAAAAAAAAAAAAAAA..A
+..............AAAAAA...................A
+.......................................A
+AAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAA.A
+..............AAAAAAAAAAAAAAAAAAAAAA...A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  fg=indexed(11)
+C  bold
+D  fg=#8b8b8b
+E  fg=#422e2e
+F  fg=#ff8080 bg=#422e2e
+G  fg=indexed(14)
+H  fg=#1e1e1e bg=indexed(14) bold
+I  fg=#1e1e1e bg=indexed(14)

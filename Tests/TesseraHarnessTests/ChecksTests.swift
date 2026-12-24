@@ -48,7 +48,8 @@ struct ChecksTests {
       pass: pass, nodes: nodes,
       requirements: Projection.Requirements(effective: nil, requested: requested),
       screen: Projection.Screen(
-        columns: 10, cursor: Projection.Screen.Cursor(column: 0, row: 0), rows: [],
+        columns: 10, cursor: Projection.Screen.Cursor(column: 0, row: 0, visible: false),
+        rows: [],
         styles: []),
       statistics: Projection.Statistics(
         bodyEvaluations: 0, equatableSkips: 0, focusChanges: 0, invalidationReasons: [],
@@ -859,7 +860,7 @@ struct ChecksTests {
 
   @Test
   func
-    `the rule ids are the fourteen the catalog names, in the order bare check runs them`()
+    `the rule ids are the sixteen the catalog names, in the order bare check runs them`()
   {
     expectNoDifference(
       CheckRule.allCases.map(\.rawValue),
@@ -867,8 +868,8 @@ struct ChecksTests {
         "no-dirty-after-pass", "frame-inside-clip", "measured-within-proposal",
         "siblings-disjoint", "requirements-aggregate", "scroll-offset-within-content",
         "exactly-one-focus", "focus-resolves", "focused-visible", "selection-visible",
-        "tab-cycle-terminates", "legend-keys-handled", "unique-collection-ids",
-        "presses-have-keys",
+        "tab-cycle-terminates", "legend-keys-handled", "layer-has-way-out",
+        "layer-anchor-resolves", "unique-collection-ids", "presses-have-keys",
       ]
     )
     #expect(
@@ -876,10 +877,13 @@ struct ChecksTests {
         == "no-dirty-after-pass, frame-inside-clip, measured-within-proposal, "
         + "siblings-disjoint, requirements-aggregate, scroll-offset-within-content, "
         + "exactly-one-focus, focus-resolves, focused-visible, selection-visible, "
-        + "tab-cycle-terminates, legend-keys-handled, unique-collection-ids, "
-        + "presses-have-keys")
+        + "tab-cycle-terminates, legend-keys-handled, layer-has-way-out, "
+        + "layer-anchor-resolves, unique-collection-ids, presses-have-keys")
     expectNoDifference(
       CheckRule.allCases.filter { $0.severity == .warning },
-      [.frameInsideClip, .focusedVisible, .selectionVisible, .pressesHaveKeys])
+      [
+        .frameInsideClip, .focusedVisible, .selectionVisible, .layerAnchorResolves,
+        .pressesHaveKeys,
+      ])
   }
 }

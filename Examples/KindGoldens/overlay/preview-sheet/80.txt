@@ -1,44 +1,15 @@
-┌╌ overlay · Inspector ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎replica 1: healthy                                                            ╎
-╎replica 2: healthy                                                            ╎
-╎replica 3: healthy                                                            ╎
-╎replica 4: healthy                                                            ╎
-╎replica 5: healthy                                                            ╎
-╎replica 6: healthy                                                            ╎
-╎replica 7: healthy                                                            ╎
-╎replica 8: healthy                                                            ╎
-╎replica 9: healthy                                                            ╎
-╎replica 10: healthy                                                           ╎
-╎replica 11: healthy                                                           ╎
-╎replica 12: healthy                                                           ╎
-╎replica 13: healthy                                                           ╎
-╎replica 14: healthy                                                           ╎
-╎replica 15: healthy                                                           ╎
-╎replica 16: healthy                                                           ╎
-╎replica 17: healthy                                                           ╎
-╎replica 18: healthy                                                           ╎
-╎replica 19: healthy                                                           ╎
-╎replica 20: healthy                                                           ╎
-╎replica 21: healthy                                                           ╎
-╎replica 22: healthy                                                           ╎
-╎replica 23: healthy                                                           ╎
-╎replica 24: healthy                                                           ╎
-╎replica 25: healthy                                                           ╎
-╎replica 26: healthy                                                           ╎
-╎replica 27: healthy                                                           ╎
-╎replica 28: healthy                                                           ╎
-╎replica 29: healthy                                                           ╎
-╎replica 30: healthy                                                           ╎
-╎replica 31: healthy                                                           ╎
-╎replica 32: healthy                                                           ╎
-╎replica 33: healthy                                                           ╎
-╎replica 34: healthy                                                           ╎
-╎replica 35: healthy                                                           ╎
-╎replica 36: healthy                                                           ╎
-╎replica 37: healthy                                                           ╎
-╎replica 38: healthy                                                           ╎
-╎replica 39: healthy                                                           ╎
-╎replica 40: healthy                                                           ╎
-╎foot:                                                                         ╎
-╎                                                                       [Apply]╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+                              │ Inspector                                   esc
+                              ├─────────────────────────────────────────────────
+                              │ replica 1: healthy                             █
+                              │ replica 2: healthy                             █
+                              │ replica 3: healthy                             █
+                              │ replica 4: healthy                             │
+                              │ replica 5: healthy                             │
+                              │ replica 6: healthy                             │
+                              │ replica 7: healthy                             │
+                              │ replica 8: healthy                             │
+                              │ replica 9: healthy                             │
+                              │ replica 10: healthy                            │
+                              │ replica 11: healthy                            │
+                              ├─────────────────────────────────────────────────
+                              │                                         [Apply]

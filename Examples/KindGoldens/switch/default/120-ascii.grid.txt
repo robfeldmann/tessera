@@ -1,0 +1,52 @@
+── chars ──
+Wrap text                                                                                                            [x]
+Fold lines to fit the pane
+
+Clock on lines                                                                                                       [ ]
+
+Sync preferences                                                                                                     [x]
+Managed by your team
+
+Offline mode                                                                                                         [ ]
+
+[x] Auto-scroll
+
+[ ] Show dotfiles
+
+[x] Group by owner
+    Locked
+
+Telemetry                                                                                                      [Off] On
+
+Theme                                                                                                       Light [Dark]
+
+Mode                                                                                                         [dry] live
+── style ──
+
+AAAA.AAAAA.AA.AAA.AAA.AAAA
+
+.....................................................................................................................A.A
+
+AAAA.AAAAAAAAAAA.....................................................................................................AAA
+BBBBBBB.BB.BBBB.BBBB
+
+AAAAAAA.AAAA.........................................................................................................A.A
+
+
+
+A.A
+
+AAA.AAAAA.AA.AAAAA
+....BBBBBB
+
+................................................................................................................CCC..AA
+
+............................................................................................................AAAAA..CCCC
+
+AAAA.........................................................................................................ADDDA.AAAA
+── legend ──
+.  default
+A  dim
+B  dim italic
+C  bold reverse
+D  dim reverse

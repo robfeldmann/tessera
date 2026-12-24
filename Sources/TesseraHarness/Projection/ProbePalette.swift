@@ -138,6 +138,7 @@ extension StyleRole {
     case .focus: "focus"
     case .hover: "hover"
     case .info: "info"
+    case .offFill: "off.fill"
     case .pending: "pending"
     case .primary: "primary"
     case .secondary: "secondary"
@@ -161,7 +162,7 @@ extension StyleRole {
   /// A role drawn as a background: the fills and the pointer-hovered row.
   var isFill: Bool {
     switch self {
-    case .hover, .selectionFill, .selectionInactive, .surface: true
+    case .hover, .offFill, .selectionFill, .selectionInactive, .surface: true
     case .accent, .border, .destructive, .disabled, .error, .focus,
       .info, .pending, .primary, .secondary, .success, .syntaxComment,
       .syntaxConstant, .syntaxFunction, .syntaxKeyword, .syntaxPlain,

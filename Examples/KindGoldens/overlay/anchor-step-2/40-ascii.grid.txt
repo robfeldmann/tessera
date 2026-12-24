@@ -1,0 +1,35 @@
+── chars ──
+
++--------------------------------------+
+| above the target                     |
++--------------------------------------+
+Target
+
+
+
+
+
+
+
+
+
+|/re                                   |
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+
+
+
+
+
+
+
+
+A......................................A
+── legend ──
+.  default
+A  dim

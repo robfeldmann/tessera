@@ -1,0 +1,46 @@
+# The text of `kind-editor-keys` made with the pointer: a press puts the caret before the
+# character under it, either cell of a wide one included, at the end of the row past it and
+# at the row's start on its leading edge; a press past the end of a wrapped row keeps the
+# caret on that row. The wheel scrolls the text and leaves the caret, the button under the
+# well sends the draft, and the pointer over the button underlines it.
+app kinds/editor/driven
+size 40x10
+term colors=true theme=probe
+
+paste "café 日👨‍👩‍👧\nsecond line"
+expect state role=editor cursor 19
+click 6,0
+expect state role=editor cursor 5
+click 7,0
+expect state role=editor cursor 5
+click 8,0
+expect state role=editor cursor 6
+click 39,0
+expect state role=editor cursor 7
+click 5,1
+expect state role=editor cursor 12
+click 0,1
+expect state role=editor cursor 8
+key Ctrl+End
+key Ctrl+u
+key Backspace
+key Ctrl+u
+paste "one two three four five six seven eight nine ten"
+click 39,0
+expect state role=editor cursor 34
+key Home
+expect state role=editor cursor 0
+key Ctrl+End
+paste "\nfour\nfive\nsix"
+wheel up role=editor
+shot wheeled-up
+click 1,0
+expect state role=editor cursor 0
+wheel down role=editor
+click 1,2
+move role=button label=Send
+shot hovered
+click label=Send
+expect text "sent: one two three"
+shot sent
+check

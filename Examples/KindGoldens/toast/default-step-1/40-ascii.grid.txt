@@ -1,0 +1,15 @@
+── chars ──
+
+  +---------------------------------+
+  | [!!] Sync stalled               |
+  |      disk full: /Users/dev/acme |
+  +---------------------------------+
+── style ──
+
+..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..A.................................A
+..A......AAAAAAAAAAAAAAAAAAAAAAAAAA.A
+..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim

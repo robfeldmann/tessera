@@ -21,31 +21,157 @@ private struct _SubviewWrapper {
   let view: any View
 }
 
+/// An open layer: a tree of its own above the page.
+private struct Layer {
+  /// What the last layout placed the layer by, besides its content and the surface.
+  struct Basis: Equatable {
+    var anchor: Rect?
+    var avoiding: Rect?
+    /// Whether the opener is hidden, and the layer with it.
+    var isHidden: Bool
+    /// The cells the layer may cover.
+    var room: Rect
+  }
+
+  /// What the view that opens the layer says of it, apart from its content.
+  struct Options: Equatable {
+    var avoidsFocus: Bool
+    var clearsDock: Bool
+    var coversAnchorWhenShort: Bool
+    var dimsPage: Bool
+    var margin: EdgeInsets
+    var marginMinimumColumns: Int
+    var marginMinimumRows: Int
+    var group: String?
+    var placement: LayerPlacement
+    var policy: LayerPolicy
+
+    init(_ view: any _LayerView) {
+      avoidsFocus = view.avoidsFocus
+      clearsDock = view.clearsDock
+      coversAnchorWhenShort = view.coversAnchorWhenShort
+      dimsPage = view.dimsPage
+      margin = view.margin
+      marginMinimumColumns = view.marginMinimumColumns
+      marginMinimumRows = view.marginMinimumRows
+      group = view.group
+      placement = view.placement
+      policy = view.policy
+    }
+  }
+
+  /// Whether the owner knows that the layer has nowhere to be drawn.
+  enum Loss {
+    /// The last layout drew it, or it holds nothing to draw.
+    case none
+    /// The owner is still to be asked to close it.
+    case owed
+    case told
+  }
+
+  /// The node of the ``_LayerView`` that opened it, which gives the layer its content.
+  let opener: RuntimeNode
+  /// The root of its content. It has no parent, so nothing that climbs from a view in the
+  /// layer reaches the page.
+  let root: RuntimeNode
+  var options: Options
+  var basis: Basis?
+  /// The cells the last layout gave it, or `nil` when it is not drawn.
+  var frame: LayerFrame?
+  /// Whether an inert view held the opener at the last walk over the input targets: the
+  /// layer is then drawn and takes no part in input.
+  var isInert = false
+  /// Whether the opener was on a covered screen at that walk: the layer then takes no
+  /// part in input.
+  var isCovered = false
+  /// Whether the layer takes no part in input, as the owner it has is inert or covered.
+  var takesNoInput: Bool {
+    isInert || isCovered
+  }
+  var loss = Loss.none
+  /// Whether a later layer of its group took its place. It is drawn no more, and its owner
+  /// is told once to close it.
+  var isReplaced = false
+  /// Whether the layer left the bottom edge for the top one, to stay clear of the focused
+  /// view. It stays there until it closes.
+  var movedToTop = false
+  /// What is wrong with the name the layer opens beside, as of the last layout.
+  var problem: LayerAnchorProblem?
+
+  /// Whether the layer takes focus and keys from everything below it.
+  var isExclusive: Bool {
+    options.policy == .exclusive && !takesNoInput
+  }
+
+  /// Whether the layer is drawn above every layer of another policy, however late that one
+  /// opened.
+  var isPassive: Bool {
+    options.policy == .passive
+  }
+
+  var policy: LayerPolicy {
+    options.policy
+  }
+}
+
+/// Where a pointer event at a position goes.
+private struct PointerReach {
+  /// The views the event can reach.
+  var surface: PointerSurface
+  /// Where in the graph's layers the layer drawn at the position is, whether or not it takes
+  /// the pointer there.
+  var drawn: Int?
+  /// Where in the graph's layers the topmost layer that takes the keys is, when the position is
+  /// outside it.
+  var outside: Int?
+  /// Where in the graph's layers the layer that holds the position and takes the pointer there
+  /// is.
+  var holder: Int?
+}
+
 /// An explicit, synchronous runtime tree reconciled from declarative view values.
 public final class ViewGraph {
   /// How many counted layout passes one ``layoutIfNeeded()`` takes at most while the
-  /// readers of the declared keys, and the programs told their scroll views' ports,
-  /// settle; a pass laid out again for a change of focus or for a reveal is not counted.
+  /// readers of the declared keys, the programs told their scroll views' ports, and the
+  /// bodies that read their size settle; a pass laid out again for a change of focus or
+  /// for a reveal is not counted.
   private static let maximumSettlingPasses = 3
 
   // MARK: Graph
 
   // swiftformat:sort:begin
+  /// What was wrong with the names layers open beside, in the step so far.
+  private var anchorProblems: [LayerAnchorProblem] = []
   private var baseEnvironment: EnvironmentValues
+  /// Whether the environment the root reads was replaced since the last update.
+  private var baseEnvironmentIsStale = false
+  /// The most UTF-8 bytes of a text the host puts on the clipboard for a view, or `nil`,
+  /// the default, when it puts none there. A host with a clipboard says so before it sends
+  /// the first event; ``HostRequests/copy(_:)`` answers by it.
+  package var clipboardLimit: Int?
+  /// What a view asked the host to put on the clipboard while it took the latest event,
+  /// until ``takeCopyRequest()`` hands it over or the next event forgets it.
+  private var copyRequest: CopyRequest?
   /// The printed name of each key path an environment override has named, kept because
   /// printing a key path symbolicates its accessors.
   private var environmentOverrideNames: [AnyKeyPath: String] = [:]
+  /// Whether the event being taken is a deliberate act of the user, so that what a view
+  /// asks of the host while it takes it counts.
+  private var eventMayCopy = false
   /// Whether an update changed whether a view is focusable, or the pointer input it asks
   /// for, since the focus order, the pointer interest, and the hit targets were collected.
   private var inputTargetsAreStale = false
-  /// The nodes the walks for routing input have entered since the graph was made: the hit
-  /// test, the collection of the focus order and the pointer targets, and the walks over
-  /// the visible described views. A test reads it to keep the cost of a pointer event, and
-  /// of reading the pointer tracking, bounded by the depth of the tree, not its size.
-  package private(set) var inputWalkVisits = 0
   /// What the latest ``dispatch(_:)`` did with its event, or `nil` before the first.
   package private(set) var lastDispatch: DispatchRecord?
+  /// The nodes whose views open layers are placed by, in the order they were made.
+  private var layerMarks: [RuntimeNode] = []
+  /// The open layers, in the order they opened, the topmost last, and the passive ones
+  /// after every other.
+  private var layers: [Layer] = []
   private let makeRoot: () -> any View
+  /// The openers of the layers that opened in a group, or joined one, and have yet to take
+  /// its place.
+  private var newGroupedOpeners: [RuntimeNode] = []
   private let now: () -> ContinuousClock.Instant
   private lazy var rootNode = buildNode(
     view: makeRoot(),
@@ -72,44 +198,17 @@ public final class ViewGraph {
   /// Whether a resize has changed the size since the last render pass drew it, so the update
   /// that starts the next pass still names the viewport as a cause.
   private var viewportChangedSinceRender = false
+  /// The nodes the collection of the input targets has entered since the graph was made.
+  private var walkVisits = 0
   // swiftformat:sort:end
 
-  // MARK: Focus
+  // MARK: Input
 
   // swiftformat:sort:begin
-  /// The focusable nodes in document order, as of the last layout pass, the first of each
-  /// identity only.
-  private var focusableNodes: [RuntimeNode] = []
-  /// The identity focus arrived at since the graph last settled, whose focused node is sent
-  /// its ``DescribedView/focusEvent`` once it draws its focus, whatever view the identity
-  /// holds by then; `nil` when focus arrived nowhere or came with a press.
-  private var focusArrival: NodeIdentity?
-  /// Focus changes made outside a pass, which the next update counts in its statistics.
-  private var focusChangesSinceUpdate = 0
-  /// The identity of the view that holds focus, or `nil` when none does.
-  private var focusIdentity: NodeIdentity?
-  /// The node that holds focus, or `nil` when none does or the update just destroyed it,
-  /// until the next layout finds the node that now has the focused identity.
-  private var focusNode: RuntimeNode?
-  /// The identities in ``focusableNodes`` when the user first moved a scroll port since
-  /// the last walk over the input targets, which tells from them what the move brought
-  /// into sight.
-  private var focusOrderBeforeUserScroll: Set<NodeIdentity> = []
-  /// The nodes a walk over the input targets moved focus between, which are brought up to
-  /// date in place so they draw their focus in the frame that walk is for.
-  private var focusSettlingNodes: [RuntimeNode] = []
-  /// Where in ``focusableNodes`` the focused view would stand while it is out of sight,
-  /// so Tab and Shift-Tab move on from it to its neighbours: the number of focusable nodes
-  /// before it. `nil` when the focused view is in the order or none is focused.
-  private var focusSlot: Int?
-  /// The focusable views the user's moving a scroll port brought into the focus order,
-  /// for as long as they stay in it. While nothing has focus, default focus passes over
-  /// them while a port the user moved last holds them.
-  private var scrolledIntoOrder: Set<NodeIdentity> = []
-  /// The focus changes made since ``beginStep()``, oldest first.
-  private var stepFocusChanges: [FocusChange] = []
-  /// Whether the user moved a scroll port since the last walk over the input targets.
-  private var userScrolledSinceWalk = false
+  private let focusRouter: FocusRouter
+  private let focusValues = FocusValueSettler()
+  private let pointerRouter: PointerRouter
+  private let scrollSettler: ScrollSettler
   // swiftformat:sort:end
 
   // MARK: Keys
@@ -117,12 +216,13 @@ public final class ViewGraph {
   // swiftformat:sort:begin
   /// The declared keys the readers of them last read.
   private var declaredKeySnapshot: [DeclaredKey] = []
-  /// The last visible view, in document order, that captures input, as of the last walk
-  /// over the input targets; `nil` when none does.
-  private var inputCapturer: RuntimeNode?
+  /// The nodes of the ``_FocusWithinView``s, which a move of focus can turn.
+  private var focusWithinViews: [RuntimeNode] = []
   /// The nodes that hold a ``DeclaredKeysReader``, oldest first. Without one, settling
   /// costs nothing.
   private var keyReaders: [RuntimeNode] = []
+  /// The nodes whose body reads their size, which the last walk found changed.
+  private var sizeReaders: [RuntimeNode] = []
   // swiftformat:sort:end
 
   // MARK: Layout
@@ -139,65 +239,50 @@ public final class ViewGraph {
   package private(set) var subviewSpreadVisits = 0
   // swiftformat:sort:end
 
-  // MARK: Pointer
+  /// Whether the program asked its host for every movement of the pointer itself, so
+  /// ``dispatch(_:)`` leaves a move no view takes to it. Otherwise the terminal reports
+  /// movements only for the views, and while one of them draws what is under the pointer
+  /// the graph takes each move no view takes, at ``DispatchStage/hover``.
+  package var programReadsMoves: Bool {
+    get { pointerRouter.programReadsMoves }
+    set { pointerRouter.programReadsMoves = newValue }
+  }
 
-  // swiftformat:sort:begin
-  /// The last press, which the next one continues as a double or triple click.
-  private var lastPress: PressRecord?
-  /// The visible views that ask for presses or the wheel outside them, in document order,
-  /// as of the last collection.
-  private var outsideNodes: [RuntimeNode] = []
-  /// The press being held and the view that took it, or `nil` when no press is held.
-  private var pointerCapture: PointerCapture?
-  /// The pointer input the visible views ask for together, as of the last collection.
-  private var visiblePointerInterest: PointerInterest = []
-  // swiftformat:sort:end
-
-  // MARK: Scrolling
-
-  // swiftformat:sort:begin
-  /// Whether the focused view took the last event other than a turn of the wheel, until
-  /// a reveal step finds its rectangle moved: a rectangle the view moved itself comes into
-  /// sight through every scroll port, one the program moved only through the ports that
-  /// neither the user nor the program moved last.
-  private var focusTookInput = false
-  /// What the reveal step found of the focused view after the last layout, which the next
-  /// compares with what it finds to tell why it brings a rectangle into sight.
-  private var lastReveal: RevealRecord?
-  /// The observer nodes the last walk over the input targets gave a scroll view, so a
-  /// later scroll view of the same observer is not its nearest.
-  private var observedScrollPortObservers: Set<ObjectIdentifier> = []
-  /// Whether a layout left the reveal step undone because a press was held, as
-  /// ``revealFocus()`` says, so the end of the hold runs it.
-  private var revealIsOwed = false
-  /// The nodes of each ``_ScrollPortObserver`` whose scroll view the last walk over the
-  /// input targets found at a port other than the one last given it, with that port, in
-  /// document order.
-  private var unreportedScrollPorts: [(observer: RuntimeNode, port: ScrollPort)] = []
-  /// Whether a turn of the wheel moved something since the reveal step last ran, so a
-  /// chosen row the turn moved is not brought into sight.
-  private var wheelTurnedSinceReveal = false
-  // swiftformat:sort:end
+  /// The nodes the walks for routing input have entered since the graph was made: the hit
+  /// test, the collection of the focus order and the pointer targets, and the walks over
+  /// the visible described views. A test reads it to keep the cost of a pointer event, and
+  /// of reading the pointer tracking, bounded by the depth of the tree, not its size.
+  package var inputWalkVisits: Int {
+    walkVisits + focusRouter.walkVisits + pointerRouter.walkVisits
+  }
 
   /// Terminal features declaratively requested by the current graph.
   public var terminalRequirements: TerminalRequirements {
-    aggregateRequirements(rootNode)
+    layers.reduce(aggregateRequirements(rootNode)) { result, layer in
+      .union(result, aggregateRequirements(layer.root))
+    }
   }
 
   /// Whether the graph has changes that require another render pass.
   public var needsRender: Bool {
-    rootNode.needsRender
+    rootNode.needsRender || layers.contains(where: \.root.needsRender)
   }
 
   /// Whether the graph must be measured and placed before rendering.
   public var needsLayout: Bool {
+    layoutIsPending
+  }
+
+  /// Whether the page or an open layer must be measured and placed.
+  private var layoutIsPending: Bool {
     rootNode.needsLayout
+      || layers.contains { $0.root.needsLayout || isOverFocus($0) }
   }
 
   /// An immutable local projection of the latest graph state.
   public var diagnostics: GraphDiagnostics {
     GraphDiagnostics(
-      nodes: diagnosticNodes(rootNode),
+      nodes: diagnosticNodes(),
       statistics: statistics,
       requestedTerminalRequirements: terminalRequirements,
       effectiveTerminalRequirements: nil
@@ -224,16 +309,26 @@ public final class ViewGraph {
     makeRoot = root
     self.size = Self.sanitized(size)
     baseEnvironment = environment
+    // Building the root asks whether a view draws its focus.
+    focusRouter = FocusRouter()
+    scrollSettler = ScrollSettler()
+    pointerRouter = PointerRouter(focus: focusRouter, scrolling: scrollSettler)
     _ = rootNode
   }
 }
 
 extension ViewGraph {
 
+  /// The cells the page and its layers may cover.
+  private var surface: Rect {
+    Rect(column: 0, row: 0, columns: size.columns, rows: size.rows)
+  }
+
   /// Replaces the environment the root reads; the next `update()` invalidates every node
   /// whose environment changed with it.
   package func setEnvironment(_ environment: EnvironmentValues) {
     baseEnvironment = environment
+    baseEnvironmentIsStale = true
   }
 
   /// Re-evaluates the root and reconciles it with the persistent runtime tree.
@@ -242,15 +337,25 @@ extension ViewGraph {
   /// focus arrives, which runs the program, and evaluate the root again.
   public func update() {
     statistics = GraphStatistics()
-    statistics.focusChanges = focusChangesSinceUpdate
-    focusChangesSinceUpdate = 0
-    statistics.unreportedScrollGeometries = unreportedScrollPorts.count
+    statistics.focusChanges = focusRouter.takeChangesSinceUpdate()
+    statistics.unreportedScrollGeometries = scrollSettler.unreportedPortCount
     statistics.record(.updateRequested)
     if viewportChangedSinceRender {
       statistics.record(.layoutViewportChanged)
       statistics.record(.renderViewportChanged)
     }
     let start = now()
+    focusValues.begin()
+    reconcileRoot()
+    settleHover()
+    settleWithoutLayout()
+    statistics.updateDuration = start.duration(to: now())
+  }
+
+  /// Evaluates the root and brings up to date every node the program, an event, or a
+  /// change of focus changed.
+  private func reconcileRoot() {
+    baseEnvironmentIsStale = false
     rootNode = reconcile(
       node: rootNode,
       view: makeRoot(),
@@ -258,7 +363,24 @@ extension ViewGraph {
       environmentOverrides: []
     )
     reconcileChangedViewStates()
-    settleWithoutLayout()
+    reconcileRefocusedLayers()
+  }
+
+  /// Brings the graph up to date after a move of the pointer that no view and no program
+  /// took, which can have changed only what the pointer rests on.
+  ///
+  /// The root is not evaluated: only the views the pointer came to or left are brought up
+  /// to date, in place, so a move that stays on one part evaluates no body. It is a whole
+  /// ``update()`` when the root's environment was replaced since the last.
+  package func updateHover() {
+    guard !baseEnvironmentIsStale else {
+      update()
+      return
+    }
+    statistics = GraphStatistics()
+    statistics.unreportedScrollGeometries = scrollSettler.unreportedPortCount
+    let start = now()
+    settleHover()
     statistics.updateDuration = start.duration(to: now())
   }
 
@@ -266,20 +388,25 @@ extension ViewGraph {
   /// changed, when no layout is pending to settle them.
   private func settleWithoutLayout() {
     // A layout to come collects the order again; without one, only a view that became
-    // focusable or stopped being so, or changed the pointer input it asks for, changes it.
-    if inputTargetsAreStale, !rootNode.needsLayout {
-      refreshInputTargets()
+    // focusable or inert or stopped being so, or changed the pointer input it asks for,
+    // changes it.
+    if !layoutIsPending {
+      if inputTargetsAreStale {
+        refreshInputTargets()
+      }
+      settleFocusValues()
       _ = settleFocusMove()
+      settleHover()
     }
     // Only a reveal a held press put off runs here, from the frames of the last layout: a
     // change of focus changes the environment of the views it moves between and a moved
     // chosen row changes its view, so either lays out again, and the layout reveals.
-    if revealIsOwed, !rootNode.needsLayout {
+    if scrollSettler.revealIsOwed, !layoutIsPending {
       _ = revealFocus()
     }
-    if !rootNode.needsLayout {
+    if !layoutIsPending {
       // Evaluating the root again settles everything below this.
-      if sendFocusArrival() {
+      if sendOwedEvents() {
         reevaluateRoot()
         return
       }
@@ -309,15 +436,83 @@ extension ViewGraph {
     }
   }
 
-  /// How many ancestors `node` has.
+  /// Brings up to date, in place, each layer that holds a view focus moved to or from: the
+  /// mark a change of focus leaves on the views around it ends at the layer's root, so an
+  /// owner that is unchanged passes its layer over.
+  private func reconcileRefocusedLayers() {
+    // Evaluating a body can open and close layers, so the list is read anew each time.
+    var index = 0
+    while index < layers.count {
+      let root = layers[index].root
+      if root.needsFocusUpdate {
+        _ = reconcile(
+          node: root, view: root.view, environment: root.environment,
+          environmentOverrides: root.environmentOverrides)
+      }
+      index += 1
+    }
+  }
+
+  /// How many ancestors `node` has, those around the opener of a layer that holds it
+  /// included, so a layer always comes after what opened it.
   private func depth(of node: RuntimeNode) -> Int {
     var depth = 0
-    var ancestor = node.parent
+    var ancestor = parentAcrossLayers(of: node)
     while let next = ancestor {
       depth += 1
-      ancestor = next.parent
+      ancestor = parentAcrossLayers(of: next)
     }
     return depth
+  }
+
+  /// The parent of `node`, or, for the root of a layer, the node that opened the layer.
+  private func parentAcrossLayers(of node: RuntimeNode) -> RuntimeNode? {
+    node.parent ?? layers.first { $0.root === node }?.opener
+  }
+
+  /// Whether an inert view, and whether a covered screen, holds `node` or the opener of a
+  /// layer that holds it: one walk answers both.
+  private func holders(of node: RuntimeNode) -> (isInert: Bool, isCovered: Bool) {
+    var isInert = false
+    var isCovered = false
+    var ancestor: RuntimeNode? = node
+    while let next = ancestor {
+      isInert = isInert || (next.view as? any _InertView)?.isInert == true
+      isCovered = isCovered || (next.view as? any _ScreenView)?.isCovered == true
+      ancestor = parentAcrossLayers(of: next)
+    }
+    return (isInert, isCovered)
+  }
+
+  /// Whether `node`, whose view took the press being held, can hold it still: it is not
+  /// hidden, inert or on a covered screen, and its view asks for presses.
+  private func canHoldPress(_ node: RuntimeNode) -> Bool {
+    guard !node.isHidden, let view = node.view as? any DescribedView,
+      !view.pointerInterest(in: node.environment)
+        .isDisjoint(with: [.presses, .outsidePresses])
+    else {
+      return false
+    }
+    let held = holders(of: node)
+    return !held.isInert && !held.isCovered
+  }
+
+  /// The view that owns `layer`: the nearest described view around its opener that is no
+  /// layout, since a stack is described too and takes no events.
+  private func owner(of layer: Layer) -> RuntimeNode {
+    var ancestor = parentAcrossLayers(of: layer.opener)
+    while let node = ancestor {
+      if node.isDescribed, !(node.view is any _StructuralView) {
+        return node
+      }
+      ancestor = parentAcrossLayers(of: node)
+    }
+    preconditionFailure(
+      """
+      The layer opened at \(layer.opener.identity) has no owner to ask to close it. \
+      Write layer(isOpen:…) in the body of a type that conforms to DescribedView, whose \
+      receive(_:) handles the layer's closeEvent, and use that view here.
+      """)
   }
 
   /// Measures and places dirty nodes using the graph's vertical composition rule.
@@ -330,18 +525,28 @@ extension ViewGraph {
   /// the frame this layout is for, and lays out again. When the focused view's rectangle
   /// does not show, the graph moves the scroll ports that hold it and lays out again
   /// before it reports any port; while a press is held that waits for the end of the
-  /// hold. It takes up to three passes in all, not counting one laid out again for a
-  /// change of focus and one for a reveal, and reports nothing after the last: a port the
-  /// last pass laid out is reported when something next lays the view out, and until then
+  /// hold. It takes up to three passes in all, not counting two laid out again for a
+  /// change of focus, a layer that stays clear of the focused view, a reveal or a scroll
+  /// view that moved on or off a host's edge, and
+  /// reports nothing after the last: a port the last pass laid out is reported when
+  /// something next lays the view out, and until then
   /// ``GraphStatistics/unreportedScrollGeometries`` counts it. When focus has arrived at
   /// a view, settling can send that view the event it sends as focus arrives, which runs
-  /// the program, and evaluate the root again.
+  /// the program, and evaluate the root again. Last, when the layout moved another view
+  /// under the pointer, the views it came to and left are brought up to date and laid out
+  /// once more, so the frame draws what is under the pointer in it.
+  ///
+  /// A move of focus is written to the program's focus values even when no layout is
+  /// pending, so the program reads where focus is before it handles the next event.
   public func layoutIfNeeded() {
+    focusValues.begin()
     if !stateChangedNodes.isEmpty {
       reconcileChangedViewStates()
       settleWithoutLayout()
+    } else if focusValues.isOwed(for: focusRouter.identity) {
+      settleFocusValues()
     }
-    guard rootNode.needsLayout else {
+    guard layoutIsPending else {
       return
     }
 
@@ -350,14 +555,7 @@ extension ViewGraph {
     var settlingPasses = 0
     var deferredPassesLeft = 2
     while true {
-      layoutPass += 1
-      subviewSpreads.removeAll(keepingCapacity: true)
-      subviewSpreadVisits = 0
-      let proposal = ProposedSize(width: size.columns, height: size.rows)
-      _ = measure(rootNode, proposal: proposal)
-      let rootFrame = Rect(column: 0, row: 0, columns: size.columns, rows: size.rows)
-      place(rootNode, in: rootFrame, clip: rootFrame, requestedClip: nil)
-      clearLayoutFlags(rootNode)
+      measureAndPlace()
       let ridersMoved = !movedScrollEdgeRiders.isEmpty
       for rider in movedScrollEdgeRiders {
         rider.markNeedsLayout()
@@ -366,17 +564,25 @@ extension ViewGraph {
       refreshInputTargets()
       settlingPasses += 1
       guard settlingPasses < Self.maximumSettlingPasses else {
+        settleFocusValues()
+        _ = settleFocusMove()
         break
       }
       // A box sized to its content measured its riders as the last layout gave its edge;
       // when this one gave it otherwise, the pass is laid out again before anything reads it.
       if ridersMoved {
+        // Left out of the count as a deferred pass is, so a view that reads its size, a
+        // layer that lost its place and a resize still settle in the passes there are.
+        if deferredPassesLeft > 0 {
+          deferredPassesLeft -= 1
+          settlingPasses -= 1
+        }
         continue
       }
       let settled = settleAfterLayout()
-      // A pass laid out again before any port was reported, for a change of focus or a
-      // reveal, is not counted, so the passes the program's readers have are left whole;
-      // each happens once in a layout, so two such passes at most are left out.
+      // A pass laid out again before any port was reported, for a change of focus, a layer
+      // under the focused view or a reveal, is not counted, so the passes the program's
+      // readers have are left whole; two such passes at most are left out, so this ends.
       if settled == .deferred, deferredPassesLeft > 0 {
         deferredPassesLeft -= 1
         settlingPasses -= 1
@@ -384,8 +590,309 @@ extension ViewGraph {
         break
       }
     }
-    statistics.unreportedScrollGeometries = unreportedScrollPorts.count
+    // Hover changes how a view looks and never its size, so one pass settles it, and what
+    // the passes above settled stands.
+    settleHover()
+    if layoutIsPending {
+      measureAndPlace()
+      refreshInputTargets()
+    }
+    statistics.unreportedScrollGeometries = scrollSettler.unreportedPortCount
     statistics.layoutDuration = start.duration(to: now())
+  }
+
+  /// Measures and places the nodes marked for layout, of the page and then of each layer.
+  private func measureAndPlace() {
+    layoutPass += 1
+    subviewSpreads.removeAll(keepingCapacity: true)
+    subviewSpreadVisits = 0
+    layOutPage()
+    layOutLayers(openedIn: rootNode)
+    // Only now is it known which newcomers of a group are in sight. When they replace a
+    // layer, the layers are laid out again, so that neither it nor what opened inside it
+    // is drawn.
+    if replaceGroupedLayers() {
+      layOutLayers(openedIn: rootNode)
+    }
+  }
+
+  /// Lays out the layers opened in `surface`, the root of the page or of a layer, each
+  /// before those opened in it, since its layout says whether their openers are in sight.
+  /// The list is in drawing order, where a passive layer comes after one it opened.
+  private func layOutLayers(openedIn surface: RuntimeNode) {
+    for index in layers.indices where surfaceRoot(of: layers[index].opener) === surface {
+      layOutLayer(at: index)
+      layOutLayers(openedIn: layers[index].root)
+    }
+  }
+
+  /// Measures and places the page over the whole surface, unless nothing in it asks for
+  /// layout.
+  private func layOutPage() {
+    guard rootNode.needsLayout else {
+      return
+    }
+    _ = measure(rootNode, proposal: ProposedSize(width: size.columns, height: size.rows))
+    place(rootNode, in: surface, clip: surface, requestedClip: nil)
+    clearLayoutFlags(rootNode)
+  }
+
+  /// Measures the layer at `index` and places it where its placement says, unless nothing
+  /// in it asks for layout and what it is placed by is where it was.
+  ///
+  /// It is proposed the whole surface, and proposed its frame when that has less room
+  /// than it asked for. With nowhere to be drawn, as when the control it follows is out
+  /// of sight, it is hidden, and its owner is asked to close it once the layout is
+  /// settled.
+  private func layOutLayer(at index: Int) {
+    noteAnchorProblem(ofLayerAt: index)
+    let layer = layers[index]
+    let root = layer.root
+    let basis = Layer.Basis(
+      anchor: anchor(of: layer), avoiding: cellsToAvoid(for: layer),
+      isHidden: layer.opener.isHidden, room: room(for: layer))
+    guard root.needsLayout || basis != layer.basis else {
+      return
+    }
+    let surface = surface
+    let placement = layer.movedToTop ? .screen(.top) : layer.options.placement
+    let asked = measure(
+      root, proposal: ProposedSize(width: size.columns, height: size.rows))
+    var frame =
+      basis.isHidden || layer.isReplaced
+      ? nil
+      : placement.frame(
+        size: asked, anchor: basis.anchor, surface: basis.room,
+        coversAnchorWhenShort: layer.options.coversAnchorWhenShort,
+        avoiding: basis.avoiding)
+    if var rect = frame?.rect {
+      if rect.size != asked {
+        // Only an axis that was cut is proposed smaller: a view sized as a share of its
+        // proposal, offered its own answer on the other, would take the share twice.
+        let taken = measure(
+          root,
+          proposal: ProposedSize(
+            width: rect.size.columns < asked.columns ? rect.size.columns : size.columns,
+            height: rect.size.rows < asked.rows ? rect.size.rows : size.rows))
+        // One placed on the bottom edge that takes fewer rows has the cells of those
+        // alone. They are the last rows, unless that puts it on the cells it stays off or
+        // it has moved to the top for them; then they are the first.
+        if layer.options.placement == .screen(.bottom), rect.maxRow == basis.room.maxRow,
+          taken.rows < rect.size.rows
+        {
+          let lowest = Rect(
+            column: rect.origin.column, row: rect.maxRow - taken.rows,
+            columns: rect.size.columns, rows: taken.rows)
+          let keepsLastRow =
+            placement == .screen(.bottom)
+            && basis.avoiding.flatMap { lowest.intersection($0) } == nil
+          rect = keepsLastRow ? lowest : Rect(origin: rect.origin, size: lowest.size)
+          frame = LayerFrame(rect: rect, side: nil)
+        }
+      }
+      place(root, in: rect, clip: rect, requestedClip: nil)
+      layers[index].loss = .none
+      if placement == .screen(.bottom), rect.maxRow < basis.room.maxRow {
+        layers[index].movedToTop = true
+      }
+    } else {
+      placeHidden(root, at: surface.origin, clip: surface)
+      let isEmpty = asked.columns == 0 || asked.rows == 0
+      if basis.isHidden || !(isEmpty || surface.isEmpty), layer.loss == .none {
+        layers[index].loss = .owed
+      }
+    }
+    layers[index].basis = basis
+    if layers[index].movedToTop {
+      layers[index].basis?.avoiding = nil
+    }
+    layers[index].frame = frame
+    clearLayoutFlags(root)
+  }
+
+  /// The cells in sight of the control `layer` follows, or `nil` when there are none, or
+  /// it follows none.
+  private func anchor(of layer: Layer) -> Rect? {
+    // Picks the part the layer follows; `nil` when it follows the whole owner.
+    var isPart: ((DescribedPart) -> Bool)?
+    switch layer.options.placement {
+    case .atCaret(let name, _):
+      // The view's columns on the caret's row, so the layer stays put while a person types.
+      guard let node = view(named: name, for: layer), let cell = caret(in: node) else {
+        return nil
+      }
+      return Rect(
+        column: node.clip.origin.column, row: cell.origin.row,
+        columns: node.clip.size.columns, rows: 1)
+    case .beside(let name, _):
+      return view(named: name, for: layer)?.clip
+    case .alongsideOwner(let id, _, _, _):
+      isPart = { $0.props["id"] == .string(id) }
+    case .besideOwner(let named, _, _):
+      isPart = named.map { name in { $0.label == name } }
+    case .screen:
+      return nil
+    }
+    let owner = owner(of: layer)
+    guard owner.isVisible else {
+      return nil
+    }
+    guard let isPart else {
+      return owner.clip
+    }
+    guard let view = owner.view as? any DescribedView,
+      let drawn = view.describedParts(
+        in: owner.frame.size, charset: owner.environment.charset
+      ).first(where: isPart)
+    else {
+      return nil
+    }
+    return Rect(
+      column: owner.frame.origin.column + drawn.rect.origin.column,
+      row: owner.frame.origin.row + drawn.rect.origin.row,
+      columns: drawn.rect.size.columns, rows: drawn.rect.size.rows
+    ).intersection(owner.clip)
+  }
+
+  /// The view in sight that `layer` opens beside by `name`, the first in document order;
+  /// `nil` when there is none. A view in the layer itself does not count.
+  private func view(named name: String, for layer: Layer) -> RuntimeNode? {
+    let named = views(named: name, for: layer).filter(\.isVisible)
+    return named.count > 1 ? first(of: named) : named.first
+  }
+
+  /// The views with `name` that are not in `layer`, in sight or not, in no order.
+  private func views(named name: String, for layer: Layer) -> [RuntimeNode] {
+    layerMarks.filter {
+      ($0.view as? any _NamedView)?.anchorName == name
+        && surfaceRoot(of: $0) !== layer.root
+    }
+  }
+
+  /// The first of `nodes` in document order, those of the page before a layer's.
+  private func first(of nodes: [RuntimeNode]) -> RuntimeNode? {
+    func search(_ node: RuntimeNode) -> RuntimeNode? {
+      if node.isLayerMark, nodes.contains(where: { $0 === node }) {
+        return node
+      }
+      for child in node.children {
+        if let found = search(child) {
+          return found
+        }
+      }
+      return nil
+    }
+    return search(rootNode) ?? layers.lazy.compactMap { search($0.root) }.first
+  }
+
+  /// The cell where the views at and below `node` show the caret, or `nil` when they show
+  /// none.
+  ///
+  /// Only drawing says where a caret is, so they are drawn apart from the frame.
+  private func caret(in node: RuntimeNode) -> Rect? {
+    let renderedNodes = statistics.renderedNodes
+    defer { statistics.renderedNodes = renderedNodes }
+    var buffer = Buffer(size: size)
+    var position: TerminalPosition?
+    withUnsafeMutablePointer(to: &buffer) { buffer in
+      withUnsafeMutablePointer(to: &position) { position in
+        render(node, into: Frame(buffer: buffer, cursorPosition: position))
+      }
+    }
+    return position.map { Rect(column: $0.column, row: $0.row, columns: 1, rows: 1) }
+  }
+
+  /// Notes what is wrong with the name the layer at `index` opens beside, if anything.
+  private func noteAnchorProblem(ofLayerAt index: Int) {
+    let layer = layers[index]
+    let name: String
+    switch layer.options.placement {
+    case .atCaret(let anchor, _), .beside(let anchor, _):
+      name = anchor
+    case .alongsideOwner, .besideOwner, .screen:
+      layers[index].problem = nil
+      return
+    }
+    let named = views(named: name, for: layer)
+    let kind: LayerAnchorProblem.Kind? =
+      named.isEmpty ? .missing : named.count(where: \.isVisible) > 1 ? .shared : nil
+    let problem = kind.map {
+      LayerAnchorProblem(kind: $0, name: name, owner: owner(of: layer).identity)
+    }
+    layers[index].problem = problem
+    if let problem, !anchorProblems.contains(problem) {
+      anchorProblems.append(problem)
+    }
+  }
+
+  /// The cells `layer` may cover. A layer on the screen gives up its margin and, when it
+  /// clears the dock, the rows from the window's dock down; any other has the surface.
+  ///
+  /// Margins that would leave no row or column give way, the bottom and trailing ones
+  /// first. A dock over the whole surface is no dock to stay clear of.
+  private func room(for layer: Layer) -> Rect {
+    let options = layer.options
+    guard case .screen = options.placement,
+      options.clearsDock || options.margin != .zero
+    else {
+      return surface
+    }
+    var end = surface.maxRow
+    if options.clearsDock {
+      for mark in layerMarks
+      where mark.view is any _DockView && mark.clip.maxRow == surface.maxRow
+        && surfaceRoot(of: mark) !== layer.root && mark.clip.origin.row > 0
+      {
+        end = min(end, mark.clip.origin.row)
+      }
+    }
+    let hasRoom =
+      size.columns >= options.marginMinimumColumns
+      && size.rows >= options.marginMinimumRows
+    let margin = hasRoom ? options.margin : .zero
+    let top = min(margin.top, max(end - 1, 0))
+    let bottom = min(margin.bottom, max(end - top - 1, 0))
+    let leading = min(margin.leading, max(size.columns - 1, 0))
+    let trailing = min(margin.trailing, max(size.columns - leading - 1, 0))
+    return Rect(
+      column: leading, row: top, columns: size.columns - leading - trailing,
+      rows: end - top - bottom)
+  }
+
+  /// Whether focus moved since `layer`, which stays clear of the focused view, was placed.
+  private func isOverFocus(_ layer: Layer) -> Bool {
+    guard layer.options.avoidsFocus, let basis = layer.basis else {
+      return false
+    }
+    return basis.avoiding != cellsToAvoid(for: layer)
+  }
+
+  /// The cells of the focused view that `layer` stays clear of, or `nil` when it covers
+  /// what it likes, moved out of the way before, or holds that view, itself or in a layer
+  /// opened inside it.
+  private func cellsToAvoid(for layer: Layer) -> Rect? {
+    guard layer.options.avoidsFocus, !layer.movedToTop, let focused = focusRouter.node,
+      focused.isVisible
+    else {
+      return nil
+    }
+    var ancestor: RuntimeNode? = focused
+    while let next = ancestor {
+      if next === layer.root {
+        return nil
+      }
+      ancestor = parentAcrossLayers(of: next)
+    }
+    return focused.clip
+  }
+
+  /// The root of the page or of the layer that holds `node`.
+  private func surfaceRoot(of node: RuntimeNode) -> RuntimeNode {
+    var root = node
+    while let parent = root.parent {
+      root = parent
+    }
+    return root
   }
 
   /// Renders through the borrowed frame capability, laying out first when required.
@@ -400,6 +907,7 @@ extension ViewGraph {
     let start = now()
     render(rootNode, into: frame)
     clearRenderFlags(rootNode)
+    renderLayers(into: frame)
     statistics.renderDuration = start.duration(to: now())
     viewportChangedSinceRender = false
   }
@@ -415,18 +923,32 @@ extension ViewGraph {
     statistics.record(.layoutViewportChanged)
     statistics.record(.renderViewportChanged)
     markSubtreeNeedsLayout(rootNode)
+    for layer in layers {
+      markSubtreeNeedsLayout(layer.root)
+    }
   }
 
   /// Routes a key, a paste, or a mouse event to the views, and answers whether one of them
   /// took it.
   ///
   /// The graph lays out first when layout is pending, so the event meets the views as they
-  /// are drawn. Then, in order:
+  /// are drawn. While an exclusive layer is open, only the views of the topmost one and of
+  /// the shared layers above it, and its owner while no view in it takes focus, are offered
+  /// a key or a paste, and no other view and not the application gets one but Ctrl-C, which
+  /// goes on to the page's views in steps 4 and 5. A layer opened inside an inert view takes
+  /// no input. Then, in order:
   ///
   /// 1. A visible view that captures input, such as an open menu, takes every key and paste
   ///    but Ctrl-C, which is never captured and routes on through the steps below, so the
   ///    application can quit on it. It is given the described event the input sends it, as
   ///    the focused view is, when it has one, and no other view is offered the input.
+  ///    Otherwise the companion layers above the surface with focus are offered the up and
+  ///    down arrows, the page keys, Enter, Tab and Escape before the steps below, the
+  ///    topmost first: the view in it that would have focus and those that hold it, or the
+  ///    layer's owner when no view in it takes focus, then the others in it that declare
+  ///    the key. Escape is the topmost's alone, and last asks its owner to close it. A key
+  ///    none of them takes goes on to those steps, so a page key stays the focused view's
+  ///    unless a view in such a layer pages.
   /// 2. Tab and Shift-Tab move focus forward and back through the focus order, wrapping at
   ///    its ends, and are taken by the graph; with nothing focusable they are ordinary keys.
   /// 3. The focused view, then each described view that holds it, innermost first, is
@@ -437,15 +959,20 @@ extension ViewGraph {
   ///    in document order, takes the declared event in its `receive`. A view that takes
   ///    focus is never offered a key here, only while it is focused or holds the focused
   ///    view. A view is visible when it is not hidden and its own clip is not empty, as for
-  ///    the focus order. The focused view is offered keys even while it is scrolled out of
+  ///    a press. The focused view is offered keys even while it is scrolled out of
   ///    sight, since it keeps focus there. After every visible view, each button a scroll
-  ///    view has scrolled wholly out of sight is offered the key in document order.
+  ///    view has scrolled wholly out of sight is offered the key in document order. While a
+  ///    shared layer is open, the surface with focus goes through this step and the next
+  ///    before the others do, and Escape closes a shared layer that has focus between them.
   /// 5. For a key, each visible view that declares a matching key of the program's own (a
   ///    `keyBinding`) takes it in its `receive`: the views that hold the focused view
   ///    first, then the others, each group innermost first and then side by side in document
   ///    order, leaving out a view whose key is scoped to focus and does not hold it. No
   ///    kind's key gives way to a program's.
-  /// 6. Otherwise the event is `.ignored`, and the host hands it to the application.
+  /// 6. While an exclusive layer is open, a press of Escape sends the topmost one's
+  ///    owner the event that closes it, and every other key and paste but Ctrl-C ends
+  ///    here, `.handled`.
+  /// 7. Otherwise the event is `.ignored`, and the host hands it to the application.
   ///
   /// A press, a move, or a turn of the wheel goes to the views under the pointer: the
   /// deepest view that draws, takes focus, or asks for pointer input where the pointer is,
@@ -458,6 +985,19 @@ extension ViewGraph {
   /// that takes a press receives the drags, the release, and other buttons' presses that
   /// follow it, even outside its frame, until that button's release; with no press held,
   /// drags and releases are `.ignored`.
+  ///
+  /// Where the pointer rests is followed through all of this, so a view that draws the row
+  /// or title under it draws the one a press would go to. A move no view takes is then the
+  /// graph's own and answers `.handled` when only that following asked the terminal for it.
+  ///
+  /// The pointer reaches the views of the topmost layer drawn where it is. While an
+  /// exclusive layer is open, it reaches no view below that one. A press outside its frame
+  /// closes it as Escape does and reaches nothing else, but for its owner, which is offered
+  /// a press on its own cells first; a turn of the wheel there reaches nothing. A press
+  /// beside a companion layer closes it and goes on. A press on a passive layer that no
+  /// view in it takes closes it, and a turn of the wheel there goes to what is under it.
+  /// The application is handed no press and no turn of the wheel on a layer or while an
+  /// exclusive one is open, and none of the drags and the release that follow such a press.
   ///
   /// A graph whose `routesInput` is off routes nothing and answers every event `.ignored`.
   ///
@@ -478,24 +1018,40 @@ extension ViewGraph {
   /// within ``multiClickInterval`` of each other count as a double or a triple click. With
   /// no time every press is a single click.
   package func dispatch(_ event: InputEvent, at time: Duration?) -> EventDisposition {
+    copyRequest = nil
+    eventMayCopy = event.mayCopy
+    defer { eventMayCopy = false }
     let record = route(event, at: time)
     lastDispatch = record
-    if case .mouse(let mouse) = event, case .scroll = mouse.kind {
-      focusTookInput = false
-    } else {
-      let tookInput =
-        record.disposition == .handled && record.handler != nil
-        && record.handler == focusIdentity
-      // A reveal a held press put off is still for the event the view took then.
-      focusTookInput = tookInput || (revealIsOwed && focusTookInput)
-    }
+    scrollSettler.noteDispatch(record, focused: focusRouter.identity)
     return record.disposition
+  }
+
+  /// Hands over what a view asked the host to put on the clipboard while it took the latest
+  /// event, or `nil` when none did.
+  ///
+  /// A request is handed over once: a second call answers `nil`, whatever was updated or
+  /// drawn between the two. A host calls this after each event it dispatches or delivers,
+  /// because the next event forgets a request that was not taken. When several views asked
+  /// during one event, the request is the last one's.
+  package func takeCopyRequest() -> CopyRequest? {
+    guard let request = copyRequest else {
+      return nil
+    }
+    copyRequest = nil
+    return request
   }
 
   /// Returns a deterministic, value-free textual projection of the runtime tree.
   public func dump() -> String {
     var lines: [String] = []
     appendDump(rootNode, depth: 0, to: &lines)
+    for layer in layers {
+      lines.append(
+        "layer owner=\(owner(of: layer).identity) policy=\(layer.policy) "
+          + "frame=\(layer.frame.map { Self.describe($0.rect) } ?? "none")")
+      appendDump(layer.root, depth: 0, to: &lines)
+    }
     let requirements = terminalRequirements
     lines.append(
       "statistics created=\(statistics.nodesCreated) destroyed=\(statistics.nodesDestroyed) "
@@ -505,7 +1061,7 @@ extension ViewGraph {
         + "renders=\(statistics.renderedNodes)"
     )
     lines.append("requirements requested=\(requirements) effective=unavailable")
-    if !focusableNodes.isEmpty {
+    if !focusRouter.tabOrder.isEmpty {
       lines.append(
         "focus order=\(focusOrder.map(\.description)) "
           + "focused=\(focusedIdentity?.description ?? "none")")
@@ -577,6 +1133,9 @@ extension ViewGraph {
     case 1:
       switch reach.found[0] {
       case .view(let node, let view):
+        copyRequest = nil
+        eventMayCopy = true
+        defer { eventMayCopy = false }
         return receive(event, at: node, view: view)
       case .cells:
         throw .notDescribed(identity, .cells)
@@ -624,9 +1183,21 @@ extension ViewGraph {
     if view is any _DeclaredKeysReading {
       keyReaders.append(node)
     }
+    if node.isLayerMark {
+      layerMarks.append(node)
+    }
+    if view is any _FocusWithinView {
+      focusWithinViews.append(node)
+    }
+    if node.namesFocus {
+      focusValues.add(node)
+    }
 
     if node.leafStorage != nil {
       return node
+    }
+    if node.opensLayer {
+      updateLayer(of: node)
     }
 
     let environment = childEnvironment(of: view, at: node, environment)
@@ -671,6 +1242,11 @@ extension ViewGraph {
   /// A view that is not equatable is re-evaluated on every update, but a structural or
   /// composite view whose children all reconcile unchanged leaves the graph clean, so a
   /// root built by a view builder costs no layout or drawing when nothing changed.
+  ///
+  /// It calls itself once per nesting level, and in a debug build each cast of `view` holds
+  /// a copy of it in the frame until the levels below are done. Casts belong in functions
+  /// that return before the next level, or a deep tree overflows the one megabyte Windows
+  /// gives the main thread.
   private func reconcile<Content: View>(
     node: RuntimeNode,
     view: Content,
@@ -678,7 +1254,9 @@ extension ViewGraph {
     environmentOverrides: [EnvironmentOverride]
   ) -> RuntimeNode {
     let sameType = node.viewType == ObjectIdentifier(Content.self)
-    var view = sameType && node.holdsViewState ? adoptingViewState(view, of: node) : view
+    var view =
+      sameType && node.holdsViewState
+      ? adoptingViewState(view, of: node, in: environment) : view
     if sameType, node.holdsScrollPort {
       view = lendingScrollPort(view, of: node)
     }
@@ -720,17 +1298,12 @@ extension ViewGraph {
       view = reconcilingViewState(view, at: node)
     }
     let oldView = node.view
+    let oldEnvironment = node.environment
     let oldEnvironmentOverrides = node.environmentOverrides
     node.view = view
     node.environment = environment
     node.environmentOverrides = environmentOverrides
-    if let old = oldView as? any DescribedView,
-      old.isFocusable != (view as? any DescribedView)?.isFocusable
-        || old.pointerInterest != (view as? any DescribedView)?.pointerInterest
-        || old.capturesInput != (view as? any DescribedView)?.capturesInput
-    {
-      inputTargetsAreStale = true
-    }
+    noteInputChanges(of: node, from: oldView, in: oldEnvironment, to: view)
     statistics.nodesUpdated += 1
 
     if let leafStorage = node.leafStorage {
@@ -739,23 +1312,78 @@ extension ViewGraph {
       invalidate(node, environmentChanged: !sameEnvironment, viewChanged: true)
       return node
     }
+    if node.opensLayer {
+      updateLayer(of: node)
+    }
 
+    let childrenChanged = reconcileChildren(
+      of: node,
+      with: childViews(
+        of: view,
+        at: node,
+        replacing: oldView,
+        oldEnvironmentOverrides: oldEnvironmentOverrides,
+        sameEnvironment: sameEnvironment
+      ),
+      discardExisting: erasedContentTypeChanged
+    )
+    invalidate(
+      node,
+      environmentChanged: !sameEnvironment,
+      viewChanged: childrenChanged || !hasSameOwnLayout(oldView, view)
+    )
+    return node
+  }
+
+  /// Marks the input targets stale when `view` takes input otherwise than `oldView` did.
+  private func noteInputChanges<Content: View>(
+    of node: RuntimeNode,
+    from oldView: any View,
+    in oldEnvironment: EnvironmentValues,
+    to view: Content
+  ) {
+    if let old = oldView as? any DescribedView {
+      let new = view as? any DescribedView
+      if old.isFocusable != new?.isFocusable
+        || old.pointerInterest(in: oldEnvironment)
+          != new?.pointerInterest(in: node.environment)
+        || old.capturesInput != new?.capturesInput
+      {
+        inputTargetsAreStale = true
+      }
+    }
+    if node.canBeInert,
+      (oldView as? any _InertView)?.isInert != (view as? any _InertView)?.isInert
+    {
+      inputTargetsAreStale = true
+    }
+  }
+
+  /// The children `view` lists for `node`, or its body, evaluated here, as the only one.
+  /// What `view` reads of focus and keys is recorded on `node` on the way.
+  ///
+  /// `sameEnvironment` says whether the environment is what it was for `oldView`; the
+  /// overrides are compared here, for the one kind of view that asks.
+  private func childViews<Content: View>(
+    of view: Content,
+    at node: RuntimeNode,
+    replacing oldView: any View,
+    oldEnvironmentOverrides: [EnvironmentOverride],
+    sameEnvironment: Bool
+  ) -> [_ViewChild] {
+    let environment = node.environment
+    let environmentOverrides = node.environmentOverrides
     let innerEnvironment = childEnvironment(of: view, at: node, environment)
     guard let structural = view as? any _StructuralView else {
       statistics.bodyEvaluations += 1
-      let child = _ViewChild(
-        slot: .body,
-        view: view.body,
-        environment: innerEnvironment,
-        environmentOverrides: environmentOverrides
-      )
-      let childrenChanged = reconcileChildren(
-        of: node,
-        with: [child],
-        discardExisting: false
-      )
-      invalidate(node, environmentChanged: !sameEnvironment, viewChanged: childrenChanged)
-      return node
+      return [
+        _ViewChild(
+          slot: .body,
+          view: view.body,
+          environment: innerEnvironment,
+          environmentOverrides: environmentOverrides
+        )
+      ]
     }
 
     var children: [_ViewChild] = []
@@ -778,17 +1406,175 @@ extension ViewGraph {
       ) { children.append($0) }
     }
     endNodeProps(below: view, in: environment, of: &children)
-    let childrenChanged = reconcileChildren(
-      of: node,
-      with: children,
-      discardExisting: erasedContentTypeChanged
+    return children
+  }
+
+  /// Opens, brings up to date, or closes the layer of `opener`, as its view says.
+  ///
+  /// The content is given the opener's environment, less what the views around the opener
+  /// say of themselves: whether one has focus, which part of one the pointer rests on,
+  /// whether one draws a scroll view's edge, and each ``_LayerLocalKey``.
+  private func updateLayer(of opener: RuntimeNode) {
+    guard let view = opener.view as? any _LayerView else {
+      return
+    }
+    let index = layers.firstIndex { $0.opener === opener }
+    guard let content = view.layerContent else {
+      if let index {
+        closeLayer(at: index)
+      }
+      return
+    }
+    var environment = opener.environment
+    environment._resetLayerLocalKeys()
+    if environment.isFocused {
+      environment.isFocused = false
+    }
+    if environment.hasScrollEdgeHost {
+      environment.hasScrollEdgeHost = false
+    }
+    if environment.hoveredPart != nil {
+      environment.hoveredPart = nil
+    }
+    guard let index else {
+      // The content can open layers of its own, which belong above this one, and a passive
+      // layer stays above them all.
+      let options = Layer.Options(view)
+      let passiveCount = layers.count(where: \.isPassive)
+      let front = layers.count - passiveCount
+      let root = buildNode(
+        view: content,
+        identity: opener.identity.appending("layer"),
+        slot: nil,
+        parent: nil,
+        environment: environment,
+        environmentOverrides: opener.environmentOverrides
+      )
+      let layer = Layer(opener: opener, root: root, options: options)
+      if options.group != nil {
+        noteGroupNewcomer(opener)
+      }
+      layers.insert(
+        layer,
+        at: layer.isPassive ? layers.count { !$0.isPassive } + passiveCount : front)
+      opener.layerRoot = root
+      return
+    }
+    let root = layers[index].root
+    let options = Layer.Options(view)
+    if layers[index].options != options {
+      let wasPassive = layers[index].isPassive
+      if layers[index].options.group != options.group {
+        layers[index].isReplaced = false
+        if options.group != nil {
+          noteGroupNewcomer(opener)
+        }
+      }
+      if layers[index].options.policy != options.policy {
+        // Which layers take input is read from the walk over the input targets.
+        inputTargetsAreStale = true
+      }
+      if layers[index].options.placement != options.placement {
+        layers[index].movedToTop = false
+      }
+      layers[index].options = options
+      root.markNeedsLayout()
+      if layers[index].isPassive != wasPassive {
+        let layer = layers.remove(at: index)
+        layers.insert(
+          layer, at: layer.isPassive ? layers.count : layers.count { !$0.isPassive })
+      }
+    }
+    // The type of the content is part of the opener's, so its root stays the same node.
+    _ = reconcile(
+      node: root,
+      view: content,
+      environment: environment,
+      environmentOverrides: opener.environmentOverrides
     )
-    invalidate(
-      node,
-      environmentChanged: !sameEnvironment,
-      viewChanged: childrenChanged || !hasSameOwnLayout(oldView, view)
-    )
-    return node
+  }
+
+  /// Takes `opener`, whose layer opened in a group or joined one, as a newcomer to it.
+  private func noteGroupNewcomer(_ opener: RuntimeNode) {
+    if !newGroupedOpeners.contains(where: { $0 === opener }) {
+      newGroupedOpeners.append(opener)
+    }
+  }
+
+  /// Gives each group a newcomer in sight has joined to the last of them in reading order,
+  /// replaces every other layer of the group, and answers whether it replaced one. A
+  /// newcomer the layout hides stays one, neither taking a place nor losing its own, and
+  /// takes its group once it is in sight, unless one that opened after it takes the group
+  /// first.
+  private func replaceGroupedLayers() -> Bool {
+    guard newGroupedOpeners.contains(where: { !$0.isHidden }) else {
+      return false
+    }
+    let newcomers = layers.filter { layer in
+      !layer.opener.isHidden && newGroupedOpeners.contains { $0 === layer.opener }
+    }
+    var settled: Set<String> = []
+    var replaced = false
+    for newcomer in newcomers {
+      guard let group = newcomer.options.group, settled.insert(group).inserted else {
+        continue
+      }
+      let openers = newcomers.filter { $0.options.group == group }.map(\.opener)
+      let winner = openers.count > 1 ? last(of: openers) : openers.first
+      let turn = newGroupedOpeners.firstIndex { $0 === winner } ?? 0
+      for index in layers.indices
+      where layers[index].options.group == group && layers[index].opener !== winner
+        && !layers[index].isReplaced
+      {
+        // A newcomer out of sight keeps its turn, unless it opened before the winner and
+        // its owner has been asked about it since: then it did so in an earlier update.
+        if let waiting = newGroupedOpeners.firstIndex(where: {
+          $0 === layers[index].opener && $0.isHidden
+        }), waiting > turn || layers[index].loss != .told {
+          continue
+        }
+        layers[index].isReplaced = true
+        // One out of sight was asked to close for that already, and is asked anew.
+        layers[index].loss = .owed
+        layers[index].root.markNeedsLayout()
+        layers[index].opener.markNeedsRender()
+        replaced = true
+      }
+    }
+    newGroupedOpeners.removeAll { opener in
+      !opener.isHidden || layers.contains { $0.opener === opener && $0.isReplaced }
+    }
+    return replaced
+  }
+
+  /// The last of `openers` in reading order, those of the page before a layer's.
+  private func last(of openers: [RuntimeNode]) -> RuntimeNode? {
+    var last: RuntimeNode?
+    func search(_ node: RuntimeNode) {
+      if node.opensLayer, openers.contains(where: { $0 === node }) {
+        last = node
+      }
+      for child in node.children {
+        search(child)
+      }
+    }
+    search(rootNode)
+    for layer in layers {
+      search(layer.root)
+    }
+    return last
+  }
+
+  /// Closes the layer at `index`, and with it the layers its views opened.
+  private func closeLayer(at index: Int) {
+    let layer = layers.remove(at: index)
+    layer.opener.layerRoot = nil
+    layer.opener.markNeedsRender()
+    newGroupedOpeners.removeAll { $0 === layer.opener }
+    destroy(layer.root)
+    // Nothing on the page changes with it, so only this brings about the walk that gives
+    // focus back.
+    inputTargetsAreStale = true
   }
 
   /// `view`, a ``StatefulView`` for a new node with `identity`, holding its new state
@@ -799,15 +1585,16 @@ extension ViewGraph {
     guard let stateful = view as? any StatefulView else {
       preconditionFailure("A node that holds state holds a stateful view.")
     }
-    let isFocused = identity == focusIdentity && focusNode == nil
+    let isFocused = identity == focusRouter.identity && focusRouter.node == nil
     return unerased(
       stateful._adoptingViewState(from: nil)._reconciled(isFocused: isFocused), as: view)
   }
 
   /// `view`, a value of the ``StatefulView`` `node` holds, holding `node`'s state as it
-  /// is, so the view compares with the node's view on equal terms.
+  /// is, so the view compares with the node's view on equal terms. A size-aware view takes
+  /// the node's geometry, drawn in `environment`.
   private func adoptingViewState<Content: View>(
-    _ view: Content, of node: RuntimeNode
+    _ view: Content, of node: RuntimeNode, in environment: EnvironmentValues
   ) -> Content {
     guard let stateful = view as? any StatefulView else {
       preconditionFailure("A node that holds state holds a stateful view.")
@@ -816,7 +1603,7 @@ extension ViewGraph {
     guard node.readsLaidOutSize, let sized = adopted as? any SizeAwareView else {
       return unerased(adopted, as: view)
     }
-    return unerased(sized._adoptingLaidOut(from: node.view), as: view)
+    return unerased(sized._adoptingLaidOut(from: node.view, in: environment), as: view)
   }
 
   /// `view`, a ``_ScrollPortView`` of `node`, holding the binding onto `node`'s offset and
@@ -859,7 +1646,8 @@ extension ViewGraph {
       preconditionFailure("A node that holds state holds a stateful view.")
     }
     let isFocused =
-      node.identity == focusIdentity && (focusNode == nil || focusNode === node)
+      node.identity == focusRouter.identity
+      && (focusRouter.node == nil || focusRouter.node === node)
     return unerased(stateful._reconciled(isFocused: isFocused), as: view)
   }
 
@@ -873,6 +1661,45 @@ extension ViewGraph {
     return typed
   }
 
+  /// Hands `event`, which the view of `node` declined, to the owner of the layer that holds
+  /// the node, adds each owner it asks to `path`, and answers the owner that took it.
+  ///
+  /// The owner alone is asked, not the views around it, so nothing a layer declines reaches
+  /// the page. An owner that declines and ``DescribedView/handsDownDeclinedEvents`` has it
+  /// go on to the owner of its own layer, one layer at a time. A node of the page has no
+  /// such owner. An owner that takes no focus, declares no key and asks for no pointer
+  /// input, as a disabled kind does, is handed nothing.
+  private func handDown(
+    _ event: DescribedEvent, from node: RuntimeNode, path: inout [NodeIdentity]
+  ) -> RuntimeNode? {
+    var node = node
+    while !layers.isEmpty {
+      var root = node
+      while let parent = root.parent {
+        root = parent
+      }
+      guard let layer = layers.first(where: { $0.root === root }) else {
+        return nil
+      }
+      let owner = owner(of: layer)
+      guard let view = owner.view as? any DescribedView,
+        view.isFocusable || !view.declaredKeys.isEmpty
+          || !view.pointerInterest(in: owner.environment).isEmpty
+      else {
+        return nil
+      }
+      path.append(owner.identity)
+      if receive(event, at: owner, view: view) == .handled {
+        return owner
+      }
+      guard view.handsDownDeclinedEvents else {
+        return nil
+      }
+      node = owner
+    }
+    return nil
+  }
+
   /// Hands `event` to `view`, the view of `node`, and answers whether it took it.
   ///
   /// When the view is a ``StatefulView`` whose state the event changed, the node holds
@@ -881,11 +1708,24 @@ extension ViewGraph {
   private func receive(
     _ event: DescribedEvent, at node: RuntimeNode, view: any DescribedView
   ) -> EventDisposition {
-    guard node.holdsViewState, let stateful = view as? any StatefulView else {
-      return view.receive(event)
-    }
+    var host = HostRequests(
+      node: node.identity, copyLimit: eventMayCopy ? clipboardLimit : nil)
     var disposition = EventDisposition.ignored
-    guard let changed = stateful._receiving(event, disposition: &disposition) else {
+    defer {
+      if eventMayCopy, disposition == .handled, let request = host.copyRequest {
+        copyRequest = request.replacing(copyRequest)
+      }
+      if disposition == .handled, host.closesLayer {
+        closeLayer(holding: node)
+      }
+    }
+    guard node.holdsViewState, let stateful = view as? any StatefulView else {
+      disposition = view.receive(event, asking: &host)
+      return disposition
+    }
+    guard
+      let changed = stateful._receiving(event, disposition: &disposition, asking: &host)
+    else {
       return disposition
     }
     if changed.isFocusable != view.isFocusable
@@ -1062,15 +1902,24 @@ extension ViewGraph {
   }
 
   private func destroy(_ node: RuntimeNode) {
-    if node === focusNode {
-      focusNode = nil
+    if node.opensLayer, let index = layers.firstIndex(where: { $0.opener === node }) {
+      closeLayer(at: index)
     }
+    focusRouter.forget(node)
+    if node.namesFocus {
+      focusValues.remove(node)
+    }
+    node.needsFocusUpdate = false
     node.needsStateUpdate = false
-    if node === pointerCapture?.node {
-      pointerCapture = nil
-    }
+    pointerRouter.forget(node)
     if node.view is any _DeclaredKeysReading {
       keyReaders.removeAll { $0 === node }
+    }
+    if node.isLayerMark {
+      layerMarks.removeAll { $0 === node }
+    }
+    if node.view is any _FocusWithinView {
+      focusWithinViews.removeAll { $0 === node }
     }
     for child in node.children {
       destroy(child)
@@ -1255,8 +2104,10 @@ extension ViewGraph {
     else {
       return true
     }
+    let inset = view.edgeInset(
+      columns: host.frame.size.columns, surfaceColumns: size.columns)
     return scroller.frame.origin.column + scroller.frame.size.columns
-      == host.frame.origin.column + host.frame.size.columns - view.edgeInset
+      == host.frame.origin.column + host.frame.size.columns - inset
   }
 
   /// What the nearest scroll edge host above `rider` keeps of its rider, or `nil` when a
@@ -1626,6 +2477,49 @@ extension ViewGraph {
     }
   }
 
+  /// Draws each layer that has a frame over what is drawn before it, in the list's order.
+  ///
+  /// A layer that dims the page turns every cell drawn before it to the `disabled` role.
+  /// The caret of a view below the layer that has the keys is shown only when the layer's
+  /// owner has the keys and the caret is on its cells, and that of a view in a layer above
+  /// it, or in any layer while the page has the keys, never. A layer drawn over a caret
+  /// hides it.
+  private func renderLayers(into frame: borrowing Frame) {
+    guard !layers.isEmpty else {
+      return
+    }
+    let holder = keyLayerIndex
+    for (index, layer) in layers.enumerated() {
+      if let caret = frame.visibleCursor,
+        layer.frame?.rect.contains(caret) == true
+          || (index == holder && !hasKeys(ownerOf: layer, at: caret))
+      {
+        frame.hideCursor()
+      }
+      if layer.frame != nil {
+        if layer.options.dimsPage {
+          frame.restyle(layer.opener.environment.styleRoles[.disabled])
+        }
+        let caret = frame.visibleCursor
+        render(layer.root, into: frame)
+        if index > holder ?? -1 {
+          if let caret {
+            frame.setCursorPosition(caret)
+          } else {
+            frame.hideCursor()
+          }
+        }
+      }
+      clearRenderFlags(layer.root)
+    }
+  }
+
+  /// Whether the owner of `layer` has the layer's keys and `position` is on its cells.
+  private func hasKeys(ownerOf layer: Layer, at position: TerminalPosition) -> Bool {
+    let owner = owner(of: layer)
+    return focusRouter.node === owner && owner.clip.contains(position)
+  }
+
   private func markSubtreeNeedsLayout(_ node: RuntimeNode) {
     node.needsLayout = true
     node.needsRender = true
@@ -1690,14 +2584,22 @@ extension ViewGraph {
       }
       return nil
     }
-    return find(in: rootNode)
+    if let found = find(in: rootNode) {
+      return found
+    }
+    for layer in layers {
+      if let found = find(in: layer.root) {
+        return found
+      }
+    }
+    return nil
   }
 
   private func collectParts(
     _ node: RuntimeNode, into result: inout [NodeIdentity: [DescribedPart]]
   ) {
     if let view = node.view as? any DescribedView, !node.frame.isEmpty,
-      Self.isVisible(node)
+      node.isVisible
     {
       let parts = view.describedParts(
         in: node.frame.size, charset: node.environment.charset)
@@ -1708,17 +2610,24 @@ extension ViewGraph {
     for child in node.children {
       collectParts(child, into: &result)
     }
+    if let layerRoot = node.layerRoot {
+      collectParts(layerRoot, into: &result)
+    }
   }
 
-  private func diagnosticNodes(_ root: RuntimeNode) -> [NodeDiagnostics] {
+  /// The diagnostics of the page's nodes and then of each layer's, as they are drawn.
+  private func diagnosticNodes() -> [NodeDiagnostics] {
     var result: [NodeDiagnostics] = []
-    appendDiagnostics(root, to: &result)
+    appendDiagnostics(rootNode, to: &result)
+    for layer in layers {
+      appendDiagnostics(layer.root, to: &result, inert: layer.isInert)
+    }
     return result
   }
 
   /// Appends the diagnostics of `node` and the nodes below it, in document order. `inert`
-  /// says whether a view above `node` is inert, which leaves it no input, as routing reads
-  /// it.
+  /// says whether a view above `node`, or around the opener of its layer, is inert, which
+  /// leaves it no input, as routing reads it.
   private func appendDiagnostics(
     _ node: RuntimeNode, to result: inout [NodeDiagnostics], inert: Bool = false
   ) {
@@ -1734,7 +2643,7 @@ extension ViewGraph {
       frame: node.frame,
       clip: node.clip,
       environmentOverrides: node.environmentOverrides.map(name),
-      handlerKinds: inert ? [] : Self.handlerKinds(of: node.view),
+      handlerKinds: inert ? [] : Self.handlerKinds(of: node),
       requestedTerminalRequirements: node.terminalRequirements,
       needsLayout: node.needsLayout,
       needsRender: node.needsRender
@@ -1742,9 +2651,9 @@ extension ViewGraph {
     diagnostics.viewDescription = (node.view as? any DescribedView)?.viewDescription
     diagnostics.isStructural = isStructural(node.view)
     diagnostics.isFocusable = described?.isFocusable == true
-    diagnostics.isFocused = node === focusNode
+    diagnostics.isFocused = node === focusRouter.node
     diagnostics.isInert = inert
-    diagnostics.pointerInterest = described?.pointerInterest ?? []
+    diagnostics.pointerInterest = described?.pointerInterest(in: node.environment) ?? []
     if node.holdsViewState {
       diagnostics.viewState = (node.view as? any StatefulView)?.stateDescription ?? [:]
     }
@@ -1798,7 +2707,7 @@ extension ViewGraph {
         + "measured=\(measured) frame=\(Self.describe(node.frame)) "
         + "clip=\(Self.describe(node.clip)) dirty=[layout:\(node.needsLayout),render:\(node.needsRender)] "
         + "environment=\(node.environmentOverrides.map(name)) "
-        + "handlers=\(Self.handlerKinds(of: node.view)) "
+        + "handlers=\(Self.handlerKinds(of: node)) "
         + "requirements=\(node.terminalRequirements)"
     )
     for child in node.children {
@@ -1862,45 +2771,44 @@ extension ViewGraph {
   }
 }
 
-// MARK: - Focus and key routing
-
-/// A node of a view that holds the program's keys.
-private typealias ProgramKeyNode = (node: RuntimeNode, view: any _ProgramKeyView)
+// MARK: - Focus, keys, and settling
 
 extension ViewGraph {
   /// The identity of the view that holds focus, or `nil` when none does.
   ///
-  /// While any view in ``focusOrder`` routes input, one has focus: the first layout gives
-  /// it to the view that has it by default, the first in the order that prefers default
-  /// focus (`prefersDefaultFocus()`) or else the first in the order, and when the focused
-  /// view leaves the order, focus goes to that view again. Focus moves with Tab and
-  /// Shift-Tab, a click, and ``focus(_:)`` and ``advanceFocus(_:)``. It is `nil` only
-  /// while no view on screen takes focus, or in a graph that routes no input. Reading it
+  /// While any focusable view is visible and routes input, one has focus: the first layout
+  /// gives it to the view that has it by default, the first visible one in
+  /// ``focusOrder`` that prefers default focus (`prefersDefaultFocus()`) or else the first
+  /// visible one, and when the focused view stops taking focus, focus goes to that view
+  /// again. Focus moves with Tab and Shift-Tab, a click, and ``focus(_:)`` and
+  /// ``advanceFocus(_:)``. It is `nil` only while no view on screen takes focus and none
+  /// was given it, or in a graph that routes no input. Reading it
   /// lays the graph out first when layout is pending, so it answers for the views as they
   /// will be drawn. A focus change that layout makes is drawn in the frame that layout is
   /// for; any other is drawn from the next ``update()``.
   package var focusedIdentity: NodeIdentity? {
     layoutIfNeeded()
-    return focusIdentity
+    return focusRouter.identity
   }
 
   /// The identities of the focusable views in document order: the order Tab moves focus
   /// through.
   ///
   /// A view is in the order when it is a described view that says it is focusable and it
-  /// is visible: its last layout placed it and its clip keeps room, so the graph draws it.
-  /// A view the layout did not place, such as a hidden kind or a
-  /// candidate a `ViewThatFits` did not choose, is left out, as is one inside a zero-height
-  /// or zero-width frame and one clipped out of sight, such as a row a scroll view has
-  /// scrolled away. Views that share an identity, as duplicate `ForEach` ids give, appear
-  /// once, as the first of them. Reading the order lays the graph out first when layout is
-  /// pending.
+  /// is visible, or only a scroll view holds it out of sight. A view is visible when its
+  /// last layout placed it and its clip keeps room, so the graph draws it. A view a scroll
+  /// view has scrolled away is brought into sight when it takes focus; until then it takes
+  /// no press and no focus by default. A view the layout did not place, such as a hidden
+  /// kind or a candidate a `ViewThatFits` did not choose, is left out, as is one inside a
+  /// zero-height or zero-width frame and one clipped out of sight by something that does
+  /// not scroll. Views that share an identity, as duplicate `ForEach` ids give, appear
+  /// once. Reading the order lays the graph out first when layout is pending.
   ///
-  /// A focused view clipped out of sight keeps focus though it is not in the order: Tab
-  /// and Shift-Tab move on from where it stands in document order.
+  /// A focused view that leaves the order and stays focusable, as one clipped away does,
+  /// keeps focus: Tab and Shift-Tab move on from where it stands in document order.
   package var focusOrder: [NodeIdentity] {
     layoutIfNeeded()
-    return focusableNodes.map(\.identity)
+    return focusRouter.tabOrder.map(\.identity)
   }
 
   /// The focus changes made since the current step began, oldest first.
@@ -1913,51 +2821,85 @@ extension ViewGraph {
   /// the same changes.
   package var focusChangesThisStep: [FocusChange] {
     layoutIfNeeded()
-    return stepFocusChanges
+    return focusRouter.stepChanges
   }
 
-  /// Whether the last layout placed `node` and its clip keeps room: whether the graph
-  /// draws it.
-  private static func isVisible(_ node: RuntimeNode) -> Bool {
-    !node.isHidden && node.clip.size.columns > 0 && node.clip.size.rows > 0
+  /// Where in ``layers`` the topmost layer that takes focus and keys is.
+  private var exclusiveLayerIndex: Int? {
+    layers.lastIndex(where: \.isExclusive)
   }
 
-  /// The node the described tree has in place of `node`, the node of a view that holds the
-  /// program's keys, since the tree looks through the view and a record of routing names
-  /// only nodes the tree has.
-  ///
-  /// That is the first node below it that is a described view or draws cells of its own,
-  /// found through a chain of single children. Where the chain ends at a view the tree has
-  /// no node for, such as a collection of several children, the nearest described view
-  /// around it stands in, and the graph's root where there is none.
-  private static func standIn(for node: RuntimeNode) -> RuntimeNode {
-    func isInTree(_ node: RuntimeNode) -> Bool {
-      node.view is any DescribedView || node.leafStorage != nil
+  /// Where in ``layers`` the layer that has the keys is: the shared layer that has focus,
+  /// else the topmost layer that takes the keys; `nil` while the page has them.
+  private var keyLayerIndex: Int? {
+    guard !layers.isEmpty else {
+      return nil
     }
-    var below = node
-    while !isInTree(below), below.children.count == 1 {
-      below = below.children[0]
+    let shared = focusRouter.focusedSharedLayer.flatMap { root in
+      layers.lastIndex { $0.root === root }
     }
-    if isInTree(below) {
-      return below
+    return shared ?? exclusiveLayerIndex
+  }
+
+  /// The surfaces keys are offered to: the one with focus, the topmost layer that takes the
+  /// keys or else the page, the shared layers above that one, and the companion layers
+  /// above the surface with focus.
+  private var keyReach: FocusRouter.KeyReach {
+    let bottom = exclusiveLayerIndex
+    let bottomRoot = bottom.map { layers[$0].root } ?? rootNode
+    var reach = FocusRouter.KeyReach(
+      root: bottomRoot, page: bottom == nil ? nil : rootNode)
+    guard layers.count > (bottom ?? -1) + 1 else {
+      return reach
     }
-    var above = node
-    while let parent = above.parent {
-      above = parent
-      if above.view is any DescribedView {
-        return above
+    let holder = keyLayerIndex
+    if let holder, holder != bottom {
+      reach.root = layers[holder].root
+      reach.closing = closing(layers[holder])
+      reach.others.append(bottomRoot)
+    }
+    for index in ((bottom ?? -1) + 1)..<layers.count where !layers[index].takesNoInput {
+      switch layers[index].policy {
+      case .companion where index > holder ?? -1 && layers[index].frame != nil:
+        reach.companions.insert((layers[index].root, closing(layers[index])), at: 0)
+      case .shared where index != holder:
+        reach.others.append(layers[index].root)
+      case .companion, .exclusive, .passive, .shared:
+        break
       }
     }
-    return above
+    return reach
   }
 
-  /// The kinds of input `view` handles, for diagnostics: `focus` when it takes focus and
-  /// `key` when it declares keys.
-  private static func handlerKinds(of view: any View) -> [String] {
-    if let program = view as? any _ProgramKeyView {
+  /// What is wrong with the names layers open beside, in this step: each name no view had,
+  /// whose layer was not drawn, and each that several views in sight had. The graph lays
+  /// out first when layout is pending.
+  package var layerAnchorProblems: [LayerAnchorProblem] {
+    layoutIfNeeded()
+    return anchorProblems
+  }
+
+  /// The open layers, in the order they are drawn, each above the ones before it. The graph
+  /// lays out first when layout is pending.
+  package var openLayers: [OpenLayer] {
+    layoutIfNeeded()
+    let holder = keyLayerIndex
+    return layers.enumerated().map { index, layer in
+      OpenLayer(
+        root: layer.root.identity, owner: owner(of: layer).identity, policy: layer.policy,
+        frame: layer.frame?.rect, holdsKeys: index == holder, isInert: layer.isInert,
+        isCovered: layer.isCovered,
+        returnTo: focusRouter.returnTarget(ofLayer: layer.root))
+    }
+  }
+
+  /// The kinds of input the view of `node` handles, for diagnostics: `focus` when it takes
+  /// focus, `key` when it declares keys and `pointer` when it asks for pointer input.
+  private static func handlerKinds(of node: RuntimeNode) -> [String] {
+    if let program = node.view as? any _ProgramKeyView {
       return program.programKeys.isEmpty ? [] : ["key"]
     }
-    guard let described = view as? any DescribedView else {
+    guard let described = node.view as? any DescribedView else {
       return []
     }
     var kinds: [String] = []
@@ -1967,63 +2909,19 @@ extension ViewGraph {
     if !described.declaredKeys.isEmpty {
       kinds.append("key")
     }
-    if !described.pointerInterest.isEmpty {
+    if !described.pointerInterest(in: node.environment).isEmpty {
       kinds.append("pointer")
     }
     return kinds
   }
 
-  /// The event of the first key `view` declares that `key` matches.
-  private static func declaredEvent(
-    of view: any DescribedView, for key: Key
-  ) -> DescribedEvent? {
-    view.declaredKeys.first { $0.key.matches(key) }?.event
-  }
-
-  /// The focus move a key asks for: Tab forward, Shift-Tab backward, nothing for any other.
-  private static func focusDirection(of key: Key) -> FocusDirection? {
-    if KeyPattern(.tab).matches(key) {
-      .forward
-    } else if KeyPattern(.tab, modifiers: .shift).matches(key) {
-      .backward
-    } else {
-      nil
-    }
-  }
-
-  /// Whether `key` is never captured: Ctrl-C, which a terminal host that reports it as a
-  /// key leaves to the application to quit on. The legacy byte `0x03` decodes as `C` with
-  /// Control, the kitty encoding as `c`.
-  private static func isReservedFromCapture(_ key: Key) -> Bool {
-    (key.code == .character("c") || key.code == .character("C"))
-      && key.modifiers.contains(.control)
-  }
-
-  /// Marks `node` and its ancestors so the next update reconciles them.
-  private static func markNeedsFocusUpdate(_ node: RuntimeNode?) {
-    var marked = node
-    while let current = marked, !current.needsFocusUpdate {
-      current.needsFocusUpdate = true
-      marked = current.parent
-    }
-  }
-
-  /// Whether a scroll view that holds `node` declares a key `matching` accepts, which a
-  /// button it has scrolled out of sight leaves to it: a key that moves the view is never
-  /// taken by a button the user cannot see.
-  private static func isHeldByScrollView(
-    _ node: RuntimeNode, declaring matching: (KeyDeclaration) -> Bool
-  ) -> Bool {
-    var ancestor = node.parent
-    while let current = ancestor {
-      if current.holdsScrollPort, let view = current.view as? any _ProgramKeyView,
-        view.programKeys.contains(where: matching)
-      {
-        return true
-      }
-      ancestor = current.parent
-    }
-    return false
+  /// `record`, of an event no view took, as taken by the layer that keeps it from the
+  /// page and the program.
+  private static func keptByLayer(_ record: DispatchRecord) -> DispatchRecord {
+    var record = record
+    record.disposition = .handled
+    record.stage = .layer
+    return record
   }
 
   /// Gives focus to the focusable view `identity` names, and answers whether it has focus
@@ -2032,30 +2930,33 @@ extension ViewGraph {
   /// The graph lays out first when layout is pending. A view that is not in
   /// ``focusOrder`` does not take focus, and focus stays where it was. The change is
   /// recorded with the cause ``FocusChange/Cause/programmatic``, and the views draw it
-  /// from the next ``update()``.
+  /// from the next ``update()``, which brings a view a scroll view had scrolled away into
+  /// sight.
   @discardableResult
   package func focus(_ identity: NodeIdentity) -> Bool {
     layoutIfNeeded()
-    guard let node = focusableNodes.first(where: { $0.identity == identity }) else {
-      return false
-    }
-    changeFocus(to: node, cause: .programmatic, inPass: false)
-    return true
+    return focusRouter.focus(identity)
   }
 
   /// Moves focus to the next or the previous view of ``focusOrder``, wrapping at its
-  /// ends; with nothing focused, forward focuses the first view and backward the last.
+  /// ends; with nothing focused, forward focuses the first visible view and backward the
+  /// last, or, when none is visible, the first after what is in sight and the last before
+  /// it.
   ///
   /// The graph lays out first when layout is pending. The change is recorded with the
   /// cause ``FocusChange/Cause/programmatic``.
   package func advanceFocus(_ direction: FocusDirection) {
     layoutIfNeeded()
-    advanceFocus(direction, cause: .programmatic)
+    focusRouter.advance(direction, cause: .programmatic)
   }
 
-  /// Starts a step: forgets the focus changes the previous step made.
+  /// Starts a step: forgets the focus changes the previous step made, and the names layers
+  /// no longer open beside.
   package func beginStep() {
-    stepFocusChanges.removeAll(keepingCapacity: true)
+    focusRouter.beginStep()
+    if !anchorProblems.isEmpty {
+      anchorProblems = layers.compactMap(\.problem)
+    }
   }
 
   /// The keys the visible views declare, in document order, each with where routing
@@ -2071,10 +2972,41 @@ extension ViewGraph {
   /// ``dispatch(_:)`` documents, so an entry at
   /// ``DispatchStage/focused`` or ``DispatchStage/ancestor`` shadows a
   /// ``DispatchStage/declared`` one, and among declared ones the first in document order
-  /// whose `receive` takes it wins.
+  /// whose `receive` takes it wins. While a layer that takes the keys is open, the list
+  /// holds the keys of the topmost one and ends with the Escape that closes it, at
+  /// ``DispatchStage/layer``, unless a view captures input.
   package func keyDeclarations() -> [DeclaredKey] {
     layoutIfNeeded()
     return collectKeyDeclarations()
+  }
+
+  /// Whether a visible view, on the page or in any open layer, owns `key`, so that a host
+  /// leaves the key alone even when routing gave it to no view: the view may be behind a
+  /// dialog, or be disabled, alone or with the content that holds it. A view that `inert(_:)`
+  /// holds owns nothing, nor does one in a layer opened from there. The graph lays out
+  /// first when layout is pending.
+  package func ownsKey(_ key: Key) -> Bool {
+    guard routesInput else {
+      return false
+    }
+    layoutIfNeeded()
+    return focusRouter.isKeyOwned(key, below: rootNode)
+      || layers.contains {
+        !isInSample($0.opener) && focusRouter.isKeyOwned(key, below: $0.root)
+      }
+  }
+
+  /// Whether an inert view that does not own its keys holds `node`, or the opener of a
+  /// layer that holds it.
+  private func isInSample(_ node: RuntimeNode) -> Bool {
+    var ancestor: RuntimeNode? = node
+    while let next = ancestor {
+      if let inert = next.view as? any _InertView, inert.isInert, !inert.ownsKeys {
+        return true
+      }
+      ancestor = parentAcrossLayers(of: next)
+    }
+    return false
   }
 
   /// Where routing would offer `key`, in the order it offers it, without offering it.
@@ -2082,57 +3014,64 @@ extension ViewGraph {
   /// This is the order ``dispatch(_:)`` follows for a key: when a visible view captures
   /// input and the key is not Ctrl-C, only that view, at ``DispatchStage/inputCapture``;
   /// otherwise, when the graph has focusable views, Tab and Shift-Tab are answered by
-  /// moving focus and no view is offered them; otherwise each view on the focus chain that
-  /// has an event for the key, the focused view first, then each visible view off the chain
-  /// that takes no focus and declares it, in document order, then each button a scroll
-  /// view has scrolled out of sight, in document order, then each view that holds a key
-  /// the program declares, at ``DispatchStage/program``. A view that is offered a key may
-  /// still decline it from its `receive`, which this cannot know: the list names who is
-  /// asked, never who answers.
-  /// Empty when no view is offered the key, or when the graph routes no input. The graph
-  /// lays out first when layout is pending.
+  /// moving focus and no view is offered them; otherwise each view on the focus chain
+  /// that has an event for the key, the focused view first, then each visible view off
+  /// the chain that takes no focus and declares it, in document order, then each button a
+  /// scroll view has scrolled out of sight, in document order, then each view that holds
+  /// a key the program declares, at ``DispatchStage/program``. A view that is offered a
+  /// key may still decline it from its `receive`, which this cannot know: the list names
+  /// who is asked, never who answers. While a layer that takes the keys is open, only the
+  /// topmost one is asked, as ``dispatch(_:)`` says, and after it the page for Ctrl-C;
+  /// Escape goes last to the layer's owner, at ``DispatchStage/layer``. Empty when no view
+  /// is offered the key, or when the graph routes no input. The graph lays out first when
+  /// layout is pending.
   package func keyOffers(for key: Key) -> [KeyOffer] {
     guard routesInput else {
       return []
     }
     layoutIfNeeded()
-    if !Self.isReservedFromCapture(key), let capturer = inputCapturer {
-      return [KeyOffer(node: capturer.identity, stage: .inputCapture)]
-    }
-    if !focusableNodes.isEmpty, Self.focusDirection(of: key) != nil {
-      return [KeyOffer(node: nil, stage: .focusMove)]
-    }
-    var offers: [KeyOffer] = []
-    let chain = focusChain()
-    forEachRouteCandidate(of: .key(key), key: key, chain: chain) { node, _, sent, stage in
-      if sent != nil {
-        offers.append(KeyOffer(node: node.identity, stage: stage))
-      }
-      return true
+    var offers = focusRouter.keyOffers(for: key, in: keyReach)
+    if let top = exclusiveLayerIndex, FocusRouter.closesLayer(key),
+      offers.first?.stage != .inputCapture
+    {
+      offers.append(KeyOffer(node: owner(of: layers[top]).identity, stage: .layer))
     }
     return offers
   }
 
   /// Brings up to date the views a layout moved focus between, reveals the focused view,
-  /// sends the view focus arrived at its ``DescribedView/focusEvent`` and evaluates the
-  /// root again when the view takes it, and then reports the scroll ports and brings the
+  /// sends the view focus arrived at its ``DescribedView/focusEvent``, and the owner of a
+  /// layer that has nowhere to be drawn the event that closes it, and evaluates the
+  /// root again when a view takes one, and then reports the scroll ports and brings the
   /// readers of the declared keys up to date, and answers whether that left layout pending.
   ///
-  /// When the change of focus or the reveal leaves layout pending, no port is reported:
-  /// the geometry the next pass lays out is the one drawn, and that pass's walk over the
-  /// input targets notes each port again. The readers of the declared keys are brought up
-  /// to date with the change of focus, which changes the keys, so the two share one pass.
+  /// When the change of focus, a layer that is to stay clear of the focused view, or the
+  /// reveal leaves layout pending, no port is reported: the geometry the next pass lays
+  /// out is the one drawn, and that pass's walk over the input targets notes each port
+  /// again. The readers of the declared keys are brought up to date with the change of
+  /// focus, which changes the keys, so the two share one pass.
   private func settleAfterLayout() -> Settling {
+    settleFocusValues()
     if settleFocusMove() {
       _ = settleKeyReaders()
+      return .deferred
+    }
+    // A layer placed clear of the focused view is under it again when a layer above, laid
+    // out after it, moved that view.
+    if layoutIsPending {
       return .deferred
     }
     if revealFocus() {
       return .deferred
     }
-    if sendFocusArrival() {
+    // Before the owed events: what a new body puts in a layer decides whether the layer
+    // has somewhere to be drawn.
+    if settleSizeReaders() {
+      return .pending
+    }
+    if sendOwedEvents() {
       reevaluateRoot()
-      if rootNode.needsLayout {
+      if layoutIsPending {
         return .pending
       }
     }
@@ -2141,85 +3080,94 @@ extension ViewGraph {
     return programChanged || keysChanged ? .pending : .settled
   }
 
-  /// Gives each observer the port the last walk found unreported, then, when the program
-  /// ran anything for one, evaluates the root again with whatever the program changed, and
-  /// answers whether that left layout pending.
-  ///
-  /// Every view is laid out and none is measured or drawn while the program runs.
-  private func reportScrollPorts() -> Bool {
-    guard !unreportedScrollPorts.isEmpty else {
+  /// Evaluates again the bodies that read a size the walk found changed, and answers
+  /// whether that left layout pending.
+  private func settleSizeReaders() -> Bool {
+    guard !sizeReaders.isEmpty else {
       return false
     }
-    let reports = unreportedScrollPorts
-    unreportedScrollPorts.removeAll(keepingCapacity: true)
-    var programRan = false
-    for (node, port) in reports {
-      guard let observer = node.view as? any _ScrollPortObserver else {
-        continue
-      }
-      let old = node.reportedScrollPort
-      node.reportedScrollPort = port
-      programRan = observer.observe(from: old, to: port) || programRan
+    let readers = sizeReaders
+    sizeReaders.removeAll(keepingCapacity: true)
+    reconcileInPlace(readers)
+    return layoutIsPending
+  }
+
+  /// Brings the focused view into sight as
+  /// ``ScrollSettler/revealFocus(identity:node:isLayerOwner:isHeld:)`` says, evaluates the
+  /// root again when that moved a port through the program's binding, and answers whether
+  /// that left layout pending.
+  ///
+  /// It runs only while no layout is pending, from the frames of the last one. A graph that
+  /// routes no input reveals nothing.
+  private func revealFocus() -> Bool {
+    assert(
+      !layoutIsPending, "The reveal step reads the frames of a finished layout.")
+    let movedProgram = scrollSettler.revealFocus(
+      identity: routesInput ? focusRouter.identity : nil, node: focusRouter.node,
+      isLayerOwner: focusRouter.chainEnd != nil,
+      isHeld: pointerRouter.holdsReveal)
+    if movedProgram {
+      reconcileRoot()
     }
-    guard programRan else {
+    return layoutIsPending
+  }
+
+  /// Reports the scroll ports the last walk noted, then, when the program ran anything for
+  /// one, evaluates the root again with whatever the program changed, and answers whether
+  /// that left layout pending.
+  private func reportScrollPorts() -> Bool {
+    guard scrollSettler.reportPorts() else {
       return false
     }
     reevaluateRoot()
-    return rootNode.needsLayout
+    return layoutIsPending
   }
 
   /// Evaluates the root again with whatever the program changed while the graph settled,
   /// and settles what that changed when it leaves no layout pending.
   private func reevaluateRoot() {
-    rootNode = reconcile(
-      node: rootNode,
-      view: makeRoot(),
-      environment: baseEnvironment,
-      environmentOverrides: []
-    )
-    reconcileChangedViewStates()
+    reconcileRoot()
     settleWithoutLayout()
+  }
+
+  /// Sends the events the last layout brought about, and answers whether a view took one,
+  /// which ran the program. Nobody pressed anything for these events, so a view that takes
+  /// one can put nothing on the clipboard.
+  private func sendOwedEvents() -> Bool {
+    let mayCopy = eventMayCopy
+    eventMayCopy = false
+    defer { eventMayCopy = mayCopy }
+    let arrivalTaken = sendFocusArrival()
+    return sendAnchorLosses() || arrivalTaken
+  }
+
+  /// Asks the owner of each layer that has nowhere to be drawn, or that a layer of its
+  /// group replaced, to close it, the topmost first and once until the layer is drawn
+  /// again, and answers whether one took the event. The owner of an inert layer is asked
+  /// once the layer is inert no more.
+  private func sendAnchorLosses() -> Bool {
+    guard !layers.isEmpty, routesInput else {
+      return false
+    }
+    var taken = false
+    for index in layers.indices.reversed()
+    where layers[index].loss == .owed && !layers[index].isInert {
+      layers[index].loss = .told
+      let reason: LayerCloseReason = layers[index].isReplaced ? .replaced : .anchorHidden
+      taken =
+        askToClose(layers[index], owner: owner(of: layers[index]), for: reason)
+        .disposition == .handled || taken
+    }
+    return taken
   }
 
   /// Sends the view focus arrived at its ``DescribedView/focusEvent``, once it has focus
   /// and draws it, and answers whether the view took the event, which ran the program.
-  ///
-  /// While another view captures input the arrival waits for the capture to end, as the
-  /// focused view draws as unfocused until then. An arrival at a view that lost focus
-  /// again, or sends no event, sends nothing.
   private func sendFocusArrival() -> Bool {
-    guard let identity = focusArrival, let node = focusNode,
-      inputCapturer == nil || inputCapturer === node
-    else {
+    guard let arrival = focusRouter.takeArrival() else {
       return false
     }
-    focusArrival = nil
-    guard identity == focusIdentity, let view = node.view as? any DescribedView,
-      view.isFocusable, let event = view.focusEvent
-    else {
-      return false
-    }
-    return receive(event, at: node, view: view) == .handled
-  }
-
-  /// Gives `node`, which holds a scroll port, to each observer above it that has no scroll
-  /// view yet in this walk, up to the next node out that holds a scroll port, and records
-  /// the port to be reported after the walk to each whose last port differs. A graph that
-  /// routes no input reports no port: the surface it draws on owns the offset there.
-  private func noteUnreportedScrollPort(_ node: RuntimeNode) {
-    guard routesInput, let port = (node.view as? any _ScrollPortView)?.port else {
-      return
-    }
-    var ancestor = node.parent
-    while let current = ancestor, !current.holdsScrollPort {
-      if current.view is any _ScrollPortObserver,
-        observedScrollPortObservers.insert(ObjectIdentifier(current)).inserted,
-        port != current.reportedScrollPort
-      {
-        unreportedScrollPorts.append((current, port))
-      }
-      ancestor = current.parent
-    }
+    return receive(arrival.event, at: arrival.node, view: arrival.view) == .handled
   }
 
   /// Gives each reader of the declared keys the keys declared now, when what it reads of
@@ -2235,17 +3183,18 @@ extension ViewGraph {
       return false
     }
     let keys = collectKeyDeclarations()
-    guard keys != declaredKeySnapshot else {
-      return false
-    }
+    let windowChanged = keys != declaredKeySnapshot
     declaredKeySnapshot = keys
     for reader in keyReaders {
       guard keyReaders.contains(where: { $0 === reader }),
-        let view = reader.view as? any _DeclaredKeysReading
+        let view = reader.view as? any _DeclaredKeysReading,
+        windowChanged || view._readsContentKeys
       else {
         continue
       }
-      if let last = reader.keyReading, _isEqual(view._reading(of: keys), last) {
+      if let last = reader.keyReading,
+        _isEqual(view._reading(of: declaredKeys(for: view, at: reader)), last)
+      {
         continue
       }
       reader.needsFocusUpdate = true
@@ -2253,166 +3202,55 @@ extension ViewGraph {
         node: reader, view: reader.view, environment: reader.environment,
         environmentOverrides: reader.environmentOverrides)
     }
-    return rootNode.needsLayout
+    return layoutIsPending
+  }
+
+  /// The keys `reader`, the view of `node`, reads.
+  private func declaredKeys(
+    for reader: any _DeclaredKeysReading, at node: RuntimeNode
+  ) -> [DeclaredKey] {
+    guard reader._readsContentKeys else {
+      return declaredKeySnapshot
+    }
+    return focusRouter.keyDeclarations(below: node)
   }
 
   /// The keys ``keyDeclarations()`` lists, read from the last layout; none in a graph that
   /// routes no input.
-  ///
-  /// While a view captures input only the keys it declares count, as no key but Ctrl-C
-  /// reaches another view. Otherwise: the keys of the visible views, and of the focused
-  /// view and the views that hold it wherever they are, in document order; then those of
-  /// the buttons scrolled out of sight, marked not drawn, less any that a scroll view
-  /// holding the button declares too; then the program's keys, less those the graph or the
-  /// focus chain answers first.
   private func collectKeyDeclarations() -> [DeclaredKey] {
     guard routesInput else {
       return []
     }
-    if let capturer = inputCapturer, let view = capturer.view as? any DescribedView {
-      return view.declaredKeys.map {
-        DeclaredKey(
-          node: capturer.identity, declaration: $0, stage: .inputCapture,
-          requiresFocus: false)
-      }
+    var keys = focusRouter.keyDeclarations(in: keyReach)
+    // The layer answers Escape itself, after every view in it, unless a view captures input.
+    if let top = exclusiveLayerIndex, !focusRouter.isCapturing {
+      keys.append(closeKey(of: layers[top]))
     }
-    let chain = focusChain()
-    var result: [DeclaredKey] = []
-    var programs: [ProgramKeyNode] = []
-    var scrolledAway: [DeclaredKey] = []
-    forEachVisibleDescribedNode(
-      program: { node, view in programs.append((node, view)) },
-      scrolledAway: { node, view in
-        // The view draws its keys out of sight, so the legend lists them.
-        for var declaration in view.declaredKeys
-        where !Self.isHeldByScrollView(node, declaring: { $0.key == declaration.key }) {
-          declaration.isDrawn = false
-          scrolledAway.append(
-            DeclaredKey(
-              node: node.identity, declaration: declaration, stage: .declared,
-              requiresFocus: false))
-        }
-      },
-      { node, view in
-        let declarations = view.declaredKeys
-        guard !declarations.isEmpty else {
-          return true
-        }
-        let stage: DispatchStage
-        if node === chain.first?.node {
-          stage = .focused
-        } else if chain.contains(where: { $0.node === node }) {
-          stage = .ancestor
-        } else {
-          stage = .declared
-        }
-        for declaration in declarations {
-          result.append(
-            DeclaredKey(
-              node: node.identity, declaration: declaration, stage: stage,
-              requiresFocus: view.isFocusable))
-        }
-        return true
-      })
-    result += scrolledAway
-    for (node, view) in offered(programs) {
-      for declaration in view.programKeys
-      where !isAnsweredBeforeProgram(declaration.key, chain: chain) {
-        result.append(
-          DeclaredKey(
-            node: Self.standIn(for: node).identity, declaration: declaration,
-            stage: .program,
-            requiresFocus: false))
-      }
-    }
-    return result
+    return keys
   }
 
-  /// The views of `found`, which are in the order the walk finished them, that routing
-  /// offers a program's key.
+  /// Escape as `layer` declares it: its owner is asked to close it.
+  private func closeKey(of layer: Layer) -> DeclaredKey {
+    guard let opener = layer.opener.view as? any _LayerView else {
+      preconditionFailure("A layer has a layer view.")
+    }
+    let declaration = KeyDeclaration(
+      KeyPattern(.escape), label: "close", event: opener.closeEvent(.escape), priority: 3)
+    return DeclaredKey(
+      node: owner(of: layer).identity, declaration: declaration, stage: .layer,
+      requiresFocus: false)
+  }
+
+  /// Offers `event` to the views, after laying out, and records what became of it; only a
+  /// key, a paste, or a mouse event is offered: a key or a paste as
+  /// ``FocusRouter/route(_:key:in:receive:handDown:)`` says, and a mouse event as
+  /// ``PointerRouter/route(_:_:at:on:receive:handDown:)`` does. While a layer that takes the keys
+  /// is open, what no view takes of them goes no further, but for Ctrl-C, and Escape
+  /// closes the layer.
   ///
-  /// The views the program declares keys on come first, then the library's fallbacks, the
-  /// views whose keys are `keysAreFallback`. Within each class the views whose keys are
-  /// scoped to focus are offered only when they hold the focused view, or, if they are
-  /// `offeredWithoutFocus`, while no view has focus; those that hold it come first, then
-  /// the rest, each group in the order the walk finished them, innermost first and then
-  /// side by side in document order. While no view has focus a fallback is offered only if
-  /// it is the first that declares keys in that order, or holds that one, so a key never
-  /// passes between siblings.
-  private func offered(_ found: [ProgramKeyNode]) -> [ProgramKeyNode] {
-    guard !found.isEmpty else {
-      return found
-    }
-    var path: [RuntimeNode] = []
-    var node = focusNode
-    while let current = node {
-      path.append(current)
-      node = current.parent
-    }
-    func holdsFocus(_ node: RuntimeNode) -> Bool {
-      path.contains { $0 === node }
-    }
-    func ordered(_ views: [ProgramKeyNode], restricted: Bool) -> [ProgramKeyNode] {
-      let held = views.filter { holdsFocus($0.node) }
-      var rest = views.filter {
-        !holdsFocus($0.node)
-          && (!$0.view.isFocusScoped || ($0.view.offeredWithoutFocus && focusNode == nil))
-      }
-      if restricted, let first = rest.first(where: { !$0.view.programKeys.isEmpty }) {
-        rest = rest.filter { candidate in
-          var ancestor: RuntimeNode? = first.node
-          while let current = ancestor, current !== candidate.node {
-            ancestor = current.parent
-          }
-          return ancestor != nil
-        }
-      }
-      return held + rest
-    }
-    let program = found.filter { !$0.view.keysAreFallback }
-    let fallback = found.filter(\.view.keysAreFallback)
-    return ordered(program, restricted: false) + ordered(fallback, restricted: true)
-  }
-
-  /// Whether the graph answers `key` before any program's key is offered: Tab and Shift-Tab
-  /// move focus while a view takes it, and a view on the focus chain that takes `key` as
-  /// typed text has an event for it. Such a key is never a program's, and the legend does
-  /// not list it.
-  private func isAnsweredBeforeProgram(
-    _ key: KeyPattern, chain: [(node: RuntimeNode, view: any DescribedView)]
-  ) -> Bool {
-    if !focusableNodes.isEmpty,
-      key == KeyPattern(.tab) || key == KeyPattern(.tab, modifiers: .shift)
-    {
-      return true
-    }
-    let pressed = InputEvent.key(Key(code: key.code, modifiers: key.modifiers))
-    return chain.contains { $0.view.describedEvent(for: pressed) != nil }
-  }
-
-  /// The focused node and each ancestor whose view is described, innermost first.
-  private func focusChain() -> [(node: RuntimeNode, view: any DescribedView)] {
-    var chain: [(node: RuntimeNode, view: any DescribedView)] = []
-    var node = focusNode
-    while let current = node {
-      if let view = current.view as? any DescribedView {
-        chain.append((current, view))
-      }
-      node = current.parent
-    }
-    return chain
-  }
-
-  /// Offers `event` to the views and records what became of it; only a key, a paste, or a
-  /// mouse event is offered, and a mouse event as ``routePointer(_:_:at:)`` says.
-  ///
-  /// A view that captures input gets every paste, and every key but Ctrl-C, and ends the
-  /// routing whether or not it takes it. Otherwise Tab and Shift-Tab move focus while
-  /// the focus order holds a view. Anything else goes to the views in the order of
-  /// ``forEachRouteCandidate(of:key:chain:_:)``, a paste only along the focus chain, until
-  /// one takes it. A held press changes none of this, but a paste, or a key that is not
-  /// being let go, ends its hold on the reveal of the focused view, as ``revealFocus()``
-  /// says.
+  /// A held press changes nothing of where a key or a paste goes, but a paste, or a key
+  /// that is not being let go, ends its hold on the reveal of the focused view, as
+  /// ``ScrollSettler/revealFocus(identity:node:isLayerOwner:isHeld:)`` says.
   private func route(_ event: InputEvent, at time: Duration?) -> DispatchRecord {
     guard routesInput else {
       return DispatchRecord(event: event, disposition: .ignored)
@@ -2424,367 +3262,345 @@ extension ViewGraph {
     case .paste:
       key = nil
     case .mouse(let mouse):
-      return routePointer(event, mouse, at: time)
+      layoutIfNeeded()
+      return route(event, mouse, at: time)
+    case .focusLost:
+      pointerRouter.pointerLeft()
+      return DispatchRecord(event: event, disposition: .ignored)
     default:
       return DispatchRecord(event: event, disposition: .ignored)
     }
     layoutIfNeeded()
     if key?.kind != .release {
-      pointerCapture?.holdsReveal = false
+      pointerRouter.endRevealHold()
     }
-
-    if key.map({ !Self.isReservedFromCapture($0) }) ?? true, let capturer = inputCapturer,
-      let view = capturer.view as? any DescribedView
-    {
-      let sent =
-        view.describedEvent(for: event)
-        ?? key.flatMap { Self.declaredEvent(of: view, for: $0) }
-      if let sent {
-        _ = receive(sent, at: capturer, view: view)
-      }
-      return DispatchRecord(
-        event: event, disposition: .handled, handler: capturer.identity,
-        stage: .inputCapture, describedEvent: sent, path: [capturer.identity])
-    }
-
-    if let key, !focusableNodes.isEmpty, let direction = Self.focusDirection(of: key) {
-      advanceFocus(direction, cause: .tab)
-      return DispatchRecord(event: event, disposition: .handled, stage: .focusMove)
-    }
-
-    var path: [NodeIdentity] = []
-    var taken: DispatchRecord?
-    let chain = focusChain()
-    forEachRouteCandidate(of: event, key: key, chain: chain) { node, view, sent, stage in
-      path.append(node.identity)
-      guard let sent else {
-        return true
-      }
-      let disposition: EventDisposition
-      if stage == .program, let program = view as? any _ProgramKeyView {
-        disposition = program.receive(sent)
-      } else if let described = view as? any DescribedView {
-        disposition = receive(sent, at: node, view: described)
-      } else {
-        disposition = .ignored
-      }
-      guard disposition == .handled else {
-        return true
-      }
-      taken = DispatchRecord(
-        event: event, disposition: .handled, handler: node.identity, stage: stage,
-        describedEvent: sent, path: path)
-      return false
-    }
-    return taken ?? DispatchRecord(event: event, disposition: .ignored, path: path)
-  }
-
-  /// Calls `body` with each view routing offers `event` to, in the order it offers them,
-  /// until `body` answers `false`.
-  ///
-  /// This is the one order ``dispatch(_:)`` and ``keyOffers(for:)`` both follow: each view
-  /// on the focus chain, the focused view first, with the event it has for `event` or for
-  /// the `key` it declares, then each visible view off the chain that takes no focus and
-  /// declares `key`, in document order, then each button a scroll port has scrolled out of
-  /// sight: a view that takes focus is offered a key only while it is on the chain. A
-  /// chain view with no event for it is still visited, with `nil`, so a dispatch record's
-  /// path lists it; a declared view is visited only with its event. Last come the views
-  /// that hold the program's keys, which no kind's key gives way to; a scroll view among
-  /// them whose key `body` takes, answering `false`, is marked as moved by the user.
-  private func forEachRouteCandidate(
-    of event: InputEvent,
-    key: Key?,
-    chain: [(node: RuntimeNode, view: any DescribedView)],
-    _ body: (RuntimeNode, any View, DescribedEvent?, DispatchStage) -> Bool
-  ) {
-    for (index, link) in chain.enumerated() {
-      let described =
-        link.view.describedEvent(for: event)
-        ?? key.flatMap { Self.declaredEvent(of: link.view, for: $0) }
-      guard body(link.node, link.view, described, index == 0 ? .focused : .ancestor)
-      else {
-        return
-      }
+    let record = focusRouter.route(
+      event, key: key, in: keyReach, receive: receive(_:at:view:),
+      handDown: handDown(_:from:path:))
+    guard record.disposition == .ignored, let top = exclusiveLayerIndex else {
+      return record
     }
     guard let key else {
-      return
+      return Self.keptByLayer(record)
     }
-    var programs: [ProgramKeyNode] = []
-    var scrolledAway: [(node: RuntimeNode, view: any DescribedView)] = []
-    let reached = forEachVisibleDescribedNode(
-      program: { node, view in programs.append((node, view)) },
-      scrolledAway: { node, view in scrolledAway.append((node, view)) },
-      { node, view in
-        guard !view.isFocusable, !chain.contains(where: { $0.node === node }),
-          let declared = Self.declaredEvent(of: view, for: key)
-        else {
-          return true
-        }
-        return body(node, view, declared, .declared)
-      })
-    guard reached else {
-      return
+    if FocusRouter.isReservedFromCapture(key) {
+      return record
     }
-    for (node, view) in scrolledAway {
-      guard let declared = Self.declaredEvent(of: view, for: key),
-        !Self.isHeldByScrollView(node, declaring: { $0.key.matches(key) })
-      else {
-        continue
-      }
-      guard body(node, view, declared, .declared) else {
-        return
-      }
-    }
-    for (node, view) in offered(programs) {
-      guard let declared = view.programKeys.first(where: { $0.key.matches(key) })?.event
-      else {
-        continue
-      }
-      guard body(Self.standIn(for: node), view, declared, .program) else {
-        // A scroll view that takes its key was moved by the user: the stand-in that
-        // routing names is another node.
-        if node.holdsScrollPort {
-          noteUserScroll(of: node)
-        }
-        return
-      }
-    }
+    return FocusRouter.closesLayer(key)
+      ? sendClose(of: layers[top], for: .escape, after: record) : Self.keptByLayer(record)
   }
 
-  /// Calls `body` with each visible node of the graph, in document order, whose view is
-  /// described, and with each node on the focus chain wherever it is, until `body` answers
-  /// `false`; answers whether it never did. `program` is called with each such node whose
-  /// view holds program keys, after the nodes below it.
+  /// Offers `mouse`, the mouse event of `event`, to the views of the surface under the
+  /// pointer, and closes the layers a press closes.
   ///
-  /// The walk decides visibility the way rendering decides what to draw, by each node's
-  /// own clip: a list or a per-subview wrapper places its children with the clip it was
-  /// given, so a child can be drawn below a node with an empty clip. The walk skips only
-  /// a hidden subtree, whose every node the layout marked hidden, and an inert one. The
-  /// focused view and each view that holds it are visited even when scrolled out of sight,
-  /// since keys still reach them.
+  /// With no press held, or for another press of the held button, whose release was lost,
+  /// a press closes the companion layers drawn above the surface it is on, and goes on. One
+  /// outside the topmost layer that takes the keys is offered to that layer's owner alone,
+  /// when it is on it, and asks the owner to close the layer when the owner does not take
+  /// it. One on a passive layer that no view in it takes asks the layer's owner to close
+  /// it. A turn of the wheel outside the layer that takes the keys reaches nothing. What
+  /// follows a held press goes to the view that took it wherever the pointer is, and closes
+  /// nothing. The program is not handed a press or a turn of the wheel while a layer takes
+  /// the keys or that is on a layer, nor what follows such a press, whether or not a view
+  /// took it and though the layer has closed since.
+  private func route(
+    _ event: InputEvent, _ mouse: MouseEvent, at time: Duration?
+  ) -> DispatchRecord {
+    let isWheel = if case .scroll = mouse.kind { true } else { false }
+    let reach = pointerReach(at: mouse.position, isWheel: isWheel)
+    let isKept = pointerRouter.followsKeptPress(mouse.kind)
+    let keeps = exclusiveLayerIndex != nil || reach.holder != nil
+    var isFree = false
+    switch mouse.kind {
+    case .press(let button):
+      if keeps {
+        pointerRouter.keepPress(of: button)
+      }
+      isFree = pointerRouter.heldButton.map { $0 == button } ?? true
+      if isFree {
+        closeCompanions(above: reach.outside ?? reach.drawn ?? -1)
+      }
+      if isFree, let outside = reach.outside, case .covered = reach.surface {
+        pointerRouter.dropPress()
+        pointerRouter.follow(mouse)
+        return sendClose(
+          of: layers[outside], for: .outsidePress,
+          after: DispatchRecord(event: event, disposition: .ignored))
+      }
+    case .scroll:
+      if reach.outside != nil {
+        return Self.keptByLayer(DispatchRecord(event: event, disposition: .ignored))
+      }
+    case .drag, .move, .release:
+      break
+    }
+    let record = pointerRouter.route(
+      event, mouse, at: time, on: reach.surface, receive: receive(_:at:view:),
+      handDown: handDown(_:from:path:))
+    guard record.disposition == .ignored else {
+      return record
+    }
+    switch mouse.kind {
+    case .press where isFree:
+      if let outside = reach.outside {
+        pointerRouter.dropPress()
+        return sendClose(of: layers[outside], for: .outsidePress, after: record)
+      }
+      if let holder = reach.holder, layers[holder].isPassive {
+        pointerRouter.dropPress()
+        return sendClose(of: layers[holder], for: .press, after: record)
+      }
+      return keeps ? Self.keptByLayer(record) : record
+    case .press, .scroll:
+      return keeps ? Self.keptByLayer(record) : record
+    default:
+      return isKept ? Self.keptByLayer(record) : record
+    }
+  }
+
+  /// How Escape closes `layer`: the view that is asked to, and the key as it declares it.
+  private func closing(_ layer: Layer) -> FocusRouter.KeyReach.Closing {
+    (owner(of: layer), closeKey(of: layer))
+  }
+
+  /// Asks the owner of each companion layer drawn above the surface at `index` in
+  /// ``layers``, the topmost first, to close it for a press beside it.
+  private func closeCompanions(above index: Int) {
+    for layer in layers[(index + 1)...].reversed()
+    where layer.policy == .companion && !layer.isInert && layer.frame != nil {
+      _ = askToClose(layer, owner: owner(of: layer), for: .outsidePress)
+    }
+  }
+
+  /// Where a pointer event at `position` goes; `isWheel` says whether it is a turn of the
+  /// wheel, which goes through a passive layer to what is under it.
   ///
-  /// `scrolledAway` is called, in document order, with each button that is out of sight
-  /// only because a scroll port shows another part of its content: with the clip of every
-  /// scroll port above it undone, it would show a cell. A button scrolled away keeps its
-  /// key, and is offered it after every visible view.
-  @discardableResult
-  private func forEachVisibleDescribedNode(
-    program: ((RuntimeNode, any _ProgramKeyView) -> Void)? = nil,
-    scrolledAway: ((RuntimeNode, any DescribedView) -> Void)? = nil,
-    _ body: (RuntimeNode, any DescribedView) -> Bool
-  ) -> Bool {
-    var chain: [RuntimeNode] = []
-    var link = focusNode
-    while let current = link {
-      chain.append(current)
-      link = current.parent
+  /// The page, or the topmost layer whose frame holds the position, is what is drawn
+  /// there, and an inert layer keeps its cells from what is under it and takes no event
+  /// there. Under a layer that takes the keys its views are out of reach, but for that
+  /// layer's owner on its own cells, which count as inside the layer.
+  private func pointerReach(
+    at position: TerminalPosition, isWheel: Bool = false
+  ) -> PointerReach {
+    var outside: Int?
+    var drawn: Int?
+    for index in layers.indices.reversed() {
+      let layer = layers[index]
+      if layer.frame?.rect.contains(position) == true,
+        !(isWheel && layer.isPassive && !layer.isInert)
+      {
+        drawn = index
+        break
+      }
+      if outside == nil, layer.isExclusive {
+        outside = index
+      }
     }
-    chain.reverse()
-    return forEachVisibleDescribedNode(
-      rootNode, depth: 0, chain: chain, portRoom: nil, program: program,
-      scrolledAway: scrolledAway, body)
+    let root = drawn.map { layers[$0].root } ?? rootNode
+    guard let outside else {
+      guard let drawn else {
+        return PointerReach(surface: .views(root))
+      }
+      if layers[drawn].isInert {
+        return PointerReach(surface: .covered, drawn: drawn)
+      }
+      return PointerReach(
+        surface: layers[drawn].isPassive ? .passive(root) : .views(root), drawn: drawn,
+        holder: drawn)
+    }
+    let owner = owner(of: layers[outside])
+    let isOnOwner =
+      owner.isVisible && owner.clip.contains(position) && surfaceRoot(of: owner) === root
+    return PointerReach(
+      surface: isOnOwner ? .owner(owner) : .covered, drawn: drawn, outside: outside)
   }
 
-  /// The walk of ``forEachVisibleDescribedNode(program:scrolledAway:_:)`` from `node`,
-  /// `depth` levels below the root; `chain` is the focus chain from the root down, so
-  /// `node` is on it when it is the chain's node at `depth`. `portRoom` is the room the
-  /// parent of `node` has with the clips of the scroll ports above it undone, or `nil`
-  /// when no scroll port holds it.
-  private func forEachVisibleDescribedNode(
-    _ node: RuntimeNode,
-    depth: Int,
-    chain: [RuntimeNode],
-    portRoom: Rect?,
-    program: ((RuntimeNode, any _ProgramKeyView) -> Void)?,
-    scrolledAway: ((RuntimeNode, any DescribedView) -> Void)?,
-    _ body: (RuntimeNode, any DescribedView) -> Bool
-  ) -> Bool {
-    inputWalkVisits += 1
-    guard !node.isHidden, (node.view as? any _InertView)?.isInert != true else {
-      return true
+  /// Sends the owner of `layer` the event that asks it to close the layer, and answers
+  /// `record` as taken by the layer, whatever the owner answers.
+  private func sendClose(
+    of layer: Layer, for reason: LayerCloseReason, after record: DispatchRecord
+  ) -> DispatchRecord {
+    let owner = owner(of: layer)
+    let event = askToClose(layer, owner: owner, for: reason).event
+    var record = Self.keptByLayer(record)
+    record.handler = owner.identity
+    record.describedEvent = event
+    if record.path.last != owner.identity {
+      record.path.append(owner.identity)
     }
-    let isOnChain = depth < chain.count && chain[depth] === node
-    let reached = Self.isVisible(node) || isOnChain
-    if reached, let view = node.view as? any DescribedView, !body(node, view) {
-      return false
-    }
-    let childRoom = scrolledAway.flatMap {
-      node.offerIfScrolledAway(reached: reached, portRoom: portRoom, $0)
-    }
-    for child in node.children
-    where !forEachVisibleDescribedNode(
-      child, depth: depth + 1, chain: chain, portRoom: childRoom, program: program,
-      scrolledAway: scrolledAway, body)
-    {
-      return false
-    }
-    if let program, reached, let view = node.view as? any _ProgramKeyView {
-      program(node, view)
-    }
-    return true
+    return record
   }
 
-  /// Moves focus one place along the focus order, wrapping: forward from the last view goes
-  /// to the first, and backward from the first to the last. With nothing focused, forward
-  /// takes the first view and backward the last. From a focused view out of sight, the move
-  /// goes to the view after or before the place where it stands. With no view in the order,
-  /// focus stays as it is.
-  private func advanceFocus(_ direction: FocusDirection, cause: FocusChange.Cause) {
-    let order = focusableNodes
-    guard !order.isEmpty else {
+  /// Asks the owner of the layer holding `node` to close it, as Escape does. A node of the
+  /// page is in no layer, and nothing is asked.
+  private func closeLayer(holding node: RuntimeNode) {
+    var root = node
+    while let parent = root.parent {
+      root = parent
+    }
+    guard let layer = layers.first(where: { $0.root === root }) else {
       return
     }
-    // The views before and after the focused one. A focused view out of sight stands
-    // between the views around its slot, and with nothing focused the order wraps.
-    let (before, after) =
-      if let index = focusNode.flatMap({ node in order.firstIndex { $0 === node } }) {
-        (index - 1, index + 1)
-      } else {
-        ((focusSlot ?? 0) - 1, focusSlot ?? 0)
+    _ = askToClose(layer, owner: owner(of: layer), for: .escape)
+  }
+
+  /// Hands `owner`, which owns `layer`, the event that asks it to close the layer. An owner
+  /// that declines and ``DescribedView/handsDownDeclinedEvents`` has it handed down as an
+  /// event of its layer would be.
+  private func askToClose(
+    _ layer: Layer, owner: RuntimeNode, for reason: LayerCloseReason
+  ) -> (event: DescribedEvent, disposition: EventDisposition) {
+    guard let opener = layer.opener.view as? any _LayerView,
+      let view = owner.view as? any DescribedView
+    else {
+      preconditionFailure("A layer has a layer view and a described owner.")
+    }
+    let event = opener.closeEvent(reason)
+    var disposition = receive(event, at: owner, view: view)
+    if disposition == .ignored, view.handsDownDeclinedEvents {
+      var asked: [NodeIdentity] = []
+      if handDown(event, from: owner, path: &asked) != nil {
+        disposition = .handled
       }
-    let next =
-      switch direction {
-      case .forward: after % order.count
-      case .backward: (before + order.count) % order.count
-      }
-    changeFocus(to: order[next], cause: cause, inPass: false)
+    }
+    return (event, disposition)
   }
 
   /// Collects, in one walk over the current frames, the focus order, the view that captures
   /// input, the pointer input the visible views ask for, the views that ask for presses or
-  /// the wheel outside them, and each node's hit target and hit bounds; then, when no view
-  /// has focus or the focused view has left the focus order, gives focus to the view that
-  /// has it by default, or to none when the order is empty. The same walk tells each
-  /// ``SizeAwareView`` where it was laid out, before anything is read of it, and notes each
-  /// scroll view whose port the graph is to report after it.
+  /// the wheel outside them, and each node's hit target and hit bounds, and hands the
+  /// routing its share, which moves focus on when the focused view has left the order and
+  /// finds again what the pointer rests on. The same walk tells each ``SizeAwareView``
+  /// where it was laid out, before anything is read of it, and notes each scroll view whose
+  /// port the graph is to report after it.
   private func refreshInputTargets() {
     var targets = InputTargets()
-    unreportedScrollPorts.removeAll(keepingCapacity: true)
-    observedScrollPortObservers.removeAll(keepingCapacity: true)
-    collectInputTargets(rootNode, into: &targets)
-    let nodes = targets.focusable
-    focusableNodes = nodes
-    userScrolledSinceWalk = false
-    focusOrderBeforeUserScroll.removeAll(keepingCapacity: true)
-    scrolledIntoOrder.formIntersection(targets.focusableIdentities)
-    // Whether the focused view draws its focus depends on the capture.
-    let captureChanged = inputCapturer !== targets.capturer
-    let releasing = targets.capturer == nil ? inputCapturer : nil
-    defer {
-      if captureChanged {
-        settleFocusDrawing()
-      }
-      // Focus returns to the focused view when the view that captured input goes.
-      if let releasing, focusArrival == nil, let node = focusNode, node !== releasing {
-        focusArrival = node.identity
-      }
+    scrollSettler.beginCollection()
+    for index in layers.indices {
+      (layers[index].isInert, layers[index].isCovered) = holders(of: layers[index].opener)
     }
-    inputCapturer = targets.capturer
-    visiblePointerInterest = targets.interest
-    outsideNodes = targets.outside
+    let top = exclusiveLayerIndex
+    collectInputTargets(rootNode, into: &targets, reach: top == nil ? .full : .covered)
+    for (index, layer) in layers.enumerated() {
+      let isUnder = top.map { index < $0 } ?? false
+      let reach: InputReach
+      if layer.takesNoInput {
+        reach = .inert
+      } else {
+        switch layer.policy {
+        case .exclusive:
+          targets.focus.beginScope(
+            layer.root, holder: owner(of: layer), isShared: false, after: nil)
+          targets.pointer.noteLayer()
+          reach = isUnder ? .covered : .full
+        case .shared:
+          targets.focus.beginScope(
+            layer.root, holder: owner(of: layer), isShared: true,
+            after: followed(by: layer)
+          )
+          reach = isUnder ? .covered : .full
+        case .companion, .passive:
+          targets.pointer.noteLayer()
+          reach = isUnder ? .covered : .pointer
+        }
+      }
+      collectInputTargets(layer.root, into: &targets, reach: reach)
+    }
     inputTargetsAreStale = false
-    if targets.interest.isEmpty {
-      // The host stops the terminal reporting the pointer, so the release never comes.
-      pointerCapture = nil
+    pointerRouter.releaseHold(unless: canHoldPress)
+    pointerRouter.adopt(targets.pointer) { pointerReach(at: $0).surface }
+    // A graph that routes no input moves no focus: the terminal owns it.
+    let names = focusValues.isEmpty ? nil : focusValues
+    if focusRouter.adopt(targets.focus, placingDefault: routesInput, names: names) {
+      statistics.focusChanges += 1
     }
-    focusSlot = nil
-    if let focusIdentity, let node = nodes.first(where: { $0.identity == focusIdentity })
-    {
-      focusNode = node
-      return
-    }
-    if let kept = targets.keptFocus {
-      focusNode = kept.node
-      focusSlot = kept.slot
-      return
-    }
-    // A graph that routes no input moves no focus: the terminal owns it. While no view
-    // has focus, a view the user scrolled into sight takes it only from Tab or a click;
-    // when the focused view goes, focus returns to the view that has it by default.
-    let placed: RuntimeNode?
-    if !routesInput {
-      placed = nil
-    } else if focusIdentity == nil {
-      placed = targets.preferredUnscrolled ?? targets.firstUnscrolled
-    } else {
-      placed = targets.preferredFocus ?? nodes.first
-    }
-    guard placed != nil || focusIdentity != nil else {
-      return
-    }
-    if let left = focusNode {
-      focusSettlingNodes.append(left)
-    }
-    if let placed {
-      focusSettlingNodes.append(placed)
-    }
-    changeFocus(
-      to: placed, cause: focusIdentity == nil ? .defaultFocus : .removed, inPass: true)
   }
 
-  /// Brings up to date, in place, the views the last walk over the input targets moved
-  /// focus between that are still in the tree, so each draws whether it has focus in the
-  /// frame that walk is for, and answers whether that left layout pending.
+  /// The control `layer` opens beside, whose place in the focus order the views of a shared
+  /// layer follow; `nil` when it follows none.
+  private func followed(by layer: Layer) -> RuntimeNode? {
+    switch layer.options.placement {
+    case .atCaret(let name, _), .beside(let name, _): view(named: name, for: layer)
+    case .alongsideOwner, .besideOwner: owner(of: layer)
+    case .screen: nil
+    }
+  }
+
+  /// Brings the program's focus values and the place of focus in step, as
+  /// ``FocusValueSettler`` does, and evaluates the root again with what that changed, until
+  /// they agree or layout is pending, which places the views they are read from.
+  private func settleFocusValues() {
+    guard routesInput, !focusValues.isEmpty else {
+      return
+    }
+    var isSettled = false
+    while !isSettled, !layoutIsPending {
+      if inputTargetsAreStale {
+        refreshInputTargets()
+      }
+      let outcome = focusValues.settle(focusRouter, isCovered: isUnderExclusiveLayer(_:))
+      if outcome.reveals {
+        scrollSettler.revealAgain()
+      }
+      if outcome.didWrite {
+        reconcileRoot()
+      }
+      isSettled = !outcome.didMove && !outcome.didWrite
+    }
+  }
+
+  /// Whether a layer that takes the keys is open over `node`.
+  private func isUnderExclusiveLayer(_ node: RuntimeNode) -> Bool {
+    guard let top = exclusiveLayerIndex else {
+      return false
+    }
+    let root = surfaceRoot(of: node)
+    return !layers[top...].contains { $0.root === root }
+  }
+
+  /// Brings up to date, in place, the views the last walk over the input targets, or the
+  /// program after it, moved focus between that are still in the tree, so each draws whether
+  /// it has focus in the frame that walk is for, and answers whether that left layout
+  /// pending.
   ///
   /// Only those views' bodies are evaluated again, an ancestor before a view it holds.
   private func settleFocusMove() -> Bool {
-    guard !focusSettlingNodes.isEmpty else {
+    let turned = focusWithinViews.filter {
+      focusRouter.isFocusWithin($0) != $0.holdsFocusWithin
+    }
+    guard focusRouter.hasSettlingNodes || !turned.isEmpty else {
       return false
     }
-    let nodes = focusSettlingNodes.map { (depth(of: $0), $0) }.sorted { $0.0 < $1.0 }
-    focusSettlingNodes.removeAll(keepingCapacity: true)
+    for node in turned {
+      node.needsFocusUpdate = true
+    }
+    reconcileInPlace(focusRouter.takeSettlingNodes() + turned)
+    return layoutIsPending
+  }
+
+  /// Brings up to date, in place, the views the pointer came to or left that are still in
+  /// the tree, so each draws the part under it, which leaves layout pending when a view
+  /// drew anything otherwise.
+  private func settleHover() {
+    if pointerRouter.hasSettlingNodes {
+      reconcileInPlace(pointerRouter.takeSettlingNodes())
+    }
+  }
+
+  /// Evaluates the bodies of those of `nodes` still marked, and nothing above them, an
+  /// ancestor before a view it holds.
+  private func reconcileInPlace(_ nodes: [RuntimeNode]) {
+    let nodes = nodes.map { (depth(of: $0), $0) }.sorted { $0.0 < $1.0 }
     for (_, node) in nodes where node.needsFocusUpdate {
       _ = reconcile(
         node: node, view: node.view, environment: node.environment,
         environmentOverrides: node.environmentOverrides)
     }
-    return rootNode.needsLayout
-  }
-
-  /// Moves focus to `node` and records the change, unless focus is already there.
-  ///
-  /// The nodes that lose and gain focus, and their ancestors, are marked so the next
-  /// update reconciles them and their bodies read the new ``EnvironmentValues/isFocused``.
-  /// A change made during a pass counts in that pass's statistics; any other counts in the
-  /// next update's.
-  private func changeFocus(
-    to node: RuntimeNode?, cause: FocusChange.Cause, inPass: Bool
-  ) {
-    guard node?.identity != focusIdentity else {
-      return
-    }
-    Self.markNeedsFocusUpdate(focusNode)
-    Self.markNeedsFocusUpdate(node)
-    stepFocusChanges.append(
-      FocusChange(from: focusIdentity, to: node?.identity, cause: cause))
-    focusIdentity = node?.identity
-    focusNode = node
-    focusSlot = nil
-    focusArrival = cause == .click ? nil : node?.identity
-    if inPass {
-      statistics.focusChanges += 1
-    } else {
-      focusChangesSinceUpdate += 1
-    }
-  }
-
-  /// Marks the focused view, and no view around it, to be brought up to date in place, so
-  /// it draws whether it has focus as the capture just found says.
-  private func settleFocusDrawing() {
-    guard let node = focusNode else {
-      return
-    }
-    node.needsFocusUpdate = true
-    focusSettlingNodes.append(node)
   }
 
   /// The environment `view`'s `node` gives what it holds: for a focusable view,
-  /// `environment` saying whether the view draws its focus.
-  ///
-  /// The focused node has focus. After the update destroyed it and before the next layout
-  /// finds its successor, a node with the focused identity has it. While another view
-  /// captures input, the view with focus keeps it and draws as unfocused, as no key reaches
-  /// it until the capture ends.
+  /// `environment` saying whether the view draws its focus, and for a view that takes the
+  /// pointer, which part of it the pointer rests on.
   private func childEnvironment(
     of view: any View, at node: RuntimeNode, _ environment: EnvironmentValues
   ) -> EnvironmentValues {
@@ -2794,147 +3610,82 @@ extension ViewGraph {
     } else if node.barsScrollEdge, environment.hasScrollEdgeHost {
       environment.hasScrollEdgeHost = false
     }
+    if view is any _FocusWithinView {
+      node.holdsFocusWithin = focusRouter.isFocusWithin(node)
+      environment.isFocusWithin = node.holdsFocusWithin
+    }
     if let reader = view as? any _DeclaredKeysReading {
-      node.keyReading = reader._reading(of: declaredKeySnapshot)
+      let keys = declaredKeys(for: reader, at: node)
+      node.keyReading = reader._reading(of: keys)
       var inner = environment
-      inner.declaredKeys = declaredKeySnapshot
+      inner.declaredKeys = keys
       return inner
     }
-    guard let described = view as? any DescribedView, described.isFocusable else {
+    guard let described = view as? any DescribedView else {
       return environment
     }
-    let isFocused =
-      node.identity == focusIdentity && (focusNode == nil || focusNode === node)
-      && (inputCapturer == nil || inputCapturer === node)
-    guard environment.isFocused != isFocused else {
-      return environment
+    if described.isFocusable {
+      let isFocused = focusRouter.drawsFocus(node)
+      if environment.isFocused != isFocused {
+        environment.isFocused = isFocused
+      }
     }
-    var inner = environment
-    inner.isFocused = isFocused
-    return inner
+    let inheritedPart = environment.hoveredPart
+    if pointerRouter.isHovering || inheritedPart != nil {
+      let part = pointerRouter.hoveredPart(of: node)
+      if part != inheritedPart,
+        !described.pointerInterest.isDisjoint(with: [.hover, .presses])
+      {
+        environment.hoveredPart = part
+      }
+    }
+    return environment
   }
 }
 
-// MARK: - Pointer routing and hit testing
-
-/// A press being held: the view that took it, which receives what follows until the
-/// release of its button, or until the view leaves the graph.
-private struct PointerCapture {
-  /// The node of the view that took the press.
-  let node: RuntimeNode
-  /// The button whose release ends the capture.
-  let button: MouseButton
-  /// The click count of the press, which the drags and the release that follow carry.
-  let clickCount: Int
-  /// The described event the press sent the taker, which the drags and the release that
-  /// follow carry, so the taker knows what was pressed whatever has moved since.
-  let pressEvent: DescribedEvent?
-  /// The taker's environment as it was at the press, which the drags and the release
-  /// that follow carry, so a value the taker reads from it is the press's.
-  let environment: EnvironmentValues
-  /// Whether the press keeps the focused view from being brought into sight: until the
-  /// user turns to the keyboard, as ``ViewGraph/revealFocus()`` says.
-  var holdsReveal = true
-
-  /// The capture of a press of `button` by `node` with `clickCount`, which sent the node
-  /// `pressEvent`.
-  init(
-    node: RuntimeNode, button: MouseButton, clickCount: Int, pressEvent: DescribedEvent?
-  ) {
-    self.node = node
-    self.button = button
-    self.clickCount = clickCount
-    self.pressEvent = pressEvent
-    self.environment = node.environment
-  }
-}
-
-/// The last press a view took, which a press of the same button on the same cell soon
-/// after continues for that view.
-private struct PressRecord {
-  let button: MouseButton
-  let position: TerminalPosition
-  let time: Duration
-  /// The node of the view that took the press; held weakly, so a view that leaves the
-  /// graph is not kept for a click that can no longer continue.
-  weak var taker: RuntimeNode?
-  /// The click count the taker received.
-  let clickCount: Int
-  /// Whether the taker was under the press, rather than a view that takes presses outside
-  /// it.
-  let wasUnder: Bool
-  /// Whether the taker acted for the app on a press of the click or its release, as
-  /// ``DescribedView/activates(by:)`` says.
-  var activated: Bool
-}
-
-/// The click count a press gives each view offered it: one more than the press it
-/// continues to the view that took that press, and 1 to every other view.
-private struct ClickCount {
-  /// A press that continues no earlier one.
-  static var single: Self { Self(taker: nil, previous: 0) }
-
-  /// The node of the view that took the press this one continues.
-  let taker: RuntimeNode?
-  /// The click count that view received for it.
-  let previous: Int
-
-  func count(for node: RuntimeNode) -> Int {
-    node === taker ? previous + 1 : 1
-  }
-}
+// MARK: - The pointer and the input targets
 
 /// What one walk over the current frames collects for routing input.
 private struct InputTargets {
-  /// The focus order: the visible focusable nodes in document order, the first of each
-  /// identity only.
-  var focusable: [RuntimeNode] = []
-  /// The first focusable node, in document order, that prefers default focus.
-  var preferredFocus: RuntimeNode?
-  /// The first focusable node, in document order, that prefers default focus and that the
-  /// user's moving a scroll port did not bring into the order.
-  var preferredUnscrolled: RuntimeNode?
-  /// The first focusable node, in document order, that the user's moving a scroll port
-  /// did not bring into the order.
-  var firstUnscrolled: RuntimeNode?
-  /// The focused node when it is out of sight but still focusable, with the number of
-  /// focusable nodes before it.
-  var keptFocus: (node: RuntimeNode, slot: Int)?
-  var focusableIdentities: Set<NodeIdentity> = []
-  /// The pointer input the visible views ask for together, and the wheel for a scroll view
-  /// whose content overflows it. When empty, a held press is dropped, since the terminal
-  /// then reports no release.
-  var interest: PointerInterest = []
-  /// The visible views that ask for presses or the wheel outside them, in document order.
-  /// Routing asks the last first, so a view drawn over another comes before it.
-  var outside: [RuntimeNode] = []
-  /// The visible view that captures input, the last in document order when several do, so
-  /// one drawn over another wins; `nil` when none does.
-  var capturer: RuntimeNode?
+  var focus = FocusRouter.Targets()
+  var pointer = PointerRouter.Targets()
+}
+
+/// What the walk over the input targets collects of what a view asks for.
+private enum InputReach {
+  /// Only that it draws what is under the pointer: an open layer takes its input until the
+  /// layer closes.
+  case covered
+  case full
+  /// Nothing: the view or one above it is inert, or is in a layer an inert view holds.
+  case inert
+  /// The pointer input on it and no other: it is in a layer that takes no focus.
+  case pointer
 }
 
 extension ViewGraph {
   /// The longest time between two presses of one button on one cell that makes the
   /// second continue the first as a double click.
-  package static let multiClickInterval: Duration = .milliseconds(500)
+  package static let multiClickInterval = PointerRouter.multiClickInterval
 
   /// The pointer input the visible views ask for, together.
   ///
   /// The graph lays out first when layout is pending. A view is visible as for
-  /// ``focusOrder``, so a view scrolled out of sight asks for nothing. The value is
-  /// collected with the focus order, so reading it walks no tree. A graph that routes no
-  /// input asks for none.
+  /// ``focusOrder``, so a view scrolled out of sight, or under a layer that takes focus,
+  /// asks for nothing but ``PointerInterest/hover``. The value is collected with the focus
+  /// order, so reading it walks no tree. A graph that routes no input asks for none.
   package var pointerInterest: PointerInterest {
     guard routesInput else {
       return []
     }
     layoutIfNeeded()
-    return visiblePointerInterest
+    return pointerRouter.interest
   }
 
   /// The pointer reporting the graph asks the terminal for: none while no visible view
-  /// asks for pointer input, every movement while one asks for motion, and otherwise
-  /// presses, releases, drags, and the wheel.
+  /// asks for pointer input, every movement while one asks for motion or a view, scrolled
+  /// into sight or not, draws what is under the pointer, and otherwise presses, releases,
+  /// drags, and the wheel.
   ///
   /// A host reads it after each step and changes the terminal's mouse tracking when it
   /// changed. The graph lays out first when layout is pending.
@@ -2943,68 +3694,55 @@ extension ViewGraph {
   }
 
   /// The view that took the press being held, which receives what follows until the
-  /// release, or `nil` when no press is held. A view that is hidden keeps the hold; the
-  /// hold ends without a release when the view leaves the graph, or when no visible view
-  /// asks for pointer input.
+  /// release, or `nil` when no press is held. A view that is scrolled out of sight, or
+  /// that a layer opened over, keeps the hold. The hold ends without a release when the
+  /// view leaves the graph, is hidden or inert, or asks for no presses, as a disabled one
+  /// does, and when no visible view asks for pointer input.
   package var pointerCaptureIdentity: NodeIdentity? {
-    pointerCapture?.node.identity
-  }
-
-  /// `mouse` as the view at `node` meets it: its position relative to the node's frame,
-  /// and for a drag or a release, the press it follows from `capture`, and for a release,
-  /// whether a press there would go to the node's view, `isOnPressedView`.
-  private static func pointerEvent(
-    _ mouse: MouseEvent, at node: RuntimeNode, clickCount: Int = 1,
-    following capture: PointerCapture? = nil, isOnPressedView: Bool = false
-  ) -> PointerEvent {
-    func local(_ position: TerminalPosition) -> TerminalPosition {
-      TerminalPosition(
-        column: position.column - node.frame.origin.column,
-        row: position.row - node.frame.origin.row)
-    }
-    return PointerEvent(
-      kind: mouse.kind,
-      position: local(mouse.position),
-      size: node.frame.size,
-      modifiers: mouse.modifiers,
-      clickCount: clickCount,
-      charset: node.environment.charset,
-      environment: capture?.environment ?? node.environment,
-      pressEvent: capture?.pressEvent,
-      isOnPressedView: isOnPressedView)
+    pointerRouter.captureIdentity
   }
 
   /// Collects the input targets at and below `node` into `targets`, in document order,
   /// marks the node's hit target and hit bounds, and answers the hit bounds.
   ///
-  /// Visibility is decided as in `forEachVisibleDescribedNode`: a hidden subtree is
-  /// skipped, and a child is visited even when `node`'s own clip is empty. A node that is
-  /// not hidden and reads its geometry is told it first; a hidden one keeps the last it
-  /// was told. `preferring` says whether the nearest view above `node` that says whether
-  /// what it holds prefers default focus says it does, `inert` whether a view above it is
-  /// inert, which leaves only the hit targets of its drawn text, and `userScrolled` whether
-  /// a scroll port above it was moved by the user last, which keeps default focus off it
-  /// when that move brought it into the focus order.
+  /// Visibility is decided as in the walk of ``FocusRouter`` over the visible views: a
+  /// hidden subtree is skipped, and a child is visited even when `node`'s own clip is
+  /// empty. A node that is not hidden and reads its geometry is told it first; a hidden one
+  /// keeps the last it was told. `preferring` says whether the nearest view above `node`
+  /// that says whether what it holds prefers default focus says it does, `reach` what is
+  /// collected of it, which leaves only the hit targets of its drawn text unless it is
+  /// `full`, and `userScrolled` whether a scroll port above it was moved by the user last,
+  /// which keeps default focus off it when that move brought it into the focus order.
+  /// `portRoom` is the room of `node`'s parent with the clips of the scroll ports above it
+  /// undone, or `nil` when no scroll port holds `node`; a view out of sight with room in it
+  /// is held there by a scroll port alone.
   @discardableResult
   private func collectInputTargets(
     _ node: RuntimeNode, into targets: inout InputTargets, preferring: Bool = false,
-    inert: Bool = false, userScrolled: Bool = false
+    reach: InputReach = .full, userScrolled: Bool = false, portRoom: Rect? = nil
   ) -> Rect? {
-    inputWalkVisits += 1
+    walkVisits += 1
     let preferring =
       (node.view as? any _DefaultFocusPreferring)?.prefersDefaultFocus ?? preferring
-    let inert = inert || (node.view as? any _InertView)?.isInert == true
+    let reach = (node.view as? any _InertView)?.isInert == true ? .inert : reach
     guard !node.isHidden else {
       node.isHitTarget = false
       node.hitBounds = nil
       return nil
+    }
+    if node.view is any _ScreenStackView {
+      focusRouter.collectScreenStack(node, into: &targets.focus)
     }
     var isTarget = false
     if node.readsLaidOutSize {
       tellLaidOut(node)
     }
     if node.holdsScrollPort {
-      noteUnreportedScrollPort(node)
+      // A graph that routes no input reports no port: the surface it draws on owns the
+      // offset there.
+      if routesInput {
+        scrollSettler.collect(port: node)
+      }
       // A port with nothing to scroll is no longer one the user moved.
       if node.isScrolledByUser,
         (node.view as? any _ScrollPortView)?.port?.overflows == false
@@ -3012,63 +3750,48 @@ extension ViewGraph {
         node.isScrolledByUser = false
       }
     }
-    if Self.isVisible(node) {
-      if !inert, let view = node.view as? any DescribedView {
-        let interest = view.pointerInterest
+    if node.isVisible {
+      if reach == .full, let view = node.view as? any DescribedView {
+        let interest = view.pointerInterest(in: node.environment)
         let isFocusable = view.isFocusable
-        if isFocusable, targets.focusableIdentities.insert(node.identity).inserted {
-          targets.focusable.append(node)
-          if userScrolled, userScrolledSinceWalk,
-            !focusOrderBeforeUserScroll.contains(node.identity)
-          {
-            scrolledIntoOrder.insert(node.identity)
-          }
-          let scrolledIn = userScrolled && scrolledIntoOrder.contains(node.identity)
-          if !scrolledIn, targets.firstUnscrolled == nil {
-            targets.firstUnscrolled = node
-          }
-          if preferring, targets.preferredFocus == nil {
-            targets.preferredFocus = node
-          }
-          if preferring, !scrolledIn, targets.preferredUnscrolled == nil {
-            targets.preferredUnscrolled = node
-          }
-        }
-        targets.interest.formUnion(interest)
-        // Capture never depends on where the view was laid out: a resize alone must not
-        // make a view take every key. This walk is the only place that decides who
-        // captures, so it asks the view as it is before its first layout.
-        let captures =
-          node.readsLaidOutSize
-          ? (view as? any SizeAwareView)?._withoutLaidOut().capturesInput
-            ?? view.capturesInput
-          : view.capturesInput
-        if captures {
-          targets.capturer = node
-        }
-        if !interest.isDisjoint(with: [.outsidePresses, .outsideWheel]) {
-          targets.outside.append(node)
-        }
+        focusRouter.collect(
+          node, view, isFocusable: isFocusable, preferring: preferring,
+          userScrolled: userScrolled, into: &targets.focus)
+        targets.pointer.collect(node, asking: interest)
         isTarget = isFocusable || !interest.isEmpty
+      } else if reach == .pointer, let view = node.view as? any DescribedView {
+        let interest = view.pointerInterest(in: node.environment)
+          .subtracting([.outsidePresses, .outsideWheel])
+        targets.pointer.collect(node, asking: interest)
+        isTarget = !interest.isEmpty
       }
       if let leafStorage = node.leafStorage, !leafStorage.isBlank {
         isTarget = true
       }
-    } else if !inert, targets.keptFocus == nil, node.identity == focusIdentity,
-      (node.view as? any DescribedView)?.isFocusable == true
-    {
-      targets.keptFocus = (node, targets.focusable.count)
+    } else if reach == .full {
+      focusRouter.collectUnseen(
+        node, isScrolledAway: portRoom != nil && !node.room(in: portRoom).isEmpty,
+        into: &targets.focus)
+      targets.pointer.collectUnseen(node)
+    } else if reach == .pointer {
+      targets.pointer.collectUnseen(node)
+    }
+    if reach == .covered {
+      targets.pointer.collectUnseen(node)
     }
     node.isHitTarget = isTarget
-    var bounds = isTarget || (!inert && takesWheel(node)) ? node.clip : nil
+    var bounds =
+      isTarget || ((reach == .full || reach == .pointer) && node.takesWheel)
+      ? node.clip : nil
     if bounds != nil, !isTarget {
-      targets.interest.insert(.wheel)
+      targets.pointer.noteWheel()
     }
     let userScrolled = userScrolled || (node.holdsScrollPort && node.isScrolledByUser)
+    let childRoom = node.childRoom(room: node.room(in: portRoom), portRoom: portRoom)
     for child in node.children {
       if let childBounds = collectInputTargets(
-        child, into: &targets, preferring: preferring, inert: inert,
-        userScrolled: userScrolled)
+        child, into: &targets, preferring: preferring, reach: reach,
+        userScrolled: userScrolled, portRoom: childRoom)
       {
         bounds = bounds.map { $0.union(childBounds) } ?? childBounds
       }
@@ -3089,7 +3812,7 @@ extension ViewGraph {
       let told = sized._laidOut(
         at:
           LaidOutGeometry(
-            frame: node.frame, clip: node.clip, charset: node.environment.charset))
+            frame: node.frame, clip: node.clip, environment: node.environment))
     else {
       return
     }
@@ -3098,47 +3821,10 @@ extension ViewGraph {
       "\(node.viewTypeName) reads its laid-out geometry in isFocusable or pointerInterest"
     )
     node.view = told
-  }
-
-  /// The deepest hit target below and including `node` at `position`, the last child
-  /// first, since rendering draws a later sibling over an earlier one and a child over its
-  /// parent.
-  ///
-  /// The search enters only a subtree whose hit bounds hold the position, so its cost
-  /// follows the depth of the tree rather than its size.
-  ///
-  /// With `wheel`, a scroll view whose content overflows it is a hit target over its
-  /// whole clip, blank cells included, since a turn of the wheel there moves it.
-  ///
-  /// With `passingBlanks`, a leaf that draws nothing at the position, as the ring of a
-  /// border inside its edges, is passed by for what is drawn beneath it.
-  private func deepestTarget(
-    at position: TerminalPosition, in node: RuntimeNode, wheel: Bool = false,
-    passingBlanks: Bool = false
-  ) -> RuntimeNode? {
-    inputWalkVisits += 1
-    for child in node.children.reversed()
-    where !child.isHidden && child.hitBounds?.contains(position) == true {
-      if let hit = deepestTarget(
-        at: position, in: child, wheel: wheel, passingBlanks: passingBlanks)
-      {
-        return hit
-      }
+    if sized.laidOutSize != node.frame.size, told.bodyReadsLaidOutSize {
+      node.needsFocusUpdate = true
+      sizeReaders.append(node)
     }
-    let isTarget = node.isHitTarget || (wheel && takesWheel(node))
-    guard isTarget, node.clip.contains(position) else {
-      return nil
-    }
-    if passingBlanks, let leaf = node.view as? any _HollowLeafView,
-      leaf.isBlank(
-        at: TerminalPosition(
-          column: position.column - node.frame.origin.column,
-          row: position.row - node.frame.origin.row),
-        in: node.frame.size)
-    {
-      return nil
-    }
-    return node
   }
 
   /// The node under `position` and every node that holds it, innermost first; empty when
@@ -3156,7 +3842,7 @@ extension ViewGraph {
   /// layout is pending.
   package func hitPath(at position: TerminalPosition) -> [NodeIdentity] {
     layoutIfNeeded()
-    return hitChain(at: position).map(\.identity)
+    return pointerRouter.hitPath(at: position, on: pointerReach(at: position).surface)
   }
 
   /// The described event a primary click at `position`, a press and its release there, would
@@ -3176,58 +3862,8 @@ extension ViewGraph {
     at position: TerminalPosition, to identity: NodeIdentity
   ) -> DescribedEvent? {
     layoutIfNeeded()
-    var node = hitChain(at: position).first { $0.identity == identity }
-    if node == nil, let near = nearTarget(at: position)?.node, near.identity == identity {
-      node = near
-    }
-    guard let node, let view = node.view as? any DescribedView,
-      view.pointerInterest.contains(.presses)
-    else {
-      return nil
-    }
-    let press = MouseEvent(kind: .press(.left), position: position)
-    guard let pressed = view.describedEvent(for: Self.pointerEvent(press, at: node))
-    else {
-      return nil
-    }
-    let release = MouseEvent(kind: .release(.left), position: position)
-    let capture = PointerCapture(
-      node: node, button: .left, clickCount: 1, pressEvent: pressed)
-    return view.describedEvent(
-      for: Self.pointerEvent(
-        release, at: node, following: capture, isOnPressedView: true)) ?? pressed
-  }
-
-  /// Whether a primary press at `position`, where `chain` is the hit chain, would be offered
-  /// to `node` with no view taking it before: in the order ``routePress(_:button:clicks:along:to:)``
-  /// offers a press, a view taking it when it has an event for it.
-  private func pressReaches(
-    _ node: RuntimeNode, at position: TerminalPosition, along chain: [RuntimeNode]
-  ) -> Bool {
-    let press = MouseEvent(kind: .press(.left), position: position)
-    func first(of nodes: some Sequence<RuntimeNode>, asking interest: PointerInterest)
-      -> RuntimeNode?
-    {
-      nodes.first { candidate in
-        guard let view = candidate.view as? any DescribedView,
-          view.pointerInterest.contains(interest)
-        else {
-          return false
-        }
-        return candidate === node
-          || view.describedEvent(for: Self.pointerEvent(press, at: candidate)) != nil
-      }
-    }
-    let outside = outsideNodes.reversed().lazy.filter { candidate in
-      !chain.contains { $0 === candidate }
-    }
-    if let taker = first(of: outside, asking: .outsidePresses)
-      ?? first(of: chain, asking: .presses)
-    {
-      return taker === node
-    }
-    return nearTarget(at: position)
-      .flatMap { first(of: [$0.node], asking: .presses) } === node
+    return pointerRouter.pressEvent(
+      at: position, to: identity, on: pointerReach(at: position).surface)
   }
 
   /// The view a primary press at `position` goes to from the blank row beside it when no
@@ -3235,431 +3871,8 @@ extension ViewGraph {
   /// out first when layout is pending.
   package func nearPress(at position: TerminalPosition) -> NodeIdentity? {
     layoutIfNeeded()
-    guard let node = nearTarget(at: position)?.node,
-      (node.view as? any DescribedView)?.pointerInterest.contains(.presses) == true
-    else {
-      return nil
-    }
-    return node.identity
+    return pointerRouter.nearPress(at: position, on: pointerReach(at: position).surface)
   }
-
-  /// The view on the row directly below `position`, or else above it, that takes presses on
-  /// the rows beside it, and the chain it is on, innermost first; `nil` when neither row has
-  /// one, or a cell of the pressed row across the view's visible width is not blank.
-  ///
-  /// On each row the search stops at the innermost view that takes such presses or asks for
-  /// presses of its own. The first found settles it: a disabled one, or one whose row is not
-  /// blank, leaves nothing to the other side. An inert view is on no chain, so it is not
-  /// found.
-  private func nearTarget(
-    at position: TerminalPosition
-  ) -> (node: RuntimeNode, chain: [RuntimeNode])? {
-    for row in [position.row + 1, position.row - 1] {
-      let chain = hitChain(at: TerminalPosition(column: position.column, row: row))
-      for node in chain {
-        guard let view = node.view as? any DescribedView else {
-          continue
-        }
-        if view.takesNearPresses(in: node.environment) {
-          return isRowBlank(position.row, across: node) ? (node, chain) : nil
-        }
-        if view.pointerInterest.contains(.presses) {
-          break
-        }
-      }
-    }
-    return nil
-  }
-
-  /// Whether every cell of the screen's row `row` across the visible width of `node` is
-  /// blank: nothing is drawn there, and what is under it, if anything, holds `node`.
-  private func isRowBlank(_ row: Int, across node: RuntimeNode) -> Bool {
-    let columns = node.clip.origin.column..<node.clip.maxColumn
-    return columns.allSatisfy { column in
-      let position = TerminalPosition(column: column, row: row)
-      guard rootNode.hitBounds?.contains(position) == true,
-        let hit = deepestTarget(at: position, in: rootNode, passingBlanks: true)
-      else {
-        return true
-      }
-      var holder = node.parent
-      while let current = holder, current !== hit {
-        holder = current.parent
-      }
-      return holder != nil
-    }
-  }
-
-  /// The node under `position` and every node that holds it, innermost first, less an
-  /// inert view and the nodes in it, which a pointer event passes by.
-  ///
-  /// With `wheel`, an overflowing scroll view is a hit target over its blank cells too.
-  private func hitChain(
-    at position: TerminalPosition, wheel: Bool = false
-  ) -> [RuntimeNode] {
-    var chain: [RuntimeNode] = []
-    var node =
-      rootNode.hitBounds?.contains(position) == true
-      ? deepestTarget(at: position, in: rootNode, wheel: wheel) : nil
-    while let current = node {
-      if (current.view as? any _InertView)?.isInert == true {
-        chain.removeAll(keepingCapacity: true)
-      } else {
-        chain.append(current)
-      }
-      node = current.parent
-    }
-    return chain
-  }
-
-  /// Offers a mouse event to the views where the pointer is, after laying out, and records
-  /// what became of it.
-  ///
-  /// While a press is held, its drags, its release, and presses of other buttons go only to
-  /// the view that took it, wherever the pointer is; with none held, drags and releases
-  /// reach no view. The held button's release, or a release that names no button, ends the
-  /// hold, and so does another press of that button, whose release was lost, which is then
-  /// routed as a new press. A new press reaches no view when it continues a click whose
-  /// taker was under the pointer, acted for the app as ``DescribedView/activates(by:)``
-  /// says (a button's click does not), and no longer is; otherwise ``routePress`` routes
-  /// it. A move goes to the views under the pointer, innermost first, and a turn of the
-  /// wheel first to the views that ask for it outside them, then to those under the
-  /// pointer; a held press changes neither.
-  private func routePointer(
-    _ event: InputEvent, _ mouse: MouseEvent, at time: Duration?
-  ) -> DispatchRecord {
-    layoutIfNeeded()
-    let isWheel = if case .scroll = mouse.kind { true } else { false }
-    let chain = hitChain(at: mouse.position, wheel: isWheel)
-    var record = DispatchRecord(
-      event: event, disposition: .ignored, hitPath: chain.map(\.identity))
-    switch mouse.kind {
-    case .press(let button):
-      let continued = continuedPress(of: button, at: mouse.position, time: time)
-      let clicks = continued.map { ClickCount(taker: $0.taker, previous: $0.clickCount) }
-      let taker: RuntimeNode?
-      if let capture = pointerCapture, capture.button != button {
-        taker = offerCaptured(
-          mouse, clickCount: (clicks ?? .single).count(for: capture.node), to: &record)
-      } else {
-        // A press of the button that holds the capture means its release was lost.
-        pointerCapture = nil
-        // A turn that moved something was laid out before this press, so one still noted
-        // moved nothing, and must not pass for a turn during the hold.
-        wheelTurnedSinceReveal = false
-        if let continued, let time, continued.wasUnder, continued.activated,
-          !chain.contains(where: { $0 === continued.taker })
-        {
-          // The press continues a click whose taker was under it, acted for the app as
-          // `activates(by:)` says (a button's click does not), and no longer is, as when
-          // the first press of a double press opened a card over the row: what is under it
-          // now was not pressed, so the press reaches no view, and a later press of the
-          // same click neither.
-          lastPress = PressRecord(
-            button: button, position: mouse.position, time: time, taker: continued.taker,
-            clickCount: continued.clickCount + 1, wasUnder: true, activated: true)
-          return record
-        }
-        taker = routePress(
-          mouse, button: button, clicks: clicks ?? .single, along: chain, to: &record)
-      }
-      if let time, let taker {
-        let count = (clicks ?? .single).count(for: taker)
-        lastPress = PressRecord(
-          button: button, position: mouse.position, time: time, taker: taker,
-          clickCount: count, wasUnder: chain.contains { $0 === taker },
-          activated: activates(taker, by: record)
-            || (count > 1 && continued?.activated == true))
-      } else {
-        lastPress = nil
-      }
-    case .drag, .release:
-      guard let capture = pointerCapture else {
-        return record
-      }
-      var isOnPressedView = false
-      if case .release = mouse.kind {
-        isOnPressedView = pressReaches(capture.node, at: mouse.position, along: chain)
-      }
-      offerCaptured(
-        mouse, clickCount: capture.clickCount, following: true,
-        isOnPressedView: isOnPressedView, to: &record)
-      if case .release = mouse.kind, lastPress?.taker === capture.node,
-        activates(capture.node, by: record)
-      {
-        lastPress?.activated = true
-      }
-      if case .release(let button) = mouse.kind, button == nil || button == capture.button
-      {
-        pointerCapture = nil
-      }
-    case .move:
-      offer(mouse, along: chain, asking: .motion, to: &record)
-    case .scroll:
-      let outside = offerOutside(
-        mouse, clicks: .single, skipping: chain, asking: .outsideWheel, to: &record)
-      if outside == nil, case .scroll(let direction) = mouse.kind {
-        offerWheel(mouse, direction, along: chain, to: &record)
-      }
-      if record.disposition == .handled {
-        wheelTurnedSinceReveal = true
-      }
-    }
-    return record
-  }
-
-  /// Whether `node` took the event `record` dispatched and acted for the app by it.
-  private func activates(_ node: RuntimeNode, by record: DispatchRecord) -> Bool {
-    guard record.disposition == .handled, record.handler == node.identity,
-      let event = record.describedEvent, let view = node.view as? any DescribedView
-    else {
-      return false
-    }
-    return view.activates(by: event)
-  }
-
-  /// Routes a press with no press held: to the views that ask for presses outside them,
-  /// then along `chain`, then, for a primary press, to the view that takes it from the blank
-  /// row beside it; the view that takes it captures what follows, and a primary press
-  /// focuses the view it is meant for. Answers the node of the view that took the press.
-  private func routePress(
-    _ mouse: MouseEvent, button: MouseButton, clicks: ClickCount,
-    along chain: [RuntimeNode], to record: inout DispatchRecord
-  ) -> RuntimeNode? {
-    if let taker = offerOutside(
-      mouse, clicks: clicks, skipping: chain, asking: .outsidePresses, to: &record)
-    {
-      pointerCapture = PointerCapture(
-        node: taker, button: button, clickCount: clicks.count(for: taker),
-        pressEvent: record.describedEvent)
-      return taker
-    }
-    var chain = chain
-    var taker = offer(mouse, clicks: clicks, along: chain, asking: .presses, to: &record)
-    if taker == nil, button == .left, let near = nearTarget(at: mouse.position) {
-      taker = offer(
-        mouse, clicks: clicks, along: [near.node], asking: .presses, to: &record)
-      if taker != nil {
-        record.stage = .near
-        chain = near.chain
-      }
-    }
-    if let taker {
-      pointerCapture = PointerCapture(
-        node: taker, button: button, clickCount: clicks.count(for: taker),
-        pressEvent: record.describedEvent)
-    }
-    focusOnPress(button: button, taker: taker, along: chain, to: &record)
-    return taker
-  }
-
-  /// Focuses the innermost focusable view on `chain` with the cause `click` after a
-  /// primary press, when it or a view inside it took the press or it asks for no presses.
-  private func focusOnPress(
-    button: MouseButton, taker: RuntimeNode?, along chain: [RuntimeNode],
-    to record: inout DispatchRecord
-  ) {
-    guard button == .left,
-      let index = chain.firstIndex(where: isInFocusOrder),
-      let target = (chain[index].view as? any DescribedView)
-    else {
-      return
-    }
-    let targetTook =
-      taker.flatMap { taker in chain.firstIndex { $0 === taker } }
-      .map { $0 <= index } ?? false
-    let asksNoPresses = !target.pointerInterest.contains(.presses)
-    guard targetTook || asksNoPresses else {
-      return
-    }
-    guard chain[index].identity != focusIdentity else {
-      return
-    }
-    changeFocus(to: chain[index], cause: .click, inPass: false)
-    if taker == nil {
-      record.disposition = .handled
-      record.stage = .focusMove
-    }
-  }
-
-  /// The press a press of `button` at `position` at `time` continues: the last press a view
-  /// took, when it was of the same button, on the same cell, and no longer than
-  /// ``multiClickInterval`` before; otherwise none, as always with no time. Its taker is
-  /// `nil` once that view has left the graph.
-  private func continuedPress(
-    of button: MouseButton, at position: TerminalPosition, time: Duration?
-  ) -> PressRecord? {
-    guard let time, let last = lastPress, last.button == button,
-      last.position == position, last.time <= time,
-      time - last.time <= Self.multiClickInterval
-    else {
-      return nil
-    }
-    return last
-  }
-
-  /// Whether `node` is in the focus order.
-  private func isInFocusOrder(_ node: RuntimeNode) -> Bool {
-    guard (node.view as? any DescribedView)?.isFocusable == true else {
-      return false
-    }
-    return focusableNodes.contains { $0 === node }
-  }
-
-  /// Offers `mouse` to each described view on `chain` that asks for `interest`, innermost
-  /// first, until one takes it; answers the node of the one that did.
-  @discardableResult
-  private func offer(
-    _ mouse: MouseEvent, clicks: ClickCount = .single, along chain: [RuntimeNode],
-    asking interest: PointerInterest, to record: inout DispatchRecord
-  ) -> RuntimeNode? {
-    var offered = 0
-    for node in chain {
-      guard let view = node.view as? any DescribedView,
-        view.pointerInterest.contains(interest)
-      else {
-        continue
-      }
-      record.path.append(node.identity)
-      offered += 1
-      let pointer = Self.pointerEvent(
-        mouse, at: node, clickCount: clicks.count(for: node))
-      guard let described = view.describedEvent(for: pointer),
-        receive(described, at: node, view: view) == .handled
-      else {
-        continue
-      }
-      record.disposition = .handled
-      record.handler = node.identity
-      record.stage = offered == 1 ? .hit : .ancestor
-      record.describedEvent = described
-      return node
-    }
-    return nil
-  }
-
-  /// Offers a press or a turn of the wheel to each visible view that asks for `interest`,
-  /// the presses or the wheel outside it, and is not on `chain`, the last in document
-  /// order, drawn on top, first; answers the node of the one that took it.
-  private func offerOutside(
-    _ mouse: MouseEvent, clicks: ClickCount, skipping chain: [RuntimeNode],
-    asking interest: PointerInterest, to record: inout DispatchRecord
-  ) -> RuntimeNode? {
-    for node in outsideNodes.reversed() where !chain.contains(where: { $0 === node }) {
-      guard let view = node.view as? any DescribedView,
-        view.pointerInterest.contains(interest)
-      else {
-        continue
-      }
-      record.path.append(node.identity)
-      let pointer = Self.pointerEvent(
-        mouse, at: node, clickCount: clicks.count(for: node))
-      guard let described = view.describedEvent(for: pointer),
-        receive(described, at: node, view: view) == .handled
-      else {
-        continue
-      }
-      record.disposition = .handled
-      record.handler = node.identity
-      record.stage = .outside
-      record.describedEvent = described
-      return node
-    }
-    return nil
-  }
-
-  /// Offers `mouse` to the view that holds the pointer capture, whatever it asks for,
-  /// while it is not hidden; otherwise the event reaches no view. `isOnPressedView` says
-  /// whether a press where a release landed would go to that view. Answers the node of the
-  /// view when it took the event.
-  @discardableResult
-  private func offerCaptured(
-    _ mouse: MouseEvent, clickCount: Int, following: Bool = false,
-    isOnPressedView: Bool = false, to record: inout DispatchRecord
-  ) -> RuntimeNode? {
-    guard let capture = pointerCapture, !capture.node.isHidden,
-      let view = capture.node.view as? any DescribedView
-    else {
-      return nil
-    }
-    let node = capture.node
-    record.path = [node.identity]
-    let pointer = Self.pointerEvent(
-      mouse, at: node, clickCount: clickCount, following: following ? capture : nil,
-      isOnPressedView: isOnPressedView)
-    guard let described = view.describedEvent(for: pointer),
-      receive(described, at: node, view: view) == .handled
-    else {
-      return nil
-    }
-    record.disposition = .handled
-    record.handler = node.identity
-    record.stage = .captured
-    record.describedEvent = described
-    return node
-  }
-}
-
-extension ViewGraph {
-  /// Whether a turn of the wheel over `node` can move it: it is a visible scroll view
-  /// whose content overflows it at its last layout.
-  private func takesWheel(_ node: RuntimeNode) -> Bool {
-    node.holdsScrollPort && Self.isVisible(node)
-      && (node.view as? any _ScrollPortView)?.port?.overflows == true
-  }
-
-  /// Records that the user moved the scroll port of `node`, and keeps the focus order as
-  /// it stood before the first such move since the last walk over the input targets.
-  private func noteUserScroll(of node: RuntimeNode) {
-    node.isScrolledByUser = true
-    if !userScrolledSinceWalk {
-      userScrolledSinceWalk = true
-      focusOrderBeforeUserScroll = Set(focusableNodes.lazy.map(\.identity))
-    }
-  }
-
-  /// Offers a turn of the wheel along `chain`, innermost first, until one takes it: to
-  /// each described view that asks for the wheel, and to each scroll view, which moves
-  /// unless it is at the end the turn leads past or its binding refuses the move.
-  private func offerWheel(
-    _ mouse: MouseEvent, _ direction: MouseScrollDirection, along chain: [RuntimeNode],
-    to record: inout DispatchRecord
-  ) {
-    var isFirstOffer = true
-    for node in chain {
-      let offers = record.path.count
-      if node.holdsScrollPort, let scroller = node.view as? any _ScrollPortView {
-        record.path.append(node.identity)
-        if scroller.wheel(direction) == .handled {
-          noteUserScroll(of: node)
-          record.disposition = .handled
-          record.handler = node.identity
-        }
-      } else {
-        offer(mouse, along: [node], asking: .wheel, to: &record)
-      }
-      if record.disposition == .handled {
-        record.stage = isFirstOffer ? .hit : .ancestor
-        return
-      }
-      isFirstOffer = isFirstOffer && record.path.count == offers
-    }
-  }
-}
-
-/// What the reveal step found of the focused view after a layout.
-private struct RevealRecord {
-  /// The focused view.
-  var identity: NodeIdentity
-  /// Its ``DescribedView/revealRect`` as it gave it, in its own coordinates.
-  var rect: Rect?
-  /// Whether that rectangle, held to the frame, or the frame when the view gives none,
-  /// showed as much of itself as its scroll ports can show: no port that holds it had to
-  /// move.
-  var showed: Bool
-  /// The offset each scroll port that holds the view is to draw at the next layout, by
-  /// the port's node.
-  var offsets: [ObjectIdentifier: TerminalPosition]
 }
 
 /// What settling after a layout pass left to do.
@@ -3670,264 +3883,6 @@ private enum Settling {
   case pending
   /// Nothing: the pass stands.
   case settled
-}
-
-/// A move of a scroll port the reveal step works out before it makes any.
-private struct PortMove {
-  /// The node of the scroll view.
-  let node: RuntimeNode
-  /// The offset the port drew at the last layout.
-  let drawn: TerminalPosition
-  /// The offset the port is to move to.
-  var offset: TerminalPosition
-}
-
-extension ViewGraph {
-  /// Brings into sight the focused view, or the part of it its
-  /// ``DescribedView/revealRect`` names, from the frames of the last layout, and answers
-  /// whether that left layout pending.
-  ///
-  /// The step moves the scroll ports that hold the rectangle when focus has just landed
-  /// on the view, first to show the view and then its rectangle; when the rectangle moved
-  /// within the view, unless a turn of the wheel moved it, through every port when the
-  /// view moved it on an event it took and else through the ports that neither the user
-  /// moved last nor the program moved since; and when the rectangle showed at the last
-  /// layout and does not now, as after a resize, through those same ports. Otherwise, as
-  /// after a scroll by the user or the program, it moves nothing.
-  ///
-  /// While a press is held the step moves nothing and is owed: the press can move focus,
-  /// and scrolling the view then would take what was pressed from under the pointer, so
-  /// its release would land on something else. It runs once the hold ends, in the same
-  /// step even when nothing else changed: at the release, when the view that took the
-  /// press leaves the graph, or when no visible view asks for pointer input. A paste or a
-  /// key during the hold ends the wait too, so that the keyboard keeps showing what it
-  /// moves after a release the terminal never reported; letting go of a key does not, as
-  /// it moves nothing. A turn of the wheel during the hold settles what is owed: the step
-  /// records what it finds and moves nothing, so the page stays where the user put it.
-  private func revealFocus() -> Bool {
-    revealIsOwed = false
-    guard routesInput, focusIdentity != nil else {
-      lastReveal = nil
-      wheelTurnedSinceReveal = false
-      focusTookInput = false
-      return false
-    }
-    let isHeld = pointerCapture?.holdsReveal == true
-    guard !isHeld || wheelTurnedSinceReveal else {
-      revealIsOwed = true
-      return false
-    }
-    // An update that rebuilt the focused view leaves no node until the next layout.
-    guard let node = focusNode, let view = node.view as? any DescribedView else {
-      return false
-    }
-    let turnedWheel = wheelTurnedSinceReveal
-    wheelTurnedSinceReveal = false
-    let frame = node.frame
-    // The rectangle as the view gives it tells whether it moved; cut to the frame, it
-    // changes with the frame's size too, as in a resize.
-    let given = view.revealRect
-    let rect = given.flatMap {
-      $0.intersection(Rect(origin: TerminalPosition(column: 0, row: 0), size: frame.size))
-    }
-    let target = rect.map { $0.offset(by: frame.origin) } ?? frame
-    var moves: [PortMove] = []
-    reveal(target, of: node, keeping: [], into: &moves)
-    let shows = !moves.contains { $0.offset != $0.drawn }
-    if let last = lastReveal, last.identity == node.identity {
-      if given != last.rect {
-        let tookInput = focusTookInput
-        focusTookInput = false
-        if turnedWheel {
-          moves.removeAll()
-        } else if !tookInput {
-          moves.removeAll()
-          reveal(
-            target, of: node, keeping: Self.movedPorts(of: node, since: last),
-            into: &moves)
-        }
-      } else if last.showed, !shows {
-        moves.removeAll()
-        reveal(
-          target, of: node, keeping: Self.movedPorts(of: node, since: last), into: &moves)
-      } else {
-        moves.removeAll()
-      }
-    } else {
-      focusTookInput = false
-      if rect != nil {
-        moves.removeAll()
-        reveal(frame, of: node, keeping: [], into: &moves)
-        reveal(target, of: node, keeping: [], into: &moves)
-      }
-    }
-    if isHeld {
-      moves.removeAll()
-      focusTookInput = false
-    }
-    lastReveal = RevealRecord(
-      identity: node.identity, rect: given, showed: shows,
-      offsets: Self.portOffsets(of: node, after: moves))
-    return move(moves)
-  }
-
-  /// Works out, into `moves`, the moves of the scroll ports that hold `node` which bring
-  /// `rect`, in the coordinates of the screen, into sight after the moves already there:
-  /// innermost first, each port the least distance that shows the part of `rect` it holds;
-  /// on an axis where that part covers the viewport the port stays, and where it is larger
-  /// than the viewport without covering it the port goes to its first row or column. A
-  /// port whose node is in `kept` stays where it is.
-  private func reveal(
-    _ rect: Rect, of node: RuntimeNode, keeping kept: Set<ObjectIdentifier>,
-    into moves: inout [PortMove]
-  ) {
-    var rect = rect.offset(by: Self.shift(of: node, by: moves))
-    var ancestor = node.parent
-    while let portNode = ancestor {
-      ancestor = portNode.parent
-      guard portNode.holdsScrollPort,
-        let port = (portNode.view as? any _ScrollPortView)?.port
-      else {
-        continue
-      }
-      let viewport = Rect(origin: portNode.frame.origin, size: port.viewportSize)
-        .offset(by: Self.shift(of: portNode, by: moves))
-      let index = moves.firstIndex { $0.node === portNode }
-      let current = index.map { moves[$0].offset } ?? port.offset
-      var wanted = current
-      if !kept.contains(ObjectIdentifier(portNode)) {
-        wanted = port.held(
-          TerminalPosition(
-            column: current.column
-              + Self.revealDistance(of: rect.columnRange, in: viewport.columnRange),
-            row: current.row
-              + Self.revealDistance(of: rect.rowRange, in: viewport.rowRange)))
-      }
-      if let index {
-        moves[index].offset = wanted
-      } else if wanted != current {
-        moves.append(PortMove(node: portNode, drawn: port.offset, offset: wanted))
-      }
-      let moved = rect.offset(
-        by: TerminalPosition(
-          column: current.column - wanted.column, row: current.row - wanted.row))
-      guard let shown = moved.intersection(viewport) else {
-        return
-      }
-      rect = shown
-    }
-  }
-
-  /// Moves each scroll port `moves` names, marking it as not moved by the user, and
-  /// answers whether that left layout pending.
-  ///
-  /// A port whose view keeps its offset in the program's binding is moved through that
-  /// binding, so the root is evaluated again, as for a reported port, to show the move.
-  private func move(_ moves: [PortMove]) -> Bool {
-    var movedProgram = false
-    for move in moves where move.offset != move.drawn {
-      guard let scroller = move.node.view as? any _ScrollPortView else {
-        continue
-      }
-      let kept = move.node.scrollOffset
-      guard scroller.scroll(to: move.offset) == .handled else {
-        continue
-      }
-      move.node.isScrolledByUser = false
-      if move.node.scrollOffset == kept {
-        movedProgram = true
-      }
-    }
-    if movedProgram {
-      rootNode = reconcile(
-        node: rootNode,
-        view: makeRoot(),
-        environment: baseEnvironment,
-        environmentOverrides: []
-      )
-      reconcileChangedViewStates()
-    }
-    return rootNode.needsLayout
-  }
-}
-
-extension ViewGraph {
-  /// The offset each scroll port that holds `node` is to draw once `moves` are made, by
-  /// the port's node.
-  private static func portOffsets(
-    of node: RuntimeNode, after moves: [PortMove]
-  ) -> [ObjectIdentifier: TerminalPosition] {
-    var offsets: [ObjectIdentifier: TerminalPosition] = [:]
-    var ancestor = node.parent
-    while let portNode = ancestor {
-      ancestor = portNode.parent
-      guard portNode.holdsScrollPort,
-        let port = (portNode.view as? any _ScrollPortView)?.port
-      else {
-        continue
-      }
-      offsets[ObjectIdentifier(portNode)] =
-        moves.first { $0.node === portNode }?.offset ?? port.offset
-    }
-    return offsets
-  }
-
-  /// The nodes of the scroll ports that hold `node` and that the user moved last, or that
-  /// drew another offset than the one `record` left them to draw: the user or the program
-  /// moved them since.
-  private static func movedPorts(
-    of node: RuntimeNode, since record: RevealRecord
-  ) -> Set<ObjectIdentifier> {
-    var moved: Set<ObjectIdentifier> = []
-    var ancestor = node.parent
-    while let portNode = ancestor {
-      ancestor = portNode.parent
-      guard portNode.holdsScrollPort,
-        let port = (portNode.view as? any _ScrollPortView)?.port
-      else {
-        continue
-      }
-      let key = ObjectIdentifier(portNode)
-      if portNode.isScrolledByUser
-        || record.offsets[key].map({ $0 != port.offset }) == true
-      {
-        moved.insert(key)
-      }
-    }
-    return moved
-  }
-
-  /// How far the content moves on screen, from where the last layout drew it, at `node`
-  /// once the scroll ports above it make `moves`.
-  private static func shift(of node: RuntimeNode, by moves: [PortMove])
-    -> TerminalPosition
-  {
-    var column = 0
-    var row = 0
-    var ancestor = node.parent
-    while let above = ancestor, !moves.isEmpty {
-      if let move = moves.first(where: { $0.node === above }) {
-        column += move.drawn.column - move.offset.column
-        row += move.drawn.row - move.offset.row
-      }
-      ancestor = above.parent
-    }
-    return TerminalPosition(column: column, row: row)
-  }
-
-  /// How far a port's offset moves on one axis so that `span` shows in `viewport`: not at
-  /// all when it covers the viewport already, to the span's start when it is larger than
-  /// the viewport or starts before it, and else the least distance that shows its end.
-  private static func revealDistance(of span: Range<Int>, in viewport: Range<Int>) -> Int
-  {
-    if span.lowerBound <= viewport.lowerBound, span.upperBound >= viewport.upperBound {
-      return 0
-    }
-    if span.count > viewport.count || span.lowerBound < viewport.lowerBound {
-      return span.lowerBound - viewport.lowerBound
-    }
-    return max(span.upperBound - viewport.upperBound, 0)
-  }
 }
 
 extension ScrollPort {
@@ -3950,13 +3905,6 @@ extension ScrollPort {
 }
 
 extension Rect {
-  /// This rectangle moved by `distance`.
-  fileprivate func offset(by distance: TerminalPosition) -> Self {
-    Rect(
-      column: origin.column + distance.column, row: origin.row + distance.row,
-      columns: size.columns, rows: size.rows)
-  }
-
   /// The smallest rectangle containing both rectangles, including zero-size ones.
   fileprivate func union(_ other: Self) -> Self {
     let column = min(origin.column, other.origin.column)
@@ -3966,78 +3914,6 @@ extension Rect {
       row: row,
       columns: max(maxColumn, other.maxColumn) - column,
       rows: max(maxRow, other.maxRow) - row
-    )
-  }
-}
-
-extension RuntimeNode {
-  /// The room this node has with the clips of the scroll ports above it undone: its own
-  /// clip when no scroll port holds it, and otherwise its frame within `portRoom`, the room
-  /// of its parent, and within the clip the layout that placed it asked for, which is
-  /// empty when they share no cell.
-  fileprivate func room(in portRoom: Rect?) -> Rect {
-    guard let portRoom else {
-      return clip
-    }
-    let empty = Rect(origin: frame.origin, size: TerminalSize(columns: 0, rows: 0))
-    guard let room = frame.intersection(portRoom) else {
-      return empty
-    }
-    guard let requestedClip else {
-      return room
-    }
-    return room.intersection(requestedClip) ?? empty
-  }
-
-  /// Offers this node to `scrolledAway` when it is a button a scroll port has scrolled
-  /// wholly out of sight, and returns the room its children have with the clips of the
-  /// scroll ports above them undone, or `nil` when no scroll port holds them. `portRoom` is
-  /// the room of its parent; `reached` says whether the walk reached it as a visible view
-  /// or one on the focus chain.
-  ///
-  /// A view that keeps its keys while scrolled away is offered when it was not reached and
-  /// its room is not empty. Its children get an empty room, as do those of a view that
-  /// declares keys or captures input, which answers for what it holds: a button group's
-  /// buttons are offered once, through the group, and those inside a confirmation, a menu
-  /// bar, or a status bar are not offered at all.
-  fileprivate func offerIfScrolledAway(
-    reached: Bool,
-    portRoom: Rect?,
-    _ scrolledAway: (RuntimeNode, any DescribedView) -> Void
-  ) -> Rect? {
-    let room = room(in: portRoom)
-    if isDescribed, let view = view as? any DescribedView,
-      view.keepsKeysWhileScrolledAway || view.capturesInput || !view.declaredKeys.isEmpty
-    {
-      if !reached, !room.isEmpty, view.keepsKeysWhileScrolledAway {
-        scrolledAway(self, view)
-      }
-      return Rect(origin: frame.origin, size: TerminalSize(columns: 0, rows: 0))
-    }
-    return childRoom(room: room, portRoom: portRoom)
-  }
-
-  /// The room this node's children have with the clips of the scroll ports above them
-  /// undone, given `room`, the room of this node, and `portRoom`, that of its parent; `nil`
-  /// when no scroll port holds them.
-  ///
-  /// A scroll port that has room gives its children the whole of its content on each axis
-  /// it scrolls, drawn at its offset, and on the other its room within its viewport, where
-  /// its clip holds, so the cells its marks take hold none of the content.
-  fileprivate func childRoom(room: Rect, portRoom: Rect?) -> Rect? {
-    guard holdsScrollPort, !room.isEmpty, let port = (view as? any _ScrollPortView)?.port
-    else {
-      return portRoom == nil ? nil : room
-    }
-    let held =
-      room.intersection(Rect(origin: frame.origin, size: port.viewportSize))
-      ?? Rect(origin: room.origin, size: TerminalSize(columns: 0, rows: 0))
-    return Rect(
-      column: port.scrollsColumns
-        ? frame.origin.column - port.offset.column : held.origin.column,
-      row: port.scrollsRows ? frame.origin.row - port.offset.row : held.origin.row,
-      columns: port.scrollsColumns ? port.contentSize.columns : held.size.columns,
-      rows: port.scrollsRows ? port.contentSize.rows : held.size.rows
     )
   }
 }

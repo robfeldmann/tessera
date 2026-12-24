@@ -1,0 +1,24 @@
+api-gateway settings    1 unsaved change              [More  ⌃ o ▾]  [Save  ⌃ s]
+                                                                               █
+      Name *   api-gateway-eu                                                  █
+                                                                               █
+     Email *   ops@example.com                                                 █
+              Where alerts go                                                  █
+                                                                               █
+      Region   us-east-1                                                    ▾  █
+                                                                               █
+Deploys fr╭─ ⚠ Leave without saving? ────────────────────────── esc ─╮ge  ⌃ p] █
+          │ Not saved: Name.                                         │         █
+     Retri├──────────────────────────────────────────────────────────┤│ ˄ │ ˅  █
+          │                      ▐Discard  ⌃ d▌  ▐Save and leave  ⏎▌ │         █
+          ╰──────────────────────────────────────────────────────────╯         █
+ Scale up at   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●──────────────────      70% █
+              Processor use that adds a pod                                    █
+                                                                               █
+   API token   ••••••••••••••••                                        │ Show  │
+                                                                               │
+      Alerts   Off [On]                                                        │
+              An email on each failed deploy                                   │
+                                                                               │
+────────────────────────────────────────────────────────────────────────────────
+ esc  close

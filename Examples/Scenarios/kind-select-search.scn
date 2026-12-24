@@ -1,0 +1,38 @@
+# The searched select's field: opened, it keeps its label and shows a hint at the cursor,
+# its menu marks the chosen value, typing filters, a query with no match says so, Escape
+# gives the field its value back, and a press in the field places the cursor.
+app kinds/select/driven
+size 40x20
+term colors=true theme=probe
+
+key Tab
+key Enter
+expect state role=select nth=1 open true
+expect state role=select nth=1 query ""
+expect text 5 "▌Region  Type to search…              3▐"
+type "osa"
+expect state role=select nth=1 query "osa"
+expect text 5 "▌Region  osa                          1▐"
+key Enter
+expect text 0 "model m2, region osaka, theme dark"
+
+key Enter
+expect text 5 "▌Region  Type to search…              3▐"
+expect text "✔ 大阪 Osaka"
+type "qq"
+expect text 5 "▌Region  qq                           0▐"
+expect text "Nothing found"
+key Escape
+expect state role=select nth=1 open false
+expect text 5 "▌Region  大阪 Osaka                   ▾▐"
+expect text 0 "model m2, region osaka, theme dark"
+
+key Enter
+type "rich"
+click 2,5
+expect state role=select nth=1 open true
+type "Zü"
+expect state role=select nth=1 query "Zürich"
+key Enter
+expect text 0 "model m2, region zurich, theme dark"
+check

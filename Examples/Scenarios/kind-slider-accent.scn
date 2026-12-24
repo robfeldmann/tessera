@@ -1,0 +1,12 @@
+# The slider kind's `accent` state is the wireframe of docs/design/kinds/slider.md at 80 and
+# at 40 columns: the accent look with ticks, formats, a range, and a disabled slider.
+app kinds/slider/accent
+size 80x16
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/slider.md accent-80
+check
+
+resize 40x16
+expect wireframe docs/design/kinds/slider.md accent-40
+check

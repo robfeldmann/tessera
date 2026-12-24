@@ -1,4 +1,5 @@
 import CustomDump
+import Foundation
 import Testing
 
 @testable import TesseraTerminalIO
@@ -6,7 +7,8 @@ import Testing
 #if os(macOS) || os(Linux)
   // Serialized because every test installs, clears, or fires the process-wide
   // `tessera_cleanup_*` C shim state through `CleanupRegistry` directly. No other suite
-  // reaches that state: they inject `.disabled` or `TestCleanupRegistry`.
+  // reaches that state in this process: they inject `.disabled` or `TestCleanupRegistry`,
+  // or reach it from a child of an exit test.
   @Suite(.serialized)
   struct CleanupRegistryTests {
     @Test
@@ -120,6 +122,50 @@ import Testing
       pipe.closeWriteDescriptor()
 
       expectNoDifference(try pipe.readAll(), [39])
+    }
+
+    @Test
+    func `cleanup registry finishes a write that a full terminal cuts short`() throws {
+      let pipe = try FileDescriptorPipe()
+      defer {
+        CleanupRegistry.clear()
+        pipe.closeAll()
+      }
+
+      // More than a pipe holds, so the write goes on only as the reader below makes room.
+      let teardownBytes = [UInt8](repeating: 0x1B, count: 1_000_000)
+      let output = dup(pipe.writeDescriptor)
+      try #require(output >= 0)
+      pipe.closeWriteDescriptor()
+      _ = fcntl(output, F_SETFL, O_NONBLOCK)
+      CleanupRegistry.install(
+        inputFileDescriptor: -1,
+        outputFileDescriptor: output,
+        teardownBytes: teardownBytes,
+        savedTermios: nil
+      )
+
+      Thread.detachNewThread {
+        CleanupRegistry.performEmergencyCleanupForTesting()
+        close(output)
+      }
+
+      let bytes = try pipe.readAll()
+      #expect(bytes.count == teardownBytes.count)
+    }
+
+    @Test
+    func `an interrupt ends the process on a thread that blocks the signal`() async {
+      await #expect(processExitsWith: .signal(SIGINT)) { @MainActor in
+        // Away from the terminal of the test run, whose group would get the signal too.
+        setsid()
+        var signals = sigset_t()
+        sigemptyset(&signals)
+        sigaddset(&signals, SIGINT)
+        pthread_sigmask(SIG_BLOCK, &signals, nil)
+
+        ProcessInterrupt.end()
+      }
     }
 
     @Test

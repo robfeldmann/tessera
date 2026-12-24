@@ -1,6 +1,46 @@
 ── chars ──
-┌╌ picker · Jobs ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+╭─ ▶ Jobs  acme-api ───────────────────────────────────────────────────────────╮
+│ job                                                                  3 of 14 │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  ▶ build  12s                                                                │
+│▌ Delete 2 jobs?                                       Keep  esc  [Remove  ⏎] │
+│  ▶ migrate  locked                                                           │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ Show  ▐✔ All▌ ┃● Failed┃                                                     │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                        Close  esc  ▐Pause  ⇧ p▌  [Retry]  [Delete]  ▐Run  ⏎▌ │
+╰──────────────────────────────────────────────────────────────────────────────╯
 ── style ──
+
+AA.BBBBBB..AAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A......................................................................AAAAAAA.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A...........AAA................................................................A
+A..BBBBBBBBBBBBBB...........................................AAAAA.........AAA..A
+A..A.AAAAAAA..AAAAAA...........................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.AAAA...CCCCC..B........B.....................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.............................AAAAA...CCCCCCCCCC...AAAAAAA.............DDDDDD..A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim
+B  bold
+C  reverse
+D  bold reverse

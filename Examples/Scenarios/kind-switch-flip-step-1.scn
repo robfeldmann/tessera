@@ -1,0 +1,12 @@
+# The switch kind's `flip-step-1` state: the same switch turned on, cell for cell the wireframes of
+# docs/design/kinds/switch.md at 80 and at 40 columns.
+app kinds/switch/flip-step-1
+size 80x2
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/switch.md flip-step-1-80
+check
+
+resize 40x2
+expect wireframe docs/design/kinds/switch.md flip-step-1-40
+check

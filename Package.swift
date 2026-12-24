@@ -182,6 +182,7 @@ let TesseraWidgets: Target.Dependency = .byName(name: "TesseraWidgets")
 let AllTesseraTargetNames: Set<String> = [
   "KindCatalogueStates",
   "ReplayBenchDecoding",
+  "TerminalTestProgram",
   "Tessera",
   "TesseraCore",
   "TesseraHarness",
@@ -296,6 +297,7 @@ package.targets.append(contentsOf: [
   .testTarget(
     name: "TesseraCoreTests",
     dependencies: [
+      CustomDump,
       InlineSnapshotTesting,
       TesseraCore,
       TesseraTerminalANSI,
@@ -341,6 +343,7 @@ package.targets.append(contentsOf: [
       TesseraTerminal,
       TesseraTerminalANSI,
       TesseraTerminalCore,
+      TesseraTerminalIO,
       TesseraTerminalInMemory,
       TesseraTerminalInput,
       TesseraTerminalSnapshotSupport,
@@ -348,6 +351,21 @@ package.targets.append(contentsOf: [
       TesseraWidgets,
     ],
     exclude: ["Scenarios"]
+  ),
+  // The program the harness's tests run as a shell's job. It is no dependency of theirs:
+  // they start it from beside their own binary, where building the tests puts it too.
+  .executableTarget(
+    name: "TerminalTestProgram",
+    dependencies: [
+      TesseraCore,
+      TesseraHarness,
+      TesseraLayout,
+      TesseraRuntime,
+      TesseraTerminalCore,
+      TesseraTerminalInput,
+      TesseraWidgets,
+    ],
+    path: "Tests/TerminalTestProgram"
   ),
 ])
 
@@ -388,6 +406,7 @@ package.targets.append(contentsOf: [
   .testTarget(
     name: "TesseraRuntimeTests",
     dependencies: [
+      CustomDump,
       Tessera,
       TesseraCore,
       TesseraTerminalBuffer,
@@ -422,7 +441,9 @@ package.targets.append(contentsOf: [
       TesseraTerminalBuffer,
       TesseraTerminalCore,
       TesseraTerminalIO,
+      TesseraTerminalInMemory,
       TesseraTerminalInput,
+      TesseraTerminalSnapshotSupport,
       TesseraTerminalTestSupport,
     ]
   ),
@@ -555,6 +576,7 @@ package.targets.append(contentsOf: [
   .testTarget(
     name: "TesseraTerminalIOTests",
     dependencies: [
+      CTesseraTerminalPlatform,
       CustomDump,
       InlineSnapshotTesting,
       SnapshotTesting,
@@ -649,6 +671,7 @@ package.targets.append(
       TesseraTerminalANSI,
       TesseraTerminalBuffer,
       TesseraTerminalInMemory,
+      TesseraTerminalIO,
       TesseraTerminalSnapshotSupport,
     ]
   )
@@ -681,6 +704,7 @@ package.targets.append(contentsOf: [
     name: "KindCatalogueStates",
     dependencies: [
       Tessera,
+      TesseraCore,
       TesseraWidgets,
     ],
     path: "Examples/Sources/KindCatalogue"
@@ -750,6 +774,7 @@ package.targets.append(contentsOf: [
   .testTarget(
     name: "TesseraWidgetsTests",
     dependencies: [
+      CustomDump,
       InlineSnapshotTesting,
       TesseraCore,
       TesseraHarness,
@@ -758,6 +783,7 @@ package.targets.append(contentsOf: [
       TesseraTerminalBuffer,
       TesseraTerminalCore,
       TesseraTerminalInput,
+      TesseraTerminalSnapshotSupport,
       TesseraTestSupport,
       TesseraWidgets,
     ]

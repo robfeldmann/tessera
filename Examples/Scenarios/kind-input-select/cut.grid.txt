@@ -1,0 +1,20 @@
+── chars ──
+▌café 日                       ⊗▐ ▐Send▌
+text: café 日
+sent:
+▐Quit 0  q▌
+── style ──
+ABBBBBBBCCCCCCCCCCCCCCCCCCCCCCDDA.EFFFFE
+GGGGGGGGGGGGG
+GGGGGG
+HBBBBBBDDDH
+── legend ──
+.  default
+A  fg=focus bg=surface bold
+B  fg=primary bg=surface
+C  bg=surface
+D  fg=secondary bg=surface
+E  fg=accent
+F  fg=contrast bg=accent bold
+G  fg=primary
+H  fg=surface

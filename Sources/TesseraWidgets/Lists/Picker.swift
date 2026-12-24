@@ -3,11 +3,14 @@ import TesseraCore
 /// A modal sheet drawn from data (`picker`): a search head, scopes, tabs, rows, a preview
 /// and an action bar. Rows, scopes, tabs and strip chips name themselves when chosen.
 ///
+/// It stands over the page from when it is built, and takes the keys. The selection moves
+/// when the program answers ``onSelect(_:)`` with a new one.
+///
 /// The `preview` slot holds the preview pane's content.
-@_spi(Kinds) public struct Picker<Preview: View>: KindView {
+@_spi(Kinds) public struct Picker<Preview: View>: KindView, StatefulView, SizeAwareView {
   package static var role: String { "picker" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -109,11 +112,53 @@ import TesseraCore
   /// The buttons of the action bar.
   public var actions: [PickerAction] = []
 
+  private(set) var edited: ((String, Int) -> Void)?
+  private(set) var selected: ((String) -> Void)?
+  private(set) var activated: ((String) -> Void)?
+  private(set) var acted: ((String) -> Void)?
+  private(set) var closed: (() -> Void)?
+  private(set) var scoped: ((String) -> Void)?
+  private(set) var tabbed: ((String) -> Void)?
+  private(set) var toggled: ((String) -> Void)?
+
+  package var viewState = PickerViewState()
+  /// Read for the environment the sheet's parts are measured in: see `placeMenu`.
+  package var laidOut: LaidOutGeometry?
+
+  private var isDrawnInPlace = false
   private let previewContent: Preview
 
   public var body: some View {
-    FallbackBox(Self.role, title: descriptionLabel) {
-      LabeledSlot("preview", previewContent)
+    if isDrawnInPlace {
+      sheet
+    } else {
+      layer
+    }
+  }
+
+  private var sheet: PickerSheet<Slot<Preview>> {
+    PickerSheet(face, preview: Slot("preview", previewContent))
+  }
+
+  private var layer: some View {
+    EmptyView().layer(
+      isOpen: !viewState.isClosed,
+      policy: .exclusive,
+      placement: .screen(size ?? .md == .md ? .top : .center),
+      dimsPage: true,
+      margin: margin,
+      marginMinimumRows: PickerFrame.leastRows(of: face) + margin.top + margin.bottom,
+      closeEvent: { _ in PickerEvent.close.described },
+      content: { sheet })
+  }
+
+  /// The rows of the page a sheet leaves over and under it, in a window with room for
+  /// them.
+  private var margin: EdgeInsets {
+    switch size ?? .md {
+    case .md: EdgeInsets(top: 2, leading: 0, bottom: 1, trailing: 0)
+    case .lg: EdgeInsets(top: 1, leading: 0, bottom: 1, trailing: 0)
+    case .screen: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
     }
   }
 
@@ -133,6 +178,12 @@ import TesseraCore
   public init(selection: String? = nil, @ViewBuilder preview: () -> Preview) {
     self.selection = selection
     self.previewContent = preview()
+  }
+
+  /// This picker's sheet drawn where it stands in the page rather than over it, as a
+  /// preview of the sheet: it takes the room it is offered.
+  public func inPlace(_ inPlace: Bool = true) -> Self {
+    setting(\.isDrawnInPlace, inPlace)
   }
 
   /// This picker's size.
@@ -271,6 +322,77 @@ import TesseraCore
   /// This picker with the switch chips `strip` above its action bar.
   public func strip(_ strip: PickerStrip?) -> Self {
     setting(\.strip, strip)
+  }
+
+  /// Calls `perform` with the query's text and its caret, in characters, when a person
+  /// changes the query.
+  public func onEdit(_ perform: @escaping (String, Int) -> Void) -> Self {
+    var copy = self
+    copy.edited = perform
+    return copy
+  }
+
+  /// Calls `perform` with the id of the row a person moves the selection to, and of the row
+  /// that takes the place of one that went.
+  public func onSelect(_ perform: @escaping (String) -> Void) -> Self {
+    var copy = self
+    copy.selected = perform
+    return copy
+  }
+
+  /// Calls `perform` with the id of the row a person chooses, by Enter or a press. An
+  /// action bound to Enter is reported in its place.
+  public func onActivate(_ perform: @escaping (String) -> Void) -> Self {
+    var copy = self
+    copy.activated = perform
+    return copy
+  }
+
+  /// Calls `perform` with the id of the action a person takes, `ok` or `cancel` for the
+  /// answer to a question, and `clear` for the button that empties the query.
+  ///
+  /// A question is about the row that is selected when it is asked: `ok` comes once, right
+  /// after ``onSelect(_:)`` with that row, and `cancel` comes too when the row goes or
+  /// another is selected. Leave the question up when that row is selected again, or the
+  /// `ok` finds none to answer.
+  public func onAction(_ perform: @escaping (String) -> Void) -> Self {
+    var copy = self
+    copy.acted = perform
+    return copy
+  }
+
+  /// Calls `perform` with the id of the scope a person chooses.
+  public func onScope(_ perform: @escaping (String) -> Void) -> Self {
+    var copy = self
+    copy.scoped = perform
+    return copy
+  }
+
+  /// Calls `perform` with the id of the tab a person chooses.
+  public func onTab(_ perform: @escaping (String) -> Void) -> Self {
+    var copy = self
+    copy.tabbed = perform
+    return copy
+  }
+
+  /// Calls `perform` with the id of the chip of the strip a person turns on or off, or of
+  /// the folder a person opens or closes. A folder follows the person at once; a chip
+  /// changes when the program says so.
+  public func onToggle(_ perform: @escaping (String) -> Void) -> Self {
+    var copy = self
+    copy.toggled = perform
+    return copy
+  }
+
+  /// Calls `perform` when a person closes the sheet and no action is bound to Escape, whose
+  /// id is reported in its place.
+  ///
+  /// The sheet stops drawing at once and stays closed for as long as it is in the tree, so
+  /// take it out of the tree here.
+  public func onClose(_ perform: @escaping () -> Void) -> Self {
+    var copy = self
+    copy.closed = perform
+    return copy
   }
 
   /// This picker with the action bar buttons `actions`.

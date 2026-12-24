@@ -31,7 +31,7 @@ import TesseraTerminalCore
 /// The strip stays visible whatever it drops, so it declares the key of every enabled
 /// button its segments hold: the key of a button in a segment that dropped is not drawn,
 /// the key legend lists it, and pressing it sends the button's own `click`.
-@_spi(Kinds) public struct Status<Content: View>: InteractiveKind {
+@_spi(Kinds) public struct Status<Content: View>: _DockView, InteractiveKind {
   package static var role: String { "status" }
 
   package static var cells: KindCells { .drawn }
@@ -101,6 +101,10 @@ extension Status {
   /// draws it; the key legend leaves out the ones a button draws itself.
   package var keyBindings: [KeyDeclaration] {
     ButtonEntry.keyBindings(of: ButtonEntry.entries(in: content))
+  }
+
+  package var ownedKeys: [KeyPattern] {
+    ButtonEntry.ownedKeys(of: ButtonEntry.entries(in: content))
   }
 
   package func receive(_ event: DescribedEvent) -> EventDisposition {

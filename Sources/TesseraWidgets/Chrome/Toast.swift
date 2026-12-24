@@ -1,18 +1,38 @@
 import TesseraCore
+import TesseraLayout
+import TesseraTerminalBuffer
+import TesseraTerminalCore
 
-/// A notice in the window's toast layer, which the node itself draws nothing of
-/// (`toast`).
+/// A notice near the bottom of the window (`toast`): a ring in the tone's colour around the
+/// tone's mark, the message, a detail and a button.
 ///
-/// It shows when first drawn and whenever its text, detail or time limit changes.
+/// The node takes no cells: the notice is in a passive layer, centred above the window's
+/// dock, so the page never moves, and it takes neither focus nor a key. While the view with
+/// focus is under that place, the notice is on the window's second row. A window holds one
+/// toast: a newer one takes the older one's place.
+///
+/// A press on the notice takes it down and goes no further; a press on its button runs the
+/// action, then takes it down. It stays down until its text, detail, tone, button or time
+/// limit changes, or the node leaves the page and returns; a change to one that still shows
+/// makes it the newer one. The time limit is kept and described, and takes no notice down.
+///
+/// The notice is at most 70 columns wide. A detail that does not fit beside the message goes
+/// under it, cut with `…`, and a message that does not fit wraps to at most three rows. A
+/// button that would leave the message less than 16 columns goes under them, at the right,
+/// and only one wider than the notice is cut. The notice keeps a row clear above itself
+/// even in a short window, where it then stands without its ring directly above the dock.
+/// The tone is ``Tone/success`` unless the view's tone says otherwise.
 @_spi(Kinds) public struct Toast: KindView {
   package static var role: String { "toast" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
       KindProp("text", \.text),
       KindProp("sub", \.sub),
+      KindProp("action", \.action),
+      KindProp("label", \.label),
       KindProp("ttl", \.ttl),
     ]
   }
@@ -21,11 +41,37 @@ import TesseraCore
   public var text: String
   /// A mono detail after the message: its first line only, at most 120 characters.
   public var sub: String?
+  /// What the toast's button does.
+  public var action: Act?
+  /// The button's label: the act's name when `nil`.
+  public var label: String?
   /// How many milliseconds the toast stays at most.
   public var ttl: Int?
 
+  private var hint: [String] = []
+
+  private var perform: (() -> Void)?
+
   public var body: some View {
-    FallbackBox(Self.role, title: descriptionLabel) {}
+    EnvironmentReader { environment in
+      ToastHolder(toast: self, tone: environment.commonProps.tone ?? .success)
+    }
+  }
+
+  /// The notice where the view stands, without its layer, for the `looks` program, which
+  /// draws two of them on one screen.
+  @_spi(Looks) public var noticeInPlace: some View {
+    EnvironmentReader { environment in
+      ToastNotice(toast: self, tone: environment.commonProps.tone ?? .success)
+    }
+  }
+
+  /// The button after the message, which leaves its click to the view that holds the layer.
+  fileprivate var button: Button? {
+    action.map { act in
+      let title = label ?? act.name.prefix(1).uppercased() + act.name.dropFirst()
+      return Button(title).answeredByHolder(keys: hint).cuttingLabel()
+    }
   }
 
   /// A notice saying `text`, with `sub` in mono after it.
@@ -34,8 +80,326 @@ import TesseraCore
     self.sub = sub
   }
 
+  /// This toast with a button that does `act`, labelled `label`, which runs `action`.
+  public func onAction(
+    _ act: Act, label: String? = nil, action: @escaping () -> Void
+  ) -> Self {
+    var toast = self
+    toast.action = act
+    toast.label = label
+    toast.perform = action
+    return toast
+  }
+
+  /// This toast with the keys of a chord on its button. It binds none of them: a toast takes
+  /// no key, so they are ones the program binds.
+  public func shortcutHint(_ first: String, _ more: String...) -> Self {
+    setting(\.hint, [first] + more)
+  }
+
   /// This toast taken down after `milliseconds`; it can only shorten the stay.
   public func ttl(_ milliseconds: Int?) -> Self {
     setting(\.ttl, milliseconds)
+  }
+
+  fileprivate func runAction() {
+    perform?()
+  }
+
+  fileprivate func shown(tone: Tone) -> ToastShown {
+    ToastShown(
+      text: text, sub: sub, tone: tone, action: action, label: label, hint: hint, ttl: ttl
+    )
+  }
+}
+
+/// What a toast shows: a change to any of it shows the toast again, as a new one.
+private struct ToastShown: Equatable, Sendable {
+  var text: String
+  var sub: String?
+  var tone: Tone
+  var action: Act?
+  var label: String?
+  var hint: [String]
+  var ttl: Int?
+}
+
+private struct ToastState: Equatable, Sendable {
+  var shown: ToastShown?
+  /// Counts the changes to what the toast shows: each gives it a new layer, which takes
+  /// the place of an open one and finds its own.
+  var generation = 0
+  var isDown = false
+}
+
+/// The view in a toast's body, which holds the toast's layer and whether it was taken down.
+private struct ToastHolder: StatefulView {
+  private static let takeDown = DescribedEvent(name: "takeDown")
+  private static let keep = DescribedEvent(name: "keep")
+
+  let toast: Toast
+  let tone: Tone
+  var viewState = ToastState()
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "toastLayer")
+  }
+
+  var stateDescription: [String: DescriptionValue] {
+    ["down": .bool(viewState.isDown)]
+  }
+
+  /// The button's click comes back to this view, which takes input so that it may.
+  var pointerInterest: PointerInterest {
+    .presses
+  }
+
+  var body: some View {
+    EmptyView().layer(
+      isOpen: !viewState.isDown, policy: .passive, placement: .screen(.bottom),
+      avoidsFocus: true, margin: EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0),
+      clearsDock: true, group: "toast",
+      closeEvent: { reason in
+        // A toast whose owner is out of sight is shown when the owner is again.
+        reason == .anchorHidden ? Self.keep : Self.takeDown
+      },
+      content: { ToastNotice(toast: toast, tone: tone) }
+    )
+    .id(viewState.generation)
+  }
+
+  func reconcile(_ state: inout ToastState, isFocused: Bool) {
+    let shown = toast.shown(tone: tone)
+    if state.shown != shown {
+      state = ToastState(shown: shown, generation: state.generation + 1)
+    }
+  }
+
+  func receive(_ event: DescribedEvent, state: inout ToastState) -> EventDisposition {
+    switch event {
+    case Button.click:
+      toast.runAction()
+    case Self.takeDown:
+      break
+    default:
+      return .ignored
+    }
+    state.isDown = true
+    return .handled
+  }
+}
+
+/// The notice a toast's layer holds.
+private struct ToastNotice: View {
+  private static let maxDetailLength = 120
+
+  let toast: Toast
+  let tone: Tone
+
+  private var mark: IconName {
+    switch tone {
+    case .success: .check
+    case .warning: .warn
+    case .error: .x
+    default: .info
+    }
+  }
+
+  private var detail: String? {
+    toast.sub.flatMap { sub in
+      let line = sub.prefix { !$0.isNewline }.prefix(Self.maxDetailLength)
+      return line.isEmpty ? nil : String(line)
+    }
+  }
+
+  var body: some View {
+    EnvironmentReader { environment in
+      let roles = environment.styleRoles
+      let toned = roles[tone.role]
+      let glyph = mark.glyph(in: environment.charset)
+      let detail = detail
+      let button = toast.button
+      ToastLayout(hasDetail: detail != nil, hasButton: button != nil) {
+        ToastFill()
+        _BorderRing(style: .rounded, lineStyle: toned)
+        TesseraCore.Text(glyph.endsInGap ? String(glyph.text.dropLast()) : glyph.text)
+          .style(toned)
+        TesseraCore.Text(toast.text).lineLimit(3).style(roles[.primary])
+        if let detail {
+          TesseraCore.Text(detail).lineLimit(1).truncationMode(.tail)
+            .style(roles[.secondary])
+        }
+        if let button {
+          button
+        }
+      }
+    }
+    .environment(\.defaultStyle, Style())
+  }
+}
+
+/// Blanks over the notice's cells, so the page does not show through it.
+private struct ToastFill: Equatable, LeafView {
+  typealias Body = Never
+
+  func sizeThatFits(
+    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+  ) -> TerminalSize {
+    TerminalSize(columns: proposal.width ?? 0, rows: proposal.height ?? 0)
+  }
+
+  func render(
+    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+  ) {
+    let blanks = String(repeating: " ", count: max(region.bounds.size.columns, 0))
+    for row in 0..<region.bounds.size.rows {
+      region.write(blanks, at: TerminalPosition(column: 0, row: row), style: Style())
+    }
+  }
+}
+
+/// The layout of a notice: a fill, a ring, the mark, the message, then a detail and a button
+/// when it has them.
+///
+/// The detail follows the message on one row when both fit whole, and goes under it
+/// otherwise. The button follows the message, unless that leaves the message less than
+/// ``minMessageWidth``, when it goes on the last row, at the right.
+private struct ToastLayout: Layout, Equatable {
+  /// Where each subview goes, from the top-leading cell of the notice.
+  private struct Arrangement {
+    var size: TerminalSize
+    var isRinged: Bool
+    var parts: [(origin: TerminalPosition, size: TerminalSize)]
+  }
+
+  private static let maxWidth = 70
+  /// The fewest columns a button beside the message leaves it, or all of a shorter one.
+  private static let minMessageWidth = 16
+
+  var hasDetail: Bool
+  var hasButton: Bool
+
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    arrange(proposal, subviews: subviews).size
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    let arrangement = arrange(
+      ProposedSize(width: bounds.size.columns, height: bounds.size.rows),
+      subviews: subviews)
+    let size = arrangement.size
+    let origin = TerminalPosition(
+      column: bounds.origin.column + max(bounds.size.columns - size.columns, 0) / 2,
+      row: bounds.origin.row)
+    let ring = arrangement.isRinged ? size : TerminalSize(columns: 0, rows: 0)
+    for (index, subview) in subviews.enumerated() {
+      let part =
+        switch index {
+        case 0: (origin: TerminalPosition(column: 0, row: 0), size: size)
+        case 1: (origin: TerminalPosition(column: 0, row: 0), size: ring)
+        default: arrangement.parts[index - 2]
+        }
+      subview.place(
+        at: TerminalPosition(
+          column: origin.column + part.origin.column, row: origin.row + part.origin.row),
+        proposal: ProposedSize(width: part.size.columns, height: part.size.rows))
+    }
+  }
+
+  private func arrange(_ proposal: ProposedSize, subviews: Subviews) -> Arrangement {
+    let width = min(proposal.width ?? Self.maxWidth, Self.maxWidth)
+    let unbounded = ProposedSize(width: nil, height: nil)
+    let mark = subviews[2].sizeThatFits(unbounded)
+    let message = subviews[3]
+    let detail = hasDetail ? subviews[4] : nil
+    let button = hasButton ? subviews[subviews.count - 1] : nil
+    let buttonSize = button?.sizeThatFits(unbounded)
+    let detailWidth = detail?.sizeThatFits(unbounded).columns ?? 0
+    let lead = mark.columns + 1
+    let tail = buttonSize.map { $0.columns + 2 } ?? 0
+    let after = detail == nil ? 0 : detailWidth + 2
+
+    func contents(in room: Int) -> (
+      size: TerminalSize, message: TerminalSize, inline: Bool, isButtonUnder: Bool
+    ) {
+      let natural = message.sizeThatFits(unbounded)
+      if natural.rows <= 1, lead + natural.columns + after + tail <= room {
+        return (
+          TerminalSize(columns: lead + natural.columns + after + tail, rows: 1), natural,
+          true, false
+        )
+      }
+      let isButtonUnder =
+        buttonSize != nil
+        && room - lead - tail < min(Self.minMessageWidth, natural.columns)
+      let beside = isButtonUnder ? 0 : tail
+      let messageRoom = max(room - lead - beside, 1)
+      // Beside a button the message keeps its least columns, so that the size given here,
+      // offered again, leaves the button where it is.
+      let least =
+        isButtonUnder || buttonSize == nil
+        ? 0 : min(Self.minMessageWidth, natural.columns)
+      var wrapped = message.sizeThatFits(ProposedSize(width: messageRoom, height: nil))
+      wrapped = TerminalSize(
+        columns: max(min(wrapped.columns, messageRoom), least), rows: wrapped.rows)
+      var columns = lead + max(wrapped.columns + beside, min(detailWidth, room - lead))
+      var rows = wrapped.rows + (detail == nil ? 0 : 1)
+      if isButtonUnder, let buttonSize {
+        columns = max(columns, buttonSize.columns)
+        rows += 1
+      }
+      return (
+        TerminalSize(columns: min(columns, room), rows: rows), wrapped, false,
+        isButtonUnder
+      )
+    }
+
+    // A ring and the blank inside it take two columns a side and a row above and below;
+    // without the ring the blanks stay.
+    var content = contents(in: max(width - 4, 1))
+    var inset = (columns: 2, rows: 1)
+    if proposal.height.map({ content.size.rows + 2 > $0 }) == true {
+      inset = (columns: 1, rows: 0)
+      content = contents(in: max(width - 2, 1))
+    }
+
+    let top = TerminalPosition(column: inset.columns, row: inset.rows)
+    let messageColumn = top.column + lead
+    var parts = [
+      (origin: top, size: mark),
+      (
+        origin: TerminalPosition(column: messageColumn, row: top.row),
+        size: content.message
+      ),
+    ]
+    if detail != nil {
+      let column =
+        content.inline ? messageColumn + content.message.columns + 2 : messageColumn
+      let row = content.inline ? top.row : top.row + content.message.rows
+      let columns = min(detailWidth, inset.columns + content.size.columns - column)
+      parts.append(
+        (
+          origin: TerminalPosition(column: column, row: row),
+          size: TerminalSize(columns: max(columns, 0), rows: 1)
+        ))
+    }
+    if let buttonSize {
+      let columns = min(buttonSize.columns, content.size.columns)
+      let origin =
+        content.isButtonUnder
+        ? TerminalPosition(
+          column: top.column + content.size.columns - columns,
+          row: top.row + content.size.rows - 1)
+        : TerminalPosition(
+          column: messageColumn + content.message.columns + (content.inline ? after : 0)
+            + 2,
+          row: top.row)
+      parts.append((origin: origin, size: TerminalSize(columns: columns, rows: 1)))
+    }
+    return Arrangement(
+      size: TerminalSize(
+        columns: content.size.columns + 2 * inset.columns,
+        rows: content.size.rows + 2 * inset.rows),
+      isRinged: inset.rows > 0, parts: parts)
   }
 }

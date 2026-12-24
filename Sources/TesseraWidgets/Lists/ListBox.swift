@@ -215,7 +215,7 @@ struct ListBox<Content: View>: _LayoutView {
     ) { child, info in
       var child = ListScan.listed(child)
       child.environment.listRow = ListRowContext(
-        isSelected: info.id == selection, filter: filter)
+        isEnabled: info.isEnabled, isSelected: info.id == selection, filter: filter)
       child.environmentOverrides.append(.keyPath(\EnvironmentValues.listRow))
       visit(child)
     }

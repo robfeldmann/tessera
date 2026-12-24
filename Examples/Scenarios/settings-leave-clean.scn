@@ -1,0 +1,9 @@
+# With nothing unsaved the settings form leaves at once, a toast up or not.
+app settings
+size 80x24
+term colors=true theme=dark
+
+type "-eu"
+key Ctrl+S
+expect text "Settings saved"
+key Escape

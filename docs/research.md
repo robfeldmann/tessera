@@ -53,3 +53,5 @@ Research records answer one question each: what was observed, with citations tha
 - 050 (2026-12-05) [Tessera's view layer: approaches, a recommendation, and an order](research/view-layer-approaches.md)
 - 051 (2026-12-05) [One page, two surfaces: findings](research/spike-one-page-two-surfaces.md)
 - 052 (2026-12-18) [Checking one's own work: Rattle's skill page against Tessera](research/rattle-skill-verification-techniques.md)
+- 053 (2026-12-21) [Splitting ViewGraph by owner of state](research/viewgraph-split.md)
+- 054 (2026-12-21) [A layer above the page, and a screen stack](research/layers-and-screens.md)

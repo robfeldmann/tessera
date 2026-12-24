@@ -1,0 +1,12 @@
+api-gateway settings          2 unsaved
+              [More  ⌃ o ▾]  [Save  ⌃ s]
+                                       █
+╭─ ⚠ Leave without saving? ────── esc ─╮
+│ Not saved: Name, Deploys from.       │
+├──────────────────────────────────────┤
+│  ▐Discard  ⌃ d▌  ▐Save and leave  ⏎▌ │
+╰──────────────────────────────────────╯
+      Region   us-east-1            ▾  │
+                                       │
+────────────────────────────────────────
+ esc  close

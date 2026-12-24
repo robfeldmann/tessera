@@ -9,7 +9,7 @@ description: Mouse and hit testing
 
 Pointer input takes the same path as keys: the graph finds the view under the pointer, offers it the event, and the view that takes it turns it into a described event for its own `receive`, so a click and the key that does the same end in the same model.
 
-Hit testing, pointer routing, click-to-focus, pointer capture, and the tracking request are built, for the cells surface. The handler modifiers, hover, and the components' pointer paths are not built yet; the sections below that describe them are marked as such.
+Hit testing, pointer routing, click-to-focus, pointer capture, hover, and the tracking request are built, for the cells surface. The handler modifiers and the components' pointer paths are not built yet; the sections below that describe them are marked as such.
 
 ## Pointer model
 
@@ -17,8 +17,10 @@ A described view takes part through two members of its hook, each with a default
 
 ```swift
 package protocol DescribedView: View {
-    var pointerInterest: PointerInterest { get }   // presses, motion, wheel, outsidePresses, outsideWheel
+    var pointerInterest: PointerInterest { get }   // presses, motion, wheel, outsidePresses, outsideWheel, hover
     func describedEvent(for pointer: PointerEvent) -> DescribedEvent?
+    func hoverPart(at pointer: PointerEvent) -> Int?
+    func drawsHover(in environment: EnvironmentValues) -> Bool
 }
 
 package struct PointerEvent {
@@ -42,7 +44,7 @@ extension ViewGraph {
 
 A kind states its interest once, through the shared `InteractiveKind` hook (`pointerEvents`), and works out which of its parts a pointer event hit from the event's position: a list maps a row, a menu bar a title. A kind whose `disabled` prop holds a value asks for no pointer input.
 
-`presses` covers presses and the drags and releases that follow them; `motion` covers movement with no button held; `wheel` covers scrolling; `outsidePresses` asks for presses that land elsewhere, as an open menu does to close; `outsideWheel` asks for the wheel turned elsewhere, as a confirm does so that the wheel moves nothing under it while it asks.
+`presses` covers presses and the drags and releases that follow them; `motion` covers movement with no button held; `wheel` covers scrolling; `outsidePresses` asks for presses that land elsewhere, as an open menu does to close; `outsideWheel` asks for the wheel turned elsewhere, as a confirm does so that the wheel moves nothing under it while it asks; `hover` asks to draw what is under the pointer, as [Hover](#hover) says.
 
 ## Click count
 
@@ -69,15 +71,31 @@ On a described surface the host turns the graph's input routing off, so `dispatc
 
 ## Tracking request
 
-The graph asks the terminal to report the pointer only while a visible view asks for pointer input. `pointerTracking` is `none` while none asks, `motion` while one asks for `motion`, and otherwise `buttons`: presses, releases, drags with a button held, and the wheel. After each step the host compares it with what it last asked for and changes the session's mouse tracking when it changed: `buttons` is `MouseTrackingMode.buttonEvents`, `motion` is `.anyEvent`, and `none` is `.disabled`. A view scrolled out of sight asks for nothing, so the request follows what is on screen. The host never asks for less than the tracking the session was configured with, so an application that configures tracking keeps it. An application whose views ask for no pointer input leaves the terminal's own text selection alone, and a launched application gets wheel events while a view that asks for the wheel is on screen.
+The graph asks the terminal to report the pointer only while a visible view asks for pointer input. `pointerTracking` is `none` while none asks, `motion` while one asks for `motion` or `hover`, and otherwise `buttons`: presses, releases, drags with a button held, and the wheel. After each step the host compares it with what it last asked for and changes the session's mouse tracking when it changed: `buttons` is `MouseTrackingMode.buttonEvents`, `motion` is `.anyEvent`, and `none` is `.disabled`. A view scrolled out of sight asks for nothing but `hover`, so scrolling a row in and out does not switch the terminal's reporting back and forth. The host never asks for less than the tracking the session was configured with, so an application that configures tracking keeps it. An application whose views ask for no pointer input leaves the terminal's own text selection alone, and a launched application gets wheel events while a view that asks for the wheel is on screen.
 
 `TerminalRequirements.wantsMouse` is not set by the graph; the tracking request above is how an application gets pointer input.
 
 ## Diagnostics
 
-The graph records what it did for the tooling: per node the pointer input its view asks for, with `pointer` among its handler kinds when it asks for any; the view under a position (`hitPath(at:)`); the tracking request and the held press; and for each dispatched mouse event its disposition, the described views under the pointer innermost first, every view offered it in order, the view that took it, and the stage it took it at (`hit` for the innermost view offered, `ancestor` for one that holds it, `captured` for the view holding the press, `outside` for a view that asked for presses or the wheel elsewhere, `focusMove` for a press the graph took by moving focus to a view that asks for no presses). The harness drives and reads this through the scenario statements `click`, `double-click`, `wheel`, `drag`, `expect hit`, and `expect mouse-tracking`, the `tessera hit` command, and the `mouse` events of a trace, which `tessera replay` delivers again.
+The graph records what it did for the tooling: per node the pointer input its view asks for, with `pointer` among its handler kinds when it asks for any; the view under a position (`hitPath(at:)`); the tracking request and the held press; and for each dispatched mouse event its disposition, the described views under the pointer innermost first, every view offered it in order, the view that took it, and the stage it took it at (`hit` for the innermost view offered, `ancestor` for one that holds it, `captured` for the view holding the press, `outside` for a view that asked for presses or the wheel elsewhere, `focusMove` for a press the graph took by moving focus to a view that asks for no presses, `hover` for a move the graph kept). The harness drives and reads this through the scenario statements `click`, `double-click`, `wheel`, `drag`, `expect hit`, and `expect mouse-tracking`, the `tessera hit` command, and the `mouse` events of a trace, which `tessera replay` delivers again.
 
-## Handler modifiers and hover
+## Hover
+
+A view that draws what is under the pointer asks for `hover` and names its parts by number in `hoverPart(at:)`: a table its rows, a menubar its titles, a button itself. The view's body reads the part the pointer rests on from the environment, as `hoveredPart`, and reads `nil` while the pointer rests on none of its parts. Hover changes how a view looks and never its size. `drawsHover(in:)` answers `false` where the view's environment turns its hover off, and the view then asks for nothing.
+
+The view hovered is found through the hit test a press uses, so what draws as hovered is what a press would act on:
+
+- The innermost view under the pointer that asks for `hover` and names a part, or that asks for `presses`, settles it. A card draws nothing while the pointer is on a button inside it.
+- While a view that is not under the pointer asks for `outsidePresses`, nothing is hovered, since a press would only close that view.
+- While a press is held only the view holding it can be hovered, or a view in it that leaves its presses to it, as a row of a list does: a button keeps its look while the pointer is on it and loses it when the pointer leaves, where a release does nothing.
+
+Hover is found again after each move, press, drag and release, and after each layout, so it follows a row that is removed, scrolled away, covered or resized from under a still pointer. A turn of the wheel moves no pointer. The pointer's position is known from its first move on, and is forgotten on `focusLost` and when no view asks for `hover` any more: terminals report no pointer leaving. Moving within one part evaluates no body and draws nothing; moving between two parts brings only the views they belong to up to date. A row of a list asks for `hover` itself, so moving from one row to another evaluates the bodies of those two rows, however many the list holds; the rows of a table and of a tree are parts of one view, which draws them again.
+
+A move that no view takes goes on to the program only when the program itself configured the session to report every movement; otherwise it reached the graph only for hover, and the graph keeps it.
+
+`rowHover(false)` on a view turns off the hover of the rows of each [Table](../../design/kinds/table.md), [List](../../design/kinds/list.md) and [Tree](../../design/kinds/tree.md) in it, and their request with it. Without it their rows draw hover, except those of a table that is neither `selectable` nor `multi`, which take no press.
+
+## Handler modifiers
 
 This section describes a planned API; none of it is built.
 
@@ -97,9 +115,7 @@ extension View {
 
 `.onTap` is press and release of the primary button within the same node (no drag threshold cleverness: cells are coarse). `.onMouse` exposes the raw stream (move, drag, scroll, per Phase 3's bounded-coalescing policy); `.move` events are delivered only while any-event tracking is active. `.allowsHitTesting(false)` removes a subtree from hit testing.
 
-`onHover` derives enter and exit from hit-testing incoming `.move` positions against the node's frame; it never receives raw mouse events. Because `.move` only exists while any-event tracking is active, a view with an `onHover` handler asks for motion. Table and List ask for motion for their default row hover while they are on screen; `.rowHover(.disabled)`, a placeholder spelling that [Table](../../design/kinds/table.md) and [List](../../design/kinds/list.md) settle, removes both the hover fill and the request.
-
-Hover state clears on `focusLost` and whenever motion tracking turns off: terminals give no mouse-leave signal, so a stuck hovered view is otherwise unavoidable once the pointer or focus moves away without a trailing event to notice.
+`onHover` derives enter and exit from hit-testing incoming `.move` positions against the node's frame; it never receives raw mouse events. Because `.move` only exists while any-event tracking is active, a view with an `onHover` handler asks for motion. It leaves when the view's hover would.
 
 ## Text selection
 
@@ -124,7 +140,7 @@ Control clicks activate the focused responder through the same controlled bindin
 ## Definition of done
 
 1. Hit testing, pointer routing, click-to-focus, and pointer capture match the table tests, and a click and the matching key end in equal models.
-2. The tracking request turns the session's mouse tracking on when a view asks for pointer input and off when the last one goes, mid-run, and asks for motion only while a view asks for it.
+2. The tracking request turns the session's mouse tracking on when a view asks for pointer input and off when the last one goes, mid-run, and asks for motion only while a view asks for it or for hover.
 3. A pointer demo mixes keyboard and mouse focus.
 4. Hover state clears correctly on focus loss and when motion tracking turns off.
 5. Control clicks, TextField click-to-caret, SplitView divider drag, and ScrollView wheel input with boundary bubbling have deterministic routing tests.

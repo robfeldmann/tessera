@@ -18,7 +18,7 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
   v2.12.6  Trim cart pa  ● reverted    Thu │  │ ran against 12 pods            │
   v2.12.5  New Postgres  ● replaced    Thu │  │ ended passed                   │
   v2.12.4  Rename tax s  ● replaced    Wed │  │                                │
-  v2.12.3  Index the or  ● replaced    Wed │  │ ▐↺ Roll back  ⇧ r ┊ Checks  l▌ │
+  v2.12.3  Index the or  ● replaced    Wed │  │ ▐↩ Roll back  ⇧ r ┊ Checks  l▌ │
   v2.12.2  Drop the old  ● replaced    Wed │  ╰────────────────────────────────╯
 
 ────────────────────────────────────────────────────────────────────────────────

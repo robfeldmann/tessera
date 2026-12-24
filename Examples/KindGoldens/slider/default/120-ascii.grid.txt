@@ -1,0 +1,42 @@
+── chars ──
+Opacity       =====================================================================*---------------------------      72%
+
+Font size     ==========================*----------------------------------------------------------------------    13 px
+
+Row spacing   +=======================+==================*----+-----------------------+-----------------------+     1.45
+
+Steps         +=======================+=======================*-----------------------+-----------------------+      0.5
+
+Ticks         +=========+========+=========*--------+---------+---------+--------+---------+--------+---------+        3
+
+Volume        ======================================*----------------------------------------------------------       40
+Muted by your admin
+
+Locked        ===================*-----------------------------------------------------------------------------       20
+
+Top P         ======================================================================================*----------      90%
+
+Latency       ---------*===========================================*-----------------------------------   200 ms - 1.2 s
+── style ──
+....................................................................................AAAAAAAAAAAAAAAAAAAAAAAAAAA......AAA
+
+.........................................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA....AA.AA
+
+..........................................................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.....AAAA
+
+...............................................................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA......AAA
+
+............................................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA........A
+
+AAAAAA........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.......AA
+BBBBB.BB.BBBB.BBBBB
+
+AAAAAA........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.......AA
+
+.....................................................................................................AAAAAAAAAA......AAA
+
+..............AAAAAAAAA.............................................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...AAA.AA.A.AAA.A
+── legend ──
+.  default
+A  dim
+B  dim italic

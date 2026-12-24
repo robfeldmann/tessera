@@ -1,0 +1,19 @@
+# The text of `kind-input-keys` made with described events, as a surface that hosts the view
+# sends them.
+app kinds/input/driven
+size 40x4
+term colors=true theme=probe
+
+event role=input insert "café 日本qq"
+event role=input select characterBack
+event role=input select characterBack
+event role=input paste "👨‍👩‍👧"
+event role=input place 4
+event role=input insert "s"
+event role=input submit
+expect text 1 "text: cafés 日本👨‍👩‍👧"
+expect text 2 "sent: cafés 日本👨‍👩‍👧"
+expect text 3 "▐Quit 0  q▌"
+expect state role=input cursor 5
+check
+shot sent

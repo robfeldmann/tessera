@@ -28,6 +28,16 @@ package struct PointerInterest: OptionSet, Equatable, Hashable, Sendable {
   /// under it.
   package static let outsideWheel = Self(rawValue: 1 << 4)
 
+  /// The pointer resting on the view, for a view that draws the part under it otherwise, as
+  /// its ``DescribedView/hoverPart(at:)`` names it. It asks the terminal to report every
+  /// movement, as ``motion`` does, but sends the view no event: the graph follows the
+  /// pointer itself and gives the view's body ``EnvironmentValues/hoveredPart``.
+  ///
+  /// Unlike the others it counts while the view is scrolled out of sight or an open layer
+  /// keeps input from it too, so a page asks the terminal for the same reports wherever it
+  /// is scrolled, and is hovered again as soon as the layer closes.
+  package static let hover = Self(rawValue: 1 << 5)
+
   package var rawValue: UInt8
 
   package init(rawValue: UInt8) {
@@ -46,13 +56,39 @@ package enum PointerTracking: Equatable, Sendable {
 
   /// The tracking that delivers what `interest` asks for.
   package init(_ interest: PointerInterest) {
-    if interest.contains(.motion) {
+    if !interest.isDisjoint(with: [.hover, .motion]) {
       self = .motion
     } else if interest.isEmpty {
       self = .none
     } else {
       self = .buttons
     }
+  }
+}
+
+/// A view that labels what its parent holds beside it, as a field's label does.
+///
+/// A primary press on it goes to the first control under its parent, in document order. One
+/// that asks for presses and ``DescribedView/actsOnLabelPress`` is sent the press at its
+/// first cell, holds the capture and takes the focus.
+/// Any other focusable one takes the focus and is sent nothing. The label does nothing when
+/// that control cannot act: it is out of sight, hidden, inert or disabled. The press then
+/// goes on as one on any view does. A release counts as on the pressed view where a press on
+/// that label would count, and the drags between reach no view.
+package protocol _PressLabelView {
+  /// Whether a primary press on `cell`, in the view's own cells, is one on the label: not
+  /// on a blank cell beside its text, nor while what it labels is off.
+  func labelsPress(
+    at cell: TerminalPosition, size: TerminalSize, environment: EnvironmentValues
+  ) -> Bool
+}
+
+extension _PressLabelView {
+  /// A view that is a label on every one of its cells.
+  package func labelsPress(
+    at cell: TerminalPosition, size: TerminalSize, environment: EnvironmentValues
+  ) -> Bool {
+    true
   }
 }
 

@@ -1,0 +1,8 @@
+── chars ──
+▌Post the changelog after @review.                                             ▐
+── style ──
+ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
+── legend ──
+.  default
+A  bg=#2d2d2d bold
+B  bg=#2d2d2d

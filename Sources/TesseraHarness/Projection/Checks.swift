@@ -10,7 +10,8 @@ import TesseraTerminalCore
 /// cannot fail an app's CI with a rule the app never asked for.
 package enum CheckRule: String, CaseIterable, Sendable {
   /// More than one node is focused, or the node that is focused is not the graph's focused
-  /// identity.
+  /// identity. The owner of a layer that holds the layer's keys and asks for no focus, as
+  /// a menu's trigger may, is not a focused view.
   case exactlyOneFocus = "exactly-one-focus"
 
   /// The focused node shows no cell: its frame cut by its clip is empty. A focused view
@@ -24,6 +25,17 @@ package enum CheckRule: String, CaseIterable, Sendable {
 
   /// A leaf's content is placed outside its clip.
   case frameInsideClip = "frame-inside-clip"
+
+  /// A layer opens beside a name no view has, so it closes, or beside one more than one
+  /// view in sight has, so it is beside the first. The view named can leave in the step
+  /// that closes the layer, so this is a warning.
+  case layerAnchorResolves = "layer-anchor-resolves"
+  /// An exclusive layer is open and Escape is declared nowhere in it, by the layer itself
+  /// or by a view in it, so no key leaves it.
+  ///
+  /// The layer that has the keys is judged. A layer declares Escape unless a view in it
+  /// captures input, and then only that view's declaration counts.
+  case layerHasWayOut = "layer-has-way-out"
 
   /// A key the key legend lists is not handled by the view it names: the graph takes it itself
   /// by moving focus, or routing offers it first to another view.
@@ -63,6 +75,10 @@ package enum CheckRule: String, CaseIterable, Sendable {
   /// the capturing view declares the button's key and sends it under its own event name, as
   /// a confirm does with its buttons' keys. Parts of one view of one role whose press
   /// sends one event are reported once, on the view.
+  /// While an exclusive layer is open, a press on the page it covers needs no key, as it
+  /// closes the layer, and neither does one on the layer's owner unless the owner holds the
+  /// layer's keys. A press on what a layer holds is also reached by a key the layer's owner
+  /// declares under the press's event name, as a menu's Enter reaches its rows.
   case pressesHaveKeys = "presses-have-keys"
 
   /// A terminal requirement does not roll up from the node that asks for it to the graph.
@@ -91,7 +107,11 @@ package enum CheckRule: String, CaseIterable, Sendable {
   case siblingsDisjoint = "siblings-disjoint"
 
   /// The focus order Tab cycles through is not a cycle of distinct focusable views that show
-  /// a cell, or the focused view is not one of them.
+  /// a cell, or that a scroll view holds out of sight and brings in when Tab reaches them,
+  /// or the focused view is not one of them. While an exclusive layer is open the order is
+  /// the layer's, and an owner that holds its keys and asks for no focus is not a focused
+  /// view, and one that asks for focus and has no view in its layer to give it to stays
+  /// focused outside the order.
   case tabCycleTerminates = "tab-cycle-terminates"
 
   /// Two children of one collection carry the same id.
@@ -113,7 +133,7 @@ package enum CheckRule: String, CaseIterable, Sendable {
     .noDirtyAfterPass, .frameInsideClip, .measuredWithinProposal, .siblingsDisjoint,
     .requirementsAggregate, .scrollOffsetWithinContent, .exactlyOneFocus, .focusResolves,
     .focusedVisible, .selectionVisible, .tabCycleTerminates, .legendKeysHandled,
-    .uniqueCollectionIds, .pressesHaveKeys,
+    .layerHasWayOut, .layerAnchorResolves, .uniqueCollectionIds, .pressesHaveKeys,
   ]
 
   /// The rule ids, in the order bare `check` runs them, for the error that names the
@@ -130,8 +150,10 @@ package enum CheckRule: String, CaseIterable, Sendable {
   /// rule asks for it to hold, so a named rule fails on a warning too.
   package var severity: Severity {
     switch self {
-    case .focusedVisible, .frameInsideClip, .pressesHaveKeys, .selectionVisible: .warning
-    case .exactlyOneFocus, .focusResolves, .legendKeysHandled,
+    case .focusedVisible, .frameInsideClip, .layerAnchorResolves, .pressesHaveKeys,
+      .selectionVisible:
+      .warning
+    case .exactlyOneFocus, .focusResolves, .layerHasWayOut, .legendKeysHandled,
       .measuredWithinProposal, .noDirtyAfterPass, .requirementsAggregate,
       .scrollOffsetWithinContent, .siblingsDisjoint, .tabCycleTerminates,
       .uniqueCollectionIds:
@@ -170,12 +192,20 @@ private let overlappingContainers: Set<String> = ["TesseraLayout.ZStack"]
 /// The library's layouts whose children overlap by contract, by module-qualified name: a
 /// border's ring is drawn over the whole of its bounds, a box's ring is drawn under its
 /// content and behind its titles, and a background or overlay layer is drawn over the view it
-/// decorates, and a row's cut column draws its mark over the column's own cells. A layout
-/// is keyed by the module of the container that holds it, `TesseraLayout`, not the one that
-/// declares it.
+/// decorates, a row's cut column draws its mark over the column's own cells, and a toast's
+/// ring and blanks are drawn under its content. A layout is keyed by the module of the
+/// container that holds it, `TesseraLayout`, not the one that declares it.
 private let overlappingLayouts: Set<String> = [
   "TesseraLayout._BorderLayout", "TesseraLayout._BoxLayout",
   "TesseraLayout._LayeredLayout", "TesseraLayout._CutMarkLayout",
+  "TesseraLayout.ToastLayout",
+]
+
+/// The library's views that lie under or over their siblings by contract, by module-qualified
+/// name: an overlay's title row and body thumb stand on its edges, and its head over the
+/// blank that sets it off. Its other parts are held to disjoint cells.
+private let overlappingParts: Set<String> = [
+  "TesseraWidgets._OverlayEdges", "TesseraWidgets._OverlayBlank",
 ]
 
 /// The library's containers whose descendants are clipped on purpose, by module-qualified
@@ -204,10 +234,37 @@ private struct CheckContext {
   let projection: Projection
   let byPath: [String: Projection.Node]
 
-  /// The focused node: the one flagged focused, or the graph's focused identity.
+  /// The layer that has the keys: the one that names their holder, as a shared layer with
+  /// focus does, else the topmost of those that take them from everything below.
+  private var keyLayer: Projection.Layer? {
+    projection.layers.last { $0.keyHolder != nil }
+      ?? projection.layers.last(where: \.takesKeys)
+  }
+
+  /// The owner of the layer that has the keys, when it holds them itself and its view asks
+  /// for no focus, as a menu's trigger may: then no view is focused.
+  private var keyOwner: String? {
+    guard let layer = keyLayer, projection.focus.focused == layer.owner,
+      byPath[layer.owner]?.focusable == false
+    else {
+      return nil
+    }
+    return layer.owner
+  }
+
+  /// The owner of the topmost layer that takes the keys from everything below it, when it
+  /// does not hold them itself. A press still reaches it, unlike the rest of the page the
+  /// layer covers, and needs no key while the layer is open.
+  private var coveredOwner: String? {
+    projection.layers.last(where: \.takesKeys)
+      .flatMap { $0.owner == projection.focus.focused ? nil : $0.owner }
+  }
+
+  /// The focused node: the one flagged focused, or the graph's focused identity unless
+  /// that is the ``keyOwner``.
   private var focusedNode: Projection.Node? {
     projection.nodes.first(where: \.focused)
-      ?? projection.focus.focused.flatMap { byPath[$0] }
+      ?? projection.focus.focused.flatMap { $0 == keyOwner ? nil : byPath[$0] }
   }
 
   init(_ projection: Projection) {
@@ -221,6 +278,20 @@ private struct CheckContext {
     Violation(
       rule: rule.rawValue, severity: rule.severity.rawValue, node: node.path,
       detail: detail)
+  }
+
+  /// Whether `path` owns the layer that has the keys and holds them itself, there being
+  /// nothing Tab could stop on: the focus order is empty and the layer shows no view that
+  /// asks for focus, as under the trigger of an open select. Tab has nowhere to go until
+  /// the layer closes.
+  private func holdsItsLayer(_ path: String, order: [String]) -> Bool {
+    guard let layer = keyLayer, layer.owner == path, order.isEmpty else {
+      return false
+    }
+    return !projection.nodes.contains { node in
+      node.focusable && isWithin(node.path, layer.root)
+        && !(visible(node)?.isEmpty ?? true)
+    }
   }
 
   /// The node whose layout places `node`'s children: `node` itself, or the nearest ancestor
@@ -267,7 +338,9 @@ private struct CheckContext {
           "is focused, but the graph's focused view is "
             + "\(projection.focus.focused ?? "none")"))
     }
-    if flagged.isEmpty, let path = projection.focus.focused, let node = byPath[path] {
+    if flagged.isEmpty, let path = projection.focus.focused, path != keyOwner,
+      let node = byPath[path]
+    {
       violations.append(
         violation(
           .exactlyOneFocus, node,
@@ -402,11 +475,12 @@ private struct CheckContext {
   }
 
   /// A focus order Tab cannot cycle through: an entry listed twice, an entry that is not a
-  /// focusable node, an entry that shows no cell, or a focused view that shows a cell and is
-  /// outside the order. Tab moves to the next entry of the order and wraps from the last to
-  /// the first, so an order of distinct, visible, focusable views that holds the focused view
-  /// is a cycle that returns to where it started after one press for each view. A focused
-  /// view scrolled out of sight is left out of the order and Tab moves on from it.
+  /// focusable node, an entry that shows no cell and that no scrolling can bring into
+  /// sight, or a focused view that shows a cell and is outside the order. Tab moves to the
+  /// next entry of the order and wraps from the last to the first, so an order of distinct
+  /// focusable views that holds the focused view is a cycle that returns to where it
+  /// started after one press for each view. An entry a scroll view holds out of sight shows
+  /// its cells once Tab brings it in, so it is a stop as any other.
   func tabCycleTerminates() -> [Violation] {
     let order = projection.focus.order
     var violations: [Violation] = []
@@ -427,7 +501,7 @@ private struct CheckContext {
             .tabCycleTerminates, node,
             "is in the focus order and its view does not ask for focus"))
       } else if !copies.contains(where: {
-        $0.focusable && !(visible($0)?.isEmpty ?? true)
+        $0.focusable && !(reach(of: $0).own?.isEmpty ?? true)
       }) {
         violations.append(
           violation(
@@ -436,8 +510,8 @@ private struct CheckContext {
           ))
       }
     }
-    if let path = projection.focus.focused, let node = byPath[path],
-      !order.contains(path),
+    if let path = projection.focus.focused, path != keyOwner, let node = byPath[path],
+      !order.contains(path), !holdsItsLayer(path, order: order),
       !(visible(node)?.isEmpty ?? true)
     {
       violations.append(
@@ -474,6 +548,35 @@ private struct CheckContext {
     }
   }
 
+  /// The names a layer opened beside in the last step that do not say which view they mean.
+  func layerAnchorResolves() -> [Violation] {
+    (projection.layerAnchorProblems ?? []).map { problem in
+      Violation(
+        rule: CheckRule.layerAnchorResolves.rawValue,
+        severity: CheckRule.layerAnchorResolves.severity.rawValue, node: problem.owner,
+        detail: problem.text)
+    }
+  }
+
+  /// The layer that has the keys, when it is an exclusive one and no declaration of Escape
+  /// is in it or on its owner.
+  func layerHasWayOut() -> [Violation] {
+    guard let layer = keyLayer, layer.takesKeys,
+      !projection.declarations.contains(where: {
+        $0.key == "Escape" && ($0.node == layer.owner || isWithin($0.node, layer.root))
+      })
+    else {
+      return []
+    }
+    return [
+      Violation(
+        rule: CheckRule.layerHasWayOut.rawValue,
+        severity: CheckRule.layerHasWayOut.severity.rawValue, node: layer.owner,
+        detail: "owns an open exclusive layer and Escape is declared nowhere in it, "
+          + "so no key leaves it")
+    ]
+  }
+
   /// A part, or a view that draws no parts, that a press acts on and no key reaches; see
   /// ``CheckRule/pressesHaveKeys``. The keys the program declares on or around the view
   /// are named in the detail, as the rule cannot see what their code does.
@@ -481,6 +584,7 @@ private struct CheckContext {
     let focusStops = Set(projection.focus.order)
     let capturer = projection.declarations.first { $0.stage == "inputCapture" }?.node
     let owners = Set(projection.parts.compactMap(\.owner))
+    let covered = coveredOwner
     var groups:
       [(view: String, kind: String, event: String, targets: [Projection.Node])] =
         []
@@ -489,9 +593,14 @@ private struct CheckContext {
         continue
       }
       let view = target.owner ?? target.path
+      // A layer's keys route on to its owner, which answers for what the layer holds.
+      let layerOwners = projection.layers.filter { isWithin(view, $0.root) }.map(\.owner)
       guard let event = target.pressEvent, event != "consume", !focusStops.contains(view),
-        capturer.map({ isWithin(view, $0) }) ?? true,
-        !projection.declarations.contains(where: { reaches($0, event, view) })
+        view != covered, capturer.map({ isWithin(view, $0) }) ?? true,
+        !projection.declarations.contains(where: {
+          reaches($0, event, view)
+            || ($0.event == event && layerOwners.contains($0.node))
+        })
       else {
         continue
       }
@@ -671,10 +780,10 @@ private struct CheckContext {
       }
       let children = parent.children.compactMap { byPath[$0] }
       for (index, later) in children.enumerated() {
-        guard let shown = visible(later) else {
+        guard !later.isOne(of: overlappingParts), let shown = visible(later) else {
           continue
         }
-        for earlier in children[..<index] {
+        for earlier in children[..<index] where !earlier.isOne(of: overlappingParts) {
           guard let other = visible(earlier), other.intersection(shown) != nil else {
             continue
           }
@@ -720,6 +829,44 @@ private struct CheckContext {
     node.frame.rect.intersection(node.clip.rect)
   }
 
+  /// The cells of `node`, and of its children, with the clips of the scroll views above
+  /// them undone: what a scroll view can bring into the part of its viewport that can be
+  /// seen, and what shows where no scroll view holds the node. `isScrolled` says whether
+  /// one holds its children.
+  private func reach(
+    of node: Projection.Node
+  ) -> (own: Rect?, children: Rect?, isScrolled: Bool) {
+    let above = node.parent.flatMap { byPath[$0] }.map { reach(of: $0) }
+    let own =
+      if let above, above.isScrolled {
+        above.children.flatMap { node.frame.rect.intersection($0) }
+      } else {
+        visible(node)
+      }
+    guard node.isOne(of: scrollingContainers), let own,
+      let rows = node.stateInteger("viewport"),
+      let content = node.stateInteger("content")
+    else {
+      return (own, own, above?.isScrolled ?? false)
+    }
+    let columns = node.stateInteger("viewportColumns") ?? node.frame.rect.size.columns
+    let frame = node.frame.rect.origin
+    guard
+      let seen = own.intersection(
+        Rect(origin: frame, size: TerminalSize(columns: columns, rows: rows)))
+    else {
+      return (own, nil, true)
+    }
+    let drawnColumn = node.stateInteger("scrollColumns") ?? 0
+    let columnRoom = max((node.stateInteger("contentColumns") ?? columns) - columns, 0)
+    let children = Rect(
+      column: seen.origin.column - drawnColumn,
+      row: seen.origin.row - (node.stateInteger("scroll") ?? 0),
+      columns: seen.size.columns + columnRoom,
+      rows: seen.size.rows + max(content - rows, 0))
+    return (own, children, true)
+  }
+
   private func isScrolled(_ node: Projection.Node) -> Bool {
     var cursor = node.parent.flatMap { byPath[$0] }
     while let ancestor = cursor {
@@ -747,6 +894,8 @@ package enum Checker {
       case .tabCycleTerminates: context.tabCycleTerminates()
       case .noDirtyAfterPass: context.noDirtyAfterPass()
       case .frameInsideClip: context.frameInsideClip()
+      case .layerAnchorResolves: context.layerAnchorResolves()
+      case .layerHasWayOut: context.layerHasWayOut()
       case .legendKeysHandled: context.legendKeysHandled()
       case .measuredWithinProposal: context.measuredWithinProposal()
       case .siblingsDisjoint: context.siblingsDisjoint()

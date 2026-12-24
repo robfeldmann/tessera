@@ -1,0 +1,30 @@
+── chars ──
+Deployments: api-gateway, billing, search
+
+
+
+
+
+
+── Logs  api-gateway ────────────────────────────────────────────────────── ✘ ──
+ GET /health 200
+ GET /search 503
+── style ──
+
+
+
+
+
+
+
+AA.BBBB..CCCCCCCCCCC.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.D.AA
+.CCCCCCCCCCCCEEE
+.CCCCCCCCCCCCFFF
+── legend ──
+.  default
+A  fg=#707070
+B  bold
+C  fg=#8b8b8b
+D  fg=indexed(14)
+E  fg=indexed(10)
+F  fg=#ff8080

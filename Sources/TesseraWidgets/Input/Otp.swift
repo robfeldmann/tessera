@@ -1,16 +1,31 @@
 import TesseraCore
+import TesseraLayout
+import TesseraTerminalBuffer
+import TesseraTerminalCore
+import TesseraTerminalInput
 
-/// A one-time code entered cell by cell (`otp`).
+/// A one-time code of fixed length, one cell per character (`otp`): a ring around each
+/// cell, one field to a group, or a rule under each.
 ///
-/// The program owns every key: it sets the text and the active cell.
-@_spi(Kinds) public struct Otp: KindView {
+/// The text is the program's. A key or a paste writes it through the binding the code was
+/// made with, or calls `onChange(_:)`, and the code draws whatever text the program gives it
+/// next. It submits nothing by itself: the program sees the text reach the length and checks
+/// it. The code keeps the active cell, which `cursor` moves when it changes.
+///
+/// While the code has focus it takes letters and digits, the keys that move between cells
+/// and delete, and a paste, before the program sees them; Enter and Escape are the
+/// program's. A width too narrow for its look draws the code on one row.
+///
+/// A masked code is a secret: its text never enters the code's description, which says
+/// its dots, and no record of events keeps what was typed into it.
+@_spi(Kinds) public struct Otp: Disablable, InteractiveKind, SizeAwareView {
   package static var role: String { "otp" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
-      KindProp("text", \.text),
+      KindProp("text", \.describedText),
       KindProp("length", \.length),
       KindProp("group", \.group),
       KindProp("cursor", \.cursor),
@@ -24,10 +39,10 @@ import TesseraCore
 
   /// The characters typed so far, one per cell.
   public var text: String?
-  /// The number of cells, from 1 to 12.
+  /// The number of cells, from 1 to 12; 6 when `nil`.
   public var length: Int?
-  /// The cells to a group, a dash between groups; none, or at least the length, draws one
-  /// group.
+  /// The cells to a group, a dash between groups; 3 when `nil`. None, or at least the
+  /// length, draws one group.
   public var group: Int?
   /// The active cell.
   public var cursor: OtpCursor?
@@ -41,15 +56,63 @@ import TesseraCore
   public var hint: String?
   /// Whether the code is dimmed and inert, and why.
   public var disabled: Disabling?
+  /// What the program does with an edited text.
+  public var onChange: ((String) -> Void)?
+  /// What a press on a cell tells the program: the act `focus` and the cell now active.
+  public var onAction: ((_ act: Act, _ cell: Int) -> Void)?
+
+  package var viewState = OtpViewState(entry: TextEntryState(TextEntry("")))
+  package var laidOut: LaidOutGeometry?
 
   public var body: some View {
-    FallbackBox(Self.role) {}
+    EnvironmentReader { environment in
+      let drawn = disabled(in: environment)
+      let model = drawn.model(
+        in: environment, isFocused: environment.isFocused || environment.drawsAsFocused)
+      // A reason takes the hint's place: what the code waits for is what matters now.
+      let reason = ControlNote(disabled: drawn.disabled)
+      // A reason wraps within the cells. A hint keeps its line, save in a row field, where
+      // a code that grew with it would move from the value's column.
+      ControlNoteLayout(wrapsAtControlWidth: reason != nil || environment.isInRowField) {
+        OtpCells(model: model)
+        if let reason {
+          ControlNoteLine(note: reason)
+        } else if let hint, !hint.isEmpty {
+          TesseraCore.Text(
+            words(
+              of: marked(hint, verdict: model.verdict, charset: environment.charset),
+              in: environment.styleRoles[drawn.hintRole(verdict: model.verdict)]))
+        }
+      }
+    }
   }
 
   /// A code of `length` cells holding `text`.
   public init(_ text: String? = nil, length: Int? = nil) {
     self.text = text
     self.length = length
+  }
+
+  /// A code of `length` cells that edits the text of `binding`.
+  public init(_ binding: Binding<String>, length: Int? = nil) {
+    self.init(binding.wrappedValue, length: length)
+    onChange = { binding.wrappedValue = $0 }
+  }
+
+  /// This code calling `action` with the text an edit made, after the binding is written
+  /// when it has one.
+  public func onChange(_ action: @escaping (String) -> Void) -> Self {
+    let write = onChange
+    return setting(\.onChange) {
+      write?($0)
+      action($0)
+    }
+  }
+
+  /// This code calling `action` with `focus` and the active cell, counted from 0, when a
+  /// press puts the caret in a cell.
+  public func onAction(_ action: @escaping (_ act: Act, _ cell: Int) -> Void) -> Self {
+    setting(\.onAction, action)
   }
 
   /// This code with `size` cells to a group, a dash between groups.
@@ -92,8 +155,258 @@ import TesseraCore
     setting(\.disabled, disabled ? .yes : nil)
   }
 
-  /// This code dimmed and inert, with `reason` as its reason.
+  /// This code dimmed and inert, with `reason` in italic under its cells, in the hint's
+  /// place.
   public func disabled(reason: String) -> Self {
     setting(\.disabled, .reason(reason))
+  }
+}
+
+/// What the node of a code keeps: where the caret is, and the cell the program last gave.
+package struct OtpViewState: Equatable, Sendable {
+  var entry: TextEntryState
+  var cursor: OtpCursor?
+}
+
+// MARK: - The text
+
+extension Otp {
+  /// The name of the event a press sends.
+  private static let action = "action"
+  /// The act of that event.
+  private static let focus = "focus"
+
+  private var cellCount: Int { min(max(length ?? 6, 1), 12) }
+
+  private var groupSize: Int {
+    let size = group ?? 3
+    return size > 0 && size < cellCount ? size : cellCount
+  }
+
+  private var isSecret: Bool {
+    switch mask {
+    case .character, .dot: true
+    case OtpMask.none?, nil: false
+    }
+  }
+
+  /// The text as the description says it.
+  fileprivate var describedText: String? {
+    text.map { TextEntry.described($0, isSecret: isSecret) }
+  }
+
+  /// The text and what a person may do to it.
+  private var entry: TextEntry {
+    var entry = TextEntry(text ?? "")
+    entry.rules = TextEditRules(codeLength: cellCount)
+    entry.access = disabled == nil ? .edits : .disabled
+    entry.isSecret = isSecret
+    // A code has no key and no event that shows its secret.
+    entry.allowsReveal = false
+    return entry
+  }
+
+  package var stateDescription: [String: DescriptionValue] {
+    var state = viewState
+    settle(&state)
+    var described: [String: DescriptionValue] = [:]
+    described["cursor"] = activeCell(state).map(DescriptionValue.integer)
+    described["disabled"] = disabled?.descriptionValue
+    return described
+  }
+
+  package func makeViewState() -> OtpViewState {
+    var state = OtpViewState(entry: TextEntryState(entry))
+    settle(&state)
+    return state
+  }
+
+  package func reconcile(_ state: inout OtpViewState, isFocused: Bool) {
+    settle(&state)
+    entry.reconcile(&state.entry, isFocused: isFocused)
+  }
+
+  /// Takes the program's text, and its cell when it changed since `state` last saw it.
+  private func settle(_ state: inout OtpViewState) {
+    entry.settle(&state.entry)
+    guard state.cursor != cursor else {
+      return
+    }
+    state.cursor = cursor
+    if case .cell(let cell)? = cursor {
+      activate(cell, in: &state)
+    }
+  }
+
+  private func activate(_ cell: Int, in state: inout OtpViewState) {
+    // An edit still unanswered no longer says where the caret goes.
+    state.entry.sent = nil
+    state.entry.edit.activate(cell: max(cell, 0), in: text ?? "", length: cellCount)
+  }
+
+  /// The cell the next key goes to; `nil` while the program says there is none.
+  private func activeCell(_ state: OtpViewState) -> Int? {
+    cursor == .absent
+      ? nil : state.entry.edit.activeCell(in: text ?? "", length: cellCount)
+  }
+}
+
+// MARK: - Interaction
+
+extension Otp {
+  package var takesFocus: Bool { true }
+
+  package var pointerEvents: PointerInterest { .presses }
+
+  package var keyBindings: [KeyDeclaration] {
+    entry.keys
+  }
+
+  package func describedEvent(for input: InputEvent) -> DescribedEvent? {
+    entry.event(for: input, state: viewState.entry)
+  }
+
+  package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    guard disabled == nil, case .press(.left) = pointer.kind else {
+      return nil
+    }
+    let plan = plan(width: pointer.size.columns)
+    let filled = min((text ?? "").count, cellCount)
+    let cell = min(plan.cell(at: pointer.position) ?? filled, filled, cellCount - 1)
+    return DescribedEvent(
+      name: Self.action,
+      value: .record(["act": .name(Self.focus), "value": .integer(cell)]))
+  }
+
+  package func receive(
+    _ event: DescribedEvent, state: inout OtpViewState
+  ) -> EventDisposition {
+    guard disabled == nil else {
+      return .ignored
+    }
+    settle(&state)
+    if event.name == Self.action {
+      guard case .record(let fields)? = event.value,
+        fields["act"] == .name(Self.focus), case .integer(let cell)? = fields["value"]
+      else {
+        return .ignored
+      }
+      activate(cell, in: &state)
+      onAction?(
+        Act(Self.focus),
+        state.entry.edit.activeCell(in: text ?? "", length: cellCount))
+      return .handled
+    }
+    switch entry.receive(event, state: &state.entry) {
+    case .changed(let text):
+      onChange?(text)
+      return .handled
+    case .handled: return .handled
+    case .ignored, .submitted: return .ignored
+    }
+  }
+
+  package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
+  {
+    guard disabled == nil else {
+      return []
+    }
+    let plan = plan(width: size.columns)
+    return (0..<plan.length).map { cell in
+      let columns = plan.columns(ofCell: cell)
+      return DescribedPart(
+        role: "control", label: "cell \(cell + 1)",
+        rect: Rect(
+          column: columns.lowerBound, row: 0, columns: columns.count,
+          rows: plan.form.rows))
+    }
+  }
+}
+
+// MARK: - Drawing
+
+extension Otp {
+  private var look: OtpPlan.Form {
+    switch variant ?? .cells {
+    case .cells: .rings
+    case .joined: .joined
+    case .underline: .underline
+    }
+  }
+
+  private func plan(width: Int?) -> OtpPlan {
+    OtpPlan(length: cellCount, group: groupSize, look: look, width: width)
+  }
+
+  /// What the cells draw in `environment`.
+  private func model(in environment: EnvironmentValues, isFocused: Bool) -> OtpModel {
+    var state = viewState
+    settle(&state)
+    let characters = Array((text ?? "").prefix(cellCount))
+    let mark = maskMark(in: environment.charset)
+    return OtpModel(
+      cells: (0..<cellCount).map { cell in
+        guard cell < characters.count else {
+          return nil
+        }
+        // A cell is one column wide: a wider character would break its ring.
+        return mark
+          ?? (cellWidth(of: String(characters[cell])) == 1 ? characters[cell] : "?")
+      },
+      group: groupSize, look: look, isMasked: mark != nil,
+      active: isFocused && disabled == nil ? activeCell(state) : nil,
+      verdict: environment.isFieldInvalid ? .error : self.state,
+      isDisabled: disabled != nil)
+  }
+
+  /// What a cell holding a character draws in its place.
+  private func maskMark(in charset: Charset) -> Character? {
+    let isAscii = charset == .ascii
+    let dot: Character = isAscii ? "*" : "•"
+    switch mask {
+    case .character(let string):
+      guard let mark = string.first, cellWidth(of: String(mark)) == 1,
+        !isAscii || mark.isASCII
+      else {
+        return dot
+      }
+      return mark
+    case .dot: return dot
+    case OtpMask.none?, nil: return nil
+    }
+  }
+
+  private func hintRole(verdict: OtpState?) -> StyleRole {
+    if disabled != nil {
+      return .disabled
+    }
+    switch verdict {
+    case .error: return .error
+    case .success: return .success
+    case nil: return .secondary
+    }
+  }
+
+  /// `text` with its words in `style` and its blanks unstyled, as the page draws them.
+  private func words(of text: String, in style: Style) -> [TextSpan] {
+    var spans: [TextSpan] = []
+    for character in text {
+      let style = character == " " ? Style() : style
+      if spans.last?.style == style {
+        spans[spans.count - 1].content.append(character)
+      } else {
+        spans.append(TextSpan(String(character), style: style))
+      }
+    }
+    return spans
+  }
+
+  /// `hint` with the mark of `verdict` before it, which says it without color.
+  private func marked(_ hint: String, verdict: OtpState?, charset: Charset) -> String {
+    guard let verdict else {
+      return hint
+    }
+    let icon: IconName = verdict == .error ? .x : .check
+    return "\(icon.glyph(in: charset).text) \(hint)"
   }
 }

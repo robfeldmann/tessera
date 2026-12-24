@@ -1,0 +1,69 @@
+── chars ──
+▌> Post the changelog after @review                                            ▐
+
+╭──────────────────────────────────────────────────────────────────────────────╮
+│Write a reply, Enter to send                                                  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+                                                                   ▐+▌ ▐Send  ⏎▌
+
+ 2 | print(total)                                                             │
+ 3 |                                                                          █
+
+ Ship the notes to the teamm.
+
+ $ pnpm test
+
+ git status
+ INSERT
+
+ git status
+ NORMAL
+
+ Two files changed, one test added.
+
+╭──────────────────────────────────────────────────────────────────────────────╮
+│> Summarize the failing test                                                  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+                                                     ▐+▌ ❐ [✘] ▐⠋ Run▌ ▐Send  ⏎▌
+── style ──
+ABBCCCCCCCCCCCCCCCCCCCCCCCCCDDDDDDDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCA
+
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+EFFFFFFFFFFFFFFFFFFFFFFFFFFFF..................................................E
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+...................................................................GHG.IJJJJKKKI
+
+CBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCLC
+CBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCHC
+
+CCCCCCCCCCCCCCCCCCCCCCCMMMMMCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+
+CBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+FFFFFFF
+
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+IIIIIII
+
+
+
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+EFF............................................................................E
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+.....................................................GHG.I.EEE.IKKJJJI.IJJJJKKKI
+── legend ──
+.  default
+A  bg=#2d2d2d bold
+B  fg=#8b8b8b bg=#2d2d2d
+C  bg=#2d2d2d
+D  bg=#264f4f
+E  fg=#707070
+F  fg=#8b8b8b
+G  fg=#2d2d2d
+H  fg=indexed(14) bg=#2d2d2d
+I  fg=indexed(14)
+J  fg=#1e1e1e bg=indexed(14) bold
+K  fg=#1e1e1e bg=indexed(14)
+L  fg=#707070 bg=#2d2d2d
+M  bg=#2d2d2d underline

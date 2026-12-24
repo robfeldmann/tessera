@@ -11,7 +11,7 @@ tiers of tokens.md "Tiers":
 - `nocolor`: `NO_COLOR`; attributes only.
 
 Every value tokens.md lists under "Reference values" comes from the `Theme` attributes
-and methods below: `fill8`/`fill12`/`fill16`, `ink2`/`ink3`, `hue(n)`, `faint`, `on` and
+and methods below: `fill8`/`fill12`/`fill16`/`fill24`, `ink2`/`ink3`, `hue(n)`, `faint`, `on` and
 `syntax16`.
 """
 
@@ -79,7 +79,7 @@ PAIR = {
 SYNTAX_HUES = ("syntax.keyword", "syntax.string", "syntax.constant", "syntax.type",
                "syntax.function")
 NEUTRAL_SOLID = ("secondary", "disabled", "border")
-FILL_ROLES = ("surface", "hover", "selection.fill", "selection.inactive")
+FILL_ROLES = ("surface", "hover", "selection.fill", "selection.inactive", "off.fill")
 BAR_GLYPHS = "▌>"  # selection.bar in Unicode and Nerd Font, and in ASCII
 
 
@@ -105,6 +105,7 @@ class Theme:
         self.fill8 = mix(self.bg, self.fg, 8)
         self.fill12 = mix(self.bg, self.fg, 12)
         self.fill16 = mix(self.bg, self.fg, 16)
+        self.fill24 = mix(self.bg, self.fg, 24)
         self.ink2, self.ink2_p = self._ink(60, 4.5)
         self.ink3, self.ink3_p = self._ink(45, 3.0)
         self._hues: dict[int, Hue] = {}
@@ -172,6 +173,8 @@ class Theme:
             return self.fill12
         if role == "selection.inactive":
             return self.fill16
+        if role == "off.fill":
+            return self.fill24
         if role == "selection.fill":
             return self.faint(self.hue(PAIR["accent"]).color)
         if (inner := faint_of(role)) is not None:
@@ -381,7 +384,7 @@ def _slots(t: Theme, spec: Spec, glyph: str, run_start: bool) -> Style:
         else:
             style.reverse = True
         return style
-    if bg is not None and (faint_of(bg) is not None or bg == "surface"):
+    if bg is not None and (faint_of(bg) is not None or bg in ("surface", "off.fill")):
         if dark:
             style.bg, style.bg_slot = t.slots[8], 8
     elif bg == "hover":

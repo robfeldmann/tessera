@@ -320,6 +320,210 @@ import Testing
       expectNoDifference(closes.value, 2)
     }
 
+    @Test(.timeLimit(.minutes(1)))
+    func `a parked reader leaves the descriptor as it found it to the work`() async throws
+    {
+      let input = try FileDescriptorPipe()
+      defer { input.closeAll() }
+      let descriptor = input.readDescriptor
+      let original = fcntl(descriptor, F_GETFL)
+      let (seen, seenContinuation) = AsyncStream.makeStream(of: CInt.self)
+      let reader = try #require(
+        POSIXInputLoop.InputSource.start(fileDescriptor: descriptor))
+
+      try await reader.source.withReaderParked {
+        seenContinuation.yield(fcntl(descriptor, F_GETFL))
+      }
+
+      var flags = seen.makeAsyncIterator()
+      let whileParked = await flags.next()
+      expectNoDifference(whileParked, original)
+      expectNoDifference(fcntl(descriptor, F_GETFL), original | O_NONBLOCK)
+      // The reader reads on.
+      try input.write([0x62])
+      var iterator = reader.bytes.makeAsyncIterator()
+      var chunk = await iterator.next()
+      while chunk?.isEmpty == true {
+        chunk = await iterator.next()
+      }
+      expectNoDifference(chunk, [0x62])
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `a parked reader reads nothing from before the preparation to the work`()
+      async throws
+    {
+      let input = try FileDescriptorPipe()
+      defer { input.closeAll() }
+      let descriptor = input.readDescriptor
+      let writeDescriptor = input.writeDescriptor
+      let reader = try #require(
+        POSIXInputLoop.InputSource.start(fileDescriptor: descriptor))
+
+      let whileParked = try await reader.source.withReaderParked(
+        after: {
+          var byte: UInt8 = 0x61
+          try #require(write(writeDescriptor, &byte, 1) == 1)
+          // Long enough for a reader that still ran to read it.
+          try await Task.sleep(for: .milliseconds(100))
+        },
+        { () -> UInt8? in
+          // The pipe blocks here, and no time limit ends a blocked read.
+          var waiting = pollfd(fd: descriptor, events: Int16(POLLIN), revents: 0)
+          guard poll(&waiting, 1, 0) == 1 else {
+            return nil
+          }
+          var bytes: [UInt8] = [0, 0]
+          return read(descriptor, &bytes, bytes.count) == 1 ? bytes[0] : nil
+        })
+
+      expectNoDifference(whileParked, 0x61)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `an error of the preparation skips the work and the reader reads on`()
+      async throws
+    {
+      let input = try FileDescriptorPipe()
+      defer { input.closeAll() }
+      let works = SyscallCallCounter()
+      let reader = try #require(
+        POSIXInputLoop.InputSource.start(fileDescriptor: input.readDescriptor))
+
+      await #expect(throws: ReaderTestError()) {
+        try await reader.source.withReaderParked(
+          after: { throw ReaderTestError() }, { works.increment() })
+      }
+
+      expectNoDifference(works.value, 0)
+      try input.write([0x62])
+      var iterator = reader.bytes.makeAsyncIterator()
+      var chunk = await iterator.next()
+      while chunk?.isEmpty == true {
+        chunk = await iterator.next()
+      }
+      expectNoDifference(chunk, [0x62])
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `an error of the work reaches the caller and the reader reads on`() async throws
+    {
+      let input = try FileDescriptorPipe()
+      defer { input.closeAll() }
+      let reader = try #require(
+        POSIXInputLoop.InputSource.start(fileDescriptor: input.readDescriptor))
+
+      await #expect(throws: ReaderTestError()) {
+        try await reader.source.withReaderParked { throw ReaderTestError() }
+      }
+
+      expectNoDifference(
+        fcntl(input.readDescriptor, F_GETFL) & O_NONBLOCK, O_NONBLOCK)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `parking a reader that has ended returns without doing the work`() async throws {
+      let input = try FileDescriptorPipe()
+      defer { input.closeAll() }
+      let works = SyscallCallCounter()
+      let reader = try #require(
+        POSIXInputLoop.InputSource.start(fileDescriptor: input.readDescriptor))
+      var iterator = reader.bytes.makeAsyncIterator()
+
+      input.closeWriteDescriptor()
+      let end = await iterator.next()
+      expectNoDifference(end, nil)
+      try await reader.source.withReaderParked { works.increment() }
+
+      expectNoDifference(works.value, 0)
+    }
+
+    /// The limit is far longer than the test may take, so only the answers end the drop.
+    @Test(.timeLimit(.minutes(1)))
+    func `input is dropped up to the answers asked for and read from there on`()
+      async throws
+    {
+      let input = try FileDescriptorPipe()
+      defer { input.closeAll() }
+      let reader = try #require(
+        POSIXInputLoop.InputSource.start(fileDescriptor: input.readDescriptor))
+      defer { reader.source.cancel() }
+      let writeDescriptor = input.writeDescriptor
+
+      try await reader.source.withReaderParked {
+        let sent = Array("\u{1B}[122;5:3u\u{1B}[?62c\u{1B}[?62c".utf8)
+        _ = sent.withUnsafeBufferPointer {
+          systemWrite(writeDescriptor, $0.baseAddress, $0.count)
+        }
+        reader.source.dropInput(untilAnswers: 2, limit: .seconds(120))
+      }
+
+      try input.write([0x62])
+      var iterator = reader.bytes.makeAsyncIterator()
+      var chunk = await iterator.next()
+      while chunk?.isEmpty == true {
+        chunk = await iterator.next()
+      }
+      expectNoDifference(chunk, [0x62])
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `dropping input for a terminal that does not answer ends at the limit`()
+      async throws
+    {
+      let input = try FileDescriptorPipe()
+      defer { input.closeAll() }
+      let reader = try #require(
+        POSIXInputLoop.InputSource.start(fileDescriptor: input.readDescriptor))
+      defer { reader.source.cancel() }
+      let start = ContinuousClock.now
+
+      try await reader.source.withReaderParked {
+        reader.source.dropInput(untilAnswers: 1, limit: .milliseconds(200))
+      }
+
+      let elapsed = start.duration(to: .now)
+      #expect(elapsed >= .milliseconds(200))
+      #expect(elapsed < .seconds(10))
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `cancelling the reader ends a drop of input`() async throws {
+      let input = try FileDescriptorPipe()
+      defer { input.closeAll() }
+      let reader = try #require(
+        POSIXInputLoop.InputSource.start(fileDescriptor: input.readDescriptor))
+      let start = ContinuousClock.now
+
+      try await reader.source.withReaderParked {
+        reader.source.cancel()
+        reader.source.dropInput(untilAnswers: 1, limit: .seconds(120))
+      }
+
+      #expect(start.duration(to: .now) < .seconds(10))
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func
+      `the reader calls quit for a control backslash key while nothing takes its input`()
+      async throws
+    {
+      let input = try FileDescriptorPipe()
+      defer { input.closeAll() }
+      let (quits, continuation) = AsyncStream.makeStream(of: Void.self)
+      let started = POSIXInputLoop.InputSource.start(
+        fileDescriptor: input.readDescriptor
+      ) { continuation.yield() }
+      let reader = try #require(started)
+      defer { reader.source.cancel() }
+      var quit = quits.makeAsyncIterator()
+
+      try input.write(Array("a\u{1B}[92;".utf8))
+      try input.write(Array("5u".utf8))
+
+      #expect(await quit.next() != nil)
+    }
+
     // These helpers mirror AsyncIterator.next(): nil means stream end.
     // An empty array is a real idle chunk emitted by the input loop.
     // swiftlint:disable:next discouraged_optional_collection
@@ -348,13 +552,19 @@ import Testing
     }
   }
 
+  private struct ReaderTestError: Error, Equatable {}
+
   // Owned by one test body: it creates, uses, and closes the pipe on that test's task and
-  // never passes it to a `@Sendable` closure (only `readDescriptor` integers leave it).
+  // never passes it to a `@Sendable` closure (only the descriptors' integers leave it).
   private final class FileDescriptorPipe {
     private var descriptors: [CInt] = [-1, -1]
 
     var readDescriptor: CInt {
       descriptors[0]
+    }
+
+    var writeDescriptor: CInt {
+      descriptors[1]
     }
 
     init() throws {

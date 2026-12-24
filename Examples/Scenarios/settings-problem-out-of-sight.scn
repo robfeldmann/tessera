@@ -1,0 +1,14 @@
+# A save that fails on a field that is scrolled away brings the field back into sight.
+app settings
+size 80x16
+term colors=true theme=dark
+
+type "-that-serves-the-whole-of-europe"
+key Shift+Tab
+expect focused type=Editor
+shot notes
+key Ctrl+S
+expect focused type=Input nth=0
+expect node type=Input nth=0 visible
+expect text "Use 40 characters or fewer"
+check

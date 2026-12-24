@@ -1,0 +1,21 @@
+# Deploys are frozen until a day chosen in a calendar, and let go again with a key.
+app settings
+size 80x24
+term colors=true theme=dark
+
+key Shift+Tab
+key Shift+Tab
+expect focused type=DateView
+expect text "No freeze"
+key Enter
+key ArrowDown
+shot calendar
+key Enter
+expect text "Oct 28, 2026"
+expect text "1 unsaved change"
+expect focused type=DateView
+key Ctrl+L
+expect text "No freeze"
+expect text "All changes saved"
+expect focused type=DateView
+check

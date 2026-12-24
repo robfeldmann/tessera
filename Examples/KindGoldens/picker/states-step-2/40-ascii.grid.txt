@@ -1,0 +1,26 @@
+── chars ──
+
+
++- Services ---------------------------+
+|                                    0 |
++--------------------------------------+
+| No services yet                      |
+|                                      |
++--------------------------------------+
+|            New host  tab  Close  esc |
++--------------------------------------+
+── style ──
+
+
+AA.BBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A....................................A.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.AAAAAAAAAAAAAAA......................A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A....................AAAAA.......AAAAA.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold

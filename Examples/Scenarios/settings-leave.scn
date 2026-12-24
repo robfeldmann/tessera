@@ -1,0 +1,21 @@
+# Leaving the settings form with unsaved changes asks first, and Escape or a press on esc goes back to the field with every edit.
+app settings
+size 80x24
+term colors=true theme=dark
+
+type "-eu"
+key Escape
+expect text "Leave without saving?"
+shot asks
+key Escape
+expect text "1 unsaved change"
+expect text "api-gateway-eu"
+expect focused type=Input nth=0
+key Tab
+key Escape
+expect text "─ esc ─╮"
+click 65,9
+expect text "1 unsaved change"
+expect focused type=Input nth=1
+key Escape
+key Ctrl+D

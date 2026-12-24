@@ -1,0 +1,10 @@
+Notes: 3 selected
+
+
+
+
+                    +- Remove 3 notes? ------------- [!!] -+
+                    | This can't be undone.                |
+                    +--------------------------------------+
+                    |         Cancel  esc  [Delete  enter] |
+                    +--------------------------------------+

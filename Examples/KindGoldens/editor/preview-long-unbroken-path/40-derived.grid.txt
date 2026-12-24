@@ -1,0 +1,18 @@
+── chars ──
+▌Open                                  ▐
+▌/Users/example/projects/greeting-serv ▐
+▌ice/packages/core/src/templates/local ▐
+▌ized/ja/welcome-message-template-with ▐
+▌-a-very-long-name.json                ▐
+                                      ⏎
+── style ──
+ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
+ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
+ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
+ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
+ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
+.....................................BBB
+── legend ──
+.  default
+A  bg=#2d2d2d bold
+B  bg=#2d2d2d

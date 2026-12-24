@@ -88,7 +88,7 @@ import TesseraTerminalCore
       alignment: nil,
       justification: nil,
       wraps: false,
-      content: Slot(content)
+      content: Slot(FieldRows(content, spacing: nil))
     )
     .grow()
   }

@@ -1,0 +1,23 @@
+
+╭───────────────────────────────────────────────────────────────────────────────────────────────────────────────── esc ╮
+│ Search sessions…                                                                                            5 of 140 │
+├─────────────────────┬────────────────────────────────────────────────┬───────────────────────────────────────────────┤
+│  Time               │ ▐Recent 12▌ Starred  Failed 2  More 2 ˅        │ fix-login: 6 turns, last one ran the tests.   █
+│    Today          4 │                                  Turns     Age │ 1  read the login handler                     █
+│▌ ● This week     12 │  ▶ Release review  acme-api · …     14  12m34s │ 2  found the expired token path               █
+│                     │▌ ⎇ fix-login  acme-web               6   5m20s │ 3  wrote a failing test                       █
+│  Owner              │  ≡ retry-queue ▐slow▌ ▐+3▌          31   1h30m │ 4  refreshed the token before it expires      █
+│    Mine             │    docs/preview  Preview is st…      2   1m30s │ 5  updated the session store                  █
+│    Team           ⚿ │    scratch ▐local▌ ▐● auto▌                    │ 6  ran the tests                              █
+│                     │                                                │                                               █
+│  ↺ Archived         │                                                │ Files                                         █
+│                     │                                                │    Sources/Auth/LoginHandler.swift            █
+│                     │                                                │    Sources/Auth/TokenStore.swift              █
+│                     │                                                │    Tests/AuthTests/LoginTests.swift           █
+│                     │                                                │                                               │
+│                     │                                                │ Tests                                         │
+│                     │                                                │    passed  refreshes an expiring token        │
+│                     │                                                │    passed  rejects a revoked token            │
+├─────────────────────┴────────────────────────────────────────────────┴───────────────────────────────────────────────┤
+│ Filters  ▐✔ Errors▌ ▐● Slow▌                                                                                         │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯

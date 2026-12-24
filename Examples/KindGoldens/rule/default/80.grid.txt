@@ -21,7 +21,7 @@ today
 
 ├─ ↺ Save point 3 · 14:02
 
-├─ ◯ Joined · 14:05  ↶ Restore
+├─ ◯ Joined · 14:05  ↩ Restore
 ── style ──
 
 

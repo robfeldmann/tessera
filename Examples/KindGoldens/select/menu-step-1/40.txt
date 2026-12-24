@@ -1,5 +1,3 @@
-┌╌ select · Model ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+▌Model  Opus 4.1                      ▾▐
 
-┌╌ select · Model ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+ Model  Opus 4.1 ▾

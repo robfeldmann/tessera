@@ -1,0 +1,32 @@
+# A new token takes the six digits of a code: a wrong code is said and typed again, and the new token is saved at once.
+app settings
+size 80x24
+term colors=true theme=dark
+
+type "-eu"
+key Ctrl+T
+expect text "In this demo it is 246810."
+key Enter
+expect text "In this demo it is 246810."
+type "111111"
+key Enter
+expect text "Wrong code. It is 246810 here."
+shot wrong
+type "246810"
+expect text "In this demo it is 246810."
+key Enter
+expect text "Token rotated"
+expect text "1 unsaved change"
+expect focused type=Input nth=0
+click role=control label=reveal
+expect text "tk_live_rotated_1"
+shot rotated
+click 40,20
+shot pressed-away
+expect focused type=Input nth=3
+key Ctrl+T
+type "246810"
+key Enter
+expect text "Token rotated"
+expect text "tk_live_rotated_2"
+check

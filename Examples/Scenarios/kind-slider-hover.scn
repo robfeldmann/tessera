@@ -1,0 +1,27 @@
+# While the pointer is over the track of a slider that asks for changes, the thumb a press
+# there would move draws in `accent`: the focused temperature of `kinds/slider/driven` rests
+# in `focus`. Off the track, on the label's row or a row below, it rests again, and no move
+# asks for a change.
+app kinds/slider/driven
+size 80x4
+term colors=true theme=probe
+
+expect cell 1,47 fg=focus bold
+move 3,1
+expect cell 1,47 fg=accent bold
+move 70,1
+expect cell 1,47 fg=accent bold
+move 70,0
+expect cell 1,47 fg=focus bold
+move 47,1
+expect cell 1,47 fg=accent bold
+move 47,3
+expect cell 1,47 fg=focus bold
+expect text 3 "temperature: 0.6"
+
+resize 40x4
+move 3,1
+expect cell 1,23 fg=accent bold
+move 3,2
+expect cell 1,23 fg=focus bold
+check

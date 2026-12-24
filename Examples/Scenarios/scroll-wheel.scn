@@ -6,7 +6,7 @@ app scroll
 size 80x24
 term colors=true theme=dark
 
-expect mouse-tracking buttons
+expect mouse-tracking motion
 
 # The page: a notch is a row, and at its start a turn up moves nothing. Its turns aim at
 # 38,5, a cell right of the content's column that only the page owns, wherever it is scrolled.

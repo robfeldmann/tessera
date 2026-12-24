@@ -8,7 +8,7 @@ extension InputPage {
   /// The states of the Input page's kinds.
   public static var states: [KindState] {
     [
-      KindState("editor", "default") { editorDefault() },
+      KindState("editor", "default", rows: 27) { editorDefault() },
       KindState("editor", "typing") { editorTyping(step: 0) },
       KindState("editor", "typing-step-1") { editorTyping(step: 1) },
       KindState("editor", "typing-step-2") { editorTyping(step: 2) },
@@ -34,6 +34,9 @@ extension InputPage {
       KindState("editor", "preview-long-unbroken-path") {
         composer(draft(longPath))
       },
+      KindState("editor", "preview-disabled") {
+        composer(draft("Rename greet to welcome").disabled())
+      },
       KindState("editor", "preview-readonly") {
         composer(draft("Rename greet to welcome").readonly())
       },
@@ -52,7 +55,9 @@ extension InputPage {
             .decor([EditorDecor(from: 8, to: 21, .accent, .strong)])
         )
       },
-      KindState("editor", "preview-non-latin") {
+      KindState(
+        "editor", "preview-non-latin", contentCharacters: "日本語で挨拶する関数を追加して🚀é"
+      ) {
         composer(draft("日本語で挨拶する関数を追加して 🚀 cafe\u{301}"))
       },
       KindState("editor", "preview-shell-draft") {
@@ -70,35 +75,37 @@ extension InputPage {
       KindState("input", "typing-step-2") { inputTyping(step: 2) },
       KindState("input", "preview") { inputPreview() },
 
-      KindState("otp", "default") { otp() },
+      KindState("otp", "default", contentCharacters: "•") { otp() },
       KindState("otp", "entry") { otpEntry(step: 0) },
       KindState("otp", "entry-step-1") { otpEntry(step: 1) },
       KindState("otp", "entry-step-2") { otpEntry(step: 2) },
-      KindState("otp", "preview") { otpPreview() },
+      KindState("otp", "preview", contentCharacters: "•") { otpPreview() },
 
-      KindState("select", "default") { select() },
-      KindState("select", "menu") { selectMenu(step: 0) },
+      KindState("select", "default", contentCharacters: "…") { select() },
+      KindState("select", "menu", rows: 12) { selectMenu(step: 0) },
       KindState("select", "menu-step-1") { selectMenu(step: 1) },
-      KindState("select", "search") { selectSearch() },
+      KindState("select", "search", rows: 12, contentCharacters: "…") { selectSearch() },
       KindState("select", "states") { selectStates() },
-      KindState("select", "preview") { selectPreview() },
+      KindState("select", "preview", rows: 10) { selectPreview() },
 
-      KindState("calendar", "default") { calendar(step: 0) },
-      KindState("calendar", "default-step-1") { calendar(step: 1) },
-      KindState("calendar", "week") { calendarWeek() },
-      KindState("calendar", "preview") { calendarPreview() },
+      KindState("calendar", "default", contentCharacters: "–·") { calendar(step: 0) },
+      KindState("calendar", "default-step-1", contentCharacters: "–·") {
+        calendar(step: 1)
+      },
+      KindState("calendar", "week", contentCharacters: "·…") { calendarWeek() },
+      KindState("calendar", "preview", contentCharacters: "–·") { calendarPreview() },
 
-      KindState("date", "default") { date() },
-      KindState("date", "open") { dateOpen(step: 0) },
-      KindState("date", "open-step-1") { dateOpen(step: 1) },
-      KindState("date", "preview") { datePreview() },
+      KindState("date", "default") { date().inert() },
+      KindState("date", "open", rows: 12) { dateOpen(step: 0).inert() },
+      KindState("date", "open-step-1") { dateOpen(step: 1).inert() },
+      KindState("date", "preview", rows: 17) { datePreview().inert() },
 
-      KindState("slider", "default") { slider() },
-      KindState("slider", "accent") { sliderAccent() },
-      KindState("slider", "drag") { sliderDrag(0.6) },
+      KindState("slider", "default") { slider().inert() },
+      KindState("slider", "accent") { sliderAccent().inert() },
+      KindState("slider", "drag") { sliderDrag(0.6).inert() },
       KindState("slider", "drag-step-1") { sliderDrag(0.7) },
       KindState("slider", "drag-step-2") { sliderDrag(0.8) },
-      KindState("slider", "preview") { sliderPreview() },
+      KindState("slider", "preview") { sliderPreview().inert() },
 
       KindState("switch", "default") { switches() },
       KindState("switch", "flip") { switchFlip(isOn: false) },
@@ -119,14 +126,13 @@ extension InputPage {
       KindState("field", "validate") { fieldValidate(step: 0) },
       KindState("field", "validate-step-1") { fieldValidate(step: 1) },
       KindState("field", "validate-step-2") { fieldValidate(step: 2) },
-      KindState("field", "preview") { fieldPreview() },
+      KindState("field", "preview", contentCharacters: "–") { fieldPreview() },
     ]
   }
 
   /// The Input states the kinds cannot show yet.
   public static var gaps: [KindGap] {
     [
-      KindGap("editor", "preview-disabled", lacks: "the prop `disabled`"),
       KindGap(
         "editor", "preview-vim-normal",
         lacks: "the document's focus on the editor: the reference draws the program's "
@@ -170,7 +176,7 @@ extension InputPage {
         .anchor(25)
         .ghost(" and tag it")
         .decor([EditorDecor(from: 25, to: 32, .accent)])
-        .prompt([span("› ", .muted)])
+        .prompt([span("> ", .muted)])
         .maxLines(6)
         .sendable()
         .role("demo.draft")
@@ -178,20 +184,21 @@ extension InputPage {
         .tone(.accent)
         .grow(1)
       Editor()
-        .placeholder([span("Write a reply, Enter to send", .em)])
+        .placeholder("Write a reply, Enter to send")
         .variant(.field)
         .buttons([
           EditorButton("attach", icon: .plus).help("Attach file"),
           EditorButton("send", text: "Send").variant(.primary).keyboardShortcut("enter")
             .help("Send"),
         ])
+        .onSubmit {}
         .accessibilityLabel("Reply")
       Editor("local total = 42\nprint(total)\n")
         .language("lua")
         .highlight(false)
         .cursor(6)
         .decor([EditorDecor(from: 6, to: 11, .accent, effect: .pulse)])
-        .gutter(["1 │ ", "2 │ ", "3 │ "])
+        .gutter(["1 | ", "2 | ", "3 | "])
         .virtualText(["  : integer", "", ""])
         .nowrap()
         .maxLines(2)
@@ -213,8 +220,8 @@ extension InputPage {
         .accessibilityLabel("Generated summary")
         .frame(minWidth: .characters(30), maxHeight: .lines(6))
       Editor("Old draft").tone(.warning).hidden()
+      composerDock()
     }
-    composerDock()
   }
 
   /// The dock of the section `editor`: a composer with a prompt, a copy button, a stop
@@ -223,7 +230,7 @@ extension InputPage {
     Editor("Summarize the failing test")
       .variant(.field)
       .cursor(26)
-      .prompt([span("› ", .muted)])
+      .prompt([span("> ", .muted)])
       .buttons([
         EditorButton("attach", icon: .plus).help("Attach file"),
         EditorButton("copy", icon: .copy).variant(.quiet).help("Copy draft"),
@@ -233,6 +240,7 @@ extension InputPage {
         EditorButton("send", text: "Send").variant(.primary).keyboardShortcut("enter")
           .help("Send"),
       ])
+      .onSubmit {}
       .accessibilityLabel("Message")
   }
 
@@ -268,7 +276,7 @@ extension InputPage {
   {
     Col {
       Row(alignment: .start, spacing: .sm) {
-        editor
+        editor.grow(1)
       }
       .role("omp.composer.line")
       Row(alignment: .center, spacing: .sm) {
@@ -368,6 +376,81 @@ extension InputPage {
   }
 }
 
+// MARK: - A driven input
+
+extension InputPage {
+  /// A search field whose text the program owns, over the text it holds and the last one it
+  /// was sent: Enter and the button at the field's end send it, and the mark in the field
+  /// clears it. The button under them is on the letter `q`, which a person typing does not
+  /// press.
+  @MainActor
+  package final class DrivenInput: Application {
+    private var text = ""
+    private var sent = ""
+    private var quits = 0
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        Input(Binding(get: { self.text }, set: { self.text = $0 }))
+          .icon(.search).clear().placeholder("Search rows")
+          .buttons([EditorButton("send", text: "Send").variant(.primary)])
+          .onSubmit { self.sent = self.text }
+          .onAction { act in
+            switch act.name {
+            case "clear": self.text = ""
+            case "send": self.sent = self.text
+            default: break
+            }
+          }
+        Text("text: \(text)")
+        Text("sent: \(sent)")
+        Button("Quit \(quits)") { self.quits += 1 }.keyboardShortcut("q")
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+  }
+}
+
+// MARK: - A driven editor
+
+extension InputPage {
+  /// A draft the program owns, over the text it holds and the last one it was sent, a row
+  /// of each written with `|` between its lines. Enter and the button under the editor send
+  /// it, and Ctrl-J breaks the line. The well grows to three rows and then scrolls. The
+  /// button at the end is on the letter `q`, which a person typing does not press.
+  @MainActor
+  package final class DrivenEditor: Application {
+    private var text = ""
+    private var sent = ""
+    private var quits = 0
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        Editor(Binding(get: { self.text }, set: { self.text = $0 }))
+          .placeholder("Write a reply")
+          .maxLines(3)
+          .buttons([EditorButton("send", text: "Send").variant(.primary)])
+          .onSubmit { self.sent = self.text }
+          .onAction { _ in self.sent = self.text }
+        Text("text: \(Self.line(text))")
+        Text("sent: \(Self.line(sent))")
+        Button("Quit \(quits)") { self.quits += 1 }.keyboardShortcut("q")
+      }
+    }
+
+    package init() {}
+
+    private static func line(_ text: String) -> String {
+      text.split(separator: "\n", omittingEmptySubsequences: false).joined(separator: "|")
+    }
+
+    package func apply(_ event: InputEvent) {}
+  }
+}
+
 // MARK: - Otp
 
 extension InputPage {
@@ -424,6 +507,61 @@ extension InputPage {
     Otp("481927").state(.error).hint("Incorrect code. Request a new one.")
     Otp("48").mask(.dot)
     Otp("").disabled(reason: "Sign in first")
+  }
+}
+
+// MARK: - A driven code
+
+extension InputPage {
+  /// A sign-in code the program checks as soon as it is whole. It verifies `481927` and
+  /// refuses any other, and clears the code on Escape, which the code leaves to it. The
+  /// button under it is on the letter `q`, which a person typing does not press.
+  @MainActor
+  package final class DrivenOtp: Application {
+    private var code = ""
+    private var checks = 0
+    private var quits = 0
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        Otp(
+          Binding(
+            get: { self.code },
+            set: {
+              self.code = $0
+              self.checks += $0.count == 6 ? 1 : 0
+            })
+        )
+        .state(verdict)
+        .hint(hint)
+        Text("code: \(code)")
+        Text("checks: \(checks)")
+        Button("Quit \(quits)") { self.quits += 1 }.keyboardShortcut("q")
+      }
+    }
+
+    private var verdict: OtpState? {
+      guard code.count == 6 else {
+        return nil
+      }
+      return code == "481927" ? .success : .error
+    }
+
+    private var hint: String {
+      switch verdict {
+      case .error: "Incorrect code"
+      case .success: "Verified"
+      case nil: "Code sent to •••• 17"
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {
+      if case .key(let key) = event, key.kind != .release, key.code == .escape {
+        code = ""
+      }
+    }
   }
 }
 
@@ -646,99 +784,333 @@ extension InputPage {
   /// presets.
   @ViewBuilder
   private static func calendarPreview() -> some View {
-    CalendarView(.range("2026-10-12", "2026-10-16"))
-      .range()
-      .today("2026-10-30")
-      .month("2026-10")
-    CalendarView(.day("2026-10-21"))
-      .earliest("2026-10-06")
-      .latest("2026-10-27")
-      .weekStart(.sun)
-      .today("2026-10-30")
-      .marks(deployMarks)
-      .note("Deploys run Tue–Thu · 3 scheduled")
-    CalendarView(.range("2026-10-24", "2026-10-30"))
-      .variant(.week)
-      .range()
-      .today("2026-10-30")
-      .preset("7d")
-      .presets([
-        CalendarPreset("today", label: "Today"),
-        CalendarPreset("7d", label: "Last 7 days"),
-        CalendarPreset("30d", label: "Last 30 days"),
-      ])
-      .note("7 days · 1,284 runs")
+    Col(spacing: .md) {
+      CalendarView(.range("2026-10-12", "2026-10-16"))
+        .range()
+        .today("2026-10-30")
+        .month("2026-10")
+      CalendarView(.day("2026-10-21"))
+        .earliest("2026-10-06")
+        .latest("2026-10-27")
+        .weekStart(.sun)
+        .today("2026-10-30")
+        .marks(deployMarks)
+        .note("Deploys run Tue–Thu · 3 scheduled")
+      CalendarView(.range("2026-10-24", "2026-10-30"))
+        .variant(.week)
+        .range()
+        .today("2026-10-30")
+        .preset("7d")
+        .presets([
+          CalendarPreset("today", label: "Today"),
+          CalendarPreset("7d", label: "Last 7 days"),
+          CalendarPreset("30d", label: "Last 30 days"),
+        ])
+        .note("7 days · 1,284 runs")
+    }
+  }
+}
+
+// MARK: - Driven by a program
+
+extension InputPage {
+  /// The `calendar` default state's range with the program owning the value and the month,
+  /// and two rows under the calendar that tell what the program holds.
+  @MainActor
+  package final class DrivenCalendar: Application {
+    private var value = CalendarValue.range("2026-10-12", "2026-10-16")
+    private var month = "2026-10"
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        CalendarView(value)
+          .range()
+          .month(month)
+          .today("2026-10-30")
+          .onChange { self.value = $0 }
+          .onMonth { self.month = $0 }
+        Text(held)
+        Text("month: \(month)")
+      }
+    }
+
+    private var held: String {
+      switch value {
+      case .day(let day): day
+      case .range(let first, let last): "\(first) to \(last ?? "none")"
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+  }
+
+  /// A month with limits above a week with presets, with the program owning what each
+  /// holds.
+  @MainActor
+  package final class DrivenCalendars: Application {
+    private var day = CalendarValue.day("2026-10-21")
+    private var week = CalendarValue.range("2026-10-24", "2026-10-30")
+    private var preset = "7d"
+
+    package var body: some View {
+      Col(spacing: .md) {
+        CalendarView(day)
+          .earliest("2026-09-07")
+          .latest("2026-10-27")
+          .month("2026-10")
+          .onChange { self.day = $0 }
+        CalendarView(week)
+          .variant(.week)
+          .range()
+          .today("2026-10-30")
+          .preset(preset)
+          .presets([
+            CalendarPreset("today", label: "Today"),
+            CalendarPreset("7d", label: "Last 7 days"),
+            CalendarPreset("30d", label: "Last 30 days"),
+          ])
+          .onChange { self.week = $0 }
+          .onSelect { self.preset = $0 }
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
   }
 }
 
 // MARK: - Date
 
 extension InputPage {
+  /// `view` with a handler that keeps nothing: a field with none is read-only, and shows
+  /// its value alone.
+  private static func changeable(_ view: DateView) -> DateView {
+    view.onChange { _ in }
+  }
+
   /// The section `date`: a day, a placeholder with limits, a range, and an empty range.
   @ViewBuilder
   private static func date() -> some View {
     Col(spacing: .md) {
-      DateView(.day("2026-10-30")).today("2026-10-12")
-      DateView()
-        .placeholder("Start day")
-        .earliest("2026-10-06")
-        .weekStart(.sun)
-        .cursor("2026-10-07")
-      DateView(.range("2026-10-19", "2026-10-30")).range()
-      DateView().range().placeholder("Choose days")
+      changeable(DateView(.day("2026-10-30")).today("2026-10-12"))
+      changeable(
+        DateView()
+          .placeholder("Start day")
+          .earliest("2026-10-06")
+          .weekStart(.sun)
+          .cursor("2026-10-07"))
+      changeable(DateView(.range("2026-10-19", "2026-10-30")).range())
+      changeable(DateView().range().placeholder("Choose days").today("2026-10-12"))
     }
   }
 
-  /// The section `date open`: both fields open under their calendars, then closed on the
-  /// chosen days.
+  /// The section `date open`: a day's field under its calendar, which covers the field of
+  /// a range waiting for its end, then both closed on the chosen days.
   @ViewBuilder
   private static func dateOpen(step: Int) -> some View {
     Col(spacing: .md) {
-      if step == 0 {
+      changeable(
         DateView(.day("2026-10-30"))
-          .open()
+          .open(step == 0)
           .month("2026-10")
           .latest("2026-10-31")
           .marks([CalendarMark("2026-10-08"), CalendarMark("2026-10-14", tone: .info)])
-          .note("Due on Friday")
-        DateView(.range("2026-10-19", nil))
-          .range()
-          .open()
-          .month("2026-10")
-          .earliest("2026-10-06")
-          .latest("2026-10-27")
-          .weekStart(.mon)
-      } else {
-        DateView(.day("2026-10-30"))
-          .open(false)
-          .month("2026-10")
-          .latest("2026-10-31")
-          .marks([CalendarMark("2026-10-08"), CalendarMark("2026-10-14", tone: .info)])
-          .note("Due on Friday")
-        DateView(.range("2026-10-19", "2026-10-27"))
+          .note("Due on Friday"))
+      changeable(
+        DateView(.range("2026-10-19", step == 0 ? nil : "2026-10-27"))
           .range()
           .open(false)
           .month("2026-10")
           .earliest("2026-10-06")
           .latest("2026-10-27")
-          .weekStart(.mon)
-      }
+          .weekStart(.mon))
     }
   }
 
   /// The preview `date`: closed with a day, with a range, with a placeholder, and open.
   @ViewBuilder
   private static func datePreview() -> some View {
-    DateView(.day("2026-10-30"))
-    DateView(.range("2026-10-19", "2026-10-30")).range()
-    DateView().placeholder("Start date")
-    DateView(.day("2026-10-30")).open().today("2026-10-12").month("2026-10")
+    Col(spacing: .md) {
+      changeable(DateView(.day("2026-10-30")))
+      changeable(DateView(.range("2026-10-19", "2026-10-30")).range())
+      changeable(DateView().placeholder("Start date").today("2026-10-12"))
+      changeable(
+        DateView(.day("2026-10-30")).open().today("2026-10-12").month("2026-10"))
+    }
+  }
+}
+
+// MARK: - Select, driven
+
+extension InputPage {
+  /// A small form of selects whose values the program holds: a model out of more than the
+  /// menu shows, a searched region with wide names and a theme.
+  ///
+  /// Two rows say what the program holds, how often a select told it of an opening or a
+  /// close, and the last query. A query holding `!` disables the region while its menu is
+  /// open.
+  @MainActor
+  package final class DrivenSelect: Application {
+    private static let models = (1...14).map {
+      SelectOption("m\($0)", label: "Model \($0)")
+    }
+    private static let regions = [
+      SelectOption("tokyo", label: "東京 Tokyo"),
+      SelectOption("osaka", label: "大阪 Osaka"),
+      SelectOption("zurich", label: "Zürich"),
+    ]
+
+    private var model = "m2"
+    private var region: String?
+    private var theme = "dark"
+    private var query = ""
+    private var toggles = 0
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 1) {
+        VStack(alignment: .leading, spacing: 0) {
+          Text("model \(model), region \(region ?? "-"), theme \(theme)")
+          Text("toggles: \(toggles) query: \(query)")
+        }
+        Select(Self.models, selection: model)
+          .label("Model")
+          .onToggle { _ in self.toggles += 1 }
+          .onChange { self.model = $0 }
+        Select(Self.regions, selection: region)
+          .label("Region")
+          .search()
+          .disabled(query.contains("!"))
+          .onToggle { _ in self.toggles += 1 }
+          .onEdit { text, _ in self.query = text }
+          .onChange { self.region = $0 }
+        Select(["light", "dark", "system"], selection: theme)
+          .label("Theme")
+          .onToggle { _ in self.toggles += 1 }
+          .onChange { self.theme = $0 }
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+  }
+
+  /// A release checklist that scrolls, with the branch to release from chosen between two
+  /// of its steps.
+  @MainActor
+  package final class DrivenScrollingSelect: Application {
+    private var branch = "main"
+    private var toggles = 0
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 1) {
+        VStack(alignment: .leading, spacing: 0) {
+          Text("releasing from \(branch)")
+          Text("toggles: \(toggles)")
+        }
+        Text("Release checklist")
+        ScrollView {
+          VStack(alignment: .leading, spacing: 0) {
+            Text("1. Merge the open pull requests")
+            Text("2. Update the changelog")
+            Select(["main", "release/2.0"], selection: branch)
+              .label("Branch")
+              .onToggle { _ in self.toggles += 1 }
+              .onChange { self.branch = $0 }
+            Text("3. Tag the new version")
+            Text("4. Build the archives")
+            Text("5. Publish the release notes")
+            Text("6. Announce the release")
+          }
+        }
+        .frame(maxHeight: .lines(5))
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+  }
+}
+
+// MARK: - Date, driven
+
+extension InputPage {
+  /// A day's field above a range's, with the program owning each value and keeping neither
+  /// calendar's `open`. It refuses a day before today and says why under that field until
+  /// the next pick it takes, and rows tell what it holds and what the fields told it.
+  @MainActor
+  package final class DrivenDates: Application {
+    private static let today = "2026-10-12"
+
+    private var day = CalendarValue.day("2026-10-30")
+    private var days = CalendarValue.range("2026-10-19", "2026-10-30")
+    private var shown = false
+    private var refused: String?
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        dayField
+        Field("Days") {
+          DateView(days)
+            .range()
+            .today(Self.today)
+            .onToggle { self.shown = !$0 }
+            .onChange {
+              self.days = $0
+              self.refused = nil
+            }
+        }
+        Text(held(day))
+        Text(held(days))
+        Text("calendar: \(shown ? "shown" : "closed")")
+        Text("refused: \(refused ?? "none")")
+      }
+    }
+
+    private var dayField: some View {
+      let field = Field("Day") {
+        DateView(day)
+          .today(Self.today)
+          .latest("2026-10-31")
+          .onToggle { self.shown = !$0 }
+          .onChange {
+            guard case .day(let picked) = $0 else {
+              return
+            }
+            guard picked >= Self.today else {
+              self.refused = picked
+              return
+            }
+            self.day = $0
+            self.refused = nil
+          }
+      }
+      return refused == nil ? field : field.error("Pick October 12 or later")
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+
+    private func held(_ value: CalendarValue) -> String {
+      switch value {
+      case .day(let day): day
+      case .range(let first, let last): "\(first) to \(last ?? "none")"
+      }
+    }
   }
 }
 
 // MARK: - Slider
 
 extension InputPage {
+  // The samples of `slider`, `slider accent`, and the preview are inert, so they draw
+  // unfocused and no key reaches them.
+
   /// The section `slider`: units, formats, every tick setting, disabled sliders, and a
   /// range.
   @ViewBuilder
@@ -795,17 +1167,45 @@ extension InputPage {
   /// The preview `slider`: both looks, a range, and a disabled slider.
   @ViewBuilder
   private static func sliderPreview() -> some View {
-    Slider("Opacity", value: 72, step: 1).unit("%")
-    Slider("Latency", values: 200...1_200, in: 0...2_000, step: 50).format(.duration)
-    Slider("Temperature", value: 0.6, in: 0...1, step: 0.1).variant(.accent)
-    Slider("Volume", value: 40).disabled(reason: "Muted by your admin")
+    Col(spacing: .sm) {
+      Slider("Opacity", value: 72, step: 1).unit("%")
+      Slider("Latency", values: 200...1_200, in: 0...2_000, step: 50).format(.duration)
+      Slider("Temperature", value: 0.6, in: 0...1, step: 0.1).variant(.accent)
+      Slider("Volume", value: 40).disabled(reason: "Muted by your admin")
+    }
+  }
+}
+
+// MARK: - Slider, driven
+
+extension InputPage {
+  /// The `slider drag` slider with the program owning the temperature, which starts at 0.6:
+  /// the arrows or a drag along the track set another, and the line under it tells it.
+  @MainActor
+  package final class DrivenSlider: Application {
+    private var temperature = 0.6
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        Slider("Temperature", value: temperature, in: 0...1, step: 0.1)
+          .variant(.accent)
+          .ticks(.everyStep)
+          .onChange { if case .single(let value) = $0 { self.temperature = value } }
+        Text("temperature: \(temperature)")
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
   }
 }
 
 // MARK: - Switch
 
 extension InputPage {
-  /// The section `switch`: the three looks, on and off, disabled, and with labels.
+  /// The section `switch`: the three looks, on and off, disabled, and with labels. It is
+  /// inert, so it draws unfocused and no key reaches it.
   @ViewBuilder
   private static func switches() -> some View {
     Col(spacing: .sm) {
@@ -828,20 +1228,100 @@ extension InputPage {
         .labels(off: "dry", on: "live")
         .disabled()
     }
+    .inert()
   }
 
   /// The section `switch flip`: a switch off, then on.
   @ViewBuilder
   private static func switchFlip(isOn: Bool) -> some View {
-    Switch("Wrap text", isOn: isOn).hint("Fold lines to fit the pane")
+    Switch("Wrap text", isOn: isOn).hint("Fold lines to fit the pane").inert()
   }
 
-  /// The preview `switch`: the three looks.
+  /// The preview `switch`: the three looks, inert like the section.
   @ViewBuilder
   private static func switchPreview() -> some View {
-    Switch("Wrap long lines", isOn: true).hint("Soft-wrap instead of scrolling")
-    Switch("Follow output", isOn: true).variant(.compact)
-    Switch("Theme", isOn: true).variant(.segment).labels(off: "Light", on: "Dark")
+    Col(spacing: .sm) {
+      Switch("Wrap long lines", isOn: true).hint("Soft-wrap instead of scrolling")
+      Switch("Follow output", isOn: true).variant(.compact)
+      Switch("Theme", isOn: true).variant(.segment).labels(off: "Light", on: "Dark")
+    }
+    .inert()
+  }
+}
+
+extension InputPage {
+  /// A switch with a hint and a two-sided segment, each turned by the program.
+  ///
+  /// The first line says what the program holds and how often a switch asked it for a
+  /// state. A key or a press asks; the switch turns because the program sets `isOn`.
+  @MainActor
+  package final class DrivenSwitch: Application {
+    private var wrap = false
+    private var dark = false
+    private var asked = 0
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        Text("wrap: \(wrap ? "on" : "off") theme: \(dark ? "dark" : "light") x\(asked)")
+        Switch("Wrap text", isOn: wrap)
+          .hint("Fold lines to fit the pane")
+          .onChange {
+            self.wrap = $0
+            self.asked += 1
+          }
+        Switch("Theme", isOn: dark)
+          .variant(.segment)
+          .labels(off: "Light", on: "Dark")
+          .onChange {
+            self.dark = $0
+            self.asked += 1
+          }
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+  }
+}
+
+// MARK: - Field
+
+extension InputPage {
+  /// A form of two fields around switches, whose states the program holds: the first line
+  /// says what it holds and how often a switch asked it for a state (`xN`).
+  package final class DrivenField: Application {
+    private var notify = false
+    private var telemetry = false
+    private var asked = 0
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        Text(
+          "notify: \(notify ? "on" : "off") telemetry: \(telemetry ? "on" : "off") "
+            + "x\(asked)")
+        Col {
+          Field("Notifications") {
+            Switch(isOn: notify).onChange {
+              self.notify = $0
+              self.asked += 1
+            }
+          }
+          .hint("Email on each deploy")
+          Field("Telemetry", variant: .row) {
+            Switch(isOn: telemetry).onChange {
+              self.telemetry = $0
+              self.asked += 1
+            }
+          }
+          .warning("Needed for alerts")
+        }
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
   }
 }
 
@@ -1002,7 +1482,7 @@ extension InputPage {
   /// a note, and styled labels and hints.
   @ViewBuilder
   private static func field() -> some View {
-    Col(spacing: .lg) {
+    Col(spacing: .md) {
       Field("App name") {
         Input("api-gateway")
       }
@@ -1115,37 +1595,39 @@ extension InputPage {
   /// with a hint, an error, and a warning.
   @ViewBuilder
   private static func fieldPreview() -> some View {
-    Field("Service name") {
-      Input("api-gateway")
-    }
-    .hint("Lowercase letters, digits and dashes")
-    .required()
-    Field("Port") {
-      Input("70000")
-    }
-    .error("Must be 1–65535")
-    Field("Region") {
-      Select(["eu-west-1", "us-east-1"], selection: "eu-west-1")
-    }
-    .warning("Near its quota")
-    Field("Auto-update", variant: .row) {
-      Select(["Never", "Daily", "Weekly"], selection: "Daily")
-    }
-    .hint("Check daily, install on quit")
-    Field("Launch at login", variant: .row) {
-      Switch(isOn: true)
-    }
-    .hint("Start when you sign in")
-    Field("Telemetry", variant: .row) {
-      Switch(isOn: false)
-    }
-    .error("Blocked by your organization")
-    Field("Replicas", variant: .grid) {
-      Input("3")
-    }
-    .error("Quota allows 2 replicas")
-    Field("Due", variant: .grid) {
-      DateView(.day("2026-10-30"))
+    Col(spacing: .md) {
+      Field("Service name") {
+        Input("api-gateway")
+      }
+      .hint("Lowercase letters, digits and dashes")
+      .required()
+      Field("Port") {
+        Input("70000")
+      }
+      .error("Must be 1–65535")
+      Field("Region") {
+        Select(["eu-west-1", "us-east-1"], selection: "eu-west-1")
+      }
+      .warning("Near its quota")
+      Field("Auto-update", variant: .row) {
+        Select(["Never", "Daily", "Weekly"], selection: "Daily")
+      }
+      .hint("Check daily, install on quit")
+      Field("Launch at login", variant: .row) {
+        Switch(isOn: true)
+      }
+      .hint("Start when you sign in")
+      Field("Telemetry", variant: .row) {
+        Switch(isOn: false)
+      }
+      .error("Blocked by your organization")
+      Field("Replicas", variant: .grid) {
+        Input("3")
+      }
+      .error("Quota allows 2 replicas")
+      Field("Due", variant: .grid) {
+        changeable(DateView(.day("2026-10-30")))
+      }
     }
   }
 }

@@ -1,0 +1,56 @@
+── chars ──
+
++-  This week v  ----------------- esc +
+| Search sessions…            5 of 140 |
++--------------------------------------+
+| [Recent 12] Starred  More 3 v        |
+|                        Turns     Age |
+|  Release review           14  12m34s |
+|> fix-login  acme-web       6   5m20s |
+|  retry-queue [+4]         31   1h30m |
+|  docs/preview  Previ~      2   1m30s |
+|  scratch [local] [+1]                |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
++--------------------------------------+
+| Filters  [x Errors] [Slow]           |
++--------------------------------------+
+── style ──
+
+AA...............AAAAAAAAAAAAAAAAA.AAA.A
+A.AAAAAAAAAAAAAAAA............AAAAAAAA.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.BBBBBBBBBBB..........................A
+A........................AAAAA.....AAA.A
+A...........................AA..AAAAAA.A
+ABCDDDCCCCCCCCEEEEEEEECCCCCCCECCCEEEEECA
+A..............AAAA.........AA...AAAAA.A
+A..AAAAAAAAAAAA..FFFFFF......A...AAAAA.A
+A..........BBBBBBB.AAAA................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.AAAAAAA..BBBBBBBBBB..................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  reverse
+D  bold reverse
+E  dim reverse
+F  dim italic

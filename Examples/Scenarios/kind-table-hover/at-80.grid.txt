@@ -1,0 +1,35 @@
+── chars ──
+  Service                     State      Version     p95  Latency
+────────────────────────────────────────────────────────────────────────────────
+  ● api-gateway               ▐live▌     1.4.2    182 ms  ▅▇▇█▇
+▌ ● billing                   ▐waiting▌  2.0.0     96 ms  ▁▁▅▁█     ▐Promote  p▌
+  ● ☐ legacy                  ▐waiting▌  0.9.8    340 ms  ▅▅▅▅▅        ▐Promote▌
+  ● worker                    ▐down▌     1.4.2         -  ▁▁▁▁▁
+── style ──
+..AAAAAAA.....................AAAAA......AAAAAAA.....AAA..AAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+CCDCEEEEEEEEEEECCCCCCCCCCCCCCCDFFFFDCCCCCEEEEECCCCEEEEEECCGGGGGCCCCCCCCCCCCCCCCC
+HIJIKKKKKKKIIIIIIIIIIIIIIIIIIIJLLLLLLLJIIKKKKKIIIIIKKKKKIIJJJJJIIIIIMNNNNNNNNNNM
+..A.H.OOOOOO..................PLLLLLLLP..OOOOO....OOOOOO..AAAAA........QRRRRRRRQ
+..S.SSSSSS....................SSSSSS.....SSSSS.........S..SSSSS
+── legend ──
+.  default
+A  fg=secondary
+B  fg=border
+C  bg=hover
+D  fg=success bg=hover
+E  fg=primary bg=hover
+F  fg=contrast bg=success bold
+G  fg=accent bg=hover
+H  fg=accent
+I  bg=selection.fill
+J  fg=pending bg=selection.fill
+K  fg=primary bg=selection.fill
+L  fg=contrast bg=pending bold
+M  fg=accent bg=selection.fill
+N  fg=contrast bg=accent bold
+O  fg=primary
+P  fg=pending
+Q  fg=faint(accent)
+R  fg=accent bg=faint(accent)
+S  fg=disabled

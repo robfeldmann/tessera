@@ -135,8 +135,13 @@ package protocol DescribedView: View {
   /// is reached by the key it declares.
   ///
   /// The graph leaves a focusable view out of the focus order while it is hidden or has no
-  /// room, and reads this from the view's current value after each update.
+  /// room, though one a scroll view only has scrolled away stays in it, and reads this from
+  /// the view's current value after each update.
   var isFocusable: Bool { get }
+
+  /// Whether the view is a control, one a person drives, whether or not it takes anything
+  /// now: a disabled button is one, and a line of text is none.
+  var isControl: Bool { get }
 
   /// The keys the view handles, each with its key legend label and the described event it
   /// sends to ``receive(_:)``.
@@ -149,6 +154,13 @@ package protocol DescribedView: View {
   /// the focused view; while any view on screen takes focus, one has it, from the first
   /// layout on, unless every such view is held by a scroll view the user moved last.
   var declaredKeys: [KeyDeclaration] { get }
+
+  /// The keys this view answers for, whether or not they are on offer: a host does not act
+  /// on one itself while the view is visible. The keys of ``declaredKeys`` unless the view
+  /// says otherwise, as a disabled button does, which still shows its key.
+  ///
+  /// Routing and the key legend do not read this.
+  var ownedKeys: [KeyPattern] { get }
 
   /// Whether the view takes every key and paste while it is visible, as an open menu does.
   ///
@@ -193,6 +205,24 @@ package protocol DescribedView: View {
   /// this from the view's current value after each update.
   var pointerInterest: PointerInterest { get }
 
+  /// Whether a press on the view's label, as on a field's, is one on the view: see
+  /// ``_PressLabelView``.
+  ///
+  /// `true` for a view a press does the same to wherever it lands, as a button, a switch or
+  /// a row that is one thing. `false`, the default, for a view where the place pressed says
+  /// something, as a text input, a slider, a calendar, a list or a strip of tabs: its label
+  /// gives it the focus and sends it nothing.
+  var actsOnLabelPress: Bool { get }
+
+  /// Whether an event of a layer this view owns, handed down to it or asking it to close
+  /// the layer, goes on to the owner of this view's own layer when this view declines it.
+  /// By default it goes no further. The Escape of a `.shared` layer is a key, sent to the
+  /// layer's owner alone and never passed on.
+  ///
+  /// A view that draws one level of a layered control, as a menu's ring draws one level of
+  /// its submenus, hands down what it declines so that the control's own owner gets it.
+  var handsDownDeclinedEvents: Bool { get }
+
   /// The described event the view sends itself when focus arrives at it, or `nil` when it
   /// sends none, as a list with no chosen row sends the choice of its first.
   ///
@@ -225,7 +255,33 @@ package protocol DescribedView: View {
   /// the view, which only turns it into a described event that arrives here, so a surface
   /// that sends events itself reaches the same code. An event the kind does not take, by
   /// name or by value, is answered ``EventDisposition/ignored`` and changes nothing.
+  ///
+  /// A view in a layer is not under the layer's owner, so no event goes up to it on its
+  /// own. When a view of a layer makes an event and no view up to the layer's root takes
+  /// it, the graph hands the event to the owner's `receive`, and to no view around the
+  /// owner: so a row of a menu drawn in a layer chooses, though the kind that opened the
+  /// menu keeps its state. The key or the mouse event itself goes no further than the
+  /// layer. An owner in an inert view, or one that takes no input, as a disabled kind, is
+  /// handed nothing. Of the two views, the one that made the event says whether it
+  /// ``activates(by:)``.
   func receive(_ event: DescribedEvent) -> EventDisposition
+
+  /// Takes a described event as ``receive(_:)`` does, and may ask something of the host,
+  /// such as to put text on the clipboard.
+  ///
+  /// This is what the graph calls. A kind that asks something of the host implements this in
+  /// place of ``receive(_:)``; by default it calls ``receive(_:)`` and asks nothing. What
+  /// the view asks counts only when it answers ``EventDisposition/handled``. The graph hands
+  /// it to the host when a key, a press, a drag or a release brought the event about, or
+  /// when the host sent the event to the view itself; a movement of the pointer, a turn of
+  /// the wheel, a paste, and focus arriving put nothing on the clipboard.
+  ///
+  /// A ``StatefulView`` implements ``StatefulView/receive(_:state:asking:)`` instead: the
+  /// graph calls that one and never this one, because ``StatefulView/receive(_:state:)``,
+  /// which it calls by default, has no request to pass on.
+  func receive(
+    _ event: DescribedEvent, asking host: inout HostRequests
+  ) -> EventDisposition
 
   /// The described event `input` sends to this view while it is focused or holds the
   /// focused view, or `nil` when it sends none.
@@ -243,6 +299,21 @@ package protocol DescribedView: View {
   /// top-left cell, from which the view works out which of its parts was hit. By default
   /// the view gives no event.
   func describedEvent(for pointer: PointerEvent) -> DescribedEvent?
+
+  /// Which part of the view the pointer, resting at `pointer`, is over, or `nil` when the
+  /// view draws nothing otherwise there: a row, a title, a button's whole face.
+  ///
+  /// The number is the view's own: it reads the part back from its body's
+  /// ``EnvironmentValues/hoveredPart`` to draw it. The graph asks only a view that asks for
+  /// ``PointerInterest/hover``, after each movement and each layout, and brings the view up
+  /// to date only when the answer changes, so a move inside one part costs nothing. What
+  /// hover draws must not change the size of anything. By default the view has no part.
+  func hoverPart(at pointer: PointerEvent) -> Int?
+
+  /// Whether a view that asks for ``PointerInterest/hover`` draws it in `environment`, its
+  /// own; where it does not, the graph takes it as not asking. `true` unless the view says
+  /// otherwise, as a table does where the program turned its rows' hover off.
+  func drawsHover(in environment: EnvironmentValues) -> Bool
 
   /// Whether `event`, which a press or its release sent this view, acts for the app, as a
   /// row's activation or a chosen menu item does, rather than choosing, moving or folding
@@ -272,6 +343,11 @@ extension DescribedView {
     false
   }
 
+  /// A view that takes focus or presses as it is now.
+  package var isControl: Bool {
+    isFocusable || pointerInterest.contains(.presses)
+  }
+
   /// A view that captures no input.
   package var capturesInput: Bool {
     false
@@ -292,9 +368,24 @@ extension DescribedView {
     []
   }
 
+  /// The keys the view declares.
+  package var ownedKeys: [KeyPattern] {
+    declaredKeys.map(\.key)
+  }
+
   /// A view that asks for no pointer input.
   package var pointerInterest: PointerInterest {
     []
+  }
+
+  /// A view its label only gives the focus.
+  package var actsOnLabelPress: Bool {
+    false
+  }
+
+  /// A view that hands nothing on.
+  package var handsDownDeclinedEvents: Bool {
+    false
   }
 
   /// A view that sends nothing when focus arrives.
@@ -312,6 +403,13 @@ extension DescribedView {
     .ignored
   }
 
+  /// A view that asks nothing of the host.
+  package func receive(
+    _ event: DescribedEvent, asking host: inout HostRequests
+  ) -> EventDisposition {
+    receive(event)
+  }
+
   /// A view whose only keys are the ones it declares.
   package func describedEvent(for input: InputEvent) -> DescribedEvent? {
     nil
@@ -320,6 +418,25 @@ extension DescribedView {
   /// A view that takes no pointer event.
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
     nil
+  }
+
+  /// A view that draws the same under the pointer.
+  package func hoverPart(at pointer: PointerEvent) -> Int? {
+    nil
+  }
+
+  /// A view that draws hover everywhere it asks for it.
+  package func drawsHover(in environment: EnvironmentValues) -> Bool {
+    true
+  }
+
+  /// The pointer input the view asks for in `environment`, its own.
+  package func pointerInterest(in environment: EnvironmentValues) -> PointerInterest {
+    var interest = pointerInterest
+    if interest.contains(.hover), !drawsHover(in: environment) {
+      interest.remove(.hover)
+    }
+    return interest
   }
 
   /// A view none of whose events acts for the app.

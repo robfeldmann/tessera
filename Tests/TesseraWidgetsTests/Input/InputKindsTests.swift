@@ -157,6 +157,7 @@ let inputTable: [KindTableRow] = [
       marks,
       TableProp("cursor", "cursor", .string),
       TableProp("note", "note", .string),
+      disabled,
     ]
   ),
   KindTableRow(
@@ -392,6 +393,7 @@ private var samples: [any View] {
       .cursor("2026-10-20")
       .note("3 days"),
     DateView(.day("2026-10-30"))
+      .disabled(reason: "locked")
       .open()
       .placeholder("Pick a day")
       .range()
@@ -445,14 +447,6 @@ private var samples: [any View] {
   ]
 }
 
-/// A form field of a label too long for a narrow screen around an input.
-@MainActor
-private var signIn: some View {
-  Field("Email address for your account sign in") {
-    Input("rob@example.com")
-  }
-}
-
 @MainActor
 @Suite
 struct `Input kinds` {
@@ -463,7 +457,7 @@ struct `Input kinds` {
 
   @Test
   func `the Input page's fallback count is the kinds that do not draw`() {
-    #expect(fallbackCount(InputKinds.kinds) == 9)
+    #expect(fallbackCount(InputKinds.kinds) == 0)
   }
 
   @Test
@@ -476,33 +470,5 @@ struct `Input kinds` {
       description.props["bounds"]
         == .record(["lowerBound": .number(1), "upperBound": .number(9)])
     )
-  }
-
-  @Test
-  func
-    `a field's fallback box holds its name, its control and the control's name at 80 columns`()
-  {
-    assertInlineSnapshot(of: drawnText(signIn, columns: 80, rows: 5), as: .lines) {
-      """
-      ┌╌ field · Email address for your account sign in ╌┐
-      ╎┌╌ input ╌┐                                       ╎
-      ╎└╌╌╌╌╌╌╌╌╌┘                                       ╎
-      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-      """
-    }
-  }
-
-  @Test
-  func `a field's fallback box cuts its heading at 40 columns`() {
-    assertInlineSnapshot(of: drawnText(signIn, columns: 40, rows: 5), as: .lines) {
-      """
-      ┌╌ field · Email address for your acc…╌┐
-      ╎┌╌ input ╌┐                           ╎
-      ╎└╌╌╌╌╌╌╌╌╌┘                           ╎
-      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-      """
-    }
   }
 }

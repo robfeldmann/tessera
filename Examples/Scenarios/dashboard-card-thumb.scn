@@ -15,7 +15,7 @@ shot top
 key J
 expect text 6 "────────────────────────────────────────────  │                                │"
 expect text 9 "  v2.13.1  Retry paymen  ● reverted  09:15 │  │   ✔ Migrations         passed  █"
-expect text 12 "  v2.12.8  Add Apple Pa  ● replaced    Fri │  │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌   █"
+expect text 12 "  v2.12.8  Add Apple Pa  ● replaced    Fri │  │ ▐↩ Roll back  ⇧ r ┊ Logs  l▌   █"
 check
 shot end
 

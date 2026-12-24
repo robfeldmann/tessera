@@ -13,6 +13,14 @@ extension StyleRoles {
     self[isFocused ? .selectionFill : .selectionInactive]
   }
 
+  /// `style`, which a row or a title draws in, with the pointer over it: on the `hover`
+  /// fill, or, where no fill can stand apart from the ground, underlined when it is the
+  /// label's.
+  func hovered(_ style: Style, isLabel: Bool = false) -> Style {
+    let hover = self[.hover]
+    return isLabel || hover.background != .default ? style.merging(hover) : style
+  }
+
   /// The style of the bar in front of the current row: the accent while the kind has focus,
   /// the secondary role otherwise.
   func currentRowBar(isFocused: Bool) -> Style {

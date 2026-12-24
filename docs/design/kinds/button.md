@@ -110,14 +110,14 @@ Callouts (40x5, 0-based):
 
 The button stores nothing; every value is the app's, given again on every update.
 
-| State      | Owner   | Type                                    | Reset or clamp rule                                                        |
-| ---------- | ------- | --------------------------------------- | -------------------------------------------------------------------------- |
-| busy       | Binding | `Bool`                                  | app-owned; while true the key and the click send nothing                   |
-| disabled   | Binding | `Bool` or reason string                 | app-owned; while set the key and the click send nothing                    |
-| is hovered | derived | `Bool`                                  | read at render from the graph's hover target; false while disabled or busy |
-| keys       | Binding | declared key chords                     | app-owned; the first is drawn, every one is declared                       |
-| on         | Binding | `Bool`                                  | app-owned; the button never flips it, the app does in `receive`            |
-| variant    | Binding | `default`, `primary`, `quiet`, `danger` | app-owned                                                                  |
+| State      | Owner   | Type                                    | Reset or clamp rule                                                                        |
+| ---------- | ------- | --------------------------------------- | ------------------------------------------------------------------------------------------ |
+| busy       | Binding | `Bool`                                  | app-owned; while true the key and the click send nothing                                   |
+| disabled   | Binding | `Bool` or reason string                 | app-owned; while set the key and the click send nothing                                    |
+| is hovered | derived | `Bool`                                  | read at render from what the graph says the pointer rests on; false while disabled or busy |
+| keys       | Binding | declared key chords                     | app-owned; the first is drawn, every one is declared                                       |
+| on         | Binding | `Bool`                                  | app-owned; the button never flips it, the app does in `receive`                            |
+| variant    | Binding | `default`, `primary`, `quiet`, `danger` | app-owned                                                                                  |
 
 ## States
 
@@ -294,17 +294,17 @@ The button binds the key it declares and sends the described event `click` (`{ev
 
 ## Mouse table
 
-| Event | Region | Precondition              | Effect                                                                                                                   | Consumed |
-| ----- | ------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------- |
-| click | Button | not disabled and not busy | sends `click`, the same as the key                                                                                       | yes      |
-| click | Button | busy                      | none; the click is taken                                                                                                 | yes      |
-| click | Button | disabled                  | none; the click falls through to the views behind                                                                        | no       |
-| click | Beside | not disabled and not busy | sends `click`, when nothing else takes the press                                                                         | yes      |
-| click | Beside | busy                      | none; the click is taken, when nothing else takes it                                                                     | yes      |
-| click | Beside | disabled                  | none; no other button takes the click                                                                                    | no       |
-| move  | Button | not disabled and not busy | the graph makes the button its hover target: the label underlines and the tooltip (`help`, or the disabled reason) shows | no       |
+| Event | Region | Precondition              | Effect                                                                                                | Consumed |
+| ----- | ------ | ------------------------- | ----------------------------------------------------------------------------------------------------- | -------- |
+| click | Button | not disabled and not busy | sends `click`, the same as the key                                                                    | yes      |
+| click | Button | busy                      | none; the click is taken                                                                              | yes      |
+| click | Button | disabled                  | none; the click falls through to the views behind                                                     | no       |
+| click | Beside | not disabled and not busy | sends `click`, when nothing else takes the press                                                      | yes      |
+| click | Beside | busy                      | none; the click is taken, when nothing else takes it                                                  | yes      |
+| click | Beside | disabled                  | none; no other button takes the click                                                                 | no       |
+| move  | Button | not disabled and not busy | the label underlines, except on a `danger` button; the tooltip (`help`, or the disabled reason) shows | no       |
 
-The `move` row is specified and not yet built: the graph has no hover target, so a button draws no hover look and shows no tooltip, and a move over it changes nothing.
+The tooltip of the `move` row is specified and not yet built. A button with an icon and no label has nothing to underline, so it looks the same under the pointer. While a press on the button is held it stays hovered as long as the pointer is on it, and nothing else is hovered.
 
 A click is a press and its release on the button. The press sends `press`, which the button takes and answers with nothing, or `consume` while it is busy; the release sends `click`, and only when it lands where a press would press this button, on its cells or _Beside_ it. A release anywhere else sends nothing, and neither does one that finds the button disabled, busy, hidden or gone. A button whose label or action changed during the press is the same button, and the action it has at the release runs. A held button draws as it does at rest.
 
@@ -328,9 +328,7 @@ The look is set by the variant, then by `on`, `disabled` and the pointer, in tha
 | disabled             | `disabled` brackets  | `disabled`                        | `disabled`              | `disabled`               | dim, no fill                                      |
 | disabled quiet       | none                 | `disabled`                        | `disabled`              | `disabled`               | dim                                               |
 | disabled, in a group | none                 | `disabled` on `surface`           | `disabled` on `surface` | `disabled` on `surface`  | dim                                               |
-| hovered              | unchanged            | underlined                        | unchanged               | unchanged                | underlined                                        |
-
-The `hovered` look is specified and not yet built, as the mouse table says.
+| hovered              | unchanged            | underlined; `danger` unchanged    | unchanged               | unchanged                | underlined; `danger` unchanged                    |
 
 - `danger` without colour draws as `default` rather than as `faint`'s reverse video, which would read as pressed; the verb on the button is the warning.
 - `default` is the reference's neutral chip: the keycap's `surface` fill, not an accent tint. Where `surface` has no fill (`NO_COLOR`, the light `slots` tier) its caps are `[` and `]` in the label's ink around a plain label, one cell each as the half blocks are, and as the ASCII look draws them, since half blocks with no fill under them stand as bars at each end of the label. The [key legend's keycaps](../tokens.md#composite-styles) give way there too, to the plain look. The same holds for any look whose fill is absent: `danger` and pressed in the light `slots` tier, where `faint` paints none, draw brackets in their own ink.

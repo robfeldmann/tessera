@@ -242,18 +242,7 @@ extension List {
     default:
       return nil
     }
-    // The enabled row drawn at a cell, outside the scroll mark's column.
-    func row(at position: TerminalPosition) -> Int? {
-      let row = viewState.scroll.offset + position.row
-      guard rows.indices.contains(row), rows[row].isEnabled, position.row >= 0,
-        position.column >= 0,
-        position.column < pointer.size.columns - (overflows ? 1 : 0)
-      else {
-        return nil
-      }
-      return row
-    }
-    guard let row = row(at: pointer.position) else {
+    guard let row = enabledRow(at: pointer) else {
       return nil
     }
     let id = DescriptionValue.string(rows[row].id)
@@ -272,6 +261,20 @@ extension List {
     let activates =
       pointer.clickCount == 2 && pointer.environment.rowActivation == .secondPress
     return DescribedEvent(name: activates ? "activate" : "select", value: id)
+  }
+
+  /// The enabled row drawn where `pointer` is, outside the scroll mark's column.
+  private func enabledRow(at pointer: PointerEvent) -> Int? {
+    let rows = viewState.rows
+    let position = pointer.position
+    let row = viewState.scroll.offset + position.row
+    let markWidth = rows.count > visibleRows(of: rows.count) ? 1 : 0
+    guard rows.indices.contains(row), rows[row].isEnabled, position.row >= 0,
+      position.column >= 0, position.column < pointer.size.columns - markWidth
+    else {
+      return nil
+    }
+    return row
   }
 
   /// Activating a row acts for the app; choosing one does not.

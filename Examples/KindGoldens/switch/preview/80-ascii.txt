@@ -1,0 +1,6 @@
+Wrap long lines                                                              [x]
+Soft-wrap instead of scrolling
+
+[x] Follow output
+
+Theme                                                               Light [Dark]

@@ -43,6 +43,11 @@ extension KindLook {
   /// The divider between the buttons of a `buttons` group.
   @_spi(Looks) public var buttonsDivider = ButtonsDivider.drawn
 
+  /// Where an editor's buttons stand.
+  @_spi(Looks) public var editorButtonPlace = EditorButtonPlaceLook.drawn
+  /// Where an editor's mode chip stands.
+  @_spi(Looks) public var editorMode = EditorModeLook.drawn
+
   /// How a strip menubar draws its open title.
   public var menubarOpenTitle = MenubarOpenTitle.drawn
 
@@ -65,7 +70,28 @@ private enum KindLooksKey: EnvironmentKey {
   static let defaultValue = KindLooks()
 }
 
+private enum DrawsAsFocusedKey: EnvironmentKey {
+  static let defaultValue = false
+}
+
+private enum RowsDrawAsFocusedKey: EnvironmentKey {
+  static let defaultValue = false
+}
+
 extension EnvironmentValues {
+  /// Whether an input draws its focused form without having focus.
+  var drawsAsFocused: Bool {
+    get { self[DrawsAsFocusedKey.self] }
+    set { self[DrawsAsFocusedKey.self] = newValue }
+  }
+
+  /// Whether a list draws its focused form without having focus, as the one in a card at
+  /// a caret does, which takes the keys while the field keeps focus.
+  var rowsDrawAsFocused: Bool {
+    get { self[RowsDrawAsFocusedKey.self] }
+    set { self[RowsDrawAsFocusedKey.self] = newValue }
+  }
+
   /// The looks the kinds in this subtree draw.
   @_spi(Looks) public var kindLooks: KindLooks {
     get { self[KindLooksKey.self] }
@@ -88,16 +114,24 @@ extension EnvironmentValues {
 
 extension View {
   /// Draws this view's subtree in `drawing`, whatever the terminal gives the rest of the tree.
-  @_spi(Looks) @ViewBuilder
+  /// A change of `drawing` keeps the subtree's focus and state.
+  @_spi(Looks)
   public func kindLooksDrawing(_ drawing: KindLooksDrawing) -> some View {
-    switch drawing {
-    case .terminal:
+    EnvironmentReader { environment in
       self
-    case .noColor:
-      environment(\.styleRoles, StyleRoles(TerminalColorInputs(depth: .noColor)))
-    case .ascii:
-      environment(\.charset, .ascii)
+        .environment(
+          \.styleRoles,
+          drawing == .noColor
+            ? StyleRoles(TerminalColorInputs(depth: .noColor)) : environment.styleRoles
+        )
+        .environment(\.charset, drawing == .ascii ? .ascii : environment.charset)
     }
+  }
+
+  /// Draws the inputs of this subtree as if each had focus, which a sample that takes none
+  /// needs to show a look of the focused form.
+  @_spi(Looks) public func kindLooksFocused() -> some View {
+    environment(\.drawsAsFocused, true)
   }
 }
 

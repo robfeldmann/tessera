@@ -1,12 +1,12 @@
 ---
 kind: view
-status: wireframed
+status: implemented
 wire: input
 swift: Input
 page: Input
 group: fields
 milestone: 3
-cells: fallback
+cells: drawn
 described: true
 props:
 - anchor
@@ -37,511 +37,1341 @@ props:
 
 # Input
 
-> The kind is `input` (`Input`). The body below still calls the component `TextField`; its wireframes and tables were drawn for that widget, and the props are the reference's (`elements/input.md#input`), so both are checked against the reference before this page is `ready`.
+A one-line text field: a filter, a name, a number, a password.
 
-`TextField` is Tessera's controlled, single-line text-entry widget. It presents an optional label and prompt while the application owns the `Binding<String>`; each accepted edit writes that binding immediately. Its only `NodeState` is the caret and selection's grapheme boundaries plus horizontal reveal position, all disposable and clamped whenever the app replaces the string. The public API uses `TextField` with no compatibility alias.
-
-The public direction is a string-only field with a label, an optional prompt, an optional submit closure, the standard/default style, and an environment-applied `.characterLimit(_:)` (owner decision, 2026-10-10). Custom `TextFieldStyle` is deferred with Toggle and Button (owner decision, 2026-10-10). [API direction](#api-direction) gives the initializers, derived from the translation key and catalog precedent. `TextField` is neither a multiline editor nor secure entry in 1.0.
-
-## Prior art
-
-- Ratatui user-input example: `~/Developer/ratatui/ratatui/main/examples/apps/user-input/src/main.rs` -- copy its explicit cursor request after rendering and the left/right/backspace/Enter interaction vocabulary; reject its app-owned input buffer, character-index model, and explicitly unsupported Unicode handling.
-- Ratatui Paragraph: `~/Developer/ratatui/ratatui/main/ratatui-widgets/src/paragraph.rs` -- copy the no-wrap horizontal-offset rendering shape at lines 420-445 and cell-width rendering at lines 461-480; reject its character-count horizontal offset because a controlled field must reveal only cluster boundaries and position its caret by display cells.
-- Apple SwiftUI [`TextField`](https://developer.apple.com/documentation/swiftui/textfield) -- copy the label + optional prompt vocabulary, continuous `Binding<String>` updates, `onSubmit`, and environment-applied default/custom style direction; reject value/format initializers, scrollable-axis text fields, and the platform-specific `Form` presentation before 1.0.
-- omp2 `Input` ([`input.rs`](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/input.rs#L138-L147)) is the counterpart. Copy its grapheme-safe caret motion and deletion ([`edit`](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/input.rs#L203-L343)), the horizontal reveal that keeps the caret in view and the real terminal cursor at the insertion point instead of a drawn caret ([L488-L510](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/input.rs#L488-L510)), which is omp2's `beam` (key K3), click-to-caret ([L536-L574](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/input.rs#L536-L574)), and paste with newlines folded to spaces ([L576-L590](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/input.rs#L576-L590)). Reject its internal text, cursor, undo stack, and kill ring ([L43-L55](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/input.rs#L43-L55)): the text is the app's binding (key D1), the caret and reveal are NodeState (key D5), and edit history is rejected for 1.0 (key D6). Reject its `Changed` event and value harvesting ([L393-L402](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/input.rs#L393-L402), [L592-L596](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/input.rs#L592-L596)): an edit is a binding write (keys C6 and A10). Reject the cursor-glyph prefix and the focus rail ([L443-L459](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/input.rs#L443-L459)): the standard style frames the input, and focus is the heavy set in `focus` (keys E2 and K7). Reject the italic placeholder that hides on focus ([L482-L487](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/input.rs#L482-L487)): the prompt shows whenever the text is empty (key B11). Reject the `mask` flag: secure entry is post-1.0 (key M8).
-- omp2's `Input` counter ([limit](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/input.rs#L196-L201), [render](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/input.rs#L511-L518)) shows the remaining count right-aligned in muted, and a limit counts without capping input (key M7). Copy that placement and the non-capping rule; reject its `-N` overage and warn role, which the owner replaced with `+N` in `error` (owner decision, omp2 review, 2026-10).
-
-## API direction
-
-These signatures follow the [translation key](../translation-key.md) and catalog precedent; the owner adopted them for the Spec (owner decision, 2026-10-21):
-
-```swift
-public struct TextField<Label: View>: View {
-    public init(
-        text: Binding<String>,
-        prompt: String? = nil,
-        onSubmit: (() -> Void)? = nil,
-        @ViewBuilder label: () -> Label
-    )
-}
-
-extension TextField where Label == Text {
-    public init(
-        _ title: String,
-        text: Binding<String>,
-        prompt: String? = nil,
-        onSubmit: (() -> Void)? = nil
-    )
-}
-
-extension View {
-    public func characterLimit(_ limit: Int?) -> some View
-}
-
-// Deferred with Toggle and Button; outside 1.0 (owner decision, 2026-10-10).
-public protocol TextFieldStyle {
-    associatedtype Body: View
-    @ViewBuilder func makeBody(configuration: TextFieldStyleConfiguration) -> Body
-}
-
-extension View {
-    public func textFieldStyle(_ style: some TextFieldStyle) -> some View
-}
-```
-
-- The text is an app-owned `Binding<String>` that every accepted edit writes (keys D1 and C6); the field never takes an initial value.
-- The label is a `@ViewBuilder label:` with a `String` title convenience, as Toggle and Button take theirs (keys A7 and B11).
-- The prompt is a plain `String?` (key B11: omp2's `placeholder` is `prompt:`), as Callout's optional title and badge are.
-- Submit is the optional `onSubmit:` closure, because the control that submits owns it (key C3). It is `() -> Void`, following [Button](button.md)'s action, an owner decision of 2026-10-10 for Button: the app reads the submitted text from its own binding (owner decision, 2026-10-21).
-- `.characterLimit(_:)` sets an environment value (key M7).
-- There is no `.textFieldStyle(_:)` in 1.0. The standard style is the one built-in look, and a closed set of one look has nothing to select (key B12). The `TextFieldStyle` protocol and its modifier wait with Toggle's and Button's custom styles.
-
-```swift
-// email is a Binding<String> from the app's model.
-TextField("Email address", text: email, prompt: "you@example.com", onSubmit: signIn)
-    .characterLimit(254)
-    .focusable(emailFocusID)
-```
-
-Focus stays explicit at the call site: the field joins the focus ring through `.focusable(_:)` with an app-supplied `FocusID` (keys B10 and E1), reads `isFocused` from the environment to draw its focus frame (key E2), and handles keys only while focused.
-
-A style receives the label, prompt, text display region, focus/enabled state, and caret request site; it may change chrome but cannot own text, selection, or submit behavior. Roles are complete `Style` values, not hard-coded colors: `primary`, `secondary`, `border`, `focus`, `disabled` and `error` ([roles](../tokens.md#roles)); the field names roles, never colours (key J1). Slice 7 supplies the environment keys and the exact style-configuration protocol for the standard/default style; custom `TextFieldStyle` is deferred with Toggle and Button (owner decision, 2026-10-10). This document uses the roles and focus rules in [tokens](../tokens.md).
-
-Inside a [Form](../widgets/form.md) row the Form draws the field's title in its label column and the row cursor in its gutter, and the field draws its value in the value column, with the character counter at the row's trailing edge (see [Character counter](#character-counter)). The Form owns that row's editing keys (Form's key table); how they relate to the key table below is an [open question](#open-questions).
+TSP reference: `elements/input.md#input`.
 
 ## Anatomy
 
-The default field puts the label above a single rounded input row. The frame is compact rather than recreating application chrome; styles can choose a borderless body while preserving the same input region and interaction contract.
+An input is one row: a well on `surface` as wide as the space it is given. The first and the last cell are its edges, blank at rest: focus draws the half blocks `▌` and `▐` there, and a failing input without focus draws bars. The fill stays, so only the input with focus has solid ends, and no input at rest looks selected beside it. The text line fills what the props around it leave.
 
-```wireframe 48x4
-Email address
-╭──────────────────────────────────────────────╮
-│alice@example.com                             │
-╰──────────────────────────────────────────────╯
+```wireframe 44x1 id=anatomy
+ https://│⛓ deploy.acme    │.com ⊗  ▐↗ Open▌
 ```
 
 ```text
-Callouts (48x4, 0-based):
-1. r0       Label -- caller-supplied Label, style role `primary`; omitted only
-            when the caller supplies an empty label; content, wraps above the frame.
-2. r1-r3    Field frame -- standard style, the heavy set in `focus` when focused
-            ([Focus](../tokens.md#focus), rule 1);
-            rounded border set is visual chrome, not a hit target.
-3. r2 c1-c46 Input line -- single unwrapped display viewport; the edited text, one row,
-            scrolls horizontally around the caret, no wrap, no tail mark (Wrap exception
-            below); primary click-to-caret region and the only mouse region in this document.
-4. r2 c1-c46 Prompt slot -- the same input line when text is empty; prompt uses its
-            `secondary` role and never becomes bound text; content, one-row budget
-            (the input line), so a long prompt ends in `…`.
-5. r2       Caret site -- derived terminal position; a focused enabled field requests the
-            hardware cursor here instead of rendering a virtual cursor glyph.
+Callouts (44x1, 0-based):
+1. r0 c0-c34 Well -- the input's own cells, edges included, on `surface`
+2. r0 c0 Edge -- blank at rest; the last cell of the well is the other one
+3. r0 c1-c9 Prefix -- `prefix` in `secondary`, a divider in `border` after it
+4. r0 c10 Icon -- from the [icon catalog](../tokens.md#icon-catalog), one blank cell after it
+5. r0 c12-c23 Text line -- the value, the placeholder, the cursor and the ghost
+6. r0 c27-c31 Suffix -- `suffix`, a divider before it
+7. r0 c33 Clear -- drawn while there is text
+8. r0 c36-c43 Buttons -- after the well, one blank cell apart, each drawn as a [Button](button.md)
 ```
 
-> Wrap exception (rule 1): the editing line stays single-line and scrolls horizontally around the caret, with no wrap and no tail mark. Wrapping would move text under the caret as the user types. Prompt and label are content (owner decision, 2026-10-18).
+```text
+── chars ──
+ https://│⛓ deploy.acme    │.com ⊗  ▐↗ Open▌
+── style ──
+sddddddddbddpppppppppppssssbdddddds.cipppppc
+── legend ──
+.  default
+s  bg=surface -- the well
+p  fg=primary bg=surface -- the value
+i  fg=accent bg=surface -- the icon of a default button
+d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
+b  fg=border bg=surface -- a divider in the well
+c  fg=surface -- the caps of a default button
+```
 
-The label is content: it word-wraps at the field's width, and the label rows add to the field's height (see [Label wrapping](#label-wrapping)). The prompt is content too, but it lives in the input line, whose row budget is one row, so under that fixed budget it marks its last (only) visible row with `…` instead of growing the frame, which would shift the frame when the first character replaces it. The label and prompt inherit `lineLimit` and `truncationMode` from the environment; the editing line pins its own single-line behavior.
+### Shape
 
-Region names for the mouse table: input line.
+Around the text line, from the start: `prefix`, `icon`, `prompt`; from its end: `suffix`, `unit`, the counter, `keys`, the clear mark, the reveal word, the stepper. After the well: `buttons`.
+
+| Part        | Drawing                                             | Drawn while                                   |
+| ----------- | --------------------------------------------------- | --------------------------------------------- |
+| prefix      | `https://│`, `secondary`, then a divider            | always                                        |
+| suffix      | `│.com`, a divider, then `secondary`                | always                                        |
+| icon        | its glyph and one blank cell, `secondary`           | the charset has the glyph                     |
+| prompt      | as given, `secondary`                               | always                                        |
+| placeholder | `secondary`, in the text line                       | nothing shows, and there is no ghost          |
+| ghost       | `secondary`, after the cursor                       | focused, the cursor at the end of the text    |
+| unit        | `bytes`, `secondary`                                | always                                        |
+| keys        | `⌘ F`, `secondary`, in the glyphs of [Kbd](kbd.md)  | at rest and there is no text                  |
+| clear       | `⊗`, `secondary`                                    | there is text, not disabled and not read-only |
+| reveal      | `│ Show` or `│ Hide`                                | `secret`                                      |
+| stepper     | `│ ˄ │ ˅`                                           | `stepper`                                     |
+| buttons     | [Buttons](button.md) one cell apart, after the well | always                                        |
+
+- **One line.** The text never wraps. At rest it reads from its start, and a value too long for the line ends in `…`. While the input has focus the line scrolls sideways to keep the cursor's cell in sight, with no mark at either end.
+- **The cursor** is the terminal's own, placed on the cell where the next character goes, so an input method and the phone's keyboard open there. The line keeps one cell for it after the last character. On a wide character the cursor covers both cells.
+- **Wide characters** are never cut: where half of one would show at an end of the line, a blank cell shows.
+- **Too narrow.** The text line keeps at least eight cells. Buttons go first, to rows of their own under the well, right-aligned, wrapping between whole buttons. Then parts drop in this order: `keys`, `icon`, `suffix`, `prefix`, `unit`, the stepper, the reveal word. Each dropped part still has its key. The least width an input is useful at is 12 cells.
+- **Ring.** `variant = "field"` frames the line in a rounded ring of three rows and no fill, and focus turns the ring heavy. The default and `well` are the one-row well. An addon does not bring the ring with it.
+- **Disabled.** The input keeps its fill, and everything in it is `disabled`. It draws no clear mark and no decoration, and a secret is dots. In ASCII and without colour, where the fill cannot tell it from an input at rest, it stands between `[` and `]`. An empty input can look like one at rest when disabled, since grey has nothing to colour, so give it a reason or a placeholder.
+- **A reason.** `.disabled(reason:)` draws the reason in italic on a row under the input, below its mode chip and buttons, as wide as the input and wrapping. In a [Field](field.md) the reason stands directly under the input, and the field's hint or error under the reason.
+- **Copying.** A copy holds the selected text as it shows: what `decor` hides is not in it. A cut deletes the characters it copied and no others: what is hidden stays, also when the cut takes all that shows, which a deletion does not. A secret is never copied or cut, hidden or shown; a program's own `copy` button can still hand its value to the clipboard.
+- `decor` and `mode` draw as they do in an [Editor](editor.md). A range `decor` hides is not on the line: the cursor steps over it, and an edit that leaves something on the line keeps it. What is typed over a selection goes where the first selected character on the line stood. A hidden secret and a disabled input draw no decoration. `lang` draws nothing, as it does in [Code](code.md). `mono` changes nothing in a terminal. `sendable` and `typeahead` draw nothing.
+- **A line that shows nothing holds nothing** once a person deletes on it. A deletion that takes all that shows writes the empty text, whatever `decor` hides, and so does Backspace or Delete where nothing shows. Typing or pasting over a selection of all that shows replaces the hidden text too, so it gives what deleting first gives. With `[label](https://internal)` shown as `label`, Backspace over the whole of it writes nothing, not an address nobody sees; with `!l` shown as `l`, Backspace takes the `!` too. (owner to weigh) The alternative keeps a mark such as that `!` until one more Backspace. A program that puts the hidden text back is accepted.
+- **All of the text hidden from the start** looks like an empty input: the placeholder shows, with the cursor on its first cell, and only the clear mark, if the input has one, says there is text. Typing keeps the hidden text and goes after it; one Backspace clears it.
+
+### Sizing
+
+| Proposal  | Result | Rule                                                            |
+| --------- | ------ | --------------------------------------------------------------- |
+| nil x nil | 24x1   | with no width proposed, 22 cells of text line and the two edges |
+| 40x1      | 40x1   | takes the width it is given                                     |
+| 80x24     | 80x1   | one row whatever the height; `variant = "field"` is three       |
+| 12x1      | 12x1   | the least useful width; the text line has ten cells             |
+
+A disabled input with a reason is taller by the reason's rows.
+
+## State model
+
+| State           | Owner       | Type               | Reset or clamp rule                                                                                                                                                                                                                                                        |
+| --------------- | ----------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| text            | Binding     | `Binding<String>`  | app-owned; every accepted edit writes it at once, and a value the app writes is shown as it is                                                                                                                                                                             |
+| cursor          | NodeState   | `Int`, characters  | clamps to the text on every update, onto a character boundary; the `cursor` prop moves it when the prop changes                                                                                                                                                            |
+| anchor          | NodeState   | `Int?`, characters | clamps as the cursor does; nil when nothing is selected; a press with Shift and a drag set it; the `anchor` prop moves it when the prop changes                                                                                                                            |
+| reveal offset   | NodeState   | `Int`, cells       | clamps on every layout to the least move that shows the cursor's cell; 0 at rest                                                                                                                                                                                           |
+| history         | NodeState   | the edits          | what each edit took out and put in, and the cursor and anchor around it: at most 200 steps and 8 MiB (owner to weigh), the oldest dropped first and the last kept whatever its size; [dropped](#undo) when the text is not the one the last edit made; none for a `secret` |
+| shown           | NodeState   | `Bool`             | false for a new node; the `reveal` prop sets it when the prop changes; without `secret` it means nothing                                                                                                                                                                   |
+| selection       | derived     | `Range<Int>?`      | between the anchor and the cursor, recomputed on every update                                                                                                                                                                                                              |
+| focused         | Environment | `Bool`             | read from the graph; without focus there is no cursor and the line reads from its start                                                                                                                                                                                    |
+| enabled         | Environment | `Bool`             | false draws the disabled look and takes the input out of the focus order                                                                                                                                                                                                   |
+| disabled reason | derived     | `String?`          | the reason `.disabled(reason:)` gave, or nil; it draws under the input while the input is disabled                                                                                                                                                                         |
+| invalid         | Environment | `Bool`             | set by the [Field](field.md) around it while it has an error; an input has no error of its own                                                                                                                                                                             |
+| character limit | Environment | `Int?`             | read on every render from `.characterLimit(_:)`; nil draws no counter                                                                                                                                                                                                      |
+| count           | derived     | `Int`, characters  | the text's length in user-perceived characters, recomputed on every render                                                                                                                                                                                                 |
+
+The event of a press says whether it selects characters, words or all, and each drag after it extends by the same: characters from the anchor, words or all from what the press took, which the node keeps. Both move with the text when the program changes it, as the cursor does.
+
+When the program changes the text, for example to group the digits of a number, the cursor stays after the letter or digit it stood after, and a cursor at the end with nothing selected stays at the end.
+
+The program owns the text, and its answer to an edit is due before the next event, which is how the runtime works: every event runs the program's update before the next one is read. The next edit builds on the text the program gives. When that is still the text from before the edit:
+
+- after a deletion with nothing selected, the cursor goes past what the deletion took, in the direction it took it, so Backspace and Delete step over a comma the program puts back;
+- after an edit that changed only the case of letters, the cursor goes on, since a program that keeps capitals answers so;
+- after any other edit, the edit is refused, and the cursor and the selection go back to where they were.
+
+When the text of the last edit arrives later, and the person did nothing in between, the cursor goes where that edit left it, also when the text of an earlier edit arrives first.
+
+The program hears of an edit by its binding changing, or by `onChange(_:)` with the new text, and the input draws what the program holds after it. It hears of everything else by an event: `submit` for Enter, and `action` with `clear`, `inc`, `dec` or a button's own name. Clearing and stepping write nothing themselves: the program sets the text, since only it knows what an empty or a next value is.
 
 ## States
 
-### Mobile
+The states of the catalogue, then the looks a form needs. Every state is drawn at 80 and 40 columns; the styled grid of a 40-column drawing is left out where it adds nothing to the one at 80.
 
-`mobile` is the component at 40 columns at its natural four rows, not padded to a 40x16 frame. A single-line field does not manufacture vertical padding to fill a phone terminal (owner decision, 2026-10-10).
+### default
 
-```wireframe 40x4
-Username
-╭──────────────────────────────────────╮
-│mruiz2@icloud.com                     │
-╰──────────────────────────────────────╯
+An input at rest beside the focused one, which has a selection.
+
+At 80 columns:
+
+```wireframe 80x3 id=default-80
+ /Filter
+
+▌/deploy logs                                                                  ▐
 ```
 
 ```text
-Callouts (40x4, 0-based):
-1. r0       Label -- visible before prompt because the 40-column viewport exceeds the
-            declared minimum; content, wraps (it fits one row here).
-2. r1-r3    Field frame -- compact default-style chrome; width tracks the offered 40 cells.
-3. r2 c1-c38 Input line -- 38-cell viewport; editing line, content reveals horizontally
-            instead of wrapping.
-```
-
-### Minimum
-
-The declared normal-rendering floor is `12x4` (owner decision, 2026-10-18 re-derivation): the larger of 12 columns and the label's widest word, by one frame of three rows plus the rows the label needs at that width. Twelve columns leaves ten cells of input viewport inside the frame, which keeps caret reveal usable; that count is a design choice, not derived from words, and the input line has none to break. The fixture label `Search` has a widest word of 6, so one label row and `12x4`. A label with a wider word raises the floor to that word's width. The editing line never wraps.
-
-```wireframe 12x4
-Search
-╭──────────╮
-│find      │
-╰──────────╯
+Callouts (80x3, 0-based):
+1. r0 c1 Prompt -- `secondary`
+2. r0 c2-c7 Placeholder -- `secondary`
+3. r2 c0 Edge -- `▌` in `focus`; `▐` is at the end of the row, on the fill
+4. r2 c2-c7 Selection -- `selection.fill`, from the anchor up to the cursor
+5. r2 c8 Cursor -- the terminal's own, on the cell after the selection
 ```
 
 ```text
-Callouts (12x4, 0-based):
-1. r0       Label -- `Search`, whole at the floor; content, wraps. Below the floor it wraps
-            and breaks between graphemes rather than dropping.
-2. r1-r3    Field frame -- the smallest complete default-style frame.
-3. r2 c1-c10 Input line -- ten-cell single-line viewport; editing and hardware-cursor
-            placement still work at the floor.
+── chars ──
+ /Filter
+
+▌/deploy logs                                                                  ▐
+── style ──
+sdddddddssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss
+
+FdSSSSSSXppppssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssF
+── legend ──
+.  default
+s  bg=surface -- the well
+d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
+F  fg=focus bg=surface bold -- the focused edge
+X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
+S  fg=primary bg=selection.fill -- the selected text
+p  fg=primary bg=surface -- the value
 ```
 
-### Empty prompt
+At 40 columns:
 
-The prompt appears only while the bound string is empty. It occupies the input line but is not a default value, is not selected by a click, and disappears on the first accepted edit.
+```wireframe 40x3 id=default-40
+ /Filter
 
-```wireframe 48x4
-Email address
-╭──────────────────────────────────────────────╮
-│you@example.com                               │
-╰──────────────────────────────────────────────╯
-```
-
-```text
-Callouts (48x4, 0-based):
-1. r0       Label -- caller-supplied field name in the `primary` role; content, wraps.
-2. r1-r3    Field frame -- unfocused default-style border.
-3. r2 c1-c46 Prompt slot -- `secondary` text in the input line; content, one-row
-            budget; its displayed characters are not part of the bound string.
-```
-
-### Focused
-
-The fixture's `▏` is a diagrammatic proxy for the terminal's hardware cursor. It replaces the underlying `l` cell in the fixture; it is not a glyph inserted into the buffer or binding. Focus changes the frame to the heavy set in `focus` ([Focus](../tokens.md#focus), rule 1); no animated cursor or software caret is introduced.
-
-```wireframe 48x4
-Email address
-┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-┃alice@examp▏e.com                             ┃
-┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+▌/deploy logs                          ▐
 ```
 
 ```text
-Callouts (48x4, 0-based):
-1. r0       Label -- unchanged by focus; emphasis stays on the editing region; content, wraps.
-2. r1-r3    Field frame -- heavy border in `focus` ([Focus](../tokens.md#focus), rule 1).
-3. r2 c1-c46 Input line -- bound text rendered without wrapping; editing line.
-4. r2 c12   Caret site -- hardware cursor overlays the `l` cell at the grapheme boundary
-            before it; `▏` replaces that cell in this fixture only.
+Callouts (40x3, 0-based):
+1. r0 c1 Prompt -- `secondary`
+2. r0 c2-c7 Placeholder -- `secondary`
+3. r2 c0 Edge -- `▌` in `focus`; `▐` is at the end of the row, on the fill
+4. r2 c2-c7 Selection -- `selection.fill`, from the anchor up to the cursor
+5. r2 c8 Cursor -- the terminal's own, on the cell after the selection
 ```
 
-### Horizontal overflow
+### addons
 
-The whole binding is longer than the input line. `horizontal reveal offset` moves to a legal cluster boundary just far enough to make the caret visible; it is a viewport offset, not an ellipsis or a mutation of the binding. Here the omitted leading clusters are outside the viewport and the end caret is visible.
+Icons, keycaps, a clear mark, a stepper, a unit, affixes, secrets and buttons, all at rest.
 
-```wireframe 48x4
-Repository path
-╭──────────────────────────────────────────────╮
-│Users/mruiz/Documents/2026/release-notes.md▏  │
-╰──────────────────────────────────────────────╯
-```
+At 80 columns:
 
-```text
-Callouts (48x4, 0-based):
-1. r0       Label -- identifies the independently bound field; content, wraps.
-2. r1-r3    Field frame -- focus styling remains visible during reveal.
-3. r2 c1-c46 Input line -- clipped, unwrapped slice of a longer bound value; editing
-            exception: neither side receives `truncation.mark`, because this is an editable viewport.
-4. r2 c41   Caret site -- end boundary remains in the viewport after reveal offset clamps.
-```
+```wireframe 80x13 id=addons-80
+ alice                                                                        ⊗
 
-### Grapheme, CJK, emoji, and combining marks
+ 4096                                                             bytes │ ˄ │ ˅
 
-Cursor and viewport calculations use extended grapheme clusters and their display widths. `東` and `京` each occupy two cells, the emoji cluster occupies two cells, and `é` is one cluster with one display cell even though its source uses a combining mark. A movement or delete never lands inside any of those clusters.
+ https://│⛓ deploy.acme                                          │.com  ▐↗ Open▌
 
-```wireframe 48x4
-Display name
-╭──────────────────────────────────────────────╮
-│東京👩🏽‍💻 é▏                                     │
-╰──────────────────────────────────────────────╯
+ ••••••••••••••                                                      │ Show  ▐❐▌
+
+ sk-live-4f9a2c                                                          │ Hide
+
+ Summarize the logs            ▐Send  ⏎▌ ✘ ▐Stop  esc▌ [Save] ▐Fast▌ ▐⠋ Run▌ [⌫]
+
+ Search                                                                     esc
 ```
 
 ```text
-Callouts (48x4, 0-based):
-1. r0       Label -- ordinary `primary` text, independent of input-cluster
-            measurement; content, wraps.
-2. r1-r3    Field frame -- unchanged for wide or combining input.
-3. r2 c1-c46 Input line -- display-cell viewport: `東京` is four cells, `👩🏽‍💻` is two,
-            and `é` is one.
-4. r2 c9    Caret site -- hardware cursor immediately after the `é` grapheme boundary;
-            `▏` is a documentation overlay, not text.
-```
-
-### Disabled
-
-A disabled field renders its label, value, and chrome in the `disabled` role. Style. It never requests a hardware cursor, never changes its binding, and does not intercept keys or mouse events, so an ancestor can handle them.
-
-```wireframe 48x4
-Email address
-╭──────────────────────────────────────────────╮
-│alice@example.com                             │
-╰──────────────────────────────────────────────╯
+Callouts (80x13, 0-based):
+1. r0 c1-c5 Text line -- the value in `primary` on the `surface` well; `icon = "search"` has no Unicode glyph, so it takes no cell
+2. r0 c78 Clear -- the `x-circle` icon in `secondary`, drawn only while there is text
+3. r2 c1-c4 Text line -- `mono` changes nothing: every cell is monospaced
+4. r2 c66-c70 Unit -- `secondary`, after the text line
+5. r2 c72-c78 Stepper -- `˄` sends `inc`, `˅` sends `dec`; three cells each, the edge included
+6. r4 c1-c9 Prefix -- `secondary`, parted from the text line by a divider in `border`
+7. r4 c10 Icon -- the `link` icon in `secondary`, one blank cell after it
+8. r4 c65-c69 Suffix -- `secondary`, against the end of the well
+9. r4 c72-c79 Buttons -- a default [Button](button.md), one cell after the well
+10. r6 c1-c14 Secret -- one `•` for each character of the value
+11. r6 c69-c74 Reveal -- shows the value; the word turns to `Hide`
+12. r6 c77-c79 Buttons -- an icon-only button: `copy`
+13. r8 c73-c78 Reveal -- the value is shown; pressing hides it
+14. r10 c32-c79 Buttons -- in the order given, one cell apart; `Save` and the bin are disabled, `Run` is busy
+15. r12 c76-c78 Key hint -- `secondary`, drawn only while the well is empty and at rest
 ```
 
 ```text
-Callouts (48x4, 0-based):
-1. r0       Label -- `disabled` role rather than a second color palette; content, wraps.
-2. r1-r3    Field frame -- disabled chrome; it has no focus accent.
-3. r2 c1-c46 Input line -- read-only visual value and noninteractive hit region.
+── chars ──
+ alice                                                                        ⊗
+
+ 4096                                                             bytes │ ˄ │ ˅
+
+ https://│⛓ deploy.acme                                          │.com  ▐↗ Open▌
+
+ ••••••••••••••                                                      │ Show  ▐❐▌
+
+ sk-live-4f9a2c                                                          │ Hide
+
+ Summarize the logs            ▐Send  ⏎▌ ✘ ▐Stop  esc▌ [Save] ▐Fast▌ ▐⠋ Run▌ [⌫]
+
+ Search                                                                     esc
+── style ──
+spppppsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssdds
+
+sppppssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssddddddsbpppbpps
+
+sddddddddbddpppppppppppssssssssssssssssssssssssssssssssssssssssssbdddds.cipppppc
+
+sppppppppppppppssssssssssssssssssssssssssssssssssssssssssssssssssssssbppppps.cic
+
+sppppppppppppppssssssssssssssssssssssssssssssssssssssssssssssssssssssssssbppppps
+
+sppppppppppppppppppsssssssssss.ACCCCKKKA.A.rDDDDDDDDDr.xxxxxx.cppppc.AKKCCCA.xxx
+
+sddddddssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssdddds
+── legend ──
+.  default
+s  bg=surface -- the well
+p  fg=primary bg=surface -- the value
+i  fg=accent bg=surface -- the icon of a default button
+d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
+b  fg=border bg=surface -- a divider in the well
+x  fg=disabled -- everything in a disabled control
+A  fg=accent -- caps, icons and marks in `accent`
+C  fg=contrast bg=accent bold -- the label of a primary button
+K  fg=contrast bg=accent -- its key and spinner
+c  fg=surface -- the caps of a default button
+D  fg=destructive bg=faint(destructive) -- the label of a danger button
+r  fg=faint(destructive) -- the caps of a danger button
 ```
 
-### Label wrapping
+At 40 columns:
 
-The label is content (owner decision, 2026-10-18): at a finite width it word-wraps above the frame, a word wider than the field breaks between grapheme clusters, and the field grows by the rows the label needs. A finite height is a fixed row budget; see [Sizing](#sizing) for which region gives up rows first. The prompt, in the one-row input line, ends in `…` when it is too long.
+```wireframe 40x15 id=addons-40
+ alice                                ⊗
 
-```wireframe 16x5
-Email address
-for billing
-╭──────────────╮
-│bob@acme.io   │
-╰──────────────╯
+ 4096                     bytes │ ˄ │ ˅
+
+ https://│⛓ deploy.acme  │.com  ▐↗ Open▌
+
+ ••••••••••••••              │ Show  ▐❐▌
+
+ sk-live-4f9a2c                  │ Hide
+
+ Summarize the logs
+   ▐Send  ⏎▌ ✘ ▐Stop  esc▌ [Save] ▐Fast▌
+                             ▐⠋ Run▌ [⌫]
+
+ Search                             esc
 ```
 
 ```text
-Callouts (16x5, 0-based):
-1. r0-r1     Label -- `Email address for billing` wrapped at 16 columns; content, wraps.
-2. r2-r4     Field frame -- unchanged three-row chrome below the label rows.
-3. r3 c1-c14 Input line -- editing line, one row; bound text `bob@acme.io`.
+Callouts (40x15, 0-based):
+1. r0 c1-c5 Text line -- the value in `primary` on the `surface` well; `icon = "search"` has no Unicode glyph, so it takes no cell
+2. r0 c38 Clear -- the `x-circle` icon in `secondary`, drawn only while there is text
+3. r2 c1-c4 Text line -- `mono` changes nothing: every cell is monospaced
+4. r2 c26-c30 Unit -- `secondary`, after the text line
+5. r2 c32-c38 Stepper -- `˄` sends `inc`, `˅` sends `dec`; three cells each, the edge included
+6. r4 c1-c9 Prefix -- `secondary`, parted from the text line by a divider in `border`
+7. r4 c10 Icon -- the `link` icon in `secondary`, one blank cell after it
+8. r4 c25-c29 Suffix -- `secondary`, against the end of the well
+9. r4 c32-c39 Buttons -- a default [Button](button.md), one cell after the well
+10. r6 c1-c14 Secret -- one `•` for each character of the value
+11. r6 c29-c34 Reveal -- shows the value; the word turns to `Hide`
+12. r6 c37-c39 Buttons -- an icon-only button: `copy`
+13. r8 c33-c38 Reveal -- the value is shown; pressing hides it
+14. r11-r12 c0-c39 Buttons -- beside them the text line would keep under eight cells, so they go below the well, right-aligned, wrapping between whole buttons
+15. r14 c36-c38 Key hint -- `secondary`, drawn only while the well is empty and at rest
 ```
 
-```wireframe 20x4
-Work email
-╭──────────────────╮
-│you@example.com (…│
-╰──────────────────╯
+### typing
+
+Two letters of a search. The three steps are drawn with focus, as typing gives it.
+
+At 80 columns:
+
+```wireframe 80x1 id=typing-80
+▌al                                                                           ⊗▐
 ```
 
 ```text
-Callouts (20x4, 0-based):
-1. r0       Label -- `Work email`; content, wraps (fits one row).
-2. r1-r3    Field frame -- chrome.
-3. r2 c1-c18 Prompt slot -- `you@example.com (work)` under a one-row budget: the 18-cell line keeps 17 cells and ends in `…`; content, one row.
+Callouts (80x1, 0-based):
+1. r0 c1-c2 Text line -- what was typed
+2. r0 c3 Cursor -- the cell after the last character
+3. r0 c78 Clear -- there is text now; Esc does the same
 ```
 
-### Character counter
+```text
+── chars ──
+▌al                                                                           ⊗▐
+── style ──
+FppXsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssddF
+── legend ──
+.  default
+F  fg=focus bg=surface bold -- the focused edge
+X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
+p  fg=primary bg=surface -- the value
+s  bg=surface -- the well
+d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
+```
 
-Owner decision, omp2 review, 2026-10. A field with an app-supplied character limit shows a right-aligned counter. At or under the limit it shows the remaining count in `secondary`; over it it shows `+N`, the number of grapheme clusters past the limit, in `error`. The counter never caps input: an over-limit value stays bound and editable through `text`. The two sample rows show both states: row 1 has 21 grapheme clusters under a limit of 40, and row 2 has 25 grapheme clusters over a limit of 12.
+At 40 columns:
 
-Owner decision, 2026-10-10: the counter unit is grapheme clusters, matching the cursor and edits. An exact limit shows `0` in `secondary`. The limit is set by `.characterLimit(_:)` in the environment, so it is configuration rather than state.
+```wireframe 40x1 id=typing-40
+▌al                                   ⊗▐
+```
 
-```wireframe 40x2
-❯ Release notes for 2.4               19
-❯ build-and-test-everything          +13
+```text
+Callouts (40x1, 0-based):
+1. r0 c1-c2 Text line -- what was typed
+2. r0 c3 Cursor -- the cell after the last character
+3. r0 c38 Clear -- there is text now; Esc does the same
+```
+
+### typing-step-1
+
+The word, with the cursor after it.
+
+At 80 columns:
+
+```wireframe 80x1 id=typing-step-1-80
+▌alice                                                                        ⊗▐
+```
+
+```text
+Callouts (80x1, 0-based):
+1. r0 c1-c5 Text line -- the word
+2. r0 c6 Cursor -- the cell after the last character
+```
+
+```text
+── chars ──
+▌alice                                                                        ⊗▐
+── style ──
+FpppppXssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssddF
+── legend ──
+.  default
+F  fg=focus bg=surface bold -- the focused edge
+X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
+p  fg=primary bg=surface -- the value
+s  bg=surface -- the well
+d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
+```
+
+At 40 columns:
+
+```wireframe 40x1 id=typing-step-1-40
+▌alice                                ⊗▐
+```
+
+```text
+Callouts (40x1, 0-based):
+1. r0 c1-c5 Text line -- the word
+2. r0 c6 Cursor -- the cell after the last character
+```
+
+### typing-step-2
+
+Cleared: the placeholder is back, the clear mark is gone and focus stays.
+
+At 80 columns:
+
+```wireframe 80x1 id=typing-step-2-80
+▌Search rows                                                                   ▐
+```
+
+```text
+Callouts (80x1, 0-based):
+1. r0 c1-c11 Placeholder -- `secondary`; the cursor is on its first cell
+```
+
+```text
+── chars ──
+▌Search rows                                                                   ▐
+── style ──
+FXddddddddddsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssF
+── legend ──
+.  default
+F  fg=focus bg=surface bold -- the focused edge
+X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
+d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
+s  bg=surface -- the well
+```
+
+At 40 columns:
+
+```wireframe 40x1 id=typing-step-2-40
+▌Search rows                           ▐
+```
+
+```text
+Callouts (40x1, 0-based):
+1. r0 c1-c11 Placeholder -- `secondary`; the cursor is on its first cell
+```
+
+### preview
+
+One line in each look, at rest.
+
+At 80 columns:
+
+```wireframe 80x13 id=preview-80
+ /worker logs
+
+ alice                                                                        ⊗
+
+ Search rows                                                                ⌘ F
+
+ 4096                                                             bytes │ ˄ │ ˅
+
+ ••••••••••••••                                                          │ Show
+
+ https://│deploy.acme                                            │.com  ▐↗ Open▌
+
+ Summarize the logs                                             ▐Send  ⏎▌ ▐Stop▌
+```
+
+```text
+Callouts (80x13, 0-based):
+1. r0 c1-c12 Prompt and text line -- the selection and the cursor are not drawn without focus
+2. r2 c78 Clear
+3. r4 c76-c78 Key hint -- the chord the program binds to reach the input
+4. r6 c72-c78 Stepper
+5. r8 c73-c78 Reveal
+6. r10 c1-c9 Prefix
+7. r12 c64-c79 Buttons -- a primary and a danger [Button](button.md)
+```
+
+```text
+── chars ──
+ /worker logs
+
+ alice                                                                        ⊗
+
+ Search rows                                                                ⌘ F
+
+ 4096                                                             bytes │ ˄ │ ˅
+
+ ••••••••••••••                                                          │ Show
+
+ https://│deploy.acme                                            │.com  ▐↗ Open▌
+
+ Summarize the logs                                             ▐Send  ⏎▌ ▐Stop▌
+── style ──
+sdpppppppppppsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss
+
+spppppsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssdds
+
+sdddddddddddsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssdddds
+
+sppppssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssddddddsbpppbpps
+
+sppppppppppppppssssssssssssssssssssssssssssssssssssssssssssssssssssssssssbppppps
+
+sddddddddbpppppppppppssssssssssssssssssssssssssssssssssssssssssssbdddds.cipppppc
+
+sppppppppppppppppppssssssssssssssssssssssssssssssssssssssssssss.ACCCCKKKA.rDDDDr
+── legend ──
+.  default
+s  bg=surface -- the well
+p  fg=primary bg=surface -- the value
+i  fg=accent bg=surface -- the icon of a default button
+d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
+b  fg=border bg=surface -- a divider in the well
+A  fg=accent -- caps, icons and marks in `accent`
+C  fg=contrast bg=accent bold -- the label of a primary button
+K  fg=contrast bg=accent -- its key
+c  fg=surface -- the caps of a default button
+D  fg=destructive bg=faint(destructive) -- the label of a danger button
+r  fg=faint(destructive) -- the caps of a danger button
+```
+
+At 40 columns:
+
+```wireframe 40x13 id=preview-40
+ /worker logs
+
+ alice                                ⊗
+
+ Search rows                        ⌘ F
+
+ 4096                     bytes │ ˄ │ ˅
+
+ ••••••••••••••                  │ Show
+
+ https://│deploy.acme    │.com  ▐↗ Open▌
+
+ Summarize the logs     ▐Send  ⏎▌ ▐Stop▌
+```
+
+```text
+Callouts (40x13, 0-based):
+1. r0 c1-c12 Prompt and text line -- the selection and the cursor are not drawn without focus
+2. r2 c38 Clear
+3. r4 c36-c38 Key hint -- the chord the program binds to reach the input
+4. r6 c32-c38 Stepper
+5. r8 c33-c38 Reveal
+6. r10 c1-c9 Prefix
+7. r12 c24-c39 Buttons -- a primary and a danger [Button](button.md)
+```
+
+### Looks
+
+At rest, focused, invalid, disabled and read-only, down to the narrowest useful width.
+
+At 80 columns:
+
+```wireframe 80x15 id=looks-80
+ api-gateway
+
+ Service name
+
+▌api-gateway                                                                   ▐
+
+▌Service name                                                                  ▐
+
+│api gateway                                                                   │
+
+▌api gateway                                                                   ▐
+
+ api-gateway
+
+ api-gateway
+```
+
+```text
+Callouts (80x15, 0-based):
+1. r0 At rest -- the value in `primary`; the well is `surface`, its first and last cell blank edges
+2. r2 Placeholder -- `secondary`, at rest and empty
+3. r4 Focused -- `▌` and `▐` in `focus` at both ends, on the fill; the cursor's cell is the first after the text
+4. r6 Focused and empty -- the cursor sits on the placeholder's first cell and hides none of it
+5. r8 Invalid -- `│` in `error` at both ends, the fill kept
+6. r10 Focused and invalid -- `▌` and `▐` in `error`, on the fill; the cursor is on the space at c4
+7. r12 Disabled -- the fill stays and the value is `disabled`
+8. r14 Read-only -- the value in `primary` with no fill and no edges
+```
+
+```text
+── chars ──
+ api-gateway
+
+ Service name
+
+▌api-gateway                                                                   ▐
+
+▌Service name                                                                  ▐
+
+│api gateway                                                                   │
+
+▌api gateway                                                                   ▐
+
+ api-gateway
+
+ api-gateway
+── style ──
+spppppppppppssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss
+
+sddddddddddddsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss
+
+FpppppppppppXssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssF
+
+FXdddddddddddssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssF
+
+EpppppppppppsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssE
+
+GpppXpppppppsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssG
+
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+
+
+── legend ──
+.  default
+s  bg=surface -- the well
+p  fg=primary bg=surface -- the value
+d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
+F  fg=focus bg=surface bold -- the focused edge
+E  fg=error bg=surface -- the invalid edge
+G  fg=error bg=surface bold -- focused and invalid
+X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
+y  fg=disabled bg=surface -- a disabled input, on its fill
+```
+
+At 40 columns:
+
+```wireframe 40x15 id=looks-40
+ api-gateway
+
+ Service name
+
+▌api-gateway                           ▐
+
+▌Service name                          ▐
+
+│api gateway                           │
+
+▌api gateway                           ▐
+
+ api-gateway
+
+ api-gateway
+```
+
+```text
+Callouts (40x15, 0-based):
+1. r0 At rest -- the value in `primary`; the well is `surface`, its first and last cell blank edges
+2. r2 Placeholder -- `secondary`, at rest and empty
+3. r4 Focused -- `▌` and `▐` in `focus` at both ends, on the fill; the cursor's cell is the first after the text
+4. r6 Focused and empty -- the cursor sits on the placeholder's first cell and hides none of it
+5. r8 Invalid -- `│` in `error` at both ends, the fill kept
+6. r10 Focused and invalid -- `▌` and `▐` in `error`, on the fill; the cursor is on the space at c4
+7. r12 Disabled -- the fill stays and the value is `disabled`
+8. r14 Read-only -- the value in `primary` with no fill and no edges
+```
+
+```text
+── chars ──
+ api-gateway
+
+ Service name
+
+▌api-gateway                           ▐
+
+▌Service name                          ▐
+
+│api gateway                           │
+
+▌api gateway                           ▐
+
+ api-gateway
+
+ api-gateway
+── style ──
+spppppppppppssssssssssssssssssssssssssss
+
+sddddddddddddsssssssssssssssssssssssssss
+
+FpppppppppppXssssssssssssssssssssssssssF
+
+FXdddddddddddssssssssssssssssssssssssssF
+
+EpppppppppppsssssssssssssssssssssssssssE
+
+GpppXpppppppsssssssssssssssssssssssssssG
+
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+
+
+── legend ──
+.  default
+s  bg=surface -- the well
+p  fg=primary bg=surface -- the value
+d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
+F  fg=focus bg=surface bold -- the focused edge
+E  fg=error bg=surface -- the invalid edge
+G  fg=error bg=surface bold -- focused and invalid
+X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
+y  fg=disabled bg=surface -- a disabled input, on its fill
+```
+
+```wireframe 12x15 id=looks-12
+ api-gatew…
+
+ Service n…
+
+▌i-gateway ▐
+
+▌Service n…▐
+
+│api gatew…│
+
+▌api gatewa▐
+
+ api-gatew…
+
+ api-gatew…
+```
+
+```text
+Callouts (12x15, 0-based):
+1. r2 c1-c10 Placeholder -- ends in `…`, focused or not, since it is not being edited
+2. r12 c0-c11 Disabled -- the value ends in `…`
+```
+
+### Disabled with a reason
+
+The reason stands in italic under the input it is about, and wraps at the input's width.
+
+At 80 columns:
+
+```wireframe 80x2 id=reason-80
+ api-gateway
+Locked while a deploy runs
+```
+
+```text
+Callouts (80x2, 0-based):
+1. r0 Well -- the fill stays and the value is `disabled`
+2. r1 c0-c25 Reason -- `disabled`, italic, outside the well
+```
+
+```text
+── chars ──
+ api-gateway
+Locked while a deploy runs
+── style ──
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+rrrrrr.rrrrr.r.rrrrrr.rrrr
+── legend ──
+.  default
+y  fg=disabled bg=surface -- a disabled input, on its fill
+r  fg=disabled italic -- the reason
+```
+
+At 40 columns:
+
+```wireframe 40x2 id=reason-40
+ api-gateway
+Locked while a deploy runs
 ```
 
 ```text
 Callouts (40x2, 0-based):
-1. c0-c1    row cursor `❯` -- `accent` on the focused row and `secondary` on the other. It is
-            host-row chrome (Focus border rule 3), not TextField output.
-2. c2-c26   input text -- bound value in `primary`; row 1 is 21 grapheme clusters, row 2 is 25.
-3. r0 c38-c39 remaining count `19` -- `secondary`: the limit of 40 minus 21 grapheme clusters; chrome, one row.
-4. r1 c37-c39 overflow count `+13` -- `error`: 25 grapheme clusters minus the limit of 12; chrome, one row.
+1. r1 c0-c25 Reason -- under the well, wrapping at the input's width
 ```
 
-Styled grid (owner review, verbatim):
+```wireframe 16x3 id=reason-16
+ api-gateway
+Locked while a
+deploy runs
+```
+
+```text
+Callouts (16x3, 0-based):
+1. r1-r2 Reason -- wrapped
+```
+
+### A long value
+
+At rest, with the cursor at the end, and with the cursor moved back to the thirteenth character.
+
+At 80 columns:
+
+```wireframe 80x5 id=long-80
+ https://ci.example.com/hooks/deploy/acme-api/production?retry=3&notify=oncall…
+
+▌ci.example.com/hooks/deploy/acme-api/production?retry=3&notify=oncall-primary ▐
+
+▌https://ci.example.com/hooks/deploy/acme-api/production?retry=3&notify=oncall-▐
+```
+
+```text
+Callouts (80x5, 0-based):
+1. r0 c78 Tail mark -- the value goes on; `secondary`
+2. r2 c78 Cursor -- the last cell of the line; the start of the value has scrolled off, with no mark
+3. r4 c13 Cursor -- on `x`; the line scrolls only as far as the cursor needs
+```
 
 ```text
 ── chars ──
-❯ Release notes for 2.4               19
-❯ build-and-test-everything          +13
+ https://ci.example.com/hooks/deploy/acme-api/production?retry=3&notify=oncall…
+
+▌ci.example.com/hooks/deploy/acme-api/production?retry=3&notify=oncall-primary ▐
+
+▌https://ci.example.com/hooks/deploy/acme-api/production?retry=3&notify=oncall-▐
 ── style ──
-AABBBBBBBBBBBBBBBBBBBBB...............CC
-CCBBBBBBBBBBBBBBBBBBBBBBBBB..........RRR
+spppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppds
+
+FpppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppXF
+
+FppppppppppppXpppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppF
 ── legend ──
 .  default
-A  fg=accent
-B  fg=primary
-C  fg=secondary
-R  fg=error
+s  bg=surface -- the well
+p  fg=primary bg=surface -- the value
+d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
+F  fg=focus bg=surface bold -- the focused edge
+X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
 ```
 
-### Degraded
+At 40 columns:
 
-This is the ASCII-only focused fixture. `+`, `-`, and `|` come from the `ascii` border set; `|` at the caret site is a hardware-cursor diagram proxy that replaces the underlying `l` cell in the fixture. In `NO_COLOR`, the focused frame switches to the heavy set in bold; in 16-colour, `focus` is the default foreground in bold ([focus](../tokens.md#focus)); in ASCII-only, the frame changes as shown and text still measures by display cell.
+```wireframe 40x5 id=long-40
+ https://ci.example.com/hooks/deploy/a…
 
-```wireframe 48x4
-Email address
-+----------------------------------------------+
-|alice@examp|e.com                             |
-+----------------------------------------------+
+▌duction?retry=3&notify=oncall-primary ▐
+
+▌https://ci.example.com/hooks/deploy/ac▐
 ```
 
 ```text
-Callouts (48x4, 0-based):
-1. r0       Label -- plain terminal-default text when color is unavailable; content, wraps.
-2. r1-r3    Field frame -- token `borders.ascii`, preserving the component boundary without
-            Unicode glyphs.
-3. r2 c1-c46 Input line -- remains the same editable display viewport under degradation; editing line.
-4. r2 c12   Caret site -- terminal cursor overlay represented by ASCII `|`; it replaces
-            the underlying `l` cell in this fixture only.
+Callouts (40x5, 0-based):
+1. r0 c38 Tail mark -- the value goes on; `secondary`
+2. r2 c38 Cursor -- the last cell of the line; the start of the value has scrolled off, with no mark
+3. r4 c13 Cursor -- on `x`; the line scrolls only as far as the cursor needs
 ```
 
-## State model
+```wireframe 12x5 id=long-12
+ https://c…
 
-| State                                    | Owner       | Type                                | Reset or clamp rule                                                                                                                                                                                    |
-| ---------------------------------------- | ----------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| text                                     | Binding     | `Binding<String>`                   | App-owned source of truth; every accepted edit replaces its value immediately, and external replacement is authoritative.                                                                              |
-| cursor grapheme offset                   | NodeState   | `Int`                               | Clamp to `0...graphemeCount(text)` on every reconciliation; if the app changes text, keep the nearest surviving grapheme boundary.                                                                     |
-| selection anchor grapheme offset         | NodeState   | `Int`                               | Clamp to `0...graphemeCount(text)` on every reconciliation; equal to the cursor when no range is selected, and never points inside a grapheme.                                                         |
-| selected grapheme range                  | derived     | `Range<Int>`                        | The half-open range between anchor and cursor; replacement and deletion operate on whole graphemes only.                                                                                               |
-| horizontal reveal offset                 | NodeState   | `Int` display-cell offset           | Clamp on every layout/update to a legal grapheme boundary between `0` and the maximum reveal; adjust minimally to keep the caret within the input line. The editing line never wraps.                  |
-| grapheme boundaries and display advances | derived     | `[String.Index]` plus cell advances | Recompute from current `text` during layout/render; combining marks advance zero and wide clusters reserve their measured cells.                                                                       |
-| input viewport width                     | derived     | `Int` cells                         | Recompute from final input-line bounds on every layout; zero width yields no cursor request.                                                                                                           |
-| effective enabled                        | derived     | `Bool`                              | Recompute from the inherited enabled configuration on every update; false disables focus/edit behavior without copying text.                                                                           |
-| focused                                  | derived     | `Bool`                              | Read from the `isFocused` environment value that `FocusManager` supplies (keys E1 and E2); if this node disappears, focus moves to the view that has it by default and the cursor request disappears.  |
-| has submit handler                       | derived     | `Bool`                              | Recompute from the optional `onSubmit` closure on every update; true exactly when the closure is non-nil.                                                                                              |
-| caret terminal position                  | derived     | `TerminalPosition?`                 | Recompute from bounds, reveal offset, and cursor boundary; nil unless focused, enabled, and a visible input cell exists.                                                                               |
-| character limit                          | Environment | `Int?`                              | Configuration, not state: read on every render from `.characterLimit(_:)`; nil draws no counter. The limit counts but never caps input (accepted sample: 25 over 12). Owner decision, 2026-10-10.      |
-| character count                          | derived     | `Int` graphemes                     | Recompute as `graphemeCount(text)` on every render; the unit is grapheme clusters (owner decision, 2026-10-10).                                                                                        |
-| counter display                          | derived     | `Int?` plus role                    | At or under the limit, including exactly `0` remaining: `limit - count` in `secondary` (owner decision, 2026-10-10). Over it: `count - limit` as `+N` in `error`. Nil without a limit; never negative. |
+▌l-primary ▐
+
+▌ps://ci.ex▐
+```
+
+```text
+Callouts (12x5, 0-based):
+1. r0 c1-c10 Text line -- at rest
+2. r2 c10 Cursor -- after the last character
+```
+
+### Wide characters
+
+Japanese takes two cells a character, the emoji two, and `é`, written as a letter and a combining accent, one.
+
+At 80 columns:
+
+```wireframe 80x5 id=wide-80
+ 東京リージョンの本番環境で使うサーバー名 🚀 café
+
+▌東京リージョンの本番環境で使うサーバー名 🚀 café                              ▐
+
+▌東京リージョンの本番環境で使うサーバー名 🚀 café                              ▐
+```
+
+```text
+Callouts (80x5, 0-based):
+1. r0 At rest -- the whole value
+2. r2 Focused -- the cursor is after `é`
+3. r4 c5-c6 Cursor -- on a wide character it covers both cells
+```
+
+```text
+── chars ──
+ 東京リージョンの本番環境で使うサーバー名 🚀 café
+
+▌東京リージョンの本番環境で使うサーバー名 🚀 café                              ▐
+
+▌東京リージョンの本番環境で使うサーバー名 🚀 café                              ▐
+── style ──
+sppppppppppppppppppppppppppppppppppppppppppppppppsssssssssssssssssssssssssssssss
+
+FppppppppppppppppppppppppppppppppppppppppppppppppXsssssssssssssssssssssssssssssF
+
+FppppXXppppppppppppppppppppppppppppppppppppppppppssssssssssssssssssssssssssssssF
+── legend ──
+.  default
+s  bg=surface -- the well
+p  fg=primary bg=surface -- the value
+F  fg=focus bg=surface bold -- the focused edge
+X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
+```
+
+At 40 columns:
+
+```wireframe 40x5 id=wide-40
+ 東京リージョンの本番環境で使うサーバ …
+
+▌ ンの本番環境で使うサーバー名 🚀 café ▐
+
+▌東京リージョンの本番環境で使うサーバー▐
+```
+
+```text
+Callouts (40x5, 0-based):
+1. r0 At rest -- cut before the character that `…` would halve
+2. r2 Focused -- the cursor is after `é`; a character halved by the start of the line shows as a blank cell
+3. r4 c5-c6 Cursor -- on a wide character it covers both cells
+```
+
+### Secret
+
+Empty, hidden, shown and disabled. The dots count characters, so the cursor moves over a hidden value as it does over a shown one. The dots show no words, so a key that moves or deletes by a word takes the text to its start or its end. A disabled secret is always dots.
+
+The input's description says a secret's text as its dots, shown or hidden, and a trace leaves out what was typed or pasted into it, and the release of a key that was, wherever focus went by then. Shown, the text is on the screen, so a picture of the screen holds it.
+
+At 80 columns:
+
+```wireframe 80x7 id=secret-80
+ Required                                                                │ Show
+
+▌••••••••••••••                                                          │ Show▐
+
+▌sk-live-4f9a2c                                                          │ Hide▐
+
+ ••••••••••••••                                                          │ Show
+```
+
+```text
+Callouts (80x7, 0-based):
+1. r0 c1-c8 Placeholder -- readable: it is not the secret
+2. r2 c1-c14 Secret -- a hidden value being edited
+3. r2 c73-c78 Reveal -- press it, or Ctrl-r
+4. r4 c73-c78 Reveal -- the value is shown until it is pressed again
+5. r6 Disabled -- the dots and the word in `disabled`, on the fill; it cannot be shown
+```
+
+```text
+── chars ──
+ Required                                                                │ Show
+
+▌••••••••••••••                                                          │ Show▐
+
+▌sk-live-4f9a2c                                                          │ Hide▐
+
+ ••••••••••••••                                                          │ Show
+── style ──
+sddddddddssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssbppppps
+
+FppppppppppppppXsssssssssssssssssssssssssssssssssssssssssssssssssssssssssbsppppF
+
+FppppppppppppppXsssssssssssssssssssssssssssssssssssssssssssssssssssssssssbsppppF
+
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+── legend ──
+.  default
+s  bg=surface -- the well
+p  fg=primary bg=surface -- the value
+d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
+b  fg=border bg=surface -- a divider in the well
+F  fg=focus bg=surface bold -- the focused edge
+X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
+y  fg=disabled bg=surface -- a disabled input, on its fill
+```
+
+At 40 columns:
+
+```wireframe 40x7 id=secret-40
+ Required                        │ Show
+
+▌••••••••••••••                  │ Show▐
+
+▌sk-live-4f9a2c                  │ Hide▐
+
+ ••••••••••••••                  │ Show
+```
+
+```text
+Callouts (40x7, 0-based):
+1. r0 c1-c8 Placeholder -- readable: it is not the secret
+2. r2 c1-c14 Secret -- a hidden value being edited
+3. r2 c33-c38 Reveal -- press it, or Ctrl-r
+4. r4 c33-c38 Reveal -- the value is shown until it is pressed again
+5. r6 Disabled -- the dots and the word in `disabled`, on the fill; it cannot be shown
+```
+
+```wireframe 12x7 id=secret-12
+ Required
+
+▌••••••••• ▐
+
+▌ve-4f9a2c ▐
+
+ •••••••••…
+```
+
+```text
+Callouts (12x7, 0-based):
+1. r2 Secret -- the reveal word has dropped; Ctrl-r still shows the value
+```
+
+### Character counter
+
+`.characterLimit(24)` counts down in the well. The limit never stops typing: past it the count turns to `+N` in `error`, and refusing the value is the program's to do.
+
+At 80 columns:
+
+```wireframe 80x5 id=counter-80
+▌Rotate keys                                                                 13▐
+
+ Rotate the signing keys!                                                     0
+
+ Rotate the signing keys now                                                 +3
+```
+
+```text
+Callouts (80x5, 0-based):
+1. r0 c77-c78 Counter -- characters left, `secondary`
+2. r2 c77-c78 Counter -- none left, still `secondary`
+3. r4 c77-c78 Counter -- three past the limit, `error`
+```
+
+```text
+── chars ──
+▌Rotate keys                                                                 13▐
+
+ Rotate the signing keys!                                                     0
+
+ Rotate the signing keys now                                                 +3
+── style ──
+FpppppppppppXssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssddF
+
+sppppppppppppppppppppppppsssssssssssssssssssssssssssssssssssssssssssssssssssssds
+
+spppppppppppppppppppppppppppsssssssssssssssssssssssssssssssssssssssssssssssssEEs
+── legend ──
+.  default
+s  bg=surface -- the well
+p  fg=primary bg=surface -- the value
+d  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
+F  fg=focus bg=surface bold -- the focused edge
+E  fg=error bg=surface -- the invalid edge
+X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
+```
+
+At 40 columns:
+
+```wireframe 40x5 id=counter-40
+▌Rotate keys                         13▐
+
+ Rotate the signing keys!             0
+
+ Rotate the signing keys now         +3
+```
+
+```text
+Callouts (40x5, 0-based):
+1. r0 c37-c38 Counter -- characters left, `secondary`
+2. r2 c37-c38 Counter -- none left, still `secondary`
+3. r4 c37-c38 Counter -- three past the limit, `error`
+```
+
+### Ring
+
+`variant = "field"`, at rest, focused and invalid.
+
+At 80 columns:
+
+```wireframe 80x9 id=ring-80
+╭──────────────────────────────────────────────────────────────────────────────╮
+│Search rows                                                                ⌘ F│
+╰──────────────────────────────────────────────────────────────────────────────╯
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃alice                                                                        ⊗┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+╭──────────────────────────────────────────────────────────────────────────────╮
+│alice!                                                                        │
+╰──────────────────────────────────────────────────────────────────────────────╯
+```
+
+```text
+Callouts (80x9, 0-based):
+1. r0-r2 c0-c79 Ring -- rounded, in `border`, no fill inside
+2. r3-r5 c0-c79 Ring -- heavy, in `focus`
+3. r6-r8 c0-c79 Ring -- rounded, in `error`
+```
+
+```text
+── chars ──
+╭──────────────────────────────────────────────────────────────────────────────╮
+│Search rows                                                                ⌘ F│
+╰──────────────────────────────────────────────────────────────────────────────╯
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃alice                                                                        ⊗┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+╭──────────────────────────────────────────────────────────────────────────────╮
+│alice!                                                                        │
+╰──────────────────────────────────────────────────────────────────────────────╯
+── style ──
+llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
+lhhhhhhhhhhh...............................................................hhhhl
+llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+F.....X......................................................................hhF
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+e..............................................................................e
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+── legend ──
+.  default
+F  fg=focus bold -- the focused edge
+X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
+h  fg=secondary -- secondary text off the well
+e  fg=error -- the error
+l  fg=border -- a hairline or divider
+```
+
+At 40 columns:
+
+```wireframe 40x9 id=ring-40
+╭──────────────────────────────────────╮
+│Search rows                        ⌘ F│
+╰──────────────────────────────────────╯
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃alice                                ⊗┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+╭──────────────────────────────────────╮
+│alice!                                │
+╰──────────────────────────────────────╯
+```
+
+```text
+Callouts (40x9, 0-based):
+1. r0-r2 c0-c39 Ring -- rounded, in `border`, no fill inside
+2. r3-r5 c0-c39 Ring -- heavy, in `focus`
+3. r6-r8 c0-c39 Ring -- rounded, in `error`
+```
 
 ## Key table
 
-`Tab` and `Esc` deliberately bubble: focus traversal and dismissal are app policies under [Slice 4](../../spec/phase-4/slice-04-focus-and-key-routing.md) (key E4). Each consumed key below is a deliberate row and every unlisted key bubbles (key E3). Rows match normalized `Key` and `Modifiers` chords; rebinding belongs to apps (key E5), and there is no undo or yank (key D6). Word-wise movement uses Unicode word segmentation at legal grapheme boundaries; no byte or Unicode-scalar cursor fallback is permitted.
+A focused input gets a key before the program does. Tab and Shift-Tab are the graph's and never reach it: they move focus. A key with no row here goes on to the views around the input and then to the program. A disabled input has no focus, so it takes no key, and its buttons are disabled with it.
 
-| Key                 | Precondition                                                                           | Effect                                                                                                                                                               | Consumed                                            |
-| ------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| printable character | focused and effective enabled                                                          | Replaces the selected whole-grapheme range, if any, through Binding; otherwise inserts at `cursor grapheme offset`, then collapses the selection and adjusts reveal. | yes                                                 |
-| Left                | focused and effective enabled                                                          | Decrements `cursor grapheme offset` by one legal grapheme boundary and adjusts reveal.                                                                               | yes                                                 |
-| Right               | focused and effective enabled                                                          | Increments `cursor grapheme offset` by one legal grapheme boundary and adjusts reveal.                                                                               | yes                                                 |
-| Shift-Left/Right    | focused and effective enabled                                                          | Extends the selected range from the anchor by one legal grapheme boundary and adjusts reveal.                                                                        | yes                                                 |
-| Alt-Left            | focused and effective enabled                                                          | Moves `cursor grapheme offset` to the preceding word boundary and adjusts reveal.                                                                                    | yes                                                 |
-| Alt-Right           | focused and effective enabled                                                          | Moves `cursor grapheme offset` to the following word boundary and adjusts reveal.                                                                                    | yes                                                 |
-| Ctrl-Left           | focused and effective enabled                                                          | Moves `cursor grapheme offset` to the preceding word boundary when the negotiated keyboard protocol distinguishes this chord; otherwise bubbles.                     | conditional (keyboard protocol distinguishes chord) |
-| Ctrl-Right          | focused and effective enabled                                                          | Moves `cursor grapheme offset` to the following word boundary when the negotiated keyboard protocol distinguishes this chord; otherwise bubbles.                     | conditional (keyboard protocol distinguishes chord) |
-| Home                | focused and effective enabled                                                          | Sets `cursor grapheme offset` and `horizontal reveal offset` to the leading legal boundary.                                                                          | yes                                                 |
-| End                 | focused and effective enabled                                                          | Sets `cursor grapheme offset` to `graphemeCount(text)` and adjusts reveal to show it.                                                                                | yes                                                 |
-| Backspace           | focused and effective enabled and cursor grapheme offset greater than 0                | Removes the preceding whole grapheme from `text` through Binding, decrements cursor, and adjusts reveal.                                                             | yes                                                 |
-| Delete              | focused and effective enabled and cursor grapheme offset less than graphemeCount(text) | Removes the following whole grapheme from `text` through Binding and adjusts reveal.                                                                                 | yes                                                 |
-| Enter               | focused and effective enabled and has submit handler is true                           | Calls the app-owned `onSubmit` closure, which reads `text` from its own binding (key C3); widget state and Binding are otherwise unchanged.                          | yes                                                 |
-| Enter               | focused and effective enabled and has submit handler is false                          | Leaves all state unchanged so an ancestor may handle submit.                                                                                                         | no                                                  |
-| Tab                 | focused                                                                                | Leaves all state unchanged so focus traversal may bubble to an app handler.                                                                                          | no                                                  |
-| Esc                 | focused                                                                                | Leaves all state unchanged so dismissal or focus clearing may bubble to an app handler.                                                                              | no                                                  |
+| Key                                     | Precondition                                                                       | Effect                                                                                                                  | Consumed |
+| --------------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | -------- |
+| printable character, Space              | focused, not read-only                                                             | writes text via binding: replaces the selection, or inserts at the cursor; moves cursor past it                         | yes      |
+| Backspace                               | focused, not read-only                                                             | writes text via binding without the selection, or without the character before the cursor                               | yes      |
+| Delete                                  | focused, not read-only                                                             | writes text via binding without the selection, or without the character at the cursor                                   | yes      |
+| ←, →                                    | focused                                                                            | moves cursor by one character; with a selection, to its start or end; clears anchor                                     | yes      |
+| →                                       | focused, cursor at the end, ghost given                                            | writes text via binding with the ghost added; moves cursor to the end                                                   | yes      |
+| Alt-←, Alt-→, Ctrl-←, Ctrl-→            | focused                                                                            | moves cursor by one word; clears anchor                                                                                 | yes      |
+| Home, End, Ctrl-a, Ctrl-e               | focused                                                                            | moves cursor to the start or the end; clears anchor                                                                     | yes      |
+| Shift with ←, →, Home or End            | focused                                                                            | sets anchor if nil, then moves cursor                                                                                   | yes      |
+| Ctrl-w, Alt-Backspace                   | focused, not read-only                                                             | writes text via binding without the word before the cursor                                                              | yes      |
+| Ctrl-u, Ctrl-k                          | focused, not read-only                                                             | writes text via binding without what is before, or after, the cursor                                                    | yes      |
+| Shift with Alt- or Ctrl-←, →            | focused                                                                            | sets anchor if nil, then moves cursor by one word (owner to weigh)                                                      | yes      |
+| Alt-b, Alt-f                            | focused                                                                            | as Alt-← and Alt-→ (owner to weigh)                                                                                     | yes      |
+| Ctrl-Home, Ctrl-End                     | focused                                                                            | moves cursor to the start or the end of the text; with Shift, sets anchor if nil first (owner to weigh)                 | yes      |
+| Shift-Backspace                         | focused, not read-only                                                             | as Backspace (owner to weigh)                                                                                           | yes      |
+| Ctrl-Backspace                          | focused, not read-only                                                             | as Alt-Backspace (owner to weigh)                                                                                       | yes      |
+| Alt-d, Alt-Delete, Ctrl-Delete          | focused, not read-only                                                             | writes text via binding without the word after the cursor (owner to weigh)                                              | yes      |
+| Ctrl-r                                  | focused, `secret`                                                                  | flips shown                                                                                                             | yes      |
+| Cmd-c, Alt-w, Ctrl-Shift-c, Ctrl-Insert | focused, text selected, not `secret`                                               | copies the selection, which stays selected                                                                              | yes      |
+| Cmd-x, Ctrl-x, Shift-Delete             | focused, text selected, not `secret`, not read-only, no `mode` but `INSERT`        | copies the selection and, where the copy is taken, writes text via binding without it; moves cursor to where it was     | yes      |
+| Ctrl-c                                  | focused, text selected                                                             | copies the selection, which stays selected; in a `secret` copies nothing                                                | yes      |
+| a repeat of a key that cuts             | focused, nothing selected, not `secret`, not read-only, no `mode` but `INSERT`     | none, so a held key cuts once and goes no further                                                                       | yes      |
+| the keys that copy or cut               | focused, nothing selected, not the repeat above                                    | none; they go on, so Ctrl-c still quits a program, also from a dialog                                                   | no       |
+| Ctrl-Shift-z, Ctrl-_                    | focused, an edit to take back, not `secret`, not read-only, no `mode` but `INSERT` | [takes back](#undo) the last step: writes text via binding without it; puts cursor and anchor where they were before it | yes      |
+| Ctrl-y                                  | focused, a step taken back, not `secret`, not read-only, no `mode` but `INSERT`    | makes that step again: writes text via binding with it; puts cursor where it was after it (owner to weigh)              | yes      |
+| a repeat of the key that undid or redid | focused, no step left, not `secret`, not read-only, no `mode` but `INSERT`         | none, so a held key stops at the last step and goes no further                                                          | yes      |
+| the keys that undo or redo              | focused, otherwise                                                                 | none; the program's own undo can take them                                                                              | no       |
+| ↑, ↓                                    | focused, `stepper`, not read-only                                                  | sends `action` `inc` or `dec`                                                                                           | yes      |
+| ↑, ↓                                    | focused, no `stepper`                                                              | none; a list under a filter can take them                                                                               | no       |
+| Enter                                   | focused, `onSubmit` given                                                          | calls `onSubmit`; the text is not changed                                                                               | yes      |
+| Enter                                   | focused, no `onSubmit`                                                             | none; the form around it can submit                                                                                     | no       |
+| Esc                                     | focused, `clear`, not read-only, text given                                        | sends `action` `clear`                                                                                                  | yes      |
+| Esc                                     | focused, otherwise                                                                 | none; the screen can close                                                                                              | no       |
+| Tab, Shift-Tab                          | always                                                                             | the graph moves focus                                                                                                   | yes      |
+
+**Copying and cutting.** The text stays selected after a copy, and a cut is one edit. A read-only input copies and does not cut. The keys that copy work in every `mode`, Ctrl-c among them, so a selection on show never lets Ctrl-c end the program; the keys that cut are the program's outside `INSERT`, as the other keys that edit are. (owner to weigh) A cut leaves nothing selected, so where the text can be cut the repeats of a held cut key are taken and do nothing, and none presses a button or reaches the program. A terminal that sends repeats as plain presses cannot be helped: the second press finds nothing selected and goes on. An input writes the clipboard through its host, and a terminal program's host takes text only where the program's configuration enables writing (`clipboardWriting`, off by default) and the text is within its limit; refused, a copy does nothing and a cut leaves the text. A terminal may keep a key for itself: many pass neither Cmd-c nor Ctrl-Shift-c on, and on a Mac Alt-w arrives only where the terminal sends Option as Alt. Without the kitty keyboard protocol Ctrl-Shift-c arrives as Ctrl-c, which copies too. Some terminals ignore the request to set the clipboard (Terminal.app does), and the input cannot tell, so a cut there takes the text out though the clipboard has not changed.
+
+A read-only input is a focus stop: it shows its cursor and moves and selects as any other does, and the keys that edit go on to the program. The keys its buttons declare are the [buttons'](button.md#keys) and are offered while the input or a view inside it has focus. Backspace at the start and Delete at the end are taken and change nothing, so a held key never turns into the program's.
+
+### Undo
+
+Ctrl-Shift-z takes back what a person did to the text, a step at a time. Ctrl-z pauses the program and is never the input's. A terminal without the kitty keyboard protocol sends Ctrl-Shift-z as Ctrl-z, so Ctrl-_ does the same.
+
+A step is what a person thinks of as one act:
+
+- a run of typing, up to a move of the cursor, a press, a deletion, a line break, the loss of focus, or a new word after blanks;
+- a run of characters deleted one after another with Backspace or Delete;
+- each of these by itself: a paste, a cut, a ghost accepted, text typed over a selection, a deletion of a selection, a word or a line, a clear, and a line break.
+
+Undo goes through the binding as any other edit does, and brings the cursor into view. An edit after an undo drops the steps taken back, so Ctrl-y has nothing to make again. The key whose press undid or redid a step is the input's until it is let go, whether its modifiers go up before it or after; with no step at its press, all of it is the program's. Another key let go meanwhile goes where it would without the held one.
+
+The history fits one text only, the one its last edit made, and is never applied to another. When the program answers an edit with a text of its own, such as the same in capitals or cut to a length, or changes the text at any other time, the history is dropped, and the next edit starts a new one. An input whose program rewrites every edit has no undo. A text counts by its bytes: a program that composes accents and answers with the same letters in other bytes drops the history too, and undo goes back to that answer. When the program refuses an edit, the text is the one from before it, and the history is too. When it refuses an undo, the history is dropped, so the key goes back to the program.
+
+An input knows its text and not whose it is. A program that shows another record in the same input gives it an identity of its own with `.id(record)`; without one, a record whose text is the same as the last one's gets that one's undo.
+
+A clear is the program's to do. When a person asks for one and the program answers with the empty text, that is a step.
+
+A `secret` keeps no history: a password deleted is gone, and cannot be brought back and revealed by the next person at the keyboard.
+
+These keys are not in the key legend, as the keys that move by a word are not. A program that lists its keys in a help page names them there. The legend leaves out a program's own undo on the same key while the input with focus has a step to take back, since the key then takes back that step, and lists it again when there is none. (owner to weigh) The alternative lists `undo` while there is a step, which moves the legend's other entries with the first letter typed.
 
 ## Paste-input contract
 
-Paste reaches the focused field like a key (key E7). The existing [bracketed-paste `InputEvent.paste(String)` event](../../spec/phase-3/slice-01-bracketed-paste-mode.md) is handled only while `focused and effective enabled`. Slice 7 normalizes each `\r\n` pair, standalone `\r`, and standalone `\n` in that payload to one U+0020 space, then inserts the resulting grapheme clusters at `cursor grapheme offset` through `text`'s Binding, advances the cursor to the inserted end, and adjusts `horizontal reveal offset`. The event is consumed. This preserves word separation without ever inserting a line break or invoking submit, matching the field's single-line printable-input behavior. When unfocused or disabled, the paste event leaves `text`, cursor, and reveal unchanged and bubbles.
-
-Software-keyboard and dictation-produced committed characters are ordinary printable input: they are routed as printable `Key` characters and follow the printable-character row above, one grapheme at a time. They do not declare a separate TextField event or a second mutable text store.
+A paste goes to the focused input as one edit. Each line break in it, `\r\n` counted once, becomes one space; then the text replaces the selection or goes in at the cursor, and the cursor ends after it. A paste never submits. A read-only input passes it on, except that a read-only secret takes it and does nothing, so that no trace holds it. Text from an input method or dictation arrives as typed characters.
 
 ## Mouse table
 
-Mouse support declares the Slice 5 requirement only while an enabled TextField is live. The input line is the field's one hit region (key F1). A primary press focuses a focusable node before delivery, then the click acts (key F6); click-to-caret then uses the final input-line bounds. Hit testing must not map a click onto the trailing cell of a wide cluster as an interior cursor position. Right and middle clicks have no TextField use (key F3).
+| Event            | Region             | Precondition                       | Effect                                                                                                                                               | Consumed |
+| ---------------- | ------------------ | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| click            | Text line          | enabled                            | the graph moves focus here; moves cursor to the character pressed, or the end; clears anchor                                                         | yes      |
+| click with Shift | Text line          | enabled, the terminal passes it on | the graph moves focus here; moves cursor to the character pressed; sets anchor if nil                                                                | yes      |
+| click            | Edge, Prefix, Icon | enabled                            | the graph moves focus here; moves cursor to the start or, at the end of the well, to the end                                                         | yes      |
+| click            | Suffix, Unit       | enabled                            | the graph moves focus here; moves cursor to the end                                                                                                  | yes      |
+| click            | Clear              | drawn                              | the graph moves focus here; sends `action` `clear`                                                                                                   | yes      |
+| click            | Reveal             | enabled                            | the graph moves focus here; flips shown                                                                                                              | yes      |
+| click            | Stepper            | enabled, not read-only             | the graph moves focus here; sends `action` `inc` on the `˄` half, `dec` on the `˅` half                                                              | yes      |
+| click            | Buttons            | as [Button](button.md#mouse-table) | sends `action` with the button's name                                                                                                                | yes      |
+| click            | Well               | disabled                           | none                                                                                                                                                 | no       |
+| double-click     | Text line          | enabled                            | selects the word pressed                                                                                                                             | yes      |
+| triple-click     | Text line          | enabled                            | selects the whole text                                                                                                                               | yes      |
+| drag             | Text line          | enabled, from a press on the line  | selects from the press to the character under the pointer, by words or the whole text after a double or triple click; the line scrolls to the cursor | yes      |
+| wheel-up         | Well               | always                             | none; the view around it scrolls                                                                                                                     | no       |
+| wheel-down       | Well               | always                             | none; the view around it scrolls                                                                                                                     | no       |
 
-| Event        | Region     | Precondition               | Effect                                                                                                                                                                                                           | Consumed |
-| ------------ | ---------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| click        | input line | effective enabled          | Maps the x cell plus `horizontal reveal offset` to the nearest legal grapheme boundary, sets `cursor grapheme offset`, adjusts reveal, and requests redraw; built-in click-to-focus occurs before this delivery. | yes      |
-| double-click | input line | effective enabled          | Leaves the keyboard selection anchor/cursor unchanged; word-wise pointer selection is outside this single-line interaction slice and bubbles.                                                                    | no       |
-| drag         | input line | always                     | Leaves the keyboard selection anchor/cursor unchanged; pointer range selection is outside this interaction slice and bubbles.                                                                                    | no       |
-| click        | input line | effective enabled is false | Leaves `text`, cursor, and reveal unchanged.                                                                                                                                                                     | no       |
+Clear, Reveal and Stepper act when the pointer is let go on the part it pressed, as [buttons](../guide.md#letting-go-on-a-button) do, so dragging off takes the press back; the press on Clear moves focus. Everywhere else in the well the press acts.
 
-## Sizing
+**Selecting.** A press puts the cursor before a character, and a drag selects from there to before the character under the pointer, so a selection never takes part of a grapheme, of a wide character, or of what `decor` hides. A drag past an end of the line moves the cursor on with each pointer event, and the line scrolls as far as the cursor needs. The input holds the pointer from the press to the release: a drag that leaves it still selects, and no scroll view around it scrolls. A drag that starts beside the text line, on an edge, an affix, a mark or a button, selects nothing. Words are the ones the word keys use, and a double click between two takes what lies between them. A secret's dots show no words, so a double click takes all of them. Shift with a press reaches the program only from a terminal that does not keep it for its own selection. A disabled input selects nothing.
 
-These exact results use the default style, label `Email address`, empty text, and prompt `you@example.com`; the default style places the label rows plus a three-row rounded field. A custom style controls its own chrome metrics but must still offer a single unwrapped input line and respect the offered bounds. `nil` is the layout protocol's unconstrained axis.
+The well has no hover look. The buttons after it, and Clear, Reveal and Stepper in it, underline as a [Button](button.md#mouse-table) does. (owner to weigh) The alternative gives the well the `hover` fill, which without colour is an underline along the whole text.
 
-Under a finite height, the rows are shared by the label, the frame, and the input line. The input line keeps its row first; the frame (chrome) drops before the label loses rows; the label then takes the remaining rows and marks its last visible row with `…`; a label left with zero rows is absent (owner decision, 2026-10-18).
+On a phone a tap is a click. The whole row takes it, so a finger that lands on an edge or an affix still starts editing. The clear mark is pressed through its glyph and the blank cell each side of it, the stepper's halves are three cells each, and the reveal word is six. Opening the phone's keyboard is the terminal app's to do; the terminal's cursor in the text line is what tells it where typing goes. The row above and below an input is not part of it, whatever `buttonPressArea(_:)` says.
 
-| Proposal  | Result | Rule                                                                                                                                                                                                                 |
-| --------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| nil x nil | 17x4   | Ideal width is max(label 13, prompt 15) plus the two frame columns; default-style height is label plus three frame rows.                                                                                             |
-| 17x4      | 17x4   | Tight fit accepts the ideal width and intrinsic four-row height.                                                                                                                                                     |
-| 11x2      | 11x2   | Under the declared `12x4` floor, accepts the offered bounds. The input line keeps its row, the frame drops, and the label takes the one remaining row: `Email addr…` over the input line. The binding is never lost. |
-| 80x24     | 80x4   | Over maximum height stays intrinsic while offered width becomes the single-line viewport width.                                                                                                                      |
-| 12xnil    | 12x5   | Label `Email address` wraps to `Email` and `address` (two rows), then the three-row frame; the editing line stays one row.                                                                                           |
-| 11x1      | 11x1   | The input line keeps the only row; the frame and the label drop (a zero-row label is absent); the prompt ends in `…`.                                                                                                |
+## Colour
 
-## Environment
+| Part                                     | At rest                    | Focused                    | Invalid                            | Disabled   |
+| ---------------------------------------- | -------------------------- | -------------------------- | ---------------------------------- | ---------- |
+| well                                     | `surface`                  | `surface`                  | `surface`                          | `surface`  |
+| edges                                    | blank                      | `▌` `▐` `focus`, bold      | `│` `error`; focused, `▌` `▐` bold | blank      |
+| value                                    | `primary`                  | `primary`                  | `primary`                          | `disabled` |
+| placeholder, prompt, affixes, unit, hint | `secondary`                | `secondary`                | `secondary`                        | `disabled` |
+| dividers                                 | `border`                   | `border`                   | `border`                           | `disabled` |
+| selection                                | not drawn                  | `selection.fill`           | `selection.fill` while focused     | not drawn  |
+| counter                                  | `secondary`; past, `error` | `secondary`; past, `error` | `secondary`; past, `error`         | `disabled` |
 
-- The focused frame takes the heavy set in `focus` ([Focus](../tokens.md#focus), rule 1); the field never names a colour.
-- `rounded`, `heavy` and `ascii` from [border sets](../tokens.md#border-sets) supply the default, focused and degraded frame glyphs.
-- The [degradation ladder](../tokens.md#degradation-ladder) governs `NO_COLOR`, 16-color, and ASCII-only fallbacks.
-- The field consumes inherited enabled state and the complete `Style` roles `primary`, `secondary`, `border`, `focus`, `disabled` and `error`; custom `TextFieldStyle` and `textFieldStyle(_:)` are deferred with Toggle and Button (owner decision, 2026-10-10), outside 1.0.
-- The character counter consumes `secondary` for the remaining count and `error` for the overflow count ([roles](../tokens.md#roles)). The character limit is environment configuration set by `.characterLimit(_:)` (owner decision, 2026-10-10), not a style role.
+In ASCII and without colour a disabled input's edges are `[` and `]`, in `disabled`. The reason under a disabled input is `disabled` and italic.
 
-## Primitive dependencies
-
-- [Text](../primitives/text.md) (`ready`) -- label, prompt, and cluster-safe input slice; it must expose Phase 2 Slice 4 display-width/cluster measurement rather than TextField reimplementing it (key I4).
-- [Border](../primitives/border.md) (`ready`) -- default rounded frame, heavy frame when focused, and ascii frame, using the canonical token sets (key K4).
-- Slice 4 focusable-view, `FocusManager`, and key-routing support (plan 032 Phase 10) -- the focus/key dependency only; it exposes no public TextField.
-- Slice 5 hit testing and mouse dispatch (plan 032 step 11.1) -- the click-to-caret dependency only; it exposes no public TextField pointer behavior.
-- `Binding` and `NodeState` -- controlled text and disposable cursor/reveal storage from [Slice 7](../../spec/phase-4/slice-07-catalog-integration.md).
-
-## Progressive slice availability
-
-1. Plan 032 Phase 10 (Slice 4) supplies the focus/key-routing dependency only; it does not expose TextField or a TextField hardware-cursor contract.
-2. Plan 032 step 11.1 (Slice 5) supplies the click-to-caret dependency only; it does not expose TextField pointer behavior.
-3. Plan 032 step 13.4 ships the whole controlled TextField on the shared text editing core ([Spec](../../spec/phase-4/slice-04-focus-and-key-routing.md#controls-and-focused-viewport-interaction)): hardware cursor, Binding edits, grapheme cursor/selection/reveal, paste/newline normalization, submit, and deterministic buffer/cursor fixtures. Custom `TextFieldStyle` is deferred with Toggle and Button (owner decision, 2026-10-10).
-4. The character counter is the TextField demo step (plan 032 step 13.4) (owner decision, 2026-10-10).
-5. Secure entry, edit history, and clipboard work are deferred until post-1.0 (see [Deferred post-1.0](#deferred-post-10)).
-
-## Requirements
-
-- `text field label word-wraps above the frame and grows the field height` (Label wrapping wireframe 16x5; sizing: 12xnil).
-- `text field editing line stays single-line with no wrap and no tail mark` (Wrap exception; Horizontal overflow wireframe; Mobile wireframe).
-- `text field prompt ends in the truncation mark under the one-row input line` (Label wrapping wireframe 20x4).
-- `text field keeps the input row first, then the frame, then label rows under a fixed height` (sizing: 11x2, 11x1).
-- `text field reports a 17x4 ideal and tight default-style size` (sizing: nil x nil; sizing: 17x4)
-- `text field stays single-line at mobile and minimum proposals` (Mobile wireframe; Minimum wireframe; sizing: 11x2)
-- `text field applies ascii degradation without creating a software cursor` (Degraded wireframe)
-- `text field shows the remaining count in secondary under its limit` (Character counter wireframe; state model: counter display)
-- `text field shows a zero remaining count in secondary when the count equals its limit` (state model: counter display; owner decision, 2026-10-10)
-- `text field shows an overflow count in error without capping its binding` (Character counter wireframe; state model: counter display and character limit)
-- `text field draws no counter without an app-supplied limit` (state model: character limit)
-
-### Focus
-
-- `text field continuously writes printable graphemes through its binding` (key table: printable character)
-- `text field normalizes focused paste input into one single-line binding edit` (Paste-input contract: `InputEvent.paste(String)`)
-- `text field routes software keyboard and dictation characters as ordinary printable input` (Paste-input contract: software keyboard and dictation; key table: printable character)
-- `text field clamps its cursor after the app replaces bound text` (state model: cursor grapheme offset)
-- `text field clamps its selection anchor after the app replaces bound text` (state model: selection anchor grapheme offset)
-- `text field replaces whole selected graphemes through its binding` (state model: selected grapheme range; key table: printable character)
-- `text field never positions caret inside CJK emoji or combining graphemes` (Grapheme, CJK, emoji, and combining marks wireframe; key table: Left)
-- `text field reveals the hardware caret without inserting an ellipsis into editable text` (Horizontal overflow wireframe; state model: horizontal reveal offset)
-- `text field invokes submit without owning or clearing app text` (key table: Enter with has submit handler is true)
-- `text field bubbles Enter when has submit handler is false` (key table: Enter with has submit handler is false)
-- `text field bubbles Tab and Esc for app focus and dismissal policy` (key table: Tab; key table: Esc)
-- `text field deletes whole graphemes on both sides of the caret` (key table: Backspace; key table: Delete)
-- `text field requests a focused enabled hardware cursor at its visible caret boundary` (state model: caret terminal position; render contract: no software cursor)
-- `focused text field draws its frame heavy in the focus role, bold under NO_COLOR and plus-hyphen-bar under ASCII` (Degradation; Anatomy)
-- `focus loss or node removal clears the field's cursor request` (state model: caret terminal position)
-- `a zero-width text field requests no hardware cursor` (state model: caret terminal position)
-- `left and right move the caret one grapheme and shift extends the selection from the anchor` (key table: Left, Right, Shift-Left, Shift-Right)
-- `alt arrows move by word and control arrows do so only when the keyboard protocol distinguishes them, otherwise they bubble` (key table: Alt-Left, Alt-Right, Ctrl-Left, Ctrl-Right)
-- `home and end move the caret to the leading and trailing boundary and set the reveal offset` (key table: Home, End)
-- `unlisted keys bubble from a text field` (key table)
-- `text field has no undo, yank or clipboard behaviour in 1.0` (Deferred post-1.0; key table)
-- `text field reveal offset clamps to a legal grapheme boundary on every layout` (state model: horizontal reveal offset)
-
-### Pointer
-
-- `text field maps an enabled input-line click to a grapheme boundary` (mouse table: click with effective enabled)
-- `text field leaves disabled bindings and routing untouched` (Disabled wireframe; key table: printable character; mouse table: disabled click)
-- `text field declares a mouse requirement only while an enabled instance is live and the input line is its one hit region` (Mouse table)
-- `double-click and drag on the input line bubble unchanged and right and middle clicks have no use` (mouse table)
-
-### Clock
-
-- `text field draws no animated cursor and no software caret` (Anatomy; render contract)
+A focused well keeps its fill, and only it has solid ends: in a form, a well without its fill would make its filled neighbour look like the selected one. The cursor, the selection, the placeholder, a suggestion and the affixes all stand on `surface`. The value never turns `error`: it is the person's text, and the edges and the [Field's](field.md) message say what is wrong with it.
 
 ## Degradation
 
-At normal capability, the default style uses the rounded frame, and the heavy set in `focus` when focused. At `NO_COLOR`, the focused frame takes the heavy set in bold, per the ladder. At 16-colour it uses each role's slots column ([roles](../tokens.md#roles)), never a hard-coded RGB approximation. At ASCII-only it uses the degraded fixture's `+`/`-`/`|` frame and `|` cursor diagram convention; editable text remains grapheme/display-width-safe. Below `12x4`, it reports the offered size. Under a fixed height the input line keeps its row, then the frame drops, then the label loses rows (its last visible row ends in `…`); in width the label wraps and breaks between graphemes, and the editing line scrolls and never wraps. At zero input cells it makes no cursor request. No degradation changes the Binding or turns prompt text into data. The counter keeps its text at every capability level; its `secondary` and `error` colours follow the [degradation ladder](../tokens.md#degradation-ladder).
+- **`NO_COLOR`**, and the light `slots` tier, have no `surface`. The edges at rest are `│`, in `border` where there is colour, so the well keeps its extent; focused they are the half blocks `▌` and `▐`, bold, as with a fill. Invalid and at rest look alike there, and the Field's `✘` tells them apart. The selection is reversed. Disabled is dim: without colour it stands between `[` and `]`, and on the light `slots` tier the edges stay `│`, in `disabled`. The columns never move.
+
+```wireframe 40x15 id=looks-no-colour-40
+│api-gateway                           │
+
+│Service name                          │
+
+▌api-gateway                           ▐
+
+▌Service name                          ▐
+
+│api gateway                           │
+
+▌api gateway                           ▐
+
+[api-gateway                           ]
+
+ api-gateway
+```
+
+```text
+Callouts (40x15, 0-based):
+1. r0 At rest -- `│` edges stand for the fill
+2. r4 Focused -- `▌` and `▐` edges
+3. r8 Invalid -- as at rest; the message under it says so
+4. r12 Disabled -- `[` `]`, dim
+5. r14 Read-only -- no edges
+```
+
+- **ASCII.** The edges of an invalid field are `|`, and focus is `>` at the start and `<` at the end, bold: a bold `|` looks like `|`, and `[` `]` mean disabled. `…` is `...`; a secret's dots are `*`; the icons and keys take their ASCII forms or none, and an icon-only button with no ASCII form draws its title. `˄` and `˅` are `^` and `v`, and the clear mark is `x`. The ring is `+`, `-` and `|`, bold while focused.
+
+```wireframe 40x15 id=addons-ascii-40
+ [/] alice                            x
+
+ 4096                     bytes | ^ | v
+
+ https://|& deploy.acme  |.com  [^ Open]
+
+ **************       | Show  [Copy key]
+
+ sk-live-4f9a2c                  | Hide
+
+ Summarize the logs
+   [Send  enter] [!!] [Stop  esc] [Save]
+                 [Fast] [| Run] [Delete]
+
+ [/] Search                         esc
+```
+
+```text
+Callouts (40x15, 0-based):
+1. r0 c1-c3 Icon -- `search`
+2. r0 c37-c38 Clear
+3. r2 c32-c38 Stepper
+4. r6 c1-c11 Secret
+5. r6 c30-c39 Buttons -- `copy` has no ASCII form, so its title stands for it
+```
+
+```wireframe 40x15 id=looks-ascii-40
+ api-gateway
+
+ Service name
+
+>api-gateway                           <
+
+>Service name                          <
+
+|api gateway                           |
+
+>api gateway                           <
+
+[api-gateway                           ]
+
+ api-gateway
+```
+
+```text
+Callouts (40x15, 0-based):
+1. r4 Focused -- `>` `<` in `focus`, bold
+2. r8 Invalid -- `|` in `error`
+3. r12 Disabled -- `[` `]`, which the fill alone would not tell from rest
+```
+
+- **ASCII without colour.** The edges at rest and invalid are `|`, and focus is `>` and `<`, bold.
+- **No room.** Under 12 cells the text line keeps shrinking with the edges in place; at three cells and under only the text line draws. An input given no row draws nothing and takes no focus.
 
 ## Deferred post-1.0
 
-- **Secure entry:** Defer `SecureField`/masking, reveal-last-character timing, clipboard policy, and accessibility implications until post-1.0. A secure option must not silently be added to TextField because it changes rendering and input-policy contracts. A masked value's display is Form's `secret` icon; editing masked text is this deferral (key M8).
-- **Edit history:** undo and yank are rejected for 1.0, so the key table has neither (key D6). If the shared text editing core adds them, history is NodeState: losing it loses no committed text.
-- **Clipboard:** TextField does no clipboard work in 1.0; text reaches it through paste only (see [Paste-input contract](#paste-input-contract)), and copy policy belongs to [Text selection](../primitives/text-selection.md) (key C11).
-
-This design was reviewed against the [Phase 4 theses](../../spec/phase-4.md): the text is the app's binding and the field keeps no copy; the caret, anchor, and reveal are NodeState with one owner, clamped on every update; keys, paste, and clicks change state synchronously through documented rows; and the field requests the hardware cursor from the session instead of writing it.
+- **Colours of a language.** `lang` waits for the highlighter that [Code](code.md) waits for, and will draw as it does.
+- **Keeping focus elsewhere.** A press on Reveal or the Stepper gives the input focus, as a press anywhere in a view that takes focus does.
+- **Scrolling to the cursor.** An input scrolled out of sight keeps focus and takes what is typed, with no cursor on the screen, and typing does not scroll it back.
 
 ## Open questions
 
-Each question is deferred to plan 032 step 13.4, which builds the shared text editing core; the contract above holds until the owner decides.
-
-- Readline chords (key E5). omp2's Input binds Ctrl-a, Ctrl-e, Ctrl-b, Ctrl-f, Ctrl-d, Ctrl-k, Ctrl-u, and Ctrl-w. Picker's and MultiPicker's draft rows list Ctrl-U and Ctrl-W as the shared core's keys, and Form's text rows bind them too, but this key table has no Ctrl chords except Ctrl-Left and Ctrl-Right, so they bubble. Does TextField take Ctrl-U and Ctrl-W from the shared core, and any other readline chord?
-- Form text rows. Inside a Form row the Form's key table edits the text append-only (no caret, Backspace at the end), as omp2's Form does; this doc's caret editing applies standalone. Whether a Form row hands its editing keys to this key table is [Form's open question](../widgets/form.md#open-questions).
-
-## Inspiration
-
-The compact label-above-field shape preserves terminal density while SwiftUI's label/prompt vocabulary avoids overloading placeholder text. Ratatui demonstrates the value of an actual terminal cursor, while its own Unicode caveat makes the counterexample explicit: Tessera's field must measure clusters and display cells before it can claim editing support.
+- **Ctrl chords.** Proposed: Ctrl-a, Ctrl-e, Ctrl-u, Ctrl-k and Ctrl-w edit, as every shell does, so a program cannot use them while an input has focus. (owner to weigh) The alternative takes only Ctrl-u and Ctrl-w, which [Picker's](../widgets/picker.md) draft line uses.
+- **Ctrl-r for a secret.** Proposed, since the reveal word is otherwise the pointer's alone. (owner to weigh) The alternative makes the word a focus stop after the input, one more Tab in every form with a secret.
+- **Esc clears.** Proposed: while `clear` is set and there is text, the first Esc clears and the next closes the screen. (owner to weigh) The alternative leaves Esc to the screen and clears with Ctrl-u.

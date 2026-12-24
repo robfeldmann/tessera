@@ -6,6 +6,10 @@
 package protocol _InertView: View {
   /// Whether the views this one holds are inert.
   var isInert: Bool { get }
+
+  /// Whether the views it holds own the keys they show while they are inert, as disabled
+  /// ones do, so that a host leaves those keys alone.
+  var ownsKeys: Bool { get }
 }
 
 /// The view that makes what it holds inert.
@@ -14,6 +18,7 @@ struct InertView<Content: View>: _InertView, _StructuralView {
 
   var content: Content
   var isInert: Bool
+  var ownsKeys = false
 
   func _visitChildren(
     in environment: EnvironmentValues,
@@ -34,7 +39,9 @@ extension View {
   /// never given to them by default, and none of them is offered a key, a paste or a
   /// pointer event, or captures input. A key or a click reaches the program as though they
   /// were not there. They draw unchanged: an inert list draws its selection as a list that
-  /// does not have focus does, and an inert button draws as an enabled one.
+  /// does not have focus does, and an inert button draws as an enabled one. A menu or a
+  /// dialog open in one is drawn over the page, takes neither keys nor presses, and is not
+  /// closed by them.
   ///
   /// Use it to show a live sample of a view inside a program that keeps the keys for
   /// itself, as a catalogue does that moves its page with the same keys its sample lists
@@ -54,5 +61,11 @@ extension View {
   ///   `true` by default.
   public func inert(_ isInert: Bool = true) -> some View {
     InertView(content: self, isInert: isInert)
+  }
+
+  /// This view inert while `isDisabled`, as ``inert(_:)`` makes it, but still owning the
+  /// keys it shows: a disabled control answers for its key, and a sample does not.
+  package func inertAsDisabled(_ isDisabled: Bool) -> some View {
+    InertView(content: self, isInert: isDisabled, ownsKeys: true)
   }
 }

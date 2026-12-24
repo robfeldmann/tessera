@@ -36,8 +36,17 @@ import TesseraTerminalInput
 /// views ask for no pointer input leaves the terminal's own text selection alone, and one
 /// whose list asks for the wheel gets wheel events while the list is on screen.
 ///
-/// The driver has no quit key and no focus policy. It stops being useful when the application
-/// reports ``isFinished``, and the host decides what to do about that.
+/// When a view asked for text to be put on the clipboard while it took an event, the driver
+/// writes it through the session once, after the frame, as the act of the user that the
+/// event was. The session's policy decides whether the terminal is sent it, and the driver
+/// tells the graph what that policy accepts, so a view knows as it asks. A write that is
+/// denied or fails stops nothing; the step's record says what became of it.
+///
+/// The driver has no focus policy, and a quit key only when its host asks for one with
+/// `endsOnInterrupt`: a Ctrl-C no view took. It stops being useful when the application
+/// reports ``isFinished`` or the user has ended it so, and the host decides what to do about
+/// that. With `pausesOnSuspendKey` it also stops a step at a Ctrl-Z that no view took or
+/// owns, for the host to ``pause()``.
 @MainActor
 final class Driver<App: Application> {
   /// The application under test.
@@ -53,6 +62,17 @@ final class Driver<App: Application> {
   /// and in a driver that has no `onRecord`.
   private(set) var lastRecord: TraceRecord?
 
+  /// Whether a Ctrl-C that no view took has ended the application, which stays `false` in a
+  /// driver not told `endsOnInterrupt`, and when the application finished on that key.
+  private(set) var isInterrupted = false
+
+  /// Whether the user pressed a Ctrl-Z that no view took or owns, which the host answers
+  /// with ``pause()``; stays `false` in a driver not told `pausesOnSuspendKey`, and when the
+  /// application finished on that key.
+  private(set) var isPauseRequested = false
+
+  private let endsOnInterrupt: Bool
+  private let pausesOnSuspendKey: Bool
   private let session: TerminalSession
   private let environment: EnvironmentValues
   private let colorFGBG: String?
@@ -63,6 +83,7 @@ final class Driver<App: Application> {
   private var nodesBefore: [NodeDiagnostics] = []
   private var rowsBefore: [String] = []
   private var bytesBefore = 0
+  private var secretKeys = SecretKeys()
   /// The tracking the session was configured with, which the driver never goes below.
   private var trackingFloor: MouseTrackingMode = .disabled
   /// The tracking the driver last asked the session for.
@@ -90,6 +111,10 @@ final class Driver<App: Application> {
   ///     with ``colorInputs(of:colorFGBG:)`` so the first frame draws in them.
   ///   - colorFGBG: The `COLORFGBG` variable the application started with, which names the
   ///     colour scheme while the terminal has not reported its background.
+  ///   - endsOnInterrupt: Whether a press of Ctrl-C that no view took ends the application,
+  ///     which has the key first, in its `apply(_:)`.
+  ///   - pausesOnSuspendKey: Whether a press of Ctrl-Z that no view took, and no visible view
+  ///     owns, asks the host to pause; the application still has the key first.
   ///   - onRecord: Called with each step's record, on the main actor, before the step
   ///     returns.
   init(
@@ -99,6 +124,8 @@ final class Driver<App: Application> {
     environment: EnvironmentValues = EnvironmentValues(),
     colorInputs: TerminalColorInputs = TerminalColorInputs(),
     colorFGBG: String? = nil,
+    endsOnInterrupt: Bool = false,
+    pausesOnSuspendKey: Bool = false,
     onRecord: (@MainActor (TraceRecord) -> Void)? = nil,
     makeRoles: @escaping (TerminalColorInputs) -> StyleRoles = { StyleRoles($0) }
   ) {
@@ -108,6 +135,8 @@ final class Driver<App: Application> {
     self.environment = environment
     self.colorInputs = colorInputs
     self.colorFGBG = colorFGBG
+    self.endsOnInterrupt = endsOnInterrupt
+    self.pausesOnSuspendKey = pausesOnSuspendKey
     self.makeRoles = makeRoles
     self.onRecord = onRecord
     var rolesEnvironment = environment
@@ -150,6 +179,22 @@ final class Driver<App: Application> {
     return rank(requested) >= rank(floor) ? requested : floor
   }
 
+  /// Whether the node at `identity`, or one of `nodes` that holds it, describes itself as
+  /// holding a secret, as a field marked `secret` or a code with a `mask` does, so that a
+  /// value sent to it or copied from it may be one.
+  private static func holdsSecret(_ identity: NodeIdentity, in nodes: [NodeDiagnostics])
+    -> Bool
+  {
+    nodes.contains {
+      guard let props = $0.viewDescription?.props, $0.identity.isPrefix(of: identity)
+      else {
+        return false
+      }
+      return props["secret"] == .bool(true)
+        || (props["mask"] ?? .name("none")) != .name("none")
+    }
+  }
+
   /// Tells the application its starting size and draws the first frame.
   ///
   /// The size reaches the application as a resize event, through the same step as every
@@ -157,7 +202,9 @@ final class Driver<App: Application> {
   func start() async throws {
     let event = InputEvent.resize(size)
     trackingFloor = await session.mouseTracking
+    graph.programReadsMoves = trackingFloor == .anyEvent
     tracking = trackingFloor
+    graph.clipboardLimit = await session.clipboardWriteLimit
     await refreshColors()
     Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
     try await present()
@@ -174,9 +221,10 @@ final class Driver<App: Application> {
   /// whatever the previous one changed, so the application and its layouts see each event as
   /// they would alone: a layout that records what it measured has recorded it before the
   /// next event reads it. Only the render and the frame are shared. Once the application
-  /// reports ``isFinished``, the rest of `queued` is not delivered. When this returns, the
-  /// application has applied the events, the graph is updated, and the frame is committed to
-  /// the session.
+  /// reports ``isFinished``, is ``isInterrupted``, or is to be paused, the rest of `queued` is
+  /// not delivered.
+  /// When this returns, the application has applied the events, the graph is updated, and the
+  /// frame is committed to the session.
   ///
   /// The step's record counts the work of every event's update and layout and of the one
   /// render, and holds the reasons of all of them.
@@ -196,47 +244,69 @@ final class Driver<App: Application> {
     precondition(
       times.isEmpty || times.count == queued.count, "Every queued event needs its time.")
     await refreshColors()
-    var dispatches: [DispatchRecord] = []
+    var dispatches: [TracedDispatch] = []
     var moves: [FocusChange] = []
     let disposition = apply(event, at: time, noting: &dispatches)
+    var copy = graph.takeCopyRequest()
+    let first = traced(event, at: time, by: dispatches.last)
+    var rest: [TraceEvent] = []
     // The graph resets its statistics at every update, so the batch keeps its own sum.
     var statistics = GraphStatistics()
-    var delivered = 0
-    for (index, event) in queued.enumerated() where !isFinished {
+    for (index, event) in queued.enumerated()
+    where !isFinished && !isInterrupted && !isPauseRequested {
       graph.layoutIfNeeded()
       statistics.add(graph.statistics)
       // The next event's step forgets the focus changes of this one, so they are read first,
       // after the layout that can make some of them.
       moves += focusChanges()
-      apply(event, at: times.isEmpty ? nil : times[index], noting: &dispatches)
-      delivered += 1
+      let time = times.isEmpty ? nil : times[index]
+      apply(event, at: time, noting: &dispatches)
+      copy = graph.takeCopyRequest()?.replacing(copy) ?? copy
+      rest.append(traced(event, at: time, by: dispatches.last))
     }
     let drew = graph.needsRender
     if drew {
       try await present()
     }
     try await syncMouseTracking()
+    let copied = await write(copy)
     statistics.add(graph.statistics)
     moves += focusChanges()
     await record(
-      TraceEvent(event, at: time),
-      queued: queued.prefix(delivered).enumerated().map { index, event in
-        TraceEvent(event, at: times.isEmpty ? nil : times[index])
-      },
-      statistics: statistics, drew: drew, dispatch: dispatches, focus: moves)
+      first, queued: rest, statistics: statistics, drew: drew, dispatch: dispatches,
+      focus: moves, copied: copied)
     return disposition
   }
 
-  /// Applies `event` and, when it is a key, a paste, or a mouse event, which the graph
-  /// routes to its views, notes how the graph routed it.
+  /// The record of `event`, which leaves out what was typed when `dispatch`, the last one of
+  /// the step, says that this event carried a secret.
+  private func traced(
+    _ event: InputEvent, at time: Duration?, by dispatch: TracedDispatch?
+  ) -> TraceEvent {
+    let isSecret = dispatch?.record.event == event && dispatch?.isSecret == true
+    return TraceEvent(event, at: time, isSecret: isSecret)
+  }
+
+  /// Applies `event`, sees whether it ends the application, and, when it is a key, a paste,
+  /// or a mouse event, which the graph routes to its views, notes how the graph routed it.
   @discardableResult
   private func apply(
-    _ event: InputEvent, at time: Duration?, noting dispatches: inout [DispatchRecord]
+    _ event: InputEvent, at time: Duration?, noting dispatches: inout [TracedDispatch]
   ) -> EventDisposition {
     let disposition = apply(event, at: time)
+    if endsOnInterrupt, !isFinished, graph.lastDispatch?.isUntakenInterrupt == true {
+      isInterrupted = true
+    }
+    if pausesOnSuspendKey, !isFinished, case .key(let key) = event,
+      graph.lastDispatch?.isUntakenPause == true, !graph.ownsKey(key)
+    {
+      isPauseRequested = true
+    }
     if onRecord != nil, let routed = graph.lastDispatch {
       switch event {
-      case .key, .mouse, .paste: dispatches.append(routed)
+      case .key, .mouse, .paste:
+        dispatches.append(
+          TracedDispatch(record: routed, isSecret: secretKeys.isSecret(routed)))
       default: break
       }
     }
@@ -292,17 +362,35 @@ final class Driver<App: Application> {
     -> EventDisposition
   {
     await refreshColors()
+    var traced = event
+    if onRecord != nil {
+      traced.isSecret =
+        traced.isSecret || Self.holdsSecret(identity, in: graph.diagnostics.nodes)
+    }
     let disposition = try Step.deliver(
       event, to: identity, graph: graph, isolation: MainActor.shared)
+    let copy = graph.takeCopyRequest()
     let drew = graph.needsRender
     if drew {
       try await present()
     }
     try await syncMouseTracking()
+    let copied = await write(copy)
     await record(
-      TraceEvent(event, node: identity), statistics: graph.statistics, drew: drew,
-      focus: focusChanges())
+      TraceEvent(traced, node: identity), statistics: graph.statistics, drew: drew,
+      focus: focusChanges(), copied: copied)
     return disposition
+  }
+
+  /// Asks the session to put the text of `request` on the terminal's clipboard, as the act
+  /// of the user that made the step, and answers what became of it, or `nil` when there is
+  /// no request.
+  private func write(_ request: CopyRequest?) async -> TracedCopy? {
+    guard let request else {
+      return nil
+    }
+    let result = try? await session.copyToClipboard(request.text, intent: .userInitiated)
+    return TracedCopy(request: request, result: result)
   }
 
   /// Asks the session for the mouse tracking the graph needs, at least the configured
@@ -316,11 +404,40 @@ final class Driver<App: Application> {
     try await session.setMouseTracking(wanted)
   }
 
+  /// Pauses the program as the user asked, and draws the whole screen again once it is back
+  /// in the foreground.
+  ///
+  /// A size that changed meanwhile reaches the application as a step of its own. Otherwise
+  /// the frame is no step, so a trace holds no more than the key that paused the program.
+  func pause() async throws {
+    isPauseRequested = false
+    guard try await session.suspend() else {
+      return
+    }
+    let newSize = try await session.size
+    if newSize == size {
+      try await present()
+      bytesBefore = await session.bytesDrawn
+    } else {
+      try await step(.resize(newSize))
+    }
+    // The terminal's colours may have changed; its replies arrive as events.
+    Task { [session] in
+      try? await session.resumeAfterSuspend()
+    }
+  }
+
   private func present() async throws {
     let graph = graph
     try await session.draw { frame in
       graph.render(into: frame)
     }
+  }
+
+  /// Whether the style roles already resolve from the colour depth and report the session
+  /// has now.
+  func hasCurrentColors() async -> Bool {
+    await Self.colorInputs(of: session, colorFGBG: colorFGBG) == colorInputs
   }
 
   /// Resolves the style roles again when the session's colour depth or report changed.
@@ -338,7 +455,8 @@ final class Driver<App: Application> {
   /// Records the step that has just finished, whose work is `statistics`.
   private func record(
     _ event: TraceEvent, queued: [TraceEvent] = [], statistics: GraphStatistics,
-    drew: Bool, dispatch: [DispatchRecord] = [], focus: [FocusChange] = []
+    drew: Bool, dispatch: [TracedDispatch] = [], focus: [FocusChange] = [],
+    copied: TracedCopy? = nil
   ) async {
     guard let onRecord else {
       return
@@ -358,16 +476,73 @@ final class Driver<App: Application> {
       nodes: TraceRecord.NodeChanges(from: nodesBefore, to: nodes),
       rowsBefore: rowsBefore,
       rowsAfter: rows,
-      dispatch: dispatch.map(TraceRecord.Dispatch.init),
+      dispatch: dispatch.map {
+        TraceRecord.Dispatch($0.record, isSecret: $0.isSecret)
+      },
       focus: focus.map(TraceRecord.FocusMove.init),
       state: TraceRecord.StateChange.changes(from: nodesBefore, to: nodes))
     record.queued = queued.isEmpty ? nil : queued
+    record.copied = copied.map { copied in
+      // The step may have closed the view, or changed whether it holds a secret, and a view
+      // that is in neither tree cannot say.
+      let node = copied.request.node
+      let trees = [nodesBefore, nodes]
+      let isClear =
+        trees.contains { $0.contains { $0.identity == node } }
+        && !trees.contains { Self.holdsSecret(node, in: $0) }
+      return TraceRecord.Copied(
+        text: isClear ? copied.request.text : nil, result: copied.result)
+    }
     nodesBefore = nodes
     rowsBefore = rows
     bytesBefore = bytesDrawn
     steps += 1
     lastRecord = record
     onRecord(record)
+  }
+}
+
+/// A dispatch and whether its event says something of a secret.
+private struct TracedDispatch {
+  var record: DispatchRecord
+  var isSecret: Bool
+}
+
+/// What a view asked to put on the clipboard and what the session answered, `nil` when the
+/// write failed.
+private struct TracedCopy {
+  var request: CopyRequest
+  var result: ClipboardWriteResult?
+}
+
+/// The keys whose release would say what was typed into a secret.
+///
+/// A letter's release goes to the view that has focus then, which after a Tab is not the
+/// secret its press was typed into.
+private struct SecretKeys {
+  private var hasTypedSecret = false
+  /// The letters held down whose press the trace has.
+  private var clear: Set<Character> = []
+
+  /// Whether `dispatch`, the next one, says something of a secret: it is one itself, or the
+  /// release of a letter whose press the trace does not have, once a secret was typed.
+  mutating func isSecret(_ dispatch: DispatchRecord) -> Bool {
+    let isSecret = dispatch.describedEvent?.isSecret == true
+    guard case .key(let key) = dispatch.event,
+      case .character(let letter) = key.standard.code
+    else {
+      return isSecret
+    }
+    if key.kind == .release {
+      return clear.remove(letter) == nil && hasTypedSecret || isSecret
+    }
+    if isSecret {
+      hasTypedSecret = true
+      clear.remove(letter)
+    } else {
+      clear.insert(letter)
+    }
+    return isSecret
   }
 }
 

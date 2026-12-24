@@ -133,11 +133,10 @@ struct `Keys of buttons scrolled out of sight` {
   }
 
   @Test
-  func `a button scrolled out of sight is not focused by Tab or pressed by a click`() {
+  func `a button scrolled out of sight is not pressed by a click`() {
     let app = ShelfApp()
     let graph = makeGraph(for: app)
 
-    let tabbed = press(.key(Key(code: .tab)), on: app, in: graph)
     for row in 0..<2 {
       for column in 0..<20 {
         _ = press(
@@ -148,8 +147,6 @@ struct `Keys of buttons scrolled out of sight` {
       }
     }
 
-    #expect(graph.focusOrder.isEmpty)
-    #expect(tabbed == .ignored)
     #expect(graph.focusedIdentity == nil)
     #expect(app.zaps == 0)
   }

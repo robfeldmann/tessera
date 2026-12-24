@@ -1,3 +1,4 @@
+import CustomDump
 import Foundation
 import Testing
 
@@ -202,6 +203,37 @@ private func `parser matches Ghostty Kitty keyboard encoding`(
     expected=\(testCase.expected) actual=\(events)
     """
   )
+}
+
+@Test(
+  .disabled(
+    if: GhosttyKittyKeyEncoder.isUnavailable,
+    "Ghostty key encoder is unavailable in this build."
+  ),
+  arguments: [UInt16(0), GhosttyKittyKeyEncoder.ModRawValue.numLock]
+)
+private func `a number pad key from Ghostty stands for the key of the main block`(
+  mods: UInt16
+) throws {
+  // Flags 7 are what a program asks for. Each key has the text the platform gives it.
+  let keys: [(raw: UInt32, text: String?, code: KeyCode)] = [
+    (GhosttyKittyKeyEncoder.KeyRawValue.numpad5, "5", .character("5")),
+    (GhosttyKittyKeyEncoder.KeyRawValue.numpad5, nil, .character("5")),
+    (GhosttyKittyKeyEncoder.KeyRawValue.numpadEnter, "\r", .enter),
+    (GhosttyKittyKeyEncoder.KeyRawValue.numpadUp, nil, .up),
+  ]
+  for (raw, text, code) in keys {
+    let bytes = try GhosttyKittyKeyEncoder.encode(
+      keyRawValue: raw, mods: mods, utf8: text,
+      kittyFlags: 7)
+    var parser = InputParser()
+
+    let standard = parser.feed(contentsOf: bytes).map { event in
+      if case .key(let key) = event { key.standard } else { Key(code: .escape) }
+    }
+
+    expectNoDifference(standard, [Key(code: code)])
+  }
 }
 
 private let ghosttyOracleCases: [GhosttyOracleCase] = [

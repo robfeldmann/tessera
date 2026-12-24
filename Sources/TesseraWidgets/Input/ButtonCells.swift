@@ -42,6 +42,11 @@ struct ButtonPalette: Equatable {
   /// The divider before a button in a group, and its blank cells.
   var divider: Style
 
+  /// The label of a button under the pointer.
+  var hoveredLabel: Style {
+    label.merging(Style(underlineStyle: .single))
+  }
+
   /// The palette of `look`, on the plain page or, with `group`, inside a group's fill.
   static func make(
     _ look: ButtonLook, group: ButtonGroupContext?, roles: StyleRoles
@@ -77,9 +82,10 @@ struct ButtonPalette: Equatable {
         gap: tint, divider: standard.divider)
     case .pressed:
       let faint = roles.faint(.accent)
+      let inside = faint.ending(.bold)
       palette = Self(
-        caps: faint.chipCaps, bracket: faint, label: faint, icon: faint,
-        key: faint, gap: faint, divider: standard.divider)
+        caps: faint.chipCaps, bracket: faint, label: inside, icon: inside,
+        key: inside, gap: inside, divider: standard.divider)
     case .disabled where group != nil, .disabledQuiet where group != nil:
       let dim = roles[.disabled].merging(surface)
       palette = Self(
@@ -156,16 +162,23 @@ struct ButtonPalette: Equatable {
       icon: plain(icon), key: plain(key), gap: plain(gap), divider: plain(divider))
   }
 
-  /// The ends of a chip in this palette in `charset`, and the style they draw in: the half
-  /// blocks in the fill's colour, or the square brackets where there is no fill to end,
-  /// in every charset, as wide as the half blocks. With `bracketed` they are the brackets
-  /// whatever the fill, for a chip drawn without the reverse video of the fill under it.
-  func ends(in charset: Charset, bracketed: Bool = false) -> (caps: Caps, style: Style) {
+  /// The ends of a chip in this palette in `charset`, and the styles they draw in: the
+  /// half blocks in the fill's colour, or the square brackets where there is no fill to
+  /// end, in every charset, as wide as the half blocks. With `bracketed` they are the
+  /// brackets whatever the fill, for a chip drawn without the reverse video of the fill
+  /// under it. Where the fill is taken away every button ends in brackets.
+  func ends(
+    in charset: Charset, bracketed: Bool = false
+  ) -> (caps: Caps, leading: Style, trailing: Style) {
+    var shape = CapShape.squared.caps(in: .ascii)
+    var style = bracket
     if !bracketed, let caps {
-      let shape = CapShape.squared.caps(in: charset)
-      return (shape, shape.inFill ? caps : bracket)
+      shape = CapShape.squared.caps(in: charset)
+      if shape.inFill {
+        style = caps
+      }
     }
-    return (CapShape.squared.caps(in: .ascii), bracket)
+    return (shape, style.ending(.openingBracket), style.ending(.closingBracket))
   }
 }
 
@@ -173,6 +186,9 @@ struct ButtonPalette: Equatable {
 struct ButtonRun: Equatable {
   var text: String
   var style: Style
+  /// The mark the text ends with where its button is cut, or `nil` for a run that stays
+  /// whole.
+  var cutMark: String?
 
   /// The cells the text takes.
   var width: Int {
@@ -181,7 +197,8 @@ struct ButtonRun: Equatable {
 }
 
 /// A button's cells: runs of text on one row, as wide as they are however wide the button is
-/// offered, so a row that is too narrow clips a button and never narrows it.
+/// offered, so a row that is too narrow clips a button and never narrows it. A run with a
+/// cut mark is the exception: the button narrows by cutting it.
 ///
 /// A button after the first of a joined group leads with its divider. Offered no more than
 /// its cells without it, the button leaves the divider out: it is the first the group kept.
@@ -198,12 +215,19 @@ struct ButtonCells: Equatable, LeafView {
     runs.reduce(0) { $0 + $1.width }
   }
 
+  private var isCuttable: Bool {
+    runs.contains { $0.cutMark != nil }
+  }
+
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
   ) -> TerminalSize {
     let natural = naturalWidth
     if dividerWidth > 0, let width = proposal.width, width <= natural - dividerWidth {
       return TerminalSize(columns: natural - dividerWidth, rows: 1)
+    }
+    if isCuttable, let width = proposal.width, width < natural {
+      return TerminalSize(columns: max(width, 0), rows: 1)
     }
     return TerminalSize(columns: natural, rows: 1)
   }
@@ -221,10 +245,15 @@ struct ButtonCells: Equatable, LeafView {
       if index == 0, withdrawsDivider {
         continue
       }
+      var text = run.text
+      if let mark = run.cutMark, region.bounds.size.columns < naturalWidth {
+        let limit = run.width - (naturalWidth - region.bounds.size.columns)
+        text = CellText.cut(text, to: limit, mark: mark)
+      }
       region.write(
-        run.text, at: TerminalPosition(column: column, row: 0),
+        text, at: TerminalPosition(column: column, row: 0),
         style: base.merging(run.style))
-      column += run.width
+      column += cellWidth(of: text)
     }
   }
 }

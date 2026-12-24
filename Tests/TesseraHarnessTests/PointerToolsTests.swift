@@ -418,6 +418,8 @@ struct PointerStatementParserTests {
     case .drag(let button, let mods, let from, let to, let at):
       return
         "drag \(held(mods))\(PointerName.name(of: button)) \(from) to \(to)\(time(at))"
+    case .move(let mods, let target, let at):
+      return "move \(held(mods)) \(target)\(time(at))"
     default:
       return "\(statement)"
     }
@@ -428,7 +430,7 @@ struct PointerStatementParserTests {
   }
 
   @Test
-  func `click, double-click, wheel, and drag take a selector or a cell and a time`()
+  func `click, double-click, wheel, drag, and move take a selector or cell and a time`()
     throws
   {
     assertInlineSnapshot(
@@ -443,6 +445,8 @@ struct PointerStatementParserTests {
         statement("wheel up 3 0,0"),
         statement("drag label=go to role=pad label=other"),
         statement("drag right 0,0 to 4,1 at 10ms"),
+        statement("move label=go"),
+        statement("move Shift 3,1 at 5ms"),
       ].map(Self.spelled), as: .customDump
     ) {
       """
@@ -456,7 +460,9 @@ struct PointerStatementParserTests {
         [6]: #"wheel down 1 role=pad label="other""#,
         [7]: "wheel up 3 0,0",
         [8]: #"drag left label="go" to role=pad label="other""#,
-        [9]: "drag right 0,0 to 4,1 at 10ms"
+        [9]: "drag right 0,0 to 4,1 at 10ms",
+        [10]: #"move  label="go""#,
+        [11]: "move Shift+ 3,1 at 5ms"
       ]
       """
     }
@@ -889,7 +895,7 @@ struct PointerHitTests {
       CommandOutput(
         exitCode: 0,
         stdout: """
-          {"app":"menu","chain":[{"asks":[],"label":"list.","path":"root/index(0)/index(1)/body/index(0)","role":"text","type":"Text"},{"asks":[],"path":"root/index(0)/index(1)/body","type":"TupleView"},{"asks":["presses","wheel"],"label":"list","path":"root/index(0)/index(1)","role":"pad","type":"Pad"},{"asks":[],"path":"root/index(0)","role":"col","type":"VStack"},{"asks":[],"path":"root","type":"TupleView"}],"command":"hit","exitCode":0,"offered":[{"asks":["presses","outside-presses"],"label":"menu","path":"root/index(0)/index(0)/index(0)/index(0)","role":"pad","type":"Pad"},{"asks":["presses","wheel"],"label":"list","path":"root/index(0)/index(1)","role":"pad","type":"Pad"}],"position":"1,1","reaches":{"asks":["presses","wheel"],"label":"list","path":"root/index(0)/index(1)","role":"pad","type":"Pad"},"size":"20x6"}
+          {"app":"menu","chain":[{"asks":[],"label":"list.","path":"root/index(0)/index(1)/body/index(0)","role":"text","type":"Text"},{"asks":[],"path":"root/index(0)/index(1)/body","type":"TupleView"},{"asks":["presses","wheel"],"label":"list","path":"root/index(0)/index(1)","role":"pad","type":"Pad"},{"asks":[],"path":"root/index(0)","role":"col","type":"VStack"},{"asks":[],"path":"root","type":"TupleView"}],"closesBeside":[],"command":"hit","covers":[],"exitCode":0,"offered":[{"asks":["presses","outside-presses"],"label":"menu","path":"root/index(0)/index(0)/index(0)/index(0)","role":"pad","type":"Pad"},{"asks":["presses","wheel"],"label":"list","path":"root/index(0)/index(1)","role":"pad","type":"Pad"}],"position":"1,1","reaches":{"asks":["presses","wheel"],"label":"list","path":"root/index(0)/index(1)","role":"pad","type":"Pad"},"size":"20x6"}
           
           """,
         stderr: ""
@@ -984,7 +990,7 @@ struct PointerHitTests {
     }
     assertInlineSnapshot(of: json.stdout, as: .lines) {
       """
-      {"app":"near","chain":[{"asks":[],"path":"root/index(0)/index(0)/index(0)","role":"borderRing","type":"_BorderRing"},{"asks":[],"path":"root/index(0)/index(0)","role":"borderLayout","type":"_LayoutContainer"},{"asks":[],"path":"root/index(0)","role":"col","type":"VStack"},{"asks":[],"path":"root","type":"TupleView"}],"command":"hit","exitCode":0,"offered":[{"asks":["presses","wheel"],"label":"save","near":true,"path":"root/index(0)/index(0)/index(1)/index(1)","role":"pad","type":"Pad"}],"position":"2,1","reaches":{"asks":["presses","wheel"],"label":"save","near":true,"path":"root/index(0)/index(0)/index(1)/index(1)","role":"pad","type":"Pad"},"size":"20x6"}
+      {"app":"near","chain":[{"asks":[],"path":"root/index(0)/index(0)/index(0)","role":"borderRing","type":"_BorderRing"},{"asks":[],"path":"root/index(0)/index(0)","role":"borderLayout","type":"_LayoutContainer"},{"asks":[],"path":"root/index(0)","role":"col","type":"VStack"},{"asks":[],"path":"root","type":"TupleView"}],"closesBeside":[],"command":"hit","covers":[],"exitCode":0,"offered":[{"asks":["presses","wheel"],"label":"save","near":true,"path":"root/index(0)/index(0)/index(1)/index(1)","role":"pad","type":"Pad"}],"position":"2,1","reaches":{"asks":["presses","wheel"],"label":"save","near":true,"path":"root/index(0)/index(0)/index(1)/index(1)","role":"pad","type":"Pad"},"size":"20x6"}
 
       """
     }
@@ -1144,7 +1150,7 @@ struct PointerTraceTests {
     }
     assertInlineSnapshot(of: records.dropFirst().first?.line ?? "", as: .lines) {
       #"""
-      {"cost":{"bodies":4,"bytes":38,"measures":13,"placements":20,"renders":4},"dispatch":[{"described":"press \"2,0\"","disposition":"handled","event":"mouse press left 2,0","handledBy":"root/index(0)/index(0)","path":["root/index(0)/index(0)"],"stage":"hit"},{"described":"release \"2,0\"","disposition":"handled","event":"mouse release left 2,0","handledBy":"root/index(0)/index(0)","path":["root/index(0)/index(0)"],"stage":"captured"}],"drew":true,"event":{"button":"left","kind":"press","position":"2,0","type":"mouse"},"nodes":{"added":[],"changed":["root","root/index(0)","root/index(0)/index(2)"],"removed":[]},"queued":[{"button":"left","kind":"release","position":"2,0","type":"mouse"}],"reasons":["layoutViewChanged","renderRequested","renderViewChanged","updateRequested"],"rows":[2,3],"seq":1,"version":5}
+      {"cost":{"bodies":4,"bytes":38,"measures":13,"placements":20,"renders":4},"dispatch":[{"described":"press \"2,0\"","disposition":"handled","event":"mouse press left 2,0","handledBy":"root/index(0)/index(0)","path":["root/index(0)/index(0)"],"stage":"hit"},{"described":"release \"2,0\"","disposition":"handled","event":"mouse release left 2,0","handledBy":"root/index(0)/index(0)","path":["root/index(0)/index(0)"],"stage":"captured"}],"drew":true,"event":{"button":"left","kind":"press","position":"2,0","type":"mouse"},"nodes":{"added":[],"changed":["root","root/index(0)","root/index(0)/index(2)"],"removed":[]},"queued":[{"button":"left","kind":"release","position":"2,0","type":"mouse"}],"reasons":["layoutViewChanged","renderRequested","renderViewChanged","updateRequested"],"rows":[2,3],"seq":1,"version":6}
       """#
     }
     assertInlineSnapshot(

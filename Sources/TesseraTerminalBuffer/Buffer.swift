@@ -155,6 +155,39 @@ public struct Buffer: Equatable, Sendable {
     }
   }
 
+  /// Gives every grapheme `style` in place of its own and every blank cell the default
+  /// style, so no fill is left. A cell with a ``Style/fillEnd`` draws what that says. Raw
+  /// and opaque cells stay as they are.
+  package mutating func restyle(_ style: Style) {
+    // The mark stays on the cell, so a second layer over the first one keeps the weight.
+    var bold = style
+    bold.attributes.insert(.bold)
+    bold.fillEnd = .bold
+    for index in cells.indices where cells[index].diffPolicy == .normal {
+      switch cells[index].content {
+      case .blank:
+        cells[index].style = Style()
+      case .grapheme:
+        switch cells[index].style.fillEnd {
+        case nil:
+          cells[index].style = style
+        case .bold:
+          cells[index].style = bold
+        case .blank:
+          cells[index] = .blank
+        case .openingBracket:
+          cells[index] = Cell(content: .grapheme("["), style: style)
+        case .closingBracket:
+          cells[index] = Cell(content: .grapheme("]"), style: style)
+        }
+      case .continuation:
+        cells[index].style = cells[index].style.fillEnd == .bold ? bold : style
+      case .raw:
+        break
+      }
+    }
+  }
+
   private mutating func clearClusters(in region: Rect) {
     for row in region.rowRange {
       for column in region.columnRange {

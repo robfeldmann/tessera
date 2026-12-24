@@ -1,3 +1,4 @@
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+▌Rename greet to welcome.                                                      ▐
+▌Keep the old name as an alias.                                                ▐
+▌Update the tests.                                                             ▐
                                                                               ⏎

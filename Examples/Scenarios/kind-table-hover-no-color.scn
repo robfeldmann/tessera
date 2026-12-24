@@ -1,0 +1,25 @@
+# Without colour, at 80 and 40 columns. A row under the pointer underlines its first
+# text; the cursor's row and a disabled one stay as they are.
+app kinds/table/pick
+size 80x7
+term colors=none
+
+expect mouse-tracking motion
+move role=tableRow label=api-gateway
+expect cell 2,4 underline
+expect cell 2,14 underline
+expect cell 3,4 reverse
+shot at-80
+move role=tableRow label=billing
+expect cell 3,4 reverse
+expect cell 2,4 default
+
+resize 40x7
+move 6,4
+expect cell 4,6 underline
+expect cell 2,4 default
+shot at-40
+move 6,5
+expect cell 5,4 dim
+expect cell 4,6 default
+check

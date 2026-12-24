@@ -1,0 +1,17 @@
+# On a phone the question before leaving keeps the keys of both answers, and a press on esc closes it and gives focus back.
+app settings
+size 40x30
+term colors=true theme=dark
+
+key Tab
+type "x"
+expect focused type=Input nth=1
+key Escape
+expect text "─ esc ─╮"
+expect text "▐Discard  ⌃ d▌  ▐Save and leave  ⏎▌"
+shot asks
+click 35,12
+expect text "1 unsaved"
+expect focused type=Input nth=1
+shot back
+check

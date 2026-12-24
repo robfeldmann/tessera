@@ -152,7 +152,7 @@ struct PopoverRow: Equatable {
     Self(isSeparator: true)
   }
 
-  /// The runs from the third cell on: the check, the icon, the label.
+  /// The runs from the third cell on: the icon or mark column, the label.
   var left: [PopoverText] = []
   /// The runs at the right edge: keys, a detail.
   var right: [PopoverText] = []
@@ -160,6 +160,9 @@ struct PopoverRow: Equatable {
   var isSeparator = false
   /// Whether the cursor is on the row.
   var isCurrent = false
+  /// Whether the cursor's row is in a part without focus, as the row of a submenu the
+  /// cursor is inside: its bar and fill are dim.
+  var isCurrentInactive = false
 
   var leftWidth: Int {
     left.reduce(0) { $0 + $1.width }
@@ -167,6 +170,36 @@ struct PopoverRow: Equatable {
 
   var rightWidth: Int {
     right.reduce(0) { $0 + $1.width }
+  }
+
+  /// The glyph of `icon` as a menu's row shows it before its label: `nil` for no icon, in
+  /// ASCII, where an icon's name would not fit, and for a glyph that with its gap does not
+  /// take exactly two cells, which would push the labels out of line.
+  static func shownGlyph(_ icon: IconName?, charset: Charset) -> Glyph? {
+    guard charset != .ascii, let glyph = icon?.glyph(in: charset),
+      glyph.cells + (glyph.endsInGap ? 0 : 1) == 2
+    else {
+      return nil
+    }
+    return glyph
+  }
+
+  /// Whether a menu keeps an icon's two cells before every label: one of its rows' `icons`
+  /// shows.
+  static func hasIcons(_ icons: some Sequence<IconName?>, charset: Charset) -> Bool {
+    icons.contains { shownGlyph($0, charset: charset) != nil }
+  }
+
+  /// The two cells before a row's label that hold `icon` in its `style`: its glyph and the
+  /// gap after it, or blanks for a row with no icon and for an icon that does not show.
+  static func iconCells(
+    _ icon: IconName?, charset: Charset, style: (IconName) -> Style
+  ) -> [PopoverText] {
+    guard let icon, let glyph = shownGlyph(icon, charset: charset) else {
+      return [PopoverText("  ", Style())]
+    }
+    let mark = PopoverText(glyph.text, style(icon))
+    return glyph.endsInGap ? [mark] : [mark, PopoverText(" ", Style())]
   }
 }
 
@@ -236,7 +269,7 @@ struct Popover: Equatable {
   ) {
     let glyphs = BorderStyle.rounded.glyphs(in: charset)
     let border = roles[.border]
-    let fill = roles[.selectionFill]
+    let selection = roles[.selectionFill]
     let bar = GlyphMark.selectionBar.glyph(in: charset).text
     let rule = String(repeating: String(glyphs.horizontal), count: innerWidth)
     canvas.put(
@@ -258,13 +291,14 @@ struct Popover: Equatable {
       canvas.blank(inner..<(inner + innerWidth), row: y, style: Style())
       var onFill = Style()
       if line.isCurrent {
+        let fill = line.isCurrentInactive ? roles[.selectionInactive] : selection
+        let mark = roles[line.isCurrentInactive ? .secondary : .accent]
         let reversed = fill.attributes.contains(.reverse)
         let end = inner + innerWidth
         canvas.blank((reversed ? min(inner + 1, end) : inner)..<end, row: y, style: fill)
         if innerWidth > 0 {
           canvas.put(
-            bar, column: inner, row: y,
-            style: reversed ? roles[.accent] : roles[.accent].merging(fill))
+            bar, column: inner, row: y, style: reversed ? mark : mark.merging(fill))
         }
         onFill = fill
       }

@@ -125,12 +125,13 @@ struct RunCommand: HarnessCommand {
       event to the described node SEL selects, and `focus SEL`, which gives focus to the \
       focusable node SEL selects. The pointer statements are `click [MODIFIERS+][BUTTON] \
       TARGET`, `double-click [MODIFIERS+][BUTTON] TARGET`, `wheel [MODIFIERS+]up|down|left|\
-      right [N] TARGET`, and `drag [MODIFIERS+][BUTTON] TARGET to TARGET`, where TARGET is a \
+      right [N] TARGET`, `drag [MODIFIERS+][BUTTON] TARGET to TARGET`, and \
+      `move [MODIFIERS] TARGET`, where TARGET is a \
       cell `X,Y` (column, then row) or a selector, which means a cell of the view where a \
       press hits it, BUTTON is `left`, `middle`, or `right`, and MODIFIERS are `Ctrl`, \
       `Alt`, `Meta`, `Shift`, or `Super` joined with `+`. Each takes a trailing `at TIME` \
-      (`250ms`, `2s`), the time its events arrive on the input clock; a `click`, `wheel`, or \
-      `drag` with none passes no time, so every press is a single click. A `double-click` \
+      (`250ms`, `2s`), the time its events arrive on the input clock; a `click`, `wheel`, \
+      `drag`, or `move` with none passes no time, so every press is a single click. A `double-click` \
       passes its two clicks 100 ms apart, from `TIME` when it has one and from a time of its \
       own when it has none, so its second press is a double click either way. A selector \
       whose view no press reaches fails the step and names what covers it. \
@@ -144,7 +145,9 @@ struct RunCommand: HarnessCommand {
       selects, or the button SEL selects from the blank row beside it), `expect state SEL KEY VALUE` (the node SEL selects holds the state KEY of \
       its view with VALUE, written as `tree` prints it), \
       `expect mouse-tracking none|buttons|motion` (the pointer reporting the \
-      views on screen ask the terminal for), and `check [RULE...]`. A statement outside this list is a parse error.
+      views on screen ask the terminal for), `expect clipboard "text"` (the last text the \
+      application copied, in the run so far, or `""` for none), and `check [RULE...]`. \
+      A statement outside this list is a parse error.
 
       Exit codes: 0 every scenario passed, 1 an expectation failed, 2 a scenario did not \
       parse or a path is not a scenario, 3 a harness error. When several apply, the \
@@ -365,7 +368,8 @@ struct TreeCommand: HarnessCommand {
       Prints the node tree of the registered application, one line per node with its \
       identity, type, frame, and clip; a container with a layout algorithm shows it in \
       parentheses, as `_LayoutContainer(_FrameLayout)`. A node that asks for focus is marked \
-      `focusable`, the one that holds it `focused`, and a last line gives the focus order. \
+      `focusable`, with `out-of-sight` too when it shows no cell, the one that holds it \
+      `focused`, and a last line gives the focus order. \
       The JSON form is {"app", \
       "command": "tree", "exitCode", "lines", "size"}. The tree's text is for reading and \
       is not promised to stay as it is. Errors are those of `shot`.
@@ -399,7 +403,12 @@ struct HitCommand: HarnessCommand {
     var exitCode: Int32 = 0
     var size: String
     var position: String
+    var layer: Int?
     var reaches: HitReading.Entry?
+    var closes: HitReading.Entry?
+    var closesBeside: [HitReading.Entry]
+    var blockedBy: HitReading.Entry?
+    var covers: [HitReading.Entry]
     var chain: [HitReading.Entry]
     var offered: [HitReading.Entry]
   }
@@ -417,10 +426,19 @@ struct HitCommand: HarnessCommand {
       where the application asks for that. That button is what the press reaches when no \
       other view takes it. Each view \
       shows its identity path, type, role, label, and the pointer input it asks for \
-      (presses, motion, wheel, outside-presses, outside-wheel). A cell on no view \
-      reaches nothing. The JSON form is {"app", "command": "hit", "exitCode", "size", \
-      "position", "reaches", \
-      "chain", "offered"}, where each view is {"path", "type", "role", "label", "asks"}, \
+      (presses, motion, wheel, hover, outside-presses, outside-wheel). A cell on no view \
+      reaches nothing. While a layer is open, the reading also says which layer the cell \
+      is in, numbered from 1 as `tree` lists them. A press outside an exclusive layer that \
+      no view takes asks the layer's owner to close it and reaches nothing, and so does \
+      one on a passive layer that no view in it takes; the reading then lists the views \
+      under the cell, which the layer covers. A press beside a companion layer asks its \
+      owner to close it and goes on to what is there. A layer in \
+      an inert view takes no press and closes on none: a press on its cells reaches \
+      nothing, and one beside it reaches the page. The JSON \
+      form is {"app", "command": "hit", "exitCode", "size", "position", "layer", \
+      "reaches", "closes", "closesBeside" (the owners of the companion layers beside the \
+      cell), "blockedBy" (the owner of the inert layer at the cell), \
+      "covers", "chain", "offered"}, where each view is {"path", "type", "role", "label", "asks"}, \
       and a button beside the cell has "near": true. \
       A cell outside the screen is a usage error (exit 2); other errors are those of \
       `shot`. A scenario's `expect hit` statement checks the same reading after its input.
@@ -485,11 +503,31 @@ struct HitCommand: HarnessCommand {
         exitCode: 0,
         stdout: HarnessCLI.encode(
           Result(
-            app: name, size: extent, position: cell, reaches: reading.reaches,
-            chain: reading.chain, offered: reading.offered)) + "\n")
+            app: name, size: extent, position: cell, layer: reading.layer,
+            reaches: reading.reaches, closes: reading.closes,
+            closesBeside: reading.closesBeside,
+            blockedBy: reading.blockedBy, covers: reading.covers, chain: reading.chain,
+            offered: reading.offered)) + "\n")
     }
     var lines = ["hit \(name) at \(cell) on \(extent)"]
-    lines.append("reaches: \(reading.reaches?.line ?? "nothing")")
+    if let layer = reading.layer {
+      lines.append("layer: \(layer)")
+    }
+    if let closes = reading.closes {
+      lines.append("closes \(closes.layerName), reaches nothing: \(closes.line)")
+    } else if let blocker = reading.blockedBy {
+      lines.append(
+        "on the inert layer of \(blocker.layerName), reaches nothing: \(blocker.line)")
+    } else {
+      lines.append("reaches: \(reading.reaches?.line ?? "nothing")")
+    }
+    lines += reading.closesBeside.map {
+      "closes \($0.layerName) beside it: \($0.line)"
+    }
+    if !reading.covers.isEmpty {
+      lines.append("covers:")
+      lines += reading.covers.map { "  \($0.line)" }
+    }
     if !reading.chain.isEmpty {
       lines.append("chain, innermost first:")
       lines += reading.chain.map { "  \($0.line)" }

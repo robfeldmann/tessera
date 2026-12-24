@@ -208,10 +208,6 @@ public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost {
   private var trailingTitle = AnyView(EmptyView())
   private let title: Title
 
-  package var edgeInset: Int {
-    1 + padding
-  }
-
   public var body: some View {
     let layout = _BoxLayout(padding: padding)
     // Each slot is one subview whatever it holds: a title that is empty or a list would
@@ -254,6 +250,10 @@ public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost {
     self.border = border
     self.content = content
     title = titleView
+  }
+
+  package func edgeInset(columns: Int, surfaceColumns: Int) -> Int {
+    1 + padding
   }
 
   /// Draws the ring as a focused one: in the `focus` role, in the heavy set when the border is

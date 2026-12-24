@@ -1,0 +1,28 @@
+── chars ──
+>[/] son                        3 of 24<
++--------------------------------------+
+|  Anthropic                           |
++-------------------------+       200k |
+| [/] Find a project…   3 |       200k |
++--------------------------------------+
+| Nothing found                        |
++--------------------------------------+
+|  acme-docs              |
++-------------------------+
+── style ──
+ABBBB...........................BBBBBBBA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B..BBBBBBBBB...........................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBCCCCCCCDDDDCB
+B.BBBBBBBBBBBBBBBBBBB...B.B.......BBBB.B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.BBBBBBBBBBBBB........................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.........................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  reverse
+D  dim reverse

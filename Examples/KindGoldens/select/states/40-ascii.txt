@@ -1,0 +1,9 @@
+>Branch  feature/very-long-branch-na~ v<
+
+[Effort  high v]
+Locked by the
+plan
+
+ main v
+
+ Pick a host v

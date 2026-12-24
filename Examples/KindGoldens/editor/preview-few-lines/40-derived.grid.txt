@@ -1,0 +1,14 @@
+── chars ──
+▌Rename greet to welcome.              ▐
+▌Keep the old name as an alias.        ▐
+▌Update the tests.                     ▐
+                                      ⏎
+── style ──
+ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
+ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
+ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
+.....................................BBB
+── legend ──
+.  default
+A  bg=#2d2d2d bold
+B  bg=#2d2d2d

@@ -1,0 +1,13 @@
+Auto-update       >daily              v<
+Check daily, install on restart
+----------------------------------------
+Retries           |3            | ^ | v|
+----------------------------------------
+Endpoint          |https://ci.example.~|
+[!] Slow to respond, retrying
+----------------------------------------
+Open at login                       true
+Start acme-api when you sign in
+----------------------------------------
+Telemetry                          false
+[!!] Turned off by your admin

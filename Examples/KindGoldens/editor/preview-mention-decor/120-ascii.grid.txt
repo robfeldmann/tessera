@@ -1,0 +1,8 @@
+── chars ──
+>Explain @src/greet.py to me                                                                                           <
+                                                                                                                  enter
+── style ──
+A........AAAAAAAAAAAAA.................................................................................................A
+── legend ──
+.  default
+A  bold

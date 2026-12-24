@@ -1,0 +1,20 @@
+# Without colour, at 80 and 40 columns. A row under the pointer underlines its label;
+# the cursor's row stays as it is.
+app kinds/tree/driven
+size 80x10
+term colors=none
+
+expect mouse-tracking motion
+move role=treeRow label=main.rs
+expect cell 3,8 underline
+expect cell 2,8 reverse
+shot at-80
+move role=treeRow label=src
+expect cell 2,8 reverse
+expect cell 3,8 default
+
+resize 40x10
+move role=treeRow label=docs
+expect cell 6,6 underline
+shot at-40
+check

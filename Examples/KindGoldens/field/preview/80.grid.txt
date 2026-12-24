@@ -1,36 +1,56 @@
 ── chars ──
-┌╌ field · Service name ╌┐
-╎┌╌ input ╌┐             ╎
-╎└╌╌╌╌╌╌╌╌╌┘             ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ field · Port ╌┐
-╎┌╌ input ╌┐     ╎
-╎└╌╌╌╌╌╌╌╌╌┘     ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ field · Region ╌┐
-╎┌╌ select ╌┐      ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘      ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ field · Auto-update ╌┐
-╎┌╌ select ╌┐           ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘           ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ field · Launch at login ╌┐
-╎┌╌ switch ╌┐               ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘               ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ field · Telemetry ╌┐
-╎┌╌ switch ╌┐         ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘         ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ field · Replicas ╌┐
-╎┌╌ input ╌┐         ╎
-╎└╌╌╌╌╌╌╌╌╌┘         ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ field · Due ╌┐
-╎┌╌ dateView ╌┐ ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌┘ ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Service name *
+▌api-gateway                                                                   ▐
+Lowercase letters, digits and dashes
+
+Port
+│70000                                                                         │
+✘ Must be 1–65535
+
+Region
+│eu-west-1                                                                    ▾│
+⚠ Near its quota
+
+Auto-update                                             │Daily                ▾│
+Check daily, install on quit
+
+Launch at login                                                             true
+Start when you sign in
+
+Telemetry                                                                  false
+✘ Blocked by your organization
+
+    Replicas  │3                                                               │
+              ✘ Quota allows 2 replicas
+
+         Due  │Oct 30, 2026         ▾│
 ── style ──
+AAAAAAAAAAAA
+A..............................................................................A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+
+
+
+
+B.............................................................................BB
+
+
+........................................................B.....................BB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+BBBBBBBBBBBBBBBBBBBBBB
+
+...........................................................................BBBBB
+
+
+
+
+
+..............B.....................BB
 ── legend ──
 .  default
+A  bold
+B  dim

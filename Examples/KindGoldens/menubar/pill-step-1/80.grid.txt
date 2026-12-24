@@ -7,7 +7,7 @@
             │▌ ⚠ Degraded         │
             │  ↺ Paused           │
             ├─────────────────────┤
-            │  New host…        n │
+            │    New host…      n │
             ╰─────────────────────╯
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA

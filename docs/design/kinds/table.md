@@ -85,7 +85,6 @@ The reference sizes columns from pixels and gives the table no width props; the 
 
 - **Column tint.** In the `bar` variant the reference tints the sorted column faintly and draws its head as a pill; the cells draw the sorted head as in the `check` variant and leave the column untinted.
 - **Row menu.** The reference's row menu, whose items send `action`; the table adds `Copy row` at its end and handles it itself. The cells draw no menu: a right-click does nothing, and `Copy row` is not offered.
-- **Hover.** The `hover` fill, or the underline where fills do not draw, is not drawn: a move over a row changes nothing.
 - **Tooltips.** Cell, row and disabled-reason help.
 - **Wrapping.** Cells never wrap and rows are one line high.
 
@@ -817,11 +816,11 @@ The table takes focus when it is `selectable` or `multi`; the keys below reach i
 | click        | Button cell   | the button disabled                | none; the row is neither chosen nor activated                                                                                                                                                     | yes      |
 | click        | Bar buttons   | the button enabled                 | sends `action` with the button's `act` and the picks as `value`                                                                                                                                   | yes      |
 | click        | Clear         | rows picked                        | sends `change` with `{}`                                                                                                                                                                          | yes      |
-| move         | Row           | enabled                            | the `hover` fill behind the row; where fills do not draw, the row's first text underlines; sends nothing                                                                                          | no       |
+| move         | Row           | `selectable` or `multi`, enabled   | the `hover` fill behind the row; where fills do not draw, the row's first text underlines; sends nothing                                                                                          | no       |
 
 A press chooses a row and sorts by a head; activating a row follows [Activating a row](../guide.md#activating-a-row). A button cell, a bar button and Clear act on the release, when it lands on the button that was pressed: the same row and column, or the same place in the bar, with the same act. A press on one let go anywhere else does nothing, and its row is neither chosen nor activated ([Letting go on a button](../guide.md#letting-go-on-a-button)).
 
-The `right-click` and `move` rows are specified and not yet built (see Left out): the cells draw no row menu and no hover.
+The `right-click` row is specified and not yet built (see Left out): the cells draw no row menu. The cursor row and a picked row keep their fill under the pointer. A row stays lit while the pointer is over its own button, which draws no hover look of its own. The rows of a table that is neither `selectable` nor `multi` take no press, so they show no hover and the table asks for none of the pointer's movements. [`rowHover(false)`](../tokens.md#fill-roles) on the table or a view around it turns the look off, and with it the request for the pointer's movements.
 
 ## Colour
 

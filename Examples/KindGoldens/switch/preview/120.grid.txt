@@ -1,10 +1,18 @@
 ── chars ──
-┌╌ switch · Wrap long lines ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ switch · Follow output ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ switch · Theme ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Wrap long lines                                                                                                      [✓]
+Soft-wrap instead of scrolling
+
+[✓] Follow output
+
+Theme                                                                                                       Light ▐Dark▌
 ── style ──
+
+AAAAAAAAA.AAAAAAA.AA.AAAAAAAAA
+
+
+
+............................................................................................................AAAAA..BBBB
 ── legend ──
 .  default
+A  dim
+B  bold reverse

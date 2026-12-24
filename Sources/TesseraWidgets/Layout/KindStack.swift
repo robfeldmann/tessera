@@ -72,9 +72,17 @@ package struct KindStack<Content: View>: View {
 
   package var body: some View {
     EnvironmentReader { environment in
-      marked(stack(given: environment), given: environment)
-        .environment(\.kindStackContext, context)
+      let line = environment.stacksRows && axis == .horizontal ? stacked : self
+      line.marked(line.stack(given: environment), given: environment)
+        .environment(\.kindStackContext, line.context)
     }
+  }
+
+  /// This row as a column, its children against the right edge.
+  private var stacked: Self {
+    Self(
+      .vertical, spacing: nil, alignment: .end, justification: nil, wraps: false,
+      content: content)
   }
 
   /// What the stack tells the children it holds of how it lays them out.
@@ -906,12 +914,28 @@ private struct _CutMark: Equatable, LeafView {
       }
       let last = region.cell(at: TerminalPosition(column: column, row: row))
       let after = column + (last?.width ?? 1)
+      var style = last?.style ?? Style()
+      // The mark is text: it ends no fill.
+      style.fillEnd = nil
       region.write(
         environment.charset == .ascii ? "~" : "…",
         at: TerminalPosition(column: after < size.columns ? after : column, row: row),
-        style: last?.style ?? Style()
+        style: style
       )
       return
     }
+  }
+}
+
+private enum StacksRowsKey: EnvironmentKey {
+  static let defaultValue = false
+}
+
+extension EnvironmentValues {
+  /// Whether the rows of this subtree lay their children out as columns, as a footer too
+  /// narrow for its buttons in a row asks.
+  var stacksRows: Bool {
+    get { self[StacksRowsKey.self] }
+    set { self[StacksRowsKey.self] = newValue }
   }
 }

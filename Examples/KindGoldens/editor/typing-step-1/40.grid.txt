@@ -1,6 +1,10 @@
 ── chars ──
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+▌Post the changelog after @review and  ▐
+▌tag it                                ▐
 ── style ──
+A................................BBBB..A
+ABBBBBB................................A
 ── legend ──
 .  default
+A  bold
+B  dim

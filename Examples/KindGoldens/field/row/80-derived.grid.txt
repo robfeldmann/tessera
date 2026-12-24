@@ -1,0 +1,40 @@
+── chars ──
+Auto-update                                             ▌daily                ▾▐
+Check daily, install on restart
+────────────────────────────────────────────────────────────────────────────────
+Retries                                                  3              │ ˄ │ ˅
+────────────────────────────────────────────────────────────────────────────────
+Endpoint                                                 https://ci.example.com
+⚠ Slow to respond, retrying
+────────────────────────────────────────────────────────────────────────────────
+Open at login                                                               true
+Start acme-api when you sign in
+────────────────────────────────────────────────────────────────────────────────
+Telemetry                                                                  false
+✘ Turned off by your admin
+── style ──
+AAAAAAAAAAA.............................................BCCCCCCCCCCCCCCCCCCCCCDB
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+........................................................CCCCCCCCCCCCCCCCGCCCGCCC
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+........................................................CCCCCCCCCCCCCCCCCCCCCCCC
+HHHHHHHHHHHHHHHHHHHHHHHHHHH
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+............................................................................IIII
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+JJJJJJJJJ..................................................................EEEEE
+JJJJJJJJJJJJJJJJJJJJJJJJJJ
+── legend ──
+.  default
+A  bold
+B  bg=#2d2d2d bold
+C  bg=#2d2d2d
+D  fg=#8b8b8b bg=#2d2d2d
+E  fg=#8b8b8b
+F  fg=#707070
+G  fg=#707070 bg=#2d2d2d
+H  fg=indexed(11)
+I  fg=indexed(10)
+J  fg=#ff8080

@@ -196,8 +196,8 @@ extension MenubarModel {
 
 // MARK: - Plan
 
-/// Where a menubar puts its titles and its open menu, for a width and a charset: the one
-/// layout the drawing and the pointer share.
+/// Where a menubar puts its titles, for a width and a charset: the one layout the drawing
+/// and the pointer share.
 struct MenubarPlan {
   /// A title as placed: its place in the menus and its cells, padding included.
   struct Title {
@@ -214,12 +214,6 @@ struct MenubarPlan {
   var hairlineRow: Int?
   /// The open title, among `titles`.
   var openTitle: Title?
-  /// The open menu's ring, where its top-left cell is, and its rows' places in the menu.
-  var popover: Popover?
-  var popoverColumn = 0
-  var popoverRow = 0
-  /// For each row of the popover, the place of its item in the open menu.
-  var itemIndexes: [Int] = []
   /// The pill's ring width, and the mark's cell.
   var pillWidth = 0
   var markColumn: Int?
@@ -240,54 +234,44 @@ struct MenubarPlan {
     let open = menubar.openMenu(state)
     let labels = menubar.menus.map { $0.label ?? $0.id }
     placeTitles(menubar, labels: labels, open: open, proposed: proposed, charset: charset)
-    var content = titleEnd
-    if let open, let openTitle {
-      var rows: [PopoverRow] = []
-      itemIndexes = []
-      let cursor = menubar.cursorIndex(in: open, state: state)
-      Self.rows(of: open, cursor: cursor, roles: roles, charset: charset) {
-        rows.append($0)
-        itemIndexes.append($1)
-      }
-      let ring = Popover(rows: rows)
-      popover = ring
-      let limit = proposed ?? max(content, openTitle.columns.lowerBound + ring.width)
-      popoverColumn = min(openTitle.columns.lowerBound, max(limit - ring.width, 0))
-      content = max(content, popoverColumn + ring.width)
+    placeRows(width: variant == .pill ? titleEnd : proposed ?? titleEnd)
+  }
+
+  /// The ring of `menu`, with the cursor on the item at `cursor`, no wider than `limit`:
+  /// there the labels are cut.
+  static func ring(
+    of menu: MenubarMenu, cursor: Int?, limit: Int?, roles: StyleRoles, charset: Charset
+  ) -> Popover {
+    var ring = Popover(
+      rows: rows(of: menu, cursor: cursor, roles: roles, charset: charset))
+    if let limit {
+      ring.innerWidth = min(ring.innerWidth, max(limit - 2, 0))
     }
-    placeRows(width: variant == .pill ? content : proposed ?? content)
+    return ring
   }
 
   /// The rows of `menu` as a popover draws them, each with its item's place in the menu.
-  static func rows(
-    of menu: MenubarMenu, cursor: Int?, roles: StyleRoles, charset: Charset,
-    emit: (PopoverRow, Int) -> Void
-  ) {
+  private static func rows(
+    of menu: MenubarMenu, cursor: Int?, roles: StyleRoles, charset: Charset
+  ) -> [PopoverRow] {
     let shapes = menu.items.map(\.shape)
-    let hasChecks = shapes.contains {
-      if case .row(let facts) = $0 {
-        return facts.checked != nil
-      }
-      return false
-    }
-    for (index, shape) in shapes.enumerated() {
+    let hasMarks = MenuSheet.hasMarks(shapes, charset: charset)
+    return shapes.enumerated().map { index, shape in
       switch shape {
       case .separator:
-        emit(.separator, index)
+        .separator
       case .header(let title):
-        emit(PopoverRow(left: [PopoverText(title, roles[.secondary])]), index)
+        PopoverRow(left: [PopoverText(title, roles[.secondary])])
       case .row(let facts):
-        emit(
-          Self.row(
-            facts, isCurrent: index == cursor, hasChecks: hasChecks, roles: roles,
-            charset: charset),
-          index)
+        Self.row(
+          facts, isCurrent: index == cursor, hasMarks: hasMarks, roles: roles,
+          charset: charset)
       }
     }
   }
 
   private static func row(
-    _ facts: MenuRowFacts, isCurrent: Bool, hasChecks: Bool, roles: StyleRoles,
+    _ facts: MenuRowFacts, isCurrent: Bool, hasMarks: Bool, roles: StyleRoles,
     charset: Charset
   ) -> PopoverRow {
     var row = PopoverRow(isCurrent: isCurrent)
@@ -300,25 +284,13 @@ struct MenubarPlan {
     } else {
       textStyle = Style()
     }
-    if hasChecks {
-      let isChecked = facts.checked == true
-      row.left.append(
-        PopoverText(
-          isChecked ? charset.checkMark : " ",
-          isChecked ? (facts.isDisabled ? roles[.disabled] : accent) : Style()))
-      row.left.append(PopoverText(" ", Style()))
-    }
-    if let icon = facts.icon {
-      let glyph = icon.glyph(in: charset)
-      if !glyph.isNone {
-        let style =
-          facts.isDisabled
-          ? roles[.disabled] : isCurrent ? accent : roles[icon.defaultRole]
-        row.left.append(PopoverText(glyph.text, style))
-        if !glyph.endsInGap {
-          row.left.append(PopoverText(" ", Style()))
-        }
-      }
+    if hasMarks {
+      let iconStyle =
+        facts.isDisabled
+        ? roles[.disabled]
+        : isCurrent ? accent : facts.icon.map { roles[$0.defaultRole] } ?? Style()
+      row.left = MenuSheet.markCells(
+        of: facts, iconStyle: iconStyle, roles: roles, charset: charset)
     }
     row.left.append(PopoverText(facts.label, textStyle))
     if !facts.keys.isEmpty {
@@ -377,22 +349,18 @@ struct MenubarPlan {
   }
 
   private mutating func placeRows(width: Int) {
-    let ringHeight = popover?.height ?? 0
     switch variant {
     case .pill:
       titleRow = 1
-      popoverRow = 3
-      size = TerminalSize(columns: width, rows: 3 + ringHeight)
+      size = TerminalSize(columns: width, rows: 3)
     case .dock:
-      popoverRow = 0
-      hairlineRow = ringHeight
-      titleRow = ringHeight + 1
-      size = TerminalSize(columns: width, rows: ringHeight + 2)
+      hairlineRow = 0
+      titleRow = 1
+      size = TerminalSize(columns: width, rows: 2)
     case .strip:
       titleRow = 0
       hairlineRow = 1
-      popoverRow = 2
-      size = TerminalSize(columns: width, rows: 2 + ringHeight)
+      size = TerminalSize(columns: width, rows: 2)
     }
   }
 }
@@ -400,47 +368,19 @@ struct MenubarPlan {
 // MARK: - Hits
 
 extension MenubarPlan {
-  /// What a cell of the menubar is.
-  enum Hit: Equatable {
-    /// The title of the menu with this id.
-    case title(String)
-    /// The enabled row of the open menu with this id.
-    case row(String)
-    /// The open menu's ring, a header, a separator or a disabled row: taken, no act.
-    case menu
-    /// Nothing a pointer acts on: the hairline, blank cells.
-    case none
-  }
-
-  /// What lies at `column`, `row` of the menubar.
-  func hit(column: Int, row: Int, menubar: MenubarModel, state: OwnedMenuState) -> Hit {
-    if row == titleRow,
-      let title = titles.first(where: { $0.columns.contains(column) })
-    {
-      return .title(menubar.menus[title.index].id)
-    }
-    guard let popover, let open = menubar.openMenu(state) else {
-      return .none
-    }
-    let line = row - popoverRow - 1
-    guard popover.rows.indices.contains(line),
-      (popoverColumn + 1..<popoverColumn + 1 + popover.innerWidth).contains(column),
-      case .row(let facts) = open.items[itemIndexes[line]].shape, !facts.isDisabled
-    else {
-      return popover.covers(column: column, row: row, origin: (popoverColumn, popoverRow))
-        ? .menu : .none
-    }
-    return .row(facts.id)
+  /// The title whose cells hold `column`, `row`.
+  func title(column: Int, row: Int) -> Title? {
+    row == titleRow ? titles.first { $0.columns.contains(column) } : nil
   }
 }
 
 // MARK: - Cells
 
 extension MenubarPlan {
-  /// The canvas of the plan: the titles, the hairline or the pill's ring, and the open menu.
+  /// The canvas of the plan: the titles, the pointer on that of the menu at `hovered`, and
+  /// the hairline or the pill's ring.
   func canvas(
-    for menubar: MenubarModel, state: OwnedMenuState, roles: StyleRoles, charset: Charset,
-    looks: KindLooks
+    hovered: Int?, roles: StyleRoles, charset: Charset, looks: KindLooks
   ) -> CellCanvas {
     var canvas = CellCanvas(columns: size.columns, rows: size.rows)
     let border = roles[.border]
@@ -462,12 +402,8 @@ extension MenubarPlan {
         canvas.put(markGlyph, column: markColumn, row: titleRow, style: roles[.accent])
       }
     }
-    drawTitles(in: &canvas, roles: roles, charset: charset, looks: looks)
-    if let popover {
-      popover.draw(
-        in: &canvas, column: popoverColumn, row: popoverRow, roles: roles,
-        charset: charset)
-    }
+    drawTitles(
+      in: &canvas, hovered: hovered, roles: roles, charset: charset, looks: looks)
     return canvas
   }
 
@@ -485,14 +421,22 @@ extension MenubarPlan {
   }
 
   private func drawTitles(
-    in canvas: inout CellCanvas, roles: StyleRoles, charset: Charset, looks: KindLooks
+    in canvas: inout CellCanvas, hovered: Int?, roles: StyleRoles, charset: Charset,
+    looks: KindLooks
   ) {
     let caps = CapShape.squared.caps(in: charset)
     for title in titles {
       let start = title.columns.lowerBound
       guard title.index == openTitle?.index else {
+        guard title.index == hovered else {
+          canvas.put(
+            " " + title.label + " ", column: start, row: titleRow, style: roles[.primary])
+          continue
+        }
+        canvas.blank(title.columns, row: titleRow, style: roles.hovered(roles[.primary]))
         canvas.put(
-          " " + title.label + " ", column: start, row: titleRow, style: roles[.primary])
+          title.label, column: start + 1, row: titleRow,
+          style: roles.hovered(roles[.primary], isLabel: true))
         continue
       }
       let fill: Style

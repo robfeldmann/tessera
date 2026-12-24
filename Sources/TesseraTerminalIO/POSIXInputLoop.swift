@@ -1,6 +1,7 @@
 #if os(macOS) || os(Linux)
   import Foundation
   import Synchronization
+  import TesseraTerminalInput
 
   /// Async byte stream backed by non-blocking POSIX input.
   package enum POSIXInputLoop {
@@ -16,12 +17,31 @@
     /// actor state because the reader is a blocking thread that cannot `await`, and
     /// cancelling must never queue behind it.
     package final class InputSource: Sendable {
+      /// What a caller wants done with the descriptor while the reader leaves it alone. The
+      /// closure it returns tells the caller of the result.
+      private typealias Work = @Sendable () -> @Sendable () -> Void
+
+      private enum Handover {
+        case none
+        /// A caller waits for the reader to stop reading; the answer is `false` when the
+        /// reader has ended.
+        case asked(CheckedContinuation<Bool, Never>)
+        /// The reader waits for the caller to let it go.
+        case parked
+        case letGo(Work)
+        /// The reader has ended and takes no more.
+        case ended
+      }
+
       private let cancelReadDescriptor: CInt
       private let cancelWriteDescriptor: CInt
       private let fileDescriptor: CInt
+      private let handover = Mutex<Handover>(.none)
+      private let isLetGo = DispatchSemaphore(value: 0)
       private let isStopRequested = Atomic<Bool>(false)
       private let originalFlags: CInt
       private let pollTimeoutMilliseconds: CInt
+      private let quit: (@Sendable () -> Void)?
       private let system: POSIXSystem
 
       private init(
@@ -29,13 +49,15 @@
         cancelReadDescriptor: CInt,
         cancelWriteDescriptor: CInt,
         pollTimeoutMilliseconds: CInt,
-        system: POSIXSystem
+        system: POSIXSystem,
+        quit: (@Sendable () -> Void)?
       ) {
         self.cancelReadDescriptor = cancelReadDescriptor
         self.cancelWriteDescriptor = cancelWriteDescriptor
         self.fileDescriptor = fileDescriptor
         self.originalFlags = system.fcntlGet(fileDescriptor, F_GETFL)
         self.pollTimeoutMilliseconds = pollTimeoutMilliseconds
+        self.quit = quit
         self.system = system
         if originalFlags != -1 {
           _ = system.fcntlSet(fileDescriptor, F_SETFL, originalFlags | O_NONBLOCK)
@@ -47,10 +69,15 @@
       /// Returns `nil` when the cancellation pipe cannot be created. The stream
       /// finishes when the input ends, and cancels the source when the consumer cancels
       /// or releases it.
+      ///
+      /// With `quit`, the reader calls it on its own thread for a Ctrl-`\` that the terminal
+      /// sends as a key (``QuitKeyScanner``), before it passes the bytes on, so the key ends
+      /// a program that no longer takes its input.
       package static func start(
         fileDescriptor: CInt,
         pollTimeoutMilliseconds: CInt = 25,
-        system: POSIXSystem = .current
+        system: POSIXSystem = .current,
+        quit: (@Sendable () -> Void)? = nil
       ) -> (source: InputSource, bytes: AsyncStream<[UInt8]>)? {
         var cancelPipe: [CInt] = [-1, -1]
         guard system.pipe(&cancelPipe) == 0 else {
@@ -62,7 +89,8 @@
           cancelReadDescriptor: cancelPipe[0],
           cancelWriteDescriptor: cancelPipe[1],
           pollTimeoutMilliseconds: pollTimeoutMilliseconds,
-          system: system
+          system: system,
+          quit: quit
         )
         let (bytes, continuation) = AsyncStream<[UInt8]>.makeStream()
         continuation.onTermination = { _ in
@@ -93,9 +121,151 @@
         }
       }
 
+      /// Stops the reader, runs `prepare`, and then runs `work` on the reader thread with the
+      /// descriptor's original flags restored; `work` may block. The reader reads nothing
+      /// from before `prepare` until `work` returns.
+      ///
+      /// The reader stops within a poll timeout. An error of `prepare` skips `work`. Returns
+      /// `nil` and runs neither when the reader has ended or ends first. One call runs at a
+      /// time.
+      @discardableResult
+      package func withReaderParked<Value: Sendable>(
+        after prepare: @Sendable () async throws -> Void = {},
+        _ work: @escaping @Sendable () throws -> Value
+      ) async throws -> Value? {
+        guard await park() else {
+          return nil
+        }
+        do {
+          try await prepare()
+        } catch {
+          letGo(leaving: .none)
+          throw error
+        }
+        return try await withCheckedThrowingContinuation { continuation in
+          letGo(
+            leaving: .letGo {
+              let result = Result { try work() }
+              return { continuation.resume(with: result.map(Optional.some)) }
+            })
+        }
+      }
+
+      /// Waits until the reader has stopped reading, and answers whether it still runs.
+      private func park() async -> Bool {
+        await withCheckedContinuation { continuation in
+          let isRefused = handover.withLock { state in
+            guard case .none = state else {
+              return true
+            }
+            state = .asked(continuation)
+            return false
+          }
+          if isRefused {
+            continuation.resume(returning: false)
+          }
+        }
+      }
+
+      private func letGo(leaving next: Handover) {
+        handover.withLock { $0 = next }
+        isLetGo.signal()
+      }
+
+      /// Puts `next` in place of the handover, and returns the one there was.
+      private func exchangeHandover(for next: Handover) -> Handover {
+        handover.withLock { state in
+          defer { state = next }
+          return state
+        }
+      }
+
+      /// Reads and discards input until the terminal has answered `count` queries for its
+      /// primary device attributes, or `limit` is up, or the input ends or the source is
+      /// cancelled. Call it only from the work of ``withReaderParked(after:_:)``.
+      package func dropInput(
+        untilAnswers count: Int,
+        limit: Duration = .milliseconds(500)
+      ) {
+        var parser = InputParser()
+        var buffer = [UInt8](repeating: 0, count: 256)
+        var due = count
+        let deadline = ContinuousClock.now + limit
+        while due > 0, !isStopRequested.load(ordering: .acquiring) {
+          let remaining = ContinuousClock.now.duration(to: deadline)
+          guard remaining > .zero else {
+            return
+          }
+          var descriptors = [
+            pollfd(fd: fileDescriptor, events: Int16(POLLIN), revents: 0),
+            pollfd(fd: cancelReadDescriptor, events: Int16(POLLIN), revents: 0),
+          ]
+          let timeout = CInt((remaining / .milliseconds(1)).rounded(.up))
+          let result = descriptors.withUnsafeMutableBufferPointer { pointer in
+            system.poll(pointer.baseAddress, nfds_t(pointer.count), timeout)
+          }
+          if result < 0, errno != EINTR {
+            return
+          }
+          guard result > 0 else {
+            continue
+          }
+          guard descriptors[1].revents == 0,
+            POSIXInputLoop.hasAnyEvent(descriptors[0].revents, POLLIN)
+          else {
+            return
+          }
+          let readCount = buffer.withUnsafeMutableBufferPointer { pointer in
+            system.read(fileDescriptor, pointer.baseAddress, pointer.count)
+          }
+          if readCount > 0 {
+            for event in parser.feed(contentsOf: buffer[..<readCount]) {
+              if case .primaryDeviceAttributes = event {
+                due -= 1
+              }
+            }
+          } else if readCount == 0 || (errno != EINTR && errno != EAGAIN) {
+            return
+          }
+        }
+      }
+
+      /// On the reader thread: stops for the caller that asked, if one did, until it lets
+      /// the reader go, and does its work. Returns whether it did any.
+      private func parkIfAsked() -> Bool {
+        let caller = handover.withLock { state -> CheckedContinuation<Bool, Never>? in
+          guard case .asked(let caller) = state else {
+            return nil
+          }
+          state = .parked
+          return caller
+        }
+        guard let caller else {
+          return false
+        }
+        caller.resume(returning: true)
+        isLetGo.wait()
+        guard case .letGo(let work) = exchangeHandover(for: .none) else {
+          return false
+        }
+        if originalFlags != -1 {
+          _ = system.fcntlSet(fileDescriptor, F_SETFL, originalFlags)
+        }
+        let tellCaller = work()
+        if originalFlags != -1 {
+          _ = system.fcntlSet(fileDescriptor, F_SETFL, originalFlags | O_NONBLOCK)
+        }
+        tellCaller()
+        return true
+      }
+
       private func run(_ continuation: AsyncStream<[UInt8]>.Continuation) {
         var buffer = [UInt8](repeating: 0, count: 256)
-        while let chunk = nextChunk(into: &buffer) {
+        var scanner = QuitKeyScanner()
+        while let chunk = nextChunk(into: &buffer, scanner: &scanner) {
+          if scanner.scan(chunk) {
+            quit?()
+          }
           if case .terminated = continuation.yield(chunk) {
             break
           }
@@ -106,12 +276,22 @@
           _ = system.fcntlSet(fileDescriptor, F_SETFL, originalFlags)
         }
         continuation.finish()
+        if case .asked(let caller) = exchangeHandover(for: .ended) {
+          caller.resume(returning: false)
+        }
       }
 
       // `nil` ends the input; an empty chunk is a timeout event.
-      // swiftlint:disable:next discouraged_optional_collection
-      private func nextChunk(into buffer: inout [UInt8]) -> [UInt8]? {
+      private func nextChunk(
+        into buffer: inout [UInt8], scanner: inout QuitKeyScanner
+          // swiftlint:disable:next discouraged_optional_collection
+      ) -> [UInt8]? {
         while !isStopRequested.load(ordering: .acquiring) {
+          // The program was away, and input of that time is gone. A paste under way would
+          // wait for its end for good.
+          if parkIfAsked(), scanner.endPaste() {
+            return QuitKeyScanner.pasteEnd
+          }
           var descriptors = [
             pollfd(fd: fileDescriptor, events: Int16(POLLIN), revents: 0),
             pollfd(fd: cancelReadDescriptor, events: Int16(POLLIN), revents: 0),

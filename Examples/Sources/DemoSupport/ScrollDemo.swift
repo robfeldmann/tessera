@@ -24,6 +24,9 @@ import TesseraHarness
 /// A fixture with a thousand audit lines, `scroll/1000-rows`, is what the cost of a notch
 /// of the wheel is measured over, and one with five, `scroll/5-rows`, shows the trail
 /// without a mark.
+///
+/// A third, `scroll/sign-off`, puts a switch under each step for the person on call to
+/// confirm it, so the page holds views that take focus above and below its fold.
 final class ScrollDemo: Demo {
   /// A step of the runbook.
   private struct Step: Identifiable {
@@ -62,6 +65,7 @@ final class ScrollDemo: Demo {
   static let fixtures: [DemoFixture<ScrollDemo>] = [
     DemoFixture("scroll/1000-rows") { ScrollDemo(auditLines: 1_000) },
     DemoFixture("scroll/5-rows") { ScrollDemo(auditLines: 5) },
+    DemoFixture("scroll/sign-off") { ScrollDemo(auditLines: 24, signsOff: true) },
   ]
 
   /// The widest the page's column grows. The cells to its right before the page's mark, at
@@ -113,7 +117,9 @@ final class ScrollDemo: Demo {
   ]
 
   private let trail: [Entry]
+  private let signsOff: Bool
   private var done: Set<String> = []
+  private var confirmed: Set<String> = []
   private var run = "running"
   private var selected: String? = "signing-2026-q4"
   private var quitRequested = false
@@ -154,7 +160,8 @@ final class ScrollDemo: Demo {
     self.init(auditLines: 24)
   }
 
-  private init(auditLines: Int) {
+  private init(auditLines: Int, signsOff: Bool = false) {
+    self.signsOff = signsOff
     trail = (0..<auditLines).map { index in
       let minutes = 9 * 60 + index
       let clock = "\(Self.pad(minutes / 60 % 24)):\(Self.pad(minutes % 60))"
@@ -243,6 +250,17 @@ extension ScrollDemo {
       Button(step.button) { self.done.insert(step.id) }
         .keyboardShortcut(step.key)
         .padding(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 0))
+      if signsOff {
+        Switch("\(step.title): confirmed", isOn: confirmed.contains(step.id))
+          .onChange { isOn in
+            if isOn {
+              self.confirmed.insert(step.id)
+            } else {
+              self.confirmed.remove(step.id)
+            }
+          }
+          .padding(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 0))
+      }
     }
   }
 

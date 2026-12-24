@@ -60,6 +60,8 @@ struct TableDrawing: Equatable, Sendable {
   private struct CellArt {
     var line: RowLine
     var natural: Int
+    /// The column the cell's text starts at, after its dot and icon.
+    var textStart = 0
   }
 
   /// The cells between two columns.
@@ -140,6 +142,20 @@ struct TableDrawing: Equatable, Sendable {
       room: height.map { max($0 - headLines - (barLines.map { $0 + 1 } ?? 0), 0) },
       scroll: ListScroll(offset: offset), cursor: cursorIndex,
       revealsCursor: revealsCursor || !wheeled)
+  }
+
+  /// The index of the row drawn at `position` of a table of `size`; `nil` over the header,
+  /// the selection bar and the scroll mark's column.
+  func row(
+    at position: TerminalPosition, in size: TerminalSize, environment: EnvironmentValues
+  ) -> Int? {
+    let window = window(width: size.columns, height: size.rows, in: environment)
+    let width = marks(window, width: size.columns) ? size.columns - 1 : size.columns
+    let line = position.row - headLines
+    guard (0..<window.count).contains(line), (0..<width).contains(position.column) else {
+      return nil
+    }
+    return window.first + line
   }
 
   /// The fewest lines the table takes at `width` cells: its header, a row, the selection bar
@@ -349,8 +365,15 @@ struct TableDrawing: Equatable, Sendable {
     let fill = roles.currentRowFill(isFocused: isFocused)
     let accent = roles[.accent]
     let picks = Set(pickedRows)
-    for row in rows[shown] {
+    for rowIndex in shown {
+      let row = rows[rowIndex]
       let isDisabled = row.disabled != nil
+      let isCursor = row.id == cursor
+      let isPicked = picks.contains(row.id)
+      let isHovered =
+        rowIndex == environment.hoveredPart && !isDisabled && !isCursor && !isPicked
+      // Whether the row's first text, which the pointer underlines, is still to come.
+      var awaitsLabel = isHovered
       var cells: [RowLine] = []
       for (position, index) in layout.indices.enumerated() {
         let column = columns[index]
@@ -361,7 +384,7 @@ struct TableDrawing: Equatable, Sendable {
         }
         // A button in a disabled row draws as a disabled button, in brackets with no fill;
         // any other cell is dimmed.
-        let art: CellArt
+        var art: CellArt
         var isChip = false
         if isDisabled, case .button(var button) = cell.content {
           button.disabled = true
@@ -370,6 +393,11 @@ struct TableDrawing: Equatable, Sendable {
           isChip = true
         } else {
           art = self.art(of: cell, in: column, width: room, environment)
+        }
+        if awaitsLabel, cell.isText {
+          art.line = art.line.restyled(
+            roles.hovered(Style(), isLabel: true), from: art.textStart)
+          awaitsLabel = false
         }
         let placed = aligned(art.line, in: room, column, charset)
         var line = placed.line
@@ -388,8 +416,6 @@ struct TableDrawing: Equatable, Sendable {
         }
         cells.append(line)
       }
-      let isCursor = row.id == cursor
-      let isPicked = picks.contains(row.id)
       var line = RowLine()
       if gutter > 0 {
         line.append(
@@ -405,6 +431,8 @@ struct TableDrawing: Equatable, Sendable {
       line.append(joined(cells))
       if isCursor || isPicked {
         line = line.filled(fill, from: 1, to: width)
+      } else if isHovered {
+        line = line.hovered(to: width, roles: roles)
       }
       if !isDisabled {
         frame.hits.append(
@@ -601,10 +629,11 @@ struct TableDrawing: Equatable, Sendable {
         line.append(glyph.text, roles[tone?.role ?? .accent])
         line.append(String(glyph.beforeLabel.dropFirst(glyph.text.count)))
       }
+      let textStart = line.width
       line.append(spans.rowLine(base: roles[tone?.role ?? .primary], in: environment))
-      return CellArt(line: line, natural: line.width)
+      return CellArt(line: line, natural: line.width, textStart: textStart)
     case .badge(let text, let tone, _):
-      let line = capped(
+      let line = RowLine.capped(
         text, fill: .solid(tone?.role ?? .primary), role: tone?.role ?? .primary,
         in: environment)
       return CellArt(line: line, natural: line.width)
@@ -619,22 +648,6 @@ struct TableDrawing: Equatable, Sendable {
         value, parts: parts, tone: tone, thresholds: thresholds,
         width: width, grows: (column.grow ?? 0) > 0, in: environment)
     }
-  }
-
-  /// `text` between the squared caps, filled by `fill`; brackets in `role` in ASCII.
-  private func capped(
-    _ text: String, fill: RoleFill, role: StyleRole, in environment: EnvironmentValues
-  ) -> RowLine {
-    let roles = environment.styleRoles
-    let caps = CapShape.squared.caps(in: environment.charset)
-    let fillStyle = fill.style(in: roles)
-    let labelStyle = caps.inFill ? fillStyle : roles[role]
-    let capStyle = caps.inFill ? fillStyle.chipCaps : roles[role]
-    var line = RowLine()
-    line.append(capText(caps.leading, style: capStyle).content, capStyle ?? Style())
-    line.append(text, labelStyle)
-    line.append(capText(caps.trailing, style: capStyle).content, capStyle ?? Style())
-    return line
   }
 
   /// A small button: its label, icon and keys between caps in its variant's fill, or bare
@@ -665,7 +678,9 @@ struct TableDrawing: Equatable, Sendable {
     case .danger: (fill, role) = (.faint(.destructive), .destructive)
     case .default, .quiet: (fill, role) = (.faint(.accent), .accent)
     }
-    return capped(label + keys, fill: fill, role: role, in: environment)
+    // Behind a modal layer a button ends in brackets, as every ``Button`` does.
+    return .capped(
+      label + keys, fill: fill, role: role, isChosen: true, in: environment)
   }
 
   /// A small button drawn as a ``Button`` draws itself: its palette, its caps in the
@@ -688,10 +703,10 @@ struct TableDrawing: Equatable, Sendable {
       runs.append(ButtonRun(text: keys, style: palette.key))
     }
     if look.drawsCaps {
-      let (caps, style) = palette.ends(in: environment.charset)
+      let ends = palette.ends(in: environment.charset)
       runs =
-        [ButtonRun(text: caps.leading, style: style)] + runs
-        + [ButtonRun(text: caps.trailing, style: style)]
+        [ButtonRun(text: ends.caps.leading, style: ends.leading)] + runs
+        + [ButtonRun(text: ends.caps.trailing, style: ends.trailing)]
     }
     return RowLine(runs.map { RowRun(text: $0.text, style: $0.style) })
   }
@@ -794,6 +809,16 @@ extension TableDrawing {
       isMulti: table.isMulti, picked: table.picked, bar: table.bar, hint: table.hint,
       cursor: state.cursor, isFocused: isFocused, offset: state.scroll.offset,
       revealsCursor: state.cursor != state.shown, wheeled: state.wheeled)
+  }
+}
+
+extension TableCell {
+  /// Whether the cell is text, rather than a badge, a button or a figure.
+  fileprivate var isText: Bool {
+    switch content {
+    case .plain, .text: true
+    case .badge, .button, .meter, .spark: false
+    }
   }
 }
 

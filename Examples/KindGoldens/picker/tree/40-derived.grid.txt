@@ -1,0 +1,53 @@
+── chars ──
+
+╭─ Files ───────────────────────── esc ╮
+│ main                               5 │
+├──────────────────────────────────────┤
+│  Changed 2 ┃All┃                     │
+│  ▾ src                               │
+│  │ ▾ lib ●                           │
+│▌ │ │ ● main.rs                       │
+│  │ │   util.rs                       │
+│  ▸ docs                              │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+╰──────────────────────────────────────╯
+── style ──
+
+AA.BBBBB.AAAAAAAAAAAAAAAAAAAAAAAAA.CCC.A
+A....................................C.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.DDDDDDDDDDDBEEEB.....................A
+A..C...................................A
+A..AAC.....F...........................A
+AGHIIJJJHKKKKHHHHHHHHHHHHHHHHHHHHHHHHHHA
+A..AAFF................................A
+A..C...................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  bold
+C  fg=#8b8b8b
+D  fg=#8b8b8b bg=#2d2d2d
+E  fg=#1e1e1e bg=indexed(14) bold
+F  fg=indexed(14)
+G  fg=#8b8b8b bg=#3b3b3b
+H  bg=#3b3b3b
+I  fg=#707070 bg=#3b3b3b
+J  fg=indexed(14) bg=#3b3b3b
+K  fg=indexed(14) bg=#3b3b3b bold

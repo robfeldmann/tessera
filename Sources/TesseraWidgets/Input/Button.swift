@@ -17,7 +17,7 @@ import TesseraTerminalInput
 /// The button that is let go on is the one at the same place in the view tree, whatever its
 /// label or action has become since the press, and the action it has then is the one that
 /// runs.
-@_spi(Kinds) public struct Button: InteractiveKind {
+@_spi(Kinds) public struct Button: Disablable, InteractiveKind {
   package static var role: String { "button" }
 
   package static var cells: KindCells { .drawn }
@@ -54,16 +54,26 @@ import TesseraTerminalInput
   /// Whether a `danger` button draws as a solid `destructive` chip, as a `primary` one
   /// draws a solid accent chip, where it is the one button that makes the change.
   package var isSolid = false
+  /// Whether the button binds the key it shows. One in a field does not: the field binds it,
+  /// while the field has focus.
+  package var bindsKey = true
+  /// Whether the button ends in a caret after its label and key, as one that opens a menu.
+  package var hasCaret = false
+  /// Whether the view that holds the button answers its click.
+  private var isAnsweredByHolder = false
+  private var cutsLabel = false
 
   /// What the button does when it is clicked or its key is pressed.
   public var action: (() -> Void)?
 
   public var body: some View {
     EnvironmentReader { environment in
+      let drawn = disabled(in: environment)
       ButtonKeys(
-        button: self, help: environment.commonProps.help, charset: environment.charset
+        button: drawn, help: environment.commonProps.help, charset: environment.charset
       ) {
-        cells(in: environment)
+        (environment.hidesButtonKeys ? drawn.setting(\.keys, []) : drawn).cells(
+          in: environment)
       }
     }
   }
@@ -133,6 +143,19 @@ import TesseraTerminalInput
   package func solid() -> Self {
     setting(\.isSolid, true)
   }
+
+  /// This button showing `keys`, and leaving its click to the view that holds it.
+  package func answeredByHolder(keys: [String]) -> Self {
+    var button = self
+    button.keys = keys
+    button.isAnsweredByHolder = true
+    return button
+  }
+
+  /// This button cutting its label with `…` where it is offered fewer cells than it has.
+  package func cuttingLabel() -> Self {
+    setting(\.cutsLabel, true)
+  }
 }
 
 // MARK: - Interaction
@@ -162,8 +185,29 @@ extension Button {
     []
   }
 
+  /// The key the button shows, whether or not it is enabled.
+  package var ownedKeys: [KeyPattern] {
+    boundKey.map { [$0] } ?? []
+  }
+
+  private var boundKey: KeyPattern? {
+    bindsKey ? KeyPattern(chord: keys) : nil
+  }
+
+  /// Presses, and the pointer over a button that a click runs. A `danger` button and a busy
+  /// one look the same under it: `destructive` never underlines.
   package var pointerEvents: PointerInterest {
-    .presses
+    isBusy || (variant == .danger && !isPressed) ? .presses : [.hover, .presses]
+  }
+
+  /// A press does the same wherever it lands, so one on the label is one here.
+  package var actsOnLabelPress: Bool {
+    true
+  }
+
+  /// The whole button is one part.
+  package func hoverPart(at pointer: PointerEvent) -> Int? {
+    0
   }
 
   /// Whether the button takes a press on the blank row beside it, which `environment` alone
@@ -177,7 +221,7 @@ extension Button {
   /// is, which `charset` decides. A busy button still declares its key, which it takes and
   /// answers with nothing, and the legend does not list it, whether or not the key is drawn.
   func keyBindings(help: String?, charset: Charset) -> [KeyDeclaration] {
-    guard disabled == nil, let pattern = KeyPattern(chord: keys) else {
+    guard disabled == nil, let pattern = boundKey else {
       return []
     }
     return [
@@ -205,6 +249,9 @@ extension Button {
       return .ignored
     }
     // A busy button takes its key and runs nothing.
+    if event == Self.click, isAnsweredByHolder {
+      return .ignored
+    }
     if event == Self.click, !isBusy {
       action?()
     }
@@ -242,13 +289,18 @@ extension Button {
     !(isBusy && !drawsIcon(in: charset))
   }
 
+  /// The number of cells the button takes in `environment`, which holds its tooltip.
+  func width(in environment: EnvironmentValues) -> Int {
+    cells(in: environment).runs.reduce(0) { $0 + $1.width }
+  }
+
   /// The cells the button draws in `environment`.
   ///
   /// On a fill that reverse video paints, as every fill is with no colour, a chip that
   /// reverse video paints draws without it, between brackets: reversed again, the chip
   /// would draw as the fill does. A button in a group draws so too, and the group's caps
   /// are the brackets. A button with no fill of its own draws between brackets as well.
-  private func cells(in environment: EnvironmentValues) -> ButtonCells {
+  func cells(in environment: EnvironmentValues) -> ButtonCells {
     let group = environment.buttonGroup
     var palette = ButtonPalette.make(look, group: group, roles: environment.styleRoles)
     let unreverses = palette.unreverses(look, in: environment)
@@ -281,9 +333,9 @@ extension Button {
       let pad = ButtonRun(text: " ", style: palette.label)
       body = [pad] + body + [pad]
     }
-    let (caps, style) = palette.ends(in: charset, bracketed: bracketed)
-    return [ButtonRun(text: caps.leading, style: style)] + body
-      + [ButtonRun(text: caps.trailing, style: style)]
+    let ends = palette.ends(in: charset, bracketed: bracketed)
+    return [ButtonRun(text: ends.caps.leading, style: ends.leading)] + body
+      + [ButtonRun(text: ends.caps.trailing, style: ends.trailing)]
   }
 
   /// A button in a group: its divider, or its padding in a toolbar, around its content.
@@ -343,7 +395,13 @@ extension Button {
       }
     }
     if let label {
-      runs.append(ButtonRun(text: label, style: palette.label))
+      let isHovered = environment.hoveredPart != nil && pointerInterest.contains(.hover)
+      runs.append(
+        ButtonRun(
+          text: label,
+          style: isHovered
+            ? palette.hoveredLabel : palette.label,
+          cutMark: cutsLabel ? charset.cutMark : nil))
     }
     if !keys.isEmpty {
       let key = keyText(charset)
@@ -357,6 +415,13 @@ extension Button {
       }
       runs.append(ButtonRun(text: "  ", style: palette.key))
       runs.append(ButtonRun(text: text, style: style))
+    }
+    if hasCaret {
+      // Two cells after a label, one after a keycap.
+      if !runs.isEmpty {
+        runs.append(ButtonRun(text: keys.isEmpty ? "  " : " ", style: palette.key))
+      }
+      runs.append(ButtonRun(text: charset == .ascii ? "v" : "▾", style: palette.key))
     }
     return runs
   }
@@ -401,6 +466,10 @@ struct ButtonKeys<Content: View>: DescribedView {
     button.keyBindings(help: help, charset: charset)
   }
 
+  var ownedKeys: [KeyPattern] {
+    button.ownedKeys
+  }
+
   /// A button scrolled out of sight keeps its key, so a list of actions longer than its
   /// window still answers each one's key.
   var keepsKeysWhileScrolledAway: Bool {
@@ -422,5 +491,20 @@ struct ButtonKeys<Content: View>: DescribedView {
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
     button.receive(event)
+  }
+}
+
+// MARK: - The environment
+
+private enum HidesButtonKeysKey: EnvironmentKey {
+  static let defaultValue = false
+}
+
+extension EnvironmentValues {
+  /// Whether the buttons of this subtree draw no keycap, as a footer too narrow for them
+  /// asks. Their keys stay bound.
+  var hidesButtonKeys: Bool {
+    get { self[HidesButtonKeysKey.self] }
+    set { self[HidesButtonKeysKey.self] = newValue }
   }
 }

@@ -1,0 +1,52 @@
+# The overlay kind with a program that opens its cards, by keys. Enter on a row opens one
+# and the focus goes into it. Where a button shows `esc`, Escape presses that button, so the
+# program closes the card and no close is reported; Enter presses the button that shows it.
+# Where no button does, Escape closes the card and the program counts one close. Each close
+# gives the focus back to the list, and a resize places an open card anew.
+app kinds/overlay/driven
+size 40x12
+term colors=true theme=probe
+
+key Enter
+expect text 3 "╭─ Delete? ──────────────────────── x ─╮"
+expect text 6 "│             Cancel  esc  ▐Delete  ⏎▌ │"
+check
+key Escape
+expect text 2 "last: cancelled"
+expect text 3 "closed: 0"
+expect text 6 ""
+expect focused role=list
+key Enter
+key Enter
+expect text 2 "last: deleted"
+expect text 3 "closed: 0"
+expect focused role=list
+
+key ArrowDown
+key Enter
+expect text 0 " Details                            esc"
+expect text 2 " replicas: 3"
+check
+key Escape
+expect text 1 "▌ billing"
+expect text 3 "closed: 1"
+expect focused role=list
+key Escape
+expect text 3 "closed: 1"
+
+key Enter
+resize 80x12
+expect text 0 "  api-gateway                 │ Details                                     esc"
+expect text 2 "last: deleted                 │ replicas: 3"
+key Escape
+expect text 0 "  api-gateway"
+expect text 3 "closed: 2"
+expect focused role=list
+
+# At 35 columns the sheet covers the window and still shows `esc`, its way out.
+resize 35x30
+key Enter
+expect text 0 " Details                       esc"
+key Escape
+expect text 3 "closed: 3"
+expect focused role=list

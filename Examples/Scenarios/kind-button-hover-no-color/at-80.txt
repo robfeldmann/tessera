@@ -1,0 +1,5 @@
+▐Deploy  ⌘ ⏎▌  [↻ Refresh  r]  ▐Follow▌  [Delete]  [Cancel]
+
+[Approve]  [↻ Retry]  [⠋ Saving]  [Publish]  [⋯]  ▐Filter▌
+
+▐⠋ Deploying▌  [↻ Rerun]

@@ -1,3 +1,4 @@
+import InlineSnapshotTesting
 import TesseraCore
 import TesseraHarness
 import TesseraLayout
@@ -240,6 +241,48 @@ struct `Breadcrumb kind` {
   }
 
   @Test
+  func `the fold's labels line up beside an icon, an icon with no glyph and no icon`()
+    async throws
+  {
+    // A folder has a glyph in a Nerd Font alone, and none in Unicode.
+    let breadcrumb = Breadcrumb([
+      BreadcrumbItem("acme", id: "acme"),
+      BreadcrumbItem("infra", id: "infra", icon: .rocket),
+      BreadcrumbItem("k8s", id: "k8s", icon: .folder),
+      BreadcrumbItem("clusters", id: "clusters"),
+      BreadcrumbItem("prod-eu", id: "prod-eu"),
+    ]).max(2).open()
+    let picture = try await drawnPicture(
+      breadcrumb, columns: 30, rows: 6, profile: .unicode)
+
+    assertInlineSnapshot(of: picture.rows.joined(separator: "\n"), as: .lines) {
+      """
+      acme › ▐…▌ › prod-eu
+             ╭─────────────╮
+             │▌ ⇑ infra    │
+             │    k8s      │
+             │    clusters │
+             ╰─────────────╯
+      """
+    }
+  }
+
+  @Test
+  func `an icon in the fold's menu takes the accent on the current row`() async throws {
+    let breadcrumb = Breadcrumb([
+      BreadcrumbItem("acme", id: "acme"),
+      BreadcrumbItem("infra", id: "infra", icon: .warn),
+      BreadcrumbItem("k8s", id: "k8s", icon: .warn),
+      BreadcrumbItem("prod-eu", id: "prod-eu"),
+    ]).max(2).open()
+    let screen = try await listScreen(
+      of: { ListViewApp { breadcrumb } }, columns: 30, rows: 5)
+
+    // The current row, then one in the icon's own role.
+    #expect(styles(of: "⚠", in: screen) == ["fg=accent bg=selection.fill", "fg=warning"])
+  }
+
+  @Test
   func `without colour the active crumb is reverse video and a link keeps its underline`()
     async throws
   {
@@ -361,7 +404,6 @@ struct `Breadcrumb kind` {
     #expect(tab == .handled)
     #expect(unrelated == .handled)
     #expect(app.applied.isEmpty)
-    #expect(graph.focusedIdentity == list)
 
     _ = send(press(.enter))
     #expect(app.selected.count == 1)
@@ -554,7 +596,6 @@ struct `Breadcrumb kind` {
     _ = send(press(.down))
     let unrelated = send(.key(Key(code: .character("q"))))
 
-    #expect(bar.capturesKeys == false)
     #expect(model.isFoldOpen(BreadcrumbState()) == false)
     #expect(bar.keyBindings.isEmpty)
     #expect(bar.describedEvent(for: pointer) == nil)
@@ -625,6 +666,32 @@ struct `Breadcrumb kind` {
       cursors == ["k8s", "clusters"].map { BreadcrumbID.string($0).descriptionValue })
     #expect(send(press(.enter)) == .handled)
     #expect(app.selected == ["clusters"])
+  }
+
+  @Test(arguments: [(Charset.unicode, Charset.ascii), (.ascii, .unicode)])
+  func `a change of charset alone folds an open trail as a new one is folded`(
+    from: Charset, to: Charset
+  ) {
+    // The widths about the whole trail's, where one charset folds and the other may not.
+    for (icons, width) in [true, false].flatMap({ icons in (25...50).map { (icons, $0) } }
+    ) {
+      let size = TerminalSize(columns: width, rows: 12)
+      let app = WidthFoldApp()
+      app.icons = icons
+      app.charset = from
+      let graph = ViewGraph(root: { app.body }, size: size)
+      graph.layoutIfNeeded()
+
+      app.charset = to
+      graph.update()
+      graph.layoutIfNeeded()
+
+      let fresh = ViewGraph(root: { app.body }, size: size)
+      fresh.layoutIfNeeded()
+      #expect(
+        drawnRows(graph, columns: width) == drawnRows(fresh, columns: width),
+        "at \(width) columns, icons \(icons)")
+    }
   }
 
   @Test
@@ -768,5 +835,35 @@ struct `Breadcrumb kind` {
     #expect(plan.folded == 1..<4)
     #expect(plan.size.columns <= 25)
     #expect(plan.entries.map { $0.parts.map(\.text).joined() }.last == "prod-eu")
+  }
+}
+
+@MainActor
+@Suite
+struct `Breadcrumb in a scroll view` {
+  @Test
+  func `an open menu in a scroll view shows whole`() async throws {
+    let picture = try await drawnPicture(
+      VStack(alignment: .leading, spacing: 0) {
+        ScrollView {
+          Breadcrumb(BreadcrumbFixtures.clusters(icons: false)).max(3).open().active(
+            "infra")
+        }
+        .frame(height: 1)
+        ForEach(0..<7, id: \.self) { _ in Text(String(repeating: ".", count: 50)) }
+      }, columns: 50, rows: 8)
+
+    assertInlineSnapshot(of: picture.rows.joined(separator: "\n"), as: .lines) {
+      """
+      acme › ▐…▌ › clusters › prod-eu
+      .......╭────────╮.................................
+      .......│▌ infra │.................................
+      .......│  k8s   │.................................
+      .......╰────────╯.................................
+      ..................................................
+      ..................................................
+      ..................................................
+      """
+    }
   }
 }

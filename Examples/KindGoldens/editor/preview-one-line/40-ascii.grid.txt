@@ -1,0 +1,10 @@
+── chars ──
+>Rename greet to welcome in            <
+>src/greet.py                          <
+                                  enter
+── style ──
+A......................................A
+A......................................A
+── legend ──
+.  default
+A  bold

@@ -1,0 +1,77 @@
+── chars ──
+api-gateway-that-serves-t~  [2 problems]
+        [More  ctrl-o v]  [Save  ctrl-s]
+      Name *  >ves-the-whole-of-eurx < #
+              [!!] Use 40 characters   #
+                   or fewer            #
+                                       #
+       Email   ops@example.comx        #
+              Where alerts go          #
+                                       #
+      Region   us-west-2            v  #
+                                       #
+Deploys from  releas  [Change  ctrl-p] #
+              e/2.4                    #
+                                       #
+     Retries  |4x             | ^ | v| #
+              [!!] Enter a number from #
+                   0 to 10             #
+                                       #
+ Scale up at                       75% #
+               ===============*------  #
+              Processor use that adds  #
+              a pod                    |
+                                       |
+   API token   **************~ | Show  |
+                                       |
+      Alerts  [Off] On                 |
+              An email on each failed  |
+              deploy                   |
+----------------------------------------
+ esc  leave
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAA..BBBBBBBBBBBB
+........CCCCCDDDDDDDDDDC..EFFFFGGGGGGGGE
+......HHHHBB..ICCCCCCCCCCCCCCCCCCCCCCI.E
+..............BBBBBBBBBBBBBBBBBBBBBB...E
+...................BBBBBBBB............E
+.......................................E
+..............CCCCCCCCCCCCCCCCCCCCCCCC.E
+..............JJJJJJJJJJJJJJJ..........E
+.......................................E
+..............CCCCCCCCCCCCCCCCCCCCCCDC.E
+.......................................E
+......................CCCCCCCDDDDDDDDC.E
+.......................................E
+.......................................E
+.....BBBBBBB..KCCCCCCCCCCCCCCCLCCCLCCK.E
+..............BBBBBBBBBBBBBBBBBBBBBBBB.E
+...................BBBBBBB.............E
+.......................................E
+...................................JJJ.E
+...............JJJJJJJJJJJJJJJ.MMMMMM..E
+..............JJJJJJJJJJJJJJJJJJJJJJJ..E
+..............JJJJJ....................M
+.......................................M
+..............CCCCCCCCCCCCCCCDCLCCCCCC.M
+.......................................M
+..............EFFFEDDDD................M
+..............JJJJJJJJJJJJJJJJJJJJJJJ..M
+..............JJJJJJ...................M
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+CCCCCJJJJJJ
+── legend ──
+.  default
+A  bold
+B  fg=#ff8080
+C  bg=#2d2d2d
+D  fg=#8b8b8b bg=#2d2d2d
+E  fg=indexed(14)
+F  fg=#1e1e1e bg=indexed(14) bold
+G  fg=#1e1e1e bg=indexed(14)
+H  fg=#ff8080 bold
+I  fg=#ff8080 bg=#2d2d2d bold
+J  fg=#8b8b8b
+K  fg=#ff8080 bg=#2d2d2d
+L  fg=#707070 bg=#2d2d2d
+M  fg=#707070

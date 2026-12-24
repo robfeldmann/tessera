@@ -499,22 +499,22 @@ struct CommonPropsTests {
   @Test
   func `only the kind's own node records the common props among its overrides`() {
     let graph = ViewGraph(
-      root: { Overlay("Deploys") { Rule("today") }.tone(.warning) },
+      root: { Fixture("Deploys") { Rule("today") }.tone(.warning) },
       size: TerminalSize(columns: 40, rows: 6)
     )
     graph.layoutIfNeeded()
     let overrides = graph.diagnostics.nodes.compactMap { node in
       node.viewDescription.flatMap { description in
-        ["overlay", "rule"].contains(description.role)
+        ["fixture", "rule"].contains(description.role)
           ? "\(description.role): \(node.environmentOverrides)" : nil
       }
     }
     // The names are the key paths as Swift prints them, which differ by platform. The
-    // overlay's box sets the stack context back to none for its content.
+    // fallback box sets the stack context back to none for its content.
     let nodeProps = [String(reflecting: \EnvironmentValues.nodeProps)]
     let context = String(reflecting: \EnvironmentValues.kindStackContext)
     let ruleOverrides = [context, "stackAxis"]
-    #expect(overrides == ["overlay: \(nodeProps)", "rule: \(ruleOverrides)"])
+    #expect(overrides == ["fixture: \(nodeProps)", "rule: \(ruleOverrides)"])
   }
 
   @Test
@@ -676,13 +676,13 @@ struct CommonPropsTests {
         "fallback box",
         AnyView(
           Row {
-            Attachment("xyz", size: 10).frame(maxWidth: .characters(2))
-            Attachment("xyz", size: 10).frame(maxWidth: .characters(2))
-            Attachment("xyz", size: 10).frame(maxWidth: .characters(2))
+            Fixture("xyz") {}.frame(maxWidth: .characters(2))
+            Fixture("xyz") {}.frame(maxWidth: .characters(2))
+            Fixture("xyz") {}.frame(maxWidth: .characters(2))
           }),
         AnyView(
           Row {
-            ForEach(0..<3, id: \.self) { _ in Attachment("xyz", size: 10) }.frame(
+            ForEach(0..<3, id: \.self) { _ in Fixture("xyz") {} }.frame(
               maxWidth: .characters(2))
           })
       ),
@@ -729,12 +729,12 @@ struct CommonPropsTests {
         item minWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
         item minWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
       fallback box:
-      ┌╌ attachme…╌┐┌╌ attachm…╌┐┌╌ attachm…╌┐
+      ┌╌ fixture …╌┐┌╌ fixture…╌┐┌╌ fixture…╌┐
       └╌╌╌╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌╌╌┘
       row
-        attachment maxWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
-        attachment maxWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
-        attachment maxWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
+        fixture maxWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
+        fixture maxWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
+        fixture maxWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
       """
     }
   }

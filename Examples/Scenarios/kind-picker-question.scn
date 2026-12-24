@@ -1,0 +1,24 @@
+# A question of the picker kind whose row goes while it stands, as when another program
+# removes it. The question closes, the program is told `cancel`, and the keys after it are
+# for the rows again, so none of them answers for the row that took the place.
+app kinds/picker/driven
+size 40x20
+term colors=true theme=probe
+
+key Enter
+key Ctrl+d
+expect text 7 "│▌ Remove Sonnet 2?     Keep  ▐Remove▌ █"
+event role=button label="Lose model" click
+expect text 3 "│ Filter models…                    11 │"
+expect text 7 "│▌   Opus 3  quick                 24k █"
+key ArrowDown
+expect text 8 "│▌   Flash 4  Not on this plan     32k █"
+expect text 19 "told select m4"
+key ArrowDown
+key Enter
+expect text 19 "told action use"
+
+key Enter
+expect text 3 "│ Filter models…                    11 │"
+key Escape
+check

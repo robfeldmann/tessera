@@ -1,0 +1,18 @@
+── chars ──
+Wrap long lines                      [x]
+Soft-wrap instead of scrolling
+
+[x] Follow output
+
+Theme                       Light [Dark]
+── style ──
+
+AAAAAAAAA.AAAAAAA.AA.AAAAAAAAA
+
+
+
+............................AAAAA..BBBB
+── legend ──
+.  default
+A  dim
+B  bold reverse

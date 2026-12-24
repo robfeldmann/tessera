@@ -141,7 +141,7 @@ struct StyleRoleHarnessTests {
     try await InMemoryTerminalSession(device: device).withApplicationTerminal(
       configuration: configuration
     ) { session in
-      try await LiveHost.drive(StatusApp(), in: session, colorFGBG: nil)
+      _ = try await LiveHost.drive(StatusApp(), in: session, colorFGBG: nil)
     }
 
     let output = try #require(String(bytes: await device.bytes, encoding: .utf8))

@@ -95,16 +95,26 @@ import TesseraTerminalInput
   }
 
   package var keyBindings: [KeyDeclaration] {
+    keys.declarations
+  }
+
+  /// The table's keys, and those of the disabled buttons in the cursor row and in the
+  /// selection bar.
+  package var ownedKeys: [KeyPattern] {
+    let keys = keys
+    return keys.declarations.map(\.key) + keys.disabledButtons
+  }
+
+  private var keys: TableKeys {
     TableKeys(
       table: self, state: viewState, geometry: laidOut,
       reads: TableReads(
         activation: handlers.activation != nil, change: handlers.change != nil,
-        action: handlers.action != nil, selection: handlers.selection != nil)
-    ).declarations
+        action: handlers.action != nil, selection: handlers.selection != nil))
   }
 
   package var pointerEvents: PointerInterest {
-    [.presses, .wheel]
+    [.hover, .presses, .wheel]
   }
 
   /// The choice of the first row that can be chosen, sent as focus arrives while the
@@ -356,6 +366,22 @@ import TesseraTerminalInput
         .described
     }
     return TableEvent.pressed(hit, pointer: pointer, table: self, state: state)?.described
+  }
+
+  /// A press chooses a row, or picks it, only in a table that is ``selectable(_:)`` or
+  /// ``multi(_:)``; the rows of any other table are only read, so they draw no hover.
+  package func drawsHover(in environment: EnvironmentValues) -> Bool {
+    environment.rowHover && (isSelectable || isMulti)
+  }
+
+  /// The index of the enabled row under the pointer, whichever of its cells the pointer is
+  /// on, outside the scroll mark's column.
+  package func hoverPart(at pointer: PointerEvent) -> Int? {
+    var environment = EnvironmentValues()
+    environment.charset = pointer.charset
+    let row = TableDrawing(self, state: viewState, isFocused: true)
+      .row(at: pointer.position, in: pointer.size, environment: environment)
+    return row.flatMap { rows[$0].disabled == nil ? $0 : nil }
   }
 
   /// Activating a row acts for the app; choosing, picking, sorting and the buttons do

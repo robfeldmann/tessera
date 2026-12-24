@@ -1,0 +1,26 @@
+# The picker kind in a window too low for its tabs and chips: the control in the head opens
+# them as a menu, by keys and by pointer, and counts the chips that are on.
+app kinds/picker/driven
+size 60x9
+term colors=true theme=probe
+
+key o
+expect text 1 "╭─ Sessions   This week ▾  ─────────────────────────── esc ╮"
+key Tab
+key Enter
+key End
+key Enter
+expect text 8 "told toggle web"
+expect text 1 "╭─ Sessions  ┃This week +1 ▾┃ ──────────────────────── esc ╮"
+key Enter
+key End
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key Enter
+expect text 8 "told tab pinned"
+key Enter
+key End
+click role=menuRow label=Errors
+expect text 8 "told toggle errors"
+check

@@ -1,0 +1,23 @@
+# Without colour, at 80 and 40 columns. An item under the pointer underlines its label,
+# with a group's menu open too; the active one keeps its pill.
+app kinds/nav/driven
+size 80x9
+term colors=none
+
+expect mouse-tracking motion
+move 26,0
+expect cell 0,24 underline
+expect cell 0,28 underline
+expect cell 0,30 dim
+expect cell 0,35 default
+shot at-80
+move 4,0
+expect cell 0,3 underline
+expect cell 0,10 underline
+expect cell 0,24 default
+
+resize 40x9
+move 26,0
+expect cell 0,24 underline
+shot at-40
+check

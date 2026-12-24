@@ -10,16 +10,13 @@ expect text "B · alternative"
 expect text "c mode: colour"
 expect text "▐Deploy▌"
 check
-shot colour
 
 key c
 expect text "c mode: no colour"
 check
-shot no-colour
 
 key c
 expect text "c mode: ASCII"
 check
-shot ascii
 
 key q

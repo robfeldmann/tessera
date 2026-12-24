@@ -31,6 +31,9 @@ enum GhosttyKittyKeyEncoder {
       static let f5 = UInt32(GHOSTTY_KEY_F5.rawValue)
       static let home = UInt32(GHOSTTY_KEY_HOME.rawValue)
       static let k = UInt32(GHOSTTY_KEY_K.rawValue)
+      static let numpad5 = UInt32(GHOSTTY_KEY_NUMPAD_5.rawValue)
+      static let numpadEnter = UInt32(GHOSTTY_KEY_NUMPAD_ENTER.rawValue)
+      static let numpadUp = UInt32(GHOSTTY_KEY_NUMPAD_UP.rawValue)
       static let pageDown = UInt32(GHOSTTY_KEY_PAGE_DOWN.rawValue)
       static let pageUp = UInt32(GHOSTTY_KEY_PAGE_UP.rawValue)
       static let tab = UInt32(GHOSTTY_KEY_TAB.rawValue)
@@ -48,6 +51,9 @@ enum GhosttyKittyKeyEncoder {
       static let f5: UInt32 = 0
       static let home: UInt32 = 0
       static let k: UInt32 = 0
+      static let numpad5: UInt32 = 0
+      static let numpadEnter: UInt32 = 0
+      static let numpadUp: UInt32 = 0
       static let pageDown: UInt32 = 0
       static let pageUp: UInt32 = 0
       static let tab: UInt32 = 0

@@ -16,18 +16,30 @@ package struct FocusChange: Equatable, Sendable {
     /// A click on a focusable view.
     case click
     /// No view had focus and a view that takes focus is on screen, as at launch, so the
-    /// graph gave focus to the view that has it by default: the first view in the focus
-    /// order that prefers default focus, or else the first view in the focus order. A view
+    /// graph gave focus to the view that has it by default: the first view on screen, in
+    /// document order, that prefers default focus, or else the first one. A view
     /// held by a scroll view the user moved last is passed over, so a view the user scrolls
     /// into sight takes focus only from Tab or a click.
     case defaultFocus
-    /// A call to ``ViewGraph/focus(_:)`` or ``ViewGraph/advanceFocus(_:)``.
+    /// The topmost layer closed. Focus went back to the view that had it when the layer
+    /// opened, or, when that view is gone, to the default focus of what is below.
+    case layerClosed
+    /// A layer that takes focus opened. Focus went to the view in it that has it by
+    /// default, or to the layer's owner when no view in it takes focus.
+    case layerOpened
+    /// A call to ``ViewGraph/focus(_:)`` or ``ViewGraph/advanceFocus(_:)``, or a focus value
+    /// the program set to the name of a view, as ``View/focused(_:equals:)`` gives one.
     case programmatic
     /// The focused view stopped taking focus: it was removed, hidden, disabled, made inert,
     /// or given no room. Focus went to the view that has it by default, as for
     /// ``defaultFocus``, or to none when no such view is on screen. A focused view scrolled
     /// out of sight keeps focus.
     case removed
+    /// A screen stack went back to a screen it had covered. Focus went to the view that had
+    /// it on that screen, or, when that view is gone, to the screen's default.
+    case screenReturned
+    /// A screen stack showed a screen it had not held. Focus went to the screen's default.
+    case screenShown
     /// Tab or Shift-Tab.
     case tab
   }
@@ -56,6 +68,9 @@ package enum DispatchStage: Equatable, Sendable {
   case ancestor
   /// The view that took the press a drag or a release follows.
   case captured
+  /// A view of an open layer that stands beside the focused view, or the layer's owner,
+  /// which is offered the layer's keys before the focused view and before Tab moves focus.
+  case companion
   /// A view off the focus chain that declares the key: a visible view, or a button a scroll
   /// view alone has scrolled out of sight, which comes after every visible view and takes
   /// no key a scroll view that holds it declares.
@@ -67,8 +82,17 @@ package enum DispatchStage: Equatable, Sendable {
   case focusMove
   /// The innermost view under the pointer that asks for the event.
   case hit
+  /// The graph itself, for a move of the pointer that no view took and that the terminal
+  /// reports only so views can draw what is under it.
+  case hover
   /// For a key or a paste, the visible view that captures input, which takes every one.
   case inputCapture
+  /// A view a primary press on its label reached: see ``_PressLabelView``.
+  case label
+  /// An open layer, which kept an event no view in it took from the page and the program;
+  /// or the owner of a layer, which was sent the event that closes it, or took an event a
+  /// view of the layer made and nothing in the layer took.
+  case layer
   /// A view on the row directly below or above a primary press on blank cells that no view
   /// took, which takes presses on the rows beside it: see
   /// ``DescribedView/takesNearPresses(in:)``.
@@ -109,6 +133,36 @@ package struct DispatchRecord: Equatable, Sendable {
   /// innermost first; empty for any other event or when the pointer is on no node.
   package var hitPath: [NodeIdentity]
 
+  /// Whether the event is a press of Ctrl-C that no view took, which ends a program that
+  /// runs in a terminal of its own.
+  ///
+  /// No open layer keeps Ctrl-C back. A repeat, a release, and Ctrl-Shift-C do not count.
+  package var isUntakenInterrupt: Bool {
+    guard case .key(let key) = event, key.kind == .press,
+      key.standard.code == .character("c"),
+      key.modifiers.subtracting([.capsLock, .numLock]) == .control
+    else {
+      return false
+    }
+    return disposition == .ignored
+  }
+
+  /// Whether the event is a press of Ctrl-Z that no view took, which pauses a program that
+  /// runs in a terminal of its own, unless ``ViewGraph/ownsKey(_:)`` says a view owns the
+  /// key.
+  ///
+  /// A layer that keeps the key back from the page has not taken it. A repeat, a release,
+  /// and Ctrl-Shift-Z do not count.
+  package var isUntakenPause: Bool {
+    guard case .key(let key) = event, key.kind == .press,
+      key.standard.code == .character("z"),
+      key.modifiers.subtracting([.capsLock, .numLock]) == .control
+    else {
+      return false
+    }
+    return describedEvent == nil
+  }
+
   /// A record of `event` and what became of it.
   package init(
     event: InputEvent,
@@ -140,8 +194,9 @@ package struct DeclaredKey: Equatable, Sendable {
 
   /// Where the view stands in routing: ``DispatchStage/inputCapture`` for a view that
   /// captures input, ``DispatchStage/focused``, ``DispatchStage/ancestor`` for a view on
-  /// the focus chain, ``DispatchStage/program`` for a key the program declares, and
-  /// otherwise ``DispatchStage/declared``.
+  /// the focus chain, ``DispatchStage/program`` for a key the program declares,
+  /// ``DispatchStage/layer`` for the Escape that closes an open layer, whose view is the
+  /// layer's owner, and otherwise ``DispatchStage/declared``.
   package var stage: DispatchStage
 
   /// Whether routing offers the key to the declaring view only while it is focused or
@@ -175,6 +230,11 @@ package protocol _ProgramKeyView: View {
   /// ``receive(_:)``.
   var programKeys: [KeyDeclaration] { get }
 
+  /// The keys this view answers for, whether or not they are on offer: a host does not act
+  /// on one itself while the view is visible. The keys of ``programKeys`` unless the view
+  /// says otherwise.
+  var ownedKeys: [KeyPattern] { get }
+
   /// Whether the keys are offered only while the focused view is this view or below it, and
   /// not whenever the view is visible.
   var isFocusScoped: Bool { get }
@@ -197,6 +257,8 @@ package protocol _ProgramKeyView: View {
 }
 
 extension _ProgramKeyView {
+  package var ownedKeys: [KeyPattern] { programKeys.map(\.key) }
+
   package var offeredWithoutFocus: Bool { false }
 
   package var keysAreFallback: Bool { false }
@@ -205,10 +267,14 @@ extension _ProgramKeyView {
 extension DeclaredKey {
   /// The keys the key legend lists for `declared`, in the order it lists them.
   ///
+  /// The Escape that closes an open layer, at ``DispatchStage/layer``, comes last, and is
+  /// left out when a view in the layer declares an Escape that is listed or draws one.
+  ///
   /// While a view captures input, only its keys are listed, as routing offers nothing else.
-  /// Otherwise only the keys of the focused view, of the views that hold it, and of the views
-  /// that routing offers a key whatever has focus are listed, as routing offers them: the
-  /// focused view first, then the views that hold it innermost first, then the rest in
+  /// Otherwise only the keys a companion layer answers, those of the focused view and of the
+  /// views that hold it, and those of the views that routing offers a key whatever has focus
+  /// are listed, as routing offers them: a companion layer's first, then the focused view's,
+  /// then those of the views that hold it innermost first, then the rest in
   /// document order, the buttons a scroll view alone has scrolled out of sight after every
   /// visible view, without a key a scroll view that holds them declares. A key a visible
   /// view draws on screen, and that routing offers the key to, is left out unless the
@@ -217,7 +283,8 @@ extension DeclaredKey {
   /// once, at its first. The keys a program declares come after all of these, in the order
   /// routing offers them. A key that is not listed, because another entry stands for it, is
   /// left out, and still holds its key against a declaration of the same key further out,
-  /// which routing never reaches.
+  /// which routing never reaches. Ctrl-`_` is left out too when another listed key of the
+  /// same view has its label: it is the key for a terminal that cannot send the other.
   package static func legendKeys(from declared: [Self]) -> [Self] {
     let captured = declared.filter { $0.stage == .inputCapture }
     guard captured.isEmpty else {
@@ -230,8 +297,10 @@ extension DeclaredKey {
         return key.declaration.isListed
       }
     }
-    let routedFirst = declared.filter { $0.stage != .declared && $0.stage != .program }
-      .map(\.declaration.key)
+    let layer = declared.filter { $0.stage == .layer }
+    let routedFirst = declared.filter {
+      $0.stage != .declared && $0.stage != .program && $0.stage != .layer
+    }.map(\.declaration.key)
     let drawn = declared.filter {
       $0.declaration.isDrawn && !$0.requiresFocus
         && !routedFirst.contains($0.declaration.key)
@@ -248,9 +317,12 @@ extension DeclaredKey {
     let others = declared.filter { $0.stage == .declared && !$0.requiresFocus }
     let program = declared.filter { $0.stage == .program }
 
+    let companion = declared.filter { $0.stage == .companion }
     var seen: [KeyPattern] = []
     var listed: [Self] = []
-    for key in focused + held.reversed().flatMap(\.self) + others + program {
+    let routed =
+      companion + focused + held.reversed().flatMap(\.self) + others + program + layer
+    for key in routed {
       guard !drawn.contains(key.declaration.key), !seen.contains(key.declaration.key)
       else {
         continue
@@ -260,7 +332,14 @@ extension DeclaredKey {
         listed.append(key)
       }
     }
-    return listed
+    let second = KeyPattern(.character("_"), modifiers: .control)
+    return listed.filter { key in
+      key.declaration.key != second
+        || !listed.contains {
+          $0.declaration.key != second && $0.node == key.node
+            && $0.declaration.label == key.declaration.label
+        }
+    }
   }
 }
 
@@ -296,8 +375,27 @@ extension EnvironmentValues {
   }
 }
 
+/// A view that shows the last of its screens and covers the others, and moves focus with
+/// them.
+///
+/// Its screens are the ``_ScreenView``s nearest below it, in document order. When another
+/// screen takes the top one's place, the graph remembers which view had focus on a screen
+/// it keeps, and gives focus to the view the new top screen remembers, else to that
+/// screen's default.
+package protocol _ScreenStackView: View {}
+
+/// One screen of a ``_ScreenStackView``.
+package protocol _ScreenView: View {
+  /// Whether another screen covers this one, so that it is out of sight.
+  var isCovered: Bool { get }
+}
+
 /// A view whose content is built from what it reads of the keys the visible views declare.
 package protocol _DeclaredKeysReading: View {
+  /// Whether the keys read are those the views of the reader's own content declare, and
+  /// not the window's.
+  var _readsContentKeys: Bool { get }
+
   /// What the view reads of `keys`: the graph builds its content again when this changes.
   func _reading(of keys: [DeclaredKey]) -> any Equatable
 }
@@ -314,19 +412,28 @@ package protocol _DeclaredKeysReading: View {
 /// a key, say, changes whenever a list moves, and a legend that does not show it costs
 /// nothing. The content takes no part in the keys: a reader's own views are visible views
 /// like any other, and may declare keys themselves.
+///
+/// A reader of its content's keys reads what the views below it declare, whatever keys the
+/// window has: they stay while a layer above has every key. Its content must declare the
+/// same keys whatever it reads, or it never settles.
 package struct DeclaredKeysReader<Reading: Equatable, Content: View>: View,
   _DeclaredKeysReading, _StructuralView
 {
   package typealias Body = Never
 
+  package let _readsContentKeys: Bool
+
   private let reading: ([DeclaredKey]) -> Reading
   private let content: (Reading) -> Content
 
-  /// A reader whose content is `content` applied to `reading` of the declared keys.
+  /// A reader whose content is `content` applied to `reading` of the declared keys: the
+  /// window's, or with `ofContent` those the views of the content declare.
   package init(
+    ofContent: Bool = false,
     reading: @escaping ([DeclaredKey]) -> Reading,
     @ViewBuilder content: @escaping (Reading) -> Content
   ) {
+    self._readsContentKeys = ofContent
     self.reading = reading
     self.content = content
   }
@@ -357,7 +464,33 @@ package enum _IsFocusedKey: EnvironmentKey {
   package static var defaultValue: Bool { false }
 }
 
+/// A view the graph tells whether it holds the focused view, as a field does to draw its
+/// label for the control in it. What its body holds reads
+/// ``EnvironmentValues/isFocusWithin``. A move of focus evaluates it again only when the
+/// answer changes, so none while focus moves between two views it holds.
+package protocol _FocusWithinView: View {}
+
+/// A view brought into sight whole when focus lands on a view it holds, as a field is for
+/// its control, so its label and what it says of the value are read with it. A view taller
+/// than its scroll port shows its first row, unless the focused view, or the part of it
+/// that ``DescribedView/revealRect`` names, would then be out of sight.
+package protocol _RevealsWhole: View {}
+
+package enum _IsFocusWithinKey: EnvironmentKey {
+  package static var defaultValue: Bool { false }
+}
+
 extension EnvironmentValues {
+  /// Whether the nearest ``_FocusWithinView`` that holds this place holds the focused
+  /// view, somewhere below it, which draws its focus.
+  ///
+  /// Everything below reads it, so a view passes `false` on to content that does not draw
+  /// it, which then stays as it is when the answer changes.
+  package var isFocusWithin: Bool {
+    get { self[_IsFocusWithinKey.self] }
+    set { self[_IsFocusWithinKey.self] = newValue }
+  }
+
   /// Whether the nearest focusable view that holds this place, the view itself included,
   /// has focus.
   ///
@@ -370,5 +503,24 @@ extension EnvironmentValues {
   package var isFocused: Bool {
     get { self[_IsFocusedKey.self] }
     set { self[_IsFocusedKey.self] = newValue }
+  }
+}
+
+package enum _HoveredPartKey: EnvironmentKey {
+  package static var defaultValue: Int? { nil }
+}
+
+extension EnvironmentValues {
+  /// The part of the nearest view that takes the pointer and holds this place, the view
+  /// itself included, that the pointer rests on, as the view's
+  /// ``DescribedView/hoverPart(at:)`` names it; `nil` when it rests on none.
+  ///
+  /// The graph sets it for what the body of a view that asks for
+  /// ``PointerInterest/hover`` holds, so a kind reads it with an ``EnvironmentReader`` in
+  /// its body to draw what is under the pointer. What another view that asks for presses
+  /// holds reads `nil`, so a list inside a hovered card does not read the card's.
+  package var hoveredPart: Int? {
+    get { self[_HoveredPartKey.self] }
+    set { self[_HoveredPartKey.self] = newValue }
   }
 }

@@ -1,0 +1,75 @@
+── chars ──
+api-gateway settings               Saved
+              ▐More  ⌃ o ▾▌  [Save  ⌃ s]
+                                       █
+      Name *  ▌api-gateway           ▐ █
+                                       █
+     Email *   ops@example.com         █
+              Where alerts go          █
+                                       █
+      Region   us-east-1            ▾  █
+                                       █
+Deploys from  main       ▐Change  ⌃ p▌ █
+                                       █
+     Retries   3              │ ˄ │ ˅  █
+              At most 10               █
+                                       █
+ Scale up at                       70% █
+               ━━━━━━━━━━━━━━●───────  █
+              Processor use that adds  █
+              a pod                    █
+                                       █
+   API token   ••••••••••••••… │ Show  █
+                                       █
+      Alerts   Off ▐On▌                █
+              An email on each failed  █
+              deploy                   │
+                                       │
+Freeze until   No freeze            ▾  │
+              No deploys before this   │
+────────────────────────────────────────
+ esc  leave
+── style ──
+AAAAAAAAAAABBBBBBBBB...............BBBBB
+..............CDDDDEEEEEEEC..FFFFFFFFFFF
+.......................................G
+......AAAAHH..IDDDDDDDDDDDDDDDDDDDDDDI.G
+.......................................G
+..........HH..DDDDDDDDDDDDDDDDDDDDDDDD.G
+..............BBBBBBBBBBBBBBB..........G
+.......................................G
+..............DDDDDDDDDDDDDDDDDDDDDDED.G
+.......................................G
+.........................CDDDDDDEEEEEC.G
+.......................................G
+..............DDDDDDDDDDDDDDDDJDDDJDDD.G
+..............BBBBBBBBBB...............G
+.......................................G
+...................................BBB.G
+...............BBBBBBBBBBBBBB.FFFFFFF..G
+..............BBBBBBBBBBBBBBBBBBBBBBB..G
+..............BBBBB....................G
+.......................................G
+..............DDDDDDDDDDDDDDDEDJDDDDDD.G
+.......................................G
+..............EEEEEGKKG................G
+..............BBBBBBBBBBBBBBBBBBBBBBB..G
+..............BBBBBB...................F
+.......................................F
+..............DEEEEEEEEEDDDDDDDDDDDDED.F
+..............BBBBBBBBBBBBBBBBBBBBBB...F
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+DDDDDBBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=#2d2d2d
+D  bg=#2d2d2d
+E  fg=#8b8b8b bg=#2d2d2d
+F  fg=#707070
+G  fg=indexed(14)
+H  fg=#ff8080
+I  bg=#2d2d2d bold
+J  fg=#707070 bg=#2d2d2d
+K  fg=#1e1e1e bg=indexed(14) bold

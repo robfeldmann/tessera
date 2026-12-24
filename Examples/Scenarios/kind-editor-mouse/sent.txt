@@ -1,0 +1,9 @@
+▌four                                 │▐
+▌five                                 │▐
+▌six                                  █▐
+                                  ▐Send▌
+text: one two three four five six seven
+eight nine ten|four|five|six
+sent: one two three four five six seven
+eight nine ten|four|five|six
+▐Quit 0  q▌

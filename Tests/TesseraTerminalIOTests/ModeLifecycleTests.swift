@@ -1085,6 +1085,51 @@ func `enter and apply after a successful exit throw without writing`() async thr
   expectNoDifference(activeModes, [])
 }
 
+@Test(.timeLimit(.minutes(1)))
+func `suspend turns every mode but raw off and resume turns each on again`() async throws
+{
+  let registry = TestCleanupRegistry()
+  let device = LifecycleTestDevice(cleanupState: testCleanupState())
+  let lifecycle = await makeLifecycle(device, cleanupRegistry: registry.client)
+  let modes: Set<ModeLifecycle.Mode> = [
+    .rawMode, .altScreen, .colorSchemeNotifications,
+    .cursorStyle(CursorStyle(shape: .steadyBlock, color: cursorColor)), .bracketedPaste,
+    .focusEvents, .graphemeClustering, .mouseTracking(.anyEvent), .kittyKeyboard,
+  ]
+  try await lifecycle.enter(modes)
+  let entered = await device.events
+  let cleanup = await registry.teardownBytes
+
+  try await lifecycle.suspend()
+
+  // Until the device leaves raw mode a signal still has it to restore.
+  #expect(await registry.hasRegistration)
+  let left = await lifecycle.activeModes
+  expectNoDifference(left, [.rawMode])
+  let suspended = await Array(device.events.dropFirst(entered.count))
+  expectNoDifference(
+    suspended,
+    [
+      .flush(kittyKeyboardPopBytes),
+      .flush(mouseDisableBytes),
+      .flush(graphemeClusteringDisableBytes),
+      .flush(focusDisableBytes),
+      .flush(bracketedPasteDisableBytes),
+      .flush(cursorStyleResetBytes),
+      .flush(colorSchemeNotificationsDisableBytes),
+      .disableAltScreen,
+    ])
+
+  try await lifecycle.resume()
+
+  let resumed = await Array(device.events.dropFirst(entered.count + suspended.count))
+  expectNoDifference([.enableRawMode] + resumed, entered)
+  let activeModes = await lifecycle.activeModes
+  expectNoDifference(activeModes, modes)
+  let restored = await registry.teardownBytes
+  expectNoDifference(restored, cleanup)
+}
+
 @Test(
   .timeLimit(.minutes(1)),
   .disabled(
@@ -1122,9 +1167,10 @@ struct ModeLifecycleEmergencyCleanupTests {
     let bytes = await registry.teardownBytes
     assertInlineSnapshot(of: wrappedHex(bytes, bytesPerLine: 16), as: .lines) {
       """
-      1B 5F 47 61 3D 64 2C 64 3D 41 1B 5C 1B 5B 3F 31
-      30 30 34 6C 1B 5B 3F 32 30 30 34 6C 1B 5B 3F 31
-      30 34 39 6C 1B 5B 3F 32 35 68
+      1B 5C 1B 5D 38 3B 3B 1B 5C 1B 5B 30 6D 1B 5F 47
+      61 3D 64 2C 64 3D 41 1B 5C 1B 5B 3F 31 30 30 34
+      6C 1B 5B 3F 32 30 30 34 6C 1B 5B 3F 31 30 34 39
+      6C 1B 5B 3F 32 35 68 1B 5B 3F 32 30 32 36 6C
       """
     }
   }
@@ -1146,11 +1192,13 @@ struct ModeLifecycleEmergencyCleanupTests {
     let bytes = await registry.teardownBytes
     expectNoDifference(
       bytes,
-      kittyGraphicsDeleteAllBytes
+      endCutFrameBytes
+        + kittyGraphicsDeleteAllBytes
         + bracketedPasteDisableBytes
         + colorSchemeNotificationsDisableBytes
         + Array("\u{1B}[?1049l".utf8)
         + Array("\u{1B}[?25h".utf8)
+        + synchronizedOutputEndBytes
     )
   }
 
@@ -1171,13 +1219,15 @@ struct ModeLifecycleEmergencyCleanupTests {
     let bytes = await registry.teardownBytes
     expectNoDifference(
       bytes,
-      kittyGraphicsDeleteAllBytes
+      endCutFrameBytes
+        + kittyGraphicsDeleteAllBytes
         + mouseDisableBytes
         + graphemeClusteringDisableBytes
         + focusDisableBytes
         + bracketedPasteDisableBytes
         + Array("\u{1B}[?1049l".utf8)
         + Array("\u{1B}[?25h".utf8)
+        + synchronizedOutputEndBytes
     )
   }
 
@@ -1202,12 +1252,14 @@ struct ModeLifecycleEmergencyCleanupTests {
     let bytes = await registry.teardownBytes
     expectNoDifference(
       bytes,
-      kittyGraphicsDeleteAllBytes
+      endCutFrameBytes
+        + kittyGraphicsDeleteAllBytes
         + mouseDisableBytes
         + focusDisableBytes
         + bracketedPasteDisableBytes
         + Array("\u{1B}[?1049l".utf8)
         + Array("\u{1B}[?25h".utf8)
+        + synchronizedOutputEndBytes
     )
   }
 
@@ -1231,13 +1283,15 @@ struct ModeLifecycleEmergencyCleanupTests {
     let bytes = await registry.teardownBytes
     expectNoDifference(
       bytes,
-      kittyGraphicsDeleteAllBytes
+      endCutFrameBytes
+        + kittyGraphicsDeleteAllBytes
         + kittyKeyboardPopBytes
         + mouseDisableBytes
         + focusDisableBytes
         + bracketedPasteDisableBytes
         + Array("\u{1B}[?1049l".utf8)
         + Array("\u{1B}[?25h".utf8)
+        + synchronizedOutputEndBytes
     )
   }
 
@@ -1263,11 +1317,13 @@ struct ModeLifecycleEmergencyCleanupTests {
     let bytes = await registry.teardownBytes
     expectNoDifference(
       bytes,
-      kittyGraphicsDeleteAllBytes
+      endCutFrameBytes
+        + kittyGraphicsDeleteAllBytes
         + cursorShapeResetBytes
         + cursorColorResetBytes
         + Array("\u{1B}[?1049l".utf8)
         + Array("\u{1B}[?25h".utf8)
+        + synchronizedOutputEndBytes
     )
   }
 
@@ -1290,9 +1346,11 @@ struct ModeLifecycleEmergencyCleanupTests {
     let retainedBytes = await registry.teardownBytes
     expectNoDifference(
       retainedBytes,
-      kittyGraphicsDeleteAllBytes
+      endCutFrameBytes
+        + kittyGraphicsDeleteAllBytes
         + Array("\u{1B}[?1049l".utf8)
         + Array("\u{1B}[?25h".utf8)
+        + synchronizedOutputEndBytes
     )
 
     try await lifecycle.exit()
@@ -1563,6 +1621,8 @@ private let mouseDisableBytes =
 private let kittyKeyboardPushBytes = Array("\u{1B}[>7u".utf8)
 private let kittyKeyboardPopBytes = Array("\u{1B}[<u".utf8)
 private let kittyGraphicsDeleteAllBytes = Array("\u{1B}_Ga=d,d=A\u{1B}\\".utf8)
+private let endCutFrameBytes = Array("\u{1B}\\\u{1B}]8;;\u{1B}\\\u{1B}[0m".utf8)
+private let synchronizedOutputEndBytes = Array("\u{1B}[?2026l".utf8)
 private let cursorColor = CursorColor(red: 0x12, green: 0xAB, blue: 0xF0)
 private let cursorShapeSteadyBlockBytes =
   ControlSequence.setCursorShape(.steadyBlock).bytes

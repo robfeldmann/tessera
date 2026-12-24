@@ -52,7 +52,7 @@ let listsTable: [KindTableRow] = [
         names: ["-": "separator"],
         fields: ["<id>": "act", "header": "header", "{ id, … }": "row"]
       ),
-      TableProp("text", "text", .string),
+      TableProp("text", "title", .string),
       icon,
       TableProp("trigger", "trigger", .name, names: SharedSpellings.buttonVariant),
       TableProp("caret", "caret", .bool),
@@ -154,7 +154,7 @@ let listsTable: [KindTableRow] = [
         "focus",
         "focus",
         .name,
-        names: spelled("list", "preview", "scopes", "strip", "tabs")
+        names: spelled("list", "menu", "preview", "scopes", "strip", "tabs")
       ),
       TableProp("state", "state", .name, names: spelled("error", "loading", "ready")),
       TableProp("message", "message", .spans),
@@ -382,16 +382,9 @@ private var samples: [any View] {
           .disabled()
       ]),
     Picker(selection: "a"),
+    // A sheet that says why it has no rows hides its preview, so the one above has no slot.
+    Picker(items: [fullItem], selection: "a") { Text("preview") }.preview(.side),
   ]
-}
-
-/// A picker with a long title and a line in its `preview` slot.
-@MainActor
-private var models: some View {
-  Picker(items: [PickerItem("Alpha", id: "a")], selection: "a") {
-    Text("preview text")
-  }
-  .title("Switch the model for the rest of this conversation")
 }
 
 @MainActor
@@ -406,7 +399,7 @@ struct `Lists kinds` {
 
   @Test
   func `the Lists page's fallback count is the kinds that do not draw`() {
-    #expect(fallbackCount(ListsKinds.kinds) == 2)
+    #expect(fallbackCount(ListsKinds.kinds) == 0)
   }
 
   @Test
@@ -435,30 +428,5 @@ struct `Lists kinds` {
           ]),
         ])
     )
-  }
-
-  @Test
-  func `a picker's fallback box holds its name, its title and its preview at 80 columns`()
-  {
-    assertInlineSnapshot(of: drawnText(models, columns: 80, rows: 4), as: .lines) {
-      """
-      ┌╌ picker · Switch the model for the rest of this conversation ╌┐
-      ╎preview:                                                       ╎
-      ╎preview text                                                   ╎
-      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-      """
-    }
-  }
-
-  @Test
-  func `a picker's fallback box cuts its heading at 40 columns`() {
-    assertInlineSnapshot(of: drawnText(models, columns: 40, rows: 4), as: .lines) {
-      """
-      ┌╌ picker · Switch the model for the …╌┐
-      ╎preview:                              ╎
-      ╎preview text                          ╎
-      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-      """
-    }
   }
 }

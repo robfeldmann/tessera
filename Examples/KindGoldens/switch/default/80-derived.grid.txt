@@ -1,0 +1,59 @@
+── chars ──
+Wrap text                                                                    ▐✓▌
+Fold lines to fit the pane
+
+Clock on lines                                                               ▐ ▌
+
+Sync preferences                                                             ▐✓▌
+Managed by your team
+
+Offline mode                                                                 ▐ ▌
+
+▐✓▌ Auto-scroll
+
+▐ ▌ Show dotfiles
+
+▐✓▌ Group by owner
+    Locked
+
+Telemetry                                                              ▐Off▌ On
+
+Theme                                                               Light ▐Dark▌
+
+Mode                                                                 ▐dry▌ live
+── style ──
+.............................................................................ABA
+CCCC.CCCCC.CC.CCC.CCC.CCCC
+
+.............................................................................DED
+
+FFFF.FFFFFFFFFFF.............................................................GHG
+IIIIIII.II.IIII.IIII
+
+FFFFFFF.FFFF.................................................................GHG
+
+ABA
+
+DED
+
+GHG.FFFFF.FF.FFFFF
+....IIIIII
+
+.......................................................................ABBBAJJJJ
+
+...................................................................JJJJJJJABBBBA
+
+FFFF.................................................................FKKKFHHHHHH
+── legend ──
+.  default
+A  fg=indexed(14)
+B  fg=#1e1e1e bg=indexed(14) bold
+C  fg=#8b8b8b
+D  fg=#4a4a4a
+E  bg=#4a4a4a
+F  fg=#707070
+G  fg=#2d2d2d
+H  fg=#707070 bg=#2d2d2d
+I  fg=#707070 italic
+J  fg=#8b8b8b bg=#2d2d2d
+K  fg=#707070 reverse

@@ -1,0 +1,28 @@
+── chars ──
+ November 2026        ◂   ▸      October
+ Mo  Tu  We  Th  Fr  Sa  Su      Su  Mo
+                          1
+▐ 2   3   4   5   6▌  7   8       4   5
+  9  10  11  12  13  14  15      11  12
+ 16  17  18  19  20  21  22      18  19
+ 23  24  25  26  27  28  29      25  26
+ 30
+                                 Builds
+── style ──
+.AAAAAAAA.AAAA........B...B......AAAAAAA
+.BB..BB..BB..BB..BB..BB..BB......BB..BB
+
+CDDEEEEEEEEEEEEEEDDC..............F...F
+
+
+
+
+.................................BBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=indexed(14)
+D  fg=#1e1e1e bg=indexed(14) bold
+E  fg=indexed(14) bg=#194242
+F  fg=#707070

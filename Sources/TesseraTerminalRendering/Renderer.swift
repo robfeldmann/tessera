@@ -59,12 +59,15 @@ package struct Renderer {
       ControlSequence.enterSynchronizedOutput.encode(into: &bytes)
     }
 
+    // Whoever owns the terminal moves its cursor between frames, to a text field's caret
+    // for one, so each frame places it anew.
+    believedCursorPosition = nil
+
     let shouldErase =
       eraseBeforeNextRepaint || previous == nil || previous?.size != current.size
     if shouldErase {
       closeCurrentHyperlink(into: &bytes)
       ControlSequence.eraseInDisplay(.all).encode(into: &bytes)
-      believedCursorPosition = nil
       currentStyle = nil
       currentHyperlink = nil
     }
@@ -95,7 +98,6 @@ package struct Renderer {
 
   package mutating func invalidate() {
     currentStyle = nil
-    believedCursorPosition = nil
     currentHyperlink = nil
     eraseBeforeNextRepaint = true
   }

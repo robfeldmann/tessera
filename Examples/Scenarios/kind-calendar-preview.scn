@@ -1,0 +1,12 @@
+# The calendar kind's `preview` state: a month with a range, one with marks, and a week with
+# presets.
+app kinds/calendar/preview
+size 80x23
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/calendar.md preview-80
+check
+
+resize 40x27
+expect wireframe docs/design/kinds/calendar.md preview-40
+check

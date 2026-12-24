@@ -1,6 +1,15 @@
 ── chars ──
-┌╌ toast ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+
+    ╭──────────────────────────────╮
+    │ ✘ Sync stalled               │
+    │   disk full: /Users/dev/acme │
+    ╰──────────────────────────────╯
 ── style ──
+
+....AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+....A..............................A
+....A...AAAAAAAAAAAAAAAAAAAAAAAAAA.A
+....AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim

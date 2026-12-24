@@ -1,0 +1,16 @@
+── chars ──
+
+    ╭──────────────────────────────╮
+    │ ✘ Sync stalled               │
+    │   disk full: /Users/dev/acme │
+    ╰──────────────────────────────╯
+── style ──
+
+....AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+....A.A............................A
+....A...BBBBBBBBBBBBBBBBBBBBBBBBBB.A
+....AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#ff8080
+B  fg=#8b8b8b

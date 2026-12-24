@@ -18,9 +18,9 @@ seg/tones
  neutral  accent  ℹ info  success  ⚠ warning  ⚠ error  ◷ pending  muted  user
 
 toast/default
-┌╌ toast ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+Covers the screen: kinds/toast/default
 
+toast/default-step-1
 ────────────────────────────────────────────────────────────────────────────────
 [ ] page  ↑↓ jk state  Home top  q quit
 ── style ──
@@ -43,9 +43,9 @@ BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ..........AAAAAA..................................................BBBBB
 
 AAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
-
-
+AAAAAAAAAAAAAAAAAAAA
 
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ── legend ──

@@ -1,0 +1,29 @@
+── chars ──
+ eu-west-1                                                                                                            ▾
+ Model  Sonnet 4.5 ▾
+▌Sonnet 4.5                                                                                                           ▾▐
+╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ✔ Sonnet 4.5                                                                                                default │
+│▌   Opus 4.1                                                                                                     deep │
+│    Haiku 4.5                                                                                                    fast │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABA
+.CCCCC.............C
+DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABD
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+E..FF..........................................................................................................CCCCCCC.E
+EGHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHIIIIHE
+E.................................................................................................................CCCC.E
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+── legend ──
+.  default
+A  bg=#2d2d2d
+B  fg=#8b8b8b bg=#2d2d2d
+C  fg=#8b8b8b
+D  bg=#2d2d2d bold
+E  fg=#707070
+F  fg=indexed(14)
+G  fg=indexed(14) bg=#194242
+H  bg=#194242
+I  fg=#8b8b8b bg=#194242

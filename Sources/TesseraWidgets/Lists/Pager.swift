@@ -71,7 +71,7 @@ import TesseraTerminalCore
   }
 
   package var pointerEvents: PointerInterest {
-    .presses
+    [.hover, .presses]
   }
 
   public var body: some View {
@@ -123,6 +123,17 @@ extension Pager {
   package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
   {
     figures.parts(within: size.columns, charset: charset)
+  }
+
+  /// The index, among the pager's parts, of the arrow, page or chip under the pointer that
+  /// a click acts on.
+  package func hoverPart(at pointer: PointerEvent) -> Int? {
+    let columns = pointer.size.columns
+    guard figures.click(at: pointer.position, within: columns) != nil else {
+      return nil
+    }
+    return figures.parts(within: columns, charset: pointer.charset)
+      .firstIndex { $0.rect.contains(pointer.position) }
   }
 
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
@@ -472,10 +483,20 @@ private struct PagerLeaf: Equatable, LeafView {
   func render(
     in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
   ) {
+    // The columns of the part under the pointer, which may have gone since it was found.
+    var hovered: Range<Int>?
+    if let part = environment.hoveredPart {
+      let parts = figures.parts(
+        within: region.bounds.size.columns, charset: environment.charset)
+      if parts.indices.contains(part) {
+        let rect = parts[part].rect
+        hovered = rect.columnRange
+      }
+    }
     switch figures.variant {
-    case .range: drawRange(in: &region, environment: environment)
-    case .pages: drawPages(in: &region, environment: environment)
-    case .more: drawMore(in: &region, environment: environment)
+    case .range: drawRange(in: &region, hovered: hovered, environment: environment)
+    case .pages: drawPages(in: &region, hovered: hovered, environment: environment)
+    case .more: drawMore(in: &region, hovered: hovered, environment: environment)
     }
   }
 
@@ -485,15 +506,19 @@ private struct PagerLeaf: Equatable, LeafView {
   }
 
   private func arrow(
-    _ glyph: String, isOn: Bool, at column: Int, roles: StyleRoles,
+    _ glyph: String, isOn: Bool, at column: Int, hovered: Range<Int>?, roles: StyleRoles,
     in region: inout RenderRegion
   ) {
+    let style = isOn ? roles[.primary] : roles[.disabled]
     region.write(
       glyph, at: TerminalPosition(column: column, row: 0),
-      style: isOn ? roles[.primary] : roles[.disabled])
+      style: isOn && hovered?.lowerBound == column
+        ? roles.hovered(style, isLabel: true) : style)
   }
 
-  private func drawRange(in region: inout RenderRegion, environment: EnvironmentValues) {
+  private func drawRange(
+    in region: inout RenderRegion, hovered: Range<Int>?, environment: EnvironmentValues
+  ) {
     let roles = environment.styleRoles
     let charset = environment.charset
     let columns = region.bounds.size.columns
@@ -512,12 +537,17 @@ private struct PagerLeaf: Equatable, LeafView {
     }
     let arrows = figures.rangeArrows(within: columns)
     let glyphs = charset == .ascii ? ("<", ">") : ("‹", "›")
-    arrow(glyphs.0, isOn: figures.canGoBack, at: arrows.back, roles: roles, in: &region)
     arrow(
-      glyphs.1, isOn: figures.canGoForward, at: arrows.forward, roles: roles, in: &region)
+      glyphs.0, isOn: figures.canGoBack, at: arrows.back, hovered: hovered, roles: roles,
+      in: &region)
+    arrow(
+      glyphs.1, isOn: figures.canGoForward, at: arrows.forward, hovered: hovered,
+      roles: roles, in: &region)
   }
 
-  private func drawPages(in region: inout RenderRegion, environment: EnvironmentValues) {
+  private func drawPages(
+    in region: inout RenderRegion, hovered: Range<Int>?, environment: EnvironmentValues
+  ) {
     let roles = environment.styleRoles
     let charset = environment.charset
     let caps = CapShape.squared.caps(in: charset)
@@ -530,10 +560,12 @@ private struct PagerLeaf: Equatable, LeafView {
     let width = figures.slotWidth
     let digits = width - 2
     let glyphs = charset == .ascii ? ("<", ">") : ("‹", "›")
-    arrow(glyphs.0, isOn: figures.canGoBack, at: 0, roles: roles, in: &region)
     arrow(
-      glyphs.1, isOn: figures.canGoForward, at: figures.forwardArrowColumn, roles: roles,
+      glyphs.0, isOn: figures.canGoBack, at: 0, hovered: hovered, roles: roles,
       in: &region)
+    arrow(
+      glyphs.1, isOn: figures.canGoForward, at: figures.forwardArrowColumn,
+      hovered: hovered, roles: roles, in: &region)
     for (index, slot) in figures.slots.enumerated() {
       let start = 2 + index * width
       switch slot {
@@ -545,8 +577,16 @@ private struct PagerLeaf: Equatable, LeafView {
         let text = String(number)
         let column = start + 1 + digits - text.count
         guard number == figures.current else {
+          let isHovered = hovered?.lowerBound == start
+          if isHovered {
+            region.write(
+              String(repeating: " ", count: width),
+              at: TerminalPosition(column: start, row: 0), style: roles.hovered(Style()))
+          }
           region.write(
-            text, at: TerminalPosition(column: column, row: 0), style: roles[.secondary])
+            text, at: TerminalPosition(column: column, row: 0),
+            style: isHovered
+              ? roles.hovered(roles[.secondary], isLabel: true) : roles[.secondary])
           continue
         }
         region.write(
@@ -554,11 +594,12 @@ private struct PagerLeaf: Equatable, LeafView {
           at: TerminalPosition(column: start, row: 0), style: solid)
         region.write(
           capText(caps.leading, style: capStyle).content,
-          at: TerminalPosition(column: start, row: 0), style: capStyle ?? solid)
+          at: TerminalPosition(column: start, row: 0),
+          style: capStyle?.ending(.openingBracket) ?? solid)
         region.write(
           capText(caps.trailing, style: capStyle).content,
           at: TerminalPosition(column: start + width - 1, row: 0),
-          style: capStyle ?? solid)
+          style: capStyle?.ending(.closingBracket) ?? solid)
         if figures.isLoading {
           region.write(
             spinner(in: charset),
@@ -571,7 +612,9 @@ private struct PagerLeaf: Equatable, LeafView {
     }
   }
 
-  private func drawMore(in region: inout RenderRegion, environment: EnvironmentValues) {
+  private func drawMore(
+    in region: inout RenderRegion, hovered: Range<Int>?, environment: EnvironmentValues
+  ) {
     let roles = environment.styleRoles
     let charset = environment.charset
     let columns = region.bounds.size.columns
@@ -586,26 +629,30 @@ private struct PagerLeaf: Equatable, LeafView {
         style: roles[.secondary])
     case .chip(let ask, let left):
       let caps = CapShape.squared.caps(in: charset)
-      let chip = roles[.primary].merging(roles[.surface])
+      let isHovered = hovered != nil && !figures.isLoading
+      let rest = roles[.primary].merging(roles[.surface])
+      let chip = isHovered ? roles.hovered(rest) : rest
+      let wordStyle = isHovered ? roles.hovered(rest, isLabel: true) : rest
       let capStyle = caps.inFill ? chip.chipCaps : (chip.chipCaps ?? chip)
       let separator = charset == .ascii ? "|" : "·"
       let words = figures.isLoading ? PagerFigures.loadingWords(in: charset) : ask
       let glyph =
         figures.isLoading ? spinner(in: charset) : (charset == .ascii ? "v" : "˅")
-      let rest = left.map { " \(separator) \($0)" } ?? ""
+      let remainder = left.map { " \(separator) \($0)" } ?? ""
       let chipWidth = cellWidth(of: words) + 4
       let span = PagerFigures.moreColumns(
-        chip: chipWidth, rest: cellWidth(of: rest), within: columns)
+        chip: chipWidth, rest: cellWidth(of: remainder), within: columns)
       var column = span.start
       func put(_ text: String, _ style: Style) {
         region.write(text, at: TerminalPosition(column: column, row: 1), style: style)
         column += cellWidth(of: text)
       }
       put(capText(caps.leading, style: capStyle).content, capStyle ?? chip)
-      put("\(words) ", chip)
+      put(words, wordStyle)
+      put(" ", chip)
       put(glyph, figures.isLoading ? roles[.accent].merging(roles[.surface]) : chip)
       put(capText(caps.trailing, style: capStyle).content, capStyle ?? chip)
-      put(rest, roles[.secondary])
+      put(remainder, roles[.secondary])
     }
   }
 }

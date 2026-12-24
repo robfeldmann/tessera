@@ -55,6 +55,18 @@ package protocol StatefulView: DescribedView {
   /// The graph keeps a changed `state` whatever the answer. Unless the view says
   /// otherwise this calls ``DescribedView/receive(_:)`` and changes nothing.
   func receive(_ event: DescribedEvent, state: inout ViewState) -> EventDisposition
+
+  /// Takes a described event as ``receive(_:state:)`` does, and may ask something of the
+  /// host, as ``DescribedView/receive(_:asking:)`` says.
+  ///
+  /// This is what the graph calls for a stateful view. A kind that asks something of the
+  /// host implements this in place of ``receive(_:state:)``; by default it calls
+  /// ``receive(_:state:)`` and asks nothing. A stateful view's
+  /// ``DescribedView/receive(_:asking:)`` is never called: ``receive(_:state:)`` comes
+  /// between the two and has no request to pass on.
+  func receive(
+    _ event: DescribedEvent, state: inout ViewState, asking host: inout HostRequests
+  ) -> EventDisposition
 }
 
 extension StatefulView {
@@ -79,6 +91,13 @@ extension StatefulView {
     receive(event)
   }
 
+  /// Hands the event to ``receive(_:state:)`` and asks nothing of the host.
+  package func receive(
+    _ event: DescribedEvent, state: inout ViewState, asking host: inout HostRequests
+  ) -> EventDisposition {
+    receive(event, state: &state)
+  }
+
   /// This value holding the state of `old` when it is a value of the same view, or a new
   /// state otherwise.
   func _adoptingViewState(from old: (any View)?) -> Self {
@@ -100,14 +119,15 @@ extension StatefulView {
     return copy
   }
 
-  /// Hands `event` to ``receive(_:state:)`` with the current state, and answers this
+  /// Hands `event` to ``receive(_:state:asking:)`` with the current state, and answers this
   /// value holding the new state, or `nil` when the state did not change.
   func _receiving(
     _ event: DescribedEvent,
-    disposition: inout EventDisposition
+    disposition: inout EventDisposition,
+    asking host: inout HostRequests
   ) -> (any StatefulView)? {
     var state = viewState
-    disposition = receive(event, state: &state)
+    disposition = receive(event, state: &state, asking: &host)
     guard state != viewState else {
       return nil
     }
@@ -118,8 +138,8 @@ extension StatefulView {
 }
 
 /// Where a node was last laid out: the size of its frame, the part of that frame that is
-/// on screen, and the charset its environment draws it in.
-package struct LaidOutGeometry: Equatable, Sendable {
+/// on screen, and the environment it is drawn in.
+package struct LaidOutGeometry: Equatable {
   /// The size of the node's frame, which is the size of its content: a view in a scroll
   /// view or one that overflows its parent has the whole frame here, not what shows.
   package var size: TerminalSize
@@ -129,20 +149,25 @@ package struct LaidOutGeometry: Equatable, Sendable {
   /// It is empty, with its origin at `(0, 0)`, when none of the view shows.
   package var visible: Rect
 
-  /// The charset in the node's environment, the one its cells are drawn in: a view whose
-  /// layout depends on the glyphs it draws plans it again the way it was drawn.
-  package var charset: Charset
+  /// The node's environment: a view whose layout depends on what it reads there, such as
+  /// the charset or a look, plans it again the way it was drawn.
+  package var environment: EnvironmentValues
 
+  /// The charset in the node's environment, the one its cells are drawn in.
+  package var charset: Charset { environment.charset }
+
+  /// The geometry of a node drawn in an environment that says nothing but `charset`.
   package init(size: TerminalSize, visible: Rect, charset: Charset) {
     self.size = size
     self.visible = visible
-    self.charset = charset
+    environment = EnvironmentValues()
+    environment.charset = charset
   }
 
   /// The geometry of a node placed at `frame`, clipped to `clip`, both in the graph's
-  /// coordinates, and drawn in `charset`.
-  init(frame: Rect, clip: Rect, charset: Charset) {
-    self.charset = charset
+  /// coordinates, and drawn in `environment`.
+  init(frame: Rect, clip: Rect, environment: EnvironmentValues) {
+    self.environment = environment
     size = frame.size
     if let shown = frame.intersection(clip) {
       visible = Rect(
@@ -154,6 +179,11 @@ package struct LaidOutGeometry: Equatable, Sendable {
     } else {
       visible = Rect(column: 0, row: 0, columns: 0, rows: 0)
     }
+  }
+
+  package static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs.size == rhs.size && lhs.visible == rhs.visible
+      && lhs.environment._hasEqualValues(as: rhs.environment)
   }
 }
 
@@ -173,9 +203,10 @@ package struct LaidOutGeometry: Equatable, Sendable {
 /// a graph that routes no input, under a described surface, where the terminal owns the
 /// size. A node that is hidden keeps the geometry of its last layout and is told its new
 /// one when it is shown. A node that is placed but wholly out of sight has an empty
-/// ``LaidOutGeometry/visible``; it is not visible, so it is not in the focus order and
-/// asks for no pointer input until it comes back, and it declares no keys unless it has
-/// focus or holds the focused view, which keeps focus and its keys out of sight.
+/// ``LaidOutGeometry/visible``; it is not visible, so it asks for no pointer input until it
+/// comes back, it is in the focus order only while a scroll view alone holds it out of
+/// sight, and it declares no keys unless it has focus or holds the focused view, which
+/// keeps focus and its keys out of sight.
 ///
 /// The write is not a state change and costs no body evaluation: it happens in the walk
 /// the graph already makes after a layout, only for a node whose geometry differs from the
@@ -194,17 +225,29 @@ package struct LaidOutGeometry: Equatable, Sendable {
 /// view enters through its state, never because it was resized. The graph asserts, in debug
 /// builds, where it writes the geometry, that the view answers the first two the same with
 /// and without it, and decides who captures from the view as it is before its first
-/// layout. The body and
-/// ``StatefulView/reconcile(_:isFocused:)`` run before layout and see the last geometry,
-/// and the graph does not evaluate the body again when it changes. A view never writes
-/// state while it is drawn or measured; it changes state only in `reconcile` and
-/// `receive`.
+/// layout. The body and ``StatefulView/reconcile(_:isFocused:)`` run before layout and see
+/// the last geometry, in the environment the node has now, and the graph evaluates the body
+/// again after layout only when the size changes, for a view whose ``bodyReadsLaidOutSize``
+/// says so. A view never writes state while it is drawn or measured; it changes state only
+/// in `reconcile` and `receive`.
 package protocol SizeAwareView: StatefulView {
+  /// Whether the body is built from the size the node was last laid out at, as the rows of
+  /// a layer can be: the graph then evaluates the body again after a layout that changed
+  /// the size, never for a scroll or a move, and lays out again. Only what a layer of the
+  /// view holds may depend on it, never the view's own size, which would answer the size
+  /// it was built from with another; the passes of one layout are capped, so such a view
+  /// ends a layout behind. It costs a pass, so it is `true` only while the body reads it. A
+  /// graph that routes no input tells no size, and the body stays as before a first layout.
+  var bodyReadsLaidOutSize: Bool { get }
   /// Where the node was last laid out; `nil` before the first layout.
   var laidOut: LaidOutGeometry? { get set }
 }
 
 extension SizeAwareView {
+  package var bodyReadsLaidOutSize: Bool {
+    false
+  }
+
   /// The size of the node's frame at the last layout; `nil` before the first one.
   package var laidOutSize: TerminalSize? {
     laidOut?.size
@@ -216,10 +259,13 @@ extension SizeAwareView {
     laidOut?.visible
   }
 
-  /// This value holding the geometry of `old` when it is a value of the same view.
-  func _adoptingLaidOut(from old: (any View)?) -> Self {
+  /// This value holding the geometry of `old` when it is a value of the same view, as
+  /// drawn in `environment`, the node's now.
+  func _adoptingLaidOut(from old: (any View)?, in environment: EnvironmentValues) -> Self
+  {
     var copy = self
     copy.laidOut = (old as? Self)?.laidOut
+    copy.laidOut?.environment = environment
     return copy
   }
 

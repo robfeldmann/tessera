@@ -1,0 +1,42 @@
+── chars ──
+[More]
++--------------------------+
+|  Deployment              |
+|    Open logs       cmd-l |
+|  x Tail output           |
++--------+---------------+-+
+|    Copy|  JSON         | |
+|    Send|  CSV          | |
+|    Expi|  Spreadsheet  | |
+|    Book|  Logs text    | |
+|    Need+---------------+ |
+|>   Export              > |
++--------------------------+
+|    Mute alerts           |
+|    Delete…               |
+|    Open file             |
++--------------------------+
+── style ──
+AAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B..BBBBBBBBBB..............B
+B....................BBBBB.B
+B..C.......................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B........B...............B.B
+B........B...............B.B
+B....BBBBB..BBBBBBBBBBB..B.B
+B....BBBBB...............B.B
+B....BBBBBBBBBBBBBBBBBBBBB.B
+BCAAAAAAAAAAAAAAAAAAAAAAADAB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B....BBBBBBBBBBB...........B
+B..........................B
+B..........................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  reverse
+B  dim
+C  bold
+D  dim reverse

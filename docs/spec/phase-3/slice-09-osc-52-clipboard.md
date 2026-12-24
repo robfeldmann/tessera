@@ -136,9 +136,36 @@ Tests cover encoder exact bytes, selection validation, base64 safety for arbitra
 
 `Phase3ProtocolsDemo` includes a clipboard panel. It never copies on startup or during a plain draw. It copies only in response to an explicit keypress while the clipboard UI is active, passes `intent: .userInitiated`, shows the last `ClipboardWriteResult`, shows the active policy, and warns that `.sent` means bytes were flushed rather than acknowledged by the host clipboard.
 
+## Copying from a view
+
+A view reaches the clipboard without knowing that a terminal is there. The view that takes a described event is handed an empty request, `HostRequests`, and asks with `host.copy(text)`; the graph keeps what it asked for the host that sent the event, and the host carries it out in its own way.
+
+```swift
+func receive(
+  _ event: DescribedEvent, state: inout ViewState, asking host: inout HostRequests
+) -> EventDisposition
+```
+
+A view with no state of its own has the same method without `state`. The rules are:
+
+1. A request belongs to the event that caused it. It counts only when the view answers `.handled`, and only for a key, a press, a drag, a release, or an event the host sent to the view itself. A movement of the pointer, a turn of the wheel, a paste, and focus arriving put nothing on the clipboard.
+2. The host takes the request once, with `ViewGraph.takeCopyRequest()`, after each event it dispatches or delivers. No update or redraw loses it or makes it again. The next event forgets a request the host left.
+3. The last request wins, of two in one event and of two events in one step, except that a refused one never replaces an accepted one. An empty text asks for nothing, so copying with nothing selected leaves the clipboard alone.
+4. `host.copy(text)` answers whether the host accepts the text, and a view that cuts deletes its text only when it does. The host tells the graph what it accepts with `ViewGraph.clipboardLimit`: nothing, which is also what a graph that was never told accepts, or a text of up to that many UTF-8 bytes. A terminal host asks its session, whose policy alone decides, so a session with writing off, one in a nested terminal its policy does not allow, and a text over the policy's limit all answer `false`. An accepted text can still fail to arrive, because the write fails or the terminal ignores it, and the view is not told. A selection and its highlight are the same whatever the answer.
+5. A view that holds a secret does not ask. The graph and the host cannot tell a secret from other text.
+
+A terminal host writes the text once per step, after the frame, with `copyToClipboard(_:selection:intent:)`, the normal clipboard, and `intent: .userInitiated`, which rule 1 makes true. It hands the session a refused text too, so the session names the reason. A denied write and a write that throws both leave the application running. The step's trace record holds the result; the user is shown nothing. The bytes of a write the terminal did not take stay in the output buffer, so they can go out with a later frame. A host that is not a terminal takes the same request and sets its own clipboard, so no OSC 52 type appears in the graph.
+
+`ClipboardWriteMode` is `.disabled` by default for a session, also for one that hosts views. The headless host and the scenarios enable it with the default policy; an executable that opens a session of its own sets `clipboardWriting` itself.
+
+The `launch` command of `HarnessCLI.main(registry:)` enables it and allows nested terminals, where the default policy denies them. Its help says what the user has to know:
+
+- tmux passes a copy on only with `set -s set-clipboard on`.
+- A terminal may ignore a copy without a word. Terminal.app does, and iTerm2 does until its setting that lets applications access the clipboard is on.
+
 ## Non-goals
 
-Do not add clipboard reads, OSC 52 read/query probes, pasteboard-native APIs, terminal-specific clipboard probes, auto-detected tmux/screen passthrough wrappers, Phase 4 view-layer copy widgets, or Sixel.
+Do not add clipboard reads, OSC 52 read/query probes, pasteboard-native APIs, terminal-specific clipboard probes, auto-detected tmux/screen passthrough wrappers, a public copy widget, or Sixel.
 
 ## End of Slice 9
 

@@ -415,7 +415,7 @@ struct KindStateProjectionTests {
 
     #expect(projection.nodes.allSatisfy { $0.state == nil })
     #expect(!JSONText.string(for: projection).contains("\"state\""))
-    #expect(try await observe("list").projection.version == 5)
+    #expect(try await observe("list").projection.version == 6)
   }
 
   @Test
@@ -634,7 +634,7 @@ struct StateTraceTests {
       records.map { $0.state?.map { "\($0.key) \($0.from ?? "-")>\($0.to ?? "-")" } },
       [nil, nil, ["cursor 0>1"], ["cursor 1>2"], nil])
     #expect(records.allSatisfy { $0.version == TraceRecord.currentVersion })
-    #expect(TraceRecord.currentVersion == 5)
+    #expect(TraceRecord.currentVersion == 6)
     expectNoDifference(records[2].state?.map(\.node), [listPath])
   }
 

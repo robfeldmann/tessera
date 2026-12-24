@@ -1,0 +1,20 @@
+# At 80 and 40 columns. A crumb under the pointer takes the `hover` fill, the marks
+# between crumbs do not.
+app kinds/breadcrumb/chevron
+size 80x3
+term colors=true theme=probe
+
+expect mouse-tracking motion
+move role=crumb label=infra
+expect cell 0,7 fg=secondary bg=hover
+expect cell 0,11 fg=secondary bg=hover
+expect cell 0,5 fg=secondary
+shot at-80
+
+resize 40x3
+move role=crumb label=acme
+expect cell 0,0 bg=hover
+expect cell 0,3 bg=hover
+expect cell 0,7 fg=secondary
+shot at-40
+check

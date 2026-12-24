@@ -1,5 +1,5 @@
 ── chars ──
-▐↶ Undo ┊ ↷ Redo▌
+▐↩ Undo ┊ ↪ Redo▌
 ▐Keep ┊ Discard ┊ Commit ┊ ⠋ Saving▌
 ▐⇑ Deploy ┊ ˅▌
 ▐ Find  ◉  ⋯ ▌

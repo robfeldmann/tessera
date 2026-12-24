@@ -1,12 +1,28 @@
 ── chars ──
-┌╌ select ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
-
-┌╌ select · Repo ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-┌╌ select ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+▌son                                                                                                            3 of 24▐
+╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  Anthropic                                                                                                           │
+╭───────────────────────╮                                                                                         200k │
+│ Find a project…     3 │                                                                                         200k │
+╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Nothing found                                                                                                        │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+│  acme-docs            │
+╰───────────────────────╯
 ── style ──
+A...............................................................................................................BBBBBBBA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B..BBBBBBBBB...........................................................................................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDCB
+B.BBBBBBBBBBBBBBB.....B.B.........................................................................................BBBB.B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.BBBBBBBBBBBBB........................................................................................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.......................B
+BBBBBBBBBBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
+A  bold
+B  dim
+C  reverse
+D  dim reverse

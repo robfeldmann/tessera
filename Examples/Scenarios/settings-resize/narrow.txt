@@ -1,0 +1,30 @@
+api-gateway settings          1 unsaved
+              [More  ⌃ o ▾]  [Save  ⌃ s]
+╭─ Deploys from ────────────────── esc ╮
+│ fix                           2 of 8 │
+├──────────────────────────────────────┤
+│▌   fix/retry-queue  3 days ago       │
+│    fix/login-timeout  4 days ago     │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+├──────────────────────────────────────┤
+│                             ▐Use  ⏎▌ │
+╰──────────────────────────────────────╯
+               ━━━━━━━━━━━━━━●───────  █
+              Processor use that adds  █
+              a pod                    █
+                                       █
+   API token   ••••••••••••••… │ Show  █
+                                       █
+      Alerts   Off [On]                █
+              An email on each failed  █
+              deploy                   │
+                                       │
+Freeze until   No freeze            ▾  │
+              No deploys before this   │
+────────────────────────────────────────
+ ↑↓  move

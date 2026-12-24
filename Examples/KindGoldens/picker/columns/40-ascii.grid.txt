@@ -1,0 +1,47 @@
+── chars ──
+
++- Fleet ------------------------- esc +
+| Search services…                   3 |
++--------------------------------------+
+|  Running 1,234          Runs  Health |
+|> api  acme-api          272k  #####. |
+|  web  acme-web         14.5k  ##.... |
+|  Stopped 2                           |
+|  cron  acme-jobs           3  ###### |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
++--------------------------------------+
+── style ──
+
+AA.BBBBB.AAAAAAAAAAAAAAAAAAAAAAAAA.AAA.A
+A.AAAAAAAAAAAAAAAA...................A.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..AAAAAAAAAAAAA..........AAAA..AAAAAA.A
+ABCCCCCCDDDDDDDDCCCCCCCCCCDDDDCCEEEEEDCA
+A.......AAAAAAAA.........AAAAA..BBAAAA.A
+A..AAAAAAAAA...........................A
+A........AAAAAAAAA...........A..BBBBBB.A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  reverse
+D  dim reverse
+E  bold reverse

@@ -1,0 +1,43 @@
+── chars ──
+
+
+                              ╭─ ↺ Sessions ─────────────────────────────────────────────╮
+                              │ fix                                                    2 │
+                              ├──────────────────────────────────────────────────────────┤
+                              │  Earlier 2                                   When   Size │
+                              │  ✔ Add a greet function                       now  2.0KB │
+                              │▌ ↺ Fix the flaky upload test                   1d  4.0KB │
+                              ├──────────────────────────────────────────────────────────┤
+                              │ Fix the flaky upload test                                │
+                              │                                                          │
+                              │                                                          │
+                              ├──────────────────────────────────────────────────────────┤
+                              │                                     Close  esc  ▐Resume▌ │
+                              ╰──────────────────────────────────────────────────────────╯
+── style ──
+
+
+..............................AA.BBCCCCCCCC.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..............................A........................................................D.A
+..............................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..............................A..DDDDDDDDD...................................DDDD...DDDD.A
+..............................A..B............................................DDD..DDDDD.A
+..............................AEFEFGGGFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFHHFFHHHHHFA
+..............................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..............................A..........................................................A
+..............................A..........................................................A
+..............................A..........................................................A
+..............................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..............................A..........................................DDDDD..BIIIIIIB.A
+..............................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  fg=indexed(14)
+C  bold
+D  fg=#8b8b8b
+E  fg=indexed(14) bg=#194242
+F  bg=#194242
+G  fg=indexed(14) bg=#194242 bold
+H  fg=#8b8b8b bg=#194242
+I  fg=#1e1e1e bg=indexed(14) bold

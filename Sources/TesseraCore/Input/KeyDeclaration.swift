@@ -3,40 +3,107 @@ import TesseraTerminalInput
 /// A key a view declares it handles: a code and the modifiers held with it.
 ///
 /// A pattern matches a press or a repeat of the key, never its release. Caps Lock and Num
-/// Lock never take part in a match, and neither does Shift for a printed character, whose
-/// case already says whether Shift was held: a key the terminal reports as its base
-/// character with Shift held and the character Shift gives, as the kitty keyboard
-/// protocol does, matches as that shifted character, so `Alt-A` matches Alt and Shift
-/// with `a` under every encoding.
+/// Lock never take part in a match. A key the terminal reports as its base character with
+/// Shift held and the character Shift gives, as the kitty keyboard protocol does, matches
+/// as that shifted character.
+///
+/// For a letter, Shift held and the capital are one thing, whichever the terminal reports:
+/// `Alt-A` is Alt and Shift with `a` under every encoding, and `Ctrl-z` is not
+/// `Ctrl-Shift-z`. In a chord a letter is named by its base character, since a layout's
+/// capital can belong to another letter. A small letter with no modifier but the locks is
+/// the exception to Shift counting: it matches the small letter the terminal reports even
+/// with Shift held. For a character with no case, Shift takes no part, since the
+/// keyboard's layout decides what it gives.
+///
+/// A pattern keeps one spelling of a capital, so two spellings of one key are equal: with
+/// Ctrl, Alt, Super, Meta or Hyper, the small letter with Shift, as a terminal reports the
+/// chord; otherwise the capital, as it types.
 package struct KeyPattern: Equatable, Sendable {
+  /// The modifiers that make a letter a chord rather than a letter typed.
+  private static let chording: Modifiers = [.alt, .control, .hyper, .meta, .super]
+
   /// The key's code.
-  package var code: KeyCode
+  package let code: KeyCode
 
   /// The modifiers held with the key.
-  package var modifiers: Modifiers
+  package let modifiers: Modifiers
 
   /// The key `code`, with `modifiers` held.
   package init(_ code: KeyCode, modifiers: Modifiers = []) {
+    var code = code
+    var modifiers = modifiers
+    if case .character(let character) = code, let letter = Self.cases(of: character),
+      character == letter.capital || modifiers.contains(.shift)
+    {
+      if modifiers.isDisjoint(with: Self.chording) {
+        code = .character(letter.capital)
+        modifiers.remove(.shift)
+      } else {
+        code = .character(letter.small)
+        modifiers.insert(.shift)
+      }
+    }
     self.code = code
     self.modifiers = modifiers
   }
 
+  /// The two cases of the letter `character`, or `nil` when it has no case: the small
+  /// letter and the capital must each be one character, so `ß` has none.
+  private static func cases(
+    of character: Character
+  ) -> (small: Character, capital: Character)? {
+    let small = character.lowercased()
+    let capital = small.uppercased()
+    guard small != capital, small.count == 1, capital.count == 1,
+      let smallLetter = small.first, let capitalLetter = capital.first,
+      character == smallLetter || character == capitalLetter
+    else {
+      return nil
+    }
+    return (smallLetter, capitalLetter)
+  }
+
   /// Whether `key` is a press or a repeat of this key with these modifiers.
   package func matches(_ key: Key) -> Bool {
-    var pressed = key.code
-    if key.modifiers.contains(.shift), let shifted = key.shiftedCode,
-      case .character = shifted
-    {
-      pressed = shifted
-    }
-    guard key.kind != .release, pressed == code else {
+    guard key.kind != .release else {
       return false
     }
-    var ignored: Modifiers = [.capsLock, .numLock]
-    if case .character = code {
-      ignored.insert(.shift)
+    var held = key.modifiers.subtracting([.capsLock, .numLock])
+    var wanted = modifiers.subtracting([.capsLock, .numLock])
+    let isChord = !wanted.isDisjoint(with: Self.chording)
+    var pressed = key.code
+    if held.contains(.shift), case .character(let shifted)? = key.shiftedCode {
+      // A chord names a letter by its own key, since a layout's capital can be another
+      // letter's too.
+      if isChord, case .character(let base) = key.code, Self.cases(of: base) != nil,
+        Self.cases(of: shifted) != nil
+      {
+        pressed = key.code
+      } else {
+        pressed = .character(shifted)
+      }
     }
-    return key.modifiers.subtracting(ignored) == modifiers.subtracting(ignored)
+    if case .character(let character) = pressed {
+      if let letter = Self.cases(of: character) {
+        if isChord {
+          if character == letter.capital {
+            held.insert(.shift)
+          }
+          pressed = .character(letter.small)
+        } else if case .character(let named) = code, named == letter.capital,
+          character == letter.capital || held.contains(.shift)
+        {
+          held.remove(.shift)
+          pressed = code
+        } else {
+          held.remove(.shift)
+        }
+      } else {
+        held.remove(.shift)
+        wanted.remove(.shift)
+      }
+    }
+    return pressed == code && held == wanted
   }
 }
 

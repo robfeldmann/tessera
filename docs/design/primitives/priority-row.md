@@ -96,4 +96,4 @@ The row draws nothing of its own, so it has no glyphs to degrade. At any width i
 
 ## Inspiration
 
-- The key legend in the dock of [the design guide](../guide.md), and the `status`, `breadcrumb`, `pager`, `menubar`, and `buttons` kinds, whose segments drop by priority when the width runs short. The `nav` and `tabs` kinds keep what they drop in a `More` menu instead.
+- The key legend in the dock of [the design guide](../guide.md), and the `status`, `breadcrumb`, `pager`, `menubar`, and `buttons` kinds, whose segments drop by priority when the width runs short. Two kinds drop nothing by priority: `nav` keeps what does not fit in a `More` menu, and `tabs` slides along with its active tab.

@@ -1,0 +1,22 @@
+# Without colour, at 80 and 40 columns. A row under the pointer underlines its label;
+# the selected row and a disabled one stay as they are.
+app kinds/list/driven
+size 80x8
+term colors=none
+
+expect mouse-tracking motion
+move 4,0
+expect cell 0,2 underline
+expect cell 1,4 reverse
+shot at-80
+move 4,1
+expect cell 1,4 reverse
+expect cell 0,2 default
+move 4,2
+expect cell 2,2 dim
+
+resize 40x8
+move 4,3
+expect cell 3,4 underline
+shot at-40
+check

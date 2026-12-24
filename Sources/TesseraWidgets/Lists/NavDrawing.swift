@@ -41,8 +41,8 @@ extension NavModel {
 
 // MARK: - Plan
 
-/// Where a nav puts its items and its open menu, for a width and a charset: the one layout
-/// the drawing and the pointer share.
+/// Where a nav puts its items, for a width and a charset: the one layout the drawing and
+/// the pointer share.
 struct NavPlan {
   /// A part of an item's cells.
   struct Part: Equatable {
@@ -69,7 +69,7 @@ struct NavPlan {
     var isGroupOpen: Bool
   }
 
-  /// What lies at a cell of the nav.
+  /// What a pointer acts on at a cell of the nav.
   enum Hit: Equatable {
     /// A group's item.
     case group(String)
@@ -77,26 +77,12 @@ struct NavPlan {
     case item(String)
     /// The `More` item.
     case more
-    /// The row of the open menu with this id.
-    case row(String)
-    /// The open menu's ring or a cell inside it that is no row.
-    case menu
-    /// Nothing a pointer acts on.
-    case none
   }
 
   var variant: NavVariant
   var entries: [Entry] = []
   /// The indices of the items `More` holds, in order; empty when every item shows.
   var hidden: [Int] = []
-  /// The open group's item or `More`, among `entries`.
-  var openEntry: Entry?
-  /// The rows of the open menu, in order.
-  var menuRows: [StripMenuRow] = []
-  /// The open menu's ring, where its top-left cell is.
-  var popover: Popover?
-  var popoverColumn = 0
-  var popoverRow = 0
   /// The row of the links' hairline.
   var hairlineRow: Int?
   var size = TerminalSize(columns: 0, rows: 0)
@@ -113,22 +99,22 @@ struct NavPlan {
     let parts = nav.items.map { item in
       Self.parts(of: item, isOpen: item.id == open?.id, charset: charset)
     }
-    let fit: StripFit
+    let fit: NavFit
     if let openGroup, openGroup.isMore {
       // An open `More` keeps the items it opened on, so its menu and its keys stay what
       // the person pressed whatever the width does until it closes.
       let held = openGroup.rows.compactMap { id in nav.items.firstIndex { $0.id == id } }
-      fit = StripFit(
+      fit = NavFit(
         shown: nav.items.indices.filter { !held.contains($0) }, hidden: held)
     } else {
       // The active item and the open group show: an open group in `More` would hold the
       // keys with no menu drawn.
-      fit = StripFit.fitting(
+      fit = NavFit.fitting(
         widths: parts.map(Self.width(of:)),
         kept: nav.items.indices.filter { index in
           nav.isActive(nav.items[index]) || nav.items[index].id == open?.id
         },
-        within: proposed, moreWidth: StripMore.width(count:))
+        within: proposed, moreWidth: NavMore.width(count:))
     }
     hidden = fit.hidden
     let moreParts = Self.moreParts(
@@ -149,42 +135,13 @@ struct NavPlan {
           index: nil, columns: columns, parts: moreParts, isActive: false,
           isGroupOpen: isMoreOpen))
     }
-    openEntry = entries.first(where: \.isGroupOpen)
-    var content = columns.last?.upperBound ?? 0
-    if let openEntry {
-      if isMoreOpen {
-        menuRows = hidden.map { index in
-          let item = nav.items[index]
-          return StripMenuRow(
-            id: item.id, icon: item.icon,
-            label: [PopoverText(item.label ?? item.id, Style())],
-            detail: item.count?.drawnText)
-        }
-      } else if let open {
-        menuRows = open.items.map { sub in
-          StripMenuRow(
-            id: sub.id, icon: sub.icon,
-            label: [PopoverText(sub.label ?? sub.id, Style())],
-            detail: sub.detail?.drawnText)
-        }
-      }
-      let ring = Popover.stripMenu(
-        menuRows, cursor: menu.activeRow(state), limit: proposed, roles: roles,
-        charset: charset)
-      popover = ring
-      popoverColumn = ring.column(under: openEntry.columns.lowerBound, limit: proposed)
-      content = max(content, popoverColumn + ring.width)
-    }
-    let ringHeight = popover?.height ?? 0
+    let content = columns.last?.upperBound ?? 0
     switch variant {
     case .pills:
-      popoverRow = 1
-      size = TerminalSize(
-        columns: min(content, proposed ?? content), rows: 1 + ringHeight)
+      size = TerminalSize(columns: min(content, proposed ?? content), rows: 1)
     case .links:
       hairlineRow = 1
-      popoverRow = 2
-      size = TerminalSize(columns: proposed ?? content, rows: 2 + ringHeight)
+      size = TerminalSize(columns: proposed ?? content, rows: 2)
     }
   }
 
@@ -207,7 +164,7 @@ struct NavPlan {
     parts.append(Part(kind: .label, text: item.label ?? item.id))
     if !item.items.isEmpty {
       parts.append(Part(kind: .gap, text: " "))
-      let chevron = StripMore.chevron(isOpen: isOpen, charset: charset)
+      let chevron = NavMore.chevron(isOpen: isOpen, charset: charset)
       parts.append(Part(kind: .chevron, text: chevron))
     }
     if let count = item.count {
@@ -220,11 +177,11 @@ struct NavPlan {
   /// The parts of `More` holding `count` items: its label, the count, and its chevron.
   private static func moreParts(count: Int, isOpen: Bool, charset: Charset) -> [Part] {
     [
-      Part(kind: .label, text: StripMore.label),
+      Part(kind: .label, text: NavMore.label),
       Part(kind: .gap, text: " "),
       Part(kind: .count, text: String(count)),
       Part(kind: .gap, text: " "),
-      Part(kind: .chevron, text: StripMore.chevron(isOpen: isOpen, charset: charset)),
+      Part(kind: .chevron, text: NavMore.chevron(isOpen: isOpen, charset: charset)),
     ]
   }
 }
@@ -240,39 +197,54 @@ extension OwnedMenuModel {
   }
 }
 
+// MARK: - Menu
+
+extension NavModel {
+  /// The rows of the menu of `group`: a group's sub-items, or the items `More` holds.
+  func menuRows(of group: OwnedMenuModel.Group) -> [NavMenuRow] {
+    guard !group.isMore else {
+      return group.rows.compactMap { id in
+        items.first { $0.id == id }.map { item in
+          NavMenuRow(
+            id: item.id, icon: item.icon, label: item.label ?? item.id,
+            detail: item.count?.drawnText)
+        }
+      }
+    }
+    return items.first { $0.id == group.id }?.items.map { sub in
+      NavMenuRow(
+        id: sub.id, icon: sub.icon, label: sub.label ?? sub.id,
+        detail: sub.detail?.drawnText)
+    } ?? []
+  }
+}
+
 // MARK: - Hits
 
 extension NavPlan {
   /// What lies at `column`, `row` of the nav.
-  func hit(column: Int, row: Int, nav: NavModel) -> Hit {
-    if row == 0,
+  func hit(column: Int, row: Int, nav: NavModel) -> Hit? {
+    guard row == 0,
       let entry = entries.first(where: { $0.columns.contains(column) })
-    {
-      guard let index = entry.index else {
-        return .more
-      }
-      let item = nav.items[index]
-      return item.items.isEmpty ? .item(item.id) : .group(item.id)
-    }
-    guard let popover, openEntry != nil else {
-      return .none
-    }
-    let line = row - popoverRow - 1
-    guard popover.rows.indices.contains(line),
-      (popoverColumn + 1..<popoverColumn + 1 + popover.innerWidth).contains(column)
     else {
-      return popover.covers(column: column, row: row, origin: (popoverColumn, popoverRow))
-        ? .menu : .none
+      return nil
     }
-    return .row(menuRows[line].id)
+    guard let index = entry.index else {
+      return .more
+    }
+    let item = nav.items[index]
+    return item.items.isEmpty ? .item(item.id) : .group(item.id)
   }
 }
 
 // MARK: - Cells
 
 extension NavPlan {
-  /// The canvas of the plan: the items, the hairline, and the open menu.
-  func canvas(roles: StyleRoles, charset: Charset, looks: KindLooks) -> CellCanvas {
+  /// The canvas of the plan: the items and the hairline. `hovered` holds
+  /// the index of the entry the pointer rests on, `nil` inside it for `More`.
+  func canvas(
+    hovered: Int??, roles: StyleRoles, charset: Charset, looks: KindLooks
+  ) -> CellCanvas {
     var canvas = CellCanvas(columns: size.columns, rows: size.rows)
     if variant == .links, let hairlineRow {
       let border = roles[.border]
@@ -289,23 +261,23 @@ extension NavPlan {
       }
     }
     for entry in entries {
+      let isHovered = hovered.map { $0 == entry.index } ?? false
       switch variant {
       case .pills:
-        drawPill(entry, in: &canvas, roles: roles, charset: charset, looks: looks)
-      case .links: drawLink(entry, in: &canvas, roles: roles)
+        drawPill(
+          entry, isHovered: isHovered, in: &canvas, roles: roles, charset: charset,
+          looks: looks)
+      case .links: drawLink(entry, isHovered: isHovered, in: &canvas, roles: roles)
       }
-    }
-    if let popover {
-      popover.draw(
-        in: &canvas, column: popoverColumn, row: popoverRow, roles: roles,
-        charset: charset)
     }
     return canvas
   }
 
+  /// The pill of `entry`. The active one keeps its fill under the pointer, as a selected
+  /// row does.
   private func drawPill(
-    _ entry: Entry, in canvas: inout CellCanvas, roles: StyleRoles, charset: Charset,
-    looks: KindLooks
+    _ entry: Entry, isHovered: Bool, in canvas: inout CellCanvas, roles: StyleRoles,
+    charset: Charset, looks: KindLooks
   ) {
     let start = entry.columns.lowerBound
     if entry.isActive {
@@ -320,7 +292,7 @@ extension NavPlan {
       let capStyle = fill.chipCaps
       canvas.put(
         capStyle == nil ? " " : caps.leading, column: start, row: 0,
-        style: capStyle ?? fill)
+        style: (capStyle ?? fill).ending(.openingBracket))
       var column = start + 1
       for part in entry.parts {
         canvas.put(part.text, column: column, row: 0, style: fill)
@@ -328,11 +300,12 @@ extension NavPlan {
       }
       canvas.put(
         capStyle == nil ? " " : caps.trailing, column: column, row: 0,
-        style: capStyle ?? fill)
+        style: (capStyle ?? fill).ending(.closingBracket))
       return
     }
     let well = roles[.primary].merging(roles[.surface])
-    canvas.put(" ", column: start, row: 0, style: well)
+    let blank = isHovered ? roles.hovered(well) : well
+    canvas.put(" ", column: start, row: 0, style: blank)
     var column = start + 1
     for part in entry.parts {
       let style: Style
@@ -341,14 +314,20 @@ extension NavPlan {
       case .count: style = roles[.secondary].merging(roles[.surface])
       case .chevron, .gap, .label: style = well
       }
-      canvas.put(part.text, column: column, row: 0, style: style)
+      canvas.put(
+        part.text, column: column, row: 0,
+        style: isHovered ? roles.hovered(style, isLabel: part.kind == .label) : style)
       column += cellWidth(of: part.text)
     }
-    canvas.put(" ", column: column, row: 0, style: well)
+    canvas.put(" ", column: column, row: 0, style: blank)
   }
 
-  private func drawLink(_ entry: Entry, in canvas: inout CellCanvas, roles: StyleRoles) {
-    if entry.index == nil {
+  private func drawLink(
+    _ entry: Entry, isHovered: Bool, in canvas: inout CellCanvas, roles: StyleRoles
+  ) {
+    if isHovered {
+      canvas.blank(entry.columns, row: 0, style: roles.hovered(Style()))
+    } else if entry.index == nil {
       // `More` drawn over the end of an item cut where it starts.
       canvas.blank(entry.columns, row: 0, style: Style())
     }
@@ -361,7 +340,9 @@ extension NavPlan {
       case .count, .chevron: style = roles[.secondary]
       case .gap, .label: style = entry.isActive ? strong : Style()
       }
-      canvas.put(part.text, column: column, row: 0, style: style)
+      canvas.put(
+        part.text, column: column, row: 0,
+        style: isHovered ? roles.hovered(style, isLabel: part.kind == .label) : style)
       column += cellWidth(of: part.text)
     }
   }

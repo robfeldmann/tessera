@@ -1,18 +1,36 @@
 ── chars ──
 Deployments: api-gateway, billing,
 search
-┌╌ overlay · Restart acme-api? ╌╌╌╌╌╌╌╌┐
-╎Running requests end.                 ╎
-╎foot:                                 ╎
-╎             Cancel  esc  [Restart  ⏎]╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+
+
+
+
+
+
+
+╭─ ↻ Restart acme-api? ────────────────╮
+│ Running requests end.                │
+├──────────────────────────────────────┤
+│            Cancel  esc  [Restart  ⏎] │
+╰──────────────────────────────────────╯
 ── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAA
 
 
 
 
-.AAAAA
-....................AAAAA..........AAA
+
+
+
+
+AA.BBBBBBBBBBBBBBBBBBB.AAAAAAAAAAAAAAAAA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..................AAAAA..........AAA..A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
 A  dim
+B  bold

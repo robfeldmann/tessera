@@ -1,0 +1,16 @@
+# The toast kind driven by the pointer: a press on the toast's button runs its action, and
+# a press anywhere else on the toast takes it down.
+app kinds/toast/driven
+size 40x8
+term colors=true theme=probe
+
+click role=button label=Save
+expect text 0 "saved: 1 undone: 0"
+expect text 6 "   │ ✔ Saved  save 1  ▐Undo  ⌃ ⇧ z▌ │"
+click 24,6
+expect text 0 "saved: 1 undone: 1"
+expect text 6 "           │ ℹ Save undone │"
+click 14,6
+expect text 6 ""
+expect text 0 "saved: 1 undone: 1"
+check

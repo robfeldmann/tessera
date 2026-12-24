@@ -4,35 +4,59 @@ import TesseraTerminal
 /// Runs an application in the terminal this process is attached to.
 ///
 /// The live host opens a session over the real terminal device and steps the application
-/// through the same ``Driver`` as the headless host. It has no quit key: it returns when the
-/// application reports `isFinished` or the terminal's input ends.
+/// through the same ``Driver`` as the headless host. It returns when the application reports
+/// `isFinished`, when the terminal's input ends, or when the user presses Ctrl-C and no view
+/// takes it.
+///
+/// Ctrl-C and Ctrl-Z reach the application as keys, so a view can take either, as selected
+/// text takes Ctrl-C to copy. A Ctrl-Z that no view takes or owns pauses the program, as
+/// it does one that leaves the key to its terminal: the shell has the terminal, and `fg`
+/// brings the program back with its whole screen. It does nothing on Windows, or when no
+/// shell watches the program, as when a terminal runs it in place of one. Ctrl-\ ends an
+/// application that has stopped reading its input, whether the terminal device raises
+/// `SIGQUIT` for it or the terminal sends it as a key.
 @MainActor
 enum LiveHost {
+  /// Why an application stopped.
+  enum Ending: Equatable, Sendable {
+    /// The application reported `isFinished`, or the terminal's input ended.
+    case finished
+    /// The user pressed Ctrl-C, and no view took it.
+    case interrupted
+  }
+
   /// Builds the application, opens the terminal, and runs until the application finishes.
   ///
   /// The factory runs once, on the main actor, before the terminal changes mode. When `trace`
   /// is given, the driver writes it one record per step, so the session can be replayed.
+  /// When this returns, the terminal is as it was; ending the process as `.interrupted` says
+  /// is the caller's part.
   static func run<App: Application>(
     make: @MainActor () -> App,
     configuration: TerminalApplicationConfiguration,
     trace: TraceWriter? = nil
-  ) async throws {
+  ) async throws -> Ending {
     let app = make()
+    var configuration = configuration
+    configuration.readsInterruptKeys = true
 
     // The session's scope hands this function value, not the generic driver, to the main
     // actor, so the application's conformance never crosses out of it.
-    let loop: @MainActor (TerminalSession) async throws -> Void = { session in
+    let loop: @MainActor (TerminalSession) async throws -> Ending = { session in
       try await drive(
         app, in: session,
         colorFGBG: TerminalCapabilityDetector.currentEnvironment()["COLORFGBG"],
         trace: trace)
     }
-    try await TerminalSession.withApplicationTerminal(configuration: configuration) {
+    return try await TerminalSession.withApplicationTerminal(configuration: configuration)
+    {
       try await loop($0)
     }
   }
 
-  /// Steps `app` through `session`'s events until it finishes or the input ends.
+  /// Steps `app` through `session`'s events until it finishes, the input ends, or a Ctrl-C
+  /// that no view took interrupts it, and returns which. A Ctrl-Z that no view took or
+  /// declares pauses it, where the session can suspend.
   ///
   /// Each step takes one event and every event already queued behind it, and draws one
   /// frame for them all, so input that arrives faster than frames reach the terminal (a
@@ -47,7 +71,7 @@ enum LiveHost {
     in session: TerminalSession,
     colorFGBG: String?,
     trace: TraceWriter? = nil
-  ) async throws {
+  ) async throws -> Ending {
     var onRecord: (@MainActor (TraceRecord) -> Void)?
     if let trace {
       onRecord = { trace.append($0) }
@@ -56,22 +80,40 @@ enum LiveHost {
     let driver = Driver(
       app: app, size: try await session.size, session: session,
       colorInputs: await Driver<App>.colorInputs(of: session, colorFGBG: colorFGBG),
-      colorFGBG: colorFGBG, onRecord: onRecord
+      colorFGBG: colorFGBG, endsOnInterrupt: true,
+      pausesOnSuspendKey: session.canSuspend, onRecord: onRecord
     )
     try await driver.start()
     guard !driver.isFinished else {
-      return
+      return .finished
     }
     // Each event carries the time the session read it, so clicks that waited behind a slow
     // step keep the interval between them.
-    while let timed = await session.nextTimedEvent() {
-      let queued = await session.takeQueuedEvents()
+    while let next = await session.nextTimedEvent() {
+      var batch = await session.takeQueuedEvents()
+      batch.insert(next, at: 0)
+      // A reply that brings no new colour would step the application for nothing, and a
+      // trace that holds a reply cannot be replayed.
+      if await driver.hasCurrentColors() {
+        batch.removeAll { $0.event.isTerminalReply }
+      }
+      guard let timed = batch.first else {
+        continue
+      }
+      let queued = batch.dropFirst()
       try await driver.step(
         timed.event, at: origin.duration(to: timed.arrival), queued: queued.map(\.event),
         queuedAt: queued.map { origin.duration(to: $0.arrival) })
+      if driver.isPauseRequested {
+        try await driver.pause()
+      }
+      if driver.isInterrupted {
+        return .interrupted
+      }
       if driver.isFinished {
-        return
+        return .finished
       }
     }
+    return .finished
   }
 }

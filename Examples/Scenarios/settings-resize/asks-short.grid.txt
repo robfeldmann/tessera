@@ -1,0 +1,37 @@
+── chars ──
+api-gateway settings          2 unsaved
+              [More  ⌃ o ▾]  [Save  ⌃ s]
+                                       █
+╭─ ⚠ Leave without saving? ────── esc ─╮
+│ Not saved: Name, Deploys from.       │
+├──────────────────────────────────────┤
+│  ▐Discard  ⌃ d▌  ▐Save and leave  ⏎▌ │
+╰──────────────────────────────────────╯
+      Region   us-east-1            ▾  │
+                                       │
+────────────────────────────────────────
+ esc  close
+── style ──
+AAAAAAAAAAAAAAAAAAAA..........AAAAAAAAA
+..............AAAAAAAAAAAAA..AAAAAAAAAAA
+.......................................A
+AA.BBCCCCCCCCCCCCCCCCCCCCC.AAAAAA.DDD.AA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..EFFFFFFFFFFFFE..GHHHHHHHHHHHHHHIIIG.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+......AAAAAA..AAAAAAAAAAAAAAAAAAAAAAAA.A
+.......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  fg=indexed(11)
+C  bold
+D  fg=#8b8b8b
+E  fg=#422e2e
+F  fg=#ff8080 bg=#422e2e
+G  fg=indexed(14)
+H  fg=#1e1e1e bg=indexed(14) bold
+I  fg=#1e1e1e bg=indexed(14)

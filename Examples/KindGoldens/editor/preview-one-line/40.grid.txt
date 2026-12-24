@@ -1,7 +1,10 @@
 ── chars ──
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+▌Rename greet to welcome in            ▐
+▌src/greet.py                          ▐
                                       ⏎
 ── style ──
+A......................................A
+A......................................A
 ── legend ──
 .  default
+A  bold

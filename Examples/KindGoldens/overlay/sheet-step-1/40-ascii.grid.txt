@@ -1,0 +1,13 @@
+── chars ──
+ list Services                     [!!]
+----------------------------------------
+ api-gateway  4
+ billing  2
+── style ──
+.AAAAAAAAAAAAA.....................AAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.AAAAAAAAAAA
+── legend ──
+.  default
+A  bold
+B  dim

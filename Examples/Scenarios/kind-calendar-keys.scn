@@ -1,0 +1,26 @@
+# The calendar kind driven by keys, with a program that owns the value: the cursor leaves the
+# range, Enter picks October 20 as the first end, and Enter on the 29th sends both.
+# `kind-calendar-clicks.scn` picks the same range by pointer and ends in the same frame.
+app kinds/calendar/driven
+size 28x8
+term colors=true theme=probe
+
+key ArrowDown
+key ArrowLeft
+key ArrowLeft
+expect wireframe docs/design/kinds/calendar.md focused-28
+key ArrowLeft
+key Enter
+key ArrowDown
+key ArrowRight
+key ArrowRight
+expect wireframe docs/design/kinds/calendar.md picking-28
+key Enter
+
+resize 28x10
+check
+expect text 5 " 19 ▐20  21  22  23  24  25"
+expect text 6 " 26  27  28 ❯29▌(30) 31"
+expect text 8 "2026-10-20 to 2026-10-29"
+expect text 9 "month: 2026-10"
+expect state role=calendarView cursor "2026-10-29"

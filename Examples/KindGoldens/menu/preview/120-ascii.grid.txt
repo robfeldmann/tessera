@@ -1,0 +1,15 @@
+── chars ──
+[Release  v]
+[Run]
+list
+[Pin]
+── style ──
+........AAA
+BCCCB
+BBBB
+AAAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  bold reverse

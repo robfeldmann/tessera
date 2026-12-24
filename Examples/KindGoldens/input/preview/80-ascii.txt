@@ -1,0 +1,7 @@
+>/worker logs                                                                  <
+|[/] alice                                                                    x|
+|[/] Search rows                                                          cmd-F|
+|4096                                                             bytes | ^ | v|
+|**************                                                          | Show|
+|https://|deploy.acme                                            |.com| [^ Open]
+|Summarize the logs                                       | [Send  enter] [Stop]

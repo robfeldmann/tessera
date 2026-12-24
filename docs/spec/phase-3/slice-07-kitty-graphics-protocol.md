@@ -149,12 +149,14 @@ Today, `InputParser`'s private `State` enum has no APC handling at all: `ESC _` 
 
 Add a new state, `.apc(accumulated:)`, entered from `.escape` on `_` (0x5F), alongside the existing `.csi(accumulated:)`, `.escape`, `.ground`, `.ss3(accumulated:)`, and `.utf8(expectedCount:accumulated:)` cases:
 
+- `ESC _` is also Alt+`_` in the legacy keyboard encoding, so only a body that starts with `G` is accumulated. Any other first byte emits Alt+`_` and is parsed again from `.ground`, and a bare `ESC _` that input idles on is Alt+`_`.
 - Accumulate bytes until the 7-bit string terminator (`ESC \`).
 - `CAN`/`SUB` abort the sequence back to `.unknown`, matching the parser's existing cancel handling elsewhere.
+- Any other control byte but `0x08` to `0x0D`, and an ESC that no `\` follows, emits what came before it as `.unknown` and is parsed again from `.ground`, so Ctrl-C is never lost in a response that does not end.
 - A byte cap (suggested 4096, matching the protocol's own chunk size) bounds accumulation: overflow flushes what's been collected as `.unknown` and resynchronizes to `.ground` rather than growing without limit.
-- `flush()` gains an `.apc` recovery path, mirroring its existing `.csi`/`.ss3`/`.utf8` recovery, so a truncated APC sequence at end-of-stream still surfaces as `.unknown` instead of being silently dropped.
+- `flush()` gains an `.apc` recovery path, mirroring its existing `.csi`/`.ss3`/`.utf8` recovery, so a truncated response at end-of-stream still surfaces as `.unknown` instead of being silently dropped.
 
-Once the terminator arrives, an APC payload starting with `G` decodes into `InputEvent.kittyGraphicsResponse`; a response is either `i=<id>[,p=<placement>];OK` or `i=<id>[,p=<placement>];<CODE>:<message>` (codes like `ENOENT`, `EINVAL`). Every other APC payload — regardless of its first byte — becomes a single `InputEvent.unknown(bytes)` for the WHOLE sequence. It is never shredded into key events; this is the regression test against today's Alt+`_` behavior, and it applies uniformly, not just to graphics: an app that emits its own experimental APC sequences also gets one clean `.unknown`, not garbage keys.
+Once the terminator arrives, the payload decodes into `InputEvent.kittyGraphicsResponse`; a response is either `i=<id>[,p=<placement>];OK` or `i=<id>[,p=<placement>];<CODE>:<message>` (codes like `ENOENT`, `EINVAL`). A `G` payload of any other form becomes a single `InputEvent.unknown(bytes)` for the WHOLE sequence, never shredded into key events. Tessera asks a terminal for no other APC reply, so one that arrives unasked reads as Alt+`_` and the keys of its bytes: typing after Alt+`_` matters more than a reply nobody requests.
 
 As with focus and mouse sequences, APC bytes inside bracketed paste remain paste payload: a pasted `ESC _ G ... ESC \` is pasted text, not a graphics response.
 
@@ -265,10 +267,11 @@ Add parser tests for:
 - a successful `OK` response, with and without a placement id
 - an error response (e.g. `ENOENT:...`) decodes `success == false`
 - an APC response split across reads, byte-by-byte
-- a non-`G` APC payload decodes to a single `.unknown(bytes)` for the whole sequence, never shredded into key events
+- a malformed `G` payload decodes to a single `.unknown(bytes)` for the whole sequence, never shredded into key events
 - an APC payload exceeding the byte cap flushes as `.unknown` and resynchronizes cleanly to `.ground`
 - an APC-looking byte sequence inside bracketed paste stays paste payload, not a `.kittyGraphicsResponse`
-- regression: `ESC _` followed by arbitrary bytes no longer produces the historical bogus Alt+`_` key event plus shredded garbage keys — compare directly against today's behavior to prove the fix
+- `ESC _` followed by any byte but `G`, or by idle input, is Alt+`_`, and the byte is read as its own key
+- Ctrl-C inside an unfinished response is Ctrl-C, in one read and in two
 
 Add harness (Ghostty-backed `VirtualTerminal`) tests for:
 

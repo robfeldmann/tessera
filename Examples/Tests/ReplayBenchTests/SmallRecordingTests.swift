@@ -1,3 +1,4 @@
+import CustomDump
 import Foundation
 import InlineSnapshotTesting
 import ReplayBench
@@ -34,6 +35,12 @@ extension [String] {
     }
     return rows.joined(separator: "\n")
   }
+}
+
+/// The screens hosts showed, kept past their closures.
+@MainActor
+private final class ScreenRows {
+  var values: [[String]] = []
 }
 
 @MainActor
@@ -132,6 +139,29 @@ struct SmallRecordingTests {
       ]
       """
     }
+  }
+
+  @Test
+  func `a held arrow key steps through the recording and its release does not`()
+    async throws
+  {
+    var registry = ApplicationRegistry()
+    ReplayApp.register([try smallRecording()], into: &registry)
+    let rows = ScreenRows()
+
+    for events in [
+      [(KeyCode.home, KeyEventKind.press), (.right, .press), (.right, .press)],
+      [(.home, .press), (.right, .press), (.right, .repeat), (.right, .release)],
+    ] {
+      try await registry.withHeadlessHost("replay/small", at: .desktop) { host in
+        for (code, kind) in events {
+          try await host.send(.key(Key(code: code, kind: kind)))
+        }
+        rows.values.append(host.screenRows)
+      }
+    }
+
+    expectNoDifference(rows.values.last, rows.values.first)
   }
 
   @Test

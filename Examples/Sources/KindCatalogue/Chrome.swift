@@ -1,4 +1,5 @@
 import Tessera
+@_spi(Kinds) import TesseraCore
 @_spi(Kinds) import TesseraWidgets
 
 // The Chrome page's states, with the sample data of the reference's `chrome` elements module
@@ -14,40 +15,60 @@ extension ChromePage {
 
       KindState("seg", "tones") { segTones() },
 
-      KindState("toast", "default") {
+      KindState("toast", "default", rows: 4, coversScreen: true) {
         toast("Saved", tone: .success, ttl: 2_000)
       },
-      KindState("toast", "default-step-1") {
+      KindState("toast", "default-step-1", rows: 5, coversScreen: true) {
         toast("Sync stalled", sub: "disk full: /Users/dev/acme", tone: .error)
       },
-      KindState("toast", "default-step-2") {
+      KindState("toast", "default-step-2", rows: 4, coversScreen: true) {
         toast("Build passed", tone: .info, ttl: 1_500)
       },
-      KindState("toast", "default-step-3") {
+      KindState("toast", "default-step-3", rows: 4, coversScreen: true) {
         toast("Link copied", tone: .accent)
       },
-      KindState("toast", "default-step-4") {
+      KindState("toast", "default-step-4", rows: 4, coversScreen: true) {
         toast("Sync queued", sub: "acme-api", tone: .warning)
       },
 
-      KindState("overlay", "center") { overlayCenter() },
-      KindState("overlay", "size") { overlaySize(.sm, "Small", "320 px wide") },
-      KindState("overlay", "size-step-1") { overlaySize(.md, "Medium", "480 px wide") },
-      KindState("overlay", "size-step-2") { overlaySize(.lg, "Large", "600 px wide") },
-      KindState("overlay", "size-step-3") {
+      KindState("overlay", "center", rows: 15, coversScreen: true) { overlayCenter() },
+      KindState("overlay", "size", rows: 15, coversScreen: true) {
+        overlaySize(.sm, "Small", "320 px wide")
+      },
+      KindState("overlay", "size-step-1", rows: 15, coversScreen: true) {
+        overlaySize(.md, "Medium", "480 px wide")
+      },
+      KindState("overlay", "size-step-2", rows: 15, coversScreen: true) {
+        overlaySize(.lg, "Large", "600 px wide")
+      },
+      KindState("overlay", "size-step-3", rows: 15, coversScreen: true) {
         overlaySize(.full, "Full", "a panel covering the layer")
       },
-      KindState("overlay", "anchor") { overlayAnchorTop() },
-      KindState("overlay", "anchor-step-1") { overlayAnchorBottom() },
-      KindState("overlay", "anchor-step-2") { overlayAnchorAbove() },
-      KindState("overlay", "anchor-step-3") { overlayAnchorBelow() },
-      KindState("overlay", "anchor-step-4") { overlayAnchorCaret() },
-      KindState("overlay", "sheet") { overlaySheetRight() },
-      KindState("overlay", "sheet-step-1") { overlaySheetLeft() },
-      KindState("overlay", "sheet-step-2") { overlaySheetBottom() },
-      KindState("overlay", "sheet-step-3") { overlaySheetInset() },
-      KindState("overlay", "sheet-step-4") { overlaySheetDrawer() },
-      KindState("overlay", "preview-sheet") { overlayPreviewSheet() },
+      KindState("overlay", "anchor", rows: 15, coversScreen: true) { overlayAnchorTop() },
+      KindState("overlay", "anchor-step-1", rows: 15, coversScreen: true) {
+        overlayAnchorBottom()
+      },
+      KindState("overlay", "anchor-step-2", rows: 15) { overlayAnchorAbove() },
+      KindState("overlay", "anchor-step-3", rows: 15) { overlayAnchorBelow() },
+      KindState("overlay", "anchor-step-4", rows: 15, coversScreen: true) {
+        overlayAnchorCaret()
+      },
+      KindState("overlay", "sheet", rows: 15, coversScreen: true) { overlaySheetRight() },
+      KindState("overlay", "sheet-step-1", rows: 15, coversScreen: true) {
+        overlaySheetLeft()
+      },
+      KindState("overlay", "sheet-step-2", rows: 15, coversScreen: true) {
+        overlaySheetBottom()
+      },
+      KindState("overlay", "sheet-step-3", rows: 15, coversScreen: true) {
+        overlaySheetInset()
+      },
+      KindState("overlay", "sheet-step-4", rows: 15, coversScreen: true) {
+        overlaySheetDrawer()
+      },
+      KindState("overlay", "preview-sheet", rows: 15, coversScreen: true) {
+        overlayPreviewSheet()
+      },
       KindState("overlay", "preview-in-place") { overlayPreviewInPlace() },
     ]
   }
@@ -146,16 +167,21 @@ extension ChromePage {
       .help("Close")
   }
 
-  /// The body text under the sections whose overlay floats over it.
+  /// The body text under the sections whose overlay floats over it. `frame` names the
+  /// frame's anchors apart from those of the others, which stand with it in `elements`.
   @ViewBuilder
-  private static func anchorMain() -> some View {
+  private static func anchorMain(_ frame: String) -> some View {
     Text("Anchors place the card in turn.")
     Button("Target").variant(.quiet).id("target")
+      .overlayAnchor("main.\(frame).target")
   }
 
-  /// The dock of the section `overlay anchor`: an editor holding the start of a command.
-  private static func anchorDock() -> some View {
-    Editor("/re").id("draft")
+  /// The dock of the section `overlay anchor`, on the window's last row: an editor holding
+  /// the start of a command.
+  @ViewBuilder
+  private static func anchorDock(_ frame: String) -> some View {
+    Spacer()
+    Editor("/re").id("draft").overlayAnchor("dock.\(frame).draft").dock()
   }
 
   /// The section `overlay center`: a modal confirmation dialog with an end control and a
@@ -200,8 +226,8 @@ extension ChromePage {
   /// The section `overlay anchor`, first frame: the card near the top of the layer.
   @ViewBuilder
   private static func overlayAnchorTop() -> some View {
-    anchorMain()
-    anchorDock()
+    anchorMain("top")
+    anchorDock("top")
     Overlay("Top", anchor: .top, size: .sm) {
       Text("24 px from the top")
     }
@@ -210,8 +236,8 @@ extension ChromePage {
   /// The section `overlay anchor`, second frame: the card near the bottom of the layer.
   @ViewBuilder
   private static func overlayAnchorBottom() -> some View {
-    anchorMain()
-    anchorDock()
+    anchorMain("bottom")
+    anchorDock("bottom")
     Overlay("Bottom", anchor: .bottom) {
       Text("12 px from the bottom")
     }
@@ -220,9 +246,13 @@ extension ChromePage {
   /// The section `overlay anchor`, third frame: the card above a node.
   @ViewBuilder
   private static func overlayAnchorAbove() -> some View {
-    anchorMain()
-    anchorDock()
-    Overlay(anchor: .node("main.overlay-anchor.target", side: .above), size: .sm) {
+    // Rows over the target, without which the card has no room there and opens below it.
+    Text(" ")
+    Text(" ")
+    Text(" ")
+    anchorMain("above")
+    anchorDock("above")
+    Overlay(anchor: .node("main.above.target", side: .above), size: .sm) {
       Text("above the target")
     }
   }
@@ -230,9 +260,9 @@ extension ChromePage {
   /// The section `overlay anchor`, fourth frame: the card below a node.
   @ViewBuilder
   private static func overlayAnchorBelow() -> some View {
-    anchorMain()
-    anchorDock()
-    Overlay("Below", anchor: .node("main.overlay-anchor.target", side: .below)) {
+    anchorMain("below")
+    anchorDock("below")
+    Overlay("Below", anchor: .node("main.below.target", side: .below)) {
       Text("below the target")
     }
   }
@@ -241,9 +271,9 @@ extension ChromePage {
   /// a list of completions.
   @ViewBuilder
   private static func overlayAnchorCaret() -> some View {
-    anchorMain()
-    anchorDock()
-    Overlay(anchor: .caret("dock.draft")) {
+    anchorMain("caret")
+    anchorDock("caret")
+    Overlay(anchor: .caret("dock.caret.draft")) {
       List(selection: "review") {
         Item("/review").detail("check the working tree").id("review")
         Item("/revert").detail("discard the last change").id("revert")
@@ -363,6 +393,7 @@ extension ChromePage {
       .justify(.end)
     }
     .modal()
+    .inPlace()
   }
 
   /// The preview `overlay/sheet`: a sheet on the right edge with a body of forty lines and
@@ -378,6 +409,141 @@ extension ChromePage {
         Button("Apply")
       }
       .justify(.end)
+    }
+  }
+}
+
+// MARK: - Driven overlay
+
+extension ChromePage {
+  /// A list of services with a card the program opens over it: a press or `enter` on
+  /// `api-gateway` asks whether to delete it, and on `billing` opens its details in a sheet
+  /// on the right. `Delete`, `Cancel` and `✘` close a card from the program; Escape where
+  /// no button shows `esc`, and a press outside, close it as a person's close, which the
+  /// program counts. The lines under the list tell what a button last did and that count.
+  @MainActor
+  package final class DrivenOverlay: Application {
+    private var selection = "api"
+    private var card: String?
+    private var last = "nothing"
+    private var closes = 0
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        List(selection: selection) {
+          Item("api-gateway").id("api")
+          Item("billing").id("billing")
+        }
+        .onSelect { self.selection = $0 }
+        .onActivate { self.card = $0 }
+        .rowActivates(on: .firstPress)
+        Text("last: \(last)")
+        Text("closed: \(closes)")
+        if card == "api" {
+          deleteCard
+        } else if card == "billing" {
+          detailsSheet
+        }
+      }
+    }
+
+    private var deleteCard: some View {
+      Overlay("Delete?", size: .sm) {
+        Text("This can't be undone.")
+      } end: {
+        Button("x") { self.finish("dismissed") }.variant(.quiet)
+      } foot: {
+        Row(spacing: .sm) {
+          Button("Cancel") { self.finish("cancelled") }
+            .variant(.quiet)
+            .keyboardShortcut("esc")
+          Button("Delete") { self.finish("deleted") }
+            .variant(.danger)
+            .keyboardShortcut("enter")
+        }
+        .justify(.end)
+      }
+      .modal()
+      .onClose { self.closed() }
+    }
+
+    private var detailsSheet: some View {
+      Overlay("Details", side: .right) {
+        Text("replicas: 3")
+      }
+      .modal()
+      .onClose { self.closed() }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+
+    private func finish(_ outcome: String) {
+      last = outcome
+      card = nil
+    }
+
+    private func closed() {
+      closes += 1
+      card = nil
+    }
+  }
+}
+
+// MARK: - Toast, driven
+
+extension ChromePage {
+  /// A page that saves and takes the save back, with a toast for each.
+  ///
+  /// The first line says what the program holds. `ctrl-s` or a press on `Save` saves,
+  /// `ctrl-shift-z`, `ctrl-_` or a press on the toast's `Undo` takes the last save back,
+  /// and a press on the toast takes it down.
+  @MainActor
+  package final class DrivenToast: Application {
+    private var saved = 0
+    private var undone = 0
+    private var isUndone = false
+
+    private var canUndo: Bool {
+      saved > 0 && !isUndone
+    }
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        Text("saved: \(saved) undone: \(undone)")
+        Button("Save") {
+          self.saved += 1
+          self.isUndone = false
+        }
+        .keyboardShortcut("ctrl", "s")
+        if isUndone {
+          Toast("Save undone").tone(.info)
+        } else if saved > 0 {
+          Toast("Saved", sub: "save \(saved)")
+            .onAction("undo") { self.undo() }
+            .shortcutHint("ctrl", "shift", "z")
+        }
+      }
+      .keyBinding("ctrl", "shift", "z", label: "undo", isEnabled: canUndo) {
+        self.undo()
+      }
+      // For a terminal that sends Ctrl-Shift-Z as it sends Ctrl-Z.
+      .keyBinding("ctrl", "_", label: "undo", isEnabled: canUndo) {
+        self.undo()
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+
+    private func undo() {
+      guard canUndo else {
+        return
+      }
+      undone += 1
+      isUndone = true
     }
   }
 }

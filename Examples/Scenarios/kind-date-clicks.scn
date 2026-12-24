@@ -1,0 +1,41 @@
+# The date kind driven by pointer: a press on a field opens its calendar, a press on a day
+# picks it, and `▸` turns the month. A day the program refuses leaves the old one and says why
+# under the field until the next pick, and a press outside closes the calendar and forgets
+# half a range.
+app kinds/date/driven
+size 40x16
+term colors=true theme=probe
+
+expect text 0 "Day"
+expect text 2 "Days"
+click 5,1
+expect state role=dateView nth=0 open true
+click 14,6
+expect state role=dateView nth=0 open false
+expect text "2026-10-30"
+expect text "refused: 2026-10-08"
+expect text 2 "✘ Pick October 12 or later"
+
+click 5,1
+click 18,8
+expect text "2026-10-23"
+expect text 2 "Days"
+expect text "refused: none"
+
+click 5,3
+click 27,5
+expect text 5 "│ November 2026        ◂   ▸ │"
+click 23,5
+click 10,10
+expect state role=dateView nth=1 open true
+click 18,10
+expect state role=dateView nth=1 open false
+expect text "2026-10-21 to 2026-10-23"
+
+click 5,3
+click 10,10
+click 35,13
+expect state role=dateView nth=1 open false
+expect text "2026-10-21 to 2026-10-23"
+expect text "calendar: closed"
+check

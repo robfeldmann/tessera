@@ -1,0 +1,30 @@
+── chars ──
+  session-log  logs/session.log   2.1k █
+▌ ⎇ fix-login  origin/fix-login     ↑2 █
+  catalog  no remote                   █
+  ↺ release-log  tags/v2.3.1    ⌘   ⏎  │
+
+  No results for “zzz”
+── style ──
+..........AAA..BBBBBBBBBBBBBBBB...BBBB.C
+CDEDDDDDFFFDDDDGGGGGGGGGGGGGGGGDDDDDGGDC
+..HHHHHHH..HHHHHHHHH...................C
+IIJIIIIIIIIIKKKIILLLLLLLLLLLIIIMMMIMMMIN
+
+..BBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  fg=accent bold
+B  fg=secondary
+C  fg=accent
+D  bg=selection.fill
+E  fg=warning bg=selection.fill
+F  fg=accent bg=selection.fill bold
+G  fg=secondary bg=selection.fill
+H  fg=disabled
+I  bg=hover
+J  fg=accent bg=hover
+K  fg=accent bg=hover bold
+L  fg=secondary bg=hover
+M  fg=primary bg=surface
+N  fg=border

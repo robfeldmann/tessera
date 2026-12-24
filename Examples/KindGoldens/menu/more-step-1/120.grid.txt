@@ -1,6 +1,43 @@
 ── chars ──
-┌╌ menu ╌┐
-└╌╌╌╌╌╌╌╌┘
+▐≡ More▌
+╭──────────────────────╮
+│  Deployment          │
+│  ≡ Open logs      ⌘l │
+│  ✔ Tail output       │
+├──────────────────────┤
+│    Copy URL      ⌘⇧c │
+│  ⇩ Send preview      │
+│    Expires in 7 days │
+│    Bookmark service  │
+│    Needs a sidebar   │╭───────────────╮
+│▌ ⇩ Export          ▸ ││  JSON         │
+├──────────────────────┤│  CSV          │
+│    Mute alerts       ││  Spreadsheet  │
+│  ⌫ Delete…           ││  Logs text    │
+│    Open file         │╰───────────────╯
+╰──────────────────────╯
 ── style ──
+.AAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBB
+B..BBBBBBBBBB..........B
+B..C................BB.B
+B..C...................B
+BBBBBBBBBBBBBBBBBBBBBBBB
+B..................BBB.B
+B..C...................B
+B....BBBBBBBBBBBBBBBBB.B
+B....BBBBBBBBBBBBBBBB..B
+B....BBBBBBBBBBBBBBB...BBBBBBBBBBBBBBBBBB
+BCADAAAAAAAAAAAAAAAAAEABB...............B
+BBBBBBBBBBBBBBBBBBBBBBBBB...............B
+B....BBBBBBBBBBB.......BB..BBBBBBBBBBB..B
+B......................BB...............B
+B......................BBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
+A  reverse
+B  dim
+C  bold
+D  bold reverse
+E  dim reverse

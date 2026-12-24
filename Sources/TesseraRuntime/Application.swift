@@ -31,7 +31,9 @@ import TesseraTerminalInput
 ///   private(set) var count = 0
 ///   var body: some View { Text("Count: \(count)") }
 ///   func apply(_ event: InputEvent) {
-///     if case .key(let key) = event, key.code == .character("+") { count += 1 }
+///     if case .key(let key) = event, key.kind != .release, key.code == .character("+") {
+///       count += 1
+///     }
 ///   }
 /// }
 /// ```
@@ -91,8 +93,9 @@ public protocol Application: AnyObject {
   /// Whether the application has asked its host to stop.
   ///
   /// A host checks this after each step and stops once it is `true`. The default is
-  /// `false`. There is no host-owned quit key: an application that wants one matches the
-  /// key in ``apply(_:)`` and sets the state this property reads.
+  /// `false`. An application that wants a quit key matches it in ``apply(_:)`` and sets the
+  /// state this property reads. A host that runs in a terminal of its own also stops on a
+  /// Ctrl-C that no view took, once ``apply(_:)`` has had the key.
   var isFinished: Bool { get }
 
   /// Applies an input event the view graph left unhandled to the application's model.
@@ -101,6 +104,16 @@ public protocol Application: AnyObject {
   /// resize: a resize is never routed to views, so it always reaches the application. A
   /// host also delivers the size the application starts at as a resize, before the first
   /// frame, so the application learns its size the way it learns every later one.
+  ///
+  /// A key arrives as the key it stands for, whatever the terminal reports: Enter and the
+  /// arrows of the number pad as those of the main block, Ctrl with a character of a script
+  /// other than Latin as the character in that place on a US layout, and no key with Caps
+  /// Lock or Num Lock among its modifiers.
+  ///
+  /// Applying a key does not keep it from the host. A host that runs in a terminal of its
+  /// own still stops on a Ctrl-C that no view took, and still pauses, as a shell's Ctrl-Z
+  /// does, on a Ctrl-Z that no view shows. An application that uses Ctrl-Z itself
+  /// declares it on a view with `keyBinding`.
   func apply(_ event: InputEvent)
 }
 

@@ -297,7 +297,7 @@ enum ScenarioPlayer {
           }
         }
 
-      case .click, .clickTwice, .wheel, .drag:
+      case .click, .clickTwice, .wheel, .drag, .move:
         switch pointerPlan(for: line.statement, host: host) {
         case .failure(let message, let actual):
           outcome.failures.append(failure(message, actual: actual))
@@ -450,6 +450,14 @@ enum ScenarioPlayer {
               expected: "\(expected)", actual: actual))
         }
 
+      case .expectClipboard(let text):
+        if let difference = clipboardDifference(text, records: host.records) {
+          outcome.failures.append(
+            failure(
+              difference.message, expected: Tokenizer.quoted(text),
+              actual: difference.actual))
+        }
+
       case .expectCell(let row, let column, let words):
         let screen = host.screen
         guard screen.rows.indices.contains(row), screen.rows[row].indices.contains(column)
@@ -590,13 +598,19 @@ enum ScenarioPlayer {
   /// The focusable node `locator` selects. Only focusable nodes are candidates, so the label
   /// a kind shows in its own cells does not make the kind and its text ambiguous, and `nth`
   /// counts focusable nodes. A locator that matches no focusable node but matches another
-  /// fails saying that node takes no focus. A node that asks for focus and is not visible
-  /// is not in the focus order, and is refused too, unless it is `admitted`: the focused
-  /// node, which keeps focus while it is out of sight.
+  /// fails saying that node takes no focus. A node that asks for focus and is not in the
+  /// focus order, as a hidden one is not, is refused too. One a scroll view has scrolled away
+  /// is in the order.
+  ///
+  /// `admitted`, the focused node, is a candidate as well and is accepted as it is: it keeps
+  /// focus while it is out of sight, and a view can hold focus without being a Tab stop, as
+  /// a menubar does while its menu is open.
   private static func focusableNode(
     _ locator: Locator, in projection: Projection, admitting admitted: String? = nil
   ) -> FocusTarget {
-    switch locator.resolve(in: projection, where: \.focusable) {
+    let isCandidate = { (node: Projection.Node) in node.focusable || node.path == admitted
+    }
+    switch locator.resolve(in: projection, where: isCandidate) {
     case .node(let node):
       guard node.path == admitted || projection.focus.order.contains(node.path) else {
         return .failure(
@@ -638,7 +652,7 @@ enum ScenarioPlayer {
 
   /// Why the node the graph focuses is not what `expect focused` says, or `nil` when it is:
   /// the node `locator` selects, or with `nil` no node at all. The focused node passes
-  /// while it is out of sight, where it keeps focus outside the focus order.
+  /// while it is out of sight and while it is no Tab stop.
   private static func focusDifference(_ locator: Locator?, projection: Projection)
     -> (message: String, actual: String)?
   {
@@ -722,6 +736,30 @@ enum ScenarioPlayer {
     }
     return rows.contains { $0.contains(text) }
       ? nil : ("no screen row contains the text", "(not found in \(rows.count) rows)")
+  }
+
+  /// Why the last text `records` say the terminal was sent for its clipboard is not
+  /// `expected`, or `nil` when it is; an empty `expected` is that it was sent none.
+  private static func clipboardDifference(_ expected: String, records: [TraceRecord])
+    -> (message: String, actual: String)?
+  {
+    let copies = records.lazy.compactMap(\.copied)
+    guard let sent = copies.last(where: { $0.result == TraceRecord.Copied.sent }) else {
+      guard !expected.isEmpty else {
+        return nil
+      }
+      let denial = copies.last.map { ", and the last copy was not sent: \($0.result)" }
+      return (
+        "nothing was copied to the clipboard" + (denial ?? ""), Tokenizer.quoted("")
+      )
+    }
+    guard let text = sent.text else {
+      return (
+        "the text copied may be a secret, so no record holds it", "(text left out)"
+      )
+    }
+    return text == expected
+      ? nil : ("the text copied to the clipboard differs", Tokenizer.quoted(text))
   }
 
   /// The first row where `rows` is not `expected`, once both lose their trailing spaces and
@@ -911,7 +949,8 @@ enum ScenarioPlayer {
 
   /// One line per node: indentation by depth, identity, type (with the layout algorithm of a
   /// container that has one), frame, clip if it differs from the frame, whether it takes or
-  /// holds focus, and the state its view holds for itself.
+  /// holds focus, and the state its view holds for itself. The focus order, the open layers
+  /// and the names a layer could not open beside follow, when there are any.
   static func treeLines(_ projection: Projection) -> [String] {
     var lines = projection.inTreeOrder.map(treeLine)
     if !projection.focus.order.isEmpty || projection.focus.focused != nil {
@@ -919,7 +958,24 @@ enum ScenarioPlayer {
         "focus order=[\(projection.focus.order.joined(separator: ", "))] "
           + "focused=\(projection.focus.focused ?? "none")")
     }
+    lines += projection.layers.enumerated().map { layerLine($1, number: $0 + 1) }
+    lines += (projection.layerAnchorProblems ?? []).map { "\($0.owner) \($0.text)" }
     return lines
+  }
+
+  private static func layerLine(_ layer: Projection.Layer, number: Int) -> String {
+    var line =
+      "layer \(number) \(layer.policy)\(layer.inert == true ? " inert" : "")"
+      + "\(layer.covered == true ? " covered" : "") "
+      + "owner=\(layer.owner) root=\(layer.root) "
+      + "frame=\(layer.frame?.text ?? "not drawn")"
+    if let keyHolder = layer.keyHolder {
+      line += " keys=\(keyHolder)"
+    }
+    if let returnTo = layer.returnTo {
+      line += " returns=\(returnTo)"
+    }
+    return line
   }
 
   private static func treeLine(_ node: Projection.Node) -> String {
@@ -935,6 +991,9 @@ enum ScenarioPlayer {
     }
     if node.focusable {
       line += " focusable"
+    }
+    if node.outOfSight == true {
+      line += " out-of-sight"
     }
     if node.focused {
       line += " focused"

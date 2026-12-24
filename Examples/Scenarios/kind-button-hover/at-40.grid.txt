@@ -1,0 +1,24 @@
+── chars ──
+▐Deploy  ⌘ ⏎▌  ▐↻ Refresh  r▌  ▐Follow▌
+
+▐Approve▌  ▐↻ Retry▌  ▐⠋ Saving▌  [Publi
+
+▐⠋ Deploying▌  ▐↻ Rerun▌
+── style ──
+ABBBBBBCCCCCA..DEFFFFFFFFGGGD..HIIIIIIH
+
+DFFFFFFFD..DEFFFFFFD..DEFFFFFFFD..JJJJJJ
+
+ACCBBBBBBBBBA..DEFFFFFFD
+── legend ──
+.  default
+A  fg=accent
+B  fg=contrast bg=accent bold
+C  fg=contrast bg=accent
+D  fg=surface
+E  fg=accent bg=surface
+F  fg=primary bg=surface
+G  fg=secondary bg=surface
+H  fg=faint(accent)
+I  fg=accent bg=faint(accent) underline
+J  fg=disabled

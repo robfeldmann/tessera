@@ -1,29 +1,22 @@
-┌╌ switch · Wrap text ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Wrap text                            [✓]
+Fold lines to fit the pane
 
-┌╌ switch · Clock on lines ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Clock on lines                       [ ]
 
-┌╌ switch · Sync preferences ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Sync preferences                     [✓]
+Managed by your team
 
-┌╌ switch · Offline mode ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Offline mode                         [ ]
 
-┌╌ switch · Auto-scroll ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+[✓] Auto-scroll
 
-┌╌ switch · Show dotfiles ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+[ ] Show dotfiles
 
-┌╌ switch · Group by owner ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+[✓] Group by owner
+    Locked
 
-┌╌ switch · Telemetry ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Telemetry                      ▐Off▌ On
 
-┌╌ switch · Theme ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Theme                       Light ▐Dark▌
 
-┌╌ switch · Mode ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Mode                         ▐dry▌ live

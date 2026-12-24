@@ -61,7 +61,7 @@ extension KindLowering {
             KindLowering.iconFields, KindLowering.disabledFields, KindLowering.menuFields)
         ),
         "open": .prop("open"),
-        "text": .prop("text"),
+        "title": .prop("text"),
         "trigger": .prop("trigger"),
         "variant": .prop("variant"),
       ]

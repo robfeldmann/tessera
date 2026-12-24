@@ -1,0 +1,37 @@
+── chars ──
+ Inspector                         [!!]
+----------------------------------------
+ service: api-gateway
+ replicas: 3
+
+
+
+
+
+
+
+
+
+----------------------------------------
+            Cancel  esc  [Apply  enter]
+── style ──
+.AAAAAAAAA.........................AAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+
+
+
+
+
+
+
+
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..................BBBBB..ACCCCCCCCCCCCA
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse

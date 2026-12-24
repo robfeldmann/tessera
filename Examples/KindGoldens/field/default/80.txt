@@ -1,34 +1,21 @@
-┌╌ field · App name ╌┐
-╎┌╌ input ╌┐         ╎
-╎└╌╌╌╌╌╌╌╌╌┘         ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+App name *
+▌api-gateway                                                                   ▐
+Lowercase letters, numbers and hyphens
 
+Port
+│70000                                                                         │
+✘ Enter a valid port number
 
-┌╌ field · Port ╌┐
-╎┌╌ input ╌┐     ╎
-╎└╌╌╌╌╌╌╌╌╌┘     ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Region
+│eu-west-1                                                                    ▾│
+⚠ eu-west-1 is nearly at capacity
 
+Token ✘
+│Required                                                                │ Show│
 
-┌╌ field · Region ╌┐
-╎┌╌ select ╌┐      ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘      ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Sync ⚠
+Sync now                                                                     [✓]
 
-
-┌╌ field · Token ╌┐
-╎┌╌ input ╌┐      ╎
-╎└╌╌╌╌╌╌╌╌╌┘      ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-
-┌╌ field · Sync ╌╌╌╌╌╌╌╌┐
-╎┌╌ switch · Sync now ╌┐╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-
-┌╌ field · API key ╌┐
-╎┌╌ input ╌┐        ╎
-╎└╌╌╌╌╌╌╌╌╌┘        ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+API key
+│••••••••••••••                                                          │ Show│
+Stored in ~/.config/acme

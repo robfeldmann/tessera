@@ -46,9 +46,12 @@ package struct SurfaceRenderer {
         case .grapheme(let grapheme): text = grapheme
         case .raw: text = String(repeating: " ", count: max(cell.width, 1))
         }
-        if cell.style != style {
-          sgrDelta(from: style, to: cell.style, colorCapability: .truecolor, into: &bytes)
-          style = cell.style
+        // A terminal shows nothing of `fillEnd`, so it styles no line.
+        var shown = cell.style
+        shown.fillEnd = nil
+        if shown != style {
+          sgrDelta(from: style, to: shown, colorCapability: .truecolor, into: &bytes)
+          style = shown
         }
         bytes.append(contentsOf: text.utf8)
       }

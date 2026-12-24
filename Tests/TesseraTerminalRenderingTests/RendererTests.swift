@@ -64,6 +64,35 @@ func `stateful renderer encodes second frame as damage only`() {
 }
 
 @Test
+func `a frame places the cursor even where the last one left it`() {
+  let empty = Buffer(size: TerminalSize(columns: 3, rows: 1))
+  var typed = empty
+  typed.write("a", at: TerminalPosition(column: 0, row: 0))
+  var typedOn = typed
+  typedOn.write("b", at: TerminalPosition(column: 1, row: 0))
+  var renderer = Renderer()
+  var bytes: [UInt8] = []
+  renderer.encodeFrame(
+    previous: empty,
+    current: typed,
+    wrapInSynchronizedOutput: false,
+    colorCapability: .truecolor,
+    into: &bytes
+  )
+  bytes = []
+
+  renderer.encodeFrame(
+    previous: typed,
+    current: typedOn,
+    wrapInSynchronizedOutput: false,
+    colorCapability: .truecolor,
+    into: &bytes
+  )
+
+  #expect(bytes.starts(with: escape("[1;2H")))
+}
+
+@Test
 func `stateful renderer returns to damage tracking after invalidate repaint`() {
   var renderer = Renderer()
   let initial = Buffer(size: TerminalSize(columns: 2, rows: 1))

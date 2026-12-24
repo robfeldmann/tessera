@@ -141,6 +141,10 @@ public actor ModeLifecycle {
   private var possiblyActiveModes: Set<Mode> = []
   private var requestedModes: Set<Mode> = []
 
+  /// The modes `suspend()` left, for `resume()` to enter again. They are off, so no cleanup
+  /// counts them. Raw mode is never among them.
+  private var suspendedModes: Set<Mode> = []
+
   /// Whether `exit()` has succeeded; afterwards `enter` and `apply` throw before writing.
   private var isClosed = false
 
@@ -388,10 +392,59 @@ public actor ModeLifecycle {
   /// A successful exit closes the lifecycle to `enter` and `apply`; `exit()` itself stays
   /// callable, so a failed exit can be retried and a repeated exit is harmless.
   public func exit() async throws {
+    try await exit(droppingInputUntilAnswers: nil)
+  }
+
+  /// Exits as ``exit()`` does. With `answers`, and the Kitty keyboard protocol among the
+  /// modes, the input of keys still on their way is discarded before raw mode ends, so that
+  /// no one reads their releases: the terminal is asked for its primary device attributes
+  /// once it has left the protocol, and input is dropped up to the `answers` it then owes.
+  package func exit(droppingInputUntilAnswers answers: Int?) async throws {
     try await beginTransition()
     do {
-      try await performExit()
+      try await performExit(droppingInputUntilAnswers: answers)
       isClosed = true
+      await endTransition()
+    } catch {
+      await endTransition()
+      throw error
+    }
+  }
+
+  /// Exits every mode but raw mode, in reverse acquisition order, until ``resume()`` enters
+  /// them again.
+  ///
+  /// Raw mode is the terminal device's to leave, directly before it stops the program, and
+  /// the emergency cleanup covers it until then. The images a program sent stay with the
+  /// terminal, since the program sends them once.
+  ///
+  /// With `asking`, it then asks the terminal for its primary device attributes, the answer
+  /// up to which the device discards input.
+  package func suspend(asking: Bool = false) async throws {
+    try await beginTransition()
+    do {
+      try ensureOpen()
+      let left = modes.subtracting([.rawMode])
+      try await tearDown(cleanupModes.subtracting([.rawMode]))
+      suspendedModes = left
+      if asking {
+        try await askDeviceAttributes()
+      }
+      await endTransition()
+    } catch {
+      await endTransition()
+      throw error
+    }
+  }
+
+  /// Enters the modes ``suspend()`` left, in acquisition order.
+  package func resume() async throws {
+    try await beginTransition()
+    do {
+      try ensureOpen()
+      let left = suspendedModes
+      suspendedModes = []
+      try await performEnter(left)
       await endTransition()
     } catch {
       await endTransition()
@@ -543,7 +596,19 @@ public actor ModeLifecycle {
     await installCleanup()
   }
 
-  private func performExit() async throws {
+  /// Asks for the primary device attributes, `CSI c`, which every terminal answers after
+  /// what it was sent before.
+  private func askDeviceAttributes() async throws {
+    await io.write(Array("\u{1B}[c".utf8))
+    do {
+      try await io.flush()
+    } catch {
+      await io.discardBufferedOutput()
+      throw error
+    }
+  }
+
+  private func performExit(droppingInputUntilAnswers answers: Int?) async throws {
     await installCleanup()
 
     // Unconditional Kitty Graphics cleanup, before any mode is torn down. Harmless on
@@ -556,10 +621,26 @@ public actor ModeLifecycle {
       await io.discardBufferedOutput()
     }
 
-    let teardownModes = self.cleanupModes
+    try await tearDown(cleanupModes, droppingInputUntilAnswers: answers)
+  }
+
+  private func tearDown(
+    _ teardownModes: Set<Mode>,
+    droppingInputUntilAnswers answers: Int? = nil
+  ) async throws {
     var firstError: (any Error)?
 
     for slot in Self.acquisitionOrder.reversed() {
+      // Raw mode is left last, and until then the terminal shows nothing of what is read.
+      if slot == .rawMode, let answers, teardownModes.contains(.kittyKeyboard) {
+        do {
+          try await io.dropInput(untilAnswers: answers) {
+            try await self.askDeviceAttributes()
+          }
+        } catch {
+          // The modes are left either way.
+        }
+      }
       guard let mode = Self.teardownMode(for: slot, in: teardownModes) else {
         continue
       }
@@ -696,6 +777,18 @@ public actor ModeLifecycle {
   private func installCleanup() async {
     let cleanupModes = self.cleanupModes
     var teardownBytes: [UInt8] = []
+    // A signal can land between the parts of a frame write, so these bytes may follow a
+    // frame cut at any byte. They start with a bare ST, `ESC \`, which ends a half-written
+    // string: kitty and iTerm2 end an OSC only at BEL or ST, and would read a following
+    // sequence as part of it. A terminal may act on a half-written OSC 8 as it ends, so the
+    // link closes next. Both the link and the SGR attributes end on the screen the frame
+    // was drawing: leaving the alternate screen is not sure to restore them, and there may
+    // be none to leave.
+    ControlSequence.raw(RawTerminalPayload(bytes: Array("\u{1B}\\".utf8)))
+      .encode(into: &teardownBytes)
+    ControlSequence.closeHyperlink.encode(into: &teardownBytes)
+    ControlSequence.resetAttributes.encode(into: &teardownBytes)
+
     // Unconditional Kitty Graphics cleanup: harmless APC noise on terminals that never
     // saw a KGP command, and defense-in-depth for terminals that do not clear alt-screen
     // images on their own. Must precede leaving the alternate screen.
@@ -746,6 +839,11 @@ public actor ModeLifecycle {
 
     // DEC private mode 25: show cursor, `CSI ? 25 h`.
     ControlSequence.cursorVisible(true).encode(into: &teardownBytes)
+
+    // DEC private mode 2026: end synchronized output, `CSI ? 2026 l`, which a cut frame
+    // leaves on. It comes last, so the terminal presents the restored screen and never
+    // the cut frame. Synchronized output is a per-frame choice, so this is unconditional.
+    ControlSequence.exitSynchronizedOutput.encode(into: &teardownBytes)
 
     await io.installCleanup(teardownBytes: teardownBytes)
   }

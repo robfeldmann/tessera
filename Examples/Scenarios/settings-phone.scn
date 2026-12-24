@@ -1,0 +1,26 @@
+# The settings form on a phone: every field comes into sight, each layer fits, and a save tells of itself.
+app settings
+size 40x30
+term colors=true theme=dark
+
+shot opens
+wheel down 30 type=ScrollView
+expect node type=Editor visible
+shot bottom
+click type=DateView
+shot calendar
+key Enter
+expect text "1 unsaved"
+click role=button label=Clear
+expect text "No freeze"
+click type=Input nth=3
+paste "a b"
+click role=button label=Save
+expect text "1 problem"
+expect text "A token has no spaces"
+shot problem
+click role=menu label=More
+click role=menuRow label="Discard changes"
+expect text "Changes discarded"
+shot discarded
+check

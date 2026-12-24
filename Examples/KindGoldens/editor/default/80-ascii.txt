@@ -1,0 +1,26 @@
+>> Post the changelog after @review                                            <
+
++------------------------------------------------------------------------------+
+|Write a reply, Enter to send                                                  |
++------------------------------------------------------------------------------+
+                                                               [+] [Send  enter]
+
+|2 | print(total)                                                             ||
+|3 |                                                                          #|
+
+|Ship the notes to the teamm.                                                  |
+
+|$ pnpm test                                                                   |
+
+|git status                                                                    |
+ INSERT
+
+|git status                                                                    |
+ NORMAL
+
+ Two files changed, one test added.
+
++------------------------------------------------------------------------------+
+|> Summarize the failing test                                                  |
++------------------------------------------------------------------------------+
+                                     [+] Copy draft [[!!]] [| Run] [Send  enter]

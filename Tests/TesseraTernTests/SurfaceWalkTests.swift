@@ -64,6 +64,20 @@ func outline(_ node: Node?, depth: Int = 0) -> [String] {
 @Suite(.timeLimit(.minutes(1)))
 struct SurfaceWalkTests {
   @Test
+  func `a cell that only ends a fill styles no line`() throws {
+    var buffer = Buffer(size: TerminalSize(columns: 1, rows: 1))
+    var style = Style()
+    style.fillEnd = .blank
+    try buffer.set(Cell(content: .grapheme("▌"), style: style), row: 0, column: 0)
+
+    let lines = SurfaceRenderer.lines(
+      of: buffer, in: Rect(origin: TerminalPosition(column: 0, row: 0), size: buffer.size)
+    )
+
+    expectNoDifference(lines, ["▌"])
+  }
+
+  @Test
   func `a root that is one column is the main region`() {
     let view = surface {
       VStack(spacing: 0) {

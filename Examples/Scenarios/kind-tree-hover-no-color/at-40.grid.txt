@@ -1,0 +1,24 @@
+── chars ──
+cursor: src x0
+fold: none
+▌ ▾   src
+  │   ▯ main.rs
+  │   ▯ lib.rs
+  │ ▸   kinds
+      docs
+      Cargo.toml
+── style ──
+
+
+ABCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..D...A
+..D...A.DDDDDD
+..D.D
+......EEEE
+── legend ──
+.  default
+A  bold
+B  reverse
+C  dim reverse
+D  dim
+E  underline

@@ -82,6 +82,10 @@ extension Buttons {
     ButtonEntry.keyBindings(of: entries)
   }
 
+  package var ownedKeys: [KeyPattern] {
+    ButtonEntry.ownedKeys(of: entries)
+  }
+
   /// A group scrolled out of sight keeps the keys of its buttons, as each button does,
   /// declaring each once.
   package var keepsKeysWhileScrolledAway: Bool {
@@ -169,15 +173,20 @@ struct ButtonGroupCap: View {
   /// The cap in `environment`. On a fill that reverse video paints, a reversed group draws
   /// without it, as its buttons do, between brackets.
   private func cells(in environment: EnvironmentValues) -> ButtonCells {
-    let look: ButtonLook = context.isPrimary ? .primary : .standard
+    let look: ButtonLook =
+      !environment.isEnabled ? .disabled : context.isPrimary ? .primary : .standard
     var palette = ButtonPalette.make(look, group: context, roles: environment.styleRoles)
     let unreverses = palette.unreverses(look, in: environment)
     if unreverses {
       palette = palette.unreversed()
     }
-    let (caps, style) = palette.ends(in: environment.charset, bracketed: unreverses)
+    let ends = palette.ends(in: environment.charset, bracketed: unreverses)
     return ButtonCells(
-      runs: [ButtonRun(text: isLeading ? caps.leading : caps.trailing, style: style)],
+      runs: [
+        isLeading
+          ? ButtonRun(text: ends.caps.leading, style: ends.leading)
+          : ButtonRun(text: ends.caps.trailing, style: ends.trailing)
+      ],
       clearsReverse: unreverses)
   }
 }

@@ -1,0 +1,26 @@
+── chars ──
+▐↩ Undo ┊ ↪ Redo▌    ▐← ┊ Today ┊ →▌    ▐Keep ┊ Discard ┊ Commit ┊ ⠋ Saving▌
+
+▐⇑ Deploy ┊ ˅▌    ▐▶ Run ┊ ˅▌
+
+▐ Find  ◉  ⋯  ⌫ ▌    ▐B Bold ┊ I Italic ┊ ⟨ Mono▌
+── style ──
+ABCDDDDEEEBCCCCCA....ABEEECCCCCEEEBA....ACCCCEEEFFFFFFFEEEGGGGGGEEEBCCCCCCCA
+
+HIIJJJJJJIIIIH....ABCCCCEEEBA
+
+ACCCCCCKKKGGGLLLA....AKKKKKKEEEBCCCCCCCEEEBCCCCCA
+── legend ──
+.  default
+A  fg=surface
+B  fg=accent bg=surface
+C  fg=primary bg=surface
+D  fg=primary bg=surface underline
+E  fg=border bg=surface
+F  fg=destructive bg=faint(destructive)
+G  fg=disabled bg=surface
+H  fg=accent
+I  fg=contrast bg=accent
+J  fg=contrast bg=accent bold
+K  fg=accent bg=faint(accent)
+L  fg=destructive bg=surface

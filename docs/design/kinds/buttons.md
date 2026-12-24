@@ -28,7 +28,7 @@ The group never takes focus, and neither do its buttons. Each child keeps its ow
 
 | Variant            | Drawing             | Children                                                                                                |
 | ------------------ | ------------------- | ------------------------------------------------------------------------------------------------------- |
-| `joined` (default) | `▐↶ Undo ┊ ↷ Redo▌` | one pair of caps around them all, a divider `┊` with a blank cell each side between them                |
+| `joined` (default) | `▐↩ Undo ┊ ↪ Redo▌` | one pair of caps around them all, a divider `┊` with a blank cell each side between them                |
 | `split`            | `▐⇑ Deploy ┊ ˅▌`    | `joined` for two: the action, then its menu part, usually the icon-only `chev`                          |
 | `toolbar`          | `▐ Find  ◉  ⋯  ⌫ ▌` | a raised well holding bare buttons, each with a blank cell each side, so neighbours sit two cells apart |
 
@@ -43,14 +43,14 @@ The group is a [priority row](../primitives/priority-row.md): when the width it 
 
 ## States
 
-The catalogue's states, drawn at 80 and at 40 columns at their natural height. Icons draw the glyphs of the [icon catalog](../tokens.md#icon-catalog): `undo` ↶, `redo` ↷, `arrow-left` ←, `arrow-right` →, `rocket` ⇑, `chev` ˅, `run` ▶, `eye` ◉, `more` ⋯, `trash` ⌫, `bold` B, `italic` I and `code` ⟨; `search` has no Unicode glyph. A busy child draws the first braille [spinner](../tokens.md#spinners) frame, `⠋`.
+The catalogue's states, drawn at 80 and at 40 columns at their natural height. Icons draw the glyphs of the [icon catalog](../tokens.md#icon-catalog): `undo` ↩, `redo` ↪, `arrow-left` ←, `arrow-right` →, `rocket` ⇑, `chev` ˅, `run` ▶, `eye` ◉, `more` ⋯, `trash` ⌫, `bold` B, `italic` I and `code` ⟨; `search` has no Unicode glyph. A busy child draws the first braille [spinner](../tokens.md#spinners) frame, `⠋`.
 
 ### default
 
 Two joined groups and a joined compact group with a danger, a disabled and a busy child; a primary and a default split button; a toolbar with a pressed, a disabled and a danger child; and a compact group with no variant, so joined, with a pressed child. The groups in a row are [`lg`](../tokens.md#spacing-scale) apart and the rows `md` apart.
 
 ```wireframe 80x5 id=default-80
-▐↶ Undo ┊ ↷ Redo▌    ▐← ┊ Today ┊ →▌    ▐Keep ┊ Discard ┊ Commit ┊ ⠋ Saving▌
+▐↩ Undo ┊ ↪ Redo▌    ▐← ┊ Today ┊ →▌    ▐Keep ┊ Discard ┊ Commit ┊ ⠋ Saving▌
 
 ▐⇑ Deploy ┊ ˅▌    ▐▶ Run ┊ ˅▌
 
@@ -70,7 +70,7 @@ Callouts (80x5, 0-based):
 
 ```text
 ── chars ──
-▐↶ Undo ┊ ↷ Redo▌    ▐← ┊ Today ┊ →▌    ▐Keep ┊ Discard ┊ Commit ┊ ⠋ Saving▌
+▐↩ Undo ┊ ↪ Redo▌    ▐← ┊ Today ┊ →▌    ▐Keep ┊ Discard ┊ Commit ┊ ⠋ Saving▌
 
 ▐⇑ Deploy ┊ ˅▌    ▐▶ Run ┊ ˅▌
 
@@ -97,7 +97,7 @@ O  fg=destructive bg=surface -- a danger icon in the toolbar's well
 ```
 
 ```wireframe 40x5 id=default-40
-▐↶ Undo▌    ▐←▌    ▐Keep ┊ Discard▌
+▐↩ Undo▌    ▐←▌    ▐Keep ┊ Discard▌
 
 ▐⇑ Deploy ┊ ˅▌    ▐▶ Run ┊ ˅▌
 
@@ -119,7 +119,7 @@ The row's division of its width is approximate here; the goldens hold the exact 
 A joined group, a decision group, a primary split button and a toolbar, stacked with no gap.
 
 ```wireframe 80x4 id=preview-80
-▐↶ Undo ┊ ↷ Redo▌
+▐↩ Undo ┊ ↪ Redo▌
 ▐Keep ┊ Discard ┊ Commit ┊ ⠋ Saving▌
 ▐⇑ Deploy ┊ ˅▌
 ▐ Find  ◉  ⋯ ▌
@@ -134,7 +134,7 @@ Callouts (80x4, 0-based):
 ```
 
 ```wireframe 40x4 id=preview-40
-▐↶ Undo ┊ ↷ Redo▌
+▐↩ Undo ┊ ↪ Redo▌
 ▐Keep ┊ Discard ┊ Commit ┊ ⠋ Saving▌
 ▐⇑ Deploy ┊ ˅▌
 ▐ Find  ◉  ⋯ ▌
@@ -159,7 +159,7 @@ The group's fill is a `default` button's: caps in `surface`, labels `primary` on
 
 ## Degradation
 
-- **`NO_COLOR`.** The group draws as a lone `default` button does: square brackets for caps, as the fill they would end is absent, and dividers around plain labels (`[↺ Roll back  ⇧ r ┊ Logs  l]`). A primary split button is reversed and bold end to end; a pressed child is reversed; a disabled child is dim. On a fill that reverse video paints, such as a [confirm](../widgets/confirm.md)'s row, a primary group draws without reverse video, bold between brackets, and a pressed child unreversed, as a lone [Button](button.md) does there. A danger child is plain, its verb or its tooltip carrying it.
+- **`NO_COLOR`.** The group draws as a lone `default` button does: square brackets for caps, as the fill they would end is absent, and dividers around plain labels (`[↩ Roll back  ⇧ r ┊ Logs  l]`). A primary split button is reversed and bold end to end; a pressed child is reversed; a disabled child is dim. On a fill that reverse video paints, such as a [confirm](../widgets/confirm.md)'s row, a primary group draws without reverse video, bold between brackets, and a pressed child unreversed, as a lone [Button](button.md) does there. A danger child is plain, its verb or its tooltip carrying it.
 - **ASCII.** The caps become `[` and `]`, the divider the `ascii` vertical `|`, icons their ASCII forms or none, and the spinner the `line` set's `|`. `search` has an ASCII form, `[/]`, so the toolbar draws it instead of `Find`. The preview, at 40 columns:
 
 ```wireframe 40x4 id=preview-ascii-40
@@ -180,7 +180,7 @@ Callouts (40x4, 0-based):
 ## Open questions
 
 - **Folding instead of dropping.** Proposed: dropped children are gone until the width returns, their keys in the legend. The alternative folds them into a `⋯` child at the end that opens a [menu](menu.md) of the dropped actions, which keeps them under the pointer at the cost of one more child and a layer. (owner to weigh)
-- **Labels before buttons.** A labelled child with an icon could drop its label and keep its icon (`▐↶ ┊ ↷▌`) before any child drops, which keeps every action at a smaller width. The cost is a second fitting step the priority row does not have. (owner to weigh)
+- **Labels before buttons.** A labelled child with an icon could drop its label and keep its icon (`▐↩ ┊ ↪▌`) before any child drops, which keeps every action at a smaller width. The cost is a second fitting step the priority row does not have. (owner to weigh)
 - **Groups that drop together.** A stepper (`← Today →`) is meaningless in part. The alternative gives its children one priority, so they drop as one, as the key legend drops equal priorities; the priority row drops equals one at a time. (owner to weigh)
 - **The divider.** Proposed: `divider.dotted` (`┊`). The alternative is the light line (`│`), closer to the reference's hairline, which reads as a pane edge when groups stack and draws a broken box where their dividers fall a cell or two apart. (owner to weigh)
 - **The toolbar's glyphless icon.** `Find` for `search` makes the toolbar uneven. The alternative gives `search` a Unicode glyph in the icon catalog. (owner to weigh)

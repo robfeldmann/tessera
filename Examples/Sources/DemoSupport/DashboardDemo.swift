@@ -87,7 +87,9 @@ final class DashboardDemo: @MainActor Demo {
   /// The events the feed held before the demo started.
   static let baseEvents = FeedEvent.base.count
 
-  var size = TerminalSize(columns: 80, rows: 24)
+  var size = TerminalSize(columns: 80, rows: 24) {
+    didSet { forgetRemadeCard(wasCompact: oldValue.columns < 80) }
+  }
   var tab = "deploys" {
     // The new tab's scroll view reports its own rows to scroll; the same tab's has
     // nothing new to report.
@@ -126,12 +128,16 @@ final class DashboardDemo: @MainActor Demo {
   /// The offset each tab's scroll view is asked for, by the tab's id: its binding's value.
   var scrolls: [String: Int] = [:]
   /// The furthest the shown tab's scroll view scrolls, as it last reported: 0, as an empty
-  /// geometry reads, until it reports rows to scroll.
+  /// geometry reads, until it reports rows to scroll. A scroll view reports only a change
+  /// from that 0, so the number goes to 0 whenever the view that reported it goes: on a
+  /// change of tab, and when the narrow page shows its table or tree with no card.
   var cardMaximum = 0
   /// The tabs whose card shows as a screen of its own on the narrow page, from Enter or a
   /// tap on a row until Back or Esc. Each tab keeps its own through a tab change and a
   /// resize.
-  var cardScreens: Set<String> = []
+  var cardScreens: Set<String> = [] {
+    didSet { forgetGoneCard() }
+  }
   private var quitRequested = false
 
   var isFinished: Bool {
@@ -140,6 +146,20 @@ final class DashboardDemo: @MainActor Demo {
 
   init() {
     selectedEvent = eventID(at: 3)
+  }
+
+  private func forgetGoneCard() {
+    if showsPageAlone {
+      cardMaximum = 0
+    }
+  }
+
+  /// A deploy's or a pod's card is one view beside its page and another as a screen, so a
+  /// resize between the two widths leaves the number of the view that went.
+  private func forgetRemadeCard(wasCompact: Bool) {
+    if isCompact != wasCompact, tab == "deploys" || tab == "pods" {
+      cardMaximum = 0
+    }
   }
 
   func apply(_ event: InputEvent) {
@@ -678,7 +698,7 @@ extension DashboardDemo {
     {
       deploys[older].state = .live
     }
-    record(.history, .error, "Rolled back", version, deploy: version)
+    record(.revert, .error, "Rolled back", version, deploy: version)
   }
 
   /// Replaces the pod by a new one of its replica set on the same node, and states the new

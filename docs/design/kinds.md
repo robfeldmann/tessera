@@ -24,9 +24,9 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 
 | Cells    | Kinds |
 | -------- | ----- |
-| fallback | 46    |
+| fallback | 33    |
 | stand-in | 0     |
-| drawn    | 30    |
+| drawn    | 43    |
 
 ## Kinds
 
@@ -66,11 +66,11 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 | [`breadcrumb`](kinds/breadcrumb.md)   | `Breadcrumb`   | Lists  | lists                | 2         | drawn    | yes       | implemented |
 | [`item`](kinds/item.md)               | `Item`         | Lists  | lists                | 2         | drawn    | yes       | implemented |
 | [`list`](kinds/list.md)               | `List`         | Lists  | lists                | 2         | drawn    | yes       | implemented |
-| [`menu`](kinds/menu.md)               | `Menu`         | Lists  | choices              | 3         | fallback | yes       | sketch      |
+| [`menu`](kinds/menu.md)               | `Menu`         | Lists  | choices              | 3         | drawn    | yes       | implemented |
 | [`menubar`](kinds/menubar.md)         | `Menubar`      | Lists  | lists                | 2         | drawn    | yes       | implemented |
 | [`nav`](kinds/nav.md)                 | `Nav`          | Lists  | lists                | 2         | drawn    | yes       | implemented |
 | [`pager`](kinds/pager.md)             | `Pager`        | Lists  | lists                | 2         | drawn    | yes       | implemented |
-| [`picker`](kinds/picker.md)           | `Picker`       | Lists  | choices              | 3         | fallback | yes       | wireframed  |
+| [`picker`](kinds/picker.md)           | `Picker`       | Lists  | choices              | 3         | drawn    | yes       | implemented |
 | [`tabs`](kinds/tabs.md)               | `Tabs`         | Lists  | lists                | 2         | drawn    | yes       | implemented |
 | [`chart`](kinds/chart.md)             | `Chart`        | Motion | data                 | 4         | fallback | yes       | sketch      |
 | [`effort`](kinds/effort.md)           | `Effort`       | Motion | motion               | 4         | fallback | yes       | sketch      |
@@ -83,19 +83,19 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 | [`spinner`](kinds/spinner.md)         | `Spinner`      | Motion | motion               | 4         | fallback | yes       | sketch      |
 | [`button`](kinds/button.md)           | `Button`       | Input  | input                | 2         | drawn    | yes       | implemented |
 | [`buttons`](kinds/buttons.md)         | `Buttons`      | Input  | input                | 2         | drawn    | yes       | implemented |
-| [`calendar`](kinds/calendar.md)       | `CalendarView` | Input  | choices              | 3         | fallback | yes       | sketch      |
-| [`date`](kinds/date.md)               | `DateView`     | Input  | choices              | 3         | fallback | yes       | sketch      |
-| [`editor`](kinds/editor.md)           | `Editor`       | Input  | fields               | 3         | fallback | yes       | sketch      |
-| [`field`](kinds/field.md)             | `Field`        | Input  | fields               | 3         | fallback | yes       | sketch      |
-| [`input`](kinds/input.md)             | `Input`        | Input  | fields               | 3         | fallback | yes       | wireframed  |
-| [`otp`](kinds/otp.md)                 | `Otp`          | Input  | fields               | 3         | fallback | yes       | sketch      |
-| [`select`](kinds/select.md)           | `Select`       | Input  | choices              | 3         | fallback | yes       | sketch      |
-| [`slider`](kinds/slider.md)           | `Slider`       | Input  | choices              | 3         | fallback | yes       | sketch      |
-| [`switch`](kinds/switch.md)           | `Switch`       | Input  | choices              | 3         | fallback | yes       | wireframed  |
-| [`overlay`](kinds/overlay.md)         | `Overlay`      | Chrome | chrome               | 3         | fallback | yes       | sketch      |
+| [`calendar`](kinds/calendar.md)       | `CalendarView` | Input  | choices              | 3         | drawn    | yes       | implemented |
+| [`date`](kinds/date.md)               | `DateView`     | Input  | choices              | 3         | drawn    | yes       | implemented |
+| [`editor`](kinds/editor.md)           | `Editor`       | Input  | fields               | 3         | drawn    | yes       | implemented |
+| [`field`](kinds/field.md)             | `Field`        | Input  | fields               | 3         | drawn    | yes       | implemented |
+| [`input`](kinds/input.md)             | `Input`        | Input  | fields               | 3         | drawn    | yes       | implemented |
+| [`otp`](kinds/otp.md)                 | `Otp`          | Input  | fields               | 3         | drawn    | yes       | implemented |
+| [`select`](kinds/select.md)           | `Select`       | Input  | choices              | 3         | drawn    | yes       | implemented |
+| [`slider`](kinds/slider.md)           | `Slider`       | Input  | choices              | 3         | drawn    | yes       | implemented |
+| [`switch`](kinds/switch.md)           | `Switch`       | Input  | choices              | 3         | drawn    | yes       | implemented |
+| [`overlay`](kinds/overlay.md)         | `Overlay`      | Chrome | chrome               | 3         | drawn    | yes       | implemented |
 | [`seg`](kinds/seg.md)                 | `Seg`          | Chrome | chrome               | 1         | drawn    | yes       | implemented |
 | [`status`](kinds/status.md)           | `Status`       | Chrome | chrome               | 1         | drawn    | yes       | implemented |
-| [`toast`](kinds/toast.md)             | `Toast`        | Chrome | chrome               | 3         | fallback | yes       | sketch      |
+| [`toast`](kinds/toast.md)             | `Toast`        | Chrome | chrome               | 3         | drawn    | yes       | implemented |
 | [`agent`](kinds/agent.md)             | `Agent`        | Work   | work                 | 5         | fallback | yes       | sketch      |
 | [`block`](kinds/block.md)             | `Block`        | Work   | work                 | 5         | fallback | yes       | sketch      |
 | [`checklist`](kinds/checklist.md)     | `Checklist`    | Work   | work                 | 5         | fallback | yes       | sketch      |
