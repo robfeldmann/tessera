@@ -20,6 +20,7 @@ import argparse
 import contextlib
 import json
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -300,13 +301,28 @@ def check(faults: Sequence[Fault]) -> list[str]:
 
 @contextlib.contextmanager
 def seeded(fault: Fault) -> Iterator[None]:
+    """The checkout with the fault in it, whose file is then put back unless somebody edited it."""
     path = gate.ROOT / fault.path
     before = path.read_bytes()
+    faulty = fault.seeded(before.decode()).encode()
+    replace(path, faulty)
     try:
-        path.write_text(fault.seeded(before.decode()), encoding="utf-8")
         yield
     finally:
-        path.write_bytes(before)
+        if path.read_bytes() != faulty:
+            raise SystemExit(
+                f"gate-selftest: {fault.path} was edited while `{fault.name}` was seeded in it; "
+                "the file is as you left it, so take the fault out by hand"
+            )
+        replace(path, before)
+
+
+def replace(path: Path, content: bytes) -> None:
+    """Write a file whole or not at all, with its permissions kept."""
+    whole = gate.OUT / "selftest.tmp"
+    whole.write_bytes(content)
+    shutil.copymode(path, whole)
+    os.replace(whole, path)
 
 
 def run(command: Sequence[str], log: Path) -> int:

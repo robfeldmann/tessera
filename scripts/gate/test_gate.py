@@ -318,6 +318,31 @@ class SelftestTests(unittest.TestCase):
                 self.assertNotEqual(fault.seeded(text), text)
 
 
+class SeededTests(unittest.TestCase):
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        for name, value in {"ROOT": self.root, "OUT": self.root}.items():
+            patch = mock.patch.object(gate, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.file = self.root / "a"
+        self.file.write_text("one")
+        self.file.chmod(0o755)
+        self.fault = selftest.Fault("f", "lint", "a", "one", "two", "said")
+
+    def test_a_fault_is_taken_back(self) -> None:
+        with selftest.seeded(self.fault):
+            self.assertEqual(self.file.read_text(), "two")
+        self.assertEqual((self.file.read_text(), self.file.stat().st_mode & 0o777), ("one", 0o755))
+
+    def test_an_edit_made_while_a_fault_is_seeded_is_kept(self) -> None:
+        with self.assertRaisesRegex(SystemExit, "a was edited"), selftest.seeded(self.fault):
+            self.file.write_text("two and mine")
+        self.assertEqual(self.file.read_text(), "two and mine")
+
+
 class MainTests(unittest.TestCase):
     def setUp(self) -> None:
         folder = tempfile.TemporaryDirectory()
