@@ -976,17 +976,17 @@ A part that is zero, negative or missing keeps its row and takes no cells of the
 
 ### Beside a live log
 
-A pane 38 columns wide, fed one value a second and holding the last 25.
+A pane 38 columns wide, fed one value a second and holding the last 27.
 
 ```wireframe 80x16 id=side-pane-80
-14:02:17  GET /v1/runs 200              │ 300 ┈┈┈▁┈┈┈┈┈┈┈┈┈┈┈┈▂▅▄▃▂┈▁▃▃▁┈
-14:02:18  cache hit user:812            │     ▁▂▅██▆▆▅▆▇▆▄▃▃▅▇███████████ 257 /s
+14:02:17  GET /v1/runs 200              │ 300 ┈┈┈┈┈▁┈┈┈┈┈┈┈┈┈┈┈▂▅▄▂┈▁▃▃▁┈
+14:02:18  cache hit user:812            │     ▃▂▁▂▅██▆▅▆▇▆▄▃▃▅▇██████████ 257 /s
 14:02:19  GET /v1/runs/88 200           │     ███████████████████████████
 14:02:20  queue depth 14                │ 150 ███████████████████████████
 14:02:21  POST /v1/events 202           │     ███████████████████████████
 14:02:22  retry worker-3                │     ███████████████████████████
 14:02:23  GET /healthz 200              │   0 ███████████████████████████
-14:02:24  slow query 412 ms             │     −24 s      −12 s        now
+14:02:24  slow query 412 ms             │     −26 s      −13 s        now
 14:02:25  GET /v1/runs 200              │ lines read
 14:02:26  cache miss org:17             │
 14:02:27  POST /v1/events 202           │
@@ -1000,32 +1000,32 @@ A pane 38 columns wide, fed one value a second and holding the last 25.
 The same pane at one second, the next, and two seconds later:
 
 ```wireframe 120x9 id=side-pane-120
-300 ┈┈┈▁┈┈┈┈┈┈┈┈┈┈┈┈▂▅▄▃▂┈▁▃▃▁┈          300 ┈┈▁┈┈┈┈┈┈┈┈┈┈┈┈▂▅▄▂▁┈▁▃▃▁┈▁ 262 /s   400 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-    ▁▂▅██▆▆▅▆▇▆▄▃▃▅▇███████████ 257 /s       ▂▅██▆▅▅▆▇▆▄▃▃▅▇████████████                                        ▃ 305 /s
-    ███████████████████████████              ███████████████████████████              ▅▄▃▂▃▄▃▃▁▁ ▂▄▆█▇▆▅▅▆▆▇▅▄▅██
+300 ┈┈┈┈┈▁┈┈┈┈┈┈┈┈┈┈┈▂▅▄▂┈▁▃▃▁┈          300 ┈┈┈┈▁┈┈┈┈┈┈┈┈┈┈┈▂▅▄▂┈▁▃▃▁┈▁ 262 /s   400 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+    ▃▂▁▂▅██▆▅▆▇▆▄▃▃▅▇██████████ 257 /s       ▂▁▂▅██▆▅▆▇▆▄▃▃▅▇███████████                                        ▃ 305 /s
+    ███████████████████████████              ███████████████████████████               ▂▅▄▃▂▃▄▃▁▁ ▂▄▆█▇▆▅▅▆▇▅▄▅██
 150 ███████████████████████████          150 ███████████████████████████          200 ███████████████████████████
     ███████████████████████████              ███████████████████████████              ███████████████████████████
     ███████████████████████████              ███████████████████████████              ███████████████████████████
   0 ███████████████████████████            0 ███████████████████████████            0 ███████████████████████████
-    −24 s      −12 s        now              −24 s      −12 s        now              −24 s      −12 s        now
+    −26 s      −13 s        now              −26 s      −13 s        now              −26 s      −13 s        now
 lines read                               lines read                               lines read
 ```
 
 ```text
 ── chars ──
-300 ┈┈┈▁┈┈┈┈┈┈┈┈┈┈┈┈▂▅▄▃▂┈▁▃▃▁┈          300 ┈┈▁┈┈┈┈┈┈┈┈┈┈┈┈▂▅▄▂▁┈▁▃▃▁┈▁ 262 /s   400 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-    ▁▂▅██▆▆▅▆▇▆▄▃▃▅▇███████████ 257 /s       ▂▅██▆▅▅▆▇▆▄▃▃▅▇████████████                                        ▃ 305 /s
-    ███████████████████████████              ███████████████████████████              ▅▄▃▂▃▄▃▃▁▁ ▂▄▆█▇▆▅▅▆▆▇▅▄▅██
+300 ┈┈┈┈┈▁┈┈┈┈┈┈┈┈┈┈┈▂▅▄▂┈▁▃▃▁┈          300 ┈┈┈┈▁┈┈┈┈┈┈┈┈┈┈┈▂▅▄▂┈▁▃▃▁┈▁ 262 /s   400 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+    ▃▂▁▂▅██▆▅▆▇▆▄▃▃▅▇██████████ 257 /s       ▂▁▂▅██▆▅▆▇▆▄▃▃▅▇███████████                                        ▃ 305 /s
+    ███████████████████████████              ███████████████████████████               ▂▅▄▃▂▃▄▃▁▁ ▂▄▆█▇▆▅▅▆▇▅▄▅██
 150 ███████████████████████████          150 ███████████████████████████          200 ███████████████████████████
     ███████████████████████████              ███████████████████████████              ███████████████████████████
     ███████████████████████████              ███████████████████████████              ███████████████████████████
   0 ███████████████████████████            0 ███████████████████████████            0 ███████████████████████████
-    −24 s      −12 s        now              −24 s      −12 s        now              −24 s      −12 s        now
+    −26 s      −13 s        now              −26 s      −13 s        now              −26 s      −13 s        now
 lines read                               lines read                               lines read
 ── style ──
-ddd.bbbabbbbbbbbbbbbaaaaabaaaab..........ddd.bbabbbbbbbbbbbbaaaaabaaaaba.BBBBBB...ddd.bbbbbbbbbbbbbbbbbbbbbbbbbbb
+ddd.bbbbbabbbbbbbbbbbaaaabaaaab..........ddd.bbbbabbbbbbbbbbbaaaabaaaaba.BBBBBB...ddd.bbbbbbbbbbbbbbbbbbbbbbbbbbb
 ....aaaaaaaaaaaaaaaaaaaaaaaaaaa.BBBBBB.......aaaaaaaaaaaaaaaaaaaaaaaaaaa........................................a.BBBBBB
-....aaaaaaaaaaaaaaaaaaaaaaaaaaa..............aaaaaaaaaaaaaaaaaaaaaaaaaaa..............aaaaaaaaaa.aaaaaaaaaaaaaaaa
+....aaaaaaaaaaaaaaaaaaaaaaaaaaa..............aaaaaaaaaaaaaaaaaaaaaaaaaaa...............aaaaaaaaaa.aaaaaaaaaaaaaaa
 ddd.aaaaaaaaaaaaaaaaaaaaaaaaaaa..........ddd.aaaaaaaaaaaaaaaaaaaaaaaaaaa..........ddd.aaaaaaaaaaaaaaaaaaaaaaaaaaa
 ....aaaaaaaaaaaaaaaaaaaaaaaaaaa..............aaaaaaaaaaaaaaaaaaaaaaaaaaa..............aaaaaaaaaaaaaaaaaaaaaaaaaaa
 ....aaaaaaaaaaaaaaaaaaaaaaaaaaa..............aaaaaaaaaaaaaaaaaaaaaaaaaaa..............aaaaaaaaaaaaaaaaaaaaaaaaaaa
@@ -1043,7 +1043,7 @@ B  fg=primary bold -- the last value, the total, a reading
 - **What moves:** the fill, one step left a second, and the last value with its row. The labels, the scale and the summary stand still, since the labels name an age and not a time.
 - **The column of the last value** is as wide as the longest of the values drawn and the top of the scale, so the plot keeps its width when 99 becomes 100.
 - **The scale jumps** when the largest value passes its end, as from 300 to 400 in the last drawing, and falls back when that value has left. A program that wants a still picture sends `max`.
-- **No more points than columns.** The plot here is 27 columns and holds 25 points, each second in a column of its own. With more points than columns some share one, and which ones do changes as they move, so a peak can shift by a column from one second to the next.
+- **As many points as columns** is the steadiest. The plot here is 27 columns and holds 27 points, a column to a second, so its shape moves left whole. With fewer points some columns stand between two, with more some points share a column, and which ones do changes as they move, so a peak can change its shape by a column from one second to the next.
 
 ### Reading a value
 
