@@ -91,7 +91,7 @@ package struct TextEditLine: Equatable, Sendable {
       followsSpaces = false
       drawn.append(character)
       let grapheme = String(character)
-      cell += isSupportedStoredGrapheme(grapheme) ? terminalCellWidth(of: grapheme) : 0
+      cell += storedCellWidth(of: grapheme) ?? 0
     }
     stops.append(Stop(offset: offset, drawnOffset: drawn.utf8.count, cell: cell))
 

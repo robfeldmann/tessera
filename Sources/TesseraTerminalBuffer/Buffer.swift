@@ -285,10 +285,10 @@ public struct Buffer: Equatable, Sendable {
     case .blank, .continuation:
       contentWidth = 1
     case .grapheme(let grapheme):
-      guard isSupportedStoredGrapheme(grapheme) else {
+      guard let width = storedCellWidth(of: grapheme) else {
         return
       }
-      contentWidth = terminalCellWidth(of: grapheme)
+      contentWidth = width
     case .raw(let payload):
       guard let declaredWidth = payload.declaredWidth else {
         contentWidth = 0

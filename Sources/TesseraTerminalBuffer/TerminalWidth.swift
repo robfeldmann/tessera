@@ -40,12 +40,8 @@ package func storedCellWidth(of grapheme: String) -> Int? {
   return width > 0 ? width : nil
 }
 
-package func isPrintableStoredGrapheme(_ grapheme: String) -> Bool {
-  !isControlGrapheme(grapheme) && terminalCellWidth(of: grapheme) > 0
-}
-
 package func isSupportedStoredGrapheme(_ grapheme: String) -> Bool {
-  isPrintableStoredGrapheme(grapheme) && terminalCellWidth(of: grapheme) <= 2
+  storedCellWidth(of: grapheme) != nil
 }
 
 /// The width of a lone ASCII character, box drawing line, or block element, which need no
