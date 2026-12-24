@@ -296,8 +296,8 @@ extension RuntimeNode {
   }
 }
 
-/// A leaf view that draws no cells, such as a spacer, so a press on its cells passes
-/// through to what is drawn beneath it.
+/// A leaf view that draws no cells of its own, such as a spacer or one that only restyles
+/// what is under it, so a press on its cells passes through to what is drawn beneath it.
 package protocol _BlankLeafView: LeafView {}
 
 /// A leaf view that draws only some of the cells it covers, such as a border's ring, whose
