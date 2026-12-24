@@ -12,7 +12,7 @@ Goal: a change's whole gate takes about 5 minutes on a warm checkout and under 8
 
 ## Progress
 
-- [x] 1 Seeded faults: 24 faults, each caught by the lane that owns it with one lane at a time (`mise run ci:gate-selftest`), and 19 of them caught by the older tasks (`--gate tasks`; the other five repeat a task already shown). The checkout was unchanged after each run. At `2382cc9c`, all 29 faults were caught by their lanes in one run of 17.6 minutes on the MacBook Pro.
+- [x] 1 Seeded faults: 24 faults, each caught by the lane that owns it with one lane at a time (`mise run ci:gate-selftest`), and 19 of them caught by the older tasks without the runner (the other five repeat a task already shown). The checkout was unchanged after each run. At `2382cc9c`, all 29 faults were caught by their lanes in one run of 17.6 minutes on the MacBook Pro.
 - [x] 2 One configuration: 1085 s cold on the work Mac, setup included, against 1475 s; 4715 tests in 296 suites, 143 in 22, and 393 scenarios, as in the baseline.
 - [x] 3 Lanes and shards: 356 to 379 s cold on the work Mac in three runs (404 to 474 with setup) and 141 to 145 s warm, against 1085 s in one lane; on the MacBook Pro 164 s cold and 80 to 117 s warm, against 535 s. The counts were the baseline's in every run. The timing lane passed 20 of 20 beside 27 busy loops on the MacBook Pro. The faults were each caught by their lane, 27 in one run and the last one alone after its seed was corrected.
 - [x] 4 A warm checkout and a queue: a second gate of the same commit was ready in 0 s, compiled only SwiftPM's command plugins, and took 141 s with the cold gate's counts. A gate of another name waited its turn, a newer commit of the same name cancelled the older one, and closing the connection, in setup and in the middle of the tests, left no process behind. At `2382cc9c`, setup included: 440 s cold and 139 to 145 s warm in three runs on the work Mac; 185 s cold and 84 and 87 s warm on the MacBook Pro, which the same runner serves with `--here`. The counts were the baseline's in every run.
@@ -68,10 +68,10 @@ Delivers: a capped run that looks for more time in the corpus, the root suite, a
 
 ## Acceptance
 
-- [x] A cold gate under 8 minutes and a warm one of about 5 on the work Mac, three runs each
+- [x] A cold gate under 8 minutes and a warm one of about 5 on the work Mac, three runs each: 404 to 474 s cold and 139 to 145 s warm, setup included. On the MacBook Pro, a commit that changes one body in `TesseraCore` and one in `TesseraWidgets` takes 88 s warm.
 - [x] The same tests, cases, scenarios, and checks as the baseline, less only what a Decision names
 - [x] The seeded faults each fail the lane that owns them
-- [ ] The old serial gate passes on the branch's tip
+- [x] The old serial gate passes on the branch's tip: at `745c84f3`, in 1383 s on the work Mac
 - [x] `AGENTS.md` and `CONTRIBUTING.md` name the one command
 
 ## Decisions
@@ -84,7 +84,7 @@ Delivers: a capped run that looks for more time in the corpus, the root suite, a
 - 2026-12-24 `docs:lint` runs in every gate, although it bounds a cold one: 355 to 379 s beside the other lanes, 220 s alone, where the next longest path is a build and its longest shard. Warm it takes 114 to 130 s, about as long as the longest test shard. The alternative is to run it only when a change touches documentation, which misses a symbol that is renamed or removed under a link. (owner to weigh)
 - 2026-12-24 The report on test time advises and fails nothing, and names a change's new tests when they take over 10 s together. The alternatives are another budget, or a gate that fails over it. (owner to weigh)
 - 2026-12-24 The corpus runs in four shards, each twice in one process (`--repeat 2`), so state that one scenario leaks into another is caught within a shard and not across shards. The alternative is one lane for the whole corpus, which would then bound a warm gate. (owner to weigh)
-- 2026-12-24 `ci:gate` and its self-test refuse to run on a network volume, also for `--only`, since every lane builds or needs a build. Work done in such a checkout is gated as a commit, in a warm checkout on a local disk. The alternative is to keep its build folders on a local disk through links, which writes outside the checkout. (owner to weigh)
+- 2026-12-24 `ci:gate` and its self-test refuse to run on a network volume, also for `--only`, since every lane builds or needs a build. Work done in such a checkout is gated as a commit, in a warm checkout on a local disk. `docs:lint` refuses there too, so a commit there that touches a DocC catalog skips the hook's `docc` step. The alternative is to keep its build folders on a local disk through links, which writes outside the checkout. (owner to weigh)
 - 2026-12-24 A build that leaves products its package no longer makes deletes the build folder and builds again, because only a clean build shows what still names them. It costs one cold build after a target or product is removed or renamed. (lead)
 - 2026-12-24 A lane that fails because SwiftPM's build database was busy starts again within its one limit, because SwiftPM waits five seconds for it and gives no option to wait longer. (lead)
 
@@ -95,3 +95,4 @@ Delivers: a capped run that looks for more time in the corpus, the root suite, a
 - Each page's recording has the same bytes every time it is made, in either order of the pages, so a test that reads a shared one sees what a fresh one would show.
 - SwiftPM keeps the products of a removed target. With the module of a deleted target still in the build folder, `build/tests` passed a source that imported it, and the corpus passed on the `tessera` program after its product was renamed. `debug.yaml` lists what the last build makes, dependencies too, so what is not in it is stale.
 - On an ovnfs copy's network volume, DocC failed 7 of 12 runs, and cold builds of the Examples 3 of 6: a module cache cut short, and a library that could not be copied.
+- `ci:gate-times` compares each suite with the rest of its run, so between two runs that hold only one suite of 0.5 s or more it cannot see that suite grow. It is for whole gates.

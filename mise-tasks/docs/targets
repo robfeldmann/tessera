@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
 if ! /bin/df -l . >/dev/null 2>&1; then
-  echo "docs: this checkout is on a network volume, where DocC fails at random; commit, and run this on that commit in a checkout on a local disk" >&2
+  echo "docs: this checkout is on a network volume, where DocC fails at random; commit with HK_SKIP_STEPS=docc, and run this on that commit in a checkout on a local disk" >&2
   exit 1
 fi
 # A folder of its own, since a gate builds the documentation beside other builds.
