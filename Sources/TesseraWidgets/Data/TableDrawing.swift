@@ -158,12 +158,19 @@ struct TableDrawing: Equatable, Sendable {
     return window.first + line
   }
 
-  /// The fewest lines the table takes at `width` cells: its header, a row, the selection bar
-  /// and the empty line, whichever it has.
-  func minimumHeight(width: Int, in environment: EnvironmentValues) -> Int {
+  /// The lines the table takes at `width` cells: with every row in view, and at the fewest,
+  /// with one. Both count its header, the selection bar and the empty line, whichever it
+  /// has.
+  func heights(width: Int, in environment: EnvironmentValues) -> (
+    natural: Int, minimum: Int
+  ) {
     let bar = barFrame(width: width, in: environment).map { $0.lines.count + 1 } ?? 0
-    let body = rows.isEmpty ? (empty == nil ? 0 : 1) : 1
-    return headLines + body + bar
+    let around = headLines + bar
+    guard !rows.isEmpty else {
+      let height = around + (empty == nil ? 0 : 1)
+      return (height, height)
+    }
+    return (around + rows.count, around + 1)
   }
 
   /// The rows of the table in view, its view: the rows drawn at `size` that fall in
@@ -834,14 +841,12 @@ struct TableLeaf: Equatable, LeafView {
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
   ) -> TerminalSize {
     let width = proposal.width ?? drawing.naturalWidth(in: environment)
-    let natural = drawing.frame(width: width, in: environment).lines.count
+    let heights = drawing.heights(width: width, in: environment)
     guard let height = proposal.height else {
-      return TerminalSize(columns: width, rows: natural)
+      return TerminalSize(columns: width, rows: heights.natural)
     }
     return TerminalSize(
-      columns: width,
-      rows: max(
-        min(natural, height), drawing.minimumHeight(width: width, in: environment)))
+      columns: width, rows: max(min(heights.natural, height), heights.minimum))
   }
 
   func render(
