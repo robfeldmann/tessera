@@ -1,0 +1,7 @@
+# The page without colour.
+app live-log
+size 80x22
+term colors=none glyphs=unicode theme=dark motion=off
+
+wait 252s
+shot log-mono-80

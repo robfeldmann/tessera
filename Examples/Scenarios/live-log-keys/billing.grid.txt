@@ -1,0 +1,61 @@
+── chars ──
+Logs  production                                                  ⠋ Live  4m 12s
+Lines   506   Errors  32   Rate  142 /min
+
+╭──────────────────────────────────────────────────────────────────────────────╮
+│  ● api-gateway   60 /min │                                                   │
+│  ● worker        64 /min │                                                   │
+│▌ ✘ billing        failed │                                                   │
+│  ● search        18 /min │                                                   │
+│  ○ cron             idle │                                                   │
+│                          │                                                   │
+│                          │                                                   │
+│                          │                                                   │
+│                          │                                                   │
+│                          │                                                   │
+│                          │                                                   │
+│                          │                                                   │
+│ Lines every 10 seconds   │                                                   │
+│ ┈┈▂▁┈▂▄▃▅▆▄▃▅▇▆▅▇▆█▇▇ 24 │                                                   │
+│ ▆███▇████████████████    │                                                   │
+│ █████████████████████    │                                                   │
+╰──────────────────────────────────────────────────────────────────────────────╯
+↑↓ move · ⇥ divider · J/K page · q quit
+── style ──
+AAAABBBBBBBBBBBB..................................................C.DDDD..BB.BBB
+BBBBBBDDDDDBBBBBBBBBBEEEBBBBBBBB.DDD.BBBB
+
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+F..G...............BBBBBBB.H...................................................F
+F..G...............BBBBBBB.H...................................................F
+FCIJIIIIIIIIIIIIIIIIKKKKKKIH...................................................F
+F..G...............BBBBBBB.H...................................................F
+F..B..................BBBB.H...................................................F
+F..........................H...................................................F
+F..........................H...................................................F
+F..........................H...................................................F
+F..........................H...................................................F
+F..........................H...................................................F
+F..........................H...................................................F
+F..........................H...................................................F
+F.BBBBBBBBBBBBBBBBBBBBBB...H...................................................F
+F.HHLLHLLLLLLLLLLLLLLLL.AA.H...................................................F
+F.LLLLLLLLLLLLLLLLLLLLL....H...................................................F
+F.LLLLLLLLLLLLLLLLLLLLL....H...................................................F
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+MMBBBBBHHHMBBBBBBBBHHHMMMBBBBBHHHMBBBBB
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=secondary
+C  fg=accent
+D  fg=primary
+E  fg=error
+F  fg=focus
+G  fg=success
+H  fg=border
+I  bg=selection.fill
+J  fg=error bg=selection.fill
+K  fg=secondary bg=selection.fill
+L  fg=soft(accent)
+M  fg=secondary bold

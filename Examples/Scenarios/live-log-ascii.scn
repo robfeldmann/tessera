@@ -1,0 +1,9 @@
+# The page let go by a page in ASCII.
+app live-log
+size 80x22
+term colors=true glyphs=ascii theme=probe motion=off
+
+wait 252s
+key K
+wait 38s
+shot log-ascii-80

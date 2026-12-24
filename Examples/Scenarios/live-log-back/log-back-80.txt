@@ -1,0 +1,22 @@
+Logs  production                                                  ⠋ Live  4m 12s
+Lines   506   Errors  32   Rate  142 /min
+
+╭──────────────────────────────────────────────────────────────────────────────╮
+│▌ ● api-gateway   60 /min │ 12:04:39 info  GET /v1/stock/118 200 3ms          │
+│  ● worker        64 /min │ 12:04:40 info  POST /v1/orders 201 41ms           │
+│  ✘ billing        failed │ 12:04:41 warn  retry 1 of 3: inventory timed out… │
+│  ● search        18 /min │ 12:04:42 info  GET /v1/orders/9931 200 9ms        │
+│  ○ cron             idle │ 12:04:43 error inventory: connection refused…     │
+│                          │ 12:04:44 info  GET /healthz 200 1ms               │
+│                          │ 12:04:45 info  GET /v1/orders 200 12ms            │
+│                          │ 12:04:46 info  GET /v1/orders 200 14ms            │
+│                          │ 12:04:47 info  GET /v1/stock/118 200 3ms          │
+│                          │ 12:04:48 info  POST /v1/orders 201 41ms           │
+│                          │ 12:04:49 warn  retry 1 of 3: inventory timed out… │
+│                          │ 12:04:50 info  GET /v1/orders/9931 200 9ms        │
+│ Lines every 10 seconds   │ 12:04:51 error inventory: connection refused…     │
+│ ┈┈▂▁┈▂▄▃▅▆▄▃▅▇▆▅▇▆█▇▇ 24 │ 12:04:52 info  GET /healthz 200 1ms               │
+│ ▆███▇████████████████    │ 12:04:53 info  GET /v1/orders 200 12ms            █
+│ █████████████████████    │ 12:04:54 info  GET /v1/orders 200 14ms         ▐˅▌│
+╰──────────────────────────────────────────────────────────────────────────────╯
+↑↓ move · ⇥ divider · J/K page · f follow · q quit

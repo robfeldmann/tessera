@@ -1,0 +1,29 @@
+# The log follows its end as lines arrive. Once it is let go by a page it holds its place
+# and counts what came in, and F returns it to the end. A page taken at once after that
+# starts from the end, though the row last asked for is the same one.
+app live-log
+size 80x22
+term colors=true theme=probe motion=off
+
+wait 252s
+expect text 19 "│ █████████████████████    │ 12:05:09 info  GET /v1/orders 200 12ms            █"
+wait 2s
+expect text "12:05:11"
+key K
+expect text "▐˅▌"
+shot back
+wait 38s
+expect text "12:04:56 info  POST /v1/orders 201▐˅ 38 new lines▌"
+expect text 4 "│▌ ● api-gateway   60 /min │ 12:04:41 warn  retry 1 of 3: inventory timed out… │"
+shot held
+key f
+expect text "12:05:49"
+expect text 21 "↑↓ move · ⇥ divider · J/K page · q quit"
+key K
+expect text 21 "↑↓ move · ⇥ divider · J/K page · f follow · q quit"
+shot back-again
+# The same row as the page before is asked for, since no line came in between.
+key f
+key K
+expect text 21 "↑↓ move · ⇥ divider · J/K page · f follow · q quit"
+check

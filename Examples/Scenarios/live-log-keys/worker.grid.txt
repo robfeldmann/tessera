@@ -1,0 +1,61 @@
+── chars ──
+Logs  production                                                  ⠋ Live  4m 12s
+Lines   506   Errors  32   Rate  142 /min
+
+╭──────────────────────────────────────────────────────────────────────────────╮
+│  ● api-gateway   60 /min │ 12:04:55 info  job cart.expire done in 5ms        │
+│▌ ● worker        64 /min │ 12:04:56 info  job email.receipt done in 84ms     │
+│  ✘ billing        failed │ 12:04:58 info  job stock.sync done in 12ms        │
+│  ● search        18 /min │ 12:04:58 info  job invoice.render done in 230ms   │
+│  ○ cron             idle │ 12:04:59 info  job image.resize done in 61ms      │
+│                          │ 12:05:00 info  job cart.expire done in 5ms        │
+│                          │ 12:05:01 info  job email.receipt done in 84ms     │
+│                          │ 12:05:02 info  job stock.sync done in 12ms        │
+│                          │ 12:05:03 info  job invoice.render done in 230ms   │
+│                          │ 12:05:03 info  job image.resize done in 61ms      │
+│                          │ 12:05:05 info  job cart.expire done in 5ms        │
+│                          │ 12:05:05 info  job email.receipt done in 84ms     │
+│ Lines every 10 seconds   │ 12:05:06 info  job stock.sync done in 12ms        │
+│ ┈┈▂▁┈▂▄▃▅▆▄▃▅▇▆▅▇▆█▇▇ 24 │ 12:05:08 info  job invoice.render done in 230ms   │
+│ ▆███▇████████████████    │ 12:05:08 info  job image.resize done in 61ms      │
+│ █████████████████████    │ 12:05:09 info  job cart.expire done in 5ms        █
+╰──────────────────────────────────────────────────────────────────────────────╯
+↑↓ move · ⇥ divider · J/K page · q quit
+── style ──
+AAAABBBBBBBBBBBB..................................................C.DDDD..BB.BBB
+BBBBBBDDDDDBBBBBBBBBBEEEBBBBBBBB.DDD.BBBB
+
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+F..G...............BBBBBBB.H.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDDDD........F
+FCIJIIIIIIIIIIIIIIIKKKKKKKIH.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.....F
+F..E................BBBBBB.H.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDDDD........F
+F..G...............BBBBBBB.H.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD...F
+F..B..................BBBB.H.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD......F
+F..........................H.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDDDD........F
+F..........................H.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.....F
+F..........................H.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDDDD........F
+F..........................H.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD...F
+F..........................H.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD......F
+F..........................H.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDDDD........F
+F..........................H.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.....F
+F.BBBBBBBBBBBBBBBBBBBBBB...H.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDDDD........F
+F.HHLLHLLLLLLLLLLLLLLLL.AA.H.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD...F
+F.LLLLLLLLLLLLLLLLLLLLL....H.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD......F
+F.LLLLLLLLLLLLLLLLLLLLL....H.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDDDD........C
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+MMBBBBBHHHMBBBBBBBBHHHMMMBBBBBHHHMBBBBB
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=secondary
+C  fg=accent
+D  fg=primary
+E  fg=error
+F  fg=focus
+G  fg=success
+H  fg=border
+I  bg=selection.fill
+J  fg=success bg=selection.fill
+K  fg=secondary bg=selection.fill
+L  fg=soft(accent)
+M  fg=secondary bold

@@ -1,0 +1,10 @@
+# The page at 80 columns, following its end: what is there, and two seconds on.
+app live-log
+size 80x22
+term colors=true theme=probe motion=off
+
+wait 252s
+shot log-80
+wait 2s
+shot log-grown-80
+check

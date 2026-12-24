@@ -783,7 +783,7 @@ Lines   506   Errors  32   Rate  142 /min
 │    ▆▅████▇████████████████████    │ 12:05:08 info  GET /healthz 200 1ms                                 trace 8f21e7 │
 │  0 ███████████████████████████    │ 12:05:09 info  GET /v1/orders 200 12ms                              trace 8f21ea █
 ╰───────────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────╯
-↑↓ choose · J K page · tab divider · q quit
+↑↓ move · ⇥ divider · J/K page · q quit
 ```
 
 ```text
@@ -823,13 +823,13 @@ Lines   506   Errors  32   Rate  142 /min
 │    ▆▅████▇████████████████████    │ 12:05:08 info  GET /healthz 200 1ms                                 trace 8f21e7 │
 │  0 ███████████████████████████    │ 12:05:09 info  GET /v1/orders 200 12ms                              trace 8f21ea █
 ╰───────────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────╯
-↑↓ choose · J K page · tab divider · q quit
+↑↓ move · ⇥ divider · J/K page · q quit
 ── style ──
-BBBBSSSSSSSSSSSS..........................................................................................A.....SSSSSSSS
-SSSSSS.....SSSSSSSSSSeeeSSSSSSSS....SSSSS
+BBBBSSSSSSSSSSSS..........................................................................................A.......SS.SSS
+SSSSSS.....SSSSSSSSSSeeeSSSSSSSS.....SSSS
 
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
-FusmsssssssssssssssssssssssstttttttsF.SSSSSSSS.SSSSS......................................................SSSSSSSSSSSS.R
+FAsmsssssssssssssssssssssssstttttttsF.SSSSSSSS.SSSSS......................................................SSSSSSSSSSSS.R
 F..g........................SSSSSSS.F.SSSSSSSS.SSSSS......................................................SSSSSSSSSSSS.R
 F..e.........................SSSSSS.F.SSSSSSSS.SSSSS......................................................SSSSSSSSSSSS.R
 F..g........................SSSSSSS.F.SSSSSSSS.SSSSS......................................................SSSSSSSSSSSS.R
@@ -848,7 +848,7 @@ F.SS.RRRaaaRaaaaaaaaaaaaaaaaaaaa.BB.F.SSSSSSSS.eeeee.eeeeeeeeeeeeeeeeeeeeeeeeeee
 F....aaaaaaaaaaaaaaaaaaaaaaaaaaa....F.SSSSSSSS.SSSSS......................................................SSSSSSSSSSSS.R
 F..S.aaaaaaaaaaaaaaaaaaaaaaaaaaa....F.SSSSSSSS.SSSSS......................................................SSSSSSSSSSSS.A
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
-HHSSSSSSSRRRHHHSSSSSRRRHHHSSSSSSSSRRRHSSSSS
+HHSSSSSRRRHSSSSSSSSRRRHHHSSSSSRRRHSSSSS
 ── legend ──
 .  default
 R  fg=border -- rings, dividers and tracks
@@ -859,7 +859,6 @@ B  bold -- the title
 F  fg=focus -- the edges of the pane that holds focus
 s  bg=selection.fill -- the chosen row
 t  fg=secondary bg=selection.fill -- the quiet end of the chosen row
-u  fg=accent bg=selection.fill -- the mark of the chosen row
 e  fg=error -- errors and what has failed
 w  fg=warning -- warnings
 a  fg=soft(accent) -- the fill of the chart
@@ -879,7 +878,7 @@ Lines   506   Errors  32   Rate  142 /min
 │  ✘ billing        failed │ 12:04:56 info  POST /v1/orders 201 41ms           │
 │  ● search        18 /min │ 12:04:57 warn  retry 1 of 3: inventory timed out… │
 │  ○ cron             idle │ 12:04:58 info  GET /v1/orders/9931 200 9ms        │
-│                          │ 12:04:59 error inventory: connection refused 10.… │
+│                          │ 12:04:59 error inventory: connection refused…     │
 │                          │ 12:05:00 info  GET /healthz 200 1ms               │
 │                          │ 12:05:01 info  GET /v1/orders 200 12ms            │
 │                          │ 12:05:02 info  GET /v1/orders 200 14ms            │
@@ -887,11 +886,11 @@ Lines   506   Errors  32   Rate  142 /min
 │                          │ 12:05:04 info  POST /v1/orders 201 41ms           │
 │                          │ 12:05:05 warn  retry 1 of 3: inventory timed out… │
 │ Lines every 10 seconds   │ 12:05:06 info  GET /v1/orders/9931 200 9ms        │
-│ ┈┈▂▁┈▂▄▃▅▆▄▃▅▇▆▅▇▆█▇▇ 24 │ 12:05:07 error inventory: connection refused 10.… │
+│ ┈┈▂▁┈▂▄▃▅▆▄▃▅▇▆▅▇▆█▇▇ 24 │ 12:05:07 error inventory: connection refused…     │
 │ ▆███▇████████████████    │ 12:05:08 info  GET /healthz 200 1ms               │
 │ █████████████████████    │ 12:05:09 info  GET /v1/orders 200 12ms            █
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
-↑↓ choose · J K page · tab divider · q quit
+↑↓ move · ⇥ divider · J/K page · q quit
 ```
 
 ```text
@@ -917,7 +916,7 @@ Lines   506   Errors  32   Rate  142 /min
 │  ✘ billing        failed │ 12:04:56 info  POST /v1/orders 201 41ms           │
 │  ● search        18 /min │ 12:04:57 warn  retry 1 of 3: inventory timed out… │
 │  ○ cron             idle │ 12:04:58 info  GET /v1/orders/9931 200 9ms        │
-│                          │ 12:04:59 error inventory: connection refused 10.… │
+│                          │ 12:04:59 error inventory: connection refused…     │
 │                          │ 12:05:00 info  GET /healthz 200 1ms               │
 │                          │ 12:05:01 info  GET /v1/orders 200 12ms            │
 │                          │ 12:05:02 info  GET /v1/orders 200 14ms            │
@@ -925,22 +924,22 @@ Lines   506   Errors  32   Rate  142 /min
 │                          │ 12:05:04 info  POST /v1/orders 201 41ms           │
 │                          │ 12:05:05 warn  retry 1 of 3: inventory timed out… │
 │ Lines every 10 seconds   │ 12:05:06 info  GET /v1/orders/9931 200 9ms        │
-│ ┈┈▂▁┈▂▄▃▅▆▄▃▅▇▆▅▇▆█▇▇ 24 │ 12:05:07 error inventory: connection refused 10.… │
+│ ┈┈▂▁┈▂▄▃▅▆▄▃▅▇▆▅▇▆█▇▇ 24 │ 12:05:07 error inventory: connection refused…     │
 │ ▆███▇████████████████    │ 12:05:08 info  GET /healthz 200 1ms               │
 │ █████████████████████    │ 12:05:09 info  GET /v1/orders 200 12ms            █
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
-↑↓ choose · J K page · tab divider · q quit
+↑↓ move · ⇥ divider · J/K page · q quit
 ── style ──
-BBBBSSSSSSSSSSSS..................................................A.....SSSSSSSS
-SSSSSS.....SSSSSSSSSSeeeSSSSSSSS....SSSSS
+BBBBSSSSSSSSSSSS..................................................A.......SS.SSS
+SSSSSS.....SSSSSSSSSSeeeSSSSSSSS.....SSSS
 
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
-FusmssssssssssssssstttttttsF.SSSSSSSS.SSSSS....................................R
+FAsmssssssssssssssstttttttsF.SSSSSSSS.SSSSS....................................R
 F..g...............SSSSSSS.F.SSSSSSSS.SSSSS....................................R
 F..e................SSSSSS.F.SSSSSSSS.SSSSS....................................R
 F..g...............SSSSSSS.F.SSSSSSSS.wwwww....................................R
 F..S..................SSSS.F.SSSSSSSS.SSSSS....................................R
-F..........................F.SSSSSSSS.eeeee.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.R
+F..........................F.SSSSSSSS.eeeee.eeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....R
 F..........................F.SSSSSSSS.SSSSS....................................R
 F..........................F.SSSSSSSS.SSSSS....................................R
 F..........................F.SSSSSSSS.SSSSS....................................R
@@ -948,11 +947,11 @@ F..........................F.SSSSSSSS.SSSSS....................................R
 F..........................F.SSSSSSSS.SSSSS....................................R
 F..........................F.SSSSSSSS.wwwww....................................R
 F.SSSSSSSSSSSSSSSSSSSSSS...F.SSSSSSSS.SSSSS....................................R
-F.RRaaRaaaaaaaaaaaaaaaa.BB.F.SSSSSSSS.eeeee.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.R
+F.RRaaRaaaaaaaaaaaaaaaa.BB.F.SSSSSSSS.eeeee.eeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....R
 F.aaaaaaaaaaaaaaaaaaaaa....F.SSSSSSSS.SSSSS....................................R
 F.aaaaaaaaaaaaaaaaaaaaa....F.SSSSSSSS.SSSSS....................................A
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
-HHSSSSSSSRRRHHHSSSSSRRRHHHSSSSSSSSRRRHSSSSS
+HHSSSSSRRRHSSSSSSSSRRRHHHSSSSSRRRHSSSSS
 ── legend ──
 .  default
 R  fg=border -- rings, dividers and tracks
@@ -963,7 +962,6 @@ B  bold -- the title
 F  fg=focus -- the edges of the pane that holds focus
 s  bg=selection.fill -- the chosen row
 t  fg=secondary bg=selection.fill -- the quiet end of the chosen row
-u  fg=accent bg=selection.fill -- the mark of the chosen row
 e  fg=error -- errors and what has failed
 w  fg=warning -- warnings
 a  fg=soft(accent) -- the fill of the chart
@@ -993,7 +991,7 @@ Lines   506  Errors  32  Rate  142 /min
 │    ▆▅▆███▇███████████████████████    │
 │  0 ██████████████████████████████    │
 ╰──────────────────────────────────────╯
-↑↓ choose · ⏎ open · q quit
+↑↓ move · ⏎ open · q quit
 ```
 
 ```text
@@ -1025,12 +1023,12 @@ Lines   506  Errors  32  Rate  142 /min
 │    ▆▅▆███▇███████████████████████    │
 │  0 ██████████████████████████████    │
 ╰──────────────────────────────────────╯
-↑↓ choose · ⏎ open · q quit
+↑↓ move · ⏎ open · q quit
 ── style ──
-BBBBSSSSSSSSSSSS..........A.....SSSSSSSS
-SSSSSS.....SSSSSSSSSeeeSSSSSSS....SSSSS
+BBBBSSSSSSSSSSSS..........A.......SS.SSS
+SSSSSS.....SSSSSSSSSeeeSSSSSSS.....SSSS
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-FusmssssssssssssssssssssssssssstttttttsF
+FAsmssssssssssssssssssssssssssstttttttsF
 F..g...........................SSSSSSS.F
 F..e............................SSSSSS.F
 F..g...........................SSSSSSS.F
@@ -1046,7 +1044,7 @@ F.SS.RRRRaaRaaaaaaaaaaaaaaaaaaaaaaa.BB.F
 F....aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa....F
 F..S.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa....F
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-HHSSSSSSSRRRHSSSSSRRRHSSSSS
+HHSSSSSRRRHSSSSSRRRHSSSSS
 ── legend ──
 .  default
 R  fg=border -- rings, dividers and tracks
@@ -1057,7 +1055,6 @@ B  bold -- the title
 F  fg=focus -- the edges of the pane that holds focus
 s  bg=selection.fill -- the chosen row
 t  fg=secondary bg=selection.fill -- the quiet end of the chosen row
-u  fg=accent bg=selection.fill -- the mark of the chosen row
 e  fg=error -- errors and what has failed
 a  fg=soft(accent) -- the fill of the chart
 g  fg=success -- the mark of a running service
@@ -1072,21 +1069,21 @@ Lines   506  Errors  32  Rate  142 /min
 ╭──────────────────────────────────────╮
 │ 04:55 · GET /v1/stock/118 200 3ms    │
 │ 04:56 · POST /v1/orders 201 41ms     │
-│ 04:57 ! retry 1 of 3: inventory tim… │
+│ 04:57 ! retry 1 of 3: inventory…     │
 │ 04:58 · GET /v1/orders/9931 200 9ms  │
-│ 04:59 x inventory: connection refus… │
+│ 04:59 x inventory: connection…       │
 │ 05:00 · GET /healthz 200 1ms         │
 │ 05:01 · GET /v1/orders 200 12ms      │
 │ 05:02 · GET /v1/orders 200 14ms      │
 │ 05:03 · GET /v1/stock/118 200 3ms    │
 │ 05:04 · POST /v1/orders 201 41ms     │
-│ 05:05 ! retry 1 of 3: inventory tim… │
+│ 05:05 ! retry 1 of 3: inventory…     │
 │ 05:06 · GET /v1/orders/9931 200 9ms  │
-│ 05:07 x inventory: connection refus… │
+│ 05:07 x inventory: connection…       │
 │ 05:08 · GET /healthz 200 1ms         │
 │ 05:09 · GET /v1/orders 200 12ms      █
 ╰──────────────────────────────────────╯
-J K page · esc back · q quit
+esc back · J/K page · q quit · ⇟ scroll
 ```
 
 ```text
@@ -1105,30 +1102,30 @@ Lines   506  Errors  32  Rate  142 /min
 ╭──────────────────────────────────────╮
 │ 04:55 · GET /v1/stock/118 200 3ms    │
 │ 04:56 · POST /v1/orders 201 41ms     │
-│ 04:57 ! retry 1 of 3: inventory tim… │
+│ 04:57 ! retry 1 of 3: inventory…     │
 │ 04:58 · GET /v1/orders/9931 200 9ms  │
-│ 04:59 x inventory: connection refus… │
+│ 04:59 x inventory: connection…       │
 │ 05:00 · GET /healthz 200 1ms         │
 │ 05:01 · GET /v1/orders 200 12ms      │
 │ 05:02 · GET /v1/orders 200 14ms      │
 │ 05:03 · GET /v1/stock/118 200 3ms    │
 │ 05:04 · POST /v1/orders 201 41ms     │
-│ 05:05 ! retry 1 of 3: inventory tim… │
+│ 05:05 ! retry 1 of 3: inventory…     │
 │ 05:06 · GET /v1/orders/9931 200 9ms  │
-│ 05:07 x inventory: connection refus… │
+│ 05:07 x inventory: connection…       │
 │ 05:08 · GET /healthz 200 1ms         │
 │ 05:09 · GET /v1/orders 200 12ms      █
 ╰──────────────────────────────────────╯
-J K page · esc back · q quit
+esc back · J/K page · q quit · ⇟ scroll
 ── style ──
-AA........BBBBBBBBBBBBB...........A
-SSSSSS.....SSSSSSSSSeeeSSSSSSS....SSSSS
+..........BBBBBBBBBBBBB...........A
+SSSSSS.....SSSSSSSSSeeeSSSSSSS.....SSSS
 RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
 R.SSSSS.S..............................R
 R.SSSSS.S..............................R
 R.SSSSS.w..............................R
 R.SSSSS.S..............................R
-R.SSSSS.e.eeeeeeeeeeeeeeeeeeeeeeeeeeee.R
+R.SSSSS.e.eeeeeeeeeeeeeeeeeeeeee.......R
 R.SSSSS.S..............................R
 R.SSSSS.S..............................R
 R.SSSSS.S..............................R
@@ -1136,11 +1133,11 @@ R.SSSSS.S..............................R
 R.SSSSS.S..............................R
 R.SSSSS.w..............................R
 R.SSSSS.S..............................R
-R.SSSSS.e.eeeeeeeeeeeeeeeeeeeeeeeeeeee.R
+R.SSSSS.e.eeeeeeeeeeeeeeeeeeeeee.......R
 R.SSSSS.S..............................R
 R.SSSSS.S..............................A
 RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
-HHHSSSSSRRRHHHSSSSSRRRHSSSSS
+HHHSSSSSRRRHHHSSSSSRRRHSSSSSRRRHSSSSSSS
 ── legend ──
 .  default
 R  fg=border -- rings, dividers and tracks
@@ -1158,7 +1155,7 @@ w  fg=warning -- warnings
 | ---------------- | -------------------- | --------------------------------------------------------------------------------- |
 | Up, Down         | the list             | Chooses a service; the log follows the choice at once and shows its end           |
 | Enter, Escape    | on two screens       | Opens the log; goes back to the list                                              |
-| Shift-J, Shift-K | anywhere             | Moves the log down or up by its height less one row. The legend writes them `J K` |
+| Shift-J, Shift-K | anywhere             | Moves the log down or up by its height less one row. The legend writes them `J/K` |
 | F                | the log is let go    | Follows the end again, as a press on the pill                                     |
 | Tab              | anywhere             | The list, then the divider, then the list                                         |
 | Left, Right, `=` | the divider          | Moves it; puts it back                                                            |
@@ -1174,14 +1171,14 @@ A button takes no focus, so the list keeps it when the stream fails, and R works
 Two seconds later two more lines have come in. Compare with the page at 80 columns above: every row of the log moved up by two, in the frame that brought the lines, and nothing else changed but the count and the head.
 
 ```wireframe 80x22 id=log-grown-80
-Logs  production                                                  ⠴ Live  4m 14s
+Logs  production                                                  ⠋ Live  4m 14s
 Lines   511   Errors  32   Rate  142 /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
 │▌ ● api-gateway   60 /min │ 12:04:56 info  POST /v1/orders 201 41ms           │
 │  ● worker        64 /min │ 12:04:57 warn  retry 1 of 3: inventory timed out… │
 │  ✘ billing        failed │ 12:04:58 info  GET /v1/orders/9931 200 9ms        │
-│  ● search        18 /min │ 12:04:59 error inventory: connection refused 10.… │
+│  ● search        18 /min │ 12:04:59 error inventory: connection refused…     │
 │  ○ cron             idle │ 12:05:00 info  GET /healthz 200 1ms               │
 │                          │ 12:05:01 info  GET /v1/orders 200 12ms            │
 │                          │ 12:05:02 info  GET /v1/orders 200 14ms            │
@@ -1189,13 +1186,13 @@ Lines   511   Errors  32   Rate  142 /min
 │                          │ 12:05:04 info  POST /v1/orders 201 41ms           │
 │                          │ 12:05:05 warn  retry 1 of 3: inventory timed out… │
 │                          │ 12:05:06 info  GET /v1/orders/9931 200 9ms        │
-│                          │ 12:05:07 error inventory: connection refused 10.… │
+│                          │ 12:05:07 error inventory: connection refused…     │
 │ Lines every 10 seconds   │ 12:05:08 info  GET /healthz 200 1ms               │
 │ ┈┈▂▁┈▂▄▃▅▆▄▃▅▇▆▅▇▆█▇▇ 24 │ 12:05:09 info  GET /v1/orders 200 12ms            │
 │ ▆███▇████████████████    │ 12:05:10 info  GET /v1/orders 200 14ms            │
 │ █████████████████████    │ 12:05:11 info  GET /v1/stock/118 200 3ms          █
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
-↑↓ choose · J K page · tab divider · q quit
+↑↓ move · ⇥ divider · J/K page · q quit
 ```
 
 ```text
@@ -1217,7 +1214,7 @@ Lines   506   Errors  32   Rate  142 /min
 │  ● worker        64 /min │ 12:04:40 info  POST /v1/orders 201 41ms           │
 │  ✘ billing        failed │ 12:04:41 warn  retry 1 of 3: inventory timed out… │
 │  ● search        18 /min │ 12:04:42 info  GET /v1/orders/9931 200 9ms        │
-│  ○ cron             idle │ 12:04:43 error inventory: connection refused 10.… │
+│  ○ cron             idle │ 12:04:43 error inventory: connection refused…     │
 │                          │ 12:04:44 info  GET /healthz 200 1ms               │
 │                          │ 12:04:45 info  GET /v1/orders 200 12ms            │
 │                          │ 12:04:46 info  GET /v1/orders 200 14ms            │
@@ -1225,12 +1222,12 @@ Lines   506   Errors  32   Rate  142 /min
 │                          │ 12:04:48 info  POST /v1/orders 201 41ms           │
 │                          │ 12:04:49 warn  retry 1 of 3: inventory timed out… │
 │                          │ 12:04:50 info  GET /v1/orders/9931 200 9ms        │
-│ Lines every 10 seconds   │ 12:04:51 error inventory: connection refused 10.… │
+│ Lines every 10 seconds   │ 12:04:51 error inventory: connection refused…     │
 │ ┈┈▂▁┈▂▄▃▅▆▄▃▅▇▆▅▇▆█▇▇ 24 │ 12:04:52 info  GET /healthz 200 1ms               │
 │ ▆███▇████████████████    │ 12:04:53 info  GET /v1/orders 200 12ms            █
-│ █████████████████████    │ 12:04:54 info  GET /v1/orders 200 14ms        ▐˅▌ │
+│ █████████████████████    │ 12:04:54 info  GET /v1/orders 200 14ms         ▐˅▌│
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
-↑↓ choose · J K page · f follow · tab divider · q quit
+↑↓ move · ⇥ divider · J/K page · f follow · q quit
 ```
 
 ```text
@@ -1250,7 +1247,7 @@ Lines   506   Errors  32   Rate  142 /min
 │  ● worker        64 /min │ 12:04:40 info  POST /v1/orders 201 41ms           │
 │  ✘ billing        failed │ 12:04:41 warn  retry 1 of 3: inventory timed out… │
 │  ● search        18 /min │ 12:04:42 info  GET /v1/orders/9931 200 9ms        │
-│  ○ cron             idle │ 12:04:43 error inventory: connection refused 10.… │
+│  ○ cron             idle │ 12:04:43 error inventory: connection refused…     │
 │                          │ 12:04:44 info  GET /healthz 200 1ms               │
 │                          │ 12:04:45 info  GET /v1/orders 200 12ms            │
 │                          │ 12:04:46 info  GET /v1/orders 200 14ms            │
@@ -1258,22 +1255,22 @@ Lines   506   Errors  32   Rate  142 /min
 │                          │ 12:04:48 info  POST /v1/orders 201 41ms           │
 │                          │ 12:04:49 warn  retry 1 of 3: inventory timed out… │
 │                          │ 12:04:50 info  GET /v1/orders/9931 200 9ms        │
-│ Lines every 10 seconds   │ 12:04:51 error inventory: connection refused 10.… │
+│ Lines every 10 seconds   │ 12:04:51 error inventory: connection refused…     │
 │ ┈┈▂▁┈▂▄▃▅▆▄▃▅▇▆▅▇▆█▇▇ 24 │ 12:04:52 info  GET /healthz 200 1ms               │
 │ ▆███▇████████████████    │ 12:04:53 info  GET /v1/orders 200 12ms            █
-│ █████████████████████    │ 12:04:54 info  GET /v1/orders 200 14ms        ▐˅▌ │
+│ █████████████████████    │ 12:04:54 info  GET /v1/orders 200 14ms         ▐˅▌│
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
-↑↓ choose · J K page · f follow · tab divider · q quit
+↑↓ move · ⇥ divider · J/K page · f follow · q quit
 ── style ──
-BBBBSSSSSSSSSSSS..................................................A.....SSSSSSSS
-SSSSSS.....SSSSSSSSSSeeeSSSSSSSS....SSSSS
+BBBBSSSSSSSSSSSS..................................................A.......SS.SSS
+SSSSSS.....SSSSSSSSSSeeeSSSSSSSS.....SSSS
 
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
-FusmssssssssssssssstttttttsF.SSSSSSSS.SSSSS....................................R
+FAsmssssssssssssssstttttttsF.SSSSSSSS.SSSSS....................................R
 F..g...............SSSSSSS.F.SSSSSSSS.SSSSS....................................R
 F..e................SSSSSS.F.SSSSSSSS.wwwww....................................R
 F..g...............SSSSSSS.F.SSSSSSSS.SSSSS....................................R
-F..S..................SSSS.F.SSSSSSSS.eeeee.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.R
+F..S..................SSSS.F.SSSSSSSS.eeeee.eeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....R
 F..........................F.SSSSSSSS.SSSSS....................................R
 F..........................F.SSSSSSSS.SSSSS....................................R
 F..........................F.SSSSSSSS.SSSSS....................................R
@@ -1281,12 +1278,12 @@ F..........................F.SSSSSSSS.SSSSS....................................R
 F..........................F.SSSSSSSS.SSSSS....................................R
 F..........................F.SSSSSSSS.wwwww....................................R
 F..........................F.SSSSSSSS.SSSSS....................................R
-F.SSSSSSSSSSSSSSSSSSSSSS...F.SSSSSSSS.eeeee.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.R
+F.SSSSSSSSSSSSSSSSSSSSSS...F.SSSSSSSS.eeeee.eeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....R
 F.RRaaRaaaaaaaaaaaaaaaa.BB.F.SSSSSSSS.SSSSS....................................R
 F.aaaaaaaaaaaaaaaaaaaaa....F.SSSSSSSS.SSSSS....................................A
-F.aaaaaaaaaaaaaaaaaaaaa....F.SSSSSSSS.SSSSS................................APA.R
+F.aaaaaaaaaaaaaaaaaaaaa....F.SSSSSSSS.SSSSS.................................APAR
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
-HHSSSSSSSRRRHHHSSSSSRRRHSSSSSSSRRRHHHSSSSSSSSRRRHSSSSS
+HHSSSSSRRRHSSSSSSSSRRRHHHSSSSSRRRHSSSSSSSRRRHSSSSS
 ── legend ──
 .  default
 R  fg=border -- rings, dividers and tracks
@@ -1298,7 +1295,6 @@ F  fg=focus -- the edges of the pane that holds focus
 P  fg=contrast bg=accent bold -- the label of a raised button or pill
 s  bg=selection.fill -- the chosen row
 t  fg=secondary bg=selection.fill -- the quiet end of the chosen row
-u  fg=accent bg=selection.fill -- the mark of the chosen row
 e  fg=error -- errors and what has failed
 w  fg=warning -- warnings
 a  fg=soft(accent) -- the fill of the chart
@@ -1309,7 +1305,7 @@ m  fg=success bg=selection.fill -- the mark of the chosen row
 A while later 38 lines have come in. The rows in sight are the rows that were in sight; the thumb has moved up, because the end is further away, and the pill counts. The thumb is one row already, so it does not get smaller.
 
 ```wireframe 80x22 id=log-back-grown-80
-Logs  production                                                  ⠴ Live  4m 50s
+Logs  production                                                  ⠋ Live  4m 50s
 Lines   595   Errors  37   Rate  142 /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
@@ -1317,7 +1313,7 @@ Lines   595   Errors  37   Rate  142 /min
 │  ● worker        64 /min │ 12:04:40 info  POST /v1/orders 201 41ms           │
 │  ✘ billing        failed │ 12:04:41 warn  retry 1 of 3: inventory timed out… │
 │  ● search        18 /min │ 12:04:42 info  GET /v1/orders/9931 200 9ms        │
-│  ○ cron             idle │ 12:04:43 error inventory: connection refused 10.… │
+│  ○ cron             idle │ 12:04:43 error inventory: connection refused…     │
 │                          │ 12:04:44 info  GET /healthz 200 1ms               │
 │                          │ 12:04:45 info  GET /v1/orders 200 12ms            │
 │                          │ 12:04:46 info  GET /v1/orders 200 14ms            │
@@ -1325,12 +1321,12 @@ Lines   595   Errors  37   Rate  142 /min
 │                          │ 12:04:48 info  POST /v1/orders 201 41ms           │
 │                          │ 12:04:49 warn  retry 1 of 3: inventory timed out… │
 │                          │ 12:04:50 info  GET /v1/orders/9931 200 9ms        │
-│ Lines every 10 seconds   │ 12:04:51 error inventory: connection refused 10.… █
+│ Lines every 10 seconds   │ 12:04:51 error inventory: connection refused…     █
 │ ▁▂▄▃▂▅▆▄▅▇▆▄▅▇█▇▇▆▇▆▇ 24 │ 12:04:52 info  GET /healthz 200 1ms               │
 │ █████████████████████    │ 12:04:53 info  GET /v1/orders 200 12ms            │
-│ █████████████████████    │ 12:04:54 info  GET /v1/orders 200▐˅ 38 new lines▌ │
+│ █████████████████████    │ 12:04:54 info  GET /v1/orders 200 ▐˅ 38 new lines▌│
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
-↑↓ choose · J K page · f follow · tab divider · q quit
+↑↓ move · ⇥ divider · J/K page · f follow · q quit
 ```
 
 ```text
@@ -1341,7 +1337,7 @@ Callouts (80x22, 0-based):
 
 ```text
 ── chars ──
-Logs  production                                                  ⠴ Live  4m 50s
+Logs  production                                                  ⠋ Live  4m 50s
 Lines   595   Errors  37   Rate  142 /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
@@ -1349,7 +1345,7 @@ Lines   595   Errors  37   Rate  142 /min
 │  ● worker        64 /min │ 12:04:40 info  POST /v1/orders 201 41ms           │
 │  ✘ billing        failed │ 12:04:41 warn  retry 1 of 3: inventory timed out… │
 │  ● search        18 /min │ 12:04:42 info  GET /v1/orders/9931 200 9ms        │
-│  ○ cron             idle │ 12:04:43 error inventory: connection refused 10.… │
+│  ○ cron             idle │ 12:04:43 error inventory: connection refused…     │
 │                          │ 12:04:44 info  GET /healthz 200 1ms               │
 │                          │ 12:04:45 info  GET /v1/orders 200 12ms            │
 │                          │ 12:04:46 info  GET /v1/orders 200 14ms            │
@@ -1357,22 +1353,22 @@ Lines   595   Errors  37   Rate  142 /min
 │                          │ 12:04:48 info  POST /v1/orders 201 41ms           │
 │                          │ 12:04:49 warn  retry 1 of 3: inventory timed out… │
 │                          │ 12:04:50 info  GET /v1/orders/9931 200 9ms        │
-│ Lines every 10 seconds   │ 12:04:51 error inventory: connection refused 10.… █
+│ Lines every 10 seconds   │ 12:04:51 error inventory: connection refused…     █
 │ ▁▂▄▃▂▅▆▄▅▇▆▄▅▇█▇▇▆▇▆▇ 24 │ 12:04:52 info  GET /healthz 200 1ms               │
 │ █████████████████████    │ 12:04:53 info  GET /v1/orders 200 12ms            │
-│ █████████████████████    │ 12:04:54 info  GET /v1/orders 200▐˅ 38 new lines▌ │
+│ █████████████████████    │ 12:04:54 info  GET /v1/orders 200 ▐˅ 38 new lines▌│
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
-↑↓ choose · J K page · f follow · tab divider · q quit
+↑↓ move · ⇥ divider · J/K page · f follow · q quit
 ── style ──
-BBBBSSSSSSSSSSSS..................................................A.....SSSSSSSS
-SSSSSS.....SSSSSSSSSSeeeSSSSSSSS....SSSSS
+BBBBSSSSSSSSSSSS..................................................A.......SS.SSS
+SSSSSS.....SSSSSSSSSSeeeSSSSSSSS.....SSSS
 
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
-FusmssssssssssssssstttttttsF.SSSSSSSS.SSSSS....................................R
+FAsmssssssssssssssstttttttsF.SSSSSSSS.SSSSS....................................R
 F..g...............SSSSSSS.F.SSSSSSSS.SSSSS....................................R
 F..e................SSSSSS.F.SSSSSSSS.wwwww....................................R
 F..g...............SSSSSSS.F.SSSSSSSS.SSSSS....................................R
-F..S..................SSSS.F.SSSSSSSS.eeeee.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.R
+F..S..................SSSS.F.SSSSSSSS.eeeee.eeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....R
 F..........................F.SSSSSSSS.SSSSS....................................R
 F..........................F.SSSSSSSS.SSSSS....................................R
 F..........................F.SSSSSSSS.SSSSS....................................R
@@ -1380,12 +1376,12 @@ F..........................F.SSSSSSSS.SSSSS....................................R
 F..........................F.SSSSSSSS.SSSSS....................................R
 F..........................F.SSSSSSSS.wwwww....................................R
 F..........................F.SSSSSSSS.SSSSS....................................R
-F.SSSSSSSSSSSSSSSSSSSSSS...F.SSSSSSSS.eeeee.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.A
+F.SSSSSSSSSSSSSSSSSSSSSS...F.SSSSSSSS.eeeee.eeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....A
 F.aaaaaaaaaaaaaaaaaaaaa.BB.F.SSSSSSSS.SSSSS....................................R
 F.aaaaaaaaaaaaaaaaaaaaa....F.SSSSSSSS.SSSSS....................................R
-F.aaaaaaaaaaaaaaaaaaaaa....F.SSSSSSSS.SSSSS...................APPPPPPPPPPPPPPA.R
+F.aaaaaaaaaaaaaaaaaaaaa....F.SSSSSSSS.SSSSS....................APPPPPPPPPPPPPPAR
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
-HHSSSSSSSRRRHHHSSSSSRRRHSSSSSSSRRRHHHSSSSSSSSRRRHSSSSS
+HHSSSSSRRRHSSSSSSSSRRRHHHSSSSSRRRHSSSSSSSRRRHSSSSS
 ── legend ──
 .  default
 R  fg=border -- rings, dividers and tracks
@@ -1397,7 +1393,6 @@ F  fg=focus -- the edges of the pane that holds focus
 P  fg=contrast bg=accent bold -- the label of a raised button or pill
 s  bg=selection.fill -- the chosen row
 t  fg=secondary bg=selection.fill -- the quiet end of the chosen row
-u  fg=accent bg=selection.fill -- the mark of the chosen row
 e  fg=error -- errors and what has failed
 w  fg=warning -- warnings
 a  fg=soft(accent) -- the fill of the chart
@@ -1406,7 +1401,7 @@ m  fg=success bg=selection.fill -- the mark of the chosen row
 ```
 
 ```wireframe 120x24 id=log-back-grown-120
-Logs  production                                                                                          ⠴ Live  4m 50s
+Logs  production                                                                                          ⠋ Live  4m 50s
 Lines   595   Errors  37   Rate  142 /min
 
 ╭───────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────╮
@@ -1427,9 +1422,9 @@ Lines   595   Errors  37   Rate  142 /min
 │ Lines every 10 seconds            │ 12:04:49 warn  retry 1 of 3: inventory timed out after 2s           trace 8f21d1 │
 │ 25 ▁┈▂▄▄▃▂▅▆▄▃▅▇▇▆▄▅▇▆█▇▇▇▆▇▆▇ 24 │ 12:04:50 info  GET /v1/orders/9931 200 9ms                          trace 8f21e0 │
 │    █▇█████████████████████████    │ 12:04:51 error inventory: connection refused 10.0.4.12:8443         trace 8f21d1 │
-│  0 ███████████████████████████    │ 12:04:52 info  GET /healthz 200 1ms                             ▐˅ 38 new lines▌ │
+│  0 ███████████████████████████    │ 12:04:52 info  GET /healthz 200 1ms                              ▐˅ 38 new lines▌│
 ╰───────────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────╯
-↑↓ choose · J K page · f follow · tab divider · q quit
+↑↓ move · ⇥ divider · J/K page · f follow · q quit
 ```
 
 ```text
@@ -1439,26 +1434,26 @@ Callouts (120x24, 0-based):
 ```
 
 ```wireframe 40x20 id=log-back-grown-40
-‹ Services  api-gateway           ⠴ Live
+‹ Services  api-gateway           ⠋ Live
 Lines   595  Errors  37  Rate  142 /min
 ╭──────────────────────────────────────╮
-│ 04:41 ! retry 1 of 3: inventory tim… │
+│ 04:41 ! retry 1 of 3: inventory…     │
 │ 04:42 · GET /v1/orders/9931 200 9ms  │
-│ 04:43 x inventory: connection refus… │
+│ 04:43 x inventory: connection…       │
 │ 04:44 · GET /healthz 200 1ms         │
 │ 04:45 · GET /v1/orders 200 12ms      │
 │ 04:46 · GET /v1/orders 200 14ms      │
 │ 04:47 · GET /v1/stock/118 200 3ms    │
 │ 04:48 · POST /v1/orders 201 41ms     │
-│ 04:49 ! retry 1 of 3: inventory tim… │
+│ 04:49 ! retry 1 of 3: inventory…     │
 │ 04:50 · GET /v1/orders/9931 200 9ms  │
-│ 04:51 x inventory: connection refus… │
+│ 04:51 x inventory: connection…       │
 │ 04:52 · GET /healthz 200 1ms         █
 │ 04:53 · GET /v1/orders 200 12ms      │
 │ 04:54 · GET /v1/orders 200 14ms      │
-│ 04:55 · GET /v1/stoc▐˅ 38 new lines▌ │
+│ 04:55 · GET /v1/stock▐˅ 38 new lines▌│
 ╰──────────────────────────────────────╯
-J K page · f follow · esc back · q quit
+esc back · J/K page · f follow · q quit
 ```
 
 ```text
@@ -1479,7 +1474,7 @@ Lines   506   Errors  32   Rate  142 /min
 │  ✘ billing        failed ┃ 12:04:56 info  POST /v1/orders 201 41ms           │
 │  ● search        18 /min ┃ 12:04:57 warn  retry 1 of 3: inventory timed out… │
 │  ○ cron             idle ┃ 12:04:58 info  GET /v1/orders/9931 200 9ms        │
-│                          ┃ 12:04:59 error inventory: connection refused 10.… │
+│                          ┃ 12:04:59 error inventory: connection refused…     │
 │                          ┃ 12:05:00 info  GET /healthz 200 1ms               │
 │                          ┃ 12:05:01 info  GET /v1/orders 200 12ms            │
 │                          ┃ 12:05:02 info  GET /v1/orders 200 14ms            │
@@ -1487,11 +1482,11 @@ Lines   506   Errors  32   Rate  142 /min
 │                          ┃ 12:05:04 info  POST /v1/orders 201 41ms           │
 │                          ┃ 12:05:05 warn  retry 1 of 3: inventory timed out… │
 │ Lines every 10 seconds   ┃ 12:05:06 info  GET /v1/orders/9931 200 9ms        │
-│ ┈┈▂▁┈▂▄▃▅▆▄▃▅▇▆▅▇▆█▇▇ 24 ┃ 12:05:07 error inventory: connection refused 10.… │
+│ ┈┈▂▁┈▂▄▃▅▆▄▃▅▇▆▅▇▆█▇▇ 24 ┃ 12:05:07 error inventory: connection refused…     │
 │ ▆███▇████████████████    ┃ 12:05:08 info  GET /healthz 200 1ms               │
 │ █████████████████████    ┃ 12:05:09 info  GET /v1/orders 200 12ms            █
 ╰──────────────────────────┻───────────────────────────────────────────────────╯
-←→ move · = reset · J K page · tab list · q quit
+←→ move · = reset · ⇥ list · J/K page · q quit
 ```
 
 ```text
@@ -1512,7 +1507,7 @@ Lines   506   Errors  32   Rate  142 /min
 │  ✘ billing        failed ┃ 12:04:56 info  POST /v1/orders 201 41ms           │
 │  ● search        18 /min ┃ 12:04:57 warn  retry 1 of 3: inventory timed out… │
 │  ○ cron             idle ┃ 12:04:58 info  GET /v1/orders/9931 200 9ms        │
-│                          ┃ 12:04:59 error inventory: connection refused 10.… │
+│                          ┃ 12:04:59 error inventory: connection refused…     │
 │                          ┃ 12:05:00 info  GET /healthz 200 1ms               │
 │                          ┃ 12:05:01 info  GET /v1/orders 200 12ms            │
 │                          ┃ 12:05:02 info  GET /v1/orders 200 14ms            │
@@ -1520,22 +1515,22 @@ Lines   506   Errors  32   Rate  142 /min
 │                          ┃ 12:05:04 info  POST /v1/orders 201 41ms           │
 │                          ┃ 12:05:05 warn  retry 1 of 3: inventory timed out… │
 │ Lines every 10 seconds   ┃ 12:05:06 info  GET /v1/orders/9931 200 9ms        │
-│ ┈┈▂▁┈▂▄▃▅▆▄▃▅▇▆▅▇▆█▇▇ 24 ┃ 12:05:07 error inventory: connection refused 10.… │
+│ ┈┈▂▁┈▂▄▃▅▆▄▃▅▇▆▅▇▆█▇▇ 24 ┃ 12:05:07 error inventory: connection refused…     │
 │ ▆███▇████████████████    ┃ 12:05:08 info  GET /healthz 200 1ms               │
 │ █████████████████████    ┃ 12:05:09 info  GET /v1/orders 200 12ms            █
 ╰──────────────────────────┻───────────────────────────────────────────────────╯
-←→ move · = reset · J K page · tab list · q quit
+←→ move · = reset · ⇥ list · J/K page · q quit
 ── style ──
-BBBBSSSSSSSSSSSS..................................................A.....SSSSSSSS
-SSSSSS.....SSSSSSSSSSeeeSSSSSSSS....SSSSS
+BBBBSSSSSSSSSSSS..................................................A.......SS.SSS
+SSSSSS.....SSSSSSSSSSeeeSSSSSSSS.....SSSS
 
 RRRRRRRRRRRRRRRRRRRRRRGGGGGGGGGGGRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
-RkiniiiiiiiiiiiiiiijjjjjjjiG.SSSSSSSS.SSSSS....................................R
+RSiniiiiiiiiiiiiiiijjjjjjjiG.SSSSSSSS.SSSSS....................................R
 R..g...............SSSSSSS.G.SSSSSSSS.SSSSS....................................R
 R..e................SSSSSS.G.SSSSSSSS.SSSSS....................................R
 R..g...............SSSSSSS.G.SSSSSSSS.wwwww....................................R
 R..S..................SSSS.G.SSSSSSSS.SSSSS....................................R
-R..........................G.SSSSSSSS.eeeee.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.R
+R..........................G.SSSSSSSS.eeeee.eeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....R
 R..........................G.SSSSSSSS.SSSSS....................................R
 R..........................G.SSSSSSSS.SSSSS....................................R
 R..........................G.SSSSSSSS.SSSSS....................................R
@@ -1543,11 +1538,11 @@ R..........................G.SSSSSSSS.SSSSS....................................R
 R..........................G.SSSSSSSS.SSSSS....................................R
 R..........................G.SSSSSSSS.wwwww....................................R
 R.SSSSSSSSSSSSSSSSSSSSSS...G.SSSSSSSS.SSSSS....................................R
-R.RRaaRaaaaaaaaaaaaaaaa.BB.G.SSSSSSSS.eeeee.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.R
+R.RRaaRaaaaaaaaaaaaaaaa.BB.G.SSSSSSSS.eeeee.eeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....R
 R.aaaaaaaaaaaaaaaaaaaaa....G.SSSSSSSS.SSSSS....................................R
 R.aaaaaaaaaaaaaaaaaaaaa....G.SSSSSSSS.SSSSS....................................A
 RRRRRRRRRRRRRRRRRRRRRRRRRRRGRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
-HHSSSSSRRRHSSSSSSRRRHHHSSSSSRRRHHHSSSSSRRRHSSSSS
+HHSSSSSRRRHSSSSSSRRRHSSSSSRRRHHHSSSSSRRRHSSSSS
 ── legend ──
 .  default
 R  fg=border -- rings, dividers and tracks
@@ -1558,7 +1553,6 @@ B  bold -- the title
 G  fg=focus bold -- the divider with focus or in hand, and its tip
 i  bg=selection.inactive -- the chosen row while focus is elsewhere
 j  fg=secondary bg=selection.inactive -- its quiet end
-k  fg=accent bg=selection.inactive -- its mark
 e  fg=error -- errors and what has failed
 w  fg=warning -- warnings
 a  fg=soft(accent) -- the fill of the chart
@@ -1792,7 +1786,7 @@ Lines   506   Errors  32   Rate  142 /min
 │ ▆███▇████████████████    │                                                   │
 │ █████████████████████    │                                                   │
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
-↑↓ choose · tab divider · q quit
+↑↓ move · ⇥ divider · q quit
 ```
 
 ```text
@@ -1823,7 +1817,7 @@ Lines   506   Errors  32   Rate  142 /min
 │ ▆███▇████████████████    │                                                   │
 │ █████████████████████    │                                                   │
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
-↑↓ choose · tab divider · q quit
+↑↓ move · ⇥ divider · q quit
 ── style ──
 BBBBSSSSSSSSSSSS..................................................A.....SSSSSSSS
 SSSSSS.....SSSSSSSSSSeeeSSSSSSSS....SSSSS
@@ -1846,7 +1840,7 @@ F.RRaaRaaaaaaaaaaaaaaaa.BB.F...................................................R
 F.aaaaaaaaaaaaaaaaaaaaa....F...................................................R
 F.aaaaaaaaaaaaaaaaaaaaa....F...................................................R
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
-HHSSSSSSSRRRHHHSSSSSSSSRRRHSSSSS
+HHSSSSSRRRHSSSSSSSSRRRHSSSSS
 ── legend ──
 .  default
 R  fg=border -- rings, dividers and tracks
@@ -1887,7 +1881,7 @@ Lines   506   Errors  32   Rate  142 /min
 │    ▆▅████▇████████████████████    │                                                                                  │
 │  0 ███████████████████████████    │                                                                                  │
 ╰───────────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────╯
-↑↓ choose · tab divider · q quit
+↑↓ move · ⇥ divider · q quit
 ```
 
 ```text
@@ -1949,7 +1943,7 @@ Lines     –   Errors   –   Rate    – /min
 │                          │                                                   │
 │                          │                                                   │
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
-↑↓ choose · tab divider · r retry · q quit
+↑↓ move · ⇥ divider · r retry · q quit
 ```
 
 ```text
@@ -1982,7 +1976,7 @@ Lines     –   Errors   –   Rate    – /min
 │                          │                                                   │
 │                          │                                                   │
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
-↑↓ choose · tab divider · r retry · q quit
+↑↓ move · ⇥ divider · r retry · q quit
 ── style ──
 BBBBSSSSSSSSSSSS................................................e........SSSSSSS
 SSSSSS.....SSSSSSSSSS...SSSSSSSS....SSSSS
@@ -2005,7 +1999,7 @@ F.SSSSSSS..................F...................................................R
 F..........................F...................................................R
 F..........................F...................................................R
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
-HHSSSSSSSRRRHHHSSSSSSSSRRRHSSSSSSRRRHSSSSS
+HHSSSSSRRRHSSSSSSSSRRRHSSSSSSRRRHSSSSS
 ── legend ──
 .  default
 R  fg=border -- rings, dividers and tracks
@@ -2046,7 +2040,7 @@ Lines     –   Errors   –   Rate    – /min
 │                                   │                                                                                  │
 │                                   │                                                                                  │
 ╰───────────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────╯
-↑↓ choose · tab divider · r retry · q quit
+↑↓ move · ⇥ divider · r retry · q quit
 ```
 
 ```text
@@ -2078,7 +2072,7 @@ Lines     –  Errors   –  Rate    – /min
 │                                      │
 │                                      │
 ╰──────────────────────────────────────╯
-↑↓ choose · r retry · q quit
+↑↓ move · r retry · q quit
 ```
 
 ```text
@@ -2107,7 +2101,7 @@ Lines     –  Errors   –  Rate    – /min
 │                                      │
 │                                      │
 ╰──────────────────────────────────────╯
-r retry · esc back · q quit
+esc back · r retry · q quit
 ```
 
 ```text
@@ -2140,7 +2134,7 @@ Lines   506   Errors  32   Rate    – /min
 │ ▆███▇████████████████    │ 12:05:09 info  GET /v1/orders 200 12ms            │
 │ █████████████████████    │ ✘ The stream closed.  ▐Retry  r▌                  █
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
-↑↓ choose · J K page · tab divider · r retry · q quit
+↑↓ move · ⇥ divider · J/K page · r retry · q quit
 ```
 
 ```text
@@ -2172,7 +2166,7 @@ Lines   506   Errors  32   Rate    – /min
 │ ▆███▇████████████████    │ 12:05:09 info  GET /v1/orders 200 12ms            │
 │ █████████████████████    │ ✘ The stream closed.  ▐Retry  r▌                  █
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
-↑↓ choose · J K page · tab divider · r retry · q quit
+↑↓ move · ⇥ divider · J/K page · r retry · q quit
 ── style ──
 BBBBSSSSSSSSSSSS................................................e........SSSSSSS
 SSSSSS.....SSSSSSSSSSeeeSSSSSSSS....SSSSS
@@ -2195,7 +2189,7 @@ F.RRaaRaaaaaaaaaaaaaaaa.BB.F.SSSSSSSS.SSSSS....................................R
 F.aaaaaaaaaaaaaaaaaaaaa....F.SSSSSSSS.SSSSS....................................R
 F.aaaaaaaaaaaaaaaaaaaaa....F.ee....................APPPPPPPQA..................A
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
-HHSSSSSSSRRRHHHSSSSSRRRHHHSSSSSSSSRRRHSSSSSSRRRHSSSSS
+HHSSSSSRRRHSSSSSSSSRRRHHHSSSSSRRRHSSSSSSRRRHSSSSS
 ── legend ──
 .  default
 R  fg=border -- rings, dividers and tracks
@@ -2240,7 +2234,7 @@ Lines   595   Errors  37   Rate  142 /min
 | #####################    | 12:04:53 info  GET /v1/orders 200 12ms            |
 | #####################    | 12:04:54 info  GET /v1/orders 200[v 38 new lines] |
 +--------------------------+---------------------------------------------------+
-^v choose - J K page - f follow - tab divider - q quit
+up/down move | tab divider | J/K page | f follow | q quit
 ```
 
 ```text
@@ -2271,7 +2265,7 @@ Lines   506   Errors  32   Rate  142 /min
 │ ▆███▇████████████████    │ 12:05:08 info  GET /healthz 200 1ms               │
 │ █████████████████████    │ 12:05:09 info  GET /v1/orders 200 12ms            █
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
-↑↓ choose · J K page · tab divider · q quit
+↑↓ move · ⇥ divider · J/K page · q quit
 ```
 
 ```text
@@ -2303,7 +2297,7 @@ Lines   506   Errors  32   Rate  142 /min
 │ ▆███▇████████████████    │ 12:05:08 info  GET /healthz 200 1ms               │
 │ █████████████████████    │ 12:05:09 info  GET /v1/orders 200 12ms            █
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
-↑↓ choose · J K page · tab divider · q quit
+↑↓ move · ⇥ divider · J/K page · q quit
 ── style ──
 bbbbdddddddddddd..................................................b.....dddddddd
 dddddd.....dddddddddd...dddddddd....ddddd
@@ -2326,7 +2320,7 @@ dddddd.....dddddddddd...dddddddd....ddddd
 ..ddddddddddddddddddddd......dddddddd.ddddd....................................d
 ..ddddddddddddddddddddd......dddddddd.ddddd....................................b
 ............................dddddddddddddddddddddddddddddddddddddddddddddddddddd
-bbddddddddddbbbddddddddbbbdddddddddddbddddd
+bbddddddddbdddddddddddbbbddddddddbddddd
 ── legend ──
 .  default
 d  dim -- `secondary`, `border`: times, captions, rings and tracks

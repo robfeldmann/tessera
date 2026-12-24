@@ -149,6 +149,7 @@ package.targets.append(contentsOf: [
     name: "DemoSupport",
     dependencies: [
       KindCatalogue,
+      LiveLog,
       ReplayBench,
       Tessera,
       TesseraHarness,
@@ -243,7 +244,12 @@ package.targets.append(
 // MARK: LiveLog
 
 package.targets.append(contentsOf: [
-  .target(name: "LiveLog"),
+  .target(
+    name: "LiveLog",
+    dependencies: [
+      Tessera
+    ]
+  ),
   .testTarget(
     name: "LiveLogTests",
     dependencies: [

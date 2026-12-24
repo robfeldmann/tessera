@@ -1,0 +1,63 @@
+── chars ──
+Logs  production                                                  ⠋ Live  4m 50s
+Lines   595   Errors  37   Rate  142 /min
+
+╭──────────────────────────────────────────────────────────────────────────────╮
+│▌ ● api-gateway   60 /min │ 12:04:39 info  GET /v1/stock/118 200 3ms          │
+│  ● worker        64 /min │ 12:04:40 info  POST /v1/orders 201 41ms           │
+│  ✘ billing        failed │ 12:04:41 warn  retry 1 of 3: inventory timed out… │
+│  ● search        18 /min │ 12:04:42 info  GET /v1/orders/9931 200 9ms        │
+│  ○ cron             idle │ 12:04:43 error inventory: connection refused…     │
+│                          │ 12:04:44 info  GET /healthz 200 1ms               │
+│                          │ 12:04:45 info  GET /v1/orders 200 12ms            │
+│                          │ 12:04:46 info  GET /v1/orders 200 14ms            │
+│                          │ 12:04:47 info  GET /v1/stock/118 200 3ms          │
+│                          │ 12:04:48 info  POST /v1/orders 201 41ms           │
+│                          │ 12:04:49 warn  retry 1 of 3: inventory timed out… │
+│                          │ 12:04:50 info  GET /v1/orders/9931 200 9ms        │
+│ Lines every 10 seconds   │ 12:04:51 error inventory: connection refused…     █
+│ ▁▂▄▃▂▅▆▄▅▇▆▄▅▇█▇▇▆▇▆▇ 24 │ 12:04:52 info  GET /healthz 200 1ms               │
+│ █████████████████████    │ 12:04:53 info  GET /v1/orders 200 12ms            │
+│ █████████████████████    │ 12:04:54 info  GET /v1/orders 200 ▐˅ 38 new lines▌│
+╰──────────────────────────────────────────────────────────────────────────────╯
+↑↓ move · ⇥ divider · J/K page · f follow · q quit
+── style ──
+AAAABBBBBBBBBBBB..................................................C.DDDD..BB.BBB
+BBBBBBDDDDDBBBBBBBBBBEEEBBBBBBBB.DDD.BBBB
+
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+FCGHGGGGGGGGGGGGGGGIIIIIIIGJ.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDD..........F
+F..K...............BBBBBBB.J.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDD...........F
+F..E................BBBBBB.J.BBBBBBBBDLLLLLDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.F
+F..K...............BBBBBBB.J.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDDDD........F
+F..B..................BBBB.J.BBBBBBBBDEEEEEDEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.....F
+F..........................J.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDD...............F
+F..........................J.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDD............F
+F..........................J.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDD............F
+F..........................J.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDD..........F
+F..........................J.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDD...........F
+F..........................J.BBBBBBBBDLLLLLDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.F
+F..........................J.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDDDD........F
+F.BBBBBBBBBBBBBBBBBBBBBB...J.BBBBBBBBDEEEEEDEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.....C
+F.MMMMMMMMMMMMMMMMMMMMM.AA.J.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDD...............F
+F.MMMMMMMMMMMMMMMMMMMMM....J.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDD............F
+F.MMMMMMMMMMMMMMMMMMMMM....J.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDCNNNNNNNNNNNNNNCF
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+OOBBBBBJJJOBBBBBBBBJJJOOOBBBBBJJJOBBBBBBBJJJOBBBBB
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=secondary
+C  fg=accent
+D  fg=primary
+E  fg=error
+F  fg=focus
+G  bg=selection.fill
+H  fg=success bg=selection.fill
+I  fg=secondary bg=selection.fill
+J  fg=border
+K  fg=success
+L  fg=warning
+M  fg=soft(accent)
+N  fg=contrast bg=accent bold
+O  fg=secondary bold
