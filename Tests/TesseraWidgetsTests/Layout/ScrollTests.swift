@@ -675,6 +675,21 @@ struct ScrollTests {
   }
 
   @Test
+  func `a view offered no height is still held to its own`() async throws {
+    let app = PageApp(()) { _ in
+      Scroll {
+        Scroll { requests(0..<9) }.frame(maxHeight: .lines(3))
+        Text("below")
+      }
+    }
+    try await run(app) { page in
+      #expect(page.host.screen.textRows[0] == "0 GET /v1/orders 200   █")
+      #expect(page.host.screen.textRows[2] == "2 GET /v1/orders 200   │")
+      #expect(page.host.screen.textRows[3].hasPrefix("below"))
+    }
+  }
+
+  @Test
   func `children stand their gap apart, and one of no rows takes none`() async throws {
     let app = PageApp(()) { _ in
       Scroll(spacing: .sm) {
