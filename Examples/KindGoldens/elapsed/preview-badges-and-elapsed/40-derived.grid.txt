@@ -1,0 +1,7 @@
+── chars ──
+  12.3s     4:05
+── style ──
+..AAAAA.....AAAA
+── legend ──
+.  default
+A  fg=#8b8b8b

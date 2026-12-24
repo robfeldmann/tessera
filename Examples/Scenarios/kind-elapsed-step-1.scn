@@ -1,0 +1,11 @@
+# The `elapsed` kind with its first timer stopped, at 80 and 40 columns, cell for cell with
+# wireframe fences of docs/design/kinds/elapsed.md.
+app kinds/elapsed/default-step-1
+size 80x6
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/elapsed.md default-step-1-80
+check
+resize 40x6
+expect wireframe docs/design/kinds/elapsed.md default-step-1-40
+check

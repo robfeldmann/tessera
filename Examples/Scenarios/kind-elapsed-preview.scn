@@ -1,0 +1,11 @@
+# Two timers side by side, one running and one stopped as a clock, at 80 and 40 columns,
+# cell for cell with wireframe fences of docs/design/kinds/elapsed.md.
+app kinds/elapsed/preview-badges-and-elapsed
+size 80x1
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/elapsed.md preview-badges-and-elapsed-80
+check
+resize 40x1
+expect wireframe docs/design/kinds/elapsed.md preview-badges-and-elapsed-40
+check

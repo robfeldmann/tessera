@@ -1,15 +1,30 @@
 import TesseraCore
+import TesseraTerminalBuffer
+import TesseraTerminalCore
 
-/// A live timer that counts up from an age, or down to zero (`elapsed`).
+/// A live timer that counts up from an age, or down to zero (`elapsed`): one line of text
+/// in `secondary`, or in the role of the `tone` set on it, right-aligned in seven cells.
 ///
-/// Each age that arrives, in a new view or in a change that includes it, re-anchors the
-/// count, even when the number is unchanged; a change of other props leaves the count
-/// running.
-@_spi(Kinds) public struct Elapsed: KindView {
+/// | Time shown  | `short` | `clock`   |
+/// |-------------|---------|-----------|
+/// | under 1 min | `12.3s` | `0:12`    |
+/// | under 1 h   | `4m 05s`| `4:05`    |
+/// | 1 h or more | `1h 02m`| `1:02:03` |
+///
+/// The time is rounded down to its last unit and has no days. It is the age plus the time
+/// since that age arrived, read from the surface's clock on its beats: every 100 ms while
+/// a `short` time shows tenths, otherwise every second, so all timers change together. An
+/// age that is another number than the last starts the count again from it; the same
+/// number leaves the count running, as do a change of ``format(_:)`` or of tone. A stopped
+/// timer, a countdown at zero and a timer on a described surface, which counts by itself,
+/// ask for no ticks. A timer is content, not decoration, so it counts with motion off.
+///
+/// A time longer than seven cells takes the cells it needs. With less room it loses the
+/// blanks before the digits, then its smaller unit (`4m`, `12s`), and then it is one cell
+/// of `…`, `~` in ASCII: a time is never cut in the middle. It takes no focus and no input.
+@_spi(Kinds) public struct Elapsed: KindView, StatefulView {
   package static var role: String { "elapsed" }
-
-  package static var cells: KindCells { .fallback }
-
+  package static var cells: KindCells { .drawn }
   package static var props: [KindProp<Self>] {
     [
       KindProp("age", \.age),
@@ -22,11 +37,15 @@ import TesseraCore
   public var age: Int?
   /// The milliseconds the display freezes at, which stops the timer.
   public var stopped: Int?
-  /// How the time reads.
+  /// How the time reads; ``ElapsedFormat/short`` when `nil`.
   public var format: ElapsedFormat?
 
+  /// The count as it was last anchored, which the node keeps.
+  package var viewState: ElapsedAnchor?
+
   public var body: some View {
-    FallbackBox(Self.role) {}
+    ElapsedText(
+      timer: timer(anchoredAt: viewState?.arrived ?? 0), length: viewState?.length ?? 0)
   }
 
   /// A timer that has run `age` milliseconds, or one frozen at `stopped` milliseconds.
@@ -38,5 +57,246 @@ import TesseraCore
   /// This timer reading as `format`.
   public func format(_ format: ElapsedFormat) -> Self {
     setting(\.format, format)
+  }
+
+  package func reconcile(
+    _ state: inout ElapsedAnchor?, isFocused: Bool, in environment: EnvironmentValues
+  ) {
+    let now = ElapsedTimer.milliseconds(environment.now)
+    let age = age ?? 0
+    var anchor = state ?? ElapsedAnchor(age: age, arrived: now)
+    if anchor.age != age {
+      anchor = ElapsedAnchor(age: age, arrived: now)
+    }
+    anchor.length = timer(anchoredAt: anchor.arrived).text(at: now).utf8.count
+    state = anchor
+  }
+
+  /// Asks for the body again when the text next gets longer or shorter, which the leaf's
+  /// own beats, being drawn and not laid out, cannot answer.
+  package func tickRequirement(
+    state: ElapsedAnchor?, in environment: EnvironmentValues
+  ) -> TickRequirement {
+    guard environment.surfaceKind != .described, let state,
+      let instant = timer(anchoredAt: state.arrived)
+        .nextChangeOfLength(after: ElapsedTimer.milliseconds(environment.now))
+    else {
+      return .none
+    }
+    // The first beat of an interval as long as the instant is that instant. A single
+    // instant would be one to wait for, and a running timer is never waited out.
+    return .every(.milliseconds(instant))
+  }
+
+  private func timer(anchoredAt arrived: Int) -> ElapsedTimer {
+    ElapsedTimer(
+      age: age ?? 0, stopped: stopped, format: format ?? .short, arrived: arrived)
+  }
+}
+
+/// Where an elapsed timer's count began, and how long its text was when its body was last
+/// read.
+package struct ElapsedAnchor: Equatable, Sendable {
+  var age: Int
+  /// The clock's time, in milliseconds, when `age` arrived.
+  let arrived: Int
+  var length = 0
+
+  init(age: Int, arrived: Int) {
+    self.age = age
+    self.arrived = arrived
+  }
+}
+
+// MARK: - Time
+
+/// The reading of one timer at any time of the clock, all times in milliseconds.
+private struct ElapsedTimer: Equatable {
+  /// The farthest an age is from zero, so that a time since never overflows it.
+  private static let farthest = 1 << 53
+  private static let minute = 60_000
+  private static let hour = 3_600_000
+  /// The times at which the text gets longer or shorter; a `clock` takes those from
+  /// `10:00` on.
+  private static let lengthChanges = [
+    10_000, minute, 10 * minute, hour, 10 * hour, 100 * hour, 1_000 * hour, 10_000 * hour,
+  ]
+
+  let age: Int
+  let stopped: Int?
+  let format: ElapsedFormat
+  let arrived: Int
+
+  private var isCountdown: Bool { age < 0 }
+
+  init(age: Int, stopped: Int?, format: ElapsedFormat, arrived: Int) {
+    self.age = min(max(age, -Self.farthest), Self.farthest)
+    self.stopped = stopped.map { max($0, 0) }
+    self.format = format
+    self.arrived = arrived
+  }
+
+  static func milliseconds(_ duration: Duration) -> Int {
+    let (seconds, attoseconds) = duration.components
+    return Int(seconds) * 1_000 + Int(attoseconds / 1_000_000_000_000_000)
+  }
+
+  /// The time read on the last beat of `beat` milliseconds at or before `now`.
+  private func time(at now: Int, beat: Int) -> Int {
+    let since = max(now - now % beat - arrived, 0)
+    return isCountdown ? max(-age - since, 0) : age + since
+  }
+
+  /// The time the timer shows at `now`.
+  private func shown(at now: Int) -> Int {
+    if let stopped {
+      return stopped
+    }
+    guard format == .short else {
+      return time(at: now, beat: 1_000)
+    }
+    let tenths = time(at: now, beat: 100)
+    return tenths < Self.minute ? tenths : max(time(at: now, beat: 1_000), Self.minute)
+  }
+
+  /// The text of the time shown at `now`.
+  func text(at now: Int) -> String {
+    let time = shown(at: now)
+    let seconds = time / 1_000 % 60
+    switch format {
+    case .clock:
+      let padded = seconds < 10 ? "0\(seconds)" : "\(seconds)"
+      guard time >= Self.hour else {
+        return "\(time / Self.minute):\(padded)"
+      }
+      let minutes = time / Self.minute % 60
+      return "\(time / Self.hour):\(minutes < 10 ? "0" : "")\(minutes):\(padded)"
+    case .short:
+      if time < Self.minute {
+        return "\(seconds).\(time / 100 % 10)s"
+      }
+      if time < Self.hour {
+        return "\(time / Self.minute)m \(seconds < 10 ? "0" : "")\(seconds)s"
+      }
+      let minutes = time / Self.minute % 60
+      return "\(time / Self.hour)h \(minutes < 10 ? "0" : "")\(minutes)m"
+    }
+  }
+
+  /// The text without its smaller unit, or `nil` for a `clock`, which has none to drop.
+  func shortText(at now: Int) -> String? {
+    guard format == .short else {
+      return nil
+    }
+    let time = shown(at: now)
+    if time < Self.minute {
+      return "\(time / 1_000)s"
+    }
+    return time < Self.hour ? "\(time / Self.minute)m" : "\(time / Self.hour)h"
+  }
+
+  /// When the text is to be drawn again after `now`: on the next beat of the unit shown,
+  /// and not at all once it stands still.
+  func beat(at now: Int) -> TickRequirement {
+    guard stopped == nil else {
+      return .none
+    }
+    let tenths = format == .short ? time(at: now, beat: 100) : Self.minute + 1_000
+    // A countdown that shows its last value stays there.
+    if isCountdown, shown(at: now) < (format == .short ? 100 : 1_000) {
+      return .none
+    }
+    // A countdown reads tenths from a second before the minute, to pass it on time.
+    let isFast = tenths < Self.minute + (isCountdown ? 1_000 : 0)
+    return .every(.milliseconds(isFast ? 100 : 1_000))
+  }
+
+  /// The first instant after `now` at which the text is longer or shorter, or `nil` when it
+  /// never is.
+  func nextChangeOfLength(after now: Int) -> Int? {
+    guard stopped == nil else {
+      return nil
+    }
+    let time = shown(at: now)
+    let changes = Self.lengthChanges[(format == .short ? 0 : 2)...]
+    // A count up reaches the next change; a countdown falls below the last one it passed.
+    guard
+      let change = isCountdown
+        ? changes.last(where: { $0 <= time }) : changes.first(where: { $0 > time })
+    else {
+      return nil
+    }
+    let beat = format == .short && change <= Self.minute ? 100 : 1_000
+    let since = isCountdown ? -age - change + 1 : change - age
+    let earliest = arrived + since
+    return (earliest + beat - 1) / beat * beat
+  }
+}
+
+// MARK: - Drawing
+
+/// The time of one timer, right-aligned, and drawn again on each beat it changes.
+private struct ElapsedText: Equatable, _TickingLeaf {
+  typealias Body = Never
+
+  /// The cells a time takes however short it is, so what stands beside it does not move.
+  private static let width = 7
+
+  let timer: ElapsedTimer
+  /// The cells of the time when the timer's body was last read: a change of it has the
+  /// time laid out again.
+  let length: Int
+
+  func sizeThatFits(
+    _ proposal: ProposedSize,
+    state: inout Void,
+    environment: EnvironmentValues
+  ) -> TerminalSize {
+    let now = ElapsedTimer.milliseconds(environment.now)
+    let room = proposal.width ?? Int.max
+    let length = timer.text(at: now).utf8.count
+    let columns =
+      if room >= max(Self.width, length) {
+        max(Self.width, length)
+      } else if room >= length {
+        length
+      } else if let short = timer.shortText(at: now), room >= short.utf8.count {
+        short.utf8.count
+      } else {
+        1
+      }
+    return TerminalSize(columns: columns, rows: 1)
+  }
+
+  func render(
+    in region: inout RenderRegion,
+    state: inout Void,
+    environment: EnvironmentValues
+  ) {
+    let now = ElapsedTimer.milliseconds(environment.now)
+    let columns = region.bounds.size.columns
+    var text = timer.text(at: now)
+    if text.utf8.count > columns {
+      if let short = timer.shortText(at: now), short.utf8.count <= columns {
+        text = short
+      } else {
+        text = environment.charset.truncationMark
+      }
+    }
+    let role = environment.commonProps.tone?.role ?? .secondary
+    // Every text is one cell a character: digits, letters, `:`, a space or the mark.
+    let width = min(text.unicodeScalars.count, columns)
+    // Word by word, so the blank between two units takes no colour.
+    region.writeWords(
+      text,
+      at: TerminalPosition(column: columns - width, row: 0),
+      style: environment.styleRoles[role])
+  }
+
+  func tickRequirement(
+    state: Void, environment: EnvironmentValues
+  ) -> TickRequirement {
+    environment.surfaceKind == .described
+      ? .none : timer.beat(at: ElapsedTimer.milliseconds(environment.now))
   }
 }

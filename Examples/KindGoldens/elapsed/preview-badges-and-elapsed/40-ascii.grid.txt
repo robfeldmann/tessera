@@ -1,0 +1,7 @@
+── chars ──
+  12.3s     4:05
+── style ──
+..AAAAA.....AAAA
+── legend ──
+.  default
+A  dim

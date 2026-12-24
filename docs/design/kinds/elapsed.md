@@ -1,12 +1,12 @@
 ---
 kind: view
-status: ready
+status: implemented
 wire: elapsed
 swift: Elapsed
 page: Motion
 group: motion
 milestone: 4
-cells: fallback
+cells: drawn
 described: true
 props:
 - age
