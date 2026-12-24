@@ -777,6 +777,14 @@ public actor ModeLifecycle {
   private func installCleanup() async {
     let cleanupModes = self.cleanupModes
     var teardownBytes: [UInt8] = []
+    // A signal can land between the parts of a frame write, so these bytes may follow a
+    // frame cut at any byte. The first escape here ends a half-written sequence, and a
+    // terminal may act on a half-written OSC 8 as it ends, so the link closes first. Both
+    // the link and the SGR attributes end on the screen the frame was drawing: leaving
+    // the alternate screen is not sure to restore them, and there may be none to leave.
+    ControlSequence.closeHyperlink.encode(into: &teardownBytes)
+    ControlSequence.resetAttributes.encode(into: &teardownBytes)
+
     // Unconditional Kitty Graphics cleanup: harmless APC noise on terminals that never
     // saw a KGP command, and defense-in-depth for terminals that do not clear alt-screen
     // images on their own. Must precede leaving the alternate screen.
@@ -827,6 +835,11 @@ public actor ModeLifecycle {
 
     // DEC private mode 25: show cursor, `CSI ? 25 h`.
     ControlSequence.cursorVisible(true).encode(into: &teardownBytes)
+
+    // DEC private mode 2026: end synchronized output, `CSI ? 2026 l`, which a cut frame
+    // leaves on. It comes last, so the terminal presents the restored screen and never
+    // the cut frame. Synchronized output is a per-frame choice, so this is unconditional.
+    ControlSequence.exitSynchronizedOutput.encode(into: &teardownBytes)
 
     await io.installCleanup(teardownBytes: teardownBytes)
   }
