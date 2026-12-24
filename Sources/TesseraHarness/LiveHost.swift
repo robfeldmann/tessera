@@ -25,6 +25,9 @@ enum LiveHost {
     case interrupted
   }
 
+  /// The longest one wait for input lasts, however far off the instant a view asks for.
+  private static var longestSleep: Duration { .seconds(86_400) }
+
   /// Builds the application, opens the terminal, and runs until the application finishes.
   ///
   /// The factory runs once, on the main actor, before the terminal changes mode. When `trace`
@@ -97,15 +100,23 @@ enum LiveHost {
     // step keep the interval between them.
     while true {
       let tick = driver.nextTick
+      // A view may ask for an instant past any a clock can sleep until.
+      let wake = tick.map { tick in
+        origin.advanced(by: min(tick, origin.duration(to: clock.now()) + longestSleep))
+      }
       let next: TimedInputEvent
-      switch await session.nextTimedEvent(until: tick.map { origin.advanced(by: $0) }) {
+      switch await session.nextTimedEvent(until: wake) {
       case .element(let event):
         next = event
       case .finished:
         return .finished
       case .timedOut:
+        // A sleep that stopped short of the instant leaves the views' clock where it is.
         let now = origin.duration(to: clock.now())
-        try await driver.advance(to: tick.map { max($0, now) } ?? now)
+        guard let tick, now >= tick else {
+          continue
+        }
+        try await driver.advance(to: now)
         if driver.isFinished {
           return .finished
         }
@@ -126,7 +137,7 @@ enum LiveHost {
         timed.event, at: origin.duration(to: timed.arrival), queued: queued.map(\.event),
         queuedAt: queued.map { origin.duration(to: $0.arrival) }, advancesClock: true)
       if driver.isPauseRequested {
-        try await driver.pause()
+        try await driver.pause { origin.duration(to: clock.now()) }
       }
       if driver.isInterrupted {
         return .interrupted

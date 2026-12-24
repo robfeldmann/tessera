@@ -1,6 +1,7 @@
 import CustomDump
 import Synchronization
 import TesseraCore
+import TesseraLayout
 import TesseraRuntime
 import TesseraTerminal
 import TesseraTerminalCore
@@ -131,6 +132,47 @@ struct ViewClockHostTests {
   }
 
   @Test(.timeLimit(.minutes(1)))
+  func `a live run sleeps no more than a day at a time toward a far instant`()
+    async throws
+  {
+    let app = DialApp(asks: .at(.seconds(Int64.max)))
+    try await withLiveRun(of: app) { live in
+      await live.clock.sleep(1)
+      app.drawn = []
+      expectNoDifference(live.clock.deadlines, [86_400_000])
+      live.clock.advance(by: .seconds(86_400))
+      await live.clock.sleep(2)
+
+      expectNoDifference(app.drawn, [])
+      expectNoDifference(live.clock.deadlines, [86_400_000, 172_800_000])
+    }
+  }
+
+  @Test(.timeLimit(.minutes(1)), arguments: [nil, TerminalSize(columns: 30, rows: 3)])
+  func `the frames after a pause show the present`(resized: TerminalSize?) async throws {
+    let app = DialApp(asks: .every(Self.beat))
+    @Sendable func whileSuspended(
+      clock: TestClock, device: InMemoryTerminalDevice
+    ) async {
+      clock.advance(by: .seconds(3_600))
+      if let resized {
+        await device.resize(to: resized)
+      }
+      await MainActor.run { app.framed = [] }
+    }
+    try await withLiveRun(of: app, whileSuspended: whileSuspended) { live in
+      await live.clock.sleep(1)
+      live.clock.advance(by: Self.beat)
+      await live.clock.sleep(2)
+      live.type("\u{1A}")
+      await live.clock.sleep(3)
+
+      expectNoDifference(app.framed, [3_600_100])
+      expectNoDifference(live.clock.deadlines, [100, 200, 3_600_200])
+    }
+  }
+
+  @Test(.timeLimit(.minutes(1)))
   func `cancelling a live run ends its sleep`() async throws {
     let app = DialApp(asks: .every(Self.beat))
     try await withLiveRun(of: app) { live in
@@ -212,6 +254,35 @@ struct ViewClockHostTests {
     }
   }
 
+  @Test
+  func `a key that brings the clock to an instant records the due view's work too`()
+    async throws
+  {
+    let key = InputEvent.key(Key(code: .character("a")))
+    let time = Duration.milliseconds(150)
+    var records: [TraceRecord] = []
+    for movesClock in [false, true] {
+      try await withHeadlessHost(of: DialApp(asks: .every(Self.beat))) { host in
+        if !movesClock {
+          try await host.advance(to: time)
+        }
+        try await host.send(
+          key, at: time, queued: [], queuedAt: [], advancesClock: movesClock)
+        records += host.records.dropFirst()
+      }
+    }
+    try #require(records.count == 3)
+    let (tick, plain, moving) = (records[0], records[1], records[2])
+
+    #expect(tick.cost.measures > 0)
+    expectNoDifference(moving.cost.bodies, tick.cost.bodies + plain.cost.bodies)
+    expectNoDifference(moving.cost.measures, tick.cost.measures + plain.cost.measures)
+    expectNoDifference(
+      moving.cost.placements, tick.cost.placements + plain.cost.placements)
+    expectNoDifference(
+      Set(tick.reasons).subtracting(moving.reasons), [])
+  }
+
   private func withHeadlessHost(
     of app: DialApp, _ body: @escaping @MainActor (any ScenarioHost) async throws -> Void
   ) async throws {
@@ -221,13 +292,22 @@ struct ViewClockHostTests {
 
   /// Runs `scope` beside a live run of `app`, and ends the run after it.
   private func withLiveRun(
-    of app: DialApp, _ scope: @MainActor (LiveRun) async throws -> Void
+    of app: DialApp,
+    whileSuspended: (@Sendable (TestClock, InMemoryTerminalDevice) async -> Void)? = nil,
+    _ scope: @MainActor (LiveRun) async throws -> Void
   ) async throws {
     let clock = TestClock()
     let (bytes, input) = AsyncStream<[UInt8]>.makeStream()
     let device = InMemoryTerminalDevice(size: TerminalSize(columns: 20, rows: 2))
     var seam = await device.terminalDevice
     seam.bytes = { bytes }
+    if let whileSuspended {
+      seam.canSuspend = { true }
+      seam.suspend = { _, leaveModes in
+        try await leaveModes()
+        await whileSuspended(clock, device)
+      }
+    }
     let io = PlatformIO(terminalDevice: seam)
     // The session's scope hands on this function value, not the application.
     let drive: @MainActor (TerminalSession) async throws -> Void = { session in
@@ -282,7 +362,9 @@ private final class TestClock: Sendable {
 
   /// Every deadline slept for so far, in milliseconds from the clock's start.
   var deadlines: [Int] {
-    state.withLock(\.deadlines).map { Int(origin.duration(to: $0) / .milliseconds(1)) }
+    state.withLock(\.deadlines).map {
+      Int((origin.duration(to: $0) / .milliseconds(1)).rounded())
+    }
   }
 
   /// Whether nothing is asleep on the clock.
@@ -367,8 +449,8 @@ private final class TestClock: Sendable {
   }
 }
 
-/// One view that draws the time it reads, over an application that keeps the letters it is
-/// given and ends on `q`.
+/// One view that draws the time it reads, over a row that asks for no time, in an
+/// application that keeps the letters it is given and ends on `q`.
 @MainActor
 private final class DialApp: @MainActor Application {
   private struct Dial: DescribedView {
@@ -394,7 +476,31 @@ private final class DialApp: @MainActor Application {
     }
   }
 
+  /// Draws nothing, and notes the time of each frame it is painted in.
+  private struct FrameStamp: _TickingLeaf {
+    let app: DialApp
+
+    func sizeThatFits(
+      _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+    ) -> TerminalSize {
+      TerminalSize(columns: 1, rows: 1)
+    }
+
+    func render(
+      in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+    ) {
+      let time = Int(environment.now / .milliseconds(1))
+      MainActor.assumeIsolated { app.framed.append(time) }
+    }
+
+    func tickRequirement(state: Void, environment: EnvironmentValues) -> TickRequirement {
+      .none
+    }
+  }
+
   private(set) var applied = ""
+  /// The times of the frames painted since the test last emptied the list, in milliseconds.
+  var framed: [Int] = []
   /// The times the view read since the test last emptied the list, in milliseconds.
   var drawn: [Int] = []
   var onApply: (() -> Void)?
@@ -402,7 +508,10 @@ private final class DialApp: @MainActor Application {
   private let asks: TickRequirement
 
   var body: some View {
-    Dial(app: self, asks: asks)
+    VStack(alignment: .leading, spacing: 0) {
+      Dial(app: self, asks: asks)
+      FrameStamp(app: self)
+    }
   }
 
   var isFinished: Bool {

@@ -17,7 +17,9 @@ package enum Step {
   /// The order is fixed:
   ///
   /// 1. The views' clock moves on to `viewTime`, so that every later stage, and the views
-  ///    whose instant has come, read the time of the event.
+  ///    whose instant has come, read the time of the event. When views were due, they are
+  ///    laid out and `dueViews` gets the work, which the graph's later update forgets; a
+  ///    `.resize` leaves that work for its own update to count.
   /// 2. A `.resize` event resizes the graph first, so every later stage sees the new size.
   /// 3. The graph dispatches the event to its views.
   /// 4. The application applies the event when the graph left it `.ignored`, and always when it
@@ -46,6 +48,8 @@ package enum Step {
   ///   - viewTime: The time of the event since the program's first frame, which the graph's
   ///     clock is moved on to; `nil`, or a time the clock has passed, leaves it as it is.
   ///   - isolation: The host's isolation; the host passes its own.
+  ///   - dueViews: Receives the work of bringing the due views up to date, for a host that
+  ///     counts what an event cost.
   /// - Returns: How the graph disposed of the event.
   @discardableResult
   package static func run<App: Application>(
@@ -54,15 +58,19 @@ package enum Step {
     event: InputEvent,
     time: Duration? = nil,
     viewTime: Duration? = nil,
-    isolation: isolated any Actor
+    isolation: isolated any Actor,
+    dueViews: (GraphStatistics) -> Void = { _ in }
   ) -> EventDisposition {
     graph.beginStep()
-    if let viewTime {
-      graph.advance(to: viewTime)
-    }
     var isResize = false
-    if case .resize(let size) = event {
+    if case .resize = event {
       isResize = true
+    }
+    if let viewTime, graph.advance(to: viewTime), !isResize {
+      graph.layoutIfNeeded()
+      dueViews(graph.statistics)
+    }
+    if case .resize(let size) = event {
       graph.resize(to: size)
     }
     let disposition = graph.dispatch(event, at: time)

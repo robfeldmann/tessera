@@ -261,13 +261,14 @@ final class Driver<App: Application> {
     let start = graph.time
     var dispatches: [TracedDispatch] = []
     var moves: [FocusChange] = []
+    // The graph resets its statistics at every update, so the batch keeps its own sum.
+    var statistics = GraphStatistics()
     let disposition = apply(
-      event, at: time, advancesClock: advancesClock, noting: &dispatches)
+      event, at: time, advancesClock: advancesClock, noting: &dispatches,
+      counting: &statistics)
     var copy = graph.takeCopyRequest()
     let first = traced(event, at: time, by: dispatches.last)
     var rest: [TraceEvent] = []
-    // The graph resets its statistics at every update, so the batch keeps its own sum.
-    var statistics = GraphStatistics()
     for (index, event) in queued.enumerated()
     where !isFinished && !isInterrupted && !isPauseRequested {
       graph.layoutIfNeeded()
@@ -276,7 +277,9 @@ final class Driver<App: Application> {
       // after the layout that can make some of them.
       moves += focusChanges()
       let time = times.isEmpty ? nil : times[index]
-      apply(event, at: time, advancesClock: advancesClock, noting: &dispatches)
+      apply(
+        event, at: time, advancesClock: advancesClock, noting: &dispatches,
+        counting: &statistics)
       copy = graph.takeCopyRequest()?.replacing(copy) ?? copy
       rest.append(traced(event, at: time, by: dispatches.last))
     }
@@ -335,17 +338,19 @@ final class Driver<App: Application> {
 
   /// Applies `event`, sees whether it ends the application, and, when it is a key, a paste,
   /// or a mouse event, which the graph routes to its views, notes how the graph routed it.
+  /// The work of bringing a due view up to date before the event is added to `statistics`.
   @discardableResult
   private func apply(
     _ event: InputEvent, at time: Duration?, advancesClock: Bool,
-    noting dispatches: inout [TracedDispatch]
+    noting dispatches: inout [TracedDispatch], counting statistics: inout GraphStatistics
   ) -> EventDisposition {
     if case .resize(let newSize) = event {
       size = newSize
     }
     let disposition = Step.run(
       app, graph: graph, event: event, time: time, viewTime: advancesClock ? time : nil,
-      isolation: MainActor.shared)
+      isolation: MainActor.shared
+    ) { statistics.add($0) }
     if endsOnInterrupt, !isFinished, graph.lastDispatch?.isUntakenInterrupt == true {
       isInterrupted = true
     }
@@ -450,19 +455,32 @@ final class Driver<App: Application> {
   /// Pauses the program as the user asked, and draws the whole screen again once it is back
   /// in the foreground.
   ///
+  /// `now` reports the present on the views' clock, which runs on while the program is
+  /// stopped, so the screen shows the program as it is on return. With no `now`, the clock
+  /// stays where it was.
+  ///
   /// A size that changed meanwhile reaches the application as a step of its own. Otherwise
-  /// the frame is no step, so a trace holds no more than the key that paused the program.
-  func pause() async throws {
+  /// the frame is at most the `tick` that brings the clock to the present, so a trace holds
+  /// no more than that and the key that paused the program.
+  func pause(now: (@MainActor () -> Duration)? = nil) async throws {
     isPauseRequested = false
     guard try await session.suspend() else {
       return
     }
     let newSize = try await session.size
+    let time = now?()
     if newSize == size {
-      try await present()
-      bytesBefore = await session.bytesDrawn
+      var drew = false
+      if let time {
+        drew = try await advance(to: time)
+      }
+      // The terminal lost the screen, so it is drawn whether or not a view was due.
+      if !drew {
+        try await present()
+        bytesBefore = await session.bytesDrawn
+      }
     } else {
-      try await step(.resize(newSize))
+      try await step(.resize(newSize), at: time, advancesClock: time != nil)
     }
     // The terminal's colours may have changed; its replies arrive as events.
     Task { [session] in
