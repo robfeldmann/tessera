@@ -996,7 +996,7 @@ The children need stable identities for this: a log that drops its oldest lines 
 
 ### Kind sizing
 
-The scroll takes the width it is offered. Its height is the smallest of its content, its `max` and what its parent gives it; a parent that shares out a height gives it a share like any other child. In a `Col` its least height is 0, as a scroll container's is in CSS, so it gives up rows before any view that does not scroll; the same holds for a `ScrollView`. Without any bound it is as tall as its content and never scrolls.
+The scroll takes the width it is offered. Its height is the smallest of its content, its `max` and what its parent gives it; a parent that shares out a height gives it a share like any other child. In a `Col` its least height is 0, as a scroll container's is in CSS, so it gives up rows before any view that does not scroll; the same holds for a `ScrollView`. This works only for a scroll that is the `Col`'s own child: [Col](col.md#layout) says what happens to one inside a box or a card, and how a short scroll keeps its rows beside a long one. Without any bound it is as tall as its content and never scrolls.
 
 | Width of the view  | What the pill says | What the chip says |
 | ------------------ | ------------------ | ------------------ |
