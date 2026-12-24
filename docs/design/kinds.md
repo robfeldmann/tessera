@@ -24,9 +24,9 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 
 | Cells    | Kinds |
 | -------- | ----- |
-| fallback | 31    |
+| fallback | 30    |
 | stand-in | 0     |
-| drawn    | 45    |
+| drawn    | 46    |
 
 ## Kinds
 
