@@ -15,11 +15,11 @@ expect text 22 "list 20  work 59  editor 13  log 5"
 key l
 expect focused role=list nth=1
 
-# The list collapses under focus, which goes into the column beside it and stays there when
-# the list opens.
+# The list collapses under focus, which goes to the log in the column beside it, past the
+# divider above the log, and stays there when the list opens.
 focus role=list nth=0
 key s
-expect focused type=_SplitViewDivider
+expect focused role=list nth=1
 key s
-expect focused type=_SplitViewDivider nth=1
+expect focused role=list nth=1
 check

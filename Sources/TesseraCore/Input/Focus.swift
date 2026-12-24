@@ -28,10 +28,11 @@ package struct FocusChange: Equatable, Sendable {
     /// default, or to the layer's owner when no view in it takes focus.
     case layerOpened
     /// The pane that held focus collapsed. Focus went to the first view of the next pane in
-    /// sight, else of the one before, else to none.
+    /// sight, else of the one before, else to none, or to the owner of the layer the panes
+    /// are in.
     case paneCollapsed
-    /// A collapsed pane opened while nothing had focus, and the view that had it when the
-    /// pane collapsed took it back.
+    /// A collapsed pane opened while nothing had focus, or as focus left another pane for
+    /// it, and the view that had focus when the pane collapsed took it back.
     case paneReopened
     /// A call to ``ViewGraph/focus(_:)`` or ``ViewGraph/advanceFocus(_:)``, or a focus value
     /// the program set to the name of a view, as ``View/focused(_:equals:)`` gives one.
@@ -386,9 +387,12 @@ extension EnvironmentValues {
 ///
 /// Its panes are those of its children that are ``_PaneView``s, in order. When the pane
 /// that holds the focused view collapses, the graph keeps that view for the pane, and gives
-/// focus to the first view of the next pane in sight, else of the one before, else to none,
-/// which then lasts until a view is given focus. When the pane opens again, the view it was
-/// kept for takes focus if nothing has it and the view still takes focus.
+/// focus to the next pane in sight, else the one before: to the view kept for that pane
+/// when the same update opened it, else to its first view, and never to a divider of a
+/// stack. With neither pane to take it, no view has focus, and on a layer the layer's owner
+/// does, until a view is given focus. When the pane opens again, the view it was kept for
+/// takes focus if no view but such an owner has it and it still takes focus, once no layer
+/// that takes the keys covers the pane.
 package protocol _PaneStackView: View {}
 
 /// One pane of a ``_PaneStackView``.

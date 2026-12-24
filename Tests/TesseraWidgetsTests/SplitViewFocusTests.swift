@@ -19,6 +19,9 @@ private final class Model {
   var focus: String?
   var hasSplit = true
   var opensDialog = false
+  /// Whether the dialog holds the split, which the page then does not.
+  var dialogHasSplit = false
+  var dialogPolicy = LayerPolicy.exclusive
   var told: [String] = []
 
   init(_ views: [(String, [String])], inner: [(String, [String])] = []) {
@@ -118,21 +121,31 @@ private struct Program: DescribedView {
     ViewDescription(role: "program")
   }
 
+  var declaredKeys: [KeyDeclaration] {
+    [KeyDeclaration(KeyPattern(.character("x")), label: "x", event: .init(name: "x"))]
+  }
+
   var body: some View {
     VStack(spacing: 0) {
       if hasMenu {
         Field(name: "menu", isDisabled: false, model: model)
       }
-      if model.hasSplit {
+      if model.hasSplit, !model.dialogHasSplit {
         split
       }
     }
     .layer(
       isOpen: model.opensDialog,
-      policy: .exclusive,
+      policy: model.dialogPolicy,
       placement: .screen(.center),
       closeEvent: { _ in DescribedEvent(name: "close") },
-      content: { Field(name: "dialog", isDisabled: false, model: model) })
+      content: {
+        if model.dialogHasSplit {
+          split
+        } else {
+          Field(name: "dialog", isDisabled: false, model: model)
+        }
+      })
   }
 
   /// A split counts its content's own children, so each number of panes has its branch.
@@ -167,6 +180,11 @@ private struct Program: DescribedView {
     } else {
       Fields(pane: name, model: model)
     }
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    model.told.append(event.name)
+    return .handled
   }
 }
 
@@ -504,5 +522,134 @@ struct `Split view focus` {
     }
 
     #expect(focused(graph, model) == "b2")
+  }
+
+  @Test
+  func `a collapse passes over the divider of a nested split`() throws {
+    let model = Model(
+      [("a", ["a1"]), ("inner", [])], inner: [("top", []), ("end", ["e1"])])
+    let graph = laidOut(model)
+    try tabTo("a1", graph, model)
+
+    step(graph) { model.collapse("a") }
+
+    #expect(focused(graph, model) == "e1")
+  }
+
+  @Test
+  func `a collapse beside a split with only a divider to take focus leaves it on none`()
+    throws
+  {
+    let model = Model([("a", ["a1"]), ("inner", [])], inner: [("top", []), ("end", [])])
+    let graph = laidOut(model)
+    try tabTo("a1", graph, model)
+
+    step(graph) { model.collapse("a") }
+
+    #expect(graph.focusedIdentity == nil)
+
+    step(graph) { model.open("a") }
+
+    #expect(focused(graph, model) == "a1")
+  }
+
+  @Test(arguments: [LayerPolicy.exclusive, .shared])
+  func `a collapse in a layer that leaves no pane view gives the layer's owner its keys`(
+    policy: LayerPolicy
+  ) throws {
+    let model = Model([("a", []), ("b", ["b1"])])
+    model.dialogHasSplit = true
+    model.dialogPolicy = policy
+    let graph = laidOut(model)
+    step(graph) { model.opensDialog = true }
+    try tabTo("b1", graph, model)
+
+    step(graph) { model.collapse("b") }
+    step(graph) { model.views["a"] = ["a1"] }
+    _ = graph.dispatch(.key(Key(code: .character("x"))))
+
+    #expect(model.told.last == "x")
+    _ = graph.dispatch(.key(Key(code: .escape)))
+    #expect(model.told.last == "close")
+    #expect(focused(graph, model) == "-")
+
+    step(graph) { model.open("b") }
+
+    #expect(focused(graph, model) == "b1")
+  }
+
+  @Test
+  func `panes swapped in one update each take back the view they had`() throws {
+    let model = Model([("a", ["a1", "a2"]), ("b", ["b1", "b2"])])
+    model.collapse("a")
+    let graph = laidOut(model)
+    try tabTo("b2", graph, model)
+
+    step(graph) {
+      model.open("a")
+      model.collapse("b")
+    }
+    #expect(focused(graph, model) == "a1")
+    pressTab(graph)
+
+    step(graph) {
+      model.open("b")
+      model.collapse("a")
+    }
+    #expect(focused(graph, model) == "b2")
+
+    step(graph) {
+      model.open("a")
+      model.collapse("b")
+    }
+    #expect(focused(graph, model) == "a2")
+  }
+
+  @Test
+  func `a pane opened under a dialog gives focus back when the dialog closes`() throws {
+    let model = Model([("a", []), ("b", ["b1", "b2"])])
+    let graph = laidOut(model, hasMenu: true)
+    try tabTo("b2", graph, model)
+    step(graph) { model.collapse("b") }
+    step(graph) { model.opensDialog = true }
+    step(graph) { model.open("b") }
+    #expect(focused(graph, model) == "dialog")
+
+    step(graph) { model.opensDialog = false }
+
+    #expect(focused(graph, model) == "b2")
+  }
+
+  @Test
+  func `a dialog opened and closed after a collapse leaves focus on none`() throws {
+    let model = Model([("a", []), ("b", ["b1", "b2"])])
+    let graph = laidOut(model, hasMenu: true)
+    try tabTo("b2", graph, model)
+    step(graph) { model.collapse("b") }
+    step(graph) { model.opensDialog = true }
+
+    step(graph) { model.opensDialog = false }
+
+    #expect(graph.focusedIdentity == nil)
+
+    step(graph) { model.open("b") }
+
+    #expect(focused(graph, model) == "b2")
+  }
+
+  @Test
+  func `a dialog that outlives the collapsed pane gives focus to the default view`()
+    throws
+  {
+    let model = Model([("a", []), ("b", ["b1"])])
+    let graph = laidOut(model, hasMenu: true)
+    try tabTo("b1", graph, model)
+    step(graph) { model.collapse("b") }
+    step(graph) { model.opensDialog = true }
+    step(graph) { model.hasSplit = false }
+
+    step(graph) { model.opensDialog = false }
+
+    #expect(focused(graph, model) == "menu")
   }
 }

@@ -124,8 +124,9 @@ public struct SplitViewPane: Identifiable, Hashable {
 /// has dividers that take no input.
 ///
 /// When the pane that holds focus collapses, focus goes to the first view of the next open
-/// pane, else of the one before, else to none. When the pane opens again, the view that had
-/// focus takes it back, unless another view has it or that view takes it no more.
+/// pane, else of the one before, and to no divider on the way; else to none, or in a layer
+/// to the layer's owner. When the pane opens again, the view that had focus takes it back,
+/// unless another view has it or that view takes it no more.
 public struct SplitView<Content: View>: View, _LayoutView, _PaneStackView {
   public typealias Body = Never
 

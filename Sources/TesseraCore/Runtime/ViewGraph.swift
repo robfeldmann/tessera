@@ -2920,9 +2920,10 @@ extension ViewGraph {
   /// visible one, and when the focused view stops taking focus, focus goes to that view
   /// again. Focus moves with Tab and Shift-Tab, a click, and ``focus(_:)`` and
   /// ``advanceFocus(_:)``. It is `nil` only while no view on screen takes focus and none
-  /// was given it, or in a graph that routes no input. Reading it
-  /// lays the graph out first when layout is pending, so it answers for the views as they
-  /// will be drawn. A focus change that layout makes is drawn in the frame that layout is
+  /// was given it, after a pane collapsed under the focused view with none beside it to
+  /// take focus (``_PaneStackView``), or in a graph that routes no input. Reading it lays
+  /// the graph out first when layout is pending, so it answers for the views as they will
+  /// be drawn. A focus change that layout makes is drawn in the frame that layout is
   /// for; any other is drawn from the next ``update()``.
   package var focusedIdentity: NodeIdentity? {
     layoutIfNeeded()
