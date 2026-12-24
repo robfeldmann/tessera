@@ -1,0 +1,46 @@
+── chars ──
+╭───────────────────────┬──────────────────────────────────────────────────────╮
+│ server.lua            │ print("hello")                                       │
+│ client.lua            │                                                      │
+╰───────────────────────┴──────────────────────────────────────────────────────╯
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ build facts                                                                  │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+                                        ⠿
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ the second card                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─────────────────────────────────────── 59% ╮┃╭ 17% ──────╮ ╭─────────────────╮
+│ one                                        │┃│ two       │ │ three           │
+╰────────────────────────────────────────────╯┃╰───────────╯ ╰─────────────────╯
+heard: cards 0.4 0.6
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.BBBBBBBBBB............A.BBBBBBBBBBBBBB.......................................A
+A.BBBBBBBBBB............A......................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.BBBBBBBBBBB..................................................................A
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+........................................C
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.BBBBBBBBBBBBBBB..............................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADDDDDADADDDDDAAAAAAA.AAAAAAAAAAAAAAAAAAA
+A.BBB........................................ADA.BBB.......A.A.BBBBB...........A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  fg=border
+B  fg=primary
+C  fg=secondary
+D  fg=focus bold

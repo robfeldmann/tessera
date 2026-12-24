@@ -205,10 +205,12 @@ private let overlappingLayouts: Set<String> = [
 
 /// The library's views that lie under or over their siblings by contract, by module-qualified
 /// name: an overlay's title row and body thumb stand on its edges, and its head over the
-/// blank that sets it off, and a scroll's fading edges, its pill, and its chip lie over the
-/// rows in sight. Their other parts are held to disjoint cells.
+/// blank that sets it off, a scroll's fading edges, its pill, and its chip lie over the
+/// rows in sight, and a split's ring stands around its panes and a pane's thumb on its edge.
+/// Their other parts are held to disjoint cells.
 private let overlappingParts: Set<String> = [
   "TesseraWidgets.ScrollFade", "TesseraWidgets.ScrollTagButton",
+  "TesseraWidgets.SplitEdges", "TesseraWidgets.SplitPaneMark",
   "TesseraWidgets._OverlayEdges", "TesseraWidgets._OverlayBlank",
 ]
 

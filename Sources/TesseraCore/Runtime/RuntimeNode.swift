@@ -409,12 +409,14 @@ private final class TickingLeafStorage<Leaf: _TickingLeaf>: ConcreteLeafStorage<
 /// The storage of a leaf that draws a line and joins the lines beside it.
 package protocol _LineLeafStorage: _LeafStorage {
   /// The line the leaf draws where `cells` of it are in sight.
-  func line(cells: Rect, environment: EnvironmentValues) -> _DrawnLine
+  func line(
+    cells: Rect, at origin: TerminalPosition, environment: EnvironmentValues
+  ) -> _DrawnLine?
   func render(
     in region: inout RenderRegion,
     environment: EnvironmentValues,
     at origin: TerminalPosition,
-    meeting lines: ArraySlice<_DrawnLine>
+    around: _LinesAround
   )
 }
 
@@ -423,18 +425,19 @@ private final class ConcreteLineLeafStorage<Leaf: _LineLeaf>:
 {
   override var lineStorage: (any _LineLeafStorage)? { self }
 
-  func line(cells: Rect, environment: EnvironmentValues) -> _DrawnLine {
-    _DrawnLine(
-      cells: cells, isUpright: leaf.isUpright, isHeavy: leaf.isHeavy(in: environment))
+  func line(
+    cells: Rect, at origin: TerminalPosition, environment: EnvironmentValues
+  ) -> _DrawnLine? {
+    leaf.line(cells: cells, at: origin, environment: environment)
   }
 
   func render(
     in region: inout RenderRegion,
     environment: EnvironmentValues,
     at origin: TerminalPosition,
-    meeting lines: ArraySlice<_DrawnLine>
+    around: _LinesAround
   ) {
-    leaf.render(in: &region, environment: environment, at: origin, meeting: lines)
+    leaf.render(in: &region, environment: environment, at: origin, around: around)
   }
 }
 

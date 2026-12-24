@@ -1,12 +1,12 @@
 ---
 kind: view
-status: ready
+status: implemented
 wire: split
 swift: Split
 page: Layout
 group: panes
 milestone: 4
-cells: fallback
+cells: drawn
 described: true
 props:
 - active
@@ -23,7 +23,7 @@ Two or three panes that share the room, with a divider between them that the per
 
 TSP reference: `elements/layout.md#split`.
 
-[The kind](#the-kind) is what a page asks for and what a person sees. [The panes](#the-panes) is the machine under it, `SplitView`: how it shares out cells, joins its lines and routes keys. Sharing out cells, collapsing a pane, the divider with its keys, its drag, its reset and its heavy look, and joining the dividers of nested splits are built; the kind's rings and looks are designed here and not built.
+[The kind](#the-kind) is what a page asks for and what a person sees. [The panes](#the-panes) is the machine under it, `SplitView`: how it shares out cells, joins its lines and routes keys. The kind draws its rings and its looks around it.
 
 ## The kind
 
@@ -154,7 +154,7 @@ G  fg=focus bold -- the divider with focus or in hand, and its tip
 
 At 40 columns the first pane's minimum of 18 cells is more than its share, so its divider stands further right than in the [preview](#preview), which has the same shares and no minimum.
 
-```wireframe 40x28 id=default-40
+```wireframe 40x29 id=default-40
 ╭──────────────────┬───────────────────╮
 │ server.lua       │ print("hello")    │
 │ client.lua       │                   │
@@ -177,7 +177,8 @@ At 40 columns the first pane's minimum of 18 cells is more than its share, so it
 ╰────────────────╯ ╰────────────────╯ ╰─
 
 ╭───────────────────┬──────────────────╮
-│ no minimum        │ a fifth of the s │
+│ no minimum        │ a fifth of the   │
+│                   │ split            │
 ╰───────────────────┴──────────────────╯
 
 ╭──────────────────────────────────────╮
@@ -186,15 +187,15 @@ At 40 columns the first pane's minimum of 18 cells is more than its share, so it
 ```
 
 ```text
-Callouts (40x28, 0-based):
+Callouts (40x29, 0-based):
 1. r0-r3 c0-c39  Ring -- `hairline`: one ring round every pane, in `border`
 2. r0-r3 c19  Divider -- one column that joins the ring, `┬` and `┴`
 3. r5-r15 c0-c39  Split -- `gutter` stacked, eleven rows: a card of six rows, the gap, a card of four
 4. r11 c0-c39  Gap -- held, as `active` says: `━` in `focus`, bold
 5. r11 c12-c26  Tip -- the shares of the two panes beside the handle
 6. r17-r19 c0-c39  Split -- `tiles`: cards one column apart, the gap blank at rest; the third does not fit and is cut at the edge
-7. r21-r23 c20  Divider -- the second pane is never under a fifth of the split
-8. r25-r27 c0-c39  Pane -- one child: a ring and no handle
+7. r21-r24 c20  Divider -- the second pane is never under a fifth of the split
+8. r26-r28 c0-c39  Pane -- one child: a ring and no handle
 ```
 
 #### drag
@@ -547,7 +548,7 @@ A pane may hold a split, for a column of two beside a column of one. A `hairline
 │                   │                                                          │
 │                   │                                                          │
 │                   │                                                          │
-│                   ┣━━━━━━━━━━━━━━━━━━━━━ ↑ 60% ━ ↓ 40% ━━━━━━━━━━━━━━━━━━━━━━┫
+│                   ┣━━━━━━━━━━━━━━━━━━━━━ ↑ 67% ━ ↓ 33% ━━━━━━━━━━━━━━━━━━━━━━┫
 │                   │ Lines a second                                           │
 │                   │ 142                                                      │
 │                   │                                                          │
@@ -570,7 +571,7 @@ Callouts (80x12, 0-based):
 │                   │                                                          │
 │                   │                                                          │
 │                   │                                                          │
-│                   ┣━━━━━━━━━━━━━━━━━━━━━ ↑ 60% ━ ↓ 40% ━━━━━━━━━━━━━━━━━━━━━━┫
+│                   ┣━━━━━━━━━━━━━━━━━━━━━ ↑ 67% ━ ↓ 33% ━━━━━━━━━━━━━━━━━━━━━━┫
 │                   │ Lines a second                                           │
 │                   │ 142                                                      │
 │                   │                                                          │
@@ -634,6 +635,8 @@ R  fg=border -- rings, dividers and tracks
 ```
 
 A page that is read at 40 columns shows one pane at a time instead: a list that opens a screen, as [the live log](#a-live-log) does.
+
+A pane keeps a blank column between its edges and its content, except beside a list, whose selection runs from edge to edge. In Swift, `inset()` leaves those columns out of every pane, for a pane that holds a list among other views; `split` has no such prop, so a described split always has them.
 
 A pane taller than the split scrolls, as a [Scroll](scroll.md) does, with its mark on the edge at its right: the ring for the last pane, and for the others the blank column before the divider, as a thumb with no track. It is not on the divider, where it could be taken for a grip.
 
@@ -2345,7 +2348,7 @@ r  reverse -- the chosen row in the focused list
 
 `axis: .horizontal`; two visible panes have requested widths 24 and 55. The 80-column fixture has one divider cell at `c24`; the trailing pane owns the remaining 55 cells.
 
-```wireframe 80x8
+```wireframe 80x8 id=panes-two-80
  Mailboxes              │ Subject: Sprint plan
  Inbox (3)              │ From: Ada
  Sent                   │
@@ -2369,7 +2372,7 @@ The handle is not a `Divider` interaction added after the fact. It draws the ver
 
 The visible sequence is stable by pane ID, not positional index: `files` is 16 cells, `editor` is 46, and `inspector` is 16. The two handles consume `c16` and `c63`.
 
-```wireframe 80x10
+```wireframe 80x10 id=panes-three-80
  Files          │ Letter.md                                    │ Info
  Inbox          │ To: Ada                                      │ 3 changes
  Sent           │                                              │
@@ -2395,7 +2398,7 @@ Callouts (80x10, 0-based):
 
 Dragging the first handle eight cells toward the middle changes the bound requested ideals from `[files: 16, editor: 46, inspector: 16]` to `[files: 24, editor: 38, inspector: 16]`. It preserves the adjacent pair's 62-cell total, leaves each pane's minimum and maximum untouched, leaves the third pane untouched, and never manufactures a new pane identity.
 
-```wireframe 80x8
+```wireframe 80x8 id=panes-dragged-80
  Files                  │ Letter.md                            │ Info
  Inbox                  │ To: Ada                              │ 3 changes
  Sent                   │                                      │
@@ -2419,7 +2422,7 @@ Callouts (80x8, 0-based):
 
 The application has set `files.isCollapsed` to `true`. Its stable ID and sizing remain in the binding, but it has a zero main-axis rect and no hit region. The visible sequence becomes `editor`, `inspector`; only their one divider is rendered. There is no implicit route selection, content substitution, or automatic uncollapse at this width.
 
-```wireframe 80x8
+```wireframe 80x8 id=panes-collapsed-80
  Letter.md                                                     │ Info
  To: Ada                                                       │ 3 changes
                                                                │
@@ -2441,7 +2444,7 @@ Callouts (80x8, 0-based):
 
 This is a 24x6 parent allocation of three panes whose negotiated floors total 30 cells including two handles. The SplitView never gives a pane a negative rect: it uses the shared [Flex](../primitives/flex.md) compression order, then clips trailing placement at the parent's clip rect. `inspector` begins at `c22` and only its first two cells are visible.
 
-```wireframe 24x6
+```wireframe 24x6 id=panes-tight-24
  Files  │ Edit       │In
  Inbox  │ To: Ada    │
  Sent   │            │
@@ -2465,7 +2468,7 @@ At the canonical `mobile` viewport, all three application-selected panes remain 
 
 Wireframed at its natural height: 40 columns by 10 rows (cross-axis ideal 10; see the sizing table), not padded to a 40x16 frame (owner decision, 2026-10-10).
 
-```wireframe 40x10
+```wireframe 40x10 id=panes-mobile-40
 Files   │Letter.md               │Info
 Inbox   │To: Ada                 │3 chg
 Sent    │                        │
@@ -2491,7 +2494,7 @@ Callouts (40x10, 0-based):
 
 For this two-pane fixture, the declared minimum is **17x4**: two children each report an 8-cell main-axis floor, their one divider reports one, and the fixture's content is 4 rows. SplitView takes whatever rows it is offered, so only the 17 columns are its own floor. This is a measurement floor, not a mandate that the parent provide enough cells; an undersized parent clips the placed result as shown above.
 
-```wireframe 17x4
+```wireframe 17x4 id=panes-minimum-17
  Files  │Body
  Inbox  │
  Sent   │
@@ -2509,7 +2512,7 @@ Callouts (17x4, 0-based):
 
 `axis: .vertical` stacks panes top-to-bottom. The interactive Divider row is one cell high across the complete assigned width; horizontal pointer motion resizes neither pane.
 
-```wireframe 24x8
+```wireframe 24x8 id=panes-stacked-24
  Project
  files/
  src/
@@ -2760,7 +2763,7 @@ K  fg=success
 
 At 40 columns `files` uses the content minimum: it keeps the 13 cells its rows need. `editor` takes the remaining 26 cells. Its code rows are `Text(...).lineLimit(1)`, so each row that does not fit marks its own cut with `…`. The app has collapsed `inspector`, which has no rect and no handle.
 
-```wireframe 40x8
+```wireframe 40x8 id=panes-content-40
  Files       │ main.swift
  ▾ Sources   │ import Tessera
    App.swift │
@@ -2928,11 +2931,12 @@ The table is fixture-specific so every result is exact:
 ## Environment
 
 - `primary` -- inherited by ordinary pane content.
-- `border` -- applied to an unfocused divider handle.
+- `border` -- applied to a divider handle at rest.
+- `accent` -- applied to a light divider handle under the pointer, when it moves.
 - `focus` -- applied as a bold foreground-only overlay to a focused divider (owner decision, 2026-10-19: the terminal's default foreground, no hue). The focus role has no background and no rounded corner glyphs (owner decision, 2026-10-10). A focused handle draws the `heavy` line of Divider's glyph table, and its junctions are the heavy set's `┣ ┫ ┳ ┻ ╋` (owner decision, 2026-10-10). The heavy junction column is in [border sets](../tokens.md#border-sets).
 - `disabled` -- applied to a nonresizable divider handle.
 - `divider.style` -- [Divider](../primitives/divider.md) glyph selection. SplitView draws `light` by default, switches a focused handle to `heavy`, and receives identical geometry for every glyph style.
-- The outer of two nested handles draws their junction in its own cell: `├`, `┤`, `┬`, `┴`, or `┼` where every handle is light, the heavy set where one of them has focus or is held, and `+` in ASCII. It joins the handles of splits in its panes, however deep, whose end cell lies beside it. It joins nothing else: not a handle that ends short of it, not a Divider, and not text that looks like a line. A view drawn over the end of an inner handle inside the pane does not remove the joint. `divider.blending`, which would join a [Divider](../primitives/divider.md) too, plays no part.
+- The outer of two nested handles draws their junction in its own cell: `├`, `┤`, `┬`, `┴`, or `┼` where every handle is light, the heavy set where one of them has focus or is held, and `+` in ASCII. It joins the handles of splits in its panes, however deep, whose end cell lies beside it; the ring of a `hairline` split joins the handles that end at it in the same way. Nothing else joins: not a handle that ends short of the line, not the ring of a card, not a Divider, and not text that looks like a line. The junction draws in the strongest role of its lines ([border sets](../tokens.md#border-sets)). A view drawn over the end of an inner handle inside the pane does not remove the joint. `divider.blending`, which would join a [Divider](../primitives/divider.md) too, plays no part.
 - The [Focus](../tokens.md#focus) rules (rule 4 for split dividers and rule 6 for ASCII) -- provide the foreground-only focus presentation for the one-cell handle without inventing a component-specific focus color, and without the background or rounded corner glyphs of the focus border (owner decision, 2026-10-10).
 - `truncation.mark` and the degradation ladder in [tokens.md](../tokens.md) -- consumed by pane content and the split's ASCII fallback; SplitView never cuts a grapheme itself.
 
@@ -2952,7 +2956,11 @@ SplitView depends on neither Form nor Outline. Source browsing, directory mappin
 
 `SplitView` with its ordered panes; for each, a minimum in cells or `.content`, an `ideal`, a `defaultIdeal` and a maximum; collapsed panes; a light divider in the `border` role, ASCII in the ASCII character set; and focus that leaves a pane as it collapses and comes back as it opens ([Focus, collapse, and restoration](#focus-collapse-and-restoration)). The divider is a stop of Tab, with its keys, its drag, its reset and its heavy look, so a terminal without a mouse still draws every divider and the keys move it. Where the divider of a split in a pane ends at it, it draws the junction ([Nested layout with junctions](#nested-layout-with-junctions)), light or heavy, and `+` in ASCII.
 
-Designed and not built: the light a divider takes under the pointer; and the junction of a divider with a [Divider](../primitives/divider.md) or with a ring.
+The divider under the pointer lights in `accent`.
+
+`Split`, the kind, with its three looks and their rings, the grip, the tip with the two shares, the light edge of the pane that holds focus, and what it describes.
+
+Designed and not built: the junction of a divider with a [Divider](../primitives/divider.md); and the page of [a live log](#a-live-log).
 
 ## Requirements
 

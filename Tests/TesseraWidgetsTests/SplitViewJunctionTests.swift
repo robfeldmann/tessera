@@ -106,28 +106,36 @@ private final class Program: @MainActor Application {
 
 /// The page's nested layout: files, an editor over a terminal, and an inspector.
 private struct Page: View {
+  static var files: Lines {
+    Lines([
+      [("Files", .title)],
+      [("▾ Sources", .plain)],
+      [("  App.swift", .plain)],
+      [("  main.swift", .selected)],
+      [("▸ Tests", .plain)],
+    ])
+  }
+
+  static var editor: Lines {
+    Lines([
+      [("main.swift", .title)],
+      [("import Tessera", .plain)],
+      [],
+      [("@main", .accent)],
+      [("struct Demo: App {", .plain)],
+      [("    var body: some Scene { … }", .plain)],
+      [("}", .plain)],
+    ])
+  }
+
   let columns: Binding<[SplitViewPane]>
   let rows: Binding<[SplitViewPane]>
 
   var body: some View {
     SplitView(panes: columns) {
-      Lines([
-        [("Files", .title)],
-        [("▾ Sources", .plain)],
-        [("  App.swift", .plain)],
-        [("  main.swift", .selected)],
-        [("▸ Tests", .plain)],
-      ])
+      Self.files
       SplitView(axis: .constant(.vertical), panes: rows) {
-        Lines([
-          [("main.swift", .title)],
-          [("import Tessera", .plain)],
-          [],
-          [("@main", .accent)],
-          [("struct Demo: App {", .plain)],
-          [("    var body: some Scene { … }", .plain)],
-          [("}", .plain)],
-        ])
+        Self.editor
         Lines([
           [("Terminal", .title)],
           [("$ swift build", .plain)],
@@ -157,10 +165,10 @@ private struct Page: View {
   }
 }
 
-/// A wireframe of the page without the text colours its grid gives the spaces between words,
+/// `fence` without the text colours its grid gives the spaces between words,
 /// which ``pinWireframe(_:profile:keys:_:)`` takes off the screen too.
-private func fence(_ reference: String) throws -> Wireframe {
-  var fence = try Wireframe.fence("docs/design/kinds/split.md", reference)
+private func clean(_ fence: Wireframe) -> Wireframe {
+  var fence = fence
   guard var styled = fence.styled else {
     return fence
   }
@@ -184,10 +192,9 @@ private struct Lines: View {
   var body: some View {
     EnvironmentReader { environment in
       TesseraCore.Text(
-        lines.flatMap { line in
-          [TextSpan(" ")]
+        lines.enumerated().flatMap { index, line in
+          [TextSpan(index == 0 ? " " : "\n ")]
             + line.map { TextSpan($0.0, style: style($0.1, environment.styleRoles)) }
-            + [TextSpan("\n")]
         })
     }
   }
@@ -278,10 +285,37 @@ struct SplitViewJunctionTests {
   func `nested splits draw as the page's wireframes, at rest and with focus`()
     async throws
   {
-    try await pinWireframe(fence("junctions-80"), Page(isAtRest: true))
     try await pinWireframe(
-      fence("junctions-inner-focus-80"), keys: [Key(code: .tab)], Page())
-    try await pinWireframe(fence("junctions-outer-focus-80"), Page())
+      clean(Wireframe.fence("docs/design/kinds/split.md", "junctions-80")),
+      Page(isAtRest: true))
+    try await pinWireframe(
+      clean(Wireframe.fence("docs/design/kinds/split.md", "junctions-inner-focus-80")),
+      keys: [Key(code: .tab)], Page())
+    try await pinWireframe(
+      clean(Wireframe.fence("docs/design/kinds/split.md", "junctions-outer-focus-80")),
+      Page())
+  }
+
+  @Test
+  func `a pane keeps the cells its rows need beside one that cuts its own rows`()
+    async throws
+  {
+    try await pinWireframe(
+      clean(Wireframe.fence("docs/design/kinds/split.md", "panes-content-40")),
+      SplitView(
+        panes: .constant([
+          SplitViewPane(id: "files", sizing: .init(minimum: .content, ideal: 1)),
+          SplitViewPane(id: "editor", sizing: .init(ideal: 46)),
+          SplitViewPane(id: "inspector", sizing: .init(ideal: 16), isCollapsed: true),
+        ])
+      ) {
+        Page.files
+        ForEach(Array(Page.editor.lines.enumerated()), id: \.offset) { _, line in
+          Lines([line]).lineLimit(1)
+        }
+        .layoutPriority(1)
+        Text("inspector")
+      })
   }
 
   @Test

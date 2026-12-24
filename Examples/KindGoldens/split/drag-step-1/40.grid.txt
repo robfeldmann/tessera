@@ -1,8 +1,14 @@
 ── chars ──
-┌╌ split ╌╌╌╌╌╌┐
-╎server.lua    ╎
-╎print("hello")╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭────── 30% ┳ 70% ─────────────────────╮
+│ server.lu ┃ print("hello")           │
+│ a         ┃                          │
+╰───────────┻──────────────────────────╯
 ── style ──
+AAAAAAABBBBBBBBBBBAAAAAAAAAAAAAAAAAAAAAA
+A...........B..........................A
+A...........B..........................A
+AAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim
+B  bold

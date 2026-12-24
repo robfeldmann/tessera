@@ -1,0 +1,39 @@
+# The split kind under a resting pointer, in each look: a divider that moves lights in
+# `accent` with the grip in its middle, over the three columns that take hold of an upright
+# one and the one row of a flat one, and no tip stands before something moves.
+app kinds/split/driven
+size 80x19
+term colors=true theme=probe
+expect mouse-tracking motion
+
+# Nothing is under the pointer yet: the card dividers are blank but for their grips.
+expect cell 10,20 default
+expect text 16 "│ one                                 │ │ two              │ │ three           │"
+
+# `gutter`, on its own row and not on the row above it.
+move 20,9
+expect cell 10,20 default
+move 20,10
+expect cell 10,20 fg=accent
+expect cell 10,40 fg=accent
+shot gutter
+
+# `tiles`, from the cell beside the divider.
+move 38,16
+expect cell 10,20 default
+expect cell 16,39 fg=accent
+shot tiles
+move 37,16
+expect cell 16,39 default
+
+# `hairline` has focus from launch, which its divider shows over the pointer; once the last
+# split has focus the pointer lights it, ring joints and all.
+move 29,1
+expect cell 1,29 fg=focus bold
+key Tab
+expect cell 1,29 fg=accent
+expect cell 0,29 fg=accent
+shot hairline
+move 10,1
+expect cell 1,29 fg=border
+check

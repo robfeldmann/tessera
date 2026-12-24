@@ -62,9 +62,12 @@ import TesseraTerminalCore
 /// - A column in a row given fewer rows than its children take marks the cut with `…`
 ///   (`~` in ASCII) after the text of its last row that has text, as `_CutMark` draws it.
 ///
+/// - A column that is the pane of a split takes the pane's height as one given a height
+///   does, and is taller where its children need more, which the pane scrolls.
+///
 /// A kind's `Slot` goes in `content`, so the children the node tree describes are the
 /// kind's own.
-package struct KindStack<Content: View>: View {
+package struct KindStack<Content: View>: _LayoutValueProvider, View {
   private let axis: Axis
   private let alignment: Alignment?
   private let justification: Justification?
@@ -167,9 +170,19 @@ package struct KindStack<Content: View>: View {
     switch environment.kindStackContext {
     case .column where (props.grow ?? 0) > 0, .row(stretches: true):
       return .offered
+    case .pane:
+      return .pane
     case .column, .row, nil:
       return props.minHeight.map(_LineLayout.Fill.least) ?? .content
     }
+  }
+
+  package func _layoutValue(for key: ObjectIdentifier) -> Any? {
+    key == ObjectIdentifier(TakesRowsKey.self) && axis == .vertical ? true : nil
+  }
+
+  package func _hasSameLayoutValues(as other: any View) -> Bool {
+    (other as? Self)?.axis == axis
   }
 
   private func gap(along axis: Axis) -> Int {
@@ -185,8 +198,17 @@ package struct KindStack<Content: View>: View {
 enum KindStackContext: Hashable {
   /// The view is in a column.
   case column
+  /// The view is a pane of a split, which offers one that ``TakesRowsKey`` marks its
+  /// height, and scrolls what is taller.
+  case pane
   /// The view is in a row, which offers it the row's height when it `stretches`.
   case row(stretches: Bool)
+}
+
+/// The layout value of a view that takes the height of the pane it is, and shares it out
+/// among what it holds.
+enum TakesRowsKey: LayoutValueKey {
+  static let defaultValue = false
 }
 
 private enum KindStackContextKey: EnvironmentKey {
@@ -245,6 +267,8 @@ private struct _LineLayout: Equatable, Layout {
     case content
     /// The extent it is offered.
     case offered
+    /// The extent it is offered, or its children's where they cannot shrink to it.
+    case pane
     /// Its children's, and at least this.
     case least(Extent)
   }
@@ -468,7 +492,7 @@ private struct _LineLayout: Equatable, Layout {
     // Offered no length, the stack answers with its children's least lengths, so a stack
     // around it gives way before it does, as the reference's row does.
     var extent = length
-    if let offered, offered > 0 {
+    if let offered, offered > 0, fill != .pane {
       extent = min(extent, offered)
     }
     let proposals = subviews.indices.map { index -> Int? in
@@ -512,7 +536,7 @@ private struct _LineLayout: Equatable, Layout {
     let room: Int? =
       switch fill {
       case .content: axis == .horizontal ? offered : nil
-      case .offered: offered
+      case .offered, .pane: offered
       case .least(let least): least.cells(of: offered)
       }
     // A row's child is at least as wide as it is when offered none; a column's item is as
@@ -604,7 +628,7 @@ private struct _LineLayout: Equatable, Layout {
     var extent = total
     switch fill {
     case .content where axis == .horizontal && (justification != nil || grows),
-      .offered:
+      .offered, .pane:
       extent = max(total, offered ?? total)
     case .least(let least):
       extent = max(total, least.cells(of: offered) ?? total)

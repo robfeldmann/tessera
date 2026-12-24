@@ -1,10 +1,17 @@
 import TesseraCore
 
-/// Panes the user resizes (`split`): each child is a pane, with a handle between two panes.
-@_spi(Kinds) public struct Split<Content: View>: KindView {
+/// Panes the user resizes (`split`): each child is a pane, with a divider between two panes.
+///
+/// A `hairline` split draws one ring around its panes and a line between two; `gutter` and
+/// `tiles` draw each pane as a card. The divider moves cells between the two panes beside
+/// it, by the pointer and, over a binding of `sizes`, by the keys while it has focus, and
+/// a double-click or `=` shares them out by `sizes` again. With ``onChange(_:)`` the split
+/// keeps the shares the person gave the panes until the program sets other `sizes`. With
+/// neither, its dividers do not move.
+@_spi(Kinds) public struct Split<Content: View>: KindView, StatefulView {
   package static var role: String { "split" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -30,11 +37,28 @@ import TesseraCore
   /// The handle the program is moving, `0` being the one after the first pane.
   public var activeHandle: Int?
 
+  private var changeAction: (([Double]) -> Void)?
+  private var isInset = false
   private let content: Content
+  private var sizesBinding: Binding<[Double]>?
+
+  /// What the split keeps for its node, `nil` before it has one.
+  package var viewState: SplitNotes?
 
   public var body: some View {
-    FallbackBox(Self.role) {
-      Slot(content)
+    EnvironmentReader { environment in
+      SplitPanes(
+        variant: variant ?? .hairline, axis: direction == .col ? .vertical : .horizontal,
+        minimum: minimum, height: height, activeHandle: activeHandle,
+        isInset: isInset, props: environment.commonProps,
+        context: environment.kindStackContext,
+        notes: viewState ?? SplitNotes(),
+        sizes: sizesBinding.map { binding in { binding.wrappedValue } }
+          ?? { [sizes] in sizes },
+        writes: sizesBinding.flatMap { binding in
+          binding.isConstant ? nil : { binding.wrappedValue = $0 }
+        },
+        changed: changeAction, content: content)
     }
   }
 
@@ -48,6 +72,21 @@ import TesseraCore
     self.direction = direction
     self.sizes = sizes
     self.content = content()
+  }
+
+  /// A split of the panes `content`, laid out by `direction`, whose dividers take focus and
+  /// write the shares of the panes to `sizes` as they move.
+  public init(
+    _ direction: SplitDir? = nil,
+    sizes: Binding<[Double]>,
+    @ViewBuilder content: () -> Content
+  ) {
+    self.init(direction, sizes: sizes.wrappedValue, content: content)
+    sizesBinding = sizes
+  }
+
+  package func makeViewState() -> SplitNotes? {
+    SplitNotes()
   }
 
   /// This split's look.
@@ -65,6 +104,12 @@ import TesseraCore
     setting(\.activeHandle, handle)
   }
 
+  /// This split with no blank columns between its panes' edges and their content, for a pane
+  /// that holds rows drawn from edge to edge among others. A pane that is a list has none.
+  public func inset(_ inset: Bool = true) -> Self {
+    setting(\.isInset, inset)
+  }
+
   /// This split with every pane at least `minimum` along it.
   public func minimum(_ minimum: Extent) -> Self {
     setting(\.minimum, .every(minimum))
@@ -73,5 +118,11 @@ import TesseraCore
   /// This split with each pane, in child order, at least its entry of `minimums`.
   public func minimums(_ minimums: [Extent?]) -> Self {
     setting(\.minimum, minimums.isEmpty ? nil : .each(minimums))
+  }
+
+  /// This split doing `action` with the share of each pane, which add up to one, once the
+  /// person let a divider go somewhere new or put its two panes back.
+  public func onChange(_ action: @escaping ([Double]) -> Void) -> Self {
+    setting(\.changeAction, action)
   }
 }

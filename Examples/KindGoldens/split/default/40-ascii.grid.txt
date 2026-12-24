@@ -1,0 +1,64 @@
+── chars ──
++------------------+-------------------+
+| server.lua       | print("hello")    |
+| client.lua       |                   |
++------------------+-------------------+
+
++--------------------------------------+
+| build facts                          |
+|                                      |
+|                                      |
+|                                      |
++--------------------------------------+
+------------ ^ 60% - v 40% -------------
++--------------------------------------+
+| the second card                      |
+|                                      |
++--------------------------------------+
+
++----------------+ +----------------+ +-
+| pane one       | | pane two       | |
++----------------+ +----------------+ +-
+
++-------------------+------------------+
+| no minimum        | a fifth of the   |
+|                   | split            |
++-------------------+------------------+
+
++--------------------------------------+
+| the split keeps 30 cells             |
++--------------------------------------+
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..................A...................A
+A..................A...................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A......................................A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAA.AA
+A................A.A................A.A
+AAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAA.AA
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A...................A..................A
+A...................A..................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold

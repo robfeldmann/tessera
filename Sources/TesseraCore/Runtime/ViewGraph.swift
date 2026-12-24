@@ -291,7 +291,8 @@ public final class ViewGraph {
   /// tint off.
   ///
   /// The walk ends at the root of a layer, so no ring under a layer is tinted for a view in
-  /// it.
+  /// it. A pane is not tinted for a divider between panes inside it, which shows its own
+  /// focus.
   private var tintedRingHost: RuntimeNode? {
     guard let focused = focusRouter.node, focusRouter.drawsFocus(focused) else {
       return nil
@@ -300,12 +301,13 @@ public final class ViewGraph {
     while let node = ancestor, !node.hostsFocusRing {
       ancestor = node.parent
     }
-    guard let ancestor, ancestor.environment.focusWithinBorder,
-      (ancestor.view as? any _FocusRingHost)?.takesFocusWithinTint == true
+    guard let host = ancestor, host.environment.focusWithinBorder,
+      (host.view as? any _FocusRingHost)?.takesFocusWithinTint == true
     else {
       return nil
     }
-    return ancestor
+    let isDivider = focused.parent?.isPaneStack == true && !focused.isPane
+    return isDivider && (host.isPane || host.parent?.isPane == true) ? nil : host
   }
 
   /// Whether the graph must be measured and placed before rendering.
@@ -2168,7 +2170,7 @@ extension ViewGraph {
     let inset = view.edgeInset(
       columns: host.frame.size.columns, surfaceColumns: size.columns)
     return scroller.frame.origin.column + scroller.frame.size.columns
-      == host.frame.origin.column + host.frame.size.columns - inset
+      >= host.frame.origin.column + host.frame.size.columns - inset
   }
 
   /// What the nearest scroll edge host above `rider` keeps of its rider, or `nil` when a
@@ -2566,14 +2568,19 @@ extension ViewGraph {
     isRingTinted: Bool = false
   ) {
     let isRingTinted = node.hostsFocusRing ? node === ringHost : isRingTinted
+    if node.isPane, node === ringHost {
+      paneLines.focusedPane = node.clip
+    }
     if let leafStorage = node.leafStorage, !node.clip.isEmpty {
       frame.withRenderRegion(in: node.frame, clip: node.clip) { region in
         if let line = leafStorage.lineStorage {
           line.render(
             in: &region, environment: node.environment, at: node.frame.origin,
-            meeting: paneLines.inside)
-          if paneLines.keepsLines {
-            paneLines.append(line.line(cells: node.clip, environment: node.environment))
+            around: paneLines.around)
+          if let drawn = line.line(
+            cells: node.clip, at: node.frame.origin, environment: node.environment)
+          {
+            paneLines.append(drawn)
           }
         } else {
           leafStorage.render(
@@ -2595,8 +2602,8 @@ extension ViewGraph {
     }
   }
 
-  /// Draws the panes of a ``_PaneStackView``, then the lines between them, which join the
-  /// lines drawn inside the panes.
+  /// Draws the panes of a ``_PaneStackView``, then the lines between and around them, which
+  /// join the lines drawn before them.
   private func renderPaneStack(
     _ node: RuntimeNode, into frame: borrowing Frame, ringHost: RuntimeNode?,
     isRingTinted: Bool

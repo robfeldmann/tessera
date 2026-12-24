@@ -1,0 +1,34 @@
+── chars ──
+╭────────────────────────────┬─────────────────────────────────────────────────╮
+│ server.lua                 │ client.lua                                      │
+╰────────────────────────────┴─────────────────────────────────────────────────╯
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ build facts                                                                  │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+                                        ⠿
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ the second card                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─────────────────────────────────────╮ ╭──────────────────╮ ╭─────────────────╮
+│ one                                 │ │ two              │ │ three           │
+╰─────────────────────────────────────╯ ╰──────────────────╯ ╰─────────────────╯
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A............................A.................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..............................................................................A
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+........................................B
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAA
+A.....................................A.A..................A.A.................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b

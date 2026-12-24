@@ -402,7 +402,8 @@ package struct _SplitViewLayout: Layout {
         items: allocations.items,
         pair: shownBefore,
         leading: allocations.paneMain[index],
-        trailing: allocations.paneMain[following]
+        trailing: allocations.paneMain[following],
+        total: allocations.paneMain.reduce(0, +)
       )
       shownBefore += 1
       subviews[subviewIndex].place(

@@ -4,8 +4,8 @@ import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// What a ``Scroll`` asks of the scroll view under it, and where its parts lie over the
-/// rows in sight.
+/// What a ``Scroll`` or the pane of a split asks of the scroll view under it, and where its
+/// parts lie over the rows in sight.
 struct ScrollPane: Equatable {
   /// A part drawn over the rows in sight.
   enum Part {
@@ -26,6 +26,10 @@ struct ScrollPane: Equatable {
   let noun: ScrollNoun?
   /// The most rows the view takes, whatever it is offered.
   let mostRows: Int?
+  /// Whether the view takes the whole height it is offered and offers it to its content,
+  /// as the pane of a split does. Content that keeps to that height does not scroll, and a
+  /// scroll view inside it then has the edge of the box to itself.
+  var fillsOffer = false
 
   /// Where `part` lies over the viewport of `port`, from its first cell, or `nil` where it
   /// has nothing to show.

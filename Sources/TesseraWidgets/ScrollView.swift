@@ -92,6 +92,12 @@ public struct ScrollView<Content: View>: View, _LayoutValueProvider, _ScrollPort
     self.pane = pane
   }
 
+  /// The scroll view that is the pane of a split, with what `pane` asks of it.
+  init(pane: ScrollPane, @ViewBuilder content: () -> Content) {
+    self.init(content: content)
+    self.pane = pane
+  }
+
   /// This view, declaring its keys only if `offersKeys`: a layer whose owner has its keys
   /// is offered those of a scroll view in it before what the layer declined.
   func offeringKeys(_ offersKeys: Bool) -> Self {

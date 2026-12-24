@@ -44,9 +44,9 @@ extension ScrollView {
     _ visit: (_ViewChild) -> Void
   ) {
     // A box holds the content only through this view, so a scroll view inside the
-    // content rides no box beyond this one.
+    // content rides no box beyond this one, unless this one leaves it to scroll.
     var contentEnvironment = environment
-    if contentEnvironment.hasScrollEdgeHost {
+    if contentEnvironment.hasScrollEdgeHost, pane?.fillsOffer != true {
       contentEnvironment.hasScrollEdgeHost = false
     }
     _visitLayoutChildren(
@@ -148,8 +148,9 @@ extension ScrollView {
     let rows = measured.content.rows + measured.marks.rows
     return TerminalSize(
       columns: proposal.width ?? measured.content.columns + measured.marks.columns,
-      // A pane is no taller than its content; any other scroll view fills its offer.
-      rows: pane == nil ? proposal.height ?? rows : min(proposal.height ?? rows, rows)
+      // A `Scroll` is no taller than its content; any other scroll view fills its offer.
+      rows: pane?.fillsOffer ?? true
+        ? proposal.height ?? rows : min(proposal.height ?? rows, rows)
     )
   }
 
@@ -333,7 +334,7 @@ extension ScrollView {
     ProposedSize(
       width: axes.contains(.horizontal)
         ? nil : proposal.width.map { max($0 - marks.columns, 0) },
-      height: axes.contains(.vertical)
+      height: axes.contains(.vertical) && pane?.fillsOffer != true
         ? nil : proposal.height.map { max($0 - marks.rows, 0) }
     )
   }

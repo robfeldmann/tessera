@@ -13,8 +13,9 @@ struct _SplitViewDividerID: Hashable {
 }
 
 /// The handle between two panes of a ``SplitView``: a rule that takes focus and is dragged,
-/// moving the two panes beside it. It is light at rest, heavy while it is focused or held,
-/// and dim where neither pane can give a cell to the other.
+/// moving the two panes beside it. It is light at rest, in `accent` with a grip under the
+/// pointer, heavy while it is focused or held, and dim where neither pane can give a cell to
+/// the other.
 ///
 /// It writes the two panes' ``SplitViewPaneSizing/ideal`` through the binding, and reads
 /// their cells from the split's last layout, so a pane held at its content minimum, or one
@@ -25,6 +26,14 @@ struct _SplitViewDivider: _LayoutValueProvider, StatefulView {
   let leading: AnyHashable
   let trailing: AnyHashable
   let panes: Binding<[SplitViewPane]>
+  /// The look of the ``Split`` the divider is in, `nil` in a ``SplitView``.
+  var variant: SplitVariant?
+  /// Whether Tab stops at the divider, which then has keys.
+  var isStop = true
+  /// Whether the program says it is moving the divider, which draws it as held.
+  var isActive = false
+  /// Told when the divider was let go, reset, or moved by a key, and stands elsewhere.
+  var settled: (() -> Void)?
 
   var viewState = SplitDividerState()
 
@@ -33,7 +42,10 @@ struct _SplitViewDivider: _LayoutValueProvider, StatefulView {
     EnvironmentReader { environment in
       _SplitViewRule(
         axis: axis,
+        variant: variant,
         isLit: environment.isFocused || viewState.held != nil,
+        isActive: isActive,
+        isHovered: environment.hoveredPart != nil,
         isEnabled: environment.isEnabled,
         isFixed: panes.isConstant,
         geometry: viewState.geometry)
@@ -41,7 +53,16 @@ struct _SplitViewDivider: _LayoutValueProvider, StatefulView {
   }
 
   var viewDescription: ViewDescription {
-    ViewDescription(role: "rule")
+    guard variant != nil else {
+      return ViewDescription(role: "rule")
+    }
+    var props: [String: DescriptionValue] = [
+      "orientation": .name(axis == .horizontal ? "vertical" : "horizontal"),
+      "minimum": .integer(0),
+      "maximum": .integer(100),
+    ]
+    props["value"] = viewState.geometry.map { .integer($0.shares.leading) }
+    return ViewDescription(role: "separator", label: "Resize panes", props: props)
   }
 
   var stateDescription: [String: DescriptionValue] {
@@ -66,7 +87,11 @@ struct _SplitViewDivider: _LayoutValueProvider, StatefulView {
   }
 
   func _hasSameLayoutValues(as other: any View) -> Bool {
-    (other as? Self)?.viewState.geometry == viewState.geometry
+    guard let other = other as? Self else {
+      return false
+    }
+    return other.viewState.geometry == viewState.geometry
+      && other.viewState.moves == viewState.moves
   }
 }
 
@@ -78,7 +103,7 @@ extension _SplitViewDivider {
   }
 
   var declaredKeys: [KeyDeclaration] {
-    guard isMovable else {
+    guard isFocusable else {
       return []
     }
     let (back, forward): (KeyCode, KeyCode) =
@@ -113,15 +138,19 @@ extension _SplitViewDivider {
   }
 
   var isFocusable: Bool {
-    isMovable
+    isMovable && isStop
   }
 
   var pointerInterest: PointerInterest {
-    isMovable ? .presses : []
+    isMovable ? [.hover, .presses] : []
   }
 
   private var isMovable: Bool {
     !panes.isConstant && viewState.geometry?.isAdjustable == true
+  }
+
+  func hoverPart(at pointer: PointerEvent) -> Int? {
+    0
   }
 
   func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
@@ -159,26 +188,38 @@ extension _SplitViewDivider {
     }
     switch event {
     case .move(let cells):
-      move(pair, leadingTo: pair.leading + cells)
+      move(pair, leadingTo: pair.leading + cells, in: &state)
+      settle(from: pair.leading, in: geometry)
     case .reset:
       state.held = nil
       // Written even where the pair keeps its cells, so the ideals follow the defaults.
-      write(pair, leading: pair.clamped(pair.defaultShare))
+      write(pair, leading: pair.clamped(pair.defaultShare), in: &state)
+      settle(from: pair.leading, in: geometry)
     case .press(let cell):
-      state.held = SplitDividerHold(cell: cell)
+      state.held = SplitDividerHold(cell: cell, leading: pair.leading)
     case .drag(let cell):
       if let held = state.held {
         state.held?.isDragged = true
-        move(pair, leadingTo: geometry.leading + cell - held.cell)
+        move(pair, leadingTo: geometry.leading + cell - held.cell, in: &state)
       }
     case .release(let cell):
-      // With no drag, the pointer asked for no move, wherever the layout put the divider.
-      if let held = state.held, held.isDragged {
-        move(pair, leadingTo: geometry.leading + cell - held.cell)
-      }
+      let held = state.held
       state.held = nil
+      // With no drag, the pointer asked for no move, wherever the layout put the divider.
+      if let held, held.isDragged {
+        move(pair, leadingTo: geometry.leading + cell - held.cell, in: &state)
+        settle(from: held.leading, in: geometry)
+      }
     }
     return .handled
+  }
+
+  /// Tells the split that the divider stands elsewhere than after `leading` cells, if it
+  /// does.
+  private func settle(from leading: Int, in geometry: SplitDividerGeometry) {
+    if let settled, let pair = pair(in: geometry), pair.leading != leading {
+      settled()
+    }
   }
 
   /// The two panes beside the divider as the binding has them now, resolved as the split
@@ -200,16 +241,20 @@ extension _SplitViewDivider {
 
   /// Moves the divider so the leading pane takes as near `target` cells as the two panes'
   /// limits allow; writes nothing when that is what it has.
-  private func move(_ pair: SplitDividerPair, leadingTo target: Int) {
+  private func move(
+    _ pair: SplitDividerPair, leadingTo target: Int, in state: inout SplitDividerState
+  ) {
     let cells = pair.clamped(target)
     if cells != pair.leading {
-      write(pair, leading: cells)
+      write(pair, leading: cells, in: &state)
     }
   }
 
   /// Gives the leading pane of `pair` the cells `leading` and the trailing one the rest of
   /// the two, and writes their ideals, leaving every other pane the cells it has.
-  private func write(_ pair: SplitDividerPair, leading: Int) {
+  private func write(
+    _ pair: SplitDividerPair, leading: Int, in state: inout SplitDividerState
+  ) {
     let shown = pair.shown
     var cells = pair.cells
     cells[pair.index] = leading
@@ -228,6 +273,7 @@ extension _SplitViewDivider {
     }
     if configuration != pair.panes {
       panes.wrappedValue = configuration
+      state.moves &+= 1
     }
   }
 }
@@ -238,6 +284,9 @@ struct SplitDividerState: Equatable, Sendable {
   var held: SplitDividerHold?
   /// Whether the divider was focused at the last pass.
   var isFocused = false
+  /// The moves the divider wrote. Each has the split lay out its panes again, also where
+  /// what holds their sizes tells no one that it changed.
+  var moves = 0
 }
 
 /// A held press.
@@ -245,6 +294,8 @@ struct SplitDividerHold: Equatable, Sendable {
   /// The cell it took hold by, along the split's axis from the divider's own. The divider
   /// follows the pointer at that distance, wherever the layout puts it.
   let cell: Int
+  /// The cells the pane before the divider had at the press.
+  let leading: Int
   /// Whether the pointer was dragged since.
   var isDragged = false
 }
@@ -296,6 +347,20 @@ final class SplitDividerGeometry: Equatable, @unchecked Sendable {
   private(set) var isAdjustable = false
   /// The cells the pane before the divider was laid out with.
   private(set) var leading = 0
+  /// The cells the pane after the divider was laid out with.
+  private(set) var trailing = 0
+  /// The cells all the panes in sight were laid out with.
+  private var total = 0
+
+  /// The parts the two panes beside the divider have of all the panes' cells, in percent.
+  /// The two add up to the rounded part they have together.
+  var shares: (leading: Int, trailing: Int) {
+    func percent(_ cells: Int) -> Int {
+      total > 0 ? Int((Double(cells) * 100 / Double(total)).rounded()) : 0
+    }
+    let leading = percent(self.leading)
+    return (leading, percent(self.leading + trailing) - leading)
+  }
 
   var paneCount: Int { (items.count + 1) / 2 }
 
@@ -304,13 +369,16 @@ final class SplitDividerGeometry: Equatable, @unchecked Sendable {
   }
 
   /// Takes one layout: the divider stands after the pane in sight at `pair`, which has
-  /// `leading` cells, and before one that has `trailing`.
+  /// `leading` cells of the `total` the panes have, and before one that has `trailing`.
   func adopt(
-    available: Int?, items: [_FlexResolverItem], pair: Int, leading: Int, trailing: Int
+    available: Int?, items: [_FlexResolverItem], pair: Int, leading: Int, trailing: Int,
+    total: Int
   ) {
     self.available = available
     self.items = items
     self.leading = leading
+    self.trailing = trailing
+    self.total = total
     isAdjustable = range(pair: pair, leading: leading, trailing: trailing).count > 1
   }
 
@@ -398,21 +466,35 @@ enum SplitDividerEvent: Equatable {
 /// The divider's one line of cells. It reads the layout as it draws, which follows the pass
 /// that writes it.
 ///
-/// Where the divider of a split in one of the panes ends beside it, the line is drawn with
-/// an arm towards that divider. The joint is heavy when either of the lines it joins is.
+/// Where a divider of a split in one of the panes ends beside it, the two join, as
+/// ``SplitLinePen`` says. The divider between two cards joins nothing, and at rest draws no
+/// line.
 private struct _SplitViewRule: Equatable, _LineLeaf {
   typealias Body = Never
 
+  /// The least columns of a pane beside a divider that its share fits over.
+  private static let leastTipPane = 6
+
   let axis: Axis
+  let variant: SplitVariant?
+  /// Whether the divider is held or has focus.
   let isLit: Bool
+  /// Whether the program says it is moving the divider.
+  let isActive: Bool
+  let isHovered: Bool
   let isEnabled: Bool
   /// Whether the split's panes are not to be changed, which draws as at rest: nothing says
   /// the divider could move.
   let isFixed: Bool
   let geometry: SplitDividerGeometry?
 
-  var isUpright: Bool {
+  private var isUpright: Bool {
     axis == .horizontal
+  }
+
+  /// Whether the divider stands between two cards.
+  private var isBetweenCards: Bool {
+    variant == .gutter || variant == .tiles
   }
 
   /// Whether the divider takes no input for want of cells to move, or is disabled.
@@ -420,12 +502,34 @@ private struct _SplitViewRule: Equatable, _LineLeaf {
     !isEnabled || (!isFixed && geometry?.isAdjustable != true)
   }
 
-  private var isHeavy: Bool {
-    isLit && !isStuck && !isFixed
+  private var ink: _LineInk {
+    if isActive {
+      return .held
+    }
+    if isStuck {
+      return .stuck
+    }
+    guard !isFixed else {
+      return .rest
+    }
+    return isLit ? .held : isHovered ? .hovered : .rest
   }
 
-  func isHeavy(in environment: EnvironmentValues) -> Bool {
-    isHeavy
+  /// Whether the divider draws a line, which one between two cards does only while it is
+  /// held, has focus or is under the pointer.
+  private var hasLine: Bool {
+    !isBetweenCards || ink >= .hovered
+  }
+
+  /// The shares of the two panes, unless the divider is not held, or a share does not fit
+  /// over its own pane.
+  private var shares: (leading: Int, trailing: Int)? {
+    guard variant != nil, ink == .held, let geometry else {
+      return nil
+    }
+    let ring = isBetweenCards ? 2 : 0
+    let least = min(geometry.leading, geometry.trailing) - ring
+    return isUpright && least < Self.leastTipPane ? nil : geometry.shares
   }
 
   func sizeThatFits(
@@ -439,98 +543,81 @@ private struct _SplitViewRule: Equatable, _LineLeaf {
     }
   }
 
+  func line(
+    cells: Rect, at origin: TerminalPosition, environment: EnvironmentValues
+  ) -> _DrawnLine? {
+    guard hasLine else {
+      return nil
+    }
+    let tip = isUpright ? shares : nil
+    return _DrawnLine(
+      cells: cells, isUpright: isUpright, ink: ink, joins: !isBetweenCards,
+      tip: tip.map {
+        _DrawnLine.Tip(before: " \($0.leading)% ", after: " \($0.trailing)% ")
+      })
+  }
+
   func render(
     in region: inout RenderRegion,
     environment: EnvironmentValues,
     at origin: TerminalPosition,
-    meeting lines: ArraySlice<_DrawnLine>
+    around: _LinesAround
   ) {
-    let roles = environment.styleRoles
-    let isASCII = environment.charset == .ascii
-    func ink(isHeavy: Bool) -> Style {
-      environment.defaultStyle.merging(
-        isHeavy
-          ? roles[.focus].merging(Style(attributes: .bold))
-          : roles[isStuck ? .disabled : .border])
-    }
-
-    let style = ink(isHeavy: isHeavy)
-    let glyph =
-      if isUpright {
-        isASCII ? "|" : isHeavy ? "┃" : "│"
-      } else {
-        isASCII ? "-" : isHeavy ? "━" : "─"
-      }
+    let pen = SplitLinePen(environment: environment, origin: origin, around: around)
     let size = region.bounds.size
-    for cell in 0..<(isUpright ? size.rows : size.columns) {
-      region.write(glyph, at: position(of: cell), style: style)
+    let length = isUpright ? size.rows : size.columns
+    if hasLine {
+      pen.draw(
+        in: &region, from: TerminalPosition(column: 0, row: 0), length: length,
+        isUpright: isUpright, ink: ink)
     }
-
-    // Most lines in the panes end elsewhere, and are left out before the joint of a cell
-    // reads them all.
-    let before = isUpright ? origin.column - 1 : origin.row - 1
-    for line in lines
-    where line.isUpright != isUpright
-      && (line.reaches(before) || line.reaches(before + 2))
-    {
-      let cell =
-        isUpright
-        ? line.cells.origin.row - origin.row : line.cells.origin.column - origin.column
-      let joint = SplitViewJoint(
-        of: lines, isUpright: isUpright,
+    if let grip = gripStyle(pen, in: environment) {
+      region.write(
+        environment.charset == .ascii ? ":" : "⠿",
         at: TerminalPosition(
-          column: isUpright ? origin.column : line.cells.origin.column,
-          row: isUpright ? line.cells.origin.row : origin.row))
-      if let joint {
-        let isHeavyJoint = isHeavy || joint.isHeavy
-        region.write(
-          isASCII ? "+" : joint.glyph(isUpright: isUpright, isHeavy: isHeavyJoint),
-          at: position(of: cell),
-          style: isHeavyJoint == isHeavy ? style : ink(isHeavy: true))
-      }
+          column: isUpright ? 0 : length / 2, row: isUpright ? length / 2 : 0),
+        style: grip)
+    }
+    if !isUpright, let shares {
+      drawTip(shares, in: &region, columns: length, pen: pen, environment: environment)
     }
   }
 
-  private func position(of cell: Int) -> TerminalPosition {
-    isUpright
-      ? TerminalPosition(column: 0, row: cell) : TerminalPosition(column: cell, row: 0)
-  }
-}
-
-/// What ends beside one cell of a divider: the dividers of splits in the panes before and
-/// after it.
-private struct SplitViewJoint {
-  private var meetsBefore = false
-  private var meetsAfter = false
-  /// Whether one of the lines that end there is heavy.
-  private(set) var isHeavy = false
-
-  /// The joint at `cell`, a cell of a line that is upright or not, or `nil` when none of
-  /// `lines` ends beside it.
-  init?(of lines: ArraySlice<_DrawnLine>, isUpright: Bool, at cell: TerminalPosition) {
-    let columns = isUpright ? 1 : 0
-    let rows = 1 - columns
-    for line in lines where line.isUpright != isUpright {
-      let isBefore = line.cells.contains(
-        column: cell.column - columns, row: cell.row - rows)
-      let isAfter = line.cells.contains(
-        column: cell.column + columns, row: cell.row + rows)
-      meetsBefore = meetsBefore || isBefore
-      meetsAfter = meetsAfter || isAfter
-      isHeavy = isHeavy || (line.isHeavy && (isBefore || isAfter))
-    }
-    if !meetsBefore, !meetsAfter {
-      return nil
+  /// The style of the grip, or `nil` where the divider shows none: only a `gutter` has one
+  /// with no pointer over it.
+  private func gripStyle(
+    _ pen: SplitLinePen, in environment: EnvironmentValues
+  ) -> Style? {
+    switch ink {
+    case .held:
+      nil
+    case .hovered:
+      pen.style(.hovered)
+    case .stuck:
+      variant == .gutter ? pen.style(.stuck) : nil
+    case .rest, .focusedPane:
+      variant == .gutter
+        ? environment.defaultStyle.merging(environment.styleRoles[.secondary]) : nil
     }
   }
 
-  func glyph(isUpright: Bool, isHeavy: Bool) -> String {
-    switch (meetsBefore, meetsAfter) {
-    case (true, true): isHeavy ? "╋" : "┼"
-    case (true, false):
-      isUpright ? (isHeavy ? "┫" : "┤") : (isHeavy ? "┻" : "┴")
-    default:
-      isUpright ? (isHeavy ? "┣" : "├") : (isHeavy ? "┳" : "┬")
+  /// Draws the shares on the line itself, in its middle, where no edge of the panes is free
+  /// of content.
+  private func drawTip(
+    _ shares: (leading: Int, trailing: Int), in region: inout RenderRegion, columns: Int,
+    pen: SplitLinePen, environment: EnvironmentValues
+  ) {
+    let isASCII = environment.charset == .ascii
+    let above = " \(isASCII ? "^" : "↑") \(shares.leading)% "
+    let below = " \(isASCII ? "v" : "↓") \(shares.trailing)% "
+    let length = above.count + 1 + below.count
+    guard columns >= length + (isBetweenCards ? 2 : 0) else {
+      return
     }
+    let start = (columns - length) / 2
+    let style = pen.style(.held)
+    region.write(above, at: TerminalPosition(column: start, row: 0), style: style)
+    region.write(
+      below, at: TerminalPosition(column: start + above.count + 1, row: 0), style: style)
   }
 }

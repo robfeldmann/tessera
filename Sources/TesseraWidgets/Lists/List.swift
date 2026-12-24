@@ -64,6 +64,7 @@ import TesseraTerminalInput
         empty: empty, emptyLook: environment.kindLooks.listEmpty, cap: cap,
         offset: viewState.scroll.offset)
     }
+    .layoutValue(key: SplitPaneFillKey.self, value: .flush)
   }
 
   /// A list of `content`, the row whose id is `selection` selected.

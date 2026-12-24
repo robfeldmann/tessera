@@ -359,49 +359,12 @@ private func slideName(of view: any View, in environment: EnvironmentValues) -> 
 /// The names of the slides `content` holds, in order, a hidden view being no slide.
 private func slideNames<Content: View>(of content: Content) -> [String?] {
   var names: [String?] = []
-  visitSlides(of: content, in: EnvironmentValues(), environmentOverrides: []) {
+  visitEachChild(of: content, in: EnvironmentValues(), environmentOverrides: []) {
     if $0.view.modifierProps.hidden != true {
       names.append(slideName(of: $0.view, in: $0.environment))
     }
   }
   return names
-}
-
-/// The place of a slide inside a list among the slides.
-private struct CarouselNestedSlot: Hashable {
-  var outer: _ViewSlot
-  var inner: _ViewSlot
-}
-
-/// Visits the views `content` holds, one for each of them that a list among them holds, so
-/// that a `ForEach` is as many slides as it has elements.
-private func visitSlides<Content: View>(
-  of content: Content,
-  in environment: EnvironmentValues,
-  environmentOverrides: [EnvironmentOverride],
-  _ visit: (_ViewChild) -> Void
-) {
-  func emit(_ child: _ViewChild, slot: _ViewSlot) {
-    guard let list = child.view as? any _ViewList else {
-      visit(
-        _ViewChild(
-          slot: slot, view: child.view, environment: child.environment,
-          environmentOverrides: child.environmentOverrides))
-      return
-    }
-    list._visitChildren(
-      in: child.environment, environmentOverrides: child.environmentOverrides
-    ) { inner in
-      emit(
-        inner, slot: .id(AnyHashable(CarouselNestedSlot(outer: slot, inner: inner.slot))))
-    }
-  }
-
-  _visitLayoutChildren(
-    content, in: environment, environmentOverrides: environmentOverrides
-  ) { child in
-    emit(child, slot: child.slot)
-  }
 }
 
 /// The place a slide holds among the slides, for the track; `-1` for a hidden view.
@@ -426,8 +389,9 @@ private struct CarouselSlides<Content: View>: View, _SlotMarker, _ViewList {
     _ visit: (_ViewChild) -> Void
   ) {
     var number = 0
-    visitSlides(of: content, in: environment, environmentOverrides: environmentOverrides)
-    { child in
+    visitEachChild(
+      of: content, in: environment, environmentOverrides: environmentOverrides
+    ) { child in
       let isHidden = child.view.modifierProps.hidden == true
       let place = isHidden ? -1 : number
       number += isHidden ? 0 : 1

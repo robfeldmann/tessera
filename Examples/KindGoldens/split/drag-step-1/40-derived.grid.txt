@@ -1,0 +1,14 @@
+── chars ──
+╭────── 30% ┳ 70% ─────────────────────╮
+│ server.lu ┃ print("hello")           │
+│ a         ┃                          │
+╰───────────┻──────────────────────────╯
+── style ──
+AAAAAAABBBBBBBBBBBAAAAAAAAAAAAAAAAAAAAAA
+A...........B..........................A
+A...........B..........................A
+AAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  bold
