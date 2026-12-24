@@ -112,7 +112,7 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [x] 4.4e The soft fill — `f8044f2f` and `8e26c4ce`; one critic round
   - [x] 4.4f Dots joined into cells — `7f3b3251` and `3beda1df`; one critic round
   - [x] 4.4g `scroll` — `01561ad1`, `fbf0b2b0`, `958bf5ca`, `c2c89101`, `d3d8df5e`, `deac5547`, `e5269776`, `98bbddf2`, and `e97a3cf2`; two critic rounds. As built: a `Card` given fewer rows than its content passes them on, so a scroll in it scrolls.
-  - [ ] 4.4h `split`
+  - [ ] 4.4h `split` — built as `efc5e2d6`, `45b8657d`, and `c8322623`; its review is under way
   - [x] 4.4i `spinner` — `f3e7289a` and `5ff965cd`; one critic round
   - [x] 4.4j `shimmer` — `7ebe8026` and `343a3fc6`; one critic round
   - [x] 4.4k `effort` — `1cd509cf`, `df03164e`, and `b63a4507`; one critic round
@@ -126,7 +126,7 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [x] 4.4s The ring of a box that holds focus — `2aead39e` and `f9de00b4`; one critic round, whose fixes the lead read
   - [ ] 4.5 The live log demo and its review — five sub-slices, 4.5a to 4.5e
   - [x] 4.5a The stream as a function of time — `70d56f9a`; one critic round
-  - [ ] 4.5b The page
+  - [ ] 4.5b The page — built as `b72e297a` and `1f98e8a9`; one critic round, whose fixes come with 4.5c
   - [ ] 4.5c Loading, empty, error, and the lost stream
   - [ ] 4.5d What a frame of motion costs
   - [ ] 4.5e The owner's trial and the review of the milestone
@@ -713,11 +713,12 @@ Delivers: the other states, as the guide asks of every view: the three skeletons
 Delivers: the scenario that holds the cost of motion, and the one measurement no scenario can hold. The page for the bounds is 120 by 40 with a spinner, one row of shimmer, and the chart, and a beat is 80 ms, 12.5 frames a second.
 
 - A beat on which only the spinner and the shimmer move: no body evaluated, no measurement, no placement; every leaf painted, since the engine paints all of them and `docs/spec/phase-4/performance-posture.md` allows no skipping without a benchmark; at most 256 bytes written, for two cells of the spinner and at most eight of the shimmer.
-- A beat on which the chart takes a new value: at most 8 bodies and 4096 bytes, for a plot of 24 columns by 6 rows that may change in every cell.
+- A beat on which only the chart takes a new value, as with a service chosen that writes no lines: at most 24 bodies and 4096 bytes, for a plot of 24 columns by 6 rows that may change in every cell.
+- A beat on which a line comes in: at most 80 bodies, however many lines the log keeps, and at most 4096 bytes at 80 by 22 and 8192 at 120 by 40, since every row of the log in sight changes.
 - A state in which nothing moves: no tick step, and no `nextTick`.
 - The time of one tick step in a release build: a median under 1 ms, read once from the durations of a trace on the work Mac and written under Discoveries. It is not a gate. If it is missed, the remedy is the one the posture names, drawing only what changed, with this number as its licence.
 
-Files: `Examples/Scenarios/live-log-cost.scn`, and `live-log-still.scn` if 4.3g has landed with motion off. Verify: `wait 80ms` then `expect cost bodies<=0 measures<=0 placements<=0 bytes<=256`; `wait` to the next count then `expect cost bodies<=8 bytes<=4096`; `expect ticks none` on the error state; with motion off, a `wait` writes only the elapsed time. Depends on: 4.5c. (engineer)
+Files: `Examples/Scenarios/live-log-cost.scn`, and `live-log-still.scn` if 4.3g has landed with motion off. Verify: `wait 80ms` then `expect cost bodies<=0 measures<=0 placements<=0 bytes<=256`; `wait` to the next line, and to the next count, then `expect cost` with the bounds above, once with 250 lines kept and once with 1,000; `expect ticks none` on the error state; with motion off, a `wait` writes only the elapsed time. Depends on: 4.5c. (engineer)
 
 #### 4.5e The owner's trial and the review of the milestone
 
@@ -1053,6 +1054,10 @@ This plan's own.
 - 2026-12-24 The key legend says where Tab goes when the stop it leads to has a name (owner to weigh), so that a divider is found by a person without a mouse: `⇥ divider`. The log's page drew this and nothing in the legend could say it; the alternative leaves the divider to be found.
 - 2026-12-24 Calls made for motion off (owner to weigh). The modifier is `reducesMotion(_:)`. Any value of `TESSERA_REDUCE_MOTION` that is not empty turns motion off, `0` and `false` included, as `NO_COLOR` works. The host behind `tessera launch` reads the variable; a program that opens its own `TerminalSession` does not get it, as with `COLORFGBG`.
 - 2026-12-24 The ring of a box that holds focus (4.4s) tints only where it is drawn in `border` (owner to weigh). A selected card keeps its `accent`, and a card with a tone keeps the tone, since rule 2 of `tokens.md` speaks of `border` alone and the focused control shows itself; the alternative turns a toned ring to `focus` too.
+- 2026-12-24 Calls made while the legend learned to name Tab's next stop (owner to weigh). The entry stands after the keys of the views and before the keys of the program. A name that a kind gives its stop wins over the program's. The legend never lists Shift-Tab.
+- 2026-12-24 Calls made while `split` was drawn (owner to weigh). A pane keeps a blank column on each side unless its content is a list or the program asks for `inset(false)`. A joint takes the strongest role of the lines that meet in it, so a divider that cannot move wins over one at rest. No pane is tinted while a divider has focus. A split whose program hears moves but holds no sizes can be dragged and not moved by keys.
+- 2026-12-24 Calls made while the log's page was built and reviewed (owner to weigh). It keeps 1,000 lines. In a narrow window the list and the log are two screens of a `NavigationStack`. Enter on the service already shown keeps the place held in its log; another service opens at its end. The chart is left out where it does not fit. Under a described list, table, or tree the faint fill starts after the bar, as `list.md` says and `tokens.md` does not; the menus fill the bar's cell too, and the alternative is one rule for both.
+- 2026-12-24 The bound on a beat of the chart (4.5d) was 8 bodies for the whole page, which no page with a status row and a list of rates beside the chart can meet: with a service that writes nothing a plain second costs 8 and a count 18. The bounds are now one for the count and one for a line that comes in, and neither may grow with the lines kept. Every kept line is still placed on such a beat, about 20,000 placements at 1,000 lines; a scroll view that places only the rows in sight is the remedy if 4.5d finds the time matters.
 - 2026-12-24 Three things that the pages design for a screen reader are not built (owner to weigh): that a scroll following its end is a log and how far down it is, and the names and values of the skeleton and the charts. No kind builds accessibility values yet, so they belong together in a slice of their own. The described `scroll` operation is not built either.
 
 ## Discoveries

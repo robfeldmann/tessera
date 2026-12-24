@@ -19,6 +19,10 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 
 - **A greatest height given as a fraction is applied twice in a `VStack`.** A `Text` with `.frame(maxHeight: .fraction(0.5))` in a `VStack` of 20 rows is given 9 rows and draws 4. In a `Col` it is applied once.
 
+## Scroll views
+
+- **A scroll view that is built again while it is away from its end counts every line below it as new.** A program that moves its log to another screen, as a split that becomes two screens in a narrow terminal does, keeps the place in the log, but the pill then counts lines the person had seen. Moving to the end sets the count right.
+
 ## Skeleton
 
 - **A `block` with a fraction for its least height can be drawn shorter than its frame, with blank rows under it.** It happens when its greatest height is a count of lines, so `min 50%, max 5 lines` in 20 rows draws 2 of 5 rows; when the greatest is a larger fraction, by a row at some heights; and in a `VStack`. In a `Col`, a block with no greatest height is drawn whole.
