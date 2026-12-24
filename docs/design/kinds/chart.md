@@ -55,8 +55,8 @@ The program owns the data and sends it whole; the chart draws it and keeps nothi
 - **Several series** share one scale. A row of names stands above the plot, each with its series' mark, and each line ends in that mark. The marks are `●`, `■`, `▲`, `◆`, `○`, `□`, `△`, `◇` in the order of the series, then round again; areas all take `■`, with their colour. No last value shows.
 - **`donut`:** the shares are one bar cut into parts. The total and the caption stand above it, and a row for each part under it: mark, label, value and share. A ring of cells would need colour to tell its parts apart and nine rows for four of them, and could not show a part under 3%.
 - **`heatmap`:** the default kind. A cell of the grid is one, two or three columns wide at `sm`, `md` and `lg`, in one of five levels.
-- **Grid lines** are `┈` in `border`, at the lowest value, the middle and the highest; on three rows the middle one goes. Where the scale runs below zero the middle one is at zero instead, and it shows through the fill of an area.
-- **Marks** are a `╌` line in their tone, behind a line. Where a mark crosses the grid or a full cell of a fill, its cell takes their place and has no background, so the tone keeps its contrast; the cost is a cut one row high in the fill. Their title stands right of the plot, unless the last value is on that row. A sparkline draws no marks, for it has no row to spare; they still count in its scale.
+- **Grid lines** are `┈` in `border`, at the lowest value, the middle and the highest; on three rows the middle one goes, and so does one that would fall on the lowest or highest row, with its number. Where the scale runs below zero the middle one is at zero instead, and it shows through the fill of an area.
+- **Marks** are a `╌` line in their tone, behind a line. Where a mark crosses the grid or a full cell of a fill, its cell takes their place and has no background, so the tone keeps its contrast; the cost is a cut one row high in the fill. Their title stands right of the plot, unless the last value, or the `–` for none, is on that row. Where marks share a row, the first one's title stands. A sparkline draws no marks, for it has no row to spare; they still count in its scale.
 - **Summary:** a row under the chart, in `secondary`, cut at the width.
 
 ## From a value to a cell
@@ -74,7 +74,7 @@ Two people who follow this draw the same cells. `round` rounds a half up. A row 
 - **More points than columns.** Column `x` stands for the points from `ceil(x * n / P)` up to, not including, `ceil((x + 1) * n / P)` and draws their largest value, so a spike never disappears. In braille the rule starts at more than `2P` points, over the dot columns. Bars and sparklines do the same once a bar is one cell with no blank.
 - **Shares.** Part `k` runs from column `round(D * s)` to `round(D * t)` of a bar `D` wide, `s` and `t` being the share of the parts before it and with it. The printed share is `round(100 * v / total)`, and `<1%` for a part that would print `0%` or less than one; each is rounded on its own, so they can add up to 101.
 - **Levels.** A heatmap value of 0 or less is level 0, up to 0.25 level 1, up to 0.5 level 2, up to 0.75 level 3, and above that level 4: `·`, `░`, `▒`, `▓`, `█`. A missing cell is blank.
-- **Numbers.** Up to three significant digits, `k`, `M` and `B` for thousands, millions and billions, a true minus sign: `1.2k`, `12.3`, `−2`. `$`, `€`, `£` and `¥` lead, `%`, `×` and `°` attach, any other unit follows a blank.
+- **Numbers.** Up to three significant digits, `k`, `M` and `B` for thousands, millions and billions, a true minus sign: `1.2k`, `12.3`, `−2`. `$`, `€`, `£` and `¥` lead, `%`, `×` and `°` attach, any other unit follows a blank. From a trillion up the number takes its power of ten instead of a letter: `1.5e12`.
 
 **Worked example.** The first chart of [`line`](#line) at 80 columns: `R` is 7, `P` is 69, 14 points, and the largest value, 190, gives a scale of 0 to 200.
 
@@ -1337,10 +1337,10 @@ Bars, a line and a donut at 40 columns. On a donut the row of the part under the
 ── style ──
 BBBBBBBB..dddddddd
 aaaaaaaaaaaaaaaaaaiiiiiiiiiipppppppwwwww
-a....................................ddd
-i....................................ddd
-p....................................ddd
-w....................................ddd
+a.dddddddddddddddddddddddddddddddddddddd
+i.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBDDD
+p.dddddddddddddddddddddddddddddddddddddd
+w.dddddddddddddddddddddddddddddddddddddd
 ── legend ──
 .  default
 a  fg=accent -- a bar, line, area or segment in `accent`; the colour a chart starts with
@@ -1349,6 +1349,7 @@ w  fg=warning -- the same in `warning`, and a mark with that tone
 i  fg=info -- the same in `info`
 d  fg=secondary -- scale numbers, labels, series names, the summary
 B  fg=primary bold -- the last value, the total, a reading
+D  fg=secondary bold -- the share of the part being read
 ```
 
 A heatmap and a sparkline write the reading on the summary's row, a heatmap from `tips`. Without a summary they have no such row and show no reading, so the pointer never changes a chart's height.
@@ -1376,7 +1377,7 @@ Mon
 
 ### No values
 
-The grid stands with no numbers, and `–` where the last value would be. With `min` and `max` sent the scale shows, so the first value moves nothing. The words for "nothing yet" belong to the view around it.
+The grid stands with no numbers, and `–` where the last value would be. With `min` and `max` sent the scale shows, and the room of the last value is held at the width of the highest number with its unit, here `100%`, so the first value moves nothing. The words for "nothing yet" belong to the view around it.
 
 ```wireframe 40x7 id=no-values-40
 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
@@ -2092,7 +2093,7 @@ A change is not announced, or a live chart would never stop talking.
 
 - **Kind.** Any `kind` it does not know draws a heatmap, and any `size` it does not know draws `md`.
 - **Data.** `series` is read as bars, points, several series (as soon as one entry has `values`; the others are skipped) or parts, by `kind`. `cells`, `rows`, `cols` and `tips` are the heatmap's.
-- **Colours.** `token` colours the first series or part, or the whole of the other kinds. The ones after it without a `token` take `pending`, `info`, `success`, `warning` and `error` in turn, then `accent` and round again. The reference takes `warning` third; here the hues that mean trouble come last, so a healthy third series does not look like an alert. A `token` the program sends is drawn as sent, as the `warning` of `p99` and `cron` is on this page. A bar's `tone` wins over `token`.
+- **Colours.** `token` colours the first series or part, or the whole of the other kinds. The ones after it without a `token` take `pending`, `info`, `success`, `warning` and `error` in turn, then `accent` and round again. The reference takes `warning` third; here the hues that mean trouble come last, so a healthy third series does not look like an alert. A `token` the program sends is drawn as sent, as the `warning` of `p99` and `cron`, the `info` of `web` and the `pending` of `worker` are on this page. A bar's `tone` wins over `token`.
 - **Labels.** `labels` win over the points' own. More than 8 are thinned.
 - **`points`, `frontier` and `xLog`** are ignored, and so are the `selected`, `xLabel`, `yLabel`, `xUnit` and `yUnit` that go with them: the reference's description of a chart does not mention them, so any drawing of them would be a guess.
 - **`last`** as text or spans replaces the last value; `false` takes it away and the scale's top number carries the unit.

@@ -28,7 +28,8 @@ struct ChartDonutPlan {
   private var totalText: Spans {
     chart.total
       ?? Spans([
-        TextSpan(ChartNumber.text(largest * sum, unit: chart.unit, in: charset))
+        TextSpan(
+          ChartNumber.text(largest, times: sum, unit: chart.unit, in: charset))
       ])
   }
 
@@ -159,11 +160,13 @@ struct ChartDonutPlan {
         in: &region)
       if isRead, let title = segment.title {
         ink.write(
-          cut(title, to: extent - 2, with: ink), column: 2, row: row, role, bold: true,
+          CellText.cut(title, to: extent - 2, mark: ink.charset.cutMark), column: 2,
+          row: row, role, bold: true,
           in: &region)
         continue
       }
-      let label = cut(segment.label ?? "", to: labelWidth, with: ink)
+      let label = CellText.cut(
+        segment.label ?? "", to: labelWidth, mark: ink.charset.cutMark)
       var share = "0%"
       if segment.value.isFinite && segment.value > 0 {
         share = ChartNumber.share(segment.value / largest, of: sum)
@@ -179,26 +182,5 @@ struct ChartDonutPlan {
         share, column: 2 + cellWidth(of: text), row: row, .secondary, bold: isRead,
         in: &region)
     }
-  }
-
-  /// `label`, or its start and the mark of what was cut where it is over `width` columns.
-  private func cut(_ label: String, to width: Int, with ink: ChartInk) -> String {
-    guard cellWidth(of: label) > width else {
-      return label
-    }
-    guard width > 0 else {
-      return ""
-    }
-    var kept = ""
-    var used = 0
-    for character in label {
-      let next = cellWidth(of: String(character))
-      guard used + next < width else {
-        break
-      }
-      kept.append(character)
-      used += next
-    }
-    return kept + (ink.isASCII ? "~" : "…")
   }
 }

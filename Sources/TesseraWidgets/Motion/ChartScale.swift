@@ -98,19 +98,21 @@ struct ChartScale: Equatable, Sendable {
 
 /// A number as a chart writes it.
 enum ChartNumber {
-  /// `value` in up to three significant digits, with `k`, `M` and `B` for thousands,
-  /// millions and billions and a true minus sign, joined to `unit`; `–` for a value that is
-  /// not finite.
+  /// `times` times `value` in up to three significant digits, with `k`, `M` and `B` for
+  /// thousands, millions and billions, an exponent from a trillion up and a true minus
+  /// sign, joined to `unit`; `–` for a value that is not finite. `times` is 1 or more, and
+  /// the product may be past the largest number.
   ///
   /// A currency leads the number, `%`, `×` and `°` attach to it, and any other unit follows
   /// a blank.
   static func text(
-    _ value: Double, unit: String? = nil, in charset: Charset = .unicode
+    _ value: Double, times: Double = 1, unit: String? = nil,
+    in charset: Charset = .unicode
   ) -> String {
     guard value.isFinite else {
       return charset == .ascii ? "-" : "–"
     }
-    var number = digits(abs(value))
+    var number = digits(abs(value), times: times)
     let sign = value < 0 && number != "0" ? (charset == .ascii ? "-" : "−") : ""
     switch unit {
     case nil, "":
@@ -132,14 +134,20 @@ enum ChartNumber {
     return percent < 1 ? "<1%" : "\(Int((percent + 1e-9).rounded()))%"
   }
 
-  /// `size`, which is not negative, in up to three significant digits and its suffix.
-  private static func digits(_ size: Double) -> String {
-    guard size >= 5e-7 else {
+  /// `times` times `size`, which is not negative, in up to three significant digits and
+  /// their suffix.
+  private static func digits(_ size: Double, times: Double) -> String {
+    let product = size * times
+    // What would round to a thousand billions takes an exponent.
+    guard product < 999_500_000_000 else {
+      return exponential(size, times: times)
+    }
+    guard product >= 5e-7 else {
       return "0"
     }
     // Rounded before the suffix is chosen, so that 999.6 reads `1k`.
-    let step = ChartScale.powerOfTen(below: size) / 100
-    let rounded = step > 0 ? (size / step).rounded() * step : size
+    let step = ChartScale.powerOfTen(below: product) / 100
+    let rounded = step > 0 ? (product / step).rounded() * step : product
     var scaled = rounded
     var suffix = ""
     for (tier, letter) in [(1e9, "B"), (1e6, "M"), (1e3, "k")]
@@ -148,27 +156,50 @@ enum ChartNumber {
       suffix = letter
       break
     }
-    guard scaled < 1e15 else {
-      return "\(scaled)" + suffix
-    }
     var places = 0
     var unit = 1.0
     while scaled * unit < 100 * (1 - 1e-12) && places < 6 {
       places += 1
       unit *= 10
     }
-    let ticks = Int((scaled * unit).rounded())
-    let whole = ticks / Int(unit)
-    var rest = ticks % Int(unit)
-    guard rest > 0 else {
-      return "\(whole)" + suffix
+    return decimal(Int((scaled * unit).rounded()), places: places) + suffix
+  }
+
+  /// `times` times `size`, together a trillion or more, as up to three digits and their
+  /// power of ten.
+  private static func exponential(_ size: Double, times: Double) -> String {
+    // Taken apart before the multiplication, which the whole number may not survive.
+    var power = 1.0
+    var exponent = 0
+    while size / power >= 10 {
+      power *= 10
+      exponent += 1
     }
-    while rest.isMultiple(of: 10) {
-      rest /= 10
+    var hundredths = Int((size / power * times * 100).rounded())
+    while hundredths >= 1_000 {
+      hundredths = (hundredths + 5) / 10
+      exponent += 1
+    }
+    return decimal(hundredths, places: 2) + "e\(exponent)"
+  }
+
+  /// `ticks` as a number with its last `places` digits after the point, without the zeros
+  /// that end them.
+  private static func decimal(_ ticks: Int, places: Int) -> String {
+    var ticks = ticks
+    var places = places
+    while places > 0 && ticks.isMultiple(of: 10) {
+      ticks /= 10
       places -= 1
     }
-    let fraction = "\(rest)"
-    return "\(whole)." + String(repeating: "0", count: places - fraction.count) + fraction
-      + suffix
+    var text = String(ticks)
+    guard places > 0 else {
+      return text
+    }
+    if text.count <= places {
+      text = String(repeating: "0", count: places + 1 - text.count) + text
+    }
+    text.insert(".", at: text.index(text.endIndex, offsetBy: -places))
+    return text
   }
 }

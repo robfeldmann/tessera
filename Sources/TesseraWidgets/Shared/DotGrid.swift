@@ -47,6 +47,18 @@ package struct DotGrid: Sendable {
     reset(columns: columns, rows: rows)
   }
 
+  /// The column of point `index` of `count` among `columns`, by the rule of
+  /// ``dotColumn(ofPoint:count:)``, for what is placed in whole cells.
+  package static func column(ofPoint index: Int, count: Int, in columns: Int) -> Int {
+    if count > columns {
+      return index * columns / count
+    }
+    guard count > 1 else {
+      return columns - 1
+    }
+    return Int((Double(index * (columns - 1)) / Double(count - 1)).rounded())
+  }
+
   /// Clears every dot and sizes the grid to `columns` by `rows` cells, keeping
   /// the buffer.
   package mutating func reset(columns: Int, rows: Int) {
@@ -63,13 +75,7 @@ package struct DotGrid: Sendable {
   /// points are shared out in order, as many to each column as to any other or
   /// one more.
   package func dotColumn(ofPoint index: Int, count: Int) -> Int {
-    if count > dotColumns {
-      return index * dotColumns / count
-    }
-    guard count > 1 else {
-      return dotColumns - 1
-    }
-    return Int((Double(index * (dotColumns - 1)) / Double(count - 1)).rounded())
+    Self.column(ofPoint: index, count: count, in: dotColumns)
   }
 
   /// Draws the line of `series` through its points, one height each, in dots

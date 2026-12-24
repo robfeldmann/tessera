@@ -109,7 +109,7 @@ struct ChartHeatmapPlan {
         guard let value = row[column], value.isFinite else {
           continue
         }
-        let level = value <= 0 ? 0 : min(max(Int((value * 4).rounded(.up)), 1), 4)
+        let level = value <= 0 ? 0 : Int(min((value * 4).rounded(.up), 4))
         ink.write(
           glyphs[level], column: gutter + (column - first) * cellWidth, row: line,
           level == 0 ? .border : chart.hue, in: &region)

@@ -22,6 +22,8 @@ struct ChartPlotPlan {
   private let chart: Chart
   private let series: [ChartSeries]
   private let isArea: Bool
+  /// Whether the series are lines of braille dots, two to a column.
+  private let isBraille: Bool
   let scale: ChartScale
   /// The points of the longest series.
   private let pointCount: Int
@@ -67,6 +69,7 @@ struct ChartPlotPlan {
     self.chart = chart
     self.series = series
     self.isArea = isArea
+    self.isBraille = !isArea && charset != .ascii
     let values = series.lazy.flatMap { $0.values.lazy.compactMap(\.value) }
     self.scale = .plot(values, marks: chart.marks, min: chart.min, max: chart.max)
     self.pointCount = series.map(\.values.count).max() ?? 0
@@ -78,18 +81,17 @@ struct ChartPlotPlan {
 
     let total = offered ?? chart.widthCap
     let hasValues = values.contains(where: \.isFinite)
-    layOutNames(within: total, charset: charset)
     layOutScale(hasValues: hasValues, charset: charset)
     layOutColumns(within: total, hasValues: hasValues, charset: charset)
+    layOutNames(within: total, charset: charset)
     size = TerminalSize(columns: total, rows: layOutRows())
   }
 
   /// The column of the plot the point at `index` stands in; a point alone is in the last.
   func column(of index: Int) -> Int {
-    guard pointCount > 1 else {
-      return width - 1
-    }
-    return Int((Double(index) * Double(width - 1) / Double(pointCount - 1)).rounded())
+    let column = DotGrid.column(
+      ofPoint: index, count: pointCount, in: isBraille ? 2 * width : width)
+    return isBraille ? column / 2 : column
   }
 
   /// The column of the plot at `position`, when there is a row for its reading.
@@ -163,14 +165,12 @@ struct ChartPlotPlan {
     guard isMulti else {
       return
     }
-    // The names start where the plot does, which the scale decides; they are placed from
-    // zero here and moved once it has.
-    var column = 0
+    var column = left
     for entry in series {
       let length = 2 + cellWidth(of: entry.label ?? "")
-      if column > 0 && column + length > total && top == 0 {
+      if column > left && column + length > total && top == 0 {
         top = 1
-        column = 0
+        column = left
       }
       names.append(TerminalPosition(column: column, row: top))
       column += length + 3
@@ -198,7 +198,10 @@ struct ChartPlotPlan {
         let value =
           scale.min < 0 && scale.max > 0 ? 0 : scale.min / 2 + scale.max / 2
         let row = rows - 1 - scale.quarters(of: value, rows: rows) / 4
-        numbers.append((row, ChartNumber.text(value, in: charset)))
+        // On the row of an end of the scale it would write over that number.
+        if row > 0 && row < rows - 1 {
+          numbers.append((row, ChartNumber.text(value, in: charset)))
+        }
       }
     }
     gridRows = numbers.map(\.row)
@@ -258,7 +261,6 @@ struct ChartPlotPlan {
     }
     left = scaleWidth
     width = max(total - scaleWidth - right, 0)
-    names = names.map { TerminalPosition(column: $0.column + scaleWidth, row: $0.row) }
   }
 
   /// Places the labels under the plot and the summary under them, and answers the rows the
@@ -337,21 +339,24 @@ struct ChartPlotPlan {
       return
     }
     let line = String(repeating: ink.isASCII ? "=" : "╌", count: width)
-    // The row the last value is written on, which a title leaves to it.
-    let lastRow = showsLast ? lastPoint(of: 0).map { row(of: $0.value) } : nil
+    // The rows that have words right of the plot, a bit a row: the one of the last value
+    // or of the dash for none, then one for each title written.
+    let lastRow = showsLast ? lastPoint(of: 0).map { row(of: $0.value) } ?? rows - 1 : nil
+    var worded: UInt64 = lastRow.map { 1 << $0 } ?? 0
     for mark in chart.marks where mark.value.isFinite {
       let row = rows - 1 - scale.quarters(of: mark.value, rows: rows) / 4
       ink.write(
         line, column: left, row: top + row, mark.tone?.role ?? .secondary, in: &region)
-      if let title = mark.title, showsTitles, row != lastRow {
+      if let title = mark.title, showsTitles, worded & 1 << row == 0 {
+        worded |= 1 << row
         ink.write(
           title, column: left + width + 1, row: top + row, .secondary, in: &region)
       }
     }
   }
 
-  /// Marks the last value of each series and writes it, or what replaces it, right of the
-  /// plot; a dash on the lowest row stands for a value not yet there.
+  /// Marks the end of each line and writes the last value, or what replaces it, right of
+  /// the plot; a dash on the lowest row stands for a value not yet there.
   private func drawLastValues(with ink: ChartInk, in region: inout RenderRegion) {
     var lastRow = rows - 1
     var lastValue: Double?
@@ -361,9 +366,11 @@ struct ChartPlotPlan {
       }
       lastRow = row(of: point.value)
       lastValue = point.value
-      ink.write(
-        mark(of: index, with: ink), column: left + column(of: point.index),
-        row: top + lastRow, hue(of: index), in: &region)
+      if !isArea {
+        ink.write(
+          mark(of: index, with: ink), column: left + column(of: point.index),
+          row: top + lastRow, hue(of: index), in: &region)
+      }
     }
     guard showsLast else {
       return
@@ -380,23 +387,33 @@ struct ChartPlotPlan {
     }
   }
 
-  /// The point the column `column` of the plot reads: the nearest, the right one of two as
-  /// near; or the first of those that share the column.
+  /// The points the column `column` of the plot reads: those of the nearest column that has
+  /// any, the right one of two as near.
   private func points(at column: Int) -> Range<Int> {
-    if pointCount > width {
-      let start = (column * pointCount + width - 1) / width
-      return start..<((column + 1) * pointCount + width - 1) / width
+    var start = firstPoint(from: column)
+    if start == pointCount
+      || (start > 0
+        && column - self.column(of: start - 1) < self.column(of: start) - column)
+    {
+      start -= 1
     }
-    guard pointCount > 1, width > 1 else {
-      return 0..<1
+    let nearest = self.column(of: start)
+    return firstPoint(from: nearest)..<firstPoint(from: nearest + 1)
+  }
+
+  /// The first point at or right of `column`, or ``pointCount`` when every one is left of it.
+  private func firstPoint(from column: Int) -> Int {
+    var low = 0
+    var high = pointCount
+    while low < high {
+      let middle = (low + high) / 2
+      if self.column(of: middle) < column {
+        low = middle + 1
+      } else {
+        high = middle
+      }
     }
-    let below = column * (pointCount - 1) / (width - 1)
-    var nearest = below
-    for index in (below + 1)..<min(below + 3, pointCount)
-    where abs(self.column(of: index) - column) <= abs(self.column(of: nearest) - column) {
-      nearest = index
-    }
-    return nearest..<(nearest + 1)
+    return low
   }
 
   /// The value of the series at `entry` over `points`, the largest where there are several,
@@ -421,7 +438,7 @@ struct ChartPlotPlan {
     at part: Int, with ink: ChartInk, in region: inout RenderRegion
   ) {
     let points = points(at: part)
-    let x = pointCount > width ? part : column(of: points.lowerBound)
+    let x = column(of: points.lowerBound)
     for row in 0..<rows {
       ink.write(
         ink.isASCII ? "|" : "│", column: left + x, row: top + row, .secondary,

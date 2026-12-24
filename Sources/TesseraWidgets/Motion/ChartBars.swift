@@ -238,16 +238,19 @@ struct ChartColumnsPlan {
       if showsValues && bar.value.isFinite {
         let text = ChartNumber.text(bar.value, unit: chart.unit, in: ink.charset)
         let spare = barWidth - cellWidth(of: text)
-        // Halved down, so that a value one column wider than its bar starts left of it.
+        // A value wider than its bar starts at its left edge, into the blank after it.
         ink.write(
-          text, column: max(start + (spare < 0 ? (spare - 1) / 2 : spare / 2), 0),
-          row: valueRow(above: eighths), .primary, in: &region)
+          text, column: start + max(spare / 2, 0), row: valueRow(above: eighths),
+          .primary,
+          in: &region)
       }
     }
   }
 
   private func drawMarks(with ink: ChartInk, in region: inout RenderRegion) {
     let glyph = ink.isASCII ? "=" : "╌"
+    // The levels that have a title beside them, a bit a level.
+    var titled: UInt64 = 0
     for mark in chart.marks where mark.value.isFinite && !bars.isEmpty {
       let level = scale.quarters(of: mark.value, rows: rows) / 4
       let row = top + rows - 1 - level
@@ -269,9 +272,11 @@ struct ChartColumnsPlan {
         }
         ink.write(glyph, column: x, row: row, role, in: &region)
       }
-      if let title = mark.title, markTitleEnd(within: size.columns) != nil,
+      if let title = mark.title, titled & 1 << level == 0,
+        markTitleEnd(within: size.columns) != nil,
         formWidth + 1 + cellWidth(of: title) <= size.columns
       {
+        titled |= 1 << level
         ink.write(title, column: formWidth + 1, row: row, .secondary, in: &region)
       }
     }

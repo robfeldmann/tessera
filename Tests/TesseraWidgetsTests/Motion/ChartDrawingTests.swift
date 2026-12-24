@@ -130,10 +130,14 @@ private func expect(
   var drawn = try await shot(
     charts, part: part, columns: columns, rows: wireframe.rowCount, profile: profile)
   // The style of a blank cell with no fill shows nowhere, and the pages write it either
-  // way, so neither side's is compared.
+  // way, so where both sides are blank neither style is compared.
   var page = wireframe
   for (row, chars) in page.rows.enumerated() where drawn.rows.indices.contains(row) {
     for (column, character) in chars.enumerated() where character == " " {
+      let cell = drawn.rows[row][column].cell
+      guard cell.character == " ", cell.background == .default, !cell.reverse else {
+        continue
+      }
       drawn.rows[row][column].cell = .blank
       for keyPath in [\Wireframe.styled, \Wireframe.monochrome] {
         if var letters = page[keyPath: keyPath]?.rows[row].map(\.self),
@@ -318,6 +322,7 @@ struct `Chart drawing` {
       ]).size(.sm), profile: .noColor)
     #expect(
       donut[1] == String(repeating: "█", count: 12) + String(repeating: "░", count: 12))
+    #expect(donut[0] == "2e308")
   }
 
   @Test
@@ -358,6 +363,97 @@ struct `Chart drawing` {
     }
     _ = ChartPlan(line, width: 0, charset: .unicode)
     _ = ChartPlan(line, width: -4, charset: .unicode)
+  }
+
+  // MARK: Plausible data
+
+  @Test
+  func `places a line's point in the column that holds its dot`() async throws {
+    let drawn = try await rows(
+      Chart(lines: [
+        ChartSeries("p50", values: [12, 14, 13, 15, 12, 11, 13]),
+        ChartSeries("p95", values: [45, 48, 50, 52, 44, 40, 61]),
+        ChartSeries("p99", values: [80, 85, 90, 88, 79, 75, 82]),
+      ])
+      .size(.lg).unit("ms").labels(week), columns: 120, rows: 16)
+    let labels = try #require(drawn.last)
+    let saturday = try #require(labels.range(of: "Sat")).lowerBound
+    #expect(labels.distance(from: labels.startIndex, to: saturday) == 100, "\(labels)")
+  }
+
+  @Test
+  func `reads under the pointer the point whose dot the column holds`() async throws {
+    // 21 points on 20 columns: point 5 is in dot column 10, so in column 5.
+    let chart = Chart(line: (0...20).map(Double.init)).last(false).summary("s")
+    let reading = try await rows(chart, part: 5, columns: 20).last
+    #expect(reading?.drop { $0 == " " } == "5", "\(reading ?? "")")
+  }
+
+  @Test
+  func `ends an area in its fill, with no mark`() async throws {
+    let one = try await rows(Chart(area: [1.0, 2, 3]).size(.sm))
+    #expect(!one.joined().contains("●"), "\(one)")
+    let two = try await rows(
+      Chart(areas: [
+        ChartSeries("a", values: [1, 2]), ChartSeries("b", values: [3, 4]),
+      ])
+      .size(.sm))
+    #expect(!two.dropFirst().joined().contains("■"), "\(two)")
+  }
+
+  @Test(arguments: [(-1.0, 90.0, "100", "−1"), (-90.0, 1.0, "1", "−100")])
+  func `drops the middle of a scale that would cover one of its ends`(
+    low: Double, high: Double, top: String, bottom: String
+  ) async throws {
+    let drawn = try await rows(Chart(line: [low, high]))
+    #expect(drawn[0].drop { $0 == " " }.hasPrefix(top + " "), "\(drawn)")
+    #expect(drawn[6].drop { $0 == " " }.hasPrefix(bottom + " "), "\(drawn)")
+    #expect(drawn.count { $0.contains("┈") } == 2, "\(drawn)")
+  }
+
+  @Test
+  func `starts a value one column wider than its bar at the bar's left edge`()
+    async throws
+  {
+    let chart = Chart(bars: [100, 100, 80].map { ChartBar($0) }).size(.sm).unit("%")
+    #expect(try await rows(chart).first == "100%100%80%")
+  }
+
+  @Test
+  func `draws a heatmap value past every level as the top level`() async throws {
+    #expect(try await rows(Chart(heatmap: [[1e19]])) == ["██"])
+  }
+
+  @Test
+  func `wraps the names of series before it cuts one, under a wide scale`() async throws {
+    let drawn = try await rows(
+      Chart(lines: [
+        ChartSeries("checkout", values: [10_000]), ChartSeries("payments", values: [1]),
+        ChartSeries("search", values: [2]),
+      ])
+      .size(.sm).unit("req/s"))
+    #expect(drawn[0] == "          ● checkout   ■ payments", "\(drawn)")
+    #expect(drawn[1] == "          ▲ search", "\(drawn)")
+  }
+
+  @Test(arguments: [true, false])
+  func `writes the first title on a row that marks share`(isLine: Bool) async throws {
+    let chart =
+      isLine
+      ? Chart(line: [0, 10] as [Double])
+      : Chart(bars: (1...5).map { ChartBar(Double($0)) })
+    let drawn = try await rows(
+      chart.marks([ChartMark(5, title: "target"), ChartMark(5, title: "p50")]))
+    #expect(drawn.count { $0.hasSuffix(" target") } == 1, "\(drawn)")
+    #expect(!drawn.joined().contains("p50"), "\(drawn)")
+  }
+
+  @Test
+  func `leaves the row of the dash for no value to the dash`() async throws {
+    let drawn = try await rows(
+      Chart(line: [] as [Double]).domain(min: 0, max: 100)
+        .marks([ChartMark(0, title: "goal")]))
+    #expect(drawn.last?.hasSuffix("╌ –") == true, "\(drawn)")
   }
 
   // MARK: The plot's frame
@@ -442,6 +538,12 @@ struct `Chart drawing` {
   }
 
   @Test
+  func `writes the part being read as the page's wireframe`() async throws {
+    try await expect(
+      [donutCharts[0]], part: 1, isWireframe: "reading-donut-40", columns: 40)
+  }
+
+  @Test
   func `reads a donut's share under the pointer, on the ring or in the legend`()
     async throws
   {
@@ -521,6 +623,8 @@ struct `Chart drawing` {
       (0, nil, "0"), (12.3, nil, "12.3"), (999.6, nil, "1k"), (1_200, "req", "1.2k req"),
       (-2, nil, "−2"), (1_500_000, "$", "$1.5M"), (46, "%", "46%"), (182, "ms", "182 ms"),
       (.nan, "ms", "–"),
+      (999e9, nil, "999B"), (999.7e9, nil, "1e12"), (1.5e12, nil, "1.5e12"),
+      (-2.04e300, "req", "−2.04e300 req"),
     ] as [(Double, String?, String)])
   func `writes a number in three digits with its unit`(
     value: Double, unit: String?, text: String
