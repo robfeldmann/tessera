@@ -305,6 +305,20 @@ struct TernHostTests {
       app.applied, [.key(Key(code: .character("_"), modifiers: .alt))])
   }
 
+  @Test
+  func `an escape that times out as a view falls due is drawn in one frame`() throws {
+    let app = ClockApp(isDecorative: false)
+    let host = TernHost(app: app, hello: HelloQuery(versions: [1], app: "test"))
+    _ = try host.start()
+    _ = try host.read(Wire.reply(columns: 20), at: .zero)
+    _ = try host.read([0x1B], at: .zero)
+    app.times = []
+
+    _ = try host.timeOut(.undecidedInput, at: .seconds(3))
+
+    expectNoDifference(app.times, [.seconds(3)])
+  }
+
   @Test(arguments: [true, false])
   func `a read brings a view that is due up to date, unless it moves for looks alone`(
     isDecorative: Bool

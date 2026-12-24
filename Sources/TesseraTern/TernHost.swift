@@ -125,15 +125,9 @@ package final class TernHost<App: Application> {
   package func timeOut(
     _ reason: ProgramSessionWait.Reason, at time: Duration
   ) throws(ProgramSessionError) -> TernHostOutput {
-    var output = try handle(withSession { session in session.timeOut(reason) }, at: time)
-    if reason == .undecidedInput {
-      let events = parser.flushPendingEscape()
-      run(events, into: &output)
-      if !events.isEmpty {
-        try render(into: &output)
-      }
-    }
-    return output
+    try handle(
+      withSession { session in session.timeOut(reason) }, at: time,
+      flushingEscape: reason == .undecidedInput)
   }
 
   /// Moves the views' time on to `time` and draws the views that were due, once however many
@@ -178,8 +172,11 @@ package final class TernHost<App: Application> {
     return result
   }
 
+  /// Answers one call of the session and draws the surface once, when that changed it.
+  /// `flushingEscape` gives up waiting for more input after an Escape the parser holds, and
+  /// runs the application on what that leaves.
   private func handle(
-    _ response: ProgramSessionResponse, at time: Duration
+    _ response: ProgramSessionResponse, at time: Duration, flushingEscape: Bool = false
   ) throws(ProgramSessionError) -> TernHostOutput {
     var output = TernHostOutput(writes: response.writes, waits: response.waits)
     // A view that is due is drawn with whatever else the call changes.
@@ -217,6 +214,11 @@ package final class TernHost<App: Application> {
       case .blobs, .capabilities, .deviceAttributes, .failure:
         continue
       }
+    }
+    if flushingEscape {
+      let events = parser.flushPendingEscape()
+      run(events, into: &output)
+      changed = changed || !events.isEmpty
     }
     if changed {
       try render(into: &output)
