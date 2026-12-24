@@ -1611,7 +1611,111 @@ No frame changes the size.
 
 ## Open questions
 
-- **What the blocks are made of.** Proposed: shades, `░` with a band of `▒` and `▓`, as drawn above. One colour does it, so the band shows at 16 colours, without colour and in ASCII. Bars on neighbouring rows touch. The alternative is half-height bars in one glyph, `▄`, with the band in brighter roles: rows stand apart and look more like lines of text, but without colour the band is only dim against plain, and at 16 colours, where `border` and `secondary` can be one colour, its edges are lost. The two at 960 ms:
+- **What the blocks are made of.** Proposed: A. The drawings above are all in B, and stay so until this is picked.
+
+A, half-height bars with a calm band. A bar is `▄` in `off.fill`, and the whole band is `border`: one step, with no softer edge. The band is well below `primary`, and rows stand apart like lines of text. The shapes `text`, `rows`, `card`, `avatar` and `block` at 960 ms:
+
+```wireframe 40x24 id=look-calm-40
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄                  ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄                      ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄                    ▄▄▄▄▄▄
+
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
+
+▄▄▄▄▄▄▄▄
+▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄
+
+▄▄▄▄▄▄  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+██████  ▄▄▄▄▄▄▄▄▄▄
+
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+████████████████████████████████████████
+████████████████████████████████████████
+████████████████████████████████████████
+```
+
+```text
+── chars ──
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄                  ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄                      ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄                    ▄▄▄▄▄▄
+
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
+
+▄▄▄▄▄▄▄▄
+▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄
+
+▄▄▄▄▄▄  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+██████  ▄▄▄▄▄▄▄▄▄▄
+
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+████████████████████████████████████████
+████████████████████████████████████████
+████████████████████████████████████████
+── style ──
+aaaaaaaaaaaaaaabbbbbbbbaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaabbbbbbbbaaaaaaaaaaaa
+aaaaaaaaaaaaaaabbbbbbb
+
+a.aaaaaaaaaaaaab..................aaaaaa
+a.aaaaaaaaaa......................aaaaaa
+a.aaaaaaaaaaaaabbb................aaaaaa
+a.aaaaaaaaaaaa....................aaaaaa
+
+aaaaaaaa........h..bbbbaaaa
+aaaaa...........h..bbbba
+aaaaaaaaaaa.....h..bbbbaaaaaaa
+
+aaaaaaaa
+aaaaa
+aaaaaaaaaaa
+
+aaaaaa..aaaaaaabbbbbbbba
+aaaaaa..aaaaaaabbb
+
+aaaaaaaaaaaaaaabbbbbbbbaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaabbbbbbbbaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaabbbbbbbbaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaabbbbbbbbaaaaaaaaaaaaaaaaa
+── legend ──
+.  default
+a  fg=off.fill -- the shapes
+b  fg=border -- the band
+h  fg=border -- the hairline between tiles
+```
+
+- **Bars, the marks of `rows` and the values** are `▄`. A mark is one cell, about square.
+- **The tile of `avatar`, and a `block`,** are `▄` on their first row and `█` below, so that they are one solid shape whose top is level with the bars beside it. A `block` of one row is a bar.
+- **`pulse`** is all `off.fill` for one second and all `border` for the next. **`wire`** and the hairlines do not change.
+- **A `tone`** `R` other than `neutral` and `muted` draws in `faint(R)` with the band in `soft(R)`. Those two draw as no tone does.
+
+| Terminal                                                          | Form                                                      |
+| ----------------------------------------------------------------- | --------------------------------------------------------- |
+| true colour, foreground and background known                      | `▄` and `█`, `off.fill` with the band in `border`         |
+| 256 colours, foreground and background known                      | the same, each at its nearest index                       |
+| 16 colours, or a foreground, background or tone that is not known | the shades of B: `░`, band `▒▒▓▓▓▓▒▒`, in `border` or `R` |
+| `NO_COLOR`                                                        | the shades of B, dim                                      |
+| ASCII, with any colours                                           | B's ASCII form: `.`, band `::####::`                      |
+
+At 16 colours `border` is the dim foreground and `off.fill` is at best a background, so the two steps could not be told apart there.
+
+B, shades everywhere: `░` with a band of `▒` and `▓` in one colour. The band shows the same way in every terminal, but bars on neighbouring rows touch and a paragraph looks like one slab:
 
 ```wireframe 40x4 id=look-shades-40
 ░░░░░░░░░░░░░░░▒▒▓▓▓▓▒▒░░░░░░░░░░░░░░░
@@ -1635,6 +1739,8 @@ aaaaaaaaaaaaaaaaaaaaaa
 .  default
 a  fg=border -- the shapes, and the hairline between tiles
 ```
+
+C, half-height bars with a bright band, `border` with steps in `secondary` and `primary`. Rows stand apart, but the band is as bright as real text, and it needs the shades wherever A does:
 
 ```wireframe 40x4 id=look-half-40
 ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
