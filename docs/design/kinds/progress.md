@@ -439,4 +439,4 @@ Below the 4-cell track floor the catalogue draws no state; the label is content 
 
 ## Open questions
 
-- **Shimmer and elapsed time (key L5).** The omp2 review puts shimmer, omp2's brightness crest sweeping across text ([anim.rs#L252-L262](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/anim.rs#L252-L262)), and elapsed time, a running count since a start instant, into 1.0 beside the indeterminate form. [Spinners](../tokens.md#spinners) names the spinner as the catalogue's only animation, and no catalogue doc defines shimmer or elapsed time. The open part is whether shimmer and elapsed time ship in 1.0, and whether each is a style of this kind or a separate kind; the drawings above show the kind without either.
+- **Shimmer and elapsed time (key L5).** Neither is a style of this kind. Each is a kind of its own, [Shimmer](shimmer.md) and [Elapsed](elapsed.md), and all three move on the clock of [motion](../tokens.md#motion). That both ship in 1.0 awaits owner confirmation ([key L5](../translation-key.md#open-questions)).
