@@ -1,0 +1,56 @@
+── chars ──
+200 __.......-__...........___._* 182 ms
+      ---       --____-----   -
+
+100 .............................
+
+
+  0 .............................
+    Mon     Wed       Fri     Sun
+response time, last 7 days
+80 _____________________*........... now
+
+ 0 .................................
+   00h       06h       12h       18h
+100% ..............................
+
+     ====================___------* goal
+                      ---
+           _
+  50 ..._--........................
+     _--
+
+
+
+   0 ..............................
+     Jan  Feb   Mar  Apr   May  Jun
+── style ──
+AAA...AAAAAAA...AAAAAAAAAAA...A...BBBBBB
+
+
+AAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+..A.AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+....AAA.....AAA.......AAA.....AAA
+AAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.......................AAAAAAAAAAA.BBB
+
+.A.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+...AAA.......AAA.......AAA.......AAA
+AAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+....................................AAAA
+
+
+..AA.AAA...AAAAAAAAAAAAAAAAAAAAAAAA
+
+
+
+
+...A.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.....AAA..AAA...AAA..AAA...AAA..AAA
+── legend ──
+.  default
+A  dim
+B  bold

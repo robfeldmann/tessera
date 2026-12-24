@@ -1,0 +1,14 @@
+── chars ──
+     7   5   9               6
+ 3  ▅▅▅ ▁▁▁ ███  4   1   2  ▃▃▃
+▆▆▆ ███ ███ ███ ███ ▃▃▃ ▄▄▄ ███
+Mon Tue Wed Thu Fri Sat Sun Mon 2
+── style ──
+
+....AAA.AAA.AAA.............AAA
+AAA.AAA.AAA.AAA.AAA.AAA.AAA.AAA
+BBB.BBB.BBB.BBB.BBB.BBB.BBB.BBBBB
+── legend ──
+.  default
+A  fg=indexed(14)
+B  fg=#8b8b8b

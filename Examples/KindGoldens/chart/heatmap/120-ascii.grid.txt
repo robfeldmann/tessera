@@ -1,0 +1,30 @@
+── chars ──
+    Sep Oct Nov
+Mon ..--++**##
+    --..++**##--
+Wed ++++..--##++
+    ##**++--....
+Fri --++**##++--
+412 builds
+-*#
+.+
+##+
+###+++---
++++***...
+***---###
+── style ──
+....AAA.AAA.AAA
+AAA.AA
+......AA
+AAA.....AA
+............AAAA
+AAA
+AAAAAAAAAA
+
+A
+
+
+......AAA
+── legend ──
+.  default
+A  dim

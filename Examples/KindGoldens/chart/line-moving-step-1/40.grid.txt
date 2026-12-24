@@ -1,6 +1,22 @@
 ── chars ──
-┌╌ chart ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+200 ⣀┈┈┈┈┈┈⣀⡠⠤⢄⣀┈┈┈┈┈┈┈┈┈⢀⣀⡠⠤⣀⣀⡠● 190 ms
+     ⠉⠉⠉⠉⠉⠉     ⠉⠒⠒⠢⠤⠒⠒⠉⠉⠁
+
+100 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+
+  0 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+    Mon     Wed       Fri     Sun
 ── style ──
+AAA..AAAAAA.....AAAAAAAAA.........BBBBBB
+
+
+AAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+..A.AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+....AAA.....AAA.......AAA.....AAA
 ── legend ──
 .  default
+A  dim
+B  bold

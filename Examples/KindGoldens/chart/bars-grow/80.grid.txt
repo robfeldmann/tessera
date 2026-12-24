@@ -1,6 +1,13 @@
 ── chars ──
-┌╌ chart ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+     7   5   9
+ 3  ▅▅▅ ▁▁▁ ███  4   1   2
+▆▆▆ ███ ███ ███ ███ ▃▃▃ ▄▄▄
+Mon Tue Wed Thu Fri Sat Sun
 ── style ──
+
+
+
+AAA.AAA.AAA.AAA.AAA.AAA.AAA
 ── legend ──
 .  default
+A  dim

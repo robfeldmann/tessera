@@ -1,4 +1,3 @@
-import InlineSnapshotTesting
 import TesseraCore
 import Testing
 
@@ -223,7 +222,7 @@ struct `Motion kinds` {
 
   @Test
   func `the Motion page's fallback count is the kinds that do not draw`() {
-    #expect(fallbackCount(MotionKinds.kinds) == 1)
+    #expect(fallbackCount(MotionKinds.kinds) == 0)
   }
 
   @Test
@@ -277,16 +276,5 @@ struct `Motion kinds` {
     let chart = Chart(bars: [ChartBar(1)]).domain(min: 0, max: 5).domain(max: 8)
     #expect(chart.min == 0)
     #expect(chart.max == 8)
-  }
-
-  @Test
-  func `a chart's fallback box holds its name at 80 columns`() {
-    assertInlineSnapshot(of: drawnText(latency, columns: 80, rows: 3), as: .lines) {
-      """
-      ┌╌ chart ╌┐
-      └╌╌╌╌╌╌╌╌╌┘
-
-      """
-    }
   }
 }

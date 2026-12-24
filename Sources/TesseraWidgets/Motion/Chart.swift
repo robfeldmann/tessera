@@ -8,7 +8,7 @@ import TesseraCore
 @_spi(Kinds) public struct Chart: KindView {
   package static var role: String { "chart" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -62,7 +62,9 @@ import TesseraCore
   public var cols: [ChartCol] = []
 
   public var body: some View {
-    FallbackBox(Self.role, title: descriptionLabel) {}
+    EnvironmentReader { environment in
+      ChartCells(chart: self, part: environment.hoveredPart)
+    }
   }
 
   private init(_ data: ChartData) {
@@ -85,8 +87,8 @@ import TesseraCore
     self.init(.spark(spark))
   }
 
-  /// A line of one series of `points` over time, over a soft area of its color, with its
-  /// last value beside the plot; a gap breaks the line.
+  /// A line of one series of `points` over time, with its last value beside the plot; a
+  /// gap breaks the line.
   public init(line points: [ChartValue]) {
     self.init(.line(points))
   }
@@ -101,13 +103,14 @@ import TesseraCore
     self.init(.line(values.map { ChartValue($0) }))
   }
 
-  /// Several lines over the same time and value domain, with legend chips above and no last
-  /// value.
+  /// Several lines over the same time and value domain, with a row of their names above and
+  /// no last value.
   public init(lines series: [ChartSeries]) {
     self.init(.lines(series))
   }
 
-  /// Like a one-series ``init(line:)`` of `points`, with a fuller fill under the line.
+  /// An area of one series of `points` over time, filled from the plot's lowest row in a
+  /// soft shade, with its last value beside the plot; a gap leaves its column empty.
   public init(area points: [ChartValue]) {
     self.init(.area(points))
   }
@@ -122,13 +125,14 @@ import TesseraCore
     self.init(.area(values.map { ChartValue($0) }))
   }
 
-  /// Like ``init(lines:)`` of several `series`, with a fuller fill under every one.
+  /// Several areas over the same time and value domain, each filled in its own color, the
+  /// smallest value in front.
   public init(areas series: [ChartSeries]) {
     self.init(.areas(series))
   }
 
-  /// A ring of `segments` over a faint track, one per entry clockwise from the top, sized by
-  /// its share of the total, with a legend beside it.
+  /// A bar cut into `segments`, one per entry from the left, sized by its share of the
+  /// total, with a row for each under it.
   public init(donut segments: [ChartSegment]) {
     self.init(.donut(segments))
   }
@@ -189,7 +193,7 @@ import TesseraCore
     setting(\.total, total.spans)
   }
 
-  /// This donut with `caption` under its ring.
+  /// This donut with `caption` beside its total.
   public func caption(_ caption: some SpansConvertible) -> Self {
     setting(\.caption, caption.spans)
   }

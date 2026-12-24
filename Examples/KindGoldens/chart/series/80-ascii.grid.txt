@@ -1,0 +1,41 @@
+── chars ──
+       * p50   o p95   x p99
+100 ms .........................................................................
+              _____x_____------x-----------x-______
+       x------                                     ----x---________x____-------x
+
+                                                                            ___o
+    50 ..__________o.......................o---______..................__---....
+       o-                                            --o---------__o---
+
+
+       *____-------*-----------*-----------*--------___*___________*__________-*
+     0 .........................................................................
+       Mon        Tue         Wed         Thu         Fri         Sat        Sun
+        # read   : write
+30 MB/s .................########################...............................
+           ###########################################::########################
+      0 ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+        06h                    12h                    18h                    24h
+── style ──
+.........AAA.....AAA.....AAA
+AAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+
+
+....AA.AA...........AAAAAAAAAAAAAAAAAAAAAAA..........AAAAAAAAAAAAAAAAAA.....AAAA
+
+
+
+
+.....A.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.......AAA........AAA.........AAA.........AAA.........AAA.........AAA........AAA
+..........AAAA.....AAAAA
+AAAAAAA.AAAAAAAAAAAAAAAAA........................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+......A
+........AAA....................AAA....................AAA....................AAA
+── legend ──
+.  default
+A  dim

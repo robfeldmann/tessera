@@ -87,12 +87,19 @@ struct ChartScale: Equatable, Sendable {
 
   /// The eighths of `rows` rows the fill of `value` covers, at least one.
   func eighths(of value: Double, rows: Int) -> Int {
-    1 + Int((fraction(of: value) * Double(8 * rows - 1)).rounded())
+    1 + Int(height(of: value, highest: 8 * rows - 1).rounded())
+  }
+
+  /// The height of `value` where the domain's ends stand at 0 and `highest`, to be rounded
+  /// to a step. A value that falls halfway between two steps rounds up, also where the
+  /// division leaves it a hair under the half.
+  func height(of value: Double, highest: Int) -> Double {
+    fraction(of: value) * Double(highest) + 1e-9
   }
 
   /// The height of `value` on `rows` rows, in quarter rows from the bottom.
   func quarters(of value: Double, rows: Int) -> Int {
-    Int((fraction(of: value) * Double(4 * rows - 1)).rounded())
+    Int(height(of: value, highest: 4 * rows - 1).rounded())
   }
 }
 

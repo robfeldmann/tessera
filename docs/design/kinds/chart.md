@@ -1,12 +1,12 @@
 ---
 kind: view
-status: ready
+status: implemented
 wire: chart
 swift: Chart
 page: Motion
 group: data
 milestone: 4
-cells: fallback
+cells: drawn
 described: true
 props:
 - caption
@@ -71,7 +71,7 @@ Two people who follow this draw the same cells. `round` rounds a half up. A row 
 - **Dots** (line). A cell holds two columns of four dots, so a plot of `P` columns and `R` rows has `2P` by `4R` dots, and a value is the dot at height `h`. Where the next dot column's height is more than one away, the later column fills the dots between.
 - **ASCII line.** One height a column: `_` in the lower half of its row, where the remainder of `h / 4` is 0 or 1, and `-` in the upper half. Where the next column's row is more than one away, `|` fills the rows between in that next column.
 - **Columns.** Point `i` of `n`, counted from 0, is in column `round(i * (P - 1) / (n - 1))` of a plot `P` wide; one point alone is in the last column. In braille the same rule runs over the `2P` dot columns, and the point's cell, where its label, its mark and the hairline stand, is the one that holds its dot column. Between two neighbours the value runs straight. Next to a point without a value nothing is drawn, so the line breaks; a value with none on either side would be a single dot, so it takes its series' mark.
-- **More points than columns.** Column `x` stands for the points from `ceil(x * n / P)` up to, not including, `ceil((x + 1) * n / P)` and draws their largest value, so a spike never disappears. In braille the rule starts at more than `2P` points, over the dot columns. Bars and sparklines do the same once a bar is one cell with no blank.
+- **More points than columns.** Column `x` stands for the points from `ceil(x * n / P)` up to, not including, `ceil((x + 1) * n / P)` and draws their largest value, so a spike never disappears. In braille the rule starts at more than `2P` points, over the dot columns. The `●` of a line, and the last value beside it, stand where the drawn line ends, so on the largest value of the last column; the number written is still the last value. Bars and sparklines do the same once a bar is one cell with no blank.
 - **Shares.** Part `k` runs from column `round(D * s)` to `round(D * t)` of a bar `D` wide, `s` and `t` being the share of the parts before it and with it. The printed share is `round(100 * v / total)`, and `<1%` for a part that would print `0%` or less than one; each is rounded on its own, so they can add up to 101.
 - **Levels.** A heatmap value of 0 or less is level 0, up to 0.25 level 1, up to 0.5 level 2, up to 0.75 level 3, and above that level 4: `·`, `░`, `▒`, `▓`, `█`. A missing cell is blank.
 - **Numbers.** Up to three significant digits, `k`, `M` and `B` for thousands, millions and billions, a true minus sign: `1.2k`, `12.3`, `−2`. `$`, `€`, `£` and `¥` lead, `%`, `×` and `°` attach, any other unit follows a blank. From a trillion up the number takes its power of ten instead of a letter: `1.5e12`.
@@ -1287,7 +1287,7 @@ ddd.dd.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdbbbbbbbbbbbbbbbbbbbbbbbb
 .......................................................d
 .......aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 .....d.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdbbbbbbbbbbbbbbbbbbbbbbbb
-
+....................................BBB.B.BBB.BB.BB.B.BBB.BB.BB.B.BBB.BB.BB
 ── legend ──
 .  default
 a  fg=accent -- a bar, line, area or segment in `accent`; the colour a chart starts with
@@ -1295,6 +1295,7 @@ p  fg=pending -- the same in `pending`
 w  fg=warning -- the same in `warning`, and a mark with that tone
 b  fg=border -- grid lines, stubs, the empty level
 d  fg=secondary -- scale numbers, labels, series names, the summary
+B  fg=primary bold -- the last value, the total, a reading
 ```
 
 Bars, a line and a donut at 40 columns. On a donut the row of the part under the pointer turns bold and the others recede; a part's `title` replaces its label, value and share.

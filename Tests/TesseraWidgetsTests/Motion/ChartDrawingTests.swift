@@ -1,3 +1,4 @@
+import Foundation
 import InlineSnapshotTesting
 import TesseraCore
 import TesseraLayout
@@ -25,6 +26,13 @@ private let week = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 @MainActor
 private let smallBars = Chart(
   bars: zip([3.0, 7, 5, 9, 4, 1, 2], week).map { ChartBar($0, label: $1) }
+).size(.sm)
+
+@MainActor
+private let grownBars = Chart(
+  bars: zip([3.0, 7, 5, 9, 4, 1, 2, 6], week + ["Mon 2"]).map {
+    ChartBar($0, label: $1)
+  }
 ).size(.sm)
 
 @MainActor
@@ -90,17 +98,116 @@ private let donutCharts = [
     .size(.lg).token(.success).caption("tokens"),
 ]
 
+private let dayLabels = [
+  "Mon", "", "", "", "Wed", "", "", "", "", "Fri", "", "", "", "Sun",
+]
+
+/// The latency line's values before it moves.
+private let latencyBefore: [Double?] = [
+  182, 170, 165, nil, 190, 175, 160, 150, 158, 166, 172, 180, 169, 182,
+]
+
+/// The latency line's values after it moves.
+private let latencyAfter: [Double?] = [
+  176, 171, 168, 172, 185, 180, 166, 158, 160, 171, 175, 184, 177, 190,
+]
+
+@MainActor
+private func latency(_ values: [Double?]) -> Chart {
+  Chart(line: values).unit("ms").labels(dayLabels)
+}
+
+@MainActor
+private let areaCharts = [
+  Chart(area: [18, 19, 20.5, 21, 22.4, 23.6, 24.8] as [Double])
+    .domain(min: 0, max: 30).unit("GB")
+    .labels(["Mon", "", "Wed", "", "Fri", "", "Sun"])
+    .marks([ChartMark(20, tone: .warning, title: "quota")])
+    .summary("disk used")
+]
+
+@MainActor
+private let lineCharts = [
+  Chart(line: latencyBefore)
+    .size(.md).unit("ms").last(true).labels(dayLabels)
+    .summary("response time, last 7 days"),
+  Chart(line: [
+    ChartValue(58, label: "00h", title: "Midnight"), ChartValue(61, label: "06h"),
+    ChartValue(66, label: "12h", title: "Noon peak"), ChartValue(nil, label: "18h"),
+  ])
+  .size(.sm).token(.pending).unit("req/s")
+  .last(TextSpan("now", tokens: [.strong])),
+  Chart(line: [40, 55, nil, 70, 78, 79] as [Double?])
+    .size(.lg).domain(min: 0, max: 100).unit("%").last(false)
+    .labels(["Jan", "Feb", "Mar", "Apr", "May", "Jun"])
+    .marks([ChartMark(75, tone: .success, title: "goal")]),
+]
+
+@MainActor
+private let seriesCharts = [
+  Chart(lines: [
+    ChartSeries("p50", values: [12, 14, 13, 15, 12, 11, 13]),
+    ChartSeries(
+      "p95", token: .pending,
+      values: [45, 48, nil, 52, 44, 40, ChartValue(61, title: "deploy spike")]),
+    ChartSeries("p99", token: .warning, values: [80, 85, 90, 88, 79, 75, 82]),
+  ])
+  .size(.lg).unit("ms").labels(week),
+  Chart(areas: [
+    ChartSeries("read", token: .info, values: [12, 30, 22, 18]),
+    ChartSeries("write", token: .success, values: [4, 9, 14, 6]),
+  ])
+  .size(.sm).unit("MB/s").labels(["06h", "12h", "18h", "24h"]),
+]
+
+/// A line that crosses nothing and breaks nowhere, then two lines that cross, one of them
+/// without one value.
+@MainActor
+private let crossingCharts = [
+  latency([62, 80, 118, 104, 96, 128, 188, 112, 84, 70, 92, 130, 148, 142]),
+  Chart(lines: [
+    ChartSeries(
+      "read", values: [40, 66, 98, 120, nil, 110, 96, 84, 70, 58, 64, 82, 96, 104]),
+    ChartSeries(
+      "write",
+      values: [150, 132, 112, 92, 84, 78, 88, 104, 128, 140, 122, 100, 84, 72]),
+  ])
+  .unit("ms").labels(dayLabels),
+]
+
+/// The area of the lines read in each of the last 27 seconds, as a pane beside a log
+/// holds it `seconds` after its first picture.
+@MainActor
+private func linesRead(after seconds: Int) -> Chart {
+  let values: [Double] = [
+    229, 224, 218, 224, 240, 262, 256, 246, 240, 246, 252, 246, 234, 231, 228, 240, 252,
+    268, 284, 278, 268, 259, 262, 271, 274, 262, 257, 262, 284, 305,
+  ]
+  var labels = [String](repeating: "", count: 27)
+  labels[0] = "−26 s"
+  labels[13] = "−13 s"
+  labels[26] = "now"
+  return Chart(area: Array(values[seconds..<seconds + 27]))
+    .unit("/s").labels(labels).summary("lines read")
+}
+
 private enum Form: String, CaseIterable, Sendable {
+  case area
   case bars
   case donut
   case heatmap
+  case line
+  case series
   case spark
 
   @MainActor var charts: [Chart] {
     switch self {
+    case .area: areaCharts
     case .bars: barCharts
     case .donut: donutCharts
     case .heatmap: heatmapCharts
+    case .line: lineCharts
+    case .series: seriesCharts
     case .spark: sparkCharts
     }
   }
@@ -108,31 +215,32 @@ private enum Form: String, CaseIterable, Sendable {
 
 // MARK: - Drawing
 
+/// The view of `charts`, one under another with a blank row between, each with the
+/// reading of `part`.
 @MainActor
-private func shot(
-  _ charts: [Chart], part: Int? = nil, columns: Int, rows: Int,
-  profile: TerminalProfile = probe
-) async throws -> ScreenGrid {
-  try await screen(
-    of: {
-      VStack(alignment: .leading, spacing: 1) {
-        ForEach(charts.indices, id: \.self) { ChartCells(chart: charts[$0], part: part) }
-      }
-    }, columns: columns, rows: rows, profile: profile)
+private func stack(_ charts: [Chart], part: Int? = nil) -> some View {
+  VStack(alignment: .leading, spacing: 1) {
+    ForEach(charts.indices, id: \.self) { ChartCells(chart: charts[$0], part: part) }
+  }
 }
 
+/// Expects `view`, on a screen of the size of `page`, to be that wireframe.
 @MainActor
 private func expect(
-  _ charts: [Chart], part: Int? = nil, isWireframe id: String, columns: Int,
-  profile: TerminalProfile = probe
+  view: some View, is page: Wireframe, profile: TerminalProfile = probe
 ) async throws {
-  let wireframe = try Wireframe.fence("docs/design/kinds/chart.md", id)
-  var drawn = try await shot(
-    charts, part: part, columns: columns, rows: wireframe.rowCount, profile: profile)
+  var drawn = try await screen(
+    of: { view }, columns: page.columns, rows: page.rowCount, profile: profile)
   // The style of a blank cell with no fill shows nowhere, and the pages write it either
   // way, so where both sides are blank neither style is compared.
-  var page = wireframe
-  for (row, chars) in page.rows.enumerated() where drawn.rows.indices.contains(row) {
+  var wanted = page
+  // The label over a soft fill is whichever of the background and the foreground reads
+  // better on the shade, which under the probe colors is the foreground.
+  for (letter, words) in wanted.styled?.legend ?? [:]
+  where words.contains(where: { $0.hasPrefix("bg=soft(") }) {
+    wanted.styled?.legend[letter] = words.subtracting(["fg=contrast"])
+  }
+  for (row, chars) in wanted.rows.enumerated() where drawn.rows.indices.contains(row) {
     for (column, character) in chars.enumerated() where character == " " {
       let cell = drawn.rows[row][column].cell
       guard cell.character == " ", cell.background == .default, !cell.reverse else {
@@ -140,18 +248,26 @@ private func expect(
       }
       drawn.rows[row][column].cell = .blank
       for keyPath in [\Wireframe.styled, \Wireframe.monochrome] {
-        if var letters = page[keyPath: keyPath]?.rows[row].map(\.self),
+        if var letters = wanted[keyPath: keyPath]?.rows[row].map(\.self),
           column < letters.count
         {
           letters[column] = "."
-          page[keyPath: keyPath]?.rows[row] = String(letters)
+          wanted[keyPath: keyPath]?.rows[row] = String(letters)
         }
       }
     }
   }
-  let difference = page.difference(
+  let difference = wanted.difference(
     from: drawn, column: 0, row: 0, isWholeScreen: true)
-  #expect(difference == nil, "\(id): \(difference.map { "\($0)" } ?? "")")
+  #expect(difference == nil, "\(page.id ?? ""): \(difference.map { "\($0)" } ?? "")")
+}
+
+@MainActor
+private func expect(
+  _ charts: [Chart], part: Int? = nil, is page: Wireframe,
+  profile: TerminalProfile = probe
+) async throws {
+  try await expect(view: stack(charts, part: part), is: page, profile: profile)
 }
 
 /// The rows `chart` draws on a screen `columns` wide and `rows` tall, trailing blanks
@@ -187,44 +303,252 @@ struct `Chart drawing` {
   // MARK: The page's states
 
   @Test(arguments: [
-    ("heatmap", [40, 80, 120]), ("bars", [40, 80, 120]), ("spark", [40, 80]),
+    (
+      Form.area,
+      try Wireframe.fence("docs/design/kinds/chart.md", "area-80")
+    ),
+    (
+      Form.area,
+      try Wireframe.fence("docs/design/kinds/chart.md", "area-40")
+    ),
+    (
+      Form.area,
+      try Wireframe.fence("docs/design/kinds/chart.md", "area-120")
+    ),
+    (
+      Form.bars,
+      try Wireframe.fence("docs/design/kinds/chart.md", "bars-80")
+    ),
+    (
+      Form.bars,
+      try Wireframe.fence("docs/design/kinds/chart.md", "bars-40")
+    ),
+    (
+      Form.bars,
+      try Wireframe.fence("docs/design/kinds/chart.md", "bars-120")
+    ),
+    (
+      Form.donut,
+      try Wireframe.fence("docs/design/kinds/chart.md", "donut-80")
+    ),
+    (
+      Form.donut,
+      try Wireframe.fence("docs/design/kinds/chart.md", "donut-40")
+    ),
+    (
+      Form.donut,
+      try Wireframe.fence("docs/design/kinds/chart.md", "donut-120")
+    ),
+    (
+      Form.heatmap,
+      try Wireframe.fence("docs/design/kinds/chart.md", "heatmap-80")
+    ),
+    (
+      Form.heatmap,
+      try Wireframe.fence("docs/design/kinds/chart.md", "heatmap-40")
+    ),
+    (
+      Form.heatmap,
+      try Wireframe.fence("docs/design/kinds/chart.md", "heatmap-120")
+    ),
+    (
+      Form.line,
+      try Wireframe.fence("docs/design/kinds/chart.md", "line-80")
+    ),
+    (
+      Form.line,
+      try Wireframe.fence("docs/design/kinds/chart.md", "line-40")
+    ),
+    (
+      Form.line,
+      try Wireframe.fence("docs/design/kinds/chart.md", "line-120")
+    ),
+    (
+      Form.series,
+      try Wireframe.fence("docs/design/kinds/chart.md", "series-80")
+    ),
+    (
+      Form.series,
+      try Wireframe.fence("docs/design/kinds/chart.md", "series-40")
+    ),
+    (
+      Form.series,
+      try Wireframe.fence("docs/design/kinds/chart.md", "series-120")
+    ),
+    (
+      Form.spark,
+      try Wireframe.fence("docs/design/kinds/chart.md", "spark-80")
+    ),
+    (
+      Form.spark,
+      try Wireframe.fence("docs/design/kinds/chart.md", "spark-40")
+    ),
+    (
+      Form.spark,
+      try Wireframe.fence("docs/design/kinds/chart.md", "spark-120")
+    ),
   ])
   fileprivate func `draws a form as the page's wireframes`(
-    name: String, widths: [Int]
+    form: Form, page: Wireframe
   ) async throws {
-    let charts = try #require(Form(rawValue: name)).charts
-    for columns in widths {
-      try await expect(charts, isWireframe: "\(name)-\(columns)", columns: columns)
-    }
+    try await expect(form.charts, is: page)
   }
 
-  @Test(arguments: [80, 40])
-  func `draws a donut as its total, its ring of shares and a legend`(
-    columns: Int
-  ) async throws {
-    try await expect(donutCharts, isWireframe: "donut-\(columns)", columns: columns)
-  }
-
-  @Test(arguments: Form.allCases)
+  @Test(arguments: [
+    (
+      Form.area,
+      try Wireframe.fence("docs/design/kinds/chart.md", "ascii-area-40")
+    ),
+    (
+      Form.bars,
+      try Wireframe.fence("docs/design/kinds/chart.md", "ascii-bars-40")
+    ),
+    (
+      Form.donut,
+      try Wireframe.fence("docs/design/kinds/chart.md", "ascii-donut-40")
+    ),
+    (
+      Form.heatmap,
+      try Wireframe.fence("docs/design/kinds/chart.md", "ascii-heatmap-40")
+    ),
+    (
+      Form.line,
+      try Wireframe.fence("docs/design/kinds/chart.md", "ascii-line-40")
+    ),
+    (
+      Form.series,
+      try Wireframe.fence("docs/design/kinds/chart.md", "ascii-series-40")
+    ),
+    (
+      Form.spark,
+      try Wireframe.fence("docs/design/kinds/chart.md", "ascii-spark-40")
+    ),
+  ])
   fileprivate func `draws in ASCII glyphs as the page's wireframes`(
-    form: Form
+    form: Form, page: Wireframe
   ) async throws {
-    try await expect(
-      form.charts, isWireframe: "ascii-\(form.rawValue)-40", columns: 40, profile: ascii)
+    try await expect(form.charts, is: page, profile: ascii)
   }
 
-  @Test(arguments: Form.allCases)
+  @Test(arguments: [
+    (
+      Form.area,
+      try Wireframe.fence("docs/design/kinds/chart.md", "no-colour-area-40")
+    ),
+    (
+      Form.bars,
+      try Wireframe.fence("docs/design/kinds/chart.md", "no-colour-bars-40")
+    ),
+    (
+      Form.donut,
+      try Wireframe.fence("docs/design/kinds/chart.md", "no-colour-donut-40")
+    ),
+    (
+      Form.heatmap,
+      try Wireframe.fence("docs/design/kinds/chart.md", "no-colour-heatmap-40")
+    ),
+    (
+      Form.line,
+      try Wireframe.fence("docs/design/kinds/chart.md", "no-colour-line-40")
+    ),
+    (
+      Form.series,
+      try Wireframe.fence("docs/design/kinds/chart.md", "no-colour-series-40")
+    ),
+    (
+      Form.spark,
+      try Wireframe.fence("docs/design/kinds/chart.md", "no-colour-spark-40")
+    ),
+  ])
   fileprivate func `tells its parts apart without colour as the page's wireframes`(
-    form: Form
+    form: Form, page: Wireframe
   ) async throws {
+    try await expect(form.charts, is: page, profile: noColour)
+  }
+
+  @Test(arguments: [
+    try Wireframe.fence("docs/design/kinds/chart.md", "bars-grow-80"),
+    try Wireframe.fence("docs/design/kinds/chart.md", "bars-grow-40"),
+  ])
+  func `draws the week of bars that grows`(page: Wireframe) async throws {
+    try await expect([smallBars], is: page)
+  }
+
+  @Test(arguments: [
+    try Wireframe.fence("docs/design/kinds/chart.md", "bars-grow-step-1-80"),
+    try Wireframe.fence("docs/design/kinds/chart.md", "bars-grow-step-1-40"),
+  ])
+  func `draws the week of bars with one more`(page: Wireframe) async throws {
+    try await expect([grownBars], is: page)
+  }
+
+  @Test(arguments: [
+    try Wireframe.fence("docs/design/kinds/chart.md", "line-moving-80"),
+    try Wireframe.fence("docs/design/kinds/chart.md", "line-moving-40"),
+  ])
+  func `draws a line before it moves`(page: Wireframe) async throws {
+    try await expect([latency(latencyBefore)], is: page)
+  }
+
+  @Test(arguments: [
+    try Wireframe.fence("docs/design/kinds/chart.md", "line-moving-step-1-80"),
+    try Wireframe.fence("docs/design/kinds/chart.md", "line-moving-step-1-40"),
+  ])
+  func `draws a line after it moves`(page: Wireframe) async throws {
+    try await expect([latency(latencyAfter)], is: page)
+  }
+
+  @Test(arguments: [
+    try Wireframe.fence("docs/design/kinds/chart.md", "line-dots-80"),
+    try Wireframe.fence("docs/design/kinds/chart.md", "line-dots-40"),
+  ])
+  func `draws a line through every dot column, across another and around a gap`(
+    page: Wireframe
+  ) async throws {
+    try await expect(crossingCharts, is: page)
+  }
+
+  @Test
+  func `draws the lines read beside a log as they arrive`() async throws {
+    let log = [
+      ("14:02:17", "GET /v1/runs 200"), ("14:02:18", "cache hit user:812"),
+      ("14:02:19", "GET /v1/runs/88 200"), ("14:02:20", "queue depth 14"),
+      ("14:02:21", "POST /v1/events 202"), ("14:02:22", "retry worker-3"),
+      ("14:02:23", "GET /healthz 200"), ("14:02:24", "slow query 412 ms"),
+      ("14:02:25", "GET /v1/runs 200"), ("14:02:26", "cache miss org:17"),
+      ("14:02:27", "POST /v1/events 202"), ("14:02:28", "lease renewed"),
+      ("14:02:29", "GET /v1/logs 200"), ("14:02:30", "flush 2.1 MB"),
+      ("14:02:31", "GET /v1/runs 200"), ("", ""),
+    ]
+    let pane = HStack(spacing: 1) {
+      VStack(alignment: .leading) {
+        ForEach(log.indices, id: \.self) { row in
+          HStack {
+            TesseraCore.Text([
+              TextSpan(log[row].0, tokens: [.muted]), TextSpan("  " + log[row].1),
+            ])
+            .frame(width: 40)
+            TesseraCore.Text([TextSpan("│", look: .role(.border))])
+          }
+        }
+      }
+      ChartCells(chart: linesRead(after: 0)).frame(width: 38)
+    }
     try await expect(
-      form.charts, isWireframe: "no-colour-\(form.rawValue)-40", columns: 40,
-      profile: noColour)
+      view: pane, is: try Wireframe.fence("docs/design/kinds/chart.md", "side-pane-80"))
+    let later = HStack(spacing: 3) {
+      ForEach([0, 1, 3], id: \.self) {
+        ChartCells(chart: linesRead(after: $0)).frame(width: 38)
+      }
+    }
+    try await expect(
+      view: later, is: try Wireframe.fence("docs/design/kinds/chart.md", "side-pane-120"))
   }
 
   @Test
   func `cuts a donut's labels where its legend is narrow`() async throws {
-    try await expect(donutCharts, isWireframe: "donut-20", columns: 20)
+    try await expect(
+      donutCharts, is: try Wireframe.fence("docs/design/kinds/chart.md", "donut-20"))
   }
 
   @Test
@@ -237,7 +561,8 @@ struct `Chart drawing` {
       .rows(["Mon", "", "Wed"])
       .cols([ChartCol(at: 6, label: "Oct"), ChartCol(at: 14, label: "Nov")])
       .token(.success)
-    try await expect([chart], isWireframe: "heatmap-20", columns: 20)
+    try await expect(
+      [chart], is: try Wireframe.fence("docs/design/kinds/chart.md", "heatmap-20"))
   }
 
   // MARK: Edges of the data
@@ -247,14 +572,17 @@ struct `Chart drawing` {
     async throws
   {
     try await expect(
-      [Chart(bars: []).summary("runs per day")], isWireframe: "no-bars-40", columns: 40)
+      [Chart(bars: []).summary("runs per day")],
+      is: try Wireframe.fence("docs/design/kinds/chart.md", "no-bars-40"))
     try await expect(
-      [Chart(donut: []).caption("requests")], isWireframe: "no-shares-40", columns: 40)
+      [Chart(donut: []).caption("requests")],
+      is: try Wireframe.fence("docs/design/kinds/chart.md", "no-shares-40"))
     try await expect(
-      [Chart(line: [] as [Double])], isWireframe: "no-values-40", columns: 40)
+      [Chart(line: [] as [Double])],
+      is: try Wireframe.fence("docs/design/kinds/chart.md", "no-values-40"))
     try await expect(
       [Chart(line: [] as [Double]).domain(min: 0, max: 100).unit("%")],
-      isWireframe: "no-values-domain-40", columns: 40)
+      is: try Wireframe.fence("docs/design/kinds/chart.md", "no-values-domain-40"))
   }
 
   @Test
@@ -270,9 +598,11 @@ struct `Chart drawing` {
   @Test
   func `draws one value`() async throws {
     try await expect(
-      [Chart(bars: [ChartBar(3, label: "Mon")])], isWireframe: "one-bar-40", columns: 40)
+      [Chart(bars: [ChartBar(3, label: "Mon")])],
+      is: try Wireframe.fence("docs/design/kinds/chart.md", "one-bar-40"))
     try await expect(
-      [Chart(line: [3.0]).unit("ms")], isWireframe: "one-value-40", columns: 40)
+      [Chart(line: [3.0]).unit("ms")],
+      is: try Wireframe.fence("docs/design/kinds/chart.md", "one-value-40"))
     #expect(try await rows(Chart(spark: [ChartBar(3)])) == ["█"])
     #expect(try await rows(Chart(heatmap: [[0.5]])) == ["▒▒"])
   }
@@ -282,7 +612,8 @@ struct `Chart drawing` {
     try await expect(
       [
         Chart(bars: zip([5.0, 5, 5], week).map { ChartBar($0, label: $1) }).size(.sm)
-      ], isWireframe: "equal-bars-40", columns: 40)
+      ],
+      is: try Wireframe.fence("docs/design/kinds/chart.md", "equal-bars-40"))
     #expect(try await rows(Chart(spark: [ChartBar(0), ChartBar(0)])) == ["▁▁"])
     #expect(try await rows(Chart(spark: [ChartBar(-3), ChartBar(-1)])) == ["▁▁"])
     #expect(try await rows(Chart(donut: [ChartSegment(0, label: "a")])).first == "0")
@@ -294,7 +625,8 @@ struct `Chart drawing` {
       [
         Chart(
           bars: zip([4.0, -3, .nan, 0, 8], week).map { ChartBar($0, label: $1) })
-      ], isWireframe: "missing-bars-40", columns: 40)
+      ],
+      is: try Wireframe.fence("docs/design/kinds/chart.md", "missing-bars-40"))
     #expect(
       try await rows(
         Chart(spark: [ChartBar(.infinity), ChartBar(2), ChartBar(-.infinity)]))
@@ -458,23 +790,50 @@ struct `Chart drawing` {
 
   // MARK: The plot's frame
 
-  @Test(arguments: [(30, true), (20, false)])
+  @Test(arguments: [
+    try Wireframe.fence("docs/design/kinds/chart.md", "line-30"),
+    try Wireframe.fence("docs/design/kinds/chart.md", "line-20"),
+    try Wireframe.fence("docs/design/kinds/chart.md", "line-12"),
+  ])
   func `gives up a plot's scale and then its last value as it narrows`(
-    columns: Int, showsLast: Bool
+    page: Wireframe
   ) async throws {
-    let chart = Chart(line: [
-      190, 170, 150, 120, 100, 110, 130, 150, 160, 165, 170, 175, 180, 182,
-    ])
-    .labels(["Mon", "", "", "", "Wed", "", "", "", "", "Fri", "", "", "", "Sun"])
-    .unit("ms")
-    let drawn = try await rows(chart, columns: columns, rows: 8)
-    let wireframe = try Wireframe.fence("docs/design/kinds/chart.md", "line-\(columns)")
-    #expect(drawn.count == wireframe.rowCount)
-    #expect(drawn.first?.hasSuffix("● 182 ms") == showsLast, "\(drawn)")
-    #expect(drawn.first?.hasSuffix("●") == !showsLast, "\(drawn)")
-    #expect(!drawn.joined().contains("200"), "\(drawn)")
-    #expect(
-      drawn.last == (columns == 30 ? "Mon   Wed     Fri   Sun" : "Mon  Wed    Fri  Sun"))
+    try await expect([latency(latencyBefore)], is: page)
+  }
+
+  @Test
+  func `fills equal values from their own level and zeros at the floor`() async throws {
+    try await expect(
+      [Chart(line: [5.0, 5, 5])],
+      is: try Wireframe.fence("docs/design/kinds/chart.md", "all-equal-40"))
+    try await expect(
+      [Chart(line: [0.0, 0, 0])],
+      is: try Wireframe.fence("docs/design/kinds/chart.md", "all-zero-40"))
+  }
+
+  @Test
+  func `draws a scale below zero with its middle grid line at zero`() async throws {
+    let values: [Double] = [4, -3, 2, -6, 8]
+    try await expect(
+      [Chart(area: values)],
+      is: try Wireframe.fence("docs/design/kinds/chart.md", "negative-area-40"))
+    try await expect(
+      [Chart(line: values)],
+      is: try Wireframe.fence("docs/design/kinds/chart.md", "negative-line-40"))
+  }
+
+  @Test
+  func `draws more values than a plot has columns`() async throws {
+    let line = (0..<600).map {
+      (60 + 30 * sin(Double($0) / 18) + 12 * sin(Double($0) / 4)).rounded()
+    }
+    try await expect(
+      [Chart(line: line).unit("ms")],
+      is: try Wireframe.fence("docs/design/kinds/chart.md", "many-points-40"))
+    let bars = (0..<200).map { ChartBar((60 + 30 * sin(Double($0) / 18)).rounded()) }
+    try await expect(
+      [Chart(bars: bars)],
+      is: try Wireframe.fence("docs/design/kinds/chart.md", "many-bars-40"))
   }
 
   @Test
@@ -495,9 +854,9 @@ struct `Chart drawing` {
     assertInlineSnapshot(of: drawn.joined(separator: "\n"), as: .lines) {
       """
          ● p50   ■ p99
-      10 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈■
+      10 ⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠔⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒■
          ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ goal
-       0 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈●
+       0 ⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠔⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒●
       """
     }
   }
@@ -509,7 +868,22 @@ struct `Chart drawing` {
     let read = part(smallBars, column: 5, row: 1)
     #expect(read == 1)
     try await expect(
-      [smallBars], part: read, isWireframe: "reading-bars-40", columns: 40)
+      [smallBars], part: read,
+      is: try Wireframe.fence("docs/design/kinds/chart.md", "reading-bars-40"))
+  }
+
+  @Test
+  func `draws a hairline, the marks and the reading of a plot's point`() async throws {
+    let chart = latency(latencyBefore)
+    let line = part(chart, column: 19, row: 3)
+    #expect(line == 15)
+    try await expect(
+      [chart], part: line,
+      is: try Wireframe.fence("docs/design/kinds/chart.md", "reading-line-40"))
+    let series = seriesCharts[0]
+    try await expect(
+      [series], part: part(series, column: 55, row: 1, width: 80),
+      is: try Wireframe.fence("docs/design/kinds/chart.md", "reading-series-80"))
   }
 
   @Test
@@ -540,7 +914,8 @@ struct `Chart drawing` {
   @Test
   func `writes the part being read as the page's wireframe`() async throws {
     try await expect(
-      [donutCharts[0]], part: 1, isWireframe: "reading-donut-40", columns: 40)
+      [donutCharts[0]], part: 1,
+      is: try Wireframe.fence("docs/design/kinds/chart.md", "reading-donut-40"))
   }
 
   @Test
@@ -553,6 +928,9 @@ struct `Chart drawing` {
     #expect(part(donut, column: 39, row: 1) == 3)
     #expect(part(donut, column: 4, row: 4) == 2)
     #expect(part(donut, column: 0, row: 0) == nil)
+    try await expect(
+      [donut], part: 1,
+      is: try Wireframe.fence("docs/design/kinds/chart.md", "reading-donut-40"))
     let drawn = try await drawnPicture(
       ChartCells(chart: donut, part: 1), columns: 40, rows: 6, profile: .roles)
     assertInlineSnapshot(of: drawn.text + "\n" + drawn.styles, as: .lines) {
@@ -599,21 +977,6 @@ struct `Chart drawing` {
     let drawn = try await rows(donut, part: 0)
     #expect(drawn[2] == "■ api: three requests")
     #expect(try await rows(donut, part: 9)[2].hasSuffix("75%"))
-  }
-
-  @Test
-  func `draws a hairline and the reading of a plot's point`() async throws {
-    let chart = Chart(line: [
-      190, 170, 150, 120, 100, 110, 130, 150, 160, 165, 170, 175, 180, 182,
-    ])
-    .labels(["Mon", "", "", "", "Wed", "", "", "", "", "Fri", "", "", "", "Sun"])
-    .unit("ms")
-    let read = part(chart, column: 19, row: 3)
-    #expect(read == 15)
-    let drawn = try await rows(chart, part: read, rows: 8)
-    #expect(drawn.last == "                150 ms", "\(drawn)")
-    #expect(drawn.dropLast().allSatisfy { $0.count > 19 }, "\(drawn)")
-    #expect(drawn[2].dropFirst(19).first == "│", "\(drawn)")
   }
 
   // MARK: Numbers and scales

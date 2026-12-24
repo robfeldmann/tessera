@@ -20,13 +20,13 @@ struct ChartPlotPlan {
   private static let marks = ["●", "■", "▲", "◆", "○", "□", "△", "◇"]
 
   private let chart: Chart
-  private let series: [ChartSeries]
+  let series: [ChartSeries]
   private let isArea: Bool
   /// Whether the series are lines of braille dots, two to a column.
-  private let isBraille: Bool
+  let isBraille: Bool
   let scale: ChartScale
   /// The points of the longest series.
-  private let pointCount: Int
+  let pointCount: Int
   /// The rows of the plot.
   let rows: Int
   /// The row of the plot's first row, under the names of the series.
@@ -37,7 +37,7 @@ struct ChartPlotPlan {
   private(set) var width = 0
   /// The numbers of the scale, by row of the plot.
   private var numbers: [(row: Int, text: String)] = []
-  private var gridRows: [Int] = []
+  private(set) var gridRows: [Int] = []
   /// Whether the last value, or what replaces it, stands right of the plot.
   private var showsLast = false
   private var showsTitles = true
@@ -53,8 +53,13 @@ struct ChartPlotPlan {
     labelRow ?? summaryRow
   }
 
-  private var isMulti: Bool {
+  var isMulti: Bool {
     series.count > 1
+  }
+
+  /// The columns a value is placed in: two dot columns a cell for a braille line.
+  var strokeColumns: Int {
+    isBraille ? 2 * width : width
   }
 
   /// Whether the unit is written on the scale's top number for want of a last value.
@@ -89,8 +94,7 @@ struct ChartPlotPlan {
 
   /// The column of the plot the point at `index` stands in; a point alone is in the last.
   func column(of index: Int) -> Int {
-    let column = DotGrid.column(
-      ofPoint: index, count: pointCount, in: isBraille ? 2 * width : width)
+    let column = DotGrid.column(ofPoint: index, count: pointCount, in: strokeColumns)
     return isBraille ? column / 2 : column
   }
 
@@ -105,13 +109,21 @@ struct ChartPlotPlan {
     return column
   }
 
-  func draw(reading part: Int?, with ink: ChartInk, in region: inout RenderRegion) {
+  func draw(
+    reading part: Int?, with ink: ChartInk, scratch: inout ChartScratch,
+    in region: inout RenderRegion
+  ) {
     let part = part.flatMap {
       $0 < width && pointCount > 0 && readingRow != nil ? $0 : nil
     }
     drawNames(with: ink, in: &region)
     drawScale(with: ink, in: &region)
-    drawMarkLines(with: ink, in: &region)
+    let marked = drawMarkLines(with: ink, in: &region)
+    if isArea {
+      drawFill(with: ink, marked: marked, values: &scratch.values, in: &region)
+    } else {
+      drawLines(with: ink, dots: &scratch.dots, in: &region)
+    }
     drawLastValues(with: ink, in: &region)
     if let labelRow, part == nil {
       for label in labels {
@@ -127,12 +139,12 @@ struct ChartPlotPlan {
     }
   }
 
-  private func hue(of index: Int) -> StyleRole {
+  func hue(of index: Int) -> StyleRole {
     chart.hue(at: index, token: series[index].token)
   }
 
   /// The mark of the series at `index`.
-  private func mark(of index: Int, with ink: ChartInk) -> String {
+  func mark(of index: Int, with ink: ChartInk) -> String {
     if isArea && isMulti {
       return ink.partGlyph(at: index, otherwise: "■")
     }
@@ -142,7 +154,7 @@ struct ChartPlotPlan {
 
   /// The row of the plot the mark of `value` stands in: that of its height, or the one the
   /// fill of an area ends in.
-  private func row(of value: Double) -> Int {
+  func row(of value: Double) -> Int {
     let level =
       isArea
       ? (scale.eighths(of: value, rows: rows) - 1) / 8
@@ -151,7 +163,7 @@ struct ChartPlotPlan {
   }
 
   /// The last point of the series at `index` that has a value.
-  private func lastPoint(of index: Int) -> (index: Int, value: Double)? {
+  func lastPoint(of index: Int) -> (index: Int, value: Double)? {
     let values = series[index].values
     for point in values.indices.reversed() {
       if let value = values[point].value, value.isFinite {
@@ -334,17 +346,22 @@ struct ChartPlotPlan {
     }
   }
 
-  private func drawMarkLines(with ink: ChartInk, in region: inout RenderRegion) {
+  /// Draws the mark lines and answers the rows of the plot they cross, a bit a row.
+  private func drawMarkLines(
+    with ink: ChartInk, in region: inout RenderRegion
+  ) -> UInt64 {
     guard !chart.marks.isEmpty else {
-      return
+      return 0
     }
     let line = String(repeating: ink.isASCII ? "=" : "╌", count: width)
     // The rows that have words right of the plot, a bit a row: the one of the last value
     // or of the dash for none, then one for each title written.
-    let lastRow = showsLast ? lastPoint(of: 0).map { row(of: $0.value) } ?? rows - 1 : nil
+    let lastRow = showsLast ? drawnEnd(of: 0).map { row(of: $0.value) } ?? rows - 1 : nil
     var worded: UInt64 = lastRow.map { 1 << $0 } ?? 0
+    var crossed: UInt64 = 0
     for mark in chart.marks where mark.value.isFinite {
       let row = rows - 1 - scale.quarters(of: mark.value, rows: rows) / 4
+      crossed |= 1 << row
       ink.write(
         line, column: left, row: top + row, mark.tone?.role ?? .secondary, in: &region)
       if let title = mark.title, showsTitles, worded & 1 << row == 0 {
@@ -353,6 +370,7 @@ struct ChartPlotPlan {
           title, column: left + width + 1, row: top + row, .secondary, in: &region)
       }
     }
+    return crossed
   }
 
   /// Marks the end of each line and writes the last value, or what replaces it, right of
@@ -361,14 +379,14 @@ struct ChartPlotPlan {
     var lastRow = rows - 1
     var lastValue: Double?
     for index in series.indices where width > 0 {
-      guard let point = lastPoint(of: index) else {
+      guard let point = lastPoint(of: index), let end = drawnEnd(of: index) else {
         continue
       }
-      lastRow = row(of: point.value)
+      lastRow = row(of: end.value)
       lastValue = point.value
       if !isArea {
         ink.write(
-          mark(of: index, with: ink), column: left + column(of: point.index),
+          mark(of: index, with: ink), column: left + end.column,
           row: top + lastRow, hue(of: index), in: &region)
       }
     }

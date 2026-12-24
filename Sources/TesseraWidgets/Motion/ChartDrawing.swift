@@ -15,18 +15,23 @@ struct ChartCells: Equatable, LeafView {
     lhs.part == rhs.part && lhs.chart.isDrawn(as: rhs.chart)
   }
 
+  func makeState() -> ChartScratch {
+    ChartScratch()
+  }
+
   func sizeThatFits(
-    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+    _ proposal: ProposedSize, state: inout ChartScratch, environment: EnvironmentValues
   ) -> TerminalSize {
     ChartPlan(chart, width: proposal.width, charset: environment.charset).size
   }
 
   func render(
-    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+    in region: inout RenderRegion, state: inout ChartScratch,
+    environment: EnvironmentValues
   ) {
     let plan = ChartPlan(
       chart, width: region.bounds.size.columns, charset: environment.charset)
-    plan.draw(reading: part, with: ChartInk(environment), in: &region)
+    plan.draw(reading: part, with: ChartInk(environment), scratch: &state, in: &region)
   }
 }
 
@@ -87,12 +92,16 @@ enum ChartPlan {
   }
 
   /// Draws the chart, with the reading of `part` when the chart has one for it.
-  func draw(reading part: Int?, with ink: ChartInk, in region: inout RenderRegion) {
+  func draw(
+    reading part: Int?, with ink: ChartInk, scratch: inout ChartScratch,
+    in region: inout RenderRegion
+  ) {
     switch self {
     case .columns(let plan): plan.draw(reading: part, with: ink, in: &region)
     case .donut(let plan): plan.draw(reading: part, with: ink, in: &region)
     case .heatmap(let plan): plan.draw(reading: part, with: ink, in: &region)
-    case .plot(let plan): plan.draw(reading: part, with: ink, in: &region)
+    case .plot(let plan):
+      plan.draw(reading: part, with: ink, scratch: &scratch, in: &region)
     }
   }
 
@@ -184,15 +193,42 @@ struct ChartInk {
     isMonochrome && role == .accent ? .primary : role
   }
 
+  /// The look of `role`.
+  func style(_ role: StyleRole) -> Style {
+    base.merging(roles[drawn(role)])
+  }
+
+  /// The look of the soft fill of `role`, dim without colour.
+  func soft(_ role: StyleRole) -> Style {
+    base.merging(roles.soft(drawn(role)))
+  }
+
+  /// The look of what is written over a fill of `role`, soft or solid: the label colour on
+  /// it, and dim without colour, where it replaces the fill.
+  func over(_ role: StyleRole, isSoft: Bool) -> Style {
+    if isMonochrome {
+      return soft(role)
+    }
+    var style = base.merging(isSoft ? roles.overSoft(role) : roles.solid(role))
+    style.attributes.remove(.bold)
+    return style
+  }
+
+  func write(
+    _ text: String, column: Int, row: Int, style: Style, in region: inout RenderRegion
+  ) {
+    region.write(text, at: TerminalPosition(column: column, row: row), style: style)
+  }
+
   func write(
     _ text: String, column: Int, row: Int, _ role: StyleRole, bold: Bool = false,
     in region: inout RenderRegion
   ) {
-    var style = base.merging(roles[drawn(role)])
+    var style = style(role)
     if bold {
       style.attributes.insert(.bold)
     }
-    region.write(text, at: TerminalPosition(column: column, row: row), style: style)
+    write(text, column: column, row: row, style: style, in: &region)
   }
 
   /// Writes `spans` from `column` of `row`, each run that names no look of its own in

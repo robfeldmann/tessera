@@ -88,12 +88,7 @@ extension MotionPage {
   /// The Motion states the kinds cannot show yet.
   public static var gaps: [KindGap] {
     [
-      KindGap(
-        "chart", "preview",
-        lacks: "the scatter chart: a `ChartData` case and the props `frontier`, `xLog`, "
-          + "`xUnit`, `yUnit`, `xLabel`, `yLabel`, `selected` and `points`"
-      ),
-      KindGap("meter", "preview-wave", lacks: "the `wave` case of `MeterStyle`"),
+      KindGap("meter", "preview-wave", lacks: "the `wave` case of `MeterStyle`")
     ]
   }
 }
