@@ -2,7 +2,11 @@ extension Optional: View where Wrapped: View {
   public typealias Body = Never
 }
 
-extension Optional: _StructuralView, _ViewList where Wrapped: View {
+/// An `Optional` of a view, which the graph knows by its type: Swift's casts look through an
+/// `Optional`, so its value would answer as the view it holds.
+package protocol _OptionalView {}
+
+extension Optional: _OptionalView, _StructuralView, _ViewList where Wrapped: View {
   package func _visitChildren(
     in environment: EnvironmentValues,
     environmentOverrides: [EnvironmentOverride],

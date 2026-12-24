@@ -425,7 +425,7 @@ public struct Text: Equatable, LeafView {
     guard let rest else {
       return false
     }
-    return content[rest...].contains(where: isBufferStored)
+    return content[rest...].contains { storedCellWidth(of: String($0)) != nil }
   }
 
   /// The part of ``content`` each row draws when the text wraps in `columns` cells, top to
@@ -498,11 +498,10 @@ public struct Text: Equatable, LeafView {
       }
 
       let keepsTogether = spans[span].form == .keycap
-      guard isBufferStored(character) else {
+      guard let glyphWidth = storedCellWidth(of: String(character)) else {
         breaksBefore = breaksBefore || (Self.isBreakingSpace(character) && !keepsTogether)
         continue
       }
-      let glyphWidth = Cell(character: character).width
       glyphs.append(
         Glyph(
           range: index..<next, width: glyphWidth, span: span,
@@ -514,20 +513,6 @@ public struct Text: Equatable, LeafView {
     }
 
     _ = body(glyphs, width, nil)
-  }
-
-  /// Mirrors the buffer's supported-grapheme predicate while obtaining width from `Cell`.
-  private func isBufferStored(_ character: Character) -> Bool {
-    guard
-      !character.unicodeScalars.contains(where: { scalar in
-        scalar == "\t" || scalar.value < 0x20 || (0x80...0x9F).contains(scalar.value)
-      })
-    else {
-      return false
-    }
-
-    let width = Cell(character: character).width
-    return width > 0 && width <= 2
   }
 }
 

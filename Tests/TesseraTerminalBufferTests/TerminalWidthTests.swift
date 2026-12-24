@@ -34,13 +34,13 @@ func `terminal width helper preserves halfwidth katakana sound marks`() {
 func `terminal width helper rejects isolated zero width and controls`() {
   #expect(terminalCellWidth(of: "\u{0301}") == 0)
   #expect(terminalCellWidth(of: "\u{200D}") == 0)
-  #expect(isPrintableStoredGrapheme("\u{0301}") == false)
-  #expect(isPrintableStoredGrapheme("\u{200D}") == false)
+  #expect(isSupportedStoredGrapheme("\u{0301}") == false)
+  #expect(isSupportedStoredGrapheme("\u{200D}") == false)
 
   #expect(isControlGrapheme("\u{0000}"))
   #expect(isControlGrapheme("\t"))
   #expect(isControlGrapheme("\u{0085}"))
-  #expect(isPrintableStoredGrapheme("\t") == false)
+  #expect(isSupportedStoredGrapheme("\t") == false)
 }
 
 @Test

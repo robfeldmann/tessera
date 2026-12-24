@@ -33,6 +33,10 @@ package protocol InteractiveKind: KindView {
   /// Whether the kind takes focus while it is enabled; `false` unless the kind says so.
   var takesFocus: Bool { get }
 
+  /// Whether the kind is inert. A kind that does not say so itself is inert when its
+  /// `disabled` prop holds a value.
+  var isDisabled: Bool { get }
+
   /// The keys the kind handles while it is enabled, each with its key legend label and the
   /// described event it sends, built from the kind's current value.
   var keyBindings: [KeyDeclaration] { get }

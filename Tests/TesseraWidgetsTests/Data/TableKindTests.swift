@@ -2181,6 +2181,43 @@ extension TableKindTests {
   }
 
   @Test
+  func `a table counts as many lines as it draws`() {
+    let columns = [TableColumn("name", head: "name", grow: 1)]
+    let rows = ["a", "b", "c"].map { TableRow($0, cells: ["name": .text($0)]) }
+    let tables: [(String, Table)] = [
+      ("headed", Table(columns: columns, rows: rows)),
+      ("headless", Table(columns: [TableColumn("name", grow: 1)], rows: rows)),
+      ("empty", Table(columns: columns, rows: [])),
+      ("empty line", Table(columns: columns, rows: []).empty("Nothing here")),
+      (
+        "selection bar",
+        Table(columns: columns, rows: rows).multi().picked(["a", "b"]).hint("x deletes")
+          .bar([TableButton("Delete", act: "delete")])
+      ),
+    ]
+
+    for (name, table) in tables {
+      let drawing = TableDrawing(table, state: TableState(), isFocused: true)
+      for width in [0, 1, 12, 60] {
+        let environment = EnvironmentValues()
+        let heights = drawing.heights(width: width, in: environment)
+
+        #expect(
+          drawing.frame(width: width, in: environment).lines.count == heights.natural,
+          "\(name) at \(width)")
+        // The fewest lines keep what stands around the rows, and one row of them.
+        let spare = max(table.rows.count - 1, 0)
+        #expect(heights.minimum == heights.natural - spare, "\(name) at \(width)")
+        let shortest = drawing.frame(
+          width: width, height: heights.minimum, in: environment)
+        #expect(shortest.lines.count == heights.minimum, "\(name) at \(width)")
+        #expect(
+          shortest.rowLines.count == min(table.rows.count, 1), "\(name) at \(width)")
+      }
+    }
+  }
+
+  @Test
   func `a table too narrow for the scroll mark draws its rows without it`() {
     let drawing = TableDrawing(pagedFixture(), state: TableState(), isFocused: true)
 

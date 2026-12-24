@@ -430,9 +430,7 @@ extension ViewGraph {
       nodes = nodes.map { (depth(of: $0), $0) }.sorted { $0.0 < $1.0 }.map(\.1)
     }
     for node in nodes where node.needsStateUpdate {
-      _ = reconcile(
-        node: node, view: node.view, environment: node.environment,
-        environmentOverrides: node.environmentOverrides)
+      reconcileInPlace(node)
     }
   }
 
@@ -445,9 +443,7 @@ extension ViewGraph {
     while index < layers.count {
       let root = layers[index].root
       if root.needsFocusUpdate {
-        _ = reconcile(
-          node: root, view: root.view, environment: root.environment,
-          environmentOverrides: root.environmentOverrides)
+        reconcileInPlace(root)
       }
       index += 1
     }
@@ -502,7 +498,7 @@ extension ViewGraph {
   private func owner(of layer: Layer) -> RuntimeNode {
     var ancestor = parentAcrossLayers(of: layer.opener)
     while let node = ancestor {
-      if node.isDescribed, !(node.view is any _StructuralView) {
+      if node.isDescribed, !node.isStructural {
         return node
       }
       ancestor = parentAcrossLayers(of: node)
@@ -1180,13 +1176,13 @@ extension ViewGraph {
       node.view = view
     }
     statistics.nodesCreated += 1
-    if view is any _DeclaredKeysReading {
+    if node.readsDeclaredKeys {
       keyReaders.append(node)
     }
     if node.isLayerMark {
       layerMarks.append(node)
     }
-    if view is any _FocusWithinView {
+    if node.readsFocusWithin {
       focusWithinViews.append(node)
     }
     if node.namesFocus {
@@ -1201,13 +1197,13 @@ extension ViewGraph {
     }
 
     let environment = childEnvironment(of: view, at: node, environment)
-    if let structural = view as? any _StructuralView {
+    if node.isStructural, let structural = view as? any _StructuralView {
       var children: [_ViewChild] = []
       structural._visitChildren(
         in: environment,
         environmentOverrides: environmentOverrides
       ) { children.append($0) }
-      endNodeProps(below: view, in: environment, of: &children)
+      endNodeProps(below: node.view, in: environment, of: &children)
       node.children = children.map { child in
         buildNode(
           view: child.view,
@@ -1264,13 +1260,12 @@ extension ViewGraph {
       view = lendingScrollEdge(view, reader: hosting.reader)
     }
     let sameEnvironment = node.environment._hasEqualValues(as: environment)
-    let erasedContentTypeChanged = hasChangedErasedContentType(
-      old: node.view,
-      new: view
-    )
+    let erasedContentTypeChanged =
+      sameType && node.erasesContentType
+      && hasChangedErasedContentType(old: node.value, new: view)
 
     if sameType, sameEnvironment, !node.needsFocusUpdate, !node.needsStateUpdate,
-      viewsAreEqual(node.view, view)
+      node.isComparable, viewsAreEqual(node.value, view)
     {
       statistics.equatableSkips += 1
       return node
@@ -1300,7 +1295,7 @@ extension ViewGraph {
     let oldView = node.view
     let oldEnvironment = node.environment
     let oldEnvironmentOverrides = node.environmentOverrides
-    node.view = view
+    node.value = view
     node.environment = environment
     node.environmentOverrides = environmentOverrides
     noteInputChanges(of: node, from: oldView, in: oldEnvironment, to: view)
@@ -1330,7 +1325,7 @@ extension ViewGraph {
     invalidate(
       node,
       environmentChanged: !sameEnvironment,
-      viewChanged: childrenChanged || !hasSameOwnLayout(oldView, view)
+      viewChanged: childrenChanged || !hasSameOwnLayout(oldView, view, at: node)
     )
     return node
   }
@@ -1342,7 +1337,7 @@ extension ViewGraph {
     in oldEnvironment: EnvironmentValues,
     to view: Content
   ) {
-    if let old = oldView as? any DescribedView {
+    if node.isDescribed, let old = oldView as? any DescribedView {
       let new = view as? any DescribedView
       if old.isFocusable != new?.isFocusable
         || old.pointerInterest(in: oldEnvironment)
@@ -1374,7 +1369,7 @@ extension ViewGraph {
     let environment = node.environment
     let environmentOverrides = node.environmentOverrides
     let innerEnvironment = childEnvironment(of: view, at: node, environment)
-    guard let structural = view as? any _StructuralView else {
+    guard node.isStructural, let structural = view as? any _StructuralView else {
       statistics.bodyEvaluations += 1
       return [
         _ViewChild(
@@ -1387,7 +1382,7 @@ extension ViewGraph {
     }
 
     var children: [_ViewChild] = []
-    if let modifier = view as? any _EquatableEnvironmentModifier {
+    if node.setsEnvironment, let modifier = view as? any _EquatableEnvironmentModifier {
       modifier._visitChildren(
         in: environment,
         environmentOverrides: environmentOverrides,
@@ -1405,7 +1400,7 @@ extension ViewGraph {
         environmentOverrides: environmentOverrides
       ) { children.append($0) }
     }
-    endNodeProps(below: view, in: environment, of: &children)
+    endNodeProps(below: node.view, in: environment, of: &children)
     return children
   }
 
@@ -1763,11 +1758,15 @@ extension ViewGraph {
   /// Whether `new` asks for the layout `old` did, apart from its children: the same
   /// algorithm and values for a layout view, and the same values for the enclosing layout to
   /// read. Any other structural or composite view shapes layout only through its children.
-  private func hasSameOwnLayout(_ old: any View, _ new: any View) -> Bool {
-    if let layout = old as? any _LayoutView, !layout._hasSameLayout(as: new) {
+  private func hasSameOwnLayout(
+    _ old: any View, _ new: any View, at node: RuntimeNode
+  ) -> Bool {
+    if node.isLayout, let layout = old as? any _LayoutView,
+      !layout._hasSameLayout(as: new)
+    {
       return false
     }
-    if let provider = old as? any _LayoutValueProvider,
+    if node.givesLayoutValues, let provider = old as? any _LayoutValueProvider,
       !provider._hasSameLayoutValues(as: new)
     {
       return false
@@ -1912,13 +1911,13 @@ extension ViewGraph {
     node.needsFocusUpdate = false
     node.needsStateUpdate = false
     pointerRouter.forget(node)
-    if node.view is any _DeclaredKeysReading {
+    if node.readsDeclaredKeys {
       keyReaders.removeAll { $0 === node }
     }
     if node.isLayerMark {
       layerMarks.removeAll { $0 === node }
     }
-    if node.view is any _FocusWithinView {
+    if node.readsFocusWithin {
       focusWithinViews.removeAll { $0 === node }
     }
     for child in node.children {
@@ -1944,7 +1943,7 @@ extension ViewGraph {
       measured = Self.sanitized(
         leafStorage.sizeThatFits(proposal, environment: node.environment)
       )
-    } else if let layout = node.view as? any _LayoutView {
+    } else if node.isLayout, let layout = node.view as? any _LayoutView {
       measured = Self.sanitized(
         layout._sizeThatFits(
           proposal,
@@ -1984,7 +1983,7 @@ extension ViewGraph {
   }
 
   private func leadsToLayout(_ node: RuntimeNode) -> Bool {
-    if node.view is any _LayoutView {
+    if node.isLayout {
       return true
     }
     guard node.children.count == 1, let child = node.children.first else {
@@ -2013,7 +2012,7 @@ extension ViewGraph {
       giveScrollEdge(to: node)
     }
 
-    guard let layout = node.view as? any _LayoutView else {
+    guard node.isLayout, let layout = node.view as? any _LayoutView else {
       let proposal =
         node.proposal
         ?? ProposedSize(width: frame.size.columns, height: frame.size.rows)
@@ -2026,7 +2025,7 @@ extension ViewGraph {
             ? proposal : ProposedSize(width: proposal.width, height: nil)
         )
         let childFrame =
-          child.view is any _LayoutView
+          child.isLayout
           ? frame
           : Rect(origin: frame.origin, size: childSize)
         place(child, in: childFrame, clip: node.clip, requestedClip: nil)
@@ -2145,7 +2144,7 @@ extension ViewGraph {
     var emptyLists: [RuntimeNode] = []
     for child in node.children {
       let childFrame: Rect?
-      if child.view is any _ViewList || appliesToEachSubview(child) {
+      if child.isViewList || appliesToEachSubview(child) {
         let contents = placeLayoutChildren(
           of: child,
           in: bounds,
@@ -2239,7 +2238,7 @@ extension ViewGraph {
     let frame = Rect(origin: origin, size: TerminalSize(columns: 0, rows: 0))
     setListFrame(list, frame, clip: clip)
     for child in list.children
-    where child.view is any _ViewList || appliesToEachSubview(child) {
+    where child.isViewList || appliesToEachSubview(child) {
       placeEmptyList(child, at: origin, clip: clip)
     }
   }
@@ -2279,7 +2278,7 @@ extension ViewGraph {
     to subviews: inout [_LayoutSubviewProxy]
   ) {
     for child in node.children {
-      if child.view is any _ViewList {
+      if child.isViewList {
         var wrappers = wrappers
         if !wrappers.isEmpty {
           wrappers[wrappers.count - 1].isListedBelow = true
@@ -2452,7 +2451,8 @@ extension ViewGraph {
     if node.ridesScrollEdge, key == ObjectIdentifier(_ScrollEdgeTakenKey.self) {
       return scrollEdgeTaken(at: node)
     }
-    if let provider = node.view as? any _LayoutValueProvider,
+    if node.givesLayoutValues,
+      let provider = node.view as? any _LayoutValueProvider,
       let value = provider._layoutValue(for: key)
     {
       return value
@@ -2631,8 +2631,10 @@ extension ViewGraph {
   private func appendDiagnostics(
     _ node: RuntimeNode, to result: inout [NodeDiagnostics], inert: Bool = false
   ) {
-    let inert = inert || (node.view as? any _InertView)?.isInert == true
-    let described = inert ? nil : node.view as? any DescribedView
+    let inert =
+      inert || node.canBeInert && (node.view as? any _InertView)?.isInert == true
+    let view = node.isDescribed ? node.view as? any DescribedView : nil
+    let described = inert ? nil : view
     var diagnostics = NodeDiagnostics(
       identity: node.identity,
       viewType: node.viewTypeName,
@@ -2648,8 +2650,8 @@ extension ViewGraph {
       needsLayout: node.needsLayout,
       needsRender: node.needsRender
     )
-    diagnostics.viewDescription = (node.view as? any DescribedView)?.viewDescription
-    diagnostics.isStructural = isStructural(node.view)
+    diagnostics.viewDescription = view?.viewDescription
+    diagnostics.isStructural = isStructural(node)
     diagnostics.isFocusable = described?.isFocusable == true
     diagnostics.isFocused = node === focusRouter.node
     diagnostics.isInert = inert
@@ -2682,15 +2684,17 @@ extension ViewGraph {
     }
   }
 
-  /// Whether `view` is one of the library's structural nodes: a view list, a slot, a
-  /// modifier, an identity wrapper, or a layout the described tree passes through, such as
-  /// `frame` or `padding`. A layout drawn as cells, an app's own included, is not one.
-  private func isStructural(_ view: any View) -> Bool {
-    guard view is any _StructuralView else {
+  /// Whether the view of `node` is one of the library's structural nodes: a view list, a
+  /// slot, a modifier, an identity wrapper, or a layout the described tree passes through,
+  /// such as `frame` or `padding`. A layout drawn as cells, an app's own included, is not
+  /// one.
+  private func isStructural(_ node: RuntimeNode) -> Bool {
+    guard node.isStructural else {
       return false
     }
-    guard let walkable = view as? any _DescriptionWalkable else {
-      return !(view is any _LayoutView)
+    guard node.guidesDescription, let walkable = node.view as? any _DescriptionWalkable
+    else {
+      return !node.isLayout
     }
     if case .cells = walkable._descriptionWalkTreatment {
       return false
@@ -2896,10 +2900,10 @@ extension ViewGraph {
   /// The kinds of input the view of `node` handles, for diagnostics: `focus` when it takes
   /// focus, `key` when it declares keys and `pointer` when it asks for pointer input.
   private static func handlerKinds(of node: RuntimeNode) -> [String] {
-    if let program = node.view as? any _ProgramKeyView {
+    if node.holdsProgramKeys, let program = node.view as? any _ProgramKeyView {
       return program.programKeys.isEmpty ? [] : ["key"]
     }
-    guard let described = node.view as? any DescribedView else {
+    guard node.isDescribed, let described = node.view as? any DescribedView else {
       return []
     }
     var kinds: [String] = []
@@ -3198,9 +3202,7 @@ extension ViewGraph {
         continue
       }
       reader.needsFocusUpdate = true
-      _ = reconcile(
-        node: reader, view: reader.view, environment: reader.environment,
-        environmentOverrides: reader.environmentOverrides)
+      reconcileInPlace(reader)
     }
     return layoutIsPending
   }
@@ -3587,14 +3589,22 @@ extension ViewGraph {
     }
   }
 
+  /// Reconciles `node` with the view it was built from, in the environment it holds: its
+  /// body is evaluated again, and nothing above it.
+  private func reconcileInPlace(_ node: RuntimeNode) {
+    // Its `value`, not its `view`: the view of an `Optional`'s node is of another type,
+    // and reconciling with it would replace the node.
+    _ = reconcile(
+      node: node, view: node.value, environment: node.environment,
+      environmentOverrides: node.environmentOverrides)
+  }
+
   /// Evaluates the bodies of those of `nodes` still marked, and nothing above them, an
   /// ancestor before a view it holds.
   private func reconcileInPlace(_ nodes: [RuntimeNode]) {
     let nodes = nodes.map { (depth(of: $0), $0) }.sorted { $0.0 < $1.0 }
     for (_, node) in nodes where node.needsFocusUpdate {
-      _ = reconcile(
-        node: node, view: node.view, environment: node.environment,
-        environmentOverrides: node.environmentOverrides)
+      reconcileInPlace(node)
     }
   }
 
@@ -3610,18 +3620,18 @@ extension ViewGraph {
     } else if node.barsScrollEdge, environment.hasScrollEdgeHost {
       environment.hasScrollEdgeHost = false
     }
-    if view is any _FocusWithinView {
+    if node.readsFocusWithin {
       node.holdsFocusWithin = focusRouter.isFocusWithin(node)
       environment.isFocusWithin = node.holdsFocusWithin
     }
-    if let reader = view as? any _DeclaredKeysReading {
+    if node.readsDeclaredKeys, let reader = view as? any _DeclaredKeysReading {
       let keys = declaredKeys(for: reader, at: node)
       node.keyReading = reader._reading(of: keys)
       var inner = environment
       inner.declaredKeys = keys
       return inner
     }
-    guard let described = view as? any DescribedView else {
+    guard node.isDescribed, let described = view as? any DescribedView else {
       return environment
     }
     if described.isFocusable {
@@ -3722,15 +3732,18 @@ extension ViewGraph {
     reach: InputReach = .full, userScrolled: Bool = false, portRoom: Rect? = nil
   ) -> Rect? {
     walkVisits += 1
-    let preferring =
-      (node.view as? any _DefaultFocusPreferring)?.prefersDefaultFocus ?? preferring
-    let reach = (node.view as? any _InertView)?.isInert == true ? .inert : reach
+    var preferring = preferring
+    if node.ranksDefaultFocus, let ranking = node.view as? any _DefaultFocusPreferring {
+      preferring = ranking.prefersDefaultFocus
+    }
+    let reach =
+      node.canBeInert && (node.view as? any _InertView)?.isInert == true ? .inert : reach
     guard !node.isHidden else {
       node.isHitTarget = false
       node.hitBounds = nil
       return nil
     }
-    if node.view is any _ScreenStackView {
+    if node.isScreenStack {
       focusRouter.collectScreenStack(node, into: &targets.focus)
     }
     var isTarget = false
@@ -3751,7 +3764,7 @@ extension ViewGraph {
       }
     }
     if node.isVisible {
-      if reach == .full, let view = node.view as? any DescribedView {
+      if reach == .full, node.isDescribed, let view = node.view as? any DescribedView {
         let interest = view.pointerInterest(in: node.environment)
         let isFocusable = view.isFocusable
         focusRouter.collect(
@@ -3759,7 +3772,9 @@ extension ViewGraph {
           userScrolled: userScrolled, into: &targets.focus)
         targets.pointer.collect(node, asking: interest)
         isTarget = isFocusable || !interest.isEmpty
-      } else if reach == .pointer, let view = node.view as? any DescribedView {
+      } else if reach == .pointer, node.isDescribed,
+        let view = node.view as? any DescribedView
+      {
         let interest = view.pointerInterest(in: node.environment)
           .subtracting([.outsidePresses, .outsideWheel])
         targets.pointer.collect(node, asking: interest)

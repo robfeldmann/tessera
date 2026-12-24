@@ -149,6 +149,11 @@ extension List {
 // MARK: - Keys and pointer
 
 extension List {
+  /// A list has no `disabled` prop: its rows are disabled one by one.
+  package var isDisabled: Bool {
+    false
+  }
+
   package var takesFocus: Bool {
     true
   }

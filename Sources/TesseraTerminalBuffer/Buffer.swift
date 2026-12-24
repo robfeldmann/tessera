@@ -27,9 +27,7 @@ public struct Buffer: Equatable, Sendable {
     var column = position.column
     for character in string {
       let grapheme = String(character)
-      let width = terminalCellWidth(of: grapheme)
-
-      guard isSupportedStoredGrapheme(grapheme) else {
+      guard let width = storedCellWidth(of: grapheme) else {
         continue
       }
 
@@ -40,6 +38,7 @@ public struct Buffer: Equatable, Sendable {
 
       let result = write(
         grapheme: grapheme,
+        ofWidth: width,
         at: TerminalPosition(column: column, row: position.row),
         style: style
       )
@@ -61,22 +60,30 @@ public struct Buffer: Equatable, Sendable {
     at position: TerminalPosition,
     style: Style = Style()
   ) -> GraphemeWriteResult {
-    guard isSupportedStoredGrapheme(grapheme) else {
+    guard let width = storedCellWidth(of: grapheme) else {
       return .unsupported
     }
+    return write(grapheme: grapheme, ofWidth: width, at: position, style: style)
+  }
 
-    guard contains(row: position.row, column: position.column) else {
-      return .clipped
-    }
-
-    let width = terminalCellWidth(of: grapheme)
-    guard width > 0, position.column + width <= size.columns else {
+  /// Writes `grapheme`, whose ``storedCellWidth(of:)`` is `width`.
+  @discardableResult
+  package mutating func write(
+    grapheme: String,
+    ofWidth width: Int,
+    at position: TerminalPosition,
+    style: Style
+  ) -> GraphemeWriteResult {
+    guard contains(row: position.row, column: position.column),
+      position.column + width <= size.columns
+    else {
       return .clipped
     }
 
     // Clearing every touched cluster prevents stale wide or raw content from surviving
-    // beneath the newly written grapheme.
-    for column in position.column..<(position.column + width) {
+    // beneath the newly written grapheme. A blank cell is part of no cluster.
+    for column in position.column..<(position.column + width)
+    where self[position.row, column].content != .blank {
       clearCluster(atRow: position.row, column: column)
     }
 
@@ -278,10 +285,10 @@ public struct Buffer: Equatable, Sendable {
     case .blank, .continuation:
       contentWidth = 1
     case .grapheme(let grapheme):
-      guard isSupportedStoredGrapheme(grapheme) else {
+      guard let width = storedCellWidth(of: grapheme) else {
         return
       }
-      contentWidth = terminalCellWidth(of: grapheme)
+      contentWidth = width
     case .raw(let payload):
       guard let declaredWidth = payload.declaredWidth else {
         contentWidth = 0

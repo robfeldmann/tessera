@@ -13,7 +13,24 @@ package final class RuntimeNode {
   package let identity: NodeIdentity
   package let slot: _ViewSlot?
   package weak var parent: RuntimeNode?
+  /// The view the node answers for, to cast and ask what it adopts: an empty one for the
+  /// node of an `Optional`, whose view is the node's child. To compare or reconcile, take
+  /// ``value``.
   package var view: any View
+  /// The `Optional` the node was built from, if it was built from one.
+  private var optional: (any View)?
+  /// The view the node was built from, of the type ``viewType`` names: the one to compare
+  /// with the next and to reconcile the node with.
+  package var value: any View {
+    get { optional ?? view }
+    set {
+      if optional == nil {
+        view = newValue
+      } else {
+        optional = newValue
+      }
+    }
+  }
   package var viewType: ObjectIdentifier
   package var viewTypeName: String
   package var children: [RuntimeNode] = []
@@ -67,6 +84,38 @@ package final class RuntimeNode {
   /// Whether the node's view is a ``DescribedView``, which the node's type keeps fixed, so
   /// a view that is not one is never cast to find out.
   package let isDescribed: Bool
+  /// Whether the node's view is a ``_StructuralView``, which has children, not a body.
+  package let isStructural: Bool
+  /// Whether the node's view is a ``_LayoutView``, which places what it holds.
+  package let isLayout: Bool
+  /// Whether the node's view is a ``_ViewList``, whose views the layout around it places.
+  package let isViewList: Bool
+  /// Whether the node's view is a ``_LayoutValueProvider``, which the layout around it
+  /// reads values from.
+  package let givesLayoutValues: Bool
+  /// Whether the node's view is a ``_ProgramKeyView``, which the program declares keys on.
+  package let holdsProgramKeys: Bool
+  /// Whether the node's view is a ``_ScreenStackView``.
+  package let isScreenStack: Bool
+  /// Whether the node's view is a ``_DefaultFocusPreferring``, which says whether what it
+  /// holds is preferred for default focus.
+  package let ranksDefaultFocus: Bool
+  /// Whether the node's view is a ``_FocusWithinView``, which the graph tells whether it
+  /// holds the focused view.
+  package let readsFocusWithin: Bool
+  /// Whether the node's view is a ``_DeclaredKeysReading``, which reads the keys declared.
+  package let readsDeclaredKeys: Bool
+  /// Whether the node's view can be compared with the one that replaces it: it is an
+  /// ``_EquatableView`` or `Equatable`.
+  package let isComparable: Bool
+  /// Whether the node's view is an ``_AnyViewIdentityBarrier``, whose content can change
+  /// type while its own stays.
+  package let erasesContentType: Bool
+  /// Whether the node's view is an ``_EquatableEnvironmentModifier``.
+  package let setsEnvironment: Bool
+  /// Whether the node's view is a ``_DescriptionWalkable``, which says how the described
+  /// tree treats it.
+  package let guidesDescription: Bool
   /// Whether the node's view is a ``_LayerView``, which can open a layer above the page.
   package let opensLayer: Bool
   /// Whether the node's view says whether what it holds is inert.
@@ -143,7 +192,9 @@ package final class RuntimeNode {
     self.identity = identity
     self.slot = slot
     self.parent = parent
-    self.view = view
+    let isOptional = Content.self is any _OptionalView.Type
+    self.view = isOptional ? EmptyView?.none : view
+    optional = isOptional ? view : nil
     viewType = ObjectIdentifier(Content.self)
     viewTypeName = String(reflecting: Content.self)
     holdsViewState = Content.self is any StatefulView.Type
@@ -152,6 +203,20 @@ package final class RuntimeNode {
     ridesScrollEdge = Content.self is any _ScrollEdgeRider.Type
     barsScrollEdge = Content.self is any _ScrollEdgeBarrier.Type
     isDescribed = Content.self is any DescribedView.Type
+    isStructural = Content.self is any _StructuralView.Type
+    isLayout = Content.self is any _LayoutView.Type
+    isViewList = Content.self is any _ViewList.Type
+    givesLayoutValues = Content.self is any _LayoutValueProvider.Type
+    holdsProgramKeys = Content.self is any _ProgramKeyView.Type
+    isScreenStack = Content.self is any _ScreenStackView.Type
+    ranksDefaultFocus = Content.self is any _DefaultFocusPreferring.Type
+    readsFocusWithin = Content.self is any _FocusWithinView.Type
+    readsDeclaredKeys = Content.self is any _DeclaredKeysReading.Type
+    isComparable =
+      Content.self is any _EquatableView.Type || Content.self is any Equatable.Type
+    erasesContentType = Content.self is any _AnyViewIdentityBarrier.Type
+    setsEnvironment = Content.self is any _EquatableEnvironmentModifier.Type
+    guidesDescription = Content.self is any _DescriptionWalkable.Type
     opensLayer = Content.self is any _LayerView.Type
     canBeInert = Content.self is any _InertView.Type
     namesFocus = Content.self is any _FocusNaming.Type
@@ -160,7 +225,7 @@ package final class RuntimeNode {
       Content.self is any _ScrollEdgeHost.Type ? ScrollEdgeHosting() : nil
     self.environment = environment
     self.environmentOverrides = environmentOverrides
-    leafStorage = _makeLeafStorageIfNeeded(view)
+    leafStorage = isOptional ? nil : _makeLeafStorageIfNeeded(view)
     scrollEdgeHosting?.host = self
   }
 

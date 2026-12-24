@@ -206,12 +206,7 @@ public struct FrameRegion: ~Copyable, ~Escapable {
     var column = position.column
     for character in string {
       let grapheme = String(character)
-      guard isSupportedStoredGrapheme(grapheme) else {
-        continue
-      }
-
-      let width = terminalCellWidth(of: grapheme)
-      guard width > 0 else {
+      guard let width = storedCellWidth(of: grapheme) else {
         continue
       }
 
@@ -252,7 +247,8 @@ public struct FrameRegion: ~Copyable, ~Escapable {
         return
       }
 
-      buffer.pointee.write(grapheme, at: absolutePosition, style: style)
+      buffer.pointee.write(
+        grapheme: grapheme, ofWidth: width, at: absolutePosition, style: style)
       guard let nextColumn = adding(width, to: column) else {
         return
       }

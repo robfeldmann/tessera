@@ -1325,11 +1325,12 @@ extension FocusRouter {
         } else {
           stage = .declared
         }
+        let requiresFocus = view.isFocusable
         for declaration in declarations {
           result.append(
             DeclaredKey(
               node: node.identity, declaration: declaration, stage: stage,
-              requiresFocus: view.isFocusable))
+              requiresFocus: requiresFocus))
         }
         return true
       })
@@ -1611,18 +1612,20 @@ extension FocusRouter {
     }
     chain.reverse()
     return forEachVisibleDescribedNode(
-      root, depth: 0, chain: chain, portRoom: nil, entersDisabled: entersDisabled,
+      root, under: root, depth: 0, chain: chain, portRoom: nil,
+      entersDisabled: entersDisabled,
       program: program,
       scrolledAway: scrolledAway, body)
   }
 
   /// The walk of ``forEachVisibleDescribedNode(in:program:scrolledAway:_:)`` from `node`,
-  /// `depth` levels below the root; `chain` is the focus chain from the root down, so
+  /// `depth` levels below `root`; `chain` is the focus chain from the root down, so
   /// `node` is on it when it is the chain's node at `depth`. `portRoom` is the room the
   /// parent of `node` has with the clips of the scroll ports above it undone, or `nil`
   /// when no scroll port holds it.
   private func forEachVisibleDescribedNode(
     _ node: RuntimeNode,
+    under root: RuntimeNode,
     depth: Int,
     chain: [RuntimeNode],
     portRoom: Rect?,
@@ -1635,28 +1638,35 @@ extension FocusRouter {
     guard !node.isHidden else {
       return true
     }
-    if let inert = node.view as? any _InertView, inert.isInert,
+    if node.canBeInert, let inert = node.view as? any _InertView, inert.isInert,
       !(entersDisabled && inert.ownsKeys)
     {
       return true
     }
     let isOnChain = depth < chain.count && chain[depth] === node
     let reached = node.isVisible || isOnChain
-    if reached, let view = node.view as? any DescribedView, !body(node, view) {
+    if reached, node.isDescribed, let view = node.view as? any DescribedView,
+      !body(node, view)
+    {
       return false
     }
-    let childRoom = scrolledAway.flatMap {
-      node.offerIfScrolledAway(reached: reached, portRoom: portRoom, $0)
+    // Only what a scroll port holds can be scrolled away.
+    var childRoom: Rect?
+    if let scrolledAway, portRoom != nil || node.holdsScrollPort {
+      childRoom = node.offerIfScrolledAway(
+        under: root, reached: reached, portRoom: portRoom, scrolledAway)
     }
     for child in node.children
     where !forEachVisibleDescribedNode(
-      child, depth: depth + 1, chain: chain, portRoom: childRoom,
+      child, under: root, depth: depth + 1, chain: chain, portRoom: childRoom,
       entersDisabled: entersDisabled,
       program: program, scrolledAway: scrolledAway, body)
     {
       return false
     }
-    if let program, reached, let view = node.view as? any _ProgramKeyView {
+    if let program, reached, node.holdsProgramKeys,
+      let view = node.view as? any _ProgramKeyView
+    {
       program(node, view)
     }
     return true
@@ -1938,30 +1948,44 @@ extension RuntimeNode {
 
   /// Offers this node to `scrolledAway` when it is a button a scroll port has scrolled
   /// wholly out of sight, and returns the room its children have with the clips of the
-  /// scroll ports above them undone, or `nil` when no scroll port holds them. `portRoom` is
-  /// the room of its parent; `reached` says whether the walk reached it as a visible view
-  /// or one on the focus chain.
+  /// scroll ports above them undone, or `nil` when no scroll port holds them. `root` is
+  /// where the walk began; `portRoom` is the room of this node's parent; `reached` says
+  /// whether the walk reached it as a visible view or one on the focus chain.
   ///
-  /// A view that keeps its keys while scrolled away is offered when it was not reached and
-  /// its room is not empty. Its children get an empty room, as do those of a view that
-  /// declares keys or captures input, which answers for what it holds: a button group's
-  /// buttons are offered once, through the group, and those inside a confirmation, a menu
-  /// bar, or a status bar are not offered at all.
+  /// A view that keeps its keys while scrolled away is offered when it was not reached, its
+  /// room is not empty, and no view above it answers for it: a button group's buttons are
+  /// offered once, through the group, and those inside a confirmation, a menu bar, or a
+  /// status bar are not offered at all.
   fileprivate func offerIfScrolledAway(
+    under root: RuntimeNode,
     reached: Bool,
     portRoom: Rect?,
     _ scrolledAway: (RuntimeNode, any DescribedView) -> Void
   ) -> Rect? {
     let room = room(in: portRoom)
-    if isDescribed, let view = view as? any DescribedView,
-      view.keepsKeysWhileScrolledAway || view.capturesInput || !view.declaredKeys.isEmpty
+    if !reached, !room.isEmpty, isDescribed, let view = view as? any DescribedView,
+      view.keepsKeysWhileScrolledAway, !isAnsweredForAbove(within: root)
     {
-      if !reached, !room.isEmpty, view.keepsKeysWhileScrolledAway {
-        scrolledAway(self, view)
-      }
-      return Rect(origin: frame.origin, size: TerminalSize(columns: 0, rows: 0))
+      scrolledAway(self, view)
     }
     return childRoom(room: room, portRoom: portRoom)
+  }
+
+  /// Whether a view above this node, no higher than `root`, answers for the keys of what it
+  /// holds, in sight or not: it declares keys, captures input, or keeps its own keys while
+  /// scrolled away.
+  private func isAnsweredForAbove(within root: RuntimeNode) -> Bool {
+    var below = self
+    while below !== root, let current = below.parent {
+      if current.isDescribed, let view = current.view as? any DescribedView,
+        view.keepsKeysWhileScrolledAway || view.capturesInput
+          || !view.declaredKeys.isEmpty
+      {
+        return true
+      }
+      below = current
+    }
+    return false
   }
 
   /// The room this node's children have with the clips of the scroll ports above them
