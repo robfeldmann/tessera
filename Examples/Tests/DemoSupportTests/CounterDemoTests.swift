@@ -1,5 +1,6 @@
 import CustomDump
 import InlineSnapshotTesting
+import KindCatalogue
 import SnapshotTesting
 import SnapshotTestingCustomDump
 import Tessera
@@ -104,10 +105,13 @@ struct CounterDemoTests {
     }
   }
 
+  /// The states of the catalogue are left out: `GoldenTests` draws each at its viewport's
+  /// size, compares it with a golden, and requires that it draws something.
   @Test
   func `every registered demo renders at every viewport it declares`() async throws {
     let registry = Demos.registry()
-    for entry in try registry.checkedEntries() {
+    let states = Set(Catalogue.states.map(\.appName))
+    for entry in try registry.checkedEntries() where !states.contains(entry.name) {
       for viewport in entry.viewports {
         try await registry.withHeadlessHost(entry.name, at: viewport) { host in
           let drawn = host.screenRows.contains { !$0.isEmpty }
