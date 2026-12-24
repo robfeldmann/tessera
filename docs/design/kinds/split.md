@@ -695,7 +695,7 @@ The [key table](#key-table) and the [mouse table](#mouse-table) below hold for t
 
 `=` and a double-click share the cells the pair has now in the proportion of the two panes' `defaultIdeal`, each held within its minimum and maximum, and write the result to their `ideal` as a drag there would. If both defaults are 0 the pair shares evenly. A described split uses its `sizes` as that proportion. Other panes keep their cells.
 
-On a touch terminal a drag on the divider arrives as a mouse drag. Between panes side by side its grab zone is three columns wide, one on each side of the line. Between stacked panes it is the line's own row: a row is about as tall as two columns are wide, and the lower pane's first row takes its presses.
+On a touch terminal a drag moves the divider where the terminal's app sends it as a mouse drag. Some keep a sideways drag for themselves, as Rex on iOS does to change panes; there a tap on the divider focuses it and the arrow keys move it. Between panes side by side its grab zone is three columns wide, one on each side of the line. Between stacked panes it is the line's own row: a row is about as tall as two columns are wide, and the lower pane's first row takes its presses.
 
 ### What a described split sends
 

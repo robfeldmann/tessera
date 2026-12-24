@@ -112,7 +112,7 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [x] 4.4e The soft fill — `f8044f2f` and `8e26c4ce`; one critic round
   - [x] 4.4f Dots joined into cells — `7f3b3251` and `3beda1df`; one critic round
   - [x] 4.4g `scroll` — `01561ad1`, `fbf0b2b0`, `958bf5ca`, `c2c89101`, `d3d8df5e`, `deac5547`, `e5269776`, `98bbddf2`, and `e97a3cf2`; two critic rounds. As built: a `Card` given fewer rows than its content passes them on, so a scroll in it scrolls.
-  - [ ] 4.4h `split` — built as `efc5e2d6`, `45b8657d`, and `c8322623`; its review is under way
+  - [x] 4.4h `split` — `efc5e2d6`, `45b8657d`, `c8322623`, and `5636643d`; two critic rounds
   - [x] 4.4i `spinner` — `f3e7289a` and `5ff965cd`; one critic round
   - [x] 4.4j `shimmer` — `7ebe8026` and `343a3fc6`; one critic round
   - [x] 4.4k `effort` — `1cd509cf`, `df03164e`, and `b63a4507`; one critic round
@@ -126,8 +126,8 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [x] 4.4s The ring of a box that holds focus — `2aead39e` and `f9de00b4`; one critic round, whose fixes the lead read
   - [ ] 4.5 The live log demo and its review — five sub-slices, 4.5a to 4.5e
   - [x] 4.5a The stream as a function of time — `70d56f9a`; one critic round
-  - [ ] 4.5b The page — built as `b72e297a` and `1f98e8a9`; one critic round, whose fixes come with 4.5c
-  - [ ] 4.5c Loading, empty, error, and the lost stream
+  - [x] 4.5b The page — `b72e297a`, `1f98e8a9`, and `a1768cb6`; one critic round, whose fixes come with 4.5c. The owner tried it on his phone and likes it.
+  - [ ] 4.5c Loading, empty, error, and the lost stream — built as `94213a00` and `736b7049`; its review is under way
   - [ ] 4.5d What a frame of motion costs
   - [ ] 4.5e The owner's trial and the review of the milestone
 - [ ] 5 A conversation
@@ -1058,6 +1058,8 @@ This plan's own.
 - 2026-12-24 Calls made while `split` was drawn (owner to weigh). A pane keeps a blank column on each side unless its content is a list or the program asks for `inset(false)`. A joint takes the strongest role of the lines that meet in it, so a divider that cannot move wins over one at rest. No pane is tinted while a divider has focus. A split whose program hears moves but holds no sizes can be dragged and not moved by keys.
 - 2026-12-24 Calls made while the log's page was built and reviewed (owner to weigh). It keeps 1,000 lines. In a narrow window the list and the log are two screens of a `NavigationStack`. Enter on the service already shown keeps the place held in its log; another service opens at its end. The chart is left out where it does not fit. Under a described list, table, or tree the faint fill starts after the bar, as `list.md` says and `tokens.md` does not; the menus fill the bar's cell too, and the alternative is one rule for both.
 - 2026-12-24 The bound on a beat of the chart (4.5d) was 8 bodies for the whole page, which no page with a status row and a list of rates beside the chart can meet: with a service that writes nothing a plain second costs 8 and a count 18. The bounds are now one for the count and one for a line that comes in, and neither may grow with the lines kept. Every kept line is still placed on such a beat, about 20,000 placements at 1,000 lines; a scroll view that places only the rows in sight is the remedy if 4.5d finds the time matters.
+- 2026-12-24 Calls made while `split` was reviewed (owner to weigh). A hidden child keeps its place in `sizes`, in the minimums, and in what is written back, and `active(_:)` counts it. A pane whose whole content is a scroll keeps its last column for the thumb though the split was asked for `inset()`; a scroll among other views in such a pane still draws its thumb over its own last cell. The blank cell between the pill and a ring covers one more character of a long row.
+- 2026-12-24 Dragging a divider by touch depends on the terminal's app. The owner could not drag one on his phone: Rex on iOS keeps a sideways drag for changing panes, and a tap arrives as a click, so a tap focuses the divider and the arrows move it. Nothing is added to the library for it; the alternative, a tap on the divider and a tap where it should go, would take the second tap from whatever lies there.
 - 2026-12-24 Three things that the pages design for a screen reader are not built (owner to weigh): that a scroll following its end is a log and how far down it is, and the names and values of the skeleton and the charts. No kind builds accessibility values yet, so they belong together in a slice of their own. The described `scroll` operation is not built either.
 
 ## Discoveries
