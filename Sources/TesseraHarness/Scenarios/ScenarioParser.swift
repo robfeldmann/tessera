@@ -241,7 +241,7 @@ private struct Parse {
     for option in options {
       guard let equals = option.firstIndex(of: "=") else {
         throw fail(
-          "term option `\(option)` is not key=value; accepted keys: colors, glyphs, theme"
+          "term option `\(option)` is not key=value; accepted keys: colors, glyphs, motion, theme"
         )
       }
       let key = String(option[..<equals])
@@ -271,10 +271,17 @@ private struct Parse {
           )
         }
         profile.glyphs = glyphs
+      case ("motion", "off"):
+        profile.environment["TESSERA_REDUCE_MOTION"] = "1"
+      case ("motion", "on"):
+        break
+      case ("motion", _):
+        throw fail("bad motion `\(value)`; expected on, off")
       case ("keyboard", _):
         throw fail(ScenarioGrammar.refusal("term keyboard="))
       default:
-        throw fail("unknown term option `\(key)`; accepted keys: colors, glyphs, theme")
+        throw fail(
+          "unknown term option `\(key)`; accepted keys: colors, glyphs, motion, theme")
       }
     }
     if profile.theme == .probe && profile.colors != .truecolor {

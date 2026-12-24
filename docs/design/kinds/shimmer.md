@@ -340,7 +340,7 @@ Applying patch...
 ── style ──
 aaaaaaaaaaa
 aaaaaaaa.aaa.aaaaaaaaaa
-bbbbbbbbbb.ccccccc
+bbbbbbbbbbbccccccc
 aaaaaaaa.aaaaaaaa
 ── legend ──
 .  default

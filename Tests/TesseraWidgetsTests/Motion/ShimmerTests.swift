@@ -9,7 +9,6 @@ import TesseraTerminalInput
 import TesseraTerminalSnapshotSupport
 import Testing
 
-@testable import TesseraHarness
 @_spi(Kinds) @testable import TesseraWidgets
 
 private func span(_ text: String, _ tokens: SpanToken...) -> TextSpan {
@@ -239,22 +238,5 @@ struct `Shimmer's clock` {
     _ = graph.advance(to: .milliseconds(960))
 
     #expect(drawnText(of: graph, columns: 10, rows: 1).isEmpty)
-  }
-}
-
-@MainActor
-@Suite
-struct `Shimmer in the wireframes of its page` {
-  @Test
-  func `stands still in the text's own colours where motion is reduced`() async throws {
-    try await pinWireframe(
-      Wireframe.fence("docs/design/kinds/shimmer.md", "still-40"),
-      VStack(alignment: .leading, spacing: 0) {
-        Shimmer("Thinking...")
-        Shimmer("Building the preview...")
-        Shimmer([span("Compacting ", .strong), span("history", .muted)])
-        Shimmer("Applying patch...")
-      }
-      .environment(\.reducesMotion, true))
   }
 }

@@ -518,11 +518,21 @@ struct ScenarioParserTests {
     }
   }
 
+  @Test(
+    arguments: [("off", ["TESSERA_REDUCE_MOTION": "1"]), ("on", [:])])
+  func `the motion option sets what a person who turned motion off has set`(
+    value: String, variables: [String: String]
+  ) throws {
+    let scenario = try parse("app stack\nterm motion=" + value)
+
+    expectNoDifference(scenario.terminal.environment, variables)
+  }
+
   @Test
   func `term options validate their values and name the accepted ones`() {
     let lines = [
       "term colors=blue", "term theme=sepia", "term glyphs=braille", "term colors",
-      "term colors=16 colors=256", "term width=3",
+      "term colors=16 colors=256", "term width=3", "term motion=slow",
     ]
 
     assertInlineSnapshot(
@@ -532,9 +542,10 @@ struct ScenarioParserTests {
       t.scn:2: error: bad colors `blue`; expected none, 16, 256, true
       t.scn:2: error: bad theme `sepia`; expected light, dark, probe
       t.scn:2: error: bad glyphs `braille`; expected ascii, nerdfont, unicode
-      t.scn:2: error: term option `colors` is not key=value; accepted keys: colors, glyphs, theme
+      t.scn:2: error: term option `colors` is not key=value; accepted keys: colors, glyphs, motion, theme
       t.scn:2: error: duplicate `term` option `colors`
-      t.scn:2: error: unknown term option `width`; accepted keys: colors, glyphs, theme
+      t.scn:2: error: unknown term option `width`; accepted keys: colors, glyphs, motion, theme
+      t.scn:2: error: bad motion `slow`; expected on, off
       """
     }
   }

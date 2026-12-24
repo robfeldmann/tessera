@@ -42,7 +42,7 @@ One statement per line. Blank lines are ignored.
 | --- | --- | --- |
 | Header | `app NAME` | Selects the registered app (`tessera apps` lists them). Required. |
 | Header | `size desktop\|mobile\|mobileScreen\|WxH` | The size the app starts at. `desktop` when omitted. |
-| Header | `term colors=none\|16\|256\|true glyphs=unicode\|nerdfont\|ascii theme=light\|dark\|probe` | The terminal the app runs on. Every option is optional; see [The `term` header](#the-term-header). |
+| Header | `term colors=none\|16\|256\|true glyphs=unicode\|nerdfont\|ascii theme=light\|dark\|probe motion=on\|off` | The terminal the app runs on. Every option is optional; see [The `term` header](#the-term-header). |
 | Input | `resize WxH` | Resizes the terminal. Both numbers are at least 1. |
 | Input | `key NAME` | One key press, such as `key Tab` or `key Shift+Tab`. |
 | Input | `type "text"` | One key press per character. |
@@ -220,6 +220,7 @@ Version 7 is the first to hold `tick` steps and `advancesClock`, which is `true`
 | `colors=none\|16\|256\|true` | The colour level the session renders with. `none` when omitted: plain cells. |
 | `glyphs=unicode\|nerdfont\|ascii` | The glyph family the views draw in. `unicode` when omitted. `nerdfont` draws the icons that have a Nerd Font codepoint as that private-use glyph and one blank cell, and every other family as `unicode` does. `ascii` draws every border, rule, and other glyph family in its ASCII form, so a frame of ASCII text holds no byte above `0x7E`. |
 | `theme=light\|dark\|probe` | The colour scheme the harness reports when the session asks the terminal for its colours (OSC 10, OSC 11, and OSC 4 for slots 0 to 15). Without a `theme` the colours are unknown: the harness answers no colour query, as a terminal that cannot report colours does. `probe` needs `colors=true` and reports a palette in which every style role resolves to a colour of its own, so a cell's colour names the role that drew it; see [Pictures](#pictures). |
+| `motion=on\|off` | Whether the person at the terminal lets things move for looks. `on` when omitted. `off` starts the session with `TESSERA_REDUCE_MOTION` set, so a spinner keeps its first frame, a shimmer has no band, a skeleton neither sweeps nor pulses, and a rate goes to its value at once; a timer, a `TimelineView`, and a toast still ask for their instants, and a view's `reducesMotion(_:)` still wins. |
 
 The harness answers colour queries itself, from these fixed values and never from the virtual terminal's own defaults, so a golden does not depend on any real terminal's palette. `dark` reports foreground `#d4d4d4` and background `#1e1e1e`, `light` reports `#1e1e1e` on `#ffffff`, and both report xterm's default values for slots 0 to 15. The harness always answers the primary device attributes query, so a probe round ends at once instead of at its timeout, and ignores every other query.
 
