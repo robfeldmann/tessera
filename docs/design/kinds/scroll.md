@@ -524,7 +524,9 @@ The pill has the caps and the fill of a solid button in `accent`. It is the arro
 
 With `pinned` false the view opens at its start and lets go at once, so every child below the edge counts as new (owner to weigh). The reference draws it so; the alternative starts the count at zero and shows the arrow alone.
 
-The pill covers up to 16 cells of the last row, because a row of its own would move the text each time it came or went. It gives way as the view narrows.
+The pill lies over the last row, because a row of its own would move the text each time it came or went. At its widest, `▐˅ 999+ new lines▌`, it covers 18 cells. It gives way as the view narrows.
+
+It stands at the right, where log lines are most often blank and where the mark is (owner to weigh). The alternatives are the middle, as in the reference, which covers the middle of a line, and the top edge of the box, which covers nothing but stands far from the end it leads to and needs a box.
 
 ```wireframe 80x9 id=pill-room-80
 count and noun                            count               arrow
@@ -579,6 +581,8 @@ P  fg=contrast bg=accent bold -- the label of a raised button or pill
 ### Fading edges
 
 `variant` `fade` is for a preview: the person should see at a glance that there is more. The row at an edge beyond which content goes on is drawn in `secondary`, every cell of it, whatever colour the child gave it. At the lower edge a chip counts the children wholly below: `4 more ˅`. When the only thing below is the rest of the last child in sight, there is nothing to count and it reads `More ˅`. A press on the chip moves the view down by its height less one row, as Page Down does.
+
+The chip lies over the right end of the last row, on content that is quiet already (owner to weigh). It costs no row and names what the edge hides. The alternatives are a row of its own, taken from content that is short of rows, and the top edge of the box, which stands far from what the chip counts and needs a box.
 
 ```wireframe 80x8 id=fade-80
 ╭─ At the start ────────╮  ╭─ In the middle ───────╮   ╭─ At the end ──────────╮
@@ -920,7 +924,51 @@ The [key table](#key-table) and the [mouse table](#mouse-table) of the viewport 
 | Up, Page Up, Home, wheel-up    | Viewport     | `stick`, following, content above | Moves, and lets go                                       | yes      |
 | press                          | Pill         | the pill shows                    | Moves to the end and follows it. Focus stays where it is | yes      |
 | press                          | Chip         | the chip shows                    | Moves down by the view's height less one row             | yes      |
+| move                           | Pill or chip | it shows, and has words           | Underlines its count and words; sends nothing            | no       |
 | wheel                          | Pill or chip | always                            | As over the row under it                                 | as there |
+
+Under the pointer the count and the words of the pill or the chip are underlined, as a [button](button.md)'s label is. The arrow alone has no words, so it looks the same, as a button with only an icon does.
+
+```wireframe 80x6 id=pointer-80
+╭─ The pill ─────────────────────────╮   ╭─ The chip ─────────────────────────╮
+│ GET /v1/orders 200 14ms            █   │ change one                         █
+│ GET /v1/stock/118 200 3ms          │   │ change two                         │
+│ POST /v1/orders 201 41ms           │   │ change three                       │
+│ GET /healthz 200 1m▐˅ 3 new lines▌ │   │ change four              4 more ˅  │
+╰────────────────────────────────────╯   ╰────────────────────────────────────╯
+```
+
+```text
+Callouts (80x6, 0-based):
+1. r4 c21-c35  Pill -- the pointer is on it: `3 new lines` is underlined, the arrow is not
+2. r4 c67-c75  Chip -- the same
+```
+
+```text
+── chars ──
+╭─ The pill ─────────────────────────╮   ╭─ The chip ─────────────────────────╮
+│ GET /v1/orders 200 14ms            █   │ change one                         █
+│ GET /v1/stock/118 200 3ms          │   │ change two                         │
+│ POST /v1/orders 201 41ms           │   │ change three                       │
+│ GET /healthz 200 1m▐˅ 3 new lines▌ │   │ change four              4 more ˅  │
+╰────────────────────────────────────╯   ╰────────────────────────────────────╯
+── style ──
+RRBBBBBBBBBBRRRRRRRRRRRRRRRRRRRRRRRRRR...RRBBBBBBBBBBRRRRRRRRRRRRRRRRRRRRRRRRRR
+R....................................A...R....................................A
+R....................................R...R....................................R
+R....................................R...R....................................R
+R....................APPpppppppppppA.R...R.SSSSSSSSSSS.............SccccccSSS.R
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+A  fg=accent -- the thumb and the caps of the pill
+S  fg=secondary -- the row at a fading edge and the chip
+B  bold -- the title
+P  fg=contrast bg=accent bold -- the label of a raised button or pill
+p  fg=contrast bg=accent bold underline -- the words of the pill under the pointer
+c  fg=secondary underline -- the words of the chip under the pointer
+```
 
 The pill and the chip are not stops of Tab: End and Page Down do the same (owner to weigh). The alternative makes each a stop while it shows, which puts a stop on the page that comes and goes as lines arrive.
 
@@ -961,6 +1009,7 @@ A count and a noun that would leave fewer than five columns of the row give up t
 | ------------------------------------ | ------------------------------------------------ |
 | Children                             | their own                                        |
 | Row at a fading edge, the chip       | `secondary`; the chip's count and words the same |
+| Pill or chip under the pointer       | the same, its count and words underlined         |
 | Pill                                 | `solid(accent)`                                  |
 | Thumb, track                         | `accent`, `border`                               |
 | Ring of the box around, focus within | `focus`, light                                   |
@@ -1511,6 +1560,7 @@ The other seven styles with `.scrollIndicatorStyle(_:)`, following the end, the 
 
 - `clicks and drags on indicators and the corner return ignored` (mouse table: indicator and corner rows)
 - `click on viewport content gets click-to-focus and the scroll view returns ignored without reinterpreting it` (Mouse table: click)
+- `the words of the pill and the chip are underlined under the pointer` (what moves the kind)
 - `scroll view introduces no pointer capture or second gesture recognizer` (Decisions; Mouse table)
 
 ### Scroll
@@ -1637,79 +1687,7 @@ This design was reviewed against the [Phase 4 theses](../../spec/phase-4.md): co
 
 ## Open questions
 
-**Where the count of a fading scroll stands.** Proposal: A, over the right end of the last row, on content that is quiet already; it costs no row and names what the edge hides. B gives it a row of its own, which takes a row from content that is short of rows. C puts it on the top edge of the box, the only edge that carries text; it covers nothing, stands far from what it counts, and needs a box, so a bare scroll would need A as well.
-
-```wireframe 80x7 id=chip-options-80
-╭─ A over the row ──────╮  ╭─ B its own row ───────╮  ╭─ C border ─ 4 more ˅ ─╮
-│ change one            █  │ change one            █  │ change one            █
-│ change two            █  │ change two            │  │ change two            █
-│ change three          │  │ change three          │  │ change three          │
-│ change four           │  │ change four           │  │ change four           │
-│ change five 4 more ˅  │  │              5 more ˅ │  │ change five           │
-╰───────────────────────╯  ╰───────────────────────╯  ╰───────────────────────╯
-```
-
-```text
-── chars ──
-╭─ A over the row ──────╮  ╭─ B its own row ───────╮  ╭─ C border ─ 4 more ˅ ─╮
-│ change one            █  │ change one            █  │ change one            █
-│ change two            █  │ change two            │  │ change two            █
-│ change three          │  │ change three          │  │ change three          │
-│ change four           │  │ change four           │  │ change four           │
-│ change five 4 more ˅  │  │              5 more ˅ │  │ change five           │
-╰───────────────────────╯  ╰───────────────────────╯  ╰───────────────────────╯
-── style ──
-RRBBBBBBBBBBBBBBBBRRRRRRR..RRBBBBBBBBBBBBBBBRRRRRRRR..RRBBBBBBBBBBRSSSSSSSSSSRR
-R.......................A..R.......................A..R.......................A
-R.......................A..R.......................R..R.......................A
-R.......................R..R.......................R..R.......................R
-R.......................R..R.......................R..R.......................R
-R.SSSSSSSSSSSSSSSSSSSSS.R..R..............SSSSSSSS.R..R.......................R
-RRRRRRRRRRRRRRRRRRRRRRRRR..RRRRRRRRRRRRRRRRRRRRRRRRR..RRRRRRRRRRRRRRRRRRRRRRRRR
-── legend ──
-.  default
-R  fg=border -- rings, dividers and tracks
-A  fg=accent -- the thumb, spinners, marks and the caps of the pill
-S  fg=secondary -- times, captions, chips and content fading at an edge
-B  bold -- the title
-```
-
-**Where the pill of a log that was let go stands.** Proposal: A, at the right, where log lines are most often blank and where the mark is. B is the reference's, centred, which covers the middle of a line. C, on the top edge, keeps every line whole, stands far from the end it leads to, and needs a box.
-
-```wireframe 80x7 id=pill-options-80
-╭─ A right ─────────────╮  ╭─ B centred ───────────╮  ╭─ C border ─▐˅ 3 new▌──╮
-│ 43 GET /v1/orders 200 │  │ 43 GET /v1/orders 200 │  │ 43 GET /v1/orders 200 │
-│ 44 GET /v1/orders 200 █  │ 44 GET /v1/orders 200 █  │ 44 GET /v1/orders 200 █
-│ 45 GET /v1/orders 200 █  │ 45 GET /v1/orders 200 █  │ 45 GET /v1/orders 200 █
-│ 46 GET /v1/orders 200 │  │ 46 GET /v1/orders 200 │  │ 46 GET /v1/orders 200 │
-│ 47 GET /v1/o▐˅ 3 new▌ │  │ 47 GE▐˅ 3 new▌ers 200 │  │ 47 GET /v1/orders 200 │
-╰───────────────────────╯  ╰───────────────────────╯  ╰───────────────────────╯
-```
-
-```text
-── chars ──
-╭─ A right ─────────────╮  ╭─ B centred ───────────╮  ╭─ C border ─▐˅ 3 new▌──╮
-│ 43 GET /v1/orders 200 │  │ 43 GET /v1/orders 200 │  │ 43 GET /v1/orders 200 │
-│ 44 GET /v1/orders 200 █  │ 44 GET /v1/orders 200 █  │ 44 GET /v1/orders 200 █
-│ 45 GET /v1/orders 200 █  │ 45 GET /v1/orders 200 █  │ 45 GET /v1/orders 200 █
-│ 46 GET /v1/orders 200 │  │ 46 GET /v1/orders 200 │  │ 46 GET /v1/orders 200 │
-│ 47 GET /v1/o▐˅ 3 new▌ │  │ 47 GE▐˅ 3 new▌ers 200 │  │ 47 GET /v1/orders 200 │
-╰───────────────────────╯  ╰───────────────────────╯  ╰───────────────────────╯
-── style ──
-RRBBBBBBBBBRRRRRRRRRRRRRR..RRBBBBBBBBBBBRRRRRRRRRRRR..RRBBBBBBBBBBRAPPPPPPPARRR
-R.......................R..R.......................R..R.......................R
-R.......................A..R.......................A..R.......................A
-R.......................A..R.......................A..R.......................A
-R.......................R..R.......................R..R.......................R
-R.............APPPPPPPA.R..R......APPPPPPPA........R..R.......................R
-RRRRRRRRRRRRRRRRRRRRRRRRR..RRRRRRRRRRRRRRRRRRRRRRRRR..RRRRRRRRRRRRRRRRRRRRRRRRR
-── legend ──
-.  default
-R  fg=border -- rings, dividers and tracks
-A  fg=accent -- the thumb, spinners, marks and the caps of the pill
-B  bold -- the title
-P  fg=contrast bg=accent bold -- the label of a raised button or pill
-```
+None. The calls that had an alternative are marked where they are made.
 
 ## Inspiration
 
