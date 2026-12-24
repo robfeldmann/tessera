@@ -37,7 +37,7 @@ Items start closed unless `open`. The tree keeps open state itself: `open` sets 
 
 ### Sizing
 
-The tree is as tall as its visible rows, and takes the height it is offered when that is less: in a frame, or in a stack that offers less than all its rows, it shows the rows that fit. A `Col` gives each view at least its content's height, so a tree in a `Col` is capped with `max`, as a list is. A tree whose rows fit its frame draws every row and no mark, as it would with no offset.
+The tree is as tall as its visible rows, and takes the height it is offered when that is less: in a frame, or in a stack that offers less than all its rows, it shows the rows that fit. A `Col` gives each view but a scroll at least its content's height, so a tree in a `Col` is capped with `max`, as a list is. A tree whose rows fit its frame draws every row and no mark, as it would with no offset.
 
 ### Scrolling
 

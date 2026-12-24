@@ -980,7 +980,7 @@ On a touch terminal a drag arrives as wheel events, one row each. The pill and t
 
 ### What a described scroll sends
 
-It sends nothing. The position, the pin and the counts are the terminal's own, so a scroll moves the same on a page that takes no events. The program moves it with the `scroll` operation on its id, or on the id of anything inside it: `page-up`, `page-down`, `line-up`, `line-down`, `start`, `end`. `end` follows the end again. A new value of `pinned` does the same, or lets go. Swift has the binding for the offset, and one for `pinned`; [the viewport](#the-viewport) says which writes of the offset move a view with `stick`.
+It sends nothing. The position, the pin and the counts are the terminal's own, so a scroll moves the same on a page that takes no events. The program moves it with the `scroll` operation on its id, or on the id of anything inside it: `page-up`, `page-down`, `line-up`, `line-down`, `start`, `end`. `end` follows the end again. The operation is designed and not built. A new value of `pinned` does the same, or lets go. Swift has the binding for the offset, and one for `pinned`; [the viewport](#the-viewport) says which writes of the offset move a view with `stick`.
 
 ### What the kind remembers
 
@@ -992,11 +992,11 @@ It sends nothing. The position, the pin and the counts are the terminal's own, s
 | New below     | derived                     | Int                 | The children after the furthest one seen                                                                                                                                                                                                                                                               |
 | More below    | derived                     | Int                 | The children whose first row is below the edge                                                                                                                                                                                                                                                         |
 
-The children need stable identities for this: a log that drops its oldest lines changes every index. A program that gives none gets positions, and dropping lines then moves the view.
+The children need stable identities for this: a log that drops its oldest lines changes every index. A program that gives none gets positions, and dropping lines then moves the view. A child is known by its element in the list and its place among the views that element gives, so a line that turns into another view, as a job does when it ends, is still the same line.
 
 ### Kind sizing
 
-The scroll takes the width it is offered. Its height is the smallest of its content, its `max` and what its parent gives it; a parent that shares out a height gives it a share like any other child. Without any bound it is as tall as its content and never scrolls.
+The scroll takes the width it is offered. Its height is the smallest of its content, its `max` and what its parent gives it; a parent that shares out a height gives it a share like any other child. In a `Col` its least height is 0, as a scroll container's is in CSS, so it gives up rows before any view that does not scroll; the same holds for a `ScrollView`. Without any bound it is as tall as its content and never scrolls.
 
 | Width of the view  | What the pill says | What the chip says |
 | ------------------ | ------------------ | ------------------ |
@@ -1058,7 +1058,7 @@ A view with `stick` never writes the binding as rows come and go, so the row it 
 - It writes an offset the binding does not hold, counted in the content the view has at that update. The last row follows the end again, and any other row lets go.
 - It gives `pinned` a new value, which follows the end, or lets go where the view stands.
 - It moves focus to a view in the content that is out of sight, which brings that view into sight.
-- On a described page, it sends the `scroll` operation, which moves the view from where it stands and does not depend on an offset asked for before.
+- On a described page, it sends the `scroll` operation, which moves the view from where it stands and does not depend on an offset asked for before. The operation is not built.
 
 > Drag scrolling is not planned: indicators are output-only (key F2).
 
@@ -1525,7 +1525,7 @@ The semantic environment roles are complete `Style` values named `primary`, `sec
 - **The mark:** the eight styles, chosen with `.scrollIndicatorStyle(_:)`, in a column of its own or on a border with `.scrollIndicatorPlacement(.border)`. A scroll view short of the box's right side, a second overflowing scroll view under the same box, and one behind a bare `.border()` keep the column ([ScrollIndicator](../primitives/scroll-indicator.md#parent-contract-and-absence-states)).
 - **The kind:** all of its props. `stick` with its pill, `fade` with its quiet edges and its chip, and the bindings for the offset and for `pinned`.
 
-A [screen reader](#what-a-screen-reader-hears) hears the pill and the chip as buttons. That a scroll with `stick` is a log, and how far down it is, are designed and not built. Nor is the ring of [focus within](#focus-within), which is the [Box's](../primitives/box.md#focus-within) to draw.
+A [screen reader](#what-a-screen-reader-hears) hears the pill and the chip as buttons. That a scroll with `stick` is a log, and how far down it is, are designed and not built. The [`scroll` operation](#what-a-described-scroll-sends) is not built either. Nor is the ring of [focus within](#focus-within), which is the [Box's](../primitives/box.md#focus-within) to draw.
 
 ## Requirements
 

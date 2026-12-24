@@ -24,7 +24,7 @@ TSP reference: `elements/layout.md#col`.
 
 ## Layout
 
-`Col` draws through `KindStack` (`Sources/TesseraWidgets/Layout/KindStack.swift`), the layout `Row` has, and not through `VStack` or `Flex`. A reference column sizes its children by `grow`, `shrink` and `basis` as a row does, along its height, so it shares the row's layout. It takes its content's height unless it is given one, by its least height, by its `grow` inside a column given a height, or by a row that stretches it. A root `Col` has no parent to give it a height, so a root that fills the screen writes `.frame(minHeight: .fraction(1))`; `justify` spreads only the height it has. `wrap` is recorded and ignored, as the reference styles wrapping on rows only.
+`Col` draws through `KindStack` (`Sources/TesseraWidgets/Layout/KindStack.swift`), the layout `Row` has, and not through `VStack` or `Flex`. A reference column sizes its children by `grow`, `shrink` and `basis` as a row does, along its height, so it shares the row's layout. It takes its content's height unless it is given one, by its least height, by its `grow` inside a column given a height, or by a row that stretches it. A child is at least as tall as its content, except a scroll, whose least height is 0. A root `Col` has no parent to give it a height, so a root that fills the screen writes `.frame(minHeight: .fraction(1))`; `justify` spreads only the height it has. `wrap` is recorded and ignored, as the reference styles wrapping on rows only.
 
 ## States
 
