@@ -92,17 +92,17 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [x] 4.1 Drawing sheet for the log — `8e0853fe` to `a6affdc1`, approved by a critic after two rounds; the owner's picks of 2026-12-24 are in the pages as `58cb55c5`, `9d346a60`, and `6f3eeef6`, reviewed once
   - [ ] 4.2 The split's divider — four sub-slices, 4.2a to 4.2d; none waits for a look
   - [x] 4.2a Pane sizing and the pane-content rule — `59d35fcf`, `df03164e`, and `6a78398a`; one critic round. As built: `.content` is the content's natural size, capped at `maximum`, so prose without a `maximum` stops at its longest line.
-  - [ ] 4.2b The divider as a handle
-  - [ ] 4.2c Focus after a collapse
-  - [ ] 4.2d Nested handles join
+  - [x] 4.2b The divider as a handle — `6a6a9e2e`, `06072b72`, `178e6506`, `6d5b6918`, `51890047`, and `b736d424`; three critic rounds with 4.2c. The light under the pointer comes with 4.4h.
+  - [x] 4.2c Focus after a collapse — `b327dab7`, `30857f90`, and `e343a2dd`; three critic rounds
+  - [x] 4.2d Nested handles join — `7da49724` and `43059d02`; one critic round, whose fixes come with 4.4h. As built: the graph records the lines drawn inside the panes, and the outer handle joins the ones that end beside it.
   - [ ] 4.3 The clock and the tick requirement — eight sub-slices, 4.3a to 4.3h
   - [x] 4.3a The clock in the graph — `100b10cd` and `14f5185a`; two critic rounds. As built: the graph also answers `tickRequirements`, which `settle` reads, and a view with a body and no cells ticks while nothing hides it.
   - [x] 4.3b The hosts wake for a tick — `b74fb967`, `7af038b7`, `d629d173`, and `c4a25d9e`; one critic round, whose fixes the lead read. As built: a live host sleeps at most a day at a time, and a program that comes back from a pause draws the present.
   - [x] 4.3c Time in scenarios — `0a3c7da5` and `5eb9e32c`; reviewed with 4.3b
-  - [ ] 4.3d The toast leaves and the status page's spinner turns
+  - [x] 4.3d The toast leaves and the status page's spinner turns — `76079cbf`, `00f4dd34`, `973a4b36`, `5ff965cd`, and `3c10a82c`; two critic rounds, and the lead read the last fixes' report
   - [x] 4.3e A program reads the clock — `8548511e`, `57593072`, and `153c9d50`; one critic round, whose fixes the lead read
   - [x] 4.3f Catalogue states at an instant — `28180a39` and `024f74a7`; read by the lead. As built: the instant is a `package` property of a registered application, so scenarios, pictures, and goldens all start there; a live run ignores it.
-  - [ ] 4.3g Motion off
+  - [x] 4.3g Motion off — `471a25ca`, `e74cb243`, and `a872ac92`; the last two read by the lead. As built: `term motion=off` turns it off in a scenario.
   - [x] 4.3h An article on every setting — `8e1f5e59`, `077770d9`, and `d6b06437`; one critic round; 4.3g adds the entry for motion
   - [ ] 4.4 The 10 kinds of the log — six engine sub-slices, 4.4a to 4.4f, then the kinds, 4.4g to 4.4r
   - [x] 4.4a Recolouring what is drawn — `391e551e`; one critic round
@@ -111,18 +111,19 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [x] 4.4d The block ramp — `3d3c3bbe`; one critic round
   - [x] 4.4e The soft fill — `f8044f2f` and `8e26c4ce`; one critic round
   - [x] 4.4f Dots joined into cells — `7f3b3251` and `3beda1df`; one critic round
-  - [ ] 4.4g `scroll`
+  - [x] 4.4g `scroll` — `01561ad1`, `fbf0b2b0`, `958bf5ca`, `c2c89101`, `d3d8df5e`, `deac5547`, `e5269776`, `98bbddf2`, and `e97a3cf2`; two critic rounds. As built: a `Card` given fewer rows than its content passes them on, so a scroll in it scrolls.
   - [ ] 4.4h `split`
-  - [ ] 4.4i `spinner`
-  - [ ] 4.4j `shimmer`
-  - [ ] 4.4k `effort`
-  - [ ] 4.4l `skeleton`
-  - [ ] 4.4m `elapsed`
-  - [ ] 4.4n `rate`
+  - [x] 4.4i `spinner` — `f3e7289a` and `5ff965cd`; one critic round
+  - [x] 4.4j `shimmer` — `7ebe8026` and `343a3fc6`; one critic round
+  - [x] 4.4k `effort` — `1cd509cf`, `df03164e`, and `b63a4507`; one critic round
+  - [x] 4.4l `skeleton` — `487a1fc3` and `343a3fc6`; one critic round. What a fraction of the height still gets wrong is in the known issues.
+  - [x] 4.4m `elapsed` — `6d42da7c`; one critic round
+  - [x] 4.4n `rate` — `fabce388` and `4c903bae`; one critic round
   - [ ] 4.4o `chart`: heat map, bars, sparkline, and donut
   - [ ] 4.4p `chart`: lines and areas
-  - [ ] 4.4q `carousel`
+  - [x] 4.4q `carousel` — `40db061e` and `433d6500`; one critic round
   - [ ] 4.4r `chart`: lines with joined corners
+  - [ ] 4.4s The ring of a box that holds focus
   - [ ] 4.5 The live log demo and its review — five sub-slices, 4.5a to 4.5e
   - [x] 4.5a The stream as a function of time — `70d56f9a`; one critic round
   - [ ] 4.5b The page
@@ -683,6 +684,10 @@ Delivers: the three variants on a track that cuts its slides; the peeking slide 
 
 Delivers: `chartLineStyle(_:)` in the environment, beside `scrollIndicatorStyle(_:)` in its manner, with braille as the default and the joined corners of `chart.md` as the other; a described chart sends nothing of it. Files: `Sources/TesseraWidgets/Motion/Chart.swift` and its drawing, a file for the style. Verify: the goldens of one line, of two that cross, and of a missing stretch; no golden of a braille line changes. Depends on: 4.4p. (engineer)
 
+#### 4.4s The ring of a box that holds focus
+
+Delivers: the tint that `box.md` and rule 2 of `tokens.md` promise and nothing drew: the nearest `Box` or `Card` around the focused control draws its ring in `focus`, and a ring in another role keeps its own. Files: `Sources/TesseraLayout/Border.swift`, `Sources/TesseraWidgets/Layout/`, `Sources/TesseraCore/Runtime/`. Verify: the ring follows focus between boxes, panes, and screens; a selected card and a drop zone with a file over it stay in `accent`. Depends on: 4.4g. (engineer)
+
 #### 4.5 The live log demo and its review
 
 The demo shows its four states (loading, empty, error, success), as the guide asks of every view. An agent cannot prove that the motion is smooth and cheap in a real terminal. Depends on: 4.4.
@@ -1039,6 +1044,13 @@ This plan's own.
 - 2026-12-24 Calls made while the drawing parts were built (owner to weigh). An empty `NO_COLOR` leaves colour on, as no-color.org says. The soft fill of a role is the hue's normal slot on 16 colours, in light and dark. Recolouring keeps links working and clears backgrounds, and a wide character follows its first cell. When a chart has more points than dot columns, a column is filled across all of its points, so a spike stays in sight. The popup lists of a select, a menu, and a picker ignore the scroll indicator's style. The modifiers of single kinds are left out of the article on settings.
 - 2026-12-24 Calls made for the live log's data (owner to weigh). The lines of the worker and the search service are made up, since the pages draw only the gateway's, and all are `info`, so the count of errors stays the gateway's. The rate of each service is counted from its lines, so the rates add up to the header's.
 - 2026-12-24 The grab zone of a divider between stacked panes (owner): its own row alone, so the first and last rows beside it take clicks. This narrows his decision of the omp2 review, which stays for panes side by side.
+- 2026-12-24 Calls made while the toast learned to leave (owner to weigh). Its time counts from when it is first in sight, so one opened under a layer is still read; the alternative counts from when the program shows it. A new toast takes the place of the one in sight, so a success can be lost behind it; the alternative is a queue. On a described surface a toast with a button stays 6 seconds, which is what Tern gives it.
+- 2026-12-24 Calls made while focus learned to leave a closing pane (owner to weigh). Focus goes to a control in another pane and never to a divider. A pane that opens again gives focus back to the view that had it.
+- 2026-12-24 Calls made while nested dividers learned to join (owner to weigh). The joint on a divider that cannot move takes the `disabled` role, like the rest of its line. Where one of the two lines is heavy the whole joint is `╋`. An inner divider at the very end of the outer one draws `├`. A view drawn over the end of an inner divider does not remove the joint, which the page says; the alternative reads the drawn cell of every line in every frame.
+- 2026-12-24 Calls made while the kinds of the log were drawn (owner to weigh). A space in a restyled run is left unstyled, so no blank cell carries a colour. The pager's spinner in ASCII follows the clock like the others. A short scroll view beside a long one in a column shrinks with it. A shimmer lights only the columns its text wrote, and fewer of them on very wide text. A carousel names a slide that is a program's own view only by its `help`, and draws a picture as a shaded field. A sideways swipe that ends inside a slide goes on to move the carousel; the remedy is a wheel gesture that stays with the view it began in, which the runtime does not have.
+- 2026-12-24 Calls made for motion off (owner to weigh). The modifier is `reducesMotion(_:)`. Any value of `TESSERA_REDUCE_MOTION` that is not empty turns motion off, `0` and `false` included, as `NO_COLOR` works. The host behind `tessera launch` reads the variable; a program that opens its own `TerminalSession` does not get it, as with `COLORFGBG`.
+- 2026-12-24 The ring of a box that holds focus (4.4s) tints only where it is drawn in `border` (owner to weigh). A selected card keeps its `accent`, and a card with a tone keeps the tone, since rule 2 of `tokens.md` speaks of `border` alone and the focused control shows itself; the alternative turns a toned ring to `focus` too.
+- 2026-12-24 Three things that the pages design for a screen reader are not built (owner to weigh): that a scroll following its end is a log and how far down it is, and the names and values of the skeleton and the charts. No kind builds accessibility values yet, so they belong together in a slice of their own. The described `scroll` operation is not built either.
 
 ## Discoveries
 
@@ -1156,6 +1168,8 @@ This plan's own.
 - 2026-12-24 `split.md` says that `SplitView` sets `divider.blending` on its cells so that nested handles join, and no code in `Sources` blends or joins lines; 4.2d builds it. The catalogue's gap for a scatter chart names a form that `chart.md` no longer draws; 4.4p deletes it. — a search of the sources for `blending` and `junction`, and of `chart.md` for `scatter`
 - 2026-12-24 A page that says `implemented` must have every one of its wireframes pinned, or the gate fails: `effort` was marked with 13 wireframes that no test held. Each kind's slice runs the check itself. — `mise run quality:conform`
 - 2026-12-24 A `ForEach` or an `if` among the panes of a `SplitView` counts as one child, so the panes and their sizes do not match and the split draws nothing. It is older than this milestone and is listed in the known issues. — `docs/known-issues.md`
+- 2026-12-24 A crash of the `tessera` binary in Examples with signal 11 or a bus error, right after commits were joined, came from a stale incremental build and not from the code. Deleting `.build/arm64-apple-macosx/debug/*.build` in Examples and building again ends it.
+- 2026-12-24 `SplitView` clamped the origin of a pane to the screen's edge, so a split in a scroll view stopped moving once its first divider had left the top. Found by the critic of 4.2d; the fix comes with 4.4h.
 
 ## Outcome
 
