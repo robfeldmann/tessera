@@ -1,0 +1,9 @@
+# The effort kind's `narrow` state in 3 columns: the pips give way to the count of the lit
+# ones, in their colour, cell for cell with the wireframe fence of
+# docs/design/kinds/effort.md.
+app kinds/effort/narrow
+size 3x8
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/effort.md narrow-3
+check

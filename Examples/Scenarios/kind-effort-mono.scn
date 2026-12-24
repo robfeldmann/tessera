@@ -1,0 +1,8 @@
+# The effort kind's `named` state without colour draws as the monochrome grid of
+# docs/design/kinds/effort.md: unlit pips and dashes dim, and `max` bold.
+app kinds/effort/named
+size 40x8
+term colors=none
+
+expect wireframe docs/design/kinds/effort.md mono-40
+check

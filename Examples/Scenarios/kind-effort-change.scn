@@ -1,0 +1,12 @@
+# The effort kind's `change` state at 80 and 40 columns: one glyph at `low`, cell
+# for cell with the wireframe fences of docs/design/kinds/effort.md.
+app kinds/effort/change
+size 80x1
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/effort.md change-80
+check
+
+resize 40x1
+expect wireframe docs/design/kinds/effort.md change-40
+check
