@@ -347,7 +347,9 @@ package protocol _LeafStorage: AnyObject {
     -> TerminalSize
   func render(in region: inout RenderRegion, environment: EnvironmentValues)
   /// When the leaf is to be drawn again as time passes.
-  func tickRequirement(in environment: EnvironmentValues) -> TickRequirement
+  func tickRequirement(
+    size: TerminalSize, in environment: EnvironmentValues
+  ) -> TickRequirement
 }
 
 private class ConcreteLeafStorage<Leaf: LeafView>: _LeafStorage {
@@ -381,7 +383,9 @@ private class ConcreteLeafStorage<Leaf: LeafView>: _LeafStorage {
     leaf.render(in: &region, state: &state, environment: environment)
   }
 
-  func tickRequirement(in environment: EnvironmentValues) -> TickRequirement {
+  func tickRequirement(
+    size: TerminalSize, in environment: EnvironmentValues
+  ) -> TickRequirement {
     .none
   }
 }
@@ -389,8 +393,10 @@ private class ConcreteLeafStorage<Leaf: LeafView>: _LeafStorage {
 /// The storage of a leaf that asks for ticks, apart so that no other leaf is cast to find
 /// out.
 private final class TickingLeafStorage<Leaf: _TickingLeaf>: ConcreteLeafStorage<Leaf> {
-  override func tickRequirement(in environment: EnvironmentValues) -> TickRequirement {
-    leaf.tickRequirement(state: state, environment: environment)
+  override func tickRequirement(
+    size: TerminalSize, in environment: EnvironmentValues
+  ) -> TickRequirement {
+    leaf.tickRequirement(state: state, size: size, environment: environment)
   }
 }
 

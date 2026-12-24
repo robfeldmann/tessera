@@ -138,7 +138,7 @@ private struct ShimmerText: Equatable, _TickingLeaf {
   }
 
   func tickRequirement(
-    state: Void, environment: EnvironmentValues
+    state: Void, size: TerminalSize, environment: EnvironmentValues
   ) -> TickRequirement {
     TickRequirement.every(LightBand.frame).decorative(in: environment)
   }

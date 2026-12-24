@@ -202,7 +202,9 @@ private struct SkeletonBlocks: Equatable, _TickingLeaf {
     }
   }
 
-  func tickRequirement(state: Void, environment: EnvironmentValues) -> TickRequirement {
+  func tickRequirement(
+    state: Void, size: TerminalSize, environment: EnvironmentValues
+  ) -> TickRequirement {
     switch variant {
     case .pulse: TickRequirement.every(.seconds(1)).decorative(in: environment)
     case .shimmer: TickRequirement.every(LightBand.frame).decorative(in: environment)

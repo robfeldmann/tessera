@@ -66,15 +66,23 @@ private func everyStyle() -> some View {
 }
 
 /// A view that waits: a button whose spinner leads its label, one whose spinner takes its
-/// key's cell, and a pager.
+/// key's cell, and a pager in each of its looks.
 @MainActor
 @ViewBuilder
 private func waiting(_ part: Int) -> some View {
   switch part {
   case 0: Button("Go").busy()
   case 1: Button("Go").keyboardShortcut("r").busy()
-  default: Pager(page: 1, pages: 3).variant(.pages).loading()
+  case 2: Pager(page: 1, pages: 3).variant(.pages).loading()
+  case 3: Pager(page: 2, total: 40, size: 12).loading().frame(width: 16)
+  default: Pager(page: 1, total: 40, size: 12).variant(.more).loading()
   }
+}
+
+/// A button whose program sets and clears its wait.
+@MainActor
+private final class Wait {
+  var isBusy = false
 }
 
 @MainActor
@@ -173,29 +181,79 @@ struct `Spinner kind` {
   @Test
   func `turns in a busy button and a loading pager until motion is reduced`() {
     var frames: [String] = []
+    var work = 0
     for reducesMotion in [false, true] {
-      for part in 0..<3 {
+      for part in 0..<5 {
         let graph = graph(
           environment: { $0.reducesMotion = reducesMotion }, content: { waiting(part) })
         let first = rows(graph)
         let tick = graph.nextTick.map { "\($0)" } ?? "no tick"
-        graph.advance(to: .milliseconds(80))
+        if graph.advance(to: .milliseconds(80)) {
+          let statistics = graph.statistics
+          work +=
+            statistics.bodyEvaluations + statistics.measurements + statistics.placements
+        }
         frames.append("\(first) \(tick) \(rows(graph))")
       }
+    }
+    #expect(work == 0)
+
+    assertInlineSnapshot(of: frames, as: .dump) {
+      #"""
+      ▿ 10 elements
+        - "[\"▐⠋ Go▌\"] 0.08 seconds [\"▐⠙ Go▌\"]"
+        - "[\"▐Go  ⠋▌\"] 0.08 seconds [\"▐Go  ⠙▌\"]"
+        - "[\"‹ ▐⠋▌ 2  3  ›\"] 0.08 seconds [\"‹ ▐⠙▌ 2  3  ›\"]"
+        - "[\"13–24 of 40 ⠋‹ ›\"] 0.08 seconds [\"13–24 of 40 ⠙‹ ›\"]"
+        - "[\"────────────────\", \"▐Loading… ⠋▌ · 2\"] 0.08 seconds [\"────────────────\", \"▐Loading… ⠙▌ · 2\"]"
+        - "[\"▐⠋ Go▌\"] no tick [\"▐⠋ Go▌\"]"
+        - "[\"▐Go  ⠋▌\"] no tick [\"▐Go  ⠋▌\"]"
+        - "[\"‹ ▐⠋▌ 2  3  ›\"] no tick [\"‹ ▐⠋▌ 2  3  ›\"]"
+        - "[\"13–24 of 40 ⠋‹ ›\"] no tick [\"13–24 of 40 ⠋‹ ›\"]"
+        - "[\"────────────────\", \"▐Loading… ⠋▌ · 2\"] no tick [\"────────────────\", \"▐Loading… ⠋▌ · 2\"]"
+
+      """#
+    }
+  }
+
+  @Test
+  func `joins the clock while a button is busy and leaves it after`() {
+    let wait = Wait()
+    let graph = graph { Button("Go").busy(wait.isBusy) }
+    var frames: [String] = []
+    for (time, isBusy) in [(0, false), (250, true), (320, true), (400, false)] {
+      graph.advance(to: .milliseconds(time))
+      wait.isBusy = isBusy
+      graph.update()
+      let row = rows(graph)
+      frames.append("\(time) \(row) \(graph.nextTick.map { "\($0)" } ?? "no tick")")
     }
 
     assertInlineSnapshot(of: frames, as: .dump) {
       #"""
-      ▿ 6 elements
-        - "[\"▐⠋ Go▌\"] 0.08 seconds [\"▐⠙ Go▌\"]"
-        - "[\"▐Go  ⠋▌\"] 0.08 seconds [\"▐Go  ⠙▌\"]"
-        - "[\"‹ ▐⠋▌ 2  3  ›\"] 0.08 seconds [\"‹ ▐⠙▌ 2  3  ›\"]"
-        - "[\"▐⠋ Go▌\"] no tick [\"▐⠋ Go▌\"]"
-        - "[\"▐Go  ⠋▌\"] no tick [\"▐Go  ⠋▌\"]"
-        - "[\"‹ ▐⠋▌ 2  3  ›\"] no tick [\"‹ ▐⠋▌ 2  3  ›\"]"
+      ▿ 4 elements
+        - "0 [\"▐Go▌\"] no tick"
+        - "250 [\"▐⠸ Go▌\"] 0.32 seconds"
+        - "320 [\"▐⠼ Go▌\"] 0.4 seconds"
+        - "400 [\"▐Go▌\"] no tick"
 
       """#
     }
+  }
+
+  @Test(arguments: 0..<4)
+  func `asks for no tick where a loading pager draws no spinner`(part: Int) {
+    let graph = graph {
+      switch part {
+      case 0: Pager(page: 1, pages: 0).variant(.pages).loading()
+      case 1: Pager(page: 9, pages: 3).variant(.pages).loading()
+      case 2: Pager(page: 4, total: 40, size: 12).variant(.more).loading()
+      default: Pager(page: 3, pages: 3).variant(.more).loading()
+      }
+    }
+    _ = rows(graph)
+
+    #expect(graph.nextTick == nil)
   }
 
   @Test
@@ -208,6 +266,28 @@ struct `Spinner kind` {
     }
 
     #expect(idle.nextTick == nil)
+  }
+
+  @Test
+  func `turns a dots spinner too narrow for its dots at the braille interval`() {
+    let graph = graph { Spinner(style: .dots).frame(width: 2) }
+    var frames: [String] = []
+    for time in [0, 80, 160, 240] {
+      graph.advance(to: .milliseconds(time))
+      let row = rows(graph)
+      frames.append("\(row) \(graph.nextTick.map { "\($0)" } ?? "no tick")")
+    }
+
+    assertInlineSnapshot(of: frames, as: .dump) {
+      #"""
+      ▿ 4 elements
+        - "[\"⠋\"] 0.08 seconds"
+        - "[\"⠙\"] 0.16 seconds"
+        - "[\"⠹\"] 0.24 seconds"
+        - "[\"⠸\"] 0.32 seconds"
+
+      """#
+    }
   }
 
   @Test

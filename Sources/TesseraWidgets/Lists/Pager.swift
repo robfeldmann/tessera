@@ -258,6 +258,24 @@ package struct PagerFigures: Equatable {
     return total - current * size
   }
 
+  /// Whether a more row has every item or page shown, so it asks for no more.
+  private var isAllShown: Bool {
+    (total == nil ? pagesLeft : itemsLeft).map { $0 <= 0 } == true
+  }
+
+  /// Whether a loading pager has a place for its spinner: a range always does, a page strip
+  /// while the current page is one of its pages, and a more row while it has its chip.
+  package var drawsSpinner: Bool {
+    guard isLoading else {
+      return false
+    }
+    switch variant {
+    case .range: return true
+    case .pages: return current >= 1 && current <= (pageCount ?? current)
+    case .more: return !isAllShown
+    }
+  }
+
   /// The first column of the more row's line and the columns of its chip, in a row `columns`
   /// wide, given the cells the chip and what follows it take.
   package static func moreColumns(
@@ -326,11 +344,11 @@ package struct PagerFigures: Equatable {
   /// What the more row says.
   package func moreRow() -> MoreRow {
     let noun = label.map { " \($0)" } ?? ""
-    if let total, itemsLeft.map({ $0 <= 0 }) == true {
+    if isAllShown {
+      guard let total else {
+        return .done("All \(Self.grouped(pageCount ?? 0)) pages shown")
+      }
       return .done("All \(Self.grouped(total))\(noun) shown")
-    }
-    if total == nil, let pagesLeft, pagesLeft <= 0 {
-      return .done("All \(Self.grouped(pageCount ?? 0)) pages shown")
     }
     let ask: String
     let left: String?
@@ -501,9 +519,10 @@ private struct PagerLeaf: Equatable, _TickingLeaf {
   }
 
   func tickRequirement(
-    state: Void, environment: EnvironmentValues
+    state: Void, size: TerminalSize, environment: EnvironmentValues
   ) -> TickRequirement {
-    figures.isLoading ? SpinnerFrames.braille.tickRequirement(in: environment) : .none
+    figures.drawsSpinner
+      ? SpinnerFrames.braille.tickRequirement(in: environment) : .none
   }
 
   /// The frame a loading pager's spinner draws now.

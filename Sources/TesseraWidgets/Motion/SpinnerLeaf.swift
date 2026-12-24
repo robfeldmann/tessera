@@ -58,9 +58,9 @@ struct _SpinnerLeaf: _TickingLeaf, Equatable {
   }
 
   func tickRequirement(
-    state: Void, environment: EnvironmentValues
+    state: Void, size: TerminalSize, environment: EnvironmentValues
   ) -> TickRequirement {
-    frames.tickRequirement(in: environment)
+    fitted(size.columns).tickRequirement(in: environment)
   }
 }
 

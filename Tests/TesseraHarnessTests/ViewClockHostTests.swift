@@ -493,7 +493,9 @@ private final class DialApp: @MainActor Application {
       MainActor.assumeIsolated { app.framed.append(time) }
     }
 
-    func tickRequirement(state: Void, environment: EnvironmentValues) -> TickRequirement {
+    func tickRequirement(
+      state: Void, size: TerminalSize, environment: EnvironmentValues
+    ) -> TickRequirement {
       .none
     }
   }

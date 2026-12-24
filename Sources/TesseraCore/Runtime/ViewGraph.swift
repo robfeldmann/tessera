@@ -2964,7 +2964,7 @@ extension ViewGraph {
 
   private func tickRequirement(of node: RuntimeNode) -> TickRequirement {
     if let leafStorage = node.leafStorage {
-      return leafStorage.tickRequirement(in: node.environment)
+      return leafStorage.tickRequirement(size: node.frame.size, in: node.environment)
     }
     return (node.view as? any DescribedView)?.tickRequirement(in: node.environment)
       ?? .none
@@ -4094,7 +4094,8 @@ extension ViewGraph {
   /// leaf needs none, as it is drawn from the time it reads.
   private func collectTick(_ node: RuntimeNode, _ described: (any DescribedView)?) {
     if let leafStorage = node.leafStorage {
-      node.dueAt = leafStorage.tickRequirement(in: node.environment)
+      node.dueAt =
+        leafStorage.tickRequirement(size: node.frame.size, in: node.environment)
         .next(after: clock.now)
     } else if let described {
       if let dueAt = node.dueAt, dueAt <= clock.now {

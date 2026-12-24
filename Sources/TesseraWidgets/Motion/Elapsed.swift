@@ -297,7 +297,7 @@ private struct ElapsedText: Equatable, _TickingLeaf {
   }
 
   func tickRequirement(
-    state: Void, environment: EnvironmentValues
+    state: Void, size: TerminalSize, environment: EnvironmentValues
   ) -> TickRequirement {
     environment.surfaceKind == .described
       ? .none : timer.beat(at: environment.now.wholeMilliseconds)

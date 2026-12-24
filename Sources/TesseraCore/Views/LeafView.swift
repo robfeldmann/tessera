@@ -36,12 +36,12 @@ public protocol LeafView: View where Body == Never {
 /// An instant it asks for draws the leaf again, without measuring or placing it: what the
 /// time changes is what it draws, never its size.
 package protocol _TickingLeaf: LeafView {
-  /// When the leaf is to be drawn again as time passes. The graph asks after each layout,
-  /// while a cell of the leaf is in sight, and after each instant, before it draws. A leaf
-  /// whose frame has no cells is not asked: time never changes its size, so no instant can
-  /// give it one.
+  /// When the leaf is to be drawn again as time passes, in the `size` it was laid out in,
+  /// which may decide what it draws. The graph asks after each layout, while a cell of the
+  /// leaf is in sight, and after each instant, before it draws. A leaf whose frame has no
+  /// cells is not asked: time never changes its size, so no instant can give it one.
   func tickRequirement(
-    state: NodeState, environment: EnvironmentValues
+    state: NodeState, size: TerminalSize, environment: EnvironmentValues
   ) -> TickRequirement
 }
 

@@ -43,7 +43,7 @@ private struct Hand: _TickingLeaf {
   }
 
   func tickRequirement(
-    state: Void, environment: EnvironmentValues
+    state: Void, size: TerminalSize, environment: EnvironmentValues
   ) -> TickRequirement {
     page.requirements[name] ?? .none
   }

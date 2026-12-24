@@ -265,7 +265,7 @@ struct ButtonCells: Equatable, _TickingLeaf {
   }
 
   func tickRequirement(
-    state: Void, environment: EnvironmentValues
+    state: Void, size: TerminalSize, environment: EnvironmentValues
   ) -> TickRequirement {
     runs.contains(where: \.spins)
       ? SpinnerFrames.braille.tickRequirement(in: environment) : .none

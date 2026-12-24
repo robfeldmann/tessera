@@ -240,7 +240,9 @@ private struct RateText: Equatable, _TickingLeaf {
     }
   }
 
-  func tickRequirement(state: Void, environment: EnvironmentValues) -> TickRequirement {
+  func tickRequirement(
+    state: Void, size: TerminalSize, environment: EnvironmentValues
+  ) -> TickRequirement {
     guard glide.isMoving(at: environment.now) else {
       return .none
     }

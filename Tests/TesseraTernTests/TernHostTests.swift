@@ -418,7 +418,9 @@ private final class ClockApp: Application {
       region.write("\(environment.now)", at: TerminalPosition(column: 0, row: 0))
     }
 
-    func tickRequirement(state: Void, environment: EnvironmentValues) -> TickRequirement {
+    func tickRequirement(
+      state: Void, size: TerminalSize, environment: EnvironmentValues
+    ) -> TickRequirement {
       let asked = TickRequirement.every(.seconds(1))
       return app.isDecorative ? asked.decorative(in: environment) : asked
     }
