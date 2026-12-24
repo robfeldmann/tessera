@@ -163,6 +163,9 @@ class GeometryTests(unittest.TestCase):
         self.assertTrue(any("vertical edge lacks a reciprocal connection below" in e for e in errors))
         self.assert_geometry_clean(["█", "│"])
 
+    def test_a_divider_grip_continues_its_line_between_two_cards(self) -> None:
+        self.assert_geometry_clean(["┌──┐│┌──┐", "│ a│⠿│ b│", "│  │││  │", "└──┘│└──┘"])
+
     def test_shifted_right_border_reports_display_coordinates(self) -> None:
         errors = checker.check_wireframe_geometry(["┌──┐", "│  │", "└──  ┘"], 40)
         self.assertTrue(any("line 41 column 3" in error for error in errors))

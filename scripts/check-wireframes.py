@@ -208,8 +208,8 @@ FULL_CAPABILITY_INDICATORS = frozenset("│┃█")
 ASCII_INDICATORS = frozenset("|#")
 # A scroll indicator placed in a box's border draws its thumb in the edge column, so
 # these glyphs continue a vertical edge. They never start one: a solid bar elsewhere in a
-# grid is not a broken edge.
-EDGE_THUMBS = frozenset("█▐▌")
+# grid is not a broken edge. The grip of a split's divider stands in the divider's line.
+EDGE_THUMBS = frozenset("█▐▌⠿")
 DIRECTION_OFFSETS = {
     "N": (-1, 0),
     "E": (0, 1),
