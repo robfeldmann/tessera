@@ -1,7 +1,8 @@
 ---
 type: plan
-stage: active
+stage: done
 created: 2026-12-24
+completed: 2026-12-24
 order: 41
 description: Cut the gate a change passes before review from about 25 minutes to under 8 cold and about 5 warm, with every test, scenario, and check it runs today.
 ---
@@ -18,9 +19,9 @@ Goal: a change's whole gate takes about 5 minutes on a warm checkout and under 8
 - [x] 4 A warm checkout and a queue: a second gate of the same commit was ready in 0 s, compiled only SwiftPM's command plugins, and took 141 s with the cold gate's counts. A gate of another name waited its turn, a newer commit of the same name cancelled the older one, and closing the connection, in setup and in the middle of the tests, left no process behind. At `2382cc9c`, setup included: 440 s cold and 139 to 145 s warm in three runs on the work Mac; 185 s cold and 84 and 87 s warm on the MacBook Pro, which the same runner serves with `--here`. The counts were the baseline's in every run.
 - [x] 5 Trims: `ReplayRoundTripTests` and `TernRecordingTests` take about 9 s together against 28, the viewport test 9.3 against 10.6, `GoldenTests` 31 against 33. No golden, test, or case changed.
 - [x] 6 A ratchet on test time: `mise run ci:gate-times <before> <after>...`. Replayed over the 112 recorded gates that ran the root suite twice, it names the picker's search (33 of the 39 s its change added) and the pause tests' waits; two runs of one commit, 224 comparisons, name a suite in 4, all from three gates the machine slowed. A second run rules out such a suite unless the machine slows that run too, as it did in one of them.
-- [ ] 7 Autoresearch
+- [x] 7 Autoresearch: fifteen runs cut the instructions the corpus takes from 2195 to 1137 billion, and 1135 with review's fixes. A quarter of the corpus in a release build went from 9.2 to 4.9 s. The work is the branch `draw-cost`, which passed the gate at `adb42d20` in 175 s on the work Mac with the baseline's checks: 4725 tests in 298 suites, 143 in 22, and 393 scenarios. A review in three rounds found one regression, fixed with a test, and that a disabled `Input` or `Editor` lost its place as its field's control, which is older than the branch and fixed there too.
 
-Next: slice 7.
+Next: nothing; `draw-cost` lands after this branch.
 
 ## Approach
 
@@ -87,6 +88,9 @@ Delivers: a capped run that looks for more time in the corpus, the root suite, a
 - 2026-12-24 `ci:gate` and its self-test refuse to run on a network volume, also for `--only`, since every lane builds or needs a build. Work done in such a checkout is gated as a commit, in a warm checkout on a local disk. `docs:lint` refuses there too, so a commit there that touches a DocC catalog skips the hook's `docc` step. The alternative is to keep its build folders on a local disk through links, which writes outside the checkout. (owner to weigh)
 - 2026-12-24 A build that leaves products its package no longer makes deletes the build folder and builds again, because only a clean build shows what still names them. It costs one cold build after a target or product is removed or renamed. (lead)
 - 2026-12-24 A lane that fails because SwiftPM's build database was busy starts again within its one limit, because SwiftPM waits five seconds for it and gives no option to wait longer. (lead)
+- 2026-12-24 The cheaper drawing is its own branch and pull request, `draw-cost`, because it changes the library and this one changes how it is checked. The alternative is one pull request for both. (owner to weigh)
+- 2026-12-24 On `draw-cost`, an optional view that holds a view behaves as that view does, also under modifiers such as `hidden` and `frame`, where it used to be treated as a view of another kind in a few cases. The alternative is to keep the old difference. (owner to weigh)
+- 2026-12-24 `Input` and `Editor` get no `disabled` parameter of their own, because Tern's `input` and `editor` have none; a field or a disabled subtree disables them. The alternative is to add one that Tern's reference lacks. (owner to weigh)
 
 ## Discoveries
 
@@ -95,4 +99,10 @@ Delivers: a capped run that looks for more time in the corpus, the root suite, a
 - Each page's recording has the same bytes every time it is made, in either order of the pages, so a test that reads a shared one sees what a fresh one would show.
 - SwiftPM keeps the products of a removed target. With the module of a deleted target still in the build folder, `build/tests` passed a source that imported it, and the corpus passed on the `tessera` program after its product was renamed. `debug.yaml` lists what the last build makes, dependencies too, so what is not in it is stale.
 - On an ovnfs copy's network volume, DocC failed 7 of 12 runs, and cold builds of the Examples 3 of 6: a module cache cut short, and a library that could not be copied.
+- Instructions are the measure for a drawing cost: they repeat within a fraction of a percent, where the wall time of the same corpus moves by several.
+- `TesseraTern` tells a block nothing about an `Input` or `Editor` that is disabled, because Tern's tables for them have no such entry (from reading, not run).
 - `ci:gate-times` compares each suite with the rest of its run, so between two runs that hold only one suite of 0.5 s or more it cannot see that suite grow. It is for whole gates.
+
+## Outcome
+
+`mise run ci:gate` is the whole gate in one command, with every check the serial one ran. On the work Mac it takes 440 s cold and about 140 s on a warm checkout, or 196 s when the core changed, against 1475 s. On the MacBook Pro it takes 185 s cold and 80 to 88 s warm. `mise run ci:gate-selftest` seeds 29 faults and requires the lane that owns each to fail, and `mise run ci:gate-times` reports the test time a change adds.

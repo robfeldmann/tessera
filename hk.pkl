@@ -121,10 +121,11 @@ local codespell = new Step {
 // for however many catalog files changed, never per file. It needs Xcode's docc. Apple's
 // /usr/bin/git hands its hooks an SDKROOT for the system-selected Xcode, which disagrees
 // with the DEVELOPER_DIR that mise.toml selects and fails the manifest build, so the step
-// drops it and lets DEVELOPER_DIR choose.
+// drops it and lets DEVELOPER_DIR choose. DocC fails at random on a network volume, so a
+// commit there leaves it to the gate, which runs it for the same commit on a local disk.
 local docc = new Step {
     glob = List("**/*.docc/**")
-    step_condition = "exec_ok('test \"$(uname)\" = Darwin')"
+    step_condition = "exec_ok('test \"$(uname)\" = Darwin && /bin/df -l . >/dev/null 2>&1')"
     check = "env -u SDKROOT mise run docs:lint"
 }
 
