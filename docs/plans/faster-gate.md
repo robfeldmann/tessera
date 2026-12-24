@@ -12,15 +12,15 @@ Goal: a change's whole gate takes about 5 minutes on a warm checkout and under 8
 
 ## Progress
 
-- [ ] 1 Seeded faults
-- [ ] 2 One configuration
+- [x] 1 Seeded faults: 24 faults, each caught by the lane that owns it with one lane at a time (`mise run ci:gate-selftest`), and 19 of them caught by the older tasks (`--gate tasks`; the other five repeat a task already shown). The checkout was unchanged after each run.
+- [x] 2 One configuration: 1085 s cold on the work Mac, setup included, against 1475 s; 4715 tests in 296 suites, 143 in 22, and 393 scenarios, as in the baseline.
 - [ ] 3 Lanes and shards
 - [ ] 4 A warm checkout and a queue
 - [ ] 5 Trims
 - [ ] 6 A ratchet on test time
 - [ ] 7 Autoresearch
 
-Next: slices 1, 2, and 5 start together.
+Next: slice 3.
 
 ## Approach
 
@@ -78,6 +78,8 @@ Delivers: a capped run that looks for more time in the corpus, the root suite, a
 
 - 2026-12-24 The gate checks formatting instead of applying it, because each fixing step has a strict checking twin and a gate that edits what it judges passes a commit nobody made. (lead)
 - 2026-12-24 `quality:format`, `core:test`, and `quality:lint` stay as they are for contributors; `ci:gate` joins them, because small focused runs are still how work is done between gates. (lead)
+- 2026-12-24 A test lane passes on its test events, not on its exit status, and a `tally` compares what ran with `swift test list` and the scenario files, because `swift test` exits 0 when a filter matches nothing. (lead)
+- 2026-12-24 The gate fails when a file of the checkout changes while it runs. The alternative is to let an edit during a gate pass unnoticed, which judges a commit nobody made. (owner to weigh)
 
 ## Discoveries
 

@@ -142,10 +142,10 @@ FAULTS = [
     Fault(
         "golden-scenario",
         "corpus",
-        "Examples/Scenarios/counter-basics/reset.txt",
-        "Count  ",
-        "Coint  ",
-        "FAIL Examples/Scenarios/counter-basics.scn",
+        "Examples/Scenarios/settings-paste/notes.txt",
+        "Region   us-east-1",
+        "Region   us-east-2",
+        "FAIL Examples/Scenarios/settings-paste.scn",
     ),
     Fault(
         "scenario-assertion",
