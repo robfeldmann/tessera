@@ -180,7 +180,7 @@ extension ScrollView {
         pin: pin,
         children: pin == nil ? [] : content._scrollChildren(at: measured.proposal),
         asked: askedOffset,
-        moves: nodeOffset?.wrappedValue.moves ?? 0)
+        kept: nodeOffset?.wrappedValue ?? KeptScrollOffset())
     } else {
       port.offset = port.held(askedOffset)
     }

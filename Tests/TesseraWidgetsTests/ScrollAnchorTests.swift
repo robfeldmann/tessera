@@ -120,6 +120,7 @@ private struct AnchoredColumn: View, _ScrollAnchoring {
 private final class LogPage {
   var lines: [LogLine]
   var spacing = 0
+  var axes: Axis.Set
   var pin: ScrollPin?
   /// The program's offset, when it binds one.
   var offset: TerminalPosition?
@@ -138,7 +139,7 @@ private final class LogPage {
         }
       })
     return ScrollView(
-      offset: offset == nil ? nil : binding,
+      axes, offset: offset == nil ? nil : binding,
       keepingPlaceIn: AnchoredColumn(
         lines: lines, spacing: spacing, scrollPin: pin, record: record))
   }
@@ -163,8 +164,12 @@ private final class LogPage {
 
   var holdsFocus: Bool { graph.focusedIdentity != nil }
 
-  init(_ ids: Range<Int>, pin: ScrollPin?, offset: Int? = nil, focusable: Int? = nil) {
+  init(
+    _ ids: Range<Int>, pin: ScrollPin?, axes: Axis.Set = .vertical, offset: Int? = nil,
+    focusable: Int? = nil
+  ) {
     lines = ids.map { LogLine(id: $0, takesFocus: $0 == focusable) }
+    self.axes = axes
     self.pin = pin
     self.offset = offset.map { TerminalPosition(column: 0, row: $0) }
     graph.layoutIfNeeded()
@@ -194,8 +199,18 @@ private final class LogPage {
     return answer
   }
 
-  func resize(rows: Int) {
-    size = TerminalSize(columns: 7, rows: rows)
+  /// Presses one of the keys the view declares, by the name it declares it with.
+  @discardableResult
+  func press(_ name: String) throws -> EventDisposition {
+    let view = try #require(try scroller as? any _ProgramKeyView)
+    let answer = view.receive(DescribedEvent(name: "scroll", value: .string(name)))
+    graph.update()
+    graph.layoutIfNeeded()
+    return answer
+  }
+
+  func resize(rows: Int, columns: Int = 7) {
+    size = TerminalSize(columns: columns, rows: rows)
     graph.resize(to: size)
     graph.layoutIfNeeded()
   }
@@ -300,6 +315,34 @@ struct ScrollAnchorTests {
     #expect(page.shown() == "25 26 27 28 29")
   }
 
+  @Test
+  func `a capped log follows past a focused child as many rows come in as are dropped`()
+    throws
+  {
+    let page = LogPage(0..<20, pin: .end, focusable: 17)
+
+    page.change {
+      $0.lines.removeSubrange(..<3)
+      $0.lines += (20..<23).map { LogLine(id: $0) }
+    }
+
+    #expect(page.shown() == "18 19 20 21 22")
+    #expect(try page.isFollowing == true)
+    #expect(page.holdsFocus)
+  }
+
+  @Test
+  func `a view pinned to the start that opens empty follows until it is moved`() throws {
+    let page = LogPage(0..<0, pin: .start)
+
+    page.change { $0.lines = (0..<20).map { LogLine(id: $0) } }
+    #expect(page.shown() == "15 16 17 18 19")
+
+    try page.press("home")
+    page.change { $0.lines += (20..<23).map { LogLine(id: $0) } }
+    #expect(page.shown() == "0 1 2 3 4")
+  }
+
   // MARK: - Holding the place
 
   @Test
@@ -340,6 +383,51 @@ struct ScrollAnchorTests {
     // A shorter child has no such row, so its last row takes the edge.
     page.change { $0.lines[5].rows = 2 }
     #expect(page.shown() == "10.1 11 12 13 14")
+  }
+
+  @Test
+  func `a viewport that grows past the last row and shrinks back shows the same rows`()
+    throws
+  {
+    let page = LogPage(0..<40, pin: .end)
+    try page.scroll(to: 33)
+
+    page.resize(rows: 10)
+    #expect(page.shown() == "30 31 32 33 34 35 36 37 38 39")
+    #expect(try page.isFollowing == false)
+    page.change { $0.lines.removeSubrange(..<4) }
+    page.resize(rows: 5)
+
+    #expect(page.shown() == "33 34 35 36 37")
+  }
+
+  @Test
+  func `a move in a viewport that grew past the last row is the place it holds`() throws {
+    let page = LogPage(0..<40, pin: .end)
+    try page.scroll(to: 33)
+
+    page.resize(rows: 10)
+    try page.turn(.up)
+    page.resize(rows: 5)
+
+    #expect(page.shown() == "29 30 31 32 33")
+  }
+
+  @Test
+  func
+    `a child cut by the top edge that gets shorter and taller again shows the same rows`()
+    throws
+  {
+    let page = LogPage(0..<20, pin: .start)
+    page.change { $0.lines[10].rows = 4 }
+    try page.scroll(to: 13)
+    #expect(page.shown() == "10.3 11 12 13 14")
+
+    page.change { $0.lines[10].rows = 1 }
+    #expect(page.shown() == "10 11 12 13 14")
+    page.change { $0.lines[10].rows = 4 }
+
+    #expect(page.shown() == "10.3 11 12 13 14")
   }
 
   @Test
@@ -416,6 +504,26 @@ struct ScrollAnchorTests {
     #expect(try page.turn(.down) == .handled)
     #expect(try page.isFollowing == true)
     #expect(try page.turn(.down) == .ignored)
+  }
+
+  @Test
+  func `End follows the last row in sight of a view that is not at its last column`()
+    throws
+  {
+    let page = LogPage(0..<40, pin: .end, axes: [.horizontal, .vertical])
+    page.resize(rows: 5, columns: 5)
+    try page.scroll(to: 10)
+    page.change { $0.lines.removeSubrange(14...) }
+    #expect(try page.port.offset == TerminalPosition(column: 0, row: 10))
+    #expect(try page.port.maximumOffset == TerminalPosition(column: 2, row: 10))
+
+    // A turn sideways past the last row in sight follows nothing.
+    #expect(try page.turn(.right) == .handled)
+    #expect(try page.isFollowing == false)
+    #expect(try page.press("end") == .handled)
+
+    #expect(try page.port.offset == TerminalPosition(column: 2, row: 10))
+    #expect(try page.isFollowing == true)
   }
 
   @Test

@@ -4,6 +4,14 @@ import TesseraTerminalInput
 
 extension ScrollView {
   package func scroll(to offset: TerminalPosition) -> EventDisposition {
+    scroll(to: offset, isToEnd: false)
+  }
+
+  /// Moves the view to `offset`. With `isToEnd` the move was asked for as one to the end,
+  /// so a view that keeps its place follows the last row whatever column it was at.
+  private func scroll(
+    to offset: TerminalPosition, isToEnd: Bool
+  ) -> EventDisposition {
     guard let port else {
       return .ignored
     }
@@ -12,11 +20,11 @@ extension ScrollView {
       // A turn sideways past an end asks for the last row too, and follows nothing.
       let followsAgain =
         anchor.pin != nil && !anchor.isFollowing && held.row == port.maximumOffset.row
-        && offset.column == port.offset.column
+        && (isToEnd || offset.column == port.offset.column)
       guard held != port.offset || followsAgain else {
         return .ignored
       }
-      return moveAnchored(to: held, from: port)
+      return moveAnchored(to: held, from: port, isToEnd: isToEnd)
     }
     guard held != port.offset else {
       return .ignored
@@ -35,7 +43,7 @@ extension ScrollView {
   /// Moves a view that keeps its place in its content from `port` to `held`, counting the
   /// move, since the offset last asked for may be the one asked for now.
   private func moveAnchored(
-    to held: TerminalPosition, from port: ScrollPort
+    to held: TerminalPosition, from port: ScrollPort, isToEnd: Bool
   ) -> EventDisposition {
     guard let nodeOffset else {
       return .ignored
@@ -56,6 +64,7 @@ extension ScrollView {
       kept.offset = held
     }
     kept.moves += 1
+    kept.isToEnd = isToEnd
     nodeOffset.wrappedValue = kept
     return .handled
   }
@@ -144,6 +153,6 @@ extension ScrollView: _ProgramKeyView {
     case "end": target = maximum
     default: return .ignored
     }
-    return scroll(to: target)
+    return scroll(to: target, isToEnd: name == "end")
   }
 }

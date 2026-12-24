@@ -452,6 +452,8 @@ A view with `stick` is in one of two states, and only the person or the program 
 - **Following:** the last row of the content is the last row of the view. A new child, or a last child that grows, moves the content up in the same frame that brings it. Nothing marks this state: the thumb on the last row says it.
 - **Let go:** any move up lets go: a turn of the wheel, Up, Page Up, Home, or focus that goes to something above. From then on the rows in sight stay the same rows, whatever comes in below and whatever old lines the program drops above. A pill at the right of the last row says that the end is elsewhere.
 
+A view that let go holds the child at its top edge, with the same number of its rows above the edge. Where too few rows are left below that child to fill the view, as when the terminal grows near the end, the last row is drawn at the bottom and the child further down. The child is back at the edge as soon as enough rows are below it, so a view that grows and shrinks back shows the rows it showed before.
+
 ```wireframe 80x15 id=stick-parts-80
 ╭─ Following ─────────────────────────╮  ╭─ Let go ────────────────────────────╮
 │ 48 GET /v1/orders 200               │  │ 45 GET /v1/orders 200               │
@@ -522,7 +524,7 @@ P  fg=contrast bg=accent bold -- the label of a raised button or pill
 
 The pill has the caps and the fill of a solid button in `accent`. It is the arrow alone while everything below has been in sight before, and the arrow, a count and the `noun` once there are children below that never were. The count goes down as the person moves over them. Four things follow the end again: a press on the pill, End, reaching the last row by any move, and the program's `end`.
 
-With `pinned` false the view opens at its start and lets go at once, so every child below the edge counts as new.
+With `pinned` false the view opens at its start and lets go at once, so every child below the edge counts as new. A view whose content all fits follows whatever `pinned` says, so a log that opens empty with `pinned` false follows the lines that come in until the person or the program moves it.
 
 The pill lies over the last row, because a row of its own would move the text each time it came or went. At its widest, `▐˅ 999+ new lines▌`, it covers 18 cells. It gives way as the view narrows.
 
@@ -976,17 +978,17 @@ On a touch terminal a drag arrives as wheel events, one row each. The pill and t
 
 ### What a described scroll sends
 
-It sends nothing. The position, the pin and the counts are the terminal's own, so a scroll moves the same on a page that takes no events. The program moves it with the `scroll` operation on its id, or on the id of anything inside it: `page-up`, `page-down`, `line-up`, `line-down`, `start`, `end`. `end` follows the end again. A new value of `pinned` does the same, or lets go. Swift has the binding for the offset, and one for `pinned`.
+It sends nothing. The position, the pin and the counts are the terminal's own, so a scroll moves the same on a page that takes no events. The program moves it with the `scroll` operation on its id, or on the id of anything inside it: `page-up`, `page-down`, `line-up`, `line-down`, `start`, `end`. `end` follows the end again. A new value of `pinned` does the same, or lets go. Swift has the binding for the offset, and one for `pinned`; [the viewport](#the-viewport) says which writes of the offset move a view with `stick`.
 
 ### What the kind remembers
 
-| State         | Owner                       | Type                | Reset or clamp rule                                                                                                                                 |
-| ------------- | --------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Following     | the node; Swift may bind it | Bool                | Starts as `pinned`. Off on a move up, on at the last row. A changed `pinned` wins. Always on when all fits                                          |
-| Held child    | the node                    | a child and its row | Set when let go: the first child in sight and how many of its rows are above the edge. If it is removed, the next child takes its place at the edge |
-| Furthest seen | the node                    | a child             | The last child that was in sight. Moves down only; moves to the last child when following                                                           |
-| New below     | derived                     | Int                 | The children after the furthest one seen                                                                                                            |
-| More below    | derived                     | Int                 | The children whose first row is below the edge                                                                                                      |
+| State         | Owner                       | Type                | Reset or clamp rule                                                                                                                                                                                        |
+| ------------- | --------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Following     | the node; Swift may bind it | Bool                | Starts as `pinned`. Off on a move up, on at the last row. A changed `pinned` wins. Always on when all fits                                                                                                 |
+| Held child    | the node                    | a child and its row | Set when let go: the first child in sight and how many of its rows are above the edge. If it is removed, the next child takes its place at the edge. Kept while too few rows are below it to draw it there |
+| Furthest seen | the node                    | a child             | The last child that was in sight. Moves down only; moves to the last child when following                                                                                                                  |
+| New below     | derived                     | Int                 | The children after the furthest one seen                                                                                                                                                                   |
+| More below    | derived                     | Int                 | The children whose first row is below the edge                                                                                                                                                             |
 
 The children need stable identities for this: a log that drops its oldest lines changes every index. A program that gives none gets positions, and dropping lines then moves the view.
 
@@ -1048,6 +1050,13 @@ struct ScrollIndicatorVisibility: Equatable, Hashable, Sendable {
 A `ScrollView` takes no focus: Tab passes the view itself by, though it reaches the views in it, and it has no focus appearance of its own. Its keys are the [key table](#key-table) below, offered while it holds the focused view and while no view on screen takes focus, so there is nothing to register or compose to make it scroll.
 
 The offset binding is both the app's programmatic-scroll input and the recipient of keyboard and wheel scroll changes. Without a binding the viewport's node keeps the offset, starting at the origin, and keeps it while the app's body is evaluated again (key D4); with one, the binding is its one owner. Either way the node holds the port of the last layout (the offset drawn, the content size, and the viewport size), which tools read as the `scroll`, `content`, and `viewport` state keys in rows, the same three suffixed `Columns` when the viewport scrolls columns, and `wheeled`. The scroll view's keys are the library's fallback and come after every key the program declares: a program that wants Page Down for itself declares it with `keyBinding`, which wins, is listed in the key legend, and hands the key back to the scroll view while it is disabled. A program that handles keys only in `Application.apply` is invisible to the graph, so an overflowing scroll view takes them first; declare those keys with `keyBinding`. A scroll view whose offset binding refuses every write still declares its keys, and a key that moves nothing goes on. Its effective enabled state gates all of this, so a disabled viewport does not consume scroll keys. Disabled-axis components render and behave as zero. A binding value outside the newly measured range is effectively clamped for layout and rendering, but passive reconciliation does not write a corrective value into app state; the next user scroll begins from that effective value.
+
+A view with `stick` never writes the binding as rows come and go, so the row it draws may not be the one the binding holds. Writing the offset the binding already holds changes nothing, so it moves nothing: a view that follows its end over a binding that still holds row 0 does not go to its first row when the program writes 0. A program moves such a view in one of these ways:
+
+- It writes an offset the binding does not hold, counted in the content the view has at that update. The last row follows the end again, and any other row lets go.
+- It gives `pinned` a new value, which follows the end, or lets go where the view stands.
+- It moves focus to a view in the content that is out of sight, which brings that view into sight.
+- On a described page, it sends the `scroll` operation, which moves the view from where it stands and does not depend on an offset asked for before.
 
 > Drag scrolling is not planned: indicators are output-only (key F2).
 

@@ -40,7 +40,9 @@ package struct ScrollChild: Equatable {
 /// - It follows while all its content fits.
 ///
 /// Nothing else moves it, so a taller viewport or a child removed below that brings the
-/// last row into sight leaves a view that let go as it is.
+/// last row into sight leaves a view that let go as it is. Where too few rows are left
+/// below its child to fill the viewport, it draws the last row at the bottom edge and the
+/// child further down, and the child is back at the top edge once enough rows are there.
 package protocol _ScrollAnchoring: _LayoutView {
   /// Where the scroll view opens, or `nil` to be drawn at the offset asked for, as content
   /// that does not adopt the protocol is. A view whose pin is taken away stays at the
@@ -68,15 +70,27 @@ package struct KeptScrollOffset: Equatable {
   /// ``_ScrollAnchoring``. The offset drawn leaves the one asked for behind as rows come
   /// and go, so a move can ask for the offset last asked for, and this tells it from none.
   package var moves = 0
+  /// Whether the last of those moves was made to the end by name, as the End key does,
+  /// which follows the last row even if only the column had to change.
+  package var isToEnd = false
 
   package init() {}
+}
+
+/// The place in its content that a scroll view which let go of the end keeps at its top
+/// edge.
+private enum ScrollPlace: Equatable {
+  /// The child at `index`, with `rowsAbove` of its rows above the edge. The count is kept
+  /// while the child has fewer rows than that, and is negative on a row between two
+  /// children, which the lower one is held to.
+  case child(index: Int, rowsAbove: Int)
+  /// A row that no child ends below: any row of content that names no children.
+  case row(Int)
 }
 
 /// How a scroll view whose content is a ``_ScrollAnchoring`` held its place at a layout,
 /// which its next layout goes on from.
 package struct ScrollAnchor: Equatable {
-  /// Whether the view follows the last row of its content.
-  package let isFollowing: Bool
   /// The content's ``_ScrollAnchoring/scrollPin``.
   package let pin: ScrollPin?
   /// The children the layout placed, from top to bottom.
@@ -86,6 +100,23 @@ package struct ScrollAnchor: Equatable {
   let asked: TerminalPosition
   /// The ``KeptScrollOffset/moves`` the layout answered.
   let moves: Int
+  /// The place the view holds among ``children``, which it is drawn away from where too
+  /// few rows are left below it; `nil` while it follows.
+  fileprivate let place: ScrollPlace?
+
+  /// Whether the view follows the last row of its content.
+  package var isFollowing: Bool { place == nil }
+
+  fileprivate init(
+    pin: ScrollPin?, children: [ScrollChild], asked: TerminalPosition, moves: Int,
+    place: ScrollPlace?
+  ) {
+    self.pin = pin
+    self.children = children
+    self.asked = asked
+    self.moves = moves
+    self.place = place
+  }
 }
 
 extension ScrollPort {
@@ -100,45 +131,66 @@ extension ScrollPort {
     pin: ScrollPin?,
     children: [ScrollChild],
     asked: TerminalPosition,
-    moves: Int
+    kept: KeptScrollOffset
   ) {
     let end = maximumOffset.row
     let wanted = held(asked)
-    var row = wanted.row
-    var follows = pin == .end
+    var place: ScrollPlace?
     if let last, let anchor = last.anchor {
-      let isMoved = anchor.moves != moves
-      let isPlaced = !isMoved && anchor.asked.row != asked.row
-      let target = isMoved ? last.held(asked) : last.offset
+      let target = last.held(asked)
+      let isMoved = anchor.moves != kept.moves
       let isSideways =
-        target.row == last.offset.row && target.column != last.offset.column
-      if pin != nil, anchor.pin == pin {
-        if isPlaced {
-          follows = wanted.row == end
-        } else if isMoved, !isSideways {
-          follows = target.row == last.maximumOffset.row
+        !kept.isToEnd && target.row == last.offset.row
+        && target.column != last.offset.column
+      let movesRows = isMoved && !isSideways
+      let isPlaced = !isMoved && anchor.asked.row != asked.row
+      let follows: Bool
+      if pin != anchor.pin || pin == nil {
+        follows = pin == .end
+      } else if isPlaced {
+        follows = wanted.row == end
+      } else if movesRows {
+        follows = target.row == last.maximumOffset.row
+      } else {
+        follows = anchor.isFollowing
+      }
+      if follows {
+        place = nil
+      } else if isPlaced {
+        place = ScrollPlace(row: max(asked.row, 0), in: children)
+      } else {
+        let lastPlace: ScrollPlace
+        if !movesRows, let kept = anchor.place {
+          lastPlace = kept
         } else {
-          follows = anchor.isFollowing
+          // A pin that lets go does so where the view stands.
+          let row = movesRows ? target.row : last.offset.row
+          lastPlace = ScrollPlace(row: row, in: anchor.children)
         }
+        place = lastPlace.moved(from: anchor.children, to: children)
       }
-      if !isPlaced, !follows {
-        row = min(max(anchor.row(at: target.row, in: children), 0), end)
+    } else if pin != .end {
+      place = ScrollPlace(row: max(asked.row, 0), in: children)
+    }
+    if pin != nil {
+      if end == 0 {
+        place = nil
+      } else if case .row(let row) = place {
+        // Past the last child, where rows that came in below would move the view.
+        place = ScrollPlace(row: min(row, end), in: children)
       }
     }
-    if pin != nil, end == 0 {
-      follows = true
-    }
-    offset = TerminalPosition(column: wanted.column, row: follows ? end : row)
+    offset = TerminalPosition(
+      column: wanted.column,
+      row: place.map { min(max($0.row(in: children), 0), end) } ?? end)
     anchor = ScrollAnchor(
-      isFollowing: follows, pin: pin, children: children, asked: asked, moves: moves)
+      pin: pin, children: children, asked: asked, moves: kept.moves, place: place)
   }
 }
 
-extension ScrollAnchor {
-  /// The index of the first of `children` that ends below the top of `row`.
-  private static func firstIndex(
-    endingBelow row: Int, in children: [ScrollChild]
-  ) -> Int? {
+extension ScrollPlace {
+  /// The place of `row` in content made of `children`.
+  init(row: Int, in children: [ScrollChild]) {
     var low = 0
     var high = children.count
     while low < high {
@@ -149,26 +201,28 @@ extension ScrollAnchor {
         low = middle + 1
       }
     }
-    return low < children.count ? low : nil
+    self =
+      low < children.count
+      ? .child(index: low, rowsAbove: row - children[low].rows.lowerBound) : .row(row)
   }
 
-  /// The child of `id` in `children`, looked for outward from `index`, where it was: rows
-  /// dropped above a long content move it by few places.
-  private static func child(
-    _ id: AnyHashable, near index: Int, in children: [ScrollChild]
-  ) -> ScrollChild? {
+  /// The index in `children` of the child of `id`, looked for outward from `index`, where
+  /// it was: rows dropped above a long content move it by few places.
+  private static func index(
+    of id: AnyHashable, near index: Int, in children: [ScrollChild]
+  ) -> Int? {
     var before = min(index, children.count - 1)
     var after = before + 1
     while before >= 0 || after < children.count {
       if before >= 0 {
         if children[before].id == id {
-          return children[before]
+          return before
         }
         before -= 1
       }
       if after < children.count {
         if children[after].id == id {
-          return children[after]
+          return after
         }
         after += 1
       }
@@ -176,34 +230,42 @@ extension ScrollAnchor {
     return nil
   }
 
-  /// The row of content made of `current` that keeps at the top edge what `row` of this
-  /// anchor's content has there: the same row of the same child, or the child's last row if
-  /// it is shorter now. When the child is gone, the next child that is still there takes the
-  /// edge.
-  fileprivate func row(at row: Int, in current: [ScrollChild]) -> Int {
-    guard children != current, let index = Self.firstIndex(endingBelow: row, in: children)
-    else {
-      return row
+  /// The row of content made of `children` that is at the place: the child's last row while
+  /// it has too few.
+  func row(in children: [ScrollChild]) -> Int {
+    switch self {
+    case .child(let index, let rowsAbove):
+      let rows = children[index].rows
+      return rows.lowerBound + min(rowsAbove, max(rows.count - 1, 0))
+    case .row(let row): return row
     }
-    let held = children[index]
-    if let child = Self.child(held.id, near: index, in: current) {
-      // Negative on a row between two children, which the lower one is held to.
-      let above = row - held.rows.lowerBound
-      return child.rows.lowerBound + min(above, max(child.rows.count - 1, 0))
+  }
+
+  /// This place among `old`, among `current`: the same child, with the same rows above the
+  /// edge. When the child is gone, the next child that is still there takes the edge.
+  func moved(from old: [ScrollChild], to current: [ScrollChild]) -> Self {
+    guard old != current else {
+      return self
     }
-    let currentRows = Dictionary(
-      current.lazy.map { ($0.id, $0.rows) }
+    guard case .child(let index, let rowsAbove) = self, !current.isEmpty else {
+      return Self(row: row(in: old), in: current)
+    }
+    if let index = Self.index(of: old[index].id, near: index, in: current) {
+      return .child(index: index, rowsAbove: rowsAbove)
+    }
+    let indices = Dictionary(
+      current.indices.lazy.map { (current[$0].id, $0) }
     ) { first, _ in first }
-    for later in children[(index + 1)...] {
-      if let rows = currentRows[later.id] {
-        return rows.lowerBound
+    for later in old[(index + 1)...] {
+      if let index = indices[later.id] {
+        return .child(index: index, rowsAbove: 0)
       }
     }
-    for earlier in children[..<index].reversed() {
-      if let rows = currentRows[earlier.id] {
-        return rows.upperBound
+    for earlier in old[..<index].reversed() {
+      if let index = indices[earlier.id] {
+        return Self(row: current[index].rows.upperBound, in: current)
       }
     }
-    return row
+    return Self(row: row(in: old), in: current)
   }
 }
