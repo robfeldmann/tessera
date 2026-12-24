@@ -172,6 +172,10 @@ extension Button {
   /// does anything, even if the button is no longer busy by then.
   static let refusal = DescribedEvent(name: "consume")
 
+  package var isDisabled: Bool {
+    disabled != nil
+  }
+
   /// The key the button binds, labelled in the key legend by its title. Routing does not
   /// read this: the `ButtonKeys` view in the button's body declares the key, labelled by
   /// the tooltip when the button has no title.

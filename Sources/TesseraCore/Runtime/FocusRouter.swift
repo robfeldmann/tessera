@@ -1325,11 +1325,12 @@ extension FocusRouter {
         } else {
           stage = .declared
         }
+        let requiresFocus = view.isFocusable
         for declaration in declarations {
           result.append(
             DeclaredKey(
               node: node.identity, declaration: declaration, stage: stage,
-              requiresFocus: view.isFocusable))
+              requiresFocus: requiresFocus))
         }
         return true
       })
