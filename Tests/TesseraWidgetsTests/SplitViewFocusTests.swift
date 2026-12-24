@@ -23,6 +23,10 @@ private final class Model {
   var dialogHasSplit = false
   var dialogPolicy = LayerPolicy.exclusive
   var told: [String] = []
+  /// Whether the split is the root screen of a stack, whose other screens show the views
+  /// of the pane named `screen`.
+  var hasStack = false
+  var path: [String] = []
 
   init(_ views: [(String, [String])], inner: [(String, [String])] = []) {
     panes = views.map { pane($0.0) }
@@ -130,7 +134,13 @@ private struct Program: DescribedView {
       if hasMenu {
         Field(name: "menu", isDisabled: false, model: model)
       }
-      if model.hasSplit, !model.dialogHasSplit {
+      if model.hasStack {
+        NavigationStack(path: Binding(get: { model.path }, set: { model.path = $0 })) {
+          split
+        } destination: { _ in
+          Fields(pane: "screen", model: model)
+        }
+      } else if model.hasSplit, !model.dialogHasSplit {
         split
       }
     }
@@ -651,5 +661,42 @@ struct `Split view focus` {
     step(graph) { model.opensDialog = false }
 
     #expect(focused(graph, model) == "menu")
+  }
+
+  @Test
+  func `a shared layer closed after a collapse under it leaves focus on none`() throws {
+    let model = Model([("a", []), ("b", ["b1", "b2"])])
+    model.dialogPolicy = .shared
+    let graph = laidOut(model, hasMenu: true)
+    try tabTo("menu", graph, model)
+    step(graph) { model.opensDialog = true }
+    try tabTo("b2", graph, model)
+    step(graph) { model.collapse("b") }
+
+    step(graph) { model.opensDialog = false }
+
+    #expect(graph.focusedIdentity == nil)
+
+    step(graph) { model.open("b") }
+
+    #expect(focused(graph, model) == "b2")
+  }
+
+  @Test(arguments: [false, true])
+  func `a screen pushed after a collapse focuses its first field when that appears`(
+    hasDialog: Bool
+  ) throws {
+    let model = Model([("a", []), ("b", ["b1"])])
+    model.hasStack = true
+    let graph = laidOut(model)
+    try tabTo("b1", graph, model)
+    step(graph) { model.collapse("b") }
+    step(graph) { model.opensDialog = hasDialog }
+    step(graph) { model.path = ["next"] }
+    step(graph) { model.opensDialog = false }
+
+    step(graph) { model.views["screen"] = ["s1"] }
+
+    #expect(focused(graph, model) == "s1")
   }
 }

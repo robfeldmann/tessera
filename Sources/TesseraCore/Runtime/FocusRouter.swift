@@ -464,6 +464,16 @@ extension FocusRouter {
     guard let top = screens.last, former.last != top else {
       return
     }
+    // Another screen than the one a collapse left without focus takes it by default.
+    let isLeftBehind = { (pane: NodeIdentity) in
+      node.identity.isPrefix(of: pane) && !top.identity.isPrefix(of: pane)
+    }
+    if emptiedBy.map(isLeftBehind) == true {
+      emptiedBy = nil
+    }
+    for index in scopes.indices where scopes[index].emptiedBy.map(isLeftBehind) == true {
+      scopes[index].emptiedBy = nil
+    }
     if let pending = restoring?.region, !node.identity.isPrefix(of: pending),
       identity.map(node.identity.isPrefix) != true
     {
@@ -1067,8 +1077,12 @@ extension FocusRouter {
     }
     let former = scopes
     let isOpen = { (scope: Scope) in declared.contains { $0.root === scope.root } }
-    let focused = remaining(
-      of: identity, below: former.count, among: former, isOpen: isOpen)
+    // No view being in every layer, a layer that closes would give back its own where a
+    // collapse has left focus on none since the layer opened.
+    let focused =
+      identity == nil && emptiedBy != nil
+      ? (view: nil, isOther: false, emptiedBy: nil)
+      : remaining(of: identity, below: former.count, among: former, isOpen: isOpen)
     func kept(_ root: RuntimeNode) -> Int? {
       former.firstIndex { $0.root === root }
     }
