@@ -16,7 +16,7 @@ struct RowCell: Equatable, Sendable {
   var style: Style
 
   var width: Int {
-    max(Cell(character: character).width, 0)
+    terminalCellWidth(of: String(character))
   }
 }
 

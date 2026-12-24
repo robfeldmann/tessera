@@ -44,7 +44,7 @@ struct TextLeaf: Equatable, LeafView {
   }
 
   private static func width(of text: String) -> Int {
-    text.reduce(0) { $0 + max(Cell(character: $1).width, 0) }
+    text.reduce(0) { $0 + terminalCellWidth(of: String($1)) }
   }
 
   /// `spans` with a line break wherever a row of `width` cells fills: breaking anywhere, a
@@ -73,7 +73,7 @@ struct TextLeaf: Equatable, LeafView {
           column = 0
           continue
         }
-        let cells = max(Cell(character: character).width, 0)
+        let cells = terminalCellWidth(of: String(character))
         if column + cells > width, column > 0 {
           result[index].content.append("\n")
           column = 0
