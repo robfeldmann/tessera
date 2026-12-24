@@ -4,6 +4,7 @@ okf_version: '0.2'
 
 # Start here
 
+- [Known issues](known-issues.md): defects that are understood and not fixed yet, read before each release.
 - [Project status](project-status.md): what works today, the roadmap, and where each kind of document lives.
 - [Spec](spec.md): the constitution for the library, one page per section.
 

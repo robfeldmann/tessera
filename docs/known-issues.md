@@ -1,0 +1,12 @@
+# Known issues
+
+Defects that are understood and not fixed yet. A step of the [release checklist](../CONTRIBUTING.md#source-release-checklist) reads this page: before a release, each issue is fixed or the maintainer accepts it and the changelog section says so. An issue leaves the page with the change that fixes it.
+
+## Ending a program while it draws
+
+When a program ends, Tessera restores the terminal: it ends what a cut frame left on, leaves the alternate screen, and resets the modes. The restore waits up to a second for writes under way and drops later ones. Four cases get past that.
+
+- **A frozen terminal can show part of a frame after the restore.** It takes a terminal that stops reading for over a second just then, and a program whose stdin and stdout were opened apart.
+- **On Windows, Ctrl-C and Ctrl-Break can let part of a frame through after the restore.** They do not hold writes back, because a program may handle them and go on, and would then lose its output for two seconds.
+- **Two endings at once can mix their restores.** When a program calls `exit()` while a signal ends it on another thread, a few stray characters can show at the prompt. One owner of the restore, claimed by a compare-exchange, would fix it.
+- **A terminal that never reads again can keep the process from ending.**
