@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Test the gate runner (scripts/gate); the gate itself is ci:gate"
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+python3 -m unittest scripts/gate/test_gate.py

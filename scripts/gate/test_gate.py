@@ -1,0 +1,222 @@
+"""Tests for the gate runner: what fails a lane, and what a stopped gate leaves behind."""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import json
+import os
+import signal
+import subprocess
+import sys
+import tempfile
+import textwrap
+import time
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gate  # noqa: E402
+
+SUITE = "Core.FooTests"
+
+
+def events(*tests: str, cut: bool = False, fail: str | None = None) -> list[str]:
+    """The event stream of a process that ran `tests`, the last cut short when `cut`."""
+
+    def line(record: str, **payload: object) -> str:
+        return json.dumps({"kind": record, "payload": payload, "version": 0})
+
+    lines = [line("test", kind="suite", id=SUITE)]
+    lines += [line("test", kind="function", id=f"{t}/Foo.swift:1:2") for t in tests]
+    for index, test in enumerate(tests):
+        identifier = f"{test}/Foo.swift:1:2"
+        lines.append(line("event", kind="testStarted", testID=identifier))
+        if test == fail:
+            lines.append(
+                line(
+                    "event",
+                    kind="issueRecorded",
+                    testID=identifier,
+                    issue={"isKnown": False},
+                    messages=[{"symbol": "fail", "text": "1 is not 2"}],
+                )
+            )
+        if cut and index == len(tests) - 1:
+            return [*lines, '{"kind":"ev']
+        lines.append(line("event", kind="testEnded", testID=identifier))
+    return [*lines, line("event", kind="runEnded")]
+
+
+class JudgeTests(unittest.TestCase):
+    def judged(self, lines: list[str]) -> list[str]:
+        return gate.judge_tests(gate.read_events(lines))
+
+    def test_tests_that_all_ended_pass(self) -> None:
+        self.assertEqual(self.judged(events(f"{SUITE}/a()", f"{SUITE}/b()")), [])
+
+    def test_a_filter_that_matches_nothing_fails(self) -> None:
+        self.assertEqual(self.judged(events()), ["no test ran"])
+
+    def test_a_process_that_died_names_the_test_it_was_in(self) -> None:
+        problems = self.judged(events(f"{SUITE}/a()", f"{SUITE}/b()", cut=True))
+        self.assertEqual(
+            problems,
+            [
+                "the test process ended before its run did",
+                f"{SUITE}/b(): started and did not end",
+            ],
+        )
+
+    def test_an_issue_is_named_with_its_test(self) -> None:
+        self.assertEqual(
+            self.judged(events(f"{SUITE}/a()", fail=f"{SUITE}/a()")),
+            [f"{SUITE}/a(): 1 is not 2"],
+        )
+
+
+class CompareTests(unittest.TestCase):
+    def test_a_list_names_tests_as_their_events_do(self) -> None:
+        lines = ["Building for debugging...", f"{SUITE}/a(b:)", "Core.`x y`()/Foo.swift:8:2"]
+        self.assertEqual(gate.listed_tests(lines), [f"{SUITE}/a(b:)", "Core.`x y`()"])
+
+    def test_a_name_that_ran_never_twice_or_unlisted_is_a_problem(self) -> None:
+        self.assertEqual(
+            gate.compare("test", ["a", "b", "c"], ["b", "b", "c", "d"]),
+            ["test did not run: a", "test is not listed: d", "test ran 2 times: b"],
+        )
+
+
+class SelectTests(unittest.TestCase):
+    LANES = [
+        gate.Lane("build/tests", ()),
+        gate.Lane("tests/a", (), needs=("build/tests",)),
+        gate.Lane("tests/b", (), needs=("build/tests",)),
+        gate.Lane("lint", ()),
+    ]
+
+    def names(self, *only: str) -> list[str]:
+        return [lane.name for lane in gate.select(self.LANES, only)]
+
+    def test_a_group_brings_its_lanes_and_what_they_need(self) -> None:
+        self.assertEqual(self.names("tests"), ["build/tests", "tests/a", "tests/b"])
+        self.assertEqual(self.names("tests/b"), ["build/tests", "tests/b"])
+
+    def test_an_unknown_lane_is_an_error(self) -> None:
+        with self.assertRaises(ValueError):
+            self.names("test")
+
+
+class TreeTests(unittest.TestCase):
+    def test_a_file_that_changed_came_or_went_fails(self) -> None:
+        result = gate.tree_result({"a": "1", "b": "1", "c": "1"}, {"a": "1", "b": "2", "d": "1"})
+        self.assertEqual(
+            result.problems, [f"changed during the gate: {name}" for name in ("b", "c", "d")]
+        )
+        self.assertEqual(gate.tree_result({"a": "1"}, {"a": "1"}).status, "PASS")
+
+
+class RunTests(unittest.TestCase):
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+        patch = mock.patch.object(gate, "OUT", self.folder)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def run_lanes(self, *lanes: gate.Lane, pool: int = 4, limit: float = 30) -> dict[str, str]:
+        results = gate.run(lanes, pool, dict(os.environ), lambda *_: None, limit)
+        return {name: result.status for name, result in results.items()}
+
+    def shell(self, name: str, script: str, **options: object) -> gate.Lane:
+        return gate.Lane(name, ("/bin/sh", "-c", script), **options)
+
+    def test_every_lane_ends_whatever_another_does(self) -> None:
+        self.assertEqual(
+            self.run_lanes(
+                self.shell("bad", "exit 3"),
+                self.shell("good", "true"),
+                self.shell("lost", "true", needs=("bad",)),
+                self.shell("judged", "true", judge=lambda: ["no test ran"]),
+                self.shell("killed", "kill -SEGV $$"),
+            ),
+            {"bad": "FAIL", "good": "PASS", "judged": "FAIL", "killed": "FAIL", "lost": "SKIP"},
+        )
+
+    def test_a_lane_that_hangs_fails_and_is_ended(self) -> None:
+        marker = self.folder / "pid"
+        lane = self.shell("slow", f"sleep 60 & echo $! > {marker}; wait")
+        self.assertEqual(self.run_lanes(lane, limit=0.5), {"slow": "FAIL"})
+        self.assertNotIn(int(marker.read_text()), gate.process_table())
+
+    def test_a_pool_of_one_runs_one_lane_at_a_time(self) -> None:
+        held = self.folder / "held"
+        script = f"mkdir {held} && sleep 0.2 && rmdir {held}"
+        lanes = [self.shell(name, script) for name in "abc"]
+        self.assertEqual(set(self.run_lanes(*lanes, pool=1).values()), {"PASS"})
+
+
+class StopTests(unittest.TestCase):
+    # A lane whose child leads a session of its own and ignores the polite signal.
+    CHILD = "import os, signal, time; signal.signal(signal.SIGTERM, signal.SIG_IGN); time.sleep(60)"
+
+    def gate_process(self, folder: str) -> tuple[subprocess.Popen[bytes], int]:
+        """A process that runs one lane, and the process that lane started."""
+        marker = Path(folder) / "pid"
+        lane = textwrap.dedent(f"""
+            import subprocess, sys
+            child = subprocess.Popen([sys.executable, "-c", {self.CHILD!r}], start_new_session=True)
+            open({str(marker)!r}, "w").write(str(child.pid))
+            child.wait()
+        """)
+        runner = textwrap.dedent(f"""
+            import os, signal, sys
+            from pathlib import Path
+            sys.path.insert(0, {str(Path(gate.__file__).parent)!r})
+            import gate
+            gate.OUT = Path({folder!r})
+            gate.stop.__defaults__ = (0.5,)
+            for number in (signal.SIGINT, signal.SIGTERM):
+                signal.signal(number, gate.cancel)
+            lane = gate.Lane("lane", (sys.executable, "-c", {lane!r}))
+            try:
+                gate.run([lane], 1, dict(os.environ), lambda *_: None)
+            except gate.Cancelled:
+                sys.exit(130)
+        """)
+        process = subprocess.Popen([sys.executable, "-c", runner])
+        deadline = time.monotonic() + 10
+        while not (marker.exists() and marker.read_text()) and time.monotonic() < deadline:
+            time.sleep(0.05)
+        return process, int(marker.read_text())
+
+    def test_a_cancelled_gate_ends_what_its_lanes_started(self) -> None:
+        for number in (signal.SIGINT, signal.SIGTERM):
+            with self.subTest(number), tempfile.TemporaryDirectory() as folder:
+                process, child = self.gate_process(folder)
+                self.assertIn(child, gate.process_table())
+                process.send_signal(number)
+                self.assertEqual(process.wait(timeout=10), 130)
+                self.assertNotIn(child, gate.process_table())
+
+
+class ReportTests(unittest.TestCase):
+    def test_a_lane_prints_its_status_name_and_seconds(self) -> None:
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            mock.patch.object(gate, "OUT", Path(folder)),
+            contextlib.redirect_stdout(io.StringIO()) as output,
+        ):
+            gate.printed("docs", gate.Result("PASS", 12.4))
+            gate.printed("lint", gate.Result("FAIL", 3, ["exit status 1"]))
+            gate.printed("tests", gate.Result("SKIP", problems=["build failed"]))
+        self.assertEqual(
+            output.getvalue(),
+            "PASS  docs (12s)\nFAIL  lint (3s)\n      exit status 1\nSKIP  tests (build failed)\n",
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

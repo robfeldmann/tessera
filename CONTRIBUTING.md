@@ -116,21 +116,20 @@ hk check                                   # the file-level steps on changed fil
 
 ### The quality gate
 
-Before opening a PR or handing work off, run this gate in order and make every step pass — focused checks alone are not sufficient:
+Before opening a PR or handing work off, run this gate in order and make every step pass – focused checks alone are not sufficient:
 
 ```sh
-mise run quality:format        # 1. auto-apply SwiftLint --fix, swift-format, and markup formatting (mutates)
-mise run core:test             # 2. the complete Swift test suite
-mise run quality:lint          # 3. strict format, lint, Markdown, spelling, wireframe, and architecture checks
+mise run quality:format  # 1. auto-apply SwiftLint --fix, swift-format, and markup formatting (mutates)
+mise run ci:gate         # 2. every check, each once (macOS)
 ```
 
-Steps 2 and 3 are bundled as `mise run ci:check` if you prefer one command, which also fails on a [compiler warning](#compiler-warnings). On macOS, also run `mise run docs:lint` when a change touches `.docc` files, public API doc comments, or reference documentation (DocC validation is macOS-only): `quality:lint` skips the `docc` step, and CI's Documentation workflow runs it. After editing Markdown, validate it with `hk check <path>`.
+`ci:gate` builds the package and the Examples with [warnings as errors](#compiler-warnings), then runs both test suites, the scenario corpus, `quality:lint`, and `docs:lint`. A lane that fails does not stop the others. `mise run ci:gate --only lint` runs one lane and what it needs, `--list` names them, and each lane's log is in `.build/gate/`. On Linux, run `mise run ci:check` instead: DocC validation is macOS-only, and CI's Documentation workflow runs it. After editing Markdown, validate it with `hk check <path>`.
 
 ### Compiler warnings
 
 A Swift warning in the package or the Examples, tests included, fails CI. The `test` legs, `test (parallel, ubuntu-latest)`, `lint` where it compiles, and the library build of `static Linux SDK` set `TESSERA_WARNINGS_AS_ERRORS=1`, which makes both manifests treat warnings as errors. `test (xcode-27)` and `test (parallel, ubuntu-latest)` report a failure without failing the run, so a warning that only Xcode 27.2 prints does not block a merge.
 
-An everyday `swift build`, `mise run core:test`, and `mise run dev:*` only warn. To check before pushing, run `mise run ci:build-test`, which sets the variable for the package, the Examples, and their tests. `mise run ci:check` sets it for what it compiles, which leaves out the Examples' tests. You can also set it on a command; the VM tasks pass it into their guest, where they build and test the package but not the Examples:
+An everyday `swift build`, `mise run core:test`, and `mise run dev:*` only warn. To check before pushing, run `mise run ci:gate --only build`, which sets the variable for the package, the Examples, and their tests. `mise run ci:check` sets it for what it compiles, which leaves out the Examples' tests. You can also set it on a command; the VM tasks pass it into their guest, where they build and test the package but not the Examples:
 
 ```sh
 TESSERA_WARNINGS_AS_ERRORS=1 swift build --build-tests --only-use-versions-from-resolved-file
@@ -296,7 +295,7 @@ For each release:
 4. If the release contains `Breaking Changes`, put reviewed migration guidance directly in that changelog section so the extracted release body and RSS/Atom entry include it.
 5. Update the README dependency example from `main` to the exact released version and add or refresh a release badge only after its destination exists.
 6. Run `python3 scripts/release_notes.py v<version>`, inspect `.build/release-notes.md`, and confirm every category and bullet exactly matches the dated changelog section.
-7. Run `mise run quality:format`, the complete `swift test`, and `mise run quality:lint`, in that order. Run `mise run docs:lint` when reference documentation changed.
+7. Pass the [quality gate](#the-quality-gate).
 8. Merge the finalized release changes to `main`, then create an annotated tag with `git tag -a v<version> -m "Tessera v<version>"`.
 9. Push only the tag, then immediately verify that a fresh external Swift package resolves the tagged dependency declaration shown in the README.
 10. Run the **Draft release** workflow with the existing tag. It checks out the immutable tag, regenerates `.build/release-notes.md`, and creates or updates a draft titled `Tessera v<version>`. The curated changelog text remains first; [`.github/release.yml`](.github/release.yml) controls the generated pull-request list appended beneath it.
