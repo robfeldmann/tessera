@@ -24,9 +24,9 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 
 | Cells    | Kinds |
 | -------- | ----- |
-| fallback | 30    |
+| fallback | 28    |
 | stand-in | 0     |
-| drawn    | 46    |
+| drawn    | 48    |
 
 ## Kinds
 
@@ -74,10 +74,10 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 | [`tabs`](kinds/tabs.md)               | `Tabs`         | Lists  | lists                | 2         | drawn    | yes       | implemented |
 | [`chart`](kinds/chart.md)             | `Chart`        | Motion | data                 | 4         | fallback | yes       | ready       |
 | [`effort`](kinds/effort.md)           | `Effort`       | Motion | motion               | 4         | drawn    | yes       | implemented |
-| [`elapsed`](kinds/elapsed.md)         | `Elapsed`      | Motion | motion               | 4         | fallback | yes       | ready       |
+| [`elapsed`](kinds/elapsed.md)         | `Elapsed`      | Motion | motion               | 4         | drawn    | yes       | implemented |
 | [`meter`](kinds/meter.md)             | `Meter`        | Motion | data                 | 1         | drawn    | yes       | implemented |
 | [`progress`](kinds/progress.md)       | `ProgressView` | Motion | data                 | 1         | drawn    | yes       | implemented |
-| [`rate`](kinds/rate.md)               | `Rate`         | Motion | motion               | 4         | fallback | yes       | ready       |
+| [`rate`](kinds/rate.md)               | `Rate`         | Motion | motion               | 4         | drawn    | yes       | implemented |
 | [`shimmer`](kinds/shimmer.md)         | `Shimmer`      | Motion | motion               | 4         | fallback | yes       | ready       |
 | [`skeleton`](kinds/skeleton.md)       | `Skeleton`     | Motion | motion               | 4         | fallback | yes       | ready       |
 | [`spinner`](kinds/spinner.md)         | `Spinner`      | Motion | motion               | 4         | fallback | yes       | ready       |
