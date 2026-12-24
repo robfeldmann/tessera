@@ -678,7 +678,9 @@ struct TableDrawing: Equatable, Sendable {
     case .danger: (fill, role) = (.faint(.destructive), .destructive)
     case .default, .quiet: (fill, role) = (.faint(.accent), .accent)
     }
-    return .capped(label + keys, fill: fill, role: role, in: environment)
+    // Behind a modal layer a button ends in brackets, as every ``Button`` does.
+    return .capped(
+      label + keys, fill: fill, role: role, isChosen: true, in: environment)
   }
 
   /// A small button drawn as a ``Button`` draws itself: its palette, its caps in the

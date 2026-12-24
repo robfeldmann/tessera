@@ -101,6 +101,8 @@ package struct TextEntryLook {
     } else if isActive {
       edge = roles[status.isInvalid ? .error : .focus]
       edge.attributes.insert(.bold)
+      // Behind a modal layer the field takes no keys, though the program holds it open.
+      edge.fillEnd = .blank
       edges = Self.focusedEdges(in: environment)
     } else if status.isInvalid {
       edges = restEdges

@@ -6,7 +6,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
 
 // MARK: - Cells
 
@@ -1670,8 +1670,12 @@ struct `The page behind a modal card` {
     #expect(behind[8].contains("[On]"))
   }
 
-  @Test
-  func `keeps the chosen tab, page, place and day told in brackets`() async throws {
+  @Test(arguments: [PictureProfile.unicode, .noColor, .light16])
+  func `keeps the chosen tab, page, place and day told in brackets`(
+    profile: PictureProfile
+  ) async throws {
+    var raised = KindLooks()
+    raised.navActivePill = .neutralRaised
     let picture = try await drawnPicture(
       VStack(alignment: .leading, spacing: 0) {
         Tabs(
@@ -1681,13 +1685,17 @@ struct `The page behind a modal card` {
         Pager(page: 2, pages: 3).variant(.pages)
         Nav([NavItem("Home", id: "home"), NavItem("Logs", id: "logs")], active: "home")
           .variant(.pills)
+        Nav([NavItem("Docs", id: "docs"), NavItem("Keys", id: "keys")], active: "keys")
+          .variant(.pills)
+          .environment(\.kindLooks, raised)
         CalendarView(.day("2026-10-21"))
         Overlay("Sure?", size: .sm) { line("Now?") }.modal()
-      }, columns: 80, rows: 30, profile: .unicode)
+      }, columns: 80, rows: 30, profile: profile)
     let behind = picture.rows.joined(separator: "\n")
     #expect(behind.contains("[Log]"))
     #expect(behind.contains("[2]"))
     #expect(behind.contains("[Home]"))
+    #expect(behind.contains("[Keys]"))
     #expect(behind.contains("[21]"))
   }
 
@@ -1725,6 +1733,23 @@ struct `The page behind a modal card` {
         Button("Dis") {}.disabled(true)
       }, profile: profile)
     #expect(behind[0].hasPrefix("[Go] [Std] [On] [Rm] [Dis]"))
+
+    func row(_ button: TableButton) -> TableRow {
+      TableRow(button.text ?? "", cells: ["act": .button(button)])
+    }
+    let (_, table) = try await openAndBehind(
+      Table(
+        columns: [TableColumn("act", grow: 1)],
+        rows: [
+          row(TableButton("Go", act: "go").variant(.primary)),
+          row(TableButton("Std", act: "std")),
+          row(TableButton("Rm", act: "rm").variant(.danger)),
+          row(TableButton("Dis", act: "dis").disabled()),
+        ]), profile: profile)
+    let cells = table.map { $0.trimmingCharacters(in: .whitespaces) }
+    for label in ["[Go]", "[Std]", "[Rm]", "[Dis]"] {
+      #expect(cells.contains(label))
+    }
   }
 
   @Test(arguments: [PictureProfile.unicode, .noColor])
@@ -1793,16 +1818,18 @@ struct `The page behind a modal card` {
     #expect(behindText[0] == " ab…")
   }
 
-  @Test
-  func `keeps a picker's chosen tab, filters and row chips told in brackets`()
-    async throws
-  {
+  @Test(arguments: [PictureProfile.unicode, .noColor, .light16])
+  func `keeps a picker's chosen tab, filters and row chips told in brackets`(
+    profile: PictureProfile
+  ) async throws {
+    // The chips are on a row the selection is not on, whose reverse video brackets them all.
     let (_, behind) = try await openAndBehind(
       Picker(
         items: [
+          PickerItem("bee", id: "bee"),
           PickerItem("ant", id: "ant")
-            .chips([PickerChip("main").on(), PickerChip("dev")])
-        ], selection: "ant"
+            .chips([PickerChip("main").on(), PickerChip("dev")]),
+        ], selection: "bee"
       )
       .tabs([PickerTab("New", id: "new"), PickerTab("Star", id: "star")])
       .tab("star")
@@ -1810,11 +1837,26 @@ struct `The page behind a modal card` {
         PickerStrip(
           label: "F",
           items: [PickerStripItem("Err", id: "e").on(), PickerStripItem("Off", id: "o")])),
-      columns: 70)
+      columns: 70, profile: profile)
     let text = behind.joined(separator: "\n")
     #expect(text.contains("New [Star]"))
     #expect(text.contains("[✔ Err]  Off"))
     #expect(text.contains("[main]  dev "))
+  }
+
+  @Test(arguments: [PictureProfile.unicode, .noColor, .ascii])
+  func `takes the bars off a select the program holds open`(profile: PictureProfile)
+    async throws
+  {
+    let (open, behind) = try await openAndBehind(
+      Select([SelectOption("ada", label: "Ada")], selection: "ada").search().open(),
+      columns: 20, profile: profile)
+    let bars = profile == .ascii ? (">", "<") : ("▌", "▐")
+    #expect(open[0].hasPrefix(bars.0))
+    #expect(open[0].hasSuffix(bars.1))
+    #expect(behind[0].hasPrefix(" "))
+    #expect(!behind[0].contains(bars.1))
+    #expect(behind[0].contains("Type to"))
   }
 
   @Test

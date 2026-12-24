@@ -56,8 +56,10 @@ extension RowLine {
     let caps = CapShape.squared.caps(in: environment.charset)
     let labelStyle = caps.inFill ? fillStyle : roles[role]
     let capStyle = caps.inFill ? fillStyle.chipCaps : roles[role]
-    let leading = isChosen ? capStyle?.ending(.openingBracket) : capStyle
-    let trailing = isChosen ? capStyle?.ending(.closingBracket) : capStyle
+    // A fill that paints nothing leaves a blank cell, which is a bracket just the same
+    // where the chip is chosen.
+    let leading = isChosen ? (capStyle ?? Style()).ending(.openingBracket) : capStyle
+    let trailing = isChosen ? (capStyle ?? Style()).ending(.closingBracket) : capStyle
     var line = RowLine()
     line.append(capText(caps.leading, style: capStyle).content, leading ?? Style())
     line.append(text, labelStyle)

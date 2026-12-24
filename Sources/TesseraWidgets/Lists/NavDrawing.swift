@@ -292,7 +292,7 @@ extension NavPlan {
       let capStyle = fill.chipCaps
       canvas.put(
         capStyle == nil ? " " : caps.leading, column: start, row: 0,
-        style: capStyle?.ending(.openingBracket) ?? fill)
+        style: (capStyle ?? fill).ending(.openingBracket))
       var column = start + 1
       for part in entry.parts {
         canvas.put(part.text, column: column, row: 0, style: fill)
@@ -300,7 +300,7 @@ extension NavPlan {
       }
       canvas.put(
         capStyle == nil ? " " : caps.trailing, column: column, row: 0,
-        style: capStyle?.ending(.closingBracket) ?? fill)
+        style: (capStyle ?? fill).ending(.closingBracket))
       return
     }
     let well = roles[.primary].merging(roles[.surface])
