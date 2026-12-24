@@ -226,7 +226,7 @@ public actor TerminalSession {
   /// Color capability used by the renderer after applying the policy and user constraints.
   public private(set) var effectiveColorCapability: ColorCapability
 
-  /// Whether the session environment explicitly contained `NO_COLOR`.
+  /// Whether the session environment set `NO_COLOR` to a non-empty value.
   public private(set) var hasNoColorEnvironment: Bool
 
   /// Whether the session environment identified a dumb-family `TERM`.

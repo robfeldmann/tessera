@@ -375,6 +375,12 @@ public struct TerminalApplicationConfiguration: Equatable, Sendable {
     }
   }
 
+  /// Whether the environment asks for no colour. As <https://no-color.org> specifies, only a
+  /// non-empty `NO_COLOR` does.
+  private static func hasNoColor(in environment: [String: String]) -> Bool {
+    environment["NO_COLOR"]?.isEmpty == false
+  }
+
   private static func hasDumbTerminal(in environment: [String: String]) -> Bool {
     guard let term = environment["TERM"]?.lowercased() else {
       return false
@@ -418,7 +424,7 @@ public struct TerminalApplicationConfiguration: Equatable, Sendable {
       capabilities: detectedCapabilities,
       runsActiveProbes: runsActiveProbes,
       hasDumbTerminal: Self.hasDumbTerminal(in: environment),
-      hasNoColorEnvironment: environment.keys.contains("NO_COLOR")
+      hasNoColorEnvironment: Self.hasNoColor(in: environment)
     )
   }
 
