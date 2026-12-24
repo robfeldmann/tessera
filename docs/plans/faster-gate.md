@@ -12,10 +12,10 @@ Goal: a change's whole gate takes about 5 minutes on a warm checkout and under 8
 
 ## Progress
 
-- [x] 1 Seeded faults: 24 faults, each caught by the lane that owns it with one lane at a time (`mise run ci:gate-selftest`), and 19 of them caught by the older tasks (`--gate tasks`; the other five repeat a task already shown). The checkout was unchanged after each run.
+- [x] 1 Seeded faults: 24 faults, each caught by the lane that owns it with one lane at a time (`mise run ci:gate-selftest`), and 19 of them caught by the older tasks (`--gate tasks`; the other five repeat a task already shown). The checkout was unchanged after each run. At `2382cc9c`, all 29 faults were caught by their lanes in one run of 17.6 minutes on the MacBook Pro.
 - [x] 2 One configuration: 1085 s cold on the work Mac, setup included, against 1475 s; 4715 tests in 296 suites, 143 in 22, and 393 scenarios, as in the baseline.
 - [x] 3 Lanes and shards: 356 to 379 s cold on the work Mac in three runs (404 to 474 with setup) and 141 to 145 s warm, against 1085 s in one lane; on the MacBook Pro 164 s cold and 80 to 117 s warm, against 535 s. The counts were the baseline's in every run. The timing lane passed 20 of 20 beside 27 busy loops on the MacBook Pro. The faults were each caught by their lane, 27 in one run and the last one alone after its seed was corrected.
-- [x] 4 A warm checkout and a queue: a second gate of the same commit was ready in 0 s, compiled only SwiftPM's command plugins, and took 141 s with the cold gate's counts. A gate of another name waited its turn, a newer commit of the same name cancelled the older one, and closing the connection, in setup and in the middle of the tests, left no process behind.
+- [x] 4 A warm checkout and a queue: a second gate of the same commit was ready in 0 s, compiled only SwiftPM's command plugins, and took 141 s with the cold gate's counts. A gate of another name waited its turn, a newer commit of the same name cancelled the older one, and closing the connection, in setup and in the middle of the tests, left no process behind. At `2382cc9c`, setup included: 440 s cold and 139 to 145 s warm in three runs on the work Mac; 185 s cold and 84 and 87 s warm on the MacBook Pro, which the same runner serves with `--here`. The counts were the baseline's in every run.
 - [x] 5 Trims: `ReplayRoundTripTests` and `TernRecordingTests` take about 9 s together against 28, the viewport test 9.3 against 10.6, `GoldenTests` 31 against 33. No golden, test, or case changed.
 - [x] 6 A ratchet on test time: `mise run ci:gate-times <before> <after>...`. Replayed over the 112 recorded gates that ran the root suite twice, it names the picker's search (33 of the 39 s its change added) and the pause tests' waits; two runs of one commit, 224 comparisons, name a suite in 4, all from three gates the machine slowed. A second run rules out such a suite unless the machine slows that run too, as it did in one of them.
 - [ ] 7 Autoresearch
@@ -68,11 +68,11 @@ Delivers: a capped run that looks for more time in the corpus, the root suite, a
 
 ## Acceptance
 
-- [ ] A cold gate under 8 minutes and a warm one of about 5 on the work Mac, three runs each
-- [ ] The same tests, cases, scenarios, and checks as the baseline, less only what a Decision names
-- [ ] The seeded faults each fail the lane that owns them
+- [x] A cold gate under 8 minutes and a warm one of about 5 on the work Mac, three runs each
+- [x] The same tests, cases, scenarios, and checks as the baseline, less only what a Decision names
+- [x] The seeded faults each fail the lane that owns them
 - [ ] The old serial gate passes on the branch's tip
-- [ ] `AGENTS.md` and `CONTRIBUTING.md` name the one command
+- [x] `AGENTS.md` and `CONTRIBUTING.md` name the one command
 
 ## Decisions
 
