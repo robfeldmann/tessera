@@ -7,11 +7,17 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@testable import TesseraWidgets
+@_spi(Kinds) @testable import TesseraWidgets
 
 /// A terminal with Nerd Font glyphs that tells every role apart.
 private let nerdFontProbe = TerminalProfile(
   colors: .truecolor, glyphs: .nerdFont, theme: .probe)
+
+/// Every preset under its name, in the order the pages' sheets draw them.
+private let presets: [(name: String, style: ScrollIndicatorStyle)] = [
+  ("standard", .standard), ("thin", .thin), ("inner", .inner), ("outer", .outer),
+  ("dashed", .dashed), ("dotted", .dotted), ("heavy", .heavy), ("thumbOnly", .thumbOnly),
+]
 
 /// An application whose root view is `root`, drawn on a screen as large as the root takes.
 @MainActor
@@ -229,6 +235,40 @@ struct ScrollIndicatorTests {
     }
   }
 
+  /// One named row for each preset: a strip of 15 cells whose thumb starts at its fifth.
+  @MainActor
+  private func presetRows(_ profile: TerminalProfile) async throws -> ScreenGrid {
+    try await screen(25, 8, profile: profile) {
+      VStack(spacing: 0) {
+        ForEach(presets, id: \.name) { preset in
+          HStack(spacing: 0) {
+            TesseraCore.Text(
+              preset.name.padding(toLength: 10, withPad: " ", startingAt: 0))
+            ScrollIndicator(
+              axis: .horizontal, contentExtent: 75, viewportExtent: 15,
+              effectiveOffset: 20
+            ).scrollIndicatorStyle(preset.style)
+          }
+        }
+      }
+    }
+  }
+
+  /// One column for each preset, a blank between them: a strip of 7 cells whose thumb
+  /// starts at its third.
+  @MainActor
+  private func presetColumns(_ profile: TerminalProfile) async throws -> ScreenGrid {
+    try await screen(15, 7, profile: profile) {
+      HStack(spacing: 1) {
+        ForEach(presets, id: \.name) { preset in
+          ScrollIndicator(
+            axis: .vertical, contentExtent: 14, viewportExtent: 7, effectiveOffset: 4
+          ).scrollIndicatorStyle(preset.style)
+        }
+      }
+    }
+  }
+
   /// The page's fence, each named with a literal id so conformance sees the pin.
   private func pageWireframe(_ id: String) throws -> Wireframe {
     switch id {
@@ -287,6 +327,272 @@ struct ScrollIndicatorTests {
       from: screen, column: 0, row: 0, isWholeScreen: true)
 
     #expect(difference == nil, "\(difference.map { "\($0)" } ?? "")")
+  }
+
+  @Test
+  func `each preset draws its own thumb and track along a row`() async throws {
+    let screen = try await presetRows(nerdFontProbe)
+    let wireframe = try Wireframe.fence(
+      "docs/design/primitives/scroll-indicator.md", "preset-rows")
+    let difference = wireframe.difference(
+      from: screen, column: 0, row: 0, isWholeScreen: true)
+    #expect(difference == nil, "\(difference.map { "\($0)" } ?? "")")
+    assertInlineSnapshot(of: try screen.styledGridText(), as: .lines) {
+      """
+      ── chars ──
+      standard  ────🬋🬋🬋────────
+      thin      ────━━━────────
+      inner     ────🮂🮂🮂────────
+      outer     ────▂▂▂────────
+      dashed    ╌╌╌╌🬋🬋🬋╌╌╌╌╌╌╌╌
+      dotted    ┈┈┈┈🬋🬋🬋┈┈┈┈┈┈┈┈
+      heavy     ━━━━🬋🬋🬋━━━━━━━━
+      thumbOnly     🬋🬋🬋
+      ── style ──
+      ..........AAAABBBAAAAAAAA
+      ..........AAAABBBAAAAAAAA
+      ..........AAAABBBAAAAAAAA
+      ..........AAAABBBAAAAAAAA
+      ..........AAAABBBAAAAAAAA
+      ..........AAAABBBAAAAAAAA
+      ..........AAAABBBAAAAAAAA
+      ..............BBB
+      ── legend ──
+      .  default
+      A  fg=border
+      B  fg=accent
+
+      """
+    }
+  }
+
+  @Test
+  func `each preset draws its own thumb and track down a column`() async throws {
+    let columns = try await presetColumns(listProbe).styledGridText()
+    assertInlineSnapshot(of: columns, as: .lines) {
+      """
+      ── chars ──
+      │ │ │ │ ╎ ┊ ┃
+      │ │ │ │ ╎ ┊ ┃
+      █ ┃ ▌ ▐ █ █ █ █
+      █ ┃ ▌ ▐ █ █ █ █
+      █ ┃ ▌ ▐ █ █ █ █
+      │ │ │ │ ╎ ┊ ┃
+      │ │ │ │ ╎ ┊ ┃
+      ── style ──
+      A.A.A.A.A.A.A
+      A.A.A.A.A.A.A
+      B.B.B.B.B.B.B.B
+      B.B.B.B.B.B.B.B
+      B.B.B.B.B.B.B.B
+      A.A.A.A.A.A.A
+      A.A.A.A.A.A.A
+      ── legend ──
+      .  default
+      A  fg=border
+      B  fg=accent
+
+      """
+    }
+  }
+
+  @Test
+  func `the Unicode charset draws rows without Legacy Computing glyphs`() async throws {
+    let rows = try await presetRows(listProbe).styledGridText()
+    assertInlineSnapshot(of: rows, as: .lines) {
+      """
+      ── chars ──
+      standard  ────━━━────────
+      thin      ────━━━────────
+      inner     ────▔▔▔────────
+      outer     ────▂▂▂────────
+      dashed    ╌╌╌╌━━━╌╌╌╌╌╌╌╌
+      dotted    ┈┈┈┈━━━┈┈┈┈┈┈┈┈
+      heavy     ────━━━────────
+      thumbOnly     ━━━
+      ── style ──
+      ..........AAAABBBAAAAAAAA
+      ..........AAAABBBAAAAAAAA
+      ..........AAAABBBAAAAAAAA
+      ..........AAAABBBAAAAAAAA
+      ..........AAAABBBAAAAAAAA
+      ..........AAAABBBAAAAAAAA
+      ..........AAAABBBAAAAAAAA
+      ..............BBB
+      ── legend ──
+      .  default
+      A  fg=border
+      B  fg=accent
+
+      """
+    }
+  }
+
+  @Test
+  func `every preset collapses to the ASCII glyphs along a row`() async throws {
+    let rows = try await presetRows(listProbeASCII).styledGridText()
+    assertInlineSnapshot(of: rows, as: .lines) {
+      """
+      ── chars ──
+      standard  ----###--------
+      thin      ----###--------
+      inner     ----###--------
+      outer     ----###--------
+      dashed    ----###--------
+      dotted    ----###--------
+      heavy     ----###--------
+      thumbOnly     ###
+      ── style ──
+      ..........AAAABBBAAAAAAAA
+      ..........AAAABBBAAAAAAAA
+      ..........AAAABBBAAAAAAAA
+      ..........AAAABBBAAAAAAAA
+      ..........AAAABBBAAAAAAAA
+      ..........AAAABBBAAAAAAAA
+      ..........AAAABBBAAAAAAAA
+      ..............BBB
+      ── legend ──
+      .  default
+      A  fg=border
+      B  fg=accent
+
+      """
+    }
+  }
+
+  @Test
+  func `every preset collapses to the ASCII glyphs down a column`() async throws {
+    let columns = try await presetColumns(listProbeASCII).styledGridText()
+    assertInlineSnapshot(of: columns, as: .lines) {
+      """
+      ── chars ──
+      | | | | | | |
+      | | | | | | |
+      # # # # # # # #
+      # # # # # # # #
+      # # # # # # # #
+      | | | | | | |
+      | | | | | | |
+      ── style ──
+      A.A.A.A.A.A.A
+      A.A.A.A.A.A.A
+      B.B.B.B.B.B.B.B
+      B.B.B.B.B.B.B.B
+      B.B.B.B.B.B.B.B
+      A.A.A.A.A.A.A
+      A.A.A.A.A.A.A
+      ── legend ──
+      .  default
+      A  fg=border
+      B  fg=accent
+
+      """
+    }
+  }
+
+  @Test
+  func `no preset pairs a thumb with a track of the same glyph`() {
+    for preset in presets {
+      for axis in [Axis.horizontal, .vertical] {
+        for charset in Charset.allCases {
+          let glyphs = preset.style.glyphs(along: axis, in: charset)
+          #expect(glyphs.thumb != glyphs.track, "\(preset.name) \(axis) \(charset)")
+        }
+      }
+    }
+  }
+
+  @Test
+  func `a preset without a track paints nothing beside its thumb`() async throws {
+    let column = try await screen(1, 6) {
+      ZStack {
+        TesseraCore.Text("a\nb\nc\nd\ne\nf")
+        ScrollIndicator(
+          axis: .vertical, contentExtent: 12, viewportExtent: 6, effectiveOffset: 3
+        ).scrollIndicatorStyle(.thumbOnly)
+      }
+    }
+    let row = try await screen(6, 1) {
+      ZStack {
+        TesseraCore.Text("abcdef")
+        ScrollIndicator(
+          axis: .horizontal, contentExtent: 12, viewportExtent: 6, effectiveOffset: 3
+        ).scrollIndicatorStyle(.thumbOnly)
+      }
+    }
+    assertInlineSnapshot(of: try column.styledGridText(), as: .lines) {
+      """
+      ── chars ──
+      a
+      █
+      █
+      █
+      e
+      f
+      ── style ──
+
+      A
+      A
+      A
+      ── legend ──
+      .  default
+      A  fg=accent
+
+      """
+    }
+    assertInlineSnapshot(of: try row.styledGridText(), as: .lines) {
+      """
+      ── chars ──
+      a━━━ef
+      ── style ──
+      .AAA
+      ── legend ──
+      .  default
+      A  fg=accent
+
+      """
+    }
+  }
+
+  @Test
+  func `a tree draws its mark in the nearest preset above it`() async throws {
+    let nodes = (1...6).map { TreeNode("n\($0)", id: "n\($0)") }
+    let trees = try await screen(10, 6) {
+      VStack(spacing: 0) {
+        Tree(nodes).frame(height: 3).scrollIndicatorStyle(.thumbOnly)
+        Tree(nodes).frame(height: 3)
+      }
+      .scrollIndicatorStyle(.thin)
+    }
+    assertInlineSnapshot(of: try trees.styledGridText(), as: .lines) {
+      """
+      ── chars ──
+      ▌     n1 █
+            n2
+            n3
+      ▌     n1 ┃
+            n2 │
+            n3 │
+      ── style ──
+      ABBBBBCCBA
+      ......DD
+      ......DD
+      EFFFFFGGFA
+      ......DD.H
+      ......DD.H
+      ── legend ──
+      .  default
+      A  fg=accent
+      B  bg=selection.fill
+      C  fg=primary bg=selection.fill
+      D  fg=primary
+      E  fg=secondary
+      F  bg=selection.inactive
+      G  fg=primary bg=selection.inactive
+      H  fg=border
+
+      """
+    }
   }
 
   @Test

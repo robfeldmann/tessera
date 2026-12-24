@@ -195,7 +195,7 @@ Horizontal thumbs match the visual thickness of their vertical counterparts, bec
 
 Horizontal strips, one preset per row, each on the same 15-cell strip with the thumb at the same offset:
 
-```wireframe 25x8
+```wireframe 25x8 id=preset-rows
 standard  ────🬋🬋🬋────────
 thin      ────━━━────────
 inner     ────🮂🮂🮂────────
@@ -355,7 +355,7 @@ The standard style never synthesizes a color, ANSI sequence, or partial foregrou
 - [Box](box.md) -- `.border` placement rides its ring, and Box paints the thumb there.
 - [ScrollView](../kinds/scroll.md), List, and [Table](../kinds/table.md) depend on this primitive's geometry and output contract. They own their own measurement, effective offset, visibility, and reservation; they do not carry a duplicate thumb calculation or an indicator state/protocol.
 
-This primitive is the one owner of the indicator for ScrollView, List and Table. The primitive, its `standard` preset and `.border` placement are built; the other seven presets and `.scrollIndicatorStyle(_:)` are not. [Scroll](../kinds/scroll.md#the-mark) draws all eight on real content, in a column and on a border. It creates no dependency on Form, Outline, source browsing, or source mapping.
+This primitive is the one owner of the indicator for ScrollView, List and Table. The primitive, its eight presets with `.scrollIndicatorStyle(_:)`, and `.border` placement are built. [Scroll](../kinds/scroll.md#the-mark) draws all eight on real content, in a column and on a border. It creates no dependency on Form, Outline, source browsing, or source mapping.
 
 ## Requirements
 

@@ -231,7 +231,8 @@ package struct _BorderRing: Equatable, LeafView {
     let track = ride.rows.clamped(to: 1..<(rows - 1))
     if !track.isEmpty {
       ride.rider.drawEdge(
-        in: &region, column: columns - 1, track: track, environment: environment)
+        in: &region, column: columns - 1, track: track, environment: environment,
+        riderEnvironment: ride.environment)
     }
   }
 }

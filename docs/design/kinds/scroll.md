@@ -689,7 +689,7 @@ A head for each group inside the scroll that stays while its group passes, as in
 
 The mark shows how much of the content is in sight and where. By default it takes the scroll's last column. On the border of a box or a card that the scroll fills to the right it takes no column: the border is its track. [ScrollIndicator](../primitives/scroll-indicator.md#parent-contract-and-absence-states) has the rule for which box carries it.
 
-A program in Swift chooses one of eight styles for the mark; a page described over the wire always has `standard`. Only `standard` is built.
+A program in Swift chooses one of eight styles for the mark; a page described over the wire always has `standard`.
 
 ```wireframe 80x13 id=presets-80
 standard            thin                inner               outer
@@ -1511,9 +1511,9 @@ The semantic environment roles are complete `Style` values named `primary`, `sec
 - **The viewport:** both axes, the optional `offset` binding, measuring and clipping, and holding the offset to the content.
 - **The keys and the wheel:** the [key table](#key-table) and the [mouse table](#mouse-table), with what a view at its end does not take going to the view around it.
 - **Bringing focus into sight:** a view that takes focus out of sight is scrolled to by every scroll view that holds it.
-- **The mark:** the `standard` style, in a column of its own or on a border with `.scrollIndicatorPlacement(.border)`. A scroll view short of the box's right side, a second overflowing scroll view under the same box, and one behind a bare `.border()` keep the column ([ScrollIndicator](../primitives/scroll-indicator.md#parent-contract-and-absence-states)).
+- **The mark:** the eight styles, chosen with `.scrollIndicatorStyle(_:)`, in a column of its own or on a border with `.scrollIndicatorPlacement(.border)`. A scroll view short of the box's right side, a second overflowing scroll view under the same box, and one behind a bare `.border()` keep the column ([ScrollIndicator](../primitives/scroll-indicator.md#parent-contract-and-absence-states)).
 
-The other seven styles with `.scrollIndicatorStyle(_:)`, following the end, the fading edges, and the pill and the chip are designed and not built.
+Following the end, the fading edges, and the pill and the chip are designed and not built.
 
 ## Requirements
 

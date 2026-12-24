@@ -978,7 +978,8 @@ private struct _OverlayEdges: Equatable, LeafView {
       down(columns - 1, track)
     }
     ride.rider.drawEdge(
-      in: &region, column: columns - 1, track: track, environment: environment)
+      in: &region, column: columns - 1, track: track, environment: environment,
+      riderEnvironment: ride.environment)
   }
 }
 

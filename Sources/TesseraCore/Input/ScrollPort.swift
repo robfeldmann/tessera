@@ -116,10 +116,11 @@ package protocol _ScrollEdgeRider: View {
 
   /// Draws the scroll view's indicator in `column` of `region`, the host's cells, on
   /// `track`, the rows of the host's edge beside the viewport, as the scroll view is at
-  /// its last layout.
+  /// its last layout. The edge is the host's, so `environment` is the host's, and
+  /// `riderEnvironment` holds what was set for the scroll view below it.
   func drawEdge(
     in region: inout RenderRegion, column: Int, track: Range<Int>,
-    environment: EnvironmentValues)
+    environment: EnvironmentValues, riderEnvironment: EnvironmentValues)
 }
 
 /// A rider of a ``_ScrollEdgeHost`` as the last layout placed it.
@@ -128,6 +129,8 @@ package struct _ScrollEdgeRide {
   package let rider: any _ScrollEdgeRider
   /// The rows of the rider's viewport, counted from the host's top row.
   package let rows: Range<Int>
+  /// The environment the rider is drawn in.
+  package let environment: EnvironmentValues
 }
 
 /// A view with an edge that a ``_ScrollEdgeRider`` below it draws a scroll view's

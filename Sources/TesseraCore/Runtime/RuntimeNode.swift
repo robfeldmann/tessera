@@ -403,6 +403,8 @@ package final class ScrollEdgeHosting {
       return nil
     }
     let top = rider.frame.origin.row - host.frame.origin.row
-    return _ScrollEdgeRide(rider: view, rows: top..<(top + rider.frame.size.rows))
+    return _ScrollEdgeRide(
+      rider: view, rows: top..<(top + rider.frame.size.rows),
+      environment: rider.environment)
   }
 }
