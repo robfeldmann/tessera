@@ -1,3 +1,4 @@
+import Foundation
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 import Testing
@@ -100,6 +101,90 @@ private struct Notice: Equatable, StatefulView {
     state: Shown, in environment: EnvironmentValues
   ) -> TickRequirement {
     state.isOver ? .none : state.since.map { .at($0 + .seconds(1)) } ?? .none
+  }
+}
+
+/// A view of no cells that holds a passive layer open for two seconds, as the holder of a
+/// toast does.
+private struct Holder: StatefulView {
+  /// Whether the layer was taken down.
+  var viewState = false
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "holder")
+  }
+
+  var body: some View {
+    EmptyView().layer(
+      isOpen: !viewState, policy: .passive, placement: .screen(.bottom),
+      closeEvent: { _ in DescribedEvent(name: "close") },
+      content: { Text("up") })
+  }
+
+  func reconcile(
+    _ isDown: inout Bool, isFocused: Bool, in environment: EnvironmentValues
+  ) {
+    isDown = environment.now >= .seconds(2)
+  }
+
+  func tickRequirement(
+    state isDown: Bool, in environment: EnvironmentValues
+  ) -> TickRequirement {
+    isDown ? .none : .at(.seconds(2))
+  }
+}
+
+/// A view that takes no room until five seconds have passed.
+private struct Later: DescribedView {
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "later")
+  }
+
+  var body: some View {
+    EnvironmentReader { environment in
+      if environment.now >= .seconds(5) {
+        Text("now")
+      }
+    }
+  }
+
+  func tickRequirement(in environment: EnvironmentValues) -> TickRequirement {
+    .at(.seconds(5))
+  }
+}
+
+/// A view that asks for one second, and tells the view it holds that it has come.
+private struct Leader: DescribedView {
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "leader")
+  }
+
+  var body: some View {
+    EnvironmentReader { environment in
+      Follower(isAsking: environment.now >= .seconds(1))
+    }
+  }
+
+  func tickRequirement(in environment: EnvironmentValues) -> TickRequirement {
+    .at(.seconds(1))
+  }
+}
+
+/// A view that asks for five seconds once it is told to, and draws the same before and
+/// after.
+private struct Follower: DescribedView {
+  let isAsking: Bool
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "follower")
+  }
+
+  var body: some View {
+    Text("a")
+  }
+
+  func tickRequirement(in environment: EnvironmentValues) -> TickRequirement {
+    isAsking ? .at(.seconds(5)) : .none
   }
 }
 
@@ -432,6 +517,65 @@ func `a view whose instant passed out of sight is up to date in the frame it ret
 
   #expect(draw(graph) == .grapheme("o"))
   #expect(graph.nextTick == nil)
+}
+
+@Test
+func `a view of no cells asks while not hidden, and closes what it holds open`() {
+  let page = Page()
+  // The holder gives a layout no subview, so a box around it is what one can leave out.
+  let graph = drawnGraph(page) {
+    Window(page: Page()) { Holder() }
+  }
+  func bottom() -> String {
+    let buffer = withTestFrame(size: size) { graph.render(into: $0) }.buffer
+    return (0..<size.columns).map { column in
+      guard case .grapheme(let text) = buffer[1, column].content else {
+        return ""
+      }
+      return text
+    }.joined().trimmingCharacters(in: .whitespaces)
+  }
+  #expect(bottom() == "up")
+  #expect(graph.nextTick == .seconds(2))
+
+  page.hidden = [0]
+  graph.resize(to: TerminalSize(columns: 8, rows: 3))
+  graph.resize(to: size)
+  #expect(graph.nextTick == nil)
+  page.hidden = []
+  graph.resize(to: TerminalSize(columns: 8, rows: 3))
+  graph.resize(to: size)
+  #expect(graph.nextTick == .seconds(2))
+
+  #expect(graph.advance(to: .seconds(2)))
+  #expect(bottom().isEmpty)
+  #expect(graph.nextTick == nil)
+}
+
+@Test
+func `a view that is empty until its instant appears when it comes`() {
+  let page = Page()
+  let graph = drawnGraph(page) { Later() }
+  #expect(graph.nextTick == .seconds(5))
+
+  #expect(graph.advance(to: .seconds(5)))
+
+  #expect(draw(graph) == .grapheme("n"))
+}
+
+@Test
+func `a view that starts asking as the view holding it catches up is heard`() {
+  let page = Page()
+  let graph = drawnGraph(page) { Leader() }
+  page.scroll = 1
+  graph.resize(to: TerminalSize(columns: 8, rows: 3))
+  graph.advance(to: .seconds(2))
+
+  page.scroll = 0
+  graph.resize(to: size)
+
+  #expect(graph.nextTick == .seconds(5))
+  #expect(graph.tickRequirements == [.at(.seconds(5))])
 }
 
 @Test

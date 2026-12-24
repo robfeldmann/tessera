@@ -320,9 +320,10 @@ package protocol DescribedView: View {
   ///
   /// A view whose body draws from ``EnvironmentValues/now`` declares it here. The graph
   /// asks after each evaluation of the body and after each layout, and heeds the answer
-  /// only while a cell of the view is in sight: one that is hidden, clipped or scrolled
-  /// away is brought up to date when it comes back instead. An instant evaluates this
-  /// view's body, and neither the root nor any view that did not ask for it.
+  /// while a cell of the view is in sight, or, for a view whose own frame has no cells,
+  /// while nothing hides it. One that is hidden, or has cells that are all clipped or
+  /// scrolled away, is brought up to date when it comes back instead. An instant evaluates
+  /// this view's body, and neither the root nor any view that did not ask for it.
   func tickRequirement(in environment: EnvironmentValues) -> TickRequirement
 
   /// Whether `event`, which a press or its release sent this view, acts for the app, as a

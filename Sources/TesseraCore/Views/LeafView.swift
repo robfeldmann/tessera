@@ -37,7 +37,8 @@ public protocol LeafView: View where Body == Never {
 /// time changes is what it draws, never its size.
 package protocol _TickingLeaf: LeafView {
   /// When the leaf is to be drawn again as time passes. The graph asks after each layout,
-  /// while a cell of the leaf is in sight, and after each instant, before it draws.
+  /// while a cell of the leaf is in sight or its frame has none and nothing hides it, and
+  /// after each instant, before it draws.
   func tickRequirement(
     state: NodeState, environment: EnvironmentValues
   ) -> TickRequirement

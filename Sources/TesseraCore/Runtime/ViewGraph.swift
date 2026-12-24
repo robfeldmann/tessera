@@ -133,8 +133,8 @@ private struct PointerReach {
 public final class ViewGraph {
   /// How many counted layout passes one ``layoutIfNeeded()`` takes at most while the
   /// readers of the declared keys, the programs told their scroll views' ports, and the
-  /// bodies that read their size settle; a pass laid out again for a change of focus or
-  /// for a reveal is not counted.
+  /// bodies that read their size settle; a pass laid out again for a change of focus, for
+  /// a reveal or for a view that comes to tick behind its instant is not counted.
   private static let maximumSettlingPasses = 3
 
   // MARK: Graph
@@ -197,8 +197,9 @@ public final class ViewGraph {
   private var stateChangedNodes: [RuntimeNode] = []
   /// Work recorded by the most recently completed graph passes.
   public private(set) var statistics = GraphStatistics()
-  /// The nodes in sight whose views asked for an instant when the input targets were last
-  /// collected. One that has been brought up to date since may ask for none; its
+  /// The ticking nodes whose views asked for an instant, or whose instant had passed, when
+  /// the input targets were last collected: those in sight, and those of no cells that
+  /// nothing hides. One that has been brought up to date since may ask for none; its
   /// ``RuntimeNode/dueAt`` says.
   private var tickingNodes: [RuntimeNode] = []
   /// Whether a resize has changed the size since the last render pass drew it, so the update
@@ -227,8 +228,11 @@ public final class ViewGraph {
   /// The nodes that hold a ``DeclaredKeysReader``, oldest first. Without one, settling
   /// costs nothing.
   private var keyReaders: [RuntimeNode] = []
+  /// The nodes the last walk found ticking again with their instant already passed: they
+  /// came into sight, or stopped being hidden, after it.
+  private var lapsedNodes: [RuntimeNode] = []
   /// The nodes whose body the last walk found out of date: it reads their size, which
-  /// changed, or an instant they asked for passed while they were out of sight.
+  /// changed.
   private var outdatedNodes: [RuntimeNode] = []
   // swiftformat:sort:end
 
@@ -532,7 +536,8 @@ extension ViewGraph {
   /// before it reports any port; while a press is held that waits for the end of the
   /// hold. It takes up to three passes in all, not counting two laid out again for a
   /// change of focus, a layer that stays clear of the focused view, a reveal or a scroll
-  /// view that moved on or off a host's edge, and
+  /// view that moved on or off a host's edge, nor any laid out again for a view that comes
+  /// into sight behind the instant it asked for, and
   /// reports nothing after the last: a port the last pass laid out is reported when
   /// something next lays the view out, and until then
   /// ``GraphStatistics/unreportedScrollGeometries`` counts it. When focus has arrived at
@@ -567,6 +572,12 @@ extension ViewGraph {
       }
       movedScrollEdgeRiders.removeAll(keepingCapacity: true)
       refreshInputTargets()
+      // A view that comes to tick with its instant passed is brought up to date in this
+      // frame, and the pass that takes is not counted. Each is due once at a given time,
+      // since its next instant is later than it, so this ends.
+      if settleLapsedNodes() {
+        continue
+      }
       settlingPasses += 1
       guard settlingPasses < Self.maximumSettlingPasses else {
         settleFocusValues()
@@ -598,8 +609,13 @@ extension ViewGraph {
     // Hover changes how a view looks and never its size, so one pass settles it, and what
     // the passes above settled stands.
     settleHover()
-    if layoutIsPending {
+    let hoverChangedLayout = layoutIsPending
+    if hoverChangedLayout {
       measureAndPlace()
+    }
+    // A view brought up to date can take input, or ask for an instant, that it did not,
+    // and leave nothing to lay out.
+    if hoverChangedLayout || inputTargetsAreStale {
       refreshInputTargets()
     }
     statistics.unreportedScrollGeometries = scrollSettler.unreportedPortCount
@@ -2795,19 +2811,19 @@ extension ViewGraph {
     clock.now
   }
 
-  /// The earliest instant, later than ``time``, that a view in sight asks for, or `nil`
+  /// The earliest instant, later than ``time``, that a ticking view asks for, or `nil`
   /// when none asks for one: the time a host next calls ``advance(to:)``.
   ///
-  /// The graph lays out first when layout is pending. A view asks only while a cell of it
-  /// is in sight, under an open layer or not: one that is hidden, or clipped or scrolled
-  /// away, asks for nothing until it comes back. The value is collected with the focus
-  /// order, so reading it walks no tree.
+  /// The graph lays out first when layout is pending. A view ticks while a cell of it is in
+  /// sight, under an open layer or not. One whose own frame has no cells has nothing to
+  /// clip away, so it ticks while nothing hides it. One that is hidden, or has cells that
+  /// are all clipped or scrolled away, asks for nothing until it comes back. The value is
+  /// collected with the focus order, so reading it walks no tree.
   package var nextTick: Duration? {
     layoutIfNeeded()
     var earliest: Duration?
     for node in tickingNodes {
-      // An instant already past belongs to a view the next layout brings up to date.
-      guard let dueAt = node.dueAt, dueAt > clock.now else {
+      guard let dueAt = comingInstant(of: node) else {
         continue
       }
       earliest = earliest.map { min($0, dueAt) } ?? dueAt
@@ -2815,20 +2831,25 @@ extension ViewGraph {
     return earliest
   }
 
-  /// What the views in sight that ask for an instant to come ask for, in document order,
+  /// What the ticking views that ask for an instant to come ask for, in document order,
   /// the page before the layers. ``nextTick`` is the earliest of their instants; a host
   /// that waits for motion to end reads here whether any of it does.
   package var tickRequirements: [TickRequirement] {
     layoutIfNeeded()
     return tickingNodes.compactMap { node in
-      guard node.dueAt != nil else {
-        return nil
-      }
-      return tickRequirement(of: node)
+      comingInstant(of: node) == nil ? nil : tickRequirement(of: node)
     }
   }
 
-  /// Moves the views' time on to `time` and marks each view in sight whose instant has
+  /// The instant `node` asks for, when it is later than ``time``.
+  private func comingInstant(of node: RuntimeNode) -> Duration? {
+    guard let dueAt = node.dueAt, dueAt > clock.now else {
+      return nil
+    }
+    return dueAt
+  }
+
+  /// Moves the views' time on to `time` and marks each ticking view whose instant has
   /// come, and answers whether there was one, so that the graph is to be rendered.
   ///
   /// A leaf that is due is drawn again and not laid out; a view with a body has it
@@ -2866,6 +2887,7 @@ extension ViewGraph {
       update()
     } else {
       statistics = GraphStatistics()
+      statistics.unreportedScrollGeometries = scrollSettler.unreportedPortCount
     }
     return true
   }
@@ -3197,6 +3219,17 @@ extension ViewGraph {
     let nodes = outdatedNodes
     outdatedNodes.removeAll(keepingCapacity: true)
     reconcileInPlace(nodes)
+    return layoutIsPending
+  }
+
+  /// Evaluates again the bodies the walk found behind their instant, and answers whether
+  /// that left layout pending.
+  private func settleLapsedNodes() -> Bool {
+    guard !lapsedNodes.isEmpty else {
+      return false
+    }
+    reconcileInPlace(lapsedNodes)
+    lapsedNodes.removeAll(keepingCapacity: true)
     return layoutIsPending
   }
 
@@ -3582,6 +3615,7 @@ extension ViewGraph {
   private func refreshInputTargets() {
     var targets = InputTargets()
     tickingNodes.removeAll(keepingCapacity: true)
+    lapsedNodes.removeAll(keepingCapacity: true)
     scrollSettler.beginCollection()
     for index in layers.indices {
       (layers[index].isInert, layers[index].isCovered) = holders(of: layers[index].opener)
@@ -3737,17 +3771,15 @@ extension ViewGraph {
       node.keyReading = reader._reading(of: keys)
       var inner = environment
       inner.declaredKeys = keys
+      if node.isDescribed, let described = view as? any DescribedView {
+        noteTick(of: described, at: node)
+      }
       return inner
     }
     guard node.isDescribed, let described = view as? any DescribedView else {
       return environment
     }
-    let dueAt = described.tickRequirement(in: node.environment).next(after: clock.now)
-    if dueAt != nil, node.dueAt == nil {
-      // The last walk may have left the node out of the ones that tick.
-      inputTargetsAreStale = true
-    }
-    node.dueAt = dueAt
+    noteTick(of: described, at: node)
     if described.isFocusable {
       let isFocused = focusRouter.drawsFocus(node)
       if environment.isFocused != isFocused {
@@ -3764,6 +3796,17 @@ extension ViewGraph {
       }
     }
     return environment
+  }
+
+  /// Records on `node` the instant at which what `described`, its view, is about to
+  /// evaluate goes out of date.
+  private func noteTick(of described: any DescribedView, at node: RuntimeNode) {
+    let dueAt = described.tickRequirement(in: node.environment).next(after: clock.now)
+    if dueAt != nil, node.dueAt == nil {
+      // The last walk may have left the node out of the ones that tick.
+      inputTargetsAreStale = true
+    }
+    node.dueAt = dueAt
   }
 }
 
@@ -3908,6 +3951,10 @@ extension ViewGraph {
     if reach == .covered {
       targets.pointer.collectUnseen(node)
     }
+    // A view of no cells has nothing to clip away, so it ticks wherever nothing hides it.
+    if !node.isVisible, node.frame.isEmpty {
+      collectTick(node, node.isDescribed ? node.view as? any DescribedView : nil)
+    }
     node.isHitTarget = isTarget
     var bounds =
       isTarget || ((reach == .full || reach == .pointer) && node.takesWheel)
@@ -3929,25 +3976,25 @@ extension ViewGraph {
     return bounds
   }
 
-  /// Notes the instant the view of `node`, which is in sight, asks for: `described`, or the
-  /// leaf the node draws.
+  /// Notes the instant the view of `node`, which ticks, asks for: the leaf the node draws,
+  /// or `described`.
   ///
   /// What a layer covers or `inert(_:)` holds is drawn, so it ticks too. A view whose last
-  /// instant passed while it was out of sight is noted to be evaluated again after the
-  /// walk; a leaf needs none, as it is drawn from the time it reads.
+  /// instant passed while it did not tick is noted to be evaluated again after the walk; a
+  /// leaf needs none, as it is drawn from the time it reads.
   private func collectTick(_ node: RuntimeNode, _ described: (any DescribedView)?) {
-    if let described {
+    if let leafStorage = node.leafStorage {
+      node.dueAt = leafStorage.tickRequirement(in: node.environment)
+        .next(after: clock.now)
+    } else if let described {
       if let dueAt = node.dueAt, dueAt <= clock.now {
         node.needsFocusUpdate = true
-        outdatedNodes.append(node)
+        lapsedNodes.append(node)
         // The evaluation says when it is due next.
         tickingNodes.append(node)
         return
       }
       node.dueAt = described.tickRequirement(in: node.environment).next(after: clock.now)
-    } else if let leafStorage = node.leafStorage {
-      node.dueAt = leafStorage.tickRequirement(in: node.environment)
-        .next(after: clock.now)
     }
     if node.dueAt != nil {
       tickingNodes.append(node)

@@ -23,7 +23,7 @@ public enum TickRequirement: Equatable, Sendable {
 }
 ```
 
-- **Who is asked.** The walk that collects the input targets also collects the requirement of every node that is not hidden and has a cell in sight. A view that is scrolled or clipped away asks for nothing; a view under a layer still does.
+- **Who is asked.** The walk that collects the input targets also collects the requirement of every node that is not hidden and either has a cell in sight or has a frame of no cells. A view with cells that are all scrolled or clipped away asks for nothing; a view under a layer still does. A view of no cells, such as one that is empty until its instant or one that only holds a layer open, has nothing to clip away, so it ticks while nothing hides it.
 - **When the host wakes.** At the earliest instant any of them asks for. No common interval is worked out. With no requirement the host waits for input alone, and the process sleeps.
 - **What a tick does.** It sets the clock, draws the leaves whose instant has come, and evaluates again the views with a body whose instant has come. The root is not evaluated and `apply` is not called. A host that wakes late advances once, to the present; the beats it missed are skipped.
 - **On a described surface** the host wakes for any requirement that is left, and sends the page again when a tick changes it. The motion kinds, [`elapsed`](../../design/kinds/elapsed.md), [`rate`](../../design/kinds/rate.md) and the [toast](../../design/kinds/toast.md) ask for none there, since the surface counts for itself; each reads from the environment which sort of surface it is on ([cells nodes](the-kind-layer.md#cells-nodes)). A program's `TimelineView` does ask.
