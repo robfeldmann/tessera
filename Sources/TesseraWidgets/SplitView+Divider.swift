@@ -466,7 +466,13 @@ private struct _SplitViewRule: Equatable, _LineLeaf {
       region.write(glyph, at: position(of: cell), style: style)
     }
 
-    for line in lines where line.isUpright != isUpright {
+    // Most lines in the panes end elsewhere, and are left out before the joint of a cell
+    // reads them all.
+    let before = isUpright ? origin.column - 1 : origin.row - 1
+    for line in lines
+    where line.isUpright != isUpright
+      && (line.reaches(before) || line.reaches(before + 2))
+    {
       let cell =
         isUpright
         ? line.cells.origin.row - origin.row : line.cells.origin.column - origin.column

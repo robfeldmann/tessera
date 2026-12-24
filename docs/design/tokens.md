@@ -685,7 +685,7 @@ Glyph tables for `Border` and frame drawing. Names follow the style, not the cod
 | `ascii`        | ++++    | -   | \|  | +++++     | degradation target                                   |
 | `ascii` dashed | ++++    | -   | :   | none      | degradation of `dashed` and `heavy dashed`           |
 
-A focused heavy line takes its own set's junctions where it meets a light line, so the joint is heavy rather than mixed-weight (owner decision, 2026-10-10). Blended junctions (`divider.blending`) cover `light` and `ascii` only. Junctions draw in `border`, or in `focus` where a focused line meets them.
+A focused heavy line takes its own set's junctions where it meets a light line, so the joint is heavy rather than mixed-weight (owner decision, 2026-10-10). Blended junctions (`divider.blending`) cover `light` and `ascii` only. Junctions draw in the role of the line that draws them, `border` or `disabled`, or in `focus` where a focused line meets them.
 
 ### Divider glyphs
 

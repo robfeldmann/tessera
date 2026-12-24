@@ -47,6 +47,14 @@ package struct _DrawnLine: Equatable, Sendable {
     self.isUpright = isUpright
     self.isHeavy = isHeavy
   }
+
+  /// Whether the line has a cell at `position` along the axis it runs on: a row of an upright
+  /// line, a column of any other.
+  package func reaches(_ position: Int) -> Bool {
+    let start = isUpright ? cells.origin.row : cells.origin.column
+    let length = isUpright ? cells.size.rows : cells.size.columns
+    return position >= start && position - start < length
+  }
 }
 
 /// The lines drawn so far inside the panes of the outermost ``_PaneStackView`` being drawn.

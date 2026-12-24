@@ -501,6 +501,53 @@ private final class ResolvedFrameRecorder {
   var frames: [_SplitViewResolvedPaneFrame] = []
 }
 
+@Test(arguments: [Axis.horizontal, .vertical])
+func `a split scrolls past its first divider`(axis: Axis) throws {
+  let panes = ["a", "b", "c"].map { SplitViewPane(id: $0, sizing: .init(ideal: 3)) }
+  func frames(scrolledBy cells: Int) throws -> [Rect] {
+    let graph = ViewGraph(
+      root: {
+        ScrollView(
+          axis == .horizontal ? .horizontal : .vertical,
+          offset: .constant(
+            axis == .horizontal
+              ? TerminalPosition(column: cells, row: 0)
+              : TerminalPosition(column: 0, row: cells))
+        ) {
+          SplitView(axis: .constant(axis), panes: .constant(panes)) {
+            Text("a")
+            Text("b")
+            Text("c")
+          }
+        }
+      },
+      size: TerminalSize(columns: 4, rows: 4))
+    _ = renderSplitView(size: TerminalSize(columns: 4, rows: 4)) { frame in
+      graph.render(into: frame)
+    }
+    return graph.diagnostics.nodes
+      .filter { node in
+        ["id(a)", "id(b)", "id(c)"].contains {
+          node.identity.description.hasSuffix("/" + $0)
+        }
+      }
+      .map(\.frame)
+  }
+
+  // Scrolled by six cells, the split has its first divider, on cell 3, out of sight.
+  let shift = axis == .horizontal ? (columns: 6, rows: 0) : (columns: 0, rows: 6)
+  let atRest = try frames(scrolledBy: 0)
+  let starts = atRest.map { axis == .horizontal ? $0.origin.column : $0.origin.row }
+  #expect(starts == [0, 4, 8])
+  #expect(
+    try frames(scrolledBy: 6)
+      == atRest.map { frame in
+        Rect(
+          column: frame.origin.column - shift.columns, row: frame.origin.row - shift.rows,
+          columns: frame.size.columns, rows: frame.size.rows)
+      })
+}
+
 private struct ResolvedFrameProbeLayout: Layout {
   let layout: _SplitViewLayout
   let recorder: ResolvedFrameRecorder

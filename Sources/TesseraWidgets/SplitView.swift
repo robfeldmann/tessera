@@ -386,7 +386,7 @@ package struct _SplitViewLayout: Layout {
         clip: paneFrame
       )
       subviewIndex += 1
-      mainOrigin = _saturatingAdd(mainOrigin, allocations.paneMain[index])
+      mainOrigin = _saturatingOffset(mainOrigin, allocations.paneMain[index])
 
       guard let following = visiblePane(after: index) else {
         continue
@@ -412,7 +412,7 @@ package struct _SplitViewLayout: Layout {
         clip: dividerFrame
       )
       subviewIndex += 1
-      mainOrigin = _saturatingAdd(mainOrigin, allocations.dividerMain[index])
+      mainOrigin = _saturatingOffset(mainOrigin, allocations.dividerMain[index])
     }
   }
 
@@ -440,9 +440,9 @@ package struct _SplitViewLayout: Layout {
         crossSize: placementCross
       )
       frames.append(_SplitViewResolvedPaneFrame(id: panes[index].id, frame: paneFrame))
-      mainOrigin = _saturatingAdd(mainOrigin, allocations.paneMain[index])
+      mainOrigin = _saturatingOffset(mainOrigin, allocations.paneMain[index])
       if visiblePane(after: index) != nil {
-        mainOrigin = _saturatingAdd(mainOrigin, allocations.dividerMain[index])
+        mainOrigin = _saturatingOffset(mainOrigin, allocations.dividerMain[index])
       }
     }
 
