@@ -9,7 +9,8 @@ expect node id=root/index(0)/index(2)/id(work) frame 21,2,59x19
 expect node id=root/index(0)/index(2)/id(work)/index(0)/id(editor) frame 21,2,59x13
 expect node id=root/index(0)/index(2)/id(work)/index(0)/id(log) frame 21,16,59x5
 
-# The list's divider has focus at the start.
+# The list has focus at the start, and Tab takes it to its divider.
+key Tab
 key Shift+ArrowRight
 expect node id=root/index(0)/index(2)/id(list) frame 0,2,25x19
 expect node id=root/index(0)/index(2)/id(work) frame 26,2,54x19

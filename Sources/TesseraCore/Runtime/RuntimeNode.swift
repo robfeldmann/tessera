@@ -95,6 +95,8 @@ package final class RuntimeNode {
   package let givesLayoutValues: Bool
   /// Whether the node's view is a ``_ProgramKeyView``, which the program declares keys on.
   package let holdsProgramKeys: Bool
+  /// Whether the node's view is a ``_PaneStackView``.
+  package let isPaneStack: Bool
   /// Whether the node's view is a ``_ScreenStackView``.
   package let isScreenStack: Bool
   /// Whether the node's view is a ``_DefaultFocusPreferring``, which says whether what it
@@ -224,6 +226,7 @@ package final class RuntimeNode {
     isViewList = Content.self is any _ViewList.Type
     givesLayoutValues = Content.self is any _LayoutValueProvider.Type
     holdsProgramKeys = Content.self is any _ProgramKeyView.Type
+    isPaneStack = Content.self is any _PaneStackView.Type
     isScreenStack = Content.self is any _ScreenStackView.Type
     ranksDefaultFocus = Content.self is any _DefaultFocusPreferring.Type
     readsFocusWithin = Content.self is any _FocusWithinView.Type

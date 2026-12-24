@@ -543,6 +543,8 @@ extension TraceRecord.FocusMove {
       case .defaultFocus: "default"
       case .layerClosed: "layer closed"
       case .layerOpened: "layer opened"
+      case .paneCollapsed: "pane collapsed"
+      case .paneReopened: "pane reopened"
       case .programmatic: "programmatic"
       case .removed: "removed"
       case .screenReturned: "screen returned"

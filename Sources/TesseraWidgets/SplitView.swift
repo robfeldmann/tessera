@@ -121,7 +121,11 @@ public struct SplitViewPane: Identifiable, Hashable {
 /// panes' ``SplitViewPaneSizing/defaultIdeal``, and a drag from the divider or the cell beside
 /// it wherever the pointer goes. Each writes the panes' ``SplitViewPaneSizing/ideal`` through
 /// the binding, so a split over a constant binding has dividers that take no input.
-public struct SplitView<Content: View>: View, _LayoutView {
+///
+/// When the pane that holds focus collapses, focus goes to the first view of the next open
+/// pane, else of the one before, else to none. When the pane opens again, the view that had
+/// focus takes it back, unless another view has it or that view takes it no more.
+public struct SplitView<Content: View>: View, _LayoutView, _PaneStackView {
   public typealias Body = Never
 
   /// The axis and panes the bindings held when this view was built. Reconciliation compares
@@ -179,7 +183,7 @@ public struct SplitView<Content: View>: View, _LayoutView {
       visit(
         _ViewChild(
           slot: .id(configuration[index].id),
-          view: framedPane(child.view),
+          view: framedPane(child.view, isCollapsed: configuration[index].isCollapsed),
           environment: childEnvironment,
           environmentOverrides: child.environmentOverrides + [.named("stackAxis")]
         )
@@ -257,9 +261,9 @@ public struct SplitView<Content: View>: View, _LayoutView {
     return configuration
   }
 
-  private func framedPane(_ content: any View) -> any View {
+  private func framedPane(_ content: any View, isCollapsed: Bool) -> any View {
     func open<PaneContent: View>(_ content: PaneContent) -> any View {
-      _SplitPane(content: content)
+      _SplitPane(content: content, isCollapsed: isCollapsed)
     }
     return open(content)
   }
@@ -282,10 +286,11 @@ public struct SplitView<Content: View>: View, _LayoutView {
 
 /// One pane of a ``SplitView``: its content, laid out in the pane by `_StackedLayout`. It
 /// takes every extent it is proposed, and its content's own along an axis proposed none.
-private struct _SplitPane<Content: View>: View, _LayoutView {
+private struct _SplitPane<Content: View>: View, _LayoutView, _PaneView {
   typealias Body = Never
 
   let content: Content
+  let isCollapsed: Bool
 
   func _hasSameLayout(as other: any View) -> Bool {
     other is Self

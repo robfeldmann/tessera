@@ -27,6 +27,12 @@ package struct FocusChange: Equatable, Sendable {
     /// A layer that takes focus opened. Focus went to the view in it that has it by
     /// default, or to the layer's owner when no view in it takes focus.
     case layerOpened
+    /// The pane that held focus collapsed. Focus went to the first view of the next pane in
+    /// sight, else of the one before, else to none.
+    case paneCollapsed
+    /// A collapsed pane opened while nothing had focus, and the view that had it when the
+    /// pane collapsed took it back.
+    case paneReopened
     /// A call to ``ViewGraph/focus(_:)`` or ``ViewGraph/advanceFocus(_:)``, or a focus value
     /// the program set to the name of a view, as ``View/focused(_:equals:)`` gives one.
     case programmatic
@@ -373,6 +379,22 @@ extension EnvironmentValues {
     get { self[_DeclaredKeysKey.self] }
     set { self[_DeclaredKeysKey.self] = newValue }
   }
+}
+
+/// A view that lays panes out beside each other, can take one out of sight, and moves focus
+/// with it.
+///
+/// Its panes are those of its children that are ``_PaneView``s, in order. When the pane
+/// that holds the focused view collapses, the graph keeps that view for the pane, and gives
+/// focus to the first view of the next pane in sight, else of the one before, else to none,
+/// which then lasts until a view is given focus. When the pane opens again, the view it was
+/// kept for takes focus if nothing has it and the view still takes focus.
+package protocol _PaneStackView: View {}
+
+/// One pane of a ``_PaneStackView``.
+package protocol _PaneView: View {
+  /// Whether the pane is out of sight.
+  var isCollapsed: Bool { get }
 }
 
 /// A view that shows the last of its screens and covers the others, and moves focus with

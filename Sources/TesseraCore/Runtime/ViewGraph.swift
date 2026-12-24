@@ -3923,6 +3923,9 @@ extension ViewGraph {
       node.hitBounds = nil
       return nil
     }
+    if node.isPaneStack {
+      focusRouter.collectPaneStack(node, into: &targets.focus)
+    }
     if node.isScreenStack {
       focusRouter.collectScreenStack(node, into: &targets.focus)
     }

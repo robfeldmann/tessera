@@ -1,0 +1,25 @@
+# Focus leaves a pane that collapses under it: for the next pane of its split, or for none
+# where that pane takes none. Opening the pane again gives focus back only while no view has
+# it.
+app split
+size desktop
+
+# The list has focus at the start; move it to the log.
+expect focused role=list nth=0
+focus role=list nth=1
+
+# The editor beside the log takes no focus, so none has it until the log opens.
+key l
+expect focused none
+expect text 22 "list 20  work 59  editor 13  log 5"
+key l
+expect focused role=list nth=1
+
+# The list collapses under focus, which goes into the column beside it and stays there when
+# the list opens.
+focus role=list nth=0
+key s
+expect focused type=_SplitViewDivider
+key s
+expect focused type=_SplitViewDivider nth=1
+check
