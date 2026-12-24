@@ -50,7 +50,7 @@ enum Replayer {
       return ScenarioReport(scenario: file, failures: [refusal])
     }
 
-    let entry: ApplicationRegistry.Entry
+    var entry: ApplicationRegistry.Entry
     do {
       entry = try registry.entry(named: name)
     } catch {
@@ -61,6 +61,8 @@ enum Replayer {
       return .failure(scenario: file, verb: "usage", message: "the trace holds no steps")
     }
 
+    // The trace holds every step the recorded run took, the clock's from zero included.
+    entry.instant = .zero
     let outcome = Outcome()
     do {
       try await entry.headless(.custom(size), TerminalProfile()) { host in

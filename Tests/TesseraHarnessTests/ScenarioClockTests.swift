@@ -8,7 +8,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@testable import TesseraHarness
+@_spi(Kinds) @testable import TesseraHarness
 
 // MARK: Ticking views
 
@@ -90,15 +90,19 @@ private final class ClockApp<Content: View>: Application {
 
 @MainActor
 struct ScenarioClockTests {
+  private static var growth: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Beats()
+      Growth()
+    }
+  }
+
   private static func registry() -> ApplicationRegistry {
     var registry = ApplicationRegistry()
     registry.register("beats", viewports: [.desktop]) { ClockApp(Beats()) }
-    registry.register("growth", viewports: [.desktop]) {
-      ClockApp(
-        VStack(alignment: .leading, spacing: 0) {
-          Beats()
-          Growth()
-        })
+    registry.register("growth", viewports: [.desktop]) { ClockApp(Self.growth) }
+    registry.register("later", at: .milliseconds(250), viewports: [.desktop]) {
+      ClockApp(Self.growth)
     }
     registry.register("notice", viewports: [.desktop]) { ClockApp(Notice()) }
     registry.register("restless", viewports: [.desktop]) { ClockApp(Restless()) }
@@ -109,7 +113,7 @@ struct ScenarioClockTests {
   private func play(_ source: String) async throws -> ScenarioReport {
     let scenario = try ScenarioParser.parse(
       source, file: "t.scn",
-      knownApps: ["beats", "growth", "notice", "restless", "still"])
+      knownApps: ["beats", "growth", "later", "notice", "restless", "still"])
     return await ScenarioPlayer.run(scenario, name: "t.scn", registry: Self.registry())
   }
 
@@ -188,6 +192,41 @@ struct ScenarioClockTests {
 
     expectNoDifference(failures(replayed), [])
     expectNoDifference(replayed.observations.last?.lines.prefix(2), ["beat 6", "g###"])
+  }
+
+  // MARK: An app read at an instant
+
+  @Test
+  func `a run of an app read at an instant steps there from zero`() async throws {
+    let report = try await play("app later\nexpect text \"beat 3\"\nwait 70ms")
+
+    expectNoDifference(failures(report), [])
+    assertInlineSnapshot(of: steps(report.trace), as: .customDump) {
+      """
+      [
+        [0]: "resize 80x24: drew, renders 2",
+        [1]: "tick @ 80ms: drew, renders 2",
+        [2]: "tick @ 100ms: drew, renders 2",
+        [3]: "tick @ 160ms: drew, renders 2",
+        [4]: "tick @ 200ms: drew, renders 2",
+        [5]: "tick @ 240ms: drew, renders 2",
+        [6]: "tick @ 250ms: no frame, renders 0",
+        [7]: "tick @ 300ms: drew, renders 2",
+        [8]: "tick @ 320ms: drew, renders 2"
+      ]
+      """
+    }
+  }
+
+  @Test
+  func `the trace of an app read at an instant replays to the same frames`() async throws
+  {
+    let report = try await play("app later\nwait 100ms")
+
+    let replayed = await replay(report.trace, app: "later")
+
+    expectNoDifference(failures(replayed), [])
+    expectNoDifference(replayed.observations.last?.lines.prefix(2), ["beat 4", "g###"])
   }
 
   @Test

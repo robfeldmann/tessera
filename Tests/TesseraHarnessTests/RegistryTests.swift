@@ -31,7 +31,8 @@ struct ApplicationRegistryTests {
         viewports: [
           [0]: .desktop
         ],
-        headless: (Function),
+        instant: 0 nanoseconds,
+        start: (Function),
         live: (Function)
       )
       """
