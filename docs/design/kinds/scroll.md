@@ -176,7 +176,7 @@ gap lg                                                                         �
 ...............................................................................A
 ...............................................................................A
 ...............................................................................A
-SSSSSSSSSSSS..................................................SSSSSSSSSSSSSSSSSR
+SSSSSS.SSSSS..................................................SSSSSSSSSSSSSSSSSR
 
 
 
@@ -410,7 +410,7 @@ change 5                                                      7 more changes ˅ 
 ...............................................................................A
 ...............................................................................R
 ...............................................................................R
-SSSSSSSS.....................................................SSSSSSSSSSSSSSSSSSR
+SSSSSS.S.....................................................SSSSSSSSSSSSSSSSSSR
 ── legend ──
 .  default
 R  fg=border -- rings, dividers and tracks
@@ -582,7 +582,7 @@ P  fg=contrast bg=accent bold -- the label of a raised button or pill
 
 ### Fading edges
 
-`variant` `fade` is for a preview: the person should see at a glance that there is more. The row at an edge beyond which content goes on is drawn in `secondary`, every cell of it, whatever colour the child gave it. At the lower edge a chip counts the children wholly below: `4 more ˅`. When the only thing below is the rest of the last child in sight, there is nothing to count and it reads `More ˅`. A press on the chip moves the view down by its height less one row, as Page Down does.
+`variant` `fade` is for a preview: the person should see at a glance that there is more. The row at an edge beyond which content goes on is drawn in `secondary`, whatever colour the child gave it. A blank cell in it, between two words or after the text, has no style and no fill. At the lower edge a chip counts the children wholly below: `4 more ˅`. When the only thing below is the rest of the last child in sight, there is nothing to count and it reads `More ˅`. A press on the chip moves the view down by its height less one row, as Page Down does.
 
 The chip lies over the right end of the last row, on content that is quiet already. It costs no row and names what the edge hides.
 
@@ -617,12 +617,12 @@ Callouts (80x8, 0-based):
 ╰───────────────────────╯  ╰───────────────────────╯   ╰───────────────────────╯
 ── style ──
 RR.BBBBBBBBBBBB.RRRRRRRRR..RR.BBBBBBBBBBBBB.RRRRRRRR...RR.BBBBBBBBBB.RRRRRRRRRRR
-R.......................A..R.SSSSSSSSSSSS..........R...R.SSSSSSSSSSS...........R
+R.......................A..R.SSSSSS.SSSSS..........R...R.SSSSSS.SSSS...........R
 R.......................A..R.......................A...R.......................R
 R.......................A..R.......................A...R.......................R
 R.......................R..R.......................A...R.......................A
 R.......................R..R.......................R...R.......................A
-R.SSSSSSSSSS.SSSSSSSSSS.R..R.SSSSSSSSSSSSSSSSSSSSS.R...R.......................A
+R.SSSSSS.SSS.SSSSSSSSSS.R..R.SSSSSS.SSSSSSSSSSSSSS.R...R.......................A
 RRRRRRRRRRRRRRRRRRRRRRRRR..RRRRRRRRRRRRRRRRRRRRRRRRR...RRRRRRRRRRRRRRRRRRRRRRRRR
 ── legend ──
 .  default
@@ -905,11 +905,11 @@ Without colour the pill is reversed and the quiet edge is dim. Where a terminal 
 ╰─────────────────────────────────────╯  ╰─────────────────────────────────────╯
 ── style ──
 dd.bbbbbbbbbbbbb.dddddddddddddddddddddd..dd.bbb.dddddddddddddddddddddddddddddddd
-d.dddddddddd..........................b..d.....................................d
+d.dddddd.ddd..........................b..d.....................................d
 d.....................................b..d.....................................b
 d.....................................d..d.....................................d
 d.....................................d..d.....................................d
-d.dddddddddd.......dddddddddddddddddd.d..d......................zzzzzzzzzzzzz..d
+d.dddddd.ddd.......dddddddddddddddddd.d..d......................zzzzzzzzzzzzz..d
 ddddddddddddddddddddddddddddddddddddddd..ddddddddddddddddddddddddddddddddddddddd
 ── legend ──
 .  default
@@ -961,7 +961,7 @@ RR.BBBBBBBB.RRRRRRRRRRRRRRRRRRRRRRRRRR...RR.BBBBBBBB.RRRRRRRRRRRRRRRRRRRRRRRRRR
 R....................................A...R....................................A
 R....................................R...R....................................R
 R....................................R...R....................................R
-R....................APPpppppppppppA.R...R.SSSSSSSSSSS.............SccccccSSS.R
+R....................APPpppppppppppA.R...R.SSSSSS.SSSS.............SccccccSSS.R
 RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
 ── legend ──
 .  default

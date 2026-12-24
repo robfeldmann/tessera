@@ -2320,9 +2320,8 @@ extension ViewGraph {
   ) -> _LayoutSubviewsProxy {
     var subviews: [_LayoutSubviewProxy] = []
     subviews.reserveCapacity(node.children.count)
-    var element: _LayoutSubviewID?
     appendLayoutSubviews(
-      of: node, in: &element, wrappers: [], collector: collector, to: &subviews)
+      of: node, in: nil, wrappers: [], collector: collector, to: &subviews)
     return _LayoutSubviewsProxy(subviews)
   }
 
@@ -2330,26 +2329,26 @@ extension ViewGraph {
   /// layout and `node` that apply to each subview, outermost first, each marked with
   /// whether a view list lies directly below it.
   ///
-  /// `element` is the id the next subview takes from the nearest keyed element around
-  /// `node`, `nil` when no element is.
+  /// `place` is where `node` stands in the nearest keyed element around it, `nil` when no
+  /// element is.
   private func appendLayoutSubviews(
     of node: RuntimeNode,
-    in element: inout _LayoutSubviewID?,
+    in place: _LayoutElementPlace?,
     wrappers: [_SubviewChainLink],
     collector: _LayoutPlacementCollector?,
     to subviews: inout [_LayoutSubviewProxy]
   ) {
-    for child in node.children {
-      if case .id? = child.slot {
-        var element: _LayoutSubviewID? = _LayoutSubviewID(node: child.serial)
-        appendLayoutSubviews(
-          at: child, in: &element, wrappers: wrappers, collector: collector, to: &subviews
-        )
-      } else {
-        appendLayoutSubviews(
-          at: child, in: &element, wrappers: wrappers, collector: collector, to: &subviews
-        )
-      }
+    let count = node.children.count
+    for (index, child) in node.children.enumerated() {
+      let childPlace =
+        if case .id? = child.slot {
+          _LayoutElementPlace(element: child)
+        } else {
+          place?.member(index, of: count)
+        }
+      appendLayoutSubviews(
+        at: child, in: childPlace, wrappers: wrappers, collector: collector, to: &subviews
+      )
     }
   }
 
@@ -2357,7 +2356,7 @@ extension ViewGraph {
   /// ``appendLayoutSubviews(of:in:wrappers:collector:to:)`` does for each of its children.
   private func appendLayoutSubviews(
     at child: RuntimeNode,
-    in element: inout _LayoutSubviewID?,
+    in place: _LayoutElementPlace?,
     wrappers: [_SubviewChainLink],
     collector: _LayoutPlacementCollector?,
     to subviews: inout [_LayoutSubviewProxy]
@@ -2368,13 +2367,13 @@ extension ViewGraph {
         wrappers[wrappers.count - 1].isListedBelow = true
       }
       appendLayoutSubviews(
-        of: child, in: &element, wrappers: wrappers, collector: collector, to: &subviews)
+        of: child, in: place, wrappers: wrappers, collector: collector, to: &subviews)
       return
     }
     if appliesToEachSubview(child) {
       appendLayoutSubviews(
         of: child,
-        in: &element,
+        in: place,
         wrappers: wrappers + [_SubviewChainLink(node: child)],
         collector: collector,
         to: &subviews
@@ -2382,8 +2381,7 @@ extension ViewGraph {
       return
     }
 
-    let id = element ?? _LayoutSubviewID(node: child.serial)
-    element?.position += 1
+    let id = place?.id ?? _LayoutSubviewID(node: child.serial)
     guard wrappers.isEmpty else {
       let views = _SubviewChainLink.fittedViews(of: wrappers, over: child.view)
       subviews.append(

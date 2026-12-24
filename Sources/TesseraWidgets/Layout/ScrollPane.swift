@@ -157,7 +157,7 @@ struct ScrollTag: Equatable {
   }
 }
 
-/// The row at an edge of a ``Scroll`` beyond which its content goes on, every cell quiet.
+/// The row at an edge of a ``Scroll`` beyond which its content goes on, in `secondary`.
 struct ScrollFade: Equatable, _BlankLeafView, _LayoutValueProvider {
   typealias Body = Never
 

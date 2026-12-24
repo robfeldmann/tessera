@@ -787,6 +787,37 @@ struct ScrollTests {
     }
   }
 
+  @Test(arguments: [false, true])
+  func `a view that comes or goes above another in its element moves no row`(
+    comes: Bool
+  ) async throws {
+    let app = PageApp(comes ? [] : [14]) { (warned: Binding<Set<Int>>) in
+      Scroll {
+        ForEach(0..<20, id: \.self) { id in
+          if warned.wrappedValue.contains(id) {
+            Text("warning \(id)")
+          }
+          Text("line \(id)")
+        }
+      }
+      .stick(.end)
+      .noun("line")
+    }
+    try await run(app, columns: 12, rows: 4) { page in
+      for _ in 0..<2 {
+        try await page.key(.up)
+      }
+      let before = page.text
+      #expect(before.hasPrefix("line 14"))
+
+      app.state = comes ? [14] : []
+      try await page.redraw()
+      let shown = page.host.screen.textRows.map { $0.prefix(7) }
+      #expect(shown == ["line 14", "line 15", "line 16", "line 17"])
+      #expect(page.tagLabel() == "Jump to latest")
+    }
+  }
+
   // MARK: - In a column
 
   @Test
