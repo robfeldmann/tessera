@@ -195,6 +195,25 @@ func
 }
 
 @Test
+@MainActor
+func `content minimum is measured at the width a vertical split is proposed`() {
+  let split = SplitView(
+    axis: .constant(.vertical),
+    panes: .constant([
+      SplitViewPane(id: "top", sizing: .init(minimum: .content, ideal: 1)),
+      SplitViewPane(id: "bottom", sizing: .init(ideal: 1)),
+    ])
+  ) {
+    Text("one two three four")
+    Text("b")
+  }
+
+  let size = measuredSize(split, ProposedSize(width: 5, height: nil))
+
+  #expect(size == TerminalSize(columns: 5, rows: 6))
+}
+
+@Test
 func `split view pane sizing keeps its ideal and reset target inside its bounds`() {
   var sizing = SplitViewPaneSizing(minimum: 3, ideal: 1, defaultIdeal: 20, maximum: 10)
   #expect(sizing.ideal == 3)

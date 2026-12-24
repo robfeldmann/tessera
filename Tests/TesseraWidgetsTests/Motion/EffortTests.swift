@@ -34,32 +34,44 @@ struct `Effort kind` {
       VStack(alignment: .leading, spacing: 0) {
         Effort(.off)
         Effort(.minimal)
+        Effort(.low)
         Effort(.medium)
+        Effort(.high)
+        Effort(.xhigh)
         Effort(.max)
         Effort(.auto)
       },
-      columns: 6, rows: 5, profile: .ascii)
+      columns: 6, rows: 8, profile: .ascii)
 
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
       ......
       #.....
+      ##....
       ###...
+      ####..
+      #####.
       ######
       ------
       ── style ──
       AAAAAA
       BAAAAA
-      CCCAAA
-      DDDDDD
+      CCAAAA
+      DDDAAA
+      EEEEAA
+      FFFFFA
+      GGGGGG
       AAAAAA
       ── legend ──
       .  default
       A  fg=border
       B  fg=secondary
-      C  fg=accent
-      D  fg=error bold
+      C  fg=info
+      D  fg=accent
+      E  fg=warning
+      F  fg=error
+      G  fg=error bold
 
       """
     }
