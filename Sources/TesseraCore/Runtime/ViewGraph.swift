@@ -2296,77 +2296,108 @@ extension ViewGraph {
   ) -> _LayoutSubviewsProxy {
     var subviews: [_LayoutSubviewProxy] = []
     subviews.reserveCapacity(node.children.count)
-    appendLayoutSubviews(of: node, wrappers: [], collector: collector, to: &subviews)
+    var element: _LayoutSubviewID?
+    appendLayoutSubviews(
+      of: node, in: &element, wrappers: [], collector: collector, to: &subviews)
     return _LayoutSubviewsProxy(subviews)
   }
 
   /// Appends the subviews below `node`, each under `wrappers`, the wrappers between the
   /// layout and `node` that apply to each subview, outermost first, each marked with
   /// whether a view list lies directly below it.
+  ///
+  /// `element` is the id the next subview takes from the nearest keyed element around
+  /// `node`, `nil` when no element is.
   private func appendLayoutSubviews(
     of node: RuntimeNode,
+    in element: inout _LayoutSubviewID?,
     wrappers: [_SubviewChainLink],
     collector: _LayoutPlacementCollector?,
     to subviews: inout [_LayoutSubviewProxy]
   ) {
     for child in node.children {
-      if child.isViewList {
-        var wrappers = wrappers
-        if !wrappers.isEmpty {
-          wrappers[wrappers.count - 1].isListedBelow = true
-        }
+      if case .id? = child.slot {
+        var element: _LayoutSubviewID? = _LayoutSubviewID(node: child.serial)
         appendLayoutSubviews(
-          of: child, wrappers: wrappers, collector: collector, to: &subviews)
-        continue
-      }
-      if appliesToEachSubview(child) {
-        appendLayoutSubviews(
-          of: child,
-          wrappers: wrappers + [_SubviewChainLink(node: child)],
-          collector: collector,
-          to: &subviews
-        )
-        continue
-      }
-
-      if wrappers.isEmpty {
-        subviews.append(
-          _LayoutSubviewProxy(
-            id: child.serial,
-            measure: { [weak self, child] proposal in
-              guard let self else {
-                return TerminalSize(columns: 0, rows: 0)
-              }
-              return measure(child, proposal: proposal)
-            },
-            place: { [child, weak collector] origin, proposal, clip in
-              collector?.placements[ObjectIdentifier(child)] = _LayoutPlacement(
-                origin: origin,
-                proposal: proposal,
-                clip: clip
-              )
-            },
-            value: { [weak self, child] key in
-              guard let self else {
-                return nil
-              }
-              return layoutValue(for: key, in: child)
-            }
-          )
+          at: child, in: &element, wrappers: wrappers, collector: collector, to: &subviews
         )
       } else {
-        let views = _SubviewChainLink.fittedViews(of: wrappers, over: child.view)
-        subviews.append(
-          wrappedSubview(
-            child,
-            wrappers: zip(wrappers, views).map {
-              _SubviewWrapper(node: $0.node, view: $1)
-            }[...],
-            collector: collector
-          )
+        appendLayoutSubviews(
+          at: child, in: &element, wrappers: wrappers, collector: collector, to: &subviews
         )
       }
     }
+  }
+
+  /// Appends the subview `child` is, or those below it when a layout looks through it, as
+  /// ``appendLayoutSubviews(of:in:wrappers:collector:to:)`` does for each of its children.
+  private func appendLayoutSubviews(
+    at child: RuntimeNode,
+    in element: inout _LayoutSubviewID?,
+    wrappers: [_SubviewChainLink],
+    collector: _LayoutPlacementCollector?,
+    to subviews: inout [_LayoutSubviewProxy]
+  ) {
+    if child.isViewList {
+      var wrappers = wrappers
+      if !wrappers.isEmpty {
+        wrappers[wrappers.count - 1].isListedBelow = true
+      }
+      appendLayoutSubviews(
+        of: child, in: &element, wrappers: wrappers, collector: collector, to: &subviews)
+      return
+    }
+    if appliesToEachSubview(child) {
+      appendLayoutSubviews(
+        of: child,
+        in: &element,
+        wrappers: wrappers + [_SubviewChainLink(node: child)],
+        collector: collector,
+        to: &subviews
+      )
+      return
+    }
+
+    let id = element ?? _LayoutSubviewID(node: child.serial)
+    element?.position += 1
+    guard wrappers.isEmpty else {
+      let views = _SubviewChainLink.fittedViews(of: wrappers, over: child.view)
+      subviews.append(
+        wrappedSubview(
+          child,
+          id: id,
+          wrappers: zip(wrappers, views).map {
+            _SubviewWrapper(node: $0.node, view: $1)
+          }[...],
+          collector: collector
+        )
+      )
+      return
+    }
+    subviews.append(
+      _LayoutSubviewProxy(
+        id: id,
+        measure: { [weak self, child] proposal in
+          guard let self else {
+            return TerminalSize(columns: 0, rows: 0)
+          }
+          return measure(child, proposal: proposal)
+        },
+        place: { [child, weak collector] origin, proposal, clip in
+          collector?.placements[ObjectIdentifier(child)] = _LayoutPlacement(
+            origin: origin,
+            proposal: proposal,
+            clip: clip
+          )
+        },
+        value: { [weak self, child] key in
+          guard let self else {
+            return nil
+          }
+          return layoutValue(for: key, in: child)
+        }
+      )
+    )
   }
 
   /// The subview `child` gives under `wrappers`: each wrapper that is a layout measures and
@@ -2375,12 +2406,13 @@ extension ViewGraph {
   /// `child` when it is a ``_SubviewFittedModifier``.
   private func wrappedSubview(
     _ child: RuntimeNode,
+    id: _LayoutSubviewID,
     wrappers: ArraySlice<_SubviewWrapper>,
     collector: _LayoutPlacementCollector?
   ) -> _LayoutSubviewProxy {
     let modifier = wrappers.firstIndex { $0.view is any _LayoutView }
     return _LayoutSubviewProxy(
-      id: child.serial,
+      id: id,
       measure: { [weak self, child] proposal in
         guard let self else {
           return TerminalSize(columns: 0, rows: 0)
@@ -2391,6 +2423,7 @@ extension ViewGraph {
         }
         let inner = wrappedSubview(
           child,
+          id: id,
           wrappers: wrappers[(modifier + 1)...],
           collector: nil
         )
@@ -2413,6 +2446,7 @@ extension ViewGraph {
         }
         let inner = wrappedSubview(
           child,
+          id: id,
           wrappers: wrappers[(modifier + 1)...],
           collector: collector
         )

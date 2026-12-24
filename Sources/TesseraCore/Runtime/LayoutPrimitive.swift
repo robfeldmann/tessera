@@ -1,17 +1,28 @@
 import TesseraTerminalCore
 
+/// What tells a child of a layout from its siblings, and stays the child's while others come
+/// and go.
+///
+/// A child in an element of a ``ForEach`` is known by the element and its position among the
+/// children the element gives, so it stays the same child when the element draws another
+/// view in its place. Any other child is known by its own node.
+package struct _LayoutSubviewID: Hashable, Sendable {
+  /// The serial of the element's node, or of the child's own.
+  let node: Int
+  /// The child's position among those the element gives; 0 without an element.
+  var position = 0
+}
+
 /// Type-erased callbacks that let a downstream layout module measure and place one child.
 package struct _LayoutSubviewProxy {
-  /// What tells the child from its siblings, and stays the child's while others come and
-  /// go.
-  package let id: Int
+  package let id: _LayoutSubviewID
   package let measure: (ProposedSize) -> TerminalSize
   package let place: (TerminalPosition, ProposedSize) -> Void
   package let placeClipped: (TerminalPosition, ProposedSize, Rect) -> Void
   package let value: (ObjectIdentifier) -> Any?
 
   package init(
-    id: Int,
+    id: _LayoutSubviewID,
     measure: @escaping (ProposedSize) -> TerminalSize,
     place: @escaping (TerminalPosition, ProposedSize) -> Void,
     value: @escaping (ObjectIdentifier) -> Any?
@@ -26,7 +37,7 @@ package struct _LayoutSubviewProxy {
   }
 
   package init(
-    id: Int,
+    id: _LayoutSubviewID,
     measure: @escaping (ProposedSize) -> TerminalSize,
     place: @escaping (TerminalPosition, ProposedSize, Rect?) -> Void,
     value: @escaping (ObjectIdentifier) -> Any?

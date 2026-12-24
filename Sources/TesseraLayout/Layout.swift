@@ -40,7 +40,7 @@ public struct Subviews: RandomAccessCollection {
 
     /// What tells this child from its siblings, and stays the child's while others come and
     /// go.
-    package var id: Int { proxy.id }
+    package var id: _LayoutSubviewID { proxy.id }
 
     fileprivate let proxy: _LayoutSubviewProxy
 

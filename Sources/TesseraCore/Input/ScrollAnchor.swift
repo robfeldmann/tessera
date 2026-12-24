@@ -13,11 +13,11 @@ package enum ScrollPin: Equatable, Sendable {
 package struct ScrollChild: Equatable, Sendable {
   /// What tells the child from its siblings, and stays the child's while others come and
   /// go.
-  package let id: Int
+  package let id: _LayoutSubviewID
   /// The rows the child covers, counted from the content's first row.
   package let rows: Range<Int>
 
-  package init(id: Int, rows: Range<Int>) {
+  package init(id: _LayoutSubviewID, rows: Range<Int>) {
     self.id = id
     self.rows = rows
   }
@@ -258,7 +258,7 @@ extension [ScrollChild] {
 
   /// The index of the child of `id`, looked for outward from `index`, where it was: rows
   /// dropped above a long content move it by few places.
-  fileprivate func index(of id: Int, near index: Int) -> Int? {
+  fileprivate func index(of id: _LayoutSubviewID, near index: Int) -> Int? {
     var before = Swift.min(index, count - 1)
     var after = before + 1
     while before >= 0 || after < count {
@@ -279,7 +279,7 @@ extension [ScrollChild] {
   }
 
   /// The index of every child, by its id.
-  fileprivate func indicesByID() -> [Int: Int] {
+  fileprivate func indicesByID() -> [_LayoutSubviewID: Int] {
     Dictionary(indices.lazy.map { (self[$0].id, $0) }) { first, _ in first }
   }
 }

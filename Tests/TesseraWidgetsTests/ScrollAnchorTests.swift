@@ -9,11 +9,13 @@ import Testing
 
 // MARK: - Fixtures
 
-/// A line of a log: `rows` rows tall, each drawing the line's number, or a tree that takes focus.
+/// A line of a log: `rows` rows tall, each drawing the line's number, or a tree that takes
+/// focus. A line that is done draws the same from another branch of its element.
 private struct LogLine: Equatable {
   let id: Int
   var rows = 1
   var takesFocus = false
+  var isDone = false
 }
 
 /// What the layouts of a page did: how often a line was measured, and the children the
@@ -67,6 +69,8 @@ private struct AnchoredColumn: View, _ScrollAnchoring {
       ForEach(lines, id: \.id) { line in
         if line.takesFocus {
           ExampleTree(branches: [(id: "a", leaves: [])])
+        } else if line.isDone {
+          LogLineView(line: line, record: record)
         } else {
           LogLineView(line: line, record: record)
         }
@@ -81,12 +85,12 @@ private struct AnchoredColumn: View, _ScrollAnchoring {
     var bottom = 0
     var children: [ScrollChild] = []
     children.reserveCapacity(lines.count)
-    for (line, subview) in zip(lines, subviews) {
+    for subview in subviews {
       let size = subview.measure(ProposedSize(width: proposal.width, height: nil))
       let top = children.isEmpty ? 0 : bottom + spacing
       bottom = top + size.rows
       columns = max(columns, size.columns)
-      children.append(ScrollChild(id: line.id, rows: top..<bottom))
+      children.append(ScrollChild(id: subview.id, rows: top..<bottom))
     }
     record.children[proposal] = children
     return TerminalSize(columns: columns, rows: bottom)
@@ -636,6 +640,23 @@ struct ScrollAnchorTests {
     // Without a pin the offset stays and the rows move.
     page.change { $0.lines.removeFirst() }
     #expect(page.shown() == "16 17 18 19 20")
+  }
+
+  @Test
+  func `lines that turn into another view keep their place and are not new`() throws {
+    let page = LogPage(0..<20, pin: .end)
+    try page.scroll(to: 11)
+
+    page.change { $0.lines[11].isDone = true }
+    #expect(page.shown() == "11 12 13 14 15")
+
+    page.change { page in
+      for index in page.lines.indices {
+        page.lines[index].isDone = true
+      }
+    }
+    #expect(page.shown() == "11 12 13 14 15")
+    #expect(try page.newBelow == 0)
   }
 
   // MARK: - What came in below
