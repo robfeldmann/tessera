@@ -10,7 +10,6 @@ One plan per piece of work, in order. This page is rendered from each plan's fro
 ## Active
 
 - [Build the kind layer](plans/kind-layer.md): Make `TesseraWidgets` a library of the 76 kinds of Tern's inventory, the reference's 74, `doc` and `shell`, each a Tessera view with a cell drawing and a neutral description that an optional product sends as TSP, in seven milestones that are demo apps.
-- [Make the gate fast](plans/faster-gate.md): Cut the gate a change passes before review from about 25 minutes to under 8 cold and about 5 warm, with every test, scenario, and check it runs today.
 
 ## Next
 
@@ -53,6 +52,7 @@ One plan per piece of work, in order. This page is rendered from each plan's fro
 - 2026-10-22 [Make UTM the one Windows lane and retire Frost](plans/windows-on-utm.md): Retire the Frost QEMU workflow and make the UTM guest the one scripted, rebuildable Windows lane, driven by scripts/vm.py like the macOS and Linux guests.
 - 2026-10-23 [Ship libghostty-vt as a prebuilt binary](plans/libghostty-vt-binary-distribution.md): Ship libghostty-vt as a prebuilt SE-0482 static-library artifact bundle that Tessera's CI builds once per Ghostty pin, so apps can depend on Tessera by version and no build or test job runs Zig.
 - 2026-10-25 [Run the file-level quality checks as hk steps](plans/hk-quality-steps.md): Replace the hand-written changed-file and pre-commit quality scripts with hk steps that the hook, `hk check`, and the full gate in CI share, so commits work from any shell.
+- 2026-12-24 [Make the gate fast](plans/faster-gate.md): Cut the gate a change passes before review from about 25 minutes to under 8 cold and about 5 warm, with every test, scenario, and check it runs today.
 
 ## Cancelled
 
