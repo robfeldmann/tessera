@@ -19,7 +19,674 @@ props:
 
 # Split
 
-> The kind is `split` (`Split`). The body below still calls the component `SplitView`; its wireframes and tables were drawn for that widget, and the props are the reference's (`elements/layout.md#split`), so both are checked against the reference before this page is `ready`.
+Two or three panes that share the room, with a divider between them that the person moves: a list beside a log, an editor over its output.
+
+TSP reference: `elements/layout.md#split`.
+
+[The kind](#the-kind) is what a page asks for and what a person sees. [The panes](#the-panes) is the machine under it, `SplitView`: how it shares out cells, joins its lines and routes keys. Sharing out cells, collapsing a pane and drawing a light divider are built; everything that moves a divider, and the kind's rings and looks, is designed here and not built.
+
+## The kind
+
+Each child is a pane. Between two panes stands one divider, one cell wide, and moving it gives cells of one pane to the other. For a fixed arrangement use a [Row](row.md) or a [Col](col.md); for one view at a time, [Tabs](tabs.md).
+
+| Prop      | Values                                          | Default                   | Meaning                                                                                           |
+| --------- | ----------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------- |
+| `variant` | `hairline`, `gutter`, `tiles`                   | `hairline`                | [The look](#three-looks). An unknown value is `hairline`                                          |
+| `dir`     | `row`, `col`                                    | `row`                     | Panes side by side, or stacked                                                                    |
+| `sizes`   | a number for each pane                          | equal                     | The shares, scaled to add up to one. A missing, zero or negative one shares what the others leave |
+| `min`     | cells, or a fraction; one, or one for each pane | none                      | The least a pane is given, whatever `sizes` or the person says                                    |
+| `h`       | rows, or a fraction of the parent               | `row`: content; `col`: 12 | The height. A split that grows takes the height it is given                                       |
+| `active`  | a divider, counted from 0                       | none                      | The divider the program is moving: drawn as held                                                  |
+
+### Catalogue states
+
+#### default
+
+Five splits: two panes at 36 and 64 percent; two cards stacked with the divider held; three `tiles`; a pane that is never under a fifth; and one child, which has no divider.
+
+```wireframe 80x28 id=default-80
+╭────────────────────────────┬─────────────────────────────────────────────────╮
+│ server.lua                 │ print("hello")                                  │
+│ client.lua                 │                                                 │
+╰────────────────────────────┴─────────────────────────────────────────────────╯
+
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ build facts                                                                  │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 60% ┃ 40% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ the second card                                                              │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+╭─────────────────────────────────────╮ ╭──────────────────╮ ╭─────────────────╮
+│ pane one                            │ │ pane two         │ │ pane three      │
+╰─────────────────────────────────────╯ ╰──────────────────╯ ╰─────────────────╯
+
+╭───────────────────────────────────────┬──────────────────────────────────────╮
+│ no minimum                            │ a fifth of the split                 │
+╰───────────────────────────────────────┴──────────────────────────────────────╯
+
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ the split keeps 30 cells                                                     │
+╰──────────────────────────────────────────────────────────────────────────────╯
+```
+
+```text
+Callouts (80x28, 0-based):
+1. r0-r3 c0-c79  Ring -- `hairline`: one ring round every pane, in `border`
+2. r0-r3 c29  Divider -- one column that joins the ring, `┬` and `┴`
+3. r5-r15 c0-c79  Split -- `gutter` stacked, eleven rows: a card of six rows, the gap, a card of four
+4. r11 c0-c79  Gap -- held, as `active` says: `━` in `focus`, bold
+5. r11 c34-c44  Tip -- the shares of the two panes beside the handle
+6. r17-r19 c0-c79  Split -- `tiles`: cards one column apart, the gap blank at rest
+7. r21-r23 c40  Divider -- the second pane is never under a fifth of the split
+8. r25-r27 c0-c79  Pane -- one child: a ring and no handle
+```
+
+```text
+── chars ──
+╭────────────────────────────┬─────────────────────────────────────────────────╮
+│ server.lua                 │ print("hello")                                  │
+│ client.lua                 │                                                 │
+╰────────────────────────────┴─────────────────────────────────────────────────╯
+
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ build facts                                                                  │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 60% ┃ 40% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ the second card                                                              │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+╭─────────────────────────────────────╮ ╭──────────────────╮ ╭─────────────────╮
+│ pane one                            │ │ pane two         │ │ pane three      │
+╰─────────────────────────────────────╯ ╰──────────────────╯ ╰─────────────────╯
+
+╭───────────────────────────────────────┬──────────────────────────────────────╮
+│ no minimum                            │ a fifth of the split                 │
+╰───────────────────────────────────────┴──────────────────────────────────────╯
+
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ the split keeps 30 cells                                                     │
+╰──────────────────────────────────────────────────────────────────────────────╯
+── style ──
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+R............................R.................................................R
+R............................R.................................................R
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+R..............................................................................R
+R..............................................................................R
+R..............................................................................R
+R..............................................................................R
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+R..............................................................................R
+R..............................................................................R
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.RRRRRRRRRRRRRRRRRRRR.RRRRRRRRRRRRRRRRRRR
+R.....................................R.R..................R.R.................R
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.RRRRRRRRRRRRRRRRRRRR.RRRRRRRRRRRRRRRRRRR
+
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+R.......................................R......................................R
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+R..............................................................................R
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+G  fg=focus bold -- the divider with focus or in hand, and its tip
+```
+
+```wireframe 40x28 id=default-40
+╭──────────────────┬───────────────────╮
+│ server.lua       │ print("hello")    │
+│ client.lua       │                   │
+╰──────────────────┴───────────────────╯
+
+╭──────────────────────────────────────╮
+│ build facts                          │
+│                                      │
+│                                      │
+│                                      │
+╰──────────────────────────────────────╯
+━━━━━━━━━━━━━━ 60% ┃ 40% ━━━━━━━━━━━━━━━
+╭──────────────────────────────────────╮
+│ the second card                      │
+│                                      │
+╰──────────────────────────────────────╯
+
+╭────────────────╮ ╭────────────────╮ ╭─
+│ pane one       │ │ pane two       │ │
+╰────────────────╯ ╰────────────────╯ ╰─
+
+╭───────────────────┬──────────────────╮
+│ no minimum        │ a fifth of the s │
+╰───────────────────┴──────────────────╯
+
+╭──────────────────────────────────────╮
+│ the split keeps 30 cells             │
+╰──────────────────────────────────────╯
+```
+
+```text
+Callouts (40x28, 0-based):
+1. r0-r3 c0-c39  Ring -- `hairline`: one ring round every pane, in `border`
+2. r0-r3 c19  Divider -- one column that joins the ring, `┬` and `┴`
+3. r5-r15 c0-c39  Split -- `gutter` stacked, eleven rows: a card of six rows, the gap, a card of four
+4. r11 c0-c39  Gap -- held, as `active` says: `━` in `focus`, bold
+5. r11 c14-c24  Tip -- the shares of the two panes beside the handle
+6. r17-r19 c0-c39  Split -- `tiles`: cards one column apart, the gap blank at rest; the third does not fit and is cut at the edge
+7. r21-r23 c20  Divider -- the second pane is never under a fifth of the split
+8. r25-r27 c0-c39  Pane -- one child: a ring and no handle
+```
+
+#### drag
+
+```wireframe 80x3 id=drag-80
+╭────────────────────────────┬─────────────────────────────────────────────────╮
+│ server.lua                 │ print("hello")                                  │
+╰────────────────────────────┴─────────────────────────────────────────────────╯
+```
+
+```text
+Callouts (80x3, 0-based):
+1. r0-r2 c29  Divider -- at rest, `border`
+```
+
+```text
+── chars ──
+╭────────────────────────────┬─────────────────────────────────────────────────╮
+│ server.lua                 │ print("hello")                                  │
+╰────────────────────────────┴─────────────────────────────────────────────────╯
+── style ──
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+R............................R.................................................R
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+```
+
+#### drag-step-1
+
+The divider has been dragged five columns to the left and is still held.
+
+```wireframe 80x3 id=drag-step-1-80
+╭────────────────── 30% ┳ 70% ─────────────────────────────────────────────────╮
+│ server.lua            ┃ print("hello")                                       │
+╰───────────────────────┻──────────────────────────────────────────────────────╯
+```
+
+```text
+Callouts (80x3, 0-based):
+1. r0-r2 c24  Divider -- in hand: `heavy` in `focus`, bold, with the heavy joints `┳` and `┻`
+2. r0 c19-c29  Tip -- `30%` and `70%` on the top edge, either side of the divider
+```
+
+```text
+── chars ──
+╭────────────────── 30% ┳ 70% ─────────────────────────────────────────────────╮
+│ server.lua            ┃ print("hello")                                       │
+╰───────────────────────┻──────────────────────────────────────────────────────╯
+── style ──
+RRRRRRRRRRRRRRRRRRRGGGGGGGGGGGRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+R.......................G......................................................R
+RRRRRRRRRRRRRRRRRRRRRRRRGRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+G  fg=focus bold -- the divider with focus or in hand, and its tip
+```
+
+#### preview
+
+```wireframe 80x16 id=preview-80
+╭────────────────────────────┬─────────────────────────────────────────────────╮
+│ server.lua                 │ client.lua                                      │
+╰────────────────────────────┴─────────────────────────────────────────────────╯
+
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ build facts                                                                  │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+                                        ⠿
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ the second card                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+╭─────────────────────────────────────╮ ╭──────────────────╮ ╭─────────────────╮
+│ one                                 │ │ two              │ │ three           │
+╰─────────────────────────────────────╯ ╰──────────────────╯ ╰─────────────────╯
+```
+
+```text
+Callouts (80x16, 0-based):
+1. r8 c40  Grip -- `⠿` in `secondary` in the middle of the gap: `gutter` always shows where to take hold
+2. r13-r15 c0-c79  Split -- `tiles`; the gap shows a line only while it is held or has focus
+```
+
+```text
+── chars ──
+╭────────────────────────────┬─────────────────────────────────────────────────╮
+│ server.lua                 │ client.lua                                      │
+╰────────────────────────────┴─────────────────────────────────────────────────╯
+
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ build facts                                                                  │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+                                        ⠿
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ the second card                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+╭─────────────────────────────────────╮ ╭──────────────────╮ ╭─────────────────╮
+│ one                                 │ │ two              │ │ three           │
+╰─────────────────────────────────────╯ ╰──────────────────╯ ╰─────────────────╯
+── style ──
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+R............................R.................................................R
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+R..............................................................................R
+R..............................................................................R
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+........................................S
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+R..............................................................................R
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.RRRRRRRRRRRRRRRRRRRR.RRRRRRRRRRRRRRRRRRR
+R.....................................R.R..................R.R.................R
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.RRRRRRRRRRRRRRRRRRRR.RRRRRRRRRRRRRRRRRRR
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+S  fg=secondary -- times, captions, chips and content fading at an edge
+```
+
+```wireframe 40x16 id=preview-40
+╭─────────────┬────────────────────────╮
+│ server.lua  │ client.lua             │
+╰─────────────┴────────────────────────╯
+
+╭──────────────────────────────────────╮
+│ build facts                          │
+│                                      │
+╰──────────────────────────────────────╯
+                    ⠿
+╭──────────────────────────────────────╮
+│ the second card                      │
+╰──────────────────────────────────────╯
+
+╭────────────────╮ ╭────────╮ ╭────────╮
+│ one            │ │ two    │ │ three  │
+╰────────────────╯ ╰────────╯ ╰────────╯
+```
+
+```text
+Callouts (40x16, 0-based):
+1. r8 c20  Grip -- `⠿` in `secondary` in the middle of the gap: `gutter` always shows where to take hold
+2. r13-r15 c0-c39  Split -- `tiles`; the gap shows a line only while it is held or has focus
+```
+
+### Three looks
+
+`hairline` is one ring with a line through it, for panes that belong together. `gutter` makes each pane a card, with a grip that always shows where to take hold. `tiles` is the same without the grip, for a dashboard whose gaps are the page's own.
+
+```wireframe 80x18 id=looks-80
+At rest                                  Held, or the divider has focus
+╭──────────────┬──────────────────────╮  ╭───────── 39% ┳ 61% ─────────────────╮
+│ server.lua   │ print("hello")       │  │ server.lua   ┃ print("hello")       │
+│ client.lua   │                      │  │ client.lua   ┃                      │
+│ router.lua   │                      │  │ router.lua   ┃                      │
+╰──────────────┴──────────────────────╯  ╰──────────────┻──────────────────────╯
+
+╭─────────────╮ ╭─────────────────────╮  ╭──────── 39% ╮┃╭ 61% ────────────────╮
+│ server.lua  │ │ print("hello")      │  │ server.lua  │┃│ print("hello")      │
+│ client.lua  │⠿│                     │  │ client.lua  │┃│                     │
+│ router.lua  │ │                     │  │ router.lua  │┃│                     │
+╰─────────────╯ ╰─────────────────────╯  ╰─────────────╯┃╰─────────────────────╯
+
+╭─────────────╮ ╭─────────────────────╮  ╭──────── 39% ╮┃╭ 61% ────────────────╮
+│ server.lua  │ │ print("hello")      │  │ server.lua  │┃│ print("hello")      │
+│ client.lua  │ │                     │  │ client.lua  │┃│                     │
+│ router.lua  │ │                     │  │ router.lua  │┃│                     │
+╰─────────────╯ ╰─────────────────────╯  ╰─────────────╯┃╰─────────────────────╯
+```
+
+```text
+Callouts (80x18, 0-based):
+1. r1-r5  `hairline`
+2. r7-r11  `gutter`
+3. r13-r17  `tiles`
+4. r1 c51-c61  Tip -- on the top edge, where no pane has content; between two cards each share stands on its own card
+```
+
+```text
+── chars ──
+At rest                                  Held, or the divider has focus
+╭──────────────┬──────────────────────╮  ╭───────── 39% ┳ 61% ─────────────────╮
+│ server.lua   │ print("hello")       │  │ server.lua   ┃ print("hello")       │
+│ client.lua   │                      │  │ client.lua   ┃                      │
+│ router.lua   │                      │  │ router.lua   ┃                      │
+╰──────────────┴──────────────────────╯  ╰──────────────┻──────────────────────╯
+
+╭─────────────╮ ╭─────────────────────╮  ╭──────── 39% ╮┃╭ 61% ────────────────╮
+│ server.lua  │ │ print("hello")      │  │ server.lua  │┃│ print("hello")      │
+│ client.lua  │⠿│                     │  │ client.lua  │┃│                     │
+│ router.lua  │ │                     │  │ router.lua  │┃│                     │
+╰─────────────╯ ╰─────────────────────╯  ╰─────────────╯┃╰─────────────────────╯
+
+╭─────────────╮ ╭─────────────────────╮  ╭──────── 39% ╮┃╭ 61% ────────────────╮
+│ server.lua  │ │ print("hello")      │  │ server.lua  │┃│ print("hello")      │
+│ client.lua  │ │                     │  │ client.lua  │┃│                     │
+│ router.lua  │ │                     │  │ router.lua  │┃│                     │
+╰─────────────╯ ╰─────────────────────╯  ╰─────────────╯┃╰─────────────────────╯
+── style ──
+SSSSSSS..................................SSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR..RRRRRRRRRRGGGGGGGGGGGRRRRRRRRRRRRRRRRRR
+R..............R......................R..R..............G......................R
+R..............R......................R..R..............G......................R
+R..............R......................R..R..............G......................R
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR..RRRRRRRRRRRRRRRGRRRRRRRRRRRRRRRRRRRRRRR
+
+RRRRRRRRRRRRRRR.RRRRRRRRRRRRRRRRRRRRRRR..RRRRRRRRRGGGGGRGRGGGGGRRRRRRRRRRRRRRRRR
+R.............R.R.....................R..R.............RGR.....................R
+R.............RSR.....................R..R.............RGR.....................R
+R.............R.R.....................R..R.............RGR.....................R
+RRRRRRRRRRRRRRR.RRRRRRRRRRRRRRRRRRRRRRR..RRRRRRRRRRRRRRRGRRRRRRRRRRRRRRRRRRRRRRR
+
+RRRRRRRRRRRRRRR.RRRRRRRRRRRRRRRRRRRRRRR..RRRRRRRRRGGGGGRGRGGGGGRRRRRRRRRRRRRRRRR
+R.............R.R.....................R..R.............RGR.....................R
+R.............R.R.....................R..R.............RGR.....................R
+R.............R.R.....................R..R.............RGR.....................R
+RRRRRRRRRRRRRRR.RRRRRRRRRRRRRRRRRRRRRRR..RRRRRRRRRRRRRRRGRRRRRRRRRRRRRRRRRRRRRRR
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+S  fg=secondary -- times, captions, chips and content fading at an edge
+G  fg=focus bold -- the divider with focus or in hand, and its tip
+```
+
+A terminal has no hover, so what the reference shows under the pointer is not drawn: `hairline` and `tiles` show nothing at rest that says they can be moved, and Tab finds the divider.
+
+While a divider is held or has focus, a tip gives the shares of the two panes beside it, in percent. Side by side the tip stands on the top edge, where no pane has content. Stacked, there is no such edge, so it stands on the divider itself. Under 11 columns for the two panes together there is no tip.
+
+### Focus on a pane or a divider
+
+```wireframe 80x12 id=focus-80
+The list has focus                       The divider has focus
+╭──────────────┬──────────────────────╮  ╭───────── 39% ┳ 61% ─────────────────╮
+│  api-gateway │ 12:04 GET /orders    │  │  api-gateway ┃ 12:04 GET /orders    │
+│▌ worker      │ 12:04 GET /stock     │  │▌ worker      ┃ 12:04 GET /stock     │
+│  billing     │ 12:05 POST /pay      │  │  billing     ┃ 12:05 POST /pay      │
+│  search      │                      │  │  search      ┃                      │
+╰──────────────┴──────────────────────╯  ╰──────────────┻──────────────────────╯
+
+The right pane has focus                 A divider that cannot move
+╭──────────────┬──────────────────────╮  ╭──────────────┬──────────────────────╮
+│ worker       │ ▌orders        ▐     │  │ worker       │ 12:04 GET /orders    │
+╰──────────────┴──────────────────────╯  ╰──────────────┴──────────────────────╯
+```
+
+```text
+Callouts (80x12, 0-based):
+1. r1-r6 c0-c15  Pane -- the list has focus: its part of the ring and the divider beside it are in `focus`, light
+2. r1-r6 c56  Divider -- the divider has focus: heavy and bold, with the tip; no pane shows focus, and the chosen row is quiet
+3. r9-r11 c15-c38  Pane -- an [Input](input.md) with focus in the right pane
+4. r9-r11 c56  Divider -- in `disabled`: neither pane can give or take a cell
+```
+
+```text
+── chars ──
+The list has focus                       The divider has focus
+╭──────────────┬──────────────────────╮  ╭───────── 39% ┳ 61% ─────────────────╮
+│  api-gateway │ 12:04 GET /orders    │  │  api-gateway ┃ 12:04 GET /orders    │
+│▌ worker      │ 12:04 GET /stock     │  │▌ worker      ┃ 12:04 GET /stock     │
+│  billing     │ 12:05 POST /pay      │  │  billing     ┃ 12:05 POST /pay      │
+│  search      │                      │  │  search      ┃                      │
+╰──────────────┴──────────────────────╯  ╰──────────────┻──────────────────────╯
+
+The right pane has focus                 A divider that cannot move
+╭──────────────┬──────────────────────╮  ╭──────────────┬──────────────────────╮
+│ worker       │ ▌orders        ▐     │  │ worker       │ 12:04 GET /orders    │
+╰──────────────┴──────────────────────╯  ╰──────────────┴──────────────────────╯
+── style ──
+SSSSSSSSSSSSSSSSSS.......................SSSSSSSSSSSSSSSSSSSSS
+FFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRR..RRRRRRRRRRGGGGGGGGGGGRRRRRRRRRRRRRRRRRR
+F..............F......................R..R..............G......................R
+FAsssssssssssssF......................R..RSiiiiiiiiiiiiiG......................R
+F..............F......................R..R..............G......................R
+F..............F......................R..R..............G......................R
+FFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRR..RRRRRRRRRRRRRRRGRRRRRRRRRRRRRRRRRRRRRRR
+
+SSSSSSSSSSSSSSSSSSSSSSSS.................SSSSSSSSSSSSSSSSSSSSSSSSSS
+RRRRRRRRRRRRRRRFFFFFFFFFFFFFFFFFFFFFFFF..RRRRRRRRRRRRRRRDRRRRRRRRRRRRRRRRRRRRRRR
+R..............F.G..............G.....F..R..............D......................R
+RRRRRRRRRRRRRRRFFFFFFFFFFFFFFFFFFFFFFFF..RRRRRRRRRRRRRRRDRRRRRRRRRRRRRRRRRRRRRRR
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+A  fg=accent -- the thumb, spinners, marks and the caps of the pill
+S  fg=secondary -- times, captions, chips and content fading at an edge
+F  fg=focus -- the edges of the pane that holds focus
+G  fg=focus bold -- the divider with focus or in hand, and its tip
+s  bg=selection.fill -- the chosen row
+i  bg=selection.inactive -- the chosen row while focus is elsewhere
+D  fg=disabled -- a divider that cannot move
+```
+
+The pane that holds focus shows it on its own edges: its part of the ring and the dividers beside it, light, in `focus`. The divider is a stop of Tab between its two panes. It is drawn heavy and bold when it has focus, so the two can be told apart without colour. A divider whose panes are both at their limits is not a stop.
+
+### Nested splits
+
+A pane may hold a split, for a column of two beside a column of one. A `hairline` split inside another draws no ring of its own: its divider joins the lines around it. A focused divider has heavy joints at both ends.
+
+```wireframe 80x12 id=nested-80
+╭───────────────────┬──────────────────────────────────────────────────────────╮
+│ Services          │ Log                                                      │
+│ api-gateway       │ 12:04 GET /orders                                        │
+│ worker            │                                                          │
+│                   │                                                          │
+│                   │                                                          │
+│                   │                                                          │
+│                   ┣━━━━━━━━━━━━━━━━━━━━━━━ 60% ┃ 40% ━━━━━━━━━━━━━━━━━━━━━━━━┫
+│                   │ Lines a second                                           │
+│                   │ 142                                                      │
+│                   │                                                          │
+╰───────────────────┴──────────────────────────────────────────────────────────╯
+```
+
+```text
+Callouts (80x12, 0-based):
+1. r0-r11 c20  Divider -- the outer split's, at rest
+2. r7 c20-c79  Divider -- the inner split's, with focus: heavy joints at both ends
+3. r7 c44-c54  Tip -- a stacked split has no edge free of content, so the tip stands on the divider
+```
+
+```text
+── chars ──
+╭───────────────────┬──────────────────────────────────────────────────────────╮
+│ Services          │ Log                                                      │
+│ api-gateway       │ 12:04 GET /orders                                        │
+│ worker            │                                                          │
+│                   │                                                          │
+│                   │                                                          │
+│                   │                                                          │
+│                   ┣━━━━━━━━━━━━━━━━━━━━━━━ 60% ┃ 40% ━━━━━━━━━━━━━━━━━━━━━━━━┫
+│                   │ Lines a second                                           │
+│                   │ 142                                                      │
+│                   │                                                          │
+╰───────────────────┴──────────────────────────────────────────────────────────╯
+── style ──
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+R...................R..........................................................R
+R...................R..........................................................R
+R...................R..........................................................R
+R...................R..........................................................R
+R...................R..........................................................R
+R...................R..........................................................R
+R...................GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+R...................R..........................................................R
+R...................R..........................................................R
+R...................R..........................................................R
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+G  fg=focus bold -- the divider with focus or in hand, and its tip
+```
+
+### Too little room
+
+The panes give up cells down to their minimums, in proportion to their shares. Below that the last pane is cut at the ring, with no mark: nothing collapses and nothing stacks by itself.
+
+```wireframe 40x6 id=kind-narrow-40
+╭──────────────────┬───────────────────╮
+│ server.lua       │ 12:04 GET /v1/ord │
+│ client.lua       │ 12:04 GET /v1/sto │
+│                  │ 12:05 POST /v1/pa │
+│                  │                   │
+╰──────────────────┴───────────────────╯
+```
+
+```text
+Callouts (40x6, 0-based):
+1. r1-r4 c1-c18  Pane -- at its minimum of 18
+2. r1-r4 c20-c38  Pane -- 19 of its 30 columns; the rest is cut at the ring, with no mark
+```
+
+```text
+── chars ──
+╭──────────────────┬───────────────────╮
+│ server.lua       │ 12:04 GET /v1/ord │
+│ client.lua       │ 12:04 GET /v1/sto │
+│                  │ 12:05 POST /v1/pa │
+│                  │                   │
+╰──────────────────┴───────────────────╯
+── style ──
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+R..................R...................R
+R..................R...................R
+R..................R...................R
+R..................R...................R
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+```
+
+A page that is read at 40 columns shows one pane at a time instead: a list that opens a screen, as a phone does.
+
+A pane taller than the split scrolls, as a [Scroll](scroll.md) does, with its mark on the edge at its right: the ring for the last pane, and for the others the blank column before the divider, as a thumb with no track (owner to weigh). The alternative puts the thumb on the divider, where it could be taken for a grip.
+
+### Collapse
+
+Only the program collapses a pane, from a key of its own or a check of the width. The pane and the divider beside it go, the others take the room, and the pane comes back with the share it had. A described page does it by leaving the child out.
+
+### The split in ASCII and without colour
+
+The grip is `:`. A heavy line has no ASCII form, so a held divider is bold.
+
+```wireframe 80x5 id=ascii-80
++--------- 39% + 61% -----------------+  +-------------+ +---------------------+
+| server.lua   | print("hello")       |  | server.lua  | | print("hello")      |
+| client.lua   |                      |  | client.lua  |:|                     |
+| router.lua   |                      |  | router.lua  | |                     |
++--------------+----------------------+  +-------------+ +---------------------+
+```
+
+```wireframe 80x5 id=mono-80
+╭───────── 39% ┳ 61% ─────────────────╮  ╭─────────────╮ ╭─────────────────────╮
+│ server.lua   ┃ print("hello")       │  │ server.lua  │ │ print("hello")      │
+│ client.lua   ┃                      │  │ client.lua  │⠿│                     │
+│ router.lua   ┃                      │  │ router.lua  │ │                     │
+╰──────────────┻──────────────────────╯  ╰─────────────╯ ╰─────────────────────╯
+```
+
+```text
+── chars ──
+╭───────── 39% ┳ 61% ─────────────────╮  ╭─────────────╮ ╭─────────────────────╮
+│ server.lua   ┃ print("hello")       │  │ server.lua  │ │ print("hello")      │
+│ client.lua   ┃                      │  │ client.lua  │⠿│                     │
+│ router.lua   ┃                      │  │ router.lua  │ │                     │
+╰──────────────┻──────────────────────╯  ╰─────────────╯ ╰─────────────────────╯
+── style ──
+ddddddddddbbbbbbbbbbbdddddddddddddddddd..ddddddddddddddd.ddddddddddddddddddddddd
+d..............b......................d..d.............d.d.....................d
+d..............b......................d..d.............ddd.....................d
+d..............b......................d..d.............d.d.....................d
+dddddddddddddddbddddddddddddddddddddddd..ddddddddddddddd.ddddddddddddddddddddddd
+── legend ──
+.  default
+d  dim -- `secondary`, `border`: times, captions, rings and tracks
+b  bold -- the title, keys, thumbs and marks
+```
+
+### What moves a divider
+
+The [key table](#key-table) and the [mouse table](#mouse-table) below hold for the kind: an arrow along the split moves the focused divider one cell, with Shift five; `=` puts its two panes back; a drag moves the divider under the pointer; a double-click does what `=` does. A divider moves only the two panes beside it and stops at a minimum.
+
+`=` and a double-click share the room the pair has now in the proportion of their `sizes`, so a third pane keeps its cells (owner to weigh). The reference puts every pane back to `sizes`; the alternative does that, and moves panes the person did not touch.
+
+On a touch terminal a drag on the divider arrives as a mouse drag. Its grab zone is three columns wide, one on each side of the line.
+
+### What a described split sends
+
+`change` when a held divider is let go somewhere new, and after a double-click that moved something. The value has one share for each pane, as drawn, with four decimals, and adds up to one:
+
+```text
+{ ev = "change", id = "main.browser", value = { 0.3, 0.7 } }
+```
+
+The terminal moves the panes at once and keeps the person's shares until the program sends `sizes` that differ from the last ones it sent. To keep a layout, the program stores the value and sends it as `sizes` next time.
+
+On a described page the divider is not a stop of Tab, and the program has the keys: it sends new `sizes` for each press and names the divider in `active`, which draws it as held. On a page that takes no events the dividers are drawn at rest and do not move. In Swift the divider is a stop of its own, and each press writes the binding.
+
+### What the kind remembers
+
+The [state model](#state-model) of the panes holds, with these for a described split.
+
+| State           | Owner                  | Type                     | Reset or clamp rule                                                                                              |
+| --------------- | ---------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| Shares          | the node, by its `key` | a fraction for each pane | Start as `sizes`. Changed `sizes` win. A pane added or removed goes back to `sizes`                              |
+| Cells of a pane | derived                | Int                      | The share of the room without the dividers, rounded, never under `min`; the last pane takes what rounding leaves |
+| Held divider    | the node               | an index, or none        | Set by a press, cleared by the release. `active` draws the same look and does not hold it                        |
+
+A resize keeps the shares, not the cells, so a wider window widens every pane.
+
+### Kind colour
+
+| Part                                | Role           |
+| ----------------------------------- | -------------- |
+| Ring, divider at rest               | `border`       |
+| Edges of the pane that holds focus  | `focus`, light |
+| Divider held or with focus, the tip | `focus`, bold  |
+| Grip                                | `secondary`    |
+| Divider that cannot move            | `disabled`     |
+
+### What a screen reader hears
+
+Each divider is a separator named "Resize panes". Its value is the share of the pane before it, in percent, with 0 and 100 as its ends, and it says whether it lies upright or flat. The grip and the tip are decoration: the value already says what they show.
+
+## The panes
 
 `SplitView` lays out an ordered, adjacent sequence of application-owned panes on one axis, with a one-cell interactive divider between each visible pair. It is deliberately not navigation: a pane is neither a route nor a destination, collapsing it never selects or replaces a route, and applications decide what every pane contains. The application owns each pane's stable identity, minimum/requested-ideal/maximum sizing, and collapsed visibility through one ordered binding; the child view supplies the existing `.layoutPriority(_:)` value. The widget retains only an in-progress drag and a focus-return candidate in `NodeState`.
 
@@ -632,13 +1299,11 @@ System and custom styling use the shared complete-`Style` environment merge fixe
 
 SplitView depends on neither Form nor Outline. Source browsing, directory mapping, and route-oriented sidebars are post-1.0 application composition concerns, not responsibilities of this low-level adjacency widget.
 
-## Progressive availability
+## What is built
 
-1. **Slice 2** supplies integer proposal, placement, absolute frames, clipping, stable view IDs, and the static controlled foundation.
-2. **Phase 2.5** deletes the static allocator and installs the shared Flex resolver plus the final min/ideal/max pane adapter, including `.content` floors, documented here. All later behavior consumes its immutable resolved pane frames.
-3. **Slice 4** adds focusable divider handles, arrow-key resizing, Shift-arrow five-cell steps, `=` reset, and the collapse focus restoration rule. It depends on the graph's explicit FocusID and routing order. These land in plan 032 step 15.1.
-4. **Slice 5**, after mouse support, adds click-to-focus, raw drag dispatch, the wider grab zone, and double-click reset, also in plan 032 step 15.1. The visual one-cell handle remains available without mouse capability.
-5. **Slice 7 and later** may place controlled application widgets inside panes. SplitView remains separate from navigation semantics throughout; it is available progressively as layout and input capabilities arrive rather than waiting for a navigation shell.
+`SplitView` with its ordered panes, a minimum, a requested ideal and a maximum in whole cells, collapsed panes, and a light divider that joins the lines it meets. The code spells the ideal `requestedIdeal`.
+
+Designed and not built: `defaultIdeal` and the `.content` minimum; the divider as a stop of Tab, its keys, its drag, its reset and its heavy look; and giving focus back when a collapsed pane returns. A terminal without a mouse still draws every divider, and the keys move it.
 
 ## Requirements
 
@@ -718,7 +1383,68 @@ This design was reviewed against the [Phase 4 theses](../../spec/phase-4.md): pa
 
 ## Open questions
 
-None. Junction and focus-role decisions are recorded under Environment and Decisions (owner decision, 2026-10-10).
+**Where the shares of a held divider stand.** Proposal: A, on the top edge, where they cover nothing. B puts them on the divider, as the reference does, over a row of both panes. C leaves them out: the panes themselves show what the person is doing.
+
+```wireframe 80x7 id=tip-options-80
+A on the top edge          B on the divider           C no tip
+╭───── 45% ┳ 55% ───────╮  ╭──────────┳────────────╮  ╭──────────┳────────────╮
+│ a.lua    ┃ print(1)   │  │ a.lua    ┃ print(1)   │  │ a.lua    ┃ print(1)   │
+│ b.lua    ┃ log("x")   │  │ b.lu 45% ┃ 55% "x")   │  │ b.lua    ┃ log("x")   │
+│ c.lua    ┃ exit(0)    │  │ c.lua    ┃ exit(0)    │  │ c.lua    ┃ exit(0)    │
+│          ┃            │  │          ┃            │  │          ┃            │
+╰──────────┻────────────╯  ╰──────────┻────────────╯  ╰──────────┻────────────╯
+```
+
+```text
+── chars ──
+A on the top edge          B on the divider           C no tip
+╭───── 45% ┳ 55% ───────╮  ╭──────────┳────────────╮  ╭──────────┳────────────╮
+│ a.lua    ┃ print(1)   │  │ a.lua    ┃ print(1)   │  │ a.lua    ┃ print(1)   │
+│ b.lua    ┃ log("x")   │  │ b.lu 45% ┃ 55% "x")   │  │ b.lua    ┃ log("x")   │
+│ c.lua    ┃ exit(0)    │  │ c.lua    ┃ exit(0)    │  │ c.lua    ┃ exit(0)    │
+│          ┃            │  │          ┃            │  │          ┃            │
+╰──────────┻────────────╯  ╰──────────┻────────────╯  ╰──────────┻────────────╯
+── style ──
+SSSSSSSSSSSSSSSSS..........SSSSSSSSSSSSSSSS...........SSSSSSSS
+RRRRRRGGGGGGGGGGGRRRRRRRR..RRRRRRRRRRRGRRRRRRRRRRRRR..RRRRRRRRRRRGRRRRRRRRRRRRR
+R..........G............R..R..........G............R..R..........G............R
+R..........G............R..R.....GGGGGGGGGGG.......R..R..........G............R
+R..........G............R..R..........G............R..R..........G............R
+R..........G............R..R..........G............R..R..........G............R
+RRRRRRRRRRRGRRRRRRRRRRRRR..RRRRRRRRRRRGRRRRRRRRRRRRR..RRRRRRRRRRRGRRRRRRRRRRRRR
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+S  fg=secondary -- times, captions, chips and content fading at an edge
+G  fg=focus bold -- the divider with focus or in hand, and its tip
+```
+
+**What a split does when its minimums do not fit.** The page above cuts the last pane, and the program shows one pane at a time on a narrow screen. A stacked form would let a page that says nothing about narrow screens still be read:
+
+```wireframe 40x9 id=narrow-stacked-40
+╭──────────────────────────────────────╮
+│ server.lua                           │
+│ client.lua                           │
+│                                      │
+├──────────────────────────────────────┤
+│ 12:04 GET /v1/orders 200 14ms        │
+│ 12:04 GET /v1/stock 200 3ms          │
+│ 12:05 POST /v1/pay 201 88ms          │
+╰──────────────────────────────────────╯
+```
+
+So would dropping the minimums and keeping the shares, with narrow panes that cut their own lines:
+
+```wireframe 40x6 id=narrow-shares-40
+╭─────────────┬────────────────────────╮
+│ server.lua  │ 12:04 GET /v1/orders…  │
+│ client.lua  │ 12:04 GET /v1/stock …  │
+│             │ 12:05 POST /v1/pay 2…  │
+│             │                        │
+╰─────────────┴────────────────────────╯
+```
+
+Proposal: keep the cut. A split that changes direction by itself moves the divider's keys from Left and Right to Up and Down, and needs a height it was not given.
 
 ## Inspiration
 
