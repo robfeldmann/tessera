@@ -22,16 +22,16 @@ Tessera reads these variables for a program running in a real terminal. The harn
 
 ### NO_COLOR
 
-- **Values:** present or absent. Any value counts, the empty string included.
-- **Default:** absent.
-- **Changes:** Tessera sends no foreground, background, or underline colour. Bold, underline, reverse video, and the other attributes stay, style roles use them to mark what colour would, and `tint(_:)` does nothing. A session with active capability detection asks the terminal only for its background colour, which decides the light or dark scheme.
+- **Values:** any value that is not empty, as <https://no-color.org> specifies. An empty `NO_COLOR` counts as unset.
+- **Default:** unset.
+- **Changes:** Tessera sends no foreground, background, or underline colour. Bold, underline, reverse video, and the other attributes stay, style roles use them to mark what colour would, and `tint(_:)` does nothing. Of the terminal's colours, a session with active capability detection asks only for the background, which decides the light or dark scheme.
 - **Conflicts:** beats every colour setting of the program, `.force` and `setColorCapability(_:)` included.
 
 ### TERM
 
 - **Values:** the terminal type, compared without regard to case.
 - **Default:** unset.
-- **Changes:** `dumb`, or a name starting with `dumb-`, turns colour off as `NO_COLOR` does. Otherwise the name hints at the colour depth: one containing `truecolor` or `24bit` means 24-bit colour; one containing `256color` means 256 colours; one containing `color`, or starting with `ansi`, `vt`, or `xterm`, means 16 colours. Any other name, or none, leaves the depth unknown, which draws as 16 colours. `TERM` also helps recognise the terminal and names its terminfo entry, both described below.
+- **Changes:** `dumb`, or a name starting with `dumb-`, turns colour off as `NO_COLOR` does, though it does not change which of its colours the terminal is asked for. Otherwise the name hints at the colour depth: one containing `truecolor` or `24bit` means 24-bit colour; one containing `256color` means 256 colours; one containing `color`, or starting with `ansi`, `vt`, or `xterm`, means 16 colours. Any other name, or none, leaves the depth unknown, which draws as 16 colours. `TERM` also helps recognise the terminal and names its terminfo entry, both described below.
 - **Conflicts:** `dumb` beats every colour setting of the program. As a depth hint, `TERM` yields to `COLORTERM` and to the program's `colorCapability`.
 
 ### COLORTERM
@@ -76,7 +76,7 @@ Two behaviours follow from them. When the terminal does not answer whether it cl
 
 A program that opens a session with `TerminalSession.withApplicationTerminal(configuration:_:)` passes a ``/TesseraTerminal/TerminalApplicationConfiguration``. Its properties are listed here with their defaults. Where a `TerminalSession` method is named, it changes the setting while the session is open.
 
-`HarnessCLI.main(registry:)` takes no configuration from the program. Its `launch` command uses the defaults with three changes: `capabilityDetection` is `.active`, `keyboardProtocol` is `.kittyIfAvailable`, and `clipboardWriting` is enabled with the default policy, multiplexer passthrough allowed.
+`HarnessCLI.main(registry:)` takes no configuration from the program. Its `launch` command uses the defaults with two changes: `capabilityDetection` is `.active`, and `clipboardWriting` is enabled with the default policy, multiplexer passthrough allowed. Because detection is active, the default `keyboardProtocol`, `.kittyIfAvailable`, takes effect on a terminal that reports the Kitty keyboard protocol.
 
 ### Detection
 
@@ -226,5 +226,19 @@ A modifier applies to a view and everything inside it. When the same setting is 
 - **Default:** `.automatic`, an indicator along each axis whose content overflows.
 - **Changes:** whether scroll views inside the view draw indicators. A hidden indicator leaves its cells to the content.
 - **Conflicts:** none.
+
+### scrollIndicatorPlacement(_:)
+
+- **Values:** `.reserved` or `.border`.
+- **Default:** `.reserved`, a column at the trailing edge of the scroll view, or a row at its bottom, for each axis whose content overflows.
+- **Changes:** where scroll views inside the view draw their indicators. Under `.border` the box around a scroll view draws the thumb of the vertical indicator on its right edge, with that edge as the track, and the scroll view keeps the column for its content. A horizontal indicator keeps its row.
+- **Conflicts:** `.border` draws as `.reserved` unless the nearest box above the scroll view holds it with no other scroll view and no `border()` between them. A box carries the thumb of one overflowing scroll view; another one that overflows under the same box draws as `.reserved`.
+
+### scrollIndicatorStyle(_:)
+
+- **Values:** `.standard`, `.thin`, `.heavy`, `.outer`, `.inner`, `.dashed`, `.dotted`, or `.thumbOnly`, which has no track.
+- **Default:** `.standard`.
+- **Changes:** the glyphs of the thumb and the track of the scroll indicators inside the view: those of a `ScrollView`, a list, a table, a tree, a text editor, and a `ScrollIndicator` placed by hand. The thumb keeps its length, its place, and its colours.
+- **Conflicts:** a thumb drawn on the edge of a box has its style's thumb, and the edge stands for the track. A terminal that draws a view itself, from its description, draws its own mark and ignores the style.
 
 Modifiers that lay out a view or change how it takes input are part of the view rather than settings, and are documented with it. The modifiers of the built-in kinds, available through `@_spi(Kinds)`, are not listed here.
