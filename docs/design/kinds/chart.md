@@ -67,7 +67,7 @@ Two people who follow this draw the same cells. `round` rounds a half up. A row 
 - **Fraction.** `f = (v - min) / (max - min)`, after `v` is held within `min` and `max`. When `max` is not above `min`, `f` is 0.
 - **Fill** (bars, sparkline, area), on `R` rows: `E = 1 + round(f * (8R - 1))` eighths. Row `r` draws `min(8, E - 8r)` eighths as `▁▂▃▄▅▆▇█`, and nothing when that is below 1. The lowest value still draws one eighth. In ASCII a plot taller than one row fills a cell with `#` when at least four eighths of it are covered, and always in its lowest row, and leaves it blank otherwise; a value on a bar stays in the row it has in Unicode.
 - **Empty bar.** A bar whose value is missing, zero or negative, or at or below `min`, is one eighth in `border`, `_` in ASCII.
-- **Stroke** (line), on `R` rows: `h = round(f * (2R - 1))`, in row `h / 2` rounded down. An even `h` is `▁`, the foot of the row, and an odd one `─`, its middle. Where the next column's row is more than one away, `│` fills the rows between in that next column. Grid lines, marks and the last value stand in the row a stroke at their value has, and an area's last value in the row its fill ends in.
+- **Stroke** (line), on `R` rows, in the form drawn on this page ([open](#how-a-line-is-stroked)): `h = round(f * (2R - 1))`, in row `h / 2` rounded down. An even `h` is `▁`, the foot of the row, and an odd one `─`, its middle. Where the next column's row is more than one away, `│` fills the rows between in that next column. Grid lines, marks and the last value stand in the row a stroke at their value has, and an area's last value in the row its fill ends in.
 - **Columns.** Point `i` of `n` is in column `round(i * (P - 1) / (n - 1))` of a plot `P` wide; one point alone is in the last column. Between two neighbours the value runs straight. Next to a point without a value nothing is drawn, so the line breaks.
 - **More points than columns.** Column `x` stands for the points from `ceil(x * n / P)` up to, not including, `ceil((x + 1) * n / P)` and draws their largest value, so a spike never disappears. Bars and sparklines do the same once a bar is one cell with no blank.
 - **Shares.** Part `k` runs from column `round(D * s)` to `round(D * t)` of a bar `D` wide, `s` and `t` being the share of the parts before it and with it. The printed share is `round(100 * v / total)`, and `<1%` for a part that would print `0%` or less than one; each is rounded on its own, so they can add up to 101.
@@ -1988,42 +1988,195 @@ What gives way as a plot narrows, in this order: the scale when the plot would b
 
 ### How a line is stroked
 
-Proposed: `▁` and `─`, two heights a row. (owner to weigh) Flat runs step gently and the glyphs are in every font.
+Three strokes for the same 14 values, which rise, fall and have one spike. Every other line on this page is drawn with option B until this is answered.
 
-```text
-200 ▁▁┈┈┈┈┈┈┈┈┈┈┈┈┈▁▁▁┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈▁▁┈┈┈┈┈▁● 182 ms
-      ──────          ────▁▁▁▁▁▁▁▁▁▁────────  ─────
+**A, proposed: braille.** (owner to weigh) A cell holds four heights and two columns of dots, so the line has no holes, slopes look like slopes, and a change of a 27th of the scale shows on seven rows. Its cost is weight: a line is a run of dots, lighter than a stroke, and how light is up to the terminal and its font.
 
-100 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-
+```text standalone
+── chars ──
+200 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈⡠⡀┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+                        ⡠⠊ ⠘⢄                   ⢀⣀⣀⡀
+           ⢀⡀        ⢀⠤⠊     ⠣⡀             ⡠⠒⠒⠉⠁  ⠈● 142 ms
+100 ┈┈┈┈⢀⠤⠊⠁⠈⠉⠑⠒⠒⠢⠤⠔⠊⠁┈┈┈┈┈┈┈┈⠉⠒⠤⣀┈┈┈┈┈┈⢀⣀⠔⠉┈┈┈┈┈┈┈┈┈
+    ⡠⠤⠒⠊⠁                         ⠉⠉⠒⠢⠒⠉⠁
 
   0 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
     Mon           Wed               Fri           Sun
+── style ──
+ddd.bbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbb
+........................aa.aa...................aaaa
+...........aa........aaa.....aa.............aaaaa..aa.BBBBBB
+ddd.bbbbaaaaaaaaaaaaaabbbbbbbbaaaabbbbbbaaaabbbbbbbbb
+....aaaaa.........................aaaaaaa
+
+..d.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+....ddd...........ddd...............ddd...........ddd
+── legend ──
+.  default
+a  fg=accent -- a bar, line, area or segment in `accent`; the colour a chart starts with
+b  fg=border -- grid lines, stubs, the empty level
+d  fg=secondary -- scale numbers, labels, series names, the summary
+B  fg=primary bold -- the last value, the total, a reading
 ```
 
-The same values with box-drawing arcs: a joined line, but one height a row, so 150 and 170 look the same.
+It brings braille charts forward: the owner's decision on [Image](image.md) places drawing finer than half a cell, braille and charts named with it, after 1.0. Choosing A is his exception to that decision; B and C need none.
 
-```text
-               ──╮
-────────         ╰───────────────────────────────
+**B: two heights a row.** `▁` and `─` are in every font, and 14 heights on seven rows are enough for a slow series. On a moving one the two glyphs do not touch, so the line falls into loose dashes, and `▁` is heavier than `─`:
 
+```text standalone
+── chars ──
+200 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈▁┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+                        ▁─ ─▁                   ▁▁
+           ▁         ▁▁─     ─              ▁▁──  ──● 142 ms
+100 ┈┈┈┈┈▁─┈──────▁▁─┈┈┈┈┈┈┈┈┈──▁▁┈┈┈┈┈┈▁▁──┈┈┈┈┈┈┈┈┈
+    ▁▁───                         ──────
 
+  0 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+    Mon           Wed               Fri           Sun
+── style ──
+ddd.bbbbbbbbbbbbbbbbbbbbbbabbbbbbbbbbbbbbbbbbbbbbbbbb
+........................aa.aa...................aa
+...........a.........aaa.....a..............aaaa..aaa.BBBBBB
+ddd.bbbbbaabaaaaaaaaabbbbbbbbbaaaabbbbbbaaaabbbbbbbbb
+....aaaaa.........................aaaaaa
 
-
-
+..d.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+....ddd...........ddd...............ddd...........ddd
+── legend ──
+.  default
+a  fg=accent -- a bar, line, area or segment in `accent`; the colour a chart starts with
+b  fg=border -- grid lines, stubs, the empty level
+d  fg=secondary -- scale numbers, labels, series names, the summary
+B  fg=primary bold -- the last value, the total, a reading
 ```
 
-And in braille: four heights and two columns a cell, the finest of the three. Its dots are thin and pale in most fonts, and Tessera draws no braille pictures before 1.0 ([Image](image.md)).
+**C: joined arcs.** One solid line with a corner at every step, and the clearest of the three for a value that holds and then jumps. It has one height a row, so 118 and 148 stand level, and a slope becomes stairs:
 
-```text
-⢤⣀⣀            ⠲⠤⣄⣀⡀                  ⢀⣀⣀⣀⣀⣀  ⢀⣀⣠
-  ⠈⠉⠉⠉⠙⠒           ⠉⠉⠓⠒⠦⠤⢤⣀⡤⠤⠤⠤⠖⠒⠒⠋⠉⠉⠉⠉    ⠈⠉⠉⠉
+```text standalone
+── chars ──
+200 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈╭╮┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+                        ╭─╯╰─╮
+           ╭╮        ╭──╯    ╰╮             ╭───────● 142 ms
+100 ┈┈┈┈┈╭─╯╰────────╯┈┈┈┈┈┈┈┈╰────╮┈┈┈┈╭───╯┈┈┈┈┈┈┈┈
+    ─────╯                         ╰────╯
 
+  0 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+    Mon           Wed               Fri           Sun
+── style ──
+ddd.bbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbb
+........................aaaaaa
+...........aa........aaaa....aa.............aaaaaaaaa.BBBBBB
+ddd.bbbbbaaaaaaaaaaaaabbbbbbbbaaaaaabbbbaaaaabbbbbbbb
+....aaaaaa.........................aaaaaa
 
-
-
-
+..d.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+....ddd...........ddd...............ddd...........ddd
+── legend ──
+.  default
+a  fg=accent -- a bar, line, area or segment in `accent`; the colour a chart starts with
+b  fg=border -- grid lines, stubs, the empty level
+d  fg=secondary -- scale numbers, labels, series names, the summary
+B  fg=primary bold -- the last value, the total, a reading
 ```
+
+**Lines that cross and a missing value.** `read` has no fifth value. In all three the gap is blank columns and a cell has one colour, so where two lines meet the later series takes it. In braille such a cell keeps the dots of both, so both lines stay whole and only the colour gives way; where they run close for a few cells they read as one thick line in the later colour:
+
+```text standalone
+── chars ──
+       ● read   ■ write
+150 ms ⠉⠒⠤⢄⡀┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈⢀⣀⡠⠤⢄⣀┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+           ⠈⠑⠒⠤⣀ ⣀⠤⠂       ⡀        ⢀⡠⠔⠉⠁     ⠉⠒⠤⣀
+              ⡠⠒⠉⠒⠤⢄⣀⣀     ⠈⠉⠑⢒⣤⡤⣤⣒⠊⠁             ⠉⠒⠢⣤⣠⠤⠔⠒⠒●
+    75 ┈┈┈┈⡠⠔⠉┈┈┈┈┈┈┈┈⠉⠉⠉⠑⠒⠒⠊⠉⠁┈┈┈┈⠉⠑⠒⠢⠤⣀⣀┈┈┈┈┈⢀⣀⠤⠒⠊⠉┈┈⠉⠉⠒⠒■
+       ⢀⡠⠒⠉                               ⠉⠑⠉⠉⠉⠁
+       ⠁
+     0 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+       Mon            Wed                 Fri            Sun
+── style ──
+.......a.dddd...p.ddddd
+ddd.dd.pppppbbbbbbbbbbbbbbbbbbbbbbbbbbbbppppppbbbbbbbbbbbbbb
+...........ppppp.aaa.......a........ppppp.....pppp
+..............aapppppp.....aaappppppp.............pppppaaaaa
+....dd.bbbbaaabbbbbbbbpppppppppbbbbaaaaaaabbbbbaaaaaabbppppp
+.......aaaa...............................aaaaaa
+.......a
+.....d.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+.......ddd............ddd.................ddd............ddd
+── legend ──
+.  default
+a  fg=accent -- a bar, line, area or segment in `accent`; the colour a chart starts with
+p  fg=pending -- the same in `pending`
+b  fg=border -- grid lines, stubs, the empty level
+d  fg=secondary -- scale numbers, labels, series names, the summary
+```
+
+In B the later line covers the cell, which costs the earlier one a dash among dashes:
+
+```text standalone
+── chars ──
+       ● read   ■ write
+150 ms ──▁▁┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈▁▁▁▁┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+           ───▁▁  ▁▁       ▁        ▁▁───    ───▁▁
+              ▁▁──▁▁▁▁      ───▁▁▁──              ──▁▁▁▁▁──●
+    75 ┈┈┈┈▁▁─┈┈┈┈┈┈┈┈─────────┈┈┈┈───▁▁▁▁┈┈┈┈┈▁▁▁───┈┈────■
+        ▁──                               ─────
+       ─
+     0 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+       Mon            Wed                 Fri            Sun
+── style ──
+.......a.dddd...p.ddddd
+ddd.dd.ppppbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbppppbbbbbbbbbbbbbbb
+...........ppppp..aa.......a........ppppp....ppppp
+..............aapppppp......aaappppp..............pppppaaaaa
+....dd.bbbbaaabbbbbbbbpppppppppbbbbaaaaaaabbbbbaaaaaabbppppp
+........aaa...............................aaaaa
+.......a
+.....d.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+.......ddd............ddd.................ddd............ddd
+── legend ──
+.  default
+a  fg=accent -- a bar, line, area or segment in `accent`; the colour a chart starts with
+p  fg=pending -- the same in `pending`
+b  fg=border -- grid lines, stubs, the empty level
+d  fg=secondary -- scale numbers, labels, series names, the summary
+```
+
+In C it cuts the earlier line, and a corner beside a crossing looks like a turn from one line into the other:
+
+```text standalone
+── chars ──
+       ● read   ■ write
+150 ms ───╮┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈╭╮┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+          ╰────╮  ╭─                 ╭─────╯╰────╮
+              ╭╰──────╮    ────╭─────╯           ╰─────╮───●
+    75 ┈┈┈┈╭──╯┈┈┈┈┈┈┈╰────────╯┈┈╰───────╮┈┈┈╭──────╯┈╰───■
+       ────╯                              ╰───╯
+
+     0 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+       Mon            Wed                 Fri            Sun
+── style ──
+.......a.dddd...p.ddddd
+ddd.dd.ppppbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbppbbbbbbbbbbbbbbb
+..........pppppp..aa.................ppppppppppppp
+..............apppppppp....aaaappppppp...........pppppppaaaa
+....dd.bbbbaaaabbbbbbbppppppppppbbaaaaaaaaabbbaaaaaaaabppppp
+.......aaaaa..............................aaaaa
+
+.....d.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+.......ddd............ddd.................ddd............ddd
+── legend ──
+.  default
+a  fg=accent -- a bar, line, area or segment in `accent`; the colour a chart starts with
+p  fg=pending -- the same in `pending`
+b  fg=border -- grid lines, stubs, the empty level
+d  fg=secondary -- scale numbers, labels, series names, the summary
+```
+
+With A, these hold as well:
+
+- **Dots.** A plot of `P` columns and `R` rows has `2P` by `4R` dots. Point `i` of `n` is in dot column `round(i * (2P − 1) / (n − 1))` at height `round(f * (4R − 1))`, and a step of more than one dot is filled in the later column. The row of a grid line, a mark or the last value is that height divided by 4, rounded down.
+- **A lone value** between two missing ones would be a single dot, so it takes its series' mark.
+- **ASCII** keeps `_`, `-` and `|`. There is no other fallback: the default [spinner](../tokens.md#spinners) is braille already, so a terminal that shows Tessera's Unicode shows this.
 
 ### How loud an area is
 
@@ -2060,13 +2213,13 @@ d  fg=secondary -- scale numbers, labels, series names, the summary
 B  fg=primary bold -- the last value, the total, a reading
 ```
 
-Or no fill at all, the program sending `line`. It is quieter still, but steps by half rows, so a small change does not show:
+Or no fill at all, the program sending `line`, drawn here in the stroke proposed above. It is the quietest of the three, and the eye finds the newest value at its end. It steps by quarter rows where a fill steps by eighths, and it does not read as an amount:
 
 ```text standalone
 ── chars ──
-300 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈▁▁▁▁┈┈▁▁┈┈
-    ▁▁ ▁▁───▁───▁▁▁▁─    ──  ─● 257 /s
-      ─
+300 ┈┈┈┈┈⡀┈┈┈┈┈┈┈┈┈┈┈⢀⠔⠤⢄⡀⢀⣀⠤⣀┈
+    ⠤⣀⣀⡠⠊⠈⠉⠒⠒⠒⠉⠒⠤⠤⠤⠔⠊⠁   ⠈⠁   ● 257 /s
+
 150 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
 
 
@@ -2074,9 +2227,9 @@ Or no fill at all, the program sending `line`. It is quieter still, but steps by
     −26 s      −13 s        now
 lines read
 ── style ──
-ddd.bbbbbbbbbbbbbbbbbaaaabbaabb
-....aa.aaaaaaaaaaaaaa....aa..aa.BBBBBB
-......a
+ddd.bbbbbabbbbbbbbbbbaaaaaaaaab
+....aaaaaaaaaaaaaaaaaa...aa...a.BBBBBB
+
 ddd.bbbbbbbbbbbbbbbbbbbbbbbbbbb
 
 
