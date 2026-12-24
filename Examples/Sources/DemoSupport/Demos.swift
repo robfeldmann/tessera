@@ -21,6 +21,7 @@ public enum Demos {
     register(LooksDemo.self, into: &registry)
     register(ScrollDemo.self, into: &registry)
     register(SettingsDemo.self, into: &registry)
+    register(SplitDemo.self, into: &registry)
     register(StacksDemo.self, into: &registry)
     register(StatusPageDemo.self, into: &registry)
     register(TextDemo.self, into: &registry)

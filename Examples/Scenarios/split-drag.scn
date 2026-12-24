@@ -1,0 +1,45 @@
+# A divider drags both ways on both axes, from its own cell or the cell beside it, and a
+# double click puts the pair back. A press two cells away takes hold of nothing.
+app split
+size desktop
+
+# The cell left of the list's divider, at column 20.
+drag 19,5 to 29,5
+expect node id=root/index(0)/index(2)/id(list) frame 0,2,30x19
+expect node id=root/index(0)/index(2)/id(work) frame 31,2,49x19
+# Its own cell.
+drag 30,5 to 15,5
+expect node id=root/index(0)/index(2)/id(list) frame 0,2,15x19
+expect node id=root/index(0)/index(2)/id(work) frame 16,2,64x19
+# The cell right of it.
+drag 16,5 to 26,5
+expect node id=root/index(0)/index(2)/id(list) frame 0,2,25x19
+expect node id=root/index(0)/index(2)/id(work) frame 26,2,54x19
+# Two cells away takes nothing.
+drag 23,5 to 33,5
+expect node id=root/index(0)/index(2)/id(list) frame 0,2,25x19
+expect node id=root/index(0)/index(2)/id(work) frame 26,2,54x19
+double-click 25,5
+expect node id=root/index(0)/index(2)/id(list) frame 0,2,20x19
+expect node id=root/index(0)/index(2)/id(work) frame 21,2,59x19
+
+# The row above the editor's divider, at row 15.
+drag 40,14 to 40,10
+expect node id=root/index(0)/index(2)/id(work)/index(0)/id(editor) frame 21,2,59x9
+expect node id=root/index(0)/index(2)/id(work)/index(0)/id(log) frame 21,12,59x9
+# The row below it, then its own row.
+drag 40,12 to 40,17
+expect node id=root/index(0)/index(2)/id(work)/index(0)/id(editor) frame 21,2,59x14
+expect node id=root/index(0)/index(2)/id(work)/index(0)/id(log) frame 21,17,59x4
+drag 40,16 to 40,13
+expect node id=root/index(0)/index(2)/id(work)/index(0)/id(editor) frame 21,2,59x11
+expect node id=root/index(0)/index(2)/id(work)/index(0)/id(log) frame 21,14,59x7
+# Two rows away takes nothing.
+drag 40,11 to 40,5
+expect node id=root/index(0)/index(2)/id(work)/index(0)/id(editor) frame 21,2,59x11
+expect node id=root/index(0)/index(2)/id(work)/index(0)/id(log) frame 21,14,59x7
+double-click 40,13
+expect node id=root/index(0)/index(2)/id(work)/index(0)/id(editor) frame 21,2,59x13
+expect node id=root/index(0)/index(2)/id(work)/index(0)/id(log) frame 21,16,59x5
+expect text 22 "list 20  work 59  editor 13  log 5"
+check
