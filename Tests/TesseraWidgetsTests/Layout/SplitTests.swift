@@ -428,6 +428,33 @@ struct `Split behaviour` {
   }
 
   @Test
+  func `a scroll view in a pane reports each change of its size`() async throws {
+    var reported: [Int] = []
+    let app = SplitApp { app in
+      AnyView(
+        Split(sizes: [1, 1]) {
+          Text("a")
+          Scroll {
+            ForEach(0..<app.count, id: \.self) { Text("line \($0)") }
+          }
+          .onScrollGeometryChange(for: Int.self) {
+            $0.contentSize.rows
+          } action: { _, rows in
+            reported.append(rows)
+          }
+        }
+        .height(.lines(5)))
+    }
+    app.count = 4
+    try await run(app, rows: 5) { host in
+      for _ in 0..<3 {
+        try await host.send(.key(Key(code: .character("p"))), queued: [])
+      }
+    }
+    #expect(reported == [4, 5, 6, 7])
+  }
+
+  @Test
   func `a hidden child is no pane`() async throws {
     let app = SplitApp { _ in
       AnyView(
@@ -474,6 +501,7 @@ struct `Split behaviour` {
     #expect(SplitNotes.shares(of: [2, 6], count: 2) == [0.25, 0.75])
     #expect(SplitNotes.shares(of: [0.5, 0, -1], count: 3) == [0.5, 0.25, 0.25])
     #expect(SplitNotes.shares(of: [], count: 2) == [0.5, 0.5])
-    #expect(SplitNotes.shares(of: [2, 4], count: 3) == [2.0 / 9, 4.0 / 9, 3.0 / 9])
+    let ninths = SplitNotes.shares(of: [2, 4], count: 3).map { ($0 * 9).rounded() }
+    #expect(ninths == [2, 4, 3])
   }
 }

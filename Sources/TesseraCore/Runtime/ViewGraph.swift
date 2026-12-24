@@ -245,12 +245,15 @@ public final class ViewGraph {
   // MARK: Layout
 
   // swiftformat:sort:begin
+  /// The riders this layout answered otherwise for ``_ScrollEdgeTakenKey`` than the last
+  /// time they asked, each once, with the answer the layout before ended with. One that
+  /// ends this layout with another is laid out again, as what measured it went by that
+  /// answer.
+  private var answeredScrollEdgeRiders: [(rider: RuntimeNode, before: Bool)] = []
+
   /// The number of the layout pass under way, or of the last one, which a node records with
   /// each measurement it takes or reads.
   private var layoutPass = 0
-  /// The riders this layout answered otherwise for ``_ScrollEdgeTakenKey`` than the last
-  /// time they asked, which are laid out again, as what measured them went by that answer.
-  private var movedScrollEdgeRiders: [RuntimeNode] = []
   private var subviewSpreads: [ObjectIdentifier: _SubviewSpread] = [:]
   /// How many nodes the latest layout pass counted the subviews of, each at most once.
   package private(set) var subviewSpreadVisits = 0
@@ -597,11 +600,7 @@ extension ViewGraph {
     var deferredPassesLeft = 2
     while true {
       measureAndPlace()
-      let ridersMoved = !movedScrollEdgeRiders.isEmpty
-      for rider in movedScrollEdgeRiders {
-        rider.markNeedsLayout()
-      }
-      movedScrollEdgeRiders.removeAll(keepingCapacity: true)
+      let ridersMoved = settleScrollEdgeRiders()
       refreshInputTargets()
       // A view that comes to tick with its instant passed is brought up to date in this
       // frame, and the pass that takes is not counted. Each is due once at a given time,
@@ -2137,18 +2136,44 @@ extension ViewGraph {
   /// right side of the host's content, or another rider placed first in this layout holds
   /// the host's edge. Measured before it is placed, the rider reads the last layout's.
   private func scrollEdgeTaken(at rider: RuntimeNode) -> Bool {
-    var taken = false
-    if let hosting = scrollEdgeHosting(above: rider) {
-      taken =
-        !reachesScrollEdge(rider, of: hosting)
-        || (hosting.rider != nil && hosting.rider !== rider)
-    }
-    if rider.asksScrollEdgeTaken, rider.scrollEdgeTaken != taken {
-      movedScrollEdgeRiders.append(rider)
+    let taken = scrollEdgeIsTaken(at: rider)
+    if rider.asksScrollEdgeTaken, rider.scrollEdgeTaken != taken,
+      !answeredScrollEdgeRiders.contains(where: { $0.rider === rider })
+    {
+      answeredScrollEdgeRiders.append((rider, rider.scrollEdgeTaken))
     }
     rider.asksScrollEdgeTaken = true
     rider.scrollEdgeTaken = taken
     return taken
+  }
+
+  /// The answer of ``scrollEdgeTaken(at:)`` as the frames and the hosts' riders stand.
+  private func scrollEdgeIsTaken(at rider: RuntimeNode) -> Bool {
+    guard let hosting = scrollEdgeHosting(above: rider) else {
+      return false
+    }
+    return !reachesScrollEdge(rider, of: hosting)
+      || (hosting.rider != nil && hosting.rider !== rider)
+  }
+
+  /// Marks for layout each rider the layout just done leaves with another answer than the
+  /// layout before it did, and answers whether there is one.
+  ///
+  /// A rider is asked while it is measured, by the host's last rider, and while it is
+  /// placed, when the host has none until one that overflows is placed. A scroll view that
+  /// fits, around one that overflows, so hears two answers in every layout; only the
+  /// answer the layout ends with says whether anything moved.
+  private func settleScrollEdgeRiders() -> Bool {
+    var moved = false
+    for (rider, before) in answeredScrollEdgeRiders {
+      rider.scrollEdgeTaken = scrollEdgeIsTaken(at: rider)
+      if rider.scrollEdgeTaken != before {
+        rider.markNeedsLayout()
+        moved = true
+      }
+    }
+    answeredScrollEdgeRiders.removeAll(keepingCapacity: true)
+    return moved
   }
 
   /// Whether the right side of `rider`'s scroll view is the right side of the content of
