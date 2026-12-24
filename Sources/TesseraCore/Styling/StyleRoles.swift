@@ -270,6 +270,38 @@ package struct StyleRoles: Equatable, Sendable {
     return style
   }
 
+  /// A quiet solid shade of `role` for filling cells, as the foreground of the fill. In
+  /// `derived` it is the first of 50, 55, up to 100 percent of the role over the background
+  /// to reach 3:1 on it. On dark slots it is the normal slot of the hue, on light slots the
+  /// role's own slots value, and with no colour it is dim.
+  package func soft(_ role: StyleRole) -> Style {
+    let base = resolution(of: role)
+    var style = base.style
+    switch base.tier {
+    case .monochrome:
+      return Style(attributes: .dim)
+    case .derived:
+      if let color = base.rgb, let background = inputs.background {
+        // At 100 percent, or where nothing reaches 3:1, the role keeps its emitted colour.
+        for percent in stride(from: 50, to: 100, by: 5) {
+          let shade = background.mixed(with: color, percent: percent)
+          if shade.contrast(with: background) >= 3 {
+            style.foreground = Self.color(shade)
+            break
+          }
+        }
+      }
+    case .slots:
+      // Only the hue's own bright slot steps down: a plain value or an app's colour stays.
+      if scheme == .dark, let n = role.hueSlot,
+        style.foreground == .ansi(Self.slotColors[n + 8])
+      {
+        style.foreground = .ansi(Self.slotColors[n])
+      }
+    }
+    return style
+  }
+
   /// The selection on a field's `well`. Where the well has a fill and `selectionFill` is the
   /// tint the roles derive, the accent is mixed into the well's colour, on which the tint of
   /// the background is too faint; everywhere else it is `selectionFill`.

@@ -69,23 +69,28 @@ private struct ReviewTheme: CustomTestStringConvertible, Sendable {
     Self(
       testDescription: "Miniwinter Dark", foreground: rgb(0xD8, 0xD4, 0xCD),
       background: rgb(0x11, 0x26, 0x2D),
-      cyan: (rgb(0x88, 0xD4, 0xD5), rgb(0xA6, 0xE1, 0xE2)), selection: "#365055"),
+      cyan: (rgb(0x88, 0xD4, 0xD5), rgb(0xA6, 0xE1, 0xE2)), selection: "#365055",
+      soft: "#5c8488"),
     Self(
       testDescription: "Miniwinter Light", foreground: rgb(0x31, 0x2E, 0x29),
       background: rgb(0xDC, 0xE4, 0xE8),
-      cyan: (rgb(0x00, 0x6F, 0x71), rgb(0x00, 0x56, 0x57)), selection: "#adc1c4"),
+      cyan: (rgb(0x00, 0x6F, 0x71), rgb(0x00, 0x56, 0x57)), selection: "#adc1c4",
+      soft: "#4d888a"),
     Self(
       testDescription: "Catppuccin Mocha", foreground: rgb(0xCD, 0xD6, 0xF4),
       background: rgb(0x1E, 0x1E, 0x2E),
-      cyan: (rgb(0x94, 0xE2, 0xD5), rgb(0xB1, 0xEA, 0xE1)), selection: "#414b58"),
+      cyan: (rgb(0x94, 0xE2, 0xD5), rgb(0xB1, 0xEA, 0xE1)), selection: "#414b58",
+      soft: "#688488"),
     Self(
       testDescription: "Catppuccin Latte", foreground: rgb(0x4C, 0x4F, 0x69),
       background: rgb(0xEF, 0xF1, 0xF5),
-      cyan: (rgb(0x17, 0x92, 0x99), rgb(0x19, 0xA1, 0xA8)), selection: "#c0d0d6"),
+      cyan: (rgb(0x17, 0x92, 0x99), rgb(0x19, 0xA1, 0xA8)), selection: "#c0d0d6",
+      soft: "#539094"),
     Self(
       testDescription: "xterm", foreground: rgb(0x00, 0x00, 0x00),
       background: rgb(0xFF, 0xFF, 0xFF),
-      cyan: (rgb(0x00, 0xCD, 0xCD), rgb(0x00, 0xFF, 0xFF)), selection: "#c5d6d6"),
+      cyan: (rgb(0x00, 0xCD, 0xCD), rgb(0x00, 0xFF, 0xFF)), selection: "#c5d6d6",
+      soft: "#599c9c"),
   ]
 
   var testDescription: String
@@ -94,6 +99,8 @@ private struct ReviewTheme: CustomTestStringConvertible, Sendable {
   /// Slots 6 and 14, the accent's pair.
   var cyan: (normal: TerminalRGBColor, bright: TerminalRGBColor)
   var selection: String
+  /// `soft(accent)`.
+  var soft: String
 
   var roles: StyleRoles {
     StyleRoles(
@@ -390,6 +397,90 @@ struct StyleRolesTests {
       return
     }
     #expect(rgb(red, green, blue).contrast(with: theme.foreground) >= 4.5)
+  }
+
+  @Test(arguments: ReviewTheme.all)
+  fileprivate func
+    `the soft accent takes the first strength from half that reaches three`(
+      theme: ReviewTheme
+    )
+  {
+    #expect(describe(theme.roles.soft(.accent)) == "fg=\(theme.soft)")
+  }
+
+  @Test
+  func `a soft fill follows the role's tier`() {
+    let foreground = rgb(0xD4, 0xD4, 0xD4)
+    let background = rgb(0x1E, 0x1E, 0x1E)
+    func inputs(_ depth: ColorCapability) -> TerminalColorInputs {
+      TerminalColorInputs(
+        depth: depth, foreground: foreground, background: background, slots: xtermSlots)
+    }
+    let cases: [(String, TerminalColorInputs)] = [
+      ("truecolor", inputs(.truecolor)),
+      ("256 colours", inputs(.indexed256)),
+      (
+        "background unknown",
+        TerminalColorInputs(depth: .truecolor, foreground: foreground, slots: xtermSlots)
+      ),
+      ("slots dark", inputs(.ansi16)),
+      ("slots light", TerminalColorInputs(depth: .ansi16, colorFGBG: "0;15")),
+      ("no colour", inputs(.noColor)),
+    ]
+    let sections = cases.map { name, inputs in
+      let roles = StyleRoles(inputs)
+      let lines = [StyleRole.accent, .error, .primary, .secondary].map { role in
+        "  " + "\(role)".padding(toLength: 10, withPad: " ", startingAt: 0)
+          + describe(roles.soft(role))
+      }
+      return ([name] + lines).joined(separator: "\n")
+    }
+
+    assertInlineSnapshot(of: sections.joined(separator: "\n"), as: .lines) {
+      """
+      truecolor
+        accent    fg=#0f8f8f
+        error     fg=#a55959
+        primary   fg=#797979
+        secondary fg=#6a6a6a
+      256 colours
+        accent    fg=#0f8f8f
+        error     fg=#a55959
+        primary   fg=#797979
+        secondary fg=#6a6a6a
+      background unknown
+        accent    fg=cyan
+        error     fg=red
+        primary   plain
+        secondary dim
+      slots dark
+        accent    fg=cyan
+        error     fg=red
+        primary   plain
+        secondary dim
+      slots light
+        accent    fg=cyan
+        error     fg=red
+        primary   plain
+        secondary dim
+      no colour
+        accent    dim
+        error     dim
+        primary   dim
+        secondary dim
+      """
+    }
+  }
+
+  @Test
+  func `a soft fill keeps an app's colour, whole where no shade reaches three to one`() {
+    var slots = StyleRoles(TerminalColorInputs(depth: .ansi16))
+    slots.tint(.ansi(.brightGreen))
+    #expect(slots.soft(.accent) == Style(foreground: .ansi(.brightGreen)))
+
+    var derived = ReviewTheme.all[0].roles
+    derived.tint(.rgb(0x20, 0x30, 0x38))
+    #expect(derived.soft(.accent) == Style(foreground: .rgb(0x20, 0x30, 0x38)))
   }
 
   @Test
