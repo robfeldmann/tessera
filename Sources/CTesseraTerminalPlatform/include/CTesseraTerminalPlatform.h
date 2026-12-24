@@ -34,12 +34,15 @@ void tessera_cleanup_clear(void);
 void tessera_cleanup_perform(void);
 void tessera_cleanup_install_handlers(void);
 
-// Call before each write to the terminal. Returns 0 while the process runs on. Once it is
-// ending, by a signal, `exit`, or a closed console, another thread's restore must be the
-// last thing the terminal gets: this waits two seconds, in which the process ends, and
-// returns 1, and the caller then drops its bytes. The wait has an end so that a caller the
-// exit waits for cannot keep the process. A write already under way is not held back.
-int tessera_cleanup_hold_if_ending(void);
+// Call `begin` before each write(2) or WriteFile to the terminal and `end` with its result
+// after it, leaving `errno` as the write left it. Once the process is ending, by a signal,
+// `exit`, or a closed console, the restore must be the last thing the terminal gets:
+// `begin` then waits two seconds, in which the process ends, and returns -1, and the
+// caller drops its bytes and does not call `end`. The wait has an end so that a caller the
+// exit waits for cannot keep the process. The restore waits up to about a second for the
+// writes already begun.
+int tessera_cleanup_write_begin(void);
+void tessera_cleanup_write_end(int write);
 #ifndef _WIN32
 // Restores the terminal and ends this process by `signal_number`.
 __attribute__((noreturn)) void tessera_cleanup_perform_and_reraise(int signal_number);

@@ -4,6 +4,7 @@
 
 #define WIN32_LEAN_AND_MEAN
 #include <stdatomic.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include <windows.h>
@@ -22,6 +23,9 @@ static _Atomic(struct tessera_cleanup_state *) current_state = NULL;
 static _Atomic(int) handlers_installed = 0;
 // Set when the process is ending, before its restore is written.
 static _Atomic(int) ending = 0;
+// The threads writing to a terminal, each in a slot of its own while it does; 0 is free.
+#define TESSERA_WRITER_SLOTS 8
+static _Atomic(uintptr_t) writers[TESSERA_WRITER_SLOTS];
 
 // A control handler or the `atexit` path may have loaded a state pointer just before
 // `install` or `clear` replaced it, so replaced states are never freed immediately.
@@ -116,16 +120,50 @@ void tessera_cleanup_perform(void) {
   }
 }
 
-int tessera_cleanup_hold_if_ending(void) {
-  if (!atomic_load(&ending)) {
-    return 0;
+// A writer announces itself before it reads `ending`, and the ending side sets `ending`
+// before it reads the announcements. Both orders are sequentially consistent, so either
+// the writer sees the process ending or the restore waits for its write.
+int tessera_cleanup_write_begin(void) {
+  uintptr_t self = GetCurrentThreadId();
+  while (!atomic_load(&ending)) {
+    for (int slot = 0; slot < TESSERA_WRITER_SLOTS; slot++) {
+      uintptr_t expected = 0;
+      if (atomic_compare_exchange_strong(&writers[slot], &expected, self)) {
+        if (!atomic_load(&ending)) {
+          return slot;
+        }
+        atomic_store(&writers[slot], 0);
+        break;
+      }
+    }
+    Sleep(1);
   }
   Sleep(2000);
-  return 1;
+  return -1;
+}
+
+void tessera_cleanup_write_end(int slot) { atomic_store(&writers[slot], 0); }
+
+// Waits for the writes under way on other threads. This thread's own, which the handler
+// interrupted, never ends.
+static void begin_ending(void) {
+  atomic_store(&ending, 1);
+  uintptr_t self = GetCurrentThreadId();
+  for (int waited = 0; waited < 1000; waited++) {
+    int is_written_to = 0;
+    for (int slot = 0; slot < TESSERA_WRITER_SLOTS; slot++) {
+      uintptr_t writer = atomic_load(&writers[slot]);
+      is_written_to |= writer != 0 && writer != self;
+    }
+    if (!is_written_to) {
+      return;
+    }
+    Sleep(1);
+  }
 }
 
 static void tessera_cleanup_at_exit(void) {
-  atomic_store(&ending, 1);
+  begin_ending();
   tessera_cleanup_perform();
 }
 
@@ -180,8 +218,10 @@ void tessera_cleanup_reset_handlers_for_testing(void) {
 #include <errno.h>
 #include <fcntl.h>
 #include <poll.h>
+#include <pthread.h>
 #include <signal.h>
 #include <stdatomic.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -199,6 +239,9 @@ static _Atomic(struct tessera_cleanup_state *) current_state = NULL;
 static _Atomic(int) handlers_installed = 0;
 // Set when the process is ending, before its restore is written.
 static _Atomic(int) ending = 0;
+// The threads writing to a terminal, each in a slot of its own while it does; 0 is free.
+#define TESSERA_WRITER_SLOTS 8
+static _Atomic(uintptr_t) writers[TESSERA_WRITER_SLOTS];
 
 // A signal handler or the `atexit` path may have loaded a state pointer just before
 // `install` or `clear` replaced it, so replaced states are never freed immediately.
@@ -229,7 +272,8 @@ static void retire_state(struct tessera_cleanup_state *state) {
 // The input reader makes the terminal non-blocking, so a write also fails while its buffer is
 // full and, on Linux, while another thread writes to it. Such a write is tried again, for
 // about a second without progress, so the write ends when the terminal has stopped reading.
-static void write_all_best_effort(int fd, const unsigned char *bytes, size_t count) {
+// Returns how many of the bytes the terminal took.
+static size_t write_all_best_effort(int fd, const unsigned char *bytes, size_t count) {
   size_t offset = 0;
   int retries = 1000;
 
@@ -242,9 +286,10 @@ static void write_all_best_effort(int fd, const unsigned char *bytes, size_t cou
       retries -= 1;
       poll(NULL, 0, 1);
     } else {
-      return;
+      break;
     }
   }
+  return offset;
 }
 
 void tessera_cleanup_install(
@@ -292,30 +337,72 @@ void tessera_cleanup_perform(void) {
     return;
   }
 
+  size_t written = 0;
   if (state->teardown_bytes != NULL && state->teardown_count > 0) {
-    write_all_best_effort(state->output_fd, state->teardown_bytes, state->teardown_count);
+    written =
+      write_all_best_effort(state->output_fd, state->teardown_bytes, state->teardown_count);
   }
 
   if (state->has_saved_termios) {
     tcsetattr(state->input_fd, TCSADRAIN, &state->saved_termios);
   }
+
+  // A terminal that had stopped reading has read again once it has drained.
+  if (written < state->teardown_count) {
+    write_all_best_effort(
+      state->output_fd, state->teardown_bytes + written, state->teardown_count - written);
+  }
 }
 
-int tessera_cleanup_hold_if_ending(void) {
-  if (!atomic_load(&ending)) {
-    return 0;
+// A writer announces itself before it reads `ending`, and the ending side sets `ending`
+// before it reads the announcements. Both orders are sequentially consistent, so either
+// the writer sees the process ending or the restore waits for its write.
+int tessera_cleanup_write_begin(void) {
+  uintptr_t self = (uintptr_t)pthread_self();
+  while (!atomic_load(&ending)) {
+    for (int slot = 0; slot < TESSERA_WRITER_SLOTS; slot++) {
+      uintptr_t expected = 0;
+      if (atomic_compare_exchange_strong(&writers[slot], &expected, self)) {
+        if (!atomic_load(&ending)) {
+          return slot;
+        }
+        atomic_store(&writers[slot], 0);
+        break;
+      }
+    }
+    poll(NULL, 0, 1);
   }
   poll(NULL, 0, 2000);
-  return 1;
+  return -1;
+}
+
+void tessera_cleanup_write_end(int slot) { atomic_store(&writers[slot], 0); }
+
+// Waits for the writes under way on other threads. This thread's own, which the handler
+// interrupted, never ends.
+static void begin_ending(void) {
+  atomic_store(&ending, 1);
+  uintptr_t self = (uintptr_t)pthread_self();
+  for (int waited = 0; waited < 1000; waited++) {
+    int is_written_to = 0;
+    for (int slot = 0; slot < TESSERA_WRITER_SLOTS; slot++) {
+      uintptr_t writer = atomic_load(&writers[slot]);
+      is_written_to |= writer != 0 && writer != self;
+    }
+    if (!is_written_to) {
+      return;
+    }
+    poll(NULL, 0, 1);
+  }
 }
 
 static void tessera_cleanup_at_exit(void) {
-  atomic_store(&ending, 1);
+  begin_ending();
   tessera_cleanup_perform();
 }
 
 void tessera_cleanup_perform_and_reraise(int signal_number) {
-  atomic_store(&ending, 1);
+  begin_ending();
   tessera_cleanup_perform();
   // The input reader's non-blocking mode outlives this process in the shell's descriptor.
   fcntl(STDIN_FILENO, F_SETFL, fcntl(STDIN_FILENO, F_GETFL) & ~O_NONBLOCK);
