@@ -5,7 +5,8 @@ import TesseraTerminalCore
 ///
 /// The trace names the events, so replaying it is delivering them again, in order, to a fresh
 /// application at the size the recording started at, step for step: the events a recorded
-/// step took from the queue behind its event are delivered again in one step. After every
+/// step took from the queue behind its event are delivered again in one step, and a `tick`
+/// moves the views' clock to the time it recorded. After every
 /// step the replay compares its own record with the recorded one on what the recording
 /// promises to hold on any terminal: which queued events the step delivered, who each key
 /// went to, how focus moved, why the frame was drawn, which nodes and rows changed, which
@@ -111,16 +112,20 @@ enum Replayer {
               + "kept going"))
         return
       }
-      guard let event = expected.event.inputEvent else {
-        return
-      }
-      let queued = (expected.queued ?? []).compactMap(\.inputEvent)
-      let queuedTimes = Self.times(of: expected)
       do {
-        try await host.send(
-          event, at: expected.event.at.map(PointerName.time(nanoseconds:)),
-          queued: queued,
-          queuedAt: queuedTimes)
+        if let time = expected.event.tickTime {
+          try await host.advance(to: time)
+        } else if let event = expected.event.inputEvent {
+          try await host.send(
+            event,
+            at: expected.event.at.map(PointerName.time(nanoseconds:)),
+            queued: (expected.queued ?? []).compactMap(\.inputEvent),
+            queuedAt: Self.times(of: expected),
+            advancesClock: expected.advancesClock ?? false
+          )
+        } else {
+          return
+        }
       } catch {
         outcome.failures.append(
           ScenarioFailure(
@@ -169,7 +174,8 @@ enum Replayer {
           line: offset + 1, statement: "", verb: "usage",
           message: "the steps are numbered 0, 1, 2, …; this one is \(record.seq)")
       }
-      for event in [record.event] + (record.queued ?? []) where event.inputEvent == nil {
+      let input = record.event.tickTime == nil ? [record.event] : []
+      for event in input + (record.queued ?? []) where event.inputEvent == nil {
         let reason =
           if record.version < 4 && event.detail?.hasPrefix("mouse") == true {
             "a mouse event recorded before trace version 4 keeps no cell or time, so "
@@ -178,7 +184,7 @@ enum Replayer {
             "a live session records a terminal's reply when its colours change, which "
               + "replay cannot reproduce"
           } else {
-            "replay delivers keys, pastes, resizes, focus changes, and mouse events"
+            "replay delivers keys, pastes, resizes, focus changes, mouse events, and ticks"
           }
         return ScenarioFailure(
           line: offset + 1, statement: "step \(record.seq)", verb: "usage",

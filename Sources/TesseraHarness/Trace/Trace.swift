@@ -61,9 +61,13 @@ package struct StepCost: Codable, Equatable, Sendable {
 /// scenario's `focus` statement moves focus to one node without input, so it is recorded as
 /// `focus` with the node that took it, and `replay` refuses it by name too. A key or a paste
 /// that carried a secret is `other` as well, and says neither the key nor the text.
+///
+/// A step that only moved the views' clock, which a scenario's `wait` and `settle` take and
+/// a live host takes when a view's instant comes, is recorded as `tick` with the time it
+/// moved to. It is not input, and `replay` moves the clock to that time again.
 package struct TraceEvent: Codable, Equatable, Sendable {
-  /// `key`, `paste`, `resize`, `focusGained`, `focusLost`, `mouse`, `event`, `focus`, or
-  /// `other`.
+  /// `key`, `paste`, `resize`, `focusGained`, `focusLost`, `mouse`, `event`, `focus`,
+  /// `tick`, or `other`.
   package var type: String
 
   /// For a key, its name as a `key` statement spells it.
@@ -88,7 +92,8 @@ package struct TraceEvent: Codable, Equatable, Sendable {
 
   /// For an event that arrived with a time, the time in whole nanoseconds on the host's
   /// input clock, which the graph counts double clicks by; absent when the host gave none,
-  /// and every press then counts as a single click.
+  /// and every press then counts as a single click. For a `tick`, the time the views' clock
+  /// moved to.
   package var at: Int?
 
   /// For a paste, the pasted text.
@@ -141,6 +146,11 @@ package struct TraceEvent: Codable, Equatable, Sendable {
     }
   }
 
+  /// The time a `tick` moved the views' clock to, or `nil` for every other record.
+  package var tickTime: Duration? {
+    type == "tick" ? at.map(PointerName.time(nanoseconds:)) : nil
+  }
+
   /// The mouse event a `mouse` record spells, or `nil` when a field is missing or unknown.
   private var mouseEvent: MouseEvent? {
     guard let position = position.flatMap(PointerName.cell) else {
@@ -185,6 +195,7 @@ package struct TraceEvent: Codable, Equatable, Sendable {
     case "resize": "resize \(size ?? "?")\(timeSuffix)"
     case "focusGained": "focus gained\(timeSuffix)"
     case "focusLost": "focus lost\(timeSuffix)"
+    case "tick": "tick\(timeSuffix)"
     case "mouse":
       "mouse \([kind, button ?? direction].compactMap(\.self).joined(separator: " ")) "
         + "\(position ?? "?")\(modifiers.map { " held \($0)" } ?? "")\(timeSuffix)"
@@ -398,9 +409,9 @@ package struct TraceRecord: Codable, Equatable, Sendable {
   /// version 1 reader would take a step's first event for all of its events; it refuses
   /// this version instead. A version 2 record has no ``dispatch`` and no ``focus``. A
   /// version 3 record keeps a mouse event as `other`, with no cell, button, or time, so it
-  /// cannot be replayed. A version 4 record has no ``state``, and a version 5 record has no
-  /// ``copied``.
-  package static let currentVersion = 6
+  /// cannot be replayed. A version 4 record has no ``state``, a version 5 record has no
+  /// ``copied``, and a version 6 record has no `tick` event and no ``advancesClock``.
+  package static let currentVersion = 7
 
   /// The schema versions a trace file is read in: a version 1 trace reads as one in which
   /// no step delivered queued events.

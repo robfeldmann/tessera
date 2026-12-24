@@ -392,7 +392,17 @@ private struct Parse {
         throw fail("usage: dump (the whole projection; it takes no argument)")
       }
       return .dump
-
+    case "wait":
+      guard arguments.count == 1 else {
+        throw fail("usage: wait DURATION (e.g. wait 80ms or wait 2s)")
+      }
+      return .wait(try parseDuration(arguments[0], fail: fail))
+    case "settle":
+      guard arguments.isEmpty else {
+        throw fail(
+          "usage: settle (it takes no argument; `wait DURATION` waits a set time)")
+      }
+      return .settle
     case "check":
       return .check(rules: try parseCheckRules(arguments, fail: fail))
 
@@ -419,7 +429,7 @@ private struct Parse {
           + "expect focused SEL|none | expect cost NAME<=N… | expect cell ROW,COL SPEC… | "
           + "expect wireframe PATH REF [at SEL] | expect hit X,Y SEL | "
           + "expect state SEL KEY VALUE | expect mouse-tracking none|buttons|motion | "
-          + "expect clipboard \"…\"")
+          + "expect clipboard \"…\" | expect ticks none|every DURATION|at DURATION")
     }
     let rest = Array(arguments.dropFirst())
     switch kind {
@@ -468,6 +478,8 @@ private struct Parse {
       }
       return .expectMouseTracking(tracking)
 
+    case "ticks":
+      return try parseExpectTicks(rest, fail: fail)
     case "clipboard":
       guard rest.count == 1 else {
         throw fail("usage: expect clipboard \"…\"")
@@ -481,9 +493,41 @@ private struct Parse {
       }
       throw fail(
         "unknown expectation `\(kind)`; accepted: text, screen, node, focused, cost, cell, "
-          + "wireframe, hit, state, mouse-tracking, clipboard"
-      )
+          + "wireframe, hit, state, mouse-tracking, clipboard, ticks")
     }
+  }
+
+  private func parseExpectTicks(
+    _ arguments: [String], fail: (String) -> ScenarioParseError
+  ) throws -> Statement {
+    if arguments == ["none"] {
+      return .expectTicks(.none)
+    }
+    guard arguments.count == 2, arguments[0] == "every" || arguments[0] == "at" else {
+      throw fail(
+        "usage: expect ticks none | expect ticks every DURATION | expect ticks at DURATION "
+          + "(e.g. expect ticks every 80ms)")
+    }
+    let duration = try parseDuration(arguments[1], fail: fail)
+    return .expectTicks(arguments[0] == "every" ? .every(duration) : .at(duration))
+  }
+
+  /// The `DURATION` of a statement that reads or moves the views' clock.
+  private func parseDuration(
+    _ word: String, fail: (String) -> ScenarioParseError
+  ) throws -> Duration {
+    if PointerName.isTooLong(word) {
+      throw fail("a duration is at most 86400s (a day), got `\(word)`")
+    }
+    guard let duration = PointerName.duration(word) else {
+      throw fail(
+        "bad duration `\(word)`; expected a whole number of milliseconds or seconds, "
+          + "such as 80ms or 2s")
+    }
+    guard duration > .zero else {
+      throw fail("a duration is at least 1ms, got `\(word)`")
+    }
+    return duration
   }
 
   /// The click, double click, wheel turn, drag, or move `arguments` spell:

@@ -306,7 +306,7 @@ enum ScenarioPlayer {
             try await host.send(
               step.events[0], at: step.times.first,
               queued: Array(step.events.dropFirst()),
-              queuedAt: Array(step.times.dropFirst()))
+              queuedAt: Array(step.times.dropFirst()), advancesClock: false)
           } catch {
             outcome.failures.append(
               failure("the host could not deliver the event: \(error)", verb: "harness"))
@@ -489,6 +489,38 @@ enum ScenarioPlayer {
           outcome.failures.append(
             failure(
               problem.message, expected: problem.expected, actual: problem.actual))
+        }
+
+      case .wait(let duration):
+        do {
+          try await moveClock(duration, on: host)
+        } catch {
+          outcome.failures.append(
+            failure("the host could not draw the tick: \(error)", verb: "harness"))
+          return
+        }
+
+      case .settle:
+        do {
+          if let difference = try await settle(host) {
+            outcome.failures.append(
+              failure(
+                difference.message, expected: difference.expected,
+                actual: difference.actual))
+          }
+        } catch {
+          outcome.failures.append(
+            failure("the host could not draw the tick: \(error)", verb: "harness"))
+          return
+        }
+
+      case .expectTicks(let expected):
+        if let difference = tickDifference(expected, on: host) {
+          outcome.failures.append(
+            failure(
+              difference.message, expected: difference.expected, actual: difference.actual
+            )
+          )
         }
 
       case .expectCost(let bounds):

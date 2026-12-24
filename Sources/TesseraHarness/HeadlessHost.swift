@@ -129,20 +129,10 @@ package protocol ScenarioHost: AnyObject {
 }
 
 extension ScenarioHost {
-  /// Delivers `event` and then `queued` with their times, which count clicks and leave the
-  /// views' clock where it is.
-  func send(
-    _ event: InputEvent, at time: Duration?, queued: [InputEvent],
-    queuedAt times: [Duration]
-  ) async throws {
-    try await send(
-      event, at: time, queued: queued, queuedAt: times, advancesClock: false)
-  }
-
   /// Delivers `event` and then `queued` with no times, and returns once the resulting frame
   /// is committed.
   package func send(_ event: InputEvent, queued: [InputEvent]) async throws {
-    try await send(event, at: nil, queued: queued, queuedAt: [])
+    try await send(event, at: nil, queued: queued, queuedAt: [], advancesClock: false)
   }
 
   /// Delivers one event and returns once the resulting frame is committed.

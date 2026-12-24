@@ -196,7 +196,8 @@ struct ViewClockHostTests {
     let app = DialApp(asks: .none)
     try await withHeadlessHost(of: app) { host in
       let key = InputEvent.key(Key(code: .character("a")))
-      try await host.send(key, at: .seconds(1), queued: [], queuedAt: [])
+      try await host.send(
+        key, at: .seconds(1), queued: [], queuedAt: [], advancesClock: false)
       expectNoDifference(host.time, .zero)
       expectNoDifference(host.lastRecord?.advancesClock, nil)
 

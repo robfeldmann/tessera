@@ -134,13 +134,17 @@ struct RunCommand: HarnessCommand {
       `drag`, or `move` with none passes no time, so every press is a single click. A `double-click` \
       passes its two clicks 100 ms apart, from `TIME` when it has one and from a time of its \
       own when it has none, so its second press is a double click either way. A selector \
-      whose view no press reaches fails the step and names what covers it. \
+      whose view no press reaches fails the step and names what covers it. The time \
+      statements are `wait DURATION` (`80ms`, `2s`), which moves the views' clock on, one \
+      step to each tick the views ask for, and `settle`, which moves it until no view asks \
+      for a tick that comes to an end and fails after 60 s of the clock. Nothing sleeps. \
       `shot NAME` compares the screen with golden files, `tree` adds the node tree to the \
       report, and `dump` adds the projection. The assertions are `expect text [ROW] \
       "text"`, `expect screen <<WORD`, `expect node SEL frame X,Y,WxH`, `expect node SEL \
       visible` (it shows a cell), `expect node SEL clipped` (its clip cuts its frame), \
       `expect focused \
-      SEL` (or `none`), `expect cost NAME<=N...`, `expect cell ROW,COL WORD...`, `expect wireframe PATH REF [at SEL]`, \
+      SEL` (or `none`), `expect ticks none|every DURATION|at DURATION` (what the earliest \
+      tick the views ask for is), `expect cost NAME<=N...`, `expect cell ROW,COL WORD...`, `expect wireframe PATH REF [at SEL]`, \
       `expect hit X,Y SEL` (a press at the cell reaches the innermost described view SEL \
       selects, or the button SEL selects from the blank row beside it), `expect state SEL KEY VALUE` (the node SEL selects holds the state KEY of \
       its view with VALUE, written as `tree` prints it), \
@@ -625,7 +629,8 @@ struct ReplayCommand: HarnessCommand {
       recorded each, how the step's events were routed, the focus moves, and the state \
       changes of views that own state; the bytes a frame wrote are not \
       compared. A step that differs is a `replay` failure (exit 1) that shows both. Keys, \
-      pastes, resizes, mouse events, and the terminal's focus changes replay; a trace that \
+      pastes, resizes, mouse events, the terminal's focus changes, and ticks of the views' \
+      clock replay; a trace that \
       holds any other event (a described event, a terminal reply, a mouse event recorded \
       before trace version 4), or that is not a trace, is a usage error (exit 2). The output is a run report, {"command": "replay", "exitCode", \
       "scenarios": [REPORT]}, whose observation holds the final screen.

@@ -145,7 +145,7 @@ struct NewStatementParserTests {
   func `the unknown statement error lists the new statements`() {
     assertInlineSnapshot(of: message("blink"), as: .customDump) {
       """
-      "unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, wheel, drag, move, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe, expect hit, expect state, expect mouse-tracking, expect clipboard"
+      "unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, wheel, drag, move, wait, settle, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe, expect hit, expect state, expect mouse-tracking, expect clipboard, expect ticks"
       """
     }
   }
@@ -414,7 +414,7 @@ struct NewStatementPlayerTests {
         seconds: [],
         trace: [
           [0]: TraceRecord(
-            version: 6,
+            version: 7,
             seq: 0,
             event: TraceEvent(
               type: "resize",
@@ -437,6 +437,7 @@ struct NewStatementPlayerTests {
             focus: nil,
             state: nil,
             copied: nil,
+            advancesClock: nil,
             drew: true,
             reasons: [
               [0]: "renderRequested",
@@ -505,7 +506,7 @@ struct NewStatementPlayerTests {
         seconds: [],
         trace: [
           [0]: TraceRecord(
-            version: 6,
+            version: 7,
             seq: 0,
             event: TraceEvent(
               type: "resize",
@@ -528,6 +529,7 @@ struct NewStatementPlayerTests {
             focus: nil,
             state: nil,
             copied: nil,
+            advancesClock: nil,
             drew: true,
             reasons: [
               [0]: "renderRequested",
