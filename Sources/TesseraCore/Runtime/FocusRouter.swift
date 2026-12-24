@@ -1650,9 +1650,11 @@ extension FocusRouter {
     {
       return false
     }
-    let childRoom = scrolledAway.flatMap {
-      node.offerIfScrolledAway(
-        under: root, reached: reached, portRoom: portRoom, $0)
+    // Only what a scroll port holds can be scrolled away.
+    var childRoom: Rect?
+    if let scrolledAway, portRoom != nil || node.holdsScrollPort {
+      childRoom = node.offerIfScrolledAway(
+        under: root, reached: reached, portRoom: portRoom, scrolledAway)
     }
     for child in node.children
     where !forEachVisibleDescribedNode(
