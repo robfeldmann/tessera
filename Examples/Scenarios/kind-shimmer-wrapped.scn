@@ -1,0 +1,8 @@
+# A shimmer wrapped over three rows: the band is one column over all of them, sized by the
+# widest row, as docs/design/kinds/shimmer.md shows.
+app kinds/shimmer/wrapped
+size 14x3
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/shimmer.md wrapped-14
+check

@@ -1,12 +1,14 @@
 ── chars ──
-┌╌ shimmer ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ shimmer ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ shimmer ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ shimmer ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌┘
+Thinking...
+Building the preview...
+Compacting history
+Applying patch...
 ── style ──
+AAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBAAAAAAA
+AAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim
+B  bold

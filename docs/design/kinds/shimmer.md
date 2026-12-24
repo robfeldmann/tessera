@@ -1,12 +1,12 @@
 ---
 kind: view
-status: ready
+status: implemented
 wire: shimmer
 swift: Shimmer
 page: Motion
 group: motion
 milestone: 4
-cells: fallback
+cells: drawn
 described: true
 props:
 - mode
@@ -129,9 +129,9 @@ Compacting history
 Applying patch...
 ── style ──
 aaaaaaaaaaa
-aaaaaaaa.aaa.aaaaaaaaaa
-bbbbbbbbbb.aaaaaaa
-aaaaaaaa.aaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbaaaaaaa
+aaaaaaaaaaaaaaaaa
 ── legend ──
 .  default
 a  fg=secondary -- low: the text outside the band
@@ -153,9 +153,9 @@ Compacting history
 Applying patch...
 ── style ──
 aaaaaaaaaaa
-aaaaaaaa.aaa.aaaaaaaaaa
-bbbbbbbbbb.aaaaaaa
-aaaaaaaa.aaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbaaaaaaa
+aaaaaaaaaaaaaaaaa
 ── legend ──
 .  default
 a  fg=secondary -- low: the text outside the band
@@ -188,9 +188,9 @@ Compacting history
 Applying patch...
 ── style ──
 abbccccbbaa
-aaaaaadd.eee.daaaaaaaaa
-ffffcccccc.baaaaaa
-aaaabbgg.gbbaaaaa
+aaaaaaddeeeeddaaaaaaaaa
+ffffcccccccbaaaaaa
+aaaabbggggbbaaaaa
 ── legend ──
 .  default
 a  fg=secondary -- low: the text outside the band
@@ -219,9 +219,9 @@ Compacting history
 Applying patch...
 ── style ──
 abbccccbbaa
-aaaaaaaa.dee.eddaaaaaaa
-ffffcccccc.baaaaaa
-aaaabbgg.gbbaaaaa
+aaaaaaaaddeeeeddaaaaaaa
+ffffcccccccbaaaaaa
+aaaabbggggbbaaaaa
 ── legend ──
 .  default
 a  fg=secondary -- low: the text outside the band
@@ -250,9 +250,9 @@ Compacting history
 Applying patch...
 ── style ──
 abbccccbbaa
-aaaaaadd.eee.daaaaaaaaa
-ffffcccccc.baaaaaa
-aaaabbgg.gbbaaaaa
+aaaaaaddeeeeddaaaaaaaaa
+ffffcccccccbaaaaaa
+aaaabbggggbbaaaaa
 ── legend ──
 .  default
 a  fg=secondary -- low: the text outside the band
@@ -280,9 +280,9 @@ Rewriting the
 deploy script
 for staging...
 ── style ──
-aabbccccb.aaa
-aabbcc.cbbaaa
-aab.ccccbbaaaa
+aabbccccbbaaa
+aabbccccbbaaa
+aabbccccbbaaaa
 ── legend ──
 .  default
 a  fg=secondary -- low: the text outside the band
@@ -309,9 +309,9 @@ Compacting history
 Applying patch...
 ── style ──
 a..bbbb..aa
-aaaaaa...bbb..aaaaaaaaa
-bbbbbbbbbb..aaaaaa
-aaaa..bb.b..aaaaa
+aaaaaa..bbbb..aaaaaaaaa
+bbbbbbbbbbb.aaaaaa
+aaaa..bbbb..aaaaa
 ── legend ──
 .  default
 a  dim -- low

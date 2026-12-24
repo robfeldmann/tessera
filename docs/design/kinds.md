@@ -24,9 +24,9 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 
 | Cells    | Kinds |
 | -------- | ----- |
-| fallback | 27    |
+| fallback | 26    |
 | stand-in | 0     |
-| drawn    | 49    |
+| drawn    | 50    |
 
 ## Kinds
 
@@ -78,7 +78,7 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 | [`meter`](kinds/meter.md)             | `Meter`        | Motion | data                 | 1         | drawn    | yes       | implemented |
 | [`progress`](kinds/progress.md)       | `ProgressView` | Motion | data                 | 1         | drawn    | yes       | implemented |
 | [`rate`](kinds/rate.md)               | `Rate`         | Motion | motion               | 4         | drawn    | yes       | implemented |
-| [`shimmer`](kinds/shimmer.md)         | `Shimmer`      | Motion | motion               | 4         | fallback | yes       | ready       |
+| [`shimmer`](kinds/shimmer.md)         | `Shimmer`      | Motion | motion               | 4         | drawn    | yes       | implemented |
 | [`skeleton`](kinds/skeleton.md)       | `Skeleton`     | Motion | motion               | 4         | fallback | yes       | ready       |
 | [`spinner`](kinds/spinner.md)         | `Spinner`      | Motion | motion               | 4         | drawn    | yes       | implemented |
 | [`button`](kinds/button.md)           | `Button`       | Input  | input                | 2         | drawn    | yes       | implemented |

@@ -14,6 +14,11 @@ extension MotionPage {
       KindState("spinner", "narrow") { spinnerNarrow() },
 
       KindState("shimmer", "default") { shimmer() },
+      KindState("shimmer", "default-later", at: .milliseconds(960)) { shimmer() },
+      KindState("shimmer", "default-back", at: .milliseconds(2_960)) { shimmer() },
+      KindState("shimmer", "wrapped", at: .milliseconds(960)) {
+        Shimmer("Rewriting the deploy script for staging...")
+      },
 
       KindState("skeleton", "variants") { skeletonVariants() },
       KindState("skeleton", "options") { skeletonOptions() },
@@ -122,12 +127,12 @@ extension MotionPage {
   /// The section `shimmer`: both modes, a palette, a label of spans.
   @ViewBuilder
   private static func shimmer() -> some View {
-    Shimmer("Thinking…").mode(.classic)
-    Shimmer("Building the preview…")
+    Shimmer("Thinking...").mode(.classic)
+    Shimmer("Building the preview...")
       .mode(.kitt)
       .palette(ShimmerPalette(low: .muted, mid: .info, high: .accent))
     Shimmer([span("Compacting ", .strong), span("history", .muted)])
-    Shimmer("Applying patch…").palette(ShimmerPalette(high: "toolDiffAdded"))
+    Shimmer("Applying patch...").palette(ShimmerPalette(high: "toolDiffAdded"))
   }
 }
 

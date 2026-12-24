@@ -1,0 +1,8 @@
+# The shimmer kind without colour at 960 ms: the band is told by weight, as
+# docs/design/kinds/shimmer.md shows.
+app kinds/shimmer/default-later
+size 40x4
+term colors=none
+
+expect wireframe docs/design/kinds/shimmer.md mono-40
+check
