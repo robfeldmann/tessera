@@ -155,7 +155,8 @@ private func clickTwice(_ host: any ScenarioHost, _ column: Int, _ row: Int = 0)
       mouse(.release(.left), column, row), mouse(.press(.left), column, row),
       mouse(.release(.left), column, row),
     ],
-    queuedAt: [.zero, .milliseconds(100), .milliseconds(100)])
+    queuedAt: [.zero, .milliseconds(100), .milliseconds(100)],
+    advancesClock: false)
 }
 
 /// The columns of the first row holding a divider.
