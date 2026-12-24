@@ -777,14 +777,14 @@ Seven kinds move: [`Spinner`](kinds/spinner.md), [`ProgressView`](kinds/progress
 - **Motion off.** Terminals report no such preference, so the program sets it, in the environment. Then nothing decorative moves: a spinner keeps its first frame, a shimmer is plain text, a skeleton plain blocks, and a rate goes to its value at once. `Elapsed` keeps counting and a toast still goes away, because there the change is the content. (owner to weigh)
 - **On a described surface** the terminal does the moving, and no kind asks for ticks.
 
-| Kind                      | Interval                                                      | Most cells changed in a frame            |
-| ------------------------- | ------------------------------------------------------------- | ---------------------------------------- |
-| `Spinner`, `ProgressView` | its frame set's, 80 to 320 ms                                 | 1; 2 for `dots`; 2 for a Nerd Font glyph |
-| `Shimmer`                 | 80 ms                                                         | 4 for each cell the band moves, a row    |
-| `Skeleton`                | 80 ms, or 1000 ms for `pulse`; none for `wire`                | as `Shimmer`; all its blocks for `pulse` |
-| `Elapsed`                 | 100 ms while it shows tenths, else 1000 ms; none when stopped | its digits                               |
-| `Rate`                    | 80 ms for 480 ms after a new value, else none                 | its digits                               |
-| `Toast`                   | one instant, 2.2 s or 5.2 s after it shows                    | its box                                  |
+| Kind                      | Interval                                                      | Most cells changed in a frame                               |
+| ------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------- |
+| `Spinner`, `ProgressView` | its frame set's, 80 to 320 ms                                 | 1; 2 for `dots`; 2 for a Nerd Font glyph                    |
+| `Shimmer`                 | 80 ms                                                         | 4 a row when the band moves one cell, 12 when it moves four |
+| `Skeleton`                | 80 ms, or 1000 ms for `pulse`; none for `wire`                | as `Shimmer`; all its blocks for `pulse`                    |
+| `Elapsed`                 | 100 ms while it shows tenths, else 1000 ms; none when stopped | its digits                                                  |
+| `Rate`                    | 80 ms for 480 ms after a new value, else none                 | its digits                                                  |
+| `Toast`                   | one instant, 2.2 s or 5.2 s after it shows                    | its box                                                     |
 
 `Effort` and every other kind hold still.
 

@@ -92,7 +92,7 @@ A shape is made of blocks filled with a shade in `border`, or in the role of `to
 
 - **At time zero** both are plain `░`, which is also the still form, so snapshots and still pictures show the plain blocks.
 - **In step.** Skeletons of one width have their band in the same columns; skeletons of different widths start and end the pass together, as do shimmering texts. All `pulse` skeletons change in the same frame.
-- **What changes.** With `shimmer`, on each row at most four times the cells the band moved: 16 in 80 columns. With `pulse`, every cell of every block, once a second.
+- **What changes.** With `shimmer`, on each row as many cells as [a shimmering text](shimmer.md#frames) of that width: at most 12 in 80 columns. With `pulse`, every cell of every block, once a second.
 - **Ticks.** While a block is in view, `shimmer` asks for a frame every 80 ms and `pulse` every 1000 ms. `wire`, a still skeleton, one out of view, and one on a described surface ask for none.
 
 ## From loading to loaded

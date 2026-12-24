@@ -27,7 +27,7 @@ Use it where the words themselves are the sign of life: "Thinking...", "Compacti
 
 - **Text.** `spans`, or `text` when there are no spans. It is content: it wraps as [text](text.md) does and is never hidden by the band.
 - **Band.** Eight cells that move over the text from left to right: two in `mid`, four in `high`, two in `mid`. Every other cell is `low`.
-- **Colours.** `low` is `secondary`, `mid` is `primary` and `high` is `primary`. `palette` sets any of the three to a token's colour; a missing or unknown token, or one that names no colour, keeps the default. `high` is always bold, whatever its colour, so the band shows without colour.
+- **Colours.** `low` is `secondary`, `mid` is `primary` and `high` is `primary`. `palette` sets any of the three to a token's colour; a missing or unknown token, or one that names no colour, keeps the default. `high` is always bold, whatever its colour, so the band shows without colour. The three are roles, so they look alike on every theme and need no mixed colours. (owner to weigh) The reference blends smoothly, which needs 24-bit colour.
 - **Spans.** While the band runs, a span's colour does not show and its other tokens do: a `strong` span is bold throughout.
 - **`mode`.** `classic` starts again at the left; `kitt` goes back the way it came. An unknown mode is `classic`.
 
@@ -103,7 +103,7 @@ At 2000 ms the first frame comes round again. `kitt` draws the same frames up to
 
 - **At time zero** the band stands before the text, so every letter is `low`. Snapshots and still pictures show that frame: plain text in `secondary`.
 - **In step.** The place of the band depends on the clock and the width alone. Texts of one width shimmer as one; texts of different widths start and end their pass together.
-- **What changes.** The letters stay; only styles are sent. A band that moves by `d` cells changes at most `4 * d` cells: 4 in the text above, 16 in a text of 80 columns, on each of its rows.
+- **What changes.** The letters stay; only styles are sent. On each row a band that moves one cell changes 4 cells, two cells 8, three cells 10 and four cells 12: at most 4 in the text above and 12 in a text of 80 columns.
 - **Ticks.** While a cell of the text is in view it asks for a frame every 80 ms. Out of view, empty, still, or on a described surface it asks for none.
 
 ## States
@@ -404,32 +404,3 @@ No frame changes the size.
 - **ASCII.** No glyph of its own, so nothing changes; a cut row ends in `~`.
 - **16 colours.** The three steps are roles, so they map as any text does.
 - **Terminal under load.** A late frame shows the band where the clock says it is; missed frames are skipped.
-
-## Open questions
-
-- **How soft the light is.** Proposed: three steps, as drawn above. They are roles, so they look alike on every theme and need no mixed colours. The alternatives:
-
-  A smooth blend. Each cell mixes `secondary` and `primary` by its distance from the middle of the band. The digits are tenths of `primary` in `Building the preview...` at 960 ms, and `.` is none. It is closer to the reference, needs 24-bit colour, and falls back to the three steps without it.
-
-  ```text
-  Building the preview...
-  ......03799730.........
-  ```
-
-  A narrow glint: four cells, one `mid`, two `high`, one `mid`. It is quieter, and in a long text easy to miss. At 960 ms:
-
-```wireframe 40x1 id=glint-40
-Building the preview...
-```
-
-```text
-── chars ──
-Building the preview...
-── style ──
-aaaaaaaa.bbc.aaaaaaaaaa
-── legend ──
-.  default
-a  fg=secondary -- low: the text outside the band
-b  fg=primary bold -- high: the four cells in its middle; mid of a strong span
-c  fg=primary -- mid: two cells at each end of the band
-```
