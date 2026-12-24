@@ -61,7 +61,8 @@ extension KindLowering {
       props: [
         "unit": .prop("unit"),
         "value": .prop("value"),
-      ]
+      ],
+      absent: AbsentValue(of: "value", text: "–", suffix: "unit")
     ),
     "shimmer": Self(
       kind: "shimmer",

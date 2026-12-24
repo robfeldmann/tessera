@@ -1,0 +1,8 @@
+# The `rate` kind's `default` state in ASCII, cell for cell with a wireframe fence of
+# docs/design/kinds/rate.md.
+app kinds/rate/default
+size 40x3
+term colors=true theme=probe glyphs=ascii
+
+expect wireframe docs/design/kinds/rate.md default-ascii-40
+check

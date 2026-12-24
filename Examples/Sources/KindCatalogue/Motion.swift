@@ -23,6 +23,9 @@ extension MotionPage {
 
       KindState("rate", "default") { rate(tokens: 42.26, idle: nil) },
       KindState("rate", "default-step-1") { rate(tokens: 88.5, idle: 7.5) },
+      KindState("rate", "default-step-1-moving", at: .milliseconds(160)) {
+        rateArriving()
+      },
 
       KindState("progress", "default", contentCharacters: "…") { progress() },
       KindState("progress", "moving", contentCharacters: "…") {
@@ -208,6 +211,17 @@ extension MotionPage {
     Rate(tokens, unit: "tok/s")
     Rate(1_234, unit: "req/s")
     Rate(idle)
+  }
+
+  /// The section `rate` whose new values arrive 80 ms from the start, so that its rates
+  /// are read while they glide.
+  private static func rateArriving() -> some View {
+    TimelineView(.at(.milliseconds(80))) { context in
+      let arrived = context.now >= .milliseconds(80)
+      VStack(alignment: .leading, spacing: 0) {
+        rate(tokens: arrived ? 88.5 : 42.26, idle: arrived ? 7.5 : nil)
+      }
+    }
   }
 }
 

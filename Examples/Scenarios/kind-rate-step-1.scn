@@ -1,0 +1,10 @@
+# The `rate` kind built with its new values, which shows them at once, at 80 and 40
+# columns, cell for cell with wireframe fences of docs/design/kinds/rate.md.
+app kinds/rate/default-step-1
+size 80x3
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/rate.md default-step-1-80
+check
+resize 40x3
+expect wireframe docs/design/kinds/rate.md default-step-1-40

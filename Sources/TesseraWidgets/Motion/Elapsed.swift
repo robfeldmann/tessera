@@ -62,7 +62,7 @@ import TesseraTerminalCore
   package func reconcile(
     _ state: inout ElapsedAnchor?, isFocused: Bool, in environment: EnvironmentValues
   ) {
-    let now = ElapsedTimer.milliseconds(environment.now)
+    let now = environment.now.wholeMilliseconds
     let age = age ?? 0
     var anchor = state ?? ElapsedAnchor(age: age, arrived: now)
     if anchor.age != age {
@@ -79,7 +79,7 @@ import TesseraTerminalCore
   ) -> TickRequirement {
     guard environment.surfaceKind != .described, let state,
       let instant = timer(anchoredAt: state.arrived)
-        .nextChangeOfLength(after: ElapsedTimer.milliseconds(environment.now))
+        .nextChangeOfLength(after: environment.now.wholeMilliseconds)
     else {
       return .none
     }
@@ -110,6 +110,14 @@ package struct ElapsedAnchor: Equatable, Sendable {
 
 // MARK: - Time
 
+extension Duration {
+  /// The whole milliseconds of this duration, as a kind counts the views' clock.
+  var wholeMilliseconds: Int {
+    let (seconds, attoseconds) = components
+    return Int(seconds) * 1_000 + Int(attoseconds / 1_000_000_000_000_000)
+  }
+}
+
 /// The reading of one timer at any time of the clock, all times in milliseconds.
 private struct ElapsedTimer: Equatable {
   /// The farthest an age is from zero, so that a time since never overflows it.
@@ -134,11 +142,6 @@ private struct ElapsedTimer: Equatable {
     self.stopped = stopped.map { max($0, 0) }
     self.format = format
     self.arrived = arrived
-  }
-
-  static func milliseconds(_ duration: Duration) -> Int {
-    let (seconds, attoseconds) = duration.components
-    return Int(seconds) * 1_000 + Int(attoseconds / 1_000_000_000_000_000)
   }
 
   /// The time read on the last beat of `beat` milliseconds at or before `now`.
@@ -252,7 +255,7 @@ private struct ElapsedText: Equatable, _TickingLeaf {
     state: inout Void,
     environment: EnvironmentValues
   ) -> TerminalSize {
-    let now = ElapsedTimer.milliseconds(environment.now)
+    let now = environment.now.wholeMilliseconds
     let room = proposal.width ?? Int.max
     let length = timer.text(at: now).utf8.count
     let columns =
@@ -273,7 +276,7 @@ private struct ElapsedText: Equatable, _TickingLeaf {
     state: inout Void,
     environment: EnvironmentValues
   ) {
-    let now = ElapsedTimer.milliseconds(environment.now)
+    let now = environment.now.wholeMilliseconds
     let columns = region.bounds.size.columns
     var text = timer.text(at: now)
     if text.utf8.count > columns {
@@ -297,6 +300,6 @@ private struct ElapsedText: Equatable, _TickingLeaf {
     state: Void, environment: EnvironmentValues
   ) -> TickRequirement {
     environment.surfaceKind == .described
-      ? .none : timer.beat(at: ElapsedTimer.milliseconds(environment.now))
+      ? .none : timer.beat(at: environment.now.wholeMilliseconds)
   }
 }
