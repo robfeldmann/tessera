@@ -1,12 +1,12 @@
 ---
 kind: view
-status: ready
+status: implemented
 wire: spinner
 swift: Spinner
 page: Motion
 group: motion
 milestone: 4
-cells: fallback
+cells: drawn
 described: true
 props:
 - label
@@ -102,7 +102,7 @@ a.bbbbbbb
 a.bbbbbbbbb
 aaa.bbbb
 a.bbbbb
-ccc.bbbbbbb.d.ddddd
+ccc.bbbbbbb.ddddddd
 e
 a.bbbbbbbb
 ── legend ──
@@ -140,7 +140,7 @@ a.bbbbbbb
 a.bbbbbbbbb
 aaa.bbbb
 a.bbbbb
-ccc.bbbbbbb.d.ddddd
+ccc.bbbbbbb.ddddddd
 e
 a.bbbbbbbb
 ── legend ──
@@ -178,7 +178,7 @@ a.bbbbbbb
 a.bbbbbbbbb
 aaa.bbbb
 a.bbbbb
-ccc.bbbbbbb.d.ddddd
+ccc.bbbbbbb.ddddddd
 e
 a.bbbbbbbb
 ── legend ──
@@ -216,7 +216,7 @@ a.bbbbbbb
 a.bbbbbbbbb
 aaa.bbbb
 a.bbbbb
-ccc.bbbbbbb.d.ddddd
+ccc.bbbbbbb.ddddddd
 e
 a.bbbbbbbb
 ── legend ──
@@ -252,7 +252,7 @@ a.bbbbbbb
 a.bbbbbbbbb
 aaa.bbbb
 a.bbbbb
-ccc.bbbbbbb.d.ddddd
+ccc.bbbbbbb.ddddddd
 e
 a.bbbbbbbb
 ── legend ──

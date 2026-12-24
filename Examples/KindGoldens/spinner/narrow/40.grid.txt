@@ -1,0 +1,8 @@
+── chars ──
+⠋ Fetching the service list from
+  acme-api
+── style ──
+A
+── legend ──
+.  default
+A  bold

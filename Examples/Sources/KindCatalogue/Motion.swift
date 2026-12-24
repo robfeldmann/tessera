@@ -10,6 +10,8 @@ extension MotionPage {
     [
       KindState("spinner", "looks") { spinnerLooks() },
       KindState("spinner", "tones") { spinnerTones() },
+      KindState("spinner", "looks-later", at: .milliseconds(360)) { spinnerLooks() },
+      KindState("spinner", "narrow") { spinnerNarrow() },
 
       KindState("shimmer", "default") { shimmer() },
 
@@ -92,6 +94,11 @@ extension MotionPage {
     Spinner([span("Syncing "), span("3 repos", .muted)], style: .dots).tone(.info)
     Spinner().tone(.success)
     Spinner("Fetching", style: .braille).accessibilityLabel("Fetching hosts")
+  }
+
+  /// The section `spinner narrow`: a name wider than a narrow terminal.
+  private static func spinnerNarrow() -> some View {
+    Spinner("Fetching the service list from acme-api")
   }
 
   /// The section `spinner tones`: dots in every tone.

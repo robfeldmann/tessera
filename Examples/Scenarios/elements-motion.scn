@@ -11,7 +11,7 @@ shot motion
 key j
 expect text 3 "spinner/tones"
 key ArrowDown
-expect text 3 "shimmer/default"
+expect text 3 "spinner/looks-later"
 key k
 expect text 3 "spinner/tones"
 shot motion-second-state

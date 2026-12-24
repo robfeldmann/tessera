@@ -162,6 +162,9 @@ private func expectHolds(_ glyph: Glyph, in charset: Charset, _ name: String) {
       clock nerdFont 0.08 seconds: U+F1456 (2) U+F144B (2) U+F144C (2) U+F144D (2) U+F144E (2) U+F144F (2) U+F1450 (2) U+F1451 (2) U+F1452 (2) U+F1453 (2) U+F1454 (2) U+F1455 (2)
       clock unicode 0.08 seconds: ⣾(1) ⣽(1) ⣻(1) ⢿(1) ⡿(1) ⣟(1) ⣯(1) ⣷(1)
       clock ascii 0.12 seconds: |(1) /(1) -(1) \(1)
+      dots nerdFont 0.32 seconds: •··(3) ·•·(3) ··•(3) ···(3)
+      dots unicode 0.32 seconds: •··(3) ·•·(3) ··•(3) ···(3)
+      dots ascii 0.32 seconds: o..(3) .o.(3) ..o(3) ...(3)
       halves nerdFont 0.12 seconds: ◐(1) ◓(1) ◑(1) ◒(1)
       halves unicode 0.12 seconds: ◐(1) ◓(1) ◑(1) ◒(1)
       halves ascii 0.12 seconds: |(1) /(1) -(1) \(1)
@@ -174,6 +177,9 @@ private func expectHolds(_ glyph: Glyph, in charset: Charset, _ name: String) {
       slices nerdFont 0.125 seconds: U+F0A9E (2) U+F0A9F (2) U+F0AA0 (2) U+F0AA1 (2) U+F0AA2 (2) U+F0AA3 (2) U+F0AA4 (2) U+F0AA5 (2)
       slices unicode 0.08 seconds: ⣾(1) ⣽(1) ⣻(1) ⢿(1) ⡿(1) ⣟(1) ⣯(1) ⣷(1)
       slices ascii 0.12 seconds: |(1) /(1) -(1) \(1)
+      starburst nerdFont 0.12 seconds: ·(1) ✢(1) ✳(1) ✶(1) ✻(1) ✽(1) ✻(1) ✶(1) ✳(1) ✢(1)
+      starburst unicode 0.12 seconds: ·(1) ✢(1) ✳(1) ✶(1) ✻(1) ✽(1) ✻(1) ✶(1) ✳(1) ✢(1)
+      starburst ascii 0.12 seconds: |(1) /(1) -(1) \(1)
       """#
     }
     for spinner in SpinnerFrames.allCases {

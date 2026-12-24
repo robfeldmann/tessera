@@ -1,0 +1,11 @@
+# Every tone of the `spinner` kind at 80 and 40 columns.
+app kinds/spinner/tones
+size 80x9
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/spinner.md tones-80
+check
+
+resize 40x9
+expect wireframe docs/design/kinds/spinner.md tones-40
+check

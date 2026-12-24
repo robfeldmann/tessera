@@ -1,0 +1,7 @@
+# The `spinner` kind's styles and labels at 40 columns.
+app kinds/spinner/looks
+size 40x7
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/spinner.md looks-40
+check

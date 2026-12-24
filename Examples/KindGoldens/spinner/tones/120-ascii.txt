@@ -1,0 +1,9 @@
+o.. neutral
+o.. accent
+o.. info
+o.. success
+o.. warning
+o.. error
+o.. pending
+o.. muted
+o.. user

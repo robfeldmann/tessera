@@ -1,0 +1,28 @@
+── chars ──
+•·· neutral
+•·· accent
+•·· info
+•·· success
+•·· warning
+•·· error
+•·· pending
+•·· muted
+•·· user
+── style ──
+
+AAA
+BBB
+CCC
+DDD
+EEE
+FFF
+GGG
+── legend ──
+.  default
+A  fg=indexed(14)
+B  fg=#9d9dff
+C  fg=indexed(10)
+D  fg=indexed(11)
+E  fg=#ff8080
+F  fg=#ff66ff
+G  fg=#8b8b8b

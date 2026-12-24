@@ -1,0 +1,20 @@
+── chars ──
+\ braille
+\ starburst
+.o. dots
+\ orbit
+.o. Syncing 3 repos
+\
+\ Fetching
+── style ──
+A
+A
+AAA
+A
+............BBBBBBB
+
+A
+── legend ──
+.  default
+A  bold
+B  dim

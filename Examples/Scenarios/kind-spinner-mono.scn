@@ -1,0 +1,7 @@
+# The `spinner` tones without colour: bold for `accent`, dim for `muted`.
+app kinds/spinner/tones
+size 40x9
+term colors=none
+
+expect wireframe docs/design/kinds/spinner.md mono-40
+check
