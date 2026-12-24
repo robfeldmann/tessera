@@ -53,9 +53,9 @@ private struct Holder<Content: View>: InteractiveKind {
 
   let keys: [KeyDeclaration]
   let content: Content
+  var takesFocus = false
 
   var keyBindings: [KeyDeclaration] { keys }
-  var takesFocus: Bool { false }
 
   var body: some View {
     content
@@ -596,6 +596,337 @@ private final class ScrollFieldApp: Application {
   }
 
   func apply(_: InputEvent) {}
+}
+
+/// A field that takes every key while it has focus, as an editor does.
+private struct Editor: InteractiveKind {
+  static var role: String { "editor" }
+  static var cells: KindCells { .drawn }
+  static var props: [KindProp<Self>] { [] }
+
+  var takesFocus: Bool { true }
+  var capturesKeys: Bool { true }
+
+  var body: some View {
+    TesseraCore.Text("editor")
+  }
+
+  func receive(_: DescribedEvent) -> EventDisposition {
+    .handled
+  }
+}
+
+/// A named stop under an open dialog of two unnamed ones, which takes the keys.
+private struct Dialog: DescribedView {
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "program")
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      stop("field")
+      stop("list").tabStopName("list")
+      Spacer()
+      KeyLegend()
+    }
+    .layer(
+      isOpen: true, policy: .exclusive, placement: .screen(.top),
+      closeEvent: { _ in DescribedEvent(name: "close") },
+      content: {
+        VStack(spacing: 0) {
+          stop("one")
+          stop("two")
+        }
+      })
+  }
+
+  func receive(_: DescribedEvent) -> EventDisposition {
+    .handled
+  }
+}
+
+/// The row of a popup that its keys go to, which takes Tab without declaring it.
+private struct Suggestion: DescribedView {
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "suggestion")
+  }
+
+  var isFocusable: Bool {
+    true
+  }
+
+  var body: some View {
+    TesseraCore.Text("suggestion")
+  }
+
+  func describedEvent(for input: InputEvent) -> DescribedEvent? {
+    guard case .key(let key) = input, key.code == .tab else {
+      return nil
+    }
+    return DescribedEvent(name: "accept")
+  }
+
+  func receive(_: DescribedEvent) -> EventDisposition {
+    .handled
+  }
+}
+
+/// Two stops, the second named, under a popup that the focused one keeps open beside it.
+private struct Completion: DescribedView {
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "program")
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      stop("field")
+      stop("list").tabStopName("list")
+      Spacer()
+      KeyLegend()
+    }
+    .layer(
+      isOpen: true, policy: .companion, placement: .screen(.top),
+      closeEvent: { _ in DescribedEvent(name: "close") },
+      content: { Suggestion() })
+  }
+
+  func receive(_: DescribedEvent) -> EventDisposition {
+    .handled
+  }
+}
+
+private func stop(_ text: String, keys: [KeyDeclaration] = []) -> Declarer {
+  Declarer(text: text, takesFocus: true, keys: keys)
+}
+
+private final class Panes {
+  var panes: [SplitViewPane]
+
+  var binding: Binding<[SplitViewPane]> {
+    Binding(get: { self.panes }, set: { self.panes = $0 })
+  }
+
+  init(collapsed: Bool = false) {
+    panes = [
+      SplitViewPane(id: "a", sizing: SplitViewPaneSizing(ideal: 9)),
+      SplitViewPane(
+        id: "b", sizing: SplitViewPaneSizing(ideal: 9), isCollapsed: collapsed),
+    ]
+  }
+
+}
+
+/// Two panes side by side over a legend, each pane one stop.
+@MainActor
+private func splitScreen(_ panes: Binding<[SplitViewPane]>) -> some View {
+  VStack(alignment: .leading, spacing: 0) {
+    SplitView(panes: panes) {
+      stop("a")
+      stop("b")
+    }
+    KeyLegend()
+  }
+}
+
+/// The legend row of each screen: before any key, and after each of `count` Tabs.
+@MainActor
+private func legendRows(
+  tabs count: Int,
+  columns: Int = 40,
+  profile: TerminalProfile = TerminalProfile(),
+  @ViewBuilder of root: @escaping @MainActor () -> some View
+) async throws -> [String] {
+  let grids = try await screens(
+    of: root, columns: columns, rows: 4, profile: profile,
+    keys: Array(repeating: .tab, count: count))
+  return grids.map { grid in
+    String(grid.textRows[3].reversed().drop { $0 == " " }.reversed())
+  }
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct KeyLegendTabStopTests {
+  @Test
+  func `tab is listed after the list's keys as the page draws it`() async throws {
+    let panes = Panes()
+    let fence = try Wireframe.fence("docs/design/widgets/key-legend.md", "tab-stop")
+
+    let rows = try await legendRows(tabs: 0) {
+      VStack(alignment: .leading, spacing: 0) {
+        SplitView(panes: panes.binding) {
+          stop(
+            "a",
+            keys: [declare(.up, "move"), declare(.down, "move"), declare(.enter, "open")])
+          stop("b")
+        }
+        KeyLegend()
+      }
+    }
+
+    #expect(rows == fence.rows)
+  }
+
+  @Test
+  func `tab is listed while it leads to a split divider`() async throws {
+    let panes = Panes()
+
+    let rows = try await legendRows(tabs: 3) { splitScreen(panes.binding) }
+
+    #expect(rows == ["⇥ divider", "←→ move · = reset", "", "⇥ divider"])
+  }
+
+  @Test
+  func `tab is spelled in words where there are no glyphs`() async throws {
+    let panes = Panes()
+
+    let rows = try await legendRows(tabs: 0, profile: ascii) {
+      splitScreen(panes.binding)
+    }
+
+    #expect(rows.last == "tab divider")
+  }
+
+  @Test
+  func `tab is listed under the name the program gave the next stop`() async throws {
+    let rows = try await legendRows(tabs: 2) {
+      VStack(alignment: .leading, spacing: 0) {
+        stop("field")
+        stop("list").tabStopName("list")
+        Spacer()
+        KeyLegend()
+      }
+    }
+
+    #expect(rows == ["⇥ list", "", "⇥ list"])
+  }
+
+  @Test
+  func `a stop's name is not the name of the stops it holds`() async throws {
+    let rows = try await legendRows(tabs: 2) {
+      VStack(alignment: .leading, spacing: 0) {
+        Holder(keys: [], content: stop("field"), takesFocus: true).tabStopName("list")
+        Spacer()
+        KeyLegend()
+      }
+    }
+
+    #expect(rows == ["", "⇥ list", ""])
+  }
+
+  @Test
+  func `tab is not listed while the only stop with a name has focus`() async throws {
+    let rows = try await legendRows(tabs: 1) {
+      VStack(alignment: .leading, spacing: 0) {
+        stop("list").tabStopName("list")
+        Spacer()
+        KeyLegend()
+      }
+    }
+
+    #expect(rows == ["", ""])
+  }
+
+  @Test
+  func `tab passes the divider of a split that takes no input`() async throws {
+    let rows = try await legendRows(tabs: 2) { splitScreen(.constant(Panes().panes)) }
+
+    #expect(rows == ["", "", ""])
+  }
+
+  @Test
+  func `tab leads neither to the divider nor into a collapsed pane`() async throws {
+    let panes = Panes(collapsed: true)
+
+    let rows = try await legendRows(tabs: 1) {
+      VStack(alignment: .leading, spacing: 0) {
+        SplitView(panes: panes.binding) {
+          stop("a")
+          stop("b").tabStopName("list")
+        }
+        .frame(height: 2)
+        stop("field")
+        KeyLegend()
+      }
+    }
+
+    #expect(rows == ["", ""])
+  }
+
+  @Test
+  func `tab is not listed for a stop behind a layer that takes the keys`() async throws {
+    let rows = try await legendRows(tabs: 2) { Dialog() }
+
+    #expect(rows == ["esc close", "esc close", "esc close"])
+  }
+
+  @Test
+  func `tab is not listed while the focused view takes it`() async throws {
+    let rows = try await legendRows(tabs: 1) {
+      VStack(alignment: .leading, spacing: 0) {
+        Editor()
+        stop("list").tabStopName("list")
+        Spacer()
+        KeyLegend()
+      }
+    }
+
+    #expect(rows == ["", ""])
+  }
+
+  @Test
+  func `tab is not listed while a popup takes it`() async throws {
+    let rows = try await legendRows(tabs: 0) { Completion() }
+
+    #expect(rows == ["esc close"])
+  }
+
+  @Test
+  func `tab comes after the views' keys and before the program's`() async throws {
+    let panes = Panes()
+
+    let rows = try await legendRows(tabs: 0) {
+      VStack(alignment: .leading, spacing: 0) {
+        SplitView(panes: panes.binding) {
+          stop("a", keys: [declare(.character("j"), "page", priority: 3)])
+          stop("b")
+        }
+        KeyLegend()
+      }
+      .keyBinding("q", label: "quit") {}
+    }
+
+    #expect(rows.last == "j page · ⇥ divider · q quit")
+  }
+
+  @Test
+  func `tab is dropped after the keys below it and before those above it`() async throws {
+    let panes = Panes()
+    var rows: [String] = []
+
+    for columns in [40, 24, 20] {
+      rows += try await legendRows(tabs: 0, columns: columns) {
+        VStack(alignment: .leading, spacing: 0) {
+          SplitView(panes: panes.binding) {
+            stop(
+              "a",
+              keys: [
+                declare(.character("m"), "move", priority: 5),
+                declare(.character("v"), "viewing things", priority: 1),
+              ])
+            stop("b")
+          }
+          KeyLegend()
+        }
+      }.suffix(1)
+    }
+
+    #expect(
+      rows == [
+        "m move · v viewing things · ⇥ divider", "m move · ⇥ divider",
+        "m move · ⇥ divider",
+      ])
+  }
 }
 
 @MainActor

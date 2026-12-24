@@ -3915,6 +3915,9 @@ extension ViewGraph {
       if environment.isFocused != isFocused {
         environment.isFocused = isFocused
       }
+      if environment.tabStopName != nil {
+        environment.tabStopName = nil
+      }
     }
     let inheritedPart = environment.hoveredPart
     if pointerRouter.isHovering || inheritedPart != nil {

@@ -288,8 +288,9 @@ extension DeclaredKey {
   /// view draws on screen, and that routing offers the key to, is left out unless the
   /// focused view or a view that holds it declares the same key, which routing reaches
   /// first and which the drawn one does not do. A key two declarations share is listed
-  /// once, at its first. The keys a program declares come after all of these, in the order
-  /// routing offers them. A key that is not listed, because another entry stands for it, is
+  /// once, at its first. The Tab the graph lists itself, at ``DispatchStage/focusMove``,
+  /// comes after the views' keys, and the keys a program declares after it, in the order
+  /// routing offers them: routing answers Tab before any of the program's. A key that is not listed, because another entry stands for it, is
   /// left out, and still holds its key against a declaration of the same key further out,
   /// which routing never reaches. Ctrl-`_` is left out too when another listed key of the
   /// same view has its label: it is the key for a terminal that cannot send the other.
@@ -324,12 +325,13 @@ extension DeclaredKey {
     }
     let others = declared.filter { $0.stage == .declared && !$0.requiresFocus }
     let program = declared.filter { $0.stage == .program }
-
     let companion = declared.filter { $0.stage == .companion }
+    let focusMove = declared.filter { $0.stage == .focusMove }
     var seen: [KeyPattern] = []
     var listed: [Self] = []
     let routed =
-      companion + focused + held.reversed().flatMap(\.self) + others + program + layer
+      companion + focused + held.reversed().flatMap(\.self) + others + focusMove + program
+      + layer
     for key in routed {
       guard !drawn.contains(key.declaration.key), !seen.contains(key.declaration.key)
       else {
@@ -609,6 +611,18 @@ extension EnvironmentValues {
     get { self[_IsFocusedKey.self] }
     set { self[_IsFocusedKey.self] = newValue }
   }
+
+  /// The name the program gave the Tab stops here, which the key legend says Tab leads to;
+  /// `nil` when it gave none. What a focusable view holds starts without one, so the name
+  /// is that view's and not its content's.
+  package var tabStopName: String? {
+    get { self[_TabStopNameKey.self] }
+    set { self[_TabStopNameKey.self] = newValue }
+  }
+}
+
+package enum _TabStopNameKey: _LayerLocalKey {
+  package static var defaultValue: String? { nil }
 }
 
 package enum _HoveredPartKey: EnvironmentKey {

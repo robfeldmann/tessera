@@ -677,6 +677,20 @@ struct StateTraceTests {
   }
 }
 
+private struct Stop: DescribedView {
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "stop")
+  }
+
+  var isFocusable: Bool {
+    true
+  }
+
+  var body: some View {
+    Text("stop")
+  }
+}
+
 // MARK: The legend and legend-keys-handled
 
 @MainActor
@@ -698,7 +712,8 @@ struct LegendKeysHandledTests {
           node: "root/index(0)/index(0)",
           drawn: false,
           handler: "root/index(0)/index(0)",
-          stage: "focused"
+          stage: "focused",
+          leadsTo: nil
         ),
         [1]: Projection.LegendKey(
           key: "s",
@@ -706,7 +721,8 @@ struct LegendKeysHandledTests {
           node: "root/index(0)/index(1)",
           drawn: false,
           handler: "root/index(0)/index(1)",
-          stage: "declared"
+          stage: "declared",
+          leadsTo: nil
         )
       ]
       """
@@ -752,6 +768,50 @@ struct LegendKeysHandledTests {
       """
     }
     #expect(report.failures.allSatisfy { $0.rule == "legend-keys-handled" })
+  }
+
+  @Test
+  func `the Tab listed under a stop's name is handled and says where it leads`()
+    async throws
+  {
+    final class NamedStopApp: Application {
+      var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+          Stop()
+          Stop().environment(\.tabStopName, "list")
+        }
+      }
+
+      func apply(_: InputEvent) {}
+    }
+    var registry = ApplicationRegistry()
+    registry.register("named", viewports: [.desktop]) { NamedStopApp() }
+    var projections: [Projection] = []
+
+    try await registry.withHeadlessHost(
+      "named", at: .custom(TerminalSize(columns: 20, rows: 4))
+    ) { host in
+      projections.append(host.projection)
+    }
+    let projection = try #require(projections.first)
+
+    assertInlineSnapshot(of: projection.legend, as: .customDump) {
+      """
+      [
+        [0]: Projection.LegendKey(
+          key: "Tab",
+          label: "list",
+          node: "root/index(0)/index(1)/index(0)",
+          drawn: false,
+          handler: nil,
+          stage: "focusMove",
+          leadsTo: "root/index(0)/index(1)/index(0)"
+        )
+      ]
+      """
+    }
+    expectNoDifference(
+      Checker.run([.legendKeysHandled], on: projection).map(\.detail), [])
   }
 
   @Test

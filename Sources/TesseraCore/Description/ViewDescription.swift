@@ -233,6 +233,9 @@ package protocol DescribedView: View {
   /// graph reads the event from the view's current value after the update that focus
   /// arrived in, and sends it once for each arrival. By default the view sends none.
   var focusEvent: DescribedEvent? { get }
+  /// What the view is as a Tab stop, such as `divider`, which the key legend says Tab
+  /// leads to; `nil` for a view with no name of its own, which leaves it to the program's.
+  var tabStopName: String? { get }
   /// The cells beyond each edge of the view where a press reaches it as though on it, ahead
   /// of what is drawn there; none by default. A sibling that has such cells of its own and
   /// is drawn there keeps the press.
@@ -406,6 +409,11 @@ extension DescribedView {
   /// A view that hands nothing on.
   package var handsDownDeclinedEvents: Bool {
     false
+  }
+
+  /// A view with no name of its own as a Tab stop.
+  package var tabStopName: String? {
+    nil
   }
 
   /// A view that sends nothing when focus arrives.

@@ -73,6 +73,10 @@ struct _SplitViewDivider: _LayoutValueProvider, StatefulView {
 // MARK: - Interaction
 
 extension _SplitViewDivider {
+  var tabStopName: String? {
+    "divider"
+  }
+
   var declaredKeys: [KeyDeclaration] {
     guard isMovable else {
       return []

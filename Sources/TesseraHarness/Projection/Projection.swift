@@ -342,6 +342,10 @@ package struct Projection: Encodable, Equatable, Sendable {
     /// to nothing.
     var stage: String?
 
+    /// The identity path of the stop Tab moves focus to, on the Tab the graph lists itself
+    /// under that stop's name; absent on every key a view or the program declares.
+    var leadsTo: String?
+
     /// The keys the legend lists for the graph's declared keys, each with where routing
     /// offers it.
     static func listed(by graph: ViewGraph) -> [Self] {
@@ -353,7 +357,8 @@ package struct Projection: Encodable, Equatable, Sendable {
           key: KeyName.name(of: key) ?? KeyName.describe(key),
           label: declared.declaration.label, node: declared.node.description,
           drawn: declared.declaration.isDrawn, handler: offer?.node?.description,
-          stage: offer?.stage.name)
+          stage: offer?.stage.name,
+          leadsTo: declared.stage == .focusMove ? declared.node.description : nil)
       }
     }
   }
@@ -391,7 +396,7 @@ package struct Projection: Encodable, Equatable, Sendable {
     /// The keys the graph's visible views declare, in document order, or the capturing
     /// view's alone while a view captures input.
     static func declared(by graph: ViewGraph) -> [Self] {
-      graph.keyDeclarations().map { declared in
+      graph.keyDeclarations().filter { $0.stage != .focusMove }.map { declared in
         let pattern = declared.declaration.key
         let key = Key(code: pattern.code, modifiers: pattern.modifiers)
         return Self(

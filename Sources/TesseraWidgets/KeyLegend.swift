@@ -14,7 +14,9 @@ import TesseraTerminalInput
 /// screen, as a button draws its own, is left out, unless the focused view or a view that
 /// holds it declares that key: the key reaches that view first, so the legend shows it. A
 /// key a view declares without drawing it, as a button group does for a child it dropped,
-/// is listed.
+/// is listed. Tab, which the graph answers itself, is listed only while the stop it leads
+/// to has a name, under that name: `divider` for a ``SplitView`` divider, or the name the
+/// program gave it.
 /// Keys that share a description are one entry only within one declaring view: `↑` and `↓`
 /// that one view declares as `move` read `↑↓ move`, while two views that each declare
 /// `delete` give two entries.
@@ -66,6 +68,15 @@ public struct KeyLegend: View {
   /// A legend in `look`.
   public init(look: Look = .plain) {
     self.look = look
+  }
+}
+
+extension View {
+  /// Names the Tab stops in this view for the key legend, which lists Tab as `⇥ name`
+  /// while Tab leads to one of them. A kind that names itself, as a ``SplitView`` divider
+  /// does, keeps its own name.
+  @_spi(Kinds) public func tabStopName(_ name: String) -> some View {
+    environment(\.tabStopName, name)
   }
 }
 

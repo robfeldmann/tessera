@@ -502,16 +502,24 @@ extension FocusRouter {
     return true
   }
 
-  /// Moves focus one place along the focus order, wrapping: forward from the last view goes
-  /// to the first, and backward from the first to the last. With nothing focused, forward
-  /// takes the first view that shows and backward the last that does; when none shows, the
-  /// first after what is in sight and the last before it. From a focused view that is not
-  /// in the order, the move goes to the view after or before the place where it stands.
-  /// With no view in the order, focus stays as it is.
+  /// Moves focus to the ``stop(_:)`` that way. With no view in the order, focus stays as it
+  /// is.
   func advance(_ direction: FocusDirection, cause: FocusChange.Cause) {
+    if let next = stop(direction) {
+      move(to: next, cause: cause)
+    }
+  }
+
+  /// The view one place along the focus order, wrapping: forward from the last view is the
+  /// first, and backward from the first the last. With nothing focused, forward takes the
+  /// first view that shows and backward the last that does; when none shows, the first
+  /// after what is in sight and the last before it. From a focused view that is not in the
+  /// order, it is the view after or before the place where that one stands. `nil` with no
+  /// view in the order.
+  private func stop(_ direction: FocusDirection) -> RuntimeNode? {
     let stops = identity == nil && !order.isEmpty ? order : tabOrder
     guard !stops.isEmpty else {
-      return
+      return nil
     }
     // The views before and after the focused one, found by identity, which a view out of
     // sight shares with its duplicates. A focused view outside the order stands between the
@@ -530,7 +538,7 @@ extension FocusRouter {
       case .forward: after % stops.count
       case .backward: (before + stops.count) % stops.count
       }
-    move(to: stops[next], cause: cause)
+    return stops[next]
   }
 
   /// Moves focus to `node`, unless it is already there; the change counts in the next
@@ -1405,7 +1413,7 @@ extension FocusRouter {
   /// reaches another view. Otherwise the keys the companion layers answer come first, the
   /// topmost's ending with its Escape, then those of a layer's owner that has the layer's
   /// keys, then those of each surface in the order it is asked, a shared layer's ending
-  /// with its Escape.
+  /// with its Escape. The graph's own ``tabStopKey(in:)`` comes last.
   func keyDeclarations(in reach: KeyReach) -> [DeclaredKey] {
     if let capturer, let view = capturer.view as? any DescribedView {
       return view.declaredKeys.map {
@@ -1436,7 +1444,28 @@ extension FocusRouter {
     for root in reach.others {
       appendDeclarations(in: root, chain: chain, to: &result)
     }
+    if let tab = tabStopKey(in: reach) {
+      result.append(tab)
+    }
     return result
+  }
+
+  /// Tab as the key legend lists it, under the name of the stop it moves focus to, which
+  /// no view declares. `nil` when that stop has no name or already has focus, and when a
+  /// view is offered Tab first, as a companion layer is.
+  private func tabStopKey(in reach: KeyReach) -> DeclaredKey? {
+    guard let next = stop(.forward), next.identity != identity,
+      let name = (next.view as? any DescribedView)?.tabStopName
+        ?? next.environment.tabStopName,
+      offers(of: Key(code: .tab), in: reach).first?.stage == .focusMove
+    else {
+      return nil
+    }
+    let declaration = KeyDeclaration(
+      KeyPattern(.tab), label: name, event: DescribedEvent(name: "focus"), priority: 3)
+    return DeclaredKey(
+      node: next.identity, declaration: declaration, stage: .focusMove,
+      requiresFocus: false)
   }
 
   /// The keys the views at and below `root` declare, whether or not they have the window's
