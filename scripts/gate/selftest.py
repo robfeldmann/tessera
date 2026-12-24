@@ -321,7 +321,10 @@ def run(command: Sequence[str], log: Path) -> int:
             start_new_session=True,
         )
         try:
-            return process.wait()
+            while (status := process.poll()) is None:
+                gate.raise_if_cancelled()
+                time.sleep(0.05)
+            return status
         except BaseException:
             gate.stop([process], grace=15)
             raise

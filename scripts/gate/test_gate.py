@@ -225,14 +225,18 @@ class StopTests(unittest.TestCase):
     # A lane whose child leads a session of its own and ignores the polite signal.
     CHILD = "import os, signal, time; signal.signal(signal.SIGTERM, signal.SIG_IGN); time.sleep(60)"
 
-    def gate_process(self, folder: str) -> tuple[subprocess.Popen[bytes], int]:
-        """A process that runs one lane, and the process that lane started."""
+    def gate_process(self, folder: str, leader: str) -> tuple[subprocess.Popen[bytes], int]:
+        """A process that runs one lane, and the process that lane started.
+
+        `leader` is what the lane's own process does once it has started the other.
+        """
         marker = Path(folder) / "pid"
         lane = textwrap.dedent(f"""
-            import subprocess, sys
-            child = subprocess.Popen([sys.executable, "-c", {self.CHILD!r}], start_new_session=True)
+            import subprocess, sys, time
+            child = subprocess.Popen([sys.executable, "-c", {self.CHILD!r}], process_group=0)
+            time.sleep(0.3)
             open({str(marker)!r}, "w").write(str(child.pid))
-            child.wait()
+            {leader}
         """)
         runner = textwrap.dedent(f"""
             import os, signal, sys
@@ -244,8 +248,9 @@ class StopTests(unittest.TestCase):
             for number in (signal.SIGINT, signal.SIGTERM):
                 signal.signal(number, gate.cancel)
             lane = gate.Lane("lane", (sys.executable, "-c", {lane!r}))
+            other = gate.Lane("other", ("/bin/sleep", "60"))
             try:
-                gate.run([lane], 1, dict(os.environ), lambda *_: None)
+                gate.run([lane, other], 2, dict(os.environ), lambda *_: None)
             except gate.Cancelled:
                 sys.exit(130)
         """)
@@ -253,16 +258,36 @@ class StopTests(unittest.TestCase):
         deadline = time.monotonic() + 10
         while not (marker.exists() and marker.read_text()) and time.monotonic() < deadline:
             time.sleep(0.05)
-        return process, int(marker.read_text())
+        child = int(marker.read_text())
+        self.addCleanup(self.end, child)
+        return process, child
+
+    @staticmethod
+    def end(pid: int) -> None:
+        with contextlib.suppress(ProcessLookupError):
+            os.kill(pid, signal.SIGKILL)
+
+    def cancelled(self, *signals: int, leader: str) -> bool:
+        """Whether the process a lane started is gone once the gate is."""
+        with tempfile.TemporaryDirectory() as folder:
+            process, child = self.gate_process(folder, leader)
+            for number in signals:
+                process.send_signal(number)
+                time.sleep(0.05)
+            self.assertEqual(process.wait(timeout=10), 130)
+            return child not in gate.process_table()
 
     def test_a_cancelled_gate_ends_what_its_lanes_started(self) -> None:
         for number in (signal.SIGINT, signal.SIGTERM):
-            with self.subTest(number), tempfile.TemporaryDirectory() as folder:
-                process, child = self.gate_process(folder)
-                self.assertIn(child, gate.process_table())
-                process.send_signal(number)
-                self.assertEqual(process.wait(timeout=10), 130)
-                self.assertNotIn(child, gate.process_table())
+            with self.subTest(number):
+                self.assertTrue(self.cancelled(number, leader="child.wait()"))
+
+    # `xq` passes one Ctrl-C on as two interrupts.
+    def test_a_second_signal_does_not_cut_the_ending_short(self) -> None:
+        self.assertTrue(self.cancelled(signal.SIGINT, signal.SIGINT, leader="child.wait()"))
+
+    def test_what_a_lane_left_behind_when_it_ended_is_ended(self) -> None:
+        self.assertTrue(self.cancelled(signal.SIGINT, leader="sys.exit()"))
 
 
 class SelftestTests(unittest.TestCase):

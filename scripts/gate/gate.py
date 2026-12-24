@@ -341,10 +341,26 @@ def select(all_lanes: Sequence[Lane], only: Sequence[str]) -> list[Lane]:
 
 def process_table() -> dict[int, int]:
     """Each process's parent."""
+    # In a session of its own, so that a Ctrl-C does not end `ps` too.
     listing = subprocess.run(
-        ["ps", "-axo", "pid=,ppid="], capture_output=True, text=True, check=True
+        ["ps", "-axo", "pid=,ppid="],
+        capture_output=True,
+        text=True,
+        check=True,
+        start_new_session=True,
     ).stdout
     return {int(pid): int(parent) for pid, parent in map(str.split, listing.splitlines())}
+
+
+def in_sessions(leaders: set[int], pids: Iterable[int]) -> set[int]:
+    """The processes of `pids` whose session one of `leaders` leads, or led before it ended."""
+
+    def session(pid: int) -> int | None:
+        with contextlib.suppress(ProcessLookupError, PermissionError):
+            return os.getsid(pid)
+        return None
+
+    return {pid for pid in pids if session(pid) in leaders}
 
 
 def family(roots: Iterable[int], table: dict[int, int]) -> set[int]:
@@ -356,20 +372,28 @@ def family(roots: Iterable[int], table: dict[int, int]) -> set[int]:
 
 
 def stop(processes: Sequence[subprocess.Popen[bytes]], grace: float = 5.0) -> None:
-    """End `processes` and all they started. SwiftPM gives its children process groups of
-    their own, so a signal to a group does not reach them."""
-    members = {process.pid for process in processes if process.poll() is None}
-    for number, patience in ((signal.SIGTERM, grace), (signal.SIGKILL, grace)):
-        members = family(members, process_table())
-        for pid in members:
-            with contextlib.suppress(ProcessLookupError, PermissionError):
-                os.kill(pid, number)
-        deadline = time.monotonic() + patience
+    """End `processes`, which lead a session each, and all they started.
+
+    SwiftPM gives its children process groups of their own, so a signal to a group does not
+    reach them. They stay in the lane's session, which tells whose they are once their parent
+    is gone.
+    """
+    leaders = {process.pid for process in processes}
+    members: set[int] = set()
+    for number in (signal.SIGTERM, signal.SIGKILL):
+        told: set[int] = set()
+        deadline = time.monotonic() + grace
         while time.monotonic() < deadline:
             for process in processes:
                 process.poll()
-            if not members & process_table().keys():
+            table = process_table()
+            members = family((members & table.keys()) | in_sessions(leaders, table), table)
+            if not members:
                 return
+            for pid in members - told:
+                with contextlib.suppress(ProcessLookupError, PermissionError):
+                    os.kill(pid, number)
+            told |= members
             time.sleep(0.1)
 
 
@@ -434,15 +458,18 @@ def run(
 
     try:
         while waiting or running:
+            raise_if_cancelled()
             if os.getppid() != parent:
                 raise Cancelled("the process that started the gate is gone")
             for entry in list(running):
                 if entry.process.poll() is not None:
-                    running.remove(entry)
-                    settle(entry.lane, finish(entry))
-                elif time.monotonic() - entry.began > limit:
-                    running.remove(entry)
+                    result = finish(entry)
                     stop([entry.process])
+                    running.remove(entry)
+                    settle(entry.lane, result)
+                elif time.monotonic() - entry.began > limit:
+                    stop([entry.process])
+                    running.remove(entry)
                     problem = f"still running after {limit:.0f}s"
                     settle(entry.lane, Result("FAIL", limit, [problem]))
             for lane in list(waiting):
@@ -595,8 +622,18 @@ def join_queue() -> None:
         os.execvp("xq", [*command, sys.executable, *sys.argv])
 
 
+# The signals that told the gate to stop.
+received: list[str] = []
+
+
 def cancel(number: int, _frame: object) -> None:
-    raise Cancelled(signal.Signals(number).name)
+    """Note the signal. Raising here would cut short whatever runs, the ending of lanes too."""
+    received.append(signal.Signals(number).name)
+
+
+def raise_if_cancelled() -> None:
+    if received:
+        raise Cancelled(received[0])
 
 
 def default_pool() -> int:
@@ -643,15 +680,16 @@ def main(arguments: Sequence[str] | None = None) -> int:
             results = run(
                 selected, options.pool, environment, lambda lane, r: printed(lane.name, r)
             )
+            tallied, counts = tally(results)
+            if counts:
+                results["tally"] = tallied
+                printed("tally", tallied)
+            results["tree"] = tree_result(before, tree_state())
+            printed("tree", results["tree"])
+            raise_if_cancelled()
         except Cancelled as reason:
             print(f"gate: cancelled ({reason})", file=sys.stderr)
             return 130
-        tallied, counts = tally(results)
-        if counts:
-            results["tally"] = tallied
-            printed("tally", tallied)
-        results["tree"] = tree_result(before, tree_state())
-        printed("tree", results["tree"])
         seconds = time.monotonic() - began
         summary = {
             "counts": counts,
