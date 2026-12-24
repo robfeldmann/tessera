@@ -728,6 +728,22 @@ The Legacy Computing thumbs `🬋` and `🮂` draw only under `.nerdFont`; `.uni
 
 The density ramp is ten steps, a space then `.:-=+*#%@`. With `L` the cell's brightness from 0 to 1, as Image defines it, a dark scheme takes step `round(L * 9)`, so bright cells get dense glyphs (owner decision, 2026-10-18). A light scheme takes step `round((1 - L) * 9)`, so dark cells get dense glyphs (owner decision, 2026-10-19, amending the dark-only ramp). Transparent cells stay blank in both. The ramp is already ASCII, so `.ascii` leaves it unchanged; it only replaces Image's colour half-block cells with `#` (image.md).
 
+### Chart glyphs
+
+What [Chart](kinds/chart.md) draws with. A step stands for an eighth of a row, a level for a quarter of a heatmap's range.
+
+| Token          | Unicode and Nerd Font | ASCII        | Role                             |
+| -------------- | --------------------- | ------------ | -------------------------------- |
+| `chart.steps`  | `▁▂▃▄▅▆▇█`            | `_.-=+*#@`   | the series' hue                  |
+| `chart.levels` | `·░▒▓█`               | `.-+*#`      | the chart's hue; `border` at 0   |
+| `chart.stroke` | `▁` `─` `│`           | `_` `-` `\|` | the series' hue                  |
+| `chart.series` | `●■▲◆○□△◇`            | `*ox+#@%&`   | the series' hue                  |
+| `chart.fills`  | `█░▓▒`                | `#:+-`       | without colour, in place of hues |
+| `chart.grid`   | `┈`                   | `.`          | `border`                         |
+| `chart.mark`   | `╌`                   | `=`          | its tone, else `secondary`       |
+
+In a chart taller than one row a full cell is `#` in ASCII, not `@`. The hues of a chart's series, in order: `accent`, `pending`, `warning`, `success`, `info`, `error`, then round again.
+
 ### Spinners
 
 Frame sets for ProgressView's indeterminate style (owner decision, 2026-10-19). A spinner frame is followed by one space, then the label. A one-cell frame adds that space as the gap; a Nerd Font frame is two cells, and its blank cell is the gap ([Nerd Font cells](#nerd-font-cells)). Either way the label starts two cells in and never shifts. `dots` is three cells wide, so its label starts four cells in.
