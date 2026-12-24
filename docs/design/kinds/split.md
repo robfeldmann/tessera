@@ -2330,7 +2330,7 @@ XXddddddddXdddddddddddXXXddddddddXddddd
 ── legend ──
 .  default
 d  dim -- `secondary`, `border`: times, captions, rings and tracks
-b  bold -- the title, keys, thumbs and marks, and the edges of the pane that holds focus
+b  bold -- the title, thumbs and marks, and the edges of the pane that holds focus
 r  reverse -- the chosen row in the focused list
 Q  dim reverse -- the count of the chosen row
 X  bold dim -- the keys of the key legend

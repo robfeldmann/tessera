@@ -24,16 +24,24 @@ package enum NodeShown: String, Equatable, Sendable {
   case visible
 }
 
-/// One bound of an `expect cost` statement: `bodies<=5`.
+/// One bound of an `expect cost` statement: `bodies<=5`, or `bytes>=1`.
 package struct CostBound: CustomStringConvertible, Equatable, Sendable {
+  /// Which side of the limit the counter must stay on.
+  package enum Side: String, Sendable {
+    case maximum = "<="
+    case minimum = ">="
+  }
+
   /// The counter, one of ``StepCost/names``.
   package var counter: String
 
-  /// The most the counter may be.
+  /// The least or the most the counter may be, as `side` says.
   package var limit: Int
 
+  package var side = Side.maximum
+
   package var description: String {
-    "\(counter)<=\(limit)"
+    "\(counter)\(side.rawValue)\(limit)"
   }
 }
 

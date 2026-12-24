@@ -144,7 +144,8 @@ struct RunCommand: HarnessCommand {
       visible` (it shows a cell), `expect node SEL clipped` (its clip cuts its frame), \
       `expect focused \
       SEL` (or `none`), `expect ticks none|every DURATION|at DURATION` (what the earliest \
-      tick the views ask for is), `expect cost NAME<=N...`, `expect cell ROW,COL WORD...`, `expect wireframe PATH REF [at SEL]`, \
+      tick the views ask for is), `expect cost NAME<=N|NAME>=N...`, `expect cell ROW,COL WORD...`, \
+      `expect wireframe PATH REF [at SEL]`, \
       `expect hit X,Y SEL` (a press at the cell reaches the innermost described view SEL \
       selects, or the button SEL selects from the blank row beside it), `expect state SEL KEY VALUE` (the node SEL selects holds the state KEY of \
       its view with VALUE, written as `tree` prints it), \

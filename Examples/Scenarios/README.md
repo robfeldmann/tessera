@@ -70,7 +70,7 @@ One statement per line. Blank lines are ignored.
 | Assert | `expect mouse-tracking none\|buttons\|motion` | The application has asked the terminal for no pointer input, for presses, releases, drags, and the wheel, or for those and motion; see [Pointer](#pointer). |
 | Assert | `expect clipboard "text"` | The last text the application had put on the clipboard, in the run so far, is exactly the text; `""` says it had none put there. See [Clipboard](#clipboard). |
 | Assert | `expect ticks none\|every DURATION\|at DURATION` | What the earliest tick the views ask for is: none at all, beats of that interval, or that instant of the clock; see [Time](#time). |
-| Assert | `expect cost NAME<=N…` | The last step took no more than each bound; see [Cost](#cost). |
+| Assert | `expect cost NAME<=N…` | The last step took no more than each `<=` bound and no less than each `>=` one; see [Cost](#cost). |
 | Assert | `expect cell ROW,COL WORD…` | The cell at ROW,COL (both from 0) has every style word: `fg=ROLE`, `bg=ROLE`, `bold`, `dim`, `italic`, `underline`, `reverse`, `strikethrough`; `default` says it has no style. The colour words need `term colors=true theme=probe`; see [Pictures](#pictures). |
 | Assert | `expect wireframe PATH REF [at SEL]` | The screen, or the frame of the node `SEL` selects, is the wireframe fence `REF` (its `id`, or its 0-based position) of the design page `PATH`, cell for cell; see [Pictures](#pictures). |
 | Assert | `check [RULE...]` | The named invariant rules hold, or every rule when none is named; see [Checks](#checks). |
@@ -129,7 +129,7 @@ A `move` rests the pointer on its target, and the view there shows its hover loo
 
 A view that draws by the clock asks for the instant it wants to be drawn again: one instant, or beats at an interval, with or without an end. The clock starts at 0 with the first frame, and in a scenario only `wait` and `settle` move it. Nothing sleeps, so a scenario plays the same way at any speed. A view asks only while a cell of it is in sight.
 
-`wait DURATION` moves the clock to each instant asked for before `DURATION` has passed, and then to its end. Each is one step with its own record in the trace, so `expect cost` after a `wait` reads the last of them, which draws nothing when no view asked for that instant.
+`wait DURATION` moves the clock to each instant asked for before `DURATION` has passed, and then to its end. Each is one step with its own record in the trace, so `expect cost` after a `wait` reads the last of them, which draws nothing when no view asked for that instant, and passes every `<=` bound.
 
 A tick that finishes the application ends the `wait` or `settle` there, as it ends a live program, and a statement after it fails.
 
@@ -197,7 +197,7 @@ A rule can fire by contract. A fixed `frame(width:)` is wider than the width its
 
 ### Cost
 
-`expect cost NAME<=N…` says that the last step took no more than N of each counter named: `bodies` (view bodies evaluated), `bytes` (bytes the frame wrote to the terminal; 0 when nothing was drawn), `measures`, `placements`, and `renders` (leaf nodes painted). The step is the last event the scenario delivered (a `type` of several characters is several events) or the last tick of a `wait` or `settle`, or the first frame before any. Only `<=` is accepted, written without spaces: the counts are the library's work, they fall when the library does less of it, and a bound that is not exact stays true across that change. A failure names the step, the counter, and every count, so the next bound can be written from what the step took.
+`expect cost NAME<=N…` says that the last step took no more than N of each counter named: `bodies` (view bodies evaluated), `bytes` (bytes the frame wrote to the terminal; 0 when nothing was drawn), `measures`, `placements`, and `renders` (leaf nodes painted). The step is the last event the scenario delivered (a `type` of several characters is several events) or the last tick of a `wait` or `settle`, or the first frame before any. `NAME>=N` says that it took at least N, which is how a scenario says the step it bounds is not an empty one. Both are written without spaces, and no count is compared exactly: the counts are the library's work, they fall when the library does less of it, and a bound that is not exact stays true across that change. A failure names the step, the counter, and every count, so the next bound can be written from what the step took.
 
 ### The trace
 

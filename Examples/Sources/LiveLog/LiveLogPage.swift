@@ -238,7 +238,7 @@ extension LiveLogApp {
     case .idle: TextSpan("○", ascii: "o", tokens: [.muted])
     case .running: TextSpan("●", ascii: "*", tokens: [.success])
     // Nothing is known of a service while the stream is closed.
-    case nil: TextSpan("?", tokens: [.muted])
+    case nil: TextSpan("?", ascii: "?", tokens: [.muted])
     }
   }
 

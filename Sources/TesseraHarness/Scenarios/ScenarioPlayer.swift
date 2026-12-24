@@ -939,7 +939,7 @@ enum ScenarioPlayer {
     )
   }
 
-  /// The first bound the step's cost exceeds, with every count so the next bound can be
+  /// The first bound the step's cost breaks, with every count so the next bound can be
   /// written from what the step took.
   private static func costDifference(_ bounds: [CostBound], record: TraceRecord?)
     -> (message: String, actual: String)?
@@ -949,10 +949,15 @@ enum ScenarioPlayer {
     }
     for bound in bounds {
       let count = record.cost.count(named: bound.counter) ?? 0
-      if count > bound.limit {
+      let (isBroken, direction) =
+        switch bound.side {
+        case .maximum: (count > bound.limit, "above")
+        case .minimum: (count < bound.limit, "below")
+        }
+      if isBroken {
         return (
           "step \(record.seq) (\(record.event.summary)) took \(count) \(bound.counter), "
-            + "above the bound \(bound.limit)",
+            + "\(direction) the bound \(bound.limit)",
           record.cost.text
         )
       }

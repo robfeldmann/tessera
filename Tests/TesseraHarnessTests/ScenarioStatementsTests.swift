@@ -76,19 +76,23 @@ struct NewStatementParserTests {
     expectNoDifference(
       try [
         statement("expect cost bodies<=5 bytes<=40"), statement("expect cost renders<=0"),
+        statement("expect cost bytes>=1 bytes<=40"),
       ],
       [
         .expectCost([
           CostBound(counter: "bodies", limit: 5), CostBound(counter: "bytes", limit: 40),
         ]),
         .expectCost([CostBound(counter: "renders", limit: 0)]),
+        .expectCost([
+          CostBound(counter: "bytes", limit: 1, side: .minimum),
+          CostBound(counter: "bytes", limit: 40),
+        ]),
       ]
     )
   }
 
   @Test
-  func
-    `expect cost refuses everything but a counter, then less than or equal, then a number`()
+  func `expect cost refuses everything but a counter, then a bound, then a number`()
     throws
   {
     let lines = [
@@ -100,13 +104,13 @@ struct NewStatementParserTests {
     assertInlineSnapshot(of: lines.map(message), as: .customDump) {
       #"""
       [
-        [0]: "usage: expect cost NAME<=N… (counters: bodies, bytes, measures, placements, renders)",
-        [1]: "cost bound `bodies<5` is not NAME<=N, written without spaces; only `<=` is accepted, because the counts are the library\'s work and change with it (counters: bodies, bytes, measures, placements, renders)",
-        [2]: "cost bound `bodies` is not NAME<=N, written without spaces; only `<=` is accepted, because the counts are the library\'s work and change with it (counters: bodies, bytes, measures, placements, renders)",
+        [0]: "usage: expect cost NAME<=N|NAME>=N… (counters: bodies, bytes, measures, placements, renders)",
+        [1]: "cost bound `bodies<5` is not NAME<=N or NAME>=N, written without spaces; no count is compared exactly, because the counts are the library\'s work and change with it (counters: bodies, bytes, measures, placements, renders)",
+        [2]: "cost bound `bodies` is not NAME<=N or NAME>=N, written without spaces; no count is compared exactly, because the counts are the library\'s work and change with it (counters: bodies, bytes, measures, placements, renders)",
         [3]: "unknown cost counter `frames`; accepted: bodies, bytes, measures, placements, renders",
         [4]: "cost bound `bodies<=many` needs a non-negative whole number after `<=`",
         [5]: "cost bound `bodies<=-1` needs a non-negative whole number after `<=`",
-        [6]: "cost counter `bodies` is bounded twice"
+        [6]: "cost counter `bodies` is bounded twice from one side"
       ]
       """#
     }

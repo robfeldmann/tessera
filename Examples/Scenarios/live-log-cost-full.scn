@@ -1,13 +1,23 @@
 # The same bounds with 1,000 lines in the log, as many as it keeps.
+# A wait ends on the beat it bounds, a multiple of 80 ms for the spinner and of 1 s for a line,
+# counted from the first frame: one that ends between beats ends on an empty step. The lower
+# bounds fail such a step.
 app live-log/full
 size 80x22
 term colors=true theme=probe
 
 wait 1s
-expect cost bodies<=80 bytes<=4096
+expect cost bodies>=1 bodies<=80 bytes<=4096
 
 resize 120x40
-wait 80ms
-expect cost bodies<=0 measures<=0 placements<=0 bytes<=256
-wait 920ms
-expect cost bodies<=80 bytes<=8192
+wait 40ms
+expect cost bodies<=0 measures<=0 placements<=0 bytes>=1 bytes<=256
+wait 960ms
+expect cost bodies>=1 bodies<=80 bytes<=8192
+
+# Under 69 columns the log has a screen of its own, where a beat with a new line has a bound of
+# its own.
+resize 40x20
+key Enter
+wait 1s
+expect cost bodies>=1 bodies<=100 bytes<=4096

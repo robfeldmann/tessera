@@ -205,6 +205,20 @@ struct ScenarioClockTests {
   }
 
   @Test
+  func `a lower cost bound fails a step that drew nothing`() async throws {
+    let report = try await play(
+      """
+      app beats
+      wait 80ms
+      expect cost bytes>=1
+      wait 40ms
+      expect cost bytes>=1
+      """)
+
+    expectNoDifference(report.failures.map(\.line), [5])
+  }
+
+  @Test
   func `a wait plays the same bytes each time it is run`() async throws {
     let source = "app growth\nwait 500ms\nshot end"
 

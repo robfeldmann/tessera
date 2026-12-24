@@ -1,18 +1,21 @@
 # What a beat costs on a live page whose log has some 250 lines. A frame of the spinner draws
 # its cells and no more. A beat with a new line builds the rows in sight and not the lines
 # kept, and one that brings only counts and the chart builds the head, the list, and the chart.
+# A wait ends on the beat it bounds, a multiple of 80 ms for the spinner and of 1 s for a line,
+# counted from the first frame: one that ends between beats ends on an empty step. The lower
+# bounds fail such a step.
 app live-log/running
 size 80x22
 term colors=true theme=probe
 
 wait 1s
-expect cost bodies<=80 bytes<=4096
+expect cost bodies>=1 bodies<=80 bytes<=4096
 
 resize 120x40
-wait 80ms
-expect cost bodies<=0 measures<=0 placements<=0 bytes<=256
-wait 920ms
-expect cost bodies<=80 bytes<=8192
+wait 40ms
+expect cost bodies<=0 measures<=0 placements<=0 bytes>=1 bytes<=256
+wait 960ms
+expect cost bodies>=1 bodies<=80 bytes<=8192
 
 # The billing service writes nothing: a beat brings the counts, and at each ten seconds the
 # chart.
@@ -20,7 +23,16 @@ key ArrowDown
 key ArrowDown
 expect text "billing has failed."
 wait 1s
-expect cost bodies<=24 bytes<=4096
+expect cost bodies>=1 bodies<=24 bytes<=4096
 wait 7s
-expect cost bodies<=24 bytes<=4096
+expect cost bodies>=1 bodies<=24 bytes<=4096
+
+# Under 69 columns the log has a screen of its own, where a beat with a new line has a bound of
+# its own.
+key ArrowUp
+key ArrowUp
+resize 40x20
+key Enter
+wait 1s
+expect cost bodies>=1 bodies<=100 bytes<=4096
 check
