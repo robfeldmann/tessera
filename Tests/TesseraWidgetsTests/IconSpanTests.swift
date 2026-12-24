@@ -144,6 +144,34 @@ struct IconSpanLabelTests {
   }
 }
 
+@MainActor
+@Suite
+struct MarkSpanTests {
+  @Test
+  func `a mark draws its ASCII form in an ASCII terminal and its content elsewhere`()
+    async throws
+  {
+    let unicode = try await drawnRows(
+      { MarkedList() }, glyphs: .unicode, columns: 14, rows: 2)
+    let ascii = try await drawnRows(
+      { MarkedList() }, glyphs: .ascii, columns: 14, rows: 2)
+    #expect(unicode == ["  ✘ billing", "  ● search"])
+    #expect(ascii == ["  x billing", "  * search"])
+  }
+}
+
+/// Two rows of a list led by marks with an ASCII form.
+private struct MarkedList: View {
+  var body: some View {
+    List {
+      Item([TextSpan("✘", ascii: "x", tokens: [.error]), TextSpan(" billing")])
+        .id("billing")
+      Item([TextSpan("●", ascii: "*"), TextSpan(" search")])
+        .id("search")
+    }
+  }
+}
+
 /// An application whose root is `content`.
 @MainActor
 private final class ShowApp<Content: View>: @MainActor Application {

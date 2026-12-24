@@ -152,6 +152,7 @@ extension Array where Element == TextSpan {
   ///   the space the next span starts with when it starts with one, and none when the icon
   ///   ends the spans or the next text starts a new line; both keep the form `icon`, so a
   ///   kind can tell the cells an icon owns;
+  /// - a `mark` span's text is its ASCII form in ASCII;
   /// - a `path` span is split at its last `/`, the directories in `secondary`; the
   ///   directories keep the form `path`;
   /// - a plain span loses its private-use characters outside a Nerd Font;
@@ -173,6 +174,11 @@ extension Array where Element == TextSpan {
         var cap = span
         cap.content = keycap(span.content)
         drawn.append(cap)
+      case .mark(let ascii):
+        if charset == .ascii {
+          span.content = ascii
+        }
+        drawn.append(span)
       case .icon:
         var icon = span
         icon.content = span.drawnIcon(in: charset)
@@ -253,6 +259,17 @@ extension Spans: SpansConvertible {
 }
 
 extension TextSpan {
+  /// A mark such as a status dot: `content`, and `ascii` in its place in an ASCII
+  /// terminal, which cannot show it, both drawn as `tokens` say. Give the two forms the
+  /// same width, so that a row lines up alike in both. A kind that reads spans draws the
+  /// ASCII form; core `Text` draws `content` as written.
+  @_spi(Kinds)
+  public init(_ content: String, ascii: String, tokens: [SpanToken] = []) {
+    self.init(content, tokens: tokens)
+    // A hidden mark has no form to draw in either terminal.
+    form = .mark(ascii: self.content.isEmpty ? "" : ascii)
+  }
+
   /// A run of `content` drawn as the style tokens `tokens` say, by the Text page's token
   /// table: a hue token takes the role of its name, `muted` and `dim` recede as `secondary`
   /// and `disabled`, and `strong` is bold `primary`. Tokens combine, attributes add up, and

@@ -302,7 +302,7 @@ extension Lowering {
     case .keycap: tokens.insert("key")
     case .path: tokens.insert("path")
     case .icon: tokens.insert("icon")
-    case nil: break
+    case .mark, nil: break
     }
     return [
       "strong", "em", "dim", "del", "accent", "link", "success", "warning", "error",
