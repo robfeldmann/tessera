@@ -150,10 +150,10 @@ extension TextEntry {
     }
     state.sent = nil
     return edit(&state) { edit, text in
-      let (kept, offset) = decorated.removing(lower..<upper)
+      let (kept, replaced) = decorated.removing(lower..<upper)
       text = kept
-      edit.place(at: kept.boundary(atOrAfter: offset))
-      return .edited
+      edit.place(at: kept.boundary(atOrAfter: replaced.lowerBound))
+      return .edited(replacing: replaced)
     }
   }
 
@@ -242,34 +242,36 @@ extension TextEditState {
     if case .delete(let movement) = command {
       let deleted = shown.deletion(by: movement, in: decorated.text, rules: rules)
       guard deleted != all else {
+        let whole = 0..<text.utf8.count
         text = ""
         place(at: 0)
-        return .edited
+        return .edited(replacing: whole)
       }
       guard !deleted.isEmpty else {
         return .handled
       }
-      let (kept, offset) = decorated.removing(deleted)
+      let (kept, replaced) = decorated.removing(deleted)
       text = kept
-      place(at: kept.boundary(atOrAfter: offset))
-      return .edited
+      place(at: kept.boundary(atOrAfter: replaced.lowerBound))
+      return .edited(replacing: replaced)
     }
 
     var new = text
-    var offset = decorated.typingPlace(cursor)
+    let place = decorated.typingPlace(cursor)
+    var replaced = place..<place
     if !all.isEmpty, shown.selection == all {
-      (new, offset) = ("", 0)
+      (new, replaced) = ("", 0..<text.utf8.count)
     } else if !shown.selection.isEmpty {
-      (new, offset) = decorated.removing(shown.selection)
+      (new, replaced) = decorated.removing(shown.selection)
     }
-    place(at: offset)
+    self.place(at: replaced.lowerBound)
     // The limit counts the program's text, so what is typed goes into that.
     let outcome = perform(command, on: &new, rules: rules)
-    if outcome == .edited {
-      text = new
-    } else {
+    guard case .edited = outcome else {
       self = before
+      return outcome
     }
-    return outcome
+    text = new
+    return .edited(replacing: replaced)
   }
 }

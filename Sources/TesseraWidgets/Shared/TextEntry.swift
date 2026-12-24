@@ -82,9 +82,12 @@ package struct TextEntry: Equatable {
   /// A repeat of a held cut key with nothing left to cut, which is taken and does nothing.
   private static let heldCut = DescribedEvent(name: "cut", value: .name("held"))
 
-  /// A repeat of a held key that goes through the history, past the last edit there, which
+  /// A repeat of a held key that went through the history, past the last edit there, which
   /// is taken and does nothing.
   private static let heldUndo = DescribedEvent(name: "undo", value: .name("held"))
+
+  /// The release of a key that went through the history, which is taken.
+  private static let releasedUndo = DescribedEvent(name: "undo", value: .name("released"))
 
   /// The text the program gave.
   package var text: String
@@ -183,6 +186,7 @@ package struct TextEntry: Equatable {
     settle(&state)
     if state.isFocused, !isFocused {
       state.history.endRun()
+      state.holdsHistoryKey = false
     }
     state.isFocused = isFocused
     if !isFocused, rules.lines == .single {
@@ -306,6 +310,10 @@ package struct TextEntry: Equatable {
     case .paste(let text):
       event = .edit(.paste(text))
     case .key(var key):
+      // The letter of a chord is often let go after its modifiers.
+      if state.holdsHistoryKey, key.kind == .release {
+        return Self.releasedUndo
+      }
       if isSecret, access == .edits, key.kind == .release {
         key.kind = .press
         guard case .insert? = TextEditKeys.command(for: key, rules: rules) else {
@@ -359,8 +367,8 @@ package struct TextEntry: Equatable {
   }
 
   /// The event of a key that goes through the history, which is not the text's while there
-  /// is no edit that way, but for the repeats of a held key: what they would do to the
-  /// program is not what the person holds the key for.
+  /// is no edit that way, but for the repeats of a key whose press was the text's: what they
+  /// would do to the program is not what the person holds the key for.
   private func event(
     for key: TextEditHistoryKey, isRepeat: Bool, state: TextEntryState
   ) -> DescribedEvent? {
@@ -375,7 +383,7 @@ package struct TextEntry: Equatable {
     case .undo where state.history.canUndo:
       return TextEntryEvent.undo.described(isSecret: false)
     case .redo, .undo:
-      return isRepeat ? Self.heldUndo : nil
+      return isRepeat && state.holdsHistoryKey ? Self.heldUndo : nil
     }
   }
 
@@ -401,7 +409,7 @@ package struct TextEntry: Equatable {
     }
     var state = state
     settle(&state)
-    return state.isAtEnd ? .insert(ghost) : nil
+    return state.isAtEnd ? .paste(ghost) : nil
   }
 
   /// Does what `event` says to `state`, and answers what came of the text.
@@ -415,6 +423,10 @@ package struct TextEntry: Equatable {
       Self.typedRelease, Self.refusedPaste, Self.keptCopy, Self.heldCut, Self.heldUndo,
     ].contains(event)
     if doesNothing {
+      return .handled
+    }
+    if event == Self.releasedUndo {
+      state.holdsHistoryKey = false
       return .handled
     }
     guard let event = TextEntryEvent(event), access == .edits || !event.changesText else {
@@ -491,10 +503,11 @@ package struct TextEntry: Equatable {
     let historyBefore = state.history
     var new = text
     switch change(&state.edit, &new) {
-    case .edited:
+    case .edited(let replaced):
       if keepsHistory {
         state.history.record(
-          TextEditHistory.Kind(command, from: before), from: text, to: new,
+          TextEditHistory.Kind(command, from: before), replacing: replaced, from: text,
+          to: new,
           before: before, after: state.edit)
       }
       state.sent = TextEntryState.Sent(
@@ -526,7 +539,9 @@ package struct TextEntry: Equatable {
     var after = state.edit
     after.place(at: 0)
     var history = state.history
-    history.record(.alone, from: text, to: "", before: state.edit, after: after)
+    history.record(
+      .alone, replacing: 0..<text.utf8.count, from: text, to: "", before: state.edit,
+      after: after)
     state.sent = TextEntryState.Sent(
       from: text, text: "", before: state.edit, after: after,
       historyBefore: state.history, historyAfter: history)
@@ -547,6 +562,7 @@ package struct TextEntry: Equatable {
       from: text, text: new, before: before, after: state.edit,
       historyBefore: TextEditHistory(), historyAfter: state.history,
       isFromHistory: true)
+    state.holdsHistoryKey = true
     state.unanswered.ask(new)
     state.text = new
     return .changed(new)
@@ -615,6 +631,8 @@ package struct TextEntryState: Equatable, Sendable {
   var unanswered = Unanswered<String>()
   /// The person's edits of ``text``.
   var history = TextEditHistory()
+  /// Whether the key that went through the history last may still be held.
+  var holdsHistoryKey = false
 
   /// Whether the caret stands at the end of the text with nothing selected.
   package var isAtEnd: Bool {

@@ -89,7 +89,7 @@ struct TextEditCodeTests {
   func `filling the last cell is an edit and submits nothing`() {
     var field = MarkedText("12345|", rules: Self.rules)
     field.perform(.insert("6"))
-    #expect(field.outcome == .edited)
+    #expect(field.outcome == .edited(replacing: 0..<5))
     field.perform(.insert("6"))
     #expect(field.outcome == .handled)
   }

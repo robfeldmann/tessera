@@ -14,9 +14,7 @@ struct TextEditChange {
     self.new = new
   }
 
-  /// The change from `old` to `new`, starting no later than the byte `latest`: a character
-  /// put into a run of equal ones could be any of them.
-  init(from old: String, to new: String, startingBy latest: Int = .max) {
+  init(from old: String, to new: String) {
     // A string that is contiguous already, as every native one is, is not copied.
     var old = old
     var new = new
@@ -24,7 +22,7 @@ struct TextEditChange {
       new.withUTF8 { new in
         let shorter = min(old.count, new.count)
         var prefix = 0
-        while prefix < min(shorter, latest), old[prefix] == new[prefix] {
+        while prefix < shorter, old[prefix] == new[prefix] {
           prefix += 1
         }
         var suffix = 0

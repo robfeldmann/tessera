@@ -19,6 +19,8 @@ import TesseraTerminalInput
 /// Ctrl-Shift-Z, or Ctrl-_ in a terminal that cannot send it, takes back an edit, and Ctrl-Y
 /// makes it again. With nothing to take back the key is the program's. A text the program
 /// changes on its own starts over.
+/// Give an editor that goes on to show another record an identity of its own with `id(_:)`, or
+/// an edit of the one can be taken back in the other when their texts are the same.
 @_spi(Kinds) public struct Editor: Disablable, InteractiveKind, SizeAwareView {
   package static var role: String { "editor" }
 
@@ -628,9 +630,13 @@ extension Editor {
     }
     var entry = entry
     entry.access = enabledAccess
-    // A button keeps its key on show while text is selected, so it does not move.
+    // The keys that copy and undo are the text's only at times. A button keeps such a key on
+    // show all the time, so it does not move.
     entry.copies = false
     let key = Key(code: pattern.code, modifiers: pattern.modifiers)
+    guard !TextEditKeys.historyKeys.contains(where: { $0.key.matches(key) }) else {
+      return false
+    }
     return entry.event(for: .key(key), state: viewState.entry) != nil
   }
 

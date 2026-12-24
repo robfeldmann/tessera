@@ -118,12 +118,13 @@ extension TextEditState {
       characters: characters, cell: activeCell(in: text, length: length), length: length)
     let outcome = code.perform(command)
     let isEdited = code.characters != characters
+    let whole = 0..<text.utf8.count
     if isEdited {
       text = String(code.characters)
     }
     if outcome == .handled {
       activate(cell: code.cell, in: text, length: length)
     }
-    return isEdited ? .edited : outcome
+    return isEdited ? .edited(replacing: whole) : outcome
   }
 }

@@ -22,6 +22,8 @@ import TesseraTerminalInput
 /// Ctrl-Shift-Z, or Ctrl-_ in a terminal that cannot send it, takes back an edit, and Ctrl-Y
 /// makes it again. With nothing to take back the key is the program's. A text the program
 /// changes on its own starts over, and a secret keeps none of it.
+/// Give an input that goes on to show another record an identity of its own with `id(_:)`, or
+/// an edit of the one can be taken back in the other when their texts are the same.
 ///
 /// A secret's text never enters the input's description, which says its dots.
 @_spi(Kinds) public struct Input: Disablable, InteractiveKind, SizeAwareView {

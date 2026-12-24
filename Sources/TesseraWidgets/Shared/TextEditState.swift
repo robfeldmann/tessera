@@ -176,9 +176,10 @@ package struct TextEditState: Equatable, Sendable {
       guard code != text else {
         return .handled
       }
+      let whole = 0..<text.utf8.count
       text = code
       activate(cell: code.count, in: text, length: length)
-      return .edited
+      return .edited(replacing: whole)
     }
 
     let new = rules.lines.normalizingBreaks(in: new)
@@ -188,14 +189,16 @@ package struct TextEditState: Equatable, Sendable {
         from: text, to: new)
       select(anchor: change.old.lowerBound, cursor: change.old.upperBound, in: text)
       let outcome = insert(String(new[new.range(change.new)]), into: &text, rules: rules)
-      if outcome != .edited {
+      if outcome == .handled {
         self = before
       }
       return outcome
     }
+    let change = TextEditChange(from: text, to: new).wideningToScalars(
+      from: text, to: new)
     follow(new, from: text)
     text = new
-    return .edited
+    return .edited(replacing: change.old)
   }
 
   private mutating func insert(
@@ -218,8 +221,7 @@ package struct TextEditState: Equatable, Sendable {
       return .handled
     }
 
-    replace(selection, in: &text, with: inserted)
-    return .edited
+    return replace(selection, in: &text, with: inserted)
   }
 
   private mutating func delete(
@@ -230,8 +232,7 @@ package struct TextEditState: Equatable, Sendable {
       return .handled
     }
 
-    replace(deleted, in: &text, with: "")
-    return .edited
+    return replace(deleted, in: &text, with: "")
   }
 
   /// The bytes a deletion by `movement` takes out of `text`: the selection, or what lies
@@ -280,9 +281,10 @@ package struct TextEditState: Equatable, Sendable {
   /// Puts `inserted` in place of the bytes in `range` and the caret after it.
   private mutating func replace(
     _ range: Range<Int>, in text: inout String, with inserted: String
-  ) {
+  ) -> TextEditOutcome {
     text.replaceSubrange(text.range(range), with: inserted)
     place(at: text.boundary(atOrAfter: range.lowerBound + inserted.utf8.count))
+    return .edited(replacing: range)
   }
 
   /// Puts the caret at `offset`, with nothing selected.

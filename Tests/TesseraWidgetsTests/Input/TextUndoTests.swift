@@ -230,6 +230,61 @@ struct `Text undo steps` {
     #expect(session.caret == [7, 4])
   }
 
+  @Test(arguments: UndoField.allCases, ["tomato", "cow", "at", "dog"])
+  func `a word typed over a selection is one step, whatever letters the two share`(
+    field: UndoField, word: String
+  ) {
+    let session = Session(UndoApp("cat", in: field))
+    session.send(key(.left, .shift), key(.left, .shift), key(.left, .shift))
+    session.type(word)
+    #expect(session.text == word)
+
+    #expect(session.texts(after: 1) == ["cat"])
+    #expect(session.texts(after: 1, redo) == [word])
+  }
+
+  @Test
+  func `a word typed over a selection with hidden text in it is one step`() {
+    let app = UndoApp("za**bc", in: .editor)
+    app.configuredEditor = { editor in
+      guard let stars = app.text.firstRange(of: "**") else {
+        return editor
+      }
+      let start = app.text.utf16.distance(from: app.text.startIndex, to: stars.lowerBound)
+      return editor.decor([EditorDecor(from: start, to: start + 2, .hide)])
+    }
+    let session = Session(app)
+    session.send(key(.left, .shift), key(.left, .shift), key(.left, .shift))
+    session.type("xyz")
+    #expect(session.text == "zxyz**")
+
+    #expect(session.texts(after: 1) == ["za**bc"])
+    #expect(session.texts(after: 1, redo) == ["zxyz**"])
+  }
+
+  @Test(arguments: UndoField.allCases)
+  func `a large text that was deleted comes back after more is typed`(field: UndoField) {
+    let large = String(repeating: "x", count: 300_000)
+    var entry = TextEntry(large)
+    entry.rules.lines = field == .editor ? .multiple : .single
+    var state = TextEntryState(entry)
+    for event in [
+      TextEntryEvent.edit(.delete(.textStart)), .edit(.insert("y")), .undo, .undo,
+    ] {
+      guard
+        case .changed(let text) = entry.receive(
+          event.described(isSecret: false), state: &state)
+      else {
+        Issue.record("\(event) changed nothing")
+        return
+      }
+      entry.text = text
+      entry.settle(&state)
+    }
+
+    #expect(entry.text.utf8.count == large.utf8.count)
+  }
+
   @Test(arguments: UndoField.allCases)
   func `wide, combined and joined characters come back as they were`(field: UndoField) {
     let start = "日e\u{301}\(family)"
@@ -268,15 +323,17 @@ struct `Text undo steps` {
     expectNoDifference(session.texts(after: 4), ["ab\n\n", "ab\n", "ab", ""])
   }
 
-  @Test(arguments: UndoField.allCases)
-  func `a completion that was taken is a step of its own`(field: UndoField) {
+  @Test(arguments: UndoField.allCases, ["orrow", "s"])
+  func `a completion that was taken is a step of its own`(
+    field: UndoField, ghost: String
+  ) {
     let app = UndoApp(in: field)
-    app.configuredInput = { $0.ghost("orrow") }
-    app.configuredEditor = { $0.ghost("orrow") }
+    app.configuredInput = { $0.ghost(ghost) }
+    app.configuredEditor = { $0.ghost(ghost) }
     let session = Session(app)
     session.type("tom")
     session.send(key(.right))
-    #expect(session.text == "tomorrow")
+    #expect(session.text == "tom" + ghost)
 
     expectNoDifference(session.texts(after: 2), ["tom", ""])
   }
@@ -368,10 +425,49 @@ struct `Text undo keys` {
     let session = Session(UndoApp("a", in: field))
     session.type("b")
     let held = key(.character("z"), [.control, .shift], kind: .repeat)
-    session.send(undo, held, held)
-
+    // The modifiers can be let go before the letter.
+    session.send(undo, held, held, key(.character("z"), kind: .release))
     #expect(session.text == "a")
     #expect(session.app.passed.isEmpty)
+
+    // Held again with nothing to take back, the key is the program's from its press on.
+    session.send(undo, held, key(.character("z"), kind: .release))
+    #expect(session.app.passed.count == 3)
+  }
+
+  @Test(arguments: UndoField.allCases)
+  func `a key held in a field with nothing to take back is the program's`(
+    field: UndoField
+  ) {
+    let session = Session(UndoApp("abc", in: field))
+    session.send(
+      undo, key(.character("z"), [.control, .shift], kind: .repeat),
+      redo, key(.character("y"), .control, kind: .repeat))
+
+    #expect(session.app.passed.count == 4)
+  }
+
+  @Test(arguments: [["ctrl", "shift", "z"], ["ctrl", "y"]])
+  func `a button on an editor shows its key whatever there is to take back`(
+    chord: [String]
+  ) {
+    let app = UndoApp(in: .editor)
+    app.configuredEditor = {
+      var button = EditorButton("format")
+      button.text = "Fmt"
+      button.keys = chord
+      return $0.buttons([button])
+    }
+    let session = Session(app)
+    func shown() -> String? {
+      rows(of: session.graph).first { $0.contains("Fmt") }
+    }
+    let first = shown()
+    #expect(first?.contains("⌃") == true)
+    session.type("a")
+    #expect(shown() == first)
+    session.send(undo)
+    #expect(shown() == first)
   }
 
   @Test(arguments: UndoField.allCases)
@@ -463,6 +559,20 @@ struct `Text undo and the program` {
     session.send(undo)
 
     #expect(session.text == "ab好好")
+    #expect(app.passed.count == 1)
+  }
+
+  @Test(arguments: UndoField.allCases)
+  func `a text of the program's own leaves nothing to take back, though the edit fits it`(
+    field: UndoField
+  ) {
+    let app = UndoApp("ab", in: field)
+    let session = Session(app)
+    session.type("X")
+    app.text = "cdX"
+    session.send(.resize(TerminalSize(columns: 41, rows: 12)), undo)
+
+    #expect(session.text == "cdX")
     #expect(app.passed.count == 1)
   }
 
@@ -575,23 +685,29 @@ struct `Text undo and the program` {
 }
 
 struct TextEditHistoryTests {
-  /// A history of `texts`, each made from the one before by an edit of its own.
-  private func history(of texts: [String]) -> TextEditHistory {
+  /// A history of `texts` put one after another behind the first, each an edit of its own,
+  /// and the text they make.
+  private func appending(_ texts: String...) -> (history: TextEditHistory, text: String) {
+    appending(texts)
+  }
+
+  private func appending(_ texts: [String]) -> (history: TextEditHistory, text: String) {
     var history = TextEditHistory()
-    for (old, new) in zip(texts, texts.dropFirst()) {
+    var text = texts.first ?? ""
+    for added in texts.dropFirst() {
+      let old = text
+      text += added
       history.record(
-        .alone, from: old, to: new, before: TextEditState(text: old),
-        after: TextEditState(text: new))
+        .alone, replacing: old.utf8.count..<old.utf8.count, from: old, to: text,
+        before: TextEditState(text: old), after: TextEditState(text: text))
     }
-    return history
+    return (history, text)
   }
 
   @Test
   func `the oldest steps go when there are more than the limit`() {
-    let count = TextEditHistory.stepLimit + 5
-    let texts = (0...count).map { String(repeating: "a", count: $0) }
-    var history = history(of: texts)
-    var text = texts[count]
+    var (history, text) = appending(
+      [""] + Array(repeating: "a", count: TextEditHistory.stepLimit + 5))
     while let step = history.undo(in: text) {
       text = step.text
     }
@@ -602,21 +718,19 @@ struct TextEditHistoryTests {
   @Test
   func `the oldest steps go when their text is over the limit, but never the last`() {
     let half = String(repeating: "a", count: TextEditHistory.sizeLimit / 2)
-    var several = history(of: ["", half, half + half, half + half + "b"])
-    var text = half + half + "b"
+    var (several, text) = appending("", half, half, "b")
     while let step = several.undo(in: text) {
       text = step.text
     }
     #expect(text == half)
 
-    let huge = half + half + half
-    var one = history(of: ["x", huge])
+    var (one, huge) = appending("x", half + half + half)
     #expect(one.undo(in: huge)?.text == "x")
   }
 
   @Test
   func `a step is not applied to a text it does not fit`() {
-    var history = history(of: ["ab", "abcd"])
+    var history = appending("ab", "cd").history
 
     #expect(history.undo(in: "ab") == nil)
     #expect(history.undo(in: "abxy") == nil)

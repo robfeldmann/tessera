@@ -123,8 +123,8 @@ package struct DecoratedText: Equatable, Sendable {
   }
 
   /// ``source`` without the bytes `range` of ``text``, what is hidden among them kept, and
-  /// the offset where the first of them stood.
-  func removing(_ range: Range<Int>) -> (text: String, place: Int) {
+  /// the bytes of ``source`` from the first of them to the last.
+  func removing(_ range: Range<Int>) -> (text: String, replaced: Range<Int>) {
     let place = source(range.lowerBound)
     var removed: [Range<Int>] = []
     var start = place
@@ -135,13 +135,15 @@ package struct DecoratedText: Equatable, Sendable {
       count -= end - start
       start = hidden.upperBound
     }
-    removed.append(start..<(start + count))
+    if count > 0 {
+      removed.append(start..<(start + count))
+    }
 
     var kept = source
     for range in removed.reversed() {
       kept.removeSubrange(kept.range(range))
     }
-    return (kept, place)
+    return (kept, place..<(removed.last?.upperBound ?? place))
   }
 
   /// Where in ``source`` a character typed with the caret at `offset` goes: there, or at the

@@ -40,8 +40,8 @@ package enum TextEditCommand: Equatable, Sendable {
   case insert(String)
   /// Moves the caret; `extending` keeps the other end of the selection where it is.
   case move(TextEditMovement, extending: Bool)
-  /// Puts pasted text in place of the selection, or at the caret. A code takes a paste as
-  /// its whole text.
+  /// Puts pasted text, or a completion, in place of the selection, or at the caret. A code
+  /// takes a paste as its whole text.
   case paste(String)
   /// Hands the text to the application as finished. It changes neither text nor caret.
   case submit
@@ -49,8 +49,9 @@ package enum TextEditCommand: Equatable, Sendable {
 
 /// What a command did.
 package enum TextEditOutcome: Equatable, Sendable {
-  /// The text changed.
-  case edited
+  /// These bytes of the text were replaced. What stands in their place is as many bytes
+  /// longer or shorter as the text now is.
+  case edited(replacing: Range<Int>)
   /// The command was the field's to handle, and the text is as it was.
   case handled
   /// The command had nowhere to go, so its key belongs to whatever holds the field: a caret

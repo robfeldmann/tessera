@@ -67,15 +67,20 @@ struct TextEditHistory: Equatable, Sendable {
       case .alone:
         return false
       case .typing:
-        let startsWord =
-          inserted.last?.isWhitespace == true
-          && next.inserted.first?.isWhitespace == false
-        guard next.removed.isEmpty, !startsWord,
-          next.start == start + inserted.utf8.count
+        // What is hidden in a selection stays, after what is typed over it.
+        guard next.removed.isEmpty,
+          (start...start + inserted.utf8.count).contains(next.start)
         else {
           return false
         }
-        inserted += next.inserted
+        let place = inserted.index(atUTF8: next.start - start)
+        let startsWord =
+          inserted[..<place].last?.isWhitespace == true
+          && next.inserted.first?.isWhitespace == false
+        guard !startsWord else {
+          return false
+        }
+        inserted.insert(contentsOf: next.inserted, at: place)
       case .deleting:
         guard next.inserted.isEmpty, inserted.isEmpty else {
           return false
@@ -97,7 +102,7 @@ struct TextEditHistory: Equatable, Sendable {
   /// The most steps kept.
   static let stepLimit = 200
   /// The most bytes of text kept. The last edit is kept however large it is.
-  static let sizeLimit = 256 * 1_024
+  static let sizeLimit = 8 * 1_024 * 1_024
 
   private var done: [Step] = []
   /// The steps taken back, the last of them last.
@@ -126,28 +131,20 @@ struct TextEditHistory: Equatable, Sendable {
     return text
   }
 
-  /// Keeps the edit that made `old` into `new` and took the caret from `before` to `after`.
-  /// What was taken back can no longer be made again.
+  /// Keeps the edit that made `old` into `new` by replacing the bytes `replaced`, and took
+  /// the caret from `before` to `after`. What was taken back can no longer be made again.
   mutating func record(
-    _ kind: Kind, from old: String, to new: String, before: TextEditState,
-    after: TextEditState
+    _ kind: Kind, replacing replaced: Range<Int>, from old: String, to new: String,
+    before: TextEditState, after: TextEditState
   ) {
-    // Among equal characters the ones typed or deleted are those beside the caret.
-    let latest =
-      switch kind {
-      case .alone: Int.max
-      case .deleting: after.cursor
-      case .typing: max(after.cursor - (new.utf8.count - old.utf8.count), 0)
-      }
-    let change = TextEditChange(from: old, to: new, startingBy: latest)
-      .wideningToScalars(from: old, to: new)
-    guard !change.isEmpty else {
+    let end = replaced.upperBound + new.utf8.count - old.utf8.count
+    let step = Step(
+      start: replaced.lowerBound, removed: String(old[old.range(replaced)]),
+      inserted: String(new[new.range(replaced.lowerBound..<end)]), before: Caret(before),
+      after: Caret(after))
+    guard !step.removed.utf8.elementsEqual(step.inserted.utf8) else {
       return
     }
-    let step = Step(
-      start: change.old.lowerBound, removed: String(old[old.range(change.old)]),
-      inserted: String(new[new.range(change.new)]), before: Caret(before),
-      after: Caret(after))
     size -= undone.reduce(0) { $0 + $1.size }
     undone = []
     size += step.size
