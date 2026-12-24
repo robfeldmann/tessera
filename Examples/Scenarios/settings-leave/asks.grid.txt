@@ -24,30 +24,30 @@ Deploys fr╭─ ⚠ Leave without saving? ────────────�
 ────────────────────────────────────────────────────────────────────────────────
  esc  close
 ── style ──
-AAAAAAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA..............AAAAAAAAAAAAA..AAAAAAAAAAA
+AAAAAAAAAAA.AAAAAAAA....A.AAAAAAA.AAAAAA..............AAAAA..A.A.AA..AAAAA..A.AA
 ...............................................................................A
-......AAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
+......AAAA.A...AAAAAAAAAAAAAA..................................................A
 ...............................................................................A
-.....AAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
-..............AAAAAAAAAAAAAAA..................................................A
+.....AAAAA.A...AAAAAAAAAAAAAAA.................................................A
+..............AAAAA.AAAAAA.AA..................................................A
 ...............................................................................A
-......AAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
+......AAAAAA...AAAAAAAAA....................................................A..A
 ...............................................................................A
-AAAAAAAAAAAA.BBCCCCCCCCCCCCCCCCCCCCC.AAAAAAAAAAAAAAAAAAAAAAAAAA.DDD.AAAAAAAAAA.A
+AAAAAAA.AAAA.BBCCCCCCCCCCCCCCCCCCCCC.AAAAAAAAAAAAAAAAAAAAAAAAAA.DDD.AAAA..A.AA.A
 ..........A..........................................................A.........A
-.....AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
+.....AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A.A.A..A
 ..........A......................EFFFFFFFFFFFFE..GHHHHHHHHHHHHHHIIIG.A.........A
 ..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.........A
-.AAAAAAAAAAA...AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA......AAA.A
-..............AAAAAAAAAAAAAAAAAAAAAAAAAAAAA....................................A
+.AAAAA.AA.AA...AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA......AAA.A
+..............AAAAAAAAA.AAA.AAAA.AAAA.A.AAA....................................A
 ...............................................................................A
-...AAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
+...AAA.AAAAA...AAAAAAAAAAAAAAAA........................................A.AAAA..A
 ...............................................................................A
-......AAAAAA..AAAAAAAAA........................................................A
-..............AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...................................A
+......AAAAAA...AAA.AAAA........................................................A
+..............AA.AAAAA.AA.AAAA.AAAAAA.AAAAAA...................................A
 ...............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.AAA..AAAAA
 ── legend ──
 .  default
 A  fg=#707070

@@ -30,8 +30,8 @@ Freeze until   No freeze            ▾  │
 ────────────────────────────────────────
  ↑↓  move
 ── style ──
-AAAAAAAAAAAAAAAAAAAA..........AAAAAAAAA
-..............AAAAAAAAAAAAA..AAAAAAAAAAA
+AAAAAAAAAAA.AAAAAAAA..........A.AAAAAAA
+..............AAAAA..A.A.AA..AAAAA..A.AA
 AA.BBBBBBBBBBBB.AAAAAAAAAAAAAAAAAA.CCC.A
 A...............................CCCCCC.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -47,19 +47,19 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A.............................IJJJKKKI.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ...............AAAAAAAAAAAAAAAAAAAAAA..A
-..............AAAAAAAAAAAAAAAAAAAAAAA..A
-..............AAAAA....................A
+..............AAAAAAAAA.AAA.AAAA.AAAA..A
+..............A.AAA....................A
 .......................................A
-...AAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAA.A
+...AAA.AAAAA...AAAAAAAAAAAAAAA.A.AAAA..A
 .......................................A
-......AAAAAA..AAAAAAAAA................A
-..............AAAAAAAAAAAAAAAAAAAAAAA..A
+......AAAAAA...AAA.AAAA................A
+..............AA.AAAAA.AA.AAAA.AAAAAA..A
 ..............AAAAAA...................A
 .......................................A
-AAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAA.A
-..............AAAAAAAAAAAAAAAAAAAAAA...A
+AAAAAA.AAAAA...AA.AAAAAA............A..A
+..............AA.AAAAAAA.AAAAAA.AAAA...A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.AA..AAAA
 ── legend ──
 .  default
 A  fg=#707070
