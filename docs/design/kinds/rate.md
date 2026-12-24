@@ -66,7 +66,7 @@ A value that arrives while the number still moves takes over from the number sho
    480    20.0
 ```
 
-- **The first value** shows at once, with no glide from zero, and so does a value after none. A value that goes away draws `–` at once.
+- **The first value** shows at once, with no glide from zero, and so does a value after none. A value that goes away draws `–` at once. A number of 1e18 or more is written with an exponent, and the glide to it or from it is left out: the numbers on the way would be longer than both ends.
 - **At time zero**, and in snapshots of a page just built, the number is its value.
 - **In step.** All rates change on the same beats, so two that get their values in one update move and stop together.
 - **What changes.** The digits that differ, at most four cells in most rates, in six frames for each new value.

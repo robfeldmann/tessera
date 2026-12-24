@@ -213,6 +213,21 @@ struct RateTests {
   }
 
   @Test
+  func `a number written with an exponent shows at once, and so does the one after it`() {
+    let model = Model(value: 12)
+    let graph = rateGraph(of: model)
+    _ = line(graph)
+
+    give(1e18, to: model, in: graph)
+    #expect(line(graph) == "|1e+18 tok/s|")
+    #expect(graph.nextTick == nil)
+
+    give(12, to: model, in: graph)
+    #expect(line(graph) == "|12.0 tok/s|")
+    #expect(graph.nextTick == nil)
+  }
+
+  @Test
   func `a glide below zero keeps room for a number longer than both its ends`() {
     let model = Model(value: -150)
     let graph = rateGraph(of: model)

@@ -64,8 +64,11 @@ import TesseraTerminalCore
     let beat = now - now % RateGlide.beat
     var glide = state ?? RateGlide(resting: number)
     if number != glide.to {
-      // Only a number that follows a number glides, from what is shown of the last one.
-      if let number, let shown = glide.shown(at: now) {
+      // Only a number that follows a number glides, from what is shown of the last one. One
+      // written with an exponent does not: the numbers on the way are longer than both ends.
+      if let number, let shown = glide.shown(at: now),
+        max(abs(number), abs(shown)) < RateGlide.exponent
+      {
         glide = RateGlide(from: shown, to: number, start: beat)
       } else {
         glide = RateGlide(resting: number)
@@ -102,6 +105,8 @@ import TesseraTerminalCore
 /// All times are in milliseconds of the views' clock.
 package struct RateGlide: Equatable, Sendable {
   static let beat = 80
+  /// The least number written with an exponent, past what an `Int` holds.
+  static let exponent = 1e18
   private static let length = 420
   /// The least number without a decimal.
   private static let whole = 1_000.0
@@ -143,8 +148,7 @@ package struct RateGlide: Equatable, Sendable {
     let tenths = (value * 10).rounded()
     guard abs(tenths) < whole else {
       let rounded = value.rounded()
-      // Past the integers, the number keeps its exponent.
-      return abs(rounded) < 1e18 ? "\(Int(rounded))" : "\(rounded)"
+      return abs(rounded) < exponent ? "\(Int(rounded))" : "\(rounded)"
     }
     let digits = Int(abs(tenths))
     return "\(tenths < 0 ? "-" : "")\(digits / 10).\(digits % 10)"

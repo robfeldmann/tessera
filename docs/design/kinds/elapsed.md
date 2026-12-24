@@ -440,6 +440,8 @@ A timer that scrolls out of view and back, or whose view is covered, shows the r
 
 `age`, `stopped` and `format`. The terminal counts by itself: nothing is sent as time passes, and the program asks for no ticks. `age` is sent when the program gives another one. When the whole node has to be sent again, as after a reconnect, its `age` is what the timer shows at that moment, so the terminal goes on from there.
 
+A child without a key is named by its position, so a row inserted above a timer sends the timer again under another name. Timers in a list that changes need ids, as the rows of a `ForEach` have; without them the terminal starts again from the program's `age`.
+
 ## Accessibility
 
 A timer whose value is the time in words ("4 minutes 5 seconds", "30 seconds left"), named by the program. It is not announced as it counts; the program announces the end.
