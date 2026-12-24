@@ -2,6 +2,12 @@ import TesseraCore
 import TesseraLayout
 import TesseraTerminalCore
 
+/// The layout value that marks a view that scrolls its rows, which a `Col` short of rows
+/// makes shorter than its content.
+enum ScrollsRowsKey: LayoutValueKey {
+  static let defaultValue = false
+}
+
 extension ScrollView {
   /// What the content measures, and the cells at the last column and the last row the
   /// marks take from the frame.
@@ -15,6 +21,14 @@ extension ScrollView {
   /// the node's own.
   private var askedOffset: TerminalPosition {
     offset ?? nodeOffset?.wrappedValue.offset ?? TerminalPosition(column: 0, row: 0)
+  }
+
+  package func _layoutValue(for key: ObjectIdentifier) -> Any? {
+    key == ObjectIdentifier(ScrollsRowsKey.self) && axes.contains(.vertical) ? true : nil
+  }
+
+  package func _hasSameLayoutValues(as other: any View) -> Bool {
+    (other as? Self)?.axes.contains(.vertical) == axes.contains(.vertical)
   }
 
   package func _hasSameLayout(as other: any View) -> Bool {

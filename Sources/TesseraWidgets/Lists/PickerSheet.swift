@@ -118,7 +118,8 @@ struct PickerSheet<Preview: View>: DescribedView, StatefulView, SizeAwareView,
           ScrollView {
             Slot(preview).inert()
               .scrollIndicators(outer.scrollIndicatorVisibility)
-              .scrollIndicatorPlacement(outer.scrollIndicatorPlacement)
+              .environment(
+                \.askedScrollIndicatorPlacement, outer.askedScrollIndicatorPlacement)
           }
           .offeringKeys(offersKeys)
           .scrollIndicators(.automatic)

@@ -95,8 +95,8 @@ struct ScrollTag: Equatable {
     let number = count > 999 ? "999+" : String(count)
     let state = isPill ? "new" : "more"
     let short = count > 0 ? "\(number) \(state)" : isPill ? nil : "More"
-    let long = pane.noun.flatMap { noun in
-      count > 0 ? "\(number) \(state) \(noun.name(of: count))" : nil
+    let long = pane.noun?.name(of: count).flatMap { name in
+      count > 0 ? "\(number) \(state) \(name)" : nil
     }
     if isPill {
       label = (long ?? short).map { "\($0), jump to latest" } ?? "Jump to latest"
@@ -236,6 +236,10 @@ struct ScrollTagButton: DescribedView, _LayoutValueProvider {
 
   func _layoutValue(for key: ObjectIdentifier) -> Any? {
     key == ObjectIdentifier(ScrollPane.PartKey.self) ? ScrollPane.Part.tag : nil
+  }
+
+  func _hasSameLayoutValues(as other: any View) -> Bool {
+    other is Self
   }
 }
 

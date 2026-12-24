@@ -117,6 +117,27 @@ private func log(_ state: LogState) -> some View {
   Scroll { requests(state.ids) }.stick(.end).pinned(state.isPinned).noun("line")
 }
 
+/// A log whose rows draw another view once they are done.
+private struct SwitchingLog {
+  var ids: Range<Int>
+  var done: Set<Int> = []
+}
+
+@MainActor
+private func switchingLog(_ state: SwitchingLog) -> some View {
+  Scroll {
+    ForEach(state.ids, id: \.self) { id in
+      if state.done.contains(id) {
+        Text("\(id) done")
+      } else {
+        Text("\(id) runs").bold()
+      }
+    }
+  }
+  .stick(.end)
+  .noun("line")
+}
+
 /// The first `count` changes, `offset` rows down, fading at the edges.
 @MainActor
 private func changeList(_ count: Int, at offset: Int = 0, noun: String? = nil)
@@ -700,6 +721,184 @@ struct ScrollTests {
     }
     try await run(app, columns: 6, rows: 4) { page in
       #expect(page.host.screen.textRows == ["one", "", "two", ""])
+    }
+  }
+
+  // MARK: - Rows that stay who they are
+
+  @Test
+  func `rows that change what they draw stay where a view that let go shows them`()
+    async throws
+  {
+    let app = PageApp(SwitchingLog(ids: 0..<20)) { switchingLog($0.wrappedValue) }
+    try await run(app, rows: 4) { page in
+      try await page.key(.pageUp)
+      try await page.key(.pageUp)
+      let first = try #require(page.host.screen.textRows[0].split(separator: " ").first)
+      let top = try #require(Int(first))
+      #expect((1..<16).contains(top))
+
+      app.state.done = [top]
+      try await page.redraw()
+      #expect(page.host.screen.textRows[0].hasPrefix("\(top) done"))
+      #expect(page.host.screen.textRows[2].hasPrefix("\(top + 2) runs"))
+
+      app.state.done = Set(app.state.ids)
+      try await page.redraw()
+      #expect(page.host.screen.textRows[0].hasPrefix("\(top) done"))
+      #expect(page.host.screen.textRows[2].hasPrefix("\(top + 2) done"))
+    }
+  }
+
+  @Test
+  func `a row already seen that changes what it draws is no new one`() async throws {
+    let app = PageApp(SwitchingLog(ids: 0..<20)) { switchingLog($0.wrappedValue) }
+    try await run(app, rows: 4) { page in
+      try await page.key(.pageUp)
+      app.state.done = [19]
+      try await page.redraw()
+      #expect(page.tagLabel() == "Jump to latest")
+
+      app.state.ids = 0..<21
+      try await page.redraw()
+      #expect(page.tagLabel() == "1 new line, jump to latest")
+    }
+  }
+
+  @Test
+  func `each view of an element that gives several is a row of its own`() async throws {
+    let app = PageApp(0..<10) { ids in
+      Scroll {
+        ForEach(ids.wrappedValue, id: \.self) { id in
+          Text("\(id) sent")
+          Text("\(id) received")
+        }
+      }
+      .stick(.end)
+      .noun("line")
+    }
+    try await run(app, rows: 4) { page in
+      try await page.key(.up)
+      try await page.key(.up)
+      #expect(page.host.screen.textRows[0].hasPrefix("7 sent"))
+
+      app.state = 2..<12
+      try await page.redraw()
+      #expect(page.host.screen.textRows[0].hasPrefix("7 sent"))
+      #expect(page.tagLabel() == "4 new lines, jump to latest")
+    }
+  }
+
+  // MARK: - In a column
+
+  @Test
+  func `a stuck scroll under a head in a column takes the rows left and follows its end`()
+    async throws
+  {
+    for grows in [false, true] {
+      let app = PageApp(()) { _ in
+        Col {
+          Text("HEAD")
+          Scroll { lines(0..<20) }.stick(.end).grow(grows ? 1 : 0)
+        }
+        .frame(height: 5)
+      }
+      try await run(app, columns: 12, rows: 5) { page in
+        let rows = page.host.screen.textRows
+        #expect(rows[0] == "HEAD")
+        #expect(rows[1].hasPrefix("line 16"))
+        #expect(rows[4].hasPrefix("line 19"))
+        #expect(rows[4].hasSuffix("█"))
+      }
+    }
+  }
+
+  @Test
+  func `a scroll view under a head in a column takes the rows left`() async throws {
+    let app = PageApp(()) { _ in
+      Col {
+        Text("HEAD")
+        ScrollView { VStack(alignment: .leading, spacing: 0) { lines(0..<20) } }
+        Text("FOOT")
+      }
+      .frame(height: 5)
+    }
+    try await run(app, columns: 12, rows: 5) { page in
+      #expect(page.host.screen.textRows[0] == "HEAD")
+      #expect(page.host.screen.textRows[1].hasPrefix("line 0"))
+      #expect(page.host.screen.textRows[4] == "FOOT")
+
+      try await page.key(.end)
+      #expect(page.host.screen.textRows[3].hasPrefix("line 19"))
+    }
+  }
+
+  // MARK: - Props and cost
+
+  @Test
+  func `a tone set on a scroll does not reach its children`() async throws {
+    func badge(isToned: Bool) async throws -> String {
+      let app = PageApp(()) { _ in
+        Scroll { Badge("new") }.tone(isToned ? .error : nil)
+      }
+      var grid = ""
+      try await run(app, columns: 8, rows: 2) { grid = try $0.grid }
+      return grid
+    }
+    let toned = try await badge(isToned: true)
+    let plain = try await badge(isToned: false)
+    #expect(toned == plain)
+  }
+
+  @Test
+  func `the height of a scroll does not bound a scroll in it`() async throws {
+    let app = PageApp(()) { _ in
+      Scroll {
+        Scroll { lines(0..<9) }
+        Text("below")
+      }
+      .frame(maxHeight: .lines(4))
+    }
+    try await run(app, columns: 12, rows: 6) { page in
+      try await page.key(.end)
+      #expect(page.host.screen.textRows[0] == "line 6     │")
+      #expect(page.host.screen.textRows[3] == "below      █")
+    }
+  }
+
+  @Test(arguments: Tag.allCases)
+  func `a long log that did not change is neither measured nor placed`(tag: Tag) {
+    let graph = ViewGraph(
+      root: { tag.applied(to: Scroll { requests(0..<5_000) }) },
+      size: TerminalSize(columns: 24, rows: 6))
+    graph.layoutIfNeeded()
+
+    graph.update()
+    graph.layoutIfNeeded()
+
+    #expect(graph.statistics.measurements == 0)
+    #expect(graph.statistics.placements == 0)
+  }
+
+  @Test
+  func `an empty noun is no noun`() async throws {
+    let pill = try await lastRow(.pill, columns: 40, noun: "")
+    #expect(pill.text == "▐˅ 3 new▌")
+    #expect(pill.label == "3 new, jump to latest")
+  }
+
+  @Test
+  func `a scroll in the box of a picker's preview puts its mark on the box`() async throws
+  {
+    let app = PageApp(()) { _ in
+      Picker(items: [PickerItem("one", id: "one")], selection: "one") {
+        Box { Scroll { lines(0..<20) } }.frame(height: 6)
+      }
+      .preview(.side)
+    }
+    try await run(app, columns: 100, rows: 20) { page in
+      let row = try #require(page.host.screen.textRows.first { $0.contains("line 0") })
+      #expect(row.split(separator: " ") == ["│", "│", "line", "0", "█", "│"])
     }
   }
 }

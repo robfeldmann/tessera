@@ -36,7 +36,7 @@ import TesseraTerminalCore
 /// of the `Box` around the view instead, which leaves the last column to the content.
 ///
 /// A program reads what the view holds through `onScrollGeometryChange(for:of:action:)`.
-public struct ScrollView<Content: View>: View, _ScrollPortView {
+public struct ScrollView<Content: View>: View, _LayoutValueProvider, _ScrollPortView {
   public typealias Body = Never
 
   let axes: Axis.Set

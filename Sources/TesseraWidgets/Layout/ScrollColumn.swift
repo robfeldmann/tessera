@@ -6,7 +6,7 @@ import TesseraTerminalCore
 /// The children of a ``Scroll`` from the top down, `gap` rows apart, each offered the width
 /// and as tall as it wants to be. A child of no rows takes no gap.
 ///
-/// It notes which child covers which rows, by the child's node, so the scroll view over it
+/// It notes which child covers which rows, by the child's id, so the scroll view over it
 /// keeps its place as children come and go.
 struct ScrollColumn<Content: View>: View, _ScrollAnchoring {
   typealias Body = Never
@@ -23,8 +23,14 @@ struct ScrollColumn<Content: View>: View, _ScrollAnchoring {
   ) {
     var environment = environment
     environment.kindStackContext = .column
+    var overrides = environmentOverrides
+    // The layout flattens the slot, which would end the props of the scroll.
+    if environment.nodeProps != nil {
+      environment.nodeProps = nil
+      overrides.removeAll { $0 == EnvironmentValues.nodePropsOverride }
+    }
     _visitLayoutChildren(
-      content, in: environment, environmentOverrides: environmentOverrides, visit)
+      content, in: environment, environmentOverrides: overrides, visit)
   }
 
   func _sizeThatFits(
