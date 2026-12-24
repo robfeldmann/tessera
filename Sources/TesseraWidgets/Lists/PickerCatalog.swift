@@ -71,11 +71,14 @@ final class PickerCatalog: Equatable, Sendable {
         guard let fact = row.facts[column.id] else {
           return widest
         }
+        if case .text(let spans) = fact {
+          return max(widest, Self.widest(spans))
+        }
         return max(widest, cellWidth(of: fact.text(as: column.format)))
       }
     }
     labelWidth = rows.reduce(0) {
-      max($0, 2 * $1.level + cellWidth(of: $1.label.plainText))
+      max($0, 2 * $1.level + Self.widest($1.label))
     }
     groupWidth = entries.reduce(0) { widest, entry in
       guard case .group(let label, let count) = entry else {
@@ -91,6 +94,18 @@ final class PickerCatalog: Equatable, Sendable {
     hasHits = rows.contains { !$0.hits.isEmpty }
     startsWithGroup = entries.first?.isGroup == true
     groupLines = entries.count(where: \.isGroup)
+  }
+
+  /// The most cells `spans` are drawn in. A span with a form, such as a mark or a
+  /// keycap, is drawn otherwise by charset than its text is written; the catalog, built
+  /// without one, takes the wider of the two ends.
+  private static func widest(_ spans: Spans) -> Int {
+    guard spans.runs.contains(where: { $0.form != nil }) else {
+      return cellWidth(of: spans.plainText)
+    }
+    return max(
+      cellWidth(of: spans.drawnText(in: .ascii)),
+      cellWidth(of: spans.drawnText(in: .nerdFont)))
   }
 
   static func == (left: PickerCatalog, right: PickerCatalog) -> Bool {

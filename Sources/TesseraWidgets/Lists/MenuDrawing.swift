@@ -300,7 +300,7 @@ struct MenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
         return nil
       }
       return DescribedPart(
-        role: "menuRow", label: facts.label,
+        role: "menuRow", label: facts.name ?? facts.label,
         rect: Rect(
           column: 1, row: range.lowerBound - view.lowerBound + 1,
           columns: size.columns - 2, rows: range.count),

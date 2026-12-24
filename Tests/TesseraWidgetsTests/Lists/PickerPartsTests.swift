@@ -169,6 +169,45 @@ private func click(
   ]
 }
 
+/// `name` after a status mark.
+private func marked(_ name: String) -> Spans {
+  Spans([TextSpan("●", ascii: "*"), TextSpan(" \(name)")])
+}
+
+/// A tab, a scope, a chip and a fact, each named after a status mark.
+private func markedParts(_ picker: PartsApp.Shown, _: PartsApp) -> PartsApp.Shown {
+  picker.preview(.none)
+    .tabs([PickerTab(marked("New"), id: "new")])
+    .scopes([PickerScope(marked("Week"), id: "week")])
+    .strip(PickerStrip(items: [PickerStripItem(marked("Slow"), id: "slow")]))
+    .columns([PickerColumn(id: "state", head: "State")])
+    .itemsAdd([
+      PickerItem("dog", id: "dog").facts(["state": .text(marked("up"))])
+    ])
+}
+
+/// The screen `app` shows at `size` after `events`, as one text, and the names of the menu
+/// rows in sight.
+@MainActor
+private func openMenu(
+  _ app: PartsApp, size: TerminalSize, profile: TerminalProfile, _ events: [InputEvent]
+) async throws -> (screen: String, names: [String]) {
+  var registry = ApplicationRegistry()
+  registry.register("view", viewports: [.desktop]) { app }
+  let shot = Shot()
+  var names: [String] = []
+  try await registry.withHeadlessHost(
+    "view", at: .custom(size), terminal: profile
+  ) { host in
+    for event in events {
+      try await host.send(event, queued: [])
+    }
+    shot.screen = try host.screen
+    names = host.projection.parts.filter { $0.role == "menuRow" }.compactMap(\.label)
+  }
+  return (try #require(shot.screen).textRows.joined(separator: "\n"), names)
+}
+
 /// The strip with six chips, those of `on` on.
 private func sixChips(on: Set<String> = []) -> PartsApp.Change {
   { picker, _ in
@@ -945,6 +984,50 @@ struct `Picker focus and parts with no room` {
 
     let tabs = try await show(PartsApp(), [tab, tab])
     #expect(try style(of: "New", in: tabs).contains("accent"))
+  }
+
+  @Test
+  func `an ASCII terminal shows a mark's ASCII form in every part, and no name has it`()
+    async throws
+  {
+    let ascii = TerminalProfile(colors: .truecolor, glyphs: .ascii, theme: .probe)
+    let wideScreen = try await show(PartsApp(markedParts), profile: ascii)
+    let text = wideScreen.textRows.joined(separator: "\n")
+    for drawn in ["* New", "* Week", "* Slow", "* up"] {
+      #expect(text.contains(drawn))
+    }
+    #expect(!text.contains("●"))
+
+    // A window with no room for the parts has them in the menu of its control, which the
+    // cursor scrolls to its last row.
+    let size = TerminalSize(columns: 60, rows: 16)
+    let keys = [tab, .resize(TerminalSize(columns: 60, rows: 7)), enter]
+    let top = try await openMenu(
+      PartsApp(markedParts), size: size, profile: ascii, keys)
+    let end = try await openMenu(
+      PartsApp(markedParts), size: size, profile: ascii, keys + [down, down])
+    for drawn in ["* New", "* Week", "* Slow"] {
+      #expect((top.screen + end.screen).contains(drawn))
+    }
+    #expect(!(top.screen + end.screen).contains("●"))
+    #expect(Set(top.names + end.names) == ["New", "Week", "Slow"])
+  }
+
+  @Test
+  func `a label and a fact have the cells their keycaps are drawn in`() async throws {
+    let app = PartsApp { picker, _ in
+      picker.preview(.none)
+        .columns([PickerColumn(id: "key", head: "K")])
+        .itemsAdd([
+          PickerItem(Spans([TextSpan("q", tokens: [.key])]), id: "dog")
+            .facts(["key": .text(Spans([TextSpan("x", tokens: [.key])]))])
+        ])
+    }
+    let screen = try await show(app)
+
+    let row = try #require(screen.textRows.first { $0.contains(" Q ") })
+    #expect(row.contains(" X "))
+    #expect(!row.contains("…"))
   }
 
   @Test(arguments: ["Star", "Slow", "Week ▾", "More", "… +1"])

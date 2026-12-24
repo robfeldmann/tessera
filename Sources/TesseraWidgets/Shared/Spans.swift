@@ -31,6 +31,12 @@ public struct Spans: Equatable, ExpressibleByStringInterpolation, PropValue, Sen
   public init(stringLiteral value: String) {
     self.init([TextSpan(value)])
   }
+
+  /// The text a kind draws these spans with in `charset` where it takes one style for all
+  /// of them, as a tab does.
+  func drawnText(in charset: Charset) -> String {
+    runs.drawnInRow(in: charset).map(\.content).joined()
+  }
 }
 
 extension String {

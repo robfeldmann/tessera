@@ -141,7 +141,7 @@ struct PickerSheet<Preview: View>: DescribedView, StatefulView, SizeAwareView,
               ? []
               : [
                 MenuLevel(
-                  items: face.menuItems, cursor: menu?.cursor,
+                  items: face.menuItems(in: outer.charset), cursor: menu?.cursor,
                   keyMoves: menu?.keyMoves ?? 0)
               ],
             isDense: false)
