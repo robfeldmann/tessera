@@ -51,11 +51,11 @@ The program owns the data and sends it whole; the chart draws it and keeps nothi
 - **`bars`:** one bar per entry, up to three cells wide with a blank between, from the left. Its value stands on top of it and its label under it. Two, four or eight rows of bar at `sm`, `md` and `lg`.
 - **`spark`:** one row, one cell per entry, no labels. It is the sparkline of a [`Table`](table.md) cell.
 - **`line`:** a stroke through every point, on a plot of three, seven or eleven rows that fills the width. A scale stands left of it, the labels under it, a `●` on its last point and the last value beside that.
-- **`area`:** the same plot filled from its lowest row up. The fill moves by eighths of a row, so an area shows smaller changes than a line in the same rows.
+- **`area`:** the same plot filled from its lowest row up. The fill moves by eighths of a row, so an area shows smaller changes than a line in the same rows. The fill of a single area is [`soft`](../tokens.md#fills-and-labels), a half-strength shade of its hue, so a wide block of it does not outshout the text beside it. Several areas keep their full hues, because half-strength hues side by side are hard to tell apart. (owner to weigh)
 - **Several series** share one scale. A row of names stands above the plot, each with its series' mark, and each line ends in that mark. The marks are `●`, `■`, `▲`, `◆`, `○`, `□`, `△`, `◇` in the order of the series, then round again; areas all take `■`, with their colour. No last value shows.
-- **`donut`:** cells hold no ring, so the shares are one bar cut into parts. The total and the caption stand above it, and a row for each part under it: mark, label, value and share.
+- **`donut`:** the shares are one bar cut into parts. The total and the caption stand above it, and a row for each part under it: mark, label, value and share. A ring of cells would need colour to tell its parts apart and nine rows for four of them, and could not show a part under 3%. (owner to weigh)
 - **`heatmap`:** the default kind. A cell of the grid is one, two or three columns wide at `sm`, `md` and `lg`, in one of five levels.
-- **Grid lines** are `┈` in `border`, at the lowest value, the middle and the highest; on three rows the middle one goes. Where the scale runs below zero the middle one is at zero instead, and an area leaves it showing through the fill.
+- **Grid lines** are `┈` in `border`, at the lowest value, the middle and the highest; on three rows the middle one goes. Where the scale runs below zero the middle one is at zero instead, and it shows through the fill of an area.
 - **Marks** are a `╌` line in their tone, over the grid and over a full fill, behind a line. Their title stands right of the plot, unless the last value is on that row. A sparkline draws no marks, for it has no row to spare; they still count in its scale. (owner to weigh)
 - **Summary:** a row under the chart, in `secondary`, cut at the width.
 
@@ -65,8 +65,8 @@ Two people who follow this draw the same cells. `round` rounds a half up. A row 
 
 - **Scale.** `min` and `max` where the program sends them. Else, on bars and a sparkline, 0 to the largest value or mark. On a line or area, 0 to the largest value or mark rounded up to 1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6 or 8 times a power of ten; when a value is negative, the lowest end is that one rounded away from zero the same way.
 - **Fraction.** `f = (v - min) / (max - min)`, after `v` is held within `min` and `max`. When `max` is not above `min`, `f` is 0.
-- **Fill** (bars, sparkline, area), on `R` rows: `E = 1 + round(f * (8R - 1))` eighths. Row `r` draws `min(8, E - 8r)` eighths as `▁▂▃▄▅▆▇█`, and nothing when that is below 1. The lowest value still draws one eighth.
-- **Empty bar.** A bar whose value is missing, zero or negative, or at or below `min`, is one eighth in `border`.
+- **Fill** (bars, sparkline, area), on `R` rows: `E = 1 + round(f * (8R - 1))` eighths. Row `r` draws `min(8, E - 8r)` eighths as `▁▂▃▄▅▆▇█`, and nothing when that is below 1. The lowest value still draws one eighth. In ASCII a plot taller than one row fills a cell with `#` when at least four eighths of it are covered, and always in its lowest row, and leaves it blank otherwise; a value on a bar stays in the row it has in Unicode.
+- **Empty bar.** A bar whose value is missing, zero or negative, or at or below `min`, is one eighth in `border`, `_` in ASCII.
 - **Stroke** (line), on `R` rows: `h = round(f * (2R - 1))`, in row `h / 2` rounded down. An even `h` is `▁`, the foot of the row, and an odd one `─`, its middle. Where the next column's row is more than one away, `│` fills the rows between in that next column. Grid lines, marks and the last value stand in the row a stroke at their value has, and an area's last value in the row its fill ends in.
 - **Columns.** Point `i` of `n` is in column `round(i * (P - 1) / (n - 1))` of a plot `P` wide; one point alone is in the last column. Between two neighbours the value runs straight. Next to a point without a value nothing is drawn, so the line breaks.
 - **More points than columns.** Column `x` stands for the points from `ceil(x * n / P)` up to, not including, `ceil((x + 1) * n / P)` and draws their largest value, so a spike never disappears. Bars and sparklines do the same once a bar is one cell with no blank.
@@ -329,7 +329,7 @@ jobs per day
 ███ ███ ███
 ```
 
-Values stand on the bars when every one of them fits its bar and the blank after it, and none do otherwise. They tell a zero from a missing value and show a value past the end of the scale, as `12` does here. A title does not fit over a bar and shows only as a [reading](#reading-a-value).
+Values stand on the bars when every one of them fits its bar and the blank after it, and none do otherwise. (owner to weigh) They cost a row, and a terminal without a pointer has no other way to read them; they also tell a zero from a missing value and show a value past the end of the scale, as `12` does here. A title does not fit over a bar and shows only as a [reading](#reading-a-value).
 
 ### bars-grow
 
@@ -821,21 +821,21 @@ disk used
 disk used
 ── style ──
 dd.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-..........................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.BBBBBBB
-...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa55555555555555555555555555555555555.ddddd
-dd.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-.d.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+..........................................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBBB
+...AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA99999999999999999999999999999999999.ddddd
+dd.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+...AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+...AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.d.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ...ddd...................ddd...................ddd...................ddd
 dddd.dddd
 ── legend ──
 .  default
-a  fg=accent -- a bar, line, area or segment in `accent`; the colour a chart starts with
 b  fg=border -- grid lines, stubs, the empty level
 d  fg=secondary -- scale numbers, labels, series names, the summary
 B  fg=primary bold -- the last value, the total, a reading
-5  fg=warning bg=accent -- a mark over an `accent` fill
+A  fg=soft(accent) -- the fill of a single area in `accent`
+9  fg=warning bg=soft(accent) -- a mark over the fill
 ```
 
 ```wireframe 40x9 id=area-40
@@ -915,7 +915,7 @@ BBBBB..dddd
 aaaaaaaaaaaaaaappppppppp
 a....................ddd
 p....................ddd
-w.....................dd
+i.....................dd
 
 BBB..dddddd
 ssssssssssssssssssssssssssssssssssssssssssssssssssssssss
@@ -997,6 +997,49 @@ A pane 38 columns wide, fed one value a second and holding the last 27.
                                         │
 ```
 
+```text
+── chars ──
+14:02:17  GET /v1/runs 200              │ 300 ┈┈┈┈┈▁┈┈┈┈┈┈┈┈┈┈┈▂▅▄▂┈▁▃▃▁┈
+14:02:18  cache hit user:812            │     ▃▂▁▂▅██▆▅▆▇▆▄▃▃▅▇██████████ 257 /s
+14:02:19  GET /v1/runs/88 200           │     ███████████████████████████
+14:02:20  queue depth 14                │ 150 ███████████████████████████
+14:02:21  POST /v1/events 202           │     ███████████████████████████
+14:02:22  retry worker-3                │     ███████████████████████████
+14:02:23  GET /healthz 200              │   0 ███████████████████████████
+14:02:24  slow query 412 ms             │     −26 s      −13 s        now
+14:02:25  GET /v1/runs 200              │ lines read
+14:02:26  cache miss org:17             │
+14:02:27  POST /v1/events 202           │
+14:02:28  lease renewed                 │
+14:02:29  GET /v1/logs 200              │
+14:02:30  flush 2.1 MB                  │
+14:02:31  GET /v1/runs 200              │
+                                        │
+── style ──
+dddddddd................................b.ddd.bbbbbAbbbbbbbbbbbAAAAbAAAAb
+dddddddd................................b.....AAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBB
+dddddddd................................b.....AAAAAAAAAAAAAAAAAAAAAAAAAAA
+dddddddd................................b.ddd.AAAAAAAAAAAAAAAAAAAAAAAAAAA
+dddddddd................................b.....AAAAAAAAAAAAAAAAAAAAAAAAAAA
+dddddddd................................b.....AAAAAAAAAAAAAAAAAAAAAAAAAAA
+dddddddd................................b...d.AAAAAAAAAAAAAAAAAAAAAAAAAAA
+dddddddd................................b.....ddd.d......ddd.d........ddd
+dddddddd................................b.ddddd.dddd
+dddddddd................................b
+dddddddd................................b
+dddddddd................................b
+dddddddd................................b
+dddddddd................................b
+dddddddd................................b
+........................................b
+── legend ──
+.  default
+b  fg=border -- grid lines, stubs, the empty level
+d  fg=secondary -- scale numbers, labels, series names, the summary
+B  fg=primary bold -- the last value, the total, a reading
+A  fg=soft(accent) -- the fill of a single area in `accent`
+```
+
 The same pane at one second, the next, and two seconds later:
 
 ```wireframe 120x9 id=side-pane-120
@@ -1023,21 +1066,21 @@ lines read                               lines read                             
     −26 s      −13 s        now              −26 s      −13 s        now              −26 s      −13 s        now
 lines read                               lines read                               lines read
 ── style ──
-ddd.bbbbbabbbbbbbbbbbaaaabaaaab..........ddd.bbbbabbbbbbbbbbbaaaabaaaaba.BBBBBB...ddd.bbbbbbbbbbbbbbbbbbbbbbbbbbb
-....aaaaaaaaaaaaaaaaaaaaaaaaaaa.BBBBBB.......aaaaaaaaaaaaaaaaaaaaaaaaaaa........................................a.BBBBBB
-....aaaaaaaaaaaaaaaaaaaaaaaaaaa..............aaaaaaaaaaaaaaaaaaaaaaaaaaa...............aaaaaaaaaa.aaaaaaaaaaaaaaa
-ddd.aaaaaaaaaaaaaaaaaaaaaaaaaaa..........ddd.aaaaaaaaaaaaaaaaaaaaaaaaaaa..........ddd.aaaaaaaaaaaaaaaaaaaaaaaaaaa
-....aaaaaaaaaaaaaaaaaaaaaaaaaaa..............aaaaaaaaaaaaaaaaaaaaaaaaaaa..............aaaaaaaaaaaaaaaaaaaaaaaaaaa
-....aaaaaaaaaaaaaaaaaaaaaaaaaaa..............aaaaaaaaaaaaaaaaaaaaaaaaaaa..............aaaaaaaaaaaaaaaaaaaaaaaaaaa
-..d.aaaaaaaaaaaaaaaaaaaaaaaaaaa............d.aaaaaaaaaaaaaaaaaaaaaaaaaaa............d.aaaaaaaaaaaaaaaaaaaaaaaaaaa
+ddd.bbbbbAbbbbbbbbbbbAAAAbAAAAb..........ddd.bbbbAbbbbbbbbbbbAAAAbAAAAbA.BBBBBB...ddd.bbbbbbbbbbbbbbbbbbbbbbbbbbb
+....AAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBB.......AAAAAAAAAAAAAAAAAAAAAAAAAAA........................................A.BBBBBB
+....AAAAAAAAAAAAAAAAAAAAAAAAAAA..............AAAAAAAAAAAAAAAAAAAAAAAAAAA...............AAAAAAAAAA.AAAAAAAAAAAAAAA
+ddd.AAAAAAAAAAAAAAAAAAAAAAAAAAA..........ddd.AAAAAAAAAAAAAAAAAAAAAAAAAAA..........ddd.AAAAAAAAAAAAAAAAAAAAAAAAAAA
+....AAAAAAAAAAAAAAAAAAAAAAAAAAA..............AAAAAAAAAAAAAAAAAAAAAAAAAAA..............AAAAAAAAAAAAAAAAAAAAAAAAAAA
+....AAAAAAAAAAAAAAAAAAAAAAAAAAA..............AAAAAAAAAAAAAAAAAAAAAAAAAAA..............AAAAAAAAAAAAAAAAAAAAAAAAAAA
+..d.AAAAAAAAAAAAAAAAAAAAAAAAAAA............d.AAAAAAAAAAAAAAAAAAAAAAAAAAA............d.AAAAAAAAAAAAAAAAAAAAAAAAAAA
 ....ddd.d......ddd.d........ddd..............ddd.d......ddd.d........ddd..............ddd.d......ddd.d........ddd
 ddddd.dddd...............................ddddd.dddd...............................ddddd.dddd
 ── legend ──
 .  default
-a  fg=accent -- a bar, line, area or segment in `accent`; the colour a chart starts with
 b  fg=border -- grid lines, stubs, the empty level
 d  fg=secondary -- scale numbers, labels, series names, the summary
 B  fg=primary bold -- the last value, the total, a reading
+A  fg=soft(accent) -- the fill of a single area in `accent`
 ```
 
 - **What moves:** the fill, one step left a second, and the last value with its row. The labels, the scale and the summary stand still, since the labels name an age and not a time.
@@ -1047,7 +1090,7 @@ B  fg=primary bold -- the last value, the total, a reading
 
 ### Reading a value
 
-While the pointer is over a plot, a hairline stands in the column of the nearest point, each series has its mark on it, and the reading takes the place of the labels under the plot. Nothing else moves. A point's `title` replaces its reading.
+While the pointer is over a plot, a hairline stands in the column of the nearest point, each series has its mark on it, and the reading takes the place of the labels under the plot, where it covers no data. (owner to weigh) Nothing else moves. A point's `title` replaces its reading.
 
 ```wireframe 80x13 id=reading-series-80
        ● p50   ■ p95   ▲ p99
@@ -1293,20 +1336,20 @@ A scale that runs below zero has its middle grid line at zero. An area fills fro
    ████████▅▇████████████▅▁   ▇██████
 −6 ████████████████████████▅▁████████
 ── style ──
-.d.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaa.B
-..................................aaa
-...aaa...........................aaaa
-.d.888aabbbbbbbbbaaa8aabbbbbbbbba8888
-...aaaaaaa...aaaaaaaaaaaa......aaaaaa
-...aaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaa
-dd.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+.d.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbAA.B
+..................................AAA
+...AAA...........................AAAA
+.d.888AAbbbbbbbbbAAA8AAbbbbbbbbbA8888
+...AAAAAAA...AAAAAAAAAAAA......AAAAAA
+...AAAAAAAAAAAAAAAAAAAAAAAA...AAAAAAA
+dd.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
-a  fg=accent -- a bar, line, area or segment in `accent`; the colour a chart starts with
 b  fg=border -- grid lines, stubs, the empty level
 d  fg=secondary -- scale numbers, labels, series names, the summary
 B  fg=primary bold -- the last value, the total, a reading
-8  fg=border bg=accent -- the zero line over the fill
+A  fg=soft(accent) -- the fill of a single area in `accent`
+8  fg=contrast bg=soft(accent) -- the zero line over the fill
 ```
 
 ```wireframe 40x7 id=negative-line-40
@@ -1413,103 +1456,19 @@ Mon ░▒▓█░▒█·▒▓█░▒▓█░
 Wed ▒▓█░▒█·▒▓█░▒▓█░▒
 ```
 
-### Scatter
-
-The described form also carries `points`, `frontier`, `selected`, `xLog`, `xLabel`, `yLabel`, `xUnit` and `yUnit`, and the reference does not say what they draw. The names fit a scatter: points on two scales, the best of them joined, one picked. This drawing is a proposal for it.
-
-```wireframe 80x12 id=scatter-80
-score, %
-90 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-                                                             ▁▁▁▁▁●
-                                            ▁▁▁▁▁▁▁▁────●─●──
-                                   ▁▁▁▁─◉─sonnet
-65 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈▁▁▁─●─┈┈┈┈┈●┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-                       ▁▁▁──●
-                  ●▁───
-              ▁▁──
-40 ┈┈┈┈┈┈┈┈●──┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-   0.1                      1                        10                      100
-                                                           price, $ per M tokens
-```
-
-```text
-── chars ──
-score, %
-90 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-                                                             ▁▁▁▁▁●
-                                            ▁▁▁▁▁▁▁▁────●─●──
-                                   ▁▁▁▁─◉─sonnet
-65 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈▁▁▁─●─┈┈┈┈┈●┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-                       ▁▁▁──●
-                  ●▁───
-              ▁▁──
-40 ┈┈┈┈┈┈┈┈●──┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-   0.1                      1                        10                      100
-                                                           price, $ per M tokens
-── style ──
-dddddd.d
-dd.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-.............................................................ddddda
-............................................ddddddddddddadadd
-...................................dddddBdBBBBBB
-dd.bbbbbbbbbbbbbbbbbbbbbbbbbbddddadbbbbbabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-.......................ddddda
-..................adddd
-..............dddd
-dd.bbbbbbbbaddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-...ddd......................d........................dd......................ddd
-...........................................................dddddd.d.ddd.d.dddddd
-── legend ──
-.  default
-a  fg=accent -- a bar, line, area or segment in `accent`; the colour a chart starts with
-b  fg=border -- grid lines, stubs, the empty level
-d  fg=secondary -- scale numbers, labels, series names, the summary
-B  fg=primary bold -- the last value, the total, a reading
-```
-
-```wireframe 40x12 id=scatter-40
-score, %
-90 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-                               ▁▁●
-                       ▁▁▁▁─●●─
-                  ▁▁─◉─sonnet
-65 ┈┈┈┈┈┈┈┈┈┈┈┈▁▁●┈┈┈●┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-             ▁─●
-          ●──
-         ─
-40 ┈┈┈┈●─┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-   0.1         1          10         100
-                   price, $ per M tokens
-```
-
-```wireframe 120x12 id=scatter-120
-score, %
-90 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-                                                                                           ▁▁▁▁▁▁▁▁●
-                                                                  ▁▁▁▁▁▁▁▁▁▁▁▁─────●───●───
-                                                   ▁▁▁▁▁▁───◉─sonnet ●
-65 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈▁▁▁▁──●──┈┈┈┈┈┈┈┈┈●┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-                                 ▁▁▁▁─────●
-                         ▁●▁▁────
-                    ▁▁───
-40 ┈┈┈┈┈┈┈┈┈┈┈┈●▁───┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-   0.1                                    1                                    10                                    100
-                                                                                                   price, $ per M tokens
-```
-
 ## ASCII
 
-Styles are the ones above. A fill in one row uses the eight steps `_.-=+*#@`; in a taller chart a full cell is `#` and the steps draw its top. The grid is `.`, a mark line `=`, a line `_` and `-` with `|` between rows, and the marks of the series `*`, `o`, `x`, `+`, `#`, `@`, `%` and `&`.
+Styles are the ones above. A sparkline draws the eight steps `_,-:+*#@`; a taller chart fills whole cells with `#`, and several areas and the parts of a donut take `#`, `:`, `+` and `-` in turn. So `=` is only ever a mark line and `.` only the grid or an empty cell of a heatmap. A line is `_` and `-` with `|` between rows, and the marks of the series `*`, `o`, `x`, `+`, `#`, `@`, `%` and `&`.
 
 ```wireframe 40x22 id=ascii-bars-40
      7   5   9
- 3  +++ ___ ###  4   1   2
-*** ### ### ### ### --- ===
+ 3  ###     ###  4   1   2
+### ### ### ### ### ### ###
 Mon Tue Wed Thu Fri Sat Sun
 
      8      12
- 6 =...============ target
-=== ###     ###
+ 6 ================ target
+### ###     ###
 ### ###  0  ### -2
 ### ### ___ ### ___
 Mon Tue Wed Thu Fri
@@ -1521,16 +1480,16 @@ jobs per day
      5  ###
     ### ###
  2  ### ###
-___ ### ###
+    ### ###
 ### ### ###
 ### ### ###
 ```
 
 ```wireframe 40x4 id=ascii-spark-40
-=.-++#*#+=*@#+#
+:,-++#*#+:*@#+#
 queue wait, last 15 min
 
-._@
+,_@
 ```
 
 ```wireframe 40x27 id=ascii-line-40
@@ -1587,8 +1546,8 @@ response time, last 7 days
 
 ```wireframe 40x9 id=ascii-area-40
 30 .............................
-                   __..--==++*** 24.8 GB
-   ..---=++*==================== quota
+                         ####### 24.8 GB
+   ============================= quota
 15 #############################
    #############################
    #############################
@@ -1635,24 +1594,9 @@ Fri --++**##++--
 # tokens                       882  100%
 ```
 
-```wireframe 40x12 id=ascii-scatter-40
-score, %
-90 .....................................
-                               __*
-                       ____-**-
-                  __-@-sonnet
-65 ............__*...*..................
-             _-*
-          *--
-         -
-40 ....*-...............................
-   0.1         1          10         100
-                   price, $ per M tokens
-```
-
 ## Without colour
 
-Several lines draw their mark on their points, at least four columns apart, not only at the end. Several areas and the parts of a donut take a fill each, `█`, `░`, `▓` and `▒`, in whole cells: a cell is filled by a series that covers half of it or more, and always in the lowest row, so an area moves by rows and not by eighths. A bar's tone is lost; its value and label stay.
+Several lines draw their mark on their points, at least four columns apart, not only at the end. Several areas and the parts of a donut take a fill each, `█`, `░`, `▓` and `▒`, in whole cells and not `soft`: a cell is filled by a series that covers half of it or more, and always in the lowest row, so these move by rows and not by eighths. A bar's tone is lost; its value and label stay.
 
 ```wireframe 40x22 id=no-colour-bars-40
      7   5   9
@@ -1728,7 +1672,7 @@ dddd.ddd.ddd
 
 ── legend ──
 .  default
-d  dim -- grid lines, stubs, scale numbers, labels, series names, the summary
+d  dim -- grid lines, stubs, scale numbers, labels, series names, the summary, the fill of a single area
 ```
 
 ```wireframe 40x4 id=no-colour-spark-40
@@ -1833,7 +1777,7 @@ dd.dddd.ddddddd............ddddddddddddd
 ........ddd......ddd........ddd......ddd
 ── legend ──
 .  default
-d  dim -- grid lines, stubs, scale numbers, labels, series names, the summary
+d  dim -- grid lines, stubs, scale numbers, labels, series names, the summary, the fill of a single area
 ```
 
 ```wireframe 40x9 id=no-colour-area-40
@@ -1861,17 +1805,17 @@ disk used
 disk used
 ── style ──
 dd.ddddddddddddddddddddddddddddd
-.................................BBBBBBB
-.................................ddddd
-dd
-
-
-.d
+...................ddddddddddddd.BBBBBBB
+...dddddddddddddd................ddddd
+dd.ddddddddddddddddddddddddddddd
+...ddddddddddddddddddddddddddddd
+...ddddddddddddddddddddddddddddd
+.d.ddddddddddddddddddddddddddddd
 ...ddd.....ddd.......ddd.....ddd
 dddd.dddd
 ── legend ──
 .  default
-d  dim -- grid lines, stubs, scale numbers, labels, series names, the summary
+d  dim -- grid lines, stubs, scale numbers, labels, series names, the summary, the fill of a single area
 B  bold -- the last value, the total, a reading
 ```
 
@@ -1952,28 +1896,13 @@ BBB..dddddd
 ....................................dddd
 ── legend ──
 .  default
-d  dim -- grid lines, stubs, scale numbers, labels, series names, the summary
+d  dim -- grid lines, stubs, scale numbers, labels, series names, the summary, the fill of a single area
 B  bold -- the last value, the total, a reading
-```
-
-```wireframe 40x12 id=no-colour-scatter-40
-score, %
-90 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-                               ▁▁●
-                       ▁▁▁▁─●●─
-                  ▁▁─◉─sonnet
-65 ┈┈┈┈┈┈┈┈┈┈┈┈▁▁●┈┈┈●┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-             ▁─●
-          ●──
-         ─
-40 ┈┈┈┈●─┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-   0.1         1          10         100
-                   price, $ per M tokens
 ```
 
 ## Key table
 
-A chart takes no focus and no keys, as in the reference: nothing on it can be acted on, and a stop in every chart would cost a page of them a Tab each.
+A chart takes no focus and no keys, as in the reference: nothing on it can be acted on, and a stop in every chart would cost a page of them a Tab each. (owner to weigh)
 
 | Key     | Precondition | Effect                                      | Consumed |
 | ------- | ------------ | ------------------------------------------- | -------- |
@@ -2012,8 +1941,9 @@ A change is not announced, or a live chart would never stop talking.
 
 - **Kind.** Any `kind` it does not know draws a heatmap, and any `size` it does not know draws `md`.
 - **Data.** `series` is read as bars, points, several series (as soon as one entry has `values`; the others are skipped) or parts, by `kind`. `cells`, `rows`, `cols` and `tips` are the heatmap's.
-- **Colours.** `token` colours the first series or part, or the whole of the other kinds. The ones after it without a `token` take `pending`, `warning`, `success`, `info` and `error` in turn, then `accent` and round again. A bar's `tone` wins over `token`.
+- **Colours.** `token` colours the first series or part, or the whole of the other kinds. The ones after it without a `token` take `pending`, `info`, `success`, `warning` and `error` in turn, then `accent` and round again. The reference takes `warning` third; here the hues that mean trouble come last, so a healthy third series does not look like an alert. (owner to weigh) A `token` the program sends is drawn as sent, as the `warning` of `p99` and `cron` is on this page. A bar's `tone` wins over `token`.
 - **Labels.** `labels` win over the points' own. More than 8 are thinned.
+- **`points`, `frontier` and `xLog`** are ignored, and so are the `selected`, `xLabel`, `yLabel`, `xUnit` and `yUnit` that go with them: the reference's description of a chart does not mention them, so any drawing of them would be a guess.
 - **`last`** as text or spans replaces the last value; `false` takes it away and the scale's top number carries the unit.
 - **Sizes in pixels** have no meaning here: `size` picks rows and column widths as this page states.
 
@@ -2036,40 +1966,26 @@ What gives way as a plot narrows, in this order: the scale when the plot would b
 
 ## Colour
 
-| Part                             | Role                                                                        | `NO_COLOR`            |
-| -------------------------------- | --------------------------------------------------------------------------- | --------------------- |
-| fill, stroke, marks of a series  | `token`, else `accent`, then the order in [Described form](#described-form) | plain                 |
-| a cell of two fills              | the front one on the back one as background                                 | one fill, whole cells |
-| stub, grid, level 0, empty donut | `border`                                                                    | dim                   |
-| mark line                        | its tone, else `secondary`                                                  | plain                 |
-| scale, labels, names, summary    | `secondary`                                                                 | dim                   |
-| values on bars, donut rows       | `primary`                                                                   | plain                 |
-| last value, total, reading       | `primary` bold                                                              | bold                  |
+| Part                             | Role                                                                        | `NO_COLOR`                |
+| -------------------------------- | --------------------------------------------------------------------------- | ------------------------- |
+| fill, stroke, marks of a series  | `token`, else `accent`, then the order in [Described form](#described-form) | plain                     |
+| fill of a single area            | `soft` of that hue                                                          | dim                       |
+| a cell of two fills              | the front one on the back one as background                                 | one fill, whole cells     |
+| stub, grid, level 0, empty donut | `border`                                                                    | dim                       |
+| zero line over a fill            | `contrast` on the fill                                                      | dim, in place of the fill |
+| mark line                        | its tone, else `secondary`                                                  | plain                     |
+| scale, labels, names, summary    | `secondary`                                                                 | dim                       |
+| values on bars, donut rows       | `primary`                                                                   | plain                     |
+| last value, total, reading       | `primary` bold                                                              | bold                      |
 
 ## Degradation
 
 - **ASCII and no colour:** drawn above.
-- **Sixteen colours:** the six hues are the terminal's own, so nothing changes.
+- **Sixteen colours:** the six hues are the terminal's own. On a dark background `soft` is the normal slot of the hue in place of the bright one. On a light one the hue already is the normal slot, so an area draws at full strength.
 - **No pointer motion:** no reading; the last value, the scale and the values on bars carry the chart.
 - **No motion:** nothing here moves by itself.
 
 ## Open questions
-
-### What a donut becomes
-
-Proposed: the bar and rows above. (owner to weigh) They cost one row more than the parts, compare lengths along one line, and give every part a number. The alternative keeps the ring, from half blocks, 18 columns by 9 rows with the rows of the legend beside it. It looks like the reference, takes nine rows for four parts, needs colour to tell the parts apart, and shows no part under about 3%.
-
-```text
-    ▄▄██████▄▄
-  ▄▀███████████▄
- ████▀      ▀████
-████          ████
-████          ████
-█▀▀▀          ████
- ████▄      ▄████
-  ▀███████▀████▀
-    ▀▀██████▀▀
-```
 
 ### How a line is stroked
 
@@ -2110,35 +2026,68 @@ And in braille: four heights and two columns a cell, the finest of the three. It
 
 ```
 
-### Values on the bars
+### How loud an area is
 
-Proposed: shown when all fit. (owner to weigh) The reference shows none and has a tooltip, which a terminal without a pointer never reaches. Without them a chart is a row shorter, and a zero, a missing and a negative bar look the same:
+Proposed: a single area in `soft(accent)`, as under [Beside a live log](#beside-a-live-log). (owner to weigh) The shape keeps its eighths, and the last value beside it stays the brightest thing in the pane.
 
-```text
-    ▅▅▅ ▁▁▁ ███
-▆▆▆ ███ ███ ███ ███ ▃▃▃ ▄▄▄
-Mon Tue Wed Thu Fri Sat Sun
+The alternative is the full hue. The glyphs are the same, but a block of `accent` seven rows tall is then the loudest thing on the page:
+
+```text standalone
+── chars ──
+300 ┈┈┈┈┈▁┈┈┈┈┈┈┈┈┈┈┈▂▅▄▂┈▁▃▃▁┈
+    ▃▂▁▂▅██▆▅▆▇▆▄▃▃▅▇██████████ 257 /s
+    ███████████████████████████
+150 ███████████████████████████
+    ███████████████████████████
+    ███████████████████████████
+  0 ███████████████████████████
+    −26 s      −13 s        now
+lines read
+── style ──
+ddd.bbbbbabbbbbbbbbbbaaaabaaaab
+....aaaaaaaaaaaaaaaaaaaaaaaaaaa.BBBBBB
+....aaaaaaaaaaaaaaaaaaaaaaaaaaa
+ddd.aaaaaaaaaaaaaaaaaaaaaaaaaaa
+....aaaaaaaaaaaaaaaaaaaaaaaaaaa
+....aaaaaaaaaaaaaaaaaaaaaaaaaaa
+..d.aaaaaaaaaaaaaaaaaaaaaaaaaaa
+....ddd.d......ddd.d........ddd
+ddddd.dddd
+── legend ──
+.  default
+a  fg=accent -- a bar, line, area or segment in `accent`; the colour a chart starts with
+b  fg=border -- grid lines, stubs, the empty level
+d  fg=secondary -- scale numbers, labels, series names, the summary
+B  fg=primary bold -- the last value, the total, a reading
 ```
 
-### Where a reading shows
+Or no fill at all, the program sending `line`. It is quieter still, but steps by half rows, so a small change does not show:
 
-Proposed: on the labels' row, where it covers only labels. (owner to weigh) The alternative is a tip at the point, as in the reference; it is nearer to the eye and covers the grid and often the line beside it.
+```text standalone
+── chars ──
+300 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈▁▁▁▁┈┈▁▁┈┈
+    ▁▁ ▁▁───▁───▁▁▁▁─    ──  ─● 257 /s
+      ─
+150 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
 
-```text
-200 ▁▁┈┈┈┈┈┈┈┈┈┈┈┈┈▁▁▁┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈▁▁┈┈┈┈┈▁● 182 ms
-      ──────          ────▁▁▁▁▁●▁▁▁▁────────  ─────
-                      ╭────────────────╮
-100 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈│ Wed 9 · 160 ms │┈┈┈┈┈┈┈┈┈┈┈┈┈
-                      ╰────────────────╯
 
-  0 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-    Mon           Wed               Fri           Sun
+  0 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+    −26 s      −13 s        now
+lines read
+── style ──
+ddd.bbbbbbbbbbbbbbbbbaaaabbaabb
+....aa.aaaaaaaaaaaaaa....aa..aa.BBBBBB
+......a
+ddd.bbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+
+..d.bbbbbbbbbbbbbbbbbbbbbbbbbbb
+....ddd.d......ddd.d........ddd
+ddddd.dddd
+── legend ──
+.  default
+a  fg=accent -- a bar, line, area or segment in `accent`; the colour a chart starts with
+b  fg=border -- grid lines, stubs, the empty level
+d  fg=secondary -- scale numbers, labels, series names, the summary
+B  fg=primary bold -- the last value, the total, a reading
 ```
-
-### Reading by keyboard
-
-Proposed: none, as the reference has it. (owner to weigh) The alternative lets a program make a line or an area take focus: `←` and `→` move the hairline a point, Home and End go to the ends, Esc puts it away. It gives the keyboard what the pointer has and costs a Tab stop.
-
-### Scatter
-
-Whether the proposal under [Scatter](#scatter) is what those props mean. Until the reference says so, a described chart that sends them draws by its `kind` and ignores them. (owner to weigh)
