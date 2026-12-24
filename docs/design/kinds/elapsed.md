@@ -436,7 +436,7 @@ A `tone` colours the time in its role, for a countdown that runs out or a job th
 
 ## Open questions
 
-- **Seven cells, or the text's own width.** Proposed: seven cells with the digits at the right, so units stand under each other in a column and nothing beside a timer ever moves. The cost is up to two blanks before a time under a minute. The first job here goes from `9.9s` to `10.0s`:
+- **Fixed-width numbers, or their own width.** One question for this kind and [`Rate`](rate.md). Proposed: a fixed width with the digits at the right, seven cells for a time and four for a rate, so units stand under each other in a column and nothing beside a number moves. The cost is a few blanks before a short one. The first job here goes from `9.9s` to `10.0s`:
 
 ```wireframe 40x6 id=look-seven-40
 build      9.9s  acme-api
@@ -468,7 +468,33 @@ a  fg=primary -- the label beside it
 b  fg=secondary -- the time
 ```
 
-The alternative is the text's own width. A single timer sits close to its label, and what follows it moves by a cell a few times in its life:
+The same with a rate at 8.4, 42.3, 104 and 1234:
+
+```wireframe 40x4 id=look-rate-four-40
+in  8.4 tok/s  gpt-5
+in 42.3 tok/s  gpt-5
+in  104 tok/s  gpt-5
+in 1234 tok/s  gpt-5
+```
+
+```text
+── chars ──
+in  8.4 tok/s  gpt-5
+in 42.3 tok/s  gpt-5
+in  104 tok/s  gpt-5
+in 1234 tok/s  gpt-5
+── style ──
+aa..bbb.aaaaa..aaaaa
+aa.bbbb.aaaaa..aaaaa
+aa..bbb.aaaaa..aaaaa
+aa.bbbb.aaaaa..aaaaa
+── legend ──
+.  default
+a  fg=secondary -- the unit, and the text around the rate
+b  fg=primary -- the number
+```
+
+The alternative is each number's own width. A single timer sits close to its label, and what follows it moves by a cell a few times in its life:
 
 ```wireframe 40x6 id=look-natural-40
 build   9.9s  acme-api
@@ -498,4 +524,30 @@ aaaaa...bb.bbb..aaaaaaaa
 .  default
 a  fg=primary -- the label beside it
 b  fg=secondary -- the time
+```
+
+A rate changes its length often, and a glide can do it within half a second, so what follows it moves much more:
+
+```wireframe 40x4 id=look-rate-natural-40
+in 8.4 tok/s  gpt-5
+in 42.3 tok/s  gpt-5
+in 104 tok/s  gpt-5
+in 1234 tok/s  gpt-5
+```
+
+```text
+── chars ──
+in 8.4 tok/s  gpt-5
+in 42.3 tok/s  gpt-5
+in 104 tok/s  gpt-5
+in 1234 tok/s  gpt-5
+── style ──
+aa.bbb.aaaaa..aaaaa
+aa.bbbb.aaaaa..aaaaa
+aa.bbb.aaaaa..aaaaa
+aa.bbbb.aaaaa..aaaaa
+── legend ──
+.  default
+a  fg=secondary -- the unit, and the text around the rate
+b  fg=primary -- the number
 ```

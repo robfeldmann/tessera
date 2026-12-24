@@ -35,11 +35,12 @@ Six pips in six cells, the [step glyphs of `Meter`](meter.md#glyphs): `▮` lit 
 
 - Unlit pips and the dashes are in `border`.
 - The dashes say that the level is not known yet, as `auto` before it is resolved. That is not `off`, where the pips are there and none is lit.
+- **Six pips.** They can be counted and read without colour. (owner to weigh) The reference draws a ring; in one cell a ring has five fills for seven levels and needs a digit beside it.
 - It has no label of its own. The program writes the level's name beside it where there is room.
 
 ## Frames
 
-Effort does not move. A new level is drawn in one frame, `max` holds still like the rest, and it asks for no ticks. At time zero, in snapshots, with motion off and on a described surface the drawing is the same. (owner to weigh) The reference sweeps to the new level and lets `max` flicker; [the open question](#open-questions) draws that.
+Effort does not move. A new level is drawn in one frame, `max` holds still like the rest, and it asks for no ticks. At time zero, in snapshots, with motion off and on a described surface the drawing is the same. (owner to weigh) The reference sweeps to the new level and lets `max` flicker like fire; here a setting is not work in progress, and next to a spinner a second moving mark would take the eye from it.
 
 What changes from one level to the next is the pips that light or go out, and the lit ones when the colour changes: six cells at most.
 
@@ -505,73 +506,3 @@ A meter from 0 to 6 named "Thinking effort", or the name the program sets ("Reas
 
 - **ASCII.** `#` and `.`, drawn above.
 - **16 colours.** `error` and `warning` stay apart, and the count holds where they do not.
-
-## Open questions
-
-- **Pips or a ring.** Proposed: six pips, which are countable and read without colour. The alternative is one cell nearest to the reference's ring, `○ ◔ ◑ ◕ ●`. It has five fills for seven levels, so a digit stands beside it; it takes three cells instead of six:
-
-```wireframe 40x8 id=look-ring-40
-○ 0  off
-○ 1  minimal
-◔ 2  low
-◑ 3  medium
-◕ 4  high
-● 5  xhigh
-● 6  max
-╌ ?  auto
-```
-
-```text
-── chars ──
-○ 0  off
-○ 1  minimal
-◔ 2  low
-◑ 3  medium
-◕ 4  high
-● 5  xhigh
-● 6  max
-╌ ?  auto
-── style ──
-a.a..bbb
-c.c..bbbbbbb
-d.d..bbb
-e.e..bbbbbb
-f.f..bbbb
-g.g..bbbbb
-h.h..bbb
-a.a..bbbb
-── legend ──
-.  default
-a  fg=border -- an unlit pip, or a level not known
-b  fg=primary -- the name of the level, which the program writes
-c  fg=secondary -- minimal
-d  fg=info -- low
-e  fg=accent -- medium
-f  fg=warning -- high
-g  fg=error -- xhigh
-h  fg=error bold -- max
-```
-
-- **Whether `max` moves.** Proposed: it holds still. A setting is not work in progress, and next to a spinner a second moving mark takes the eye from it. The alternative is a flicker like the reference's fire: every third pip is `warning`, one place further every 160 ms, three frames in 480 ms, with ticks asked for only at `max`. With motion off it is the proposed drawing. The frames at 0, 160 and 320 ms:
-
-```wireframe 40x3 id=look-flicker-40
-▮▮▮▮▮▮  max
-▮▮▮▮▮▮  max
-▮▮▮▮▮▮  max
-```
-
-```text
-── chars ──
-▮▮▮▮▮▮  max
-▮▮▮▮▮▮  max
-▮▮▮▮▮▮  max
-── style ──
-abbabb..ccc
-bbabba..ccc
-babbab..ccc
-── legend ──
-.  default
-a  fg=warning -- the flicker
-b  fg=error bold -- max
-c  fg=primary -- the name of the level, which the program writes
-```
