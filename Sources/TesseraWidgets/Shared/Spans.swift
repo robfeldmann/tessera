@@ -17,7 +17,7 @@ public struct Spans: Equatable, ExpressibleByStringInterpolation, PropValue, Sen
   }
 
   /// The name a person reads for these spans, `nil` when there is none: the runs' text
-  /// without its `icon` runs and the blanks around them.
+  /// without its `icon` and `mark` runs and the blanks around them.
   package var labelText: String? {
     runs.labelText
   }
@@ -50,6 +50,14 @@ extension String {
 }
 
 extension TextSpan {
+  /// Whether the span draws a sign, an icon or a mark, that is no part of a name.
+  fileprivate var isLeftOutOfNames: Bool {
+    switch form {
+    case .icon, .mark: true
+    case .keycap, .path, nil: false
+    }
+  }
+
   /// What an `icon` span draws in `charset`, without the gap after it: the glyph of the
   /// icon its first codepoint names among the listed icons, and for a codepoint no listed
   /// icon names, the codepoint itself under a Nerd Font and nothing in any other charset.
@@ -85,18 +93,18 @@ struct DrawnText: View {
 }
 
 extension Array where Element == TextSpan {
-  /// The name a person reads for these runs, `nil` when there is none. With no `icon` run
-  /// it is the runs' text as written. Otherwise the icons, whose codepoints are glyphs and
-  /// no part of a name, are left out; the blanks on both sides of a left-out icon become
+  /// The name a person reads for these runs, `nil` when there is none. With no `icon` or
+  /// `mark` run it is the runs' text as written. Otherwise those runs, which are signs and
+  /// no part of a name, are left out; the blanks on both sides of a left-out run become
   /// one, or none when there were none, and the name is trimmed at both ends. A name that
   /// is empty is no name.
   package var labelText: String? {
     var name = ""
-    if contains(where: { $0.form == .icon }) {
+    if contains(where: \.isLeftOutOfNames) {
       var gap = false
       var blank = false
       for run in self {
-        if run.form == .icon {
+        if run.isLeftOutOfNames {
           if !gap {
             blank = false
           }
@@ -262,7 +270,9 @@ extension TextSpan {
   /// A mark such as a status dot: `content`, and `ascii` in its place in an ASCII
   /// terminal, which cannot show it, both drawn as `tokens` say. Give the two forms the
   /// same width, so that a row lines up alike in both. A kind that reads spans draws the
-  /// ASCII form; core `Text` draws `content` as written.
+  /// ASCII form; core `Text` draws `content` as written, and a described page, which an
+  /// app's view is lowered to, keeps no ASCII form. A mark is no part of the name a row or
+  /// a label gives readers and scripts, in any terminal: a row of `● api` is named `api`.
   @_spi(Kinds)
   public init(_ content: String, ascii: String, tokens: [SpanToken] = []) {
     self.init(content, tokens: tokens)

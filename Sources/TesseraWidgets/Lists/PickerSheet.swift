@@ -244,7 +244,7 @@ struct PickerSheet<Preview: View>: DescribedView, StatefulView, SizeAwareView,
 
 extension PickerSheet {
   var viewDescription: ViewDescription {
-    ViewDescription(role: "pickerSheet", label: face.title?.plainText)
+    ViewDescription(role: "pickerSheet", label: face.title?.labelText)
   }
 
   var declaredKeys: [KeyDeclaration] {
@@ -623,7 +623,8 @@ extension PickerSheet {
         }
         parts.append(
           Self.part(
-            "pickerRow", item.label.plainText, columns: plan.list.columns, row: row,
+            "pickerRow", item.label.labelText ?? item.id, columns: plan.list.columns,
+            row: row,
             rows: min(face.listing.linesPerRow, plan.lineRows.upperBound - row),
             props: props, takesPress: face.confirm == nil))
       }
@@ -666,7 +667,7 @@ extension PickerSheet {
         }
         parts.append(
           Self.part(
-            "pickerTab", tab.label.plainText, columns: cell.columns, row: row,
+            "pickerTab", tab.label.labelText ?? tab.id, columns: cell.columns, row: row,
             props: ["id": .string(tab.id), "selected": .bool(tab.id == face.tab)]))
       }
     }
@@ -675,7 +676,8 @@ extension PickerSheet {
         let item = strip.items[cell.place]
         parts.append(
           Self.part(
-            "pickerChip", item.label.plainText, columns: cell.columns, row: row,
+            "pickerChip", item.label.labelText ?? item.id, columns: cell.columns,
+            row: row,
             props: ["id": .string(item.id), "on": .bool(item.isOn)]))
       }
       if let more = plan.strip.more {
@@ -699,7 +701,7 @@ extension PickerSheet {
       }
       let scope = face.scopes[place]
       return Self.part(
-        "pickerScope", scope.label.plainText, columns: area.columns,
+        "pickerScope", scope.label.labelText ?? scope.id, columns: area.columns,
         row: area.rows.lowerBound + line - sight.lowerBound,
         props: [
           "id": .string(scope.id), "selected": .bool(scope.id == face.scope),
