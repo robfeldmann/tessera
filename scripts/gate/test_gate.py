@@ -332,6 +332,10 @@ class SeededTests(unittest.TestCase):
             self.file.write_text("two and mine")
         self.assertEqual(self.file.read_text(), "two and mine")
 
+    def test_text_that_a_passing_log_holds_proves_nothing(self) -> None:
+        (self.root / "lint.log").write_text("it said so")
+        self.assertEqual(selftest.unproving([self.fault]), ["f: `said` is in a log that passed"])
+
 
 class MainTests(unittest.TestCase):
     def setUp(self) -> None:

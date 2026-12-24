@@ -25,7 +25,7 @@ import signal
 import subprocess
 import sys
 import time
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -165,7 +165,7 @@ FAULTS = [
         "Examples/KindGoldens/tree/tone/40.txt",
         "untoned",
         "untined",
-        "tree/tone",
+        "tree/tone: shot `",
     ),
     Fault(
         "golden-scenario",
@@ -346,30 +346,55 @@ def run(command: Sequence[str], log: Path) -> int:
             raise
 
 
-def lane_verdict(fault: Fault) -> str | None:
-    """Runs the fault's lane; says what is wrong, or `None` when the lane caught it."""
+def run_lanes(names: Sequence[str]) -> tuple[dict[str, str], str]:
+    """How each lane the gate ran ended, and what the gate printed."""
     out = gate.OUT
     (out / "summary.json").unlink(missing_ok=True)
+    only = [argument for name in names for argument in ("--only", name)]
     runner = str(Path(gate.__file__).resolve())
-    status = run([sys.executable, runner, "--only", fault.lane], out / "selftest.log")
-    said = (out / "selftest.log").read_text(encoding="utf-8", errors="replace")
+    run([sys.executable, runner, *only], out / "selftest.log")
+    printed = (out / "selftest.log").read_text(encoding="utf-8", errors="replace")
     if not (out / "summary.json").exists():
-        return f"the gate did not end: {said[-300:]}"
+        return {}, printed
     lanes = json.loads((out / "summary.json").read_text(encoding="utf-8"))["lanes"]
-    owners = {
-        name: lane["status"]
-        for name, lane in lanes.items()
-        if name == fault.lane or name.startswith(f"{fault.lane}/")
-    }
-    failed = [name for name, verdict in owners.items() if verdict == "FAIL"]
-    if status == 0 or not failed:
-        return f"{owners or fault.lane} did not fail, and the gate's exit status was {status}"
-    said = ""
-    for stem in map(gate.file_stem, failed):
-        for file in (out / f"{stem}.log", out / f"{stem}.jsonl"):
-            if file.exists():
-                said += file.read_text(encoding="utf-8", errors="replace")
-    return None if fault.says in said else f"{fault.lane} failed without saying `{fault.says}`"
+    return {name: lane["status"] for name, lane in lanes.items()}, printed
+
+
+def owned(lane: str, names: Iterable[str]) -> list[str]:
+    """The names that are `lane` or in the group of that name."""
+    return [name for name in names if name == lane or name.startswith(f"{lane}/")]
+
+
+def said_by(names: Iterable[str]) -> str:
+    """What the lanes wrote, in their logs and test events."""
+    stems = [gate.file_stem(name) for name in names]
+    files = [gate.OUT / f"{stem}.{suffix}" for stem in stems for suffix in ("log", "jsonl")]
+    return "".join(
+        file.read_text(encoding="utf-8", errors="replace") for file in files if file.exists()
+    )
+
+
+def unproving(faults: Sequence[Fault]) -> list[str]:
+    """The faults whose text is in what their lanes wrote without them, so it shows nothing."""
+    names = [lane.name for lane in gate.lanes()]
+    return [
+        f"{fault.name}: `{fault.says}` is in a log that passed"
+        for fault in faults
+        if fault.says in said_by(owned(fault.lane, names))
+    ]
+
+
+def lane_verdict(fault: Fault) -> str | None:
+    """Runs the fault's lane; says what is wrong, or `None` when the lane caught it."""
+    results, printed = run_lanes([fault.lane])
+    if not results:
+        return f"the gate did not end: {printed[-300:]}"
+    failed = [name for name in owned(fault.lane, results) if results[name] == "FAIL"]
+    if not failed:
+        return f"{fault.lane} did not fail: {results}"
+    if fault.says not in said_by(failed):
+        return f"{fault.lane} failed without saying `{fault.says}`"
+    return None
 
 
 def task_verdict(fault: Fault) -> str | None:
@@ -408,6 +433,16 @@ def main(arguments: Sequence[str] | None = None) -> int:
     before = gate.tree_state()
     missed = 0
     try:
+        if options.gate == "lanes":
+            began = time.monotonic()
+            results, printed = run_lanes(sorted({fault.lane for fault in faults}))
+            if set(results.values()) != {"PASS"}:
+                print(f"the lanes fail with no fault seeded:\n{printed[-3000:]}")
+                return 1
+            if problems := unproving(faults):
+                print("\n".join(problems))
+                return 1
+            print(f"passed  without a fault ({time.monotonic() - began:.0f}s)", flush=True)
         for fault in faults:
             began = time.monotonic()
             with seeded(fault):
