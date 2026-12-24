@@ -1127,7 +1127,7 @@ A part that is zero, negative or missing keeps its row and takes no cells of the
 
 ### Beside a live log
 
-A pane 38 columns wide, fed one value a second and holding the last 27.
+A pane 38 columns wide, fed one value a second and holding the last 27. The lines read in each second, oldest first, are 229, 224, 218, 224, 240, 262, 256, 246, 240, 246, 252, 246, 234, 231, 228, 240, 252, 268, 284, 278, 268, 259, 262, 271, 274, 262 and 257; then 262, and then 284 and 305.
 
 ```wireframe 80x16 id=side-pane-80
 14:02:17  GET /v1/runs 200              │ 300 ┈┈┈┈┈▁┈┈┈┈┈┈┈┈┈┈┈▂▅▄▂┈▁▃▃▁┈
@@ -1465,7 +1465,7 @@ Mon Tue Wed
 
 ### Negative and missing values
 
-A scale that runs below zero has its middle grid line at zero. An area fills from its lowest row, not from zero. Bars have no way down: a negative one is a stub that prints its value, and a missing one is a stub with none.
+A scale that runs below zero has its middle grid line at zero. An area fills from its lowest row, not from zero. Bars have no way down: a negative one is a stub that prints its value, and a missing one is a stub with none. The area and the line below both hold 4, −3, 2, −6 and 8.
 
 ```wireframe 40x7 id=negative-area-40
  8 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈▁█ 8
@@ -1524,22 +1524,22 @@ Mon Tue Wed Thu Fri
 
 ### Very many points
 
-600 values in a line and 200 bars, at 40 columns.
+A line of 600 values and 200 bars, at 40 columns. Value `i` of the line, from 0, is `round(60 + 30 * sin(i / 18) + 12 * sin(i / 4))` ms; value `i` of the bars is `round(60 + 30 * sin(i / 18))`.
 
 ```wireframe 40x7 id=many-points-40
-120 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈⢀┈┈┈┈┈┈┈┈┈
-     ⣀    ⢀⣀    ⢀⡀    ⣀⡸⡇   ⣀
-    ⠜ ⢱   ⡎ ⢣  ⢠⠃⠈⡆  ⢰⠁ ⡇  ⡸ ⢱
- 60 ┈┈┈⡇┈⢸┈┈⠘⡄┈⡜┈┈⠸⡀┈⡇┈┈⢱┈⢠⠃┈┈⢇┈● 63 ms
-       ⠸⣀⠇   ⢱⢠⠃   ⢇⡸   ⠈⡆⡜   ⠸⣀⠇
-        ⠁     ⠁    ⠈     ⠈     ⠁
+120 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+     ⡏⡆   ⡖⠤⡀   ⡏⡆   ⡦⠤⡀   ⡗⡄   ● 78 ms
+    ⠑⠁⡧⡀ ⢀⠇ ⡇  ⡗⠁⡧⡀ ⢠⠃ ⡇ ⢀⠗⠁⠧⡀ ⢸
+ 60 ┈┈┈⡇┈⡎┈┈⢇┈⢰⠁┈┈⡇⢠⠊┈┈⣇┈⢸┈┈┈⡇⢠⠊┈
+       ⠑⠜    ⠗⠊   ⠣⠜    ⡷⠁   ⠧⡸
+
   0 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
 ```
 
 ```wireframe 40x4 id=many-bars-40
- ▂▅▇████▇▅▃              ▃▅▇████▇▅▂
-████████████▆▃        ▃▆████████████▅▂
-███████████████▆▄▃▃▄▆██████████████████▆
+ ▂▅▇███▇▆▄▁            ▁▄▆▇███▇▅▃
+███████████▇▄▁      ▁▃▆███████████▅▃
+██████████████▇▅▄▄▅▆█████████████████▆▄▃
 ████████████████████████████████████████
 ```
 
@@ -1609,7 +1609,7 @@ Wed ▒▓█░▒█·▒▓█░▒▓█░▒
 
 ## ASCII
 
-Styles are the ones above. A sparkline draws the eight steps `_,-:+*#@`; a taller chart fills whole cells with `#`, and several areas and the parts of a donut take `#`, `:`, `+` and `-` in turn. So `=` is only ever a mark line and `.` only the grid or an empty cell of a heatmap. A line is `_` and `-` with `|` between rows, whichever [line style](#joined-lines) is set, and the marks of the series `*`, `o`, `x`, `+`, `#`, `@`, `%` and `&`.
+Styles are the ones above. A sparkline draws the eight steps `_,-:+*#@`; a taller chart fills whole cells with `#`, and several areas and the parts of a donut take `#`, `:`, `+` and `-` in turn. So `=` is only ever a mark line and `.` only the grid or an empty cell of a heatmap. A line is `_` and `-` with `|` between rows, whichever [line style](#joined-lines) is set, and the marks of the series `*`, `o`, `x`, `+`, `#`, `@`, `%` and `&`. Several lines draw their mark on their points, at least four columns apart, not only at the end, in colour as without it.
 
 ```wireframe 40x22 id=ascii-bars-40
      7   5   9
@@ -1747,7 +1747,7 @@ Fri --++**##++--
 
 ## Without colour
 
-Several lines draw their mark on their points, at least four columns apart, not only at the end. Several areas and the parts of a donut take a fill each, `█`, `░`, `▓` and `▒`, in whole cells and not `soft`: a cell is filled by a series that covers half of it or more, and always in the lowest row, so these move by rows and not by eighths. A bar's tone is lost; its value and label stay.
+Several lines draw their mark on their points, at least four columns apart, as in [ASCII](#ascii). Several areas and the parts of a donut take a fill each, `█`, `░`, `▓` and `▒`, in whole cells and not `soft`: a cell is filled by a series that covers half of it or more, and always in the lowest row, so these move by rows and not by eighths. A bar's tone is lost; its value and label stay.
 
 ```wireframe 40x22 id=no-colour-bars-40
      7   5   9

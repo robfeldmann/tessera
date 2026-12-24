@@ -1596,7 +1596,7 @@ Focus never lands in content that is loading. When the content takes the skeleto
 | State                                              | Owner       | Type                 | Reset or clamp rule                                                                   |
 | -------------------------------------------------- | ----------- | -------------------- | ------------------------------------------------------------------------------------- |
 | `shape`, `variant`, `lines`, `rows`, `tiles`, tone | program     | props                | counts clamp to their range; an unknown shape is `text`, an unknown variant `shimmer` |
-| now                                                | environment | milliseconds         | the shared clock; zero when the program starts                                        |
+| now                                                | environment | milliseconds         | the shared clock; zero at the first frame                                             |
 | motion off                                         | environment | `Bool`               | `TESSERA_REDUCE_MOTION`, unless the program sets it; then the blocks are plain        |
 | band, pulse                                        | derived     | a column, a step     | worked out at each draw; never stored                                                 |
 | tick requirement                                   | derived     | an interval, or none | 80 ms, 1000 ms, or none for `wire`, out of view, still, and a described surface       |
@@ -1621,6 +1621,7 @@ One element named "Loading", or the name the program sets ("Loading stats"), mar
 | 80 x nil, `block`                                    | 80x4    | four rows unless bounded                                   |
 | 80 x nil, `block`, at most 30% wide, at least 5 rows | 24x5    | the common `min` and `max`                                 |
 | nil x nil, `text`, `avatar`, `rows`, `block`         | 24 wide | a skeleton with no width to fill                           |
+| nil x nil, `card`, 3 tiles                           | 52x3    | every tile on one row, with 5 cells between two            |
 
 No frame changes the size.
 
