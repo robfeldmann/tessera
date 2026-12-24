@@ -158,6 +158,7 @@ package.targets.append(contentsOf: [
       CustomDump,
       DemoSupport,
       InlineSnapshotTesting,
+      KindCatalogue,
       SnapshotTesting,
       SnapshotTestingCustomDump,
       Tessera,

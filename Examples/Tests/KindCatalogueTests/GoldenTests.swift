@@ -66,14 +66,21 @@ struct GoldenTests {
     let state = try Self.state(named: name)
     let store = Self.store(for: state)
     let registry = Demos.registry()
+    var sizes: [Int: TerminalSize] = [:]
+    for width in Self.widths {
+      sizes[width] = try Self.size(of: state, width: width)
+    }
     for shot in GoldenMatrix.shots(of: state, widths: Self.widths) {
-      let size = try Self.size(of: state, width: shot.width)
+      let size = try #require(sizes[shot.width])
       try await registry.withHeadlessHost(
         name, at: .custom(size), terminal: shot.profile
       ) { host in
         let problems = GoldenMatrix.problems(
           of: host.screen, contentCharacters: state.contentCharacters, in: shot)
         #expect(problems.isEmpty, "\(name) at \(shot.name): \(problems)")
+        #expect(
+          host.screenRows.contains { !$0.isEmpty },
+          "\(name) at \(shot.name) draws nothing")
         let outcome = store.check(shot: shot.name, screen: host.screen)
         switch outcome {
         case .matches, .recorded:

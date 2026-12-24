@@ -810,8 +810,8 @@ for target in package.targets {
 // MARK: - 🚨 Warnings as Errors
 
 // CI's `lint`, `test`, and static Linux library jobs set TESSERA_WARNINGS_AS_ERRORS=1, as
-// do `mise run ci:check` and `ci:build-test`, so a Swift warning they compile, in a test
-// too, fails them. The DocC, Pages, and version consumer jobs do not set it, and the C
+// do `mise run ci:gate`, `ci:check`, and `ci:build-test`, so a Swift warning they compile, in
+// a test too, fails them. The DocC, Pages, and version consumer jobs do not set it, and the C
 // targets are not covered. Without the variable a build only warns (CONTRIBUTING.md).
 //
 // A package that depends on Tessera by version or branch sees neither the warnings nor the

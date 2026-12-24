@@ -97,7 +97,8 @@ import TesseraTerminalCore
     setting(\.hint, [first] + more)
   }
 
-  /// This toast taken down after `milliseconds`; it can only shorten the stay.
+  /// This toast with a time limit of `milliseconds`, which is described and takes no notice
+  /// down.
   public func ttl(_ milliseconds: Int?) -> Self {
     setting(\.ttl, milliseconds)
   }

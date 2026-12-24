@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#MISE description="Report the test time a change adds, from the events of two gates"
+#USAGE arg "<before>" help="A folder of test events, such as a copy of .build/gate"
+#USAGE arg "<after>" var=#true help="A folder of the change's test events; repeat it to rule out a slow run"
+#USAGE flag "--budget <seconds>" help="How long the change's new tests may take together"
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+exec python3 scripts/gate/times.py "$@"

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#MISE description="Run the whole gate a change passes before review, each check once"
+#USAGE flag "--only <lane>" var=#true help="Run one lane or group of lanes, and what it needs; repeat for more"
+#USAGE flag "--pool <n>" help="How many lanes run at a time"
+#USAGE flag "--list" help="Print the lanes and stop"
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+exec python3 scripts/gate/gate.py "$@"

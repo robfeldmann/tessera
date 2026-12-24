@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="Seed one fault at a time and require the gate lane that owns it to fail"
+#USAGE flag "--only <fault>" var=#true help="Seed one fault; repeat for more"
+#USAGE flag "--list" help="Print the faults and stop"
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+exec python3 scripts/gate/selftest.py "$@"
