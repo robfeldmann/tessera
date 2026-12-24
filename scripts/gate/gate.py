@@ -675,6 +675,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
         signal.signal(number, cancel)
     began = time.monotonic()
     with only_gate_here():
+        (OUT / "summary.json").unlink(missing_ok=True)
         before = tree_state()
         try:
             results = run(
@@ -692,11 +693,13 @@ def main(arguments: Sequence[str] | None = None) -> int:
             return 130
         seconds = time.monotonic() - began
         summary = {
+            "commit": before.commit,
             "counts": counts,
             "lanes": {
                 name: {"seconds": round(r.seconds, 1), "status": r.status}
                 for name, r in results.items()
             },
+            "only": options.only,
             "pool": options.pool,
             "seconds": round(seconds, 1),
         }
@@ -704,7 +707,11 @@ def main(arguments: Sequence[str] | None = None) -> int:
     for name, count in counts.items():
         print(f"{count:6} {name}")
     passed = all(result.status == "PASS" for result in results.values())
-    print(f"GATE {'PASSED' if passed else 'FAILED'} ({seconds:.0f}s)")
+    verdict = "PASSED" if passed else "FAILED"
+    if options.only:
+        print(f"LANES {verdict} ({', '.join(options.only)}) ({seconds:.0f}s)")
+    else:
+        print(f"GATE {verdict} ({seconds:.0f}s)")
     return 0 if passed else 1
 
 

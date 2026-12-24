@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import textwrap
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -305,6 +306,42 @@ class SelftestTests(unittest.TestCase):
             text = (gate.ROOT / fault.path).read_text(encoding="utf-8")
             with self.subTest(fault.name):
                 self.assertNotEqual(fault.seeded(text), text)
+
+
+class MainTests(unittest.TestCase):
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.out = Path(folder.name)
+        lanes = [gate.Lane("lint", ("true",)), gate.Lane("docs", ("sleep", "30"))]
+        for name, value in {
+            "OUT": self.out,
+            "join_queue": lambda: None,
+            "lanes": lambda: lanes,
+            "received": [],
+            "tally": lambda _: (gate.Result("PASS"), {}),
+            "tree_state": lambda: gate.Tree("c0ffee", {}),
+        }.items():
+            patch = mock.patch.object(gate, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+        for number in (signal.SIGHUP, signal.SIGINT, signal.SIGTERM):
+            self.addCleanup(signal.signal, number, signal.getsignal(number))
+
+    def test_a_run_of_some_lanes_never_says_the_gate_passed(self) -> None:
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(gate.main(["--only", "lint"]), 0)
+        self.assertNotIn("GATE", output.getvalue())
+        self.assertIn("LANES PASSED (lint)", output.getvalue())
+        summary = json.loads((self.out / "summary.json").read_text())
+        self.assertEqual((summary["commit"], summary["only"]), ("c0ffee", ["lint"]))
+
+    def test_a_cancelled_gate_leaves_no_summary_of_the_one_before(self) -> None:
+        (self.out / "summary.json").write_text("{}")
+        threading.Timer(0.5, os.kill, (os.getpid(), signal.SIGTERM)).start()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(gate.main([]), 130)
+        self.assertFalse((self.out / "summary.json").exists())
 
 
 class ReportTests(unittest.TestCase):
