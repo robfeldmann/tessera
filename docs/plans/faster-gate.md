@@ -14,13 +14,13 @@ Goal: a change's whole gate takes about 5 minutes on a warm checkout and under 8
 
 - [x] 1 Seeded faults: 24 faults, each caught by the lane that owns it with one lane at a time (`mise run ci:gate-selftest`), and 19 of them caught by the older tasks (`--gate tasks`; the other five repeat a task already shown). The checkout was unchanged after each run.
 - [x] 2 One configuration: 1085 s cold on the work Mac, setup included, against 1475 s; 4715 tests in 296 suites, 143 in 22, and 393 scenarios, as in the baseline.
-- [ ] 3 Lanes and shards
-- [ ] 4 A warm checkout and a queue
-- [ ] 5 Trims
+- [x] 3 Lanes and shards: 356 to 379 s cold on the work Mac in three runs (404 to 474 with setup) and 141 to 145 s warm, against 1085 s in one lane; on the MacBook Pro 164 s cold and 80 to 117 s warm, against 535 s. The counts were the baseline's in every run. The timing lane passed 20 of 20 beside 27 busy loops on the MacBook Pro. The faults were each caught by their lane, 27 in one run and the last one alone after its seed was corrected.
+- [x] 4 A warm checkout and a queue: a second gate of the same commit was ready in 0 s, compiled only SwiftPM's command plugins, and took 141 s with the cold gate's counts. A gate of another name waited its turn, a newer commit of the same name cancelled the older one, and closing the connection, in setup and in the middle of the tests, left no process behind.
+- [x] 5 Trims: `ReplayRoundTripTests` and `TernRecordingTests` take about 9 s together against 28, the viewport test 9.3 against 10.6, `GoldenTests` 31 against 33. No golden, test, or case changed.
 - [ ] 6 A ratchet on test time
 - [ ] 7 Autoresearch
 
-Next: slice 3.
+Next: slice 6.
 
 ## Approach
 
@@ -80,7 +80,12 @@ Delivers: a capped run that looks for more time in the corpus, the root suite, a
 - 2026-12-24 `quality:format`, `core:test`, and `quality:lint` stay as they are for contributors; `ci:gate` joins them, because small focused runs are still how work is done between gates. (lead)
 - 2026-12-24 A test lane passes on its test events, not on its exit status, and a `tally` compares what ran with `swift test list` and the scenario files, because `swift test` exits 0 when a filter matches nothing. (lead)
 - 2026-12-24 The gate fails when a file of the checkout changes while it runs. The alternative is to let an edit during a gate pass unnoticed, which judges a commit nobody made. (owner to weigh)
+- 2026-12-24 The gate runs as many lanes at once as the machine has cores, longest first, because the lanes are mostly single threads and a smaller pool left cores idle. (lead)
+- 2026-12-24 `docs:lint` runs in every gate, although it bounds a cold one: 355 to 379 s beside the other lanes, 220 s alone, where the next longest path is a build and its longest shard. Warm it takes 114 to 130 s, about as long as the longest test shard. The alternative is to run it only when a change touches documentation, which misses a symbol that is renamed or removed under a link. (owner to weigh)
+- 2026-12-24 The corpus runs in four shards, each twice in one process (`--repeat 2`), so state that one scenario leaks into another is caught within a shard and not across shards. The alternative is one lane for the whole corpus, which would then bound a warm gate. (owner to weigh)
 
 ## Discoveries
 
 - The corpus runs on one thread: a sample used 9.41 s of CPU in 9.57 s.
+- The registry's `kinds/` names are not all catalogue states: 21 driven pages, such as `kinds/menu/driven`, have no golden, so the viewport test leaves out the catalogue's states by name and still draws those pages.
+- Each page's recording has the same bytes every time it is made, in either order of the pages, so a test that reads a shared one sees what a fresh one would show.
