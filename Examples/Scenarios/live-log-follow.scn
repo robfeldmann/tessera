@@ -1,11 +1,11 @@
 # The log follows its end as lines arrive. Once it is let go by a page it holds its place
 # and counts what came in, and F returns it to the end. A page taken at once after that
 # starts from the end, though the row last asked for is the same one.
-app live-log
+app live-log/running
 size 80x22
 term colors=true theme=probe motion=off
 
-wait 252s
+wait 2s
 expect text 19 "│ █████████████████████    │ 12:05:09 info  GET /v1/orders 200 12ms            █"
 wait 2s
 expect text "12:05:11"

@@ -1,0 +1,13 @@
+# The same bounds with 1,000 lines in the log, as many as it keeps.
+app live-log/full
+size 80x22
+term colors=true theme=probe
+
+wait 1s
+expect cost bodies<=80 bytes<=4096
+
+resize 120x40
+wait 80ms
+expect cost bodies<=0 measures<=0 placements<=0 bytes<=256
+wait 920ms
+expect cost bodies<=80 bytes<=8192

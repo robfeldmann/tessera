@@ -11,7 +11,7 @@ Lines   506   Errors  32   Rate  142 /min
 │                          │                         ⌸                         │
 │                          │                                                   │
 │                          │                   No lines yet                    │
-│                          │      billing has failed and writes nothing.       │
+│                          │                billing has failed.                │
 │                          │                                                   │
 │                          │                                                   │
 │ Lines every 10 seconds   │                                                   │

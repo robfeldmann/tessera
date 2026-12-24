@@ -2,11 +2,11 @@
 # it, Shift-K and Shift-J page the log from the list and F goes back to its end, and Tab
 # goes from the list to the divider and back, passing over the log. The divider moves with
 # the arrows and goes back with `=`.
-app live-log
+app live-log/running
 size 80x22
 term colors=true theme=probe motion=off
 
-wait 252s
+wait 2s
 expect focused role=list
 key ArrowDown
 expect text "▌ ● worker"

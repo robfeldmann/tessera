@@ -5,7 +5,8 @@
 
 extension LiveLogApp {
   func page(_ session: Session) -> some View {
-    let hasPages = isLogShown && session.connection.hasLog && service.status == .running
+    let hasPages =
+      isLogShown && session.connection.hasLog && logGeometry.maximumOffset > 0
     return VStack(alignment: .leading, spacing: 0) {
       if isCompact {
         screens(session)
@@ -244,7 +245,7 @@ extension LiveLogApp {
   /// Why `service`'s log holds no line.
   private static func silence(of service: LogStream.Service) -> String {
     switch service.status {
-    case .failed: "\(service.name) has failed and writes nothing."
+    case .failed: "\(service.name) has failed."
     case .idle: "cron runs at 13:00 and writes\nits first line then."
     case .running: "\(service.name) has not written one yet."
     }

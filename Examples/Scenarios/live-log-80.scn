@@ -1,9 +1,9 @@
 # The page at 80 columns, following its end: what is there, and two seconds on.
-app live-log
+app live-log/running
 size 80x22
 term colors=true theme=probe motion=off
 
-wait 252s
+wait 2s
 expect wireframe docs/design/kinds/split.md log-80
 wait 2s
 expect wireframe docs/design/kinds/split.md log-grown-80

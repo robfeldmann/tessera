@@ -1,9 +1,9 @@
 # The log of a service that has written nothing, on the narrow page's second screen.
-app live-log
+app live-log/running
 size 40x20
 term colors=true theme=probe motion=off
 
-wait 252s
+wait 2s
 key ArrowDown
 key ArrowDown
 key ArrowDown

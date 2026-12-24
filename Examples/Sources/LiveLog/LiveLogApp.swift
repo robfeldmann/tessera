@@ -53,9 +53,12 @@ public final class LiveLogApp: @MainActor Application {
       guard connection == .live else {
         return .none
       }
-      // The beats are counted from the program's first frame, and a retry's start is not on
-      // a whole interval from it.
-      return .every(start == .zero ? interval : .seconds(1))
+      // The beats are counted from the program's first frame, and an attempt need not start
+      // on a whole interval from it, as one made by a retry does not.
+      let (seconds, attoseconds) = start.components
+      let isOnTheBeat =
+        attoseconds == 0 && seconds.isMultiple(of: interval.components.seconds)
+      return .every(isOnTheBeat ? interval : .seconds(1))
     }
 
     /// The log at `now`, or nil where there is none.
@@ -83,6 +86,8 @@ public final class LiveLogApp: @MainActor Application {
   /// The narrowest screen whose two panes keep their least widths.
   static let splitColumns = 69
 
+  /// How long before the page appeared the first attempt began.
+  private(set) var age = Duration.zero
   /// The number of the attempt at the stream, which gives the views of it their identity.
   private(set) var attempt = 0
   private(set) var columns = 80
@@ -102,7 +107,7 @@ public final class LiveLogApp: @MainActor Application {
 
   public var body: some View {
     TimelineView(.none) { attempt in
-      let start = attempt.appeared
+      let start = attempt.appeared - self.age
       let opening = self.opening
       TimelineView(
         opening == .connects ? .at(start + Self.connectingTime) : .none
@@ -122,8 +127,10 @@ public final class LiveLogApp: @MainActor Application {
 
   public init() {}
 
-  /// A page whose first attempt at the stream goes as `opening` says.
-  public init(opening: Opening) {
+  /// A page whose first attempt at the stream goes as `opening` says, and began `age` before
+  /// the page appeared, so that it opens on an attempt that has run that long.
+  public init(opening: Opening = .connects, openedFor age: Duration = .zero) {
+    self.age = age
     self.opening = opening
   }
 
@@ -151,6 +158,9 @@ public final class LiveLogApp: @MainActor Application {
       return
     }
     self.service = service
+    // A log with no line has no scroll view to report a geometry, and must not keep the
+    // last one's.
+    logGeometry = LogGeometry()
     follow(true)
   }
 
@@ -172,7 +182,9 @@ public final class LiveLogApp: @MainActor Application {
   /// Opens the stream again.
   func retry() {
     opening = .connects
+    age = .zero
     attempt += 1
+    logGeometry = LogGeometry()
     follow(true)
   }
 }

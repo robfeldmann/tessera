@@ -1,0 +1,27 @@
+# What a beat costs while the stream opens and after a retry. A retried stream began between
+# the program's whole seconds, so the list and the chart are built every second rather than
+# every ten, within the same bounds.
+app live-log/error
+size 120x40
+term colors=true theme=probe
+
+wait 12300ms
+key r
+
+# Three skeletons shimmer over some forty rows, so a beat writes more than the spinner's
+# cells, and still evaluates, measures, and places nothing.
+wait 80ms
+expect cost bodies<=0 measures<=0 placements<=0 bytes<=4096
+wait 560ms
+expect cost bodies<=0 measures<=0 placements<=0 bytes<=4096
+
+wait 1760ms
+expect text "Live  2.4s"
+wait 1300ms
+expect cost bodies<=80 bytes<=8192
+
+key ArrowDown
+key ArrowDown
+expect text "billing has failed."
+wait 1s
+expect cost bodies<=24 bytes<=4096

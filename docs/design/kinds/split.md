@@ -2227,7 +2227,7 @@ Lines   595   Errors  37   Rate  142 /min
 |  * worker        64 /min | 12:04:40 info  POST /v1/orders 201 41ms           |
 |  x billing        failed | 12:04:41 warn  retry 1 of 3: inventory timed out~ |
 |  * search        18 /min | 12:04:42 info  GET /v1/orders/9931 200 9ms        |
-|  o cron             idle | 12:04:43 error inventory: connection refused 10.~ |
+|  o cron             idle | 12:04:43 error inventory: connection refused~     |
 |                          | 12:04:44 info  GET /healthz 200 1ms               |
 |                          | 12:04:45 info  GET /v1/orders 200 12ms            |
 |                          | 12:04:46 info  GET /v1/orders 200 14ms            |
@@ -2235,7 +2235,7 @@ Lines   595   Errors  37   Rate  142 /min
 |                          | 12:04:48 info  POST /v1/orders 201 41ms           |
 |                          | 12:04:49 warn  retry 1 of 3: inventory timed out~ |
 |                          | 12:04:50 info  GET /v1/orders/9931 200 9ms        |
-| Lines every 10 seconds   | 12:04:51 error inventory: connection refused 10.~ #
+| Lines every 10 seconds   | 12:04:51 error inventory: connection refused~     #
 | ..#..################ 24 | 12:04:52 info  GET /healthz 200 1ms               |
 | #####################    | 12:04:53 info  GET /v1/orders 200 12ms            |
 | #####################    | 12:04:54 info  GET /v1/orders 200[v 38 new lines] |
@@ -2259,7 +2259,7 @@ Lines   506   Errors  32   Rate  142 /min
 │  ✘ billing        failed │ 12:04:56 info  POST /v1/orders 201 41ms           │
 │  ● search        18 /min │ 12:04:57 warn  retry 1 of 3: inventory timed out… │
 │  ○ cron             idle │ 12:04:58 info  GET /v1/orders/9931 200 9ms        │
-│                          │ 12:04:59 error inventory: connection refused 10.… │
+│                          │ 12:04:59 error inventory: connection refused…     │
 │                          │ 12:05:00 info  GET /healthz 200 1ms               │
 │                          │ 12:05:01 info  GET /v1/orders 200 12ms            │
 │                          │ 12:05:02 info  GET /v1/orders 200 14ms            │
@@ -2267,7 +2267,7 @@ Lines   506   Errors  32   Rate  142 /min
 │                          │ 12:05:04 info  POST /v1/orders 201 41ms           │
 │                          │ 12:05:05 warn  retry 1 of 3: inventory timed out… │
 │ Lines every 10 seconds   │ 12:05:06 info  GET /v1/orders/9931 200 9ms        │
-│ ┈┈▂▁┈▂▄▃▅▆▄▃▅▇▆▅▇▆█▇▇ 24 │ 12:05:07 error inventory: connection refused 10.… │
+│ ┈┈▂▁┈▂▄▃▅▆▄▃▅▇▆▅▇▆█▇▇ 24 │ 12:05:07 error inventory: connection refused…     │
 │ ▆███▇████████████████    │ 12:05:08 info  GET /healthz 200 1ms               │
 │ █████████████████████    │ 12:05:09 info  GET /v1/orders 200 12ms            █
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
@@ -2291,7 +2291,7 @@ Lines   506   Errors  32   Rate  142 /min
 │  ✘ billing        failed │ 12:04:56 info  POST /v1/orders 201 41ms           │
 │  ● search        18 /min │ 12:04:57 warn  retry 1 of 3: inventory timed out… │
 │  ○ cron             idle │ 12:04:58 info  GET /v1/orders/9931 200 9ms        │
-│                          │ 12:04:59 error inventory: connection refused 10.… │
+│                          │ 12:04:59 error inventory: connection refused…     │
 │                          │ 12:05:00 info  GET /healthz 200 1ms               │
 │                          │ 12:05:01 info  GET /v1/orders 200 12ms            │
 │                          │ 12:05:02 info  GET /v1/orders 200 14ms            │
@@ -2299,39 +2299,41 @@ Lines   506   Errors  32   Rate  142 /min
 │                          │ 12:05:04 info  POST /v1/orders 201 41ms           │
 │                          │ 12:05:05 warn  retry 1 of 3: inventory timed out… │
 │ Lines every 10 seconds   │ 12:05:06 info  GET /v1/orders/9931 200 9ms        │
-│ ┈┈▂▁┈▂▄▃▅▆▄▃▅▇▆▅▇▆█▇▇ 24 │ 12:05:07 error inventory: connection refused 10.… │
+│ ┈┈▂▁┈▂▄▃▅▆▄▃▅▇▆▅▇▆█▇▇ 24 │ 12:05:07 error inventory: connection refused…     │
 │ ▆███▇████████████████    │ 12:05:08 info  GET /healthz 200 1ms               │
 │ █████████████████████    │ 12:05:09 info  GET /v1/orders 200 12ms            █
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
 ↑↓ move · ⇥ divider · J/K page · q quit
 ── style ──
-bbbbdddddddddddd..................................................b.....dddddddd
-dddddd.....dddddddddd...dddddddd....ddddd
+bbbbdddddddddddd..................................................b.......dd.ddd
+dddddd.....dddddddddd...dddddddd.....dddd
 
-............................dddddddddddddddddddddddddddddddddddddddddddddddddddd
-.rrrrrrrrrrrrrrrrrrrrrrrrrr..dddddddd.ddddd....................................d
-...................ddddddd...dddddddd.ddddd....................................d
-....................dddddd...dddddddd.ddddd....................................d
-...................ddddddd...dddddddd..........................................d
-...d..................dddd...dddddddd.ddddd....................................d
-.............................dddddddd..........................................d
-.............................dddddddd.ddddd....................................d
-.............................dddddddd.ddddd....................................d
-.............................dddddddd.ddddd....................................d
-.............................dddddddd.ddddd....................................d
-.............................dddddddd.ddddd....................................d
-.............................dddddddd..........................................d
-..dddddddddddddddddddddd.....dddddddd.ddddd....................................d
-..ddddddddddddddddddddd.bb...dddddddd..........................................d
-..ddddddddddddddddddddd......dddddddd.ddddd....................................d
-..ddddddddddddddddddddd......dddddddd.ddddd....................................b
-............................dddddddddddddddddddddddddddddddddddddddddddddddddddd
-bbddddddddbdddddddddddbbbddddddddbddddd
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbdddddddddddddddddddddddddddddddddddddddddddddddddddd
+bbrrrrrrrrrrrrrrrrrQQQQQQQrb.dddddddd.ddddd....................................d
+b..................ddddddd.b.dddddddd.ddddd....................................d
+b...................dddddd.b.dddddddd.ddddd....................................d
+b..................ddddddd.b.dddddddd..........................................d
+b..d..................dddd.b.dddddddd.ddddd....................................d
+b..........................b.dddddddd..........................................d
+b..........................b.dddddddd.ddddd....................................d
+b..........................b.dddddddd.ddddd....................................d
+b..........................b.dddddddd.ddddd....................................d
+b..........................b.dddddddd.ddddd....................................d
+b..........................b.dddddddd.ddddd....................................d
+b..........................b.dddddddd..........................................d
+b.dddddddddddddddddddddd...b.dddddddd.ddddd....................................d
+b.ddddddddddddddddddddd.bb.b.dddddddd..........................................d
+b.ddddddddddddddddddddd....b.dddddddd.ddddd....................................d
+b.ddddddddddddddddddddd....b.dddddddd.ddddd....................................b
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbdddddddddddddddddddddddddddddddddddddddddddddddddddd
+XXddddddddXdddddddddddXXXddddddddXddddd
 ── legend ──
 .  default
 d  dim -- `secondary`, `border`: times, captions, rings and tracks
-b  bold -- the title, keys, thumbs and marks
+b  bold -- the title, keys, thumbs and marks, and the edges of the pane that holds focus
 r  reverse -- the chosen row in the focused list
+Q  dim reverse -- the count of the chosen row
+X  bold dim -- the keys of the key legend
 ```
 
 ## The panes

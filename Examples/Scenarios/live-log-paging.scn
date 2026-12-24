@@ -10,7 +10,7 @@ wait 12s
 key K
 expect text 21 "↑↓ move · ⇥ divider · J/K page · f follow · q quit"
 key f
-wait 230s
+wait 38s
 key J
 wait 15s
 key K

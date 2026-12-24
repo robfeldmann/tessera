@@ -4,7 +4,6 @@ app live-log/lost
 size 80x22
 term colors=true theme=probe motion=off
 
-wait 12300ms
 expect wireframe docs/design/kinds/split.md log-lost-80
 check
 key r

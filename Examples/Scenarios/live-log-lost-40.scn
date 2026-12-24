@@ -4,7 +4,6 @@ app live-log/lost
 size 40x20
 term colors=true theme=probe motion=off
 
-wait 12300ms
 expect text 19 "↑↓ move · ⏎ open · r retry · q quit"
 key Enter
 expect text "✘ The stream closed.  ▐Retry  r▌"

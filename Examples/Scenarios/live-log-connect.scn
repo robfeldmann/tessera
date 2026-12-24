@@ -10,5 +10,5 @@ expect text "Lines     –"
 wait 1ms
 expect text "Live"
 expect text "▌ ● api-gateway"
-expect text 21 "↑↓ move · ⇥ divider · J/K page · q quit"
+expect text 21 "↑↓ move · ⇥ divider · q quit"
 check

@@ -1,0 +1,18 @@
+# With motion off a wait writes only the elapsed time, and a screen that shows none has no
+# tick at all: the log of a stream that could not be opened.
+app live-log/error
+size 40x20
+term colors=true theme=probe motion=off
+
+key Enter
+expect ticks none
+wait 60s
+expect cost bodies<=0 bytes<=0
+
+resize 120x40
+key r
+expect ticks every 100ms
+wait 80ms
+expect cost bytes<=0
+wait 20ms
+expect cost bodies<=0 measures<=0 placements<=0 bytes<=64
