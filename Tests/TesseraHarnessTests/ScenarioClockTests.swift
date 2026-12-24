@@ -76,6 +76,36 @@ private struct Restless: DescribedView {
   }
 }
 
+/// Beats every 100ms until 1s, and ends its application at 200ms.
+private struct Fuse: DescribedView {
+  let app: FuseApp
+  var viewDescription: ViewDescription { ViewDescription(role: "label", label: "fuse") }
+  var body: some View {
+    EnvironmentReader { environment in
+      text(at: environment.now)
+    }
+  }
+  func tickRequirement(in environment: EnvironmentValues) -> TickRequirement {
+    .every(.milliseconds(100), until: .seconds(1))
+  }
+  private func text(at time: Duration) -> Text {
+    MainActor.assumeIsolated { app.burn(until: time) }
+    return Text("burning")
+  }
+}
+
+@MainActor
+private final class FuseApp: @MainActor Application {
+  private(set) var isFinished = false
+  var body: some View { Fuse(app: self) }
+
+  func apply(_ event: InputEvent) {}
+
+  func burn(until time: Duration) {
+    isFinished = time >= .milliseconds(200)
+  }
+}
+
 private final class ClockApp<Content: View>: Application {
   private let content: Content
 
@@ -100,6 +130,7 @@ struct ScenarioClockTests {
   private static func registry() -> ApplicationRegistry {
     var registry = ApplicationRegistry()
     registry.register("beats", viewports: [.desktop]) { ClockApp(Beats()) }
+    registry.register("fuse", viewports: [.desktop]) { FuseApp() }
     registry.register("growth", viewports: [.desktop]) { ClockApp(Self.growth) }
     registry.register("later", at: .milliseconds(250), viewports: [.desktop]) {
       ClockApp(Self.growth)
@@ -113,7 +144,7 @@ struct ScenarioClockTests {
   private func play(_ source: String) async throws -> ScenarioReport {
     let scenario = try ScenarioParser.parse(
       source, file: "t.scn",
-      knownApps: ["beats", "growth", "later", "notice", "restless", "still"])
+      knownApps: ["beats", "fuse", "growth", "later", "notice", "restless", "still"])
     return await ScenarioPlayer.run(scenario, name: "t.scn", registry: Self.registry())
   }
 
@@ -227,6 +258,26 @@ struct ScenarioClockTests {
 
     expectNoDifference(failures(replayed), [])
     expectNoDifference(replayed.observations.last?.lines.prefix(2), ["beat 4", "g###"])
+  }
+
+  // MARK: An app that finishes
+
+  @Test(arguments: ["wait 500ms", "settle"])
+  func `a tick that finishes the application ends the statement that moved the clock`(
+    statement: String
+  ) async throws {
+    let report = try await play("app fuse\n\(statement)\nexpect text \"burning\"")
+
+    expectNoDifference(
+      failures(report),
+      [
+        "3 expect text: the application finished at line 2 (`\(statement)`), and in a "
+          + "terminal nothing after it runs [] []"
+      ])
+    expectNoDifference(
+      report.trace.dropFirst().map(\.event.at), [100_000_000, 200_000_000])
+    let replayed = await replay(report.trace, app: "fuse")
+    expectNoDifference(failures(replayed), [])
   }
 
   @Test

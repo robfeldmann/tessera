@@ -12,21 +12,24 @@ extension ScenarioPlayer {
   static let settleLimit: Duration = .seconds(60)
 
   /// Moves the views' clock on by `duration`: one step to each instant the views in sight ask
-  /// for on the way, and one to the end.
+  /// for on the way, and one to the end. A tick that finishes the application ends it, as
+  /// it ends a live program.
   static func moveClock(_ duration: Duration, on host: any ScenarioHost) async throws {
     let end = host.time + duration
-    while let tick = host.nextTick, tick < end {
+    while !host.isFinished, let tick = host.nextTick, tick < end {
       try await host.advance(to: tick)
     }
-    try await host.advance(to: end)
+    if !host.isFinished {
+      try await host.advance(to: end)
+    }
   }
 
   /// Moves the views' clock from one instant the views ask for to the next until none of them
-  /// asks for a tick that comes to an end, and answers why when that takes longer than
-  /// ``settleLimit``.
+  /// asks for a tick that comes to an end or a tick finishes the application, and answers
+  /// why when that takes longer than ``settleLimit``.
   static func settle(_ host: any ScenarioHost) async throws -> TickDifference? {
     let limit = host.time + settleLimit
-    while let tick = host.nextTick {
+    while !host.isFinished, let tick = host.nextTick {
       let ending = host.tickRequirements.filter(\.isBounded)
       guard !ending.isEmpty else {
         break

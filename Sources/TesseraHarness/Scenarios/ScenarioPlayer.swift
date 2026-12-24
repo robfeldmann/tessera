@@ -499,6 +499,9 @@ enum ScenarioPlayer {
             failure("the host could not draw the tick: \(error)", verb: "harness"))
           return
         }
+        if host.isFinished {
+          finisher = line
+        }
 
       case .settle:
         do {
@@ -512,6 +515,9 @@ enum ScenarioPlayer {
           outcome.failures.append(
             failure("the host could not draw the tick: \(error)", verb: "harness"))
           return
+        }
+        if host.isFinished {
+          finisher = line
         }
 
       case .expectTicks(let expected):

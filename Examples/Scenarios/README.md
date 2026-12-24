@@ -131,6 +131,8 @@ A view that draws by the clock asks for the instant it wants to be drawn again: 
 
 `wait DURATION` moves the clock to each instant asked for before `DURATION` has passed, and then to its end. Each is one step with its own record in the trace, so `expect cost` after a `wait` reads the last of them, which draws nothing when no view asked for that instant.
 
+A tick that finishes the application ends the `wait` or `settle` there, as it ends a live program, and a statement after it fails.
+
 `settle` moves the clock from tick to tick while some view asks for one that comes to an end, such as a notice that expires or an animation with a last frame. Beats without an end, such as a spinner's, pass on the way and do not keep it waiting. When a view still asks after 60 s of the clock, the statement fails and names what was asked for. It takes no step when nothing asks for an end.
 
 `expect ticks` reads what is asked for now, without moving the clock. `expect ticks every 80ms` holds when the earliest tick is one of beats 80 ms apart, whether or not they end. `expect ticks at 2s` holds when the earliest is the one instant 2 s after the first frame, and `expect ticks none` when no view asks for any.
