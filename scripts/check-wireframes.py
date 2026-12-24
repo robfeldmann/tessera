@@ -476,6 +476,18 @@ def _has_reciprocal_horizontal_edge(
     )
 
 
+def _is_stroke(grid: list[dict[int, str]], top: int, left: int) -> bool:
+    """Whether the corner is a step of a chart's joined line: the line comes up to it from
+    a `╯`, straight or through `│`, or from under the `─` of a line that crosses it. The left
+    edge of a box ends in a corner that opens to the right."""
+    if grid[top].get(left) != "╭":
+        return False
+    row = top + 1
+    while row < len(grid) and grid[row].get(left) == "│":
+        row += 1
+    return row < len(grid) and grid[row].get(left) in ("╯", "─")
+
+
 def check_wireframe_geometry(rows: list[str], first_markdown_line: int) -> list[str]:
     """Validate closed Unicode boxes and return line/terminal-column diagnostics.
 
@@ -494,6 +506,8 @@ def check_wireframe_geometry(rows: list[str], first_markdown_line: int) -> list[
 
     for top, cells in enumerate(grid):
         for left in _corner_columns(cells, TOP_LEFT_CORNERS):
+            if _is_stroke(grid, top, left):
+                continue
             right_corners = [
                 column
                 for column in _corner_columns(cells, TOP_RIGHT_CORNERS)

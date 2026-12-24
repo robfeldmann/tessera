@@ -32,6 +32,14 @@ class GeometryTests(unittest.TestCase):
             with self.subTest(rows=rows):
                 self.assert_geometry_clean(rows)
 
+    def test_the_steps_of_a_joined_line_are_no_boxes(self) -> None:
+        self.assert_geometry_clean(["   ╭──╮", "───╯  ╰──"])
+        self.assert_geometry_clean(["   ╭──╮", "   │  │", "───╯  ╰──"])
+        self.assert_geometry_clean(["─╮  ╭──", " ╰─────╮", "  ╭─╯  ╰", "──╯"])
+        for broken in (["╭──╮", "│  │", "   ╯"], ["╭──╮", "│  │"]):
+            with self.subTest(rows=broken):
+                self.assertNotEqual(checker.check_wireframe_geometry(broken, 1), [])
+
     def test_dashed_vertical_runs_are_lines_a_shift_breaks(self) -> None:
         for dash in "╎╏":
             with self.subTest(dash=dash):
