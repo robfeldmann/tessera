@@ -177,6 +177,8 @@ public final class ViewGraph {
   /// its place.
   private var newGroupedOpeners: [RuntimeNode] = []
   private let now: () -> ContinuousClock.Instant
+  /// The lines drawn inside the panes of the pane stacks being drawn.
+  private var paneLines = _PaneLines()
   private lazy var rootNode = buildNode(
     view: makeRoot(),
     identity: .root,
@@ -2536,14 +2538,40 @@ extension ViewGraph {
   private func render(_ node: RuntimeNode, into frame: borrowing Frame) {
     if let leafStorage = node.leafStorage, !node.clip.isEmpty {
       frame.withRenderRegion(in: node.frame, clip: node.clip) { region in
-        leafStorage.render(in: &region, environment: node.environment)
+        if let line = leafStorage.lineStorage {
+          line.render(
+            in: &region, environment: node.environment, at: node.frame.origin,
+            meeting: paneLines.inside)
+          if paneLines.keepsLines {
+            paneLines.append(line.line(cells: node.clip, environment: node.environment))
+          }
+        } else {
+          leafStorage.render(in: &region, environment: node.environment)
+        }
       }
       statistics.renderedNodes += 1
     }
 
+    if node.isPaneStack {
+      renderPaneStack(node, into: frame)
+      return
+    }
     for child in node.children {
       render(child, into: frame)
     }
+  }
+
+  /// Draws the panes of a ``_PaneStackView``, then the lines between them, which join the
+  /// lines drawn inside the panes.
+  private func renderPaneStack(_ node: RuntimeNode, into frame: borrowing Frame) {
+    let outer = paneLines.enterStack()
+    for child in node.children where child.isPane {
+      render(child, into: frame)
+    }
+    for child in node.children where !child.isPane {
+      render(child, into: frame)
+    }
+    paneLines.leaveStack(outer)
   }
 
   /// Draws each layer that has a frame over what is drawn before it, in the list's order.

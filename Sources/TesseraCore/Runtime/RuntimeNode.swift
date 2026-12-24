@@ -103,6 +103,8 @@ package final class RuntimeNode {
   package let holdsProgramKeys: Bool
   /// Whether the node's view is a ``_PaneStackView``.
   package let isPaneStack: Bool
+  /// Whether the node is a pane of the ``_PaneStackView`` directly above it.
+  package let isPane: Bool
   /// Whether the node's view is a ``_ScreenStackView``.
   package let isScreenStack: Bool
   /// Whether the node's view is a ``_DefaultFocusPreferring``, which says whether what it
@@ -236,6 +238,7 @@ package final class RuntimeNode {
     givesLayoutValues = Content.self is any _LayoutValueProvider.Type
     holdsProgramKeys = Content.self is any _ProgramKeyView.Type
     isPaneStack = Content.self is any _PaneStackView.Type
+    isPane = parent?.isPaneStack == true && Content.self is any _PaneView.Type
     isScreenStack = Content.self is any _ScreenStackView.Type
     ranksDefaultFocus = Content.self is any _DefaultFocusPreferring.Type
     readsFocusWithin = Content.self is any _FocusWithinView.Type
@@ -337,6 +340,8 @@ package protocol _HollowLeafView: LeafView {
 package protocol _LeafStorage: AnyObject {
   /// Whether the leaf draws no cells.
   var isBlank: Bool { get }
+  /// The storage itself where the leaf is a ``_LineLeaf``.
+  var lineStorage: (any _LineLeafStorage)? { get }
   func update(from view: any View)
   func sizeThatFits(_ proposal: ProposedSize, environment: EnvironmentValues)
     -> TerminalSize
@@ -351,6 +356,7 @@ private class ConcreteLeafStorage<Leaf: LeafView>: _LeafStorage {
 
   /// Fixed by the leaf's type, so the walk after each layout reads it without a cast.
   final let isBlank = Leaf.self is any _BlankLeafView.Type
+  var lineStorage: (any _LineLeafStorage)? { nil }
 
   init(_ leaf: Leaf) {
     self.leaf = leaf
@@ -388,6 +394,38 @@ private final class TickingLeafStorage<Leaf: _TickingLeaf>: ConcreteLeafStorage<
   }
 }
 
+/// The storage of a leaf that draws a line and joins the lines beside it.
+package protocol _LineLeafStorage: _LeafStorage {
+  /// The line the leaf draws where `cells` of it are in sight.
+  func line(cells: Rect, environment: EnvironmentValues) -> _DrawnLine
+  func render(
+    in region: inout RenderRegion,
+    environment: EnvironmentValues,
+    at origin: TerminalPosition,
+    meeting lines: ArraySlice<_DrawnLine>
+  )
+}
+
+private final class ConcreteLineLeafStorage<Leaf: _LineLeaf>:
+  ConcreteLeafStorage<Leaf>, _LineLeafStorage
+{
+  override var lineStorage: (any _LineLeafStorage)? { self }
+
+  func line(cells: Rect, environment: EnvironmentValues) -> _DrawnLine {
+    _DrawnLine(
+      cells: cells, isUpright: leaf.isUpright, isHeavy: leaf.isHeavy(in: environment))
+  }
+
+  func render(
+    in region: inout RenderRegion,
+    environment: EnvironmentValues,
+    at origin: TerminalPosition,
+    meeting lines: ArraySlice<_DrawnLine>
+  ) {
+    leaf.render(in: &region, environment: environment, at: origin, meeting: lines)
+  }
+}
+
 private func _makeLeafStorageIfNeeded<Content: View>(
   _ view: Content
 ) -> (any _LeafStorage)? {
@@ -397,6 +435,9 @@ private func _makeLeafStorageIfNeeded<Content: View>(
   if let leaf = leaf as? any _TickingLeaf {
     return _openTickingLeafStorage(leaf)
   }
+  if let leaf = leaf as? any _LineLeaf {
+    return _openLineLeafStorage(leaf)
+  }
   return _openLeafStorage(leaf)
 }
 
@@ -404,6 +445,10 @@ private func _openTickingLeafStorage<Leaf: _TickingLeaf>(
   _ leaf: Leaf
 ) -> any _LeafStorage {
   TickingLeafStorage(leaf)
+}
+
+private func _openLineLeafStorage<Leaf: _LineLeaf>(_ leaf: Leaf) -> any _LeafStorage {
+  ConcreteLineLeafStorage(leaf)
 }
 
 private func _openLeafStorage<Leaf: LeafView>(_ leaf: Leaf) -> any _LeafStorage {
