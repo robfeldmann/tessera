@@ -127,8 +127,8 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [ ] 4.5 The live log demo and its review — five sub-slices, 4.5a to 4.5e
   - [x] 4.5a The stream as a function of time — `70d56f9a`; one critic round
   - [x] 4.5b The page — `b72e297a`, `1f98e8a9`, and `a1768cb6`; one critic round, whose fixes come with 4.5c. The owner tried it on his phone and likes it.
-  - [ ] 4.5c Loading, empty, error, and the lost stream — built as `94213a00` and `736b7049`; its review is under way
-  - [ ] 4.5d What a frame of motion costs
+  - [x] 4.5c Loading, empty, error, and the lost stream — `94213a00`, `736b7049`, `f4b11aa0`, and `15cdd7ae`; one critic round
+  - [ ] 4.5d What a frame of motion costs — `7497248e` and `b84da453`; one critic round. Skipping the paint of what is out of sight is under way
   - [ ] 4.5e The owner's trial and the review of the milestone
 - [ ] 5 A conversation
   - [ ] 5.1 Drawing sheet for the conversation
@@ -1062,6 +1062,7 @@ This plan's own.
 - 2026-12-24 The owner approved milestone 3, and pull request 112 merged it. He requires that the names of days and months written into the library in English are gone before a tagged release, with as many languages and regions as can be supported; `docs/known-issues.md` holds it for the release checklist. This narrows his decision of 2026-10-18 that 1.0 has no localisation (`docs/design/widgets/form.md`); whether the library's other words stay English is his to say, once they are listed.
 - 2026-12-24 Dragging a divider by touch depends on the terminal's app. The owner could not drag one on his phone: Rex on iOS keeps a sideways drag for changing panes, and a tap arrives as a click, so a tap focuses the divider and the arrows move it. Nothing is added to the library for it; the alternative, a tap on the divider and a tap where it should go, would take the second tap from whatever lies there.
 - 2026-12-24 Three things that the pages design for a screen reader are not built (owner to weigh): that a scroll following its end is a log and how far down it is, and the names and values of the skeleton and the charts. No kind builds accessibility values yet, so they belong together in a slice of their own. The described `scroll` operation is not built either.
+- 2026-12-24 The live log differs from its approved drawings in two places (owner to weigh). When the stream fails or closes, the legend does not list `r retry`: the `Retry` button in the pane shows its `r`, and the legend leaves out a key that is drawn on screen, as [Key legend](../design/widgets/key-legend.md) has it for every page. The alternative lists it in both places, by an exception to that rule or by taking the hint off the button. The empty log shows `⌸`, the icon every `Empty` has, and not `⚐`, which the icon catalog does not have; the alternative adds a flag to the catalog.
 
 ## Discoveries
 
