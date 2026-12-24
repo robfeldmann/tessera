@@ -1185,6 +1185,14 @@ extension PointerRouter {
     passingBlanks: Bool = false
   ) -> RuntimeNode? {
     walkVisits += 1
+    // The cells a child is grabbed by are its own, whatever its siblings draw there.
+    if !wheel, node.holdsGrabClip,
+      let grabbed = node.children.last(where: {
+        !$0.isHidden && $0.grabClip?.contains(position) == true
+      })
+    {
+      return grabbed
+    }
     for child in node.children.reversed()
     where !child.isHidden && child.hitBounds?.contains(position) == true {
       if let hit = deepestTarget(

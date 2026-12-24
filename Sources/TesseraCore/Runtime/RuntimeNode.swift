@@ -180,6 +180,11 @@ package final class RuntimeNode {
   /// The smallest rectangle holding the clip of every hit target at or below the node, or
   /// `nil` when there is none, so the hit test skips a subtree a position misses.
   package var hitBounds: Rect?
+  /// The cells that reach the node's view ahead of what is drawn there, as
+  /// ``DescribedView/hitOutsets`` gives them; `nil` when the view has none.
+  package var grabClip: Rect?
+  /// Whether a child of the node has a ``grabClip``.
+  package var holdsGrabClip = false
 
   /// How many measurements the node keeps.
   package var keptMeasurementCount: Int {

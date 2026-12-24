@@ -3869,6 +3869,27 @@ extension ViewGraph {
     pointerRouter.captureIdentity
   }
 
+  /// The clip of `node` grown by `outsets` and cut to its parent's, or `nil` when `outsets`
+  /// add no cell to a clip that has some.
+  private static func grabClip(
+    of node: RuntimeNode, reaching outsets: EdgeInsets
+  ) -> Rect? {
+    let clip = node.clip
+    guard outsets != .zero, !clip.isEmpty else {
+      return nil
+    }
+    let grown = Rect(
+      origin: TerminalPosition(
+        column: clip.origin.column - outsets.leading, row: clip.origin.row - outsets.top),
+      size: TerminalSize(
+        columns: clip.size.columns + outsets.leading + outsets.trailing,
+        rows: clip.size.rows + outsets.top + outsets.bottom))
+    guard let parent = node.parent else {
+      return grown
+    }
+    return grown.intersection(parent.clip)
+  }
+
   /// Collects the input targets at and below `node` into `targets`, in document order,
   /// marks the node's hit target and hit bounds, and answers the hit bounds.
   ///
@@ -3895,6 +3916,7 @@ extension ViewGraph {
     }
     let reach =
       node.canBeInert && (node.view as? any _InertView)?.isInert == true ? .inert : reach
+    node.grabClip = nil
     guard !node.isHidden else {
       node.isHitTarget = false
       node.hitBounds = nil
@@ -3931,11 +3953,17 @@ extension ViewGraph {
           userScrolled: userScrolled, into: &targets.focus)
         targets.pointer.collect(node, asking: interest)
         isTarget = isFocusable || !interest.isEmpty
+        if !interest.isEmpty {
+          node.grabClip = Self.grabClip(of: node, reaching: view.hitOutsets)
+        }
       } else if reach == .pointer, let view = described {
         let interest = view.pointerInterest(in: node.environment)
           .subtracting([.outsidePresses, .outsideWheel])
         targets.pointer.collect(node, asking: interest)
         isTarget = !interest.isEmpty
+        if isTarget {
+          node.grabClip = Self.grabClip(of: node, reaching: view.hitOutsets)
+        }
       }
       if let leafStorage = node.leafStorage, !leafStorage.isBlank {
         isTarget = true
@@ -3971,6 +3999,10 @@ extension ViewGraph {
       {
         bounds = bounds.map { $0.union(childBounds) } ?? childBounds
       }
+    }
+    node.holdsGrabClip = node.children.contains { $0.grabClip != nil }
+    if let grabClip = node.grabClip {
+      bounds = bounds.map { $0.union(grabClip) } ?? grabClip
     }
     node.hitBounds = bounds
     return bounds
