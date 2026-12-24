@@ -778,10 +778,14 @@ public actor ModeLifecycle {
     let cleanupModes = self.cleanupModes
     var teardownBytes: [UInt8] = []
     // A signal can land between the parts of a frame write, so these bytes may follow a
-    // frame cut at any byte. The first escape here ends a half-written sequence, and a
-    // terminal may act on a half-written OSC 8 as it ends, so the link closes first. Both
-    // the link and the SGR attributes end on the screen the frame was drawing: leaving
-    // the alternate screen is not sure to restore them, and there may be none to leave.
+    // frame cut at any byte. They start with a bare ST, `ESC \`, which ends a half-written
+    // string: kitty and iTerm2 end an OSC only at BEL or ST, and would read a following
+    // sequence as part of it. A terminal may act on a half-written OSC 8 as it ends, so the
+    // link closes next. Both the link and the SGR attributes end on the screen the frame
+    // was drawing: leaving the alternate screen is not sure to restore them, and there may
+    // be none to leave.
+    ControlSequence.raw(RawTerminalPayload(bytes: Array("\u{1B}\\".utf8)))
+      .encode(into: &teardownBytes)
     ControlSequence.closeHyperlink.encode(into: &teardownBytes)
     ControlSequence.resetAttributes.encode(into: &teardownBytes)
 

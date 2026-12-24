@@ -63,12 +63,14 @@ func `emergency teardown ends everything a frame cut at any offset leaves on`(
   for offset in 0...frameBytes.count {
     let stream = entry + frameBytes.prefix(offset) + teardown
 
-    let held = HeldState(after: stream)
-    if !held.privateModes.isEmpty || !held.isCursorVisible {
-      offsetsWithModes.append(offset)
-    }
-    if !held.hyperlink.isEmpty {
-      offsetsWithHyperlink.append(offset)
+    for stringsNeedTerminator in [false, true] {
+      let held = HeldState(after: stream, stringsNeedTerminator: stringsNeedTerminator)
+      if !held.privateModes.isEmpty || !held.isCursorVisible {
+        offsetsWithModes.append(offset)
+      }
+      if !held.hyperlink.isEmpty || held.isInString {
+        offsetsWithHyperlink.append(offset)
+      }
     }
 
     let terminal = VirtualTerminal.ghostty(cols: 8, rows: 3)
@@ -114,14 +116,17 @@ private actor TeardownRecorder {
 /// The private modes, cursor visibility and OSC 8 link a terminal holds after a byte
 /// stream, none of which the virtual terminal reports.
 ///
-/// A string that a new escape cuts short still takes effect, as in a terminal that acts
-/// on a string when it leaves it, so half an OSC 8 opens a link.
+/// Terminals differ in what ends a string (OSC, APC, DCS). In some, any escape does, and
+/// the string still takes effect, so half an OSC 8 opens a link. In others, kitty and
+/// iTerm2 among them, only BEL or ST does, so an escape that follows half a string is
+/// read as part of it.
 private struct HeldState {
   private(set) var privateModes: Set<Int> = []
   private(set) var isCursorVisible = true
   private(set) var hyperlink = ""
+  private(set) var isInString = false
 
-  init(after bytes: [UInt8]) {
+  init(after bytes: [UInt8], stringsNeedTerminator: Bool) {
     let escape: UInt8 = 0x1B
     var index = 0
     while index + 1 < bytes.count {
@@ -144,8 +149,17 @@ private struct HeldState {
         }
 
       case UInt8(ascii: "]"), UInt8(ascii: "_"), UInt8(ascii: "P"):
-        guard let end = bytes[body...].firstIndex(where: { $0 == escape || $0 == 0x07 })
-        else {
+        let end = bytes.indices[body...].first { end in
+          if bytes[end] == 0x07 {
+            return true
+          }
+          let isStringTerminator = bytes[end...].starts(with: [
+            escape, UInt8(ascii: "\\"),
+          ])
+          return bytes[end] == escape && (isStringTerminator || !stringsNeedTerminator)
+        }
+        guard let end else {
+          isInString = true
           return
         }
         if bytes[index + 1] == UInt8(ascii: "]") {

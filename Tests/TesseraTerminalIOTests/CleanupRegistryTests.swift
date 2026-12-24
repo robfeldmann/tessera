@@ -7,7 +7,8 @@ import Testing
 #if os(macOS) || os(Linux)
   // Serialized because every test installs, clears, or fires the process-wide
   // `tessera_cleanup_*` C shim state through `CleanupRegistry` directly. No other suite
-  // reaches that state: they inject `.disabled` or `TestCleanupRegistry`.
+  // reaches that state in this process: they inject `.disabled` or `TestCleanupRegistry`,
+  // or reach it from a child of an exit test.
   @Suite(.serialized)
   struct CleanupRegistryTests {
     @Test

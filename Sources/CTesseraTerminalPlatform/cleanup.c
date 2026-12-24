@@ -20,6 +20,8 @@ struct tessera_cleanup_state {
 
 static _Atomic(struct tessera_cleanup_state *) current_state = NULL;
 static _Atomic(int) handlers_installed = 0;
+// Set when the process is ending, before its restore is written.
+static _Atomic(int) ending = 0;
 
 // A control handler or the `atexit` path may have loaded a state pointer just before
 // `install` or `clear` replaced it, so replaced states are never freed immediately.
@@ -114,11 +116,28 @@ void tessera_cleanup_perform(void) {
   }
 }
 
+int tessera_cleanup_hold_if_ending(void) {
+  if (!atomic_load(&ending)) {
+    return 0;
+  }
+  Sleep(2000);
+  return 1;
+}
+
+static void tessera_cleanup_at_exit(void) {
+  atomic_store(&ending, 1);
+  tessera_cleanup_perform();
+}
+
 static BOOL WINAPI tessera_cleanup_ctrl_handler(DWORD control_type) {
   switch (control_type) {
+  case CTRL_CLOSE_EVENT:
+    // The console ends the process once its handlers have run, whatever they answer.
+    tessera_cleanup_at_exit();
+    return FALSE;
   case CTRL_C_EVENT:
   case CTRL_BREAK_EVENT:
-  case CTRL_CLOSE_EVENT:
+    // Another handler may answer these and keep the program, which then writes on.
     tessera_cleanup_perform();
     return FALSE;
   default:
@@ -133,7 +152,7 @@ void tessera_cleanup_install_handlers(void) {
   }
 
   SetConsoleCtrlHandler(tessera_cleanup_ctrl_handler, TRUE);
-  atexit(tessera_cleanup_perform);
+  atexit(tessera_cleanup_at_exit);
 }
 
 void tessera_end_interrupted(void) { exit((int)STATUS_CONTROL_C_EXIT); }
@@ -178,6 +197,8 @@ struct tessera_cleanup_state {
 
 static _Atomic(struct tessera_cleanup_state *) current_state = NULL;
 static _Atomic(int) handlers_installed = 0;
+// Set when the process is ending, before its restore is written.
+static _Atomic(int) ending = 0;
 
 // A signal handler or the `atexit` path may have loaded a state pointer just before
 // `install` or `clear` replaced it, so replaced states are never freed immediately.
@@ -280,7 +301,21 @@ void tessera_cleanup_perform(void) {
   }
 }
 
+int tessera_cleanup_hold_if_ending(void) {
+  if (!atomic_load(&ending)) {
+    return 0;
+  }
+  poll(NULL, 0, 2000);
+  return 1;
+}
+
+static void tessera_cleanup_at_exit(void) {
+  atomic_store(&ending, 1);
+  tessera_cleanup_perform();
+}
+
 void tessera_cleanup_perform_and_reraise(int signal_number) {
+  atomic_store(&ending, 1);
   tessera_cleanup_perform();
   // The input reader's non-blocking mode outlives this process in the shell's descriptor.
   fcntl(STDIN_FILENO, F_SETFL, fcntl(STDIN_FILENO, F_GETFL) & ~O_NONBLOCK);
@@ -292,6 +327,9 @@ void tessera_cleanup_perform_and_reraise(int signal_number) {
   sigaddset(&signals, signal_number);
   pthread_sigmask(SIG_UNBLOCK, &signals, NULL);
   raise(signal_number);
+  // `raise` returns on a macOS dispatch worker thread, where it is not supported, and for
+  // the first process of a container, which the signal does not end.
+  _exit(128 + signal_number);
 }
 
 void tessera_termios_read_interrupt_keys(struct termios *attributes) {
@@ -352,7 +390,6 @@ void tessera_end_quit(int descriptor) {
     kill(0, SIGQUIT);
   }
   tessera_cleanup_perform_and_reraise(SIGQUIT);
-  _exit(128 + SIGQUIT);
 }
 
 void tessera_end_interrupted(void) {
@@ -362,8 +399,6 @@ void tessera_end_interrupted(void) {
   }
   // The signal may reach this process on another thread, and later than `kill` returns.
   tessera_cleanup_perform_and_reraise(SIGINT);
-  // Reached only on a macOS dispatch worker thread, where `raise` is not supported.
-  _exit(128 + SIGINT);
 }
 
 int tessera_cleanup_has_saved_termios_for_testing(void) {
@@ -398,7 +433,7 @@ void tessera_cleanup_install_handlers(void) {
   signal(SIGTERM, tessera_cleanup_signal_handler);
   signal(SIGHUP, tessera_cleanup_signal_handler);
   signal(SIGQUIT, tessera_cleanup_signal_handler);
-  atexit(tessera_cleanup_perform);
+  atexit(tessera_cleanup_at_exit);
 }
 
 #endif

@@ -33,8 +33,16 @@ void tessera_cleanup_install_windows(
 void tessera_cleanup_clear(void);
 void tessera_cleanup_perform(void);
 void tessera_cleanup_install_handlers(void);
+
+// Call before each write to the terminal. Returns 0 while the process runs on. Once it is
+// ending, by a signal, `exit`, or a closed console, another thread's restore must be the
+// last thing the terminal gets: this waits two seconds, in which the process ends, and
+// returns 1, and the caller then drops its bytes. The wait has an end so that a caller the
+// exit waits for cannot keep the process. A write already under way is not held back.
+int tessera_cleanup_hold_if_ending(void);
 #ifndef _WIN32
-void tessera_cleanup_perform_and_reraise(int signal_number);
+// Restores the terminal and ends this process by `signal_number`.
+__attribute__((noreturn)) void tessera_cleanup_perform_and_reraise(int signal_number);
 
 // Makes the device that `attributes` describe hand Ctrl-C, Ctrl-Z, and the keys it extends
 // line editing with (Ctrl-V, and on macOS Ctrl-O and Ctrl-Y) to its reader as bytes. The

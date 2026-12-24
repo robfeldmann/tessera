@@ -355,6 +355,11 @@ extension TerminalDevice {
       return 0
     }
 
+    // The rest of a frame would land on the restored screen of a process that is ending.
+    guard tessera_cleanup_hold_if_ending() == 0 else {
+      return bytes.count
+    }
+
     let count = min(bytes.count, Int(UInt32.max))
     guard
       let written = bytes.withUnsafeBufferPointer({ buffer in

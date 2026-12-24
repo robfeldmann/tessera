@@ -1,5 +1,6 @@
 #if os(macOS) || os(Linux)
 
+  import CTesseraTerminalPlatform
   import SystemPackage
 
   /// POSIX syscall wrappers used by platform I/O.
@@ -16,6 +17,11 @@
     ) throws -> Int {
       guard bytes.isEmpty == false else {
         return 0
+      }
+
+      // The rest of a frame would land on the restored screen of a process that is ending.
+      guard tessera_cleanup_hold_if_ending() == 0 else {
+        return bytes.count
       }
 
       let system = POSIXSystem.current

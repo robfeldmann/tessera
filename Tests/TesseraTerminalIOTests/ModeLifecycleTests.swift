@@ -1167,10 +1167,10 @@ struct ModeLifecycleEmergencyCleanupTests {
     let bytes = await registry.teardownBytes
     assertInlineSnapshot(of: wrappedHex(bytes, bytesPerLine: 16), as: .lines) {
       """
-      1B 5D 38 3B 3B 1B 5C 1B 5B 30 6D 1B 5F 47 61 3D
-      64 2C 64 3D 41 1B 5C 1B 5B 3F 31 30 30 34 6C 1B
-      5B 3F 32 30 30 34 6C 1B 5B 3F 31 30 34 39 6C 1B
-      5B 3F 32 35 68 1B 5B 3F 32 30 32 36 6C
+      1B 5C 1B 5D 38 3B 3B 1B 5C 1B 5B 30 6D 1B 5F 47
+      61 3D 64 2C 64 3D 41 1B 5C 1B 5B 3F 31 30 30 34
+      6C 1B 5B 3F 32 30 30 34 6C 1B 5B 3F 31 30 34 39
+      6C 1B 5B 3F 32 35 68 1B 5B 3F 32 30 32 36 6C
       """
     }
   }
@@ -1621,7 +1621,7 @@ private let mouseDisableBytes =
 private let kittyKeyboardPushBytes = Array("\u{1B}[>7u".utf8)
 private let kittyKeyboardPopBytes = Array("\u{1B}[<u".utf8)
 private let kittyGraphicsDeleteAllBytes = Array("\u{1B}_Ga=d,d=A\u{1B}\\".utf8)
-private let endCutFrameBytes = Array("\u{1B}]8;;\u{1B}\\\u{1B}[0m".utf8)
+private let endCutFrameBytes = Array("\u{1B}\\\u{1B}]8;;\u{1B}\\\u{1B}[0m".utf8)
 private let synchronizedOutputEndBytes = Array("\u{1B}[?2026l".utf8)
 private let cursorColor = CursorColor(red: 0x12, green: 0xAB, blue: 0xF0)
 private let cursorShapeSteadyBlockBytes =
