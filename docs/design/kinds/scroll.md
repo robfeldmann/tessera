@@ -19,7 +19,957 @@ props:
 
 # Scroll
 
-> The kind is `scroll` (`Scroll`). The body below still calls the component `ScrollView`; its wireframes and tables were drawn for that widget, and the props are the reference's (`elements/layout.md#scroll`), so both are checked against the reference before this page is `ready`.
+A box that scrolls its children instead of cutting them off: a list of changes, a build log that follows its end, the pane of a page that is taller than its room.
+
+TSP reference: `elements/layout.md#scroll`.
+
+[The kind](#the-kind) is what a page asks for and what a person sees. [The viewport](#the-viewport) is the machine under it, `ScrollView`: how it measures, clips, moves and routes keys. The viewport is built; of the kind, `stick`, `fade`, the counts and the pinned head are designed here and not built.
+
+## The kind
+
+The children stack from the top, `gap` apart, and the box shows as many rows as it has. Its height is the one its parent gives it, or `max` when that is less. When every child fits there is nothing else on the screen: no mark, no chip, no pill.
+
+| Prop      | Values                                 | Default | Meaning                                                                         |
+| --------- | -------------------------------------- | ------- | ------------------------------------------------------------------------------- |
+| `variant` | `bar`, `fade`                          | `bar`   | `fade` adds quiet edges and a count of what is below. An unknown value is `bar` |
+| `stick`   | `end`                                  | none    | Keeps the end in sight as content grows, until the person moves up              |
+| `pinned`  | true, false                            | true    | With `stick`: whether it opens at its end. A changed value wins over the person |
+| `bar`     | `auto`, `always`                       | `auto`  | Both draw the mark while there is something to scroll                           |
+| `gap`     | `none`, `xs`, `sm`, `md`, `lg`         | `none`  | Blank rows between children, as a [Col](col.md)'s: 0, 0, 1, 1, 2                |
+| `noun`    | a word, or its singular and its plural | none    | What the counts name: `4 more lines`. Without one, `4 more`                     |
+
+`auto` and `always` draw the same. The reference hides its thumb while nothing moves, because the thumb floats over the content; a terminal's mark has a cell of its own, and a mark that comes and goes would change the width of the text beside it (owner to weigh). The alternative gives `always` its column even when everything fits, with a track and no thumb.
+
+### Catalogue states
+
+#### default
+
+A build log with `stick` and room to spare; changes with `fade`; a chat with `gap` `sm`; a `bar` that is `always` on; `stick` with `pinned` false; and the four other gaps, each in three rows.
+
+```wireframe 80x49 id=default-80
+build 1: start
+build 1: compile
+build 1: link
+build 1: test
+build 1: done
+build 2: start
+
+change one                                                                     █
+change two                                                                     █
+change three                                                                   █
+change four                                                                    █
+change five                                                                    █
+change six                                                                     █
+change seven                                                                   █
+change eight                                                   1 more change ˅ │
+
+Ada: the build is green
+
+Grace: deploying now
+
+Ada: thanks
+
+Grace: done
+
+line one                                                                       █
+line two                                                                       █
+line three                                                                     │
+line four                                                                      │
+
+opens at its start
+line two
+line three
+line four
+
+gap none
+second
+third
+
+gap xs
+second
+third
+
+gap md                                                                         █
+                                                                               │
+second                                                                         │
+
+gap lg                                                                         █
+                                                                               │
+                                                                               │
+```
+
+```text
+Callouts (80x49, 0-based):
+1. r0-r5  Children -- `stick`, `max` 14 lines: six lines fit, so there is no mark and no pill
+2. r7-r14 c79  Mark -- `fade`: nine lines in eight rows, `█` in `accent` on a `│` track in `border`
+3. r14 c0-c78  Edge -- the last row in sight, in `secondary` because content goes on below it
+4. r14 c62-c78  Chip -- `1 more change` and `chev`, in `secondary` over the row, a blank each side
+5. r16-r22  Children -- `gap` `sm`: one blank row between messages
+6. r24-r27 c79  Mark -- `bar` and `always`: six lines in four rows
+7. r29-r32  Children -- `stick` with `pinned` false: four lines fit, so nothing offers the end
+8. r34-r48  Gaps -- `none` and `xs` leave no blank row, `md` one, `lg` two; the last two overflow their three rows
+```
+
+```text
+── chars ──
+build 1: start
+build 1: compile
+build 1: link
+build 1: test
+build 1: done
+build 2: start
+
+change one                                                                     █
+change two                                                                     █
+change three                                                                   █
+change four                                                                    █
+change five                                                                    █
+change six                                                                     █
+change seven                                                                   █
+change eight                                                   1 more change ˅ │
+
+Ada: the build is green
+
+Grace: deploying now
+
+Ada: thanks
+
+Grace: done
+
+line one                                                                       █
+line two                                                                       █
+line three                                                                     │
+line four                                                                      │
+
+opens at its start
+line two
+line three
+line four
+
+gap none
+second
+third
+
+gap xs
+second
+third
+
+gap md                                                                         █
+                                                                               │
+second                                                                         │
+
+gap lg                                                                         █
+                                                                               │
+                                                                               │
+── style ──
+
+
+
+
+
+
+
+...............................................................................A
+...............................................................................A
+...............................................................................A
+...............................................................................A
+...............................................................................A
+...............................................................................A
+...............................................................................A
+SSSSSSSSSSSS..................................................SSSSSSSSSSSSSSSSSR
+
+
+
+
+
+
+
+
+
+...............................................................................A
+...............................................................................A
+...............................................................................R
+...............................................................................R
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+...............................................................................A
+...............................................................................R
+...............................................................................R
+
+...............................................................................A
+...............................................................................R
+...............................................................................R
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+A  fg=accent -- the thumb, spinners, marks and the caps of the pill
+S  fg=secondary -- times, captions, chips and content fading at an edge
+```
+
+```wireframe 40x49 id=default-40
+build 1: start
+build 1: compile
+build 1: link
+build 1: test
+build 1: done
+build 2: start
+
+change one                             █
+change two                             █
+change three                           █
+change four                            █
+change five                            █
+change six                             █
+change seven                           █
+change eight           1 more change ˅ │
+
+Ada: the build is green
+
+Grace: deploying now
+
+Ada: thanks
+
+Grace: done
+
+line one                               █
+line two                               █
+line three                             │
+line four                              │
+
+opens at its start
+line two
+line three
+line four
+
+gap none
+second
+third
+
+gap xs
+second
+third
+
+gap md                                 █
+                                       │
+second                                 │
+
+gap lg                                 █
+                                       │
+                                       │
+```
+
+```text
+Callouts (40x49, 0-based):
+1. r0-r5  Children -- `stick`, `max` 14 lines: six lines fit, so there is no mark and no pill
+2. r7-r14 c39  Mark -- `fade`: nine lines in eight rows, `█` in `accent` on a `│` track in `border`
+3. r14 c0-c38  Edge -- the last row in sight, in `secondary` because content goes on below it
+4. r14 c22-c38  Chip -- `1 more change` and `chev`, in `secondary` over the row, a blank each side
+5. r16-r22  Children -- `gap` `sm`: one blank row between messages
+6. r24-r27 c39  Mark -- `bar` and `always`: six lines in four rows
+7. r29-r32  Children -- `stick` with `pinned` false: four lines fit, so nothing offers the end
+8. r34-r48  Gaps -- `none` and `xs` leave no blank row, `md` one, `lg` two; the last two overflow their three rows
+```
+
+#### stick
+
+Five lines in four rows. The view opens at its end.
+
+```wireframe 80x4 id=stick-80
+build: compile                                                                 │
+build: link                                                                    █
+build: test                                                                    █
+build: done                                                                    █
+```
+
+```text
+Callouts (80x4, 0-based):
+1. r0-r3 c0-c78  Children -- the last four of five lines
+2. r0-r3 c79  Mark -- a three-row thumb that ends on the last row: the view is at its end
+```
+
+```text
+── chars ──
+build: compile                                                                 │
+build: link                                                                    █
+build: test                                                                    █
+build: done                                                                    █
+── style ──
+...............................................................................R
+...............................................................................A
+...............................................................................A
+...............................................................................A
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+A  fg=accent -- the thumb, spinners, marks and the caps of the pill
+```
+
+#### stick-step-1
+
+One more line has come in, and the view has moved with it.
+
+```wireframe 80x4 id=stick-step-1-80
+build: link                                                                    │
+build: test                                                                    │
+build: done                                                                    █
+deploy: start                                                                  █
+```
+
+```text
+Callouts (80x4, 0-based):
+1. r3 c0-c12  New line -- it came in below, and the view moved one row to keep its end in sight
+2. r0-r3 c79  Mark -- six lines now, so the thumb is two rows; it still ends on the last row
+```
+
+```text
+── chars ──
+build: link                                                                    │
+build: test                                                                    │
+build: done                                                                    █
+deploy: start                                                                  █
+── style ──
+...............................................................................R
+...............................................................................R
+...............................................................................A
+...............................................................................A
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+A  fg=accent -- the thumb, spinners, marks and the caps of the pill
+```
+
+#### preview
+
+```wireframe 80x15 id=preview-80
+build 9                                                                        │
+build 10                                                                       │
+build 11                                                                       │
+build 12                                                                       █
+
+log 1                                                                          █
+log 2                                                                          │
+log 3                                                                          │
+log 4                                                           ▐˅ 8 new lines▌│
+
+change 1                                                                       █
+change 2                                                                       █
+change 3                                                                       │
+change 4                                                                       │
+change 5                                                      7 more changes ˅ │
+```
+
+```text
+Callouts (80x15, 0-based):
+1. r0-r3 c79  Mark -- `stick`: the end is in sight, the thumb on the last row
+2. r8 c63-c78  Pill -- `stick` with `pinned` false: open at its start, with eight lines below that were never in sight
+3. r14 c0-c78  Edge -- `fade`: the last row in sight is quiet
+4. r14 c61-c78  Chip -- seven children wholly below the edge
+```
+
+```text
+── chars ──
+build 9                                                                        │
+build 10                                                                       │
+build 11                                                                       │
+build 12                                                                       █
+
+log 1                                                                          █
+log 2                                                                          │
+log 3                                                                          │
+log 4                                                           ▐˅ 8 new lines▌│
+
+change 1                                                                       █
+change 2                                                                       █
+change 3                                                                       │
+change 4                                                                       │
+change 5                                                      7 more changes ˅ │
+── style ──
+...............................................................................R
+...............................................................................R
+...............................................................................R
+...............................................................................A
+
+...............................................................................A
+...............................................................................R
+...............................................................................R
+................................................................APPPPPPPPPPPPPAR
+
+...............................................................................A
+...............................................................................A
+...............................................................................R
+...............................................................................R
+SSSSSSSS.....................................................SSSSSSSSSSSSSSSSSSR
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+A  fg=accent -- the thumb, spinners, marks and the caps of the pill
+S  fg=secondary -- times, captions, chips and content fading at an edge
+P  fg=contrast bg=accent bold -- the label of a raised button or pill
+```
+
+```wireframe 40x15 id=preview-40
+build 9                                │
+build 10                               │
+build 11                               │
+build 12                               █
+
+log 1                                  █
+log 2                                  │
+log 3                                  │
+log 4                   ▐˅ 8 new lines▌│
+
+change 1                               █
+change 2                               █
+change 3                               │
+change 4                               │
+change 5              7 more changes ˅ │
+```
+
+```text
+Callouts (40x15, 0-based):
+1. r0-r3 c39  Mark -- `stick`: the end is in sight, the thumb on the last row
+2. r8 c23-c38  Pill -- `stick` with `pinned` false: open at its start, with eight lines below that were never in sight
+3. r14 c0-c38  Edge -- `fade`: the last row in sight is quiet
+4. r14 c21-c38  Chip -- seven children wholly below the edge
+```
+
+### Following
+
+A view with `stick` is in one of two states, and only the person or the program moves it between them.
+
+- **Following:** the last row of the content is the last row of the view. A new child, or a last child that grows, moves the content up in the same frame that brings it. Nothing marks this state: the thumb on the last row says it.
+- **Let go:** any move up lets go: a turn of the wheel, Up, Page Up, Home, or focus that goes to something above. From then on the rows in sight stay the same rows, whatever comes in below and whatever old lines the program drops above. A pill at the right of the last row says that the end is elsewhere.
+
+```wireframe 80x15 id=stick-parts-80
+╭─ Following ─────────────────────────╮  ╭─ Let go ────────────────────────────╮
+│ 48 GET /v1/orders 200               │  │ 45 GET /v1/orders 200               │
+│ 49 GET /v1/orders 200               │  │ 46 GET /v1/orders 200               █
+│ 50 GET /v1/orders 200               │  │ 47 GET /v1/orders 200               █
+│ 51 GET /v1/orders 200               █  │ 48 GET /v1/orders 200               │
+│ 52 GET /v1/orders 200               █  │ 49 GET /v1/orders 200           ▐˅▌ │
+╰─────────────────────────────────────╯  ╰─────────────────────────────────────╯
+
+╭─ Let go, three more came ───────────╮  ╭─ Followed again ────────────────────╮
+│ 45 GET /v1/orders 200               │  │ 51 GET /v1/orders 200               │
+│ 46 GET /v1/orders 200               █  │ 52 GET /v1/orders 200               │
+│ 47 GET /v1/orders 200               │  │ 53 GET /v1/orders 200               │
+│ 48 GET /v1/orders 200               │  │ 54 GET /v1/orders 200               │
+│ 49 GET /v1/orders 20▐˅ 3 new lines▌ │  │ 55 GET /v1/orders 200               █
+╰─────────────────────────────────────╯  ╰─────────────────────────────────────╯
+```
+
+```text
+Callouts (80x15, 0-based):
+1. r1-r5 c0-c38  Following -- the last line is in sight and stays so as lines come in
+2. r5 c75-c77  Pill -- let go by three turns of the wheel: the end is below, and nothing came in since
+3. r13 c22-c36  Pill -- three lines came in; the five rows in sight are the same five as before
+4. r9-r13 c41-c79  Followed again -- the pill was pressed, or the person moved to the end: the pill is gone
+5. r1-r5 c38  Mark -- on the right border, `█` in `accent`, one row of the border's line
+```
+
+```text
+── chars ──
+╭─ Following ─────────────────────────╮  ╭─ Let go ────────────────────────────╮
+│ 48 GET /v1/orders 200               │  │ 45 GET /v1/orders 200               │
+│ 49 GET /v1/orders 200               │  │ 46 GET /v1/orders 200               █
+│ 50 GET /v1/orders 200               │  │ 47 GET /v1/orders 200               █
+│ 51 GET /v1/orders 200               █  │ 48 GET /v1/orders 200               │
+│ 52 GET /v1/orders 200               █  │ 49 GET /v1/orders 200           ▐˅▌ │
+╰─────────────────────────────────────╯  ╰─────────────────────────────────────╯
+
+╭─ Let go, three more came ───────────╮  ╭─ Followed again ────────────────────╮
+│ 45 GET /v1/orders 200               │  │ 51 GET /v1/orders 200               │
+│ 46 GET /v1/orders 200               █  │ 52 GET /v1/orders 200               │
+│ 47 GET /v1/orders 200               │  │ 53 GET /v1/orders 200               │
+│ 48 GET /v1/orders 200               │  │ 54 GET /v1/orders 200               │
+│ 49 GET /v1/orders 20▐˅ 3 new lines▌ │  │ 55 GET /v1/orders 200               █
+╰─────────────────────────────────────╯  ╰─────────────────────────────────────╯
+── style ──
+RRBBBBBBBBBBBRRRRRRRRRRRRRRRRRRRRRRRRRR..RRBBBBBBBBRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+R.....................................R..R.....................................R
+R.....................................R..R.....................................A
+R.....................................R..R.....................................A
+R.....................................A..R.....................................R
+R.....................................A..R.................................APA.R
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR..RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+
+RRBBBBBBBBBBBBBBBBBBBBBBBBBRRRRRRRRRRRR..RRBBBBBBBBBBBBBBBBRRRRRRRRRRRRRRRRRRRRR
+R.....................................R..R.....................................R
+R.....................................A..R.....................................R
+R.....................................R..R.....................................R
+R.....................................R..R.....................................R
+R.....................APPPPPPPPPPPPPA.R..R.....................................A
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR..RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+A  fg=accent -- the thumb, spinners, marks and the caps of the pill
+B  bold -- the title
+P  fg=contrast bg=accent bold -- the label of a raised button or pill
+```
+
+The pill has the caps and the fill of a solid button in `accent`. It is the arrow alone while everything below has been in sight before, and the arrow, a count and the `noun` once there are children below that never were. The count goes down as the person moves over them. Four things follow the end again: a press on the pill, End, reaching the last row by any move, and the program's `end`.
+
+With `pinned` false the view opens at its start and lets go at once, so every child below the edge counts as new (owner to weigh). The reference draws it so; the alternative starts the count at zero and shows the arrow alone.
+
+The pill covers up to 16 cells of the last row, because a row of its own would move the text each time it came or went. It gives way as the view narrows.
+
+```wireframe 80x9 id=pill-room-80
+count and noun                            count               arrow
+GET /v1/orders 200 14ms              █    GET /v1/orders █    GET /v1/█
+GET /v1/orders 200 14ms              │    GET /v1/orders │    GET /v1/│
+GET /v1/orders 200 14m▐˅ 3 new lines▌│    GET /v▐˅ 3 new▌│    GET /▐˅▌│
+
+one row                                   three columns
+GET /v1/orders 200 14ms           ▐˅▌█    GE█
+                                          GE│
+                                          GE│
+```
+
+```text
+Callouts (80x9, 0-based):
+1. r3 c22-c36  Pill -- `˅ 3 new lines`: at least 20 columns, so the row keeps some of its own text
+2. r3 c48-c56  Pill -- without the noun, from 12 columns
+3. r3 c67-c69  Pill -- the arrow alone, from 6 columns
+4. r6 c34-c36  Pill -- a viewport of one row draws the arrow alone, whatever its width
+5. r6-r8 c42-c44  No pill -- under 6 columns; the mark still says there is more
+```
+
+```text
+── chars ──
+count and noun                            count               arrow
+GET /v1/orders 200 14ms              █    GET /v1/orders █    GET /v1/█
+GET /v1/orders 200 14ms              │    GET /v1/orders │    GET /v1/│
+GET /v1/orders 200 14m▐˅ 3 new lines▌│    GET /v▐˅ 3 new▌│    GET /▐˅▌│
+
+one row                                   three columns
+GET /v1/orders 200 14ms           ▐˅▌█    GE█
+                                          GE│
+                                          GE│
+── style ──
+SSSSSSSSSSSSSS............................SSSSS...............SSSSS
+.....................................A...................A............A
+.....................................R...................R............R
+......................APPPPPPPPPPPPPAR..........APPPPPPPAR.........APAR
+
+SSSSSSS...................................SSSSSSSSSSSSS
+..................................APAA......A
+............................................R
+............................................R
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+A  fg=accent -- the thumb, spinners, marks and the caps of the pill
+S  fg=secondary -- times, captions, chips and content fading at an edge
+P  fg=contrast bg=accent bold -- the label of a raised button or pill
+```
+
+### Fading edges
+
+`variant` `fade` is for a preview: the person should see at a glance that there is more. The row at an edge beyond which content goes on is drawn in `secondary`, every cell of it, whatever colour the child gave it. At the lower edge a chip counts the children wholly below: `4 more ˅`. When the only thing below is the rest of the last child in sight, there is nothing to count and it reads `More ˅`. A press on the chip moves the view down by its height less one row, as Page Down does.
+
+```wireframe 80x8 id=fade-80
+╭─ At the start ────────╮  ╭─ In the middle ───────╮   ╭─ At the end ──────────╮
+│ change one            █  │ change three          │   │ change five           │
+│ change two            █  │ change four           █   │ change six            │
+│ change three          █  │ change five           █   │ change seven          │
+│ change four           │  │ change six            █   │ change eight          █
+│ change five           │  │ change seven          │   │ change nine           █
+│ change six  4 more ˅  │  │ change eigh 2 more ˅  │   │ change ten            █
+╰───────────────────────╯  ╰───────────────────────╯   ╰───────────────────────╯
+```
+
+```text
+Callouts (80x8, 0-based):
+1. r6 c2-c22  Edge -- quiet, since content goes on below; the first row is not, since nothing is above it
+2. r1 c29-c49  Edge -- quiet at the top too, once content is above it
+3. r6 c40-c49  Chip -- counts down as the view moves; without a `noun` it is the count and `more`
+4. r1-r6 c55-c79  At the end -- only the top edge is quiet, and the chip is gone
+```
+
+```text
+── chars ──
+╭─ At the start ────────╮  ╭─ In the middle ───────╮   ╭─ At the end ──────────╮
+│ change one            █  │ change three          │   │ change five           │
+│ change two            █  │ change four           █   │ change six            │
+│ change three          █  │ change five           █   │ change seven          │
+│ change four           │  │ change six            █   │ change eight          █
+│ change five           │  │ change seven          │   │ change nine           █
+│ change six  4 more ˅  │  │ change eigh 2 more ˅  │   │ change ten            █
+╰───────────────────────╯  ╰───────────────────────╯   ╰───────────────────────╯
+── style ──
+RRBBBBBBBBBBBBBBRRRRRRRRR..RRBBBBBBBBBBBBBBBRRRRRRRR...RRBBBBBBBBBBBBRRRRRRRRRRR
+R.......................A..R.SSSSSSSSSSSS..........R...R.SSSSSSSSSSS...........R
+R.......................A..R.......................A...R.......................R
+R.......................A..R.......................A...R.......................R
+R.......................R..R.......................A...R.......................A
+R.......................R..R.......................R...R.......................A
+R.SSSSSSSSSS.SSSSSSSSSS.R..R.SSSSSSSSSSSSSSSSSSSSS.R...R.......................A
+RRRRRRRRRRRRRRRRRRRRRRRRR..RRRRRRRRRRRRRRRRRRRRRRRRR...RRRRRRRRRRRRRRRRRRRRRRRRR
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+A  fg=accent -- the thumb, spinners, marks and the caps of the pill
+S  fg=secondary -- times, captions, chips and content fading at an edge
+B  bold -- the title
+```
+
+With `stick` the pill takes the chip's place, since both say what is below.
+
+### A head that stays
+
+The scroll has no prop for a row that stays. A head that must not move stands above the scroll, in the card or the column that holds both, and the scroll gets the rows that are left. [Table](table.md) does this itself. The mark then stands beside the rows that move and never beside the head, which is how a person can tell which is which.
+
+```wireframe 40x8 id=head-40
+╭─ Deploys ────────────────────────────╮
+│ Service                       Result │
+│ worker                            ok │
+│ billing                       failed █
+│ search                            ok │
+│ cron                              ok │
+│ api-gateway                       ok │
+╰──────────────────────────────────────╯
+```
+
+```text
+Callouts (40x8, 0-based):
+1. r1 c2-c37  Head -- a row of the card, above the scroll: it stays while the rows move
+2. r2-r6 c2-c37  Scroll -- its rows alone move
+3. r3 c39  Mark -- on the border beside the scroll's rows, never beside the head
+```
+
+```text
+── chars ──
+╭─ Deploys ────────────────────────────╮
+│ Service                       Result │
+│ worker                            ok │
+│ billing                       failed █
+│ search                            ok │
+│ cron                              ok │
+│ api-gateway                       ok │
+╰──────────────────────────────────────╯
+── style ──
+RRBBBBBBBBBRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+R.HHHHHHH.......................HHHHHH.R
+R...................................SS.R
+R...............................eeeeee.A
+R...................................SS.R
+R...................................SS.R
+R...................................SS.R
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+A  fg=accent -- the thumb, spinners, marks and the caps of the pill
+S  fg=secondary -- times, captions, chips and content fading at an edge
+H  fg=secondary bold -- keys and column captions
+B  bold -- the title
+e  fg=error -- errors
+```
+
+A head for each group inside the scroll that stays while its group passes, as in a contact list, is not part of the kind (owner to weigh). The alternative is a second viewport rule: the last head above the edge draws over the first row.
+
+### The mark
+
+The mark shows how much of the content is in sight and where. By default it takes the scroll's last column. On the border of a box or a card that the scroll fills to the right it takes no column: the border is its track. [ScrollIndicator](../primitives/scroll-indicator.md#parent-contract-and-absence-states) has the rule for which box carries it.
+
+A program in Swift chooses one of eight styles for the mark; a page described over the wire always has `standard`. Only `standard` is built.
+
+```wireframe 80x13 id=presets-80
+standard            thin                inner               outer
+compile tui      █  compile tui      ┃  compile tui      ▌  compile tui      ▐
+compile cli      █  compile cli      ┃  compile cli      ▌  compile cli      ▐
+link binaries    █  link binaries    ┃  link binaries    ▌  link binaries    ▐
+run tests        │  run tests        │  run tests        │  run tests        │
+run lints        │  run lints        │  run lints        │  run lints        │
+
+dashed              dotted              heavy               thumbOnly
+compile tui      █  compile tui      █  compile tui      █  compile tui      █
+compile cli      █  compile cli      █  compile cli      █  compile cli      █
+link binaries    █  link binaries    █  link binaries    █  link binaries    █
+run tests        ╎  run tests        ┊  run tests        ┃  run tests
+run lints        ╎  run lints        ┊  run lints        ┃  run lints
+```
+
+```text
+Callouts (80x13, 0-based):
+1. r1-r5 c17  Mark -- `standard`, in the scroll's own last column: the thumb in `accent`, the track in `border`
+2. r8-r12 c77  Mark -- `thumbOnly` keeps the column and draws no track in it
+```
+
+```text
+── chars ──
+standard            thin                inner               outer
+compile tui      █  compile tui      ┃  compile tui      ▌  compile tui      ▐
+compile cli      █  compile cli      ┃  compile cli      ▌  compile cli      ▐
+link binaries    █  link binaries    ┃  link binaries    ▌  link binaries    ▐
+run tests        │  run tests        │  run tests        │  run tests        │
+run lints        │  run lints        │  run lints        │  run lints        │
+
+dashed              dotted              heavy               thumbOnly
+compile tui      █  compile tui      █  compile tui      █  compile tui      █
+compile cli      █  compile cli      █  compile cli      █  compile cli      █
+link binaries    █  link binaries    █  link binaries    █  link binaries    █
+run tests        ╎  run tests        ┊  run tests        ┃  run tests
+run lints        ╎  run lints        ┊  run lints        ┃  run lints
+── style ──
+SSSSSSSS............SSSS................SSSSS...............SSSSS
+.................A...................A...................A...................A
+.................A...................A...................A...................A
+.................A...................A...................A...................A
+.................R...................R...................R...................R
+.................R...................R...................R...................R
+
+SSSSSS..............SSSSSS..............SSSSS...............SSSSSSSSS
+.................A...................A...................A...................A
+.................A...................A...................A...................A
+.................A...................A...................A...................A
+.................R...................R...................R
+.................R...................R...................R
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+A  fg=accent -- the thumb, spinners, marks and the caps of the pill
+S  fg=secondary -- times, captions, chips and content fading at an edge
+```
+
+On a border the track is the border's own line, so the four styles that differ only in their track look like `standard` there.
+
+```wireframe 80x15 id=presets-border-80
+╭─ standard ──────╮ ╭─ thin ──────────╮ ╭─ inner ─────────╮ ╭─ outer ─────────╮
+│ compile tui     █ │ compile tui     ┃ │ compile tui     ▌ │ compile tui     ▐
+│ compile cli     █ │ compile cli     ┃ │ compile cli     ▌ │ compile cli     ▐
+│ link binaries   █ │ link binaries   ┃ │ link binaries   ▌ │ link binaries   ▐
+│ run tests       │ │ run tests       │ │ run tests       │ │ run tests       │
+│ run lints       │ │ run lints       │ │ run lints       │ │ run lints       │
+╰─────────────────╯ ╰─────────────────╯ ╰─────────────────╯ ╰─────────────────╯
+
+╭─ dashed ────────╮ ╭─ dotted ────────╮ ╭─ heavy ─────────╮ ╭─ thumbOnly ─────╮
+│ compile tui     █ │ compile tui     █ │ compile tui     █ │ compile tui     █
+│ compile cli     █ │ compile cli     █ │ compile cli     █ │ compile cli     █
+│ link binaries   █ │ link binaries   █ │ link binaries   █ │ link binaries   █
+│ run tests       │ │ run tests       │ │ run tests       │ │ run tests       │
+│ run lints       │ │ run lints       │ │ run lints       │ │ run lints       │
+╰─────────────────╯ ╰─────────────────╯ ╰─────────────────╯ ╰─────────────────╯
+```
+
+```text
+Callouts (80x15, 0-based):
+1. r1-r3 c18  Mark -- the thumb in `accent` in place of the border's line, which is the track
+2. r8-r14 c0-c78  dashed, dotted, heavy, thumbOnly -- the same `█` as `standard`: they differ only in their track
+```
+
+```text
+── chars ──
+╭─ standard ──────╮ ╭─ thin ──────────╮ ╭─ inner ─────────╮ ╭─ outer ─────────╮
+│ compile tui     █ │ compile tui     ┃ │ compile tui     ▌ │ compile tui     ▐
+│ compile cli     █ │ compile cli     ┃ │ compile cli     ▌ │ compile cli     ▐
+│ link binaries   █ │ link binaries   ┃ │ link binaries   ▌ │ link binaries   ▐
+│ run tests       │ │ run tests       │ │ run tests       │ │ run tests       │
+│ run lints       │ │ run lints       │ │ run lints       │ │ run lints       │
+╰─────────────────╯ ╰─────────────────╯ ╰─────────────────╯ ╰─────────────────╯
+
+╭─ dashed ────────╮ ╭─ dotted ────────╮ ╭─ heavy ─────────╮ ╭─ thumbOnly ─────╮
+│ compile tui     █ │ compile tui     █ │ compile tui     █ │ compile tui     █
+│ compile cli     █ │ compile cli     █ │ compile cli     █ │ compile cli     █
+│ link binaries   █ │ link binaries   █ │ link binaries   █ │ link binaries   █
+│ run tests       │ │ run tests       │ │ run tests       │ │ run tests       │
+│ run lints       │ │ run lints       │ │ run lints       │ │ run lints       │
+╰─────────────────╯ ╰─────────────────╯ ╰─────────────────╯ ╰─────────────────╯
+── style ──
+RRSSSSSSSSSSRRRRRRR.RRSSSSSSRRRRRRRRRRR.RRSSSSSSSRRRRRRRRRR.RRSSSSSSSRRRRRRRRRR
+R.................A.R.................A.R.................A.R.................A
+R.................A.R.................A.R.................A.R.................A
+R.................A.R.................A.R.................A.R.................A
+R.................R.R.................R.R.................R.R.................R
+R.................R.R.................R.R.................R.R.................R
+RRRRRRRRRRRRRRRRRRR.RRRRRRRRRRRRRRRRRRR.RRRRRRRRRRRRRRRRRRR.RRRRRRRRRRRRRRRRRRR
+
+RRSSSSSSSSRRRRRRRRR.RRSSSSSSSSRRRRRRRRR.RRSSSSSSSRRRRRRRRRR.RRSSSSSSSSSSSRRRRRR
+R.................A.R.................A.R.................A.R.................A
+R.................A.R.................A.R.................A.R.................A
+R.................A.R.................A.R.................A.R.................A
+R.................R.R.................R.R.................R.R.................R
+R.................R.R.................R.R.................R.R.................R
+RRRRRRRRRRRRRRRRRRR.RRRRRRRRRRRRRRRRRRR.RRRRRRRRRRRRRRRRRRR.RRRRRRRRRRRRRRRRRRR
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+A  fg=accent -- the thumb, spinners, marks and the caps of the pill
+S  fg=secondary -- times, captions, chips and content fading at an edge
+```
+
+### Focus within
+
+A scroll is not a stop of Tab and never shows focus of its own. While a control inside it holds focus, the box or card around it shows focus-within, a light ring in `focus`, and the mark keeps its colours. A scroll with no box around it shows nothing: the control's own treatment is enough. Focus that moves to a control out of sight brings the control into sight by the fewest rows, and lets go of the end if that is up.
+
+```wireframe 40x8 id=within-40
+╭─ Deploy ─────────────────────────────╮
+│ Replicas  3                          │
+│ Owner    ▌platform              ▐    █
+│ Notify    #deploys                   █
+│ Timeout   30 s                       █
+│ Log level info                       █
+│ Notes                                █
+╰──────────────────────────────────────╯
+```
+
+```text
+Callouts (40x8, 0-based):
+1. r0-r7 c0-c39  Ring -- the card around the scroll, light, in `focus`: a control inside holds focus
+2. r2 c11-c34  Control -- an [Input](input.md) with focus
+3. r2-r6 c39  Mark -- in `accent`, whatever holds focus
+```
+
+```text
+── chars ──
+╭─ Deploy ─────────────────────────────╮
+│ Replicas  3                          │
+│ Owner    ▌platform              ▐    █
+│ Notify    #deploys                   █
+│ Timeout   30 s                       █
+│ Log level info                       █
+│ Notes                                █
+╰──────────────────────────────────────╯
+── style ──
+FFBBBBBBBBFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+F......................................F
+F..........G......................G....A
+F......................................A
+F......................................A
+F......................................A
+F......................................A
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+── legend ──
+.  default
+A  fg=accent -- the thumb, spinners, marks and the caps of the pill
+B  bold -- the title
+F  fg=focus -- the edges of the pane that holds focus
+G  fg=focus bold -- the divider with focus or in hand, and its tip
+```
+
+### The kind in ASCII and without colour
+
+The arrow is `v`, the pill's caps are `[` and `]`, and the mark is `#` on the border's `|`.
+
+```wireframe 80x7 id=ascii-80
++- Release notes ---------------------+  +- Log -------------------------------+
+| change two                          #  | 45 GET /v1/orders 200               |
+| change three                        #  | 46 GET /v1/orders 200               #
+| change four                         |  | 47 GET /v1/orders 200               |
+| change five                         |  | 48 GET /v1/orders 200               |
+| change six        3 more changes v  |  | 49 GET /v1/orders 20[v 3 new lines] |
++-------------------------------------+  +-------------------------------------+
+```
+
+Without colour the pill is reversed and the quiet edge is dim. Where a terminal has no dim either, the chip and the mark still say that there is more.
+
+```wireframe 80x7 id=mono-80
+╭─ Release notes ─────────────────────╮  ╭─ Log ───────────────────────────────╮
+│ change two                          █  │ 45 GET /v1/orders 200               │
+│ change three                        █  │ 46 GET /v1/orders 200               █
+│ change four                         │  │ 47 GET /v1/orders 200               │
+│ change five                         │  │ 48 GET /v1/orders 200               │
+│ change six        3 more changes ˅  │  │ 49 GET /v1/orders 20▐˅ 3 new lines▌ │
+╰─────────────────────────────────────╯  ╰─────────────────────────────────────╯
+```
+
+```text
+── chars ──
+╭─ Release notes ─────────────────────╮  ╭─ Log ───────────────────────────────╮
+│ change two                          █  │ 45 GET /v1/orders 200               │
+│ change three                        █  │ 46 GET /v1/orders 200               █
+│ change four                         │  │ 47 GET /v1/orders 200               │
+│ change five                         │  │ 48 GET /v1/orders 200               │
+│ change six        3 more changes ˅  │  │ 49 GET /v1/orders 20▐˅ 3 new lines▌ │
+╰─────────────────────────────────────╯  ╰─────────────────────────────────────╯
+── style ──
+ddbbbbbbbbbbbbbbbdddddddddddddddddddddd..ddbbbbbdddddddddddddddddddddddddddddddd
+d.dddddddddd..........................b..d.....................................d
+d.....................................b..d.....................................b
+d.....................................d..d.....................................d
+d.....................................d..d.....................................d
+d.dddddddddd.......dddddddddddddddddd.d..d.....................bzzzzzzzzzzzzzb.d
+ddddddddddddddddddddddddddddddddddddddd..ddddddddddddddddddddddddddddddddddddddd
+── legend ──
+.  default
+d  dim -- `secondary`, `border`: times, captions, rings and tracks
+b  bold -- the title, keys, thumbs and marks
+z  bold reverse -- the pill or raised button
+```
+
+### What moves the kind
+
+The [key table](#key-table) and the [mouse table](#mouse-table) of the viewport hold. The kind adds these.
+
+| Event                          | Region       | Precondition                      | Effect                                                   | Consumed |
+| ------------------------------ | ------------ | --------------------------------- | -------------------------------------------------------- | -------- |
+| End, or a move to the last row | Viewport     | `stick`, let go                   | Follows the end again; the pill goes                     | yes      |
+| Up, Page Up, Home, wheel-up    | Viewport     | `stick`, following, content above | Moves, and lets go                                       | yes      |
+| press                          | Pill         | the pill shows                    | Moves to the end and follows it. Focus stays where it is | yes      |
+| press                          | Chip         | the chip shows                    | Moves down by the view's height less one row             | yes      |
+| wheel                          | Pill or chip | always                            | As over the row under it                                 | as there |
+
+The pill and the chip are not stops of Tab: End and Page Down do the same (owner to weigh). The alternative makes each a stop while it shows, which puts a stop on the page that comes and goes as lines arrive.
+
+On a touch terminal a drag arrives as wheel events, one row each. The pill and the chip are one row high and at least three columns wide.
+
+### What a described scroll sends
+
+It sends nothing. The position, the pin and the counts are the terminal's own, so a scroll moves the same on a page that takes no events. The program moves it with the `scroll` operation on its id, or on the id of anything inside it: `page-up`, `page-down`, `line-up`, `line-down`, `start`, `end`. `end` follows the end again. A new value of `pinned` does the same, or lets go. Swift has the binding for the offset, and one for `pinned`.
+
+### What the kind remembers
+
+| State         | Owner                       | Type                | Reset or clamp rule                                                                                                                                 |
+| ------------- | --------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Following     | the node; Swift may bind it | Bool                | Starts as `pinned`. Off on a move up, on at the last row. A changed `pinned` wins. Always on when all fits                                          |
+| Held child    | the node                    | a child and its row | Set when let go: the first child in sight and how many of its rows are above the edge. If it is removed, the next child takes its place at the edge |
+| Furthest seen | the node                    | a child             | The last child that was in sight. Moves down only; moves to the last child when following                                                           |
+| New below     | derived                     | Int                 | The children after the furthest one seen                                                                                                            |
+| More below    | derived                     | Int                 | The children whose first row is below the edge                                                                                                      |
+
+The children need stable identities for this: a log that drops its oldest lines changes every index. A program that gives none gets positions, and dropping lines then moves the view.
+
+### Kind sizing
+
+The scroll takes the width it is offered. Its height is the smallest of its content, its `max` and what its parent gives it; a parent that shares out a height gives it a share like any other child. Without any bound it is as tall as its content and never scrolls.
+
+| Width of the view  | What the pill says | What the chip says |
+| ------------------ | ------------------ | ------------------ |
+| 20 columns or more | `˅ 3 new lines`    | `3 more lines ˅`   |
+| 12 to 19           | `˅ 3 new`          | `3 more ˅`         |
+| 6 to 11            | `˅`                | `˅`                |
+| under 6            | no pill            | no chip            |
+
+A count and a noun that would leave fewer than five columns of the row give up the noun. A view of one row draws the arrow alone. A count over 999 reads `999+`.
+
+### Kind colour
+
+| Part                                 | Role                                             |
+| ------------------------------------ | ------------------------------------------------ |
+| Children                             | their own                                        |
+| Row at a fading edge, the chip       | `secondary`; the chip's count and words the same |
+| Pill                                 | `solid(accent)`                                  |
+| Thumb, track                         | `accent`, `border`                               |
+| Ring of the box around, focus within | `focus`, light                                   |
+
+### What a screen reader hears
+
+A scroll with `stick` is a log: children that arrive are announced politely, one after another, and only while it is following. The pill is a button named for what it does, "3 new lines, jump to latest"; with the arrow alone, "Jump to latest". The chip is a button, "4 more changes below, scroll down". The mark is decoration and is not read. The scroll itself reports how far down it is, in percent.
+
+## The viewport
 
 `ScrollView` is a viewport widget: it exposes a translated, clipped window onto one child in `.vertical`, `.horizontal`, or both axes. The app owns content and any supplied `TerminalPosition` offset binding. It is deliberately a cell viewport, not a physics simulation: every accepted keyboard input changes an integer offset immediately, and it offers neither zoom nor smooth animation.
 
@@ -423,7 +1373,7 @@ Tab and Shift-Tab walk every view that takes focus in the topmost scope in docum
 
 A button in the content keeps its `keyboardShortcut` while the viewport has scrolled it wholly out of sight: the key presses it, and the key legend lists the key, since the button's own keycap is not on screen. The graph offers it such a key after every visible view, so a visible view that declares the same key takes it first, and before every key the program declares with `keyBinding`. It never takes a key a scroll view that holds it declares, which is each key that moves the view (arrows, Page Up, Page Down, Home, End) while the content overflows an axis the view scrolls: the scroll view keeps the key, so Page Down moves the view rather than pressing a button the user cannot see, and the button takes the key once it is in sight. At the end of the content the scroll view still declares Page Down; it moves nothing and leaves the key to the program, and the button scrolled away stays silent. The button takes no focus and no click while out of sight, as the clip gives, and a hidden, inert, or disabled button declares no key, in sight or not. A button group scrolled away keeps the keys of its buttons, each once, and a card's head and body buttons keep theirs, as the card's own buttons. Only buttons keep keys: a confirmation, a menu bar, a nav, or tabs scrolled away take none of theirs, nor do the buttons inside a confirmation or a status bar. A button the content clips by any other means than a viewport keeps no key, such as one under a zero-height frame, past a box's border, or past a folded card's preview; a button in a nested scroll view keeps its key once.
 
-Reveal on focus change (key D4; plan 032 step 12.2): after a layout the graph brings a rectangle into sight by moving each scroll view that holds it, innermost first, the fewest cells that show it on each axis the view scrolls. On an axis where the rectangle already covers the viewport the view stays; where it is larger than the viewport without covering it, the view goes to the rectangle's first row or column. Then the graph lays the tree out again before it draws: a scroll view whose offset alone changed places its content again and measures none of it, and a move through the program's binding evaluates the program's body again first, which measures what that changed. That layout does not count against the three the graph allows for the program's scroll geometry readers, nor does the one that follows a change of focus, and no geometry is reported until the pass after them, so what a reader is told is what the frame draws. The rectangle is the focused view's `revealRect`, in the view's own coordinates (the chosen row of a `List`, a `Table`, or a `Tree`), or its whole frame when it gives none. A move goes through the offset binding when the program gives one, and otherwise to the offset the scroll view keeps itself. The graph reveals in three cases:
+Reveal on focus change (key D4): after a layout the graph brings a rectangle into sight by moving each scroll view that holds it, innermost first, the fewest cells that show it on each axis the view scrolls. On an axis where the rectangle already covers the viewport the view stays; where it is larger than the viewport without covering it, the view goes to the rectangle's first row or column. Then the graph lays the tree out again before it draws: a scroll view whose offset alone changed places its content again and measures none of it, and a move through the program's binding evaluates the program's body again first, which measures what that changed. That layout does not count against the three the graph allows for the program's scroll geometry readers, nor does the one that follows a change of focus, and no geometry is reported until the pass after them, so what a reader is told is what the frame draws. The rectangle is the focused view's `revealRect`, in the view's own coordinates (the chosen row of a `List`, a `Table`, or a `Tree`), or its whole frame when it gives none. A move goes through the offset binding when the program gives one, and otherwise to the offset the scroll view keeps itself. The graph reveals in three cases:
 
 1. Focus lands on a view that does not show whole, by Tab, a click, the program, default focus, or a screen stack going back to the screen that has it: the view's frame comes into sight first, then its rectangle.
 2. The focused view's rectangle moves within it. When the view moved it on an event it took, as when a key or a click moves the chosen row, every scroll view that holds it moves. When the program moved it, as by adding a row above the chosen one, a scroll view the user moved last stays where it is, and so does one whose offset the program set through its binding since then. A turn of the wheel that moves the rows of the view itself reveals nothing.
@@ -503,18 +1453,18 @@ The semantic environment roles are complete `Style` values named `primary`, `sec
 - [Text](../primitives/text.md) -- supplies normal content measurement; wrapping, row budgets, and truncation remain Text's responsibility. ScrollView only chooses the cross-axis proposal Text wraps against.
 - Focus/key dispatch -- [Slice 4](../../spec/phase-4/slice-04-focus-and-key-routing.md): required for key routing and boundary bubbling.
 - Mouse/hit testing -- [Slice 5](../../spec/phase-4/slice-05-mouse-and-hit-testing.md): required for wheel routing, clipped hit testing, and touch-generated wheel delivery.
-- [ScrollIndicator](../primitives/scroll-indicator.md) -- the indicator geometry, presets, and placement. The static foundation owns the same proportional one-cell output until plan 032 step 9.4 lands the shared primitive at [`ScrollIndicator`](../../spec/phase-4/slice-03-styling-and-decoration.md#scrollindicator), then deletes that renderer so ScrollView, List, and Table share one geometry owner.
+- [ScrollIndicator](../primitives/scroll-indicator.md) -- the indicator geometry, presets, and placement. ScrollView, List and Table draw their marks with it, so one owner has the geometry.
 - [Box](../primitives/box.md) -- the focus-appearance host and the ring that `.border` indicator placement rides; a bare viewport needs neither.
 - `Form`, `Outline`, and a separate `ScrollViewStyle` protocol are neither dependencies nor proposals before 1.0.
 
-## Progressive delivery
+## What is built
 
-1. **Slice 2 — public viewport and programmatic-offset foundation (implemented):** the public viewport with its axes and optional `offset` binding, layout measurement with `nil` enabled-axis proposals and the content viewport's extent on a non-scrolling axis (re-measured after an indicator reservation), translated clipping, effective clamping after content/resize/app updates, and static no-overflow/overflow buffer snapshots. The foundation owns proportional one-cell indicator output. There is no focus or pointer behavior yet. Wrapped content follows once Text wraps in plan 032 step 9.2.
-2. **Plan 032 step 9.4 — ScrollIndicator cutover:** replace the foundation's indicator output with the shared `ScrollIndicator`; delete the original renderer so the primitive owns thumb rounding, track/thumb glyph output, presets, placement, and output-only presentation.
-3. **Plan 032 step 12.1 — keyboard and wheel:** under the Slice 4 and Slice 5 contracts, add the key table's one-cell, page, and home/end moves, and the mouse table's wheel rows, with boundary bubbling on both. Request mouse capability only while the widget is live. Indicators remain output-only. This is the first interactive vertical, horizontal, and two-axis viewport.
-4. **Plan 032 step 12.2 — reveal on focus change (implemented):** move focus into hidden content and the scroll views that hold it bring it into view.
-5. **Plan 032 Phase 14 — collections:** List and Table reuse the indicator geometry and this viewport contract. `ScrollIndicator` remains the established indicator owner; integration does not take that ownership back.
-6. **Border placement (implemented):** `ScrollIndicatorPlacement` and `.scrollIndicatorPlacement(_:)`; under `.border` an overflowing vertical scroll view in a bordered Box, or in a card, whose ring is a Box's, reserves no column, and the box paints the `standard` thumb on its right border beside the viewport's rows, the whole edge between the corners when the scroll view fills the box. A scroll view short of the box's right side, a second overflowing scroll view under the same box, and one behind a bare `.border()` keep a reserved column ([ScrollIndicator](../primitives/scroll-indicator.md#parent-contract-and-absence-states)). The other presets and `.scrollIndicatorStyle(_:)` are not yet implemented.
+- **The viewport:** both axes, the optional `offset` binding, measuring and clipping, and holding the offset to the content.
+- **The keys and the wheel:** the [key table](#key-table) and the [mouse table](#mouse-table), with what a view at its end does not take going to the view around it.
+- **Bringing focus into sight:** a view that takes focus out of sight is scrolled to by every scroll view that holds it.
+- **The mark:** the `standard` style, in a column of its own or on a border with `.scrollIndicatorPlacement(.border)`. A scroll view short of the box's right side, a second overflowing scroll view under the same box, and one behind a bare `.border()` keep the column ([ScrollIndicator](../primitives/scroll-indicator.md#parent-contract-and-absence-states)).
+
+The other seven styles with `.scrollIndicatorStyle(_:)`, following the end, the fading edges, and the pill and the chip are designed and not built.
 
 ## Requirements
 
@@ -687,7 +1637,79 @@ This design was reviewed against the [Phase 4 theses](../../spec/phase-4.md): co
 
 ## Open questions
 
-None. ScrollIndicator's environment spelling is settled ([ScrollIndicator](../primitives/scroll-indicator.md#decisions)).
+**Where the count of a fading scroll stands.** Proposal: A, over the right end of the last row, on content that is quiet already; it costs no row and names what the edge hides. B gives it a row of its own, which takes a row from content that is short of rows. C puts it on the top edge of the box, the only edge that carries text; it covers nothing, stands far from what it counts, and needs a box, so a bare scroll would need A as well.
+
+```wireframe 80x7 id=chip-options-80
+╭─ A over the row ──────╮  ╭─ B its own row ───────╮  ╭─ C border ─ 4 more ˅ ─╮
+│ change one            █  │ change one            █  │ change one            █
+│ change two            █  │ change two            │  │ change two            █
+│ change three          │  │ change three          │  │ change three          │
+│ change four           │  │ change four           │  │ change four           │
+│ change five 4 more ˅  │  │              5 more ˅ │  │ change five           │
+╰───────────────────────╯  ╰───────────────────────╯  ╰───────────────────────╯
+```
+
+```text
+── chars ──
+╭─ A over the row ──────╮  ╭─ B its own row ───────╮  ╭─ C border ─ 4 more ˅ ─╮
+│ change one            █  │ change one            █  │ change one            █
+│ change two            █  │ change two            │  │ change two            █
+│ change three          │  │ change three          │  │ change three          │
+│ change four           │  │ change four           │  │ change four           │
+│ change five 4 more ˅  │  │              5 more ˅ │  │ change five           │
+╰───────────────────────╯  ╰───────────────────────╯  ╰───────────────────────╯
+── style ──
+RRBBBBBBBBBBBBBBBBRRRRRRR..RRBBBBBBBBBBBBBBBRRRRRRRR..RRBBBBBBBBBBRSSSSSSSSSSRR
+R.......................A..R.......................A..R.......................A
+R.......................A..R.......................R..R.......................A
+R.......................R..R.......................R..R.......................R
+R.......................R..R.......................R..R.......................R
+R.SSSSSSSSSSSSSSSSSSSSS.R..R..............SSSSSSSS.R..R.......................R
+RRRRRRRRRRRRRRRRRRRRRRRRR..RRRRRRRRRRRRRRRRRRRRRRRRR..RRRRRRRRRRRRRRRRRRRRRRRRR
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+A  fg=accent -- the thumb, spinners, marks and the caps of the pill
+S  fg=secondary -- times, captions, chips and content fading at an edge
+B  bold -- the title
+```
+
+**Where the pill of a log that was let go stands.** Proposal: A, at the right, where log lines are most often blank and where the mark is. B is the reference's, centred, which covers the middle of a line. C, on the top edge, keeps every line whole, stands far from the end it leads to, and needs a box.
+
+```wireframe 80x7 id=pill-options-80
+╭─ A right ─────────────╮  ╭─ B centred ───────────╮  ╭─ C border ─▐˅ 3 new▌──╮
+│ 43 GET /v1/orders 200 │  │ 43 GET /v1/orders 200 │  │ 43 GET /v1/orders 200 │
+│ 44 GET /v1/orders 200 █  │ 44 GET /v1/orders 200 █  │ 44 GET /v1/orders 200 █
+│ 45 GET /v1/orders 200 █  │ 45 GET /v1/orders 200 █  │ 45 GET /v1/orders 200 █
+│ 46 GET /v1/orders 200 │  │ 46 GET /v1/orders 200 │  │ 46 GET /v1/orders 200 │
+│ 47 GET /v1/o▐˅ 3 new▌ │  │ 47 GE▐˅ 3 new▌ers 200 │  │ 47 GET /v1/orders 200 │
+╰───────────────────────╯  ╰───────────────────────╯  ╰───────────────────────╯
+```
+
+```text
+── chars ──
+╭─ A right ─────────────╮  ╭─ B centred ───────────╮  ╭─ C border ─▐˅ 3 new▌──╮
+│ 43 GET /v1/orders 200 │  │ 43 GET /v1/orders 200 │  │ 43 GET /v1/orders 200 │
+│ 44 GET /v1/orders 200 █  │ 44 GET /v1/orders 200 █  │ 44 GET /v1/orders 200 █
+│ 45 GET /v1/orders 200 █  │ 45 GET /v1/orders 200 █  │ 45 GET /v1/orders 200 █
+│ 46 GET /v1/orders 200 │  │ 46 GET /v1/orders 200 │  │ 46 GET /v1/orders 200 │
+│ 47 GET /v1/o▐˅ 3 new▌ │  │ 47 GE▐˅ 3 new▌ers 200 │  │ 47 GET /v1/orders 200 │
+╰───────────────────────╯  ╰───────────────────────╯  ╰───────────────────────╯
+── style ──
+RRBBBBBBBBBRRRRRRRRRRRRRR..RRBBBBBBBBBBBRRRRRRRRRRRR..RRBBBBBBBBBBRAPPPPPPPARRR
+R.......................R..R.......................R..R.......................R
+R.......................A..R.......................A..R.......................A
+R.......................A..R.......................A..R.......................A
+R.......................R..R.......................R..R.......................R
+R.............APPPPPPPA.R..R......APPPPPPPA........R..R.......................R
+RRRRRRRRRRRRRRRRRRRRRRRRR..RRRRRRRRRRRRRRRRRRRRRRRRR..RRRRRRRRRRRRRRRRRRRRRRRRR
+── legend ──
+.  default
+R  fg=border -- rings, dividers and tracks
+A  fg=accent -- the thumb, spinners, marks and the caps of the pill
+B  bold -- the title
+P  fg=contrast bg=accent bold -- the label of a raised button or pill
+```
 
 ## Inspiration
 
