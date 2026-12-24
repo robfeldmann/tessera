@@ -55,7 +55,7 @@ final class Workspace: Demo {
         .keyBinding("end", label: "key") { self.scrollKey(.end, by: 0) }
       Divider()
       SplitView(
-        panes: Binding(get: { visiblePanes }, set: { _ in })
+        panes: .constant(visiblePanes)
       ) {
         ScrollView(
           offset: Binding(

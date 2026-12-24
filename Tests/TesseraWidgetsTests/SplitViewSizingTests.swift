@@ -75,14 +75,14 @@ func `split view keeps a content-minimum pane at the cells its rows need at 40 c
 
   assertInlineSnapshot(of: drawn, as: .lines) {
     """
-     Files       │ main.swift
-     ▾ Sources   │ import Tessera
-       App.swift │
-       main.swift│ @main
-     ▸ Tests     │ struct Demo: App {
-                 │     var body: some Scene…
-                 │ }
-                 │
+     Files       ┃ main.swift
+     ▾ Sources   ┃ import Tessera
+       App.swift ┃
+       main.swift┃ @main
+     ▸ Tests     ┃ struct Demo: App {
+                 ┃     var body: some Scene…
+                 ┃ }
+                 ┃
     """
   }
   #expect(model.panes[0].sizing.ideal == 16)

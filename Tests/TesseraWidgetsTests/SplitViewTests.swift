@@ -65,8 +65,8 @@ func `split view renders two horizontal panes and divider`() {
   let buffer = renderSplitView(size: size) { graph.render(into: $0) }
   assertInlineSnapshot(of: buffer, as: .bufferState) {
     """
-    L · · │ R · · ·
-    · · · │ · · · ·
+    L · · ┃{bold} R · · ·
+    · · · ┃{bold} · · · ·
     """
   }
   assertInlineSnapshot(of: graph, as: .viewGraph) {
@@ -74,10 +74,14 @@ func `split view renders two horizontal panes and divider`() {
     root SplitView [proposal=(8,2), measured=(8x2), frame=(0,0,8x2), clip=(0,0,8x2)]
       id(left) _SplitPane [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2), environmentOverrides=1]
         index(0) Text [proposal=(3,2), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), environmentOverrides=1]
-      explicit(_SplitViewDividerID(leading: AnyHashable("left"), trailing: AnyHashable("right"))) Divider [proposal=(1,2), measured=(1x2), frame=(3,0,1x2), clip=(3,0,1x2), environmentOverrides=1]
+      explicit(_SplitViewDividerID(axis: TesseraLayout.Axis.horizontal, leading: AnyHashable("left"), trailing: AnyHashable("right"))) _SplitViewDivider [proposal=(1,2), measured=(1x2), frame=(3,0,1x2), clip=(3,0,1x2), environmentOverrides=1, handlers=["focus", "key", "pointer"]]
+        body TupleView [proposal=(1,2), measured=(1x2), frame=(3,0,1x2), clip=(3,0,1x2), environmentOverrides=1]
+          index(0) EnvironmentReader [proposal=(1,2), measured=(1x2), frame=(3,0,1x2), clip=(3,0,1x2), environmentOverrides=1]
+            index(0) TupleView [proposal=(1,2), measured=(1x2), frame=(3,0,1x2), clip=(3,0,1x2), environmentOverrides=1]
+              index(0) _SplitViewRule [proposal=(1,2), measured=(1x2), frame=(3,0,1x2), clip=(3,0,1x2), environmentOverrides=1]
       id(right) _SplitPane [proposal=(4,2), measured=(4x2), frame=(4,0,4x2), clip=(4,0,4x2), environmentOverrides=1]
         index(0) Text [proposal=(4,2), measured=(1x1), frame=(4,0,1x1), clip=(4,0,1x1), environmentOverrides=1]
-    statistics: created=6 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=6 placements=6 renders=3 reasons=["renderRequested"]
+    statistics: created=10 destroyed=0 updated=5 bodies=2 equatableSkips=0 leaves=1 measurements=16 placements=20 renders=3 reasons=["layoutEnvironmentChanged", "renderEnvironmentChanged", "renderRequested"]
     requirements: requested=[] effective=unavailable
     """
   }
@@ -108,10 +112,10 @@ func `split view renders three panes in vertical order`() {
     """
     T · ·
     · · ·
-    ─ ─ ─
+    ━{bold} ━{bold} ━{bold}
     M · ·
     · · ·
-    ─ ─ ─
+    ─{dim} ─{dim} ─{dim}
     B · ·
     · · ·
     """
@@ -121,13 +125,21 @@ func `split view renders three panes in vertical order`() {
     root SplitView [proposal=(3,8), measured=(3x8), frame=(0,0,3x8), clip=(0,0,3x8)]
       id(top) _SplitPane [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2), environmentOverrides=1]
         index(0) Text [proposal=(3,2), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), environmentOverrides=1]
-      explicit(_SplitViewDividerID(leading: AnyHashable("top"), trailing: AnyHashable("middle"))) Divider [proposal=(3,1), measured=(3x1), frame=(0,2,3x1), clip=(0,2,3x1), environmentOverrides=1]
+      explicit(_SplitViewDividerID(axis: TesseraLayout.Axis.vertical, leading: AnyHashable("top"), trailing: AnyHashable("middle"))) _SplitViewDivider [proposal=(3,1), measured=(3x1), frame=(0,2,3x1), clip=(0,2,3x1), environmentOverrides=1, handlers=["focus", "key", "pointer"]]
+        body TupleView [proposal=(3,1), measured=(3x1), frame=(0,2,3x1), clip=(0,2,3x1), environmentOverrides=1]
+          index(0) EnvironmentReader [proposal=(3,1), measured=(3x1), frame=(0,2,3x1), clip=(0,2,3x1), environmentOverrides=1]
+            index(0) TupleView [proposal=(3,1), measured=(3x1), frame=(0,2,3x1), clip=(0,2,3x1), environmentOverrides=1]
+              index(0) _SplitViewRule [proposal=(3,1), measured=(3x1), frame=(0,2,3x1), clip=(0,2,3x1), environmentOverrides=1]
       id(middle) _SplitPane [proposal=(3,2), measured=(3x2), frame=(0,3,3x2), clip=(0,3,3x2), environmentOverrides=1]
         index(0) Text [proposal=(3,2), measured=(1x1), frame=(0,3,1x1), clip=(0,3,1x1), environmentOverrides=1]
-      explicit(_SplitViewDividerID(leading: AnyHashable("middle"), trailing: AnyHashable("bottom"))) Divider [proposal=(3,1), measured=(3x1), frame=(0,5,3x1), clip=(0,5,3x1), environmentOverrides=1]
+      explicit(_SplitViewDividerID(axis: TesseraLayout.Axis.vertical, leading: AnyHashable("middle"), trailing: AnyHashable("bottom"))) _SplitViewDivider [proposal=(3,1), measured=(3x1), frame=(0,5,3x1), clip=(0,5,3x1), environmentOverrides=1, handlers=["focus", "key", "pointer"]]
+        body TupleView [proposal=(3,1), measured=(3x1), frame=(0,5,3x1), clip=(0,5,3x1), environmentOverrides=1]
+          index(0) EnvironmentReader [proposal=(3,1), measured=(3x1), frame=(0,5,3x1), clip=(0,5,3x1), environmentOverrides=1]
+            index(0) TupleView [proposal=(3,1), measured=(3x1), frame=(0,5,3x1), clip=(0,5,3x1), environmentOverrides=1]
+              index(0) _SplitViewRule [proposal=(3,1), measured=(3x1), frame=(0,5,3x1), clip=(0,5,3x1), environmentOverrides=1]
       id(bottom) _SplitPane [proposal=(3,2), measured=(3x2), frame=(0,6,3x2), clip=(0,6,3x2), environmentOverrides=1]
         index(0) Text [proposal=(3,2), measured=(1x1), frame=(0,6,1x1), clip=(0,6,1x1), environmentOverrides=1]
-    statistics: created=9 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=9 placements=9 renders=5 reasons=["renderRequested"]
+    statistics: created=17 destroyed=0 updated=5 bodies=3 equatableSkips=0 leaves=1 measurements=23 placements=34 renders=5 reasons=["layoutEnvironmentChanged", "renderEnvironmentChanged", "renderRequested"]
     requirements: requested=[] effective=unavailable
     """
   }
@@ -155,7 +167,7 @@ func `split view leaves collapsed panes unplaced and removes their dividers`() {
   let buffer = renderSplitView(size: size) { graph.render(into: $0) }
   assertInlineSnapshot(of: buffer, as: .bufferState) {
     """
-    L · │ R · · · ·
+    L · ┃{bold} R · · · ·
     """
   }
   assertInlineSnapshot(of: graph, as: .viewGraph) {
@@ -163,12 +175,16 @@ func `split view leaves collapsed panes unplaced and removes their dividers`() {
     root SplitView [proposal=(8,1), measured=(8x1), frame=(0,0,8x1), clip=(0,0,8x1)]
       id(left) _SplitPane [proposal=(2,1), measured=(2x1), frame=(0,0,2x1), clip=(0,0,2x1), environmentOverrides=1]
         index(0) Text [proposal=(2,1), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), environmentOverrides=1]
-      explicit(_SplitViewDividerID(leading: AnyHashable("left"), trailing: AnyHashable("right"))) Divider [proposal=(1,1), measured=(1x1), frame=(2,0,1x1), clip=(2,0,1x1), environmentOverrides=1]
+      explicit(_SplitViewDividerID(axis: TesseraLayout.Axis.horizontal, leading: AnyHashable("left"), trailing: AnyHashable("right"))) _SplitViewDivider [proposal=(1,1), measured=(1x1), frame=(2,0,1x1), clip=(2,0,1x1), environmentOverrides=1, handlers=["focus", "key", "pointer"]]
+        body TupleView [proposal=(1,1), measured=(1x1), frame=(2,0,1x1), clip=(2,0,1x1), environmentOverrides=1]
+          index(0) EnvironmentReader [proposal=(1,1), measured=(1x1), frame=(2,0,1x1), clip=(2,0,1x1), environmentOverrides=1]
+            index(0) TupleView [proposal=(1,1), measured=(1x1), frame=(2,0,1x1), clip=(2,0,1x1), environmentOverrides=1]
+              index(0) _SplitViewRule [proposal=(1,1), measured=(1x1), frame=(2,0,1x1), clip=(2,0,1x1), environmentOverrides=1]
       id(middle) _SplitPane [environmentOverrides=1]
         index(0) Text [environmentOverrides=1]
       id(right) _SplitPane [proposal=(5,1), measured=(5x1), frame=(3,0,5x1), clip=(3,0,5x1), environmentOverrides=1]
         index(0) Text [proposal=(5,1), measured=(1x1), frame=(3,0,1x1), clip=(3,0,1x1), environmentOverrides=1]
-    statistics: created=8 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=6 placements=8 renders=3 reasons=["renderRequested"]
+    statistics: created=12 destroyed=0 updated=5 bodies=2 equatableSkips=0 leaves=1 measurements=16 placements=24 renders=3 reasons=["layoutEnvironmentChanged", "renderEnvironmentChanged", "renderRequested"]
     requirements: requested=[] effective=unavailable
     """
   }
@@ -194,7 +210,7 @@ func `split view clips over constrained allocations without mutating panes`() {
   let buffer = renderSplitView(size: size) { graph.render(into: $0) }
   assertInlineSnapshot(of: buffer, as: .bufferState) {
     """
-    A · · │ B
+    A · · │{dim} B
     """
   }
   assertInlineSnapshot(of: graph, as: .viewGraph) {
@@ -202,10 +218,14 @@ func `split view clips over constrained allocations without mutating panes`() {
     root SplitView [proposal=(5,1), measured=(7x1), frame=(0,0,5x1), clip=(0,0,5x1)]
       id(leading) _SplitPane [proposal=(3,1), measured=(3x1), frame=(0,0,3x1), clip=(0,0,3x1), environmentOverrides=1]
         index(0) Text [proposal=(3,1), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), environmentOverrides=1]
-      explicit(_SplitViewDividerID(leading: AnyHashable("leading"), trailing: AnyHashable("trailing"))) Divider [proposal=(1,1), measured=(1x1), frame=(3,0,1x1), clip=(3,0,1x1), environmentOverrides=1]
+      explicit(_SplitViewDividerID(axis: TesseraLayout.Axis.horizontal, leading: AnyHashable("leading"), trailing: AnyHashable("trailing"))) _SplitViewDivider [proposal=(1,1), measured=(1x1), frame=(3,0,1x1), clip=(3,0,1x1), environmentOverrides=1]
+        body TupleView [proposal=(1,1), measured=(1x1), frame=(3,0,1x1), clip=(3,0,1x1), environmentOverrides=1]
+          index(0) EnvironmentReader [proposal=(1,1), measured=(1x1), frame=(3,0,1x1), clip=(3,0,1x1), environmentOverrides=1]
+            index(0) TupleView [proposal=(1,1), measured=(1x1), frame=(3,0,1x1), clip=(3,0,1x1), environmentOverrides=1]
+              index(0) _SplitViewRule [proposal=(1,1), measured=(1x1), frame=(3,0,1x1), clip=(3,0,1x1), environmentOverrides=1]
       id(trailing) _SplitPane [proposal=(3,1), measured=(3x1), frame=(4,0,3x1), clip=(4,0,1x1), environmentOverrides=1]
         index(0) Text [proposal=(3,1), measured=(1x1), frame=(4,0,1x1), clip=(4,0,1x1), environmentOverrides=1]
-    statistics: created=6 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=6 placements=6 renders=3 reasons=["renderRequested"]
+    statistics: created=10 destroyed=0 updated=0 bodies=1 equatableSkips=0 leaves=0 measurements=10 placements=10 renders=3 reasons=["renderRequested"]
     requirements: requested=[] effective=unavailable
     """
   }
@@ -260,7 +280,7 @@ func `split view retains controlled pane sizes across resize`() {
 
   assertInlineSnapshot(of: buffer, as: .bufferState) {
     """
-    │ R ·
+    ┃{bold} R ·
     """
   }
   #expect(model.panes.map(\.sizing.ideal) == [2, 4])
@@ -578,10 +598,10 @@ func `split view divider fills the area proposed through a wrapper view`() {
   assertInlineSnapshot(of: buffer, as: .bufferState) {
     """
     H e a d e r · ·
-    L · · │ R · · ·
-    · · · │ · · · ·
-    · · · │ · · · ·
-    · · · │ · · · ·
+    L · · ┃{bold} R · · ·
+    · · · ┃{bold} · · · ·
+    · · · ┃{bold} · · · ·
+    · · · ┃{bold} · · · ·
     """
   }
 }

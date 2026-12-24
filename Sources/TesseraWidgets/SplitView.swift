@@ -115,6 +115,12 @@ public struct SplitViewPane: Identifiable, Hashable {
 }
 
 /// Places controlled panes in a horizontal or vertical sequence with dividers between visible panes.
+///
+/// A divider takes focus and moves the two panes beside it: the arrows along the split's axis
+/// by a cell, with Shift by five, `=` and a double click back to the proportion of the two
+/// panes' ``SplitViewPaneSizing/defaultIdeal``, and a drag from the divider or the cell beside
+/// it wherever the pointer goes. Each writes the panes' ``SplitViewPaneSizing/ideal`` through
+/// the binding, so a split over a constant binding has dividers that take no input.
 public struct SplitView<Content: View>: View, _LayoutView {
   public typealias Body = Never
 
@@ -122,6 +128,8 @@ public struct SplitView<Content: View>: View, _LayoutView {
   /// them and layout reads them, so a view lays out exactly what it was compared on.
   private let axis: Axis
   private let panes: [SplitViewPane]
+  /// What the dividers write the panes' sizes through.
+  private let paneBinding: Binding<[SplitViewPane]>
   private let content: Content
 
   /// Creates a controlled split view.
@@ -132,6 +140,7 @@ public struct SplitView<Content: View>: View, _LayoutView {
   ) {
     self.axis = axis.wrappedValue
     self.panes = panes.wrappedValue
+    paneBinding = panes
     self.content = content()
   }
 
@@ -195,12 +204,18 @@ public struct SplitView<Content: View>: View, _LayoutView {
           slot: .explicit(
             AnyHashable(
               _SplitViewDividerID(
+                axis: splitAxis,
                 leading: configuration[index].id,
                 trailing: configuration[followingVisiblePane].id
               )
             )
           ),
-          view: Divider(),
+          view: _SplitViewDivider(
+            axis: splitAxis,
+            leading: configuration[index].id,
+            trailing: configuration[followingVisiblePane].id,
+            panes: paneBinding
+          ),
           environment: childEnvironment,
           environmentOverrides: child.environmentOverrides + [.named("stackAxis")]
         )
@@ -312,11 +327,6 @@ private struct _SplitPane<Content: View>: View, _LayoutView {
   }
 }
 
-private struct _SplitViewDividerID: Hashable {
-  let leading: AnyHashable
-  let trailing: AnyHashable
-}
-
 /// An immutable pane frame resolved for one SplitView layout pass.
 package struct _SplitViewResolvedPaneFrame {
   package let id: AnyHashable
@@ -345,6 +355,7 @@ package struct _SplitViewLayout: Layout {
     let crossOrigin = cross(of: bounds.origin)
     var mainOrigin = main(of: bounds.origin)
     var subviewIndex = 0
+    var shownBefore = 0
 
     for index in panes.indices {
       let pane = panes[index]
@@ -367,16 +378,24 @@ package struct _SplitViewLayout: Layout {
       subviewIndex += 1
       mainOrigin = _saturatingAdd(mainOrigin, allocations.paneMain[index])
 
-      guard hasVisiblePane(after: index) else {
+      guard let following = visiblePane(after: index) else {
         continue
       }
-
       let dividerFrame = frame(
         main: mainOrigin,
         cross: crossOrigin,
         mainSize: allocations.dividerMain[index],
         crossSize: placementCross
       )
+      subviews[subviewIndex][_SplitDividerGeometryKey.self]?.adopt(
+        available: main(of: proposal),
+        items: allocations.items,
+        origin: main(of: dividerFrame.origin),
+        pair: shownBefore,
+        leading: allocations.paneMain[index],
+        trailing: allocations.paneMain[following]
+      )
+      shownBefore += 1
       subviews[subviewIndex].place(
         at: dividerFrame.origin,
         proposal: proposedSize(
@@ -413,7 +432,7 @@ package struct _SplitViewLayout: Layout {
       )
       frames.append(_SplitViewResolvedPaneFrame(id: panes[index].id, frame: paneFrame))
       mainOrigin = _saturatingAdd(mainOrigin, allocations.paneMain[index])
-      if hasVisiblePane(after: index) {
+      if visiblePane(after: index) != nil {
         mainOrigin = _saturatingAdd(mainOrigin, allocations.dividerMain[index])
       }
     }
@@ -445,7 +464,7 @@ package struct _SplitViewLayout: Layout {
       entries.append(.pane(index: index, subviewIndex: subviewIndex))
       subviewIndex += 1
 
-      guard hasVisiblePane(after: index) else {
+      guard visiblePane(after: index) != nil else {
         continue
       }
       items.append(.fixed(1))
@@ -481,6 +500,7 @@ package struct _SplitViewLayout: Layout {
     }
 
     return _SplitViewAllocations(
+      items: items,
       paneMain: paneMain,
       dividerMain: dividerMain,
       totalMain: resolution.total,
@@ -512,8 +532,8 @@ package struct _SplitViewLayout: Layout {
     )
   }
 
-  private func hasVisiblePane(after index: Int) -> Bool {
-    panes.indices.contains { $0 > index && !panes[$0].isCollapsed }
+  private func visiblePane(after index: Int) -> Int? {
+    panes.indices.first { $0 > index && !panes[$0].isCollapsed }
   }
 
   private func main(of size: TerminalSize) -> Int {
@@ -611,6 +631,7 @@ private enum _SplitViewAllocationEntry {
 }
 
 private struct _SplitViewAllocations {
+  let items: [_FlexResolverItem]
   let paneMain: [Int]
   let dividerMain: [Int]
   let totalMain: Int

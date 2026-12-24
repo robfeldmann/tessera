@@ -41,7 +41,7 @@ final class WorkspaceApp: Application {
       Text("Workspace \(size.columns)x\(size.rows)")
       Divider()
       SplitView(
-        panes: Binding(get: { visiblePanes }, set: { _ in })
+        panes: .constant(visiblePanes)
       ) {
         ScrollView(
           offset: Binding(
