@@ -143,8 +143,13 @@ import TesseraTerminalCore
         }
       }
     } else {
+      // A row or a column shares its height between what it holds, so only a card that
+      // is in none takes the whole slide's.
       _CardFrame(
-        border: border, ring: ring, isInset: isInset, isFilling: environment.fillsSlide,
+        border: border, ring: ring, isInset: isInset,
+        isSlide: environment.isCarouselSlide,
+        isFilling: environment.isCarouselSlide && environment._stackAxis == nil
+          && environment.kindStackContext == nil,
         heading: head, interior: _Clamped { body })
     }
   }
@@ -303,17 +308,29 @@ private struct _CardFrame<Heading: View, Interior: View>: View {
   let border: BorderStyle
   let ring: Style
   let isInset: Bool
-  /// Whether the card is a carousel's slide, whose height its ring takes.
+  /// Whether the card is in a carousel's slide, which it tells that it has its own ring.
+  let isSlide: Bool
+  /// Whether the card takes the whole height of that slide.
   let isFilling: Bool
   let heading: Heading
   let interior: Interior
 
   var body: some View {
-    if isFilling {
+    if isSlide {
       // A card inside this one is no slide.
-      framed(_CardFill { interior.environment(\.fillsSlide, false) })
+      slide(interior.environment(\.isCarouselSlide, false))
+        .layoutValue(key: CarouselSlideEdgeKey.self, value: .own)
     } else {
       framed(interior)
+    }
+  }
+
+  @ViewBuilder
+  private func slide(_ content: some View) -> some View {
+    if isFilling {
+      framed(_CardFill { content })
+    } else {
+      framed(content)
     }
   }
 

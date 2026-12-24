@@ -193,13 +193,14 @@ private let overlappingContainers: Set<String> = ["TesseraLayout.ZStack"]
 /// border's ring is drawn over the whole of its bounds, a box's ring is drawn under its
 /// content and behind its titles, and a background or overlay layer is drawn over the view it
 /// decorates, a row's cut column draws its mark over the column's own cells, a toast's
-/// ring and blanks are drawn under its content, and a carousel's rings are drawn under its
-/// slides and its fading over the slide that peeks in. A layout is keyed by the module of
+/// ring and blanks are drawn under its content, a carousel's chrome is drawn under its
+/// slides, and a slide's ring and fading share its cells. A layout is keyed by the module of
 /// the container that holds it, `TesseraLayout`, not the one that declares it.
 private let overlappingLayouts: Set<String> = [
   "TesseraLayout._BorderLayout", "TesseraLayout._BoxLayout",
   "TesseraLayout._LayeredLayout", "TesseraLayout._CutMarkLayout",
-  "TesseraLayout.CarouselTrack", "TesseraLayout.ToastLayout",
+  "TesseraLayout.CarouselSlideFrame", "TesseraLayout.CarouselTrack",
+  "TesseraLayout.ToastLayout",
 ]
 
 /// The library's views that lie under or over their siblings by contract, by module-qualified

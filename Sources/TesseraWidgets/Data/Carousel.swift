@@ -8,8 +8,10 @@ import TesseraTerminalInput
 ///
 /// Every slide is ``slideHeight(_:)`` rows tall, 11 without one, so a move never shifts
 /// what is under it. A slide stands in a ring, but a picture fills its slide and a card
-/// keeps its own. The row under the slides says where the user is, and each
-/// ``CarouselVariant`` says it its own way: `peek` shows the near edge of the next slide,
+/// keeps its own. A slide is named by its `help`, else its title or `alt`; the carousel reads
+/// those through a view that holds nothing else, such as a frame, but not through a view of
+/// the app's own, which only `help` names. The row under the slides says where the user is,
+/// and each ``CarouselVariant`` says it its own way: `peek` shows the near edge of the next slide,
 /// faded, over the slide's name, a count and two arrows; `arrows` stands an arrow on each
 /// side of the slide, over a dot a slide; `strip` draws a row of named tiles.
 ///
@@ -49,13 +51,13 @@ import TesseraTerminalInput
   /// its state shows.
   private var figures: CarouselFigures {
     CarouselFigures(
-      variant: variant ?? .peek, slides: viewState.slides, position: viewState.position,
+      variant: variant ?? .peek, names: viewState.names, position: viewState.position,
       isLooping: isLooping, height: CarouselFigures.rows(of: slideHeight),
       isListened: changeAction != nil)
   }
 
   package var takesFocus: Bool {
-    changeAction != nil && viewState.slides.count > 1
+    changeAction != nil && viewState.names.count > 1
   }
 
   package var pointerEvents: PointerInterest {
@@ -65,10 +67,12 @@ import TesseraTerminalInput
   public var body: some View {
     EnvironmentReader { environment in
       let figures = figures
-      CarouselTrack(figures: figures, hoveredPart: environment.hoveredPart) {
+      CarouselTrack(figures: figures) {
         CarouselChrome(figures: figures)
-        CarouselSlides(content: content, current: figures.position)
-        Recolor(.disabled)
+        // The first part of a carousel is the slide that peeks in, where there is one.
+        CarouselSlides(
+          content: content, current: figures.position,
+          isPeekHovered: figures.isListened && environment.hoveredPart == 0)
       }
     }
   }
@@ -107,14 +111,18 @@ import TesseraTerminalInput
 
 /// What a carousel remembers: its slides, the one shown, and the swipe under way.
 package struct CarouselState: Equatable, Sendable {
-  /// The `index` the carousel last saw, so that only a change of it moves the carousel.
+  /// The `index` the carousel last saw, so that a change of it replaces the user's move.
   var seenIndex: Int?
+
+  /// Whether the user moved the carousel since `index` last changed. Until then the slide
+  /// shown follows `index`, also as the slides it names arrive.
+  var hasMoved = false
 
   /// The slide shown, from 0.
   package var position = 0
 
-  /// The slides the content holds, hidden views left out.
-  var slides: [CarouselSlide] = []
+  /// The name of each slide the content holds, hidden views left out.
+  var names: [String?] = []
 
   /// The last turn of the wheel that moved the carousel or was swallowed.
   var swipe: CarouselSwipe?
@@ -127,22 +135,6 @@ struct CarouselSwipe: Equatable, Sendable {
 
   var step: Int
   var last: Duration
-}
-
-/// One slide, as the carousel around it draws and names it.
-struct CarouselSlide: Equatable, Sendable {
-  /// What the carousel draws round a slide.
-  enum Edge: Equatable, Sendable {
-    /// Nothing, for a view that has a ring of its own.
-    case own
-    /// Nothing: a picture fills its slide. One that peeks in draws as a shaded field.
-    case picture
-    /// A ring in `border` with a blank column inside it.
-    case ring
-  }
-
-  var name: String?
-  var edge = Edge.ring
 }
 
 extension Carousel {
@@ -175,16 +167,20 @@ extension Carousel {
   }
 
   package func reconcile(_ state: inout CarouselState, isFocused: Bool) {
-    state.slides = CarouselSlide.slides(of: content)
+    state.names = slideNames(of: content)
     // Slides that are not there yet lose neither the index nor the place.
-    guard !state.slides.isEmpty else {
+    guard !state.names.isEmpty else {
       return
     }
     if state.seenIndex != index {
       state.seenIndex = index
-      state.position = index ?? state.position
+      // An `index` taken away leaves the place where it is.
+      state.hasMoved = state.hasMoved && index == nil
     }
-    state.position = min(max(state.position, 0), state.slides.count - 1)
+    if !state.hasMoved, let index {
+      state.position = index
+    }
+    state.position = min(max(state.position, 0), state.names.count - 1)
   }
 
   package func hoverPart(at pointer: PointerEvent) -> Int? {
@@ -239,10 +235,11 @@ extension Carousel {
     figures.position = state.position
     switch (event.name, event.value) {
     case ("change", .integer(let destination)?):
-      guard state.slides.indices.contains(destination), destination != state.position
+      guard state.names.indices.contains(destination), destination != state.position
       else {
         return .ignored
       }
+      state.hasMoved = true
       state.position = destination
       changeAction(destination)
       return .handled
@@ -264,6 +261,7 @@ extension Carousel {
         return .ignored
       }
       state.swipe = CarouselSwipe(step: step, last: now)
+      state.hasMoved = true
       state.position = destination
       changeAction(destination)
       return .handled
@@ -275,80 +273,98 @@ extension Carousel {
 
 // MARK: - Slides
 
-/// A kind a carousel asks for the name of its slide and for what to draw round it.
-private protocol _CarouselSlideKind {
-  var slideEdge: CarouselSlide.Edge { get }
+/// What a carousel draws round a slide, as the slide reports it from the built tree: any
+/// view around it that holds nothing else passes the report on.
+enum CarouselSlideEdge: Sendable {
+  /// Nothing, for a view that has a ring of its own.
+  case own
+  /// Nothing: a picture fills its slide. One that peeks in draws as a shaded field.
+  case picture
+  /// A ring in `border` with a blank column inside it.
+  case ring
+}
+
+/// The ``CarouselSlideEdge`` of a slide.
+enum CarouselSlideEdgeKey: LayoutValueKey {
+  static let defaultValue = CarouselSlideEdge.ring
+}
+
+/// A kind that has a title to name its slide with.
+private protocol _CarouselSlideNaming {
   var slideName: String? { get }
 }
 
-extension _CarouselSlideKind {
-  var slideEdge: CarouselSlide.Edge { .ring }
-}
-
-extension Button: _CarouselSlideKind {
+extension Button: _CarouselSlideNaming {
   fileprivate var slideName: String? { title }
 }
 
-extension Card: _CarouselSlideKind {
-  fileprivate var slideEdge: CarouselSlide.Edge { variant == .bare ? .ring : .own }
+extension Card: _CarouselSlideNaming {
   fileprivate var slideName: String? { title?.labelText }
 }
 
-extension Empty: _CarouselSlideKind {
+extension Empty: _CarouselSlideNaming {
   fileprivate var slideName: String? { title?.labelText }
 }
 
-extension Image: _CarouselSlideKind {
-  fileprivate var slideEdge: CarouselSlide.Edge { .picture }
+extension Image: _CarouselSlideNaming {
   fileprivate var slideName: String? { alt }
 }
 
-extension Menu: _CarouselSlideKind {
+extension Menu: _CarouselSlideNaming {
   fileprivate var slideName: String? { title }
 }
 
-extension Picker: _CarouselSlideKind {
+extension Picker: _CarouselSlideNaming {
   fileprivate var slideName: String? { title?.labelText }
 }
 
-extension Prefs: _CarouselSlideKind {
+extension Prefs: _CarouselSlideNaming {
   fileprivate var slideName: String? { title }
 }
 
-extension Tool: _CarouselSlideKind {
+extension Tool: _CarouselSlideNaming {
   fileprivate var slideName: String? { title?.labelText }
 }
 
-extension Trace: _CarouselSlideKind {
+extension Trace: _CarouselSlideNaming {
   fileprivate var slideName: String? { title?.labelText }
 }
 
-extension CarouselSlide {
-  /// The slide `view` is, `nil` for a hidden one, which is no slide.
-  ///
-  /// Its name is the `help` set on it, else the kind's own title, else a picture's `alt`.
-  fileprivate init?(_ view: any View) {
-    let props = view.modifierProps
-    guard props.hidden != true else {
-      return nil
-    }
-    let kind = view.heldKind as? any _CarouselSlideKind
-    self.init(name: props.help ?? kind?.slideName, edge: kind?.slideEdge ?? .ring)
-    if name?.isEmpty == true {
-      name = nil
-    }
+/// The name of the slide `view` is: the `help` set on it, else its kind's own title, else a
+/// picture's `alt`, looked for through the views around it that hold nothing else. A view
+/// of the app's own is not looked into, so only `help` names it.
+private func slideName(of view: any View, in environment: EnvironmentValues) -> String? {
+  if let help = view.modifierProps.help {
+    return help.isEmpty ? nil : help
   }
+  if let kind = view.heldKind {
+    let name = (kind as? any _CarouselSlideNaming)?.slideName
+    return name?.isEmpty == true ? nil : name
+  }
+  guard let wrapper = view as? any _StructuralView else {
+    return nil
+  }
+  var only: _ViewChild?
+  var count = 0
+  wrapper._visitChildren(in: environment, environmentOverrides: []) {
+    only = $0
+    count += 1
+  }
+  guard count == 1, let only else {
+    return nil
+  }
+  return slideName(of: only.view, in: only.environment)
+}
 
-  /// The slides `content` holds, in order.
-  fileprivate static func slides<Content: View>(of content: Content) -> [Self] {
-    var slides: [Self] = []
-    visitSlides(of: content, in: EnvironmentValues(), environmentOverrides: []) {
-      if let slide = Self($0.view) {
-        slides.append(slide)
-      }
+/// The names of the slides `content` holds, in order, a hidden view being no slide.
+private func slideNames<Content: View>(of content: Content) -> [String?] {
+  var names: [String?] = []
+  visitSlides(of: content, in: EnvironmentValues(), environmentOverrides: []) {
+    if $0.view.modifierProps.hidden != true {
+      names.append(slideName(of: $0.view, in: $0.environment))
     }
-    return slides
   }
+  return names
 }
 
 /// The place of a slide inside a list among the slides.
@@ -393,13 +409,14 @@ private enum CarouselSlideKey: LayoutValueKey {
   static let defaultValue = -1
 }
 
-/// The slides of a carousel: each marked with its place, and every one but the shown one
-/// inert, so only that one takes focus, keys and presses.
+/// The slides of a carousel: each in its frame, marked with its place, and every one but
+/// the shown one inert, so only that one takes focus, keys and presses.
 private struct CarouselSlides<Content: View>: View, _SlotMarker, _ViewList {
   typealias Body = Never
 
   var content: Content
   var current: Int
+  var isPeekHovered: Bool
 
   var name: String? { nil }
 
@@ -415,34 +432,179 @@ private struct CarouselSlides<Content: View>: View, _SlotMarker, _ViewList {
       let place = isHidden ? -1 : number
       number += isHidden ? 0 : 1
       var slide = _ViewChild(
-        slot: child.slot, view: marked(child.view, at: place),
+        slot: child.slot, view: framed(child.view, at: place),
         environment: child.environment, environmentOverrides: child.environmentOverrides)
       // A focused carousel is not a focused slide.
       slide.environment.isFocused = false
-      slide.environmentOverrides.append(.keyPath(\EnvironmentValues.isFocused))
-      if (child.view.heldKind as? any _CarouselSlideKind)?.slideEdge == .own {
-        slide.environment.fillsSlide = true
-        slide.environmentOverrides.append(.keyPath(\EnvironmentValues.fillsSlide))
-      }
+      // A slide stands in no row or column of the page around the carousel.
+      slide.environment._stackAxis = nil
+      slide.environment.isCarouselSlide = true
+      slide.environment.kindStackContext = nil
+      slide.environmentOverrides += [
+        .keyPath(\EnvironmentValues.isCarouselSlide),
+        .keyPath(\EnvironmentValues.isFocused),
+        .keyPath(\EnvironmentValues.kindStackContext),
+        .named("stackAxis"),
+      ]
       visit(slide)
     }
   }
 
-  private func marked<Slide: View>(_ slide: Slide, at place: Int) -> any View {
-    slide.inert(place != current).layoutValue(key: CarouselSlideKey.self, value: place)
+  private func framed<Slide: View>(_ slide: Slide, at place: Int) -> any View {
+    let isAside = place != current
+    return CarouselSlideFrame(isAside: isAside, isPeekHovered: isPeekHovered) {
+      slide.inert(isAside)
+      CarouselRing()
+      // A slide beside the one shown is in sight only as the one that peeks in.
+      if isAside {
+        CarouselShade()
+        Recolor(.disabled)
+      }
+    }
+    .layoutValue(key: CarouselSlideKey.self, value: place)
   }
 }
 
-private enum FillsSlideKey: EnvironmentKey {
+private enum IsCarouselSlideKey: EnvironmentKey {
   static let defaultValue = false
 }
 
 extension EnvironmentValues {
-  /// Whether the view is a card that is a carousel's slide, so its ring takes the slide's
-  /// height.
-  var fillsSlide: Bool {
-    get { self[FillsSlideKey.self] }
-    set { self[FillsSlideKey.self] = newValue }
+  /// Whether the view is a carousel's slide: a card that is one reports its ring, and
+  /// takes the slide's height where no row or column holds it.
+  var isCarouselSlide: Bool {
+    get { self[IsCarouselSlideKey.self] }
+    set { self[IsCarouselSlideKey.self] = newValue }
+  }
+}
+
+// MARK: - Slide frame
+
+/// One slide in the cells it has: the ring round a view that has none, and what stands in
+/// for or covers the slide that peeks in.
+///
+/// Its subviews are the slide, the ring, and for a slide beside the one shown the shade of
+/// a picture and the fading of anything else.
+private struct CarouselSlideFrame: Equatable, Layout {
+  var isAside: Bool
+  var isPeekHovered: Bool
+
+  /// The cells of the slide's content inside `frame`.
+  private func interior(of frame: Rect, edge: CarouselSlideEdge) -> Rect {
+    guard edge == .ring else {
+      return frame
+    }
+    return Rect(
+      column: frame.origin.column + 2, row: frame.origin.row + 1,
+      columns: max(frame.size.columns - 4, 0), rows: max(frame.size.rows - 2, 0))
+  }
+
+  /// What is offered, else what the slide asks for with its ring.
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    if let width = proposal.width, let height = proposal.height {
+      return TerminalSize(columns: width, rows: height)
+    }
+    guard let content = subviews.first else {
+      return TerminalSize(columns: 0, rows: 0)
+    }
+    let isRinged = content[CarouselSlideEdgeKey.self] == .ring
+    let fitted = content.sizeThatFits(
+      ProposedSize(
+        width: proposal.width.map { max($0 - (isRinged ? 4 : 0), 0) },
+        height: proposal.height.map { max($0 - (isRinged ? 2 : 0), 0) }))
+    return TerminalSize(
+      columns: proposal.width ?? fitted.columns + (isRinged ? 4 : 0),
+      rows: proposal.height ?? fitted.rows + (isRinged ? 2 : 0))
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    guard let content = subviews.first, subviews.count > 1 else {
+      return
+    }
+    let edge = content[CarouselSlideEdgeKey.self]
+    let inside = interior(of: bounds, edge: edge)
+    let nowhere = Rect(
+      column: bounds.origin.column, row: bounds.origin.row, columns: 0, rows: 0)
+    // The slide under the pointer shows itself in its own colors.
+    let isCovered = isAside && !isPeekHovered
+    var offer = ProposedSize(width: inside.size.columns, height: inside.size.rows)
+    // Content larger than the ring is offered what it needs and cut off, as in a scroll
+    // view. A card or a picture fits its own edge to what it is offered.
+    if edge == .ring {
+      let needed = content.sizeThatFits(offer)
+      offer = ProposedSize(
+        width: max(inside.size.columns, needed.columns),
+        height: max(inside.size.rows, needed.rows))
+    }
+    content.place(
+      at: inside.origin, proposal: offer,
+      clip: isCovered && edge == .picture ? nowhere : inside)
+
+    func cover(_ index: Int, _ isThere: Bool) {
+      let rect = isThere ? bounds : nowhere
+      subviews[subviews.index(subviews.startIndex, offsetBy: index)].place(
+        at: rect.origin,
+        proposal: ProposedSize(width: rect.size.columns, height: rect.size.rows))
+    }
+    cover(1, edge == .ring)
+    if subviews.count > 3 {
+      cover(2, isCovered && edge == .picture)
+      cover(3, isCovered && edge != .picture)
+    }
+  }
+}
+
+/// The ring round a slide that has none of its own.
+private struct CarouselRing: Equatable, LeafView {
+  func sizeThatFits(
+    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+  ) -> TerminalSize {
+    TerminalSize(columns: proposal.width ?? 0, rows: proposal.height ?? 0)
+  }
+
+  func render(
+    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+  ) {
+    let width = region.bounds.size.columns
+    let height = region.bounds.size.rows
+    guard width > 1, height > 1 else {
+      return
+    }
+    let glyphs = BorderStyle.rounded.glyphs(in: environment.charset)
+    let style = environment.styleRoles[.border]
+    let dashes = String(repeating: glyphs.horizontal, count: width - 2)
+    region.write(
+      "\(glyphs.topLeading)\(dashes)\(glyphs.topTrailing)",
+      at: TerminalPosition(column: 0, row: 0), style: style)
+    region.write(
+      "\(glyphs.bottomLeading)\(dashes)\(glyphs.bottomTrailing)",
+      at: TerminalPosition(column: 0, row: height - 1), style: style)
+    let side = String(glyphs.vertical)
+    for row in 1..<(height - 1) {
+      region.write(side, at: TerminalPosition(column: 0, row: row), style: style)
+      region.write(side, at: TerminalPosition(column: width - 1, row: row), style: style)
+    }
+  }
+}
+
+/// The field a picture that peeks in draws as.
+private struct CarouselShade: Equatable, LeafView {
+  func sizeThatFits(
+    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+  ) -> TerminalSize {
+    TerminalSize(columns: proposal.width ?? 0, rows: proposal.height ?? 0)
+  }
+
+  func render(
+    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+  ) {
+    let line = String(
+      repeating: environment.charset == .ascii ? "." : "░",
+      count: region.bounds.size.columns)
+    let style = environment.styleRoles[.border]
+    for row in 0..<region.bounds.size.rows {
+      region.write(line, at: TerminalPosition(column: 0, row: row), style: style)
+    }
   }
 }
 
@@ -486,7 +648,8 @@ struct CarouselFigures: Equatable {
   private static let narrowestPeek = 24
 
   var variant: CarouselVariant
-  var slides: [CarouselSlide]
+  /// The name of each slide.
+  var names: [String?]
   var position: Int
   var isLooping: Bool
   /// The rows of a slide that is offered all it asks for.
@@ -494,7 +657,7 @@ struct CarouselFigures: Equatable {
   /// Whether something reads a move, without which nothing moves the carousel.
   var isListened: Bool
 
-  var count: Int { slides.count }
+  var count: Int { names.count }
 
   /// The slide before the one shown, `nil` when there is none to go to.
   var previous: Int? {
@@ -514,7 +677,7 @@ struct CarouselFigures: Equatable {
 
   /// The name of the slide shown.
   var caption: String? {
-    slides.indices.contains(position) ? slides[position].name : nil
+    names.indices.contains(position) ? names[position] : nil
   }
 
   /// The rows under the slides: the one that says where the user is, when there is
@@ -617,7 +780,7 @@ struct CarouselFigures: Equatable {
 
   /// What the tile of `slide` says.
   func tileText(_ slide: Int, isNumbered: Bool, charset: Charset) -> String {
-    let name = isNumbered ? nil : slides[slide].name?.withoutPrivateUse(in: charset)
+    let name = isNumbered ? nil : names[slide]?.withoutPrivateUse(in: charset)
     return name ?? String(slide + 1)
   }
 
@@ -628,7 +791,7 @@ struct CarouselFigures: Equatable {
       max((space + 1) / (width + 1), 1)
     }
     var longest = 0
-    for slide in slides.indices {
+    for slide in names.indices {
       longest = max(
         longest, cellWidth(of: tileText(slide, isNumbered: false, charset: charset)))
     }
@@ -678,7 +841,7 @@ struct CarouselFigures: Equatable {
         }
       }
       if under, let start = dotsColumn(in: columns) {
-        for slide in slides.indices {
+        for slide in names.indices {
           targets.append(
             Target(
               kind: .dot(slide),
@@ -722,7 +885,7 @@ struct CarouselFigures: Equatable {
   /// `target` as a tool addresses it.
   func part(for target: Target) -> DescribedPart {
     func named(_ role: String, _ slide: Int) -> DescribedPart {
-      let label = slides[slide].name.map { "Slide \(slide + 1), \($0)" }
+      let label = names[slide].map { "Slide \(slide + 1), \($0)" }
       return DescribedPart(
         role: role, label: label ?? "Slide \(slide + 1)", rect: target.rect,
         props: ["current": .bool(slide == position)])
@@ -744,24 +907,13 @@ struct CarouselFigures: Equatable {
 
 // MARK: - Track
 
-/// Lays out a carousel: its chrome over all of it, the slides where the figures put them,
-/// the ones not on the page clipped away, and the fading over the slide that peeks in.
+/// Lays out a carousel: its chrome over all of it and the slides where the figures put
+/// them, the ones not on the page clipped away.
 private struct CarouselTrack: Equatable, Layout {
   var figures: CarouselFigures
-  var hoveredPart: Int?
-
-  /// The cells of a slide's content inside the frame `frame` the slide has.
-  private func interior(of frame: Rect, edge: CarouselSlide.Edge) -> Rect {
-    guard edge == .ring else {
-      return frame
-    }
-    return Rect(
-      column: frame.origin.column + 2, row: frame.origin.row + 1,
-      columns: max(frame.size.columns - 4, 0), rows: max(frame.size.rows - 2, 0))
-  }
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
-    guard !figures.slides.isEmpty else {
+    guard !figures.names.isEmpty else {
       return TerminalSize(columns: proposal.width ?? 0, rows: 0)
     }
     let total = figures.height + figures.rowsUnder
@@ -770,84 +922,50 @@ private struct CarouselTrack: Equatable, Layout {
       return TerminalSize(columns: width, rows: rows)
     }
     var widest = 0
-    for subview in subviews.dropFirst().dropLast() {
-      let slide = subview[CarouselSlideKey.self]
-      guard figures.slides.indices.contains(slide) else {
-        continue
-      }
-      let isRinged = figures.slides[slide].edge == .ring
-      let height = max(figures.slideRows(in: rows) - (isRinged ? 2 : 0), 0)
-      let fitted = subview.sizeThatFits(ProposedSize(width: nil, height: height))
-      widest = max(widest, fitted.columns + (isRinged ? 4 : 0))
+    for subview in subviews.dropFirst() where subview[CarouselSlideKey.self] >= 0 {
+      let fitted = subview.sizeThatFits(
+        ProposedSize(width: nil, height: figures.slideRows(in: rows)))
+      widest = max(widest, fitted.columns)
     }
     return TerminalSize(columns: figures.columns(showing: widest), rows: rows)
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
-    guard let chrome = subviews.first, subviews.count > 1 else {
+    guard let chrome = subviews.first else {
       return
     }
     let columns = bounds.size.columns
     let rows = figures.slideRows(in: bounds.size.rows)
     let origin = bounds.origin
     let nowhere = Rect(column: origin.column, row: origin.row, columns: 0, rows: 0)
-    func placed(_ rect: Rect) -> Rect {
-      Rect(
-        column: origin.column + rect.origin.column, row: origin.row + rect.origin.row,
-        columns: rect.size.columns, rows: rect.size.rows)
-    }
     chrome.place(
       at: origin, proposal: ProposedSize(width: columns, height: bounds.size.rows))
 
-    let peeked = figures.peeked(in: columns)
-    for subview in subviews.dropFirst().dropLast() {
+    for subview in subviews.dropFirst() {
       let slide = subview[CarouselSlideKey.self]
-      let edge =
-        figures.slides.indices.contains(slide) ? figures.slides[slide].edge : .ring
       let onPage =
-        figures.slides.indices.contains(slide)
+        figures.names.indices.contains(slide)
         ? figures.frame(of: slide, columns: columns, rows: rows) : nil
       // A slide off the page is offered what the one shown has, so it stays as it was
       // left.
       let frame =
         onPage
         ?? Rect(column: 0, row: 0, columns: figures.slideColumns(in: columns), rows: rows)
-      let content = placed(interior(of: frame, edge: edge))
-      let isDrawn = onPage != nil && !(edge == .picture && slide == peeked)
-      var offer = ProposedSize(width: content.size.columns, height: content.size.rows)
-      // Content larger than the ring is offered what it needs and cut off, as in a
-      // scroll view. A card or a picture fits its own edge to what it is offered.
-      if edge == .ring {
-        let needed = subview.sizeThatFits(offer)
-        offer = ProposedSize(
-          width: max(content.size.columns, needed.columns),
-          height: max(content.size.rows, needed.rows))
-      }
+      let placed = Rect(
+        column: origin.column + frame.origin.column, row: origin.row + frame.origin.row,
+        columns: frame.size.columns, rows: frame.size.rows)
       subview.place(
-        at: content.origin, proposal: offer,
-        clip: isDrawn ? content.intersection(bounds) ?? nowhere : nowhere)
+        at: placed.origin,
+        proposal: ProposedSize(width: placed.size.columns, height: placed.size.rows),
+        clip: onPage == nil ? nowhere : placed.intersection(bounds) ?? nowhere)
     }
-
-    // The fading is the last subview: it covers the peeking slide, and nothing while that
-    // slide is under the pointer, which shows it in its own colors. A picture draws its
-    // own shade.
-    var faded = nowhere
-    if let peeked, figures.slides[peeked].edge != .picture,
-      !(figures.isListened && hoveredPart == 0),
-      let rect = figures.peekRect(columns: columns, rows: rows)
-    {
-      faded = placed(rect)
-    }
-    subviews[subviews.index(before: subviews.endIndex)].place(
-      at: faded.origin,
-      proposal: ProposedSize(width: faded.size.columns, height: faded.size.rows))
   }
 }
 
 // MARK: - Chrome
 
-/// What a carousel draws of its own: the rings, the shade of a picture that peeks in, and
-/// the row under the slides or the arrows beside them.
+/// What a carousel draws of its own beside its slides: the row under them, or the arrows
+/// beside them.
 private struct CarouselChrome: Equatable, LeafView {
   var figures: CarouselFigures
 
@@ -866,28 +984,10 @@ private struct CarouselChrome: Equatable, LeafView {
     in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
   ) {
     let size = region.bounds.size
-    guard !figures.slides.isEmpty, size.columns > 0, size.rows > 0 else {
+    guard !figures.names.isEmpty, size.columns > 0, size.rows > 0 else {
       return
     }
-    let columns = size.columns
     let rows = figures.slideRows(in: size.rows)
-    let peeked = figures.peeked(in: columns)
-    for slide in [figures.position, peeked] {
-      guard let slide, let frame = figures.frame(of: slide, columns: columns, rows: rows)
-      else {
-        continue
-      }
-      switch figures.slides[slide].edge {
-      case .own:
-        break
-      case .picture:
-        if slide == peeked {
-          shade(frame, in: &region, environment: environment)
-        }
-      case .ring:
-        ring(frame, in: &region, environment: environment)
-      }
-    }
 
     // The part under the pointer, which may have gone since it was found.
     var hovered: CarouselFigures.Target.Kind?
@@ -913,45 +1013,6 @@ private struct CarouselChrome: Equatable, LeafView {
       if under {
         drawTiles(at: rows, hovered: hovered, in: &region, environment: environment)
       }
-    }
-  }
-
-  private func ring(
-    _ frame: Rect, in region: inout RenderRegion, environment: EnvironmentValues
-  ) {
-    let width = frame.size.columns
-    let height = frame.size.rows
-    guard width > 1, height > 1 else {
-      return
-    }
-    let glyphs = BorderStyle.rounded.glyphs(in: environment.charset)
-    let style = environment.styleRoles[.border]
-    let column = frame.origin.column
-    let row = frame.origin.row
-    let dashes = String(repeating: glyphs.horizontal, count: width - 2)
-    region.write(
-      "\(glyphs.topLeading)\(dashes)\(glyphs.topTrailing)",
-      at: TerminalPosition(column: column, row: row), style: style)
-    region.write(
-      "\(glyphs.bottomLeading)\(dashes)\(glyphs.bottomTrailing)",
-      at: TerminalPosition(column: column, row: row + height - 1), style: style)
-    let side = String(glyphs.vertical)
-    for line in (row + 1)..<(row + height - 1) {
-      region.write(side, at: TerminalPosition(column: column, row: line), style: style)
-      region.write(
-        side, at: TerminalPosition(column: column + width - 1, row: line), style: style)
-    }
-  }
-
-  private func shade(
-    _ frame: Rect, in region: inout RenderRegion, environment: EnvironmentValues
-  ) {
-    let line = String(
-      repeating: environment.charset == .ascii ? "." : "░", count: frame.size.columns)
-    let style = environment.styleRoles[.border]
-    for row in frame.rowRange {
-      region.write(
-        line, at: TerminalPosition(column: frame.origin.column, row: row), style: style)
     }
   }
 
@@ -994,10 +1055,12 @@ private struct CarouselChrome: Equatable, LeafView {
     let roles = environment.styleRoles
     let isASCII = environment.charset == .ascii
     guard let start = figures.dotsColumn(in: columns) else {
-      let column = max((columns - countColumns) / 2, 0)
-      drawCount(
-        at: TerminalPosition(column: column, row: row), in: &region,
-        environment: environment)
+      // A count cut short would be another number.
+      if countColumns <= columns {
+        drawCount(
+          at: TerminalPosition(column: (columns - countColumns) / 2, row: row),
+          in: &region, environment: environment)
+      }
       return
     }
     for slide in 0..<figures.count {
@@ -1064,9 +1127,10 @@ private struct CarouselChrome: Equatable, LeafView {
             glyph, at: TerminalPosition(column: column, row: row), style: roles[role])
         }
       }
-      // Under 12 columns the count goes, and the name before the arrows do.
+      // Under 12 columns, or where it does not fit, the count goes, and the name before
+      // the arrows do.
       let end = columns - 5
-      if columns >= 12 {
+      if columns >= 12, countColumns <= end {
         let start = end - countColumns
         drawCount(
           at: TerminalPosition(column: start, row: row), in: &region,

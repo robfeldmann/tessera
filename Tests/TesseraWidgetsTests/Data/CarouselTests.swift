@@ -34,6 +34,24 @@ private func reconciled<Content: View>(
   return carousel
 }
 
+/// A slide that is the app's own view, a card.
+private struct NotesSlide: View {
+  var body: some View {
+    Card("Own view") { Text("notes") }
+  }
+}
+
+/// A carousel of two pictures, the second peeking in.
+@MainActor
+private func twoPictures() -> some View {
+  Carousel {
+    Image(builtin: .omp, alt: "one")
+    Image(builtin: .omp, alt: "two")
+  }
+  .slideHeight(.lines(5))
+  .onChange { _ in }
+}
+
 /// A turn of the wheel `step` slides on, at `milliseconds`.
 private func swipe(_ step: Int, at milliseconds: Int) -> DescribedEvent {
   DescribedEvent(name: "swipe", value: .list([.integer(step), .integer(milliseconds)]))
@@ -195,7 +213,7 @@ struct `Carousel kind` {
         ForEach(["a", "b"], id: \.self) { Text($0).help($0) }
       }, &state)
 
-    #expect(state.slides.map(\.name) == ["Run", "a", "b"])
+    #expect(state.names == ["Run", "a", "b"])
   }
 
   @Test
@@ -348,6 +366,131 @@ struct `Carousel kind` {
       strip slideTile Slide 1, Slide 1 0,5,9x1 current=bool(false)
       strip slideTile Slide 2, Slide 2 10,5,9x1 current=bool(false)
       strip slideTile Slide 3, Slide 3 20,5,9x1 current=bool(true)
+      """
+    }
+  }
+
+  @Test
+  func `a card or picture inside another view keeps its own edge`() async throws {
+    let screen = try await drawn(columns: 30, rows: 24) {
+      VStack(alignment: .leading, spacing: 0) {
+        Carousel { Card("Framed") { Text("a") }.frame(width: 20) }.slideHeight(.lines(3))
+        Carousel { AnyView(Card("Erased") { Text("b") }) }.slideHeight(.lines(3))
+        Carousel { Card("Set") { Text("c") }.environment(\.isEnabled, true) }
+          .slideHeight(.lines(3))
+        Carousel { NotesSlide() }.slideHeight(.lines(3))
+        Carousel { NotesSlide().help("Named") }.slideHeight(.lines(3))
+        Carousel { AnyView(Image(builtin: .omp, alt: "Logo")) }.slideHeight(.lines(3))
+      }
+    }
+    assertInlineSnapshot(of: screen, as: .lines) {
+      """
+      ╭─ Framed ─────────╮
+      │ a                │
+      ╰──────────────────╯
+      Framed
+      ╭─ Erased ───────────────────╮
+      │ b                          │
+      ╰────────────────────────────╯
+      Erased
+      ╭─ Set ──────────────────────╮
+      │ c                          │
+      ╰────────────────────────────╯
+      Set
+      ╭─ Own view ─────────────────╮
+      │ notes                      │
+      ╰────────────────────────────╯
+      ╭─ Own view ─────────────────╮
+      │ notes                      │
+      ╰────────────────────────────╯
+      Named
+      ┌╌ image ╌┐
+      └╌╌╌╌╌╌╌╌╌┘
+
+      Logo
+
+      """
+    }
+  }
+
+  @Test
+  func `a count too wide for its row is left out rather than cut`() async throws {
+    let screen = try await drawn(columns: 12, rows: 8) {
+      VStack(alignment: .leading, spacing: 0) {
+        Carousel(index: 99) { numbered(100) }.slideHeight(.lines(3)).onChange { _ in }
+        Carousel(index: 99) { numbered(100) }.variant(.arrows).slideHeight(.lines(3))
+          .frame(width: 8)
+      }
+    }
+    assertInlineSnapshot(of: screen, as: .lines) {
+      """
+      ╭──────────╮
+      │ Slide…   │
+      ╰──────────╯
+      Slide …  ‹ ›
+        ╭──╮
+        │  │
+        ╰──╯
+
+      """
+    }
+  }
+
+  @Test
+  func `an index past the slides there so far shows once they arrive`() {
+    var state = CarouselState()
+    var positions: [Int] = []
+    _ = reconciled(Carousel(index: 2) { numbered(1) }, &state)
+    positions.append(state.position)
+    let all = reconciled(Carousel(index: 2) { numbered(4) }.onChange { _ in }, &state)
+    positions.append(state.position)
+    // A place the user moved to stays, within the slides there are.
+    _ = all.receive(
+      DescribedEvent(name: "change", value: .integer(3)), state: &state)
+    _ = reconciled(Carousel(index: 2) { numbered(2) }, &state)
+    positions.append(state.position)
+    _ = reconciled(Carousel(index: 2) { numbered(4) }, &state)
+    positions.append(state.position)
+    #expect(positions == [0, 2, 1, 1])
+  }
+
+  @Test
+  func `a swipe that reaches the last slide does not run on into the page`() {
+    let moves = Moves()
+    let carousel = Carousel { numbered(2) }.onChange { moves.slides.append($0) }
+    var state = CarouselState()
+    let shown = reconciled(carousel, &state)
+    let handled = [0, 50, 100].map { shown.receive(swipe(1, at: $0), state: &state) }
+    #expect(moves.slides == [1])
+    #expect(handled == [.handled, .handled, .handled])
+  }
+
+  @Test
+  func `a peeking picture shows itself under the pointer`() async throws {
+    let over = InputEvent.mouse(
+      MouseEvent(kind: .move, position: TerminalPosition(column: 38, row: 1)))
+    let resting = try await listScreen(
+      of: { ListViewApp { twoPictures() } }, columns: 40, rows: 6)
+    let hovered = try await listScreen(
+      of: { ListViewApp { twoPictures() } }, columns: 40, rows: 6, keys: [over])
+    assertInlineSnapshot(of: lines(of: resting), as: .lines) {
+      """
+      ┌╌ image ╌┐                         ░░░░
+      └╌╌╌╌╌╌╌╌╌┘                         ░░░░
+                                          ░░░░
+                                          ░░░░
+                                          ░░░░
+      one                           1 / 2  ‹ ›
+      """
+    }
+    assertInlineSnapshot(of: lines(of: hovered), as: .lines) {
+      """
+      ┌╌ image ╌┐                         ┌╌ i
+      └╌╌╌╌╌╌╌╌╌┘                         └╌╌╌
+
+
+
+      one                           1 / 2  ‹ ›
       """
     }
   }
