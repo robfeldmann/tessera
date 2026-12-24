@@ -89,28 +89,28 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [x] 3.4a Selecting text with the mouse and copying it (owner, 2026-12-22) — the way from a control's text to the clipboard landed as `b20664ee` to `e8a0bc3d`, after the lead's reading and the same gate; dragging, double and triple click, and the keys landed as `870d0273` to `4147485c`, after two critic rounds, the lead's reading of the last fix, and the same gate; Ctrl-C as a key of a launched program landed as `5a5dbb82` and `7ec1d7cd`, after two critic rounds ending in a ship, the lead's reading of the last fixes, 1,250 tests on Linux with live endings in a pseudo-terminal, 1,296 on Windows, and the same gate
   - [ ] 3.5 The settings form demo and its review — `19ed742f` to `b8206185`; two critic rounds, the second a ship, then the lead read the last two fixes; the gate with `ci:build-test`, `quality:kinds`, `quality:wireframes`, `quality:conform`, and `docs:lint`; keys pressed in a pseudo-terminal at 40x30 and 80x24. The owner's trial is open
 - [ ] 4 A live log
-  - [ ] 4.1 Drawing sheet for the log — drawn, and approved by a critic after two rounds (`8e0853fe` to `a6affdc1` on `kind-layer/m4`); the skeleton's third option and the comparison of the chart's strokes were seen by the lead only; five looks are the owner's and still open: the skeleton's blocks, the widths of numbers, the line's stroke, the area's fill, and the carousel's focus
+  - [x] 4.1 Drawing sheet for the log — `8e0853fe` to `a6affdc1`, approved by a critic after two rounds; the owner's picks of 2026-12-24 are in the pages as `58cb55c5`, `9d346a60`, and `6f3eeef6`, reviewed once
   - [ ] 4.2 The split's divider — four sub-slices, 4.2a to 4.2d; none waits for a look
-  - [ ] 4.2a Pane sizing and the pane-content rule
+  - [x] 4.2a Pane sizing and the pane-content rule — `59d35fcf`, `df03164e`, and `6a78398a`; one critic round. As built: `.content` is the content's natural size, capped at `maximum`, so prose without a `maximum` stops at its longest line.
   - [ ] 4.2b The divider as a handle
   - [ ] 4.2c Focus after a collapse
   - [ ] 4.2d Nested handles join
   - [ ] 4.3 The clock and the tick requirement — eight sub-slices, 4.3a to 4.3h
-  - [ ] 4.3a The clock in the graph
-  - [ ] 4.3b The hosts wake for a tick
-  - [ ] 4.3c Time in scenarios
+  - [x] 4.3a The clock in the graph — `100b10cd` and `14f5185a`; two critic rounds. As built: the graph also answers `tickRequirements`, which `settle` reads, and a view with a body and no cells ticks while nothing hides it.
+  - [x] 4.3b The hosts wake for a tick — `b74fb967`, `7af038b7`, `d629d173`, and `c4a25d9e`; one critic round, whose fixes the lead read. As built: a live host sleeps at most a day at a time, and a program that comes back from a pause draws the present.
+  - [x] 4.3c Time in scenarios — `0a3c7da5` and `5eb9e32c`; reviewed with 4.3b
   - [ ] 4.3d The toast leaves and the status page's spinner turns
-  - [ ] 4.3e A program reads the clock
-  - [ ] 4.3f Catalogue states at an instant
+  - [x] 4.3e A program reads the clock — `8548511e`, `57593072`, and `153c9d50`; one critic round, whose fixes the lead read
+  - [x] 4.3f Catalogue states at an instant — `28180a39` and `024f74a7`; read by the lead. As built: the instant is a `package` property of a registered application, so scenarios, pictures, and goldens all start there; a live run ignores it.
   - [ ] 4.3g Motion off
-  - [ ] 4.3h An article on every setting
+  - [x] 4.3h An article on every setting — `8e1f5e59`, `077770d9`, and `d6b06437`; one critic round; 4.3g adds the entry for motion
   - [ ] 4.4 The 10 kinds of the log — six engine sub-slices, 4.4a to 4.4f, then the kinds, 4.4g to 4.4r
-  - [ ] 4.4a Recolouring what is drawn
-  - [ ] 4.4b A scroll view keeps its place
-  - [ ] 4.4c The indicator's presets
-  - [ ] 4.4d The block ramp
-  - [ ] 4.4e The soft fill
-  - [ ] 4.4f Dots joined into cells
+  - [x] 4.4a Recolouring what is drawn — `391e551e`; one critic round
+  - [x] 4.4b A scroll view keeps its place — `8c9fee1f`, `1330fda6`, `bf968447`, and `b55d6c11`; two critic rounds. As built: the content reports its children and the scroll view works out the offset from them.
+  - [x] 4.4c The indicator's presets — `2bcfbc79` and `4f8a6353`; one critic round
+  - [x] 4.4d The block ramp — `3d3c3bbe`; one critic round
+  - [x] 4.4e The soft fill — `f8044f2f` and `8e26c4ce`; one critic round
+  - [x] 4.4f Dots joined into cells — `7f3b3251` and `3beda1df`; one critic round
   - [ ] 4.4g `scroll`
   - [ ] 4.4h `split`
   - [ ] 4.4i `spinner`
@@ -124,7 +124,7 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [ ] 4.4q `carousel`
   - [ ] 4.4r `chart`: lines with joined corners
   - [ ] 4.5 The live log demo and its review — five sub-slices, 4.5a to 4.5e
-  - [ ] 4.5a The stream as a function of time
+  - [x] 4.5a The stream as a function of time — `70d56f9a`; one critic round
   - [ ] 4.5b The page
   - [ ] 4.5c Loading, empty, error, and the lost stream
   - [ ] 4.5d What a frame of motion costs
@@ -325,7 +325,7 @@ What becomes API. New `public` names: `ScrollIndicator` (2.6d), `ScrollIndicator
 Contracts of this slice, which the sub-slices build to in place of each other's code:
 
 - S1, who owns the offset. `ScrollView.init(_ axes:offset:content:)` keeps its signature. Given no binding, the view's node keeps the offset: it starts at zero, lasts as long as the node, and no body evaluation resets it, which is the state model's node state. Given a binding, the binding's value is the offset asked for at each evaluation, the program may set it, and every move the user makes is written through it. The offset drawn is the one asked for held to `0...max(content - viewport, 0)` on each axis the view scrolls and zero on the other; holding it never writes the binding, and a move by the user starts from the offset drawn and writes the held result.
-- S2, the port, `package` in `Sources/TesseraCore/Input/ScrollPort.swift`, with no type of `TesseraLayout` in it. `ScrollPort` is `Equatable` and `Sendable` and holds `offset: TerminalPosition` (the one drawn at the last layout), `contentSize: TerminalSize`, `viewportSize: TerminalSize`, and the computed `maximumOffset: TerminalPosition`. `_ScrollPortView: _LayoutView` has `var nodeOffset: Binding<TerminalPosition>? { get set }`, a binding onto the node's own offset that the graph lends before it reads the view; `var port: ScrollPort? { get set }`, `nil` before the first layout, which the graph writes after each layout where it tells `SizeAwareView.laidOut`; and `func scroll(to: TerminalPosition) -> EventDisposition`, which holds the offset, writes it through the binding in use, and answers `.ignored` when the offset drawn does not change. Wheel, keys, and reveal all move a port through `scroll(to:)`. The graph keeps one flag beside each port, whether the user moved it last: the wheel and a scroll key set it, a reveal clears it. 2.6a may spell a member differently and then writes the spelling on its Progress line; the duties stay.
+- S2, the port, `package` in `Sources/TesseraCore/Input/ScrollPort.swift`, with no type of `TesseraLayout` in it. `ScrollPort` is `Equatable` and holds `offset: TerminalPosition` (the one drawn at the last layout), `contentSize: TerminalSize`, `viewportSize: TerminalSize`, and the computed `maximumOffset: TerminalPosition`. `_ScrollPortView: _LayoutView` has `var nodeOffset: Binding<TerminalPosition>? { get set }`, a binding onto the node's own offset that the graph lends before it reads the view; `var port: ScrollPort? { get set }`, `nil` before the first layout, which the graph writes after each layout where it tells `SizeAwareView.laidOut`; and `func scroll(to: TerminalPosition) -> EventDisposition`, which holds the offset, writes it through the binding in use, and answers `.ignored` when the offset drawn does not change. Wheel, keys, and reveal all move a port through `scroll(to:)`. The graph keeps one flag beside each port, whether the user moved it last: the wheel and a scroll key set it, a reveal clears it. 2.6a may spell a member differently and then writes the spelling on its Progress line; the duties stay.
 - S3, what tools read. A scroll view's node shows in the projection's `state`: `scroll`, `content`, and `viewport` in rows, `scrollColumns`, `contentColumns`, and `viewportColumns` when it scrolls columns, and `wheeled`, whether the user moved it last. A collection that scrolls its rows (`list`, `table`, `tree`) shows `scroll`, `content`, `viewport`, `wheeled`, and `selectedRow`, the index of its chosen row when it has one, and `viewportLine`, the line of its frame its first row is drawn on: the head's lines for a table, 0 for a list or a tree, and 0 where a node does not show it.
 - S4, steps. A notch of the wheel moves a scroll view one row or one column, and a collection three rows (`ListScroll.wheelRows`). A page is the viewport less one row, at least one. A view that a notch or a key does not move answers `.ignored`, so the next view out is offered it.
 - S5, focus. A scroll view takes no focus. A view that is wholly outside the viewport takes no focus and no press, as the clip gives today; a view that shows in part takes both. A view that holds focus keeps it when the user scrolls it out of sight.
@@ -480,7 +480,7 @@ Delivers: `SplitViewPaneSizing` as "Sizing" of `split.md` has it: `ideal`, the r
 
 #### 4.2b The divider as a handle
 
-Delivers: the divider between two panes in sight as a focus stop: the arrows along its axis move it by the step of `split.md`, `=` and a double click set the pair's `ideal` to their `defaultIdeal`, a drag moves it from a grab zone of the handle and one cell to each side that draws nothing more, and it draws the heavy line in `focus` while it is held or has focus; drag and keys write `ideal` through the binding and nothing else. Files: `Sources/TesseraWidgets/SplitView.swift`, `Sources/TesseraWidgets/SplitView+Divider.swift` (new), scenarios under `Examples/Scenarios`. Contract: the handle is a view of its own beside the panes, under the identity `_SplitViewDividerID` that the divider has today, so 4.2d and the `split` kind (4.4h) add to its drawing and not to `SplitView`'s layout. Verify: scenarios move a divider both ways by key and by drag, on both axes, and pin the pane frames with `expect node`; a press one cell beside the handle takes hold of it. Depends on: 4.2a. (engineer)
+Delivers: the divider between two panes in sight as a focus stop: the arrows along its axis move it by the step of `split.md`, `=` and a double click set the pair's `ideal` to their `defaultIdeal`, a drag moves it from a grab zone that draws nothing more, the handle and between panes side by side one cell to each side, and it draws the heavy line in `focus` while it is held or has focus; drag and keys write `ideal` through the binding and nothing else. Files: `Sources/TesseraWidgets/SplitView.swift`, `Sources/TesseraWidgets/SplitView+Divider.swift` (new), scenarios under `Examples/Scenarios`. Contract: the handle is a view of its own beside the panes, under the identity `_SplitViewDividerID` that the divider has today, so 4.2d and the `split` kind (4.4h) add to its drawing and not to `SplitView`'s layout. Verify: scenarios move a divider both ways by key and by drag, on both axes, and pin the pane frames with `expect node`; a press one cell beside the handle takes hold of it. Depends on: 4.2a. (engineer)
 
 #### 4.2c Focus after a collapse
 
@@ -534,8 +534,8 @@ extension EnvironmentValues {
 // Declared by a view; each defaults to `.none`.
 extension DescribedView { func tickRequirement(in environment: EnvironmentValues) -> TickRequirement }
 extension StatefulView {
-  func tickRequirement(state: State, in environment: EnvironmentValues) -> TickRequirement
-  func reconcile(_ state: inout State, isFocused: Bool, in environment: EnvironmentValues)  // forwards by default
+  func tickRequirement(state: ViewState, in environment: EnvironmentValues) -> TickRequirement
+  func reconcile(_ state: inout ViewState, isFocused: Bool, in environment: EnvironmentValues)  // forwards by default
 }
 package protocol _TickingLeaf: LeafView {
   func tickRequirement(state: State, environment: EnvironmentValues) -> TickRequirement
@@ -625,7 +625,7 @@ Delivers: `ScrollIndicatorStyle`, the eight presets of "Indicator styles" in `sc
 
 #### 4.4d The block ramp
 
-Delivers: the eighths `▁▂▃▄▅▆▇█` and their ASCII steps `_,-:+*#@` ("Chart glyphs" of `docs/design/tokens.md`) as a `Ramp` in `Sources/TesseraWidgets/Shared/Glyph.swift`, read by the table's sparkline in place of its literal, for the chart's bars, sparkline, and area. The table's sparkline keeps its scale, the range of its own values where no `min` or `max` is given, as the reference has it; a chart's starts at 0. Files: `Glyph.swift` and `Sources/TesseraWidgets/Data/TableDrawing.swift`. Verify: the table's goldens change only in ASCII, where its literal is `_.-=+*#@` today. Depends on: nothing. (task)
+Delivers: the eighths `▁▂▃▄▅▆▇█` and their ASCII steps `_,-:+*#@` in the order of the token table ("Chart glyphs" of `docs/design/tokens.md`) as a `Ramp` in `Sources/TesseraWidgets/Shared/Glyph.swift`, read by the table's sparkline in place of its literal, for the chart's bars, sparkline, and area. The table's sparkline keeps its scale, the range of its own values where no `min` or `max` is given, as the reference has it; a chart's starts at 0. Files: `Glyph.swift` and `Sources/TesseraWidgets/Data/TableDrawing.swift`. Verify: the table's goldens change only in ASCII, where its literal is `_.-=+*#@` today. Depends on: nothing. (task)
 
 #### 4.4e The soft fill
 
@@ -633,7 +633,7 @@ Delivers: `soft(_:)` on `StyleRoles` beside `faint(_:)`, by the rule of `docs/de
 
 #### 4.4f Dots joined into cells
 
-Delivers: a `package` grid of `2P` by `4R` dots for a plot of `P` columns and `R` rows: a point is set by its dot column and height, a step of more than one dot is filled in the later column, a cell keeps the dots of every series and takes the colour of the later one, and a cell is read back as its braille character. The rules are the list under "With A, these hold as well" in `chart.md`. Files: `Sources/TesseraWidgets/Shared/DotGrid.swift` (new), its test. Verify: `swift test --filter DotGridTests`: the 14 values of the page's comparison give its drawing, row for row; two lines that cross keep the dots of both. Depends on: nothing. (engineer)
+Delivers: a `package` grid of `2P` by `4R` dots for a plot of `P` columns and `R` rows: a point is set by its dot column and height, a step of more than one dot is filled in the later column, a cell keeps the dots of every series and takes the colour of the later one, and a cell is read back as its braille character. The rules are those of "From a value to a cell" in `chart.md`. Files: `Sources/TesseraWidgets/Shared/DotGrid.swift` (new), its test. Verify: `swift test --filter DotGridTests`: the 14 values of the page's comparison give its drawing, row for row; two lines that cross keep the dots of both. Depends on: nothing. (engineer)
 
 #### 4.4g `scroll`
 
@@ -1033,6 +1033,11 @@ This plan's own.
 - 2026-12-24 Calls made in that plan (owner to weigh). Ticks are collected with the input targets, from views that have a cell in sight, and not summed as the terminal requirements are, which count hidden views; the alternative keeps the words of plan 036 and wakes the loop for views nobody sees. The clock is an object in the environment that is read at the moment of the call, where a value would invalidate every node at each tick. The loop wakes at the earliest instant asked for, where a common interval would wake it more often. A view under a layer keeps moving, as `tokens.md` says; the alternative stops it while it is covered and needs a rule for a view that is covered in part. The demo's data is a function of the clock, since phase 5 gives the runtime the path for work that completes after `apply`; the alternative is a wake in the driver now, which is a public entry with its own rules for threads. `settle` does nothing when only unbounded intervals are left, where failing is the alternative. `expect ticks` is a new statement. A toast's time counts from the step that showed it, not from when its owner scrolls into sight. The variable is `TESSERA_REDUCE_MOTION`. A page with an open look counts as `ready` for the states the look does not touch, so `chart` is built in two halves and `skeleton` shades first; the alternative holds each of those kinds whole until its look is answered. `soft(R)` is built with whichever of its two looks is answered first. A described `elapsed` that sends its age as shown on a full resend waits for the slice that adds a resend.
 - 2026-12-24 The open looks of milestone 4 and the two questions of 4.3 (owner). A program reads the clock through one public view, `TimelineView`. Motion can be turned off in 1.0, by a variable and by a public modifier, which reverses the spec's line. A chart draws its lines in braille, as an exception, for chart lines only, to his decision that drawing finer than half a cell comes after 1.0. A skeleton is thin half-height bars with a calm band. An area has the quiet, soft fill. Running times and rates keep a fixed width. Tab stops on a carousel. He also asked for a DocC article that lists and documents every setting, with the spec brought in line (4.3h), and is open to a chart line with joined corners beside braille, with braille the default, if it is not much work, or later as long as the API assumes no one look.
 - 2026-12-24 Calls that follow from those answers (owner to weigh). Both chart lines are built, the joined corners last and in a sub-slice of their own (4.4r); the alternative leaves them until after 1.0. The choice is a modifier in the environment, `chartLineStyle(_:)`, like the approved `scrollIndicatorStyle(_:)`; the alternative is a property of the chart, which a described surface would then have to send. The article on settings is in the umbrella module, since the settings belong to several modules.
+- 2026-12-24 Calls made while the split's divider was built (owner to weigh). A pane's `.content` minimum is the content's natural size; the alternative is the least it can be drawn at, which is 0 for text, lists, and trees. A divider over a constant binding looks at rest and takes no focus or press, and one that has no room to move is dim. Between stacked panes a divider is grabbed by its own row only, so the first row of the lower pane can be clicked; the alternative, one row to each side as `split.md` had it, leaves those rows dead. When the panes are not drawn at their ideals, a move writes the cells of every pane in sight; writing only the pair would let a third pane take a share of the move.
+- 2026-12-24 Calls made while the clock was built (owner to weigh). The program's `reducesMotion(_:)` wins over a person's `TESSERA_REDUCE_MOTION`; the alternative is that the person always wins. No shortest interval is enforced for a tick, and the documentation says what a very short one costs. The clock runs on while a program is paused or the machine sleeps, so views show the present on return. A live session's trace records each tick. `TimelineContext` has no public initializer, so a program cannot build one in a test of its own. In a scenario, `settle` does not wait for beats that have no end and fails past 60 s of clock time, and `expect cost` after a `wait` reads the last step only.
+- 2026-12-24 Calls made while the scroll view learned to keep its place (owner to weigh). A view that let go of the end stays let go when the end comes into sight without a move, and End or one turn of the wheel follows again; the alternative follows whenever the last row is in sight. A log that opens empty follows as lines come in, whether or not it was asked to. Taking the pin away leaves the view where it is drawn; the alternative jumps to the last offset asked for, often the top. Rows in sight never move, so a view that grows, gets rows, and shrinks again does not return to where it was.
+- 2026-12-24 Calls made while the drawing parts were built (owner to weigh). An empty `NO_COLOR` leaves colour on, as no-color.org says. The soft fill of a role is the hue's normal slot on 16 colours, in light and dark. Recolouring keeps links working and clears backgrounds, and a wide character follows its first cell. When a chart has more points than dot columns, a column is filled across all of its points, so a spike stays in sight. The popup lists of a select, a menu, and a picker ignore the scroll indicator's style. The modifiers of single kinds are left out of the article on settings.
+- 2026-12-24 Calls made for the live log's data (owner to weigh). The lines of the worker and the search service are made up, since the pages draw only the gateway's, and all are `info`, so the count of errors stays the gateway's. The rate of each service is counted from its lines, so the rates add up to the header's.
 
 ## Discoveries
 
@@ -1148,6 +1153,8 @@ This plan's own.
 - 2026-12-24 Found while planning milestone 4's build. A node's stored `terminalRequirements` is never written, and `surfaceKind` in the environment is never set or read, so no view can yet tell a described surface from cells; 4.3b sets it. — `Sources/TesseraCore/Runtime/RuntimeNode.swift:121`, `Sources/TesseraCore/Description/SurfaceKind.swift:2-20`, a search of the sources
 - 2026-12-24 The spec and the tokens disagree on motion: the spec's page on motion views says there is no reduced-motion setting in 1.0, and "Motion" in `docs/design/tokens.md` has a bullet "Motion off" that four kind pages draw. Settled by the owner on 2026-12-24: motion can be turned off, and the spec changes. — `docs/spec/phase-4/motion-views-and-the-tick-requirement.md`, `docs/design/tokens.md`
 - 2026-12-24 `split.md` says that `SplitView` sets `divider.blending` on its cells so that nested handles join, and no code in `Sources` blends or joins lines; 4.2d builds it. The catalogue's gap for a scatter chart names a form that `chart.md` no longer draws; 4.4p deletes it. — a search of the sources for `blending` and `junction`, and of `chart.md` for `scatter`
+- 2026-12-24 A page that says `implemented` must have every one of its wireframes pinned, or the gate fails: `effort` was marked with 13 wireframes that no test held. Each kind's slice runs the check itself. — `mise run quality:conform`
+- 2026-12-24 A `ForEach` or an `if` among the panes of a `SplitView` counts as one child, so the panes and their sizes do not match and the split draws nothing. It is older than this milestone and is listed in the known issues. — `docs/known-issues.md`
 
 ## Outcome
 

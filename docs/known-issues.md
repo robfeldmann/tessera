@@ -10,3 +10,7 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 - **On Windows, Ctrl-C and Ctrl-Break can let part of a frame through after the restore.** They do not hold writes back, because a program may handle them and go on, and would then lose its output for two seconds.
 - **Two endings at once can mix their restores.** When a program calls `exit()` while a signal ends it on another thread, a few stray characters can show at the prompt. One owner of the restore, claimed by a compare-exchange, would fix it.
 - **A terminal that never reads again can keep the process from ending.**
+
+## Split views
+
+- **A `ForEach` or an `if` among the panes of a `SplitView` counts as one pane.** The panes then do not match the sizes the program gave, and the split draws nothing. Writing each pane out by itself avoids it.
