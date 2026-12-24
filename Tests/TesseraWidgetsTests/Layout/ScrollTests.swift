@@ -62,6 +62,11 @@ private struct Running {
     try await mouse(.release(.left), column, row)
   }
 
+  /// The identity of the view that holds focus.
+  func focus() -> String? {
+    host.projection.focus.focused
+  }
+
   /// The label of the pill or the chip in sight.
   func tagLabel() -> String? {
     host.projection.nodes.first { $0.type == "ScrollTagButton" }?.label
@@ -168,15 +173,31 @@ private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
 @MainActor
 @Suite
 struct ScrollTests {
+  /// What draws a tag over the last row.
+  enum Tag: CaseIterable {
+    case chip
+    case pill
+
+    @MainActor
+    fileprivate func applied<Content: View>(to scroll: Scroll<Content>) -> Scroll<Content>
+    {
+      switch self {
+      case .chip: scroll.variant(.fade)
+      case .pill: scroll.stick(.end).pinned(false)
+      }
+    }
+  }
+
   // MARK: - The page's wireframes
 
   /// Holds the running page to the cells of `wireframe`.
   private func expect(
-    _ page: Running, shows wireframe: Wireframe,
+    _ page: Running, shows wireframe: Wireframe, column: Int = 0, row: Int = 0,
     sourceLocation: SourceLocation = #_sourceLocation
   ) {
     let difference = wireframe.difference(
-      from: page.host.screen, column: 0, row: 0, isWholeScreen: true)
+      from: page.host.screen, column: column, row: row,
+      isWholeScreen: column == 0 && row == 0)
     #expect(
       difference == nil, "\(difference.map { "\($0)" } ?? "")\n\(page.text)",
       sourceLocation: sourceLocation)
@@ -354,5 +375,322 @@ struct ScrollTests {
       try await page.mouse(.move, 30, 4)
       self.expect(page, shows: crop(fence, rows: 0..<6, columns: 41..<79))
     }
+  }
+
+  @Test
+  func `a control in a scroll shows its focus, and the mark keeps its colours`()
+    async throws
+  {
+    let fence = try Wireframe.fence("docs/design/kinds/scroll.md", "within-40")
+    let names = ["Region    eu-1", "Replicas  3"]
+    let more = ["Notify    #deploys", "Timeout   30 s", "Log level info", "Notes"]
+    let app = PageApp(()) { _ in
+      Pane(title: "Deploy") {
+        Scroll(offset: .constant(TerminalPosition(column: 0, row: 1))) {
+          ForEach(names, id: \.self) { Text($0) }
+          HStack(spacing: 0) {
+            Text("Owner").frame(width: 9, alignment: .leading)
+            Input("platform").frame(width: 24)
+          }
+          ForEach(more, id: \.self) { Text($0) }
+        }
+      }
+    }
+    try await run(app, columns: 40, rows: 8) { page in
+      // The ring in `focus` is the box's to draw, so the cells inside it are compared.
+      #expect(page.focus() != nil)
+      self.expect(
+        page, shows: crop(fence, rows: 2..<7, columns: 1..<40), column: 1, row: 2)
+    }
+  }
+
+  // MARK: - The pill and the chip
+
+  /// The end of the last row in sight of a view `columns` wide and four rows tall, over
+  /// `count` children of one letter each.
+  private func lastRow(
+    _ look: Tag, columns: Int, rows: Int = 4, count: Int = 7, noun: String = "line"
+  ) async throws -> (text: String, label: String?) {
+    var last = ""
+    var label: String?
+    let app = PageApp(()) { _ in
+      look.applied(
+        to: Scroll { ForEach(0..<count, id: \.self) { _ in Text("x") } }.noun(noun))
+    }
+    // The mark takes the column beside the view.
+    try await run(app, columns: columns + 1, rows: rows) { page in
+      last = String(page.host.screen.textRows[rows - 1].dropFirst().prefix(columns - 1))
+        .trimmingSpaces()
+      label = page.tagLabel()
+    }
+    return (last, label)
+  }
+
+  @Test(arguments: [
+    (20, "▐˅ 3 new lines▌", "3 more lines ˅"), (19, "▐˅ 3 new▌", "3 more ˅"),
+    (12, "▐˅ 3 new▌", "3 more ˅"), (11, "▐˅▌", "˅"), (6, "▐˅▌", "˅"), (5, "", ""),
+  ])
+  func `the tag says less in a narrow view and nothing in the narrowest`(
+    columns: Int, pill: String, chip: String
+  ) async throws {
+    #expect(try await lastRow(.pill, columns: columns).text == pill)
+    #expect(try await lastRow(.chip, columns: columns).text == chip)
+  }
+
+  @Test
+  func `a noun that leaves its row fewer than five columns is given up`() async throws {
+    // `3 new notifications` and `3 more notifications` with their arrows and ends.
+    #expect(
+      try await lastRow(.pill, columns: 28, noun: "notification").text
+        == "▐˅ 3 new notifications▌")
+    #expect(
+      try await lastRow(.pill, columns: 27, noun: "notification").text == "▐˅ 3 new▌")
+    #expect(
+      try await lastRow(.chip, columns: 28, noun: "notification").text
+        == "3 more notifications ˅")
+    #expect(
+      try await lastRow(.chip, columns: 27, noun: "notification").text == "3 more ˅")
+  }
+
+  @Test
+  func `a count past 999 is cut`() async throws {
+    #expect(
+      try await lastRow(.pill, columns: 40, count: 1_003).text == "▐˅ 999 new lines▌")
+    #expect(
+      try await lastRow(.pill, columns: 40, count: 1_004).text == "▐˅ 999+ new lines▌")
+    #expect(
+      try await lastRow(.chip, columns: 40, count: 1_004).text == "999+ more lines ˅")
+  }
+
+  @Test
+  func `a view of one row shows the arrow alone, and its label says the rest`()
+    async throws
+  {
+    let pill = try await lastRow(.pill, columns: 40, rows: 1)
+    let chip = try await lastRow(.chip, columns: 40, rows: 1)
+
+    #expect(pill == ("▐˅▌", "6 new lines, jump to latest"))
+    #expect(chip == ("˅", "6 more lines below, scroll down"))
+  }
+
+  @Test
+  func `the label of a tag with nothing to count says what a press does`() async throws {
+    let app = PageApp(()) { _ in
+      Scroll { Text("a\nb\nc\nd\ne\nf") }.variant(.fade).noun("line")
+    }
+    try await run(app, rows: 4) { page in
+      #expect(page.host.screen.textRows[3].contains("More ˅"))
+      #expect(page.tagLabel() == "More below, scroll down")
+    }
+
+    let opened = PageApp(LogState(ids: 0..<9)) { log($0.wrappedValue) }
+    try await run(opened, rows: 4) { page in
+      #expect(page.tagLabel() == nil)
+      try await page.key(.up)
+      #expect(page.tagLabel() == "Jump to latest")
+    }
+  }
+
+  @Test
+  func `a press on the pill follows the end and leaves focus where it is`() async throws {
+    let app = PageApp(LogState(ids: 0..<9)) { state in
+      VStack(alignment: .leading, spacing: 0) {
+        log(state.wrappedValue).frame(maxHeight: .lines(4))
+        Input("name")
+      }
+    }
+    try await run(app, rows: 5) { page in
+      let focused = page.focus()
+      #expect(focused != nil)
+      try await page.mouse(.scroll(.up), 2, 3)
+      #expect(page.tagLabel() == "Jump to latest")
+
+      try await page.click(20, 3)
+
+      #expect(page.host.screen.textRows[3].hasPrefix("8 GET"))
+      #expect(page.tagLabel() == nil)
+      app.state.ids = 0..<12
+      try await page.redraw()
+      #expect(page.host.screen.textRows[3].hasPrefix("11 GET"))
+      #expect(page.focus() == focused)
+    }
+  }
+
+  @Test
+  func `a press on the chip moves down by the view less a row, at least one`()
+    async throws
+  {
+    let app = PageApp(()) { _ in
+      Scroll { ForEach(0..<20, id: \.self) { Text("\($0)") } }.variant(.fade)
+    }
+    try await run(app, rows: 4) { page in
+      try await page.click(20, 3)
+      #expect(page.host.screen.textRows[0].hasPrefix("3 "))
+    }
+    try await run(app, rows: 1) { page in
+      try await page.click(21, 0)
+      #expect(page.host.screen.textRows[0].hasPrefix("1 "))
+    }
+  }
+
+  @Test
+  func `the wheel over the pill moves the rows under it`() async throws {
+    let app = PageApp(LogState(ids: 0..<20, isPinned: false)) { log($0.wrappedValue) }
+    try await run(app, rows: 4) { page in
+      try await page.mouse(.scroll(.down), 20, 3)
+      #expect(page.host.screen.textRows[0].hasPrefix("1 GET"))
+    }
+  }
+
+  @Test(arguments: [
+    TerminalProfile(colors: .truecolor, glyphs: .ascii, theme: .probe),
+    TerminalProfile(colors: .none, theme: .probe),
+  ])
+  func `the pointer changes no text of a tag in ASCII or without colour`(
+    terminal: TerminalProfile
+  ) async throws {
+    for tag in Tag.allCases {
+      let app = PageApp(()) { _ in
+        tag.applied(to: Scroll { ForEach(0..<9, id: \.self) { _ in Text("x") } })
+      }
+      try await run(app, rows: 4, terminal: terminal) { page in
+        let text = page.text
+        #expect(try !page.grid.contains("underline"))
+
+        try await page.mouse(.move, 19, 3)
+
+        #expect(try page.grid.contains("underline"))
+        #expect(page.text == text)
+      }
+    }
+  }
+
+  // MARK: - Following
+
+  @Test
+  func `a view whose children all fit draws nothing else and follows whatever comes`()
+    async throws
+  {
+    let app = PageApp(LogState(ids: 0..<0, isPinned: false)) { log($0.wrappedValue) }
+    try await run(app, rows: 4) { page in
+      #expect(page.text.trimmingSpaces().allSatisfy { $0 == "\n" })
+
+      app.state.ids = 0..<4
+      try await page.redraw()
+      #expect(page.host.screen.textRows[3] == "3 GET /v1/orders 200")
+      #expect(page.tagLabel() == nil)
+
+      app.state.ids = 0..<9
+      try await page.redraw()
+      #expect(page.host.screen.textRows[3].hasPrefix("8 GET"))
+      #expect(page.tagLabel() == nil)
+    }
+  }
+
+  @Test
+  func `only a value of pinned that changes moves the view`() async throws {
+    let app = PageApp(LogState(ids: 0..<9)) { log($0.wrappedValue) }
+    try await run(app, rows: 4) { page in
+      try await page.key(.home)
+      try await page.redraw()
+      #expect(page.host.screen.textRows[0].hasPrefix("0 GET"))
+
+      app.state.isPinned = false
+      try await page.key(.end)
+      #expect(page.host.screen.textRows[3].hasPrefix("8 GET"))
+
+      app.state.isPinned = true
+      try await page.redraw()
+      try await page.key(.home)
+      app.state.isPinned = false
+      try await page.redraw()
+      #expect(page.host.screen.textRows[0].hasPrefix("0 GET"))
+      app.state.isPinned = true
+      try await page.redraw()
+      #expect(page.host.screen.textRows[3].hasPrefix("8 GET"))
+    }
+  }
+
+  @Test
+  func `a binding of pinned holds whether the view follows and sends it to its end`()
+    async throws
+  {
+    let app = PageApp(LogState(ids: 0..<9)) { state in
+      Scroll { requests(state.wrappedValue.ids) }
+        .stick(.end)
+        .pinned(
+          Binding(
+            get: { state.wrappedValue.isPinned },
+            set: { state.wrappedValue.isPinned = $0 }))
+    }
+    try await run(app, rows: 4) { page in
+      try await page.key(.up)
+      #expect(app.state.isPinned == false)
+
+      app.state.isPinned = true
+      try await page.redraw()
+      #expect(page.host.screen.textRows[3].hasPrefix("8 GET"))
+
+      try await page.key(.up)
+      try await page.key(.down)
+      #expect(app.state.isPinned)
+    }
+  }
+
+  @Test
+  func `a binding of the offset holds where the user moved and moves the view`()
+    async throws
+  {
+    let app = PageApp(TerminalPosition(column: 0, row: 2)) { offset in
+      Scroll(offset: offset) { requests(0..<20) }
+    }
+    try await run(app, rows: 4) { page in
+      #expect(page.host.screen.textRows[0].hasPrefix("2 GET"))
+
+      try await page.key(.down)
+      #expect(app.state.row == 3)
+
+      app.state = TerminalPosition(column: 0, row: 9)
+      try await page.redraw()
+      #expect(page.host.screen.textRows[0].hasPrefix("9 GET"))
+    }
+  }
+
+  // MARK: - Sizing
+
+  @Test
+  func `the view is as tall as its children up to its height`() async throws {
+    let app = PageApp(2) { count in
+      VStack(alignment: .leading, spacing: 0) {
+        Scroll { requests(0..<count.wrappedValue) }.frame(maxHeight: .lines(3))
+        Text("below")
+      }
+    }
+    try await run(app) { page in
+      #expect(page.host.screen.textRows[2].hasPrefix("below"))
+      app.state = 9
+      try await page.redraw()
+      #expect(page.host.screen.textRows[3].hasPrefix("below"))
+    }
+  }
+
+  @Test
+  func `children stand their gap apart, and one of no rows takes none`() async throws {
+    let app = PageApp(()) { _ in
+      Scroll(spacing: .sm) {
+        Text("one")
+        Text("gone").frame(height: 0)
+        Text("two")
+      }
+    }
+    try await run(app, columns: 6, rows: 4) { page in
+      #expect(page.host.screen.textRows == ["one", "", "two", ""])
+    }
+  }
+}
+
+extension String {
+  fileprivate func trimmingSpaces() -> String {
+    String(drop { $0 == " " }.reversed().drop { $0 == " " }.reversed())
   }
 }

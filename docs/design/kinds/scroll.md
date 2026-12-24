@@ -1,12 +1,12 @@
 ---
 kind: view
-status: ready
+status: implemented
 wire: scroll
 swift: Scroll
 page: Layout
 group: panes
 milestone: 4
-cells: fallback
+cells: drawn
 described: true
 props:
 - bar
@@ -23,7 +23,7 @@ A box that scrolls its children instead of cutting them off: a list of changes, 
 
 TSP reference: `elements/layout.md#scroll`.
 
-[The kind](#the-kind) is what a page asks for and what a person sees. [The viewport](#the-viewport) is the machine under it, `ScrollView`: how it measures, clips, moves and routes keys. The viewport is built; of the kind, `stick`, `fade`, the counts and the pinned head are designed here and not built.
+[The kind](#the-kind) is what a page asks for and what a person sees. [The viewport](#the-viewport) is the machine under it, `ScrollView`: how it measures, clips, moves and routes keys.
 
 ## The kind
 
@@ -852,7 +852,7 @@ Callouts (40x8, 0-based):
 ── style ──
 FF.BBBBBB.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 F......................................F
-F..........G......................G....A
+F..........EppppppppssssssssssssssE....A
 F......................................A
 F......................................A
 F......................................A
@@ -862,8 +862,10 @@ FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 .  default
 A  fg=accent -- the thumb, spinners, marks and the caps of the pill
 B  bold -- the title
+E  fg=focus bg=surface bold -- the focused edge
 F  fg=focus -- the edges of the pane that holds focus
-G  fg=focus bold -- the divider with focus or in hand, and its tip
+p  fg=primary bg=surface -- the value
+s  bg=surface -- the well
 ```
 
 ### The kind in ASCII and without colour
@@ -1072,7 +1074,7 @@ A view with `stick` never writes the binding as rows come and go, so the row it 
 
 Natural fixture: both axes overflow. The proposed frame is `52x12`. The child is a build log of 24 preformatted source lines, each 64 cells wide; a two-axis ScrollView proposes `nil` on both axes, so the lines keep their source breaks and the content's ideal extent is `64x24`. Effective offset is `(12, 8)`, so the viewport shows content rows 8-18 and columns 12-62. The content viewport is `51x11`: the vertical and horizontal indicator edges reserve one cell each. Its vertical thumb is five cells (`max(1, floor(11 * 11 / 24))`) at r3-r7. The horizontal thumb is forty cells (`max(1, floor(51 * 51 / 64))`) beginning at c10. The component has no border, title, or padding of its own.
 
-```wireframe 52x12
+```wireframe 52x12 id=axes-52
 pile  TesseraShowcase        ok     0.69s  cache hi│
 k     tessera-showcase       ok     0.21s  cache hi│
 t     TesseraCoreTests       ok     4.12s  cache hi│
@@ -1084,7 +1086,7 @@ t     check-wireframes       ok     7.84s  cache hi█
 s     Tessera.docc           ok     0.61s  cache hi│
 s     catalog index          ok     2.28s  cache hi│
 ch    layout passes          ok     5.33s  cache hi│
-──────────🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋─│
+──────────🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋─
 ```
 
 ```text
@@ -1127,7 +1129,7 @@ List, Picker menus, and Form build on this contract whether they embed a ScrollV
 
 A vertical ScrollView at `40x6` holds release notes of 3, 1, 3, and 2 rows separated by one-row Dividers, so `C = 12`. Offset is 2 rows: the first note shows only its last row and the third note only its first two. The thumb is `max(1, floor(6 * 6 / 12)) = 3` cells starting at `floor(2 * (6 - 3) / (12 - 6)) = 1`.
 
-```wireframe 40x6
+```wireframe 40x6 id=rows-40
 instead of being cut off.              │
 ───────────────────────────────────────█
 ScrollView offsets are counted in rows.█
@@ -1155,7 +1157,7 @@ The default look is omp2's vertical one: an accent `█` thumb on a `border` `�
 
 Six rows show the default `standard` preset: the thumb is three cells at r1-r3 and the track is `border`.
 
-```wireframe 40x6
+```wireframe 40x6 id=standard-40
 step 04 compile tui                    │
 step 05 compile cli                    █
 step 06 link binaries                  █
@@ -1197,7 +1199,7 @@ B  fg=accent
 
 When a ScrollView fills a bordered Box and `.scrollIndicatorPlacement(.border)` is set, the thumb replaces part of the box's right border instead of taking a column of its own, as lazygit does. The border line is the track, so the preset's track glyph does not paint and no cell is reserved; Box paints the thumb on its ring, which lies outside the ScrollView's region ([ScrollIndicator](../primitives/scroll-indicator.md#parent-contract-and-absence-states)). The placement applies only when the ScrollView's nearest ancestor is a bordered Box and the ScrollView's right side is the right side of the box's content; otherwise the default placement from Anatomy applies, so a list beside a detail pane, or the left of two lists side by side, keeps its own column. Owner decision, omp2 review, 2026-10. Each box names its preset in its title and shows the thumb in the top band at rows 2-4 and in the bottom band at rows 10-12.
 
-```wireframe 40x16
+```wireframe 40x16 id=ring-40
 ┌─ standard ───────┐┌─ thin ───────────┐
 │ 04 compile tui   ││ 04 compile tui   │
 │ 05 compile cli   █│ 05 compile cli   ┃
@@ -1279,7 +1281,7 @@ R  fg=border
 
 Mobile is the required `40x16` fixture. It is vertical-only; the child is one Text: a title, a blank row, the quote, a blank row, and the attribution. Measured at 40 columns it needs 19 rows, so the indicator column is reserved and the child is measured again at 39 columns, still 19 rows: content `39x19`. The effective offset is the maximum, `(0, 3)`, so `T = 16`, `V = 16`, `C = 19`, `O = 3`. Its proportional thumb is `max(1, floor(16 * 16 / 19)) = 13` cells; at the maximum offset it starts at `floor(3 * (16 - 13) / (19 - 16)) = 3`, occupying r3-r15. The quote is partially visible: its first row sits above the viewport. The width remains useful for prose because ScrollView does not add a border or inset.
 
-```wireframe 40x16
+```wireframe 40x16 id=mobile-40
 The rebels. The troublemakers. The     │
 round pegs in the square holes. The    │
 ones who see things differently.       │
@@ -1310,7 +1312,7 @@ Callouts (40x16, 0-based):
 
 `12x4` is the declared floor. At the floor, useful content remains eleven cells wide after the trailing indicator; the widget still clips and scrolls. ScrollView has no title, padding, or status text of its own, so its floor is a viewport floor rather than a content-derived one: the child's words follow the child's own rules. The quote needs 50 rows at 12 columns, so the indicator is reserved and the quote is measured again at 11 columns: content `11x57`, offset 0. The short thumb, `max(1, floor(4 * 4 / 57)) = 1` cell, intentionally stays visible rather than disappearing.
 
-```wireframe 12x4
+```wireframe 12x4 id=minimum-12
 Here's to  █
 the crazy  │
 ones. The  │
@@ -1329,7 +1331,7 @@ Below `12x4`, ScrollView takes the assigned non-negative rectangle and continues
 
 Horizontal scrolling reserves only a bottom edge. The fixture is `52x6`; the child is five preformatted source lines (the quote set at 80 columns), and a horizontal ScrollView proposes it a `nil` width, so the lines keep their breaks and content is `80x5`. Effective offset is `(18, 0)`; vertical movement is disabled and always remains zero. The fence shows columns 18-69 of the 80-wide content, so lines enter and exit mid-word -- that is the translation, not a typo.
 
-```wireframe 52x6
+```wireframe 52x6 id=columns-52
 y ones. The misfits. The rebels. The troublemakers.
  holes. The ones who see things differently. They're
  have no respect for the status quo. You can quote t
@@ -1350,7 +1352,7 @@ Callouts (52x6, 0-based):
 
 With an assigned `52x5` rectangle and `24x2` child, neither indicator appears and the child is not translated. `ScrollView` does not invent an empty view: this fixture's message is app-provided content. An `EmptyView` child renders blank cells under the same rule.
 
-```wireframe 52x5
+```wireframe 52x5 id=fits-52
 Nothing to scroll
 
 
@@ -1370,7 +1372,7 @@ Loading and error are likewise child/app states, not ScrollView state: a loading
 
 This `40x6` vertical-overflow fixture uses the canonical ASCII glyph replacements and no color. Geometry and input routing match the full-capability state. The child is the quote alone: 15 rows at 40 columns overflow six, so it is measured again at 39 columns (still 15 rows). At offset 0 the thumb is `max(1, floor(6 * 6 / 15)) = 2` cells at r0-r1.
 
-```wireframe 40x6
+```wireframe 40x6 id=degraded-40
 Here's to the crazy ones. The misfits. #
 The rebels. The troublemakers. The     #
 round pegs in the square holes. The    |
@@ -1521,8 +1523,9 @@ The semantic environment roles are complete `Style` values named `primary`, `sec
 - **The keys and the wheel:** the [key table](#key-table) and the [mouse table](#mouse-table), with what a view at its end does not take going to the view around it.
 - **Bringing focus into sight:** a view that takes focus out of sight is scrolled to by every scroll view that holds it.
 - **The mark:** the eight styles, chosen with `.scrollIndicatorStyle(_:)`, in a column of its own or on a border with `.scrollIndicatorPlacement(.border)`. A scroll view short of the box's right side, a second overflowing scroll view under the same box, and one behind a bare `.border()` keep the column ([ScrollIndicator](../primitives/scroll-indicator.md#parent-contract-and-absence-states)).
+- **The kind:** all of its props. `stick` with its pill, `fade` with its quiet edges and its chip, and the bindings for the offset and for `pinned`.
 
-Following the end, the fading edges, and the pill and the chip are designed and not built.
+A [screen reader](#what-a-screen-reader-hears) hears the pill and the chip as buttons. That a scroll with `stick` is a log, and how far down it is, are designed and not built. Nor is the ring of [focus within](#focus-within), which is the [Box's](../primitives/box.md#focus-within) to draw.
 
 ## Requirements
 

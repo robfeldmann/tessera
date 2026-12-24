@@ -162,6 +162,10 @@ private final class LogPage {
     get throws { try #require(try port.anchor).isFollowing }
   }
 
+  var newBelow: Int {
+    get throws { try #require(try port.anchor).newBelow }
+  }
+
   var holdsFocus: Bool { graph.focusedIdentity != nil }
 
   init(
@@ -632,6 +636,65 @@ struct ScrollAnchorTests {
     // Without a pin the offset stays and the rows move.
     page.change { $0.lines.removeFirst() }
     #expect(page.shown() == "16 17 18 19 20")
+  }
+
+  // MARK: - What came in below
+
+  @Test
+  func `what comes in below the lowest child ever in sight is counted`() throws {
+    let page = LogPage(0..<20, pin: .end)
+    #expect(try page.newBelow == 0)
+
+    page.change { $0.lines.append(LogLine(id: 20)) }
+    #expect(try page.newBelow == 0)
+
+    try page.scroll(to: 5)
+    #expect(try page.newBelow == 0)
+    page.change { $0.lines += (21..<24).map { LogLine(id: $0) } }
+    #expect(try page.newBelow == 3)
+
+    // Down past one of them and back up again.
+    try page.scroll(to: 17)
+    #expect(try page.newBelow == 2)
+    try page.scroll(to: 5)
+    #expect(try page.newBelow == 2)
+
+    try page.scroll(to: 19)
+    #expect(try page.newBelow == 0)
+  }
+
+  @Test
+  func `children dropped above or at the lowest one seen leave the count of new ones`()
+    throws
+  {
+    let page = LogPage(0..<20, pin: .end)
+    try page.scroll(to: 8)
+    page.change { $0.lines += (20..<23).map { LogLine(id: $0) } }
+
+    page.change { $0.lines.removeSubrange(..<6) }
+    #expect(page.shown() == "8 9 10 11 12")
+    #expect(try page.newBelow == 3)
+
+    page.change { page in page.lines.removeAll { $0.id == 19 } }
+    #expect(try page.newBelow == 3)
+
+    page.change { page in page.lines.removeAll { $0.id < 22 } }
+    #expect(try page.newBelow == 0)
+  }
+
+  @Test
+  func `rows that come in after a viewport grew are counted and move no row in sight`()
+    throws
+  {
+    let page = LogPage(0..<40, pin: .end)
+    try page.scroll(to: 33)
+    page.resize(rows: 25)
+    let grown = page.shown()
+
+    page.change { $0.lines += (40..<43).map { LogLine(id: $0) } }
+
+    #expect(page.shown() == grown)
+    #expect(try page.newBelow == 3)
   }
 
   // MARK: - Cost

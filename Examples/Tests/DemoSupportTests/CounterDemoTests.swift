@@ -138,6 +138,7 @@ struct CounterDemoTests {
         "elements/lists",
         "elements/motion", "elements/text", "elements/work", "flex", "foreach",
         "frame-padding", "looks", "scroll", "scroll/1000-rows", "scroll/5-rows",
+        "scroll/log",
         "scroll/sign-off", "settings", "split", "stacks", "status-page",
         "text",
         "text-truncation", "view-that-fits",

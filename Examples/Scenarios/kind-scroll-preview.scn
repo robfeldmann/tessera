@@ -1,0 +1,12 @@
+# The scroll page's `preview` state: a log at its end, one opened at its start with its pill,
+# and a fading list with its chip.
+app kinds/scroll/preview
+size 80x15
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/scroll.md preview-80
+check
+
+resize 40x15
+expect wireframe docs/design/kinds/scroll.md preview-40
+check

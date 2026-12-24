@@ -24,9 +24,9 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 
 | Cells    | Kinds |
 | -------- | ----- |
-| fallback | 32    |
+| fallback | 31    |
 | stand-in | 0     |
-| drawn    | 44    |
+| drawn    | 45    |
 
 ## Kinds
 
@@ -37,7 +37,7 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 | [`empty`](kinds/empty.md)             | `Empty`        | Layout | layout               | 1         | drawn    | yes       | implemented |
 | [`row`](kinds/row.md)                 | `Row`          | Layout | layout               | 1         | drawn    | yes       | implemented |
 | [`rule`](kinds/rule.md)               | `Rule`         | Layout | layout               | 1         | drawn    | yes       | implemented |
-| [`scroll`](kinds/scroll.md)           | `Scroll`       | Layout | panes                | 4         | fallback | yes       | ready       |
+| [`scroll`](kinds/scroll.md)           | `Scroll`       | Layout | panes                | 4         | drawn    | yes       | implemented |
 | [`section`](kinds/section.md)         | `Section`      | Layout | layout               | 1         | drawn    | yes       | implemented |
 | [`spacer`](kinds/spacer.md)           | `SpacerView`   | Layout | layout               | 1         | drawn    | yes       | implemented |
 | [`split`](kinds/split.md)             | `Split`        | Layout | panes                | 4         | fallback | yes       | ready       |

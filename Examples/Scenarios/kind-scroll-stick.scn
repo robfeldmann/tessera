@@ -1,0 +1,8 @@
+# The scroll page's `stick` state: a log of three lines in a box of four, where nothing is
+# left to scroll.
+app kinds/scroll/stick
+size 80x4
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/scroll.md stick-80
+check

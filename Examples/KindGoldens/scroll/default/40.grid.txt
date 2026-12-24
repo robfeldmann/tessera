@@ -1,71 +1,104 @@
 ── chars ──
-┌╌ scroll ╌╌╌╌╌╌╌┐
-╎build 1: start  ╎
-╎build 1: compile╎
-╎build 1: link   ╎
-╎build 1: test   ╎
-╎build 1: done   ╎
-╎build 2: start  ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+build 1: start
+build 1: compile
+build 1: link
+build 1: test
+build 1: done
+build 2: start
 
-┌╌ scroll ╌╌╌┐
-╎change one  ╎
-╎change two  ╎
-╎change three╎
-╎change four ╎
-╎change five ╎
-╎change six  ╎
-╎change seven╎
-╎change eight╎
-╎change nine ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌┘
+change one                             █
+change two                             █
+change three                           █
+change four                            █
+change five                            █
+change six                             █
+change seven                           █
+change eight           1 more change ˅ │
 
-┌╌ scroll ╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎Ada: the build is green╎
-╎Grace: deploying now   ╎
-╎Ada: thanks            ╎
-╎Grace: done            ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Ada: the build is green
 
-┌╌ scroll ╌┐
-╎line one  ╎
-╎line two  ╎
-╎line three╎
-╎line four ╎
-╎line five ╎
-╎line six  ╎
-└╌╌╌╌╌╌╌╌╌╌┘
+Grace: deploying now
 
-┌╌ scroll ╌╌╌╌╌╌╌╌╌┐
-╎opens at its start╎
-╎line two          ╎
-╎line three        ╎
-╎line four         ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Ada: thanks
 
-┌╌ scroll ╌┐
-╎gap none  ╎
-╎second    ╎
-╎third     ╎
-└╌╌╌╌╌╌╌╌╌╌┘
+Grace: done
 
-┌╌ scroll ╌┐
-╎gap xs    ╎
-╎second    ╎
-╎third     ╎
-└╌╌╌╌╌╌╌╌╌╌┘
+line one                               █
+line two                               █
+line three                             │
+line four                              │
 
-┌╌ scroll ╌┐
-╎gap md    ╎
-╎second    ╎
-╎third     ╎
-└╌╌╌╌╌╌╌╌╌╌┘
+opens at its start
+line two
+line three
+line four
 
-┌╌ scroll ╌┐
-╎gap lg    ╎
-╎second    ╎
-╎third     ╎
-└╌╌╌╌╌╌╌╌╌╌┘
+gap none
+second
+third
+
+gap xs
+second
+third
+
+gap md                                 █
+                                       │
+second                                 │
+
+gap lg                                 █
+                                       │
+                                       │
 ── style ──
+
+
+
+
+
+
+
+.......................................A
+.......................................A
+.......................................A
+.......................................A
+.......................................A
+.......................................A
+.......................................A
+BBBBBBBBBBBB..........BBBBBBBBBBBBBBBBBB
+
+
+
+
+
+
+
+
+
+.......................................A
+.......................................A
+.......................................B
+.......................................B
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.......................................A
+.......................................B
+.......................................B
+
+.......................................A
+.......................................B
+.......................................B
 ── legend ──
 .  default
+A  bold
+B  dim

@@ -138,8 +138,8 @@ extension ScrollPort {
   ///
   /// Where `last` could not draw the held place at the top edge, most often because too few
   /// rows were left below it, the place stays held until a change of the content would move
-  /// the rows in sight. The row drawn at the top edge is the place from then on. A viewport resized in the same layout
-  /// counts as resized before the content changed.
+  /// the rows in sight. The row drawn at the top edge is the place from then on. A
+  /// viewport resized in the same layout counts as resized before the content changed.
   package mutating func keepPlace(
     after last: ScrollPort?,
     pin: ScrollPin?,

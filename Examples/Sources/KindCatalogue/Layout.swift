@@ -614,20 +614,21 @@ extension LayoutPage {
 
   /// The preview `scroll`: a log kept to its end, one let go of its end, and a fading list,
   /// twelve lines each.
-  @ViewBuilder
   private static func scrollPreview() -> some View {
-    Scroll { numbered("build") }
-      .stick(.end)
-      .frame(maxHeight: .lines(4))
-    Scroll { numbered("log") }
-      .stick(.end)
-      .pinned(false)
-      .noun("line")
-      .frame(maxHeight: .lines(4))
-    Scroll { numbered("change") }
-      .variant(.fade)
-      .noun("change")
-      .frame(maxHeight: .lines(5))
+    Col(spacing: .sm) {
+      Scroll { numbered("build") }
+        .stick(.end)
+        .frame(maxHeight: .lines(4))
+      Scroll { numbered("log") }
+        .stick(.end)
+        .pinned(false)
+        .noun("line")
+        .frame(maxHeight: .lines(4))
+      Scroll { numbered("change") }
+        .variant(.fade)
+        .noun("change")
+        .frame(maxHeight: .lines(5))
+    }
   }
 
   private static func numbered(_ prefix: String) -> some View {

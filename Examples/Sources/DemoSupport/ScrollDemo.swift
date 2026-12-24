@@ -27,6 +27,9 @@ import TesseraHarness
 ///
 /// A third, `scroll/sign-off`, puts a switch under each step for the person on call to
 /// confirm it, so the page holds views that take focus above and below its fold.
+///
+/// A fourth, `scroll/log`, is the audit trail alone, in a box as tall as the screen. It
+/// follows its last line until it is moved up. `w` writes a line and `F` follows again.
 final class ScrollDemo: Demo {
   /// A step of the runbook.
   private struct Step: Identifiable {
@@ -65,6 +68,7 @@ final class ScrollDemo: Demo {
   static let fixtures: [DemoFixture<ScrollDemo>] = [
     DemoFixture("scroll/1000-rows") { ScrollDemo(auditLines: 1_000) },
     DemoFixture("scroll/5-rows") { ScrollDemo(auditLines: 5) },
+    DemoFixture("scroll/log") { ScrollDemo(auditLines: 24, showsLog: true) },
     DemoFixture("scroll/sign-off") { ScrollDemo(auditLines: 24, signsOff: true) },
   ]
 
@@ -116,8 +120,10 @@ final class ScrollDemo: Demo {
     "signature checked", "deploys resumed", "old key retired", "window closed",
   ]
 
-  private let trail: [Entry]
+  private let showsLog: Bool
   private let signsOff: Bool
+  private var trail: [Entry]
+  private var followsLog = true
   private var done: Set<String> = []
   private var confirmed: Set<String> = []
   private var run = "running"
@@ -132,19 +138,13 @@ final class ScrollDemo: Demo {
     Flex(.vertical) {
       head
         .flex(.length(1))
-      ScrollView {
-        VStack(alignment: .leading, spacing: 1) {
-          ForEach(Self.steps) { step in
-            self.stepView(step)
-          }
-          rotationsView
-          trailView
-          actionsView
-        }
-        .frame(maxWidth: Self.columnWidth)
+      if showsLog {
+        logView
+          .flex(.fill(1))
+      } else {
+        page
+          .flex(.fill(1))
       }
-      .id("page")
-      .flex(.fill(1))
       Status {
         KeyLegend()
       }
@@ -160,14 +160,17 @@ final class ScrollDemo: Demo {
     self.init(auditLines: 24)
   }
 
-  private init(auditLines: Int, signsOff: Bool = false) {
+  private init(auditLines: Int, showsLog: Bool = false, signsOff: Bool = false) {
+    self.showsLog = showsLog
     self.signsOff = signsOff
-    trail = (0..<auditLines).map { index in
-      let minutes = 9 * 60 + index
-      let clock = "\(Self.pad(minutes / 60 % 24)):\(Self.pad(minutes % 60))"
-      let event = Self.events[index % Self.events.count]
-      return Entry(id: index, text: "\(clock)  #\(index + 1)  \(event)")
-    }
+    trail = (0..<auditLines).map(Self.entry)
+  }
+
+  private static func entry(_ index: Int) -> Entry {
+    let minutes = 9 * 60 + index
+    let clock = "\(pad(minutes / 60 % 24)):\(pad(minutes % 60))"
+    let event = events[index % events.count]
+    return Entry(id: index, text: "\(clock)  #\(index + 1)  \(event)")
   }
 
   private static func pad(_ number: Int) -> String {
@@ -193,6 +196,42 @@ extension ScrollDemo {
       Text(
         "\(run) · \(done.count) of \(Self.steps.count) done",
         style: Style(attributes: [.dim]))
+    }
+  }
+
+  private var page: some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 1) {
+        ForEach(Self.steps) { step in
+          self.stepView(step)
+        }
+        rotationsView
+        trailView
+        actionsView
+      }
+      .frame(maxWidth: Self.columnWidth)
+    }
+    .id("page")
+  }
+
+  /// The audit trail as the whole page, following its last line.
+  private var logView: some View {
+    Box(title: "Audit trail") {
+      Scroll {
+        ForEach(trail) { entry in
+          Text(entry.text)
+        }
+      }
+      .stick(.end)
+      .pinned(Binding(get: { self.followsLog }, set: { self.followsLog = $0 }))
+      .noun("line")
+      .id("log")
+    }
+    .keyBinding("w", label: "write") {
+      self.trail.append(Self.entry(self.trail.count))
+    }
+    .keyBinding("F", label: "follow") {
+      self.followsLog = true
     }
   }
 
