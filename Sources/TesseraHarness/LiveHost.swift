@@ -63,6 +63,11 @@ enum LiveHost {
   /// held key over a slow link) is caught up in the next frame rather than queueing a
   /// frame per event, and the screen stops when the input does.
   ///
+  /// Between events it sleeps until the time a view in sight asks to be drawn at, and with
+  /// no such view until the next event, so a screen on which nothing moves wakes for nothing.
+  /// A wake that comes late draws once, at the present, and input that is waiting comes
+  /// before a time that has passed.
+  ///
   /// The style roles start from what the session learned when it opened: an `.active`
   /// session has probed the terminal's colours by then, and a `.passive` or `.disabled` one
   /// sends no query, so its roles resolve from the colour depth alone.
@@ -76,7 +81,8 @@ enum LiveHost {
     if let trace {
       onRecord = { trace.append($0) }
     }
-    let origin = ContinuousClock.now
+    let clock = session.clock
+    let origin = clock.now()
     let driver = Driver(
       app: app, size: try await session.size, session: session,
       colorInputs: await Driver<App>.colorInputs(of: session, colorFGBG: colorFGBG),
@@ -89,7 +95,22 @@ enum LiveHost {
     }
     // Each event carries the time the session read it, so clicks that waited behind a slow
     // step keep the interval between them.
-    while let next = await session.nextTimedEvent() {
+    while true {
+      let tick = driver.nextTick
+      let next: TimedInputEvent
+      switch await session.nextTimedEvent(until: tick.map { origin.advanced(by: $0) }) {
+      case .element(let event):
+        next = event
+      case .finished:
+        return .finished
+      case .timedOut:
+        let now = origin.duration(to: clock.now())
+        try await driver.advance(to: tick.map { max($0, now) } ?? now)
+        if driver.isFinished {
+          return .finished
+        }
+        continue
+      }
       var batch = await session.takeQueuedEvents()
       batch.insert(next, at: 0)
       // A reply that brings no new colour would step the application for nothing, and a
@@ -103,7 +124,7 @@ enum LiveHost {
       let queued = batch.dropFirst()
       try await driver.step(
         timed.event, at: origin.duration(to: timed.arrival), queued: queued.map(\.event),
-        queuedAt: queued.map { origin.duration(to: $0.arrival) })
+        queuedAt: queued.map { origin.duration(to: $0.arrival) }, advancesClock: true)
       if driver.isPauseRequested {
         try await driver.pause()
       }
@@ -114,6 +135,5 @@ enum LiveHost {
         return .finished
       }
     }
-    return .finished
   }
 }

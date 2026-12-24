@@ -201,6 +201,12 @@ package struct TraceEvent: Codable, Equatable, Sendable {
     self.node = node.description
   }
 
+  /// The record of the views' clock moving to `time`.
+  package init(tick time: Duration) {
+    type = "tick"
+    at = PointerName.nanoseconds(time)
+  }
+
   /// The record of described event `event` delivered to the node at `node`, without its value
   /// when it carries a secret.
   package init(_ event: DescribedEvent, node: NodeIdentity) {
@@ -434,6 +440,10 @@ package struct TraceRecord: Codable, Equatable, Sendable {
   /// asked. A step that delivered several events holds the last text asked for, which is the
   /// one written; one the session refuses never replaces one it accepts.
   package var copied: Copied?
+
+  /// `true` on a step of a live session whose event times moved the views' clock, so that a
+  /// replay moves it too; absent otherwise.
+  package var advancesClock: Bool?  // swiftlint:disable:this discouraged_optional_boolean
 
   /// Whether the step drew a frame; a step that leaves the graph clean draws none.
   package var drew: Bool

@@ -53,7 +53,7 @@ private struct ScriptedTerminal<App: Application>: ~Copyable {
   mutating func send(_ verb: String, _ body: String) throws {
     let message = try TerminalMessage(verb: verb, body: Array(body.utf8))
     recording.terminalWrote(message, at: time)
-    let output = try host.read(message.encoded())
+    let output = try host.read(message.encoded(), at: .seconds(time))
     recording.programWrote(output.bytes, at: time)
     var sequence = 0
     for write in output.writes {

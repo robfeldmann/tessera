@@ -27,7 +27,11 @@ import TesseraTerminalInput
 /// (a traced live session). A driver with no `onRecord` records nothing, so a live session
 /// that keeps no trace does not pay for it.
 ///
-/// Before every step the driver reads the session's colour depth and colour report, and when
+/// Between events the driver moves the views' clock on: ``nextTick`` is when a view next
+/// asks to be drawn, and ``advance(to:)`` takes the step that draws it. The driver reads no
+/// clock and waits for nothing; its host does both, or neither.
+///
+/// Before every step that delivers something the driver reads the session's colour depth and colour report, and when
 /// either changed it resolves the style roles again and hands them to the graph, so a view
 /// draws in the roles of the terminal at hand from the step the report arrives in.
 ///
@@ -97,6 +101,12 @@ final class Driver<App: Application> {
     case .buttonEvents: .buttons
     case .anyEvent: .motion
     }
+  }
+
+  /// The time a host is next to call ``advance(to:)`` with, since the first frame: when the
+  /// earliest view in sight asks to be drawn, or `nil` when none does.
+  var nextTick: Duration? {
+    graph.nextTick
   }
 
   /// Whether the application has asked its host to stop.
@@ -235,18 +245,23 @@ final class Driver<App: Application> {
   ///     press a single click.
   ///   - times: When each event in `queued` arrived, in order, on the same clock; empty when
   ///     they carry no time.
+  ///   - advancesClock: Whether the times are also times since the first frame, so that each
+  ///     event moves the views' clock on to its own before it is delivered, as those of a
+  ///     live session do.
   /// - Returns: How the graph disposed of `event`.
   @discardableResult
   func step(
     _ event: InputEvent, at time: Duration? = nil, queued: [InputEvent] = [],
-    queuedAt times: [Duration] = []
+    queuedAt times: [Duration] = [], advancesClock: Bool = false
   ) async throws -> EventDisposition {
     precondition(
       times.isEmpty || times.count == queued.count, "Every queued event needs its time.")
     await refreshColors()
+    let start = graph.time
     var dispatches: [TracedDispatch] = []
     var moves: [FocusChange] = []
-    let disposition = apply(event, at: time, noting: &dispatches)
+    let disposition = apply(
+      event, at: time, advancesClock: advancesClock, noting: &dispatches)
     var copy = graph.takeCopyRequest()
     let first = traced(event, at: time, by: dispatches.last)
     var rest: [TraceEvent] = []
@@ -260,7 +275,7 @@ final class Driver<App: Application> {
       // after the layout that can make some of them.
       moves += focusChanges()
       let time = times.isEmpty ? nil : times[index]
-      apply(event, at: time, noting: &dispatches)
+      apply(event, at: time, advancesClock: advancesClock, noting: &dispatches)
       copy = graph.takeCopyRequest()?.replacing(copy) ?? copy
       rest.append(traced(event, at: time, by: dispatches.last))
     }
@@ -274,8 +289,38 @@ final class Driver<App: Application> {
     moves += focusChanges()
     await record(
       first, queued: rest, statistics: statistics, drew: drew, dispatch: dispatches,
-      focus: moves, copied: copied)
+      focus: moves, copied: copied, movedClock: graph.time > start)
     return disposition
+  }
+
+  /// Moves the views' clock on to `time`, a duration since the first frame, then draws a
+  /// frame if a view was due, and answers whether it drew one.
+  ///
+  /// Only the views that are due are brought up to date, once however many of their instants
+  /// have passed: the root is not evaluated and the application is told nothing. The step is
+  /// recorded as a `tick` even when no view was due, because what a later step draws can
+  /// depend on the time the clock was left at. A `time` the clock has reached takes no step.
+  ///
+  /// The clock stops at whole nanoseconds, the next one when `time` lies between two, so
+  /// that a trace holds the very time the views read.
+  @discardableResult
+  func advance(to time: Duration) async throws -> Bool {
+    let time = PointerName.roundedUp(time)
+    guard time > graph.time else {
+      return false
+    }
+    graph.beginStep()
+    graph.advance(to: time)
+    let drew = graph.needsRender
+    if drew {
+      try await present()
+    }
+    try await syncMouseTracking()
+    // The graph's statistics are those of the step before until something is due.
+    await record(
+      TraceEvent(tick: time), statistics: drew ? graph.statistics : GraphStatistics(),
+      drew: drew, focus: focusChanges())
+    return drew
   }
 
   /// The record of `event`, which leaves out what was typed when `dispatch`, the last one of
@@ -291,9 +336,15 @@ final class Driver<App: Application> {
   /// or a mouse event, which the graph routes to its views, notes how the graph routed it.
   @discardableResult
   private func apply(
-    _ event: InputEvent, at time: Duration?, noting dispatches: inout [TracedDispatch]
+    _ event: InputEvent, at time: Duration?, advancesClock: Bool,
+    noting dispatches: inout [TracedDispatch]
   ) -> EventDisposition {
-    let disposition = apply(event, at: time)
+    if case .resize(let newSize) = event {
+      size = newSize
+    }
+    let disposition = Step.run(
+      app, graph: graph, event: event, time: time, viewTime: advancesClock ? time : nil,
+      isolation: MainActor.shared)
     if endsOnInterrupt, !isFinished, graph.lastDispatch?.isUntakenInterrupt == true {
       isInterrupted = true
     }
@@ -339,15 +390,6 @@ final class Driver<App: Application> {
       TraceEvent(focus: identity), statistics: graph.statistics, drew: drew,
       focus: focusChanges())
     return true
-  }
-
-  @discardableResult
-  private func apply(_ event: InputEvent, at time: Duration?) -> EventDisposition {
-    if case .resize(let newSize) = event {
-      size = newSize
-    }
-    return Step.run(
-      app, graph: graph, event: event, time: time, isolation: MainActor.shared)
   }
 
   /// Delivers one described event to the node at `identity`, then draws a frame if anything
@@ -456,7 +498,7 @@ final class Driver<App: Application> {
   private func record(
     _ event: TraceEvent, queued: [TraceEvent] = [], statistics: GraphStatistics,
     drew: Bool, dispatch: [TracedDispatch] = [], focus: [FocusChange] = [],
-    copied: TracedCopy? = nil
+    copied: TracedCopy? = nil, movedClock: Bool = false
   ) async {
     guard let onRecord else {
       return
@@ -482,6 +524,7 @@ final class Driver<App: Application> {
       focus: focus.map(TraceRecord.FocusMove.init),
       state: TraceRecord.StateChange.changes(from: nodesBefore, to: nodes))
     record.queued = queued.isEmpty ? nil : queued
+    record.advancesClock = movedClock ? true : nil
     record.copied = copied.map { copied in
       // The step may have closed the view, or changed whether it holds a secret, and a view
       // that is in neither tree cannot say.

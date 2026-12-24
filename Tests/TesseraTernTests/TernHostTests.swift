@@ -127,7 +127,7 @@ struct TernHostTests {
     let host = TernHost(app: BannerApp(), hello: HelloQuery(versions: [1], app: "test"))
 
     let hello = try host.start()
-    let opened = try host.read(Wire.reply(columns: 12))
+    let opened = try host.read(Wire.reply(columns: 12), at: .zero)
 
     #expect(hello.writes.map(\.message.verb) == ["q"])
     #expect(opened.writes.map(\.message.verb) == ["o", "f"])
@@ -140,12 +140,12 @@ struct TernHostTests {
     let app = ChoicesApp()
     let host = TernHost(app: app, hello: HelloQuery(versions: [1], app: "test"))
     _ = try host.start()
-    _ = try host.read(Wire.reply(columns: 20))
+    _ = try host.read(Wire.reply(columns: 20), at: .zero)
     var reconciler = Reconciler(surface: "s1")
     _ = try reconciler.reconcile(host.frame.regions)
 
     let selected = try host.read(
-      Wire.event(#"{"ev":"select","sf":"s1","id":"main.0","item":"b"}"#))
+      Wire.event(#"{"ev":"select","sf":"s1","id":"main.0","item":"b"}"#), at: .zero)
 
     #expect(app.selection.item == "b")
     #expect(selected.rejected.isEmpty)
@@ -158,9 +158,10 @@ struct TernHostTests {
   func `a cells node is sent again at the new width after a resize`() throws {
     let host = TernHost(app: BannerApp(), hello: HelloQuery(versions: [1], app: "test"))
     _ = try host.start()
-    _ = try host.read(Wire.reply(columns: 40))
+    _ = try host.read(Wire.reply(columns: 40), at: .zero)
 
-    let resized = try host.read(Wire.event(#"{"ev":"resize","sf":"s1","cols":10}"#))
+    let resized = try host.read(
+      Wire.event(#"{"ev":"resize","sf":"s1","cols":10}"#), at: .zero)
 
     #expect(host.columns == 10)
     expectNoDifference(
@@ -175,10 +176,10 @@ struct TernHostTests {
     let app = ChoicesApp()
     let host = TernHost(app: app, hello: HelloQuery(versions: [1], app: "test"))
     _ = try host.start()
-    _ = try host.read(Wire.reply(columns: 20))
+    _ = try host.read(Wire.reply(columns: 20), at: .zero)
 
     let output = try host.read(
-      Wire.event(#"{"ev":"select","sf":"s1","id":"main.7","item":"b"}"#))
+      Wire.event(#"{"ev":"select","sf":"s1","id":"main.7","item":"b"}"#), at: .zero)
 
     #expect(output.rejected == [.unknownNode("main.7")])
     #expect(output.writes.isEmpty)
@@ -190,11 +191,12 @@ struct TernHostTests {
     let app = ChoicesApp()
     let host = TernHost(app: app, hello: HelloQuery(versions: [1], app: "test"))
     _ = try host.start()
-    _ = try host.read(Wire.reply(columns: 20))
+    _ = try host.read(Wire.reply(columns: 20), at: .zero)
 
     let selected = try host.read(
-      Wire.event(#"{"ev":"select","sf":"s9","id":"main.0","item":"b"}"#))
-    let resized = try host.read(Wire.event(#"{"ev":"resize","sf":"s9","cols":10}"#))
+      Wire.event(#"{"ev":"select","sf":"s9","id":"main.0","item":"b"}"#), at: .zero)
+    let resized = try host.read(
+      Wire.event(#"{"ev":"resize","sf":"s9","cols":10}"#), at: .zero)
 
     #expect(app.selection.item == nil)
     #expect(selected.writes.isEmpty)
@@ -206,9 +208,9 @@ struct TernHostTests {
   func `a resize without a surface sets the surface's width`() throws {
     let host = TernHost(app: BannerApp(), hello: HelloQuery(versions: [1], app: "test"))
     _ = try host.start()
-    _ = try host.read(Wire.reply(columns: 40))
+    _ = try host.read(Wire.reply(columns: 40), at: .zero)
 
-    _ = try host.read(Wire.event(#"{"ev":"resize","cols":10}"#))
+    _ = try host.read(Wire.event(#"{"ev":"resize","cols":10}"#), at: .zero)
 
     #expect(host.columns == 10)
   }
@@ -218,11 +220,11 @@ struct TernHostTests {
     let app = ChoicesApp()
     let host = TernHost(app: app, hello: HelloQuery(versions: [1], app: "test"))
     _ = try host.start()
-    _ = try host.read(Wire.reply(columns: 20))
+    _ = try host.read(Wire.reply(columns: 20), at: .zero)
 
     let output = try host.read(
       Wire.event(#"{"ev":"error","sf":"s1","id":"main.0","msg":"bad prop"}"#)
-        + Wire.event(#"{"ev":"error","msg":"bad frame"}"#))
+        + Wire.event(#"{"ev":"error","msg":"bad frame"}"#), at: .zero)
 
     expectNoDifference(
       output.errors,
@@ -239,11 +241,11 @@ struct TernHostTests {
     let app = KnobApp()
     let host = TernHost(app: app, hello: HelloQuery(versions: [1], app: "test"))
     _ = try host.start()
-    _ = try host.read(Wire.reply(columns: 20))
+    _ = try host.read(Wire.reply(columns: 20), at: .zero)
     var reconciler = Reconciler(surface: "s1")
     _ = try reconciler.reconcile(host.frame.regions)
 
-    _ = try host.read(Array("\ts".utf8))
+    _ = try host.read(Array("\ts".utf8), at: .zero)
 
     #expect(
       app.applied == [.key(Key(code: .tab)), .key(Key(code: .character("s")))])
@@ -260,10 +262,10 @@ struct TernHostTests {
     let app = KnobApp()
     let host = TernHost(app: app, hello: HelloQuery(versions: [1], app: "test"))
     _ = try host.start()
-    _ = try host.read(Wire.reply(columns: 20))
+    _ = try host.read(Wire.reply(columns: 20), at: .zero)
 
-    let before = try host.read(Array("s".utf8))
-    let output = try host.read([0x03] + Array("s".utf8))
+    let before = try host.read(Array("s".utf8), at: .zero)
+    let output = try host.read([0x03] + Array("s".utf8), at: .zero)
 
     #expect(!before.isInterrupted)
     #expect(output.isInterrupted)
@@ -280,10 +282,10 @@ struct TernHostTests {
     let app = KnobApp()
     let host = TernHost(app: app, hello: HelloQuery(versions: [1], app: "test"))
     _ = try host.start()
-    _ = try host.read(Wire.reply(columns: 20))
+    _ = try host.read(Wire.reply(columns: 20), at: .zero)
 
-    _ = try host.read([0x1B, 0x1B])
-    _ = try host.timeOut(.undecidedInput)
+    _ = try host.read([0x1B, 0x1B], at: .zero)
+    _ = try host.timeOut(.undecidedInput, at: .zero)
 
     expectNoDifference(
       app.applied, [.key(Key(code: .escape)), .key(Key(code: .escape))])
@@ -294,13 +296,63 @@ struct TernHostTests {
     let app = KnobApp()
     let host = TernHost(app: app, hello: HelloQuery(versions: [1], app: "test"))
     _ = try host.start()
-    _ = try host.read(Wire.reply(columns: 20))
+    _ = try host.read(Wire.reply(columns: 20), at: .zero)
 
-    _ = try host.read([0x1B, 0x5F])
-    _ = try host.timeOut(.undecidedInput)
+    _ = try host.read([0x1B, 0x5F], at: .zero)
+    _ = try host.timeOut(.undecidedInput, at: .zero)
 
     expectNoDifference(
       app.applied, [.key(Key(code: .character("_"), modifiers: .alt))])
+  }
+
+  @Test(arguments: [true, false])
+  func `a read brings a view that is due up to date, unless it moves for looks alone`(
+    isDecorative: Bool
+  ) throws {
+    let app = ClockApp(isDecorative: isDecorative)
+    let host = TernHost(app: app, hello: HelloQuery(versions: [1], app: "test"))
+    _ = try host.start()
+    _ = try host.read(Wire.reply(columns: 20), at: .zero)
+    app.times = []
+
+    // An unfinished message holds no input.
+    let output = try host.read([0x1B, 0x5F], at: .seconds(3))
+
+    expectNoDifference(app.times, isDecorative ? [] : [.seconds(3)])
+    expectNoDifference(output.writes.isEmpty, isDecorative)
+  }
+
+  @Test
+  func `a surface wakes for a program's own view and draws it with nothing read`() throws
+  {
+    let app = ClockApp(isDecorative: false)
+    let host = TernHost(app: app, hello: HelloQuery(versions: [1], app: "test"))
+    _ = try host.start()
+    expectNoDifference(host.nextTick, nil)
+    _ = try host.read(Wire.reply(columns: 20), at: .zero)
+    app.times = []
+
+    expectNoDifference(host.nextTick, .seconds(1))
+    let early = try host.advance(to: .milliseconds(500))
+    let due = try host.advance(to: .milliseconds(2_500))
+
+    #expect(early.writes.isEmpty)
+    #expect(!due.writes.isEmpty)
+    expectNoDifference(app.times, [.milliseconds(2_500)])
+    expectNoDifference(host.nextTick, .seconds(3))
+
+    _ = host.close()
+    expectNoDifference(host.nextTick, nil)
+  }
+
+  @Test
+  func `a surface of views that move for looks alone never wakes`() throws {
+    let app = ClockApp(isDecorative: true)
+    let host = TernHost(app: app, hello: HelloQuery(versions: [1], app: "test"))
+    _ = try host.start()
+    _ = try host.read(Wire.reply(columns: 20), at: .zero)
+
+    expectNoDifference(host.nextTick, nil)
   }
 
   @Test
@@ -309,7 +361,7 @@ struct TernHostTests {
       app: LegendStripApp(), hello: HelloQuery(versions: [1], app: "test"))
     _ = try host.start()
 
-    let opened = try host.read(Wire.reply(columns: 40))
+    let opened = try host.read(Wire.reply(columns: 40), at: .zero)
 
     // The legend is the one node that draws text lines, and its one row is blank.
     expectNoDifference(Wire.lines(in: opened), [[""]])
@@ -320,16 +372,59 @@ struct TernHostTests {
     let app = ChoicesApp()
     let host = TernHost(app: app, hello: HelloQuery(versions: [1], app: "test"))
     _ = try host.start()
-    _ = try host.read(Wire.reply(columns: 20))
+    _ = try host.read(Wire.reply(columns: 20), at: .zero)
 
-    let output = try host.read(Wire.event(#"{"ev":"gone","ids":["s1"]}"#))
+    let output = try host.read(Wire.event(#"{"ev":"gone","ids":["s1"]}"#), at: .zero)
     let after = try host.read(
-      Wire.event(#"{"ev":"select","sf":"s1","id":"main.0","item":"b"}"#))
+      Wire.event(#"{"ev":"select","sf":"s1","id":"main.0","item":"b"}"#), at: .zero)
 
     expectNoDifference(output.gone, [GoneEvent(ids: ["s1"])])
     #expect(app.selection.item == nil)
     #expect(after.writes.isEmpty)
   }
+}
+
+/// An application that shows the time below a title. The view asks to be drawn every second,
+/// as one whose program tells the time or, with `isDecorative`, as one that moves for looks
+/// alone.
+private final class ClockApp: Application {
+  struct Face: _TickingLeaf {
+    let app: ClockApp
+
+    func sizeThatFits(
+      _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+    ) -> TerminalSize {
+      TerminalSize(columns: 12, rows: 1)
+    }
+
+    func render(
+      in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+    ) {
+      app.times.append(environment.now)
+      region.write("\(environment.now)", at: TerminalPosition(column: 0, row: 0))
+    }
+
+    func tickRequirement(state: Void, environment: EnvironmentValues) -> TickRequirement {
+      let asked = TickRequirement.every(.seconds(1))
+      return app.isDecorative ? asked.decorative(in: environment) : asked
+    }
+  }
+
+  let isDecorative: Bool
+  var times: [Duration] = []
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Text("title")
+      Face(app: self)
+    }
+  }
+
+  init(isDecorative: Bool) {
+    self.isDecorative = isDecorative
+  }
+
+  func apply(_ event: InputEvent) {}
 }
 
 /// The terminal's side of a scripted session, and what a host's output holds.

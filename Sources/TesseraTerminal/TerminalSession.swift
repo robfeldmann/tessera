@@ -131,6 +131,10 @@ public actor TerminalSession {
     2_004, 1_004, 1_002, 1_003, 1_006, 2_026, 2_027,
   ]
 
+  /// The clock the input's arrival times are read from and ``nextTimedEvent(until:)`` waits
+  /// on.
+  nonisolated package let clock: TerminalSessionClock
+
   private let activeProbeTimeout: Duration
   /// Serializes `draw` from the size query through the flush, so each frame diffs against
   /// the frame the terminal last received. It is separate from `modeTransitionGate`, so a
@@ -375,6 +379,7 @@ public actor TerminalSession {
     activeProbeTimeout: Duration = .seconds(1),
     probeImageID: KittyImageID = randomProbeImageID(),
     probeSleep: @escaping ActiveCapabilityProbeCoordinator.Sleep = continuousClockSleep,
+    clock: TerminalSessionClock = .continuous,
     modeLifecycle: ModeLifecycle? = nil
   ) {
     let inputEvents = AsyncEventBuffer<TimedInputEvent> { buffered, incoming in
@@ -383,6 +388,7 @@ public actor TerminalSession {
     self.activeProbeTimeout = activeProbeTimeout
     self.capabilities = capabilities
     self.clipboardWriting = clipboardWriting
+    self.clock = clock
     self.colorCapability = colorCapability
     self.cursorStyling = cursorStyling
     self.effectiveColorCapability = colorCapability.effectiveColorCapability(
@@ -493,6 +499,7 @@ public actor TerminalSession {
     environment: [String: String] = TerminalCapabilityDetector.currentEnvironment(),
     probeImageID: KittyImageID = randomProbeImageID(),
     probeSleep: @escaping ActiveCapabilityProbeCoordinator.Sleep = continuousClockSleep,
+    clock: TerminalSessionClock = .continuous,
     _ body: (isolated TerminalSession) async throws -> sending R
   ) async throws -> sending R {
     let resolution = configuration.resolve(environment: environment)
@@ -528,6 +535,7 @@ public actor TerminalSession {
         activeProbeTimeout: resolution.activeProbeTimeout,
         probeImageID: probeImageID,
         probeSleep: probeSleep,
+        clock: clock,
         modeLifecycle: lifecycle
       )
       session = constructedSession
@@ -589,12 +597,12 @@ public actor TerminalSession {
     guard inputPump == nil else {
       return
     }
-    inputPump = Task { [weak self, io, inputEvents, probeCoordinator] in
+    inputPump = Task { [weak self, clock, io, inputEvents, probeCoordinator] in
       for await event in io.events {
         guard let self else {
           break
         }
-        let arrival = ContinuousClock.now
+        let arrival = clock.now()
         await self.observeInput(event)
         await inputEvents.yield(TimedInputEvent(event: event, arrival: arrival))
       }
@@ -1285,9 +1293,19 @@ public actor TerminalSession {
   }
 
   /// Reads the next parsed input event and when it arrived from the queue shared with
-  /// ``events``; `nil` once the input ends or the read is cancelled.
-  package func nextTimedEvent() async -> TimedInputEvent? {
-    try? await inputEvents.next()
+  /// ``events``, waiting for one until `deadline`, or for as long as it takes when that is
+  /// `nil`, with no timer.
+  ///
+  /// An event that is already waiting is read even when the deadline has passed, and one
+  /// that arrives as it passes is read here or stays queued for the next read. The read is
+  /// `finished` once the input ends or the read is cancelled.
+  package func nextTimedEvent(
+    until deadline: ContinuousClock.Instant?
+  ) async -> AsyncEventBuffer<TimedInputEvent>.Read {
+    guard let deadline else {
+      return (try? await inputEvents.next()).map { .element($0) } ?? .finished
+    }
+    return (try? await inputEvents.next(until: deadline, on: clock)) ?? .finished
   }
 
   /// Reads the next parsed input event from the queue shared with ``events``.
