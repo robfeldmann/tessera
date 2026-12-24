@@ -46,8 +46,27 @@ extension KindView {
   /// command or a chart's summary is no label. A kind does not choose its label: it follows
   /// from the names of its props.
   package var descriptionLabel: String? {
+    label(among: Self.props)
+  }
+
+  /// A description with the kind's role, its label, and every prop of ``props`` that holds
+  /// a value.
+  package var viewDescription: ViewDescription {
+    let props = Self.props
+    var described: [String: DescriptionValue] = [:]
+    for prop in props {
+      if let value = prop.value(self) {
+        described[prop.name] = value
+      }
+    }
+    return ViewDescription(
+      role: Self.role, label: label(among: props), props: described)
+  }
+
+  /// The ``descriptionLabel``, read from `props`, the list of the kind's props.
+  private func label(among props: [KindProp<Self>]) -> String? {
     for name in labelProps {
-      guard let prop = Self.props.first(where: { $0.name == name }) else {
+      guard let prop = props.first(where: { $0.name == name }) else {
         continue
       }
       switch prop.value(self) {
@@ -61,18 +80,6 @@ extension KindView {
       }
     }
     return nil
-  }
-
-  /// A description with the kind's role, its label, and every prop of ``props`` that holds
-  /// a value.
-  package var viewDescription: ViewDescription {
-    var described: [String: DescriptionValue] = [:]
-    for prop in Self.props {
-      if let value = prop.value(self) {
-        described[prop.name] = value
-      }
-    }
-    return ViewDescription(role: Self.role, label: descriptionLabel, props: described)
   }
 
   /// A copy of this view with `value` at `keyPath`, for the modifiers that set one prop.
