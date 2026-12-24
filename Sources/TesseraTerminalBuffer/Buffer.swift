@@ -162,9 +162,9 @@ public struct Buffer: Equatable, Sendable {
     }
   }
 
-  /// Gives every grapheme `style` in place of its own and every blank cell the default
-  /// style, so no fill is left. A cell with a ``Style/fillEnd`` draws what that says. Raw
-  /// and opaque cells stay as they are.
+  /// Gives every grapheme `style` in place of its own, and every blank cell and space, which
+  /// have no ink to colour, the default style, so no fill is left. A cell with a
+  /// ``Style/fillEnd`` draws what that says. Raw and opaque cells stay as they are.
   package mutating func restyle(_ style: Style) {
     let bold = style.keptAsBold
     for index in cells.indices {
@@ -204,10 +204,10 @@ public struct Buffer: Equatable, Sendable {
     switch cells[index].content {
     case .blank:
       cells[index].style = Style()
-    case .grapheme:
+    case .grapheme(let glyph):
       switch cells[index].style.fillEnd {
       case nil:
-        cells[index].style = style
+        cells[index].style = glyph == " " ? Style() : style
       case .bold:
         cells[index].style = bold
       case .blank:

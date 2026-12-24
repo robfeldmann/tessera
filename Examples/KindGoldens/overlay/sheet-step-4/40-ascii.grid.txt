@@ -15,7 +15,7 @@ search
 |        Cancel  esc  [Restart  enter] |
 +--------------------------------------+
 ── style ──
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAA.AAAAAAAAAAAA.AAAAAAAA
 AAAAAA
 
 

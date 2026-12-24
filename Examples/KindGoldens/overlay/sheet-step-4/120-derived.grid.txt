@@ -14,7 +14,7 @@ Deployments: api-gateway, billing, search
  │                                                                                          Cancel  esc  ▐Restart  ⏎▌ │
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ── style ──
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAA.AAAAAAAAAAAA.AAAAAAAA.AAAAAA
 
 
 

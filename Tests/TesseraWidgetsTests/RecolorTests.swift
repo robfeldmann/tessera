@@ -118,6 +118,20 @@ struct RecolorTests {
   }
 
   @Test
+  func `a space has no ink, so it takes the default style and not the colour`() {
+    var buffer = Buffer(size: TerminalSize(columns: 3, rows: 1))
+    buffer.write("a b", at: TerminalPosition(column: 0, row: 0), style: Style())
+
+    buffer.restyle(Style(attributes: .dim))
+
+    assertInlineSnapshot(of: buffer, as: .bufferState) {
+      """
+      a{dim}   b{dim}
+      """
+    }
+  }
+
+  @Test
   func `without colour a fill only shape draws without it and a link stays`() throws {
     var fill = Style(background: .ansi(.blue))
     fill.fillEnd = .openingBracket

@@ -10,7 +10,7 @@ Notes: 3 selected
                     |         Cancel  esc  [Delete  enter] |
                     +--------------------------------------+
 ── style ──
-AAAAAAAAAAAAAAAAA
+AAAAAA.A.AAAAAAAA
 
 
 
