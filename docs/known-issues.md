@@ -14,7 +14,3 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 ## Split views
 
 - **A `ForEach` or an `if` among the panes of a `SplitView` counts as one pane.** The panes then do not match the sizes the program gave, and the split draws nothing. Writing each pane out by itself avoids it.
-
-## Scroll
-
-- **A `Card` with a greatest height cuts the scroll in it.** In `Card { Scroll { … } }.frame(maxHeight: .lines(8))` the scroll is laid out at the height of all its children and the card shows the first of them that fit, so the scroll has no mark and no pill and never scrolls. Setting `frame(maxHeight:)` on the scroll in place of the card avoids it.

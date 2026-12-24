@@ -818,6 +818,107 @@ struct ScrollTests {
     }
   }
 
+  // MARK: - In a card
+
+  @Test(arguments: [false, true])
+  func `a scroll in a card with a greatest height follows its end beside its mark`(
+    isBare: Bool
+  ) async throws {
+    let app = PageApp(()) { _ in
+      let card = Card("Log") {
+        Text("HEAD")
+        Scroll { lines(0..<20) }.stick(.end)
+      }
+      (isBare ? card.variant(.bare) : card).frame(maxHeight: .lines(7))
+    }
+    try await run(app, columns: 20, rows: 12) { page in
+      let rows = page.host.screen.textRows
+      let last = isBare ? 6 : 5
+      #expect(rows[1].contains("HEAD"))
+      #expect(rows[last].contains("line 19"))
+      #expect(rows[last].contains("█"))
+      #expect(rows[7].allSatisfy { $0 == " " })
+    }
+  }
+
+  @Test
+  func `a card between two lines of a stack gives its scroll the rows left`()
+    async throws
+  {
+    let app = PageApp(()) { _ in
+      VStack(alignment: .leading, spacing: 0) {
+        Text("HEAD")
+        Card("Log") { Scroll { lines(0..<20) }.stick(.end) }
+        Text("FOOT")
+      }
+    }
+    try await run(app, columns: 20, rows: 8) { page in
+      assertInlineSnapshot(of: page.text, as: .lines) {
+        """
+        HEAD
+        ╭─ Log ────────────╮
+        │ line 16          │
+        │ line 17          │
+        │ line 18          │
+        │ line 19          █
+        ╰──────────────────╯
+        FOOT
+        """
+      }
+    }
+  }
+
+  @Test
+  func `a card in a pane of a split view gives its scroll the pane's rows`()
+    async throws
+  {
+    let app = PageApp(()) { _ in
+      SplitView(
+        axis: .constant(.horizontal),
+        panes: .constant([
+          SplitViewPane(id: "left", sizing: .init(ideal: 14)),
+          SplitViewPane(id: "right", sizing: .init(ideal: 14)),
+        ])
+      ) {
+        Card("Log") { Scroll { lines(0..<20) }.stick(.end) }
+        Text("right")
+      }
+    }
+    try await run(app, columns: 30, rows: 6) { page in
+      let rows = page.host.screen.textRows
+      #expect(rows[1].contains("line 16"))
+      #expect(rows[4].contains("line 19"))
+      #expect(rows[4].contains("█"))
+      #expect(rows[5].hasPrefix("╰"))
+    }
+  }
+
+  @Test
+  func `a card given no height is as tall as the scroll in it`() async throws {
+    let app = PageApp(()) { _ in
+      ScrollView { Card("Log") { Scroll { lines(0..<20) }.stick(.end) } }
+    }
+    try await run(app, columns: 20, rows: 6) { page in
+      #expect(page.host.screen.textRows[1].contains("line 0 "))
+      try await page.key(.end)
+      #expect(page.host.screen.textRows[4].contains("line 19"))
+      #expect(page.host.screen.textRows[5].hasPrefix("╰"))
+    }
+  }
+
+  @Test
+  func `a card with rows to spare is as tall as its content`() async throws {
+    let app = PageApp(()) { _ in
+      VStack(alignment: .leading, spacing: 0) {
+        Card("Log") { Scroll { lines(0..<2) }.frame(minHeight: .fraction(1)) }
+        Text("FOOT")
+      }
+    }
+    try await run(app, columns: 20, rows: 8) { page in
+      #expect(page.host.screen.textRows[4].hasPrefix("FOOT"))
+    }
+  }
+
   // MARK: - In a column
 
   @Test
