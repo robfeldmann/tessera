@@ -253,13 +253,14 @@ FAULTS = [
         "  // swiftformat:sort:begin\n  private var zeroth = 0\n",
         "✗ sort-declarations",
     ),
+    # A module that a declared dependency builds, so the compiler accepts the import.
     Fault(
         "undeclared-import",
         "lint",
         "Sources/TesseraLayout/Box.swift",
         END,
-        "\nimport TesseraTern\n",
-        "TesseraLayout: imports TesseraTern, not declared",
+        "\nimport TesseraTerminalANSI\n",
+        "TesseraLayout: imports TesseraTerminalANSI, not declared",
     ),
     Fault(
         "package-boundary",
