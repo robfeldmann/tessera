@@ -38,7 +38,7 @@ import subprocess
 import sys
 import time
 from collections import Counter
-from collections.abc import Callable, Iterable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -403,15 +403,18 @@ def run(
 # MARK: - The checks of the whole run
 
 
-def tally(names: Iterable[str]) -> tuple[Result, dict[str, int]]:
-    """Compare what ran with what exists, for each group whose lanes all ran."""
-    present = set(names)
+def tally(results: Mapping[str, Result]) -> tuple[Result, dict[str, int]]:
+    """Compare what ran with what exists, for each group whose lanes all ran.
+
+    A lane that was skipped may have left files of an earlier run.
+    """
+    present = {name for name, result in results.items() if result.status != "SKIP"}
     problems: list[str] = []
     counts: dict[str, int] = {}
     every = [lane.name for lane in lanes()]
     for package in ("tests", "examples"):
         group = [n for n in every if n.split("/")[0] == package]
-        if not present.issuperset(group):
+        if not present.issuperset([f"list/{package}", *group]):
             continue
         listing = (OUT / f"list-{package}.log").read_text(encoding="utf-8")
         listed = listed_tests(listing.splitlines())

@@ -123,7 +123,7 @@ mise run quality:format  # 1. auto-apply SwiftLint --fix, swift-format, and mark
 mise run ci:gate         # 2. every check, each once (macOS)
 ```
 
-`ci:gate` builds the package and the Examples with [warnings as errors](#compiler-warnings), then runs both test suites, the scenario corpus, `quality:lint`, and `docs:lint`. A lane that fails does not stop the others. `mise run ci:gate --only lint` runs one lane and what it needs, `--list` names them, and each lane's log is in `.build/gate/`. On Linux, run `mise run ci:check` instead: DocC validation is macOS-only, and CI's Documentation workflow runs it. After editing Markdown, validate it with `hk check <path>`.
+`ci:gate` builds the package and the Examples with [warnings as errors](#compiler-warnings), then runs both test suites, the scenario corpus, `quality:lint`, and `docs:lint`. A lane that fails does not stop the others. `mise run ci:gate --only lint` runs one lane and what it needs, `--list` names them, and each lane's log is in `.build/gate/`. A change to the gate itself also passes `mise run ci:gate-selftest`, which seeds one fault at a time and requires the lane that owns it to fail. On Linux, run `mise run ci:check` instead: DocC validation is macOS-only, and CI's Documentation workflow runs it. After editing Markdown, validate it with `hk check <path>`.
 
 ### Compiler warnings
 

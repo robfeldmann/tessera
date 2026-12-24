@@ -1,0 +1,375 @@
+#!/usr/bin/env python3
+"""Prove that the gate still fails on what it is there to catch.
+
+    mise run ci:gate-selftest [--only FAULT]... [--gate lanes|tasks] [--list]
+
+Seeds one fault at a time in this checkout, runs the lane that owns it, and requires that
+lane to fail and its output to name the fault. A fault whose lane passes, or fails for
+another reason, is a hole in the gate, and the exit status is 1.
+
+`--gate tasks` seeds the same faults and runs the mise task that catches each one without
+the gate runner, which shows whether the runner lost a check or none had it.
+
+Every file is put back before the next fault, also after Ctrl-C. A file with changes of its
+own is never touched: the self-test stops before it seeds anything.
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import json
+import os
+import signal
+import subprocess
+import sys
+import time
+from collections.abc import Iterator, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gate  # noqa: E402
+
+# The `old` of a fault that is added at the end of its file.
+END = ""
+
+# Set for what runs while a fault is seeded.
+SEEDED = "TESSERA_SEEDED_FAULT"
+
+TASKS = {
+    "build": "ci:build-test",
+    "tests": "core:test",
+    "examples": "ci:build-test",
+    "corpus": "ci:build-test",
+    "lint": "quality:lint",
+    "docs": "docs:lint",
+}
+
+
+@dataclass(frozen=True)
+class Fault:
+    """An edit to one file, the lane that must fail on it, and what its log must say."""
+
+    name: str
+    lane: str
+    path: str
+    old: str
+    new: str
+    says: str
+
+    def seeded(self, text: str) -> str:
+        if self.old == END:
+            return text + self.new
+        if self.old not in text:
+            raise ValueError(f"{self.name}: `{self.old}` is not in {self.path}")
+        return text.replace(self.old, self.new, 1)
+
+
+def failing(name: str, lane: str, path: str, suite: str) -> Fault:
+    """A test that fails, in a suite that `lane` runs."""
+    return Fault(
+        name,
+        lane,
+        path,
+        END,
+        f"\nextension {suite} {{\n  @Test func `seeded fault`() {{\n"
+        "    #expect(Bool(false), \"a seeded fault\")\n  }\n}\n",
+        "a seeded fault",
+    )
+
+
+WARNING = "\nprivate func seededFault() {\n  let unusedByTheFault = 1\n}\n"
+WARNED = "'unusedByTheFault' was never used"
+
+FAULTS = [
+    Fault(
+        "warning-package",
+        "build/tests",
+        "Sources/TesseraLayout/Box.swift",
+        END,
+        WARNING,
+        WARNED,
+    ),
+    Fault(
+        "warning-package-test",
+        "build/tests",
+        "Tests/TesseraLayoutTests/ColumnFitTests.swift",
+        END,
+        WARNING,
+        WARNED,
+    ),
+    Fault(
+        "warning-examples",
+        "build/examples",
+        "Examples/Sources/DemoSupport/Counter.swift",
+        END,
+        WARNING,
+        WARNED,
+    ),
+    Fault(
+        "warning-examples-test",
+        "build/examples",
+        "Examples/Tests/DemoSupportTests/QuitKeyTests.swift",
+        END,
+        WARNING,
+        WARNED,
+    ),
+    failing("test-package", "tests", "Tests/TesseraTernTests/ShapeTests.swift", "ShapeTests"),
+    failing(
+        "test-examples",
+        "examples",
+        "Examples/Tests/DemoSupportTests/QuitKeyTests.swift",
+        "QuitKeyTests",
+    ),
+    Fault(
+        "test-crash",
+        "tests",
+        "Tests/TesseraTernTests/ShapeTests.swift",
+        END,
+        "\nextension ShapeTests {\n  @Test func `seeded crash`() {\n"
+        '    fatalError("a seeded crash")\n  }\n}\n',
+        "a seeded crash",
+    ),
+    Fault(
+        "golden-kind",
+        "examples",
+        "Examples/KindGoldens/tree/tone/40.txt",
+        "untoned",
+        "untined",
+        "tree/tone",
+    ),
+    Fault(
+        "golden-scenario",
+        "corpus",
+        "Examples/Scenarios/counter-basics/reset.txt",
+        "Count  ",
+        "Coint  ",
+        "FAIL Examples/Scenarios/counter-basics.scn",
+    ),
+    Fault(
+        "scenario-assertion",
+        "corpus",
+        "Examples/Scenarios/counter-basics.scn",
+        'expect text 2 "Count                                  3"',
+        'expect text 2 "Count                                  4"',
+        "FAIL Examples/Scenarios/counter-basics.scn",
+    ),
+    Fault(
+        "wireframe-drawing",
+        "corpus",
+        "docs/design/kinds/avatar.md",
+        "AD  ▐AD▌  ▐ AD ▌  ▐ AD ▌",
+        "AD  ▐AE▌  ▐ AD ▌  ▐ AD ▌",
+        "FAIL Examples/Scenarios/kind-avatar",
+    ),
+    Fault(
+        "repeat-differs",
+        "corpus",
+        "Examples/Sources/DemoSupport/Counter.swift",
+        "    self.init(count: 0)\n  }\n",
+        "    self.init(count: Self.made)\n    Self.made += 1\n  }\n\n"
+        "  private nonisolated(unsafe) static var made = 0\n",
+        "differs from run 1",
+    ),
+    Fault(
+        "wireframe-unpinned",
+        "lint",
+        "Examples/Scenarios/kind-avatar-preview.scn",
+        "expect wireframe docs/design/kinds/avatar.md preview-80\n",
+        "",
+        "preview-80",
+    ),
+    Fault(
+        "wireframe-size",
+        "lint",
+        "docs/design/kinds/avatar.md",
+        "```wireframe 80x6 id=sizes-80",
+        "```wireframe 80x5 id=sizes-80",
+        "avatar.md:58: declared 80x5 but block has 6 rows",
+    ),
+    Fault(
+        "hub-kinds",
+        "lint",
+        "docs/design/kinds/avatar.md",
+        "milestone: 1",
+        "milestone: 2",
+        "design/kinds.md is stale",
+    ),
+    Fault("hub-plans", "lint", "docs/plans.md", END, "\nSeeded.\n", "docs/plans.md is stale"),
+    Fault("spelling", "lint", "CONTRIBUTING.md", END, "\nWe rec" "ieve it.\n", "==> receive"),
+    Fault("markdown", "lint", "CONTRIBUTING.md", END, "\n\n\nSeeded.\n", "MD012"),
+    Fault(
+        "swift-format",
+        "lint",
+        "Sources/TesseraLayout/Box.swift",
+        END,
+        "\nprivate let  seeded = 1\n",
+        "[Spacing]",
+    ),
+    Fault(
+        "swiftlint",
+        "lint",
+        "Sources/TesseraLayout/Box.swift",
+        END,
+        "\nprivate let seeded = [1].filter { $0 == 1 }.isEmpty\n",
+        "contains_over_filter_is_empty",
+    ),
+    Fault(
+        "sorted-declarations",
+        "lint",
+        "Sources/TesseraCore/Runtime/ScrollSettler.swift",
+        "  // swiftformat:sort:begin\n",
+        "  // swiftformat:sort:begin\n  private var zeroth = 0\n",
+        "✗ sort-declarations",
+    ),
+    Fault(
+        "undeclared-import",
+        "lint",
+        "Sources/TesseraLayout/Box.swift",
+        END,
+        "\nimport TesseraTern\n",
+        "TesseraLayout: imports TesseraTern, not declared",
+    ),
+    Fault(
+        "package-boundary",
+        "lint",
+        "Package.swift",
+        '    name: "TesseraLayout",\n    dependencies: [\n',
+        '    name: "TesseraLayout",\n    dependencies: [\n      TesseraTerminalInput,\n',
+        "TesseraLayout -> TesseraTerminalInput",
+    ),
+    Fault(
+        "docs-link",
+        "docs",
+        "Sources/TesseraTern/TesseraTern.docc/TesseraTern.md",
+        END,
+        "\nSee ``SeededFault``.\n",
+        "'SeededFault' doesn't exist",
+    ),
+]
+
+
+def check(faults: Sequence[Fault]) -> list[str]:
+    """What keeps `faults` from being seeded: a file with changes, or an edit that is lost."""
+    paths = sorted({fault.path for fault in faults})
+    dirty = subprocess.run(
+        ["git", "status", "--porcelain", "--", *paths],
+        cwd=gate.ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    problems = [f"has changes of its own: {line[3:]}" for line in dirty.splitlines()]
+    for fault in faults:
+        try:
+            fault.seeded((gate.ROOT / fault.path).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            problems.append(str(error))
+    return problems
+
+
+@contextlib.contextmanager
+def seeded(fault: Fault) -> Iterator[None]:
+    path = gate.ROOT / fault.path
+    before = path.read_bytes()
+    try:
+        path.write_text(fault.seeded(before.decode()), encoding="utf-8")
+        yield
+    finally:
+        path.write_bytes(before)
+
+
+def run(command: Sequence[str], log: Path) -> int:
+    """Run `command`, and end it and all it started when this process is told to stop."""
+    with log.open("wb") as output:
+        process = subprocess.Popen(
+            command,
+            cwd=gate.ROOT,
+            env={**os.environ, SEEDED: "1"},
+            stdout=output,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
+        try:
+            return process.wait()
+        except BaseException:
+            gate.stop([process], grace=15)
+            raise
+
+
+def lane_verdict(fault: Fault) -> str | None:
+    """Runs the fault's lane; says what is wrong, or `None` when the lane caught it."""
+    out = gate.OUT
+    (out / "summary.json").unlink(missing_ok=True)
+    runner = str(Path(gate.__file__).resolve())
+    status = run([sys.executable, runner, "--only", fault.lane], out / "selftest.log")
+    said = (out / "selftest.log").read_text(encoding="utf-8", errors="replace")
+    if not (out / "summary.json").exists():
+        return f"the gate did not end: {said[-300:]}"
+    lanes = json.loads((out / "summary.json").read_text(encoding="utf-8"))["lanes"]
+    verdict = lanes.get(fault.lane, {}).get("status")
+    if status == 0 or verdict != "FAIL":
+        return f"{fault.lane} was {verdict}, and the gate's exit status {status}"
+    stem = gate.file_stem(fault.lane)
+    for file in (out / f"{stem}.log", out / f"{stem}.jsonl"):
+        if file.exists():
+            said += file.read_text(encoding="utf-8", errors="replace")
+    return None if fault.says in said else f"{fault.lane} failed without saying `{fault.says}`"
+
+
+def task_verdict(fault: Fault) -> str | None:
+    """As `lane_verdict`, for the mise task that catches the fault without the runner."""
+    log = gate.OUT / "selftest.log"
+    task = TASKS[fault.lane.split("/")[0]]
+    status = run(["mise", "run", "--continue-on-error", task], log)
+    if status == 0:
+        return f"{task} passed"
+    said = log.read_text(encoding="utf-8", errors="replace")
+    return None if fault.says in said else f"{task} failed without saying `{fault.says}`"
+
+
+def main(arguments: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="ci:gate-selftest", description="Seed faults.")
+    parser.add_argument("--only", action="append", default=[], metavar="FAULT")
+    parser.add_argument("--gate", choices=("lanes", "tasks"), default="lanes")
+    parser.add_argument("--list", action="store_true", help="print the faults and stop")
+    options = parser.parse_args(arguments)
+    known = {fault.name for fault in FAULTS}
+    if unknown := sorted(set(options.only) - known):
+        parser.error(f"no fault is called {unknown[0]}; see --list")
+    faults = [f for f in FAULTS if not options.only or f.name in options.only]
+    if options.list:
+        print("\n".join(f"{fault.name}: {fault.lane}" for fault in faults))
+        return 0
+    if problems := check(faults):
+        print("\n".join(["the self-test seeded nothing:", *problems]), file=sys.stderr)
+        return 2
+
+    gate.join_queue()
+    for number in (signal.SIGHUP, signal.SIGINT, signal.SIGTERM):
+        signal.signal(number, gate.cancel)
+    gate.OUT.mkdir(parents=True, exist_ok=True)
+    verdict = lane_verdict if options.gate == "lanes" else task_verdict
+    before = gate.tree_state()
+    missed = 0
+    try:
+        for fault in faults:
+            began = time.monotonic()
+            with seeded(fault):
+                problem = verdict(fault)
+            missed += problem is not None
+            told = f"MISSED  {fault.name}: {problem}" if problem else f"caught  {fault.name}"
+            print(f"{told} ({time.monotonic() - began:.0f}s)", flush=True)
+    except gate.Cancelled as reason:
+        print(f"gate-selftest: cancelled ({reason}); the files are back", file=sys.stderr)
+        return 130
+    if left := gate.tree_result(before, gate.tree_state()).problems:
+        print("\n".join(left))
+        return 1
+    print(f"{len(faults) - missed} of {len(faults)} faults caught")
+    return 1 if missed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

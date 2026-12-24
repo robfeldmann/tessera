@@ -18,6 +18,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gate  # noqa: E402
+import selftest  # noqa: E402
 
 SUITE = "Core.FooTests"
 
@@ -106,6 +107,12 @@ class SelectTests(unittest.TestCase):
     def test_an_unknown_lane_is_an_error(self) -> None:
         with self.assertRaises(ValueError):
             self.names("test")
+
+
+class TallyTests(unittest.TestCase):
+    def test_a_skipped_group_is_not_counted_from_an_earlier_run(self) -> None:
+        results = {lane.name: gate.Result("SKIP") for lane in gate.lanes()}
+        self.assertEqual(gate.tally(results), (gate.Result("PASS"), {}))
 
 
 class TreeTests(unittest.TestCase):
@@ -200,6 +207,23 @@ class StopTests(unittest.TestCase):
                 process.send_signal(number)
                 self.assertEqual(process.wait(timeout=10), 130)
                 self.assertNotIn(child, gate.process_table())
+
+
+class SelftestTests(unittest.TestCase):
+    def test_every_lane_owns_a_fault(self) -> None:
+        owners = {fault.lane for fault in selftest.FAULTS}
+        lanes = {lane.name for lane in gate.lanes()}
+        self.assertEqual(
+            {n for n in lanes if not {n, n.split("/")[0]} & owners}, {"list/examples", "list/tests"}
+        )
+
+    # The self-test runs these tests too, while the file of a fault has it.
+    @unittest.skipIf(selftest.SEEDED in os.environ, "a fault is seeded")
+    def test_every_fault_finds_the_text_it_changes(self) -> None:
+        for fault in selftest.FAULTS:
+            text = (gate.ROOT / fault.path).read_text(encoding="utf-8")
+            with self.subTest(fault.name):
+                self.assertNotEqual(fault.seeded(text), text)
 
 
 class ReportTests(unittest.TestCase):
