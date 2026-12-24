@@ -157,11 +157,12 @@ Guarding against `fill16` as well as `bg` keeps coloured text readable on the se
 
 ### Fills and labels
 
-| Function   | Rule                                                    | Notes                                                                          |
-| ---------- | ------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `faint(R)` | `mix(bg, R, 16)`, with `R` the role's resolved colour   | tinted fill; its label stays `R`, and caps in `faint(R)`                       |
-| `on(F)`    | `bg` if `contrast(bg, F) >= contrast(fg, F)`, else `fg` | the `contrast` label colour on a solid fill `F`; `fg` is emitted as `.default` |
-| `solid(R)` | background `R`, foreground `on(R)`, bold; caps in `R`   | filled buttons, badges, active chips, pills and segments, switch (on box)      |
+| Function   | Rule                                                                                     | Notes                                                                          |
+| ---------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `faint(R)` | `mix(bg, R, 16)`, with `R` the role's resolved colour                                    | tinted fill; its label stays `R`, and caps in `faint(R)`                       |
+| `soft(R)`  | `mix(bg, R, p)`, first `p` in 50, 55, ..., 100 with `contrast(mix(bg, R, p), bg) >= 3.0` | the fill of a chart's area; 3:1 is WCAG 1.4.11 for graphics                    |
+| `on(F)`    | `bg` if `contrast(bg, F) >= contrast(fg, F)`, else `fg`                                  | the `contrast` label colour on a solid fill `F`; `fg` is emitted as `.default` |
+| `solid(R)` | background `R`, foreground `on(R)`, bold; caps in `R`                                    | filled buttons, badges, active chips, pills and segments, switch (on box)      |
 
 `solid(primary)` is reverse video plus bold in every tier. Reversing the default colours paints exactly an `fg` fill under a `bg` label, which is `on(fg)`, and it keeps live palette edits. `solid(focus)` is `solid(primary)` while `focus` keeps its default value ([Focus](#focus)).
 
@@ -185,6 +186,8 @@ hue(n)      = mix(c, pole, q), c = slot[pick(n)], for the first q in 0, 5, ..., 
               with min(contrast(x, bg), contrast(x, fill16)) >= 4.5, x = mix(c, pole, q);
               q = 100 if none passes
 faint(X)    = mix(bg, X, 16)
+soft(X)     = mix(bg, X, p) for the first p in 50, 55, ..., 100
+              with contrast(mix(bg, X, p), bg) >= 3.0
 on(F)       = bg if contrast(bg, F) >= contrast(fg, F) else fg
 syntax16(n) = pick(n) if contrast(slot[pick(n)], bg) >= 3.0 else syntax.plain
 ```
@@ -210,6 +213,7 @@ Computed with the algorithm above from the [review themes](#review-themes). Hue 
 | `error` = `hue(1)`                             | `#fac5c7` (slot 9, q=0)  | `#5c1b24` (slot 9, q=0)  | `#f7aec2` (slot 9, q=0)  | `#b30d30` (slot 1, q=15)                          | `#b90000` (slot 1, q=10)                         |
 | `syntax.constant` = `hue(5)`                   | `#edc7e7` (slot 13, q=0) | `#442459` (slot 13, q=0) | `#f5c2e7` (slot 5, q=0)  | `#814170` (slot 5, q=45)                          | `#a400a4` (slot 5, q=20)                         |
 | `faint(accent)`, `selection.fill`              | `#29444a`                | `#b9cdd1`                | `#363f4b`                | `#cbdbdf`                                         | `#d6e7e7`                                        |
+| `soft(accent)`                                 | `#5c8488` (p=50)         | `#4d888a` (p=65)         | `#688488` (p=50)         | `#539094` (p=70)                                  | `#599c9c` (p=65)                                 |
 | selection on a well                            | `#365055`                | `#adc1c4`                | `#414b58`                | `#c0d0d6`                                         | `#c5d6d6`                                        |
 | `faint(error)`                                 | `#363f46`                | `#c8c4c9`                | `#413546`                | `#e5cdd5`                                         | `#f4d6d6`                                        |
 | `faint(secondary)`                             | `#24373c`                | `#c9d0d3`                | `#2f3041`                | `#d9dbe2`                                         | `#e7e7e7`                                        |
@@ -284,13 +288,14 @@ Row hover (owner decisions, 2026-10-19): Table and List rows show `hover` by def
 
 ### Composite styles
 
-Functions of a role `R`. Legends keep their spelling: `fg=contrast bg=R bold` is `solid(R)`, `fg=R bg=faint(R)` is `faint(R)`.
+Functions of a role `R`. Legends keep their spelling: `fg=contrast bg=R bold` is `solid(R)`, `fg=R bg=faint(R)` is `faint(R)`, and `fg=soft(R)` is `soft(R)`.
 
-| Style      | Definition                                                            | Consumers                                                                                                             | Derived                                                                                  | Slots dark                                                                                                                                                                  | Slots light                                                                                                  | `NO_COLOR`                                |
-| ---------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
-| `solid(R)` | A solid fill in `R` with a readable bold label; caps in `R`           | badge, button (`.filled`), content-unavailable-view, picker (active pill and segment), switch, tab-view (active chip) | bg `R`, fg `on(R)` (`contrast`), bold; caps fg `R`. `primary` and `focus`: reverse, bold | hue `R`: fg `R`, reverse, bold; caps fg `R`. `primary` and `focus`: reverse, bold; caps `.default`. `secondary` and `disabled`: bg ansi 8, `.default`, bold; caps fg ansi 8 | hue `R`: as dark. `primary` and `focus`: as dark. `secondary` and `disabled`: reverse, bold; caps `.default` | reverse, bold; caps `.default`            |
-| `faint(R)` | A tinted fill derived from `R`; label in `R`; caps in the fill colour | border, box, button (`.tinted`), content-unavailable-view                                                             | bg `faint(R)`, fg `R`; caps fg `faint(R)`                                                | bg ansi 8, fg `R`'s slots value; caps fg ansi 8                                                                                                                             | fg `R`'s slots value, no fill; caps blank                                                                    | reverse (owner decision); caps `.default` |
-| `contrast` | The label colour inside `solid(R)`: `on(R)`. Not a free-standing role | badge, box, button, callout, content-unavailable-view, picker, switch, tab-view                                       | `on(R)`                                                                                  | the reverse-video label of `solid(R)`                                                                                                                                       | as dark                                                                                                      | reverse                                   |
+| Style      | Definition                                                                     | Consumers                                                                                                             | Derived                                                                                  | Slots dark                                                                                                                                                                  | Slots light                                                                                                  | `NO_COLOR`                                |
+| ---------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| `solid(R)` | A solid fill in `R` with a readable bold label; caps in `R`                    | badge, button (`.filled`), content-unavailable-view, picker (active pill and segment), switch, tab-view (active chip) | bg `R`, fg `on(R)` (`contrast`), bold; caps fg `R`. `primary` and `focus`: reverse, bold | hue `R`: fg `R`, reverse, bold; caps fg `R`. `primary` and `focus`: reverse, bold; caps `.default`. `secondary` and `disabled`: bg ansi 8, `.default`, bold; caps fg ansi 8 | hue `R`: as dark. `primary` and `focus`: as dark. `secondary` and `disabled`: reverse, bold; caps `.default` | reverse, bold; caps `.default`            |
+| `faint(R)` | A tinted fill derived from `R`; label in `R`; caps in the fill colour          | border, box, button (`.tinted`), content-unavailable-view                                                             | bg `faint(R)`, fg `R`; caps fg `faint(R)`                                                | bg ansi 8, fg `R`'s slots value; caps fg ansi 8                                                                                                                             | fg `R`'s slots value, no fill; caps blank                                                                    | reverse (owner decision); caps `.default` |
+| `soft(R)`  | A quiet solid shade of a hue `R`; what is drawn over it is `contrast` or a hue | chart (area)                                                                                                          | fg `soft(R)`; under a glyph bg `soft(R)`                                                 | fg ansi `n`, the normal slot of the pair; under a glyph the same as bg                                                                                                      | `R`'s slots value                                                                                            | dim; a glyph over it replaces it          |
+| `contrast` | The label colour inside `solid(R)`: `on(R)`. Not a free-standing role          | badge, box, button, callout, content-unavailable-view, picker, switch, tab-view                                       | `on(R)`                                                                                  | the reverse-video label of `solid(R)`                                                                                                                                       | as dark                                                                                                      | reverse                                   |
 
 In `slots`, `fg R` plus reverse paints the cell in `R` with the terminal's own background colour as the label: "default background as foreground" without knowing the background (badge.md: 16-colour labels are reverse video, owner decision, 2026-10-10). Solid fills are reverse video in 16 colours on both schemes (owner decision, 2026-10-19). `secondary` and `disabled` have no slot colour to reverse, so they take the ANSI 8 fill on dark and plain reverse video on light. `faint(focus)` is the `fill16` grey under a bold default-foreground label.
 
@@ -734,7 +739,7 @@ What [Chart](kinds/chart.md) draws with. A step stands for an eighth of a row, a
 
 | Token          | Unicode and Nerd Font | ASCII        | Role                             |
 | -------------- | --------------------- | ------------ | -------------------------------- |
-| `chart.steps`  | `▁▂▃▄▅▆▇█`            | `_.-=+*#@`   | the series' hue                  |
+| `chart.steps`  | `▁▂▃▄▅▆▇█`            | `_,-:+*#@`   | the series' hue                  |
 | `chart.levels` | `·░▒▓█`               | `.-+*#`      | the chart's hue; `border` at 0   |
 | `chart.stroke` | `▁` `─` `│`           | `_` `-` `\|` | the series' hue                  |
 | `chart.series` | `●■▲◆○□△◇`            | `*ox+#@%&`   | the series' hue                  |
@@ -742,7 +747,7 @@ What [Chart](kinds/chart.md) draws with. A step stands for an eighth of a row, a
 | `chart.grid`   | `┈`                   | `.`          | `border`                         |
 | `chart.mark`   | `╌`                   | `=`          | its tone, else `secondary`       |
 
-In a chart taller than one row a full cell is `#` in ASCII, not `@`. The hues of a chart's series, in order: `accent`, `pending`, `warning`, `success`, `info`, `error`, then round again.
+The ASCII steps are for a sparkline, one row tall. A taller chart fills whole cells with `#` in ASCII, when at least half of the cell is covered and always in the lowest row, so `=` is only a mark and `.` only the grid or level 0. The hues of a chart's series, in order: `accent`, `pending`, `info`, `success`, `warning`, `error`, then round again. A single area is filled with `soft` of its hue.
 
 ### Spinners
 
@@ -824,6 +829,7 @@ Colour:
 | selection                                 | `faint(accent)`, reverse at `indexed256`; inactive `fill16` | reverse, bar cell unfilled; inactive dim | reverse, bar cell unfilled; inactive dim | reverse, bar cell unfilled; inactive dim        |
 | solid fills                               | `R` with `on(R)`, bold; `primary` reverse                   | reverse, bold                            | reverse, bold                            | reverse, bold                                   |
 | tinted fills                              | `faint(R)`                                                  | bg ansi 8                                | none                                     | reverse                                         |
+| soft fills                                | `soft(R)`                                                   | normal slot                              | normal slot                              | dim                                             |
 | syntax                                    | guarded hues                                                | slots; below 3:1 plain                   | slots; below 3:1 plain                   | comments dim italic, punctuation dim; rest none |
 | Image                                     | pixel colours                                               | nearest slot                             | nearest slot                             | density ramp, inverted on light                 |
 
@@ -860,6 +866,7 @@ ASCII substitutes only these shared glyph families; layout geometry never change
 - `unadjusted hue role is emitted as its ANSI slot` (hue guard: emission)
 - `contrast label is the background or foreground with the higher contrast` (fills and labels: `on`)
 - `solid primary is reverse video and bold in every tier` (fills and labels: `solid(primary)`)
+- `soft fill steps from half strength until it reaches three to one` (fills and labels: `soft`)
 - `derived values match the reference table for the five review themes` (reference values)
 - `role with an unknown input resolves in the slots tier` (tiers)
 - `ansi16 depth never emits derived colours` (tiers)
