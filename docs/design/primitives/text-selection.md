@@ -34,10 +34,12 @@ Nothing else on the screen is selected this way: text outside a field is the ter
 The candidate system has five conceptual regions rather than settled visible chrome:
 
 1. **Selection scope** — the layout-local boundary that owns or delegates a range.
-2. **Selectable fragment** — semantic source text plus the rendered-cell mapping produced by wrapping, truncation, clipping, and scrolling.
+2. **Selectable fragment** — semantic source text plus a mapping from whatever draws it, after wrapping, truncation, clipping, and scrolling. The mapping answers two questions: which place in the text is nearest to a point, and which areas a range covers.
 3. **Anchor and head** — controlled semantic endpoints; drag direction does not reorder application state implicitly.
 4. **Rendered segments** — visible highlights derived from the semantic range during a completed layout pass.
 5. **Copy action** — an explicit application command that resolves selected semantic text and requests policy-gated clipboard output.
+
+Anchor, head, and range are places in the source text, never cells. Every drawing answers the two questions in whole cells today, and the mapping needs no type that is general over other units until a drawing answers in one.
 
 Wireframes and callout coordinates are deferred to plan 032 step 11.3, which decides whether [Slice 5](../../spec/phase-4/slice-05-mouse-and-hit-testing.md) adopts this contract, as a modifier, scope container, environment facility, or view-layer service, or records its deferral.
 
