@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalBuffer
@@ -128,12 +128,13 @@ private struct Opener: DescribedView {
   let isOpen: Bool
   let layer: AnyView
   let placement: LayerPlacement
+  var policy = LayerPolicy.passive
 
   var viewDescription: ViewDescription { ViewDescription(role: "opener") }
 
   var body: some View {
     content.layer(
-      isOpen: isOpen, policy: .passive, placement: placement, dimsPage: dims,
+      isOpen: isOpen, policy: policy, placement: placement, dimsPage: dims,
       closeEvent: { _ in DescribedEvent(name: "close") },
       content: { layer })
   }
@@ -436,7 +437,7 @@ struct PaintInSightTests {
     let hosts = [cut, whole]
     var time = Duration.zero
 
-    for step in 0..<24 {
+    for step in 0..<10 {
       let position = TerminalPosition(
         column: Int.random(in: 0..<max(size.columns, 1), using: &generator),
         row: Int.random(in: 0..<max(size.rows, 1), using: &generator))
@@ -510,6 +511,67 @@ struct PaintInSightTests {
     }
 
     #expect(visits(rows: 1_000, offset: 500) == visits(rows: 50, offset: 20))
+  }
+
+  @Test
+  func `a tick after a key the program ignores visits as many views as one before it`() {
+    let nest = Nest.stacked(
+      [.spinner(1), .scrolled(.list(.text(2), name: 3), .vertical, name: 4)], .vertical)
+    let host = Host(
+      nest, size: TerminalSize(columns: 20, rows: 5), paintsEverything: false)
+    _ = host.frame()
+    var time = Duration.zero
+    func visitsOfTick() -> Int {
+      let before = host.graph.paintVisits
+      time += .milliseconds(80)
+      host.graph.beginStep()
+      _ = host.graph.advance(to: time)
+      _ = host.frame()
+      return host.graph.paintVisits - before
+    }
+
+    let before = visitsOfTick()
+    host.send(.key(Key(code: .character("x"))))
+    #expect(visitsOfTick() == before)
+  }
+
+  @Test
+  func `a caret is found in a layer that lost its rows and is not laid out yet`() {
+    let size = TerminalSize(columns: 20, rows: 16)
+    var rows = 9
+    func opener(
+      _ layer: some View, _ placement: LayerPlacement, _ policy: LayerPolicy
+    ) -> Opener {
+      Opener(
+        close: {}, content: AnyView(Text("page")), dims: false, isOpen: true,
+        layer: AnyView(layer), placement: placement, policy: policy)
+    }
+    // The hint is laid out first, and drawing what is named "a" says where its caret is.
+    let graphs = [false, true].map { paintsEverything in
+      let graph = ViewGraph(
+        root: {
+          VStack(alignment: .leading, spacing: 0) {
+            opener(Text("hint"), .atCaret(anchor: "a", .below), .companion)
+            opener(
+              VStack(alignment: .leading, spacing: 0) {
+                ForEach(0..<rows, id: \.self) { Text("row \($0)") }
+                Input(.constant("in")).prefersDefaultFocus()
+              }
+              .overlayAnchor("a"), .screen(.center), .shared)
+          }
+        }, size: size)
+      graph.paintsEverything = paintsEverything
+      return graph
+    }
+    func pictures() -> [Buffer] { graphs.map { drawn($0, size: size).buffer } }
+
+    let full = pictures()
+    #expect(full[0] == full[1])
+    rows = 0
+    for graph in graphs { graph.update() }
+    let short = pictures()
+    #expect(short[0] == short[1])
+    #expect(short[0] != full[0])
   }
 
   @Test

@@ -118,7 +118,7 @@ The first [`ScrollView`](../../design/kinds/scroll.md) measures content at its i
 ## Invalidation semantics (graph-wide, defined here)
 
 - `needsLayout` on any node ⇒ the next `layoutIfNeeded()` re-runs the full layout pass from the root (memoized measures make this cheap; trees are small).
-- `needsRender` ⇒ the next `render(into:)` repaints (full tree; the buffer diff makes terminal output minimal).
+- `needsRender` ⇒ the next `render(into:)` repaints everything in sight ([Phase 4 performance posture](performance-posture.md)); the buffer diff makes terminal output minimal.
 - Reconciliation sets both for changed nodes; `resize(to:)` sets `needsLayout` globally; widget `NodeState` mutations set them via `ResponderContext` (slice 4).
 
 ## Tests

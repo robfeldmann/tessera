@@ -1965,8 +1965,13 @@ extension ViewGraph {
     for removed in remaining {
       destroy(removed)
     }
-    node.children = reconciled
-    return changed || !remaining.isEmpty
+    changed = changed || !remaining.isEmpty
+    // The same list keeps what the last layout found in it to paint: an update that changes
+    // nothing asks for no layout to find it again.
+    if changed {
+      node.children = reconciled
+    }
+    return changed
   }
 
   private func destroy(_ node: RuntimeNode) {

@@ -40,7 +40,9 @@ package final class RuntimeNode {
     didSet { drawnChildren = children.indices }
   }
   /// The children the paint pass visits, from the first to the last that draws a cell or
-  /// holds something that does. The end of a layout finds them; until then they are all.
+  /// holds something that does. The end of a layout finds them; until then they are all,
+  /// since a layer that opens at a caret has the views there drawn during the layout, maybe
+  /// before their own ends.
   package var drawnChildren = 0..<0
   package var environment: EnvironmentValues
   package var environmentOverrides: [EnvironmentOverride]

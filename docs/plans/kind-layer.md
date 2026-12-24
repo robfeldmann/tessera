@@ -712,7 +712,7 @@ Delivers: the other states, as the guide asks of every view: the three skeletons
 
 Delivers: the scenario that holds the cost of motion, and the one measurement no scenario can hold. The page for the bounds is 120 by 40 with a spinner and the chart, and the three skeletons while the stream opens, and a beat is 80 ms, 12.5 frames a second.
 
-- A beat on which only the spinner and the shimmer move: no body evaluated, no measurement, no placement; every leaf in sight painted, and none out of sight visited, as `docs/spec/phase-4/performance-posture.md` says; at most 256 bytes written on the live page, for the cells of the spinner. While the stream opens, at most 4096 bytes, because all three skeletons shimmer, over some forty rows.
+- A beat on which only the spinner and the shimmer move: no body evaluated, no measurement, no placement; every leaf in sight painted, and none out of sight drawn, as `docs/spec/phase-4/performance-posture.md` says; at most 256 bytes written on the live page, for the cells of the spinner. While the stream opens, at most 4096 bytes, because all three skeletons shimmer, over some forty rows.
 - A beat on which only the chart takes a new value, as with a service chosen that writes no lines: at most 24 bodies and 4096 bytes, for a plot of 24 columns by 6 rows that may change in every cell.
 - A beat on which a line comes in: at most 80 bodies, however many lines the log keeps, and at most 4096 bytes at 80 by 22 and 8192 at 120 by 40, since every row of the log in sight changes. On the log's own screen at 40 by 20, at most 100 bodies and 4096 bytes.
 - A state in which nothing moves: no tick step, and no `nextTick`.
