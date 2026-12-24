@@ -1,6 +1,7 @@
 ── chars ──
-┌╌ effort ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+▮▮▮▮▮▮
 ── style ──
+AAAAAA
 ── legend ──
 .  default
+A  bold

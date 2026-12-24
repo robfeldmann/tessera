@@ -1,0 +1,8 @@
+── chars ──
+▮▮▯▯▯▯
+── style ──
+AABBBB
+── legend ──
+.  default
+A  fg=#9d9dff
+B  fg=#707070

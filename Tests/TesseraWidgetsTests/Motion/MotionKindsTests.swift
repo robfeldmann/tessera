@@ -223,7 +223,7 @@ struct `Motion kinds` {
 
   @Test
   func `the Motion page's fallback count is the kinds that do not draw`() {
-    #expect(fallbackCount(MotionKinds.kinds) == 7)
+    #expect(fallbackCount(MotionKinds.kinds) == 6)
   }
 
   @Test

@@ -1,0 +1,29 @@
+── chars ──
+╌╌╌╌╌╌
+▯▯▯▯▯▯
+▮▯▯▯▯▯
+▮▮▯▯▯▯
+▮▮▮▯▯▯
+▮▮▮▮▯▯
+▮▮▮▮▮▯
+▮▮▮▮▮▮
+╌╌╌╌╌╌
+── style ──
+AAAAAA
+AAAAAA
+BAAAAA
+CCAAAA
+DDDAAA
+EEEEAA
+FFFFFA
+GGGGGG
+AAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  fg=#9d9dff
+D  fg=indexed(14)
+E  fg=indexed(11)
+F  fg=#ff8080
+G  fg=#ff8080 bold

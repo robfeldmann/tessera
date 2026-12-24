@@ -1,6 +1,7 @@
 ── chars ──
-┌╌ effort ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+▮▮▯▯▯▯
 ── style ──
+..AAAA
 ── legend ──
 .  default
+A  dim

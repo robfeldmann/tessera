@@ -1,0 +1,7 @@
+── chars ──
+▮▮▮▮▮▮
+── style ──
+AAAAAA
+── legend ──
+.  default
+A  fg=#ff8080 bold
