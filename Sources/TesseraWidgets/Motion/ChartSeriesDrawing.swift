@@ -166,7 +166,7 @@ extension ChartPlotPlan {
   /// Fills every area from the plot's lowest row, the one with the smallest value in front.
   ///
   /// A cell a front fill ends in shows the fill behind it as its background, where that one
-  /// covers more of the rest of the cell than it leaves bare. Where a cell cannot hold two
+  /// covers at least as much of the rest of the cell as it leaves bare. Where a cell cannot hold two
   /// fills, in ASCII or with several areas and no colour, the plot is filled in whole
   /// cells: each by a fill that covers half of it or more, and in the lowest row by any.
   /// A whole cell gives way to the mark lines of `marked`, a bit a row, and to the zero
@@ -303,9 +303,16 @@ extension ChartPlotPlan {
         return
       }
       if let previous {
-        let slope = (value - previous.value) / Double(column - previous.column)
+        let rise = value - previous.value
+        let span = Double(column - previous.column)
         for between in (previous.column + 1)..<column {
-          body(between, previous.value + slope * Double(between - previous.column))
+          let step = Double(between - previous.column)
+          // Two values as far apart as numbers go have a rise past every number.
+          body(
+            between,
+            rise.isFinite
+              ? previous.value + rise / span * step
+              : previous.value * (1 - step / span) + value * (step / span))
         }
       }
       body(column, value)

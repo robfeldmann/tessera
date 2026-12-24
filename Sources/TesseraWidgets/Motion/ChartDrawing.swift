@@ -121,25 +121,35 @@ struct ChartLabel {
   let column: Int
   let text: String
 
-  /// `labels`, in the order they stand, or every second, third and so on of them counted
-  /// back from the last, until `blanks` cells stand between any two and no more than `cap`
-  /// are left.
+  /// `labels`, in the order they stand, or those ``spacing(of:blanks:cap:)`` keeps.
   static func thinned(_ labels: [Self], blanks: Int, cap: Int) -> [Self] {
+    let every = spacing(of: labels, blanks: blanks, cap: cap)
+    guard every > 1 else {
+      return labels
+    }
+    return stride(from: (labels.count - 1) % every, to: labels.count, by: every)
+      .map { labels[$0] }
+  }
+
+  /// The least count such that of `labels` each which is that far from the next, counted
+  /// back from the last, has `blanks` cells between any two that have text, and no more
+  /// than `cap` are kept.
+  static func spacing(of labels: [Self], blanks: Int, cap: Int) -> Int {
     var every = 1
     while every < labels.count {
-      let kept = stride(from: (labels.count - 1) % every, to: labels.count, by: every)
       var end = -blanks
       var fits = (labels.count + every - 1) / every <= cap
-      for index in kept where fits {
+      let kept = stride(from: (labels.count - 1) % every, to: labels.count, by: every)
+      for index in kept where fits && !labels[index].text.isEmpty {
         fits = labels[index].column >= end + blanks
         end = labels[index].column + cellWidth(of: labels[index].text)
       }
       if fits {
-        return every == 1 ? labels : kept.map { labels[$0] }
+        break
       }
       every += 1
     }
-    return labels.suffix(1)
+    return every
   }
 }
 

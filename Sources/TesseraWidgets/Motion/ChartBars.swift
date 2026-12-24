@@ -19,8 +19,11 @@ struct ChartColumnsPlan {
   private let gap: Int
   /// The columns of bars.
   private let count: Int
-  /// Whether each bar has its value on top of it, in a row kept for the tallest.
-  private let showsValues: Bool
+  /// What stands on top of each column of bars, in a row kept for the tallest: nothing at
+  /// all when the values do not fit, and no text for a value that is not a number.
+  private var values: [ChartLabel] = []
+  /// Of the values, each which is written, counted back from the last.
+  private var valueStride = 1
   private var labels: [ChartLabel] = []
   private let labelRow: Int?
   private let summaryRow: Int?
@@ -28,12 +31,20 @@ struct ChartColumnsPlan {
 
   /// The rows above the plot.
   private var top: Int {
-    showsValues ? 1 : 0
+    values.isEmpty ? 0 : 1
   }
 
   /// The columns from the first bar to the end of the last.
   private var formWidth: Int {
     count * (barWidth + gap) - gap
+  }
+
+  /// The column after the last bar and after the value on it, which may be the wider.
+  private var plotEnd: Int {
+    guard let last = values.last, !last.text.isEmpty else {
+      return formWidth
+    }
+    return max(formWidth, last.column + cellWidth(of: last.text))
   }
 
   /// The row a reading takes: the labels', else the summary's. A sparkline has no labels.
@@ -56,11 +67,28 @@ struct ChartColumnsPlan {
     }
     self.rows = rows
 
+    // A value stands on its bar and on the blanks after it, four cells at the most.
+    var texts: [String] = []
+    var widest = 0
+    if !isSpark && width.map({ 2 * bars.count - 1 <= $0 }) ?? true {
+      texts.reserveCapacity(bars.count)
+      for bar in bars where widest <= 4 {
+        let text =
+          bar.value.isFinite
+          ? ChartNumber.text(bar.value, unit: chart.unit, in: charset) : ""
+        widest = max(widest, cellWidth(of: text))
+        texts.append(text)
+      }
+    }
+
     var layout = (barWidth: 1, gap: 0, count: bars.count)
     if !isSpark && !bars.isEmpty {
-      // The widest bars with a blank between them that fit, else bare ones.
-      for (barWidth, gap) in [(3, 1), (2, 1), (1, 1), (1, 0)]
-      where width.map({ bars.count * (barWidth + gap) - gap <= $0 }) ?? true {
+      // The widest bars with a blank between them that fit, else bare ones. A value of four
+      // cells gets a second blank, without which it would touch its neighbour.
+      for (barWidth, gap) in [(3, 2), (3, 1), (2, 1), (1, 1), (1, 0)]
+      where (gap < 2 || widest == 4)
+        && (width.map({ bars.count * (barWidth + gap) - gap <= $0 }) ?? true)
+      {
         layout = (barWidth, gap, bars.count)
         break
       }
@@ -71,16 +99,24 @@ struct ChartColumnsPlan {
     (barWidth, gap, count) = layout
 
     let room = barWidth + gap
-    self.showsValues =
-      gap > 0 && count == bars.count && !bars.isEmpty
-      && bars.allSatisfy {
-        !$0.value.isFinite
-          || cellWidth(of: ChartNumber.text($0.value, unit: chart.unit)) <= room
+    if gap > 0 && count == texts.count && widest <= min(room, width ?? room) {
+      values.reserveCapacity(count)
+      for (column, text) in texts.enumerated() {
+        let spare = barWidth - cellWidth(of: text)
+        // A value wider than its bar starts at its left edge, into the blank after it, and
+        // one that would pass the width ends at it instead.
+        var start = column * room + max(spare / 2, 0)
+        if let width {
+          start = max(min(start, width - cellWidth(of: text)), 0)
+        }
+        values.append(ChartLabel(column: start, text: text))
       }
+      valueStride = ChartLabel.spacing(of: values, blanks: 1, cap: .max)
+    }
     let hasLabels = !isSpark && bars.contains { !($0.label ?? "").isEmpty }
-    let plotEnd = (showsValues ? 1 : 0) + rows
-    self.labelRow = hasLabels ? plotEnd : nil
-    let summaryRow = chart.summary == nil ? nil : plotEnd + (hasLabels ? 1 : 0)
+    let plotRows = (values.isEmpty ? 0 : 1) + rows
+    self.labelRow = hasLabels ? plotRows : nil
+    let summaryRow = chart.summary == nil ? nil : plotRows + (hasLabels ? 1 : 0)
     self.summaryRow = summaryRow
 
     if hasLabels {
@@ -95,7 +131,7 @@ struct ChartColumnsPlan {
       }
       labels = ChartLabel.thinned(labelled, blanks: 1, cap: Self.labelCap)
     }
-    var columns = count * (barWidth + gap) - gap
+    var columns = plotEnd
     if bars.isEmpty {
       columns = width ?? chart.widthCap
     } else {
@@ -114,7 +150,7 @@ struct ChartColumnsPlan {
     }
     size = TerminalSize(
       columns: max(min(columns, width ?? columns), 0),
-      rows: summaryRow.map { $0 + 1 } ?? plotEnd + (hasLabels ? 1 : 0))
+      rows: summaryRow.map { $0 + 1 } ?? plotRows + (hasLabels ? 1 : 0))
   }
 
   /// The columns the longest reading takes, so that the pointer never cuts one short of the
@@ -155,6 +191,7 @@ struct ChartColumnsPlan {
     drawBars(with: ink, in: &region)
     if !isSpark {
       drawMarks(with: ink, in: &region)
+      drawValues(with: ink, in: &region)
     }
     if let labelRow, part == nil {
       for label in labels {
@@ -235,15 +272,20 @@ struct ChartColumnsPlan {
           String(repeating: glyph, count: barWidth), column: start,
           row: top + rows - 1 - level, role, in: &region)
       }
-      if showsValues && bar.value.isFinite {
-        let text = ChartNumber.text(bar.value, unit: chart.unit, in: ink.charset)
-        let spare = barWidth - cellWidth(of: text)
-        // A value wider than its bar starts at its left edge, into the blank after it.
-        ink.write(
-          text, column: start + max(spare / 2, 0), row: valueRow(above: eighths),
-          .primary,
-          in: &region)
-      }
+    }
+  }
+
+  /// Whether the value of the bars in `column` is written on top of them.
+  private func writesValue(on column: Int) -> Bool {
+    column < values.count && (count - 1 - column).isMultiple(of: valueStride)
+      && !values[column].text.isEmpty
+  }
+
+  private func drawValues(with ink: ChartInk, in region: inout RenderRegion) {
+    for column in values.indices where writesValue(on: column) {
+      ink.write(
+        values[column].text, column: values[column].column,
+        row: valueRow(above: eighths(of: bar(at: column).value)), .primary, in: &region)
     }
   }
 
@@ -257,16 +299,15 @@ struct ChartColumnsPlan {
       let role = mark.tone?.role ?? .secondary
       for x in 0..<formWidth {
         if x % (barWidth + gap) < barWidth {
-          let bar = bar(at: x / (barWidth + gap))
+          let column = x / (barWidth + gap)
+          let bar = bar(at: column)
           let eighths = eighths(of: bar.value)
           let covered = min(8, eighths - 8 * level)
           // A part of a cell stays, and so does the value on a bar. A taller plot in ASCII
           // has no parts above a stub.
           let isPart =
             covered > 0 && covered < 8 && !(ink.isASCII && rows > 1 && !isStub(bar.value))
-          if isPart
-            || (showsValues && bar.value.isFinite && valueRow(above: eighths) == row)
-          {
+          if isPart || (writesValue(on: column) && valueRow(above: eighths) == row) {
             continue
           }
         }
@@ -274,10 +315,10 @@ struct ChartColumnsPlan {
       }
       if let title = mark.title, titled & 1 << level == 0,
         markTitleEnd(within: size.columns) != nil,
-        formWidth + 1 + cellWidth(of: title) <= size.columns
+        plotEnd + 1 + cellWidth(of: title) <= size.columns
       {
         titled |= 1 << level
-        ink.write(title, column: formWidth + 1, row: row, .secondary, in: &region)
+        ink.write(title, column: plotEnd + 1, row: row, .secondary, in: &region)
       }
     }
   }
@@ -291,7 +332,7 @@ struct ChartColumnsPlan {
     var end: Int?
     for mark in chart.marks where mark.value.isFinite {
       if let title = mark.title {
-        let titled = formWidth + 1 + cellWidth(of: title)
+        let titled = plotEnd + 1 + cellWidth(of: title)
         if titled <= width ?? titled {
           end = max(end ?? 0, titled)
         }

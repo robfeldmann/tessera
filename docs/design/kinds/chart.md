@@ -48,7 +48,7 @@ Use a chart for the shape of many numbers. One number against a limit is a [`Met
 
 The program owns the data and sends it whole; the chart draws it and keeps nothing but the pointer's place. Its glyphs are the [chart glyphs](../tokens.md#chart-glyphs).
 
-- **`bars`:** one bar per entry, up to three cells wide with a blank between, from the left. Its value stands on top of it and its label under it. Two, four or eight rows of bar at `sm`, `md` and `lg`.
+- **`bars`:** one bar per entry, up to three cells wide with a blank between, or two beside values of four cells, from the left. Its value stands on top of it and its label under it. Two, four or eight rows of bar at `sm`, `md` and `lg`.
 - **`spark`:** one row, one cell per entry, no labels. It is the sparkline of a [`Table`](table.md) cell.
 - **`line`:** a line of braille dots through every point, on a plot of three, seven or eleven rows that fills the width. A scale stands left of it, the labels under it, a `●` on its last point and the last value beside that.
 - **`area`:** the same plot filled from its lowest row up. The fill moves by eighths of a row, so an area shows smaller changes than a line in the same rows, whose dots move by quarters. The fill of a single area is [`soft`](../tokens.md#fills-and-labels), a half-strength shade of its hue, so a wide block of it does not outshout the text beside it. Several areas keep their full hues, because half-strength hues side by side are hard to tell apart.
@@ -330,7 +330,7 @@ jobs per day
 ███ ███ ███
 ```
 
-Values stand on the bars when every one of them fits its bar and the blank after it, and none do otherwise. They cost a row, and a terminal without a pointer has no other way to read them; they also tell a zero from a missing value and show a value past the end of the scale, as `12` does here. A title does not fit over a bar and shows only as a [reading](#reading-a-value).
+Values stand on the bars when every one of them fits its bar and the blank after it, and none do otherwise. A value wider than its bar starts at the bar's left edge, and one that would pass the width ends at it. A value of four cells has two blanks between its bars, where those fit the width. Where two values would still touch, every second or third of them is written, counted back from the last, so that a blank stands between any two. They cost a row, and a terminal without a pointer has no other way to read them; they also tell a zero from a missing value and show a value past the end of the scale, as `12` does here. A title does not fit over a bar and shows only as a [reading](#reading-a-value).
 
 ### bars-grow
 
@@ -2102,13 +2102,13 @@ A change is not announced, or a live chart would never stop talking.
 
 ## Sizing
 
-| Form           | Width                                              | Height                                                         | Least useful                   |
-| -------------- | -------------------------------------------------- | -------------------------------------------------------------- | ------------------------------ |
-| `bars`         | its bars: 3, 2 or 1 wide with a blank, then 1 bare | 2, 4 or 8; a row more for values, labels and a summary each    | a cell a bar, else shared      |
-| `spark`        | a cell a value                                     | 1, and a summary's row                                         | 8 cells                        |
-| `line`, `area` | fills                                              | 3, 7 or 11; a row more for names, labels and a summary each    | 12 by 3                        |
-| `donut`        | fills, at most 24, 40 or 56                        | a row for the total, 1 row of bar (2 at `lg`), a row a part    | 20                             |
-| `heatmap`      | its row labels and its columns                     | a row a row, and one more for column labels and a summary each | its newest columns at one cell |
+| Form           | Width                                            | Height                                                         | Least useful                   |
+| -------------- | ------------------------------------------------ | -------------------------------------------------------------- | ------------------------------ |
+| `bars`         | its bars: 3, 2 or 1 wide, 1 or 2 blanks, or bare | 2, 4 or 8; a row more for values, labels and a summary each    | a cell a bar, else shared      |
+| `spark`        | a cell a value                                   | 1, and a summary's row                                         | 8 cells                        |
+| `line`, `area` | fills                                            | 3, 7 or 11; a row more for names, labels and a summary each    | 12 by 3                        |
+| `donut`        | fills, at most 24, 40 or 56                      | a row for the total, 1 row of bar (2 at `lg`), a row a part    | 20                             |
+| `heatmap`      | its row labels and its columns                   | a row a row, and one more for column labels and a summary each | its newest columns at one cell |
 
 What gives way as a plot narrows, in this order: the scale when the plot would be under 24 columns, the titles of marks under 16, then the last value under 16. Labels are thinned to every second, third and so on, counted back from the last, until two blanks stand between any two and no more than eight are left. The first starts at the plot's left edge, the last ends at its right, and the others are centred under their point. Bar labels start at their bar and need one blank.
 

@@ -743,12 +743,79 @@ struct `Chart drawing` {
     #expect(drawn.count { $0.contains("┈") } == 2, "\(drawn)")
   }
 
+  @Test(arguments: [
+    ([120.0, 130, 90, 140, 150], "$", ["$120 $130 $90  $140 $150"]),
+    ([12.5, 12.7, 12.9, 3.25], "", ["12.5 12.7 12.9", "███  ███  ███  3.25"]),
+    ([100, 100, 80], "%", ["100% 100% 80%"]),
+  ])
+  func `parts four-cell bar values with two blanks and writes the last one whole`(
+    values: [Double], unit: String, expected: [String]
+  ) async throws {
+    let chart = Chart(bars: values.map { ChartBar($0) }).size(.sm).unit(unit)
+    let drawn = try await rows(chart)
+    #expect(Array(drawn.prefix(expected.count)) == expected, "\(drawn)")
+  }
+
   @Test
-  func `starts a value one column wider than its bar at the bar's left edge`()
+  func `drops every second bar value where two blanks do not fit, keeping the last`()
     async throws
   {
-    let chart = Chart(bars: [100, 100, 80].map { ChartBar($0) }).size(.sm).unit("%")
-    #expect(try await rows(chart).first == "100%100%80%")
+    let values = [1_100.0, 1_200, 1_300, 1_400, 1_500, 1_600, 1_700, 1_800, 1_900, 2_100]
+    let drawn = try await rows(Chart(bars: values.map { ChartBar($0) }).size(.sm))
+    #expect(drawn.first == "    1.2k    1.4k    1.6k    1.8k    2.1k", "\(drawn)")
+  }
+
+  @Test
+  func `moves a last value that would pass the width left, clear of its neighbours`()
+    async throws
+  {
+    let chart = Chart(bars: [80.0, 100, 100].map { ChartBar($0) }).size(.sm).unit("%")
+    let drawn = try await rows(chart, columns: 11)
+    #expect(drawn.first == "80%    100%", "\(drawn)")
+  }
+
+  @Test
+  func `runs a mark line through the place of a value that was dropped`() async throws {
+    let values = [12.5] + [Double](repeating: 99.9, count: 9)
+    let chart = Chart(bars: values.map { ChartBar($0) }).marks([ChartMark(40)])
+    let drawn = try await rows(chart)
+    #expect(drawn.dropFirst(3).first?.hasPrefix("╌╌╌╌") == true, "\(drawn)")
+  }
+
+  @Test
+  func `writes a mark's title a blank after a value that runs past the last bar`()
+    async throws
+  {
+    let values = [99.9, 99.9, 99.9, 99.9, 12.5]
+    let chart = Chart(bars: values.map { ChartBar($0) })
+      .marks([ChartMark(40, title: "goal")])
+    let drawn = try await rows(chart)
+    #expect(drawn.dropFirst(3).first?.hasSuffix("12.5 goal") == true, "\(drawn)")
+  }
+
+  @Test(arguments: [false, true])
+  func `draws an ASCII plot as wide as the numbers like any other`(isArea: Bool)
+    async throws
+  {
+    func plot(_ bound: Double) async throws -> [String] {
+      let chart =
+        isArea ? Chart(area: [-bound, bound]) : Chart(line: [-bound, bound])
+      return try await rows(chart.last(false), columns: 20, profile: .ascii)
+    }
+    let huge = try await plot(1e308)
+    let small = try await plot(100)
+    #expect(huge == small, "\(huge) \(small)")
+  }
+
+  @Test
+  func `fills an area in the normal slot of its hue on sixteen colors`() async throws {
+    let chart = Chart(area: [1.0, 2, 3]).size(.sm).token(.error).last(false)
+    let drawn = try await screen(
+      of: { ChartCells(chart: chart, part: nil) }, columns: 20, rows: 3,
+      profile: TerminalProfile(colors: .ansi16))
+    let fill = drawn.rows[2][19].cell
+    #expect(fill.character == "█")
+    #expect(fill.foreground == .indexed(1))
   }
 
   @Test
