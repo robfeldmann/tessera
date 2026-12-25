@@ -1,6 +1,6 @@
 ---
 kind: view
-status: sketch
+status: wireframed
 wire: ansi
 swift: Ansi
 page: Text
@@ -17,6 +17,344 @@ props:
 
 # Ansi
 
-A small terminal fed escape sequences.
+What a program printed, with the colours it printed it in. The text is another program's, so `Ansi` changes nothing in it: it reads the escape sequences, breaks lines where a terminal would, and adds no frame or fill that could be taken for output.
+
+The program that shows it owns the text and sends it again as it grows. `Ansi` takes no focus and sends no events. It is not a terminal to type in.
 
 TSP reference: `elements/text.md#ansi`.
+
+## API direction
+
+```swift
+Ansi(run.output)
+  .follow()
+  .preview(lines: 4)
+```
+
+| Prop      | Value      | Meaning                                                                                           |
+| --------- | ---------- | ------------------------------------------------------------------------------------------------- |
+| `text`    | `String`   | The output with its escape sequences. Text added at the end is read from there, not from the top. |
+| `cols`    | `Int`      | The widest a line may be, for output made for a certain width. The width given still counts.      |
+| `preview` | `lines: N` | Only N lines until the reader asks for the rest.                                                  |
+| `follow`  | `Bool`     | The end is what matters: a preview shows the last lines, and a bounded height stays at the end.   |
+
+A `max` height makes the output scroll inside it, as on any kind.
+
+## Anatomy
+
+- **Output.** The program's characters, in `primary` where it set no colour. Its 16 colours are the terminal's own, so green is the same green as in the shell; other colours are drawn at the [depth](../tokens.md#degradation-ladder) the terminal has. Bold, italic, underline and the other attributes are kept.
+- **Links.** An OSC 8 link is passed on, and the terminal opens it.
+- **One line written over.** After a carriage return the line is written again from its start, and a backspace goes back one cell, so a progress line is one row that changes. Sequences that move the cursor elsewhere, clear the screen or set a title are dropped: there is no screen here.
+- **Tabs** go to the next multiple of eight cells, whatever the app's tab width for code.
+- **Breaks.** A line longer than the width goes on in the next row at the very next cell, with no indent and no mark.
+- **More row.** With `preview`, `▸` and the number of lines that are hidden, in `secondary`: under the output, or above it with `follow`, where the hidden lines are.
+- **Scroll mark, pill.** With a `max` height, those of the [scroll view](scroll.md).
+
+> Wrap exception (rule 1): lines break between characters, not at words. Columns in program output were lined up by its author for a terminal, and a terminal breaks there too.
+
+## States
+
+### a run that failed
+
+What `draw.py` printed: three harbours, then the one that has no lamp.
+
+```wireframe 80x7 id=run-80
+Reading harbours.json: 5 harbours
+✓ Gull Quay    green lamp  tide 3.1 m
+✓ Old Mole     red lamp    tide 2.4 m
+✓ Fennick      white lamp  tide 0.9 m
+✗ Skerry Point
+TypeError: 'NoneType' object is not subscriptable
+Stopped after 3 of 5 pictures
+```
+
+```text
+── chars ──
+Reading harbours.json: 5 harbours
+✓ Gull Quay    green lamp  tide 3.1 m
+✓ Old Mole     red lamp    tide 2.4 m
+✓ Fennick      white lamp  tide 0.9 m
+✗ Skerry Point
+TypeError: 'NoneType' object is not subscriptable
+Stopped after 3 of 5 pictures
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAA
+BAAAAAAAAAAAAAACCCAAAAAAAAAAAAAAAAAAA
+BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+CAAAAAAAAAAAAA
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+── legend ──
+A  fg=primary
+B  fg=success -- the program's green
+C  fg=error -- the program's red
+D  fg=primary bold
+```
+
+```text
+Callouts (80x7, 0-based):
+1. r0                 Output without a colour -- `primary`
+2. r1 c0, r1 c15-c19  Green -- the terminal's green
+3. r5                 Red -- the terminal's red
+4. r6                 Bold -- as the program set it
+```
+
+```wireframe 40x8 id=run-40
+Reading harbours.json: 5 harbours
+✓ Gull Quay    green lamp  tide 3.1 m
+✓ Old Mole     red lamp    tide 2.4 m
+✓ Fennick      white lamp  tide 0.9 m
+✗ Skerry Point
+TypeError: 'NoneType' object is not subs
+criptable
+Stopped after 3 of 5 pictures
+```
+
+```text
+── chars ──
+Reading harbours.json: 5 harbours
+✓ Gull Quay    green lamp  tide 3.1 m
+✓ Old Mole     red lamp    tide 2.4 m
+✓ Fennick      white lamp  tide 0.9 m
+✗ Skerry Point
+TypeError: 'NoneType' object is not subs
+criptable
+Stopped after 3 of 5 pictures
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAA
+BAAAAAAAAAAAAAACCCAAAAAAAAAAAAAAAAAAA
+BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+CAAAAAAAAAAAAA
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+CCCCCCCCC
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+── legend ──
+A  fg=primary
+B  fg=success -- the program's green
+C  fg=error -- the program's red
+D  fg=primary bold
+```
+
+```text
+Callouts (40x8, 0-based):
+1. r5-r6  Long line -- 49 cells, broken after the fortieth
+```
+
+In the ASCII set only the more row changes: `+` and `-` for the chevrons. The marks `✓` and `✗` below are the program's own characters and stay.
+
+```wireframe 40x5 id=run-ascii-40
+Reading harbours.json: 5 harbours
+✓ Gull Quay    green lamp  tide 3.1 m
+✓ Old Mole     red lamp    tide 2.4 m
+✓ Fennick      white lamp  tide 0.9 m
++ 3 more lines
+```
+
+```text
+Callouts (40x5, 0-based):
+1. r4  ASCII more row -- `+`
+```
+
+Under `NO_COLOR` the program's colours go and its attributes stay.
+
+```wireframe 40x8 id=run-mono-40
+Reading harbours.json: 5 harbours
+✓ Gull Quay    green lamp  tide 3.1 m
+✓ Old Mole     red lamp    tide 2.4 m
+✓ Fennick      white lamp  tide 0.9 m
+✗ Skerry Point
+TypeError: 'NoneType' object is not subs
+criptable
+Stopped after 3 of 5 pictures
+```
+
+```text
+── chars ──
+Reading harbours.json: 5 harbours
+✓ Gull Quay    green lamp  tide 3.1 m
+✓ Old Mole     red lamp    tide 2.4 m
+✓ Fennick      white lamp  tide 0.9 m
+✗ Skerry Point
+TypeError: 'NoneType' object is not subs
+criptable
+Stopped after 3 of 5 pictures
+── style ──
+
+
+
+
+
+
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+A  bold
+```
+
+### preview
+
+The first four lines, then with `follow` the last four. The row opens the rest where it is and then says `▾ Show less`. A preview that would hide nothing has no such row.
+
+```wireframe 80x5 id=preview-80
+Reading harbours.json: 5 harbours
+✓ Gull Quay    green lamp  tide 3.1 m
+✓ Old Mole     red lamp    tide 2.4 m
+✓ Fennick      white lamp  tide 0.9 m
+▸ 3 more lines
+```
+
+```text
+── chars ──
+Reading harbours.json: 5 harbours
+✓ Gull Quay    green lamp  tide 3.1 m
+✓ Old Mole     red lamp    tide 2.4 m
+✓ Fennick      white lamp  tide 0.9 m
+▸ 3 more lines
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAA
+BAAAAAAAAAAAAAACCCAAAAAAAAAAAAAAAAAAA
+BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+DDDDDDDDDDDDDD
+── legend ──
+A  fg=primary
+B  fg=success
+C  fg=error
+D  fg=secondary
+```
+
+```text
+Callouts (80x5, 0-based):
+1. r4  More row -- under the lines that are shown
+```
+
+```wireframe 80x5 id=preview-follow-80
+▸ 3 earlier lines
+✓ Fennick      white lamp  tide 0.9 m
+✗ Skerry Point
+TypeError: 'NoneType' object is not subscriptable
+Stopped after 3 of 5 pictures
+```
+
+```text
+Callouts (80x5, 0-based):
+1. r0  More row -- above them, since the hidden lines came first
+```
+
+### in a height
+
+Four rows with `follow`. New lines keep the end in sight, until the reader turns the wheel back: then the rows stay, and the scroll view's [pill](scroll.md) counts what came since. Reaching the end again, or a press on the pill, follows again.
+
+```wireframe 80x4 id=follow-80
+✓ Fennick      white lamp  tide 0.9 m                                          │
+✗ Skerry Point                                                                 │
+TypeError: 'NoneType' object is not subscriptable                              █
+Stopped after 3 of 5 pictures                                                  █
+```
+
+```text
+── chars ──
+✓ Fennick      white lamp  tide 0.9 m                                          │
+✗ Skerry Point                                                                 │
+TypeError: 'NoneType' object is not subscriptable                              █
+Stopped after 3 of 5 pictures                                                  █
+── style ──
+ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..........................................C
+DBBBBBBBBBBBBB.................................................................C
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD..............................E
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFF..................................................E
+── legend ──
+.  default
+A  fg=success
+B  fg=primary
+C  fg=border
+D  fg=error
+E  fg=accent
+F  fg=primary bold
+```
+
+```wireframe 80x4 id=follow-up-80
+✓ Gull Quay    green lamp  tide 3.1 m                                          │
+✓ Old Mole     red lamp    tide 2.4 m                                          █
+✓ Fennick      white lamp  tide 0.9 m                                          █
+✗ Skerry Point                                                  ▐˅ 2 new lines▌│
+```
+
+```text
+── chars ──
+✓ Gull Quay    green lamp  tide 3.1 m                                          │
+✓ Old Mole     red lamp    tide 2.4 m                                          █
+✓ Fennick      white lamp  tide 0.9 m                                          █
+✗ Skerry Point                                                  ▐˅ 2 new lines▌│
+── style ──
+ABBBBBBBBBBBBBBAAAAABBBBBBBBBBBBBBBBB..........................................C
+ABBBBBBBBBBBBBBDDDBBBBBBBBBBBBBBBBBBB..........................................E
+ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..........................................E
+DBBBBBBBBBBBBB..................................................EFFFFFFFFFFFFFEC
+── legend ──
+.  default
+A  fg=success
+B  fg=primary
+C  fg=border
+D  fg=error
+E  fg=accent
+F  fg=contrast bg=accent bold
+```
+
+```text
+Callouts (80x4, 0-based):
+1. r3 c64-c78  Pill -- over the last row, for the two lines that came since
+2. r0-r3 c79   Scroll mark -- the rows in view are in the middle
+```
+
+### empty
+
+Output of no characters has no rows, so nothing is drawn. A program that wants to say that nothing was printed shows an [Empty](empty.md) in its place.
+
+## State model
+
+| State          | Owner     | Type            | Reset or clamp rule                                                               |
+| -------------- | --------- | --------------- | --------------------------------------------------------------------------------- |
+| text and props | Binding   | as listed       | owned by the program                                                              |
+| rows read      | NodeState | rows and styles | go on while the new text starts with the old; any other text is read from the top |
+| preview opened | NodeState | `Bool`          | starts closed; closes when `preview` changes                                      |
+| row offset     | NodeState | `Int`           | with a `max` height; held at the end with `follow` until the reader scrolls back  |
+
+## Key table
+
+None: `Ansi` takes no focus. Keys scroll the [scroll view](scroll.md) round it. A program that wants the whole output on a key binds it and takes `preview` off.
+
+## Mouse table
+
+| Event                | Region   | Precondition                           | Effect                                           | Consumed |
+| -------------------- | -------- | -------------------------------------- | ------------------------------------------------ | -------- |
+| click                | More row | always                                 | shows the hidden lines, or takes them away again | yes      |
+| click                | Pill     | always                                 | goes to the end and follows again                | yes      |
+| wheel-up, wheel-down | Output   | a `max` height, a row further that way | moves the rows three                             | yes      |
+| wheel-up, wheel-down | Output   | no row further that way                | none; goes to the view around it                 | no       |
+| move                 | More row | always                                 | underlines its words                             | no       |
+
+Text is selected and copied by the terminal.
+
+## Sizing
+
+As wide as its longest line, up to the width given and `cols`; as tall as its rows and its more row, or as its `max` height.
+
+## Colour
+
+| Part              | Role                                 |
+| ----------------- | ------------------------------------ |
+| output            | what the program set, else `primary` |
+| more row          | `secondary`                          |
+| scroll mark, pill | as the [scroll view](scroll.md)'s    |
+
+## Degradation
+
+- ASCII and `NO_COLOR`: drawn above.
+- 16 colours: a colour outside the 16 is drawn as the nearest of them.
+
+## Open questions
+
+None.

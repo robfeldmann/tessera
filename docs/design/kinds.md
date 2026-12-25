@@ -41,9 +41,9 @@ Each of Tessera's view kinds has one page in `design/kinds/`, whose frontmatter 
 | [`section`](kinds/section.md)       | `Section`      | Layout | layout               | 1         | drawn    | yes       | implemented |
 | [`spacer`](kinds/spacer.md)         | `SpacerView`   | Layout | layout               | 1         | drawn    | yes       | implemented |
 | [`split`](kinds/split.md)           | `Split`        | Layout | panes                | 4         | drawn    | yes       | implemented |
-| [`ansi`](kinds/ansi.md)             | `Ansi`         | Text   | documents            | 5         | fallback | yes       | sketch      |
+| [`ansi`](kinds/ansi.md)             | `Ansi`         | Text   | documents            | 5         | fallback | yes       | wireframed  |
 | [`code`](kinds/code.md)             | `Code`         | Text   | documents            | 5         | fallback | yes       | wireframed  |
-| [`diff`](kinds/diff.md)             | `Diff`         | Text   | documents            | 5         | fallback | yes       | sketch      |
+| [`diff`](kinds/diff.md)             | `Diff`         | Text   | documents            | 5         | fallback | yes       | wireframed  |
 | [`doc`](kinds/doc.md)               | `Doc`          | Text   | documents            | 5         | fallback | yes       | wireframed  |
 | [`md`](kinds/md.md)                 | `Md`           | Text   | documents            | 5         | fallback | yes       | wireframed  |
 | [`text`](kinds/text.md)             | `Text`         | Text   | text-and-marks       | 1         | drawn    | yes       | implemented |
@@ -54,7 +54,7 @@ Each of Tessera's view kinds has one page in `design/kinds/`, whose frontmatter 
 | [`carousel`](kinds/carousel.md)     | `Carousel`     | Data   | data                 | 4         | drawn    | yes       | implemented |
 | [`icon`](kinds/icon.md)             | `Icon`         | Data   | text-and-marks       | 1         | drawn    | yes       | implemented |
 | [`image`](kinds/image.md)           | `Image`        | Data   | images-and-stand-ins | 5         | fallback | yes       | wireframed  |
-| [`json`](kinds/json.md)             | `JSON`         | Data   | documents            | 5         | fallback | yes       | sketch      |
+| [`json`](kinds/json.md)             | `JSON`         | Data   | documents            | 5         | fallback | yes       | wireframed  |
 | [`kbd`](kinds/kbd.md)               | `Kbd`          | Data   | text-and-marks       | 1         | drawn    | yes       | implemented |
 | [`kv`](kinds/kv.md)                 | `KV`           | Data   | data                 | 1         | drawn    | yes       | implemented |
 | [`stats`](kinds/stats.md)           | `Stats`        | Data   | data                 | 1         | drawn    | yes       | implemented |
