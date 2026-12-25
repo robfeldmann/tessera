@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalInput
 
 /// A button in Tern's own look (`button`): a label, an icon, keycaps for the keys that do
@@ -259,7 +259,8 @@ extension Button {
     }
     return [
       KeyDeclaration(
-        pattern, label: (title ?? help)?.lowercased() ?? wording.legend.press,
+        pattern,
+        label: (title ?? help).map(wording.legend.buttonTitle) ?? wording.legend.press,
         event: Self.click,
         isDrawn: drawsKey(in: charset), isListed: !isBusy)
     ]

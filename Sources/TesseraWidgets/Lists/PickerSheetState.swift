@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
@@ -149,7 +149,7 @@ extension PickerSheetViewState {
   /// Answers whether they changed.
   mutating func adopt(_ sent: Sent, hasItems: Bool, wording: Wording) -> Bool {
     guard sent != self.sent else {
-      if wording != catalog.wording {
+      if !catalog.isMeasured(in: wording) {
         catalog = PickerSheetCatalog(
           catalog.rows, order: sent.order, columns: sent.columns, wording: wording)
       }
@@ -433,7 +433,7 @@ extension PickerSheet {
         entry: queryEntry(viewState), state: viewState.entry, placeholder: placeholder,
         count: all > count
           ? wording.pickerSheet.matches(count, all)
-          : Wording.grouped(count))
+          : wording.pickerSheet.count(count))
     }
     return face
   }

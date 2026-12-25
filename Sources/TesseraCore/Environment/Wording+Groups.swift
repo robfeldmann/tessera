@@ -1,5 +1,8 @@
 // Every word, with its English. A comment says where the word is drawn, and what it means
 // where the English alone could be read two ways: whoever translates sees nothing else.
+//
+// A word is `@_spi(Kinds)` while every view that draws it is, and becomes public with the first
+// one that does.
 
 // MARK: - Shared
 
@@ -34,113 +37,117 @@ extension Wording {
   public struct Legend: Equatable, Sendable {
     /// Goes back to the screen, the menu or the question before.
     public var back = "back"
+    /// The title of a button or the name of a control, beside the key that presses it: `Save`
+    /// is written `save` among the lower-case words of a legend.
+    @_spi(Kinds) @_WordingSentence public var buttonTitle:
+      @Sendable (_ title: String) -> String = { $0.lowercased() }
     /// Gives up what was begun: half a range of days, a held thumb, a confirm.
-    public var cancel = "cancel"
+    @_spi(Kinds) public var cancel = "cancel"
     /// Chooses the option or the row under the cursor.
-    public var choose = "choose"
+    @_spi(Kinds) public var choose = "choose"
     /// Empties an input.
-    public var clear = "clear"
+    @_spi(Kinds) public var clear = "clear"
     /// Closes a layer, such as a menu, a calendar or a dialog.
-    public var close = "close"
+    @_spi(Kinds) public var close = "close"
     /// Hides what is under a row of a tree in a picker sheet.
-    public var closeBranch = "close"
+    @_spi(Kinds) public var closeBranch = "close"
     /// Goes to the day before or after.
-    public var day = "day"
+    @_spi(Kinds) public var day = "day"
     /// Makes the number in an input smaller.
-    public var decrease = "decrease"
+    @_spi(Kinds) public var decrease = "decrease"
     /// Folds a phase of a checklist.
-    public var fold = "fold"
+    @_spi(Kinds) public var fold = "fold"
     /// Hides the open steps of a checklist.
-    public var hide = "hide"
+    @_spi(Kinds) public var hide = "hide"
     /// Moves the thumb of a slider up.
-    public var higher = "higher"
+    @_spi(Kinds) public var higher = "higher"
     /// Makes the number in an input larger.
-    public var increase = "increase"
+    @_spi(Kinds) public var increase = "increase"
     /// Answers a question about removing a row with no.
-    public var keep = "keep"
+    @_spi(Kinds) public var keep = "keep"
     /// Moves the thumb of a slider down.
-    public var lower = "lower"
+    @_spi(Kinds) public var lower = "lower"
     /// Opens a menu that has no title.
-    public var menu = "menu"
+    @_spi(Kinds) public var menu = "menu"
     /// Goes to the menus of a menu bar.
-    public var menus = "menus"
+    @_spi(Kinds) public var menus = "menus"
     /// Turns to the month before or after.
-    public var month = "month"
+    @_spi(Kinds) public var month = "month"
     /// Opens the menu of the filters there is no room for.
-    public var moreFilters = "more filters"
+    @_spi(Kinds) public var moreFilters = "more filters"
     /// Opens the menu of the items a nav has no room for.
-    public var moreItems = "more"
+    @_spi(Kinds) public var moreItems = "more"
     /// Moves the cursor among rows, options or buttons.
-    public var move = "move"
+    @_spi(Kinds) public var move = "move"
     /// Moves the divider between two panes.
     public var moveDivider = "move"
     /// Starts a new line in a text.
-    public var newLine = "new line"
+    @_spi(Kinds) public var newLine = "new line"
     /// Goes to the next slide or menu.
-    public var next = "next"
+    @_spi(Kinds) public var next = "next"
     /// Goes to the next part of a picker sheet.
-    public var nextPart = "next part"
+    @_spi(Kinds) public var nextPart = "next part"
     /// Goes to the next question.
-    public var nextQuestion = "next"
+    @_spi(Kinds) public var nextQuestion = "next"
     /// Opens a row, a menu or a calendar.
-    public var open = "open"
+    @_spi(Kinds) public var open = "open"
     /// Shows or hides what is under a row of a tree.
-    public var openBranch = "open"
+    @_spi(Kinds) public var openBranch = "open"
     /// Takes the other thumb of a slider of a range.
-    public var otherThumb = "other thumb"
+    @_spi(Kinds) public var otherThumb = "other thumb"
     /// Goes from a row of a tree to the one it is under.
-    public var out = "out"
+    @_spi(Kinds) public var out = "out"
     /// Moves by a screenful.
-    public var page = "page"
+    @_spi(Kinds) public var page = "page"
     /// Picks the day under the cursor.
-    public var pickDay = "pick"
+    @_spi(Kinds) public var pickDay = "pick"
     /// Selects the row under the cursor, or takes it out of the selection.
-    public var pickRow = "pick"
+    @_spi(Kinds) public var pickRow = "pick"
     /// Goes to the range of days before or after in the list beside a calendar.
-    public var preset = "preset"
+    @_spi(Kinds) public var preset = "preset"
     /// Presses the button under the cursor.
-    public var press = "press"
+    @_spi(Kinds) public var press = "press"
     /// Goes to the slide or the menu before.
-    public var previous = "previous"
+    @_spi(Kinds) public var previous = "previous"
     /// Answers a question about removing a row with yes.
-    public var remove = "remove"
+    @_spi(Kinds) public var remove = "remove"
     /// Puts the divider between two panes back where it was at first.
     public var resetDivider = "reset"
     /// Opens the menu of a picker sheet's scopes.
-    public var scopes = "scopes"
+    @_spi(Kinds) public var scopes = "scopes"
     public var scroll = "scroll"
     /// Shows the open steps of a checklist.
-    public var show = "show"
+    @_spi(Kinds) public var show = "show"
     /// Shows the characters of a secret, or hides them.
-    public var showOrHide = "show or hide"
+    @_spi(Kinds) public var showOrHide = "show or hide"
     /// Goes on without an answer to the question.
-    public var skip = "skip"
+    @_spi(Kinds) public var skip = "skip"
     /// Sends a text or the answers.
-    public var submit = "submit"
+    @_spi(Kinds) public var submit = "submit"
     /// Goes to the scope before or after in a picker sheet.
-    public var switchScope = "scope"
+    @_spi(Kinds) public var switchScope = "scope"
     /// Goes to a section of a nav by its digit.
-    public var switchSection = "section"
+    @_spi(Kinds) public var switchSection = "section"
     /// Goes to the tab before or after in a picker sheet.
-    public var switchTab = "tab"
+    @_spi(Kinds) public var switchTab = "tab"
     /// Goes to the tab before or after in a strip of tabs, each a view of the program.
-    public var switchView = "view"
+    @_spi(Kinds) public var switchView = "view"
     /// Ticks a choice of a question that takes several.
-    public var tick = "tick"
+    @_spi(Kinds) public var tick = "tick"
     /// Goes to today in a calendar.
-    public var today = "today"
+    @_spi(Kinds) public var today = "today"
     /// Turns a toggle on or off.
-    public var toggle = "toggle"
+    @_spi(Kinds) public var toggle = "toggle"
     /// Turns a filter on or off.
-    public var turnOnOrOff = "turn on or off"
+    @_spi(Kinds) public var turnOnOrOff = "turn on or off"
     /// Unfolds a phase of a checklist.
-    public var unfold = "unfold"
+    @_spi(Kinds) public var unfold = "unfold"
     /// Goes to the week before or after.
-    public var week = "week"
+    @_spi(Kinds) public var week = "week"
   }
 
   /// Lines a kind counts, folds or hides.
-  public struct Lines: Equatable, Sendable {
+  @_spi(Kinds) public struct Lines: Equatable, Sendable {
     /// How many lines came before those that show.
     @_WordingSentence public var earlier: @Sendable (_ count: Int) -> String = {
       "\(Wording.grouped($0)) earlier \($0 == 1 ? "line" : "lines")"
@@ -162,7 +169,7 @@ extension Wording {
   }
 
   /// The units of a length of time, after its number: `2m 05s`, `450 ms`.
-  public struct Units: Equatable, Sendable {
+  @_spi(Kinds) public struct Units: Equatable, Sendable {
     public var day = "d"
     public var hour = "h"
     /// Minutes with a blank before them, in the value of a slider: `2 min 5 s`.
@@ -177,7 +184,7 @@ extension Wording {
 
 extension Wording {
   /// The words of a card: how its work stands, in its head.
-  public struct Card: Equatable, Sendable {
+  @_spi(Kinds) public struct Card: Equatable, Sendable {
     /// The work waits for an answer.
     public var ask = "Ask"
     public var canceled = "Canceled"
@@ -201,7 +208,7 @@ extension Wording {
     }
   }
 
-  public struct Overlay: Equatable, Sendable {
+  @_spi(Kinds) public struct Overlay: Equatable, Sendable {
     /// The name of the button at the end of the head, which draws ``Keys/escape``.
     public var close = "Close"
   }
@@ -258,7 +265,7 @@ extension Wording {
   }
 
   /// The words of a carousel: the names of what a press on its chrome goes to.
-  public struct Carousel: Equatable, Sendable {
+  @_spi(Kinds) public struct Carousel: Equatable, Sendable {
     public var next = "next"
     public var previous = "previous"
     /// The slide `number`, counted from 1, and its name when it has one.
@@ -355,8 +362,8 @@ extension Wording {
 // MARK: - Input
 
 extension Wording {
-  /// The words of a calendar and of the field that opens one. The names of its months and
-  /// days come from Foundation, for the first day of the week the program sets.
+  /// The words of a calendar and of the field that opens one, but for the names of its months
+  /// and days, which stay English.
   @_spi(Kinds) public struct Date: Equatable, Sendable {
     /// The name of the arrow to the month after.
     public var nextMonth = "next"
@@ -409,10 +416,14 @@ extension Wording {
 
   /// The words of a picker sheet. A `noun` is the program's name for its rows, `nil` when it
   /// gave none.
-  public struct PickerSheet: Equatable, Sendable {
+  @_spi(Kinds) public struct PickerSheet: Equatable, Sendable {
     /// The control that opens the menu of the actions, and the head over them in a menu.
     public var actions = "Actions"
     public var clearSearch = "Clear search"
+    /// The number of rows under a group's head, in a tab or a scope, or that match a search.
+    @_WordingSentence public var count: @Sendable (_ count: Int) -> String = {
+      Wording.grouped($0)
+    }
     /// The control that opens the menu of the filters.
     public var filter = "Filter"
     /// The head over the filters in a menu.
@@ -499,13 +510,13 @@ extension Wording {
     }
   }
 
-  public struct Message: Equatable, Sendable {
+  @_spi(Kinds) public struct Message: Equatable, Sendable {
     /// A message that is on its way.
     public var sending = "Sending"
   }
 
   /// The words of a questionnaire.
-  public struct Questions: Equatable, Sendable {
+  @_spi(Kinds) public struct Questions: Equatable, Sendable {
     /// What ``hint`` says the keys of a question do.
     public struct Hint: Equatable, Sendable {
       /// How many of the choices a digit chooses, from 1; `0` when none has one.
@@ -562,5 +573,31 @@ extension Wording {
     public var skip = "Skip"
     /// The button that sends the answers, where the program names none.
     public var submit = "Submit"
+  }
+}
+
+// MARK: - Comparison
+
+// A state that lays out its lines again for a new word compares the one it lays out with. A
+// whole group differs whenever a program writes any sentence of it in a `body`.
+
+extension Wording.Code {
+  /// Whether `other` has the same ``moreCharacters``.
+  package func countsCharacters(as other: Self) -> Bool {
+    _moreCharacters == other._moreCharacters
+  }
+}
+
+extension Wording.Lines {
+  /// Whether `other` has the same ``inText``.
+  package func countsTextLines(as other: Self) -> Bool {
+    _inText == other._inText
+  }
+}
+
+extension Wording.PickerSheet {
+  /// Whether `other` has the same ``count``.
+  package func countsRows(as other: Self) -> Bool {
+    _count == other._count
   }
 }

@@ -94,7 +94,7 @@ package struct KeyLegendEntry: Equatable, Sendable {
     for key in DeclaredKey.legendKeys(from: declared) {
       let declaration = key.declaration
       let owner = key.stage == .focusMove ? nil : key.node
-      if let owner,
+      if let owner, !declaration.label.isEmpty,
         let index = entries.indices.first(where: {
           owners[$0] == owner && entries[$0].label == declaration.label
         })

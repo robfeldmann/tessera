@@ -1094,7 +1094,7 @@ private struct CodeSource: Equatable, Sendable {
     _ text: String, tokens: [SyntaxToken], tabWidth: Int, words: Wording.Code
   ) -> Bool {
     self.text == text && self.tokens == tokens && self.tabWidth == tabWidth
-      && self.words == words
+      && self.words.countsCharacters(as: words)
   }
 
   /// Visits the drawn characters of a line until `body` answers `false`, each with the

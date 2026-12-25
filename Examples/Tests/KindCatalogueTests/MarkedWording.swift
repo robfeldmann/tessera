@@ -38,6 +38,7 @@ extension Wording {
       \.scopes, \.scroll, \.show, \.showOrHide, \.skip, \.submit, \.switchScope,
       \.switchSection, \.switchTab, \.switchView, \.tick, \.today, \.toggle,
       \.turnOnOrOff, \.unfold, \.week)
+    mark(&words.legend.buttonTitle)
     mark(&words.lines, \.showLess)
     mark(&words.lines.earlier)
     mark(&words.lines.inText)
@@ -61,6 +62,7 @@ extension Wording {
     mark(
       &words.pickerSheet, \.actions, \.clearSearch, \.filter, \.filters, \.free, \.keep,
       \.moreFilters, \.moreTabs, \.remove, \.scopes, \.tabs)
+    mark(&words.pickerSheet.count)
     mark(&words.pickerSheet.matches)
     mark(&words.pickerSheet.noMatches)
     mark(&words.pickerSheet.none)

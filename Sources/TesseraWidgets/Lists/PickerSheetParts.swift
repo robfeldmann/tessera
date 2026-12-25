@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -58,17 +58,17 @@ struct PickerSheetTabRow {
 
 extension PickerSheetTab {
   /// The name of the tab's row in a menu.
-  var menuName: String {
-    (label.labelText ?? id) + countText
+  func menuName(in wording: Wording) -> String {
+    (label.labelText ?? id) + countText(in: wording)
   }
 
-  private var countText: String {
-    count.map { " \(Wording.grouped($0))" } ?? ""
+  private func countText(in wording: Wording) -> String {
+    count.map { " \(wording.pickerSheet.count($0))" } ?? ""
   }
 
   /// The label as `charset` draws it, with the count.
   func text(in charset: Charset, wording: Wording) -> String {
-    label.drawnText(in: charset, wording: wording) + countText
+    label.drawnText(in: charset, wording: wording) + countText(in: wording)
   }
 }
 
@@ -334,7 +334,7 @@ extension PickerSheetFace {
     case .tabs:
       return tabs.filter { menu.rows.contains($0.id) }.map {
         MenuItem(Act($0.id), label: $0.text(in: charset, wording: wording)).named(
-          $0.menuName)
+          $0.menuName(in: wording))
       }
     }
   }
@@ -370,7 +370,7 @@ extension PickerSheetFace {
         Act(PickerSheetMenuRow.tab(tab.id).id),
         label: tab.text(in: charset, wording: wording)
       )
-      .named(tab.menuName).radio("tab").checked(tab.id == self.tab)
+      .named(tab.menuName(in: wording)).radio("tab").checked(tab.id == self.tab)
     }
     let chipItems = (strip?.items ?? []).filter {
       rows.contains(PickerSheetMenuRow.chip($0.id).id)
@@ -415,7 +415,7 @@ extension PickerSheetFace {
           items.append(.header(group))
         }
       }
-      let count = scope.count.map { "  \(Wording.grouped($0))" } ?? ""
+      let count = scope.count.map { "  \(wording.pickerSheet.count($0))" } ?? ""
       let item = MenuItem(
         Act(PickerSheetMenuRow.scope(scope.id).id),
         label: scope.label.drawnText(in: charset, wording: wording) + count,
@@ -656,7 +656,7 @@ extension PickerSheetPainter {
     if isDisabled {
       end.append(IconName.lock.glyph(in: charset).text, secondary)
     } else if let count = scope.count {
-      end.append(Wording.grouped(count), secondary)
+      end.append(environment.wording.pickerSheet.count(count), secondary)
     }
     var label = isDisabled ? roles[.disabled] : Style()
     if isHovered {

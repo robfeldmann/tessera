@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -334,7 +334,7 @@ extension PickerSheetPainter {
   private mutating func paintGroup(_ group: PickerSheetListing.Group, row: Int, end: Int)
   {
     let start = plan.list.columns.lowerBound + 2
-    let count = " \(Wording.grouped(group.count))"
+    let count = " \(plan.face.wording.pickerSheet.count(group.count))"
     let label = CellText.cut(
       group.label, to: end - start - cellWidth(of: count), mark: charset.truncationMark)
     canvas.put(label + count, column: start, row: row, style: roles[.secondary])

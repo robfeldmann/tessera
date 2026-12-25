@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalCore
 
 /// What a ``JSON`` keeps for itself, and the lines it shows of its tree: which values are
@@ -156,7 +156,7 @@ package struct JSONState: Equatable, Sendable {
       let height = height ?? .max
       let isNewRows =
         tree != self.tree || open != self.open || width != self.width
-        || wording != self.wording
+        || !wording.lines.countsTextLines(as: self.wording.lines)
       guard isNewRows || height != self.height else {
         return
       }

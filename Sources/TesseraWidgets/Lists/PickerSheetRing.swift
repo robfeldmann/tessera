@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraTerminalCore
 import TesseraTerminalInput
@@ -341,7 +341,8 @@ extension PickerSheetRing {
       let open = openMenu(.head, plan)
       let label =
         plan.frame.hasScopesInHead
-        ? wording.legend.scopes : face.controlName(plan.frame).lowercased()
+        ? wording.legend.scopes
+        : wording.legend.buttonTitle(face.controlName(plan.frame))
       return [
         Self.key(KeyPattern(.enter), label, open, priority: 4),
         Self.key(KeyPattern(.down), label, open, isListed: false),
@@ -430,7 +431,7 @@ extension PickerSheetRing {
         $0.target == .action(action.id) && !$0.hidesKeys
       }
       return Self.key(
-        pattern, (action.label ?? action.id).lowercased(),
+        pattern, wording.legend.buttonTitle(action.label ?? action.id),
         action.closes ? .close : .action(action.id), priority: 3, isDrawn: isDrawn)
     }
   }
@@ -595,7 +596,7 @@ extension PickerSheetTarget {
   /// what acts on the press.
   fileprivate var name: String {
     switch self {
-    case .action(let id): "action \(id)"
+    case .action(let id): "action:\(id)"
     case .clear: "clear"
     case .confirm(let isOK): isOK ? "ok" : "cancel"
     case .escape: "esc"

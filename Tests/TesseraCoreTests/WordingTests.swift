@@ -2,7 +2,7 @@ import TesseraTerminalBuffer
 import TesseraTerminalCore
 import Testing
 
-@testable import TesseraCore
+@_spi(Kinds) @testable import TesseraCore
 
 /// A view that draws one word of the wording it is given.
 private struct Running: View {

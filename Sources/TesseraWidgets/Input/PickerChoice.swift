@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalInput
 
 /// The options of a picker that keeps them all in sight, radio buttons or segments: which

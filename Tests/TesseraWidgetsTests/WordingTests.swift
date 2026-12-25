@@ -21,6 +21,15 @@ extension Wording {
   }()
 }
 
+/// A wording with a sentence of its own in each group, as a `body` that builds one has.
+private func fresh() -> Wording {
+  var words = Wording()
+  words.code.lines = { "\($0)-\($1)" }
+  words.lines.more = { "\($0)" }
+  words.pickerSheet.none = { $0 ?? "" }
+  return words
+}
+
 /// A drawing made of the library's own words has room for whatever a program puts in their
 /// place: nothing is measured by the English ones.
 @MainActor
@@ -75,5 +84,87 @@ struct WordingTests {
 
       """
     }
+  }
+  @Test
+  func `a key is labelled with the title of a button as the program's words write it`()
+    async throws
+  {
+    var words = Wording()
+    words.legend.buttonTitle = { "\($0)!" }
+    let sheet = PickerSheet(items: [PickerSheetItem("Eins", id: "one")])
+      .title("Zahlen")
+      .actions([PickerSheetAction("Neu", id: "new").keyboardShortcut("ctrl", "n")])
+    let views: [(AnyView, String)] = [
+      (AnyView(Button("Speichern") {}.keyboardShortcut("s")), "Speichern!"),
+      (AnyView(Confirm("Weg damit?", action: "Löschen")), "Löschen!"),
+      (AnyView(Menu("Mehr", items: ["Eins"]).keyboardShortcut("m")), "Mehr!"),
+      (AnyView(sheet), "Neu!"),
+    ]
+
+    for (view, label) in views {
+      let screen = try await screen(
+        of: {
+          VStack(alignment: .leading, spacing: 0) {
+            view
+            DeclaredKeysReader {
+              Array(Set($0.map(\.declaration.label))).sorted()
+            } content: { labels in
+              ForEach(labels, id: \.self) { TesseraCore.Text($0) }
+            }
+          }
+          .wording(words)
+        }, columns: 120, rows: 20)
+      let rows = screen.textRows
+      #expect(rows.contains { $0.contains(label) }, "\(rows.joined(separator: "\n"))")
+    }
+  }
+
+  @Test
+  func `a picker sheet counts its rows as the program's words do`() async throws {
+    var words = Wording()
+    words.pickerSheet.count = { "\($0 / 1_000).\($0 % 1_000)" }
+    let screen = try await screen(
+      of: {
+        PickerSheet(items: [PickerSheetItem("Eins", id: "one")])
+          .title("Zahlen")
+          .order([.group("small", label: "Klein", count: 1_234), "one"])
+          .wording(words)
+      }, columns: 60, rows: 16)
+
+    #expect(screen.textRows.contains { $0.contains("Klein 1.234") })
+  }
+
+  // MARK: - Work a new word asks for
+
+  @Test
+  func `code is laid out again for the sentence it holds and no other`() {
+    var code = Code(Array(repeating: "let a = 1", count: 100).joined(separator: "\n"))
+    var state = CodeState()
+    func laid() -> Int {
+      state.reconcile(with: code, tabWidth: 2, width: 40, height: nil)
+      return state.linesLaid
+    }
+    let first = laid()
+    code.wording = fresh()
+    #expect(laid() == first)
+    code.wording.code.moreCharacters = { "+\($0)" }
+    #expect(laid() == 2 * first)
+  }
+
+  @Test
+  func `a picker sheet measures its rows again for the words in them and no other`() {
+    var sent = PickerSheetViewState.Sent()
+    sent.items = [PickerSheetItem("Eins", id: "one")]
+    sent.order = [.group("small", label: "Klein", count: 1_234), "one"]
+    var state = PickerSheetViewState()
+    var words = fresh()
+    _ = state.adopt(sent, hasItems: true, wording: Wording())
+    let first = state.catalog
+    _ = state.adopt(sent, hasItems: true, wording: words)
+    #expect(state.catalog === first)
+    words.pickerSheet.count = { "\($0) Zeilen" }
+    _ = state.adopt(sent, hasItems: true, wording: words)
+    #expect(
+      state.catalog.groupWidth == first.groupWidth + "1234 Zeilen".count - "1,234".count)
   }
 }

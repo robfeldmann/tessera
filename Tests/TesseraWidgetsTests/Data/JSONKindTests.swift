@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
@@ -25,6 +25,7 @@ private final class JSONApp: @MainActor Application {
   var open = 0
   var activation = RowActivation.secondPress
   var isScrolled = false
+  var words = Wording()
 
   var body: some View {
     if isScrolled {
@@ -35,7 +36,7 @@ private final class JSONApp: @MainActor Application {
   }
 
   private var view: some View {
-    JSON(text: text, open: open).rowActivates(on: activation)
+    JSON(text: text, open: open).rowActivates(on: activation).wording(words)
   }
 
   init(_ text: String) {
@@ -121,6 +122,24 @@ struct JSONKindTests {
 
     #expect(count.value == 0)
     #expect(rows[1].hasPrefix("▌ │    0  0"))
+  }
+
+  @Test
+  func `a value is laid out again for the sentence it holds and no other`() {
+    let app = JSONApp(#"{"text": "one\ntwo"}"#)
+    let graph = focusedGraph(for: app)
+    let count = Count()
+    let counted: @Sendable () -> Void = { count.value += 1 }
+
+    JSONState.$onLayOut.withValue(counted) {
+      app.words.lines.more = { "\($0)" }
+      press(.down, app, graph)
+      #expect(count.value == 0)
+      app.words.lines.inText = { "\($0) Zeilen" }
+      let rows = press(.down, app, graph)
+      #expect(count.value == 1)
+      #expect(rows.contains { $0.contains("2 Zeilen") })
+    }
   }
 
   @Test

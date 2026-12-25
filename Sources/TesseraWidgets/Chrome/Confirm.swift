@@ -191,7 +191,8 @@ extension Confirm {
     if let key = KeyPattern(chord: keys) {
       declarations.append(
         KeyDeclaration(
-          key, label: action.lowercased(), event: ConfirmEvent.confirm.described,
+          key, label: wording.legend.buttonTitle(action),
+          event: ConfirmEvent.confirm.described,
           priority: 3, isDrawn: true))
     }
     declarations.append(

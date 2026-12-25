@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalBuffer
 import TesseraTerminalInput
 
@@ -319,7 +319,8 @@ extension Menu {
     {
       declarations.append(
         KeyDeclaration(
-          key, label: title?.lowercased() ?? wording.legend.menu, event: Button.click,
+          key, label: title.map(wording.legend.buttonTitle) ?? wording.legend.menu,
+          event: Button.click,
           isDrawn: true
         ))
     }

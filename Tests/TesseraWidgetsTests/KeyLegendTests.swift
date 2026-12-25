@@ -195,6 +195,20 @@ struct KeyLegendTests {
   }
 
   @Test
+  func `keys with the same words are one entry, and keys without any are not`() {
+    func entries(label: String) -> [KeyLegendEntry] {
+      KeyLegendEntry.entries(
+        from: [KeyCode.up, .enter].map {
+          DeclaredKey(
+            node: .root, declaration: declare($0, label), stage: .focused,
+            requiresFocus: true)
+        })
+    }
+    #expect(entries(label: "move").map(\.keys.count) == [2])
+    #expect(entries(label: "").map(\.keys.count) == [1, 1])
+  }
+
+  @Test
   func `at 40 columns it drops move and search whole and keeps the rest`() async throws {
     let grids = try await screens(
       of: pageScreen, columns: 40, profile: probe, keys: [.tab]

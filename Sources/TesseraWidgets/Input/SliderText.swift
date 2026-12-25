@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 
 /// How a slider writes its numbers.
 struct SliderText: Equatable {

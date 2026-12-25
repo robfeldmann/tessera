@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
@@ -264,7 +264,7 @@ extension QuestionsFigures {
   /// and the count alone where one cell each is too much.
   private mutating func putProgress(_ index: Int) {
     let total = sheet.items.count
-    let count = "\(index + 1) of \(total)"
+    let count = wording.position(index + 1, total)
     let room = width - cellWidth(of: count) - 2
     let cells = min(6, (room - (total - 1)) / total)
     var column = 0

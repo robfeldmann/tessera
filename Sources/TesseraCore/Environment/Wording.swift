@@ -1,5 +1,6 @@
 /// The words the library draws itself, or gives as a name to whoever reads the screen another
-/// way: `Running` in the head of a card, `12 more lines`, the action beside a key in a legend.
+/// way: the name of a key on its cap, the action beside it in a legend, the name of the divider
+/// between two panes.
 ///
 /// They are English until a program sets its own with ``View/wording(_:)``. A program starts
 /// from the English words and replaces those it wants, so a word it leaves alone, or one a
@@ -9,9 +10,9 @@
 /// extension Wording {
 ///   static let german: Self = {
 ///     var words = Self()
-///     words.card.running = "Läuft"
-///     words.legend.close = "schließen"
-///     words.lines.more = { $0 == 1 ? "1 weitere Zeile" : "\($0) weitere Zeilen" }
+///     words.keys.space = "Leertaste"
+///     words.legend.back = "zurück"
+///     words.splitView.resizePanes = "Bereiche anpassen"
 ///     return words
 ///   }()
 /// }
@@ -86,7 +87,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a card.
-  public var card: Card {
+  @_spi(Kinds) public var card: Card {
     _read { yield storage.groups.card }
     _modify {
       ensureUniqueStorage()
@@ -95,7 +96,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a carousel.
-  public var carousel: Carousel {
+  @_spi(Kinds) public var carousel: Carousel {
     _read { yield storage.groups.carousel }
     _modify {
       ensureUniqueStorage()
@@ -165,6 +166,7 @@ public struct Wording: Equatable, Sendable {
       yield &storage.groups.input
     }
   }
+
   /// The names of the keys, on a keycap and in a key legend.
   public var keys: Keys {
     _read { yield storage.groups.keys }
@@ -184,7 +186,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words for lines that are folded or hidden, in every kind that has some.
-  public var lines: Lines {
+  @_spi(Kinds) public var lines: Lines {
     _read { yield storage.groups.lines }
     _modify {
       ensureUniqueStorage()
@@ -193,7 +195,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a message.
-  public var message: Message {
+  @_spi(Kinds) public var message: Message {
     _read { yield storage.groups.message }
     _modify {
       ensureUniqueStorage()
@@ -220,7 +222,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of an overlay.
-  public var overlay: Overlay {
+  @_spi(Kinds) public var overlay: Overlay {
     _read { yield storage.groups.overlay }
     _modify {
       ensureUniqueStorage()
@@ -247,7 +249,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a picker sheet.
-  public var pickerSheet: PickerSheet {
+  @_spi(Kinds) public var pickerSheet: PickerSheet {
     _read { yield storage.groups.pickerSheet }
     _modify {
       ensureUniqueStorage()
@@ -256,7 +258,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a questionnaire.
-  public var questions: Questions {
+  @_spi(Kinds) public var questions: Questions {
     _read { yield storage.groups.questions }
     _modify {
       ensureUniqueStorage()
@@ -310,7 +312,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words for the units of a length of time.
-  public var units: Units {
+  @_spi(Kinds) public var units: Units {
     _read { yield storage.groups.units }
     _modify {
       ensureUniqueStorage()
@@ -343,7 +345,7 @@ extension EnvironmentValues {
   ///
   /// ```swift
   /// EnvironmentReader { environment in
-  ///   Text(environment.wording.card.running)
+  ///   Text(environment.wording.legend.back)
   /// }
   /// ```
   public var wording: Wording {
@@ -357,6 +359,10 @@ extension View {
   ///
   /// Dialogs, menus and every other layer opened from this view take them too. See
   /// ``Wording`` for how a program writes its own.
+  ///
+  /// Pass a wording held in a `static let`. A function is equal only to itself, so a wording
+  /// that writes a sentence in a `body` is a new one each time the body runs, and every view
+  /// that draws a word is then drawn again.
   public func wording(_ wording: Wording) -> some View {
     environment(\.wording, wording)
   }
@@ -366,6 +372,7 @@ extension View {
 
 /// A function that writes a sentence, held so that a group of words can be compared: a
 /// function equals only itself.
+@_spi(Kinds)
 @propertyWrapper
 public struct _WordingSentence<Function: Sendable>: Equatable, Sendable {
   private final class Box: Sendable {

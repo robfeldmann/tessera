@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 
 // MARK: - Catalog
 
@@ -92,7 +92,8 @@ final class PickerSheetCatalog: Equatable, Sendable {
         return widest
       }
       return max(
-        widest, cellWidth(of: "\(label) \(Wording.grouped(count ?? rows.count))"))
+        widest,
+        cellWidth(of: "\(label) \(wording.pickerSheet.count(count ?? rows.count))"))
     }
     hasDots = rows.contains { $0.dot != nil }
     icons = Set(rows.lazy.compactMap(\.icon))
@@ -117,6 +118,14 @@ final class PickerSheetCatalog: Equatable, Sendable {
 
   static func == (left: PickerSheetCatalog, right: PickerSheetCatalog) -> Bool {
     left === right
+  }
+
+  /// Whether the measures hold in `wording` too: it writes a fact, a keycap and a count as the
+  /// catalog's own does.
+  func isMeasured(in wording: Wording) -> Bool {
+    self.wording.keys == wording.keys && self.wording.units == wording.units
+      && self.wording.pickerSheet.free == wording.pickerSheet.free
+      && self.wording.pickerSheet.countsRows(as: wording.pickerSheet)
   }
 
   /// Whether a row has an icon that shows or a dot, for which every row keeps the lead

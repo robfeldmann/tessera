@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalInput
 
 /// Sets a number, or both ends of a range, by sliding along a line (`slider`).
