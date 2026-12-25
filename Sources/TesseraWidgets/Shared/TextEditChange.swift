@@ -42,7 +42,7 @@ struct TextEditChange {
   /// first bytes what was read ends with, and how many bytes were read.
   ///
   /// This is the search of Knuth, Morris and Pratt, so no byte of the text is read twice.
-  private static func match(
+  static func match(
     _ pattern: UnsafeBufferPointer<UInt8>, in text: UnsafeBufferPointer<UInt8>
   ) -> (length: Int, end: Int) {
     // For each start of the pattern, the longest shorter start that it ends with.
