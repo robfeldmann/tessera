@@ -1177,6 +1177,21 @@ This plan's own.
 - 2026-12-25 A `stacktrace` opens the code under the chosen call at once. The alternative waits for a press. (owner)
 - 2026-12-25 A program can replace the other English words Tessera draws, in 1.0. The alternative leaves them in English until after 1.0. (owner)
 - 2026-12-25 Milestone 5 is three pull requests, each on the one before: the controls and the readers under the views, the styles, then the twelve views with the marking desk. The alternative was one pull request. (owner)
+- 2026-12-25 A dropped step in `checklist` has the sign `⊘`, struck text, and the word `dropped` unstruck in `secondary` after it. The alternatives were another glyph alone and a squiggle under the text. (owner)
+- 2026-12-25 Motion keeps its speed when the terminal loses the focus: everything moving in the live log costs 1 to 2% of a core and 1 KB a second. The alternative slows it, which also slows a log somebody watches beside an editor. (owner to weigh)
+- 2026-12-25 The dividers of a `tiles` split stay blank until one is hovered or has the focus; `gutter` is the look with a handle always in sight. The alternative shows the dots on tiles too. (owner to weigh)
+- 2026-12-25 A carousel's slide between the ends has a peek on both sides, with one blank column to each; the first and the last slide have one wide peek. Two slides that loop peek as two that do not. (owner to weigh)
+- 2026-12-25 A chart's fill stays whole under a rule; without colour a textured fill and the rule alternate. (owner to weigh)
+- 2026-12-25 A divider in hand or with the focus shows its grip, a joint of two dividers and a plain `SplitView` with the focus do not. (owner to weigh)
+- 2026-12-25 The popover of a `checklist` takes no `j`, `k`, Home or End, and a short one passes the page keys on. (owner to weigh)
+- 2026-12-25 `json` draws nothing for a text that is not JSON. The alternative shows the text and the fault. (owner to weigh)
+- 2026-12-25 The copy key of `code` is `c` and cannot be changed; a program's own `c` loses while the code has the focus, and nothing says `Copied`. (owner to weigh)
+- 2026-12-25 The previews and folds of `code` and `ansi` open with the pointer only. The alternative adds a key, which a program can bind itself through `open`. (owner to weigh)
+- 2026-12-25 A press on the pill of `ansi` also gives the output the focus. `Scroll`'s pill leaves the focus where it is. (owner to weigh)
+- 2026-12-25 A column of an `md` table is shortened to its longest word, at least 16 and at most 20 cells. A table or a fence takes the focus only while it scrolls. (owner to weigh)
+- 2026-12-25 The address of a Markdown link without words cannot be commented on in `doc`. (owner to weigh)
+- 2026-12-25 A conversation makes every `message` avatar small. In ASCII the status sign stands in the header row, and a message without that row leaves it out. The alternatives were a wider inset on every message, and a second set of one-cell signs. (owner to weigh)
+- 2026-12-25 Text drops every control character, every bidirectional control, U+2028 and U+2029, in measuring and in drawing alike. The alternative keeps the bidirectional ones, with which a text can look like another. (owner to weigh)
 
 ## Discoveries
 
@@ -1305,6 +1320,13 @@ This plan's own.
 - 2026-12-25 On the optional parallel Linux job, `a program that leads its session cannot be suspended` ended once with SIGILL in its child process after 42 s. The job was rerun. — run 51724257289
 - 2026-12-25 A child process that nobody waits for hangs every exit test on Linux: Swift Testing 6.3.3 waits for any child and finds the same ended one again and again. A program that starts children must take the status of each one it lets go.
 - 2026-12-25 macOS throws away the last output of an ended program that nobody reads: on a bare pty 5 of 24 runs lost it after 0.6 s, and all did from 1 s on. A reader that takes output as it arrives loses only what comes while it is blocked that long.
+- 2026-12-25 A press inside a companion layer is also offered to its owner's outside presses, so the owner must tell the two apart.
+- 2026-12-25 The focus moves only for a press that is taken: a kind that scrolls must take a press on a plain row. `code` did not, and passed the first press by.
+- 2026-12-25 A wrapped code block in an `HStack` too narrow for it lays its rows out three times a key.
+- 2026-12-25 The harness's screen keeps no hyperlinks, so a test of an address reads the node or the bytes.
+- 2026-12-25 `ttyname` shares one buffer in a process: with tests in parallel, 4,981 of 16,000 calls on Linux got another terminal's name, and the suspended-program test ended with SIGILL. The fixture uses `ttyname_r`.
+- 2026-12-25 A row loop that ignores `region.visibleBounds` draws every row of a long view inside a `Scroll`: 31 ms a frame for a diff of 5,000 lines in a release build, 4 ms or less with the bound in debug.
+- 2026-12-25 At 256 colours the quiet red and green fills of most dark themes round to the same grey.
 
 ## Outcome
 
