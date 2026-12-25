@@ -1,7 +1,8 @@
 import TesseraCore
 
-/// A stack trace (`stacktrace`): an error and its frames, innermost first, drawn as a
-/// card, beside the selected frame's code, or as a mono well. It has no children.
+/// Where an error happened (`stacktrace`): what was thrown, then the chain of calls, the
+/// deepest one at the top. The looks are a framed report, a list next to the source of the
+/// chosen call, and bare fixed-width text. It has no children.
 @_spi(Kinds) public struct Stacktrace: KindView {
   package static var role: String { "stacktrace" }
 

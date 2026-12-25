@@ -3,8 +3,8 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// A notice near the bottom of the window (`toast`): a ring in the tone's colour around the
-/// tone's mark, the message, a detail and a button.
+/// A short-lived message shown low on the screen (`toast`). A frame in the color of its tone
+/// holds that tone's mark, the message, and optionally extra detail and a button.
 ///
 /// The node takes no cells: the notice is in a passive layer, centred above the window's
 /// dock, so the page never moves, and it takes neither focus nor a key. While the view with

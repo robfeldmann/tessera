@@ -58,7 +58,7 @@ import TesseraTerminalCore
   public var variant: SwitchVariant?
   /// The name of the setting; a labelled switch fills its row unless it is `compact`.
   public var label: String?
-  /// A muted line under the label.
+  /// A quiet explanation below the name of the setting.
   public var hint: String?
   /// The texts of the segment look, off first.
   public var labels: SwitchLabels?

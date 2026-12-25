@@ -4,7 +4,7 @@ package struct ColumnFitColumn: Equatable, Sendable {
   package let width: Int
   /// The hide order: a lower priority hides first.
   package let priority: Int
-  /// The column's share of the spare width, or zero for a column that does not grow. A
+  /// How large a part of the leftover width the column takes; zero means it does not grow. A
   /// negative or non-finite `grow` counts as zero.
   package let grow: Double
 

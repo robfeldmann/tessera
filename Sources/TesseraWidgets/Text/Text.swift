@@ -26,7 +26,7 @@ import TesseraCore
   public var text: Spans
   /// How the text breaks into lines.
   public var wrap: TextWrap?
-  /// Where an overflowing text is cut.
+  /// Which end loses characters when the text is too long.
   public var truncation: Truncation?
   /// The most lines the text shows.
   public var lineLimit: Int?

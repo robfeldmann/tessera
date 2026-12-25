@@ -40,7 +40,7 @@ public struct Field<Content: View>: ButtonHosting, KindView, _FocusWithinView,
 
   /// The field's name.
   public var label: Spans?
-  /// The help line, hidden while an error or a warning shows.
+  /// Advice about the value; an error or a warning takes its place.
   public var hint: Spans?
   /// The error: a note and a ring on the control, or the ring alone.
   public var errorNote: FieldNote?
@@ -89,7 +89,7 @@ public struct Field<Content: View>: ButtonHosting, KindView, _FocusWithinView,
     self.content = content()
   }
 
-  /// This field with `hint` as its help line, hidden while an error or a warning shows.
+  /// This field advising with `hint`, which gives way to an error or a warning.
   public func hint(_ hint: some SpansConvertible) -> Self {
     setting(\.hint, hint.spans)
   }

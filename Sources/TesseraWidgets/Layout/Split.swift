@@ -1,14 +1,14 @@
 import TesseraCore
 
-/// Panes the user resizes (`split`): each child is a pane, with a divider between two panes.
+/// Areas whose borders the user can drag (`split`). Every child gets a pane, and neighbors
+/// are separated by a divider.
 ///
 /// A `hairline` split draws one ring around its panes and a line between two; `gutter` and
-/// `tiles` draw each pane as a card. The divider moves cells between the two panes beside
-/// it, by the pointer, and by the keys while it has focus, and a double-click or `=` shares
-/// them out by `sizes` again. A divider moves in a split over a binding of `sizes`, or with
-/// ``onChange(_:)``: it is then a stop of Tab, and a press focuses it. Without a binding the
-/// split keeps the shares the person gave the panes until the program sets other `sizes`.
-/// With neither, its dividers do not move.
+/// `tiles` draw each pane as a card. Moving a divider takes room from one neighbor and gives
+/// it to the other, by the pointer and, over a binding of `sizes`, by the keys while it has
+/// focus, and a double-click or `=` shares that room out by `sizes` again. With
+/// ``onChange(_:)`` the split keeps the shares the person gave the panes until the program
+/// sets other `sizes`. With neither, its dividers do not move.
 @_spi(Kinds) public struct Split<Content: View>: KindView, StatefulView {
   package static var role: String { "split" }
 

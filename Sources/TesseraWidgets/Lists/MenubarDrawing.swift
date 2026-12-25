@@ -24,7 +24,7 @@ struct MenubarModel: Equatable, Sendable {
 
 /// How a menubar lays itself out: a variant, or a strip docked to the bottom edge.
 enum MenubarLayout: Equatable, Sendable {
-  /// A strip pinned to the bottom edge of the window, its menus opening upward.
+  /// The bar sits at the foot of the window and its menus pop up above it.
   case dock
   case pill
   case strip

@@ -47,7 +47,7 @@ import TesseraTerminalCore
   public var title: Spans?
   /// The head's icon.
   public var icon: IconName?
-  /// Muted text after the title.
+  /// Quiet extra information following the title.
   public var meta: Spans?
   /// The state chip in the head.
   public var status: WorkStatus?

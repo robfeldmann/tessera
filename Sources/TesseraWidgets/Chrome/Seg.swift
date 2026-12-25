@@ -50,8 +50,8 @@ import TesseraLayout
     }
   }
 
-  /// A segment of `text` after `icon`, in group `side`, dropped before segments of higher
-  /// `priority` when the strip is narrow, with `content` between the icon and the text.
+  /// A segment showing `icon`, `content` and `text`, in that order, in the group `side`. A
+  /// crowded strip gives it up before segments with a greater `priority`.
   public init(
     _ text: some SpansConvertible,
     icon: IconName? = nil,
@@ -66,8 +66,8 @@ import TesseraLayout
     self.content = content()
   }
 
-  /// A segment of `icon` alone, in group `side`, dropped before segments of higher
-  /// `priority` when the strip is narrow, with `content` after the icon.
+  /// A segment showing `icon` and then `content`, in the group `side`. A crowded strip
+  /// gives it up before segments with a greater `priority`.
   public init(
     icon: IconName? = nil,
     side: SegSide? = nil,
@@ -153,8 +153,8 @@ extension Seg: ButtonHosting {
 }
 
 extension Seg where Content == EmptyView {
-  /// A segment of `text` after `icon`, in group `side`, dropped before segments of higher
-  /// `priority` when the strip is narrow.
+  /// A segment showing `icon` and then `text`, in the group `side`. A crowded strip gives
+  /// it up before segments with a greater `priority`.
   public init(
     _ text: some SpansConvertible,
     icon: IconName? = nil,
@@ -164,8 +164,8 @@ extension Seg where Content == EmptyView {
     self.init(text, icon: icon, side: side, priority: priority) {}
   }
 
-  /// A segment of `icon` alone, in group `side`, dropped before segments of higher
-  /// `priority` when the strip is narrow.
+  /// A segment showing only `icon`, in the group `side`. A crowded strip gives it up before
+  /// segments with a greater `priority`.
   public init(
     icon: IconName? = nil,
     side: SegSide? = nil,

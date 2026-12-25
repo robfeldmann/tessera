@@ -2,7 +2,8 @@ import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// A value picked from a menu of options (`select`), optionally narrowed by a search.
+/// Chooses one of several options from a drop-down menu (`select`); a search field can be
+/// added to filter them.
 ///
 /// The trigger is one row that takes focus. Enter, Space, the down arrow or a click opens
 /// its menu under it, or above it where there is no room below, and the menu takes every
@@ -69,7 +70,7 @@ import TesseraTerminalInput
   public var query: String?
   /// The search caret, in UTF-16 units into the query.
   public var cursor: Int?
-  /// The size of the whole set the options are drawn from.
+  /// How many options exist in all, when only some of them are sent.
   public var total: Int?
   /// The menu's text when it has no options.
   public var emptyText: String?

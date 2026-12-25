@@ -65,7 +65,7 @@ import TesseraTerminalInput
   public var isSelectable = false
   /// Which row is highlighted, by its id.
   public var selected: String?
-  /// The muted text shown when there are no rows.
+  /// A quiet note that stands in for the rows of an empty table.
   public var empty: Spans?
   /// Which column orders the rows, and in which direction.
   public var sort: TableSort?
@@ -259,7 +259,7 @@ import TesseraTerminalInput
     setting(\.selected, id)
   }
 
-  /// This table with `text` shown, muted and centered, when it has no rows.
+  /// This table saying `text`, quietly and in the middle, in place of missing rows.
   public func empty(_ text: some SpansConvertible) -> Self {
     setting(\.empty, text.spans)
   }

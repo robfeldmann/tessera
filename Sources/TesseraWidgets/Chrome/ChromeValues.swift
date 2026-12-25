@@ -46,11 +46,11 @@ import TesseraCore
 
 /// The edge of the layer an overlay docks to.
 @_spi(Kinds) public enum OverlaySide: NamedOption {
-  /// A drawer along the bottom edge.
+  /// Docked at the bottom, as a drawer.
   case bottom
   /// A full-height sheet on the left edge.
   case left
-  /// A full-height sheet on the right edge.
+  /// Docked on the right, from top to bottom.
   case right
 }
 
@@ -59,7 +59,7 @@ import TesseraCore
 @_spi(Kinds) public enum OverlaySize: Hashable, PropValue, Sendable {
   /// This fraction of the layer, which only a docked overlay honors.
   case fraction(Double)
-  /// A sheet filling the layer.
+  /// Takes up the whole layer.
   case full
   /// Large.
   case lg
@@ -97,6 +97,6 @@ import TesseraCore
 @_spi(Kinds) public enum SegSide: NamedOption {
   /// The left group.
   case left
-  /// The right group, pushed to the strip's right edge.
+  /// Joins the group that ends at the last column.
   case right
 }

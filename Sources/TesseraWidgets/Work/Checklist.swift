@@ -1,7 +1,8 @@
 import TesseraCore
 
-/// A phased todo list (`checklist`): every phase with its items, a pill with the open
-/// items in a popover, or a "still open" disclosure. It takes no children.
+/// Progress through a to-do list grouped into phases (`checklist`). It can show everything,
+/// or shrink to a small label that pops up what remains, or to a foldable "still open"
+/// group. It takes no children.
 @_spi(Kinds) public struct Checklist: KindView {
   package static var role: String { "checklist" }
 

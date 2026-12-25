@@ -2,7 +2,8 @@ import TesseraCore
 import TesseraTerminalBuffer
 import TesseraTerminalInput
 
-/// A button that opens a popover of rows (`menu`). Choosing a row runs its act.
+/// Offers a list of commands behind a button (`menu`): the list pops up when it is pressed,
+/// and picking a line performs that command.
 ///
 /// The trigger is one row and draws as a ``Button``; it takes no focus. A click on it, or
 /// the key it shows, opens the menu under it, or above it where there is no room below.

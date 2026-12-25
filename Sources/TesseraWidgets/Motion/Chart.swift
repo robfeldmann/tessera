@@ -85,13 +85,14 @@ import TesseraCore
     self.init(.bars(bars))
   }
 
-  /// A one-line row of thin `spark` bars, a trend beside a number.
+  /// Tiny bars, one per `spark` value, in a single line: enough to show which way a number
+  /// has been going.
   public init(spark: [ChartBar]) {
     self.init(.spark(spark))
   }
 
-  /// A line of one series of `points` over time, with its last value beside the plot; a
-  /// gap breaks the line.
+  /// One series of `points` joined by a line, in order of time. The newest value is written
+  /// next to the plot, and missing data interrupts the line.
   public init(line points: [ChartValue]) {
     self.init(.line(points))
   }
@@ -112,8 +113,9 @@ import TesseraCore
     self.init(.lines(series))
   }
 
-  /// An area of one series of `points` over time, filled from the plot's lowest row in a
-  /// soft shade, with its last value beside the plot; a gap leaves its column empty.
+  /// One series of `points` over time with the space below it shaded lightly, down to the
+  /// bottom of the plot. The newest value is written next to it, and missing data leaves a
+  /// column blank.
   public init(area points: [ChartValue]) {
     self.init(.area(points))
   }
@@ -161,7 +163,7 @@ import TesseraCore
     setting(\.unit, unit)
   }
 
-  /// This line or area showing, or hiding, its last value beside the plot.
+  /// This line or area with or without the newest value written next to it.
   public func last(_ show: Bool) -> Self {
     setting(\.last, .show(show))
   }

@@ -2,8 +2,8 @@ import TesseraCore
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// The shape of content that is still on its way (`skeleton`): blocks where lines of text,
-/// an avatar, table rows, stat tiles or a whole chart will stand.
+/// A placeholder shaped like what is being loaded (`skeleton`): it puts blocks where the
+/// text, portrait, table, figures or chart will appear.
 ///
 /// With colours that blend, the blocks are half a cell high in `off.fill`; with sixteen
 /// colours, none, or ASCII glyphs they are shades. `shimmer`, the default, passes a band one

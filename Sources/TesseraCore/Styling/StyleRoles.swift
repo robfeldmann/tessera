@@ -80,7 +80,8 @@ package struct TerminalColorInputs: Equatable, Sendable {
 
 /// A role a view draws in: a meaning, resolved to a complete `Style` for the terminal at hand.
 package enum StyleRole: CaseIterable, Hashable, Sendable {
-  /// The application accent: selection, the primary action, work in progress.
+  /// The program's own color, marking what is selected, the main button and whatever is
+  /// under way.
   case accent
   /// Structural lines: frames, rules, separators, tracks.
   case border

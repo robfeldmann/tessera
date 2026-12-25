@@ -154,7 +154,7 @@ import TesseraCore
   case auto
   /// Old on the left, new on the right.
   case split
-  /// One column, numbered once per line.
+  /// Old and new lines interleaved in a single column, each with one line number.
   case unified
 }
 
@@ -219,7 +219,7 @@ import TesseraCore
   /// Each source gets a little numbered tag that follows the cited words. Used when no
   /// style is chosen.
   case chip
-  /// The run underlined in dots, with superscript numbers after it.
+  /// Marks the cited words with a dotted line below and raised source numbers.
   case note
   /// A rounded label with the site of the first source, plus how many others there are.
   case pill
@@ -227,7 +227,7 @@ import TesseraCore
 
 /// How long a text's lines may grow.
 @_spi(Kinds) public enum TextMeasure: NamedOption {
-  /// Capped at 80 cells, for readable paragraphs.
+  /// Lines no longer than 80 cells, a comfortable measure for running text.
   case prose
 }
 
@@ -254,8 +254,9 @@ import TesseraCore
 @_spi(Kinds) public enum TextWrap: NamedOption {
   /// Breaks anywhere.
   case char
-  /// Keeps each newline-separated line on one line.
+  /// Never wraps: only the text's own newlines start new rows.
   case none
-  /// Breaks between words, and by character a word longer than the line: the default.
+  /// Wraps at spaces, splitting a word only when it cannot fit on any line. This applies
+  /// when nothing else is set.
   case word
 }

@@ -43,7 +43,7 @@ import TesseraTerminalInput
   public var isRange = false
   /// Whether the popover shows.
   public var isOpen = false
-  /// The text shown in the field without a selection.
+  /// What the field reads while no date is chosen.
   public var placeholder: String?
   /// The month the popover shows, `YYYY-MM`.
   public var month: String?
@@ -59,7 +59,7 @@ import TesseraTerminalInput
   public var marks: [CalendarMark] = []
   /// The date the arrow keys point at in the open month, marked with a ring.
   public var cursor: String?
-  /// A muted line under the days.
+  /// A quiet remark below the calendar's days.
   public var note: String?
 
   /// Whether the field is dimmed and inert, and why.

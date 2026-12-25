@@ -47,8 +47,8 @@ import TesseraCore
     self.hunks = hunks
   }
 
-  /// This diff of the file `path`, whose name picks the grammar when there is no
-  /// language. It is not drawn.
+  /// This diff as changes to the file `path`. Without a language, that name decides the
+  /// syntax coloring; the path itself is not shown.
   public func path(_ path: String) -> Self {
     setting(\.path, path)
   }

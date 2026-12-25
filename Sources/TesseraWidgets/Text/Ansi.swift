@@ -48,8 +48,8 @@ import TesseraCore
     setting(\.preview, TextPreview(lines: lines))
   }
 
-  /// This output keeping its tail in view, or not: a block with a greatest height stays
-  /// scrolled to the bottom until the person scrolls away.
+  /// This output following what is newest, or not. When its height is limited, it stays at
+  /// the end as text arrives, unless the user scrolls elsewhere.
   public func follow(_ follow: Bool = true) -> Self {
     setting(\.follows, follow)
   }

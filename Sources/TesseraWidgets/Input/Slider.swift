@@ -1,7 +1,7 @@
 import TesseraCore
 import TesseraTerminalInput
 
-/// A value, or a range of two, dragged along a track (`slider`).
+/// Sets a number, or both ends of a range, by sliding along a line (`slider`).
 ///
 /// The slider is a line with a thumb, its ticks on the line. It draws the program's value,
 /// moved to the nearest step within the bounds, and asks for another through

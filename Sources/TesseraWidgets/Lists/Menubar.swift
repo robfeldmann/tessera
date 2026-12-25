@@ -2,8 +2,8 @@ import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// A row of menus across the top of an app (`menubar`). Opening or closing a menu names
-/// it and says whether it is now open.
+/// The line of menu titles a program keeps along an edge, usually the top (`menubar`). When
+/// a menu opens or closes, the program hears which one and its new state.
 ///
 /// The program's `open` opens a menu; a person can always close it, with Esc, a press
 /// outside or a choice, and the close holds until the program gives `open` another value.
@@ -166,9 +166,9 @@ import TesseraTerminalInput
     setting(\.variant, variant)
   }
 
-  /// This strip pinned to the bottom edge of the window, its menus opening upward when
-  /// `docked` is true. The edge belongs to the bar's row in the window, which a menubar
-  /// does not yet learn, so this is how a fixture places one.
+  /// This strip treated, when `docked` is true, as sitting at the foot of the window, so
+  /// that its menus pop up above it. The edge belongs to the bar's row in the window, which
+  /// a menubar does not yet learn, so this is how a fixture places one.
   @_spi(Kinds) public func docked(_ docked: Bool = true) -> Self {
     var copy = self
     copy.isDocked = docked

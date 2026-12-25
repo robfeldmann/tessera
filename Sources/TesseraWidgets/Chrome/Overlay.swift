@@ -64,7 +64,7 @@ public struct Overlay<Content: View, End: View, Foot: View>: KindView,
   /// The icon before the title.
   public var icon: IconName?
 
-  /// Muted text after the title.
+  /// Quiet extra information following the title.
   public var meta: Spans?
 
   /// Whether the card is drawn where the view stands and not in a layer.

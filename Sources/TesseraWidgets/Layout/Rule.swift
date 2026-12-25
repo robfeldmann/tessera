@@ -26,7 +26,7 @@ import TesseraTerminalCore
   public var variant: RuleVariant?
   /// The label on the rule.
   public var label: Spans?
-  /// The icon before the label.
+  /// A symbol that leads the label.
   public var icon: IconName?
   /// The time after the label.
   public var time: String?
@@ -64,8 +64,7 @@ import TesseraTerminalCore
     Slot("end", end).shrink(0)
   }
 
-  /// A rule labelled `label`, with `icon` before the label and `time` after it, and `end` at
-  /// its end.
+  /// A rule that reads `icon`, `label` and `time` in that order, with `end` at the far side.
   public init(
     _ label: (any SpansConvertible)? = nil,
     icon: IconName? = nil,
@@ -239,7 +238,7 @@ import TesseraTerminalCore
 }
 
 extension Rule where End == EmptyView {
-  /// A rule labelled `label`, with `icon` before the label and `time` after it.
+  /// A rule that reads `icon`, `label` and `time` in that order.
   public init(
     _ label: (any SpansConvertible)? = nil,
     icon: IconName? = nil,

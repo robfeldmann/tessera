@@ -4,8 +4,8 @@ import TesseraTerminalCore
 /// The columns of a key and value grid, from what its keys and values ask for and the width
 /// it is offered.
 ///
-/// Every key sits in one column as wide as the widest key, and every value starts one `gap`
-/// after it, so the values line up. A value wraps within the room that is left. When that room
+/// Keys share a single column sized to the longest one, and values begin one `gap` past it,
+/// which aligns them. A value wraps within the room that is left. When that room
 /// is narrower than `minimumValue` cells, and narrower than the widest value, a row stacks: its
 /// key takes a line of its own and its value starts at column 0, both within the whole width.
 package struct KeyValueColumns: Equatable, Sendable {

@@ -60,11 +60,11 @@ import TesseraTerminalInput
   public var anchor: Int?
   /// The styled ranges of the text.
   public var decorations: [EditorDecor] = []
-  /// A completion drawn dim right after the caret.
+  /// A suggested ending for what is being typed, shown faintly from the caret on.
   public var ghost: String?
   /// Dim text shown while the text is empty.
   public var placeholder: Spans?
-  /// Spans before the first line.
+  /// Styled text that leads the first line.
   public var prompt: Spans?
   /// A mode label in a chip, which also turns native editing off.
   public var mode: String?
@@ -74,7 +74,7 @@ import TesseraTerminalInput
   public var isHighlighted: Bool?  // swiftlint:disable:this discouraged_optional_boolean
   /// Whether the text cannot be edited.
   public var isReadonly = false
-  /// Whether the owner accepts an atomic send of text.
+  /// Whether the program takes a `send`, a whole text delivered at once, into this field.
   public var isSendable = false
   /// Whether text typed while the program cannot read input yet is kept and drawn.
   public var hasTypeahead = false

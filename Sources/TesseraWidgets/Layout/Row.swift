@@ -59,7 +59,7 @@ import TesseraLayout
     setting(\.justification, justification)
   }
 
-  /// This view with its children flowing onto more lines when they do not fit.
+  /// This row told whether children that exceed its width carry on to another line.
   public func wrap(_ wrap: Bool = true) -> Self {
     setting(\.wraps, wrap)
   }

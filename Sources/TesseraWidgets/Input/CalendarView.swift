@@ -52,7 +52,7 @@ import TesseraTerminalInput
   public var presets: [CalendarPreset] = []
   /// The id of the active preset.
   public var preset: String?
-  /// A muted line under the days.
+  /// A quiet remark below the calendar's days.
   public var note: String?
 
   private var changeAction: ((CalendarValue) -> Void)?

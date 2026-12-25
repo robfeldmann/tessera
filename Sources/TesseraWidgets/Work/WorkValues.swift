@@ -49,7 +49,7 @@ private struct WorkFields {
   public var text: Spans
   /// The item's state.
   public var status: ChecklistItemStatus?
-  /// A line under the item.
+  /// A remark shown below the entry.
   public var note: Spans?
 
   package var descriptionValue: DescriptionValue {
@@ -127,9 +127,11 @@ private struct WorkFields {
   /// The agent chat look: an accent bubble for the end side, plain prose under a small
   /// avatar and the name for the start side.
   case auto
-  /// Bubbles on both sides, the start side soft gray beside an avatar.
+  /// Every message sits in a rounded box; those of others are pale gray and stand next to
+  /// their picture.
   case bubble
-  /// Rows from the left with an avatar, a name and a time, the body under them.
+  /// No boxes and all on one side: picture, author and hour head each message, with the text
+  /// below.
   case flat
 }
 
@@ -313,9 +315,10 @@ private struct WorkFields {
   /// For a single short question in the middle of a transcript: its text, a chip for each
   /// choice with the key that picks it, and a hint, all in line with what surrounds them.
   case inline
-  /// Every question in order; answered ones fold to one line.
+  /// All questions at once, one after another; each shrinks to a single row once answered.
   case list
-  /// One card per question with progress and Back, Skip and Next.
+  /// A question at a time, showing how far along the user is, with buttons to go back, pass
+  /// over or go on.
   case steps
 }
 
@@ -331,7 +334,7 @@ public struct QuestionChoice: Hashable, PropValue, ExpressibleByStringLiteral, S
   public var value: String
   /// What the choice reads as; the value when `nil`.
   public var label: String?
-  /// A second line on a card.
+  /// Further explanation of the choice, below its name on a card.
   public var detail: String?
 
   package var descriptionValue: DescriptionValue {
@@ -449,7 +452,7 @@ public enum QuestionAnswer: Hashable, PropValue, ExpressibleByArrayLiteral,
   public var id: String
   /// The question.
   public var prompt: String?
-  /// A line under the prompt.
+  /// Extra explanation that follows the question.
   public var description: String?
   /// The choices.
   public var choices: [QuestionChoice]

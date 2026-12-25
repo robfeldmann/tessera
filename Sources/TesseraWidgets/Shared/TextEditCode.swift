@@ -98,8 +98,8 @@ private struct TextEditCode {
 }
 
 extension TextEditState {
-  /// The cell of a code of `length` cells that the next key goes to, counted from zero: the
-  /// one the caret stands on, and the last one when the caret stands after a full code.
+  /// Which of the `length` boxes of a code receives typing, counted from zero: the one the
+  /// caret stands on, and the last one when the caret stands after a full code.
   package func activeCell(in text: String, length: Int) -> Int {
     min(Self.characters(before: cursor, in: text), length - 1)
   }

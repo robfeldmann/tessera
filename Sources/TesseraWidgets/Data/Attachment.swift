@@ -35,7 +35,7 @@ import TesseraCore
   /// The extension it shows and uses for its file family; by default the name's, else the
   /// MIME type's.
   public var fileExtension: String?
-  /// The MIME type, which picks the file family when the extension says nothing.
+  /// The file's media type, used to classify it if its extension does not tell what it is.
   public var mime: String?
   /// The size in bytes.
   public var size: Int?
@@ -100,8 +100,9 @@ import TesseraCore
     setting(\.state, state)
   }
 
-  /// This attachment's progress while busy, from 0 to 1 and clamped; without it the line
-  /// sweeps.
+  /// This attachment `progress` of the way through, for the busy states; values outside 0
+  /// to 1 are clamped. With `nil` the progress line keeps moving, to show work whose end is
+  /// not known.
   public func progress(_ progress: Double?) -> Self {
     setting(\.progress, progress)
   }

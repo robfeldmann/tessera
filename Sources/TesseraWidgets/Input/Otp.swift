@@ -52,7 +52,7 @@ import TesseraTerminalInput
   public var mask: OtpMask?
   /// The verdict the cells are ringed as.
   public var state: OtpState?
-  /// A quiet line under the cells.
+  /// A subdued remark below the boxes.
   public var hint: String?
   /// Whether the code is dimmed and inert, and why.
   public var disabled: Disabling?

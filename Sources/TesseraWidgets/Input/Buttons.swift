@@ -1,7 +1,8 @@
 import TesseraCore
 import TesseraLayout
 
-/// Buttons drawn as one control (`buttons`): joined, split, or a toolbar well.
+/// Several buttons that read as a single unit (`buttons`): butted together, as a main action
+/// with its menu, or sharing a toolbar's tray.
 ///
 /// The group is a row of its buttons between two caps that drops buttons like a priority
 /// row, and draws a divider only between the buttons it keeps. It takes no focus and

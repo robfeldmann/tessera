@@ -34,7 +34,7 @@ import TesseraTerminalBuffer
   public var text: String?
   /// The stable id the avatar stands for; it draws nothing, since every tile has the same fill.
   public var seed: String?
-  /// The icon or provider drawn instead of the initials.
+  /// A symbol or a provider's mark that replaces the initials.
   public var icon: IconName?
   /// The blob id of its picture.
   public var blob: String?
@@ -49,9 +49,8 @@ import TesseraTerminalBuffer
       size: size ?? .md, status: status)
   }
 
-  /// An avatar standing for `text`, with the stable id `seed` (which draws nothing), drawn
-  /// as `icon` instead of the initials, and over the face as the picture the blob id `blob`
-  /// names.
+  /// An avatar for `text`. `seed` is a stable id that has no visible effect. An `icon`
+  /// replaces the initials, and the picture stored as `blob` covers the tile.
   public init(
     _ text: String? = nil,
     seed: String? = nil,

@@ -4,9 +4,9 @@ import TesseraCore
 @_spi(Kinds) public enum SpinnerStyle: NamedOption {
   /// A ten-frame braille glyph, one after another.
   case braille
-  /// Three dots pulsing one after another.
+  /// Three dots that light up in sequence.
   case dots
-  /// A dot circling a faint ring.
+  /// One bright dot travels around a dim circle.
   case orbit
   /// A thinking glyph that cycles through a burst of stars.
   case starburst
@@ -14,7 +14,7 @@ import TesseraCore
 
 /// How a shimmer's band of light moves.
 @_spi(Kinds) public enum ShimmerMode: NamedOption {
-  /// Sweeps left to right and restarts.
+  /// Travels rightward and, on reaching the end, starts again from the left.
   case classic
   /// Bounces back and forth.
   case kitt
@@ -54,7 +54,7 @@ import TesseraCore
 @_spi(Kinds) public enum SkeletonVariant: NamedOption {
   /// Soft blocks that turn a step brighter every other second.
   case pulse
-  /// Soft blocks with a band of light sweeping across them.
+  /// Pale blocks over which a brighter stripe keeps moving.
   case shimmer
   /// Only the shapes' borders, dashed, unfilled and still.
   case wire
@@ -66,7 +66,7 @@ import TesseraCore
   case avatar
   /// One block as wide as the view.
   case block
-  /// Stat tiles side by side.
+  /// Stands for a line of ``Stats`` tiles.
   case card
   /// Table-like rows.
   case rows
@@ -195,7 +195,7 @@ import TesseraCore
 
   package static var fields: Set<String> { ["label", "title", "tone", "value"] }
 
-  /// The bar's value; a zero, negative or missing one draws a stub.
+  /// How high the bar reaches. Zero, a negative number or no number leaves only a sliver.
   public var value: Double
   /// Its x label.
   public var label: String?
@@ -347,7 +347,7 @@ public struct ChartValue: ExpressibleByFloatLiteral,
   case areas([ChartSeries])
   /// One bar per entry.
   case bars([ChartBar])
-  /// A ring of segments with a legend beside it.
+  /// Shares of a total drawn as a circle with a hole, and a key to them alongside.
   case donut([ChartSegment])
   /// Rows of columns of intensities from 0 to 1, a missing cell drawn transparent.
   case heatmap([[Double?]])

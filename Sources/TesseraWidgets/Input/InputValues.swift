@@ -4,13 +4,14 @@ import TesseraCore
 @_spi(Kinds) public enum ButtonsVariant: NamedOption {
   /// One hairline ring and outer corners around all the buttons, dividers between them.
   case joined
-  /// An action and its menu, read as one control: for two buttons.
+  /// Two buttons that belong together, the main one and the one that opens its menu.
   case split
   /// A soft well of bare icon buttons: a pane's tool strip.
   case toolbar
 }
 
-/// A day a calendar or a date field marks with a dot, in the accent or a tone's color.
+/// A date picked out by a small dot in a calendar, colored by its tone or else by the
+/// accent.
 ///
 /// A day is written `YYYY-MM-DD`, and a string literal is a mark in the accent.
 @_spi(Kinds)
@@ -40,7 +41,7 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
     self.tone = tone
   }
 
-  /// A dot in the accent on the day `value`.
+  /// Marks the date `value` with a dot of the accent color.
   public init(stringLiteral value: String) {
     self.init(value)
   }
@@ -105,7 +106,7 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
 @_spi(Kinds) public enum CalendarVariant: NamedOption {
   /// A month grid.
   case month
-  /// Presets beside a week strip.
+  /// One week in a line, with shortcuts for common choices next to it.
   case week
 }
 
@@ -141,7 +142,7 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
   public var help: String?
   /// Whether the button is faded and inert, and why.
   public var disabled: Disabling?
-  /// Whether a spinner takes the icon's place and the button is inert.
+  /// Whether the button is working: it shows a spinner for its icon and does not react.
   public var isBusy = false
 
   package var descriptionValue: DescriptionValue {
@@ -284,7 +285,7 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
 
 /// How a field draws.
 @_spi(Kinds) public enum FieldVariant: NamedOption {
-  /// A right-aligned label column, so the controls of one form line up.
+  /// Labels form a column, flush right, which lets every control start at the same place.
   case grid
   /// One line of a settings list: label and hint stacked on one side, the control opposite.
   case row
@@ -379,7 +380,7 @@ public struct SelectOption: ExpressibleByStringLiteral, Hashable, PropValue,
   public var icon: IconName?
   /// A heading for a section: consecutive options naming the same group sit under one.
   public var group: String?
-  /// Whether the option is drawn faint and never picked.
+  /// Whether the option cannot be chosen; it is shown dimmed.
   public var isDisabled = false
 
   package var descriptionValue: DescriptionValue {
@@ -415,7 +416,7 @@ public struct SelectOption: ExpressibleByStringLiteral, Hashable, PropValue,
     self.init(value)
   }
 
-  /// This option drawn faint and never picked when `disabled` is true.
+  /// This option shown dimmed and ruled out when `disabled` is true.
   public func disabled(_ disabled: Bool = true) -> Self {
     var copy = self
     copy.isDisabled = disabled
@@ -427,7 +428,7 @@ public struct SelectOption: ExpressibleByStringLiteral, Hashable, PropValue,
 @_spi(Kinds) public enum SelectVariant: NamedOption {
   /// A framed trigger, for forms and settings.
   case field
-  /// A trigger without a ring, for panel heads and bars.
+  /// No frame around the closed select, which suits a header or a toolbar.
   case quiet
 }
 
@@ -491,7 +492,7 @@ public struct SelectOption: ExpressibleByStringLiteral, Hashable, PropValue,
   }
 }
 
-/// The value of a slider: one, or a pair for a range with two thumbs.
+/// What a slider holds: a single number, or two that bound a range.
 @_spi(Kinds) public enum SliderValue: Hashable, PropValue, Sendable {
   /// A range's low and high values.
   case range(ClosedRange<Double>)
@@ -512,7 +513,7 @@ public struct SelectOption: ExpressibleByStringLiteral, Hashable, PropValue,
 
 /// How a slider draws.
 @_spi(Kinds) public enum SliderVariant: NamedOption {
-  /// One row: the label, a quiet track and the value at the right.
+  /// Label, thin track and number share a line, the number coming last.
   case `default`
   /// An accent fill and thumb, the label over the track, the end values under it.
   case accent

@@ -4,7 +4,7 @@ import TesseraCore
 
 /// How a breadcrumb draws.
 @_spi(Kinds) public enum BreadcrumbVariant: NamedOption {
-  /// Crumbs with an optional icon and chevrons between them.
+  /// The steps are separated by chevrons, and each may have a symbol.
   case chevron
   /// Written like a file path in the mono face: `/` separates the names, the last one stands
   /// out from those before it, and icons are left out.
@@ -29,7 +29,7 @@ import TesseraCore
 
 /// How a menubar draws.
 @_spi(Kinds) public enum MenubarVariant: NamedOption {
-  /// A frosted capsule floating over an app, with an accent mark.
+  /// A rounded, translucent bar hovering above the program, with a mark in the accent color.
   case pill
   /// A hairline strip across the width.
   case strip
@@ -37,7 +37,8 @@ import TesseraCore
 
 /// How a nav draws.
 @_spi(Kinds) public enum NavVariant: NamedOption {
-  /// Text links over a hairline, the active one underlined.
+  /// Plain words in a line with a thin rule below; a stroke under a word tells which is
+  /// current.
   case links
   /// The items share a shallow tray, and the current one looks lifted out of it.
   case pills
@@ -45,7 +46,7 @@ import TesseraCore
 
 /// How a pager draws.
 @_spi(Kinds) public enum PagerVariant: NamedOption {
-  /// A row closing a list that grows on demand, which asks for the next page.
+  /// The last line of a long list: pressing it fetches more items.
   case more
   /// Page pills a person jumps between.
   case pages
@@ -67,19 +68,19 @@ import TesseraCore
   case lg
   /// A sheet the size of a command palette whose height follows the number of rows.
   case md
-  /// A sheet filling the surface, with no backdrop.
+  /// Covers all of the surface, so nothing is dimmed behind it.
   case screen
 }
 
 /// A picker's row template.
 @_spi(Kinds) public enum PickerLayout: NamedOption {
-  /// A row with its detail on its own line.
+  /// Two lines for each entry: the name, then what describes it.
   case cards
   /// One line a row.
   case rows
   /// A node a row, drawn by the item's node style.
   case timeline
-  /// Depth guides and a disclosure chevron.
+  /// Lines show how deep an entry is nested, and a chevron opens and closes a branch.
   case tree
 }
 
@@ -112,7 +113,7 @@ import TesseraCore
 
 /// What a picker shows.
 @_spi(Kinds) public enum PickerState: NamedOption {
-  /// Its message in an alert card.
+  /// The text of what failed, inside a warning box.
   case error
   /// Skeleton rows.
   case loading
@@ -143,7 +144,7 @@ import TesseraCore
   case num
   /// A price, sent as text.
   case price
-  /// Text, growing to fit its values.
+  /// Words, in a column that widens to hold them.
   case text
   /// A time, sent as text.
   case time
@@ -202,7 +203,7 @@ public enum BreadcrumbID: ExpressibleByIntegerLiteral,
   }
 }
 
-/// A list's height cap: a number of lines, or a fraction of the window.
+/// How tall a list may become, counted in lines or as a part of the window's height.
 @_spi(Kinds) public enum ListMax: Hashable, PropValue, Sendable {
   /// This fraction of the window's height, where 0.5 is half.
   case fraction(Double)
@@ -283,7 +284,7 @@ public enum BreadcrumbID: ExpressibleByIntegerLiteral,
   }
 }
 
-/// A section of a nav: a link, or a group whose sub-items open a menu.
+/// One entry of a ``Nav``: somewhere to go, or a heading whose own entries drop down.
 @_spi(Kinds) public struct NavItem: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
@@ -664,8 +665,8 @@ public struct MenuItem: ExpressibleByStringLiteral, Hashable, PropValue,
     return .record(fields)
   }
 
-  /// An avatar of the initials of `text`, on a gradient made from `seed`, or `icon` where
-  /// there is one.
+  /// An avatar showing `icon`, or else the first letters of `text`, over colors blended as
+  /// `seed` decides.
   public init(_ text: String, seed: String? = nil, icon: IconName? = nil) {
     self.text = text
     self.seed = seed
@@ -1031,9 +1032,9 @@ public enum PickerOrder: ExpressibleByStringLiteral, Hashable, PropValue,
     return .record(fields)
   }
 
-  /// The column of the facts keyed `id`, headed `head`, drawn as `format`, hidden before
-  /// the columns of a higher `priority` when the list is narrow, at least `min`
-  /// characters wide.
+  /// A column headed `head` that shows each row's fact named `id`, formatted as `format`
+  /// says. It is never narrower than `min` characters; the lower its `priority`, the sooner
+  /// a narrow list drops it.
   public init(
     id: String,
     head: String? = nil,
@@ -1339,7 +1340,7 @@ public enum PickerOrder: ExpressibleByStringLiteral, Hashable, PropValue,
   }
 }
 
-/// A row of switch chips above a picker's action bar.
+/// The line of on/off chips that a ``Picker`` puts over its buttons.
 @_spi(Kinds) public struct PickerStrip: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
@@ -1404,7 +1405,7 @@ package struct MenuRowFacts: Equatable, Sendable {
   package var act: Act
   /// The text of the row's label.
   package var label: String
-  /// The icon before the label.
+  /// A symbol that leads the label.
   package var icon: IconName?
   /// The keys shown at the right, as the chord's key names.
   package var keys: [String]
