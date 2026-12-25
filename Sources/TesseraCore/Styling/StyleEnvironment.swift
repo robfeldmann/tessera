@@ -119,6 +119,16 @@ package struct _StyleModifier<Content: View>: View, _StructuralView {
   }
 }
 
+extension _StyleModifier: _ContentReplacingModifier {
+  package var _content: any View {
+    content
+  }
+
+  package func _replacingContent(with content: some View) -> any View {
+    _StyleModifier<_>(content: content, edit: edit)
+  }
+}
+
 extension _StyleModifier: _EquatableEnvironmentModifier {
   package var environmentOverrideKeyPath: AnyKeyPath {
     switch edit {

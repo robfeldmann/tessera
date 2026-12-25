@@ -19,6 +19,25 @@ package protocol _EquatableEnvironmentModifier: _StructuralView {
   )
 }
 
+/// A modifier that arranges nothing and gives the view it holds as its one child, so that a
+/// parent can put another view in that one's place and keep all the modifier does.
+package protocol _ContentReplacingModifier: _StructuralView {
+  var _content: any View { get }
+
+  /// This modifier holding `content` instead.
+  func _replacingContent(with content: some View) -> any View
+}
+
+extension _EnvironmentModifier: _ContentReplacingModifier {
+  package var _content: any View {
+    content
+  }
+
+  package func _replacingContent(with content: some View) -> any View {
+    _EnvironmentModifier<_, Value>(content: content, keyPath: keyPath, value: value)
+  }
+}
+
 /// A structural environment override that applies only to its descendant subtree.
 package struct _EnvironmentModifier<Content: View, Value>: View, _StructuralView {
   package typealias Body = Never

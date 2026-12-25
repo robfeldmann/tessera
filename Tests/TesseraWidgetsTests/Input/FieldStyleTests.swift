@@ -51,16 +51,35 @@ struct `Field styles` {
       Col {
         Field("A") { Toggle(isOn: false) }
         Field("B") { Toggle(isOn: false) }
-        ForEach(["C"], id: \.self) { name in
-          Field(name) { Toggle(isOn: false) }
-        }
+        ForEach(["C"], id: \.self) { name in Field(name) { Toggle(isOn: false) } }
+        Field("after") { Toggle(isOn: false) }
         Field("D") { Toggle(isOn: false) }.fieldStyle(.automatic)
         Field("E") { Toggle(isOn: false) }
       }
       .fieldStyle(.row), columns: columns, rows: 14)
 
     let rules = drawn.split(separator: "\n").filter { $0.hasPrefix("─") }
-    #expect(rules.count == 2)
+    #expect(rules.count == 3)
+  }
+
+  /// The hidden field stands first, so a hairline above `A` would be one it parts.
+  @Test
+  func `a column parts the rows of lists that a style holds`() {
+    @ViewBuilder var pair: some View {
+      Field("C") { Toggle(isOn: false) }
+      Field("D") { Toggle(isOn: false) }
+    }
+    let drawn = drawnText(
+      Col {
+        Field("Hidden") { Toggle(isOn: false) }.hidden().fieldStyle(.row)
+        ForEach(["A", "B"], id: \.self) { name in Field(name) { Toggle(isOn: false) } }
+          .fieldStyle(.row)
+        pair.fieldStyle(.row).help("Both")
+        Field("E") { Toggle(isOn: false) }.fieldStyle(.row)
+      }, columns: 40, rows: 12)
+    let lines = drawn.split(separator: "\n")
+    #expect(lines.filter { $0.hasPrefix("─") }.count == 4)
+    #expect(lines.first?.hasPrefix("A") == true)
   }
 
   @Test

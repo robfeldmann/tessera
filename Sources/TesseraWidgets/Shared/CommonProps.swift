@@ -224,7 +224,8 @@ extension CommonProps {
 /// It also gives the row or the column the view is in the view's `grow`, `shrink` and
 /// `basis`, as the run of modifiers directly around the view sets them.
 private struct _CommonPropsModifier<Content: View, Value: Hashable>:
-  View, _CommonPropsLink, _EquatableEnvironmentModifier, _LayoutValueProvider
+  View, _CommonPropsLink, _ContentReplacingModifier, _EquatableEnvironmentModifier,
+  _LayoutValueProvider
 {
   typealias Body = Never
 
@@ -239,6 +240,10 @@ private struct _CommonPropsModifier<Content: View, Value: Hashable>:
   }
 
   var linkedView: any View {
+    content
+  }
+
+  var _content: any View {
     content
   }
 
@@ -257,6 +262,12 @@ private struct _CommonPropsModifier<Content: View, Value: Hashable>:
       return nil
     }
     return KindFlex(grow: props.grow ?? 0, shrink: props.shrink ?? 1, basis: props.basis)
+  }
+
+  func _replacingContent(with content: some View) -> any View {
+    _CommonPropsModifier<_, Value>(
+      content: content, keyPath: keyPath, value: value, keepsUnset: keepsUnset,
+      element: element)
   }
 
   func chain(onto chained: inout _ChainedProps) {

@@ -169,15 +169,22 @@ struct FieldRows<Content: View>: View, _ViewList {
     self.above = above
   }
 
-  /// `child`, which holds `list`, with the rows of that list parted as the column's are.
-  private static func parting<List: _ViewList>(
-    _ list: List, in child: _ViewChild, above: RowAbove
-  ) -> _ViewChild {
-    _ViewChild(
-      slot: child.slot,
-      view: FieldRows<List>(list, isTight: true, above: above),
-      environment: child.environment,
-      environmentOverrides: child.environmentOverrides)
+  /// `list` with its rows parted as the column's are.
+  private static func parting<List: _ViewList>(_ list: List, above: RowAbove) -> any View
+  {
+    FieldRows<List>(list, isTight: true, above: above)
+  }
+
+  /// `view`, which is `list` or modifiers that hold it, with the rows of the list parted
+  /// and the modifiers kept.
+  private static func parting(
+    _ list: any _ViewList, under view: any View, above: RowAbove
+  ) -> any View {
+    guard let modifier = view as? any _ContentReplacingModifier else {
+      return parting(list, above: above)
+    }
+    return modifier._replacingContent(
+      with: parting(list, under: modifier._content, above: above))
   }
 
   func _visitChildren(
@@ -204,24 +211,30 @@ struct FieldRows<Content: View>: View, _ViewList {
       }
       // Only a structural view holds others or is hidden.
       let isRow: Bool
-      if let structural = child.view as? any _StructuralView {
-        guard child.view.modifierProps.hidden != true else {
+      if child.view is any _StructuralView {
+        let held = unwrapped(child)
+        guard held.view.modifierProps.hidden != true else {
           visit(child)
           return
         }
         // The children of a `ForEach` or a condition stand in the column like any other.
-        if let list = structural as? any _ViewList, !(child.view is any _SlotMarker) {
+        if let list = held.view as? any _ViewList, !(held.view is any _SlotMarker) {
           if (list as? any FixedBlock)?.isInert == true {
             plain = type
             above = .nothing
             visit(child)
             return
           }
-          visit(Self.parting(list, in: child, above: above))
-          above = .list(list, child.environment, after: above)
+          visit(
+            _ViewChild(
+              slot: child.slot,
+              view: Self.parting(list, under: child.view, above: above),
+              environment: child.environment,
+              environmentOverrides: child.environmentOverrides))
+          above = .list(list, held.environment, after: above)
           return
         }
-        isRow = holdsLoneRowField(structural, in: child.environment)
+        isRow = isLoneRowField(held.view, in: held.environment)
       } else if let field = child.view as? any FieldRow {
         isRow = field.isRow(in: child.environment)
       } else {
@@ -274,13 +287,14 @@ private enum RowAbove {
     case .list(let list, let environment, let earlier):
       var above = earlier
       list._visitChildren(in: environment, environmentOverrides: []) { child in
-        guard child.view.modifierProps.hidden != true else {
+        let held = unwrapped(child)
+        guard held.view.modifierProps.hidden != true else {
           return
         }
-        if let list = child.view as? any _ViewList, !(child.view is any _SlotMarker) {
-          above = .list(list, child.environment, after: above)
+        if let list = held.view as? any _ViewList, !(held.view is any _SlotMarker) {
+          above = .list(list, held.environment, after: above)
         } else {
-          above = .view(child.view, child.environment)
+          above = .view(held.view, held.environment)
         }
       }
       return above.isRowField
@@ -290,6 +304,16 @@ private enum RowAbove {
       return isLoneRowField(view, in: environment)
     }
   }
+}
+
+/// `child`, or what it holds under modifiers that arrange nothing, in the environment they
+/// give it.
+private func unwrapped(_ child: _ViewChild) -> _ViewChild {
+  var held = child
+  while let modifier = held.view as? any _ContentReplacingModifier {
+    modifier._visitChildren(in: held.environment, environmentOverrides: []) { held = $0 }
+  }
+  return held
 }
 
 /// Whether `view` is a `row` field in `environment`, under any modifiers that hold it alone.
