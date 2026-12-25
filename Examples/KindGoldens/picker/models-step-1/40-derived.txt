@@ -3,12 +3,12 @@
 ╭─ ✦ Model ────────────────────────────╮
 │ cl                          4 of 141 │
 ├──────────────────────────────────────┤
-│  Anthropic 3         Context     $/M │
-│    a…/claude-sonnet     200k      $3 │
-│  ✔ ant…/claude-opus     200k     $15 │
-│  ✦ an…/claude-haiku     200k      $1 │
-│  OpenAI 1                            │
-│▌   openai/gpt-4o        128k      $5 │
+│  Tidewater 3         Context     $/M │
+│    t…/clover-meadow     200k      $3 │
+│  ✔ tid…/clover-peak     200k     $15 │
+│  ✦ ti…/clover-brook     200k      $1 │
+│  Quartz 1                            │
+│▌   quartz/lens-2        128k      $5 │
 ├──────────────────────────────────────┤
 │                Cancel  esc  ▐Use  ⏎▌ │
 ╰──────────────────────────────────────╯

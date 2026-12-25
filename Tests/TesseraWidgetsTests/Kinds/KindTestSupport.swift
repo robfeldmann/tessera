@@ -197,11 +197,15 @@ func swiftName(_ kind: any KindView.Type) -> String {
 }
 
 /// The role a kind named `swift` describes as: the name with its leading capitals
-/// lowercased.
+/// lowercased, but for a view that draws a kind of another name.
 func role(ofKindNamed swift: String) -> String {
   let capitals = swift.prefix(while: \.isUppercase)
-  return capitals.lowercased() + swift[capitals.endIndex...]
+  return rolesOfRenamedKinds[swift]
+    ?? capitals.lowercased() + swift[capitals.endIndex...]
 }
+
+/// The role of each view that is not named after the kind it draws.
+private let rolesOfRenamedKinds = ["PickerSheet": "picker"]
 
 /// The props `kind` states, in its order.
 func statedProps<Kind: KindView>(_ kind: Kind.Type) -> [StatedProp] {

@@ -1140,7 +1140,7 @@ instead of being cut off.              │
 ───────────────────────────────────────█
 ScrollView offsets are counted in rows.█
 ───────────────────────────────────────█
-Lists and Picker menus draw rows of    │
+Lists and picker menus draw rows of    │
 different heights, and a partially     │
 ```
 

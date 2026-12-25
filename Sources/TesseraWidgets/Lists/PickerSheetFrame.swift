@@ -1,16 +1,16 @@
 import TesseraTerminalCore
 
-/// The columns and rows of one part of a ``Picker``'s sheet.
-struct PickerArea: Equatable {
+/// The columns and rows of one part of a ``PickerSheet``'s sheet.
+struct PickerSheetArea: Equatable {
   var columns: Range<Int>
   var rows: Range<Int>
 }
 
-/// How a ``PickerFace`` divides a sheet of one size among its parts.
+/// How a ``PickerSheetFace`` divides a sheet of one size among its parts.
 ///
 /// It needs no style and no glyph, so the layout that places the preview, the plan that
 /// places what is drawn and the keys that move focus all read the same one.
-struct PickerFrame: Equatable {
+struct PickerSheetFrame: Equatable {
   /// A rule from one column to another, both of which it meets.
   struct Rule: Equatable {
     var row: Int
@@ -35,14 +35,14 @@ struct PickerFrame: Equatable {
   private(set) var stripRow: Int?
   private(set) var barRow: Int?
   /// The list, its heads included.
-  private(set) var list: PickerArea
+  private(set) var list: PickerSheetArea
   /// The column of scopes, `nil` when they stand in the head or there are none.
-  private(set) var scopes: PickerArea?
+  private(set) var scopes: PickerSheetArea?
   /// The parts a short sheet has no row for.
   private(set) var dropped: Dropped = []
   /// Whether the scope chosen stands in the head and opens the others as a menu.
   private(set) var hasScopesInHead = false
-  private(set) var preview: PickerArea?
+  private(set) var preview: PickerSheetArea?
   private(set) var rules: [Rule] = []
   /// The columns with a line from ``dividerRows``' first row to its last.
   private(set) var dividers: [Int] = []
@@ -50,16 +50,16 @@ struct PickerFrame: Equatable {
   private(set) var dividerRows: ClosedRange<Int> = 0...0
 
   /// The parts there are, in the order Tab goes through them.
-  private(set) var parts: [PickerFocus] = [.list]
+  private(set) var parts: [PickerSheetFocus] = [.list]
 
   /// Whether a control in the head opens a menu: of the scopes with no column, and of
   /// the parts with no row.
   var hasControl: Bool { hasScopesInHead || !dropped.isEmpty }
 
   /// The part that is the control in the head.
-  var controlPart: PickerFocus { hasScopesInHead ? .scopes : .menu }
+  var controlPart: PickerSheetFocus { hasScopesInHead ? .scopes : .menu }
 
-  init(_ face: PickerFace, size: TerminalSize) {
+  init(_ face: PickerSheetFace, size: TerminalSize) {
     let last = max(size.columns - 1, 1)
     var top = min(1, size.rows)
     var bottom = max(size.rows - 1, top)
@@ -89,7 +89,7 @@ struct PickerFrame: Equatable {
     if !face.scopes.isEmpty {
       if isWide {
         let columns = start..<start + Self.scopeColumns
-        scopes = PickerArea(columns: columns, rows: top..<bottom)
+        scopes = PickerSheetArea(columns: columns, rows: top..<bottom)
         dividers.append(columns.upperBound)
         start = columns.upperBound + 1
       } else {
@@ -98,7 +98,7 @@ struct PickerFrame: Equatable {
     }
     if place == .side {
       let columns = end - (end - start - 1) / 2..<end
-      preview = PickerArea(columns: columns, rows: top..<bottom)
+      preview = PickerSheetArea(columns: columns, rows: top..<bottom)
       dividers.append(columns.lowerBound - 1)
       end = columns.lowerBound - 1
     }
@@ -109,11 +109,11 @@ struct PickerFrame: Equatable {
     }
     if needs.hasPreviewUnder {
       let rows = bottom - Self.previewRows..<bottom
-      preview = PickerArea(columns: start..<end, rows: rows)
+      preview = PickerSheetArea(columns: start..<end, rows: rows)
       bottom = rows.lowerBound - 1
       rules.append(Rule(row: bottom, columns: start - 1...end))
     }
-    list = PickerArea(columns: start..<max(end, start), rows: top..<max(bottom, top))
+    list = PickerSheetArea(columns: start..<max(end, start), rows: top..<max(bottom, top))
     dropped = needs.dropped
 
     if hasScopesInHead || scopes != nil {
@@ -135,7 +135,7 @@ struct PickerFrame: Equatable {
   }
 
   /// The rows a sheet of `columns` takes that is as high as what it holds.
-  static func rows(of face: PickerFace, columns: Int) -> Int {
+  static func rows(of face: PickerSheetFace, columns: Int) -> Int {
     let needs = Needs(
       face, hasPreviewUnder: previewPlacement(face, columns: columns) == .below)
     return 2 + (face.query == nil ? 0 : 2) + (face.heldLines ?? lines(of: face))
@@ -144,27 +144,27 @@ struct PickerFrame: Equatable {
 
   /// The rows a sheet with only its query and its list needs for ``fewestRows(of:)``, the
   /// lines the list holds counted, so that no query moves the sheet.
-  static func leastRows(of face: PickerFace) -> Int {
+  static func leastRows(of face: PickerSheetFace) -> Int {
     2 + (face.query == nil ? 0 : 2)
       + max(fewestRows(of: face), min(enoughLines(for: face), face.heldLines ?? 0))
   }
 
   /// The rows the list keeps while anything else can make room, its heads not counted.
-  static func fewestRows(of face: PickerFace) -> Int {
+  static func fewestRows(of face: PickerSheetFace) -> Int {
     min(
       enoughLines(for: face),
       face.showsRows ? face.listing.lines.count : lines(of: face))
   }
 
   /// The lines that are enough of a longer list.
-  private static func enoughLines(for face: PickerFace) -> Int {
+  private static func enoughLines(for face: PickerSheetFace) -> Int {
     max(fewestLines, 2 * face.listing.linesPerRow)
   }
 
   /// The lines of the list as it is now.
-  static func lines(of face: PickerFace) -> Int {
+  static func lines(of face: PickerSheetFace) -> Int {
     switch face.state {
-    case .loading: PickerPlan.skeletonColumns.count
+    case .loading: PickerSheetPlan.skeletonColumns.count
     case .error: fewestLines
     case .ready:
       face.listing.rows.isEmpty
@@ -176,8 +176,8 @@ struct PickerFrame: Equatable {
 
   /// Where the preview stands in a sheet of `columns`.
   private static func previewPlacement(
-    _ face: PickerFace, columns: Int
-  ) -> PickerPreview {
+    _ face: PickerSheetFace, columns: Int
+  ) -> PickerSheetPreview {
     guard let place = face.preview, place != .none, columns >= narrowColumns else {
       return .none
     }
@@ -185,7 +185,7 @@ struct PickerFrame: Equatable {
   }
 }
 
-extension PickerFrame {
+extension PickerSheetFrame {
   /// The parts around the list that a short sheet can leave without a row, but for the
   /// preview, which it only leaves out.
   struct Dropped: OptionSet {
@@ -209,10 +209,10 @@ extension PickerFrame {
 
     var rows: Int {
       (hasTabs ? 1 : 0) + (hasStrip ? 2 : 0) + (hasBar ? 2 : 0)
-        + (hasPreviewUnder ? PickerFrame.previewRows + 1 : 0)
+        + (hasPreviewUnder ? PickerSheetFrame.previewRows + 1 : 0)
     }
 
-    init(_ face: PickerFace, hasPreviewUnder: Bool) {
+    init(_ face: PickerSheetFace, hasPreviewUnder: Bool) {
       hasTabs = !face.tabs.isEmpty
       hasStrip = face.strip?.items.isEmpty == false
       hasBar = !face.actions.isEmpty
@@ -220,7 +220,7 @@ extension PickerFrame {
       let hasHeads =
         face.showsRows
         && (face.listing.startsWithGroup || face.listing.catalog.hasHeads)
-      least = PickerFrame.fewestRows(of: face) + (hasHeads ? 1 : 0)
+      least = PickerSheetFrame.fewestRows(of: face) + (hasHeads ? 1 : 0)
     }
 
     /// Leaves out parts until the list has its least rows of `room`: the preview first,
@@ -245,7 +245,7 @@ extension PickerFrame {
   }
 }
 
-extension PickerFocus {
+extension PickerSheetFocus {
   /// The part `step` places on in `parts`, round from the last to the first.
   func following(by step: Int, in parts: [Self]) -> Self {
     let place = parts.firstIndex(of: self) ?? 0

@@ -119,7 +119,7 @@ struct ScrollViewportWireframeTests {
       "A long row in a scroll view shows the\nrows that are in sight and scrolls on,\n"
         + "instead of being cut off.",
       "ScrollView offsets are counted in rows.",
-      "Lists and Picker menus draw rows of\ndifferent heights, and a partially\nvisible one.",
+      "Lists and picker menus draw rows of\ndifferent heights, and a partially\nvisible one.",
       "The mark counts rows\nand not items.",
     ]
     try await expect(

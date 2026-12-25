@@ -1123,7 +1123,7 @@ struct ScrollTests {
   func `a scroll in the box of a picker's preview puts its mark on the box`() async throws
   {
     let app = PageApp(()) { _ in
-      Picker(items: [PickerItem("one", id: "one")], selection: "one") {
+      PickerSheet(items: [PickerSheetItem("one", id: "one")], selection: "one") {
         Box { Scroll { lines(0..<20) } }.frame(height: 6)
       }
       .preview(.side)

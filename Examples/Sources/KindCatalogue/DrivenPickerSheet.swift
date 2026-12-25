@@ -13,16 +13,16 @@ extension ListsPage {
   /// chips keep those with errors or of the web repository. The two last rows say what the
   /// program holds and what the sheet told it last.
   @MainActor
-  package final class DrivenPicker: Application {
+  package final class DrivenPickerSheet: Application {
     private static let names = [
-      "Haiku", "Sonnet", "Opus", "Flash", "Pro", "大きい", "Mini", "Nano", "Codex", "Coder",
-      "Scout", "Maverick",
+      "Brier", "Meadow", "Cove", "Flint", "Oak", "大きい", "Fern", "Moss", "Grove", "Stone",
+      "Heron", "Starling",
     ]
 
-    private var models = DrivenPicker.names.enumerated().map { index, name in
-      let model = PickerItem("\(name) \(index + 1)", id: "m\(index + 1)")
+    private var models = DrivenPickerSheet.names.enumerated().map { index, name in
+      let model = PickerSheetItem("\(name) \(index + 1)", id: "m\(index + 1)")
         .detail(index.isMultiple(of: 2) ? "quick" : "thorough")
-        .mark(PickerMark(name, seed: name))
+        .mark(PickerSheetMark(name, seed: name))
         .facts(["ctx": .number(Double(8_000 * (index + 1)))])
       return index == 3 ? model.disabled(reason: "Not on this plan") : model
     }
@@ -54,25 +54,26 @@ extension ListsPage {
       }
     }
 
-    private var question: PickerConfirm {
+    private var question: PickerSheetConfirm {
       let name = models.first { $0.id == selection }?.label.plainText ?? selection
-      return PickerConfirm("Remove \(name)?", label: "Remove")
+      return PickerSheetConfirm("Remove \(name)?", label: "Remove")
     }
 
     private var sheet: some View {
-      Picker(items: models, selection: selection)
+      PickerSheet(items: models, selection: selection)
         .title("Model")
         .placeholder("Filter models…")
         .noun("models")
         .state(isLoading ? .loading : .ready)
         .current([model])
-        .columns([PickerColumn(id: "ctx", head: "ctx", format: .num)])
+        .columns([PickerSheetColumn(id: "ctx", head: "ctx", format: .num)])
         .confirm(asks ? question : nil)
         .actions([
-          PickerAction("Use", id: "use").keyboardShortcut("enter").primary(),
-          PickerAction("Remove", id: "remove").keyboardShortcut("ctrl", "d").danger(),
-          PickerAction("Refresh", id: "refresh").keyboardShortcut("ctrl", "r"),
-          PickerAction("Back", id: "back").keyboardShortcut("ctrl", "b")
+          PickerSheetAction("Use", id: "use").keyboardShortcut("enter").primary(),
+          PickerSheetAction("Remove", id: "remove").keyboardShortcut("ctrl", "d")
+            .danger(),
+          PickerSheetAction("Refresh", id: "refresh").keyboardShortcut("ctrl", "r"),
+          PickerSheetAction("Back", id: "back").keyboardShortcut("ctrl", "b")
             .disabled(reason: "Nothing to go back to"),
         ])
         .onEdit { text, _ in self.told = "edit \(text)" }
@@ -93,7 +94,7 @@ extension ListsPage {
     package func apply(_ event: InputEvent) {}
 
     private func sessions(_ browser: SessionBrowser) -> some View {
-      Picker(items: browser.items, selection: browser.selection) {
+      PickerSheet(items: browser.items, selection: browser.selection) {
         VStack(alignment: .leading, spacing: 0) {
           ForEach(browser.turns, id: \.self) { Text($0) }
         }
@@ -108,7 +109,7 @@ extension ListsPage {
       .tabs(SessionBrowser.tabs)
       .tab(browser.tab)
       .strip(browser.strip)
-      .columns([PickerColumn(id: "turns", head: "Turns", format: .num)])
+      .columns([PickerSheetColumn(id: "turns", head: "Turns", format: .num)])
       .onEdit { text, _ in self.told = "edit \(text)" }
       .onSelect {
         self.told = "select \($0)"
@@ -179,19 +180,19 @@ private struct SessionBrowser {
   }
 
   static let scopes = [
-    PickerScope("Today", id: "1").group("Time"),
-    PickerScope("This week", id: "7").group("Time"),
-    PickerScope("Any time", id: "999").group("Time"),
-    PickerScope("Team", id: "team").group("Owner")
+    PickerSheetScope("Today", id: "1").group("Time"),
+    PickerSheetScope("This week", id: "7").group("Time"),
+    PickerSheetScope("Any time", id: "999").group("Time"),
+    PickerSheetScope("Team", id: "team").group("Owner")
       .disabled(reason: "Needs a team plan"),
   ]
   static let tabs = [
-    PickerTab("All", id: "all"), PickerTab("Pinned", id: "pinned"),
-    PickerTab("Long", id: "long"),
+    PickerSheetTab("All", id: "all"), PickerSheetTab("Pinned", id: "pinned"),
+    PickerSheetTab("Long", id: "long"),
   ]
   private static let sessions = [
     Session(
-      id: "s1", name: "fix-login", repository: "web", turns: 12, days: 0, isPinned: true),
+      id: "s1", name: "blog-feed", repository: "web", turns: 12, days: 0, isPinned: true),
     Session(
       id: "s2", name: "retry-queue", repository: "worker", turns: 31, days: 0,
       hasErrors: true),
@@ -217,9 +218,9 @@ private struct SessionBrowser {
     }
   }
 
-  var items: [PickerItem] {
+  var items: [PickerSheetItem] {
     listed.map { session in
-      let item = PickerItem("\(session.name)", id: session.id)
+      let item = PickerSheetItem("\(session.name)", id: session.id)
         .detail("\(session.repository)")
         .icon(session.isPinned ? .pin : .run)
         .facts(["turns": .number(Double(session.turns))])
@@ -227,12 +228,12 @@ private struct SessionBrowser {
     }
   }
 
-  var strip: PickerStrip {
+  var strip: PickerSheetStrip {
     let chip = { (label: Spans, id: String) in
-      let item = PickerStripItem(label, id: id)
+      let item = PickerSheetStripItem(label, id: id)
       return chips.contains(id) ? item.on() : item
     }
-    return PickerStrip(
+    return PickerSheetStrip(
       label: "Only", items: [chip("Errors", "errors"), chip("Web", "web")])
   }
 

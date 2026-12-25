@@ -4,10 +4,10 @@
 | Search services…                                                           3 |
 +------------------------------------------------------------------------------+
 |  Running 1,234      Owner          Runs  $/day  Health   Seen  Uptime  Share |
-|> api  acme-api      Ada            272k    $12  #####.  09:14    2h6m    46% |
-|  web  acme-web      Grace         14.5k     $3  ##....  09:02      2m    24% |
+|> api  vale-api      Ada            272k    $12  #####.  09:14    2h6m    46% |
+|  web  vale-web      Grace         14.5k     $3  ##....  09:02      2m    24% |
 |  Stopped 2                                                                   |
-|  cron  acme-jobs    Ada               3     $0  ######  08:45    1d1h     3% |
+|  cron  vale-jobs    Ada               3     $0  ######  08:45    1d1h     3% |
 |                                                                              |
 |                                                                              |
 |                                                                              |

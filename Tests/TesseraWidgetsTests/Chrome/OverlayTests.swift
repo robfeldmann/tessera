@@ -1824,19 +1824,22 @@ struct `The page behind a modal card` {
   ) async throws {
     // The chips are on a row the selection is not on, whose reverse video brackets them all.
     let (_, behind) = try await openAndBehind(
-      Picker(
+      PickerSheet(
         items: [
-          PickerItem("bee", id: "bee"),
-          PickerItem("ant", id: "ant")
-            .chips([PickerChip("main").on(), PickerChip("dev")]),
+          PickerSheetItem("bee", id: "bee"),
+          PickerSheetItem("ant", id: "ant")
+            .chips([PickerSheetChip("main").on(), PickerSheetChip("dev")]),
         ], selection: "bee"
       )
-      .tabs([PickerTab("New", id: "new"), PickerTab("Star", id: "star")])
+      .tabs([PickerSheetTab("New", id: "new"), PickerSheetTab("Star", id: "star")])
       .tab("star")
       .strip(
-        PickerStrip(
+        PickerSheetStrip(
           label: "F",
-          items: [PickerStripItem("Err", id: "e").on(), PickerStripItem("Off", id: "o")])),
+          items: [
+            PickerSheetStripItem("Err", id: "e").on(),
+            PickerSheetStripItem("Off", id: "o"),
+          ])),
       columns: 70, profile: profile)
     let text = behind.joined(separator: "\n")
     #expect(text.contains("New [Star]"))
@@ -1861,7 +1864,7 @@ struct `The page behind a modal card` {
 
   @Test
   func `turns a picker's focus bars into brackets or blanks`() {
-    let page = PickerPage()
+    let page = PickerSheetPage()
     let size = TerminalSize(columns: 80, rows: 24)
     let graph = ViewGraph(root: { page.body }, size: size)
     func drawn() -> String {
@@ -1960,19 +1963,20 @@ private final class CardFlag {
 }
 
 /// A picker with tabs and filters, under a card while `isAsking`.
-private final class PickerPage: Application {
+private final class PickerSheetPage: Application {
   var isAsking = false
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      Picker(items: [PickerItem("ant", id: "ant")], selection: "ant")
-        .tabs([PickerTab("New", id: "new"), PickerTab("Star", id: "star")])
+      PickerSheet(items: [PickerSheetItem("ant", id: "ant")], selection: "ant")
+        .tabs([PickerSheetTab("New", id: "new"), PickerSheetTab("Star", id: "star")])
         .tab("star")
         .strip(
-          PickerStrip(
+          PickerSheetStrip(
             label: "F",
             items: [
-              PickerStripItem("Err", id: "e").on(), PickerStripItem("Off", id: "o"),
+              PickerSheetStripItem("Err", id: "e").on(),
+              PickerSheetStripItem("Off", id: "o"),
             ]))
       if isAsking {
         Overlay("Sure?", anchor: .bottom, size: .sm) { line("Now?") }.modal()

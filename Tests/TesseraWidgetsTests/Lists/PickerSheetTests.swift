@@ -42,8 +42,8 @@ private func click(column: Int, row: Int) -> [InputEvent] {
 /// A picker over a line of text, the program holding what the picker shows and what it was
 /// told.
 @MainActor
-private final class PickerApp: @MainActor Application {
-  typealias Change = (Picker<EmptyView>, PickerApp) -> Picker<EmptyView>
+private final class PickerSheetApp: @MainActor Application {
+  typealias Change = (PickerSheet<EmptyView>, PickerSheetApp) -> PickerSheet<EmptyView>
 
   private let change: Change
   /// Whether the program takes the rows a person selects and the answers to its question.
@@ -67,7 +67,7 @@ private final class PickerApp: @MainActor Application {
       Button("Behind") { self.reports.append("behind") }
       if isShown {
         change(
-          Picker(items: items, selection: selection)
+          PickerSheet(items: items, selection: selection)
             .size(.md).query(query).placeholder("Find…")
             .onEdit {
               self.reports.append("edit \($0) \($1)")
@@ -95,9 +95,9 @@ private final class PickerApp: @MainActor Application {
     }.rowActivates(on: activation).bold(isBold)
   }
 
-  private var items: [PickerItem] {
+  private var items: [PickerSheetItem] {
     let shown = query.flatMap { matches[$0] } ?? ids
-    return shown.map { PickerItem(Spans(stringLiteral: $0), id: $0) }
+    return shown.map { PickerSheetItem(Spans(stringLiteral: $0), id: $0) }
   }
 
   init(
@@ -117,8 +117,8 @@ private final class PickerApp: @MainActor Application {
 }
 
 private let cancelAndUse = [
-  PickerAction("Cancel", id: "cancel").keyboardShortcut("esc"),
-  PickerAction("Use", id: "use").keyboardShortcut("enter").primary(),
+  PickerSheetAction("Cancel", id: "cancel").keyboardShortcut("esc"),
+  PickerSheetAction("Use", id: "use").keyboardShortcut("enter").primary(),
 ]
 
 /// Ids `r0`, `r1` and on, `count` of them.
@@ -129,7 +129,7 @@ private func many(_ count: Int) -> [String] {
 /// The screen `app` shows after `events`, 40 by 14 unless `size` says another.
 @MainActor
 private func show(
-  _ app: PickerApp, size: TerminalSize = TerminalSize(columns: 40, rows: 14),
+  _ app: PickerSheetApp, size: TerminalSize = TerminalSize(columns: 40, rows: 14),
   _ events: [InputEvent] = []
 ) async throws -> ScreenGrid {
   try await listScreen(of: { app }, columns: size.columns, rows: size.rows, keys: events)
@@ -138,7 +138,7 @@ private func show(
 /// The screen of `app` when `change` was made to it between `keys` and `last`.
 @MainActor
 private func screens(
-  of app: PickerApp, _ keys: [InputEvent],
+  of app: PickerSheetApp, _ keys: [InputEvent],
   then change: @escaping @MainActor () -> Void, _ last: [InputEvent] = []
 ) async throws -> ScreenGrid {
   var registry = ApplicationRegistry()
@@ -160,15 +160,15 @@ private func screens(
   return try #require(screen)
 }
 
-// The sheet of a `PickerApp` is 40 columns wide from row 2: the query on row 3, the rows
+// The sheet of a `PickerSheetApp` is 40 columns wide from row 2: the query on row 3, the rows
 // from row 5.
 
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
-struct `Picker keys` {
+struct `PickerSheet keys` {
   @Test
   func `the query takes the style the picker inherits`() async throws {
-    let app = PickerApp()
+    let app = PickerSheetApp()
     app.isBold = true
     let screen = try await show(app, [listKey("q")])
 
@@ -178,7 +178,7 @@ struct `Picker keys` {
 
   @Test
   func `an arrow reports the next row and stops at the ends`() async throws {
-    let app = PickerApp()
+    let app = PickerSheetApp()
     _ = try await show(app, [up, down, down, down])
 
     #expect(app.reports == ["select bee", "select cat"])
@@ -186,11 +186,11 @@ struct `Picker keys` {
 
   @Test
   func `an arrow skips headers and stops on a disabled row`() async throws {
-    let app = PickerApp(["ant", "bee", "cat"]) { picker, _ in
+    let app = PickerSheetApp(["ant", "bee", "cat"]) { picker, _ in
       var picker = picker
       picker.items = [
-        PickerItem("ant", id: "ant"), PickerItem("bee", id: "bee").disabled(),
-        PickerItem("cat", id: "cat"),
+        PickerSheetItem("ant", id: "ant"), PickerSheetItem("bee", id: "bee").disabled(),
+        PickerSheetItem("cat", id: "cat"),
       ]
       return picker.order([
         .group("a", label: "A"), "ant", .group("b", label: "B"), "bee", "cat",
@@ -205,7 +205,7 @@ struct `Picker keys` {
   func `arrows go on from the row last reported while the program has not answered`()
     async throws
   {
-    let app = PickerApp()
+    let app = PickerSheetApp()
     app.answers = false
     let screen = try await show(app, [down, down, enter])
 
@@ -217,7 +217,7 @@ struct `Picker keys` {
   func `a page key moves by the rows in sight, and Control with End to the last`()
     async throws
   {
-    let app = PickerApp(many(40), selection: "r0")
+    let app = PickerSheetApp(many(40), selection: "r0")
     _ = try await show(
       app,
       [
@@ -231,11 +231,11 @@ struct `Picker keys` {
 
   @Test
   func `End goes to the last row only where no query takes it`() async throws {
-    let typing = PickerApp()
+    let typing = PickerSheetApp()
     _ = try await show(typing, [listKey(.end)])
     #expect(typing.reports.isEmpty)
 
-    let plain = PickerApp { picker, _ in
+    let plain = PickerSheetApp { picker, _ in
       var picker = picker
       picker.placeholder = nil
       return picker
@@ -246,7 +246,7 @@ struct `Picker keys` {
 
   @Test
   func `Enter activates the selected row`() async throws {
-    let app = PickerApp()
+    let app = PickerSheetApp()
     _ = try await show(app, [down, enter])
 
     #expect(app.reports == ["select bee", "activate bee"])
@@ -256,10 +256,10 @@ struct `Picker keys` {
   func `an action bound to Enter is reported in place of the row, not on a disabled one`()
     async throws
   {
-    let app = PickerApp { picker, _ in
+    let app = PickerSheetApp { picker, _ in
       var picker = picker
       picker.items = [
-        PickerItem("ant", id: "ant"), PickerItem("bee", id: "bee").disabled(),
+        PickerSheetItem("ant", id: "ant"), PickerSheetItem("bee", id: "bee").disabled(),
       ]
       return picker.actions(cancelAndUse)
     }
@@ -272,15 +272,15 @@ struct `Picker keys` {
   func `Enter does nothing to a row that is loading and still retries an error`()
     async throws
   {
-    let loading = PickerApp { picker, _ in
+    let loading = PickerSheetApp { picker, _ in
       picker.state(.loading).actions(cancelAndUse)
     }
     _ = try await show(loading, [enter])
     #expect(loading.reports.isEmpty)
 
-    let failed = PickerApp { picker, _ in
+    let failed = PickerSheetApp { picker, _ in
       picker.state(.error).actions([
-        PickerAction("Retry", id: "retry").keyboardShortcut("enter").primary()
+        PickerSheetAction("Retry", id: "retry").keyboardShortcut("enter").primary()
       ])
     }
     _ = try await show(failed, [enter])
@@ -290,15 +290,15 @@ struct `Picker keys` {
   @Test
   func `a letter is an action's key only where no query takes it`() async throws {
     let add = [
-      PickerAction("Add", id: "add").keyboardShortcut("n"),
-      PickerAction("Sync", id: "sync").keyboardShortcut("ctrl", "s"),
+      PickerSheetAction("Add", id: "add").keyboardShortcut("n"),
+      PickerSheetAction("Sync", id: "sync").keyboardShortcut("ctrl", "s"),
     ]
     let keys = [listKey("n"), chord(.character("s"), .control)]
-    let typing = PickerApp { picker, _ in picker.actions(add) }
+    let typing = PickerSheetApp { picker, _ in picker.actions(add) }
     _ = try await show(typing, keys)
     #expect(typing.reports == ["edit n 1", "action sync"])
 
-    let plain = PickerApp { picker, _ in
+    let plain = PickerSheetApp { picker, _ in
       var picker = picker.actions(add)
       picker.placeholder = nil
       return picker
@@ -311,7 +311,7 @@ struct `Picker keys` {
   func `the sheet keeps every key but Control-C from the page and the program`()
     async throws
   {
-    let app = PickerApp()
+    let app = PickerSheetApp()
     _ = try await show(
       app,
       [
@@ -325,12 +325,12 @@ struct `Picker keys` {
 
   @Test
   func `Escape closes the sheet at once and says so`() async throws {
-    let app = PickerApp()
+    let app = PickerSheetApp()
     let screen = try await show(app, [escape])
     #expect(app.reports == ["close"])
     #expect(!screen.textRows.contains { $0.contains("ant") })
 
-    let bound = PickerApp { picker, _ in picker.actions(cancelAndUse) }
+    let bound = PickerSheetApp { picker, _ in picker.actions(cancelAndUse) }
     let closed = try await show(bound, [escape])
     #expect(bound.reports == ["action cancel"])
     #expect(!closed.textRows.contains { $0.contains("ant") })
@@ -338,8 +338,8 @@ struct `Picker keys` {
 
   @Test
   func `a question takes Enter and Escape and keeps every other key`() async throws {
-    let app = PickerApp { picker, app in
-      app.isConfirming ? picker.confirm(PickerConfirm("Remove?")) : picker
+    let app = PickerSheetApp { picker, app in
+      app.isConfirming ? picker.confirm(PickerSheetConfirm("Remove?")) : picker
     }
     app.isConfirming = true
     app.answers = false
@@ -352,11 +352,11 @@ struct `Picker keys` {
 
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
-struct `Picker question` {
+struct `PickerSheet question` {
   /// A picker that asks about the row that is selected as it opens.
-  private func asking(_ ids: [String], selection: String?) -> PickerApp {
-    let app = PickerApp(ids, selection: selection) { picker, app in
-      app.isConfirming ? picker.confirm(PickerConfirm("Remove?")) : picker
+  private func asking(_ ids: [String], selection: String?) -> PickerSheetApp {
+    let app = PickerSheetApp(ids, selection: selection) { picker, app in
+      app.isConfirming ? picker.confirm(PickerSheetConfirm("Remove?")) : picker
     }
     app.isConfirming = true
     return app
@@ -365,15 +365,16 @@ struct `Picker question` {
   /// A picker whose `ctrl-d` asks about the selected row, and whose `ctrl-r` does not.
   private func remover(
     _ ids: [String], selection: String, namesRow: Bool = true
-  ) -> PickerApp {
-    PickerApp(ids, selection: selection) { picker, app in
+  ) -> PickerSheetApp {
+    PickerSheetApp(ids, selection: selection) { picker, app in
       let row = namesRow ? app.selection ?? "" : "it"
       let rows = app.query == nil ? picker : picker.total(9)
       let picker = rows.actions([
-        PickerAction("Remove", id: "remove").keyboardShortcut("ctrl", "d"),
-        PickerAction("Refresh", id: "refresh").keyboardShortcut("ctrl", "r"),
+        PickerSheetAction("Remove", id: "remove").keyboardShortcut("ctrl", "d"),
+        PickerSheetAction("Refresh", id: "refresh").keyboardShortcut("ctrl", "r"),
       ])
-      return app.isConfirming ? picker.confirm(PickerConfirm("Remove \(row)?")) : picker
+      return app.isConfirming
+        ? picker.confirm(PickerSheetConfirm("Remove \(row)?")) : picker
     }
   }
 
@@ -467,12 +468,12 @@ struct `Picker question` {
 
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
-struct `Picker query` {
+struct `PickerSheet query` {
   @Test
   func `a sheet that matches by itself lists the matches and selects the first`()
     async throws
   {
-    let app = PickerApp(["ant", "bee", "Beetle"])
+    let app = PickerSheetApp(["ant", "bee", "Beetle"])
     let screen = try await show(app, type("bE"))
 
     #expect(app.reports == ["edit b 1", "select bee", "edit bE 2"])
@@ -483,7 +484,7 @@ struct `Picker query` {
 
   @Test
   func `a paste goes into the query`() async throws {
-    let app = PickerApp()
+    let app = PickerSheetApp()
     _ = try await show(app, [.paste("be")])
 
     #expect(app.reports == ["edit be 2", "select bee"])
@@ -493,7 +494,7 @@ struct `Picker query` {
   func `a sheet the program matches for lists what it is sent, its first row selected`()
     async throws
   {
-    let app = PickerApp { picker, _ in picker.total(9) }
+    let app = PickerSheetApp { picker, _ in picker.total(9) }
     app.query = ""
     app.matches = ["c": ["cat", "ant"]]
     let screen = try await show(app, type("c"))
@@ -510,7 +511,7 @@ struct `Picker query` {
 
   @Test
   func `the row an arrow moves to is drawn in place of the first match`() async throws {
-    let app = PickerApp(selection: "bee") { picker, _ in picker.total(9) }
+    let app = PickerSheetApp(selection: "bee") { picker, _ in picker.total(9) }
     app.query = ""
     app.matches = ["e": ["eel", "bee", "hen"]]
     let screen = try await show(app, type("e") + [down])
@@ -522,7 +523,7 @@ struct `Picker query` {
 
   @Test
   func `rows that come once a query is answered leave the selection`() async throws {
-    let app = PickerApp(selection: "cat") { picker, _ in picker.total(9) }
+    let app = PickerSheetApp(selection: "cat") { picker, _ in picker.total(9) }
     app.query = ""
     let live = try await screens(
       of: app, type("x")
@@ -542,7 +543,7 @@ struct `Picker query` {
   func `the first match stays selected when the program's row comes after it`()
     async throws
   {
-    let app = PickerApp(selection: "bee") { picker, _ in picker.total(9) }
+    let app = PickerSheetApp(selection: "bee") { picker, _ in picker.total(9) }
     app.query = ""
     app.matches = ["e": ["eel"]]
     let screen = try await screens(
@@ -554,7 +555,7 @@ struct `Picker query` {
 
   @Test
   func `the sheet keeps its height while the query leaves fewer rows`() async throws {
-    let app = PickerApp(many(5), selection: "r0")
+    let app = PickerSheetApp(many(5), selection: "r0")
     let before = try await show(app)
     let after = try await show(app, type("r3"))
 
@@ -565,7 +566,7 @@ struct `Picker query` {
 
   @Test
   func `Clear search empties the query and says so`() async throws {
-    let app = PickerApp()
+    let app = PickerSheetApp()
     let screen = try await show(app, type("zz"))
     let row = try #require(screen.textRows.firstIndex { $0.contains("Clear search") })
     let column = try #require(
@@ -580,7 +581,7 @@ struct `Picker query` {
   func `undo takes back what was typed into the query, and Clear search`() async throws {
     let undo = InputEvent.key(
       Key(code: .character("z"), modifiers: [.control, .shift]))
-    let app = PickerApp()
+    let app = PickerSheetApp()
     let screen = try await show(app, type("zz"))
     let row = try #require(screen.textRows.firstIndex { $0.contains("Clear search") })
     let column = try #require(
@@ -596,12 +597,12 @@ struct `Picker query` {
 
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
-struct `Picker rows` {
+struct `PickerSheet rows` {
   @Test
   func `the row after one that went is selected, and the last when none is after it`()
     async throws
   {
-    let app = PickerApp(selection: "bee")
+    let app = PickerSheetApp(selection: "bee")
     app.query = ""
     app.matches = ["": ["ant", "bee", "cat"]]
     let screen = try await screens(
@@ -615,7 +616,7 @@ struct `Picker rows` {
   func `the next match is selected when a row goes under the sheet's own query`()
     async throws
   {
-    let app = PickerApp(["ant", "bee", "bat"])
+    let app = PickerSheetApp(["ant", "bee", "bat"])
     let screen = try await screens(
       of: app, type("b"), then: { app.ids = ["ant", "bat"] }, [enter])
     #expect(screen.textRows[5].contains("▌ bat"))
@@ -624,7 +625,7 @@ struct `Picker rows` {
 
   @Test
   func `a low sheet stays where it is while a query leaves fewer rows`() async throws {
-    let app = PickerApp(["ant", "bee", "bat", "cow", "dog"])
+    let app = PickerSheetApp(["ant", "bee", "bat", "cow", "dog"])
     let size = TerminalSize(columns: 40, rows: 8)
     let open = try await show(app, size: size)
     let typed = try await show(app, size: size, type("cow"))
@@ -637,7 +638,7 @@ struct `Picker rows` {
   func `a low window gives up the heads and the page around the sheet before a row`()
     async throws
   {
-    let app = PickerApp { picker, _ in
+    let app = PickerSheetApp { picker, _ in
       picker.size(.lg).order([.group("pets", label: "Pets"), "ant", "bee", "cat"])
     }
     for (rows, showsHead, top) in [(10, true, 1), (9, false, 1), (7, false, 0)] {
@@ -650,7 +651,7 @@ struct `Picker rows` {
 
   @Test
   func `the selected row stays on its line when rows come over it`() async throws {
-    let app = PickerApp(selection: "r20")
+    let app = PickerSheetApp(selection: "r20")
     app.query = ""
     app.matches = ["": many(40)]
     let line = { (screen: ScreenGrid) in
@@ -667,7 +668,7 @@ struct `Picker rows` {
 
   @Test
   func `another picker after a closed one is open`() async throws {
-    let app = PickerApp()
+    let app = PickerSheetApp()
     let closed = try await screens(of: app, [escape]) { app.selection = "bee" }
     #expect(!closed.textRows.contains { $0.contains("ant") })
 
@@ -679,40 +680,40 @@ struct `Picker rows` {
 
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
-struct `Picker pointer` {
+struct `PickerSheet pointer` {
   @Test
   func `a press selects a row and the second press activates it`() async throws {
-    let app = PickerApp()
+    let app = PickerSheetApp()
     _ = try await show(app, click(column: 9, row: 6))
     #expect(app.reports == ["select bee"])
 
-    var picker = Picker(items: [
-      PickerItem("ant", id: "ant"), PickerItem("bee", id: "bee"),
+    var picker = PickerSheet(items: [
+      PickerSheetItem("ant", id: "ant"), PickerSheetItem("bee", id: "bee"),
     ])
     picker.reconcile(&picker.viewState, isFocused: false)
     let press = PointerEvent(
       kind: .press(.left), position: TerminalPosition(column: 9, row: 2),
       size: TerminalSize(columns: 40, rows: 5), clickCount: 2, charset: .unicode)
     #expect(
-      PickerSheet(picker.face, preview: EmptyView()).describedEvent(for: press)
-        == PickerEvent.activate("bee").described)
+      PickerSheetRing(picker.face, preview: EmptyView()).describedEvent(for: press)
+        == PickerSheetEvent.activate("bee").described)
   }
 
   @Test
   func `a press that activates does what Enter does`() async throws {
     /// What a press on the second row and another on it report.
-    func reports(_ actions: [PickerAction]) -> [String] {
+    func reports(_ actions: [PickerSheetAction]) -> [String] {
       var reports: [String] = []
-      let picker = Picker(
-        items: [PickerItem("ant", id: "ant"), PickerItem("bee", id: "bee")],
+      let picker = PickerSheet(
+        items: [PickerSheetItem("ant", id: "ant"), PickerSheetItem("bee", id: "bee")],
         selection: "ant"
       )
       .actions(actions).onSelect { reports.append("select \($0)") }
       .onActivate { reports.append("activate \($0)") }
       .onAction { reports.append("action \($0)") }
-      var state = PickerViewState()
+      var state = PickerSheetViewState()
       picker.reconcile(&state, isFocused: true)
-      for event in [PickerEvent.select("bee"), .activate("bee")] {
+      for event in [PickerSheetEvent.select("bee"), .activate("bee")] {
         _ = picker.receive(event.described, state: &state)
       }
       return reports
@@ -720,15 +721,15 @@ struct `Picker pointer` {
     #expect(reports([]) == ["select bee", "activate bee"])
     #expect(reports(cancelAndUse) == ["select bee", "action use"])
     #expect(
-      reports([PickerAction("Use", id: "use").keyboardShortcut("enter").disabled()])
+      reports([PickerSheetAction("Use", id: "use").keyboardShortcut("enter").disabled()])
         == ["select bee"])
     #expect(
       reports([
-        PickerAction("Pause", id: "pause").keyboardShortcut("enter").disabled(),
-        PickerAction("Run", id: "run").keyboardShortcut("enter"),
+        PickerSheetAction("Pause", id: "pause").keyboardShortcut("enter").disabled(),
+        PickerSheetAction("Run", id: "run").keyboardShortcut("enter"),
       ]) == ["select bee", "action run"])
 
-    let phone = PickerApp { picker, _ in picker.actions(cancelAndUse) }
+    let phone = PickerSheetApp { picker, _ in picker.actions(cancelAndUse) }
     phone.activation = .firstPress
     _ = try await show(phone, click(column: 9, row: 6))
     #expect(phone.reports == ["select bee", "action use"])
@@ -738,12 +739,12 @@ struct `Picker pointer` {
   func `on a phone the release of the first press activates, on the same row only`()
     async throws
   {
-    let app = PickerApp()
+    let app = PickerSheetApp()
     app.activation = .firstPress
     _ = try await show(app, click(column: 9, row: 6))
     #expect(app.reports == ["select bee", "activate bee"])
 
-    let slid = PickerApp()
+    let slid = PickerSheetApp()
     slid.activation = .firstPress
     let keys = [click(column: 9, row: 6)[0], click(column: 9, row: 7)[1]]
     _ = try await show(slid, keys)
@@ -752,10 +753,10 @@ struct `Picker pointer` {
 
   @Test
   func `a press on a disabled row selects it and never activates it`() async throws {
-    let app = PickerApp { picker, _ in
+    let app = PickerSheetApp { picker, _ in
       var picker = picker
       picker.items = [
-        PickerItem("ant", id: "ant"), PickerItem("bee", id: "bee").disabled(),
+        PickerSheetItem("ant", id: "ant"), PickerSheetItem("bee", id: "bee").disabled(),
       ]
       return picker
     }
@@ -766,7 +767,7 @@ struct `Picker pointer` {
 
   @Test
   func `the wheel scrolls the rows and leaves the selection`() async throws {
-    let app = PickerApp(many(40), selection: "r0")
+    let app = PickerSheetApp(many(40), selection: "r0")
     let screen = try await show(app, [wheel(.down, column: 9, row: 6)])
     #expect(app.reports.isEmpty)
     #expect(screen.textRows[5].contains("r3"))
@@ -777,7 +778,7 @@ struct `Picker pointer` {
 
   @Test
   func `a button acts when it is let go where it was pressed`() async throws {
-    let app = PickerApp { picker, _ in picker.actions(cancelAndUse) }
+    let app = PickerSheetApp { picker, _ in picker.actions(cancelAndUse) }
     let screen = try await show(app)
     let row = try #require(screen.textRows.firstIndex { $0.contains("Use") })
     let use = try #require(Array(screen.textRows[row]).firstIndex(of: "U"))
@@ -791,7 +792,7 @@ struct `Picker pointer` {
 
   @Test
   func `a press outside closes the sheet and goes no further`() async throws {
-    let app = PickerApp()
+    let app = PickerSheetApp()
     let screen = try await show(app, click(column: 3, row: 1))
 
     #expect(app.reports == ["close"])
@@ -800,7 +801,7 @@ struct `Picker pointer` {
 
   @Test
   func `esc in the head closes the sheet`() async throws {
-    let app = PickerApp { picker, _ in picker.title("Pets") }
+    let app = PickerSheetApp { picker, _ in picker.title("Pets") }
     let screen = try await show(app)
     let column = try #require(screen.textRows[2].range(of: "esc")).lowerBound
     let offset = screen.textRows[2].distance(
@@ -813,8 +814,8 @@ struct `Picker pointer` {
   @Test
   func `the head shows esc where no button that works does`() async throws {
     for (isDisabled, count) in [(false, 0), (true, 1)] {
-      let app = PickerApp { picker, _ in
-        var close = PickerAction("Leave", id: "leave").keyboardShortcut("esc")
+      let app = PickerSheetApp { picker, _ in
+        var close = PickerSheetAction("Leave", id: "leave").keyboardShortcut("esc")
         if isDisabled {
           close = close.disabled(reason: "Saving")
         }
@@ -827,7 +828,7 @@ struct `Picker pointer` {
 
   @Test
   func `a press in the query puts the caret there`() async throws {
-    let app = PickerApp()
+    let app = PickerSheetApp()
     app.query = "ant"
     let screen = try await show(app, click(column: 3, row: 3))
 

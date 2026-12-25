@@ -14,14 +14,14 @@ private struct State: Sendable, CustomTestStringConvertible {
   var profile: TerminalProfile
   var caret: Int?
   /// The sheet the program shows once Enter is pressed in ``sheet``.
-  var next: (@MainActor @Sendable () -> Picker<EmptyView>)?
+  var next: (@MainActor @Sendable () -> PickerSheet<EmptyView>)?
   var sheet: @MainActor @Sendable () -> AnyView
 
   var testDescription: String { wireframe.id ?? wireframe.path }
 
   init<Sheet: View>(
     _ wireframe: Wireframe, profile: TerminalProfile = listProbe, caret: Int? = nil,
-    next: (@MainActor @Sendable () -> Picker<EmptyView>)? = nil,
+    next: (@MainActor @Sendable () -> PickerSheet<EmptyView>)? = nil,
     sheet: @escaping @MainActor @Sendable () -> Sheet
   ) {
     self.wireframe = wireframe
@@ -35,12 +35,12 @@ private struct State: Sendable, CustomTestStringConvertible {
 /// The settings form with a state's sheet over it, whose main action has the program send
 /// the state's next sheet.
 @MainActor
-private final class PickerStateApp: @MainActor Application {
+private final class PickerSheetStateApp: @MainActor Application {
   private let state: State
   private var isNext = false
 
   var body: some View {
-    PickerForm(rows: state.wireframe.rowCount) {
+    PickerSheetForm(rows: state.wireframe.rowCount) {
       if let next = state.next {
         (isNext ? next() : PickerSheets.models()).onAction { _ in self.isNext = true }
       } else {
@@ -117,10 +117,10 @@ private func states() throws -> [State] {
     ) { PickerSheets.models() },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "models-disabled-80"), caret: 14
-    ) { PickerSheets.models(selection: "haiku") },
+    ) { PickerSheets.models(selection: "brook") },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "models-disabled-40"), caret: 4
-    ) { PickerSheets.models(selection: "haiku") },
+    ) { PickerSheets.models(selection: "brook") },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "models-none-80"), caret: 19,
       next: { PickerSheets.noModels() },
@@ -244,13 +244,13 @@ private func states() throws -> [State] {
 
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
-struct `Picker in the wireframes of its page` {
+struct `PickerSheet in the wireframes of its page` {
   @Test(arguments: try states())
   fileprivate func `the sheet over the settings form is the page's wireframe`(
     state: State
   ) async throws {
     let screen = try await listScreen(
-      of: { PickerStateApp(state) }, columns: state.wireframe.columns,
+      of: { PickerSheetStateApp(state) }, columns: state.wireframe.columns,
       rows: state.wireframe.rowCount, profile: state.profile,
       keys: state.next == nil ? [] : [listKey(.enter)])
     let difference = difference(of: screen, from: state)

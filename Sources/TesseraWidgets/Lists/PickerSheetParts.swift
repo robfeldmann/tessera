@@ -5,8 +5,8 @@ import TesseraTerminalCore
 
 // MARK: - Tabs
 
-/// Where each tab of a ``Picker`` stands in the row over its rows, and which are in `More`.
-struct PickerTabRow {
+/// Where each tab of a ``PickerSheet`` stands in the row over its rows, and which are in `More`.
+struct PickerSheetTabRow {
   struct Cell {
     /// The tab's place, `nil` for `More`.
     var place: Int?
@@ -21,7 +21,7 @@ struct PickerTabRow {
 
   /// The tabs of `face` in the cells of `columns` but the first; the one chosen always
   /// shows.
-  init(_ face: PickerFace, columns: Range<Int>, charset: Charset) {
+  init(_ face: PickerSheetFace, columns: Range<Int>, charset: Charset) {
     let widths = face.tabs.map { cellWidth(of: $0.text(in: charset)) + 2 }
     let room = max(columns.count - 1, 0)
     let active = face.tabs.firstIndex { $0.id == face.tab }
@@ -45,14 +45,14 @@ struct PickerTabRow {
   }
 
   /// What stands at `column`.
-  func target(at column: Int, in face: PickerFace) -> PickerTarget? {
+  func target(at column: Int, in face: PickerSheetFace) -> PickerSheetTarget? {
     cells.first { $0.columns.contains(column) }.map { cell in
       cell.place.map { .tab(face.tabs[$0].id) } ?? .moreTabs
     }
   }
 }
 
-extension PickerTab {
+extension PickerSheetTab {
   /// The name of the tab's row in a menu.
   var menuName: String {
     (label.labelText ?? id) + countText
@@ -70,9 +70,9 @@ extension PickerTab {
 
 // MARK: - Strip
 
-/// Where each chip of a ``Picker``'s strip stands, and the control after them that stands
+/// Where each chip of a ``PickerSheet``'s strip stands, and the control after them that stands
 /// for those with no room.
-struct PickerStripRow {
+struct PickerSheetStripRow {
   struct Cell {
     var place: Int
     var id: String
@@ -104,7 +104,7 @@ struct PickerStripRow {
   /// The chips of `face` in `columns` after the strip's label. With no room for all of
   /// them the first ones go until the one the keys are on is in sight, and the control
   /// follows the last one shown. A chip wider than the strip is cut.
-  init(_ face: PickerFace, columns: Range<Int>, charset: Charset) {
+  init(_ face: PickerSheetFace, columns: Range<Int>, charset: Charset) {
     guard let strip = face.strip else {
       return
     }
@@ -175,7 +175,7 @@ struct PickerStripRow {
   }
 }
 
-extension PickerStripItem {
+extension PickerSheetStripItem {
   /// The mark before the label: the check of a chip that is on, else its dot, which ASCII
   /// does not draw.
   func mark(in charset: Charset) -> String {
@@ -190,14 +190,14 @@ extension PickerStripItem {
 // MARK: - Scopes
 
 /// One line of the column of scopes.
-enum PickerScopeLine: Equatable {
+enum PickerSheetScopeLine: Equatable {
   case blank
   case head(String)
   /// The scope at a place.
   case scope(Int)
 
   /// The lines of `scopes`: a head where a group starts, after a blank line.
-  static func lines(of scopes: [PickerScope]) -> [Self] {
+  static func lines(of scopes: [PickerSheetScope]) -> [Self] {
     var lines: [Self] = []
     var group: String?
     for (index, scope) in scopes.enumerated() {
@@ -218,8 +218,8 @@ enum PickerScopeLine: Equatable {
 
 // MARK: - Menu
 
-/// A row of the menu that the control in a ``Picker``'s head opens.
-enum PickerMenuRow: Equatable, Sendable {
+/// A row of the menu that the control in a ``PickerSheet``'s head opens.
+enum PickerSheetMenuRow: Equatable, Sendable {
   case action(String)
   case chip(String)
   case scope(String)
@@ -250,10 +250,10 @@ enum PickerMenuRow: Equatable, Sendable {
   }
 }
 
-/// The menu of a ``Picker`` that shows what has no room in its sheet: all that the head's
+/// The menu of a ``PickerSheet`` that shows what has no room in its sheet: all that the head's
 /// control stands for, the tabs that do not fit their row, or the chips that do not fit
 /// the strip.
-struct PickerMenu: Equatable, Sendable {
+struct PickerSheetMenu: Equatable, Sendable {
   enum Kind: String, Sendable {
     case head
     case strip
@@ -315,7 +315,7 @@ struct PickerMenu: Equatable, Sendable {
   }
 }
 
-extension PickerFace {
+extension PickerSheetFace {
   /// The rows of the menu that is open, as `charset` draws them.
   func menuItems(in charset: Charset) -> [MenuItem] {
     guard let menu else {
@@ -324,7 +324,7 @@ extension PickerFace {
     switch menu.kind {
     case .head, .strip:
       return headItems(
-        Set(menu.rows.compactMap(PickerMenuRow.init).map(\.id)), charset: charset)
+        Set(menu.rows.compactMap(PickerSheetMenuRow.init).map(\.id)), charset: charset)
     case .tabs:
       return tabs.filter { menu.rows.contains($0.id) }.map {
         MenuItem(Act($0.id), label: $0.text(in: charset)).named($0.menuName)
@@ -334,8 +334,8 @@ extension PickerFace {
 
   /// The rows of `frame`'s control: the scopes with no column, then the tabs, the chips
   /// and the actions with no row.
-  func headRows(_ frame: PickerFrame) -> [PickerMenuRow] {
-    var rows: [PickerMenuRow] = []
+  func headRows(_ frame: PickerSheetFrame) -> [PickerSheetMenuRow] {
+    var rows: [PickerSheetMenuRow] = []
     if frame.hasScopesInHead {
       rows += scopes.map { .scope($0.id) }
     }
@@ -355,21 +355,23 @@ extension PickerFace {
   /// stand alone have no head of their own.
   private func headItems(_ rows: Set<String>, charset: Charset) -> [MenuItem] {
     let scopeItems = scopeItems(
-      scopes.filter { rows.contains(PickerMenuRow.scope($0.id).id) }, charset: charset)
-    let tabItems = tabs.filter { rows.contains(PickerMenuRow.tab($0.id).id) }.map { tab in
-      MenuItem(Act(PickerMenuRow.tab(tab.id).id), label: tab.text(in: charset))
+      scopes.filter { rows.contains(PickerSheetMenuRow.scope($0.id).id) },
+      charset: charset)
+    let headTabs = tabs.filter { rows.contains(PickerSheetMenuRow.tab($0.id).id) }
+    let tabItems = headTabs.map { tab in
+      MenuItem(Act(PickerSheetMenuRow.tab(tab.id).id), label: tab.text(in: charset))
         .named(tab.menuName).radio("tab").checked(tab.id == self.tab)
     }
     let chipItems = (strip?.items ?? []).filter {
-      rows.contains(PickerMenuRow.chip($0.id).id)
+      rows.contains(PickerSheetMenuRow.chip($0.id).id)
     }.map { chip in
       MenuItem(
-        Act(PickerMenuRow.chip(chip.id).id), label: chip.label.drawnText(in: charset)
+        Act(PickerSheetMenuRow.chip(chip.id).id), label: chip.label.drawnText(in: charset)
       )
       .named(chip.label.labelText ?? chip.id).checked(chip.isOn)
     }
     let actionItems = actions.filter {
-      rows.contains(PickerMenuRow.action($0.id).id)
+      rows.contains(PickerSheetMenuRow.action($0.id).id)
     }.map(actionItem)
     let isAlone = tabItems.isEmpty && chipItems.isEmpty && actionItems.isEmpty
     var items: [MenuItem] = []
@@ -390,7 +392,7 @@ extension PickerFace {
     return items
   }
 
-  private func scopeItems(_ scopes: [PickerScope], charset: Charset) -> [MenuItem] {
+  private func scopeItems(_ scopes: [PickerSheetScope], charset: Charset) -> [MenuItem] {
     var items: [MenuItem] = []
     var group: String?
     for scope in scopes {
@@ -402,7 +404,7 @@ extension PickerFace {
       }
       let count = scope.count.map { "  \(PagerFigures.grouped($0))" } ?? ""
       let item = MenuItem(
-        Act(PickerMenuRow.scope(scope.id).id),
+        Act(PickerSheetMenuRow.scope(scope.id).id),
         label: scope.label.drawnText(in: charset) + count, icon: scope.icon
       ).named((scope.label.labelText ?? scope.id) + count).radio("scope")
         .checked(scope.id == self.scope)
@@ -415,9 +417,9 @@ extension PickerFace {
     return items
   }
 
-  private func actionItem(_ action: PickerAction) -> MenuItem {
+  private func actionItem(_ action: PickerSheetAction) -> MenuItem {
     var item = MenuItem(
-      Act(PickerMenuRow.action(action.id).id), label: action.label ?? action.id)
+      Act(PickerSheetMenuRow.action(action.id).id), label: action.label ?? action.id)
     if !action.keys.isEmpty {
       item = item.keyboardShortcut(action.keys)
     }
@@ -437,7 +439,7 @@ extension PickerFace {
 
 // MARK: - Drawing
 
-extension PickerPainter {
+extension PickerSheetPainter {
   /// `text` between the edges of a control with focus, on `fill`: heavy bars, which stay
   /// apart from a chip's caps without color, or `>` and `<` in ASCII. Where the fill is
   /// taken away the edges leave brackets around the one chosen among others, and blanks
@@ -480,14 +482,14 @@ extension PickerPainter {
         } else {
           line.append(" \(tab.text(in: charset)) ", quiet)
         }
-        if hovered == PickerTarget.tab(tab.id).hoverPart(in: face) {
+        if hovered == PickerSheetTarget.tab(tab.id).hoverPart(in: face) {
           line = line.underlined(1..<line.width - 1)
         }
       } else {
         let isOpen = face.menu?.kind == .tabs
         let chevron = NavMore.chevron(isOpen: isOpen, charset: charset)
         line.append(" \(NavMore.label) \(plan.tabs.hidden.count) \(chevron) ", quiet)
-        if hovered == PickerTarget.moreTabs.hoverPart(in: face) {
+        if hovered == PickerSheetTarget.moreTabs.hoverPart(in: face) {
           line = line.underlined(1..<line.width - 1)
         }
       }
@@ -514,7 +516,7 @@ extension PickerPainter {
     }
   }
 
-  private func stripMore(_ more: PickerStripRow.More) -> RowLine {
+  private func stripMore(_ more: PickerSheetStripRow.More) -> RowLine {
     let text = CellText.cut(
       more.text, to: more.columns.count - 2, mark: charset.truncationMark)
     let surface = roles[.surface]
@@ -527,13 +529,13 @@ extension PickerPainter {
       line.append(
         " \(text) ", surface.merging(Style(foreground: roles[.secondary].foreground)))
     }
-    if hovered == PickerTarget.moreChips.hoverPart(in: face) {
+    if hovered == PickerSheetTarget.moreChips.hoverPart(in: face) {
       line = line.underlined(1..<line.width - 1)
     }
     return line
   }
 
-  private func stripChip(_ item: PickerStripItem, columns: Int) -> RowLine {
+  private func stripChip(_ item: PickerSheetStripItem, columns: Int) -> RowLine {
     let text = CellText.cut(
       item.text(in: charset), to: columns - 2, mark: charset.truncationMark)
     let fill = item.isOn ? RoleFill.faint(.accent).style(in: roles) : roles[.surface]
@@ -553,7 +555,7 @@ extension PickerPainter {
         Style(foreground: roles[dot.role].foreground))
       line = RowLine(cells: cells)
     }
-    if hovered == PickerTarget.chip(item.id).hoverPart(in: face) {
+    if hovered == PickerSheetTarget.chip(item.id).hoverPart(in: face) {
       line = line.underlined(1..<line.width - 1)
     }
     return line
@@ -606,13 +608,14 @@ extension PickerPainter {
       style: roles[.accent], charset: charset)
   }
 
-  private func scopeLine(_ scope: PickerScope, width: Int, hasLead: Bool) -> RowLine {
+  private func scopeLine(_ scope: PickerSheetScope, width: Int, hasLead: Bool) -> RowLine
+  {
     let isChosen = scope.id == face.scope
     let isFocused = face.focus == .scopes
     let isDisabled = scope.disabled != nil
     let isHovered =
       !isChosen && !isDisabled && hovered != nil
-      && hovered == PickerTarget.scope(scope.id).hoverPart(in: face)
+      && hovered == PickerSheetTarget.scope(scope.id).hoverPart(in: face)
     let fill = isChosen ? roles.currentRowFill(isFocused: isFocused) : Style()
     let secondary = roles[isDisabled ? .disabled : .secondary]
     var line = RowLine()
@@ -656,7 +659,7 @@ extension PickerPainter {
   }
 }
 
-extension PickerScope {
+extension PickerSheetScope {
   /// Its icon, else its dot, which stand before the label; ASCII draws neither.
   fileprivate var symbol: (text: String, role: StyleRole)? {
     if let icon = (icon ?? mark?.icon)?.glyph(in: .unicode), !icon.isNone {

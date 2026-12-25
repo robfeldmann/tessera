@@ -1,12 +1,12 @@
 +- Providers --------------------------+
 | o                             3 of 6 |
 +--------------------------------------+
-|> [An] Anthropic                      |
+|> [Ti] Tidewater                      |
 |>      API key set, 3 models          |
-|  [Op] OpenAI                         |
+|  [Qu] Quartz                         |
 |       No key yet                     |
-|  [Ol] Ollama                         |
-|       ollama is not running          |
+|  [He] Hearth                         |
+|       hearth is not running          |
 |                                      |
 |                                      |
 |                                      |

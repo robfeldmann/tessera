@@ -2,7 +2,7 @@
 kind: view
 status: implemented
 wire: picker
-swift: Picker
+swift: PickerSheet
 page: Lists
 group: choices
 milestone: 3
@@ -46,13 +46,13 @@ props:
 - total
 ---
 
-# Picker
+# PickerSheet
 
 A sheet that finds one row among many: a query over rows with facts in columns, scopes, tabs, a preview and a bar of actions.
 
 TSP reference: `elements/lists.md#picker`.
 
-This page records the kind `picker`. Its view becomes `PickerSheet`, because [`Picker`](../widgets/picker.md) is the control that chooses one of a few values; until that is built the view here is `Picker`.
+This page records the kind `picker`. Its view is `PickerSheet`; [`Picker`](../widgets/picker.md) is the control that chooses one of a few values.
 
 Use it for hundreds of options, or for options a person compares before choosing. For a few dozen values, use a [`Picker`](../widgets/picker.md).
 
@@ -88,17 +88,17 @@ The page behind is a settings form.
 ### models
 
 ```wireframe 80x18 id=models-80
-Settings  acme-api
+Settings  vale-api
 
         Na╭─ ✦ Model  Used for this session ─────────────────────────╮
           │ cl▏                                             4 of 140 │
       Regi├──────────────────────────────────────────────────────────┤        ▾
-          │  Anthropic 3                             Context     $/M │
-       Own│▌   anthropic/claude-sonnet ▐new▌            200k      $3 │
-          │  ✔ anthropic/claude-opus ▐current▌          200k     $15 │
-     Timeo│  ✦ anthropic/claude-haiku ●  Not on th…     200k      $1 │
+          │  Tidewater 3                             Context     $/M │
+       Own│▌   tidewater/clover-meadow ▐new▌            200k      $3 │
+          │  ✔ tidewater/clover-peak ▐current▌          200k     $15 │
+     Timeo│  ✦ tidewater/clover-brook ●  Not on th…     200k      $1 │
           │  Local 1                                                 │
-      Noti│  ● ollama/llama3  ollama is not running     8.2k    free │        ▾
+      Noti│  ● hearth/otter3  hearth is not running     8.2k    free │        ▾
           ├──────────────────────────────────────────────────────────┤
    Log lev│                                    Cancel  esc  ▐Use  ⏎▌ │        ▾
           ╰──────────────────────────────────────────────────────────╯
@@ -124,17 +124,17 @@ Callouts (80x18, 0-based):
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
         Na╭─ ✦ Model  Used for this session ─────────────────────────╮
           │ cl▏                                             4 of 140 │
       Regi├──────────────────────────────────────────────────────────┤        ▾
-          │  Anthropic 3                             Context     $/M │
-       Own│▌   anthropic/claude-sonnet ▐new▌            200k      $3 │
-          │  ✔ anthropic/claude-opus ▐current▌          200k     $15 │
-     Timeo│  ✦ anthropic/claude-haiku ●  Not on th…     200k      $1 │
+          │  Tidewater 3                             Context     $/M │
+       Own│▌   tidewater/clover-meadow ▐new▌            200k      $3 │
+          │  ✔ tidewater/clover-peak ▐current▌          200k     $15 │
+     Timeo│  ✦ tidewater/clover-brook ●  Not on th…     200k      $1 │
           │  Local 1                                                 │
-      Noti│  ● ollama/llama3  ollama is not running     8.2k    free │        ▾
+      Noti│  ● hearth/otter3  hearth is not running     8.2k    free │        ▾
           ├──────────────────────────────────────────────────────────┤
    Log lev│                                    Cancel  esc  ▐Use  ⏎▌ │        ▾
           ╰──────────────────────────────────────────────────────────╯
@@ -184,17 +184,17 @@ C  fg=focus -- the caret, a stand-in for the terminal's own cursor
 ```
 
 ```wireframe 40x18 id=models-40
-Settings  acme-api
+Settings  vale-api
 
 ╭─ ✦ Model ────────────────────────────╮
 │ cl▏                         4 of 140 │
 ├──────────────────────────────────────┤
-│  Anthropic 3         Context     $/M │
-│▌   a…/claude-sonnet     200k      $3 │
-│  ✔ ant…/claude-opus     200k     $15 │
-│  ✦ an…/claude-haiku     200k      $1 │
+│  Tidewater 3         Context     $/M │
+│▌   t…/clover-meadow     200k      $3 │
+│  ✔ tid…/clover-peak     200k     $15 │
+│  ✦ ti…/clover-brook     200k      $1 │
 │  Local 1                             │
-│  ● ollama/llama3        8.2k    free │
+│  ● hearth/otter3        8.2k    free │
 ├──────────────────────────────────────┤
 │                Cancel  esc  ▐Use  ⏎▌ │
 ╰──────────────────────────────────────╯
@@ -207,17 +207,17 @@ Settings  acme-api
 At 40 columns the subtitle and the details go, and a label with a `/` is cut before it, since what follows tells the rows apart. At 34 the fact with the lowest `priority` goes too.
 
 ```wireframe 34x18 id=models-34
-Settings  acme-api
+Settings  vale-api
 
 ╭─ ✦ Model ──────────────────────╮
 │ cl▏                   4 of 140 │
 ├────────────────────────────────┤
-│  Anthropic 3           Context │
-│▌   ant…/claude-sonnet     200k │
-│  ✔ anthr…/claude-opus     200k │
-│  ✦ anth…/claude-haiku     200k │
+│  Tidewater 3           Context │
+│▌   tid…/clover-meadow     200k │
+│  ✔ tidew…/clover-peak     200k │
+│  ✦ tide…/clover-brook     200k │
 │  Local 1                       │
-│  ● ollama/llama3          8.2k │
+│  ● hearth/otter3          8.2k │
 ├────────────────────────────────┤
 │          Cancel  esc  ▐Use  ⏎▌ │
 ╰────────────────────────────────╯
@@ -230,17 +230,17 @@ Settings  acme-api
 The cursor on a disabled row: it can be selected, so its reason can be read, and the button Enter would take is disabled. The reason moves to the bar when the row has no room for it.
 
 ```wireframe 80x18 id=models-disabled-80
-Settings  acme-api
+Settings  vale-api
 
         Na╭─ ✦ Model  Used for this session ─────────────────────────╮
           │ cl▏                                             4 of 140 │
       Regi├──────────────────────────────────────────────────────────┤        ▾
-          │  Anthropic 3                             Context     $/M │
-       Own│    anthropic/claude-sonnet ▐new▌            200k      $3 │
-          │  ✔ anthropic/claude-opus ▐current▌          200k     $15 │
-     Timeo│▌ ✦ anthropic/claude-haiku ●  Not on th…     200k      $1 │
+          │  Tidewater 3                             Context     $/M │
+       Own│    tidewater/clover-meadow ▐new▌            200k      $3 │
+          │  ✔ tidewater/clover-peak ▐current▌          200k     $15 │
+     Timeo│▌ ✦ tidewater/clover-brook ●  Not on th…     200k      $1 │
           │  Local 1                                                 │
-      Noti│  ● ollama/llama3  ollama is not running     8.2k    free │        ▾
+      Noti│  ● hearth/otter3  hearth is not running     8.2k    free │        ▾
           ├──────────────────────────────────────────────────────────┤
    Log lev│ Not on this plan                   Cancel  esc  [Use  ⏎] │        ▾
           ╰──────────────────────────────────────────────────────────╯
@@ -251,17 +251,17 @@ Settings  acme-api
 ```
 
 ```wireframe 40x18 id=models-disabled-40
-Settings  acme-api
+Settings  vale-api
 
 ╭─ ✦ Model ─────────────────────── esc ╮
 │ cl▏                         4 of 140 │
 ├──────────────────────────────────────┤
-│  Anthropic 3         Context     $/M │
-│    a…/claude-sonnet     200k      $3 │
-│  ✔ ant…/claude-opus     200k     $15 │
-│▌ ✦ an…/claude-haiku     200k      $1 │
+│  Tidewater 3         Context     $/M │
+│    t…/clover-meadow     200k      $3 │
+│  ✔ tid…/clover-peak     200k     $15 │
+│▌ ✦ ti…/clover-brook     200k      $1 │
 │  Local 1                             │
-│  ● ollama/llama3        8.2k    free │
+│  ● hearth/otter3        8.2k    free │
 ├──────────────────────────────────────┤
 │ Not on this plan            [Use  ⏎] │
 ╰──────────────────────────────────────╯
@@ -274,12 +274,12 @@ Settings  acme-api
 No matches. `Clear search` empties the query, as Ctrl-u does.
 
 ```wireframe 80x18 id=models-none-80
-Settings  acme-api
+Settings  vale-api
 
         Na╭─ ✦ Model  Used for this session ─────────────────────────╮
-          │ mistral▏                                        0 of 140 │
+          │ juniper▏                                        0 of 140 │
       Regi├──────────────────────────────────────────────────────────┤        ▾
-          │ No models match mistral                                  │
+          │ No models match juniper                                  │
        Own│ ▐Clear search▌                                           │
           │                                                          │
      Timeo│                                                          │
@@ -296,12 +296,12 @@ Settings  acme-api
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
         Na╭─ ✦ Model  Used for this session ─────────────────────────╮
-          │ mistral▏                                        0 of 140 │
+          │ juniper▏                                        0 of 140 │
       Regi├──────────────────────────────────────────────────────────┤        ▾
-          │ No models match mistral                                  │
+          │ No models match juniper                                  │
        Own│ ▐Clear search▌                                           │
           │                                                          │
      Timeo│                                                          │
@@ -347,12 +347,12 @@ C  fg=focus -- the caret, a stand-in for the terminal's own cursor
 ```
 
 ```wireframe 40x18 id=models-none-40
-Settings  acme-api
+Settings  vale-api
 
 ╭─ ✦ Model ────────────────────────────╮
-│ mistral▏                    0 of 140 │
+│ juniper▏                    0 of 140 │
 ├──────────────────────────────────────┤
-│ No models match mistral              │
+│ No models match juniper              │
 │ ▐Clear search▌                       │
 │                                      │
 │                                      │
@@ -369,20 +369,20 @@ Settings  acme-api
 
 ### models-step-1
 
-The program has added `openai/gpt-4o`, dropped `ollama/llama3` and moved the selection. The sheet keeps its place and height.
+The program has added `quartz/lens-2`, dropped `hearth/otter3` and moved the selection. The sheet keeps its place and height.
 
 ```wireframe 80x18 id=models-step-1-80
-Settings  acme-api
+Settings  vale-api
 
         Na╭─ ✦ Model  Used for this session ─────────────────────────╮
           │ cl▏                                             4 of 141 │
       Regi├──────────────────────────────────────────────────────────┤        ▾
-          │  Anthropic 3                             Context     $/M │
-       Own│    anthropic/claude-sonnet ▐new▌            200k      $3 │
-          │  ✔ anthropic/claude-opus ▐current▌          200k     $15 │
-     Timeo│  ✦ anthropic/claude-haiku ●  Not on th…     200k      $1 │
-          │  OpenAI 1                                                │
-      Noti│▌   openai/gpt-4o                            128k      $5 │        ▾
+          │  Tidewater 3                             Context     $/M │
+       Own│    tidewater/clover-meadow ▐new▌            200k      $3 │
+          │  ✔ tidewater/clover-peak ▐current▌          200k     $15 │
+     Timeo│  ✦ tidewater/clover-brook ●  Not on th…     200k      $1 │
+          │  Quartz 1                                                │
+      Noti│▌   quartz/lens-2                            128k      $5 │        ▾
           ├──────────────────────────────────────────────────────────┤
    Log lev│                                    Cancel  esc  ▐Use  ⏎▌ │        ▾
           ╰──────────────────────────────────────────────────────────╯
@@ -393,17 +393,17 @@ Settings  acme-api
 ```
 
 ```wireframe 40x18 id=models-step-1-40
-Settings  acme-api
+Settings  vale-api
 
 ╭─ ✦ Model ────────────────────────────╮
 │ cl▏                         4 of 141 │
 ├──────────────────────────────────────┤
-│  Anthropic 3         Context     $/M │
-│    a…/claude-sonnet     200k      $3 │
-│  ✔ ant…/claude-opus     200k     $15 │
-│  ✦ an…/claude-haiku     200k      $1 │
-│  OpenAI 1                            │
-│▌   openai/gpt-4o        128k      $5 │
+│  Tidewater 3         Context     $/M │
+│    t…/clover-meadow     200k      $3 │
+│  ✔ tid…/clover-peak     200k     $15 │
+│  ✦ ti…/clover-brook     200k      $1 │
+│  Quartz 1                            │
+│▌   quartz/lens-2        128k      $5 │
 ├──────────────────────────────────────┤
 │                Cancel  esc  ▐Use  ⏎▌ │
 ╰──────────────────────────────────────╯
@@ -418,14 +418,14 @@ Settings  acme-api
 The scopes have focus. `⚿` marks a scope that is locked.
 
 ```wireframe 120x22 id=sessions-120
-Settings  acme-api
+Settings  vale-api
 ╭───────────────────────────────────────────────────────────────────────────────────────────────────────────────── esc ╮
 │ Search sessions…                                                                                            5 of 140 │
 ├─────────────────────┬────────────────────────────────────────────────┬───────────────────────────────────────────────┤
 │  Time               │ ▐Recent 12▌ Starred  Failed 2  More 2 ˅        │ Select a session to see its turns.            │
 │    Today          4 │                                  Turns     Age │                                               │
-│▌ ● This week     12 │  ▶ Release review  acme-api · …     14  12m34s │                                               │
-│                     │▌ ⎇ fix-login  acme-web               6   5m20s │                                               │
+│▌ ● This week     12 │  ▶ Release review  vale-api · …     14  12m34s │                                               │
+│                     │▌ ⎇ blog-feed  vale-web               6   5m20s │                                               │
 │  Owner              │  ≡ retry-queue ▐slow▌ ▐+3▌          31   1h30m │                                               │
 │    Mine             │    docs/preview  Preview is st…      2   1m30s │                                               │
 │    Team           ⚿ │    scratch ▐local▌ ▐● auto▌                    │                                               │
@@ -444,14 +444,14 @@ Settings  acme-api
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 ╭───────────────────────────────────────────────────────────────────────────────────────────────────────────────── esc ╮
 │ Search sessions…                                                                                            5 of 140 │
 ├─────────────────────┬────────────────────────────────────────────────┬───────────────────────────────────────────────┤
 │  Time               │ ▐Recent 12▌ Starred  Failed 2  More 2 ˅        │ Select a session to see its turns.            │
 │    Today          4 │                                  Turns     Age │                                               │
-│▌ ● This week     12 │  ▶ Release review  acme-api · …     14  12m34s │                                               │
-│                     │▌ ⎇ fix-login  acme-web               6   5m20s │                                               │
+│▌ ● This week     12 │  ▶ Release review  vale-api · …     14  12m34s │                                               │
+│                     │▌ ⎇ blog-feed  vale-web               6   5m20s │                                               │
 │  Owner              │  ≡ retry-queue ▐slow▌ ▐+3▌          31   1h30m │                                               │
 │    Mine             │    docs/preview  Preview is st…      2   1m30s │                                               │
 │    Team           ⚿ │    scratch ▐local▌ ▐● auto▌                    │                                               │
@@ -519,15 +519,15 @@ J  bg=selection.inactive bold -- the label of the chosen tab, or a chip that is 
 ```
 
 ```wireframe 80x22 id=sessions-80
-Settings  acme-api
+Settings  vale-api
 ╭─ ┃This week ▾┃ ───────────────────────────────────────────────────────── esc ╮
 │ Search sessions…                                                    5 of 140 │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ ▐Recent 12▌ Starred  Failed 2  All 140  Archive                              │
 │                                                                Turns     Age │
-│  ▶ Release review  acme-api · 14 turns                            14  12m34s │
-│▌ ⎇ fix-login  acme-web                                             6   5m20s │
-│  ≡ retry-queue ▐slow▌ ▐error▌ ▐beta▌ ▐+1▌  acme-worker            31   1h30m │
+│  ▶ Release review  vale-api · 14 turns                            14  12m34s │
+│▌ ⎇ blog-feed  vale-web                                             6   5m20s │
+│  ≡ retry-queue ▐slow▌ ▐error▌ ▐beta▌ ▐+1▌  vale-worker            31   1h30m │
 │    docs/preview  Preview is still building                         2   1m30s │
 │    scratch ▐local▌ ▐● auto▌  no repo                                         │
 │                                                                              │
@@ -545,15 +545,15 @@ Settings  acme-api
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 ╭─ ┃This week ▾┃ ───────────────────────────────────────────────────────── esc ╮
 │ Search sessions…                                                    5 of 140 │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ ▐Recent 12▌ Starred  Failed 2  All 140  Archive                              │
 │                                                                Turns     Age │
-│  ▶ Release review  acme-api · 14 turns                            14  12m34s │
-│▌ ⎇ fix-login  acme-web                                             6   5m20s │
-│  ≡ retry-queue ▐slow▌ ▐error▌ ▐beta▌ ▐+1▌  acme-worker            31   1h30m │
+│  ▶ Release review  vale-api · 14 turns                            14  12m34s │
+│▌ ⎇ blog-feed  vale-web                                             6   5m20s │
+│  ≡ retry-queue ▐slow▌ ▐error▌ ▐beta▌ ▐+1▌  vale-worker            31   1h30m │
 │    docs/preview  Preview is still building                         2   1m30s │
 │    scratch ▐local▌ ▐● auto▌  no repo                                         │
 │                                                                              │
@@ -622,14 +622,14 @@ J  bg=selection.inactive bold -- the label of the chosen tab, or a chip that is 
 ```
 
 ```wireframe 40x22 id=sessions-40
-Settings  acme-api
+Settings  vale-api
 ╭─ ┃This week ▾┃ ───────────────── esc ╮
 │ Search sessions…            5 of 140 │
 ├──────────────────────────────────────┤
 │ ▐Recent 12▌ Starred  More 3 ˅        │
 │                        Turns     Age │
 │  ▶ Release review         14  12m34s │
-│▌ ⎇ fix-login  acme-w…      6   5m20s │
+│▌ ⎇ blog-feed  vale-w…      6   5m20s │
 │  ≡ retry-queue ▐+4▌       31   1h30m │
 │    docs/preview            2   1m30s │
 │    scratch ▐+2▌                      │
@@ -651,14 +651,14 @@ Settings  acme-api
 Chips with no room stand behind `…`, which counts the ones that are on.
 
 ```wireframe 40x22 id=sessions-strip-40
-Settings  acme-api
+Settings  vale-api
 ╭─ ┃This week ▾┃ ───────────────── esc ╮
 │ Search sessions…            5 of 140 │
 ├──────────────────────────────────────┤
 │ ▐Recent 12▌ Starred  More 3 ˅        │
 │                        Turns     Age │
 │  ▶ Release review         14  12m34s │
-│▌ ⎇ fix-login  acme-w…      6   5m20s │
+│▌ ⎇ blog-feed  vale-w…      6   5m20s │
 │  ≡ retry-queue ▐+4▌       31   1h30m │
 │    docs/preview            2   1m30s │
 │    scratch ▐+2▌                      │
@@ -680,24 +680,24 @@ Settings  acme-api
 The preview has focus: the arrows scroll it, and its thumb on the ring is accent. At 40 columns there is no preview, so the rows have it.
 
 ```wireframe 80x22 id=sessions-step-1-80
-Settings  acme-api
+Settings  vale-api
 ╭─  This week ▾  ───────────────────────────────────────────────────────── esc ╮
 │ Search sessions…                                                    5 of 140 │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ ▐Recent 12▌ Starred  Failed 2  All 140  Archive                              │
 │                                                                Turns     Age │
-│  ▶ Release review  acme-api · 14 turns                            14  12m34s │
-│▌ ⎇ fix-login  acme-web                                             6   5m20s │
-│  ≡ retry-queue ▐slow▌ ▐error▌ ▐beta▌ ▐+1▌  acme-worker            31   1h30m │
+│  ▶ Release review  vale-api · 14 turns                            14  12m34s │
+│▌ ⎇ blog-feed  vale-web                                             6   5m20s │
+│  ≡ retry-queue ▐slow▌ ▐error▌ ▐beta▌ ▐+1▌  vale-worker            31   1h30m │
 │    docs/preview  Preview is still building                         2   1m30s │
 │    scratch ▐local▌ ▐● auto▌  no repo                                         │
 │                                                                              │
 │                                                                              │
 │                                                                              │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│ fix-login: 6 turns, last one ran the tests.                                  █
-│ 1  read the login handler                                                    │
-│ 2  found the expired token path                                              │
+│ blog-feed: 6 turns, last one ran the tests.                                  █
+│ 1  read the feed renderer                                                    │
+│ 2  found the undated entry path                                              │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ Filters  ▐✔ Errors▌ ▐● Slow▌                                                 │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -706,24 +706,24 @@ Settings  acme-api
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 ╭─  This week ▾  ───────────────────────────────────────────────────────── esc ╮
 │ Search sessions…                                                    5 of 140 │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ ▐Recent 12▌ Starred  Failed 2  All 140  Archive                              │
 │                                                                Turns     Age │
-│  ▶ Release review  acme-api · 14 turns                            14  12m34s │
-│▌ ⎇ fix-login  acme-web                                             6   5m20s │
-│  ≡ retry-queue ▐slow▌ ▐error▌ ▐beta▌ ▐+1▌  acme-worker            31   1h30m │
+│  ▶ Release review  vale-api · 14 turns                            14  12m34s │
+│▌ ⎇ blog-feed  vale-web                                             6   5m20s │
+│  ≡ retry-queue ▐slow▌ ▐error▌ ▐beta▌ ▐+1▌  vale-worker            31   1h30m │
 │    docs/preview  Preview is still building                         2   1m30s │
 │    scratch ▐local▌ ▐● auto▌  no repo                                         │
 │                                                                              │
 │                                                                              │
 │                                                                              │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│ fix-login: 6 turns, last one ran the tests.                                  █
-│ 1  read the login handler                                                    │
-│ 2  found the expired token path                                              │
+│ blog-feed: 6 turns, last one ran the tests.                                  █
+│ 1  read the feed renderer                                                    │
+│ 2  found the undated entry path                                              │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ Filters  ▐✔ Errors▌ ▐● Slow▌                                                 │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -782,14 +782,14 @@ J  bg=selection.inactive bold -- the label of the chosen tab, or a chip that is 
 ```
 
 ```wireframe 40x22 id=sessions-step-1-40
-Settings  acme-api
+Settings  vale-api
 ╭─  This week ▾  ───────────────── esc ╮
 │ ▏earch sessions…            5 of 140 │
 ├──────────────────────────────────────┤
 │ ▐Recent 12▌ Starred  More 3 ˅        │
 │                        Turns     Age │
 │  ▶ Release review         14  12m34s │
-│▌ ⎇ fix-login  acme-w…      6   5m20s │
+│▌ ⎇ blog-feed  vale-w…      6   5m20s │
 │  ≡ retry-queue ▐+4▌       31   1h30m │
 │    docs/preview            2   1m30s │
 │    scratch ▐+2▌                      │
@@ -814,16 +814,16 @@ Cards on the whole window, with the preview below.
 ╭─ ✦ Providers  Logins and keys ───────────────────────────────────────────────╮
 │ o▏                                                                    3 of 6 │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│▌ ▐An▌ Anthropic                                                              │
+│▌ ▐Ti▌ Tidewater                                                              │
 │▌      ● API key set, 3 models                                                │
-│  ▐Op▌ OpenAI                                                                 │
+│  ▐Qu▌ Quartz                                                                 │
 │       ● No key yet                                                           │
-│  ▐Ol▌ Ollama                                                                 │
-│       ● ollama is not running                                                │
+│  ▐He▌ Hearth                                                                 │
+│       ● hearth is not running                                                │
 │                                                                              │
 │                                                                              │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│ Anthropic: 3 models, key kept in the keychain.                               │
+│ Tidewater: 3 models, key kept in the keychain.                               │
 │                                                                              │
 │                                                                              │
 ├──────────────────────────────────────────────────────────────────────────────┤
@@ -836,16 +836,16 @@ Cards on the whole window, with the preview below.
 ╭─ ✦ Providers  Logins and keys ───────────────────────────────────────────────╮
 │ o▏                                                                    3 of 6 │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│▌ ▐An▌ Anthropic                                                              │
+│▌ ▐Ti▌ Tidewater                                                              │
 │▌      ● API key set, 3 models                                                │
-│  ▐Op▌ OpenAI                                                                 │
+│  ▐Qu▌ Quartz                                                                 │
 │       ● No key yet                                                           │
-│  ▐Ol▌ Ollama                                                                 │
-│       ● ollama is not running                                                │
+│  ▐He▌ Hearth                                                                 │
+│       ● hearth is not running                                                │
 │                                                                              │
 │                                                                              │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│ Anthropic: 3 models, key kept in the keychain.                               │
+│ Tidewater: 3 models, key kept in the keychain.                               │
 │                                                                              │
 │                                                                              │
 ├──────────────────────────────────────────────────────────────────────────────┤
@@ -895,12 +895,12 @@ C  fg=focus -- the caret, a stand-in for the terminal's own cursor
 ╭─ ✦ Providers ────────────────────────╮
 │ o▏                            3 of 6 │
 ├──────────────────────────────────────┤
-│▌ ▐An▌ Anthropic                      │
+│▌ ▐Ti▌ Tidewater                      │
 │▌      ● API key set, 3 models        │
-│  ▐Op▌ OpenAI                         │
+│  ▐Qu▌ Quartz                         │
 │       ● No key yet                   │
-│  ▐Ol▌ Ollama                         │
-│       ● ollama is not running        │
+│  ▐He▌ Hearth                         │
+│       ● hearth is not running        │
 │                                      │
 │                                      │
 │                                      │
@@ -917,7 +917,7 @@ C  fg=focus -- the caret, a stand-in for the terminal's own cursor
 `●` a person, `○` an answer, and a tool's own icon in its tone.
 
 ```wireframe 80x16 id=timeline-80
-Settings  acme-api
+Settings  vale-api
 ╭─ Turns ───────────────────────────────────────────────────────────────── esc ╮
 │ ▏earch turns…                                                         4 of 9 │
 ├──────────────────────────────────────────────────────────────────────────────┤
@@ -937,7 +937,7 @@ Settings  acme-api
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 ╭─ Turns ───────────────────────────────────────────────────────────────── esc ╮
 │ ▏earch turns…                                                         4 of 9 │
 ├──────────────────────────────────────────────────────────────────────────────┤
@@ -986,7 +986,7 @@ C  fg=focus -- the caret, a stand-in for the terminal's own cursor
 ```
 
 ```wireframe 40x16 id=timeline-40
-Settings  acme-api
+Settings  vale-api
 ╭─ Turns ───────────────────────── esc ╮
 │ ▏earch turns…                 4 of 9 │
 ├──────────────────────────────────────┤
@@ -1009,7 +1009,7 @@ Settings  acme-api
 The tabs have focus. The guide of the selected row's parent is in `accent`.
 
 ```wireframe 80x16 id=tree-80
-Settings  acme-api
+Settings  vale-api
 ╭─ Files ───────────────────────────────────────────────────────────────── esc ╮
 │ main                                                                       5 │
 ├──────────────────────────────────────────────────────────────────────────────┤
@@ -1029,7 +1029,7 @@ Settings  acme-api
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 ╭─ Files ───────────────────────────────────────────────────────────────── esc ╮
 │ main                                                                       5 │
 ├──────────────────────────────────────────────────────────────────────────────┤
@@ -1081,7 +1081,7 @@ c  fg=accent bg=selection.inactive bold -- a match on the current row while anot
 ```
 
 ```wireframe 40x16 id=tree-40
-Settings  acme-api
+Settings  vale-api
 ╭─ Files ───────────────────────── esc ╮
 │ main                               5 │
 ├──────────────────────────────────────┤
@@ -1104,7 +1104,7 @@ Settings  acme-api
 Loading: eight skeleton rows, and `…` after the title.
 
 ```wireframe 80x14 id=states-80
-Settings  acme-api
+Settings  vale-api
 
         Na╭─ Services  … ─────────────────────────────────────── esc ╮
           │  ██████████████                                          │
@@ -1122,7 +1122,7 @@ Settings  acme-api
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
         Na╭─ Services  … ─────────────────────────────────────── esc ╮
           │  ██████████████                                          │
@@ -1161,7 +1161,7 @@ h  fg=surface -- a skeleton bar, or the caps of a raised control
 ```
 
 ```wireframe 40x14 id=states-40
-Settings  acme-api
+Settings  vale-api
 
 ╭─ Services  … ─────────────────── esc ╮
 │  ██████████████                      │
@@ -1182,7 +1182,7 @@ Settings  acme-api
 The load failed: the message in place of the rows, and no query line, since there is nothing to search.
 
 ```wireframe 80x12 id=states-step-1-80
-Settings  acme-api
+Settings  vale-api
 
         Na╭─ Services ───────────────────────────────────────────────╮
           │ ✘ Could not load services: timeout                       │
@@ -1198,7 +1198,7 @@ Settings  acme-api
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
         Na╭─ Services ───────────────────────────────────────────────╮
           │ ✘ Could not load services: timeout                       │
@@ -1237,7 +1237,7 @@ Q  fg=contrast bg=accent -- the key of a primary button
 ```
 
 ```wireframe 40x12 id=states-step-1-40
-Settings  acme-api
+Settings  vale-api
 
 ╭─ Services ───────────────────────────╮
 │ ✘ Could not load services: timeout   │
@@ -1256,7 +1256,7 @@ Settings  acme-api
 Loaded, with nothing in it.
 
 ```wireframe 80x12 id=states-step-2-80
-Settings  acme-api
+Settings  vale-api
 
         Na╭─ Services ───────────────────────────────────────────────╮
           │ ▏earch services…                                       0 │
@@ -1271,7 +1271,7 @@ Settings  acme-api
 ```
 
 ```wireframe 40x12 id=states-step-2-40
-Settings  acme-api
+Settings  vale-api
 
 ╭─ Services ───────────────────────────╮
 │ ▏earch services…                   0 │
@@ -1290,15 +1290,15 @@ Settings  acme-api
 Each format of a fact: text at the left of its column, everything else at the right, a share of one as a bar of six cells.
 
 ```wireframe 80x18 id=columns-80
-Settings  acme-api
+Settings  vale-api
 ╭─ Fleet ───────────────────────────────────────────────────────────────── esc ╮
 │ ▏earch services…                                                           3 │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  Running 1,234      Owner          Runs  $/day  Health   Seen  Uptime  Share │
-│▌ api  acme-api      Ada            272k    $12  █████░  09:14    2h6m    46% │
-│  web  acme-web      Grace         14.5k     $3  ██░░░░  09:02      2m    24% │
+│▌ api  vale-api      Ada            272k    $12  █████░  09:14    2h6m    46% │
+│  web  vale-web      Grace         14.5k     $3  ██░░░░  09:02      2m    24% │
 │  Stopped 2                                                                   │
-│  cron  acme-jobs    Ada               3     $0  ██████  08:45    1d1h     3% │
+│  cron  vale-jobs    Ada               3     $0  ██████  08:45    1d1h     3% │
 │                                                                              │
 │                                                                              │
 │                                                                              │
@@ -1312,15 +1312,15 @@ Settings  acme-api
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 ╭─ Fleet ───────────────────────────────────────────────────────────────── esc ╮
 │ ▏earch services…                                                           3 │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  Running 1,234      Owner          Runs  $/day  Health   Seen  Uptime  Share │
-│▌ api  acme-api      Ada            272k    $12  █████░  09:14    2h6m    46% │
-│  web  acme-web      Grace         14.5k     $3  ██░░░░  09:02      2m    24% │
+│▌ api  vale-api      Ada            272k    $12  █████░  09:14    2h6m    46% │
+│  web  vale-web      Grace         14.5k     $3  ██░░░░  09:02      2m    24% │
 │  Stopped 2                                                                   │
-│  cron  acme-jobs    Ada               3     $0  ██████  08:45    1d1h     3% │
+│  cron  vale-jobs    Ada               3     $0  ██████  08:45    1d1h     3% │
 │                                                                              │
 │                                                                              │
 │                                                                              │
@@ -1364,15 +1364,15 @@ C  fg=focus -- the caret, a stand-in for the terminal's own cursor
 ```
 
 ```wireframe 40x18 id=columns-40
-Settings  acme-api
+Settings  vale-api
 ╭─ Fleet ───────────────────────── esc ╮
 │ ▏earch services…                   3 │
 ├──────────────────────────────────────┤
 │  Running 1,234          Runs  Health │
-│▌ api  acme-api          272k  █████░ │
-│  web  acme-web         14.5k  ██░░░░ │
+│▌ api  vale-api          272k  █████░ │
+│  web  vale-web         14.5k  ██░░░░ │
 │  Stopped 2                           │
-│  cron  acme-jobs           3  ██████ │
+│  cron  vale-jobs           3  ██████ │
 │                                      │
 │                                      │
 │                                      │
@@ -1389,8 +1389,8 @@ Settings  acme-api
 The bar with every look of a button, and a question that stands in the row it is about. While it stands Escape keeps and Enter removes.
 
 ```wireframe 80x16 id=actions-80
-Settings  acme-api
-╭─ ▶ Jobs  acme-api ───────────────────────────────────────────────────────────╮
+Settings  vale-api
+╭─ ▶ Jobs  vale-api ───────────────────────────────────────────────────────────╮
 │ job                                                                  3 of 14 │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  ▶ build  12s                                                                │
@@ -1409,8 +1409,8 @@ Settings  acme-api
 
 ```text
 ── chars ──
-Settings  acme-api
-╭─ ▶ Jobs  acme-api ───────────────────────────────────────────────────────────╮
+Settings  vale-api
+╭─ ▶ Jobs  vale-api ───────────────────────────────────────────────────────────╮
 │ job                                                                  3 of 14 │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  ▶ build  12s                                                                │
@@ -1464,7 +1464,7 @@ Q  fg=contrast bg=accent -- the key of a primary button
 ```
 
 ```wireframe 40x16 id=actions-40
-Settings  acme-api
+Settings  vale-api
 ╭─ ▶ Jobs ──────────────────────── esc ╮
 │ job                          3 of 14 │
 ├──────────────────────────────────────┤
@@ -1485,16 +1485,16 @@ Settings  acme-api
 ### preview-cards
 
 ```wireframe 80x17 id=preview-cards-80
-Settings  acme-api
+Settings  vale-api
 
         Na╭─ ⚷ Sign in to your providers  You can connect mor… ─ esc ╮
           │ ▏earch providers…                                3 of 96 │
       Regi├──────────────────────────────────────────────────────────┤        ▾
-          │  ▐CP▌ ChatGPT Plus/Pro                                   │
+          │  ▐QP▌ Quartz Plus/Pro                                    │
        Own│       ● Not configured                                   │
-          │▌ ▐AC▌ Anthropic (Claude Pro/Max)                         │
+          │▌ ▐TC▌ Tidewater (Clover Pro/Max)                         │
      Timeo│▌      ● Signed in                                        │
-          │  ▐ZA▌ Z.AI (GLM Coding Plan)                             │
+          │  ▐LA▌ Larkspur (Coding Plan)                             │
       Noti│       ● Not configured                                   │        ▾
           ├──────────────────────────────────────────────────────────┤
    Log lev│                                                ▐Sign in▌ │        ▾
@@ -1505,16 +1505,16 @@ Settings  acme-api
 ```
 
 ```wireframe 40x17 id=preview-cards-40
-Settings  acme-api
+Settings  vale-api
 
 ╭─ ⚷ Sign in to your providers ─── esc ╮
 │ ▏earch providers…            3 of 96 │
 ├──────────────────────────────────────┤
-│  ▐CP▌ ChatGPT Plus/Pro               │
+│  ▐QP▌ Quartz Plus/Pro                │
 │       ● Not configured               │
-│▌ ▐AC▌ Anthropic (Claude Pro/Max)     │
+│▌ ▐TC▌ Tidewater (Clover Pro/Max)     │
 │▌      ● Signed in                    │
-│  ▐ZA▌ Z.AI (GLM Coding Plan)         │
+│  ▐LA▌ Larkspur (Coding Plan)         │
 │       ● Not configured               │
 ├──────────────────────────────────────┤
 │                            ▐Sign in▌ │
@@ -1527,7 +1527,7 @@ Settings  acme-api
 ### preview-rows-with-a-preview
 
 ```wireframe 80x17 id=preview-rows-with-a-preview-80
-Settings  acme-api
+Settings  vale-api
 
         Na╭─ ↺ Sessions ─────────────────────────────────────────────╮
           │ fix▏                                                   2 │
@@ -1547,7 +1547,7 @@ Settings  acme-api
 ```
 
 ```wireframe 40x17 id=preview-rows-with-a-preview-40
-Settings  acme-api
+Settings  vale-api
 
 ╭─ ↺ Sessions ─────────────────────────╮
 │ fix▏                               2 │
@@ -1571,52 +1571,52 @@ Settings  acme-api
 More rows than lines: the thumb stands in the sheet's right edge, from the first line that scrolls.
 
 ```wireframe 80x22 id=preview-crowded-chips-80
-Settings  acme-api
+Settings  vale-api
 ╭─ ▣ Select model ──────────────────────────────────────────────────────── esc ╮
 │ ▏earch, @ for roles…                                                20 of 21 │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  Recent 12                                         Int  t/s   Ctx        $/M │
-│▌ ✔ claude-opus-5-5 ▐default▌ ▐slow▌ ▐plan▌ ▐+2▌     59   53    1M      $4·20 █
-│    claude-haiku-5-5 ▐smol▌ ▐● commit▌ ▐+8▌          37  194    1M   $0.1·0.5 █
-│    claude-sonnet-5-5 ▐medium▌                       55   75    1M      $2·10 █
-│    claude-fable-5-2 ▐x-large▌                       65   88    1M      $8·40 █
-│    claude-fable-5-1                                 49   71    1M     $10·50 █
-│    claude-opus-5                                    44   63    1M      $5·25 █
-│    claude-sonnet-5 ▐new▌ ▐beta▌ ▐ctx>200k▌               87    1M      $2·10 █
-│    claude-haiku-4-5                                      51  200k       $1·5 █
-│    claude-sonnet-4-5                                41   69  200k      $3·15 █
-│    claude-opus-4-1                                  38   30  200k     $15·75 █
-│    claude-opus-4                                    36   28  200k     $15·75 │
-│    claude-sonnet-4                                  35   65  200k      $3·15 │
+│▌ ✔ clover-peak-5-5 ▐default▌ ▐slow▌ ▐plan▌ ▐+2▌     59   53    1M      $4·20 █
+│    clover-brook-5-5 ▐smol▌ ▐● commit▌ ▐+8▌          37  194    1M   $0.1·0.5 █
+│    clover-meadow-5-5 ▐medium▌                       55   75    1M      $2·10 █
+│    clover-ridge-5-2 ▐x-large▌                       65   88    1M      $8·40 █
+│    clover-ridge-5-1                                 49   71    1M     $10·50 █
+│    clover-peak-5                                    44   63    1M      $5·25 █
+│    clover-meadow-5 ▐new▌ ▐beta▌ ▐ctx>200k▌               87    1M      $2·10 █
+│    clover-brook-4-5                                      51  200k       $1·5 █
+│    clover-meadow-4-5                                41   69  200k      $3·15 █
+│    clover-peak-4-1                                  38   30  200k     $15·75 █
+│    clover-peak-4                                    36   28  200k     $15·75 │
+│    clover-meadow-4                                  35   65  200k      $3·15 │
 │  All 8                                                                       │
-│    claude-3-7-sonnet                                33   60  200k      $3·15 │
-│    claude-3-5-haiku                                     110  200k     $0.8·4 │
+│    clover-3-7-meadow                                33   60  200k      $3·15 │
+│    clover-3-5-brook                                     110  200k     $0.8·4 │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 [Save  ⌃ s]   Discard
 ```
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 ╭─ ▣ Select model ──────────────────────────────────────────────────────── esc ╮
 │ ▏earch, @ for roles…                                                20 of 21 │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  Recent 12                                         Int  t/s   Ctx        $/M │
-│▌ ✔ claude-opus-5-5 ▐default▌ ▐slow▌ ▐plan▌ ▐+2▌     59   53    1M      $4·20 █
-│    claude-haiku-5-5 ▐smol▌ ▐● commit▌ ▐+8▌          37  194    1M   $0.1·0.5 █
-│    claude-sonnet-5-5 ▐medium▌                       55   75    1M      $2·10 █
-│    claude-fable-5-2 ▐x-large▌                       65   88    1M      $8·40 █
-│    claude-fable-5-1                                 49   71    1M     $10·50 █
-│    claude-opus-5                                    44   63    1M      $5·25 █
-│    claude-sonnet-5 ▐new▌ ▐beta▌ ▐ctx>200k▌               87    1M      $2·10 █
-│    claude-haiku-4-5                                      51  200k       $1·5 █
-│    claude-sonnet-4-5                                41   69  200k      $3·15 █
-│    claude-opus-4-1                                  38   30  200k     $15·75 █
-│    claude-opus-4                                    36   28  200k     $15·75 │
-│    claude-sonnet-4                                  35   65  200k      $3·15 │
+│▌ ✔ clover-peak-5-5 ▐default▌ ▐slow▌ ▐plan▌ ▐+2▌     59   53    1M      $4·20 █
+│    clover-brook-5-5 ▐smol▌ ▐● commit▌ ▐+8▌          37  194    1M   $0.1·0.5 █
+│    clover-meadow-5-5 ▐medium▌                       55   75    1M      $2·10 █
+│    clover-ridge-5-2 ▐x-large▌                       65   88    1M      $8·40 █
+│    clover-ridge-5-1                                 49   71    1M     $10·50 █
+│    clover-peak-5                                    44   63    1M      $5·25 █
+│    clover-meadow-5 ▐new▌ ▐beta▌ ▐ctx>200k▌               87    1M      $2·10 █
+│    clover-brook-4-5                                      51  200k       $1·5 █
+│    clover-meadow-4-5                                41   69  200k      $3·15 █
+│    clover-peak-4-1                                  38   30  200k     $15·75 █
+│    clover-peak-4                                    36   28  200k     $15·75 │
+│    clover-meadow-4                                  35   65  200k      $3·15 │
 │  All 8                                                                       │
-│    claude-3-7-sonnet                                33   60  200k      $3·15 │
-│    claude-3-5-haiku                                     110  200k     $0.8·4 │
+│    clover-3-7-meadow                                33   60  200k      $3·15 │
+│    clover-3-5-brook                                     110  200k     $0.8·4 │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 [Save  ⌃ s]   Discard
 ── style ──
@@ -1665,26 +1665,26 @@ C  fg=focus -- the caret, a stand-in for the terminal's own cursor
 ```
 
 ```wireframe 40x22 id=preview-crowded-chips-40
-Settings  acme-api
+Settings  vale-api
 ╭─ ▣ Select model ──────────────── esc ╮
 │ ▏earch, @ for roles…        20 of 21 │
 ├──────────────────────────────────────┤
 │  Recent 12                  Int  t/s │
-│▌ ✔ claude-opus-5-5 ▐+5▌      59   53 █
-│    claude-haiku-5-5 ▐+10▌    37  194 █
-│    claude-sonnet-5-5 ▐+1▌    55   75 █
-│    claude-fable-5-2 ▐+1▌     65   88 █
-│    claude-fable-5-1          49   71 █
-│    claude-opus-5             44   63 █
-│    claude-sonnet-5 ▐+3▌           87 █
-│    claude-haiku-4-5               51 █
-│    claude-sonnet-4-5         41   69 █
-│    claude-opus-4-1           38   30 █
-│    claude-opus-4             36   28 │
-│    claude-sonnet-4           35   65 │
+│▌ ✔ clover-peak-5-5 ▐+5▌      59   53 █
+│    clover-brook-5-5 ▐+10▌    37  194 █
+│    clover-meadow-5-5 ▐+1▌    55   75 █
+│    clover-ridge-5-2 ▐+1▌     65   88 █
+│    clover-ridge-5-1          49   71 █
+│    clover-peak-5             44   63 █
+│    clover-meadow-5 ▐+3▌           87 █
+│    clover-brook-4-5               51 █
+│    clover-meadow-4-5         41   69 █
+│    clover-peak-4-1           38   30 █
+│    clover-peak-4             36   28 │
+│    clover-meadow-4           35   65 │
 │  All 8                               │
-│    claude-3-7-sonnet         33   60 │
-│    claude-3-5-haiku              110 │
+│    clover-3-7-meadow         33   60 │
+│    clover-3-5-brook              110 │
 ╰──────────────────────────────────────╯
 [Save  ⌃ s]   Discard
 ```
@@ -1697,9 +1697,9 @@ Not drawn yet: a picker has no `modal`, `search`, `anchor`, `flow` or `completio
 
 ```text standalone
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -1745,9 +1745,9 @@ C  fg=focus -- the caret, a stand-in for the terminal's own cursor
 ```
 
 ```text
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1              ▾
 
@@ -1765,17 +1765,17 @@ Settings  acme-api
 ## ASCII
 
 ```wireframe 80x18 id=ascii-80
-Settings  acme-api
+Settings  vale-api
 
         Na+- Model  Used for this session ---------------------------+
           | cl|                                             4 of 140 |
       Regi+----------------------------------------------------------+        v
-          |  Anthropic 3                             Context     $/M |
-       Own|>   anthropic/claude-sonnet [new]            200k      $3 |
-          |  x anthropic/claude-opus [current]          200k     $15 |
-     Timeo|    anthropic/claude-haiku  Not on this~     200k      $1 |
+          |  Tidewater 3                             Context     $/M |
+       Own|>   tidewater/clover-meadow [new]            200k      $3 |
+          |  x tidewater/clover-peak [current]          200k     $15 |
+     Timeo|    tidewater/clover-brook  Not on this~     200k      $1 |
           |  Local 1                                                 |
-      Noti|    ollama/llama3  ollama is not running     8.2k    free |        v
+      Noti|    hearth/otter3  hearth is not running     8.2k    free |        v
           +----------------------------------------------------------+
    Log lev|                                Cancel  esc  [Use  enter] |        v
           +----------------------------------------------------------+
@@ -1786,17 +1786,17 @@ Settings  acme-api
 ```
 
 ```wireframe 40x18 id=ascii-40
-Settings  acme-api
+Settings  vale-api
 
 +- Model ------------------------------+
 | cl|                         4 of 140 |
 +--------------------------------------+
-|  Anthropic 3         Context     $/M |
-|>   a~/claude-sonnet     200k      $3 |
-|  x ant~/claude-opus     200k     $15 |
-|    an~/claude-haiku     200k      $1 |
+|  Tidewater 3         Context     $/M |
+|>   t~/clover-meadow     200k      $3 |
+|  x tid~/clover-peak     200k     $15 |
+|    ti~/clover-brook     200k      $1 |
 |  Local 1                             |
-|    ollama/llama3        8.2k    free |
+|    hearth/otter3        8.2k    free |
 +--------------------------------------+
 |            Cancel  esc  [Use  enter] |
 +--------------------------------------+
@@ -1811,17 +1811,17 @@ Settings  acme-api
 The page behind is `dim`, the selected row is reverse video after its `▌`, a match is bold, and a disabled row is `dim`. A control with focus has a heavy bar, `┃`, at each end.
 
 ```wireframe 40x18 id=mono-40
-Settings  acme-api
+Settings  vale-api
 
 ╭─ ✦ Model ────────────────────────────╮
 │ cl▏                         4 of 140 │
 ├──────────────────────────────────────┤
-│  Anthropic 3         Context     $/M │
-│▌   a…/claude-sonnet     200k      $3 │
-│  ✔ ant…/claude-opus     200k     $15 │
-│  ✦ an…/claude-haiku     200k      $1 │
+│  Tidewater 3         Context     $/M │
+│▌   t…/clover-meadow     200k      $3 │
+│  ✔ tid…/clover-peak     200k     $15 │
+│  ✦ ti…/clover-brook     200k      $1 │
 │  Local 1                             │
-│  ● ollama/llama3        8.2k    free │
+│  ● hearth/otter3        8.2k    free │
 ├──────────────────────────────────────┤
 │                Cancel  esc  ▐Use  ⏎▌ │
 ╰──────────────────────────────────────╯
@@ -1833,17 +1833,17 @@ Settings  acme-api
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
 ╭─ ✦ Model ────────────────────────────╮
 │ cl▏                         4 of 140 │
 ├──────────────────────────────────────┤
-│  Anthropic 3         Context     $/M │
-│▌   a…/claude-sonnet     200k      $3 │
-│  ✔ ant…/claude-opus     200k     $15 │
-│  ✦ an…/claude-haiku     200k      $1 │
+│  Tidewater 3         Context     $/M │
+│▌   t…/clover-meadow     200k      $3 │
+│  ✔ tid…/clover-peak     200k     $15 │
+│  ✦ ti…/clover-brook     200k      $1 │
 │  Local 1                             │
-│  ● ollama/llama3        8.2k    free │
+│  ● hearth/otter3        8.2k    free │
 ├──────────────────────────────────────┤
 │                Cancel  esc  ▐Use  ⏎▌ │
 ╰──────────────────────────────────────╯

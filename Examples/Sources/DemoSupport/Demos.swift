@@ -54,7 +54,7 @@ public enum Demos {
       InputPage.DrivenScrollingSelect()
     }
     registry.register("kinds/picker/driven", viewports: [.mobileScreen]) {
-      ListsPage.DrivenPicker()
+      ListsPage.DrivenPickerSheet()
     }
     registry.register("kinds/list/driven", viewports: [.mobile]) {
       ListsPage.DrivenFileList()

@@ -244,7 +244,7 @@ extension SettingsDemo {
 extension SettingsDemo {
   @ViewBuilder private var sheetView: some View {
     switch sheet {
-    case .branches: branchPicker
+    case .branches: branchSheet
     case .leaving: leavingCard
     case .rotating: rotatingCard
     case nil: EmptyView()
@@ -268,14 +268,14 @@ extension SettingsDemo {
     }
   }
 
-  private var branchPicker: some View {
-    Picker(items: SettingsChoices.branches, selection: branchCursor)
+  private var branchSheet: some View {
+    PickerSheet(items: SettingsChoices.branches, selection: branchCursor)
       .title("Deploys from")
       .placeholder("Filter branches...")
       .noun("branches")
       .current([draft.branch])
       .actions([
-        PickerAction("Use", id: "use").keyboardShortcut("enter").primary()
+        PickerSheetAction("Use", id: "use").keyboardShortcut("enter").primary()
       ])
       .onSelect { self.branchCursor = $0 }
       .onActivate { self.useBranch($0) }

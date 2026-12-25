@@ -2,12 +2,12 @@ import TesseraCore
 
 // MARK: - Catalog
 
-/// The rows a ``Picker`` was sent, in the order shown, with what every line of the list has
+/// The rows a ``PickerSheet`` was sent, in the order shown, with what every line of the list has
 /// in common: the widths of its columns and of its labels.
 ///
 /// It is built when the rows change and never by a key, so its measures over all rows are
 /// taken once. Two values are equal when they are the same catalog.
-final class PickerCatalog: Equatable, Sendable {
+final class PickerSheetCatalog: Equatable, Sendable {
   /// A place in the order shown.
   enum Entry: Equatable, Sendable {
     case group(label: String, count: Int?)
@@ -18,11 +18,11 @@ final class PickerCatalog: Equatable, Sendable {
     }
   }
 
-  static let empty = PickerCatalog([], order: [], columns: [])
+  static let empty = PickerSheetCatalog([], order: [], columns: [])
 
-  let rows: [PickerItem]
+  let rows: [PickerSheetItem]
   let entries: [Entry]
-  let columns: [PickerColumn]
+  let columns: [PickerSheetColumn]
   /// The cells each column takes: its head, its least width and its widest fact.
   let columnWidths: [Int]
   /// The cells of the widest label.
@@ -48,7 +48,8 @@ final class PickerCatalog: Equatable, Sendable {
     columns.contains { $0.head?.isEmpty == false }
   }
 
-  init(_ rows: [PickerItem], order: [PickerOrder], columns: [PickerColumn]) {
+  init(_ rows: [PickerSheetItem], order: [PickerSheetOrder], columns: [PickerSheetColumn])
+  {
     self.rows = rows
     self.columns = columns
     if order.isEmpty {
@@ -108,7 +109,7 @@ final class PickerCatalog: Equatable, Sendable {
       cellWidth(of: spans.drawnText(in: .nerdFont)))
   }
 
-  static func == (left: PickerCatalog, right: PickerCatalog) -> Bool {
+  static func == (left: PickerSheetCatalog, right: PickerSheetCatalog) -> Bool {
     left === right
   }
 
@@ -129,9 +130,9 @@ final class PickerCatalog: Equatable, Sendable {
 
 // MARK: - Listing
 
-/// How a ``PickerListing`` lays its rows out.
-struct PickerShape: Equatable {
-  var layout = PickerLayout.rows
+/// How a ``PickerSheetListing`` lays its rows out.
+struct PickerSheetShape: Equatable {
+  var layout = PickerSheetLayout.rows
   /// The folders a person opened or closed, against what the program said of them.
   var folds: [String: Bool] = [:]
 
@@ -140,7 +141,7 @@ struct PickerShape: Equatable {
 
   /// Whether the folder `item` shows what it holds, `nil` when it is no folder.
   func isOpen(
-    _ item: PickerItem
+    _ item: PickerSheetItem
   ) -> Bool? {  // swiftlint:disable:this discouraged_optional_boolean
     guard layout == .tree, let isOpen = item.isOpen else {
       return nil
@@ -149,18 +150,18 @@ struct PickerShape: Equatable {
   }
 }
 
-/// The lines a ``Picker`` lists: the groups and rows of a ``PickerCatalog`` that a query
+/// The lines a ``PickerSheet`` lists: the groups and rows of a ``PickerSheetCatalog`` that a query
 /// and the closed folders leave, with the lines each row takes.
-final class PickerListing: Equatable, Sendable {
+final class PickerSheetListing: Equatable, Sendable {
   struct Line: Equatable, Sendable {
     enum Content: Equatable, Sendable {
       case group(Int)
-      /// The place in ``PickerListing/rows`` and which of its lines this is.
+      /// The place in ``PickerSheetListing/rows`` and which of its lines this is.
       case row(Int, part: Int)
     }
 
     var content: Content
-    /// The group the line stands in, a place in ``PickerListing/groups``.
+    /// The group the line stands in, a place in ``PickerSheetListing/groups``.
     var group: Int?
   }
 
@@ -169,9 +170,9 @@ final class PickerListing: Equatable, Sendable {
     var count: Int
   }
 
-  static let empty = PickerListing(.empty, matching: nil, shape: PickerShape())
+  static let empty = PickerSheetListing(.empty, matching: nil, shape: PickerSheetShape())
 
-  let catalog: PickerCatalog
+  let catalog: PickerSheetCatalog
   /// The places in the catalog of the rows listed.
   let rows: [Int]
   let groups: [Group]
@@ -180,7 +181,7 @@ final class PickerListing: Equatable, Sendable {
   let lines: [Line]
   /// Whether the list starts with a group, whose header stands over ``lines``.
   let startsWithGroup: Bool
-  let shape: PickerShape
+  let shape: PickerSheetShape
   /// The matches of the query in each row listed, by place in the catalog, when the sheet
   /// does the matching.
   let matches: [Int: Range<Int>]
@@ -211,8 +212,9 @@ final class PickerListing: Equatable, Sendable {
   /// the folders they stand in; every row when `sought` is `nil`, but for those in a closed
   /// folder. A group with no row left goes, unless nothing was sought.
   init(
-    _ catalog: PickerCatalog, matching sought: (query: [String], labels: [[String]])?,
-    shape: PickerShape
+    _ catalog: PickerSheetCatalog,
+    matching sought: (query: [String], labels: [[String]])?,
+    shape: PickerSheetShape
   ) {
     self.catalog = catalog
     self.shape = shape
@@ -299,13 +301,13 @@ final class PickerListing: Equatable, Sendable {
     ) { first, _ in first }
   }
 
-  static func == (left: PickerListing, right: PickerListing) -> Bool {
+  static func == (left: PickerSheetListing, right: PickerSheetListing) -> Bool {
     left === right
   }
 
   /// Where the label of each row of `catalog` that holds the letters `sought` has them.
   private static func matches(
-    of sought: (query: [String], labels: [[String]])?, in catalog: PickerCatalog
+    of sought: (query: [String], labels: [[String]])?, in catalog: PickerSheetCatalog
   ) -> [Int: Range<Int>] {
     guard let sought else {
       return [:]
@@ -319,7 +321,7 @@ final class PickerListing: Equatable, Sendable {
 
   /// The rows of `catalog` that the rows in `matches` stand in.
   private static func folders(
-    over matches: [Int: Range<Int>], in catalog: PickerCatalog
+    over matches: [Int: Range<Int>], in catalog: PickerSheetCatalog
   ) -> Set<Int> {
     guard !matches.isEmpty else {
       return []
@@ -388,7 +390,7 @@ final class PickerListing: Equatable, Sendable {
 
   /// Whether these rows answer another query than `last` did, and are not only its rows
   /// with some added: one went, another is the first, or one matched elsewhere.
-  func hasOtherMatches(than last: PickerListing) -> Bool {
+  func hasOtherMatches(than last: PickerSheetListing) -> Bool {
     if rows.first.map({ catalog.rows[$0].id })
       != last.rows.first.map({ last.catalog.rows[$0].id })
     {
@@ -400,12 +402,12 @@ final class PickerListing: Equatable, Sendable {
     }
   }
 
-  func row(at place: Int) -> PickerItem {
+  func row(at place: Int) -> PickerSheetItem {
     catalog.rows[rows[place]]
   }
 
   /// The row `id`, when it is listed.
-  func row(_ id: String?) -> PickerItem? {
+  func row(_ id: String?) -> PickerSheetItem? {
     place(of: id).map(row(at:))
   }
 
@@ -432,7 +434,7 @@ final class PickerListing: Equatable, Sendable {
 
 // MARK: - Facts
 
-extension PickerItem {
+extension PickerSheetItem {
   /// How many folders of a tree the row stands in.
   var level: Int { max(depth ?? 0, 0) }
 
@@ -442,7 +444,7 @@ extension PickerItem {
   }
 }
 
-extension PickerFact {
+extension PickerSheetFact {
   /// The cells of a meter.
   static let barColumns = 6
 
@@ -496,7 +498,7 @@ extension PickerFact {
   }
 
   /// The fact as a column of `format` writes it.
-  func text(as format: PickerFormat?) -> String {
+  func text(as format: PickerSheetFormat?) -> String {
     switch self {
     case .text(let spans):
       return spans.plainText

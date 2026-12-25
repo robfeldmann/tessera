@@ -5,9 +5,9 @@
 +------------------------------------------------------------------------------+
 | [Recent 12] Starred  Failed 2  All 140  Archive                              |
 |                                                                Turns     Age |
-|  Release review  acme-api · 14 turns                              14  12m34s |
-|> fix-login  acme-web                                               6   5m20s |
-|  retry-queue [slow] [error] [beta] [+1]  acme-worker              31   1h30m |
+|  Release review  vale-api · 14 turns                              14  12m34s |
+|> blog-feed  vale-web                                               6   5m20s |
+|  retry-queue [slow] [error] [beta] [+1]  vale-worker              31   1h30m |
 |  docs/preview  Preview is still building                           2   1m30s |
 |  scratch [local] [auto]  no repo                                             |
 |                                                                              |
@@ -16,9 +16,9 @@
 |                                                                              |
 |                                                                              |
 +------------------------------------------------------------------------------+
-| fix-login: 6 turns, last one ran the tests.                                  #
-| 1  read the login handler                                                    |
-| 2  found the expired token path                                              |
+| blog-feed: 6 turns, last one ran the tests.                                  #
+| 1  read the feed renderer                                                    |
+| 2  found the undated entry path                                              |
 +------------------------------------------------------------------------------+
 | Filters  [x Errors] [Slow]                                                   |
 +------------------------------------------------------------------------------+

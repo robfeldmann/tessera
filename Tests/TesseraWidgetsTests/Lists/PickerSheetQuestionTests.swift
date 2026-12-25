@@ -48,15 +48,17 @@ private struct Manner: Sendable, CustomTestStringConvertible {
 private struct Pets: Hashable {
   static let all = ["ant", "bee", "cat", "dog"]
   private static let items = Dictionary(
-    uniqueKeysWithValues: all.map { ($0, PickerItem(Spans(stringLiteral: $0), id: $0)) })
-  private static let question = PickerConfirm("Remove it?")
+    uniqueKeysWithValues: all.map {
+      ($0, PickerSheetItem(Spans(stringLiteral: $0), id: $0))
+    })
+  private static let question = PickerSheetConfirm("Remove it?")
   private static let questions = Dictionary(
     uniqueKeysWithValues: all.map {
-      ($0, PickerConfirm("Remove \(Spans(stringLiteral: $0))?"))
+      ($0, PickerSheetConfirm("Remove \(Spans(stringLiteral: $0))?"))
     })
   private static let actions = [
-    PickerAction("Remove", id: "remove").keyboardShortcut("ctrl", "d"),
-    PickerAction("Refresh", id: "refresh").keyboardShortcut("ctrl", "r"),
+    PickerSheetAction("Remove", id: "remove").keyboardShortcut("ctrl", "d"),
+    PickerSheetAction("Refresh", id: "refresh").keyboardShortcut("ctrl", "r"),
   ]
 
   var ids = all
@@ -64,9 +66,11 @@ private struct Pets: Hashable {
   var isAsking = false
   var isLoading = false
 
-  func picker(_ manner: Manner) -> Picker<EmptyView> {
-    var picker = Picker(items: ids.compactMap { Self.items[$0] }, selection: selection)
-      .actions(Self.actions)
+  func picker(_ manner: Manner) -> PickerSheet<EmptyView> {
+    var picker = PickerSheet(
+      items: ids.compactMap { Self.items[$0] }, selection: selection
+    )
+    .actions(Self.actions)
     if isLoading {
       picker = picker.state(.loading)
     }
@@ -134,7 +138,7 @@ private struct Walk {
     var moved: String?
     var isUnclear: Bool
     var misled: String?
-    var state: PickerViewState
+    var state: PickerSheetViewState
 
     func hash(into hasher: inout Hasher) {
       hasher.combine(pets)
@@ -160,7 +164,7 @@ private struct Walk {
   private(set) var pets = Pets()
   /// The program as it was at the last frame.
   private var shown = Pets()
-  private var state = PickerViewState()
+  private var state = PickerSheetViewState()
   private(set) var queue: [Report] = []
   private(set) var questioned: String?
   /// The row drawn selected at the last frame.
@@ -256,7 +260,7 @@ private struct Walk {
   }
 
   /// What `key` does on the last frame.
-  private func event(of key: Step.Key) -> PickerEvent? {
+  private func event(of key: Step.Key) -> PickerSheetEvent? {
     switch key {
     case .ask: questioned == nil ? .action("remove") : nil
     case .refresh: questioned == nil ? .action("refresh") : nil
@@ -274,7 +278,7 @@ private struct Walk {
     }
   }
 
-  private mutating func receive(_ event: PickerEvent) {
+  private mutating func receive(_ event: PickerSheetEvent) {
     var reports: [Report] = []
     var activated: String?
     let question = questioned
@@ -301,7 +305,7 @@ private struct Walk {
   /// Keeps where a person moved to, and checks that Enter activates that row or the one drawn
   /// selected.
   private mutating func follow(
-    _ event: PickerEvent, selected: String?, _ activated: String?
+    _ event: PickerSheetEvent, selected: String?, _ activated: String?
   ) {
     if let selected {
       let isMove =
@@ -431,7 +435,7 @@ private let enter = Walk.Step.key(.enter, isDrawn: true)
 private let refresh = Walk.Step.key(.refresh, isDrawn: true)
 
 @Suite(.timeLimit(.minutes(1)))
-struct `Picker question in every order` {
+struct `PickerSheet question in every order` {
   /// Every order of this many steps is tried. Orders that come to the same picker and
   /// program go on as one.
   private static let length = 6

@@ -3,22 +3,22 @@
 ╭───────────────────────────────────────────────────────────────────────────────────────────────────────────────── esc ╮
 │ Search sessions…                                                                                            5 of 140 │
 ├─────────────────────┬────────────────────────────────────────────────┬───────────────────────────────────────────────┤
-│  Time               │ [Recent 12] Starred  Failed 2  More 2 ˅        │ fix-login: 6 turns, last one ran the tests.   █
-│    Today          4 │                                  Turns     Age │ 1  read the login handler                     █
-│▌ ● This week     12 │  ▶ Release review  acme-api · …     14  12m34s │ 2  found the expired token path               █
-│                     │▌ ⎇ fix-login  acme-web               6   5m20s │ 3  wrote a failing test                       █
-│  Owner              │  ≡ retry-queue ▐slow▌ ▐+3▌          31   1h30m │ 4  refreshed the token before it expires      █
-│    Mine             │    docs/preview  Preview is st…      2   1m30s │ 5  updated the session store                  █
+│  Time               │ [Recent 12] Starred  Failed 2  More 2 ˅        │ blog-feed: 6 turns, last one ran the tests.   █
+│    Today          4 │                                  Turns     Age │ 1  read the feed renderer                     █
+│▌ ● This week     12 │  ▶ Release review  vale-api · …     14  12m34s │ 2  found the undated entry path               █
+│                     │▌ ⎇ blog-feed  vale-web               6   5m20s │ 3  wrote a failing test                       █
+│  Owner              │  ≡ retry-queue ▐slow▌ ▐+3▌          31   1h30m │ 4  dated each entry by when it was saved      █
+│    Mine             │    docs/preview  Preview is st…      2   1m30s │ 5  updated the archive index                  █
 │    Team           ⚿ │    scratch ▐local▌ ▐● auto▌                    │ 6  ran the tests                              █
 │                     │                                                │                                               █
 │  ↺ Archived         │                                                │ Files                                         █
-│                     │                                                │    Sources/Auth/LoginHandler.swift            █
-│                     │                                                │    Sources/Auth/TokenStore.swift              █
-│                     │                                                │    Tests/AuthTests/LoginTests.swift           █
+│                     │                                                │    Sources/Feed/FeedRenderer.swift            █
+│                     │                                                │    Sources/Feed/EntryStore.swift              █
+│                     │                                                │    Tests/FeedTests/FeedsTests.swift           █
 │                     │                                                │                                               │
 │                     │                                                │ Tests                                         │
-│                     │                                                │    passed  refreshes an expiring token        │
-│                     │                                                │    passed  rejects a revoked token            │
+│                     │                                                │    passed  publishes a backdated entry        │
+│                     │                                                │    passed  rejects a missing title            │
 ├─────────────────────┴────────────────────────────────────────────────┴───────────────────────────────────────────────┤
 │ Filters  [✔ Errors]  ● Slow                                                                                          │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯

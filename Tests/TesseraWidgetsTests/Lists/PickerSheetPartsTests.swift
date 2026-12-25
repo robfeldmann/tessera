@@ -25,7 +25,7 @@ private let narrow = TerminalSize(columns: 80, rows: 22)
 @MainActor
 private final class TwoViewPreviewApp: @MainActor Application {
   var body: some View {
-    Picker(items: [PickerItem("ant", id: "ant")], selection: "ant") {
+    PickerSheet(items: [PickerSheetItem("ant", id: "ant")], selection: "ant") {
       TesseraCore.Text("the title")
       TesseraCore.Text("the body")
     }
@@ -38,7 +38,7 @@ private final class TwoViewPreviewApp: @MainActor Application {
 /// A picker with every part around its rows, the program taking what it is told.
 @MainActor
 private final class PartsApp: @MainActor Application {
-  typealias Shown = Picker<TupleView<TesseraCore.Text>>
+  typealias Shown = PickerSheet<TupleView<TesseraCore.Text>>
   typealias Change = (Shown, PartsApp) -> Shown
 
   private let change: Change
@@ -69,9 +69,9 @@ private final class PartsApp: @MainActor Application {
     VStack(alignment: .leading, spacing: 0) {
       Text("page")
       change(
-        Picker(
+        PickerSheet(
           items: ["ant", "bee", "cat"].map {
-            PickerItem(Spans(stringLiteral: $0), id: $0)
+            PickerSheetItem(Spans(stringLiteral: $0), id: $0)
           },
           selection: selection
         ) {
@@ -80,21 +80,21 @@ private final class PartsApp: @MainActor Application {
         }
         .size(.lg).placeholder("Find…").preview(.side)
         .scopes([
-          PickerScope("Today", id: "today"), PickerScope("Week", id: "week"),
-          PickerScope("Team", id: "team").disabled(reason: "Needs a team"),
-          PickerScope("Ever", id: "ever"),
+          PickerSheetScope("Today", id: "today"), PickerSheetScope("Week", id: "week"),
+          PickerSheetScope("Team", id: "team").disabled(reason: "Needs a team"),
+          PickerSheetScope("Ever", id: "ever"),
         ])
         .scope(scope)
-        .tabs([PickerTab("New", id: "new"), PickerTab("Star", id: "star")])
+        .tabs([PickerSheetTab("New", id: "new"), PickerSheetTab("Star", id: "star")])
         .tab(tab)
         .strip(
-          PickerStrip(
+          PickerSheetStrip(
             label: "Filters",
             items: [
-              PickerStripItem("Error", id: "error"),
+              PickerSheetStripItem("Error", id: "error"),
               isSlowOn
-                ? PickerStripItem("Slow", id: "slow").on()
-                : PickerStripItem("Slow", id: "slow"),
+                ? PickerSheetStripItem("Slow", id: "slow").on()
+                : PickerSheetStripItem("Slow", id: "slow"),
             ])
         )
         .onEdit { text, _ in self.reports.append("edit \(text)") }
@@ -191,12 +191,12 @@ private func marked(_ name: String) -> Spans {
 /// A tab, a scope, a chip and a fact, each named after a status mark.
 private func markedParts(_ picker: PartsApp.Shown, _: PartsApp) -> PartsApp.Shown {
   picker.preview(.none)
-    .tabs([PickerTab(marked("New"), id: "new")])
-    .scopes([PickerScope(marked("Week"), id: "week")])
-    .strip(PickerStrip(items: [PickerStripItem(marked("Slow"), id: "slow")]))
-    .columns([PickerColumn(id: "state", head: "State")])
+    .tabs([PickerSheetTab(marked("New"), id: "new")])
+    .scopes([PickerSheetScope(marked("Week"), id: "week")])
+    .strip(PickerSheetStrip(items: [PickerSheetStripItem(marked("Slow"), id: "slow")]))
+    .columns([PickerSheetColumn(id: "state", head: "State")])
     .itemsAdd([
-      PickerItem("dog", id: "dog").facts(["state": .text(marked("up"))])
+      PickerSheetItem("dog", id: "dog").facts(["state": .text(marked("up"))])
     ])
 }
 
@@ -226,10 +226,10 @@ private func openMenu(
 private func sixChips(on: Set<String> = []) -> PartsApp.Change {
   { picker, _ in
     let items = ["Alpha", "Bravo", "Cargo", "Delta", "Echo", "Foxtrot"].map {
-      let item = PickerStripItem($0, id: $0.lowercased())
+      let item = PickerSheetStripItem($0, id: $0.lowercased())
       return on.contains(item.id) ? item.on() : item
     }
-    return picker.strip(PickerStrip(label: "Filters", items: items))
+    return picker.strip(PickerSheetStrip(label: "Filters", items: items))
   }
 }
 
@@ -239,7 +239,7 @@ private func countedTabs() -> PartsApp.Change {
   { picker, app in
     picker.tabs(
       (0..<app.tabTotal).filter { "t\($0)" != app.removedTab }.map {
-        PickerTab("Tab\($0) \(app.tabCount)", id: "t\($0)")
+        PickerSheetTab("Tab\($0) \(app.tabCount)", id: "t\($0)")
       })
   }
 }
@@ -250,7 +250,7 @@ private func switchableScopes() -> PartsApp.Change {
   { picker, app in
     picker.scopes(
       ["today", "week", "ever"].map { id in
-        let scope = PickerScope(id.capitalized, id: id)
+        let scope = PickerSheetScope(id.capitalized, id: id)
         return id == app.disabledScope ? scope.disabled(reason: "Off") : scope
       })
   }
@@ -290,7 +290,7 @@ private func show(
 
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
-struct `Picker parts` {
+struct `PickerSheet parts` {
   @Test
   func `Tab goes from the rows through the scopes, tabs, strip and preview and round`()
     async throws
@@ -323,7 +323,7 @@ struct `Picker parts` {
   func `the rows take every key of a part a smaller window leaves out`() async throws {
     let app = PartsApp { picker, _ in
       picker.scopes([]).tabs([]).preview(.none)
-        .actions([PickerAction("Copy", id: "copy").keyboardShortcut("c")])
+        .actions([PickerSheetAction("Copy", id: "copy").keyboardShortcut("c")])
     }
     let low = InputEvent.resize(TerminalSize(columns: 60, rows: 6))
     let keys = [listKey("b"), listKey("e"), tab, low]
@@ -337,7 +337,7 @@ struct `Picker parts` {
   @Test
   func `an action's own Tab is the action's`() async throws {
     let app = PartsApp { picker, app in
-      picker.actions([PickerAction("Next", id: "next").keyboardShortcut("tab")])
+      picker.actions([PickerSheetAction("Next", id: "next").keyboardShortcut("tab")])
         .onAction { _ in app.selection = "cat" }
     }
     _ = try await show(app, [tab, down, up])
@@ -426,11 +426,11 @@ struct `Picker parts` {
   func `a chip wider than the strip is cut`() async throws {
     let app = PartsApp { picker, _ in
       picker.scopes([]).tabs([]).strip(
-        PickerStrip(
+        PickerSheetStrip(
           label: "Filters",
           items: [
-            PickerStripItem("E", id: "e"),
-            PickerStripItem("A very long chip label", id: "long"),
+            PickerSheetStripItem("E", id: "e"),
+            PickerSheetStripItem("A very long chip label", id: "long"),
           ]))
     }
     let screen = try await show(
@@ -465,7 +465,7 @@ struct `Picker parts` {
 
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
-struct `Picker scopes in the head` {
+struct `PickerSheet scopes in the head` {
   @Test
   func `Enter opens the scopes as a menu, whose choice is the scope`() async throws {
     let app = PartsApp()
@@ -514,12 +514,12 @@ struct `Picker scopes in the head` {
 
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
-struct `Picker tabs with no room` {
+struct `PickerSheet tabs with no room` {
   private static let names = ["Alpha", "Bravo", "Charlie", "Delta", "Echo"]
 
   private func app() -> PartsApp {
     PartsApp { picker, _ in
-      picker.tabs(Self.names.map { PickerTab(Spans(stringLiteral: $0), id: $0) })
+      picker.tabs(Self.names.map { PickerSheetTab(Spans(stringLiteral: $0), id: $0) })
     }
   }
 
@@ -550,17 +550,17 @@ struct `Picker tabs with no room` {
 
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
-struct `Picker layouts` {
+struct `PickerSheet layouts` {
   /// `src` holds `lib`, which holds `main`; `docs` is closed over `guide`.
   private func tree() -> PartsApp {
     let app = PartsApp { picker, app in
       var picker = picker.scopes([]).tabs([]).strip(nil).preview(.none).layout(.tree)
       picker.items = [
-        PickerItem("src", id: "src").depth(0).open(),
-        PickerItem("lib", id: "lib").depth(1).open(app.isLibraryOpen),
-        PickerItem("main", id: "main").depth(2),
-        PickerItem("docs", id: "docs").depth(0).open(false),
-        PickerItem("guide", id: "guide").depth(1),
+        PickerSheetItem("src", id: "src").depth(0).open(),
+        PickerSheetItem("lib", id: "lib").depth(1).open(app.isLibraryOpen),
+        PickerSheetItem("main", id: "main").depth(2),
+        PickerSheetItem("docs", id: "docs").depth(0).open(false),
+        PickerSheetItem("guide", id: "guide").depth(1),
       ]
       return picker
     }
@@ -632,7 +632,7 @@ struct `Picker layouts` {
     let app = PartsApp { picker, _ in
       var picker = picker.scopes([]).tabs([]).strip(nil).preview(.none).layout(.cards)
       picker.items = ["ant", "bee"].map {
-        PickerItem(Spans(stringLiteral: $0), id: $0).detail("about \($0)")
+        PickerSheetItem(Spans(stringLiteral: $0), id: $0).detail("about \($0)")
       }
       return picker
     }
@@ -665,7 +665,7 @@ private func style(of text: String, in screen: ScreenGrid) throws -> String {
 
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
-struct `Picker focus and parts with no room` {
+struct `PickerSheet focus and parts with no room` {
   @Test(arguments: [
     ShortSheet(60, 7), ShortSheet(60, 11), ShortSheet(60, 16), ShortSheet(40, 9),
     ShortSheet(120, 8), ShortSheet(120, 22), ShortSheet(40, 22), ShortSheet(40, 14),
@@ -1042,9 +1042,9 @@ struct `Picker focus and parts with no room` {
   func `a label and a fact have the cells their keycaps are drawn in`() async throws {
     let app = PartsApp { picker, _ in
       picker.preview(.none)
-        .columns([PickerColumn(id: "key", head: "K")])
+        .columns([PickerSheetColumn(id: "key", head: "K")])
         .itemsAdd([
-          PickerItem(Spans([TextSpan("q", tokens: [.key])]), id: "dog")
+          PickerSheetItem(Spans([TextSpan("q", tokens: [.key])]), id: "dog")
             .facts(["key": .text(Spans([TextSpan("x", tokens: [.key])]))])
         ])
     }
@@ -1063,7 +1063,7 @@ struct `Picker focus and parts with no room` {
         PartsApp { picker, _ in
           picker.tabs(
             ["New", "Starred", "Archived", "Everything", "Recent"].map {
-              PickerTab($0, id: $0.lowercased())
+              PickerSheetTab($0, id: $0.lowercased())
             })
         }
       case "… +1": PartsApp(sixChips(on: ["foxtrot"]))
