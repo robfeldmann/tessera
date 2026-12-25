@@ -30,7 +30,7 @@ The catalogue's states for the kind, drawn at 80 and at 40 columns at their natu
 An icon the sample omits takes its look's default: `inbox` for `center`, `file-plus` for `drop`, and the tone's [mark](../tokens.md#tone-marks) with a `warning` or `error` tone, `⚠` or `✘`. Tern draws `warn` for both tones; this page draws the error tone's own mark so that every status glyph in the catalogue agrees with the tone marks. The preview's centre and drop states draw those defaults.
 
 - `center` centres a column: the icon, a blank row, the title bold, the text secondary, a blank row, the actions. It is a `VStack` centred in its width.
-- `inline` is a row: icon, title, text, and the actions at the right edge; the actions drop to a row of their own when the row is too narrow. The title and text are content, so when they do not fit the width the icon leaves they wrap onto more rows, each set in past the icon, which stays on the first row; the actions then take the row under them. `framed` puts it in a rounded [Border](../primitives/border.md).
+- `inline` is a row: icon, title, text, and the actions, flush right; where they do not all fit, the actions move down a row. The title and text are content, so where the columns beside the icon cannot hold them they wrap, each set in past the icon, which stays on the first row; the actions then take the row under them. `framed` puts it in a rounded [Border](../primitives/border.md).
 - `drop` is `center` in a dashed border (`╌` across, `╎` down, dashes at the corners too) with one blank row inside top and bottom; the text and the action share a row when they fit. `over` makes the border heavy dashed (`╍╍╍ ╏`) as well as accent, so a held file shows with colour off. While a control in the zone has focus, its ring takes [focus within](../primitives/border.md#focus-border) (rule 2); with a file held over it, the ring stays in the accent.
 - A tone colours the icon; the title stays `primary`. With colour off the icon carries the state (`⚠` for warn).
 
@@ -689,7 +689,7 @@ The design follows the [Phase 4 theses](../../spec/phase-4.md): every string, ic
 ## Open questions
 
 - **Swift spellings.** The initializer in API direction is a sketch: its parameter names and the `.search(text:)` spelling are open. Alternative: the title and icon as a `Label` builder, as SwiftUI takes them, stacked by a label style.
-- **Second action in the error state.** The Error state draws its second action quiet, as the catalogue draws `Open logs`. The alternative is a tinted second action, as an earlier design drew it. Quiet first, tinted second:
+- **The other action of a failure.** The Error state draws its second action quiet, as the catalogue draws `Open logs`. The alternative is a tinted second action, as an earlier design drew it. Quiet first, tinted second:
 
 ```text
 │         ▐Retry▌  Settings            │

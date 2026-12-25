@@ -14,7 +14,7 @@ props:
 
 # Status
 
-A status bar strip for the dock: facts along the bottom of a page, each one a [`Seg`](seg.md). The strip owns its segments: every segment goes into the left group, except a segment with `side: .right`, which goes into the right group, pushed to the right edge. Segments keep their order within a group.
+A status bar strip for the dock: facts along the bottom of a page, each one a [`Seg`](seg.md). The strip owns its segments: a segment joins the group at the left unless it says `side: .right`, which puts it in a group held against the right edge. In each group they stand in the order given.
 
 TSP reference: `elements/chrome.md#status`.
 
@@ -29,11 +29,11 @@ The strip fills its cells with the page's background, so it hides whatever is be
 The strip fits its segments to its width by dropping whole segments, by the same rule as every row that drops its least important children (the table's columns, the key legend):
 
 1. Each segment counts its natural width, padding included, or, when it has `min`, the smaller of that and its minimum.
-2. While the counted widths exceed the row, the segment with the lowest `priority` drops. On a tie, the one farthest from its edge drops first: the two groups interleave from their edges inward (left 1st, right 1st, left 2nd, right 2nd, …) and the later of those goes first.
-3. If the survivors' natural widths still exceed the row, the segments with `min` truncate down to it with `…`, in their text; the last segment standing always stays and truncates.
+2. While the counted widths exceed the row, the segment with the lowest `priority` drops. On a tie, the one farthest from its edge drops first: counting in from the edges, take the first of the left group, then the first of the right, then the second of each, and so on; the one counted later goes first.
+3. If the survivors' natural widths still exceed the row, the segments with `min` truncate down to it with `…`, in their text; one segment is never dropped, and is cut instead.
 4. What is left over goes to the gap between the groups, the one part of the row that grows.
 
-Children that are not segments never drop or shrink. A child that fits itself to the width it is given, as a [KeyLegend](../widgets/key-legend.md) does by dropping entries, is measured at the width of the row, so it takes no more than the row; every other child, a `Text` among them, is measured at its natural width and clipped to the row.
+Children that are not segments never drop or shrink. A child that fits itself to whatever width it is offered, as a [KeyLegend](../widgets/key-legend.md) does by dropping entries, is measured at the width of the row, so it takes no more than the row; every other child, a `Text` among them, is measured at its natural width and clipped to the row.
 
 The strip stays visible whatever it drops, so it declares the key of every enabled [Button](button.md) its segments hold, as a [Buttons](buttons.md) group does for its dropped children: the key of a button in a segment that dropped is not drawn, the [key legend](../widgets/key-legend.md) lists it unless the button is busy, and pressing it sends that button's `click`. A key a drawn button shows itself is not listed twice. The strip finds a button through the modifiers and stacks around it and inside a [Buttons](buttons.md), [Row](row.md), [Col](col.md) or [Card](card.md); a button inside any other kind, such as a `Section`, `Scroll` or `Split`, or inside a view of the program's own with a body, is not found, so its key is not declared by the strip.
 

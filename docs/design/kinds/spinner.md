@@ -19,7 +19,7 @@ One small glyph that turns beside the name of the work it stands for.
 
 TSP reference: `elements/motion.md#spinner`.
 
-Use a spinner for work with a name and no known size: "Fetching hosts", not "Loading". Work that knows how far it is takes a [`ProgressView`](progress.md); a view whose data is on its way takes a [`Skeleton`](skeleton.md).
+Use a spinner for work with a name and no known size: "Fetching hosts", not "Loading". Work that knows how far it is takes a [`ProgressView`](progress.md); a view still waiting for what it shows takes a [`Skeleton`](skeleton.md).
 
 ## Anatomy
 
@@ -529,18 +529,18 @@ b  dim -- the muted glyph
 
 ## Accessibility
 
-An image named by the label's plain text, or "Working" without a label; a name the program sets replaces it. The frames are never read out. A change of the label is announced when the person is idle.
+A screen reader meets an image whose name is the label's words, and "Working" where there is no label; a name the program sets replaces it. The frames are never read out. A change of the label is announced when the person is idle.
 
 ## Sizing
 
-| Proposal                  | Result | Rule                                     |
-| ------------------------- | ------ | ---------------------------------------- |
-| nil x nil, `Fetching`     | 10x1   | glyph, blank, label                      |
-| nil x nil, `dots`, `dots` | 8x1    | three cells, blank, label                |
-| nil x nil, no label       | 1x1    | the glyph                                |
-| 80 x nil, `Fetching`      | 10x1   | it takes its content and never stretches |
-| 16 x nil, the label above | 15x3   | the label wraps under itself             |
-| 1 x nil                   | 1x1    | the glyph alone                          |
+| Proposal                  | Result | Rule                         |
+| ------------------------- | ------ | ---------------------------- |
+| nil x nil, `Fetching`     | 10x1   | glyph, blank, label          |
+| nil x nil, `dots`, `dots` | 8x1    | three cells, blank, label    |
+| nil x nil, no label       | 1x1    | the glyph                    |
+| 80 x nil, `Fetching`      | 10x1   | no wider than what it shows  |
+| 16 x nil, the label above | 15x3   | the label wraps under itself |
+| 1 x nil                   | 1x1    | the glyph alone              |
 
 A frame never changes the size, so nothing around a spinner moves.
 

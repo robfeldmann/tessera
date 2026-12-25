@@ -18,17 +18,17 @@ props:
 
 # Toast
 
-A transient notice: one line in a ring near the bottom of the window, gone by itself.
+A transient notice: one line in a ring low on the screen, which leaves without being dismissed.
 
 TSP reference: `elements/chrome.md#toast`.
 
-A toast says that something the person did has worked, or has not, when the effect is out of sight. It is never the only place a failure shows: a toast goes away, so a failure that needs work stays on the page ([the four states](../guide.md#the-four-states)).
+A toast says that something the person did has worked, or has not, where nothing on screen would otherwise show it. It is never the only place a failure shows: a toast goes away, so a failure that needs work stays on the page ([the four states](../guide.md#the-four-states)).
 
 ## Anatomy
 
 A rounded ring in the tone's colour around one row: the tone's mark, a blank, the message, two blanks, the detail (`sub`) in `secondary`, and two blanks and a button when there is an `action`. One blank stands inside each edge.
 
-- **Where.** Centred, its last row on the row above the dock, or on the window's last row when there is no dock. When the view with focus is under that place, the toast goes to the window's second row, so it does not cover the caret when it moves; at the top it stays, even if focus follows. A toast that shows moves there at once when focus moves under it, so it moves at most once and its time does not start again. A short window takes its ring before the row it keeps clear above itself, so it stands without the ring directly above the dock.
+- **Where.** Centred, its last row on the row above the dock, and where there is no dock, on the bottom row of the window. When the view with focus is under that place, the toast goes to the window's second row, so it does not cover the caret when it moves; at the top it stays, even if focus follows. A toast that shows moves there at once when focus moves under it, so it moves at most once and its time does not start again. A short window takes its ring before the row it keeps clear above itself, so it stands without the ring directly above the dock.
 - **How wide.** Its content, at most 70 columns and never wider than the window. A `sub` that does not fit on the row goes under the message, one line, cut with `…`. A message that does not fit wraps to at most three rows. A button that would leave the message less than 16 columns, or less than all of a shorter one, goes under the message and its detail, at the right, so a label is cut only when the button is wider than the whole notice. (owner to weigh) The alternative keeps the button on the row and cuts its label.
 - **Over the page.** [As every layer](overlay.md#over-the-page): the terminal's own background, no shadow, the page unchanged around it. It is drawn over an open menu or dialog.
 - **One at a time.** A new toast takes the place of the one that shows, at once. None waits.
@@ -41,7 +41,7 @@ A rounded ring in the tone's colour around one row: the tone's mark, a blank, th
 | `warning`              | ⚠    | `[!]`  | `warning` | 5.2 s |
 | `error`                | ✘    | `[!!]` | `error`   | 5.2 s |
 
-`ttl` can only shorten the stay. The reference draws `warning` as a success and `error` with the warning mark; here each has the mark it has everywhere else, because without colour the mark is all that tells them apart.
+A `ttl` may make a toast leave sooner, never later. The reference draws `warning` as a success and `error` with the warning mark; here each has the mark it has everywhere else, because without colour the mark is all that tells them apart.
 
 ## The layer rule
 
@@ -990,7 +990,7 @@ Regions are the callouts of `default-80`.
 | wheel-up   | Toast  | always                   | goes to the page                               | no       |
 | wheel-down | Toast  | always                   | goes to the page                               | no       |
 
-The toast has no hover look; its button underlines as a [Button](button.md#mouse-table) does. (owner to weigh) The alternative stops the toast's time while the pointer is on it, so a long message can be read.
+The toast has no hover look; its button underlines as a [Button](button.md#mouse-table) does. (owner to weigh) The alternative holds the toast's clock for a pointer resting on it, so a long message can be read.
 
 ### Touch
 

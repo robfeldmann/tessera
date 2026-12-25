@@ -78,7 +78,7 @@ c  fg=surface -- the caps of a default button
 
 ### Shape
 
-Around the text line, from the start: `prefix`, `icon`, `prompt`; from its end: `suffix`, `unit`, the counter, `keys`, the clear mark, the reveal word, the stepper. After the well: `buttons`.
+The parts beside the text line are, counting in from its left, `prefix`, `icon` and `prompt`, and, counting in from its right, `suffix`, `unit`, the counter, `keys`, the clear mark, the reveal word and the stepper. `buttons` follow the well.
 
 | Part        | Drawing                                             | Drawn while                                   |
 | ----------- | --------------------------------------------------- | --------------------------------------------- |
@@ -86,7 +86,7 @@ Around the text line, from the start: `prefix`, `icon`, `prompt`; from its end: 
 | suffix      | `│.com`, a divider, then `secondary`                | always                                        |
 | icon        | its glyph and one blank cell, `secondary`           | the charset has the glyph                     |
 | prompt      | as given, `secondary`                               | always                                        |
-| placeholder | `secondary`, in the text line                       | nothing shows, and there is no ghost          |
+| placeholder | `secondary`, in the text line                       | the line is empty, and no ghost stands for it |
 | ghost       | `secondary`, after the cursor                       | focused, the cursor at the end of the text    |
 | unit        | `bytes`, `secondary`                                | always                                        |
 | keys        | `⌘ F`, `secondary`, in the glyphs of [Kbd](kbd.md)  | at rest and there is no text                  |
@@ -112,7 +112,7 @@ Around the text line, from the start: `prefix`, `icon`, `prompt`; from its end: 
 | Proposal  | Result | Rule                                                            |
 | --------- | ------ | --------------------------------------------------------------- |
 | nil x nil | 24x1   | with no width proposed, 22 cells of text line and the two edges |
-| 40x1      | 40x1   | takes the width it is given                                     |
+| 40x1      | 40x1   | is as wide as the space offered                                 |
 | 80x24     | 80x1   | one row whatever the height; `variant = "field"` is three       |
 | 12x1      | 12x1   | the least useful width; the text line has ten cells             |
 
@@ -140,7 +140,7 @@ The event of a press says whether it selects characters, words or all, and each 
 
 When the program changes the text, for example to group the digits of a number, the cursor stays after the letter or digit it stood after, and a cursor at the end with nothing selected stays at the end.
 
-The program owns the text, and its answer to an edit is due before the next event, which is how the runtime works: every event runs the program's update before the next one is read. The next edit builds on the text the program gives. When that is still the text from before the edit:
+The text is the program's, which has to answer an edit before the next event arrives, and the runtime sees to that: every event runs the program's update before the next one is read. The next edit builds on the text the program gives. When that is still the text from before the edit:
 
 - after a deletion with nothing selected, the cursor goes past what the deletion took, in the direction it took it, so Backspace and Delete step over a comma the program puts back;
 - after an edit that changed only the case of letters, the cursor goes on, since a program that keeps capitals answers so;
@@ -148,7 +148,7 @@ The program owns the text, and its answer to an edit is due before the next even
 
 When the text of the last edit arrives later, and the person did nothing in between, the cursor goes where that edit left it, also when the text of an earlier edit arrives first.
 
-The program hears of an edit by its binding changing, or by `onChange(_:)` with the new text, and the input draws what the program holds after it. It hears of everything else by an event: `submit` for Enter, and `action` with `clear`, `inc`, `dec` or a button's own name. Clearing and stepping write nothing themselves: the program sets the text, since only it knows what an empty or a next value is.
+An edit reaches the program as a change to its binding, or as a call of `onChange(_:)` with what the text has become, and the input then draws whatever the program keeps. It hears of everything else by an event: `submit` for Enter, and `action` with `clear`, `inc`, `dec` or a button's own name. Clearing and stepping write nothing themselves: the program sets the text, since only it knows what an empty or a next value is.
 
 ## States
 
@@ -1231,26 +1231,26 @@ These keys are not in the key legend, as the keys that move by a word are not. A
 
 ## Paste-input contract
 
-A paste goes to the focused input as one edit. Each line break in it, `\r\n` counted once, becomes one space; then the text replaces the selection or goes in at the cursor, and the cursor ends after it. A paste never submits. A read-only input passes it on, except that a read-only secret takes it and does nothing, so that no trace holds it. Text from an input method or dictation arrives as typed characters.
+The focused input takes a paste as a single edit. Each line break in it, `\r\n` counted once, becomes one space; then the text replaces the selection or goes in at the cursor, and the cursor ends after it. A paste never submits. A read-only input passes it on, except that a read-only secret takes it and does nothing, so that no trace holds it. Text from an input method or dictation arrives as typed characters.
 
 ## Mouse table
 
-| Event            | Region             | Precondition                       | Effect                                                                                                                                               | Consumed |
-| ---------------- | ------------------ | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| click            | Text line          | enabled                            | the graph moves focus here; moves cursor to the character pressed, or the end; clears anchor                                                         | yes      |
-| click with Shift | Text line          | enabled, the terminal passes it on | the graph moves focus here; moves cursor to the character pressed; sets anchor if nil                                                                | yes      |
-| click            | Edge, Prefix, Icon | enabled                            | the graph moves focus here; moves cursor to the start or, at the end of the well, to the end                                                         | yes      |
-| click            | Suffix, Unit       | enabled                            | the graph moves focus here; moves cursor to the end                                                                                                  | yes      |
-| click            | Clear              | drawn                              | the graph moves focus here; sends `action` `clear`                                                                                                   | yes      |
-| click            | Reveal             | enabled                            | the graph moves focus here; flips shown                                                                                                              | yes      |
-| click            | Stepper            | enabled, not read-only             | the graph moves focus here; sends `action` `inc` on the `˄` half, `dec` on the `˅` half                                                              | yes      |
-| click            | Buttons            | as [Button](button.md#mouse-table) | sends `action` with the button's name                                                                                                                | yes      |
-| click            | Well               | disabled                           | none                                                                                                                                                 | no       |
-| double-click     | Text line          | enabled                            | selects the word pressed                                                                                                                             | yes      |
-| triple-click     | Text line          | enabled                            | selects the whole text                                                                                                                               | yes      |
-| drag             | Text line          | enabled, from a press on the line  | selects from the press to the character under the pointer, by words or the whole text after a double or triple click; the line scrolls to the cursor | yes      |
-| wheel-up         | Well               | always                             | none; the view around it scrolls                                                                                                                     | no       |
-| wheel-down       | Well               | always                             | none; the view around it scrolls                                                                                                                     | no       |
+| Event            | Region             | Precondition                       | Effect                                                                                                                                                                  | Consumed |
+| ---------------- | ------------------ | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| click            | Text line          | enabled                            | the graph moves focus here; moves cursor to the character pressed, or the end; clears anchor                                                                            | yes      |
+| click with Shift | Text line          | enabled, the terminal passes it on | the graph moves focus here; moves cursor to the character pressed; sets anchor if nil                                                                                   | yes      |
+| click            | Edge, Prefix, Icon | enabled                            | the graph moves focus here; moves cursor to the start or, at the end of the well, to the end                                                                            | yes      |
+| click            | Suffix, Unit       | enabled                            | the graph moves focus here; moves cursor to the end                                                                                                                     | yes      |
+| click            | Clear              | drawn                              | the graph moves focus here; sends `action` `clear`                                                                                                                      | yes      |
+| click            | Reveal             | enabled                            | the graph moves focus here; flips shown                                                                                                                                 | yes      |
+| click            | Stepper            | enabled, not read-only             | the graph moves focus here; sends `action` `inc` on the `˄` half, `dec` on the `˅` half                                                                                 | yes      |
+| click            | Buttons            | as [Button](button.md#mouse-table) | the button's name goes out as `action`                                                                                                                                  | yes      |
+| click            | Well               | disabled                           | none                                                                                                                                                                    | no       |
+| double-click     | Text line          | enabled                            | selects the word pressed                                                                                                                                                | yes      |
+| triple-click     | Text line          | enabled                            | selects the whole text                                                                                                                                                  | yes      |
+| drag             | Text line          | enabled, from a press on the line  | selects from the press to the character under the pointer, by whole words if a second click began it and over everything if a third did; the line scrolls to the cursor | yes      |
+| wheel-up         | Well               | always                             | none; the view around it scrolls                                                                                                                                        | no       |
+| wheel-down       | Well               | always                             | none; the view around it scrolls                                                                                                                                        | no       |
 
 Clear, Reveal and Stepper act when the pointer is let go on the part it pressed, as [buttons](../guide.md#letting-go-on-a-button) do, so dragging off takes the press back; the press on Clear moves focus. Everywhere else in the well the press acts.
 
@@ -1307,7 +1307,7 @@ Callouts (40x15, 0-based):
 5. r14 Read-only -- no edges
 ```
 
-- **ASCII.** The edges of an invalid field are `|`, and focus is `>` at the start and `<` at the end, bold: a bold `|` looks like `|`, and `[` `]` mean disabled. `…` is `...`; a secret's dots are `*`; the icons and keys take their ASCII forms or none, and an icon-only button with no ASCII form draws its title. `˄` and `˅` are `^` and `v`, and the clear mark is `x`. The ring is `+`, `-` and `|`, bold while focused.
+- **ASCII.** The edges of an invalid field are `|`, and focus is `>` at the start and `<` at the end, bold: a bold `|` looks like `|`, and `[` `]` mean disabled. `…` is `...`; a secret's dots are `*`; the icons and keys take their ASCII forms or none, and a button that has only an icon shows its title where the icon has no ASCII form. `˄` and `˅` are `^` and `v`, and the clear mark is `x`. The ring is `+`, `-` and `|`, bold while focused.
 
 ```wireframe 40x15 id=addons-ascii-40
  [/] alice                            x

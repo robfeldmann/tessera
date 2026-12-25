@@ -15,15 +15,15 @@ props:
 
 # Rate
 
-A number that glides to each new value, for throughput such as tokens a second.
+Shows a changing speed, such as tokens a second, running smoothly from one reading to the next.
 
 TSP reference: `elements/motion.md#rate`.
 
 ## Anatomy
 
-- **Number.** In `primary`, right-aligned in four cells. One decimal below 100 and none from 100 up: `7.5`, `42.3`, `104`, `1234`. It is rounded to the nearest, so 99.96 is `100`. There are no thousands marks and no `k`; a program that wants `1.2M` divides and says so in the unit.
+- **Number.** In `primary`, right-aligned in four cells. Under 100 it keeps one decimal place, and from 100 on it shows whole numbers: `7.5`, `42.3`, `104`, `1234`. It is rounded to the nearest, so 99.96 is `100`. There are no thousands marks and no `k`; a program that wants `1.2M` divides and says so in the unit.
 - **Unit.** One blank after the number, in `secondary`. Without one the number stands alone.
-- **No value.** `–` in `primary`, at the right of the four cells, with the unit after it. A value that is not a number draws the same. It is not `0.0`, which says that nothing arrives and not that nothing is known.
+- **No value.** `–` in `primary`, at the right of the four cells, with the unit after it. A `value` that is not finite gets the same dash. It is not `0.0`, which says that nothing arrives and not that nothing is known.
 
 A number longer than four cells, `12345` or `-12.5`, takes the cells it needs.
 
@@ -66,7 +66,7 @@ A value that arrives while the number still moves takes over from the number sho
    480    20.0
 ```
 
-- **The first value** shows at once, with no glide from zero, and so does a value after none. A value that goes away draws `–` at once. A number of 1e18 or more is written with an exponent, and the glide to it or from it is left out: the numbers on the way would be longer than both ends.
+- **The first value**, and one that follows none, appears as it is, without counting up from zero. A value that goes away draws `–` at once. A number of 1e18 or more is written with an exponent, and the glide to it or from it is left out: the numbers on the way would be longer than both ends.
 - **At time zero**, and in snapshots of a page just built, the number is its value.
 - **In step.** All rates change on the same beats, so two that get their values in one update move and stop together.
 - **What changes.** The digits that differ, at most four cells in most rates, in six frames for each new value.

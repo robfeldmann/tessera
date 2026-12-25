@@ -26,11 +26,11 @@ props:
 
 # CalendarView
 
-A month grid, or presets beside a week strip, to pick a day or a range.
+Picks one day, or the first and last of a span, on a month grid or on one week with named shortcuts beside it.
 
 TSP reference: `elements/input.md#calendar`.
 
-Use it where the days are the point of the screen: a filter, a schedule. In a form use a [`DateView`](date.md), which takes one row and opens this month over the page.
+It suits a screen that is about dates, such as a filter or a schedule. Where a date is one answer among many in a form, a [`DateView`](date.md) is the better choice: it is one row high until opened, and then shows this same month above the page.
 
 ## Anatomy
 
@@ -345,7 +345,7 @@ Callouts (80x18, 0-based):
 2. r5 c3  Success mark -- the tone's own mark
 3. r9-r13 c0-c11  Presets -- one to a row; the active one has the bar and the fill of a list's selection
 4. r9 c16-c26  Title -- the range
-5. r10-r11 c15-c42  Strip -- seven days, ending on the range's last one
+5. r10-r11 c15-c42  Strip -- the week that closes on the range's last day
 6. r12 c16-c34  Note -- `secondary`
 7. r15-r17 c0-c27  Without presets -- the strip alone, ending on the chosen day
 ```
@@ -435,7 +435,7 @@ Callouts (40x23, 0-based):
 2. r5 c3  Success mark -- the tone's own mark
 3. r9-r13 c0-c11  Presets -- one to a row; the active one has the bar and the fill of a list's selection
 4. r15 c1-c11  Title -- the range
-5. r16-r17 c0-c27  Strip -- seven days, ending on the range's last one
+5. r16-r17 c0-c27  Strip -- the week that closes on the range's last day
 6. r18 c1-c19  Note -- `secondary`
 7. r20-r22 c0-c27  Without presets -- the strip alone, ending on the chosen day
 ```

@@ -27,16 +27,16 @@ TSP reference: `elements/layout.md#split`.
 
 ## The kind
 
-Each child is a pane. Between two panes stands one divider, one cell wide, and moving it gives cells of one pane to the other. For a fixed arrangement use a [Row](row.md) or a [Col](col.md); for one view at a time, [Tabs](tabs.md).
+Every child gets a pane of its own, and a divider one cell wide separates each neighbouring pair; moving it takes cells from the pane on one side and hands them to the other. Where the sizes should not be adjustable, a [Row](row.md) or a [Col](col.md) is the thing; where only one child should show, [Tabs](tabs.md).
 
-| Prop      | Values                                          | Default                   | Meaning                                                                                           |
-| --------- | ----------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------- |
-| `variant` | `hairline`, `gutter`, `tiles`                   | `hairline`                | [The look](#three-looks). An unknown value is `hairline`                                          |
-| `dir`     | `row`, `col`                                    | `row`                     | Panes side by side, or stacked                                                                    |
-| `sizes`   | a number for each pane                          | equal                     | The shares, scaled to add up to one. A missing, zero or negative one shares what the others leave |
-| `min`     | cells, or a fraction; one, or one for each pane | none                      | The least a pane is given, whatever `sizes` or the person says                                    |
-| `h`       | rows, or a fraction of the parent               | `row`: content; `col`: 12 | The height. A split that grows takes the height it is given                                       |
-| `active`  | a divider, counted from 0                       | none                      | The divider the program is moving: drawn as held                                                  |
+| Prop      | Values                                          | Default                   | Meaning                                                                                                       |
+| --------- | ----------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `variant` | `hairline`, `gutter`, `tiles`                   | `hairline`                | [The look](#three-looks). An unknown value is `hairline`                                                      |
+| `dir`     | `row`, `col`                                    | `row`                     | Whether panes sit beside each other or one above another                                                      |
+| `sizes`   | a number for each pane                          | equal                     | The shares, scaled to add up to one. Panes whose share is absent or not above zero split the remainder evenly |
+| `min`     | cells, or a fraction; one, or one for each pane | none                      | The least a pane is given, whatever `sizes` or the person says                                                |
+| `h`       | rows, or a fraction of the parent               | `row`: content; `col`: 12 | The height. A split that grows takes the height it is given                                                   |
+| `active`  | a divider, counted from 0                       | none                      | The divider the program is moving: drawn as held                                                              |
 
 ### Catalogue states
 
@@ -693,7 +693,7 @@ b  bold -- the title, keys, thumbs and marks
 
 ### What moves a divider
 
-The [key table](#key-table) and the [mouse table](#mouse-table) below hold for the kind: an arrow along the split moves the focused divider one cell, with Shift five; `=` puts its two panes back; the pointer's movement lights the divider under it; a drag moves that divider; a double-click does what `=` does. A divider moves only the two panes beside it and stops at a minimum.
+The [key table](#key-table) and the [mouse table](#mouse-table) below hold for the kind: an arrow along the split moves the focused divider one cell, with Shift five; `=` puts its two panes back; the pointer's movement lights the divider under it; a drag moves that divider; a double-click does what `=` does. Moving a divider resizes its two neighbours and no other pane, and it goes no further once one of them is at its minimum.
 
 `=` and a double-click share the cells the pair has now in the proportion of the two panes' `defaultIdeal`, each held within its minimum and maximum, and write the result to their `ideal` as a drag there would. If both defaults are 0 the pair shares evenly. A described split uses its `sizes` as that proportion. Other panes keep their cells.
 
@@ -704,10 +704,10 @@ On a touch terminal a drag moves the divider where the terminal's app sends it a
 `change` when a held divider is let go somewhere new, and after a double-click that moved something. The value has one share for each child, as drawn, with four decimals, and adds up to one:
 
 ```text
-{ ev = "change", id = "main.browser", value = { 0.3, 0.7 } }
+{ ev = "change", id = "files.preview", value = { 0.25, 0.75 } }
 ```
 
-The terminal moves the panes at once and keeps the person's shares until the program sends `sizes` that differ from the last ones it sent. To keep a layout, the program stores the value and sends it as `sizes` next time.
+The panes move in the terminal without waiting for the program, and the reader's shares stand until it sends `sizes` other than its previous ones. A program that wants the layout back later saves `value` and hands it in as `sizes`.
 
 On a described page the divider is not a stop of Tab, and the program has the keys: it sends new `sizes` for each press and names the divider in `active`, which draws it as held. On a page that takes no events the dividers are drawn at rest and do not move. In Swift, where the split has a binding of `sizes` or `onChange`, the divider is a stop of Tab of its own, and each press writes the binding and sends `onChange` the shares.
 
@@ -736,7 +736,7 @@ A resize keeps the shares, not the cells, so a wider window widens every pane.
 
 ### What a screen reader hears
 
-Each divider is a separator named "Resize panes". Its value is the share of the pane before it, in percent, with 0 and 100 as its ends, and it says whether it lies upright or flat. The grip and the tip are decoration: the value already says what they show.
+A screen reader meets each divider as a separator called "Resize panes", upright or flat as it lies, whose value runs from 0 to 100: the percentage taken by the pane on its leading side. The grip and the tip are decoration, since the value already says what they show.
 
 ### A live log
 

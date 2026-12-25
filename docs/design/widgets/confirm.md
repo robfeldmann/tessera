@@ -141,7 +141,7 @@ A question wider than the row ends in `…` on its row, and the buttons below it
 
 ### Min (30 columns)
 
-The two buttons and their marks: 29 cells for `Promote`. The question keeps its own row above them. Below 29 columns the buttons cut at the right edge, and the marks stay.
+The two buttons and their marks: 29 cells for `Promote`. The question keeps its own row above them. Below 29 columns the right-hand end of the buttons is cut off, and the marks stay.
 
 ```wireframe 30x2
  ⚠ Promote v2.14.0 to 50%?

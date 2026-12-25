@@ -25,7 +25,7 @@ props:
 
 # Card
 
-A panel: a head with icon, meta and controls over a body, optionally folding.
+A panel with a heading line, which carries the icon, meta and controls, and beneath it a body that may be made to fold.
 
 TSP reference: `elements/layout.md#card`.
 
@@ -35,7 +35,7 @@ The catalogue's states, drawn at 80 and at 40 columns, at their natural height. 
 
 A card is a rounded [Border](../primitives/border.md) (`╭╮╰╯`) whose top edge carries the head: the disclosure, the icon, the head text and meta on the left, the end controls and the status chip on the right, each run one cell clear of the corners and of the line. The body sits one column in from the border on each side. Everything is drawn from a border with a title on each end of its top edge, an `HStack` for the head, and a `VStack` for the body; nothing needs a new primitive.
 
-A card is as tall as its content. Where its parent or a greatest height gives it fewer rows, the body is laid out in the rows inside the ring: a [Scroll](scroll.md) in it scrolls there and shows its mark, and anything else is cut at the lower edge. A card that is a child of a `Col` keeps its content's height, as [Col](col.md#layout) says.
+A card takes the height its content needs. Where its parent or a greatest height gives it fewer rows, the body is laid out in the rows inside the ring: a [Scroll](scroll.md) in it scrolls there and shows its mark, and anything else is cut at the lower edge. Inside a `Col`, a card keeps its content's height, as [Col](col.md#layout) says.
 
 The tone colours the ring and the status colours the chip; the [Colour](#colour) section gives the roles. With colour off the wireframes below are what remains, and they read without it: the chip keeps its mark and word (`◷ Pending`, `⠋ Running`, `✔ Done`, `✘ Failed`, `■ Canceled`), and a selected card trades the rounded ring for a heavy one (`┏━┓`), so selection never rests on colour alone. A tone with no status draws no chip, so with colour off its card is a plain ring.
 
@@ -85,7 +85,7 @@ Callouts (80x30, 0-based):
 5. r12 c3-c16        Head as a node -- a view in the head slot draws where the text would
 6. r16-r18           Selected -- heavy ring, accent in colour; the halo is the ring's colour, not more cells
 7. r20-r22           Inset -- no padding: the body starts at c1
-8. r24-r25           Bare -- no ring: the head is a plain row, disclosure first, status at the right edge; the body is indented two columns
+8. r24-r25           Bare -- no ring: the head is an ordinary line, disclosure first, status flush right; the body is indented two columns
 9. r27-r29           No head -- an empty head slot leaves a plain top edge
 ```
 
@@ -133,7 +133,7 @@ Callouts (40x32, 0-based):
 
 ### status
 
-One card per status, `sm` apart, on the [spacing scale](../tokens.md#spacing-scale). The chip carries the status's mark and word at the right of the head, in the status's role (see [Colour](#colour)).
+One card per status, `sm` apart, on the [spacing scale](../tokens.md#spacing-scale). The chip carries the status's mark and word against the head's right end, in the status's role (see [Colour](#colour)).
 
 ```wireframe 80x19 id=status-80
 ╭─ Pending ──────────────────────────────────────────────────────── ◷ Pending ─╮

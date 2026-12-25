@@ -24,7 +24,7 @@ props:
 
 # Menu
 
-A button that opens a menu of commands: icons, keys, checks, radio groups and submenus.
+A trigger that drops down a list of things to do. Entries can carry an icon and a key, be checked on their own or as one of a set, and open further menus.
 
 TSP reference: `elements/lists.md#menu`.
 
@@ -32,8 +32,8 @@ TSP reference: `elements/lists.md#menu`.
 
 - **Trigger**: a [Button](button.md) in every way, in its `default`, `primary` or `quiet` look. With neither `text` nor `icon` it is `▐⋯▌`. `caret` adds `▾` after the label. While its menu is open it is drawn pressed, `accent` on `faint(accent)`. Like a button it never takes focus.
 - **Menu**: the open menu of [Menubar](menubar.md), in the same ring and rows. It opens [where every layer opens](overlay.md#placement), its left edge on the trigger's first cell, or its right edge on the trigger's last cell with `align: end`.
-- **Row**: the bar's cell, a blank, the mark column, a blank, the label, and at the right edge the row's keys, or `▸` for a submenu, two cells clear of the label. A submenu row shows no key and has none. A row's id is unique in the whole menu, submenus included. The mark column is there when any row has an icon that shows or a mark; an icon with no glyph in the charset does not show, nor does one whose glyph is wider than a cell, such as `image`'s `[img]`. It shows the icon, and in a row that is `checked` the check in place of it: `✔`, or `●` in a radio group.
-- **Detail**: in `default`, a second line under the label, part of the same row; in `dense`, after the label on the same line. A disabled row's reason is drawn as its detail, since a phone has no pointer to hover with.
+- **Row**: the bar's cell, a blank, the mark column, a blank, the label, and, set flush right, the keys that pick the row or the `▸` that marks a submenu, two cells clear of the label. A submenu row shows no key and has none. A row's id is unique in the whole menu, submenus included. The mark column is there when any row has an icon that shows or a mark; an icon with no glyph in the charset does not show, nor does one whose glyph is wider than a cell, such as `image`'s `[img]`. It shows the icon, and in a row that is `checked` the check in place of it: `✔`, or `●` in a radio group.
+- **Detail**: `default` gives it a line of its own below the label, inside the row; in `dense`, after the label on the same line. A disabled row's reason is drawn as its detail, since a phone has no pointer to hover with.
 - **Separator** `├─┤`, and a **header** in `secondary`. The cursor skips both, and disabled rows.
 
 ## Opening it by key
@@ -50,7 +50,7 @@ The page is a settings form; the menu lies over it and the rest of the page keep
 
 ### more
 
-The menu closed. Its trigger stands at the end of the title row, so the menu has `align: end`.
+Shut. The trigger closes off the line with the title, and `align: end` goes with that.
 
 ```wireframe 80x15 id=more-80
 Settings  acme-api                                                      ▐≡ More▌
@@ -351,7 +351,7 @@ Settings  acme-api        ▐≡ More▌
 
 ### sort
 
-A `dense` menu with a radio group and a check group. Choosing a radio row reports it; the program turns it on and the others of its group off.
+Two groups in a `dense` menu, one of radio rows and one of checked rows. Choosing a radio row reports it; the program turns it on and the others of its group off.
 
 ```wireframe 80x15 id=sort-80
 Settings  acme-api                                                      ▐≡ Sort▌
@@ -1021,7 +1021,7 @@ The trigger's own key is declared while the menu is closed. The others hold whil
 | →, Enter          | on a submenu row                       | moves into the submenu, onto its first enabled row                     | yes      |
 | ←                 | in a submenu                           | closes it and goes back to its row                                     | yes      |
 | Enter, Space      | on a command                           | `action` with the row's id, then closes                                | yes      |
-| Enter, Space      | on a check or radio row                | `action` with the row's id and its new `checked`, then closes          | yes      |
+| Enter, Space      | a row that checks, alone or in a group | `action` with the row's id and its new `checked`, then closes          | yes      |
 | a row's keys      | open, the row enabled                  | chooses that row                                                       | yes      |
 | a row's keys      | closed                                 | none; the program binds them                                           | no       |
 | Escape            | in a submenu                           | closes the submenu                                                     | yes      |
@@ -1055,8 +1055,8 @@ A tap on a row chooses it. A swipe scrolls the menu, which the terminal sends as
 
 ## What it reports
 
-- `toggle` with `open`: when a person opens or closes the menu, not when the program does.
-- `action` with the menu's id and `act`, the row's id; for a check or radio row also `checked`, its new value. It is sent before the `toggle` that closes the menu.
+- `toggle` with `open`: sent for the person's own opening and shutting of the menu; a program that does either is told nothing.
+- `action` with the menu's id and `act`, the row's id; and, where the row is one that checks, `checked` as it now stands. It is sent before the `toggle` that closes the menu.
 
 A check or radio shows the program's `checked` and nothing else: it turns when the program answers `action` with the new value.
 

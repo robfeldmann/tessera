@@ -19,11 +19,11 @@ props:
 
 ## Kind states
 
-The kind draws two layouts. `grid`, the default, is a two-column grid: a key column as wide as the widest key, in `secondary`, then two blank cells, then the values, which start in one column for every row and wrap inside it. `inline` puts every pair on one line, `key value`, joined by `·` in `border`, and wraps between pairs: no line starts or ends with a separator, and a pair breaks inside itself only when it alone is wider than the line, by word like a value. The widest key sets the column even when only part of a long list is on screen, so the values stay put as the list scrolls.
+The kind draws two layouts. `grid`, the default, has two columns: the keys, in `secondary`, padded to the longest of them, then two blank cells, then the values, which all start at the same column and wrap within it. `inline` runs the pairs along the line, `key value` after `key value` with `·` in `border` between them, and breaks between pairs: no line starts or ends with a separator, and a pair is split only when it alone is wider than the line, by word like a value. Every key counts towards the column's width, including those a long list has not scrolled into view, so scrolling never moves the values.
 
-Keys do not wrap in a grid row, because the key column is as wide as the widest key. When the value column would be narrower than 8 cells, the row stacks: the key sits on its own line and the value starts at column 0 and wraps within the row width. A key in a stacked row wraps only when it is wider than the row, and then it breaks between grapheme clusters, the same as a value; nothing is truncated or dropped. The catalogue does not draw a stacked row.
+A grid row never wraps its key, since the column is sized to the longest one. When the value column would be narrower than 8 cells, the row stacks: the key sits on its own line and the value starts at column 0 and wraps within the row width. A key in a stacked row wraps only when it is wider than the row, and then it breaks between grapheme clusters, the same as a value; nothing is truncated or dropped. The catalogue does not draw a stacked row.
 
-Keys and values are spans: a span's tokens colour it, and a key span keeps `secondary` unless it names a hue.
+Both halves of a pair are spans, so their tokens colour them; a key stays `secondary` unless a token names a hue.
 
 A pair may also carry an icon and a tone. The icon draws before the value with one blank after it (none when the value is empty), in the tone's role, or in `accent` with no tone; a value that wraps keeps the icon with its first word when the two fit the column, breaking before the icon rather than between the two, and where they cannot fit a row the icon ends its row and the word starts the next (whole if it fits, broken by character if not), the icon itself splitting only in a column narrower than the icon, which only the 4-cell ASCII icon `[ok]` meets (at 3 columns); the value keeps `primary` or its spans' roles, so a toned icon leaves the text as it was (the status segment lifts its text to `primary` beside a toned icon, and a value is `primary` already). A pair with a tone and no icon to draw, because it has none or the charset has no glyph for it, colours its value in the tone's role instead, except a span that names a role of its own. This tone differs from a [table](table.md#cells) cell's, which colours the icon and the text together. Values align on the start of the value column, not on their text: a value with no icon starts its text where the other values draw their icons, and the text after an icon starts after the icon and its blank (see the wireframes below). The icon is drawn with the value, not written into it: it counts in the width of the value column and in wrapping, in the grid and in the inline layout, and a value that wraps keeps the icon with its first word, but the value's text, and any name made from it, holds no icon.
 
@@ -43,7 +43,7 @@ branch main · ahead 2 · dirty yes
 
 ```text
 Callouts (80x5, 0-based):
-1. r0-r3 c0-c8  Key column -- `secondary`, as wide as the widest key (`namespace`, 9 cells); keys never wrap
+1. r0-r3 c0-c8  Key column -- `secondary`, sized to its longest key (`namespace`, 9 cells); keys never wrap
 2. r0-r3 c9-c10  Gap -- two cells, the reference's 14 px column gap
 3. r0-r3 c11-c79  Value column -- `primary`, or the value's span tokens; values wrap within the column
 4. r0  context -- `prod` in `error` bold
@@ -86,7 +86,7 @@ branch main · ahead 2 · dirty yes
 
 ```text
 Callouts (40x5, 0-based):
-1. r0-r3 c0-c8  Key column -- `secondary`, as wide as the widest key (`namespace`, 9 cells); keys never wrap
+1. r0-r3 c0-c8  Key column -- `secondary`, sized to its longest key (`namespace`, 9 cells); keys never wrap
 2. r0-r3 c9-c10  Gap -- two cells, the reference's 14 px column gap
 3. r0-r3 c11-c39  Value column -- `primary`, or the value's span tokens; values wrap within the column
 4. r0  context -- `prod` in `error` bold
@@ -131,7 +131,7 @@ branch main | ahead 2 | dirty yes
 
 ```text
 Callouts (40x5, 0-based):
-1. r0-r3 c0-c8  Key column -- `secondary`, as wide as the widest key (`namespace`, 9 cells); keys never wrap
+1. r0-r3 c0-c8  Key column -- `secondary`, sized to its longest key (`namespace`, 9 cells); keys never wrap
 2. r0-r3 c9-c10  Gap -- two cells, the reference's 14 px column gap
 3. r0-r3 c11-c39  Value column -- `primary`, or the value's span tokens; values wrap within the column
 4. r0  context -- `prod` in `error` bold

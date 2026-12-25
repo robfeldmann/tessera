@@ -26,4 +26,4 @@ A kind of the [kind layer](the-kind-layer.md) takes the name swift-tern-sdk give
 
 ## What Tessera takes from Tern's design guide
 
-Tessera's [design guide](../../design/guide.md) for the kinds and the demos began from [Designing Views](https://docs.stencil.so/tern/guides/design.html), Stencil's guide for Tern, and has its own wording and example. Both ask for a flat screen, colour that reports state, a single main button, a drawing for each of a view's states, and keys that can be read on the screen. Tessera's leaves out what a terminal cannot do: "open in sans" and the two control densities, and the rest of [what cells cannot carry](the-kind-layer.md#what-cells-cannot-carry).
+Tessera's [design guide](../../design/guide.md) for the kinds and the demos is the TSP design guide in Tessera's words: one page rather than a heap of boxes; colour carries meaning only; one primary action; four states for every view; keys are the app's, and visible. It leaves out what a terminal cannot do: "open in sans" and the two control densities, and the rest of [what cells cannot carry](the-kind-layer.md#what-cells-cannot-carry).

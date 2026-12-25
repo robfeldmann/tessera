@@ -22,11 +22,11 @@ props:
 
 # Button
 
-A label, an optional leading icon and the key that does the same thing; a click sends the button's action.
+The thing a person presses to make something happen. It names the action, may put an icon ahead of the name, and shows which key would do it without the pointer.
 
 TSP reference: `elements/input.md#button`.
 
-A button never takes focus. Focus moves among fields, lists and panes; a button is reached by the key it declares, which it draws after its label, and by the pointer. The key and the click send the same described event, `click`, to the button's `receive`, so an app handles one event whichever way the user chose. The key sends it at once; a click sends it when the pointer is let go on the button, so a press is taken back by dragging off ([Letting go on a button](../guide.md#letting-go-on-a-button)). A button with no key is reached by the pointer alone (see [Keys](#keys)).
+Focus passes over buttons: it moves among fields, lists and panes; a button is reached by the key it declares, which it draws after its label, and by the pointer. The key and the click send the same described event, `click`, to the button's `receive`, so an app handles one event whichever way the user chose. The key sends it at once; a click sends it when the pointer is let go on the button, so a press is taken back by dragging off ([Letting go on a button](../guide.md#letting-go-on-a-button)). A button with no key is reached by the pointer alone (see [Keys](#keys)).
 
 ## Anatomy
 
@@ -48,7 +48,7 @@ Callouts (14x1, 0-based):
 
 ### Shape
 
-Every variant is one row, as wide as its content, and never stretches. The label is chrome: it never wraps and never truncates, and a button narrower than its content is not drawn narrower; a row too narrow for its buttons clips them at its edge, so a screen that must fit its actions puts them in [`Buttons`](buttons.md), which drops whole buttons by priority instead.
+Every variant is one row high and only as wide as what is in it, whatever room there is. The label is chrome: it never wraps and never truncates, and a button narrower than its content is not drawn narrower; a row too narrow for its buttons clips them at its edge, so a screen that must fit its actions puts them in [`Buttons`](buttons.md), which drops whole buttons by priority instead.
 
 | Look           | Drawing                                    | Why it reads without colour           |
 | -------------- | ------------------------------------------ | ------------------------------------- |
@@ -62,9 +62,9 @@ Every variant is one row, as wide as its content, and never stretches. The label
 | busy           | `▐⠋ Saving▌`, its variant's fill           | the spinner frame                     |
 | icon only      | `▐⋯▌`                                      | as its variant; the icon is the label |
 
-- **Busy.** The spinner takes the icon's place; with no icon, or with an icon the charset has no glyph for, the key's, since a busy button ignores its key; with neither, it leads the label and the button grows by two cells. A busy button sends nothing and takes its key without the key legend listing it, whether or not the key is drawn.
+- **Busy.** A spinner stands where the icon stood; with no icon, or with an icon the charset has no glyph for, the key's, since a busy button ignores its key; with neither, it leads the label and the button grows by two cells. A busy button sends nothing and takes its key without the key legend listing it, whether or not the key is drawn.
 - **Copy.** Copying a button writes `[Label]`, as the reference does.
-- **Disabled.** A disabled button has no fill. Where an enabled button has caps of its own, whatever its variant, the disabled one draws `[` and `]` in their place, in every charset and every colour tier, and the brackets, icon, label and key all draw in `disabled`. The brackets are one cell each, as the caps are, so the disabled button is exactly as wide as the enabled one and nothing moves when it enables. Beside an enabled button's chip it reads as an empty slot, where the look has a fill; where it has none, as `default` has none without colour, the two are brackets around a label and dim ink alone tells them apart. A disabled `quiet` button has no caps to replace: its icon, label and key draw bare in `disabled`, as wide as the enabled one. A disabled button in a joined [`Buttons`](buttons.md) group has no caps of its own either, since the group's caps end the group: it is a segment of the group's fill, and its icon, label and key draw in `disabled` on that fill. A button that is both pressed and disabled draws as disabled, in brackets. Its reason, when `disabled` is a string, is its tooltip, shown on hover as `help` is.
+- **Disabled.** A disabled button has no fill. Where an enabled button has caps of its own, whatever its variant, the disabled one draws `[` and `]` in their place, in every charset and every colour tier, and the brackets, icon, label and key all draw in `disabled`. The brackets are one cell each, as the caps are, so the disabled button is exactly as wide as the enabled one and nothing moves when it enables. Beside an enabled button's chip it reads as an empty slot, where the look has a fill; where it has none, as `default` has none without colour, the two are brackets around a label and dim ink alone tells them apart. A disabled `quiet` button has no caps to replace: its icon, label and key draw bare in `disabled`, as wide as the enabled one. A disabled button in a joined [`Buttons`](buttons.md) group has no caps of its own either, since the group's caps end the group: it is a segment of the group's fill, and its icon, label and key draw in `disabled` on that fill. A button that is both pressed and disabled draws as disabled, in brackets. Its reason, when `disabled` is a string, is kept as its tooltip, shown on hover as `help` is.
 - **Icon.** The icon takes its Unicode glyph from the [icon catalog](../tokens.md#icon-catalog) and one blank cell before the label. An icon with no glyph in the charset draws nothing and takes no cell; an icon-only button whose icon has no glyph draws its `title` (`help`) as its label, so it never draws as empty caps.
 - **Key.** The key draws two cells after the label, in the glyphs of [Kbd](kbd.md), one cell between the keys of a chord (`⌘ ⏎`, `⇧ ⇥`, `esc`) and no keycap fill; a one-letter key draws lower case, as the [keys](../tokens.md#keys) tokens say. A button shows one key; when it declares more, the first is drawn and every one is declared.
 - **Size.** `sm` and `md` draw alike: a button is one row at either size, which is the least a button can be. The reference's sizes differ by 6 px of height and 2 px of padding, less than a cell.
@@ -146,7 +146,7 @@ Callouts (80x5, 0-based):
 6. r2 c0-c8    No key -- `Approve`: the caps close on the label; reached by the pointer alone
 7. r2 c22-c31  Busy -- `Saving` has no icon and no key, so the spinner leads the label and the button grows by two cells
 8. r2 c34-c42  Disabled with a reason -- `Publish` in brackets; `Log in to publish` is its tooltip
-9. r2 c45-c47  Icon only -- `more`; its `help`, `Other choices`, is the tooltip and the accessible label
+9. r2 c45-c47  Icon only -- `more`; its `help`, `Other choices`, is what hover shows and what a reader of the screen hears
 10. r2 c50-c57 Pressed, accent -- `Filter`; the accent tone draws as the pressed tint already does
 11. r4 c0-c12  Busy primary -- the spinner takes the `rocket` icon's place, so `Deploying` keeps its width
 12. r4 c15-c23 Default -- `Rerun` with its icon
@@ -305,7 +305,7 @@ The button binds the key it declares and sends the described event `click` (`{ev
 | click | Beside | disabled                  | none; no other button takes the click                                                                 | no       |
 | move  | Button | not disabled and not busy | the label underlines, except on a `danger` button; the tooltip (`help`, or the disabled reason) shows | no       |
 
-The tooltip of the `move` row is specified and not yet built. A button with an icon and no label has nothing to underline, so it looks the same under the pointer. While a press on the button is held it stays hovered as long as the pointer is on it, and nothing else is hovered.
+The tooltip of the `move` row is specified and not yet built. An icon-only button, having no label to underline, does not change under the pointer. While a press on the button is held it stays hovered as long as the pointer is on it, and nothing else is hovered.
 
 A click is a press and its release on the button. The press sends `press`, which the button takes and answers with nothing, or `consume` while it is busy; the release sends `click`, and only when it lands where a press would press this button, on its cells or _Beside_ it. A release anywhere else sends nothing, and neither does one that finds the button disabled, busy, hidden or gone. A button whose label or action changed during the press is the same button, and the action it has at the release runs. A held button draws as it does at rest.
 
@@ -366,7 +366,7 @@ Callouts (40x5, 0-based):
 - **Busy width.** Proposed: a button with neither an icon nor a key grows by two cells while busy. The alternative keeps its width by drawing the spinner over the leading cap (`⠋Save▌`), which looks broken without colour. (owner to weigh)
 - **Buttons with no key.** Proposed: a keyless button is pointer-only and `tessera check` reports it. The alternatives: a hint mode, one key that labels every visible keyless button with a letter for one keypress (as browser link-hint tools do), so every button is reachable without the app's help; or keys assigned by the legend (`1` to `9`) and drawn on the buttons. Both draw a key the app did not choose. (owner to weigh)
 - **Danger without colour.** Proposed: as `default`, the verb carries it. The alternative adds the `warn` mark before the label, one more cell, on every danger button. (owner to weigh)
-- **A held look.** Proposed: a button that is held draws as it does at rest. The alternative draws it pressed while the pointer is on it, in the `on` look, and at rest while the pointer is dragged off, so the user sees when letting go acts. (owner to weigh)
+- **A held look.** Proposed: a button that is held draws as it does at rest. The alternative draws it pressed for as long as the pointer stays over it, in the `on` look, and at rest while the pointer is dragged off, so the user sees when letting go acts. (owner to weigh)
 - **Keys in the legend.** Whether the legend leaves out a key a visible button shows is the [key legend's](../widgets/key-legend.md#open-questions) open question; this page follows its proposal.
 - **Size.** `sm` and `md` draw alike. The alternative pads `md` with one cell inside each cap (`▐ Deploy ▌`), which would widen every button the status page draws. (owner to weigh)
 - **Too narrow.** Proposed: a button never narrows and a row clips it. The alternative truncates the label with `…` inside the caps, as a [badge](badge.md) does; a cut verb (`Pub…`) is a weaker action than a clipped row that a screen fixes with `Buttons`. (owner to weigh)

@@ -383,7 +383,7 @@ extension View {
 ```swift
 Row { Button("Region") { self.choosing = true }.overlayAnchor("region") }
 if choosing {
-  Overlay("Choose a region", anchor: .node("region", side: .below)) { regions }
+  Overlay("Pick a region", anchor: .node("region", side: .below)) { regions }
 }
 ```
 
@@ -711,7 +711,7 @@ One names a control so that an overlay can open beside it. The other marks the r
 
 ```swift
 Button("Region") { self.choosing = true }.overlayAnchor("region")
-Overlay("Choose a region", anchor: .node("region")) { regions }
+Overlay("Pick a region", anchor: .node("region")) { regions }
 
 Row { Button("Save") { self.save() } }.dock()
 ```
@@ -734,7 +734,7 @@ For: SwiftUI's name and shape, and no string to mistype. Against: a second way t
 
 ```swift
 Button("Region") { self.choosing = true }.id("region")
-Overlay("Choose a region", anchor: .node("region")) { regions }
+Overlay("Pick a region", anchor: .node("region")) { regions }
 
 Row { Button("Save") { self.save() } }.dock()
 ```

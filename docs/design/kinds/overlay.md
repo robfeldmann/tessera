@@ -21,7 +21,7 @@ props:
 
 # Overlay
 
-A floating card in `layer`: a popup beside a control, a dialog, an edge sheet or a bottom drawer, with a head and a foot of buttons.
+A card that floats over the page, titled and with its buttons below. It can sit by the control it belongs to, stand in the middle as a dialog, or slide in from a side or the bottom.
 
 TSP reference: `elements/chrome.md#overlay`.
 
@@ -51,12 +51,12 @@ A layer beside a control opens where it fits, in this order. Cells are measured 
 
 1. **Below**, on the row after the control, its left edge on the control's first cell. A layer that asks for `above` tries above first.
 2. **Moved left** until its right edge is in the window. It never moves past column 0.
-3. **Above**, its last row on the row before the control, when it does not fit below and there is more room above.
+3. **Above**, its last row on the row before the control, if the space underneath cannot hold it and the space over the control is greater.
 4. **Shorter**, on the side with more room, when it fits on neither. The body scrolls and the head and foot stay; the smallest is one body row.
 5. **Closed** when the control is scrolled away or gone, and the program is told, as when a person closes it. (owner to weigh) The alternative keeps the layer open, not drawn, until the control returns; a menu, a select or a calendar would then still take keys unseen.
 6. **Beside an item** of the layer it opens from, as a submenu is: right of the item, else left of it, else above or below it on the side with more room, so the item stays in sight. Beside it, it moves up as far as it takes to fit.
 
-A layer is never wider than the window: at 40 columns every size below is the full width. It is placed again after every resize and every update, so it follows its control.
+The window's width bounds every layer: at 40 columns every size below is the full width. It is placed again after every resize and every update, so it follows its control.
 
 ## Over the page
 
@@ -86,7 +86,7 @@ A layer is never wider than the window: at 40 columns every size below is the fu
 ## Anatomy
 
 - **Head**: set into the top edge as [Card](card.md) sets it: icon, title in bold, `meta` in `secondary`, and the `end` control at the right. A sheet at a side edge has no top edge, so its head is a row over a rule. An overlay with no `head` and no `end` has a plain edge. When the head is short of room `meta` goes first, then the title is cut with `…`; the `end` control always stays.
-- **Way out**: an overlay with a head, nothing at its `end` and no button in sight that shows `esc` has `esc` at the head's right end, in `secondary`, on the first frame and whenever its buttons change. A press on it closes the overlay; it is no focus stop, is underlined under the pointer, and is in the tree as a button named `Close`. A cut title keeps it. An overlay with no head has none.
+- **Way out**: an overlay with a head, nothing at its `end` and no button in sight that shows `esc` shows `esc` closing off its head, in `secondary`, on the first frame and whenever its buttons change. A press on it closes the overlay; it is no focus stop, is underlined under the pointer, and is in the tree as a button named `Close`. A cut title keeps it. An overlay with no head has none.
 - **Body**: the children, one cell in from the ring. When it is taller than the card it scrolls, and the thumb replaces part of the right edge, so scrolling takes no column.
 - **Foot**: under a rule, never scrolled. A `Row` of buttons at the right end, the main one last. [Button](button.md) draws them; each shows its key.
 
@@ -94,7 +94,7 @@ A layer is never wider than the window: at 40 columns every size below is the fu
 
 | Proposal   | Result                                                           | Rule                                                             |
 | ---------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `sm`       | 40 columns                                                       | The default beside a node or a caret                             |
+| `sm`       | 40 columns                                                       | What a popup anchored to a control or the caret gets unless told |
 | `md`       | 60 columns; a side sheet 50; a drawer half the rows              | The default elsewhere                                            |
 | `lg`       | 90 columns; a side sheet 70; a drawer three quarters of the rows | At 80 columns a card is the full 80                              |
 | `full`     | The whole window, ring on its outermost cells                    | Docked, it reads as `md`                                         |
@@ -106,7 +106,7 @@ A side sheet leaves four columns of the page in sight while the window is wider 
 
 ## States
 
-Every state lies over one page, a settings form, so the edge and what stays visible can be judged. At 40 columns a card is as wide as the window. The style fences are given where a drawing shows a style for the first time.
+Every state lies over one page, a settings form, so the edge and what stays visible can be judged. At 40 columns the card fills the window from side to side. The style fences are given where a drawing shows a style for the first time.
 
 ### center
 
@@ -478,7 +478,7 @@ Settings  acme-api
 
 #### above a node
 
-The target is the Timeout field, `r8 c14-c79`. The card has no head, so its edge is plain. At 40 columns the card has moved left to column 0.
+The target is the Timeout field, `r8 c14-c79`. Having no head, the card shows an unbroken top edge. At 40 columns the card has moved left to column 0.
 
 ```wireframe 80x15 id=anchor-above-80
 Settings  acme-api
@@ -1383,7 +1383,7 @@ These rows hold while the overlay has focus. Its children come first: a field in
 | any other key               | not modal, or at a caret                                           | goes on to the page or to the field                                                       | no       |
 | Ctrl-C                      | always                                                             | the program's own                                                                         | no       |
 
-When it opens, focus goes to the first child that takes it. A card with only buttons, such as the dialog above, has none, since [a button never takes focus](button.md); the card itself then has the keys, so `esc` and `⏎` work at once.
+When it opens, focus goes to the first child that takes it. A card with only buttons, such as the dialog above, has none, since [focus passes over buttons](button.md); the card itself then has the keys, so `esc` and `⏎` work at once.
 
 ## Mouse table
 

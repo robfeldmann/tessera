@@ -20,7 +20,7 @@ TSP reference: `elements/data.md#badge`.
 
 ## Drawing
 
-A badge is its label between two half blocks, `▐` and `▌`, in the tone's colour, with the label drawn on that colour: the [badge primitive](../primitives/badge.md) with `caps.squared`. It is one row high and as wide as its label plus two cells, and it never wraps. Tern's badge never shrinks either (`data.md:872`); this page departs from it so that a badge in a row too narrow for it stays inside the row: the label is cut at the end with `…` inside the caps.
+A badge is its label between two half blocks, `▐` and `▌`, in the tone's colour, with the label drawn on that colour: the [badge primitive](../primitives/badge.md) with `caps.squared`. It takes one row, its width the label's and two cells for the caps, and it never wraps. Tern's badge never shrinks either (`data.md:872`); this page departs from it so that a badge in a row too narrow for it stays inside the row: the label is cut at the end with `…` inside the caps.
 
 | Tone                                            | Fill                  | Label            | Monochrome   |
 | ----------------------------------------------- | --------------------- | ---------------- | ------------ |

@@ -14,7 +14,7 @@ props:
 
 # Stats
 
-A flat strip of stat tiles: the few numbers a page is about, each a label over a value over an optional sub line. The strip has no box of its own, so it sits directly on the page under the head row and never in a card ([page structure](../guide.md#page-structure)). Four tiles at most; more values belong in a [`KV`](kv.md) or a [`Table`](table.md).
+A line of headline figures for a page. Each tile stacks what the figure is, the figure and, optionally, a remark on it. Nothing frames the strip: it belongs straight on the page, below its title line, and never in a card ([page structure](../guide.md#page-structure)). Four tiles at most; more values belong in a [`KV`](kv.md) or a [`Table`](table.md).
 
 TSP reference: `elements/data.md#stats`.
 
@@ -22,9 +22,9 @@ TSP reference: `elements/data.md#stats`.
 
 A tile is three rows: the label in `secondary`, the value in `primary` bold, and the sub line in `secondary`. A tile without a sub line keeps its third row blank, so every tile in a row is the same height and the values line up. The reference's large value type has no counterpart in cells; bold stands in for it.
 
-A tile is as wide as its widest line and never narrower than 14 cells, the reference's `min-width: 14ch`. Its longest line is capped at the row's width and cut with `…` (`~` in ASCII), as the reference cuts labels and sub lines with an ellipsis. Between two tiles sit two blank cells, a `│` hairline in `border`, and two blank cells: five cells, standing in for the reference's 28 px right padding, hairline, and 16 px left padding. Tiles keep their order; a strip that fits one row keeps every tile at its own width, and no strip stretches its tiles to fill the row.
+A tile's width is that of its longest line, but at least 14 cells, the reference's `min-width: 14ch`. Its longest line is capped at the row's width and cut with `…` (`~` in ASCII), as the reference cuts labels and sub lines with an ellipsis. Between two tiles sit two blank cells, a `│` hairline in `border`, and two blank cells: five cells, standing in for the reference's 28 px right padding, hairline, and 16 px left padding. Tiles keep their order; a strip that fits one row keeps every tile at its own width, and no strip stretches its tiles to fill the row.
 
-When the tiles do not fit one row, the strip wraps whole tiles onto new rows, each after one blank row (the reference's 12 px row gap), and lays the rows out as columns that every row shares, so the hairlines line up from row to row. It takes the most columns whose shared widths fit the row: each column is as wide as its widest tile across the rows, every row holds that many tiles, and a short last row takes the first columns. When two columns do not fit, every tile is alone on its row, each as wide as the widest. The first tile of every row starts flush at column 0 with no hairline before it, so each row lines up with the text above it.
+When the tiles do not fit one row, the strip wraps whole tiles onto new rows, each after one blank row (the reference's 12 px row gap), and lays the rows out as columns that every row shares, so the hairlines line up from row to row. It takes the most columns whose shared widths fit the row: each column takes the width of the largest tile that falls in it, every row holds that many tiles, and a short last row takes the first columns. When two columns do not fit, every tile is alone on its row, all given the width of the largest. The first tile of every row starts flush at column 0 with no hairline before it, so a row begins level with what stands over the strip.
 
 Four tiles whose first and third differ in width wrap at 40 columns into two rows of two, and the narrower third tile takes the first column's width, so both hairlines sit at column 18:
 
@@ -38,7 +38,7 @@ p95 latency       │  Deploys today
 target 250 ms     │  1 reverted
 ```
 
-`tone` colours the value in the tone's role and leaves the label and sub line alone. `title` is a tooltip, which cells cannot show; the description carries it.
+A tile's `tone` sets the colour role of its figure and leaves the label and sub line alone. `title` is a tooltip, which cells cannot show; the description carries it.
 
 ## States
 

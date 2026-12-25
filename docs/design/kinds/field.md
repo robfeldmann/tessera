@@ -20,7 +20,7 @@ props:
 
 # Field
 
-A labelled form row: a label, one control, and a line under it for help or what is wrong.
+One row of a form: the name of a setting, the control that sets it, and beneath them a note that helps, or says what needs fixing.
 
 TSP reference: `elements/input.md#field`.
 
@@ -36,7 +36,7 @@ A field draws its label and its note; the control between them draws itself, at 
 
 ```text
 Callouts (44x3, 0-based):
-1. r0 c6-c9 Label -- `label`, spans of text, as in [Text](text.md)
+1. r0 c6-c9 Label -- `label`, made of the spans [Text](text.md) takes
 2. r0 c11 Required mark -- `required`, `error`, one blank cell after the label
 3. r0 c14-c43 Control -- the views in the field, here one [Input](input.md)
 4. r1 c14 Mark -- `✘` for an error, `⚠` for a warning, from the [icon catalog](../tokens.md#icon-catalog)
@@ -68,7 +68,7 @@ e  fg=error -- the error
 | `row`              | at the start of the control's row                                         | at the end; its own width, 24 cells for a well | under both, the field's width          |
 | `grid`             | right-aligned in `labelWidth`, 12 cells if not given, next to its control | after two blank cells, the rest of the width   | under the control, on its first column |
 
-- **The layout of a form.** Every field is `grid` with no `labelWidth`. The label is right-aligned in 12 cells, c0-c11, then come two blank cells, and the control and its note start at c14. A well takes the rest of the width, c14 to the last column: 66 cells at 80 columns, 26 at 40. A [Date](date.md) is 24 cells at any width, and a [Switch](switch.md) or an [OTP](otp.md) keeps the width of its own page. [A settings form](#a-settings-form) draws it.
+- **The layout of a form.** Every field is `grid` with no `labelWidth`. The label is right-aligned in 12 cells, c0-c11, then come two blank cells, and the control and its note start at c14. A well takes the rest of the width, c14 to the last column: 66 cells at 80 columns, 26 at 40. A [Date](date.md) is 24 cells at any width, and a [Switch](switch.md) or an [OTP](otp.md) is as wide as its own page says. [A settings form](#a-settings-form) draws it.
 - **One note.** An error or a warning stands under the control, where the hint stands, and replaces the hint: a field that starts to fail gains rows only where the message is longer than the hint was. An error replaces a warning in the same place. A field with none, or with an empty message, has no note row.
 - **A flag.** `error` or `warning` with no message draws its mark after the label and leaves the hint standing.
 - **Wrapping.** The label and the note are content: they wrap between words, are never cut, and the field grows. A note's later rows start under its words, not under its mark. The required mark stays on the row of the label's last word.
@@ -1319,7 +1319,7 @@ On a phone a press on the label acts on the control, so a stacked field gives a 
 
 `disabledContent()` disables a field, a form or one control, and everything in it. A scroll view inside it is inert too and does not scroll; `ScrollView { form.disabledContent() }` does.
 
-A field has no hover look: the pointer over the label or the note changes nothing, and the control follows its own page. (owner to weigh) The alternative underlines the label, since a press on it acts.
+A field has no hover look: nothing changes while the pointer is on the name or on what is written beneath, and the control follows its own page. (owner to weigh) The alternative underlines the label, since a press on it acts.
 
 ## Colour
 

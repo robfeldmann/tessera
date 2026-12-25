@@ -38,7 +38,7 @@ props:
 
 # Chart
 
-Bars, a sparkline, a heatmap, a line or area over time (one series or several) or a donut of shares.
+Numbers as a picture: bars, a sparkline, a grid shaded by value, lines and areas that follow one quantity or several through time, or a ring split into shares.
 
 TSP reference: `elements/motion.md#chart`.
 
@@ -48,9 +48,9 @@ Use a chart for the shape of many numbers. One number against a limit is a [`Met
 
 The program owns the data and sends it whole; the chart draws it and keeps nothing but the pointer's place. Its glyphs are the [chart glyphs](../tokens.md#chart-glyphs).
 
-- **`bars`:** one bar per entry, up to three cells wide with a blank between, or two beside values of four cells, from the left. Its value stands on top of it and its label under it. Two, four or eight rows of bar at `sm`, `md` and `lg`.
+- **`bars`:** a bar for each entry, at most three cells wide with a blank between neighbours, or two blanks where values take four cells, starting at the left. Its value stands on top of it and its label under it. Two, four or eight rows of bar at `sm`, `md` and `lg`.
 - **`spark`:** one row, one cell per entry, no labels. It is the sparkline of a [`Table`](table.md) cell.
-- **`line`:** a line of braille dots through every point, on a plot of three, seven or eleven rows that fills the width. A scale stands left of it, the labels under it, a `●` on its last point and the last value beside that.
+- **`line`:** braille dots join the points across a plot three, seven or eleven rows high and as wide as the chart allows. To its left is a scale and under it the labels; the newest point is marked `●`, with its value written next to it.
 - **`area`:** the same plot filled from its lowest row up. The fill moves by eighths of a row, so an area shows smaller changes than a line in the same rows, whose dots move by quarters. The fill of a single area is [`soft`](../tokens.md#fills-and-labels), a half-strength shade of its hue, so a wide block of it does not outshout the text beside it. Several areas keep their full hues, because half-strength hues side by side are hard to tell apart.
 - **Several series** share one scale. A row of names stands above the plot, each with its series' mark, and each line ends in that mark. The marks are `●`, `■`, `▲`, `◆`, `○`, `□`, `△`, `◇` in the order of the series, then round again; areas all take `■`, with their colour. No last value shows.
 - **`donut`:** the shares are one bar cut into parts. The total and the caption stand above it, and a row for each part under it: mark, label, value and share. A ring of cells would need colour to tell its parts apart and nine rows for four of them, and could not show a part under 3%.
@@ -63,7 +63,7 @@ The program owns the data and sends it whole; the chart draws it and keeps nothi
 
 Two people who follow this draw the same cells. `round` rounds a half up. A row is counted from the bottom of the plot, from 0.
 
-- **Scale.** `min` and `max` where the program sends them. Else, on bars and a sparkline, 0 to the largest value or mark. On a line or area, 0 to the largest value or mark rounded up to 1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6 or 8 times a power of ten; when a value is negative, the lowest end is that one rounded away from zero the same way.
+- **Scale.** A `min` or `max` the program sends is used as it is. An end it leaves out is 0 at the bottom and, at the top, the largest value or mark. A line or area raises that top to a round number, the first of 1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6 and 8 times a power of ten that holds it; where one of its values is below zero, its bottom is the least of them, rounded away from zero to such a number.
 - **Fraction.** `f = (v - min) / (max - min)`, after `v` is held within `min` and `max`. When `max` is not above `min`, `f` is 0.
 - **Fill** (bars, sparkline, area), on `R` rows: `E = 1 + round(f * (8R - 1))` eighths. Row `r` draws `min(8, E - 8r)` eighths as `▁▂▃▄▅▆▇█`, and nothing when that is below 1. The lowest value still draws one eighth. In ASCII a plot taller than one row fills a cell with `#` when at least four eighths of it are covered, and always in its lowest row, and leaves it blank otherwise; a value on a bar stays in the row it has in Unicode.
 - **Empty bar.** A bar whose value is missing, zero or negative, or at or below `min`, is one eighth in `border`, `_` in ASCII.

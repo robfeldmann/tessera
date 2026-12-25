@@ -17,7 +17,7 @@ props:
 
 # Shimmer
 
-A line of text with a band of light passing over it, for work that has a name and no size.
+Says what is going on where nobody can tell how far along it is: the words themselves, lit by a highlight that sweeps across them.
 
 TSP reference: `elements/motion.md#shimmer`.
 
@@ -25,7 +25,7 @@ Use it where the words themselves are the sign of life: "Thinking...", "Compacti
 
 ## Anatomy
 
-- **Text.** `spans`, or `text` when there are no spans. It is content: it wraps as [text](text.md) does and is never hidden by the band.
+- **Text.** `spans`; a shimmer given none draws `text`. It is content: it wraps as [text](text.md) does and is never hidden by the band.
 - **Band.** Eight cells that move over the text from left to right: two in `mid`, four in `high`, two in `mid`. Every other cell is `low`.
 - **Colours.** `low` is `secondary`, `mid` is `primary` and `high` is `primary`. `palette` sets any of the three to a token's colour; a missing or unknown token, or one that names no colour, keeps the default. `high` is always bold, whatever its colour, so the band shows without colour. The three are roles, so they look alike on every theme and need no mixed colours.
 - **Spans.** While the band runs, a span's colour does not show and its other tokens do: a `strong` span is bold throughout.
@@ -377,7 +377,7 @@ c  fg=secondary -- the muted span
 
 ## Accessibility
 
-Its name is the plain text. The band is never announced; a new text is, when the person is idle.
+A screen reader names it by its words without their styling. The band is never announced; a new text is, when the person is idle.
 
 ## Sizing
 

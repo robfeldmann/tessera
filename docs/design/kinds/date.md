@@ -25,7 +25,7 @@ props:
 
 # DateView
 
-A date field that opens a month calendar under it.
+One row that holds a date; opening it lays a month to choose from beneath the row.
 
 TSP reference: `elements/input.md#date`.
 
