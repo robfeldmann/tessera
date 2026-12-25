@@ -297,13 +297,13 @@ private var samples: [any View] {
     Kbd("⌘", "K"),
     Icon(.folder),
     Avatar("Ada Lovelace", seed: "ada", icon: .folder, blob: "0a1b")
-      .variant(.square)
+      .square()
       .size(.lg)
       .status(.success),
     Avatars(
       [
         AvatarsItem(
-          "Ada", seed: "ada", icon: .folder, blob: "0a1b", variant: .square,
+          "Ada", seed: "ada", icon: .folder, blob: "0a1b", square: true,
           status: .success, help: "Ada Lovelace"
         ),
         AvatarsItem("Grace"),

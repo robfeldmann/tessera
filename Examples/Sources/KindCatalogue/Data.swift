@@ -1101,7 +1101,7 @@ extension DataPage {
 
   private static func square(_ text: String, seed: String, size: AvatarSize) -> some View
   {
-    Avatar(text, seed: seed).variant(.square).size(size).help(seed)
+    Avatar(text, seed: seed).square().size(size).help(seed)
   }
 
   /// The section `avatar status`: a status dot in each tone on a circle, and on squares.
@@ -1119,8 +1119,8 @@ extension DataPage {
       Avatar("Grace", seed: "grace").status(.user)
     }
     Row(alignment: .center, spacing: .sm) {
-      Avatar("ci", seed: "vale/ci").variant(.square).status(.success).help("CI bot")
-      Avatar("k8", seed: "vale/k8").variant(.square).status(.error).size(.lg)
+      Avatar("ci", seed: "vale/ci").square().status(.success).help("CI bot")
+      Avatar("k8", seed: "vale/k8").square().status(.error).size(.lg)
     }
   }
 
@@ -1135,9 +1135,9 @@ extension DataPage {
       Avatar("Ivy Moe", seed: "ivy@example.com").size(.lg)
     }
     Row(alignment: .center, spacing: .md) {
-      Avatar("ci", seed: "vale/ci").variant(.square).status(.success)
-      Avatar("k8", seed: "vale/k8").variant(.square).size(.lg)
-      Avatar("main", icon: .branch).variant(.square)
+      Avatar("ci", seed: "vale/ci").square().status(.success)
+      Avatar("k8", seed: "vale/k8").square().size(.lg)
+      Avatar("main", icon: .branch).square()
     }
     Row(alignment: .center, spacing: .md) {
       Avatar("Grace", seed: "grace").status(.success)
@@ -1192,11 +1192,11 @@ extension DataPage {
     )
     Avatars(
       [
-        AvatarsItem("infra", seed: "vale/infra", variant: .square, help: "vale/infra"),
-        AvatarsItem("web", seed: "vale/web", variant: .square, help: "vale/web"),
-        AvatarsItem("api", seed: "vale/api", variant: .square, help: "vale/api"),
-        AvatarsItem("ops", seed: "vale/ops", variant: .square, help: "vale/ops"),
-        AvatarsItem("ml", seed: "vale/ml", variant: .square, help: "vale/ml"),
+        AvatarsItem("infra", seed: "vale/infra", square: true, help: "vale/infra"),
+        AvatarsItem("web", seed: "vale/web", square: true, help: "vale/web"),
+        AvatarsItem("api", seed: "vale/api", square: true, help: "vale/api"),
+        AvatarsItem("ops", seed: "vale/ops", square: true, help: "vale/ops"),
+        AvatarsItem("ml", seed: "vale/ml", square: true, help: "vale/ml"),
       ],
       max: 3,
       size: .sm,

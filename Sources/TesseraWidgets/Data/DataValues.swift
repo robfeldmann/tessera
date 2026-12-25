@@ -37,8 +37,8 @@ import TesseraCore
   case xs
 }
 
-/// How an avatar draws.
-@_spi(Kinds) public enum AvatarVariant: NamedOption {
+/// The look an avatar's tile is drawn and sent as.
+package enum AvatarVariant: NamedOption {
   /// Meant for a person or a model vendor: the initials in capitals and bold.
   case circle
   /// Meant for a bot, an organization or a repository: the initials as written.
@@ -214,8 +214,9 @@ package enum TableVariant: NamedOption {
   public var icon: IconName?
   /// The blob id of its picture.
   public var blob: String?
-  /// Its look.
-  public var variant: AvatarVariant?
+  /// Whether it stands for a bot, an organization or a repository, rather than a person
+  /// or a model vendor.
+  public var isSquare = false
   /// The tone of its status dot, which a stack does not draw.
   public var status: Tone?
   /// Its tooltip and accessible name.
@@ -227,21 +228,22 @@ package enum TableVariant: NamedOption {
     fields["seed"] = seed.map(DescriptionValue.string)
     fields["icon"] = icon?.descriptionValue
     fields["blob"] = blob.map(DescriptionValue.string)
-    fields["variant"] = variant?.descriptionValue
+    fields["variant"] = isSquare ? AvatarVariant.square.descriptionValue : nil
     fields["status"] = status?.descriptionValue
     fields["help"] = help.map(DescriptionValue.string)
     return .record(fields)
   }
 
-  /// An avatar for `text`. `icon` replaces the initials, `variant` sets the look, and
-  /// `help` is both the tooltip and the name read aloud. `seed`, `blob` and `status` change
-  /// nothing a stack draws.
+  /// An avatar for `text`. `icon` replaces the initials, `square` is for a bot, an
+  /// organization or a repository as in ``Avatar/square(_:)``, and `help` is both the
+  /// tooltip and the name read aloud. `seed`, `blob` and `status` change nothing a stack
+  /// draws.
   public init(
     _ text: String? = nil,
     seed: String? = nil,
     icon: IconName? = nil,
     blob: String? = nil,
-    variant: AvatarVariant? = nil,
+    square: Bool = false,
     status: Tone? = nil,
     help: String? = nil
   ) {
@@ -249,7 +251,7 @@ package enum TableVariant: NamedOption {
     self.seed = seed
     self.icon = icon
     self.blob = blob
-    self.variant = variant
+    self.isSquare = square
     self.status = status
     self.help = help
   }

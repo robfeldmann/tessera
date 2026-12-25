@@ -81,7 +81,8 @@ extension KindDecoders {
   static func avatar() -> KindDecoder {
     KindDecoder("avatar") { r in
       var v = Avatar()
-      r.set(&v, "variant", \.variant)
+      let look: AvatarVariant? = r.take("variant")
+      v = v.square(look == .square)
       r.set(&v, "text", \.text)
       r.set(&v, "seed", \.seed)
       r.set(&v, "icon", \.icon)

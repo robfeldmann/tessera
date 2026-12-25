@@ -148,6 +148,12 @@ extension TreeNode: WireDecodable {
   }
 }
 
+/// The looks of an avatar, which the view takes as the argument `square(_:)`.
+enum AvatarVariant: WireCases {
+  case circle
+  case square
+}
+
 /// The looks of a `carousel`, each a style of the view that draws it.
 enum CarouselVariant: WireCases {
   case arrows
@@ -184,7 +190,7 @@ extension AvatarsItem: WireDecodable {
     try f.set(&v, "seed", \.seed)
     try f.set(&v, "icon", \.icon)
     try f.set(&v, "blob", \.blob)
-    try f.set(&v, "variant", \.variant)
+    v.isSquare = try f.optional("variant", AvatarVariant.self) == .square
     try f.set(&v, "status", \.status)
     try f.set(&v, "title", \.help)
     try f.finish()

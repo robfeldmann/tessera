@@ -510,6 +510,9 @@ private func checkSwiftNames(
         checkSwiftNames(fields[key] ?? .bool(false), of: child, at: "\(path).\(key)")
       } else if key == "variant", children["role"] != nil, children["style"] != nil {
         continue
+      } else if key == "variant", children["isSquare"] != nil {
+        // An avatar's look is sent from whether it is square.
+        continue
       } else if unlabeled > 0 {
         unlabeled -= 1
       } else {
