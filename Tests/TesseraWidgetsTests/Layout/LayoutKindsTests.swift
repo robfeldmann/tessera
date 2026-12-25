@@ -209,7 +209,7 @@ private var samples: [any View] {
     Scroll { Text("a") }
       .noun("line"),
     Empty("No files", icon: .folderOpen, text: "Drop some here")
-      .variant(.drop)
+      .dropZone()
       .framed()
       .over(),
     Rule("Checkpoint", icon: .material("flag"), time: "12:04") { Text("undo") }

@@ -113,7 +113,7 @@ struct StatusPageContent: View {
   private var incidents: some View {
     Section("Incidents") {
       Empty("No open incidents", icon: .check, text: "Last one closed 6 days ago.")
-        .variant(.inline)
+        .emptyStyle(.inline)
     }
   }
 

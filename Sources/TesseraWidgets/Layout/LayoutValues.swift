@@ -28,8 +28,8 @@ package enum CardVariant: NamedOption {
   case bare
 }
 
-/// How an empty state draws.
-@_spi(Kinds) public enum EmptyVariant: NamedOption {
+/// The look an empty state is sent as.
+package enum EmptyVariant: NamedOption {
   /// Centered in the space it is given.
   case center
   /// A drop zone.

@@ -15,7 +15,6 @@ extension ChecklistMode: WireCases {}
 extension ControlSize: WireCases {}
 extension DiffMode: WireCases {}
 extension ElapsedFormat: WireCases {}
-extension EmptyVariant: WireCases {}
 extension Justification: WireCases {}
 extension KVLayout: WireCases {}
 extension Mark: WireCases {}

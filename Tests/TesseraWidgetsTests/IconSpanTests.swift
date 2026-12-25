@@ -543,7 +543,7 @@ private let spanKinds: [(name: String, make: @MainActor (Spans) -> AnyView)] = [
   ("stats sub", { AnyView(Stats([StatsItem("l", value: "1", sub: $0)])) }),
   ("empty title", { AnyView(Empty($0)) }),
   ("empty text", { AnyView(Empty("t", text: $0)) }),
-  ("empty inline", { AnyView(Empty($0).variant(.inline)) }),
+  ("empty inline", { AnyView(Empty($0).emptyStyle(.inline)) }),
   ("meter label", { AnyView(Meter(0.5).label($0)) }),
   ("meter total", { AnyView(Meter(0.5).total($0)) }),
   ("progress", { AnyView(ProgressView(0.5, label: $0)) }),
@@ -630,7 +630,7 @@ private func kindRows(
       ("kv key", 0, { AnyView(KV([KVItem(spans, "v")])) }),
       ("empty title", 0, { AnyView(Empty(spans)) }),
       ("empty text", 0, { AnyView(Empty("t", text: spans)) }),
-      ("empty inline", 0, { AnyView(Empty(spans).variant(.inline)) }),
+      ("empty inline", 0, { AnyView(Empty(spans).emptyStyle(.inline)) }),
       ("meter", 9, { AnyView(Meter(0.5).label(spans)) }),
       ("progress", 5, { AnyView(ProgressView(0.5, label: spans)) }),
     ]

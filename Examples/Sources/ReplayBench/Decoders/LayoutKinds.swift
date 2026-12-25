@@ -140,13 +140,23 @@ extension KindDecoders {
     KindDecoder("empty") { r in
       let content = r.content
       var v = Empty { content }
-      r.set(&v, "variant", \.variant)
+      let style: EmptyStyle
+      // A drop zone is an argument of the view, so no style names it.
+      let variant: EmptyVariant? = r.take("variant")
+      switch variant {
+      case .center: style = .center
+      case .inline: style = .inline
+      case .drop:
+        style = .automatic
+        v = v.dropZone()
+      case nil: style = .automatic
+      }
       r.set(&v, "icon", \.icon)
       r.set(&v, "title", \.title)
       r.set(&v, "text", \.text)
       r.set(&v, "frame", \.isFramed)
       r.set(&v, "over", \.isOver)
-      return AnyView(v)
+      return AnyView(v.emptyStyle(style))
     }
   }
 

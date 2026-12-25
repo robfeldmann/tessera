@@ -103,6 +103,8 @@ private struct _BoxLayout: Equatable, Layout {
   /// The columns of padding inside each side of the ring.
   let padding: Int
   let hasRing: Bool
+  /// Without a ring, whether the content takes the whole room: no title row and no indent.
+  let isFrameless: Bool
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     guard subviews.count == 6 else {
@@ -180,31 +182,37 @@ private struct _BoxLayout: Equatable, Layout {
     guard proposal.width != 0 else {
       return TerminalSize(columns: 0, rows: 0)
     }
+    let indent = isFrameless ? 0 : Self.indent
+    let titleRows = isFrameless ? 0 : 1
     let body = content.sizeThatFits(
       ProposedSize(
-        width: proposal.width.map { max($0 - Self.indent, 0) },
-        height: proposal.height.map { max($0 - 1, 0) }))
+        width: proposal.width.map { max($0 - indent, 0) },
+        height: proposal.height.map { max($0 - titleRows, 0) }))
     let columns =
       proposal.width
       ?? max(
-        title.sizeThatFits(ProposedSize(width: nil, height: 1)).columns,
-        body.columns + Self.indent)
-    let rows = 1 + body.rows
+        isFrameless ? 0 : title.sizeThatFits(ProposedSize(width: nil, height: 1)).columns,
+        body.columns + indent)
+    let rows = titleRows + body.rows
     return TerminalSize(
       columns: columns, rows: proposal.height.map { min(rows, max($0, 0)) } ?? rows)
   }
 
   private func placeRingless(in bounds: Rect, _ subviews: Subviews) {
     let origin = bounds.origin
-    for index in [0, 1, 4, 5] {
+    for index in isFrameless ? [0, 1, 3, 4, 5] : [0, 1, 4, 5] {
       subviews[index].place(
         at: origin, proposal: ProposedSize(width: 0, height: 0), clip: emptyRect)
     }
     let columns = bounds.size.columns
-    subviews[3].place(at: origin, proposal: ProposedSize(width: columns, height: 1))
+    let indent = isFrameless ? 0 : Self.indent
+    let titleRows = isFrameless ? 0 : 1
+    if !isFrameless {
+      subviews[3].place(at: origin, proposal: ProposedSize(width: columns, height: 1))
+    }
     let interior = Rect(
-      column: origin.column + Self.indent, row: origin.row + 1,
-      columns: max(columns - Self.indent, 0), rows: max(bounds.size.rows - 1, 0))
+      column: origin.column + indent, row: origin.row + titleRows,
+      columns: max(columns - indent, 0), rows: max(bounds.size.rows - titleRows, 0))
     subviews[2].place(
       at: interior.origin,
       proposal: ProposedSize(width: interior.size.columns, height: interior.size.rows),
@@ -259,6 +267,7 @@ public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost, _FocusRing
   package var edgeRide: (() -> _ScrollEdgeRide?)?
   package private(set) var hasEdge = true
   private var isFocused = false
+  private var isFrameless = false
   private var padding = 1
   private var ringStyle = Style()
   private var trailingTitle = AnyView(EmptyView())
@@ -268,7 +277,7 @@ public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost, _FocusRing
   package var takesFocusWithinTint: Bool { ringStyle == Style() }
 
   public var body: some View {
-    let layout = _BoxLayout(padding: padding, hasRing: hasEdge)
+    let layout = _BoxLayout(padding: padding, hasRing: hasEdge, isFrameless: isFrameless)
     // Each slot is one subview whatever it holds: a title that is empty or a list would
     // otherwise give the layout none or several. One view keeps the slot's whole region.
     return layout {
@@ -351,6 +360,17 @@ public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost, _FocusRing
   package func ringless(_ isRingless: Bool = true) -> Self {
     var box = self
     box.hasEdge = !isRingless
+    return box
+  }
+
+  /// Takes the box away altogether: no ring, no title, and the content has the whole room.
+  ///
+  /// As with ``ringless(_:)``, what the box holds is the same either way, so it keeps its
+  /// state and its focus as the frame comes and goes.
+  package func frameless(_ isFrameless: Bool = true) -> Self {
+    var box = self
+    box.isFrameless = isFrameless
+    box.hasEdge = !isFrameless
     return box
   }
 

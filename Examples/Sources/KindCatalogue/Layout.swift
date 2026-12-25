@@ -691,16 +691,16 @@ extension LayoutPage {
       Empty("No bookings yet", icon: .inbox, text: "Add a slot or load a calendar.") {
         Button("New booking", icon: .plus, role: .primary)
       }
-      .variant(.center)
+      .emptyStyle(.center)
       Empty(icon: .search, text: "Nothing matches “vale”") {
         Button("Clear").controlSize(.sm).keyboardShortcut("esc").buttonStyle(.plain)
       }
-      .variant(.inline)
       .framed()
+      .emptyStyle(.inline)
       Empty(span("Offline", .strong), icon: .warn, text: "Could not reach vale-api") {
         Button("Retry", icon: .repeat).controlSize(.sm)
       }
-      .variant(.inline)
+      .emptyStyle(.inline)
       .tone(.error)
       Empty("Nothing indexed", text: "Run the indexer first.").tone(.warning)
     }
@@ -711,7 +711,7 @@ extension LayoutPage {
     Empty("No config yet", icon: .filePlus, text: text) {
       Button("Create", role: .primary).keyboardShortcut("n")
     }
-    .variant(.drop)
+    .dropZone()
     .over(over)
   }
 
@@ -723,7 +723,7 @@ extension LayoutPage {
       Button("Try again", role: .primary)
       Button("Open logs").buttonStyle(.plain)
     }
-    .variant(.center)
+    .emptyStyle(.center)
     .tone(.error)
     .grow(1)
   }
@@ -737,12 +737,12 @@ extension LayoutPage {
     Empty(icon: .search, text: "No dishes match “zzz”") {
       Button("Clear").controlSize(.sm).buttonStyle(.plain)
     }
-    .variant(.inline)
     .framed()
+    .emptyStyle(.inline)
     Empty("No menu loaded yet", text: "Drop a .csv file here, or") {
       Button("Create")
     }
-    .variant(.drop)
+    .dropZone()
     Empty("Could not load the catalog", text: "The API said 503 Service Unavailable") {
       Button("Try again")
     }

@@ -310,7 +310,7 @@ struct `Focus within a box` {
     over: Bool, ring: String
   ) async throws {
     let page = PageApp {
-      Empty("Files") { Input("path") }.variant(.drop).over(over)
+      Empty("Files") { Input("path") }.dropZone().over(over)
     }
     try await run(page, columns: 30, rows: 9) { page in
       #expect(page.host.screen.textRows.contains { $0.contains("▌path") })

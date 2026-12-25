@@ -19,6 +19,13 @@ enum CardVariant: WireCases {
   case bare
 }
 
+/// What an empty state's `variant` may say: a style, or `drop`, which is a drop zone.
+enum EmptyVariant: WireCases {
+  case center
+  case drop
+  case inline
+}
+
 extension ScrollNoun: WireDecodable {
   /// The singular, or `[singular, plural]`.
   init(wire: WireValue) throws(WireFault) {
