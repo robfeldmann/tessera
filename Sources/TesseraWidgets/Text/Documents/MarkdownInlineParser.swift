@@ -17,6 +17,8 @@ struct MarkdownInlineParser {
     var form: Form
     /// The piece's text in `buffer`.
     var text: Range<Int>
+    /// The part of `bytes` the text is or stands for.
+    var source: Range<Int>
     /// How many more ranges of each trait cover this piece than the one before it.
     var emphasis: Int32 = 0
     var strikethrough: Int32 = 0
@@ -67,6 +69,7 @@ struct MarkdownInlineParser {
   }()
 
   let bytes: [UInt8]
+  let origin: MarkdownOrigin
   let isOpen: Bool
   let definitions: [String: MarkdownDefinition]
   /// The labels that name no definition.
@@ -90,7 +93,8 @@ struct MarkdownInlineParser {
   /// Reads `prose`. When it is open, a mark at its end that has no partner yet is held
   /// back, and one before it reaches to the end.
   init(_ prose: MarkdownDraft.Prose, definitions: [String: MarkdownDefinition]) {
-    var bytes = prose.bytes
+    var bytes = prose.text.bytes
+    origin = prose.text.origin
     isOpen = prose.isOpen
     if isOpen {
       bytes.removeSubrange(Self.heldBack(bytes)...)
@@ -135,7 +139,12 @@ struct MarkdownInlineParser {
     }
     flushText(upTo: bytes.count)
     matchDelimiters(after: nil)
-    return MarkdownSpanBuilder(pieces: pieces, targets: targets, buffer: buffer).build()
+    if isOpen {
+      reachToEnd()
+    }
+    return MarkdownSpanBuilder(
+      pieces: pieces, targets: targets, buffer: buffer, origin: origin
+    ).build()
   }
 
   /// Reads what the byte at `start` marks, and returns the index after it; `nil` when the
@@ -166,7 +175,8 @@ struct MarkdownInlineParser {
       flushText(upTo: start)
       let from = buffer.count
       buffer.append(contentsOf: UTF8.encode(reference.scalar) ?? .init())
-      pieces.append(Piece(form: .text, text: from..<buffer.count))
+      pieces.append(
+        Piece(form: .text, text: from..<buffer.count, source: start..<reference.end))
       textStart = reference.end
       return reference.end
     case MarkdownByte.dollar:
@@ -193,7 +203,7 @@ struct MarkdownInlineParser {
   private mutating func appendPiece(_ form: Piece.Form, _ range: Range<Int>) {
     let start = buffer.count
     buffer.append(contentsOf: bytes[range])
-    pieces.append(Piece(form: form, text: start..<buffer.count))
+    pieces.append(Piece(form: form, text: start..<buffer.count, source: range))
     textStart = range.upperBound
   }
 
@@ -249,11 +259,14 @@ struct MarkdownInlineParser {
     return next + 1
   }
 
-  /// Reads a formula between single or double dollar signs. A single one has no blank
-  /// inside it, and no digit after the formula, so that prices are text.
+  /// Reads a formula between single or double dollar signs. No letter or digit follows
+  /// it, and a single sign has no blank inside it, so that prices and names of variables
+  /// are text.
   private mutating func readDollar(at start: Int) -> Int? {
     if bytes.hasMarkdown("$$", at: start) {
-      guard let end = end(of: "$$", from: start + 2), end > start + 4 else {
+      guard let end = end(of: "$$", from: start + 2), end > start + 4,
+        !isAlphanumeric(at: end)
+      else {
         return start + 2
       }
       return read(.math, start..<end)
@@ -266,11 +279,15 @@ struct MarkdownInlineParser {
       index += bytes[index] == MarkdownByte.backslash ? 2 : 1
     }
     guard index < bytes.count, !MarkdownByte.isWhitespace(bytes[index - 1]),
-      index + 1 == bytes.count || !MarkdownByte.isDigit(bytes[index + 1])
+      !isAlphanumeric(at: index + 1)
     else {
       return nil
     }
     return read(.math, start..<index + 1)
+  }
+
+  private func isAlphanumeric(at index: Int) -> Bool {
+    index < bytes.count && MarkdownByte.isAlphanumeric(bytes[index])
   }
 
   /// The index after the next `mark` from `start` on.
@@ -298,20 +315,11 @@ struct MarkdownInlineParser {
       findBacktickRuns(from: start)
     }
     let runs = backtickRuns[count] ?? []
-    var low = 0
-    var high = runs.count
-    while low < high {
-      let middle = (low + high) / 2
-      if runs[middle] < contentStart {
-        low = middle + 1
-      } else {
-        high = middle
-      }
-    }
-    guard low < runs.count || isOpen else {
+    let run = runs.partitioningIndex { $0 >= contentStart }
+    guard run < runs.count || isOpen else {
       return contentStart
     }
-    let close = low < runs.count ? runs[low] : bytes.count
+    let close = run < runs.count ? runs[run] : bytes.count
     var content = contentStart..<close
     if content.count > 2, isCodeBlank(content.lowerBound),
       isCodeBlank(content.upperBound - 1),

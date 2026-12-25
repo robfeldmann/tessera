@@ -38,17 +38,21 @@ package struct MarkdownSpan: Equatable, Sendable {
   package var form: Form
   package var traits: Traits
   package var link: MarkdownLink?
+  /// Where the text came from.
+  package var origin: MarkdownOrigin
 
   package init(
     _ text: String,
     form: Form = .text,
     traits: Traits = [],
-    link: MarkdownLink? = nil
+    link: MarkdownLink? = nil,
+    origin: MarkdownOrigin = MarkdownOrigin()
   ) {
     self.text = text
     self.form = form
     self.traits = traits
     self.link = link
+    self.origin = origin
   }
 }
 

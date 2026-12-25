@@ -59,13 +59,17 @@ package struct MarkdownMarks: Equatable, Sendable {
     case .quote(let blocks):
       block.content = .quote(blocks.map(applied))
     case .table(var table):
-      table.header = table.header.map { MarkdownTable.Cell(applied(to: $0.spans)) }
-      table.rows = table.rows.map { row in
-        row.map { MarkdownTable.Cell(applied(to: $0.spans)) }
-      }
+      table.header = table.header.map(applied)
+      table.rows = table.rows.map { $0.map(applied) }
       block.content = .table(table)
     }
     return block
+  }
+
+  private func applied(to cell: MarkdownTable.Cell) -> MarkdownTable.Cell {
+    var cell = cell
+    cell.spans = applied(to: cell.spans)
+    return cell
   }
 
   /// `spans` with the marks in place, each with the emphasis and the link of the text it
@@ -87,19 +91,21 @@ package struct MarkdownMarks: Equatable, Sendable {
   }
 
   private func append(_ span: MarkdownSpan, to spans: inout [MarkdownSpan]) {
-    let bytes = Array(span.text.utf8)
+    var text = MarkdownMarkedText(span.text)
+    let bytes = text.bytes
     var textStart = 0
     func appendText(upTo end: Int) {
       if end > textStart {
-        var text = span
-        text.text = String(markdown: bytes[textStart..<end])
-        spans.append(text)
+        var rest = span
+        rest.text = String(markdown: bytes[textStart..<end])
+        rest.origin = span.origin[textStart..<end]
+        spans.append(rest)
       }
     }
     var index = 0
     while index < bytes.count {
       guard
-        let mark = marks[bytes[index]]?.first(where: { $0.stands(in: bytes, at: index) })
+        let mark = marks[bytes[index]]?.first(where: { text.holds($0.text, at: index) })
       else {
         index += 1
         continue
@@ -108,6 +114,7 @@ package struct MarkdownMarks: Equatable, Sendable {
       var marked = span
       marked.text = mark.span.content
       marked.form = .mark(mark.span)
+      marked.origin = span.origin[index..<index + mark.text.count]
       spans.append(marked)
       index += mark.text.count
       textStart = index
@@ -120,18 +127,36 @@ package struct MarkdownMarks: Equatable, Sendable {
   }
 }
 
-extension MarkdownMarks.Mark {
-  /// Whether the mark's text stands at `index`, and its last character ends with it.
-  fileprivate func stands(in bytes: [UInt8], at index: Int) -> Bool {
-    let end = index + text.count
-    guard end <= bytes.count, bytes[index..<end].elementsEqual(text) else {
-      return false
+/// Text that marks are looked for in.
+private struct MarkdownMarkedText {
+  let bytes: [UInt8]
+  private let text: String
+  /// Whether a character starts at each byte.
+  private lazy var starts: [Bool] = {
+    var starts = [Bool](repeating: false, count: bytes.count)
+    for index in text.indices {
+      starts[text.utf8.distance(from: text.startIndex, to: index)] = true
     }
-    guard end < bytes.count, bytes[end] >= 0x80 else {
+    return starts
+  }()
+
+  init(_ text: String) {
+    self.text = text
+    bytes = Array(text.utf8)
+  }
+
+  /// Whether `mark` stands at `index`, and splits no character.
+  mutating func holds(_ mark: [UInt8], at index: Int) -> Bool {
+    let end = index + mark.count
+    return end <= bytes.count && bytes[index..<end].elementsEqual(mark)
+      && isBoundary(index) && isBoundary(end)
+  }
+
+  private mutating func isBoundary(_ index: Int) -> Bool {
+    guard index > 0, index < bytes.count else {
       return true
     }
-    let next = String(markdown: bytes[end..<min(end + 4, bytes.count)])
-      .unicodeScalars.first
-    return next?.properties.isGraphemeExtend != true && next != "\u{200D}"
+    // The text has no carriage return, so characters of ASCII never join.
+    return (bytes[index - 1] < 0x80 && bytes[index] < 0x80) || starts[index]
   }
 }

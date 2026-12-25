@@ -233,4 +233,53 @@ import Testing
       """
     }
   }
+
+  @Test func `runs whose lengths add up to three do not pair where both could open`() {
+    assertOutline("*foo**bar*") {
+      """
+      0..<1 paragraph: em "foo**bar"
+      """
+    }
+  }
+
+  @Test func `labels compare without regard to case in any script`() {
+    assertOutline("[\u{1E9E}] [ΑΓΏ]\n\n[SS]: /s\n[αγώ]: /g") {
+      """
+      0..<1 paragraph
+        link 0 </s> "ẞ"
+        " "
+        link 1 </g> "ΑΓΏ"
+      """
+    }
+  }
+
+  @Test func `an address follows any script and any mark, but no word`() {
+    assertOutline(
+      "詳細はhttps://example.com/a と。www.example.com ftp://example.com xhttp://a.b"
+    ) {
+      """
+      0..<1 paragraph
+        "詳細は"
+        address 0 <https://example.com/a> "https://example.com/a"
+        " と。"
+        address 1 <http://www.example.com> "www.example.com"
+        " "
+        address 2 <ftp://example.com> "ftp://example.com"
+        " xhttp://a.b"
+      """
+    }
+  }
+
+  @Test func `dollar signs of prices and variables are text`() {
+    assertOutline("$HOME/bin:$PATH costs $5 or $$5 and $$6, and $a$, $$b$$.") {
+      """
+      0..<1 paragraph
+        "$HOME/bin:$PATH costs $5 or $$5 and $$6, and "
+        math "$a$"
+        ", "
+        math "$$b$$"
+        "."
+      """
+    }
+  }
 }

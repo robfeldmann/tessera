@@ -38,11 +38,12 @@ struct MarkdownBlockParser {
     var kind: Kind
     var start: Int
     var end: Int
-    var text: [UInt8] = []
+    var text: MarkdownText
     /// Whether `text` holds a line, which may be empty.
     var hasText = false
-    /// Where the leaf's last line starts in its text.
+    /// Where the leaf's last line starts in its text, and where it ends in the source.
     var lastLine = 0
+    var lastLineEnd = 0
     /// The length of the text up to its last line that is not blank, and the line after
     /// it.
     var lastText = (count: 0, end: 0)
@@ -51,6 +52,18 @@ struct MarkdownBlockParser {
     var isParagraph: Bool {
       if case .paragraph = kind { true } else { false }
     }
+  }
+
+  /// What was open where a formula starts, for when it turns out to have no end.
+  struct Formula {
+    /// The line it starts on, read up to its mark.
+    var opening: MarkdownLine
+    /// How many containers that line goes on with.
+    var matched: Int
+    /// The paragraph or table above, which may go on if this is no formula, and the
+    /// containers of it that the formula is not in.
+    var leaf: Leaf?
+    var containers: [Container] = []
   }
 
   /// How deep quotes and list items nest. The marks of any further in are text.
@@ -69,6 +82,7 @@ struct MarkdownBlockParser {
 
   var containers = [Container(kind: .document, start: 0, end: 0)]
   var leaf: Leaf?
+  private var formula: Formula?
   var line: MarkdownLine
   /// The number of the line, counted from 0.
   var number: Int
@@ -77,6 +91,11 @@ struct MarkdownBlockParser {
   /// Where reading can start again: at the outermost open block, at the paragraph an open
   /// table took its header from, or at the next line when no block is open.
   var openStart: (offset: Int, line: Int)
+  /// The line before which no formula of several lines opens, because one there had no
+  /// end.
+  private(set) var formulaFloor: Int
+  /// Where the next line starts.
+  private var next: Int
 
   /// The blocks that are closed and in no other block.
   var blocks: [MarkdownDraft] {
@@ -84,33 +103,45 @@ struct MarkdownBlockParser {
   }
 
   /// A parser of `bytes` from `offset`, where line `number` starts and no block is open.
-  init(_ bytes: [UInt8], from offset: Int, line number: Int, isGrowing: Bool) {
+  init(
+    _ bytes: [UInt8], from offset: Int, line number: Int, formulaFloor: Int,
+    isGrowing: Bool
+  ) {
+    var start = offset
+    if offset == 0, bytes.starts(with: [0xEF, 0xBB, 0xBF]) {
+      // A byte order mark.
+      start = 3
+    } else if offset > 0, offset < bytes.count, bytes[offset] == MarkdownByte.newline,
+      bytes[offset - 1] == MarkdownByte.carriageReturn
+    {
+      // The rest of a break that was only half there when the line before it was read.
+      start += 1
+    }
     self.bytes = bytes
     self.isGrowing = isGrowing
     self.number = number
-    openStart = (offset, number)
-    line = MarkdownLine(bytes, start: offset, end: offset)
+    self.formulaFloor = formulaFloor
+    next = start
+    openStart = (start, number)
+    line = MarkdownLine(bytes, start: start, end: start)
   }
 
   /// Reads every line that ends in a line break. What is closed after that is finished:
   /// more source cannot change it.
   mutating func readWholeLines() {
-    var start = openStart.offset
-    while let end = bytes[start...].firstIndex(of: MarkdownByte.newline) {
-      read(MarkdownLine(bytes, start: start, end: end))
-      start = end + 1
-      number += 1
+    while let end = nextBreak() {
+      readLine(upTo: end)
       if containers.count == 1, leaf == nil {
-        openStart = (start, number)
+        openStart = (next, number)
       }
     }
-    line = MarkdownLine(bytes, start: start, end: start)
   }
 
   /// Reads the line without a break at the end of the source, and closes every block.
   mutating func finish() {
-    if line.start < bytes.count {
-      read(MarkdownLine(bytes, start: line.start, end: bytes.count))
+    readRest()
+    if !isGrowing, readAgainWithoutFormula() {
+      readRest()
     }
     if let leaf, case .fence = leaf.kind {
       isFenceOpen = true
@@ -121,13 +152,70 @@ struct MarkdownBlockParser {
     }
   }
 
-  private mutating func read(_ line: MarkdownLine) {
-    self.line = line
-    matchContainers()
-    guard matched < containers.count || !readIntoLeaf() else {
-      return
+  private mutating func readRest() {
+    while next < bytes.count {
+      readLine(upTo: nextBreak() ?? bytes.count)
     }
-    starts: while !self.line.isBlank {
+  }
+
+  /// The index of the break that ends the next line, or `nil` when the source ends first.
+  private func nextBreak() -> Int? {
+    bytes[next...].firstIndex { byte in
+      byte == MarkdownByte.newline || byte == MarkdownByte.carriageReturn
+    }
+  }
+
+  private mutating func readLine(upTo end: Int) {
+    line = MarkdownLine(bytes, start: next, end: end)
+    matchContainers()
+    if formula != nil {
+      guard matched == containers.count, readFormulaLine() else {
+        readAgainWithoutFormula()
+        return
+      }
+    } else if matched < containers.count || !readIntoLeaf() {
+      readBlocks()
+    }
+    advance()
+  }
+
+  /// Moves on to the line after this one.
+  private mutating func advance() {
+    next = breakEnd(from: line.end)
+    number += 1
+  }
+
+  /// The index after the line break at `index`, or `index` at the end of the source.
+  private func breakEnd(from index: Int) -> Int {
+    guard index < bytes.count else {
+      return index
+    }
+    let isPair =
+      bytes[index] == MarkdownByte.carriageReturn && index + 1 < bytes.count
+      && bytes[index + 1] == MarkdownByte.newline
+    return index + (isPair ? 2 : 1)
+  }
+
+  /// Goes back to the line on which the open formula starts, if there is one, and reads
+  /// it as what else it is. The lines up to this one follow as usual. No formula opens on
+  /// them that they do not end, so each is read twice at most.
+  @discardableResult
+  private mutating func readAgainWithoutFormula() -> Bool {
+    guard let formula, let start = leaf?.start else {
+      return false
+    }
+    formulaFloor = max(formulaFloor, number)
+    reopenBlocksAboveFormula()
+    line = formula.opening
+    number = start
+    readBlocks()
+    advance()
+    return true
+  }
+
+  /// Reads what is left of the line, which no open leaf took.
+  private mutating func readBlocks() {
+    starts: while !line.isBlank {
       switch startBlock() {
       case .container:
         continue
@@ -137,7 +225,7 @@ struct MarkdownBlockParser {
         break starts
       }
     }
-    if self.line.isBlank {
+    if line.isBlank {
       closeUnmatched()
     } else if leaf?.isParagraph == true {
       // Text goes on with an open paragraph even where the marks of its containers are
@@ -231,7 +319,38 @@ extension MarkdownBlockParser {
 
   mutating func openLeaf(_ kind: Leaf.Kind) {
     prepareForBlock()
-    leaf = Leaf(kind: kind, start: number, end: number)
+    leaf = Leaf(
+      kind: kind, start: number, end: number, text: MarkdownText(at: line.end))
+  }
+
+  /// Opens a formula, and keeps what is above it open until the formula has an end.
+  mutating func openFormula(closer: [UInt8]) {
+    var formula = Formula(opening: line, matched: matched)
+    let start = openStart
+    if leaf != nil {
+      formula.leaf = leaf.take()
+      var first = matched
+      if case .list = containers[first - 1].kind {
+        first -= 1
+      }
+      formula.containers = Array(containers[first...])
+      containers.removeSubrange(first...)
+      matched = first
+    }
+    openLeaf(.math(closer: closer))
+    if formula.leaf != nil {
+      openStart = start
+    }
+    self.formula = formula
+  }
+
+  private mutating func reopenBlocksAboveFormula() {
+    guard let formula = formula.take() else {
+      return
+    }
+    containers.append(contentsOf: formula.containers)
+    leaf = formula.leaf
+    matched = formula.matched
   }
 
   mutating func append(_ content: MarkdownDraft.Content, lines: Range<Int>) {
@@ -269,28 +388,22 @@ extension MarkdownBlockParser {
       return
     }
     let lines = closing.start..<closing.end
-    let isOpen = isLast && isGrowing
     switch closing.kind {
     case .fence(let fence):
       append(
-        .code(MarkdownCode(closing.string, fence: fence.lines(isClosed: false))),
-        lines: lines)
+        .code(closing.code(fence: fence.lines(isClosed: false))), lines: lines)
     case .html:
-      append(.html(closing.string), lines: lines)
+      append(.html(closing.span(.html)), lines: lines)
     case .indentedCode:
-      let text = MarkdownText.string(closing.text[..<closing.lastText.count], .lines)
-      append(
-        .code(MarkdownCode(text, fence: nil)), lines: closing.start..<closing.lastText.end
-      )
+      var code = closing
+      code.text = code.text[0..<closing.lastText.count]
+      append(.code(code.code(fence: nil)), lines: closing.start..<closing.lastText.end)
     case .math:
-      if isOpen {
-        append(.math(closing.string), lines: lines)
-      } else {
-        leaf?.becomeParagraph()
-        closeParagraph(isOpen: false)
-      }
+      reopenBlocksAboveFormula()
+      prepareForBlock()
+      append(.math(closing.span(.math)), lines: lines)
     case .paragraph:
-      closeParagraph(isOpen: isOpen)
+      closeParagraph(isOpen: isLast && isGrowing)
     case .table:
       append(.table(closing.table), lines: lines)
     }
@@ -301,7 +414,7 @@ extension MarkdownBlockParser {
     takeDefinitions()
     if let leaf {
       append(
-        .paragraph(MarkdownDraft.Prose(bytes: leaf.text, isOpen: isOpen)),
+        .paragraph(MarkdownDraft.Prose(text: leaf.text, isOpen: isOpen)),
         lines: leaf.start..<leaf.end)
     }
   }
@@ -313,19 +426,19 @@ extension MarkdownBlockParser {
       return
     }
     var end = 0
-    while let next = MarkdownLinkScanner.definition(in: paragraph.text, from: end) {
+    while let next = MarkdownLinkScanner.definition(in: paragraph.text.bytes, from: end) {
       definitions.append((next.label, next.definition))
       end = next.end
     }
     guard end > 0 else {
       return
     }
-    guard end < paragraph.text.count else {
+    guard end < paragraph.text.bytes.count else {
       append(.definitions, lines: paragraph.start..<paragraph.end)
       leaf = nil
       return
     }
-    let breaks = paragraph.text[..<end].reduce(0) {
+    let breaks = paragraph.text.bytes[..<end].reduce(0) {
       $0 + ($1 == MarkdownByte.newline ? 1 : 0)
     }
     append(.definitions, lines: paragraph.start..<paragraph.start + breaks)
@@ -356,14 +469,12 @@ extension MarkdownBlockParser {
       }
       line.skipColumns(4, in: bytes)
       appendLine()
-    case .math(let closer):
-      readMathLine(closer)
     case .paragraph, .table:
       guard line.isBlank else {
         return false
       }
       closeLeaf()
-    case nil:
+    case .math, nil:
       return false
     }
     return true
@@ -379,7 +490,7 @@ extension MarkdownBlockParser {
       if end - line.text >= fence.count, isBlank(from: end), let leaf {
         self.leaf = nil
         append(
-          .code(MarkdownCode(leaf.string, fence: fence.lines(isClosed: true))),
+          .code(leaf.code(fence: fence.lines(isClosed: true))),
           lines: leaf.start..<number + 1)
         return
       }
@@ -396,25 +507,22 @@ extension MarkdownBlockParser {
     }
   }
 
-  /// Reads a line of a formula. One that says more after the formula's end makes the
-  /// whole a paragraph, as a blank line before the end does.
-  private mutating func readMathLine(_ closer: [UInt8]) {
-    guard !line.isBlank else {
-      leaf?.becomeParagraph()
-      closeLeaf()
-      return
+  /// Reads the line into the open formula. A formula cannot go on over a blank line, nor
+  /// have text after its end.
+  private mutating func readFormulaLine() -> Bool {
+    guard case .math(let closer) = leaf?.kind, !line.isBlank else {
+      return false
+    }
+    let rest = bytes.trimmingMarkdownBlanks(line.text..<line.end)
+    let end = bytes.firstMarkdown(closer, in: rest)
+    guard end.map({ $0 + closer.count == rest.upperBound }) ?? true else {
+      return false
     }
     appendLine()
-    let rest = bytes.trimmingMarkdownBlanks(line.text..<line.end)
-    guard let start = bytes.firstMarkdown(closer, in: rest) else {
-      return
+    if end != nil {
+      closeLeaf()
     }
-    if start + closer.count == rest.upperBound, let leaf {
-      self.leaf = nil
-      append(.math(leaf.string), lines: leaf.start..<leaf.end)
-    } else {
-      leaf?.becomeParagraph()
-    }
+    return true
   }
 
   /// Appends the rest of the line to the open leaf.
@@ -423,14 +531,16 @@ extension MarkdownBlockParser {
       return
     }
     if leaf.hasText {
-      leaf.text.append(MarkdownByte.newline)
+      let lineBreak = leaf.lastLineEnd..<breakEnd(from: leaf.lastLineEnd)
+      leaf.text.append(MarkdownByte.newline, from: lineBreak)
     }
-    leaf.lastLine = leaf.text.count
+    leaf.lastLine = leaf.text.bytes.count
+    leaf.lastLineEnd = line.end
     line.appendRest(of: bytes, to: &leaf.text)
     leaf.hasText = true
     leaf.end = number + 1
     if !line.isBlank {
-      leaf.lastText = (leaf.text.count, leaf.end)
+      leaf.lastText = (leaf.text.bytes.count, leaf.end)
     }
     self.leaf = leaf
   }
@@ -447,7 +557,7 @@ extension MarkdownBlockParser {
     let isOpen = isGrowing && line.isPartial
     leaf.table.rows.append(
       MarkdownTableRow.cells(
-        of: bytes[line.text..<line.end], limit: leaf.table.alignments.count,
+        of: MarkdownText(bytes, line.text..<line.end), limit: leaf.table.alignments.count,
         isOpen: isOpen))
     leaf.end = number + 1
     self.leaf = leaf
@@ -486,23 +596,14 @@ extension MarkdownBlockParser.Container {
 }
 
 extension MarkdownBlockParser.Leaf {
-  /// The text with its lines and tabs.
-  fileprivate var string: String {
-    MarkdownText.string(text[...], .lines)
+  /// The text with its lines and tabs, and where it came from.
+  fileprivate func code(fence: MarkdownCode.Fence?) -> MarkdownCode {
+    let (text, origin) = text.resolved(.lines)
+    return MarkdownCode(text, fence: fence, origin: origin)
   }
 
-  /// Makes a formula that turned out to be none a paragraph.
-  fileprivate mutating func becomeParagraph() {
-    kind = .paragraph
-    var stripped: [UInt8] = []
-    stripped.reserveCapacity(text.count)
-    for line in text.split(separator: MarkdownByte.newline) {
-      if !stripped.isEmpty {
-        stripped.append(MarkdownByte.newline)
-      }
-      lastLine = stripped.count
-      stripped.append(contentsOf: line.drop(while: MarkdownByte.isBlank))
-    }
-    text = stripped
+  fileprivate func span(_ form: MarkdownSpan.Form) -> MarkdownSpan {
+    let (text, origin) = text.resolved(.lines)
+    return MarkdownSpan(text, form: form, origin: origin)
   }
 }

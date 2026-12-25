@@ -116,15 +116,15 @@ extension MarkdownInlineParser {
       start -= 1
     }
     let scheme = string(start..<colon).lowercased()
-    guard ["file", "http", "https"].contains(scheme), startsWord(at: start) else {
+    guard ["file", "ftp", "http", "https"].contains(scheme), startsWord(at: start) else {
       return nil
     }
-    let host = bytes.skippingMarkdown(from: colon + 3, while: Self.isHostByte)
-    guard host > colon + 3 || scheme == "file" else {
+    let host = colon + 3
+    guard scheme == "file" || (host < bytes.count && Self.isHostByte(bytes[host])) else {
       return nil
     }
-    let end = addressEnd(from: colon + 3)
-    guard end > colon + 3 else {
+    let end = addressEnd(from: host)
+    guard end > host else {
       return nil
     }
     return readAddress(start..<end, to: string(start..<end))
@@ -135,9 +135,11 @@ extension MarkdownInlineParser {
     guard bytes.hasMarkdown("www.", at: start), startsWord(at: start) else {
       return nil
     }
-    let host = bytes.skippingMarkdown(from: start + 4, while: Self.isHostByte)
+    guard start + 4 < bytes.count, Self.isHostByte(bytes[start + 4]) else {
+      return nil
+    }
     let end = addressEnd(from: start + 4)
-    guard host > start + 4, end > start + 4 else {
+    guard end > start + 4 else {
       return nil
     }
     return readAddress(start..<end, to: "http://" + string(start..<end))
@@ -204,9 +206,10 @@ extension MarkdownInlineParser {
     return end
   }
 
+  /// Whether an address may start at `index`: not inside a word of ASCII letters. Scripts
+  /// that put no blank between words have one right after a letter.
   private func startsWord(at index: Int) -> Bool {
-    index == 0
-      || !(MarkdownByte.isAlphanumeric(bytes[index - 1]) || bytes[index - 1] >= 0x80)
+    index == 0 || !MarkdownByte.isAlphanumeric(bytes[index - 1])
   }
 
   private func string(_ range: Range<Int>) -> String {

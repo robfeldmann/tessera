@@ -80,7 +80,7 @@ extension MarkdownBlockParser {
     case MarkdownByte.colon, MarkdownByte.pipe:
       return startTable()
     case MarkdownByte.dash:
-      return underlineHeading() ?? startTable() ?? startRule() ?? startItem()
+      return underlineHeading() ?? startRule() ?? startItem() ?? startTable()
     case MarkdownByte.star, MarkdownByte.underscore:
       return startRule() ?? startItem()
     default:
@@ -114,7 +114,7 @@ extension MarkdownBlockParser {
     }
     prepareForBlock()
     let prose = MarkdownDraft.Prose(
-      bytes: Array(bytes[text]), isOpen: isGrowing && line.isPartial)
+      text: MarkdownText(bytes, text), isOpen: isGrowing && line.isPartial)
     append(.heading(level: level, prose), lines: number..<number + 1)
     return .wholeLine
   }
@@ -136,7 +136,7 @@ extension MarkdownBlockParser {
     append(
       .heading(
         level: bytes[line.text] == MarkdownByte.equals ? 1 : 2,
-        MarkdownDraft.Prose(bytes: paragraph.text)),
+        MarkdownDraft.Prose(text: paragraph.text)),
       lines: paragraph.start..<number + 1)
     return .wholeLine
   }
@@ -235,18 +235,19 @@ extension MarkdownBlockParser {
     guard goesOnWithParagraph, let paragraph = leaf else {
       return nil
     }
-    let alignments = MarkdownTableRow.alignments(in: bytes[line.text..<line.end])
+    let alignments = MarkdownTableRow.alignments(in: bytes, line.text..<line.end)
     guard !alignments.isEmpty else {
       return nil
     }
     let headerStart = paragraph.lastLine
     let header = MarkdownTableRow.cells(
-      of: paragraph.text[headerStart...], limit: alignments.count + 1, isOpen: false)
+      of: paragraph.text[headerStart..<paragraph.text.bytes.count],
+      limit: alignments.count + 1, isOpen: false)
     guard header.count == alignments.count else {
       return nil
     }
     if headerStart > 0 {
-      leaf?.text.removeSubrange((headerStart - 1)...)
+      leaf?.text = paragraph.text[0..<headerStart - 1]
       leaf?.end -= 1
     } else {
       leaf = nil
@@ -276,14 +277,14 @@ extension MarkdownBlockParser {
     } else if !rest.isEmpty, goesOnWithParagraph || marks.closer == Array("\\]".utf8) {
       // Text after the mark is more likely an escaped bracket, or a sentence.
       return nil
+    } else if number < formulaFloor {
+      return nil
     }
-    openLeaf(.math(closer: marks.closer))
+    openFormula(closer: marks.closer)
     line.skipBlanks()
     appendLine()
-    if closer != nil, let formula = leaf {
-      leaf = nil
-      append(
-        .math(MarkdownText.string(formula.text[...], .lines)), lines: number..<number + 1)
+    if closer != nil {
+      closeLeaf()
     }
     return .wholeLine
   }
@@ -294,40 +295,37 @@ enum MarkdownTableRow {
   /// The cells between the pipes of `line`, at most `limit` of them. An escaped pipe is
   /// text. When `isOpen`, the last cell may go on.
   static func cells(
-    of line: ArraySlice<UInt8>,
+    of line: MarkdownText,
     limit: Int,
     isOpen: Bool
   ) -> [MarkdownDraft.Prose] {
+    let bytes = line.bytes
     var cells: [MarkdownDraft.Prose] = []
-    var cell: [UInt8] = []
-    var index = line.startIndex
-    var end = line.endIndex
-    while end > index, MarkdownByte.isBlank(line[end - 1]) {
-      end -= 1
-    }
-    while index < end, MarkdownByte.isBlank(line[index]) {
+    var cell = MarkdownText()
+    let row = bytes.trimmingMarkdownBlanks(bytes.indices)
+    var index = row.lowerBound
+    if index < row.upperBound, bytes[index] == MarkdownByte.pipe {
       index += 1
     }
-    if index < end, line[index] == MarkdownByte.pipe {
-      index += 1
-    }
-    while index < end, cells.count < limit {
-      let byte = line[index]
-      if byte == MarkdownByte.pipe {
+    // The text of the cell that is not in it yet.
+    var start = index
+    while index < row.upperBound, cells.count < limit {
+      if bytes[index] == MarkdownByte.pipe {
+        cell.append(line, start..<index)
         cells.append(prose(cell))
-        cell.removeAll()
-      } else if byte == MarkdownByte.backslash, index + 1 < end {
-        if line[index + 1] != MarkdownByte.pipe {
-          cell.append(byte)
+        cell = MarkdownText()
+        start = index + 1
+      } else if bytes[index] == MarkdownByte.backslash, index + 1 < row.upperBound {
+        if bytes[index + 1] == MarkdownByte.pipe {
+          cell.append(line, start..<index)
+          start = index + 1
         }
-        cell.append(line[index + 1])
         index += 1
-      } else {
-        cell.append(byte)
       }
       index += 1
     }
-    if !cell.isEmpty, cells.count < limit {
+    cell.append(line, start..<max(start, row.upperBound))
+    if !cell.bytes.isEmpty, cells.count < limit {
       cells.append(prose(cell))
       cells[cells.count - 1].isOpen = isOpen
     }
@@ -335,8 +333,9 @@ enum MarkdownTableRow {
   }
 
   /// The alignments the line below a header sets; none when it is no such line.
-  static func alignments(in line: ArraySlice<UInt8>) -> [HorizontalAlignment?] {
-    let isRow = line.allSatisfy { byte in
+  static func alignments(in bytes: [UInt8], _ line: Range<Int>) -> [HorizontalAlignment?]
+  {
+    let isRow = bytes[line].allSatisfy { byte in
       byte == MarkdownByte.dash || byte == MarkdownByte.colon || byte == MarkdownByte.pipe
         || MarkdownByte.isBlank(byte)
     }
@@ -344,7 +343,8 @@ enum MarkdownTableRow {
       return []
     }
     var alignments: [HorizontalAlignment?] = []
-    for cell in cells(of: line, limit: .max, isOpen: false) {
+    for cell in cells(of: MarkdownText(bytes, line), limit: .max, isOpen: false) {
+      let cell = cell.text
       let isLeading = cell.bytes.first == MarkdownByte.colon
       let isTrailing = cell.bytes.last == MarkdownByte.colon
       let dashes = cell.bytes.dropFirst(isLeading ? 1 : 0).dropLast(isTrailing ? 1 : 0)
@@ -361,9 +361,8 @@ enum MarkdownTableRow {
     return alignments
   }
 
-  private static func prose(_ cell: [UInt8]) -> MarkdownDraft.Prose {
-    MarkdownDraft.Prose(
-      bytes: Array(cell[cell.trimmingMarkdownBlanks(cell.indices)]))
+  private static func prose(_ cell: MarkdownText) -> MarkdownDraft.Prose {
+    MarkdownDraft.Prose(text: cell[cell.bytes.trimmingMarkdownBlanks(cell.bytes.indices)])
   }
 }
 

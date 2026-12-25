@@ -14,7 +14,11 @@ import TesseraLayout
 /// - named character references are those of HTML 4 and `&apos;`, and others stay as
 ///   written;
 /// - `~~` strikes text through and a single `~` does not;
-/// - `\(…\)` and `\[…\]` are mathematics, not escaped brackets;
+/// - `\(…\)` and `\[…\]` are mathematics, not escaped brackets, and so is `$…$` unless a
+///   letter or a digit follows;
+/// - `file://` addresses are links too, an address may follow any character but a letter
+///   or a digit of ASCII and may stand inside brackets, its host may hold underscores
+///   anywhere, and a `mailto:` before a mail address is no part of the link;
 /// - a table row keeps the cells it has, up to the number of columns;
 /// - footnotes and front matter have no meaning.
 package struct MarkdownDocument: Equatable, Sendable {
@@ -62,12 +66,12 @@ package struct MarkdownBlock: Equatable, Sendable {
     /// A heading of a level from 1 to 6.
     case heading(level: Int, [MarkdownSpan])
     /// Raw HTML, as written.
-    case html(String)
+    case html(MarkdownSpan)
     /// An image that is a paragraph of its own.
     case image(MarkdownImage)
     case list(MarkdownList)
     /// A displayed formula as written, its delimiters included.
-    case math(String)
+    case math(MarkdownSpan)
     case paragraph([MarkdownSpan])
     case quote([MarkdownBlock])
     case rule
@@ -139,14 +143,20 @@ package struct MarkdownCode: Equatable, Sendable {
   /// The fence, or `nil` for indented code.
   package var fence: Fence?
 
+  /// Where the text came from.
+  package var origin: MarkdownOrigin
+
   /// The first word of the fence's info, as written.
   package var language: String? {
     fence?.info.split(separator: " ", maxSplits: 1).first.map(String.init)
   }
 
-  package init(_ text: String, fence: Fence?) {
+  package init(
+    _ text: String, fence: Fence?, origin: MarkdownOrigin = MarkdownOrigin()
+  ) {
     self.text = text
     self.fence = fence
+    self.origin = origin
   }
 }
 
@@ -157,11 +167,19 @@ package struct MarkdownImage: Equatable, Sendable {
   /// Where the image is, or `nil` while its address is still arriving.
   package var source: String?
   package var title: String?
+  /// Where the description came from.
+  package var origin: MarkdownOrigin
 
-  package init(description: String, source: String?, title: String? = nil) {
+  package init(
+    description: String,
+    source: String?,
+    title: String? = nil,
+    origin: MarkdownOrigin = MarkdownOrigin()
+  ) {
     self.description = description
     self.source = source
     self.title = title
+    self.origin = origin
   }
 }
 
@@ -210,16 +228,17 @@ package struct MarkdownTable: Equatable, Sendable {
   package struct Cell: Equatable, Sendable {
     package var spans: [MarkdownSpan]
 
-    /// The severity the cell names when that word is all it says.
-    package var severity: Severity? {
-      guard spans.count == 1, spans[0].form == .text, spans[0].text.utf8.count <= 6 else {
-        return nil
-      }
-      return Severity(rawValue: spans[0].text.lowercased())
-    }
+    /// The severity the cell names when that word is all it was read with. Marks in its
+    /// text do not change it.
+    package let severity: Severity?
 
     package init(_ spans: [MarkdownSpan]) {
       self.spans = spans
+      guard spans.count == 1, spans[0].form == .text, spans[0].text.utf8.count <= 6 else {
+        severity = nil
+        return
+      }
+      severity = Severity(rawValue: spans[0].text.lowercased())
     }
   }
 

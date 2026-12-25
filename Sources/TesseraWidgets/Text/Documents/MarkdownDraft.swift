@@ -8,9 +8,9 @@ struct MarkdownDraft {
     /// around them.
     case definitions
     case heading(level: Int, Prose)
-    case html(String)
+    case html(MarkdownSpan)
     case list([Item], start: Int?, isTight: Bool)
-    case math(String)
+    case math(MarkdownSpan)
     case paragraph(Prose)
     case quote([MarkdownDraft])
     case rule
@@ -24,7 +24,7 @@ struct MarkdownDraft {
 
   /// The source of a run of text.
   struct Prose {
-    var bytes: [UInt8]
+    var text: MarkdownText
     /// Whether the text may go on in source that has yet to arrive.
     var isOpen = false
   }

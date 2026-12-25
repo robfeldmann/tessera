@@ -59,8 +59,7 @@ extension MarkdownInlineParser {
     return end
   }
 
-  /// Pairs the delimiters after `bottom`, and drops them. At the end of open text, the
-  /// ones left over that open emphasis reach to the end.
+  /// Pairs the delimiters after `bottom`.
   mutating func matchDelimiters(after bottom: Int?) {
     // The delimiter below which a closer finds no partner, for each kind of closer.
     var floors = [Int](repeating: bottom ?? -1, count: 13)
@@ -91,9 +90,10 @@ extension MarkdownInlineParser {
         }
       }
     }
-    if isOpen, bottom == nil {
-      reachToEnd()
-    }
+  }
+
+  /// Leaves the delimiters after `bottom` as text.
+  mutating func dropDelimiters(after bottom: Int?) {
     lastDelimiter = bottom
     if let bottom {
       delimiters[bottom].next = nil
@@ -126,8 +126,8 @@ extension MarkdownInlineParser {
     let trait = trait(of: delimiters[opener].mark, count: used)
     pieces[start + 1][keyPath: trait] += 1
     pieces[end][keyPath: trait] -= 1
-    use(used, of: opener)
-    use(used, of: closer)
+    use(used, of: opener, atEnd: true)
+    use(used, of: closer, atEnd: false)
     // Those between the two pair with nothing outside.
     delimiters[opener].next = closer
     delimiters[closer].previous = opener
@@ -143,11 +143,15 @@ extension MarkdownInlineParser {
     return count == 2 ? \.strong : \.emphasis
   }
 
-  private mutating func use(_ count: Int, of delimiter: Int) {
+  /// Takes `count` marks from the run, those next to the text the emphasis is on.
+  private mutating func use(_ count: Int, of delimiter: Int, atEnd: Bool) {
     delimiters[delimiter].unused -= count
     let piece = delimiters[delimiter].piece
-    let text = pieces[piece].text
-    pieces[piece].text = text.lowerBound..<text.upperBound - count
+    for range in [\Piece.text, \Piece.source] {
+      let marks = pieces[piece][keyPath: range]
+      pieces[piece][keyPath: range] =
+        atEnd ? marks.dropLast(count) : marks.dropFirst(count)
+    }
   }
 
   private mutating func remove(_ delimiter: Int) {
@@ -163,7 +167,8 @@ extension MarkdownInlineParser {
     }
   }
 
-  private mutating func reachToEnd() {
+  /// Lets the emphasis that is still open reach to the end of the text.
+  mutating func reachToEnd() {
     var next = lastDelimiter
     while let index = next {
       let delimiter = delimiters[index]
@@ -177,7 +182,7 @@ extension MarkdownInlineParser {
         pieces[delimiter.piece + 1].emphasis += delimiter.unused.isMultiple(of: 2) ? 0 : 1
         pieces[delimiter.piece + 1].strong += delimiter.unused > 1 ? 1 : 0
       }
-      use(delimiter.unused, of: index)
+      use(delimiter.unused, of: index, atEnd: true)
     }
   }
 

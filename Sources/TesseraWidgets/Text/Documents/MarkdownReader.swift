@@ -1,8 +1,8 @@
 /// Reads Markdown that may still be growing, and reads again only what changed.
 ///
-/// The reader keeps the finished blocks of the last source. A source that starts with the
-/// same text is read on from the first block that was not finished, so a long document
-/// that grows costs what its last block costs. Any other source is read whole.
+/// The reader keeps the last source and its finished blocks. A source that starts with
+/// all of the last one is read on from the first block that was not finished, so a long
+/// document that grows costs what its last block costs. Any other source is read whole.
 package struct MarkdownReader: Sendable {
   /// The source after the kept blocks, with its text unread.
   private struct Draft {
@@ -10,6 +10,7 @@ package struct MarkdownReader: Sendable {
     var provisional: ArraySlice<MarkdownDraft>
     /// Where the finished blocks end.
     var end: (offset: Int, line: Int)
+    var formulaFloor: Int
     /// The definitions that count.
     var definitions: ArraySlice<(label: String, definition: MarkdownDefinition)>
     var areDefinitionsFinished: Bool
@@ -19,33 +20,17 @@ package struct MarkdownReader: Sendable {
   /// The last source read, as blocks.
   package private(set) var document = MarkdownDocument()
 
-  /// The source of the kept blocks, which are the first of the document.
-  private var keptSource: [UInt8] = []
-  private var keptLines = 0
+  private var source: [UInt8] = []
+  /// Where the kept blocks end, which are the first of the document.
+  private var keptEnd = (offset: 0, line: 0)
   private var keptCount = 0
+  /// The line before which no formula of several lines opens.
+  private var formulaFloor = 0
   private var definitions: [String: MarkdownDefinition] = [:]
   /// The labels in the kept blocks that name no definition.
   private var missing: Set<String> = []
 
   package init() {}
-
-  /// The bytes of `source` with a line feed for each line break.
-  private static func bytes(of source: String) -> [UInt8] {
-    let bytes = Array(source.utf8)
-    guard bytes.contains(0x0D) else {
-      return bytes
-    }
-    var lines: [UInt8] = []
-    lines.reserveCapacity(bytes.count)
-    for (index, byte) in bytes.enumerated() {
-      if byte == 0x0D {
-        lines.append(MarkdownByte.newline)
-      } else if byte != MarkdownByte.newline || index == 0 || bytes[index - 1] != 0x0D {
-        lines.append(byte)
-      }
-    }
-    return lines
-  }
 
   /// Reads `source`.
   ///
@@ -56,14 +41,16 @@ package struct MarkdownReader: Sendable {
   /// defines it is finished. Otherwise the source is whole, and a mark without a partner
   /// is text.
   package mutating func read(_ source: String, isGrowing: Bool = false) {
-    let bytes = Self.bytes(of: source)
-    if !bytes.starts(with: keptSource) {
+    let bytes = Array(source.utf8)
+    if !bytes.starts(with: self.source) {
       forget()
     }
+    self.source = bytes
     var draft = draft(of: bytes, isGrowing: isGrowing)
     if draft.definitions.contains(where: { missing.contains($0.label) }) {
       // A finished block names a definition that has only now arrived.
       forget()
+      self.source = bytes
       draft = self.draft(of: bytes, isGrowing: isGrowing)
     }
     var known = definitions
@@ -77,8 +64,8 @@ package struct MarkdownReader: Sendable {
     let finishedCount = document.blocks.count
     // A definition in an unfinished block may change, and with it the text read here.
     if draft.areDefinitionsFinished {
-      keptSource.append(contentsOf: bytes[keptSource.count..<draft.end.offset])
-      keptLines = draft.end.line
+      keptEnd = draft.end
+      formulaFloor = draft.formulaFloor
       keptCount = finishedCount
       definitions = known
       missing.formUnion(writer.missing)
@@ -90,9 +77,11 @@ package struct MarkdownReader: Sendable {
 
   private func draft(of bytes: [UInt8], isGrowing: Bool) -> Draft {
     var parser = MarkdownBlockParser(
-      bytes, from: keptSource.count, line: keptLines, isGrowing: isGrowing)
+      bytes, from: keptEnd.offset, line: keptEnd.line, formulaFloor: formulaFloor,
+      isGrowing: isGrowing)
     parser.readWholeLines()
     let end = parser.openStart
+    let formulaFloor = parser.formulaFloor
     let blockCount =
       parser.blocks.lastIndex { $0.lines.lowerBound < end.line }.map { $0 + 1 } ?? 0
     let definitionCount = parser.finishedDefinitionCount
@@ -103,6 +92,7 @@ package struct MarkdownReader: Sendable {
       finished: parser.blocks[..<blockCount],
       provisional: parser.blocks[blockCount...],
       end: end,
+      formulaFloor: formulaFloor,
       definitions: definitions,
       areDefinitionsFinished: definitions.count == definitionCount,
       isFenceOpen: parser.isFenceOpen)
@@ -111,7 +101,6 @@ package struct MarkdownReader: Sendable {
   private mutating func forget() {
     self = Self()
   }
-
 }
 
 /// Turns drafts into blocks by reading their text.
@@ -124,11 +113,10 @@ private struct MarkdownBlockWriter {
     self.definitions = definitions
   }
 
-  /// The box `prose` starts with. A blank and text follow it, unless they have yet to
-  /// arrive.
+  /// The box `prose` starts with. A blank follows it, unless that has yet to arrive.
   private static func task(_ prose: MarkdownDraft.Prose) -> MarkdownList.Task? {
-    let bytes = prose.bytes
-    guard bytes.count > 4 ? MarkdownByte.isBlank(bytes[3]) : prose.isOpen else {
+    let bytes = prose.text.bytes
+    guard bytes.count > 3 ? MarkdownByte.isBlank(bytes[3]) : prose.isOpen else {
       return nil
     }
     if bytes.hasMarkdown("[ ]", at: 0) {
@@ -195,7 +183,8 @@ private struct MarkdownBlockWriter {
     var task: MarkdownList.Task?
     if case .paragraph(var prose) = drafts.first?.content, let box = Self.task(prose) {
       task = box
-      prose.bytes.removeFirst(min(4, prose.bytes.count))
+      prose.text.removeFirst(
+        prose.text.bytes.skippingMarkdown(from: 3, while: MarkdownByte.isBlank))
       drafts[0].content = .paragraph(prose)
     }
     return MarkdownList.Item(
@@ -204,12 +193,13 @@ private struct MarkdownBlockWriter {
 
   private mutating func quote(_ drafts: [MarkdownDraft]) -> MarkdownBlock.Content {
     guard let first = drafts.first, case .paragraph(var prose) = first.content,
-      prose.bytes.hasMarkdown("[!", at: 0)
+      prose.text.bytes.hasMarkdown("[!", at: 0)
     else {
       return .quote(drafts.compactMap { block($0) })
     }
-    let end = prose.bytes.firstIndex(of: MarkdownByte.newline) ?? prose.bytes.count
-    let mark = prose.bytes[prose.bytes.trimmingMarkdownBlanks(0..<end)]
+    let bytes = prose.text.bytes
+    let end = bytes.firstIndex(of: MarkdownByte.newline) ?? bytes.count
+    let mark = bytes[bytes.trimmingMarkdownBlanks(0..<end)]
     guard mark.last == MarkdownByte.closeBracket,
       let callout = MarkdownCallout(
         rawValue: String(markdown: mark.dropFirst(2).dropLast())
@@ -218,8 +208,8 @@ private struct MarkdownBlockWriter {
       return .quote(drafts.compactMap { block($0) })
     }
     var drafts = drafts
-    if end < prose.bytes.count {
-      prose.bytes.removeFirst(end + 1)
+    if end < bytes.count {
+      prose.text.removeFirst(end + 1)
       drafts[0] = MarkdownDraft(
         content: .paragraph(prose),
         lines: first.lines.lowerBound + 1..<first.lines.upperBound)

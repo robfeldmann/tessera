@@ -65,13 +65,11 @@ struct MarkdownLine {
   }
 
   /// Appends what is left of the line to `text`.
-  func appendRest(of bytes: [UInt8], to text: inout [UInt8]) {
+  func appendRest(of bytes: [UInt8], to text: inout MarkdownText) {
     if isInsideTab {
-      for _ in 0..<4 - column % 4 {
-        text.append(MarkdownByte.space)
-      }
+      text.append(MarkdownByte.space, count: 4 - column % 4, from: index..<index + 1)
     }
-    text.append(contentsOf: bytes[(isInsideTab ? index + 1 : index)..<end])
+    text.append(bytes, (isInsideTab ? index + 1 : index)..<end)
   }
 
   private mutating func findText(in bytes: [UInt8]) {

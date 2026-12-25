@@ -84,6 +84,28 @@ import Testing
     }
   }
 
+  @Test(arguments: [
+    ("\u{1F44D}", "\u{1F44D}\u{1F3FD}"),
+    ("\u{0915}", "\u{0915}\u{093E}"),
+    ("\u{1F467}", "\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}"),
+    ("\u{1F1F8}\u{1F1EB}", "\u{1F1FA}\u{1F1F8}\u{1F1EB}\u{1F1F7}"),
+  ])
+  func `a mark does not stand for a part of a character`(_ mark: String, _ text: String) {
+    let document = MarkdownDocument(text)
+    #expect(MarkdownMarks([TextSpan(mark)]).applied(to: document) == document)
+  }
+
+  @Test func `a mark in a cell leaves its severity`() {
+    let document = MarkdownMarks([TextSpan("Hi")]).applied(
+      to: MarkdownDocument("|a|\n|-|\n|High|"))
+    guard case .table(let table) = document.blocks[0].content else {
+      Issue.record("expected a table")
+      return
+    }
+    #expect(table.rows[0][0].spans.count == 2)
+    #expect(table.rows[0][0].severity == .high)
+  }
+
   @Test func `marks without text change nothing`() {
     let document = MarkdownDocument("Some text")
     #expect(MarkdownMarks([TextSpan("")]).applied(to: document) == document)

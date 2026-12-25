@@ -5,6 +5,7 @@ enum MarkdownByte {
   static let backslash = UInt8(ascii: "\\")
   static let backtick = UInt8(ascii: "`")
   static let bang = UInt8(ascii: "!")
+  static let carriageReturn = UInt8(0x0D)
   static let closeAngle = UInt8(ascii: ">")
   static let closeBracket = UInt8(ascii: "]")
   static let closeParen = UInt8(ascii: ")")
@@ -103,51 +104,6 @@ extension Array where Element == UInt8 {
       index += 1
     }
     return index
-  }
-}
-
-/// How text leaves the source for a cell.
-enum MarkdownText {
-  /// Whether a run of text keeps its lines and tabs, as code does, or is prose on one
-  /// line.
-  enum Shape {
-    case lines
-    case prose
-  }
-
-  /// The text of `bytes` with each control character read as U+FFFD, or as a space where
-  /// it is a tab or a line break in prose.
-  static func string(_ bytes: ArraySlice<UInt8>, _ shape: Shape) -> String {
-    var previous: UInt8 = 0
-    var isClean = true
-    for byte in bytes {
-      if isControl(byte, after: previous) {
-        isClean = false
-        break
-      }
-      previous = byte
-    }
-    guard !isClean else {
-      return String(markdown: bytes)
-    }
-    var scalars = String.UnicodeScalarView()
-    for scalar in String(markdown: bytes).unicodeScalars {
-      switch scalar.value {
-      case 0x09, 0x0A:
-        scalars.append(shape == .lines ? scalar : " ")
-      case 0x00..<0x20, 0x7F...0x9F:
-        scalars.append("\u{FFFD}")
-      default:
-        scalars.append(scalar)
-      }
-    }
-    return String(scalars)
-  }
-
-  /// Whether `byte` is a control character of ASCII, or ends one of the C1 set after
-  /// `previous`.
-  private static func isControl(_ byte: UInt8, after previous: UInt8) -> Bool {
-    byte < 0x20 || byte == 0x7F || (previous == 0xC2 && (0x80...0x9F).contains(byte))
   }
 }
 

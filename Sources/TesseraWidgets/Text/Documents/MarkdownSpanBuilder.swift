@@ -3,10 +3,12 @@ struct MarkdownSpanBuilder {
   let pieces: [MarkdownInlineParser.Piece]
   let targets: [MarkdownInlineParser.Target]
   let buffer: [UInt8]
+  /// Where the text the pieces are of came from.
+  let origin: MarkdownOrigin
 
   private var spans: [MarkdownSpan] = []
   /// The text of the span the next piece may go on with.
-  private var text: [UInt8] = []
+  private var text = MarkdownText()
   private var textTraits: MarkdownSpan.Traits = []
   private var link: MarkdownLink?
   /// The piece after the link, and the first of its spans.
@@ -17,11 +19,13 @@ struct MarkdownSpanBuilder {
   init(
     pieces: [MarkdownInlineParser.Piece],
     targets: [MarkdownInlineParser.Target],
-    buffer: [UInt8]
+    buffer: [UInt8],
+    origin: MarkdownOrigin
   ) {
     self.pieces = pieces
     self.targets = targets
     self.buffer = buffer
+    self.origin = origin
   }
 
   consuming func build() -> [MarkdownSpan] {
@@ -73,7 +77,7 @@ struct MarkdownSpanBuilder {
         flushText()
         textTraits = traits
       }
-      text.append(contentsOf: buffer[piece.text])
+      text.append(buffer[piece.text], for: piece.source, of: origin)
       return
     case .code: form = .code
     case .hardBreak: form = .hardBreak
@@ -82,11 +86,12 @@ struct MarkdownSpanBuilder {
     case .softBreak: form = .softBreak
     }
     flushText()
+    var content = MarkdownText(at: origin.source(of: piece.source).lowerBound)
+    content.append(buffer[piece.text], for: piece.source, of: origin)
     let isBreak = form == .hardBreak || form == .softBreak
+    let (text, origin) = content.resolved(isBreak ? .lines : .prose)
     spans.append(
-      MarkdownSpan(
-        isBreak ? "\n" : MarkdownText.string(buffer[piece.text], .prose),
-        form: form, traits: traits, link: link))
+      MarkdownSpan(text, form: form, traits: traits, link: link, origin: origin))
   }
 
   private mutating func append(
@@ -95,25 +100,28 @@ struct MarkdownSpanBuilder {
     traits: MarkdownSpan.Traits
   ) {
     flushText()
-    var description: [UInt8] = []
+    let opener = pieces[start].source.upperBound
+    var content = MarkdownText(at: self.origin.source(of: opener..<opener).lowerBound)
     for piece in pieces[start..<target.end] {
-      description.append(contentsOf: buffer[piece.text])
+      content.append(buffer[piece.text], for: piece.source, of: self.origin)
     }
+    let (description, origin) = content.resolved(.prose)
     let image = MarkdownImage(
-      description: MarkdownText.string(description[...], .prose),
-      source: target.destination, title: target.title)
+      description: description, source: target.destination, title: target.title,
+      origin: origin)
     spans.append(
-      MarkdownSpan(image.description, form: .image(image), traits: traits, link: link))
+      MarkdownSpan(
+        description, form: .image(image), traits: traits, link: link, origin: origin))
   }
 
   private mutating func flushText() {
-    guard !text.isEmpty else {
+    guard !text.bytes.isEmpty else {
       return
     }
+    let (content, origin) = text.resolved(.prose)
     spans.append(
-      MarkdownSpan(MarkdownText.string(text[...], .prose), traits: textTraits, link: link)
-    )
-    text.removeAll(keepingCapacity: true)
+      MarkdownSpan(content, traits: textTraits, link: link, origin: origin))
+    text = MarkdownText()
   }
 
   private mutating func openLink(_ target: MarkdownInlineParser.Target) {

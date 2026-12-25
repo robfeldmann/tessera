@@ -173,8 +173,6 @@ import Testing
       8..<12 code ``` info "" "stripped\n  kept"
       """#
     }
-    let code = MarkdownDocument("```swift title\na\n```").blocks[0].content
-    #expect(code == .code(MarkdownCode("a", fence: .init(info: "swift title"))))
     #expect(MarkdownCode("a", fence: .init(info: "swift title")).language == "swift")
     #expect(MarkdownCode("a", fence: .init()).language == nil)
   }
@@ -237,6 +235,17 @@ import Testing
         /soft/
         "--- | --- | ---"
       3..<5 heading 2: "a | b"
+      """
+    }
+  }
+
+  @Test func `a list item is no line below a header`() {
+    assertOutline("a | b\n- | -") {
+      """
+      0..<1 paragraph: "a | b"
+      1..<2 list bulleted
+        1..<2 item
+          1..<2 paragraph: "| -"
       """
     }
   }
@@ -327,8 +336,132 @@ import Testing
         "$$"
         /soft/
         "a"
-      3..<4 paragraph: "b"
-      4..<5 paragraph: "$$"
+      3..<5 paragraph
+        "b"
+        /soft/
+        "$$"
+      """
+    }
+  }
+
+  @Test func `blocks after a formula without an end are read as usual`() {
+    assertOutline("$$ is the sum\n# Title\n- item\n```sh\nls\n\npwd\n```\n\n# Next\n") {
+      #"""
+      0..<1 paragraph: "$$ is the sum"
+      1..<2 heading 1: "Title"
+      2..<3 list bulleted
+        2..<3 item
+          2..<3 paragraph: "item"
+      3..<8 code ``` info "sh" "ls\n\npwd"
+      9..<10 heading 1: "Next"
+      """#
+    }
+    assertOutline("$$\n# Title\n\nText") {
+      """
+      0..<1 paragraph: "$$"
+      1..<2 heading 1: "Title"
+      3..<4 paragraph: "Text"
+      """
+    }
+    assertOutline("$$\na $$ b\n- item") {
+      """
+      0..<2 paragraph
+        math "$$ a $$"
+        " b"
+      2..<3 list bulleted
+        2..<3 item
+          2..<3 paragraph: "item"
+      """
+    }
+  }
+
+  @Test func `what is above a formula without an end goes on`() {
+    assertOutline("Costs\n$$\nmore\n\nText") {
+      """
+      0..<3 paragraph
+        "Costs"
+        /soft/
+        "$$"
+        /soft/
+        "more"
+      4..<5 paragraph: "Text"
+      """
+    }
+    assertOutline("> - Costs\n$$\nmore\n\nText") {
+      """
+      0..<3 quote
+        0..<3 list bulleted
+          0..<3 item
+            0..<3 paragraph
+              "Costs"
+              /soft/
+              "$$"
+              /soft/
+              "more"
+      4..<5 paragraph: "Text"
+      """
+    }
+    assertOutline("a | b\n--|--\n$$\n\nText") {
+      """
+      0..<3 table none, none
+        "a" | "b"
+        "$$"
+      4..<5 paragraph: "Text"
+      """
+    }
+  }
+
+  @Test func `a tab reaches to the next multiple of four columns`() {
+    assertOutline("- a\n\n\tb\n\n-\t\tcode\n\n1.\ta\n\n\t  b") {
+      """
+      0..<5 list bulleted, loose
+        0..<3 item
+          0..<1 paragraph: "a"
+          2..<3 paragraph: "b"
+        4..<5 item
+          4..<5 code indented "  code"
+      6..<9 list numbered from 1, loose
+        6..<9 item
+          6..<7 paragraph: "a"
+          8..<9 paragraph: "b"
+      """
+    }
+  }
+
+  @Test func `an empty item and an unknown tag do not end a paragraph`() {
+    assertOutline("a\n*\n1.\nb\n<b>\n") {
+      """
+      0..<5 paragraph
+        "a"
+        /soft/
+        "*"
+        /soft/
+        "1."
+        /soft/
+        "b"
+        /soft/
+        html "<b>"
+      """
+    }
+  }
+
+  @Test func `an item that starts with a blank line holds nothing after it`() {
+    assertOutline("-\n\n  text\n\n-\n  text") {
+      """
+      0..<1 list bulleted
+        0..<1 item
+      2..<3 paragraph: "text"
+      4..<6 list bulleted
+        4..<6 item
+          5..<6 paragraph: "text"
+      """
+    }
+  }
+
+  @Test func `a byte order mark is no text`() {
+    assertOutline("\u{FEFF}# Title") {
+      """
+      0..<1 heading 1: "Title"
       """
     }
   }

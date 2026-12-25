@@ -23,6 +23,7 @@ extension MarkdownInlineParser {
     }
     flushText(upTo: start)
     matchDelimiters(after: opener.delimiter)
+    dropDelimiters(after: opener.delimiter)
     // The marks go, and the pieces between them are what the target covers.
     pieces[opener.piece].text = 0..<0
     pieces[opener.piece].target = targets.count

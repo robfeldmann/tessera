@@ -90,6 +90,41 @@ private let sample = #"""
     #expect(reader.document == MarkdownDocument())
   }
 
+  @Test(arguments: [
+    ("Intro\n- one\n", "Intro\nand more"),
+    ("Intro\n- one\n", "Intro\n---\n\nBody"),
+    ("[a]: /x\nHead\n|-|\n", "[a]\n\n[a]: /y\n\n"),
+  ])
+  func `a source that changes after its finished blocks is read again`(
+    _ first: String, _ second: String
+  ) {
+    var reader = MarkdownReader()
+    reader.read(first, isGrowing: true)
+    reader.read(second, isGrowing: true)
+    #expect(reader.document == MarkdownDocument(second, isGrowing: true))
+  }
+
+  @Test func `emphasis left open inside a link ends with the link`() {
+    assertOutline("See [the *map](m.md) for more, ok", isGrowing: true) {
+      """
+      -- provisional
+      0..<1 paragraph
+        "See "
+        link 0 <m.md> "the *map"
+        " for more, ok"
+      """
+    }
+  }
+
+  @Test func `an escaped mark at the end does not wait`() {
+    assertOutline(#"2 \*"#, isGrowing: true) {
+      """
+      -- provisional
+      0..<1 paragraph: "2 *"
+      """
+    }
+  }
+
   @Test func `a definition reaches the finished blocks that name it`() {
     var reader = MarkdownReader()
     reader.read("See [notes]\n\nText\n", isGrowing: true)

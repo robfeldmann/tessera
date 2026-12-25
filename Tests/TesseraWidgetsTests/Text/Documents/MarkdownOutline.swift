@@ -55,8 +55,8 @@ extension MarkdownBlock {
       return ["\(start) code\(fence ?? " indented") \(code.text.debugDescription)"]
     case .heading(let level, let spans):
       return spans.outline(under: "\(start) heading \(level)", indent: inner)
-    case .html(let text):
-      return ["\(start) html \(text.debugDescription)"]
+    case .html(let span):
+      return ["\(start) html \(span.text.debugDescription)"]
     case .image(let image):
       return ["\(start) \(image.outline)"]
     case .list(let list):
@@ -69,8 +69,8 @@ extension MarkdownBlock {
           ]
             + item.blocks.flatMap { $0.outline(indent: inner + "  ") }
         }
-    case .math(let text):
-      return ["\(start) math \(text.debugDescription)"]
+    case .math(let span):
+      return ["\(start) math \(span.text.debugDescription)"]
     case .paragraph(let spans):
       return spans.outline(under: "\(start) paragraph", indent: inner)
     case .quote(let blocks):
