@@ -55,8 +55,7 @@ extension TextPage {
       KindState("doc", "read-only") { docReadOnly() },
       KindState("doc", "comments") { docComments() },
       KindState("doc", "jump") { docJump() },
-      KindState("doc", "empty") { docEmpty() },
-    ]
+    ] + docStates
   }
 
   /// The Text states the kinds cannot show yet.
@@ -82,12 +81,12 @@ extension TextPage {
       KindGap(
         "doc", "selection",
         lacks:
-          "a way to set the selection and its Comment bubble: the document keeps them "
-          + "as its own state, set by the pointer"),
+          "a way to set the selection and its Comment button: the document keeps them "
+          + "as its own state, set by the pointer and the keys"),
       KindGap(
         "doc", "editing",
         lacks: "a way to enter editing in place: the document keeps it as its own state, "
-          + "entered by a double click"),
+          + "entered by a double click or by Enter"),
     ]
   }
 }
@@ -695,11 +694,5 @@ extension TextPage {
   @ViewBuilder
   private static func docJump() -> some View {
     Doc(plan).edit().comment().jump(DocHeadingJump(heading: 1, n: 1))
-  }
-
-  /// The section `doc empty`: a document with no source, editable.
-  @ViewBuilder
-  private static func docEmpty() -> some View {
-    Doc().edit()
   }
 }

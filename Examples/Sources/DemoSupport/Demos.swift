@@ -71,6 +71,9 @@ public enum Demos {
     registry.register("kinds/md/driven", viewports: [.mobile]) {
       TextPage.DrivenMd()
     }
+    registry.register("kinds/doc/driven", viewports: [.mobile]) {
+      TextPage.DrivenDoc()
+    }
     registry.register("kinds/split/driven", viewports: [.mobile]) {
       LayoutPage.DrivenSplit()
     }

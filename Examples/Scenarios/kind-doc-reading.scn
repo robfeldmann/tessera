@@ -1,0 +1,22 @@
+# The reading position: a press puts it on a word, and the keys move it word by word.
+app kinds/doc/asked
+size 80x6
+term colors=true theme=probe glyphs=nerdfont
+
+# The first word has it from the start.
+expect focused role=doc
+expect cell 0,3 bg=focus
+click 28,4
+expect cell 4,28 bg=focus
+expect cell 0,3 bg=default
+expect wireframe docs/design/kinds/doc.md reading-80
+check
+
+key ArrowRight
+expect cell 4,32 bg=focus
+key ArrowLeft
+
+resize 40x9
+expect cell 5,22 bg=focus
+expect wireframe docs/design/kinds/doc.md reading-40
+check

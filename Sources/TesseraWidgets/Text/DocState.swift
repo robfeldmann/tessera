@@ -56,8 +56,8 @@ package struct DocState: Equatable, Sendable {
   private(set) var layout = DocLayout()
   private var scroll = ListScroll()
 
-  private var isEditable = false
-  private var isCommentable = false
+  private(set) var isEditable = false
+  private(set) var isCommentable = false
   /// The text the program last stated.
   private var stated = ""
   /// The drafts the program has not answered. A person types faster than some programs
@@ -74,7 +74,7 @@ package struct DocState: Equatable, Sendable {
   private var isRead = true
   /// Whether `words` are those of the source.
   private var hasWords = false
-  private var hasFocus = false
+  private(set) var hasFocus = false
   /// The place in the source the reader is at, `nil` until the document has had the focus
   /// with words to be at.
   private var position: Int?
@@ -108,7 +108,7 @@ package struct DocState: Equatable, Sendable {
   }
 
   /// Whether there is something to do at a word, so that the reader has a position.
-  private var hasUseForWords: Bool { isEditable || isCommentable }
+  var hasUseForWords: Bool { isEditable || isCommentable }
 
   private var isPositionInSight: Bool {
     word.map { (offset..<offset + layout.height).contains($0.row) } ?? false
@@ -271,6 +271,16 @@ package struct DocState: Equatable, Sendable {
   private mutating func reveal(_ row: Int) {
     scroll = scroll.revealing(row, count: layout.rowCount, visible: layout.height)
     followsPosition = isPositionInSight
+  }
+
+  /// Brings `rows` into sight, and of more than there is room for the ones from `first` on.
+  mutating func reveal(_ rows: Range<Int>, from first: Int) {
+    guard !rows.isEmpty else {
+      return
+    }
+    reveal(rows.upperBound - 1)
+    reveal(rows.lowerBound)
+    reveal(first)
   }
 
   /// Moves the rows so that `row` is the first in view, as far as they go. Passed on when
@@ -438,6 +448,11 @@ extension DocState {
     }
     let isBeforeNext = index + 1 < words.count && words[index + 1].lowerBound == caret
     return isBeforeNext ? caret : words[index].lowerBound
+  }
+
+  /// How many rows the source takes at `columns`.
+  mutating func sourceRowCount(columns: Int) -> Int {
+    editing?.rowCount(of: source, columns: columns) ?? 0
   }
 
   /// Takes the room the drawing has for the source, due after every `reconcile(with:)`

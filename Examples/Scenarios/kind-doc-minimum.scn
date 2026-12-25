@@ -1,0 +1,7 @@
+# A word longer than the row breaks between characters.
+app kinds/doc/minimum
+size 16x3
+term colors=true theme=probe glyphs=nerdfont
+
+expect wireframe docs/design/kinds/doc.md minimum-16
+check

@@ -1,0 +1,27 @@
+── chars ──
+## What it does
+
+It reads the list of harbours and paints
+each one at night: sky, lamp, then
+water. My program works for every
+harbour in the file.① The tide sets how
+high the water is.
+│ ① Did you try Skerry Point? It stops
+│   there.
+── style ──
+AAABBBBCCCCCCCC
+
+
+
+.......DDDDDDDDDDDDDDDDDDDDDDDDDD
+DDDDDDDDDDDDDDDDDDDDE
+
+E.E.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+E...AAAAAA
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  bold reverse
+C  fg=indexed(14) bold
+D  underline
+E  fg=indexed(14)

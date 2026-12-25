@@ -1,0 +1,437 @@
+import TesseraCore
+import TesseraLayout
+import TesseraTerminalCore
+
+/// What a ``Doc`` takes and how its rows are placed in that, as it is drawn.
+struct DocScreen: Equatable, Sendable {
+  var size: TerminalSize
+  /// `nil` while the source is edited.
+  var plan: DocPlan?
+  var rowCount: Int
+  /// Whether the last column is the scroll mark's.
+  var hasScrollMark: Bool
+}
+
+/// The field of the open note and where it stands.
+struct DocNoteField: Equatable, Sendable {
+  private var rows = EditorRows()
+  var text: TextEntryState
+  /// The number of its comment; `nil` for a new note.
+  var label: String?
+  /// The cells of a row, the caret's after the last character included.
+  private(set) var columns = 1
+  private(set) var rowCount = 1
+
+  /// The first cell of the text, from the rail on.
+  var lead: Int { 2 + (label.map { cellWidth(of: $0) + 1 } ?? 0) }
+
+  init(_ note: String) {
+    text = TextEntryState(Self.entry(note))
+  }
+
+  static func entry(_ note: String) -> TextEntry {
+    var entry = TextEntry(note)
+    entry.copies = true
+    entry.rules = TextEditRules(lines: .multiple, enter: .submits)
+    return entry
+  }
+
+  /// Lays `note` out in a comment of `width` cells.
+  mutating func layOut(_ note: String, width: Int) {
+    columns = max(width - lead, 1)
+    let layout = rows.layout(of: note, lines: .wrapped(columns: columns))
+    rowCount = layout.rowCount
+  }
+
+  func caret(in note: String) -> TerminalPosition {
+    var rows = rows
+    return rows.layout(of: note, lines: .wrapped(columns: columns)).position(
+      of: text.edit)
+  }
+
+  func drawing(of note: String) -> TextEntryDrawing {
+    var rows = rows
+    return TextEntryDrawing(
+      Self.entry(note), state: text,
+      size: TerminalSize(columns: columns, rows: rowCount),
+      layout: rows.layout(of: note, lines: .wrapped(columns: columns)))
+  }
+
+  /// Does what `event` says to `note`.
+  mutating func receive(
+    _ event: DescribedEvent, in note: String, asking host: inout HostRequests
+  ) -> TextEntry.Outcome {
+    var entry = Self.entry(note)
+    let copied = entry.clipboard(event, state: &text, asking: &host) { _ in
+      DecoratedText(note, decorations: [])
+    }
+    if case .edit(.move) = TextEntryEvent(event) {
+      entry.rules.lines = .wrapped(columns: columns)
+      entry.rules.visibleRows = rowCount
+    }
+    let outcome = copied ?? entry.receive(event, state: &text)
+    if case .changed(let changed) = outcome {
+      Self.entry(changed).settle(&text)
+    }
+    return outcome
+  }
+}
+
+/// What a ``Doc`` keeps: what the reader is doing, and how that was last laid out.
+package struct DocViewState: Equatable, Sendable {
+  /// How long the keys must rest before the Comment button shows.
+  private static let rest = Duration.milliseconds(300)
+
+  var document = DocState()
+  /// The field of ``DocState/note``.
+  private(set) var field: DocNoteField?
+  /// How far each block of code or table is scrolled.
+  private(set) var sideways: [SidewaysScroll] = []
+  private(set) var screen: DocScreen?
+  /// What ``Doc/reconcile(_:isFocused:in:)`` found and the program is not told yet.
+  var owed: DocReport?
+  /// Whether the layout keeps the caret of the note in sight.
+  var followsNote = false
+  /// Whether the button of the selected words shows.
+  private(set) var showsButton = false
+  /// When the keys have rested long enough for the button.
+  private(set) var restsAt: Duration?
+  private var isDragging = false
+  private var wasFocused = false
+  /// The word its block was last scrolled to, or that was pressed where it stood.
+  private var shownWord: Range<Int>?
+  private let cache = DocCache()
+
+  /// The first block in view that has cells out of sight.
+  var movableBlock: Int? {
+    guard let screen, let plan = screen.plan else {
+      return nil
+    }
+    let rows = document.offset..<min(document.offset + screen.size.rows, plan.rows.count)
+    for row in rows {
+      if let block = plan.rows[row].body.flatMap({ plan.body.rows[$0].block }),
+        sideways[block].canMove
+      {
+        return block
+      }
+    }
+    return nil
+  }
+
+  package init() {}
+
+  /// The caches say nothing about what a document shows, so they are not compared.
+  package static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs.document == rhs.document && lhs.field == rhs.field && lhs.sideways == rhs.sideways
+      && lhs.screen == rhs.screen && lhs.owed == rhs.owed
+      && lhs.followsNote == rhs.followsNote && lhs.showsButton == rhs.showsButton
+      && lhs.restsAt == rhs.restsAt && lhs.isDragging == rhs.isDragging
+      && lhs.wasFocused == rhs.wasFocused && lhs.shownWord == rhs.shownWord
+  }
+
+  // MARK: Focus
+
+  mutating func takeFocus(_ isFocused: Bool) {
+    field?.text.isFocused = isFocused
+    guard isFocused != wasFocused else {
+      return
+    }
+    wasFocused = isFocused
+    if !isFocused {
+      owed = document.blur() ?? owed
+    } else if !document.hasFocus {
+      document.focus()
+    }
+  }
+
+  // MARK: Button
+
+  /// Takes the time, which is what the button waits for after a key.
+  mutating func settleButton(at now: Duration) {
+    guard document.selection != nil, document.note == nil else {
+      showsButton = false
+      restsAt = nil
+      isDragging = false
+      return
+    }
+    guard !showsButton, !isDragging else {
+      return
+    }
+    let time = restsAt ?? now + Self.rest
+    showsButton = now >= time
+    restsAt = showsButton ? nil : time
+  }
+
+  mutating func selectedByKey() {
+    showsButton = false
+    restsAt = nil
+  }
+
+  mutating func dragged() {
+    showsButton = false
+    restsAt = nil
+    isDragging = true
+    keepBlockStill()
+  }
+
+  /// The pointer was let go, which is when the button shows for what it selected.
+  mutating func letGo() {
+    isDragging = false
+    showsButton = document.selection != nil
+  }
+
+  // MARK: Note
+
+  /// Has a field for the note just opened, or none.
+  mutating func openField() {
+    field = document.note.map { DocNoteField($0.text) }
+    followsNote = field != nil
+  }
+
+  mutating func receiveInNote(
+    _ event: DescribedEvent, asking host: inout HostRequests
+  ) -> DocOutcome {
+    guard let note = document.note,
+      let outcome = field?.receive(event, in: note.text, asking: &host)
+    else {
+      return .passed
+    }
+    switch outcome {
+    case .changed(let text):
+      document.write(text)
+    case .handled:
+      break
+    case .ignored:
+      return .passed
+    case .submitted:
+      defer { openField() }
+      return document.save()
+    }
+    followsNote = true
+    return .handled()
+  }
+
+  // MARK: Blocks
+
+  /// Leaves the block of the word at the position where it is: the word was pressed there.
+  mutating func keepBlockStill() {
+    shownWord = document.word?.range
+  }
+
+  mutating func scrollBlock(_ index: Int, by cells: Int) -> Bool {
+    sideways.indices.contains(index) && sideways[index].move(by: cells)
+  }
+
+  private mutating func fitBlocks(of body: DocBody) {
+    if sideways.count != body.blocks.count {
+      sideways = body.blocks.map { _ in SidewaysScroll() }
+    }
+    for (index, block) in body.blocks.enumerated() {
+      sideways[index].fit(content: block.total, viewport: block.shown)
+    }
+  }
+
+  /// Scrolls the block of the word at the position until the word shows.
+  private mutating func revealWord(in plan: DocPlan) {
+    let word = document.word
+    guard word?.range != shownWord else {
+      return
+    }
+    shownWord = word?.range
+    guard let word, let row = plan.rows[word.row].body.map({ plan.body.rows[$0] }),
+      let block = row.block
+    else {
+      return
+    }
+    let columns = word.columns.lowerBound - row.lead..<word.columns.upperBound - row.lead
+    let shown = plan.body.blocks[block].shown
+    let offset = sideways[block].offset
+    if columns.lowerBound < offset || columns.count > shown {
+      _ = sideways[block].move(by: columns.lowerBound - offset)
+    } else if columns.upperBound > offset + shown {
+      _ = sideways[block].move(by: columns.upperBound - shown - offset)
+    }
+  }
+}
+
+// MARK: - Layout
+
+extension DocViewState {
+  /// Lays the document out in the cells offered, as many as it likes where one is `nil`.
+  /// Of its rows a person sees `inView`, counted from the first drawn, or all.
+  mutating func layOut(
+    width: Int?, height: Int?, inView: Range<Int>? = nil,
+    in environment: EnvironmentValues
+  ) {
+    guard document.editing == nil else {
+      field = nil
+      layOutSource(width: width, height: height, inView: inView, in: environment)
+      return
+    }
+    if document.note == nil {
+      field = nil
+    }
+    var (plan, frame) = plan(width: width, hasScrollMark: false, in: environment)
+    let hasScrollMark = height.map { plan.rows.count > $0 } ?? false
+    if hasScrollMark {
+      (plan, frame) = self.plan(width: width, hasScrollMark: true, in: environment)
+    }
+    let mark = hasScrollMark ? 1 : 0
+    // At its own width a document with a margin must have it again.
+    let natural = max(plan.width + mark, frame.hasMargin ? DocFrame.leastWidth : 0)
+    let rows = min(plan.rows.count, height ?? .max)
+    var layout = plan.layout
+    layout.height = height ?? plan.rows.count
+    layout.rowsInView = inView ?? 0..<rows
+    document.layOut(layout)
+    fitBlocks(of: plan.body)
+    revealWord(in: plan)
+    if followsNote, let field, let note = document.note, let first = plan.fieldRow {
+      let end = plan.rows[first...].firstIndex {
+        switch $0.note {
+        case .controls, .field: false
+        default: true
+        }
+      }
+      document.reveal(
+        first..<(end ?? plan.rows.count), from: first + field.caret(in: note.text).row)
+    }
+    screen = DocScreen(
+      size: TerminalSize(columns: width.map { min($0, natural) } ?? natural, rows: rows),
+      plan: plan, rowCount: plan.rows.count, hasScrollMark: hasScrollMark)
+  }
+
+  private mutating func plan(
+    width: Int?, hasScrollMark: Bool, in environment: EnvironmentValues
+  ) -> (DocPlan, DocFrame) {
+    let source = document.source
+    let comments = document.comments.map { comment in
+      (
+        comment: comment, words: source.utf8Range(ofUTF16: comment.range),
+        label: DocNumber.label(comment.number, in: environment.charset)
+      )
+    }
+    let frame = DocFrame(
+      width: width, readable: environment.readableWidth,
+      hasNotes: document.isCommentable || !comments.isEmpty, hasScrollMark: hasScrollMark)
+    let body = cache.body(
+      of: document,
+      numbers: comments.map { DocNumber(words: $0.words, label: $0.label) },
+      room: frame.body, in: environment)
+
+    var items = comments.enumerated().map { index, comment in
+      let room = frame.noteWidth - 3 - cellWidth(of: comment.label)
+      return DocNoteItem(
+        words: comment.words,
+        content: .comment(
+          index, lines: DocNoteItem.lines(of: comment.comment.comment.note, width: room)))
+    }
+    if let note = document.note, field != nil {
+      let (index, words): (Int?, Range<Int>)
+      switch note.target {
+      case .comment(let id):
+        index = comments.firstIndex { $0.comment.comment.id == id }
+        words = index.map { comments[$0].words } ?? 0..<0
+      case .quote(let quote, let start):
+        index = nil
+        words = source.utf8Range(ofUTF16: start..<start + quote.utf16.count)
+      }
+      field?.label = index.map { comments[$0].label }
+      field?.layOut(note.text, width: frame.noteWidth)
+      let buttons = DocButton.note(hasDelete: index != nil)
+      let item = DocNoteItem(
+        words: words,
+        content: .open(
+          rows: field?.rowCount ?? 1,
+          controls: DocButton.places(
+            buttons, width: frame.noteWidth - 2, in: environment
+          ).last.map { $0.row + 1 } ?? 0))
+      if let index {
+        items[index] = item
+      } else {
+        let place = items.partitioningIndex { $0.words.lowerBound > words.lowerBound }
+        items.insert(item, at: place)
+      }
+    }
+    let selected = showsButton && document.isCommentable ? document.selection : nil
+    let plan = cache.plan(
+      DocPlanParts(
+        body: body, items: items,
+        selected: selected.map { source.utf8Range(ofUTF16: $0.range) },
+        hasMargin: frame.hasMargin, keepsRow: document.isEditable))
+    return (plan, frame)
+  }
+
+  private mutating func layOutSource(
+    width: Int?, height: Int?, inView: Range<Int>?, in environment: EnvironmentValues
+  ) {
+    // The caret has a cell after a row that is full.
+    var columns = min(environment.readableWidth + 1, max(width ?? .max, 1))
+    var rows = document.sourceRowCount(columns: columns)
+    let hasScrollMark = height.map { rows > $0 } ?? false
+    if hasScrollMark, let width {
+      columns = max(min(columns, width - 1), 1)
+      rows = document.sourceRowCount(columns: columns)
+    }
+    let shown = min(rows, height ?? .max)
+    document.layOutSource(
+      in: DocSourceRoom(
+        columns: columns, maxRows: height, rowsInView: inView ?? 0..<shown))
+    // All the width offered, so that the document has it again when the editing ends.
+    screen = DocScreen(
+      size: TerminalSize(
+        columns: width ?? columns + (hasScrollMark ? 1 : 0), rows: shown),
+      rowCount: rows, hasScrollMark: hasScrollMark)
+  }
+
+  /// The UTF-8 units of the draft that are its Markdown marks.
+  func sourceMarks() -> [Range<Int>] {
+    cache.marks(of: document.source)
+  }
+}
+
+// MARK: - Buttons
+
+/// A button of a document.
+enum DocButton: Int, Sendable {
+  case comment = 0
+  case delete = 2
+  case save = 1
+
+  var title: String {
+    switch self {
+    case .comment: "Comment"
+    case .delete: "Delete"
+    case .save: "Save"
+    }
+  }
+
+  var view: Button {
+    switch self {
+    case .comment, .save: Button(title, role: .primary).keyboardShortcut("enter")
+    case .delete: Button(title, role: .danger)
+    }
+  }
+
+  static func note(hasDelete: Bool) -> [Self] {
+    hasDelete ? [.save, .delete] : [.save]
+  }
+
+  /// Where each of `buttons` stands: beside each other, and the ones there is no room for
+  /// on a row of their own.
+  static func places(
+    _ buttons: [Self], width: Int, in environment: EnvironmentValues
+  ) -> [(button: Self, row: Int, columns: Range<Int>)] {
+    var row = 0
+    var column = 0
+    return buttons.map { button in
+      let cells = button.view.width(in: environment)
+      if column > 0, column + cells > width {
+        row += 1
+        column = 0
+      }
+      defer { column += cells + 1 }
+      return (button, row, column..<column + cells)
+    }
+  }
+}

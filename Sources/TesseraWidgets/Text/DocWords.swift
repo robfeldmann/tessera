@@ -104,18 +104,21 @@ struct DocLayout: Equatable, Sendable {
     var columns: Range<Int>
   }
 
-  /// The words that are drawn, in the order of the source and so from the top. One that is
-  /// not, as in a table's hidden column, is left out, and no key goes to it.
-  var words: [Word] = []
+  /// The words that are drawn, in the order of the source. One that is not is left out, and
+  /// no key goes to it.
+  let words: [Word]
   /// Every row, those without words and those of comments too.
-  var rowCount = 0
+  var rowCount: Int
   /// The first row of each heading.
-  var headings: [Int] = []
+  let headings: [Int]
   /// How many rows the document has room for: all of them at its full height.
-  var height = 0
+  var height: Int
   /// Which of those rows a person sees, counted from the first one drawn: all of `height`,
   /// or fewer when a view around the document shows only a part, as at the full height.
-  var rowsInView = 0..<0
+  var rowsInView: Range<Int>
+  /// The same words from the top. The two orders differ in a table, where a cell goes on
+  /// under the first line of the next one.
+  private let wordsByRow: [Word]
 
   /// The rows a page key moves.
   var pageRows: Int { max(1, rowsInView.count - 1) }
@@ -126,6 +129,20 @@ struct DocLayout: Equatable, Sendable {
       return nil
     }
     return words[words.partitioningIndex { $0.range.lowerBound >= last.range.lowerBound }]
+  }
+
+  init(
+    words: [Word] = [], rowCount: Int = 0, headings: [Int] = [], height: Int = 0,
+    rowsInView: Range<Int> = 0..<0
+  ) {
+    self.words = words
+    self.rowCount = rowCount
+    self.headings = headings
+    self.height = height
+    self.rowsInView = rowsInView
+    wordsByRow = words.sorted {
+      ($0.row, $0.columns.lowerBound) < ($1.row, $1.columns.lowerBound)
+    }
   }
 
   private static func distance(_ column: Int, _ columns: Range<Int>) -> Int {
@@ -140,16 +157,16 @@ struct DocLayout: Equatable, Sendable {
 
   /// The first word at or under `row`, else the last.
   func firstWord(from row: Int) -> Word? {
-    let index = words.partitioningIndex { $0.row >= row }
-    return index < words.count ? words[index] : lastWord
+    let index = wordsByRow.partitioningIndex { $0.row >= row }
+    return index < wordsByRow.count ? wordsByRow[index] : lastWord
   }
 
   /// The word nearest to `column` among those on `row` but `other`: the one there, or the
   /// one the fewest cells away, the left of two.
   func word(row: Int, nearest column: Int, except other: Range<Int>? = nil) -> Word? {
-    let start = words.partitioningIndex { $0.row >= row }
-    let end = words.partitioningIndex { $0.row > row }
-    return words[start..<end].lazy.filter { $0.range != other }.min { left, right in
+    let start = wordsByRow.partitioningIndex { $0.row >= row }
+    let end = wordsByRow.partitioningIndex { $0.row > row }
+    return wordsByRow[start..<end].lazy.filter { $0.range != other }.min { left, right in
       Self.distance(column, left.columns) < Self.distance(column, right.columns)
     }
   }
@@ -161,7 +178,7 @@ struct DocLayout: Equatable, Sendable {
     let before = start - 1
     switch move {
     case .down:
-      return self.word(rows: 1, below: word, after: after)
+      return self.word(rows: 1, below: word)
     case .end:
       return after < words.count ? lastWord : nil
     case .home:
@@ -169,44 +186,50 @@ struct DocLayout: Equatable, Sendable {
     case .left:
       return before >= 0 ? self.word(at: words[before].range.lowerBound) : nil
     case .pageDown:
-      return self.word(rows: pageRows, below: word, after: after)
+      return self.word(rows: pageRows, below: word)
     case .pageUp:
-      return self.word(rows: pageRows, above: word, before: before)
+      return self.word(rows: pageRows, above: word)
     case .right:
       return after < words.count ? words[after] : nil
     case .up:
-      return self.word(rows: 1, above: word, before: before)
+      return self.word(rows: 1, above: word)
     }
   }
 
   /// The nearest word `rows` rows under `word`. When that row has none it is on the last
-  /// one before it that has, or the first after. `after` is the index of the next word.
-  private func word(rows: Int, below word: Word, after: Int) -> Word? {
-    let first = max(after, words.partitioningIndex { $0.row > word.row })
-    guard first < words.count else {
+  /// one before it that has, or the first after.
+  private func word(rows: Int, below word: Word) -> Word? {
+    var first = wordsByRow.partitioningIndex { $0.row > word.row }
+    while first < wordsByRow.count, wordsByRow[first].range == word.range {
+      first += 1
+    }
+    guard first < wordsByRow.count else {
       return nil
     }
-    let last = words.partitioningIndex { $0.row > word.row + rows } - 1
+    var last = wordsByRow.partitioningIndex { $0.row > word.row + rows } - 1
+    while last > first, wordsByRow[last].range == word.range {
+      last -= 1
+    }
     return self.word(
-      row: words[max(first, last)].row, nearest: word.columns.lowerBound,
+      row: wordsByRow[max(first, last)].row, nearest: word.columns.lowerBound,
       except: word.range)
   }
 
-  /// As ``word(rows:below:after:)``, upwards. `before` is the index of the word before.
-  private func word(rows: Int, above word: Word, before: Int) -> Word? {
-    let last = min(before, words.partitioningIndex { $0.row >= word.row } - 1)
+  /// As ``word(rows:below:)``, upwards.
+  private func word(rows: Int, above word: Word) -> Word? {
+    let last = wordsByRow.partitioningIndex { $0.row >= word.row } - 1
     guard last >= 0 else {
       return nil
     }
-    let first = words.partitioningIndex { $0.row >= word.row - rows }
+    let first = wordsByRow.partitioningIndex { $0.row >= word.row - rows }
     return self.word(
-      row: words[min(first, last)].row, nearest: word.columns.lowerBound,
+      row: wordsByRow[min(first, last)].row, nearest: word.columns.lowerBound,
       except: word.range)
   }
 }
 
 /// Where a key takes the reading position.
-enum DocMove: CaseIterable, Equatable, Sendable {
+enum DocMove: String, CaseIterable, Sendable {
   case down
   case end
   case home

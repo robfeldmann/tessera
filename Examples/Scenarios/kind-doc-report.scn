@@ -1,0 +1,15 @@
+# Noor's report with two comments: beside their words, and under the block of them at 40.
+app kinds/doc/report
+size 100x14
+term colors=true theme=probe glyphs=nerdfont
+
+expect wireframe docs/design/kinds/doc.md report-100
+check
+
+resize 80x15
+expect wireframe docs/design/kinds/doc.md report-80
+check
+
+resize 40x21
+expect wireframe docs/design/kinds/doc.md report-40
+check

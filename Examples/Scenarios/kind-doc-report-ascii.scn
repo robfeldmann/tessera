@@ -1,0 +1,7 @@
+# The `report` state in ASCII at 40 columns: the numbers are in brackets.
+app kinds/doc/report
+size 40x21
+term colors=true theme=probe glyphs=ascii
+
+expect wireframe docs/design/kinds/doc.md report-ascii-40
+check

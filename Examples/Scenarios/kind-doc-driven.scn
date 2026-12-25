@@ -1,0 +1,54 @@
+# A report that is commented on and edited, a field, and what the program heard: a comment is
+# written, rewritten and deleted, the source is edited, and what the document does not take
+# goes on to the program.
+app kinds/doc/driven
+size 80x24
+term colors=true theme=probe glyphs=nerdfont
+
+# Up from the first word goes on, and so does Escape with nothing to close.
+expect focused role=doc
+key ArrowUp
+key Escape
+expect text 13 "left over: Up Escape"
+
+# The words of a drag get a comment, which the program sends back with the next number.
+drag 13,10 to 20,10
+click 57,10
+type "How much?"
+key Enter
+expect text 12 "heard: comment"
+expect text 10 "each step is a bit darker②. The code is in draw.py.   │ ② How much?"
+check
+
+# A press on a comment opens it, and its note is written on.
+click 62,3
+type " Go."
+key Enter
+expect text 4 "every harbour in the file.① The tide sets how high    │   Point? It stops there."
+expect text 5 "the water is.                                         │   Go."
+
+# Delete asks the program to remove the comment, and the numbers follow.
+click 62,3
+click 68,6
+expect text 12 "heard: uncomment skerry"
+expect text 10 "each step is a bit darker①. The code is in draw.py.   │ ① How much?"
+
+# A double click edits at the pressed letter, each letter is sent, and the comment stays.
+double-click 7,9
+type "x"
+expect text 11 "heard: change"
+key Escape
+expect text 12 "heard: edited"
+expect text 9 "Making xthe light fade. I draw it in five steps, and"
+expect text 10 "each step is a bit darker①. The code is in draw.py.   │ ① How much?"
+check
+
+# Tab goes to the field and ends the editing on its way.
+key Enter
+expect text 11 "heard: editing"
+key Tab
+expect focused type=Input
+expect text 12 "heard: edited"
+key Shift+Tab
+expect focused role=doc
+check

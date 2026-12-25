@@ -1,0 +1,53 @@
+── chars ──
+# Harbour Lights
+
+Gull Quay at high tide, drawn by my
+program.
+
+## What it does
+
+It reads the list of harbours and paints
+each one at night: sky, lamp, then
+water. My program works for every
+harbour in the file.① The tide sets how
+high the water is.
+│ ① Did you try Skerry Point? It stops
+│   there.
+
+## What was hard
+
+Making the light fade. I draw it in five
+steps②, and each step is a bit darker.
+The code is in draw.py.
+│ ② Show me one step on its own.
+── style ──
+AABBBBBBBBBBBBBB
+
+
+
+
+AAABBBBBBBBBBBB
+
+
+
+.......CCCCCCCCCCCCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCCCCCCD
+
+D.D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+D...AAAAAA
+
+AAABBBBBBBBBBBBB
+
+....................................EEEE
+EEEEED...................FFFFFFFFFFFF
+...............GGGGGGG
+D.D.AAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=indexed(14) bold
+C  underline
+D  fg=indexed(14)
+E  bold underline
+F  italic
+G  fg=indexed(11) bg=#2d2d2d

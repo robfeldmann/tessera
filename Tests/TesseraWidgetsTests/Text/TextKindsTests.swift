@@ -165,7 +165,7 @@ struct `Text kinds` {
 
   @Test
   func `the Text page's fallback count is the kinds that do not draw`() {
-    #expect(fallbackCount(TextKinds.kinds) == 1)
+    #expect(fallbackCount(TextKinds.kinds) == 0)
   }
 
   @Test

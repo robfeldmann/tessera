@@ -1,0 +1,9 @@
+# The reading position without colour is in reverse video.
+app kinds/doc/asked
+size 40x9
+term colors=none glyphs=nerdfont
+
+click 25,5
+expect cell 5,22 reverse
+expect wireframe docs/design/kinds/doc.md reading-mono-40
+check

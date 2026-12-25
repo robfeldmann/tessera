@@ -1,12 +1,12 @@
 ---
 kind: view
-status: wireframed
+status: implemented
 wire: doc
 swift: Doc
 page: Text
 group: documents
 milestone: 5
-cells: fallback
+cells: drawn
 described: true
 props:
 - comment
@@ -54,10 +54,11 @@ A saved note is only asked for: it shows once the program sends it back. An edit
 
 - **Body.** As [Md](md.md#anatomy): prose wraps at the [readable width](../primitives/readable-width.md) or at what the margin leaves, and code and tables may be wider than prose (owner decision, 2026-10-18).
 - **Margin.** 26 cells after a gap of two. It starts after the 72 cells of prose, or after the widest block when a table or code is wider, and never leaves the body more than the width less 28. It is there while `comment` is on or there are comments, so the first comment does not move the text. Its size is [open](#open-questions).
-- **Commented words.** Underlined in the colours they have, then the comment's number in brackets in `accent`. How they are marked is [open](#open-questions). Comments are numbered in the order of their words. Where two overlap, the words they share are underlined once and each number stands at the end of its own words, `[1][2]` when they end together. In code and in a table the words are underlined where they are and the number stands at the end of the row, so no column moves.
+- **Commented words.** Underlined in the colours they have, then the comment's number in `accent`: a circled one, which is at the comment too (owner decision, 2026-12-25). Comments are numbered in the order of their words. Where two overlap, the words they share are underlined once and each number stands at the end of its own words, `①②` when they end together. In code and in a table the words are underlined where they are and the number stands at the end of the row, so no column moves.
 - **Comment.** A [rail](../primitives/leading-rail.md) in `accent`, the number, and the note in `secondary`. It starts on the row where its words start, or one blank row under the comment before it if that one is still going.
+- **Number.** `①` to `⑳`, one cell each, then `[21]`: from `㉑` on the circled numbers are two cells wide. In ASCII every number is in brackets, `[1]`. Tessera counts `①` as one cell, as it does every character of ambiguous width; some terminals draw these two cells wide, and there the rest of the row stands a cell further right.
 - **Reading position.** One word, a chip in the default foreground, while a document that can be commented on or edited has the focus. The keys act there.
-- **Comment button.** While words are selected and `comment` is on, a small primary [button](button.md) in the margin on the row where the selection starts.
+- **Comment button.** While words are selected and `comment` is on, a small primary [button](button.md) in the margin, on the first row from the start of the selection where no comment stands, so it moves none (owner to weigh).
 - **Scrolling.** In a height that is too small the document scrolls, margin and body together, with the scroll mark of a [scroll view](scroll.md). At its full height inside a scroll view it does not: that view moves, and the reading position is what that view keeps in sight.
 
 ## States
@@ -74,13 +75,13 @@ Gull Quay at high tide, drawn by my program.
 ## What it does
 
 It reads the list of harbours and paints each one at night: sky, lamp,
-then water. My program works for every harbour in the file.[1] The tide   │ [1] Did you try Skerry
-sets how high the water is.                                               │     Point? It stops
-                                                                          │     there.
+then water. My program works for every harbour in the file.① The tide     │ ① Did you try Skerry
+sets how high the water is.                                               │   Point? It stops there.
+
 ## What was hard
 
-Making the light fade. I draw it in five steps[2], and each step is a     │ [2] Show me one step on
-bit darker. The code is in draw.py.                                       │     its own.
+Making the light fade. I draw it in five steps②, and each step is a bit   │ ② Show me one step on
+darker. The code is in draw.py.                                           │   its own.
 ```
 
 ```text
@@ -92,13 +93,13 @@ Gull Quay at high tide, drawn by my program.
 ## What it does
 
 It reads the list of harbours and paints each one at night: sky, lamp,
-then water. My program works for every harbour in the file.[1] The tide   │ [1] Did you try Skerry
-sets how high the water is.                                               │     Point? It stops
-                                                                          │     there.
+then water. My program works for every harbour in the file.① The tide     │ ① Did you try Skerry
+sets how high the water is.                                               │   Point? It stops there.
+
 ## What was hard
 
-Making the light fade. I draw it in five steps[2], and each step is a     │ [2] Show me one step on
-bit darker. The code is in draw.py.                                       │     its own.
+Making the light fade. I draw it in five steps②, and each step is a bit   │ ② Show me one step on
+darker. The code is in draw.py.                                           │   its own.
 ── style ──
 AABBBBBBBBBBBBBB
 
@@ -107,13 +108,13 @@ CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 AAABBBBBBBBBBBB
 
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-CCCCCCCCCCCCDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDEEECCCCCCCCC...ECEEECAAAAAAAAAAAAAAAAAA
-CCCCCCCCCCCCCCCCCCCCCCCCCCC...............................................ECCCCCAAAAAAAAAAAAAAA
-..........................................................................ECCCCCAAAAAA
+CCCCCCCCCCCCDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDECCCCCCCCC.....E.E.AAAAAAAAAAAAAAAAAA
+CCCCCCCCCCCCCCCCCCCCCCCCCCC...............................................E...AAAAAAAAAAAAAAAAAAAAAA
+
 AAABBBBBBBBBBBBB
 
-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCFFFFFFFFFFEEECCCCCCCCCCCCCCCCCCCG.....ECEEECAAAAAAAAAAAAAAAAAAA
-GGGGGGGGGGCCCCCCCCCCCCCCCCCHHHHHHHC.......................................ECCCCCAAAAAAAA
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCFFFFFFFFFFECCCCCCCCCCCCCCCCCCCGGGGG...E.E.AAAAAAAAAAAAAAAAAAA
+GGGGGGCCCCCCCCCCCCCCCCCHHHHHHHC...........................................E...AAAAAAAA
 ── legend ──
 .  default
 A  fg=secondary -- notes, heading marks
@@ -129,12 +130,12 @@ H  fg=warning bg=surface
 ```text
 Callouts (100x14, 0-based):
 1. r7 c12-c58     Commented words -- underlined
-2. r7 c59-c61     Number -- `accent`, straight after the words
-3. r7-r9 c74-c99  Comment -- rail, number and note, from the row its words are on
+2. r7 c59         Number -- `accent`, straight after the words
+3. r7-r8 c74-c99  Comment -- rail, number and note, from the row its words are on
 4. r0-r13 c0-c71  Body -- as Md draws it
 ```
 
-```wireframe 80x16 id=report-80
+```wireframe 80x15 id=report-80
 # Harbour Lights
 
 Gull Quay at high tide, drawn by my program.
@@ -142,15 +143,14 @@ Gull Quay at high tide, drawn by my program.
 ## What it does
 
 It reads the list of harbours and paints each one at
-night: sky, lamp, then water. My program works for    │ [1] Did you try Skerry
-every harbour in the file.[1] The tide sets how high  │     Point? It stops
-the water is.                                         │     there.
+night: sky, lamp, then water. My program works for    │ ① Did you try Skerry
+every harbour in the file.① The tide sets how high    │   Point? It stops there.
+the water is.
 
 ## What was hard
 
-Making the light fade. I draw it in five steps[2],    │ [2] Show me one step on
-and each step is a bit darker. The code is in         │     its own.
-draw.py.
+Making the light fade. I draw it in five steps②, and  │ ② Show me one step on
+each step is a bit darker. The code is in draw.py.    │   its own.
 ```
 
 ```text
@@ -162,15 +162,14 @@ Gull Quay at high tide, drawn by my program.
 ## What it does
 
 It reads the list of harbours and paints each one at
-night: sky, lamp, then water. My program works for    │ [1] Did you try Skerry
-every harbour in the file.[1] The tide sets how high  │     Point? It stops
-the water is.                                         │     there.
+night: sky, lamp, then water. My program works for    │ ① Did you try Skerry
+every harbour in the file.① The tide sets how high    │   Point? It stops there.
+the water is.
 
 ## What was hard
 
-Making the light fade. I draw it in five steps[2],    │ [2] Show me one step on
-and each step is a bit darker. The code is in         │     its own.
-draw.py.
+Making the light fade. I draw it in five steps②, and  │ ② Show me one step on
+each step is a bit darker. The code is in draw.py.    │   its own.
 ── style ──
 AABBBBBBBBBBBBBB
 
@@ -179,15 +178,14 @@ CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 AAABBBBBBBBBBBB
 
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDDDD....ECEEECAAAAAAAAAAAAAAAAAA
-DDDDDDDDDDDDDDDDDDDDDDDDDDEEECCCCCCCCCCCCCCCCCCCCCCC..ECCCCCAAAAAAAAAAAAAAA
-CCCCCCCCCCCCC.........................................ECCCCCAAAAAA
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDDDD....E.E.AAAAAAAAAAAAAAAAAA
+DDDDDDDDDDDDDDDDDDDDDDDDDDECCCCCCCCCCCCCCCCCCCCCCC....E...AAAAAAAAAAAAAAAAAAAAAA
+CCCCCCCCCCCCC
 
 AAABBBBBBBBBBBBB
 
-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCFFFFFFFFFFEEEC....ECEEECAAAAAAAAAAAAAAAAAAA
-CCCCCCCCCCCCCCCCCGGGGGGGGGGGGCCCCCCCCCCCCCCCC.........ECCCCCAAAAAAAA
-HHHHHHHC
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCFFFFFFFFFFECCCCC..E.E.AAAAAAAAAAAAAAAAAAA
+CCCCCCCCCCCCCGGGGGGGGGGGGCCCCCCCCCCCCCCCCCHHHHHHHC....E...AAAAAAAA
 ── legend ──
 .  default
 A  fg=secondary
@@ -201,9 +199,9 @@ H  fg=warning bg=surface
 ```
 
 ```text
-Callouts (80x16, 0-based):
-1. r0-r15 c0-c51    Body -- 52 cells beside the margin
-2. r7-r9 c54-c79    First comment -- starts where its words start, wraps after its number
+Callouts (80x15, 0-based):
+1. r0-r14 c0-c51    Body -- 52 cells beside the margin
+2. r7-r8 c54-c79    First comment -- starts where its words start, wraps after its number
 3. r13-r14 c54-c79  Second comment
 ```
 
@@ -220,17 +218,17 @@ program.
 It reads the list of harbours and paints
 each one at night: sky, lamp, then
 water. My program works for every
-harbour in the file.[1] The tide sets
-how high the water is.
-│ [1] Did you try Skerry Point? It stops
-│     there.
+harbour in the file.① The tide sets how
+high the water is.
+│ ① Did you try Skerry Point? It stops
+│   there.
 
 ## What was hard
 
 Making the light fade. I draw it in five
-steps[2], and each step is a bit darker.
+steps②, and each step is a bit darker.
 The code is in draw.py.
-│ [2] Show me one step on its own.
+│ ② Show me one step on its own.
 ```
 
 ```text
@@ -245,17 +243,17 @@ program.
 It reads the list of harbours and paints
 each one at night: sky, lamp, then
 water. My program works for every
-harbour in the file.[1] The tide sets
-how high the water is.
-│ [1] Did you try Skerry Point? It stops
-│     there.
+harbour in the file.① The tide sets how
+high the water is.
+│ ① Did you try Skerry Point? It stops
+│   there.
 
 ## What was hard
 
 Making the light fade. I draw it in five
-steps[2], and each step is a bit darker.
+steps②, and each step is a bit darker.
 The code is in draw.py.
-│ [2] Show me one step on its own.
+│ ② Show me one step on its own.
 ── style ──
 AABBBBBBBBBBBBBB
 
@@ -267,18 +265,19 @@ AAABBBBBBBBBBBB
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 CCCCCCCDDDDDDDDDDDDDDDDDDDDDDDDDD
-DDDDDDDDDDDDDDDDDDDDEEECCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCCCCCCCC
-ECEEECAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-ECCCCCAAAAAA
+DDDDDDDDDDDDDDDDDDDDECCCCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCCCC
+E.E.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+E...AAAAAA
 
 AAABBBBBBBBBBBBB
 
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCFFFF
-FFFFFEEECCCCCCCCCCCCCCCCCCCGGGGGGGGGGGGC
+FFFFFECCCCCCCCCCCCCCCCCCCGGGGGGGGGGGGC
 CCCCCCCCCCCCCCCHHHHHHHC
-ECEEECAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+E.E.AAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
+.  default
 A  fg=secondary
 B  fg=accent bold
 C  fg=primary
@@ -335,17 +334,17 @@ program.
 It reads the list of harbours and paints
 each one at night: sky, lamp, then
 water. My program works for every
-harbour in the file.[1] The tide sets
-how high the water is.
-│ [1] Did you try Skerry Point? It stops
-│     there.
+harbour in the file.① The tide sets how
+high the water is.
+│ ① Did you try Skerry Point? It stops
+│   there.
 
 ## What was hard
 
 Making the light fade. I draw it in five
-steps[2], and each step is a bit darker.
+steps②, and each step is a bit darker.
 The code is in draw.py.
-│ [2] Show me one step on its own.
+│ ② Show me one step on its own.
 ```
 
 ```text
@@ -360,17 +359,17 @@ program.
 It reads the list of harbours and paints
 each one at night: sky, lamp, then
 water. My program works for every
-harbour in the file.[1] The tide sets
-how high the water is.
-│ [1] Did you try Skerry Point? It stops
-│     there.
+harbour in the file.① The tide sets how
+high the water is.
+│ ① Did you try Skerry Point? It stops
+│   there.
 
 ## What was hard
 
 Making the light fade. I draw it in five
-steps[2], and each step is a bit darker.
+steps②, and each step is a bit darker.
 The code is in draw.py.
-│ [2] Show me one step on its own.
+│ ② Show me one step on its own.
 ── style ──
 AABBBBBBBBBBBBBB
 
@@ -382,17 +381,17 @@ AAABBBBBBBBBBBB
 
 
 .......CCCCCCCCCCCCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCCCCCCB
 
-......AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-......AAAAAA
+B.B.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+B...AAAAAA
 
 AAABBBBBBBBBBBBB
 
 ....................................DDDD
-DDDDD......................EEEEEEEEEEEE
+DDDDDB...................EEEEEEEEEEEE
 
-......AAAAAAAAAAAAAAAAAAAAAAAAAAAA
+B.B.AAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
 A  dim
@@ -410,9 +409,9 @@ With `comment` or `edit` on, a document that takes the focus shows where the rea
 ## What it does
 
 It reads the list of harbours and paints each one at
-night: sky, lamp, then water. My program works for    │ [1] Did you try Skerry
-every harbour in the file.[1] The tide sets how high  │     Point? It stops
-the water is.                                         │     there.
+night: sky, lamp, then water. My program works for    │ ① Did you try Skerry
+every harbour in the file.① The tide sets how high    │   Point? It stops there.
+the water is.
 ```
 
 ```text
@@ -420,16 +419,16 @@ the water is.                                         │     there.
 ## What it does
 
 It reads the list of harbours and paints each one at
-night: sky, lamp, then water. My program works for    │ [1] Did you try Skerry
-every harbour in the file.[1] The tide sets how high  │     Point? It stops
-the water is.                                         │     there.
+night: sky, lamp, then water. My program works for    │ ① Did you try Skerry
+every harbour in the file.① The tide sets how high    │   Point? It stops there.
+the water is.
 ── style ──
 AAABBBBBBBBBBBB
 
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDDDD....ECEEECAAAAAAAAAAAAAAAAAA
-DDDDDDDDDDDDDDDDDDDDDDDDDDEEECFFFCCCCCCCCCCCCCCCCCCC..ECCCCCAAAAAAAAAAAAAAA
-CCCCCCCCCCCCC.........................................ECCCCCAAAAAA
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDDDD....E.E.AAAAAAAAAAAAAAAAAA
+DDDDDDDDDDDDDDDDDDDDDDDDDDECFFFCCCCCCCCCCCCCCCCCCC....E...AAAAAAAAAAAAAAAAAAAAAA
+CCCCCCCCCCCCC
 ── legend ──
 .  default
 A  fg=secondary
@@ -442,8 +441,8 @@ F  fg=contrast bg=focus bold -- the reading position
 
 ```text
 Callouts (80x6, 0-based):
-1. r4 c30-c32  Reading position -- one word; Shift with an arrow selects from here
-2. r3 c56-c58  Number -- Enter on any of the words before it opens note 1
+1. r4 c28-c30  Reading position -- one word; Shift with an arrow selects from here
+2. r3 c56      Number -- Enter on any of the words before it opens note 1
 ```
 
 ```wireframe 40x9 id=reading-40
@@ -452,10 +451,10 @@ Callouts (80x6, 0-based):
 It reads the list of harbours and paints
 each one at night: sky, lamp, then
 water. My program works for every
-harbour in the file.[1] The tide sets
-how high the water is.
-│ [1] Did you try Skerry Point? It stops
-│     there.
+harbour in the file.① The tide sets how
+high the water is.
+│ ① Did you try Skerry Point? It stops
+│   there.
 ```
 
 Without colour the position is in reverse video, and so are selected words. The two are never on screen together: a selection takes the place of the position.
@@ -466,10 +465,10 @@ Without colour the position is in reverse video, and so are selected words. The 
 It reads the list of harbours and paints
 each one at night: sky, lamp, then
 water. My program works for every
-harbour in the file.[1] The tide sets
-how high the water is.
-│ [1] Did you try Skerry Point? It stops
-│     there.
+harbour in the file.① The tide sets how
+high the water is.
+│ ① Did you try Skerry Point? It stops
+│   there.
 ```
 
 ```text
@@ -479,26 +478,26 @@ how high the water is.
 It reads the list of harbours and paints
 each one at night: sky, lamp, then
 water. My program works for every
-harbour in the file.[1] The tide sets
-how high the water is.
-│ [1] Did you try Skerry Point? It stops
-│     there.
+harbour in the file.① The tide sets how
+high the water is.
+│ ① Did you try Skerry Point? It stops
+│   there.
 ── style ──
 AAABBBBBBBBBBBB
 
 
 
 .......CCCCCCCCCCCCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCCCCCC....DDD
+CCCCCCCCCCCCCCCCCCCCB.DDD
 
-......AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-......AAAAAA
+B.B.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+B...AAAAAA
 ── legend ──
 .  default
 A  dim
 B  bold
 C  underline
-D  reverse
+D  bold reverse
 ```
 
 A document only to be read has nothing to do at a word, so it has no position. It takes the focus when its height holds fewer rows than it has, scrolls by the keys of a [Scroll](scroll.md#key-table), and shows the focus on its track, as [Code](code.md#a-view-of-its-own) does. Here 6 of 18 rows are in view.
@@ -557,17 +556,18 @@ each step is a bit darker. The code is in draw.py.    ▐Comment  ⏎▌
 AAABBBBBBBBBBBBB
 
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDDDDDDDCCCCC
-CCCCCCCCCCCCCEEEEEEEEEEEECCCCCCCCCCCCCCCCCFFFFFFFC....GHHHHHHHHHHG
+CCCCCCCCCCCCCEEEEEEEEEEEECCCCCCCCCCCCCCCCCFFFFFFFC....GHHHHHHHIIIG
 ── legend ──
 .  default
 A  fg=secondary
 B  fg=accent bold
 C  fg=primary
 D  fg=primary bold
-E  fg=primary italic bg=selection.fill -- selected words
+E  fg=primary bg=selection.fill italic -- selected words
 F  fg=warning bg=surface
 G  fg=accent
 H  fg=contrast bg=accent bold
+I  fg=contrast bg=accent
 ```
 
 ```text
@@ -599,9 +599,9 @@ A press on a comment, or Enter with the position on its words, opens the note fo
 ## What it does
 
 It reads the list of harbours and paints each one at
-night: sky, lamp, then water. My program works for    │ [1] Did you try Skerry
-every harbour in the file.[1] The tide sets how high  │     Point? It stops
-the water is.                                         │     there.
+night: sky, lamp, then water. My program works for    │ ① Did you try Skerry
+every harbour in the file.① The tide sets how high    │   Point? It stops
+the water is.                                         │   there.
                                                       │ ▐Save  ⏎▌ ▐Delete▌
 ```
 
@@ -610,18 +610,18 @@ the water is.                                         │     there.
 ## What it does
 
 It reads the list of harbours and paints each one at
-night: sky, lamp, then water. My program works for    │ [1] Did you try Skerry
-every harbour in the file.[1] The tide sets how high  │     Point? It stops
-the water is.                                         │     there.
+night: sky, lamp, then water. My program works for    │ ① Did you try Skerry
+every harbour in the file.① The tide sets how high    │   Point? It stops
+the water is.                                         │   there.
                                                       │ ▐Save  ⏎▌ ▐Delete▌
 ── style ──
 AAABBBBBBBBBBBB
 
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDDDD....ECEEECFFFFFFFFFFFFFFFFFFGG
-DDDDDDDDDDDDDDDDDDDDDDDDDDEEECCCCCCCCCCCCCCCCCCCCCCC..ECCCCCFFFFFFFFFFFFFFFGGGGG
-CCCCCCCCCCCCC.........................................ECCCCCFFFFFFHGGGGGGGGGGGGG
-......................................................ECEIIIIIIIECJKKKKKKJ
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDDDD....E.E.FFFFFFFFFFFFFFFFFFGGGG
+DDDDDDDDDDDDDDDDDDDDDDDDDDECCCCCCCCCCCCCCCCCCCCCCC....E...FFFFFFFFFFFFFFFGGGGGGG
+CCCCCCCCCCCCC.........................................E...FFFFFFGGGGGGGGGGGGGGGG
+......................................................E.EHHHHIIIE.JKKKKKKJ
 ── legend ──
 .  default
 A  fg=secondary
@@ -631,27 +631,29 @@ D  fg=primary underline
 E  fg=accent
 F  fg=primary bg=surface -- the note, a field on its well
 G  bg=surface
-H  fg=primary reverse -- caret
-I  fg=contrast bg=accent bold
+H  fg=contrast bg=accent bold
+I  fg=contrast bg=accent
 J  fg=faint(destructive)
 K  fg=destructive bg=faint(destructive)
 ```
 
 ```text
 Callouts (80x7, 0-based):
-1. r3-r5 c60-c79  Note field -- grows as it is written
+1. r3-r5 c58-c79  Note field -- grows as it is written; the terminal's cursor is at r5 c64
 2. r6 c56-c64     Save -- a primary button
 3. r6 c66-c73     Delete -- a danger button; deleting everything in the note and saving does the same
 ```
 
-```wireframe 40x8 id=note-40
+```wireframe 40x10 id=note-40
+## What it does
+
 It reads the list of harbours and paints
 each one at night: sky, lamp, then
 water. My program works for every
-harbour in the file.[1] The tide sets
-how high the water is.
-│ [1] Did you try Skerry Point? It stops
-│     there.
+harbour in the file.① The tide sets how
+high the water is.
+│ ① Did you try Skerry Point? It stops
+│   there.
 │ ▐Save  ⏎▌ ▐Delete▌
 ```
 
@@ -691,11 +693,11 @@ bit darker*. The code is in `draw.py`.
 AAABBBBBBBBBBBBB
 
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBAABBBBBBBBBBAABBBBBBBBBBBBBBBBBBBAB
-BBBCBBBBBBABBBBBBBBBBBBBBBBBABBBBBBBAB
+BBBBBBBBBBABBBBBBBBBBBBBBBBBABBBBBBBAB
 ── legend ──
+.  default
 A  fg=secondary -- Markdown marks
 B  fg=primary
-C  fg=primary reverse -- caret
 ```
 
 ```wireframe 40x5 id=editing-40
@@ -811,91 +813,6 @@ Without comments and with `comment` off, the body has the whole width, up to 72 
 - A terminal that does not draw documents shows the source as plain text.
 
 ## Open questions
-
-- **How commented words are tied to their note** (owner to weigh). Drawn on the sentence the teacher asks about.
-
-A: the underline alone, as this page drew it before. Nothing is added to Noor's text, but a link is underlined too, and with two comments in one paragraph nothing says which is which.
-
-```wireframe 80x4 id=question-underline-80
-It reads the list of harbours and paints each one at
-night: sky, lamp, then water. My program works for    │ Did you try Skerry
-every harbour in the file. The tide sets how high     │ Point? It stops there.
-the water is.
-```
-
-```text
-── chars ──
-It reads the list of harbours and paints each one at
-night: sky, lamp, then water. My program works for    │ Did you try Skerry
-every harbour in the file. The tide sets how high     │ Point? It stops there.
-the water is.
-── style ──
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBB....CADDDDDDDDDDDDDDDDDD
-BBBBBBBBBBBBBBBBBBBBBBBBBBAAAAAAAAAAAAAAAAAAAAAAA.....CADDDDDDDDDDDDDDDDDDDDDD
-AAAAAAAAAAAAA
-── legend ──
-.  default
-A  fg=primary
-B  fg=primary underline
-C  fg=accent
-D  fg=secondary
-```
-
-B, recommended and drawn on this page: underline and `[1]`, with the same number at the note. It is clear in every charset, without colour and when notes fold at 40 columns, and it adds three cells to the text.
-
-```wireframe 80x4 id=question-number-80
-It reads the list of harbours and paints each one at
-night: sky, lamp, then water. My program works for    │ [1] Did you try Skerry
-every harbour in the file.[1] The tide sets how high  │     Point? It stops
-the water is.                                         │     there.
-```
-
-```text
-── chars ──
-It reads the list of harbours and paints each one at
-night: sky, lamp, then water. My program works for    │ [1] Did you try Skerry
-every harbour in the file.[1] The tide sets how high  │     Point? It stops
-the water is.                                         │     there.
-── style ──
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBB....CACCCADDDDDDDDDDDDDDDDDD
-BBBBBBBBBBBBBBBBBBBBBBBBBBCCCAAAAAAAAAAAAAAAAAAAAAAA..CAAAAADDDDDDDDDDDDDDD
-AAAAAAAAAAAAA.........................................CAAAAADDDDDD
-── legend ──
-.  default
-A  fg=primary
-B  fg=primary underline
-C  fg=accent
-D  fg=secondary
-```
-
-C: half blocks round the words and a circled number, as in the demo's picture. It is the prettiest of the three and cannot be taken for a link. It adds four cells, the half blocks look like the ends of a button, `①` is two cells wide in some terminals, and the ASCII set needs another look for both.
-
-```wireframe 80x4 id=question-blocks-80
-It reads the list of harbours and paints each one at
-night: sky, lamp, then water. ▐My program works for   │ ① Did you try Skerry
-every harbour in the file.▌ ① The tide sets how high  │   Point? It stops there.
-the water is.
-```
-
-```text
-── chars ──
-It reads the list of harbours and paints each one at
-night: sky, lamp, then water. ▐My program works for   │ ① Did you try Skerry
-every harbour in the file.▌ ① The tide sets how high  │   Point? It stops there.
-the water is.
-── style ──
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAA...BABACCCCCCCCCCCCCCCCCC
-AAAAAAAAAAAAAAAAAAAAAAAAAABABAAAAAAAAAAAAAAAAAAAAAAA..BAAACCCCCCCCCCCCCCCCCCCCCC
-AAAAAAAAAAAAA
-── legend ──
-.  default
-A  fg=primary
-B  fg=accent
-C  fg=secondary
-```
 
 - **What the margin takes, and when** (owner to weigh). It is 26 cells and two blanks: room for four or five words a row beside 72 cells of prose at 100 columns. Under 64 columns the body would have less than 36, so there the comments fold into it. These numbers are Tessera's; nothing recorded gives any. Drawn is a report at 80 columns that has no comment yet.
 

@@ -6,10 +6,10 @@ import TesseraCore
 /// The kind is the wire's own, outside the reference's pages. The source is the program's:
 /// the surface reports an edit with the whole new source, and the program keeps it by
 /// setting it as the text again, which a document ignores when it equals its own source.
-@_spi(Kinds) public struct Doc: KindView {
+@_spi(Kinds) public struct Doc: InteractiveKind, SizeAwareView {
   package static var role: String { "doc" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -21,11 +21,14 @@ import TesseraCore
     ]
   }
 
+  /// Called each time a document is laid out, by a test that counts them.
+  @TaskLocal package static var onLayout: (@Sendable () -> Void)?
+
   /// The Markdown source; a document with none is empty.
   public var text: String?
-  /// Whether a double click enters the document for editing in place.
+  /// Whether a double click, or Enter at a word, enters the document for editing in place.
   public var isEditable = false
-  /// Whether holding a still, non-empty selection offers a Comment bubble.
+  /// Whether selected words offer a Comment button and a comment opens for writing.
   public var isCommentable = false
   /// The comments drawn in the margin.
   public var comments: [DocMarginComment] = []
@@ -37,8 +40,17 @@ import TesseraCore
   private var onEditing: ((Bool) -> Void)?
   private var onUncomment: ((String) -> Void)?
 
+  package var viewState = DocViewState()
+  package var laidOut: LaidOutGeometry?
+
+  package var bodyReadsLaidOutSize: Bool { true }
+
   public var body: some View {
-    FallbackBox(Self.role) {}
+    EnvironmentReader { environment in
+      DocRows(
+        state: viewState, isFocused: environment.isFocused,
+        hoveredButton: environment.hoveredPart.flatMap(DocButton.init))
+    }
   }
 
   /// A document of the Markdown source `text`.
@@ -46,14 +58,14 @@ import TesseraCore
     self.text = text
   }
 
-  /// This document, or not, entered into for editing in place by a double click; Esc or a
-  /// press outside leaves it.
+  /// This document, or not, entered into for editing in place by a double click or by Enter
+  /// at a word; Escape or a press outside leaves it.
   public func edit(_ edit: Bool = true) -> Self {
     setting(\.isEditable, edit)
   }
 
-  /// This document, or not, offering a Comment bubble when the user holds a still,
-  /// non-empty selection.
+  /// This document, or not, offering a Comment button for the words the reader selects, and
+  /// opening a comment for writing.
   public func comment(_ comment: Bool = true) -> Self {
     setting(\.isCommentable, comment)
   }
@@ -93,7 +105,18 @@ import TesseraCore
     setting(\.onEditing, action)
   }
 
-  package func receive(_ event: DescribedEvent) -> EventDisposition {
+  /// Tells the program what the reader did.
+  func send(_ report: DocReport) {
+    switch report {
+    case .change(let source): onChange?(source)
+    case .comment(let target, let note): onComment?(target, note)
+    case .editing(let isEditing): onEditing?(isEditing)
+    case .uncomment(let id): onUncomment?(id)
+    }
+  }
+
+  /// Takes an event of a surface that draws documents itself and reports what was done.
+  func receiveReport(_ event: DescribedEvent) -> EventDisposition {
     let fields: [String: DescriptionValue]
     if case .record(let record)? = event.value {
       fields = record

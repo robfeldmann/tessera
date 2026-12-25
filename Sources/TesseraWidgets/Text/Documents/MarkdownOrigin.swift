@@ -27,6 +27,11 @@ package struct MarkdownOrigin: Equatable, Sendable {
   /// The parts of the text, or none when the text is all one part.
   private var pieces: [Piece] = []
 
+  /// The parts of the source the text stands for, in order.
+  var sources: [Range<Int>] {
+    pieces.isEmpty ? [range] : pieces.map(\.source)
+  }
+
   /// The origin of a text without characters, which would stand at `offset`.
   package init(at offset: Int = 0) {
     range = offset..<offset
