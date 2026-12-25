@@ -34,7 +34,10 @@
   public var comments: [DocMarginComment] = []
   /// The heading to scroll to the top.
   public var jump: DocHeadingJump?
+  /// The notes the program holds that are written and not saved.
+  private(set) var unsavedNotes: [DocUnsavedNote] = []
 
+  private var unsavedNotesBinding: Binding<[DocUnsavedNote]>?
   private var onChange: ((String) -> Void)?
   private var onComment: ((DocCommentTarget, String) -> Void)?
   private var onEditing: ((Bool) -> Void)?
@@ -87,6 +90,21 @@
     setting(\.jump, jump)
   }
 
+  /// This document with its unsaved notes in `notes`, so that the program can say that there
+  /// are some, bring its reader back to one and keep them while the document is not on the
+  /// screen.
+  ///
+  /// The document sets `notes` with every edit of a note. Escape closes a note and leaves its
+  /// text there; the note goes when it is saved or deleted, or when its text is empty. A
+  /// program that sets another value opens the note that says it is open, with that text, and
+  /// closes the others.
+  public func unsavedNotes(_ notes: Binding<[DocUnsavedNote]>) -> Self {
+    var copy = self
+    copy.unsavedNotes = notes.wrappedValue
+    copy.unsavedNotesBinding = notes
+    return copy
+  }
+
   /// This document calling `action` with its whole new source while a reader edits it, and
   /// when the editing ends. The program keeps the edit by setting the source as the text.
   public func onChange(_ action: @escaping (_ source: String) -> Void) -> Self {
@@ -122,6 +140,19 @@
     case .comment(let target, let note): onComment?(target, note)
     case .editing(let isEditing): onEditing?(isEditing)
     case .uncomment(let id): onUncomment?(id)
+    }
+  }
+
+  /// Whether the program keeps the unsaved notes and does not know them as they are.
+  func owesUnsavedNotes(of state: DocState) -> Bool {
+    unsavedNotesBinding != nil && state.owesUnsavedNotes
+  }
+
+  /// Hands the program the unsaved notes, when they are others than it knows of.
+  func tellUnsavedNotes(of state: inout DocState) {
+    if owesUnsavedNotes(of: state) {
+      state.tellUnsavedNotes()
+      unsavedNotesBinding?.wrappedValue = state.unsavedNotes
     }
   }
 
@@ -167,6 +198,23 @@
       return .ignored
     }
     return .handled
+  }
+}
+
+/// A note written in a ``Doc`` and not saved.
+@_spi(Kinds) public struct DocUnsavedNote: Hashable, Sendable {
+  /// What the note is on.
+  public var target: DocCommentTarget
+  /// The text as it was last written.
+  public var text: String
+  /// Whether the note is open for writing, or was closed with Escape.
+  public var isOpen: Bool
+
+  /// A note with `text` on `target`, open for writing unless `isOpen` is `false`.
+  public init(_ target: DocCommentTarget, text: String, isOpen: Bool = true) {
+    self.target = target
+    self.text = text
+    self.isOpen = isOpen
   }
 }
 

@@ -43,6 +43,11 @@ struct DocNoteField: Equatable, Sendable {
     rowCount = layout.rowCount
   }
 
+  /// Takes the text the program put in the note's place.
+  mutating func follow(_ note: String) {
+    Self.entry(note).settle(&text)
+  }
+
   func caret(in note: String) -> TerminalPosition {
     var rows = rows
     return rows.layout(of: note, lines: .wrapped(columns: columns)).position(
@@ -195,6 +200,19 @@ package struct DocViewState: Equatable, Sendable {
   mutating func openField() {
     field = document.note.map { DocNoteField($0.text) }
     keptOfNote = field == nil ? nil : .whole
+  }
+
+  /// Has a field for the note the program opened, or its text in the field of the one that
+  /// was open, where the caret stays with its letters. `before` is that note.
+  mutating func followNote(from before: DocNote?) {
+    guard let note = document.note, note.text != before?.text else {
+      return
+    }
+    guard field != nil, before?.target == note.target else {
+      openField()
+      return
+    }
+    field?.follow(note.text)
   }
 
   mutating func receiveInNote(

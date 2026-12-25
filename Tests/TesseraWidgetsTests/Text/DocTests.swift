@@ -67,6 +67,40 @@ private final class Program {
   }
 }
 
+/// What a program does with the unsaved notes a document tells it.
+private enum NoteKeeping: CaseIterable {
+  case constant
+  case late
+  case writesBack
+}
+
+/// A program that keeps the unsaved notes of a document.
+@MainActor
+private final class NoteKeeper {
+  let keeping: NoteKeeping
+  var notes: [DocUnsavedNote] = []
+  var told: [[DocUnsavedNote]] = []
+
+  init(_ keeping: NoteKeeping = .writesBack) {
+    self.keeping = keeping
+  }
+
+  func document(isCommentable: Bool = true) -> some View {
+    Doc("A lamp on the quay.")
+      .comment(isCommentable)
+      .comments([comment("lamp", "Which?")])
+      .unsavedNotes(
+        Binding(
+          get: { self.notes },
+          set: { notes in
+            self.told.append(notes)
+            if self.keeping == .writesBack {
+              self.notes = notes
+            }
+          }))
+  }
+}
+
 /// A view in a graph, driven event by event and drawn after each.
 @MainActor
 private final class Session {
@@ -739,6 +773,102 @@ struct DocTests {
       })
   }
 
+  // MARK: - Unsaved notes
+
+  @Test(arguments: NoteKeeping.allCases)
+  private func
+    `a note is written the same whatever its program does with what it is told`(
+      _ keeping: NoteKeeping
+    ) throws
+  {
+    let program = NoteKeeper(keeping)
+    let session = Session { program.document() }
+    session.click(0, 60)
+    session.send(press(.home))
+    for (index, character) in "On it".enumerated() {
+      session.send(press(.character(character)))
+      if keeping == .late, index >= 2 {
+        program.notes = program.told[index - 2]
+        session.draw()
+      }
+    }
+
+    #expect(
+      program.told.map { $0.map(\.text) } == [
+        ["OWhich?"], ["OnWhich?"], ["On Which?"], ["On iWhich?"], ["On itWhich?"],
+      ])
+    #expect(session.rows.contains { $0.contains("On itWhich?") })
+    let row = try #require(session.rows.firstIndex { $0.contains("On itWhich?") })
+    let line = session.rows[row]
+    let start = try #require(line.range(of: "On it"))
+    #expect(
+      session.cursor
+        == at(row, line.distance(from: line.startIndex, to: start.upperBound)))
+  }
+
+  @Test
+  func `a program opens a note that was closed, with its text and the caret at its end`()
+    throws
+  {
+    let program = NoteKeeper()
+    let session = Session { program.document() }
+    session.click(0, 60)
+    session.type("!")
+    session.send(press(.escape))
+    #expect(program.notes.map(\.isOpen) == [false])
+    #expect(!session.rows.contains { $0.contains("Which?!") })
+
+    program.notes[0].isOpen = true
+    session.draw()
+    session.type("?")
+    #expect(session.rows.contains { $0.contains("Which?!?") })
+    #expect(program.notes.map(\.text) == ["Which?!?"])
+  }
+
+  @Test
+  func `a document that comes back has the note its program kept`() {
+    let program = NoteKeeper()
+    let first = Session { program.document() }
+    first.click(0, 60)
+    first.type("!")
+
+    let second = Session { program.document() }
+    #expect(second.rows.contains { $0.contains("Which?!") })
+    #expect(program.told.count == 1)
+  }
+
+  @Test
+  func `a document without comments leaves its program the notes for later`() {
+    let program = NoteKeeper()
+    var isCommentable = true
+    let session = Session { program.document(isCommentable: isCommentable) }
+    session.click(0, 60)
+    session.type("!")
+    isCommentable = false
+    session.draw()
+    #expect(program.notes.map(\.text) == ["Which?!"])
+
+    isCommentable = true
+    session.draw()
+    #expect(session.rows.contains { $0.contains("Which?!") })
+  }
+
+  @Test
+  func `a program that drops a note closes it, and is told of one whose comment is gone`()
+  {
+    let program = NoteKeeper()
+    let session = Session { program.document() }
+    session.click(0, 60)
+    session.type("!")
+    program.notes = []
+    session.draw()
+    #expect(!session.rows.contains { $0.contains("Which?!") })
+
+    program.notes = [DocUnsavedNote(.comment("gone"), text: "Lost")]
+    session.draw()
+    #expect(program.told.last?.isEmpty == true)
+  }
+
   // MARK: - Words
 
   @Test
@@ -753,7 +883,6 @@ struct DocTests {
     words.legend.edit = "ändern"
     words.legend.move = "gehen"
     words.legend.select = "wählen"
-    words.legend.submit = "abschicken"
     let program = Program(
       "A lamp on the quay.", comments: [comment("lamp", "Which?")])
     let session = Session { program.document(edit: true).wording(words) }
@@ -767,7 +896,7 @@ struct DocTests {
     #expect(keys() == ["gehen", "wählen", "ändern"])
     session.click(0, 60)
     #expect(session.rows.contains { $0.contains("Sichern") && $0.contains("Löschen") })
-    #expect(keys().isSuperset(of: ["abbrechen", "abschicken"]))
+    #expect(keys().isSuperset(of: ["abbrechen", "sichern"]))
     session.send(press(.escape))
     session.send(
       mouse(.press(.left), at(0, 9)), mouse(.drag(.left), at(0, 17)),

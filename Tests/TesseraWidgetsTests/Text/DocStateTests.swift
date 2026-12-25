@@ -318,6 +318,52 @@ struct DocKeyTests {
   }
 
   @Test
+  func `a note closed with Escape opens again with its text, and is gone once saved`() {
+    let comment = DocMarginComment(id: "a", quote: "Harbour", note: "Lamps?")
+    var state = state(doc(report, comments: [comment]))
+    _ = state.enter()
+    state.write("Whose?")
+    _ = state.escape()
+    #expect(
+      state.unsavedNotes == [DocUnsavedNote(.comment("a"), text: "Whose?", isOpen: false)]
+    )
+
+    _ = state.enter()
+    #expect(state.note?.text == "Whose?")
+    #expect(state.unsavedNotes == [DocUnsavedNote(.comment("a"), text: "Whose?")])
+    _ = state.enter()
+    #expect(state.unsavedNotes.isEmpty)
+  }
+
+  @Test
+  func `a new note closed with Escape opens again at any of its words`() {
+    var state = state(doc(report))
+    _ = state.move(.right, isSelecting: true)
+    _ = state.enter()
+    state.write("Unsaved")
+    _ = state.escape()
+    _ = state.escape()
+    #expect(state.selection == nil)
+
+    _ = state.enter()
+    #expect(state.note?.target == .quote("Harbour Lights", at: 2))
+    #expect(state.note?.text == "Unsaved")
+  }
+
+  @Test
+  func `a note that was emptied is not unsaved, open or closed`() {
+    let comment = DocMarginComment(id: "a", quote: "Harbour", note: "Lamps?")
+    var state = state(doc(report, comments: [comment]))
+    _ = state.enter()
+    state.write("")
+    #expect(state.unsavedNotes.isEmpty)
+    _ = state.escape()
+    #expect(state.unsavedNotes.isEmpty)
+    _ = state.enter()
+    #expect(state.note?.text == comment.note)
+  }
+
+  @Test
   func `Escape closes a note without saving, then empties the selection, then passes`() {
     var state = state(doc(report))
     _ = state.move(.right, isSelecting: true)

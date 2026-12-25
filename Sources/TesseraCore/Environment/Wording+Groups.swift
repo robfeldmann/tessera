@@ -69,7 +69,8 @@ extension Wording {
     @_spi(Kinds) public var higher = "higher"
     /// Makes the number in an input larger.
     @_spi(Kinds) public var increase = "increase"
-    /// Answers a question about removing a row with no.
+    /// Answers a question about removing a row with no, or closes a note whose text comes
+    /// back when the note is opened again.
     @_spi(Kinds) public var keep = "keep"
     /// Moves the thumb of a slider down.
     @_spi(Kinds) public var lower = "lower"

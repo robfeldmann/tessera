@@ -50,6 +50,12 @@ Doc(report)
 
 A saved note is only asked for: it shows once the program sends it back. An edited source shows at once, and stays until the program gives [another text](#editing).
 
+The program can also hold the notes that are written and not saved, with `unsavedNotes`, a binding that is not in the reference and is [offered below](#open-questions). Each has the `target` it is on, its `text`, and `isOpen`. With it a program says that there are some before the reader leaves, brings the reader back to one, and keeps them while the document is not on the screen.
+
+- The document sets the binding with every edit of a note. Escape closes a note and leaves its text there. A note goes from the list when it is saved or deleted, and one that was emptied is not in it.
+- A program that sets another list opens the note that says it is open, with that text and the caret at its end, and closes the others. A note whose comment or words are not in the document is taken off the list.
+- A list the document told of changes nothing when it comes back, late or not, and neither does one that never changes: what is being written stays, and so does the caret.
+
 ## Anatomy
 
 - **Body.** As [Md](md.md#anatomy): prose wraps at the [readable width](../primitives/readable-width.md) or at what the margin leaves, and code and tables may be wider than prose (owner decision, 2026-10-18).
@@ -593,7 +599,7 @@ Callouts (40x6, 0-based):
 
 ### a note open
 
-A press on a comment, or Enter with the position on its words, opens the note for writing; where the words of several overlap, Enter opens the one whose words start last. A new note opens the same way, empty and without `Delete`. Enter saves, so a line break is Ctrl-J, or Shift-Enter where the terminal tells it from Enter, as in an [Editor](editor.md#key-table). A press elsewhere closes a note that was not changed. It saves nothing: a note with unsaved text stays open as it is until it is saved or given up with Escape. The focus goes where the press or Tab sends it, and when the document has it again the keys are the note's. While it stands, a press on another comment or on the text only gives the note the focus back, so there is never a second note. Below 64 columns the open note is under its block.
+A press on a comment, or Enter with the position on its words, opens the note for writing; where the words of several overlap, Enter opens the one whose words start last. A new note opens the same way, empty and without `Delete`. Enter saves, so a line break is Ctrl-J, or Shift-Enter where the terminal tells it from Enter, as in an [Editor](editor.md#key-table). A press elsewhere closes a note that was not changed. It saves nothing: a note with unsaved text stays open as it is until it is saved or closed with Escape. Escape saves nothing either, and keeps the text: the note has it again when it is opened again, a new note from any of its words. The key legend says so: Escape is `keep` while something is written and `cancel` otherwise, and Enter is `save`, as the button is. The focus goes where the press or Tab sends it, and when the document has it again the keys are the note's. While it stands, a press on another comment or on the text only gives the note the focus back, so there is never a second note. Below 64 columns the open note is under its block.
 
 ```wireframe 80x7 id=note-80
 ## What it does
@@ -734,6 +740,7 @@ A document without a source has no rows. With `edit` on it has one blank row, so
 | position       | NodeState   | a word's UTF-16 offset | starts at the first word in view, once the document has the focus, words, and `edit` or `comment` on; at full height that is the first the view around it shows (owner to weigh); a new source keeps the offset, clamped to its end |
 | selection      | NodeState   | UTF-16 range           | emptied by a new source, by Escape, and by a key that moves without Shift                                                                                                                                                           |
 | open note      | NodeState   | comment or range, text | a new note moves with its words in a new source, or to the first place that has them; closed without saving when its comment or its words are gone, or `comment` turns off                                                          |
+| closed notes   | NodeState   | target and text, each  | the text Escape left in a note; one goes when its note is opened again, when its comment or its words are gone, or when `comment` turns off, and `unsavedNotes` keeps it for the program then                                       |
 | row offset     | NodeState   | `Int`                  | clamped to the content; a new layout keeps a position in sight that was in sight before it                                                                                                                                          |
 | last jump      | NodeState   | `n`                    | the same `n` does not scroll again; a heading that is not there scrolls nothing until it is there; none scrolls while editing                                                                                                       |
 | readable width | Environment | cells                  | 72 unless the program sets it                                                                                                                                                                                                       |
@@ -759,7 +766,7 @@ A document with `edit` or `comment` on is one focus stop, and its focus shows as
 | Enter                                    | a note open                                     | sends `comment`, or `uncomment` when the reader emptied an existing note; a note that was empty and still is only closes       | yes      |
 | Ctrl-J, Shift-Enter                      | a note open                                     | a line break                                                                                                                   | yes      |
 | Enter                                    | editing                                         | a line break                                                                                                                   | yes      |
-| Escape                                   | a note open                                     | closes it without saving                                                                                                       | yes      |
+| Escape                                   | a note open                                     | closes it without saving; written text is back when the note is opened again                                                   | yes      |
 | Escape                                   | editing                                         | ends editing; every `change` was sent before                                                                                   | yes      |
 | Tab, Shift-Tab                           | editing                                         | the graph moves the focus, which ends editing                                                                                  | yes      |
 | Up, Down                                 | editing, no row that way                        | none; goes to the views around it                                                                                              | no       |
@@ -819,6 +826,12 @@ Without comments and with `comment` off, the body has the whole width, up to 72 
 - A terminal that does not draw documents shows the source as plain text.
 
 ## Open questions
+
+- **What a program knows of a note that is not saved** (owner to weigh). Only the saved note is reported by an event, so without more a program cannot say that leaving loses one.
+
+A, recommended and written on this page: `unsavedNotes`, a binding to all of them, open and closed. A program counts them, opens one, and gives them back to a document that was off the screen.
+
+B: `onNote`, a report of the text of the open note. A program can say that something is unsaved, but it cannot open the note again or give its text back.
 
 - **What the margin takes, and when** (owner to weigh). It is 26 cells and two blanks: room for four or five words a row beside 72 cells of prose at 100 columns. Under 64 columns the body would have less than 36, so there the comments fold into it. These numbers are Tessera's; nothing recorded gives any. Drawn is a report at 80 columns that has no comment yet.
 

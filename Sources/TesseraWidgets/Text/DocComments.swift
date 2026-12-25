@@ -188,8 +188,10 @@ struct DocNote: Equatable, Sendable {
   /// The text the program holds, empty for a new note.
   var saved: String
 
-  /// Whether the note has text that is not saved.
+  /// Whether the note has text that is not saved, or none where the program holds some.
   var isChanged: Bool { text != saved }
+  /// Whether something written would be lost with the note.
+  var isUnsaved: Bool { isChanged && !text.isEmpty }
 
   init(_ comment: DocMarginComment) {
     target = .comment(comment.id)

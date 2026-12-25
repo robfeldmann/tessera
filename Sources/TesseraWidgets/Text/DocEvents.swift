@@ -137,13 +137,16 @@ private enum DocEvent: Equatable {
 
 extension Doc {
   package var owedEvent: DescribedEvent? {
-    viewState.owed == nil ? nil : DocEvent.settle.described
+    viewState.owed == nil && !owesUnsavedNotes(of: viewState.document)
+      ? nil : DocEvent.settle.described
   }
 
   package func reconcile(
     _ state: inout DocViewState, isFocused: Bool, in environment: EnvironmentValues
   ) {
+    let note = state.document.note
     state.owed = state.document.reconcile(with: self) ?? state.owed
+    state.followNote(from: note)
     state.takeFocus(isFocused)
     state.settleButton(at: environment.now)
     guard let laidOut else {
@@ -180,6 +183,7 @@ extension Doc {
     if let report = outcome.report {
       send(report)
     }
+    tellUnsavedNotes(of: &state.document)
     guard !outcome.isHandled else {
       return .handled
     }
@@ -242,7 +246,7 @@ extension Doc {
       return .handled()
     case .settle:
       defer { state.owed = nil }
-      return state.owed.map { .handled($0) } ?? .passed
+      return .handled(state.owed)
     case .sideways(let block, let cells):
       return state.scrollBlock(block, by: cells) ? .handled() : .passed
     case .wheel(let rows):
@@ -275,8 +279,16 @@ extension Doc {
         KeyPattern(.escape), label: label, event: DocEvent.escape.described, priority: 5)
     }
     if let note = document.note {
-      return DocNoteField.entry(note.text).keys(in: wording) + [
-        escape(wording.legend.cancel)
+      let keys = DocNoteField.entry(note.text).keys(in: wording).map { key in
+        guard key.key == KeyPattern(.enter) else {
+          return key
+        }
+        var save = key
+        save.label = wording.legend.buttonTitle(wording.doc.save)
+        return save
+      }
+      return keys + [
+        escape(note.isUnsaved ? wording.legend.keep : wording.legend.cancel)
       ]
     }
     if document.editing != nil {
