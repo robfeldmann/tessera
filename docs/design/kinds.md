@@ -47,7 +47,7 @@ Each of Tessera's view kinds has one page in `design/kinds/`, whose frontmatter 
 | [`doc`](kinds/doc.md)               | `Doc`          | Text   | documents            | 5         | fallback | yes       | wireframed  |
 | [`md`](kinds/md.md)                 | `Md`           | Text   | documents            | 5         | fallback | yes       | wireframed  |
 | [`text`](kinds/text.md)             | `Text`         | Text   | text-and-marks       | 1         | drawn    | yes       | implemented |
-| [`attachment`](kinds/attachment.md) | `Attachment`   | Data   | images-and-stand-ins | 5         | fallback | yes       | sketch      |
+| [`attachment`](kinds/attachment.md) | `Attachment`   | Data   | images-and-stand-ins | 5         | fallback | yes       | wireframed  |
 | [`avatar`](kinds/avatar.md)         | `Avatar`       | Data   | text-and-marks       | 1         | drawn    | yes       | implemented |
 | [`avatars`](kinds/avatars.md)       | `Avatars`      | Data   | text-and-marks       | 1         | drawn    | yes       | implemented |
 | [`badge`](kinds/badge.md)           | `Badge`        | Data   | text-and-marks       | 1         | drawn    | yes       | implemented |
@@ -92,7 +92,7 @@ Each of Tessera's view kinds has one page in `design/kinds/`, whose frontmatter 
 | [`seg`](kinds/seg.md)               | `Seg`          | Chrome | chrome               | 1         | drawn    | yes       | implemented |
 | [`status`](kinds/status.md)         | `Status`       | Chrome | chrome               | 1         | drawn    | yes       | implemented |
 | [`toast`](kinds/toast.md)           | `Toast`        | Chrome | chrome               | 3         | drawn    | yes       | implemented |
-| [`checklist`](kinds/checklist.md)   | `Checklist`    | Work   | work                 | 5         | fallback | yes       | sketch      |
-| [`message`](kinds/message.md)       | `Message`      | Work   | work                 | 5         | fallback | yes       | sketch      |
-| [`questions`](kinds/questions.md)   | `Questions`    | Work   | work                 | 5         | fallback | yes       | sketch      |
-| [`stacktrace`](kinds/stacktrace.md) | `Stacktrace`   | Work   | work                 | 5         | fallback | yes       | sketch      |
+| [`checklist`](kinds/checklist.md)   | `Checklist`    | Work   | work                 | 5         | fallback | yes       | wireframed  |
+| [`message`](kinds/message.md)       | `Message`      | Work   | work                 | 5         | fallback | yes       | wireframed  |
+| [`questions`](kinds/questions.md)   | `Questions`    | Work   | work                 | 5         | fallback | yes       | wireframed  |
+| [`stacktrace`](kinds/stacktrace.md) | `Stacktrace`   | Work   | work                 | 5         | fallback | yes       | wireframed  |

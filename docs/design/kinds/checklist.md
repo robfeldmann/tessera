@@ -1,6 +1,6 @@
 ---
 kind: view
-status: sketch
+status: wireframed
 wire: checklist
 swift: Checklist
 page: Work
@@ -16,6 +16,423 @@ props:
 
 # Checklist
 
-A todo list.
+The steps of a piece of work and how far each has come: what a teacher does before marked work goes back, the jobs of a release, the stages of a move. A person reads it; the program ticks the steps off as they happen.
 
 TSP reference: `elements/work.md#checklist`.
+
+For boxes a person ticks, use [Checkbox](https://developer.apple.com/design/human-interface-guidelines/toggles) controls in a [Field](field.md). For one amount, use [Progress](progress.md).
+
+## Prior art
+
+- **HIG.** [Disclosure controls](https://developer.apple.com/design/human-interface-guidelines/disclosure-controls) hide detail until it is asked for and keep the heading in sight. Copy: a finished stage folds to its heading, which still says how much it held.
+- **Things and Reminders** count the open tasks of a list beside its name. Copy the count beside the title.
+- **[Taskwarrior](https://taskwarrior.org/docs/)** keeps waiting and blocked tasks apart from the ones that can be started. Copy the split, each with a mark of its own.
+
+## Anatomy
+
+```wireframe 80x10 id=anatomy
+▸ Read the work  ✔ 3/3
+▾ Mark it  1/4
+  ✔ Run draw.py on all five harbours
+  ◐ Comment on the report
+  ⚠ Choose a mark
+    Question 4 has no answer yet
+  ○ Write the note to Noor
+▾ Send it back  1/2
+  ○ Attach the marked report
+  – Print a copy for the folder
+```
+
+```text
+Callouts (80x10, 0-based):
+1. r0 c0-c21 Finished phase -- folded to its row; the tick says that all of it is done
+2. r1 c0-c8 Phase -- the disclosure in `secondary`, the title `primary` bold; content, wraps
+3. r1 c11-c13 Count -- steps done and dropped, of all; `secondary`
+4. r2 c2-c35 Done -- `success` tick, the text recedes to `secondary`
+5. r3 c2-c24 Active -- `accent` mark, `primary` bold; it holds still
+6. r4 c2-c16 Blocked -- `warning` mark, the text `primary`
+7. r5 c4-c31 Note -- under its step; `warning` when blocked, else `secondary`
+8. r6 c2-c25 Pending -- `secondary` ring, the text `primary`
+9. r9 c2-c30 Dropped -- a dash, and struck text in `secondary`
+```
+
+```text
+── chars ──
+▸ Read the work  ✔ 3/3
+▾ Mark it  1/4
+  ✔ Run draw.py on all five harbours
+  ◐ Comment on the report
+  ⚠ Choose a mark
+    Question 4 has no answer yet
+  ○ Write the note to Noor
+▾ Send it back  1/2
+  ○ Attach the marked report
+  – Print a copy for the folder
+── style ──
+s.bbbb.bbb.bbbb..g.sss
+s.bbbb.bb..sss
+..g.sss.sssssss.ss.sss.ssss.ssssssss
+..a.bbbbbbb.bb.bbb.bbbbbb
+..w.pppppp.p.pppp
+....wwwwwwww.w.www.ww.wwwwww.www
+..s.ppppp.ppp.pppp.pp.pppp
+s.bbbb.bb.bbbb..sss
+..s.pppppp.ppp.pppppp.pppppp
+..s.xxxxxxxxxxxxxxxxxxxxxxxxxxx
+── legend ──
+.  default
+s  fg=secondary -- a disclosure, a count, a ring, or the text of a finished step
+b  fg=primary bold -- the title of a phase, or the active step
+g  fg=success -- the tick
+a  fg=accent -- an accent mark
+w  fg=warning -- a blocked step's mark and note
+p  fg=primary -- text
+x  fg=secondary strikethrough -- the text of a dropped step
+```
+
+- **Order.** Steps stay where the program puts them; a finished one does not sink.
+- **What stands out.** The active step is the one bold line among the steps, so it is found first. Dropped is the only struck text.
+- **Count.** Dropped steps count as finished, since nobody is waiting for them.
+
+## Shape
+
+| `mode`           | Looks like                                         | For                                  |
+| ---------------- | -------------------------------------------------- | ------------------------------------ |
+| `full` (default) | phases with their steps                            | a page or a card about the work      |
+| `hud`            | one capsule: the current step and the count of all | a bar that is always in sight        |
+| `reminder`       | one row: how many steps are open, then those steps | a last look before something is sent |
+
+- **One phase without a title** has no row of its own, and its steps start at the left edge.
+- **Folding.** A phase whose steps are all finished starts folded and any other starts open, unless its `collapsed` says so. A person's fold holds as long as the list is on the screen.
+- **An unknown status** reads as pending.
+- **Current step** in the capsule: the first active one, else the first pending one, else `All done`.
+
+## State model
+
+| State         | Owner     | Type                                              | Reset or clamp rule                                           |
+| ------------- | --------- | ------------------------------------------------- | ------------------------------------------------------------- |
+| step status   | program   | `pending`, `active`, `done`, `dropped`, `blocked` | redrawn with each update                                      |
+| fold          | NodeState | `Bool` for each phase, by its `id`                | `collapsed` until a person folds; dropped when the phase goes |
+| cursor        | NodeState | phase `id`                                        | the first phase; the nearest one left when its phase goes     |
+| capsule open  | NodeState | `Bool`                                            | closed at first and when the mode changes                     |
+| reminder open | NodeState | `Bool`                                            | closed at first                                               |
+
+## States
+
+### At 40 columns, with long steps
+
+```wireframe 40x9 id=long-40
+▾ Mark it  1/3
+  ✔ Run draw.py on all five harbours and
+    once with an empty file
+  ◐ Comment on the report: what a
+    reader would still want to know
+  ⚠ Choose a mark
+    Question 4 has no answer yet
+▾ Send it back  0/1
+  ○ Attach the marked report
+```
+
+```text
+Callouts (40x9, 0-based):
+1. r1-r2 c4-c39 Step -- wraps under its first letter, never under its mark
+```
+
+### Focused
+
+```wireframe 40x4 id=focused-40
+▸ Read the work  ✔ 3/3
+▾ Mark it  1/2
+  ✔ Run draw.py
+  ○ Write the note to Noor
+```
+
+```text
+Callouts (40x4, 0-based):
+1. r1 c2-c8 Title -- the phase with the focus: `focus`, bold and underlined
+```
+
+```text
+── chars ──
+▸ Read the work  ✔ 3/3
+▾ Mark it  1/2
+  ✔ Run draw.py
+  ○ Write the note to Noor
+── style ──
+s.bbbb.bbb.bbbb..g.sss
+s.FFFFFFF..sss
+..g.sss.sssssss
+..s.ppppp.ppp.pppp.pp.pppp
+── legend ──
+.  default
+s  fg=secondary -- quiet text
+b  fg=primary bold -- the title of a phase
+g  fg=success -- the tick
+F  fg=focus bold underline -- the label that has the focus
+p  fg=primary -- text
+```
+
+Only phases take the cursor. A list whose single phase has no title takes no focus, since there is nothing to fold.
+
+### One phase, no title
+
+```wireframe 40x3 id=plain-40
+✔ Run draw.py
+◐ Comment on the report
+○ Attach the marked report
+```
+
+```text
+Callouts (40x3, 0-based):
+1. r0-r2 c0-c25 Steps -- no row above them and no indent
+```
+
+### Capsule
+
+`hud` takes the width of its longest row and is cut to its place. Closed, then open:
+
+```wireframe 80x1 id=hud-80
+                                                  ▐◐ Comment on the report  4/9▌
+```
+
+```text
+Callouts (80x1, 0-based):
+1. r0 c51 Mark -- that of the current step
+2. r0 c53-c73 Step -- one row, cut with `…`
+3. r0 c76-c78 Count -- all phases together
+```
+
+```text
+── chars ──
+                                                  ▐◐ Comment on the report  4/9▌
+── style ──
+..................................................caBBBBBBBBBBBBBBBBBBBBBBBBkkkc
+── legend ──
+.  default
+c  fg=surface -- the caps of a raised fill
+a  fg=accent -- an accent mark
+B  fg=primary bg=surface -- the current step on the raised fill
+k  fg=secondary bg=surface -- quiet text on the raised fill
+```
+
+```wireframe 40x11 id=hud-open-40
+╭──────────────────────────────────────╮
+│ ▸ Read the work  ✔ 3/3               │
+│ ▾ Mark it  1/4                       │
+│   ✔ Run draw.py                      │
+│   ◐ Comment on the report            │
+│   ⚠ Choose a mark                    │
+│     Question 4 has no answer yet     │
+│   ○ Write the note to Noor           │
+│ ▸ Send it back  0/2                  │
+╰──────────────────────────────────────╯
+          ▐◐ Comment on the report  4/9▌
+```
+
+```text
+Callouts (40x11, 0-based):
+1. r0-r9 c0-c39 Popover -- the `full` list in an [Overlay](overlay.md), above the capsule and level with its right edge
+2. r8 c2-c20 Phase -- folded by a person
+3. r10 c11-c38 Capsule -- stays where it was
+```
+
+```text
+── chars ──
+╭──────────────────────────────────────╮
+│ ▸ Read the work  ✔ 3/3               │
+│ ▾ Mark it  1/4                       │
+│   ✔ Run draw.py                      │
+│   ◐ Comment on the report            │
+│   ⚠ Choose a mark                    │
+│     Question 4 has no answer yet     │
+│   ○ Write the note to Noor           │
+│ ▸ Send it back  0/2                  │
+╰──────────────────────────────────────╯
+          ▐◐ Comment on the report  4/9▌
+── style ──
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+r.s.bbbb.bbb.bbbb..g.sss...............r
+r.s.bbbb.bb..sss.......................r
+r...g.sss.sssssss......................r
+r...a.bbbbbbb.bb.bbb.bbbbbb............r
+r...w.pppppp.p.pppp....................r
+r.....wwwwwwww.w.www.ww.wwwwww.www.....r
+r...s.ppppp.ppp.pppp.pp.pppp...........r
+r.s.bbbb.bb.bbbb..sss..................r
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+..........caBBBBBBBBBBBBBBBBBBBBBBBBkkkc
+── legend ──
+.  default
+r  fg=border -- a line or an empty track
+s  fg=secondary -- quiet text
+b  fg=primary bold -- the title of a phase, or the active step
+g  fg=success -- the tick
+a  fg=accent -- an accent mark
+w  fg=warning -- a warning
+p  fg=primary -- text
+c  fg=surface -- the caps of a raised fill
+B  fg=primary bg=surface -- the current step on the raised fill
+k  fg=secondary bg=surface -- quiet text on the raised fill
+```
+
+> Wrap exception (rule 1): the capsule is one row, because it stands in a bar; the popover shows the step whole.
+
+When all is done it reads `✔ All done  9/9`.
+
+### Reminder
+
+```wireframe 80x1 id=reminder-80
+▸ ⚠ 4 steps still open  The work goes back to Noor today
+```
+
+```text
+Callouts (80x1, 0-based):
+1. r0 c0 Disclosure -- shows and hides the open steps
+2. r0 c4-c21 Count of open steps -- pending, active and blocked ones
+3. r0 c24-c55 Note -- the list's own `note`, `secondary`; content, wraps
+```
+
+```text
+── chars ──
+▸ ⚠ 4 steps still open  The work goes back to Noor today
+── style ──
+s.w.b.bbbbb.bbbbb.bbbb..sss.ssss.ssss.ssss.ss.ssss.sssss
+── legend ──
+.  default
+s  fg=secondary -- quiet text
+w  fg=warning -- a warning
+b  fg=primary bold -- a name or a title
+```
+
+```wireframe 40x7 id=reminder-40
+▾ ⚠ 4 steps still open
+    The work goes back to Noor today
+    ◐ Comment on the report
+    ⚠ Choose a mark
+      Question 4 has no answer yet
+    ○ Write the note to Noor
+    ○ Attach the marked report
+```
+
+```text
+Callouts (40x7, 0-based):
+1. r1 c4-c35 Note -- below the count where the row has no room
+2. r2-r6 c4-c33 Open steps -- no phase rows and no finished steps
+```
+
+With nothing open, a reminder draws nothing.
+
+### Empty
+
+A list with no steps draws nothing in `full`, and `No steps` in the capsule. A phase with no steps keeps its row and has no count.
+
+## Key table
+
+| Key          | Precondition                 | Effect                                     | Consumed |
+| ------------ | ---------------------------- | ------------------------------------------ | -------- |
+| ↓, ↑         | `full`, another phase there  | moves the cursor to it                     | yes      |
+| ↓, ↑         | `full`, at the last or first | goes on to the page                        | no       |
+| Enter, Space | `full` or `reminder`         | folds or unfolds                           | yes      |
+| →, ←         | `full` or `reminder`         | unfolds, folds; nothing when it is already | yes      |
+| Enter, Space | `hud`                        | opens or closes the popover: `activate`    | yes      |
+| Escape       | `hud`, open                  | closes the popover                         | yes      |
+
+## Mouse table
+
+Regions are the callouts of `anatomy`, `hud-80` and `reminder-80`.
+
+| Event | Region         | Precondition | Effect                                        | Consumed |
+| ----- | -------------- | ------------ | --------------------------------------------- | -------- |
+| click | Phase          | always       | takes the focus, folds or unfolds             | yes      |
+| click | Finished phase | always       | takes the focus, folds or unfolds             | yes      |
+| click | Pending        | always       | nothing: a step reports work and is no button | no       |
+| click | Step           | `hud`        | opens or closes the popover: `activate`       | yes      |
+| click | Disclosure     | `reminder`   | shows or hides the open steps                 | yes      |
+
+The whole row of a phase or a reminder counts, and so does the whole capsule. Folding reports nothing; `activate` comes with `hud` as its item.
+
+## Colour
+
+| Part                      | Role                                        |
+| ------------------------- | ------------------------------------------- |
+| title, active step        | `primary` bold                              |
+| pending and blocked steps | `primary`                                   |
+| finished steps, counts    | `secondary`                                 |
+| dropped step              | `secondary`, struck                         |
+| marks                     | `success`, `accent`, `warning`, `secondary` |
+| title with the focus      | `focus` bold underlined                     |
+| capsule                   | `primary` on `surface`                      |
+
+## Degradation
+
+`NO_COLOR` keeps every mark, bold for the active step and dim for finished ones; brackets take the capsule's caps:
+
+```wireframe 40x9 id=mono-40
+▸ Read the work  ✔ 3/3
+▾ Mark it  2/5
+  ✔ Run draw.py
+  ◐ Comment on the report
+  ⚠ Choose a mark
+    Question 4 has no answer yet
+  ○ Write the note to Noor
+  – Print a copy for the folder
+          [◐ Comment on the report  5/8]
+```
+
+```text
+Callouts (40x9, 0-based):
+1. r3 c4-c24 Active -- bold
+2. r7 c4-c30 Dropped -- dim and struck
+```
+
+In ASCII each mark stands in square brackets, so the marks stay in one column:
+
+```wireframe 40x9 id=ascii-40
++ Read the work  [x] 3/3
+- Mark it  2/5
+  [x] Run draw.py
+  [>] Comment on the report
+  [!] Choose a mark
+      Question 4 has no answer yet
+  [ ] Write the note to Noor
+  [-] Print a copy for the folder
+        [[>] Comment on the report  5/8]
+```
+
+```text
+Callouts (40x9, 0-based):
+1. r2 c2-c4 Done -- not `[ok]`, which is four cells and would shift the column
+2. r3 c2-c4 Active -- the step being worked on
+3. r7 c2-c4 Dropped -- the dash in the box
+```
+
+## Open questions
+
+- **A finished step.** Proposed: a green tick and quiet text, because a finished step is often read again and only a dropped one is struck. (owner to weigh) The alternative strikes both, as paper lists do, so only the mark tells done from dropped:
+
+```text standalone
+── chars ──
+▾ Mark it  3/5
+  ✔ Run draw.py on all five
+    harbours
+  ✔ Read the report
+  ◐ Comment on the report
+  ○ Write the note to Noor
+  – Print a copy for the folder
+── style ──
+s.bbbb.bb..sss
+..g.xxxxxxxxxxxxxxxxxxxxxxx
+....xxxxxxxx
+..g.xxxxxxxxxxxxxxx
+..a.bbbbbbb.bb.bbb.bbbbbb
+..s.ppppp.ppp.pppp.pp.pppp
+..s.xxxxxxxxxxxxxxxxxxxxxxxxxxx
+── legend ──
+.  default
+s  fg=secondary -- a disclosure, a count, a ring, or a dash
+b  fg=primary bold -- the title of the phase, or the active step
+g  fg=success -- the tick
+x  fg=secondary strikethrough -- struck text
+a  fg=accent -- an accent mark
+p  fg=primary -- text
+```
