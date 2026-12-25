@@ -1,0 +1,685 @@
+---
+kind: widget
+status: wireframed
+---
+
+# Checkbox
+
+A box that is checked or not, with its label beside it: an answer in a form, one of several choices that do not exclude each other, or a parent that stands for the boxes under it. The program owns the value; a checkbox draws it and asks for the other one.
+
+Use a [`Switch`](../kinds/switch.md) for a setting that takes effect at once, a checkbox for an answer that is read when the form is sent and for any group of yes-or-no choices, and a [`RadioGroup`](radio-group.md) when exactly one of several can hold. A long list to pick from is a [`MultiPicker`](multi-picker.md).
+
+## Prior art
+
+- **SwiftUI.** [`Toggle` with `.checkbox`](https://developer.apple.com/documentation/swiftui/togglestyle/checkbox) puts the box before its label. [`Toggle(sources:isOn:)`](https://developer.apple.com/documentation/swiftui/toggle/init%28sources:ison:label:%29) makes one control of a collection of values. Copy both. The [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/toggles) give the box its three signs (nothing, a tick, a dash), show a hierarchy by indenting the children, and introduce a group with a label. Copy all three.
+- **W3C.** The [checkbox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/) changes the box on Space and gives the parent the value `mixed` when its children differ. Copy it.
+- **Textual.** [`ToggleButton`](https://github.com/Textualize/textual/blob/main/src/textual/widgets/_toggle_button.py), which `Checkbox` and `RadioButton` share, takes Enter and Space and a click anywhere on it. Copy the keys and the target. Reject its box, a filled `▐X▌` checked or not, whose state rests on the colour of the `X`, and its label, one row cut with an ellipsis.
+- **Terminal.Gui.** [`CheckBox`](https://github.com/gui-cs/Terminal.Gui/blob/main/Terminal.Gui/Views/CheckBox.cs) has a third state that a person can reach only when `AllowCheckStateNone` is set, and leaves it for checked. Copy the way out; reject the way in, since a parent is mixed only because its children differ.
+- **Ratatui.** It has no checkbox of its own. [rat-widget](https://github.com/thscharler/rat-salsa/blob/master/rat-widget/src/checkbox.rs) draws `[✓]` and `[ ]` and takes Enter and Space; copy both. [tui-checkbox](https://github.com/sorinirimies/tui-checkbox/blob/main/src/symbols.rs) draws `☑` and `☐`, one cell each (see [Open questions](#open-questions)).
+- **huh and Ink UI.** Both have a list to pick from and no single checkbox: [huh](https://github.com/charmbracelet/huh/blob/main/keymap.go) flips a row with Space or `x` and leaves with Enter, and [Ink UI](https://github.com/vadimdemedes/ink-ui/blob/main/source/components/multi-select/use-multi-select.ts) flips with Space and submits with Return. That is a list's behaviour; reject it for a form's boxes.
+
+## API direction
+
+```swift
+Checkbox("Send a weekly summary", isOn: $settings.sendsSummary)
+    .hint("Mondays at 9:00, by email")
+
+Checkbox("Sync settings", isOn: settings.syncs)
+    .disabled(reason: "Managed by your team")
+    .onChange { isOn in model.setSyncs(isOn) }
+
+Field("Notify me about") {
+    VStack {
+        Checkbox("All events", sources: $events, isOn: \.notifies)
+        ForEach(events) { event in
+            Checkbox(event.name, isOn: event.notifies)
+                .onChange { isOn in model.setNotifies(isOn, for: event.id) }
+                .padding(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 0))
+        }
+    }
+}
+```
+
+```swift
+public struct Checkbox: View {
+    public init(_ label: String? = nil, isOn: Bool)
+    public init(_ label: String? = nil, isOn: Binding<Bool>)
+    public init<Element>(
+        _ label: String? = nil, sources: Binding<[Element]>, isOn: WritableKeyPath<Element, Bool>)
+
+    public func mixed(_ isMixed: Bool = true) -> Self
+    public func hint(_ hint: String) -> Self
+    public func disabled(_ disabled: Bool = true) -> Self
+    public func disabled(reason: String) -> Self
+    public func onChange(_ perform: @escaping (Bool) -> Void) -> Self
+}
+```
+
+- The value comes in as a `Bool` with `onChange`, as on `Switch`, or as a `Binding`, as on `Input`. With both, the binding is written first.
+- `sources` derives the parent's state: checked when every element is on, empty when none is or the collection is empty, mixed otherwise. A change writes every element. A parent that must leave some children alone, such as disabled ones, uses `isOn`, `mixed` and `onChange` instead, and the program decides.
+- A group is a [`Field`](../kinds/field.md) with a stack of checkboxes in it, not a view of its own: the field already draws the name, the hint and the error, and the children are indented with padding. The stack keeps them in a column, since a field sets several controls side by side.
+
+## Anatomy
+
+```wireframe 40x2 id=anatomy
+[✓] Send a weekly summary
+    Mondays at 9:00, by email
+```
+
+```text
+Callouts (40x2, 0-based):
+1. r0 c0-c2  Box -- `[✓]` checked, `[ ]` empty, `[-]` mixed
+2. r0 c4-c24  Label -- `primary`, one blank after the box
+3. r1 c4-c28  Hint -- `secondary`, from the first column of the label
+```
+
+```text
+── chars ──
+[✓] Send a weekly summary
+    Mondays at 9:00, by email
+── style ──
+aAa.pppp.p.pppppp.ppppppp
+....ddddddd.dd.ddddd.dd.ddddd
+── legend ──
+.  default
+a  fg=accent -- the brackets of a filled mark
+A  fg=accent bold -- the sign inside a filled mark
+p  fg=primary -- a label
+d  fg=secondary -- a hint
+```
+
+- **Box.** Three cells in every charset, so nothing shifts: square brackets around a tick, a dash or a blank. The sign says the state without colour. Square brackets mean that several can be checked; the round ones of a [`RadioGroup`](radio-group.md) mean that one can.
+- **Label.** It wraps and is never cut.
+- **Hint.** One plain sentence about the choice. A reason for being disabled takes its place.
+- **Not a Markdown task.** A task line in [Markdown](../kinds/md.md) has a list marker before its box, `- [x]`, in `info`, and its box is `primary` bold with an `x`. A checkbox has no marker, colours its box and draws a tick. In ASCII both signs are `x`, and the marker tells them apart.
+- **Beside a switch.** A `compact` [`Switch`](../kinds/switch.md) is a filled box, `▐✓▌`. Without colour and in ASCII it draws the same three cells as a checkbox; both then say the same thing, on or off, and take the same keys.
+
+## States
+
+### Checked, empty, mixed and disabled
+
+```wireframe 40x10 id=states-40
+[✓] Show hidden files
+
+[ ] Follow symbolic links
+
+[-] All file types
+
+[✓] Sync settings
+    Managed by your team
+
+[ ] Offline mode
+```
+
+```text
+Callouts (40x10, 0-based):
+1. r0 c0-c2  Box, checked -- brackets in `accent`, the tick in `accent` bold
+2. r2 c0-c2  Box, empty -- brackets in `secondary`
+3. r4 c0-c2  Box, mixed -- a dash where the tick would be, in the same colours
+4. r6 c0-c16  Disabled -- box and label in `disabled`; the tick still says the state
+5. r7 c4-c23  Reason -- `disabled` in italic, where a hint would stand
+```
+
+```text
+── chars ──
+[✓] Show hidden files
+
+[ ] Follow symbolic links
+
+[-] All file types
+
+[✓] Sync settings
+    Managed by your team
+
+[ ] Offline mode
+── style ──
+aAa.pppp.pppppp.ppppp
+
+b.b.pppppp.pppppppp.ppppp
+
+aAa.ppp.pppp.ppppp
+
+xxx.xxxx.xxxxxxxx
+....iiiiiii.ii.iiii.iiii
+
+x.x.xxxxxxx.xxxx
+── legend ──
+.  default
+b  fg=secondary -- the brackets of an empty mark
+a  fg=accent -- the brackets of a filled mark
+A  fg=accent bold -- the sign inside a filled mark
+p  fg=primary -- a label
+x  fg=disabled -- disabled
+i  fg=disabled italic -- the reason something is disabled
+```
+
+### Focused
+
+One checkbox has the focus at a time; three are drawn together to compare them.
+
+```wireframe 40x6 id=focused-40
+[✓] Show hidden files
+
+[ ] Follow symbolic links
+    Slower on network drives
+
+[✓]
+```
+
+```text
+Callouts (40x6, 0-based):
+1. r0 c4-c20  Label -- focused: `focus`, bold and underlined; the box keeps its colours
+2. r2 c4-c24  Label -- the same on an empty box; the hint does not change
+3. r5 c0-c2  Box with no label -- all three cells on `solid(focus)`
+```
+
+```text
+── chars ──
+[✓] Show hidden files
+
+[ ] Follow symbolic links
+    Slower on network drives
+
+[✓]
+── style ──
+aAa.FFFFFFFFFFFFFFFFF
+
+b.b.FFFFFFFFFFFFFFFFFFFFF
+....dddddd.dd.ddddddd.dddddd
+
+HHH
+── legend ──
+.  default
+b  fg=secondary -- the brackets of an empty mark
+a  fg=accent -- the brackets of a filled mark
+A  fg=accent bold -- the sign inside a filled mark
+d  fg=secondary -- a hint
+F  fg=focus bold underline -- the label that has the focus
+H  fg=contrast bg=focus bold -- a focused box with no label
+```
+
+### Hover
+
+A checkbox has no hover look, as a switch and a field have none: nothing changes under the pointer until a press.
+
+### A group with a parent
+
+The parent is mixed while its children differ, and here it has the focus.
+
+```wireframe 40x5 id=group-mixed-40
+Notify me about
+[-] All events
+    [✓] Failed runs
+    [ ] Finished runs
+    [✓] New releases
+```
+
+```text
+Callouts (40x5, 0-based):
+1. r0 c0-c14  Field label -- the name of the group, in `focus` bold while a box in it has the focus
+2. r1 c0-c13  Parent -- one checkbox that stands for the three under it
+3. r2-r4 c4-c20  Children -- one checkbox each, indented by the width of a box and a blank
+```
+
+```text
+── chars ──
+Notify me about
+[-] All events
+    [✓] Failed runs
+    [ ] Finished runs
+    [✓] New releases
+── style ──
+ffffff.ff.fffff
+aAa.FFFFFFFFFF
+....aAa.pppppp.pppp
+....b.b.pppppppp.pppp
+....aAa.ppp.pppppppp
+── legend ──
+.  default
+b  fg=secondary -- the brackets of an empty mark
+a  fg=accent -- the brackets of a filled mark
+A  fg=accent bold -- the sign inside a filled mark
+p  fg=primary -- a label
+F  fg=focus bold underline -- the label that has the focus
+f  fg=focus bold -- the name of the field or group that has the focus
+```
+
+After Space, or a press on the parent:
+
+```wireframe 40x5 id=group-checked-40
+Notify me about
+[✓] All events
+    [✓] Failed runs
+    [✓] Finished runs
+    [✓] New releases
+```
+
+```text
+Callouts (40x5, 0-based):
+1. r1 c0-c2  Parent -- a press on the mixed box checks every child
+2. r2-r4 c4-c6  Children -- all checked, so the parent draws the tick
+```
+
+```text
+── chars ──
+Notify me about
+[✓] All events
+    [✓] Failed runs
+    [✓] Finished runs
+    [✓] New releases
+── style ──
+ffffff.ff.fffff
+aAa.FFFFFFFFFF
+....aAa.pppppp.pppp
+....aAa.pppppppp.pppp
+....aAa.ppp.pppppppp
+── legend ──
+.  default
+a  fg=accent -- the brackets of a filled mark
+A  fg=accent bold -- the sign inside a filled mark
+p  fg=primary -- a label
+F  fg=focus bold underline -- the label that has the focus
+f  fg=focus bold -- the name of the field or group that has the focus
+```
+
+### Long labels
+
+```wireframe 40x7 id=wrap-40
+[✓] Send a weekly summary of failed runs
+    to everyone on the team
+    People who left the team in the last
+    week still get one
+
+[ ] Include the full log of every failed
+    step in the message
+```
+
+```text
+Callouts (40x7, 0-based):
+1. r0 c0-c2  Box -- stays on the first row
+2. r0-r1 c4-c39  Label -- wraps between words; later rows start under its first column
+3. r2-r3 c4-c39  Hint -- wraps the same way
+```
+
+```text
+── chars ──
+[✓] Send a weekly summary of failed runs
+    to everyone on the team
+    People who left the team in the last
+    week still get one
+
+[ ] Include the full log of every failed
+    step in the message
+── style ──
+aAa.pppp.p.pppppp.ppppppp.pp.pppppp.pppp
+....pp.pppppppp.pp.ppp.pppp
+....dddddd.ddd.dddd.ddd.dddd.dd.ddd.dddd
+....dddd.ddddd.ddd.ddd
+
+b.b.ppppppp.ppp.pppp.ppp.pp.ppppp.pppppp
+....pppp.pp.ppp.ppppppp
+── legend ──
+.  default
+b  fg=secondary -- the brackets of an empty mark
+a  fg=accent -- the brackets of a filled mark
+A  fg=accent bold -- the sign inside a filled mark
+p  fg=primary -- a label
+d  fg=secondary -- a hint
+```
+
+### Error in a field
+
+A checkbox does not judge its own value. The field that holds it carries the error, and the box shows which answer is meant.
+
+```wireframe 40x4 id=field-error-40
+Terms *
+[ ] I have read and accept the terms of
+    use
+✘ Accept the terms to go on
+```
+
+```text
+Callouts (40x4, 0-based):
+1. r0 c0-c6  Field label -- `error`, with the required mark
+2. r1 c0-c2  Box -- brackets in `error` while the field that holds it has one
+3. r1-r2 c4-c39  Label -- stays `primary`
+4. r3 c0-c26  Message -- the field draws it, with its mark
+```
+
+```text
+── chars ──
+Terms *
+[ ] I have read and accept the terms of
+    use
+✘ Accept the terms to go on
+── style ──
+eeeee.e
+e.e.p.pppp.pppp.ppp.pppppp.ppp.ppppp.pp
+....ppp
+e.eeeeee.eee.eeeee.ee.ee.ee
+── legend ──
+.  default
+p  fg=primary -- a label
+e  fg=error -- an error
+```
+
+### Narrow
+
+```wireframe 12x5 id=narrow-12
+[✓] Show
+    dotfiles
+
+[-] All
+    types
+```
+
+```text
+Callouts (12x5, 0-based):
+1. r0-r1 c4-c11  Label -- wraps under itself
+2. r3 c0-c2  Box -- never wraps away from the first row of its label
+```
+
+```text
+── chars ──
+[✓] Show
+    dotfiles
+
+[-] All
+    types
+── style ──
+aAa.pppp
+....pppppppp
+
+aAa.ppp
+....ppppp
+── legend ──
+.  default
+a  fg=accent -- the brackets of a filled mark
+A  fg=accent bold -- the sign inside a filled mark
+p  fg=primary -- a label
+```
+
+### Minimum
+
+A checkbox with a label needs five columns: the box, a blank and one column of label. In three or four columns, or without a label, the box stands alone.
+
+```wireframe 3x1 id=min-3
+[✓]
+```
+
+```text
+Callouts (3x1, 0-based):
+1. r0 c0-c2  Box -- alone
+```
+
+```text
+── chars ──
+[✓]
+── style ──
+aAa
+── legend ──
+.  default
+a  fg=accent -- the brackets of a filled mark
+A  fg=accent bold -- the sign inside a filled mark
+```
+
+### ASCII
+
+```wireframe 40x8 id=ascii-40
+Notify me about
+[-] All events
+    [x] Failed runs
+    [ ] Finished runs
+    [x] New releases
+
+[x] Sync settings
+    Managed by your team
+```
+
+```text
+Callouts (40x8, 0-based):
+1. r1 c0-c2  Box, mixed -- the same dash
+2. r2 c4-c6  Box, checked -- `x` for the tick
+3. r3 c4-c6  Box, empty -- the same
+```
+
+```text
+── chars ──
+Notify me about
+[-] All events
+    [x] Failed runs
+    [ ] Finished runs
+    [x] New releases
+
+[x] Sync settings
+    Managed by your team
+── style ──
+pppppp.pp.ppppp
+aAa.ppp.pppppp
+....aAa.pppppp.pppp
+....b.b.pppppppp.pppp
+....aAa.ppp.pppppppp
+
+xxx.xxxx.xxxxxxxx
+....iiiiiii.ii.iiii.iiii
+── legend ──
+.  default
+b  fg=secondary -- the brackets of an empty mark
+a  fg=accent -- the brackets of a filled mark
+A  fg=accent bold -- the sign inside a filled mark
+p  fg=primary -- a label
+x  fg=disabled -- disabled
+i  fg=disabled italic -- the reason something is disabled
+```
+
+### Without colour
+
+```wireframe 40x8 id=no-colour-40
+Notify me about
+[-] All events
+    [✓] Failed runs
+    [ ] Finished runs
+    [✓] New releases
+
+[✓] Sync settings
+    Managed by your team
+```
+
+```text
+Callouts (40x8, 0-based):
+1. r0 c0-c14  Field label -- bold while a box in it has the focus
+2. r1 c4-c13  Label -- focused: bold and underlined
+3. r2 c4-c6  Box -- the sign is bold, the brackets are plain
+4. r6-r7 c0-c23  Disabled -- dim, the reason dim and italic
+```
+
+```text
+── chars ──
+Notify me about
+[-] All events
+    [✓] Failed runs
+    [ ] Finished runs
+    [✓] New releases
+
+[✓] Sync settings
+    Managed by your team
+── style ──
+MMMMMM.MM.MMMMM
+.M..UUUUUUUUUU
+.....M
+
+.....M
+
+mmm.mmmm.mmmmmmmm
+....IIIIIII.II.IIII.IIII
+── legend ──
+.  default
+M  bold -- the sign inside a filled mark, or the name that has the focus
+U  bold underline -- the label that has the focus
+m  dim -- a hint, or something disabled
+I  dim italic -- the reason something is disabled
+```
+
+## State model
+
+| State            | Owner       | Type             | Reset or clamp rule                                                              |
+| ---------------- | ----------- | ---------------- | -------------------------------------------------------------------------------- |
+| isOn             | Binding     | `Bool`           | The program's. Read on every draw; a checkbox only asks for the other value.     |
+| sources          | Binding     | `[Element]`      | The program's. A change writes the asked value to every element.                 |
+| state            | derived     | off, on or mixed | From `isOn` and `mixed`, or from `sources`. `mixed` wins over `isOn`.            |
+| pressed          | NodeState   | `Bool`           | True from a press to its release; cleared when the checkbox is disabled or gone. |
+| is focused       | Environment | `Bool`           | A disabled checkbox takes no focus.                                              |
+| field is invalid | Environment | `Bool`           | Set by the field while it has an error; colours the box.                         |
+
+A person never makes a box mixed: from mixed, a change asks for checked.
+
+## Key table
+
+| Key                   | Precondition          | Effect                                         | Consumed |
+| --------------------- | --------------------- | ---------------------------------------------- | -------- |
+| Space, Enter          | focused, off or mixed | asks for on                                    | yes      |
+| Space, Enter          | focused, on           | asks for off                                   | yes      |
+| Tab, Shift-Tab        | always                | none; focus moves to the next or previous view | no       |
+| arrows, any other key | always                | none                                           | no       |
+
+Every checkbox is its own stop for Tab, in a group too, because each is its own answer. Enter flips the box as it flips a [`Switch`](../kinds/switch.md#key-table), so the two controls of a form agree; a form is sent from its button or its own key.
+
+## Mouse table
+
+| Event | Region       | Precondition                                  | Effect                                                         | Consumed |
+| ----- | ------------ | --------------------------------------------- | -------------------------------------------------------------- | -------- |
+| click | Box, Label   | enabled                                       | moves focus to it, then asks for the other value as Space does | yes      |
+| click | Hint, Reason | always                                        | none; the click falls through to the views behind              | no       |
+| click | Field label  | enabled, the checkbox has no label of its own | the same as on the box                                         | yes      |
+| click | Field label  | enabled, the checkbox has its own label       | moves focus to the first checkbox and changes nothing          | yes      |
+| click | Box, Label   | disabled                                      | none; the click falls through                                  | no       |
+| drag  | Box, Label   | pressed                                       | let go off the checkbox: asks for nothing                      | yes      |
+| wheel | any          | always                                        | none; the view around it scrolls                               | no       |
+
+A click is a press and its release on the same checkbox. The blank between the box and its label belongs to the target, and so do all rows of a wrapped label. A press on the name of a group must not check its first box, which is why a checkbox with its own label only takes the focus from it.
+
+## Description
+
+What a test and an assistive tool read. The label is the checkbox's own, or that of the field around it when it has none.
+
+| Part     | Value                                  |
+| -------- | -------------------------------------- |
+| role     | `checkbox`                             |
+| label    | `Send a weekly summary`                |
+| value    | `off`, `on` or `mixed`                 |
+| hint     | the hint, or the reason while disabled |
+| disabled | `true` while it is                     |
+| action   | `toggle`, with the value it asks for   |
+
+## Sizing
+
+| Proposal                   | Result | Rule                                                     |
+| -------------------------- | ------ | -------------------------------------------------------- |
+| nil x nil, `Show dotfiles` | 17x1   | box, one blank, label                                    |
+| 40 x 1, `Show dotfiles`    | 17x1   | hugs its content and leaves the rest                     |
+| 12 x nil, `Show dotfiles`  | 12x2   | the label wraps                                          |
+| 200 x nil, `Show dotfiles` | 17x1   | never grows past its content                             |
+| 4 x nil, `Show dotfiles`   | 3x1    | under five columns the box stands alone                  |
+| 1 x 1                      | 1x1    | under three columns the sign alone: `✓`, `-`, or a blank |
+
+## Environment
+
+Dark and light terminals draw the same cells; the roles take their colours from the terminal's own. The values are those of the Miniwinter themes in the [reference values](../tokens.md#reference-values).
+
+| Part                                 | Role                         | Dark         | Light        | `NO_COLOR`                         |
+| ------------------------------------ | ---------------------------- | ------------ | ------------ | ---------------------------------- |
+| label                                | `primary`                    | default text | default text | plain                              |
+| label with the focus                 | `focus`, bold and underlined | `#d8d4cd`    | `#312e29`    | bold and underlined                |
+| brackets, empty                      | `secondary`                  | `#888e8d`    | `#646562`    | plain                              |
+| brackets, filled                     | `accent`                     | `#a6e1e2`    | `#005657`    | plain                              |
+| sign                                 | `accent`, bold               | `#a6e1e2`    | `#005657`    | bold                               |
+| hint                                 | `secondary`                  | `#888e8d`    | `#646562`    | dim                                |
+| brackets and sign in a failing field | `error`                      | `#fac5c7`    | `#5c1b24`    | plain; the field's message says it |
+| anything disabled                    | `disabled`                   | `#6b7475`    | `#7e807f`    | dim                                |
+| reason                               | `disabled`, italic           | `#6b7475`    | `#7e807f`    | dim and italic                     |
+
+## Primitive dependencies
+
+[Text](../primitives/text.md) draws the label and the hint and wraps them. [Linear stacks](../primitives/stacks.md) set a group in a column, and [Padding](../primitives/padding.md) indents its children. [Field](../kinds/field.md) names a group and carries its error.
+
+## Requirements
+
+- `box keeps three cells in every charset` (states: Checked, empty, mixed and disabled; ASCII)
+- `wrapped label starts under its first column` (states: Long labels)
+- `parent is mixed while its children differ` (state model: state)
+- `parent of no children is off` (state model: state)
+- `box stands alone under five columns` (sizing: 4 x nil)
+- `box turns to the error colour in a failing field` (states: Error in a field)
+- `description says mixed` (description: value)
+
+### Focus
+
+- `space and enter ask for the other value` (key table: Space, Enter)
+- `mixed parent asks for on` (key table: Space, Enter)
+- `each checkbox of a group is a stop for tab` (key table: Tab)
+- `disabled checkbox takes no focus` (state model: is focused)
+
+### Pointer
+
+- `press on a wrapped label row checks the box` (mouse table: click, Label)
+- `press on the hint does nothing` (mouse table: click, Hint)
+- `press on the name of a group checks nothing` (mouse table: click, Field label)
+- `release off the checkbox asks for nothing` (mouse table: drag)
+
+## Degradation
+
+- **`NO_COLOR`.** The three signs say the state, bold and underline say the focus, dim says disabled. No cell moves.
+- **ASCII.** The tick is `x`. The dash, the brackets and the blank stay.
+- **Narrow.** Labels, hints and reasons wrap; under five columns the box stands alone, and under three its sign.
+
+## Open questions
+
+### How the boxes look
+
+Proposed: A. Real width, with the radio buttons that go with each:
+
+```text
+A   [✓] Failed runs
+    [ ] Finished runs
+    [-] All events
+    (●) Dark
+    ( ) Light
+
+B   ☑ Failed runs
+    ☐ Finished runs
+    ⊟ All events
+    ◉ Dark
+    ○ Light
+
+C   ▐✓▌ Failed runs
+    ▐ ▌ Finished runs
+    ▐-▌ All events
+    ▐●▌ Dark
+    ▐ ▌ Light
+```
+
+This page draws A, the recommendation. Its square and round brackets are easy to tell apart at any font size, it keeps its width in ASCII, and it has a clear mixed sign. B saves two columns and has the marks of [`MultiPicker`](multi-picker.md), but one small cell has to carry the whole difference and ASCII widens it to three. C matches a `compact` switch so closely that the two cannot be told apart, and an empty checkbox is the same as an empty radio button.
+
+### Public names
+
+Proposed: A.
+
+```text
+A   Checkbox("Failed runs", isOn: $failed)
+    RadioGroup("Theme", selection: $theme, options: themes)
+
+B   Toggle("Failed runs", isOn: $failed)
+        .toggleStyle(.checkbox)
+    Picker("Theme", selection: $theme, options: themes) { … }
+        .pickerStyle(.radioGroup)
+
+C   Checkbox("Failed runs", isOn: $failed)
+    Picker("Theme", selection: $theme, options: themes) { … }
+        .pickerStyle(.radioGroup)
+```
+
+This page uses A, the recommendation: it stands beside `Switch` and `Select`, which are types of their own too, and the name says what is drawn. B is SwiftUI's, but Tessera has no `Toggle`, and [`Picker`](picker.md#radio-group) gives `.radioGroup` to a row of chips. C mixes the two and has the same clash.
+
+### Marks in the token table
+
+[Tokens](../tokens.md#marks) has `box.checked` and `box.empty` as `☑` and `☐`, for `MultiPicker`, and none for mixed or for a radio button. The look chosen above decides those rows, and whether `MultiPicker` draws the same box.

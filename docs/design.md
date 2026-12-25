@@ -335,6 +335,7 @@ Statuses below are the documents' own. Plan 032 step 5.2 wrote the owner's omp2 
 | [Border](design/primitives/border.md)                          | primitive | ready      | —                                                               |
 | [Box](design/primitives/box.md)                                | primitive | ready      | —                                                               |
 | [Callout](design/widgets/callout.md)                           | widget    | ready      | —                                                               |
+| [Checkbox](design/widgets/checkbox.md)                         | widget    | wireframed | owner answers: look of the boxes, public name                   |
 | [Confirm](design/widgets/confirm.md)                           | widget    | specified  | owner answer: public name                                       |
 | [Design guide](design/guide.md)                                | reference | —          | —                                                               |
 | [Divider](design/primitives/divider.md)                        | primitive | ready      | —                                                               |
@@ -354,6 +355,7 @@ Statuses below are the documents' own. Plan 032 step 5.2 wrote the owner's omp2 
 | [Padding](design/primitives/padding.md)                        | primitive | ready      | —                                                               |
 | [Picker](design/widgets/picker.md)                             | widget    | ready      | —                                                               |
 | [Priority row](design/primitives/priority-row.md)              | primitive | specified  | owner answer: public name                                       |
+| [RadioGroup](design/widgets/radio-group.md)                    | widget    | wireframed | owner answers: what an arrow does, look, public name            |
 | [Readable width](design/primitives/readable-width.md)          | primitive | ready      | —                                                               |
 | [ScrollIndicator](design/primitives/scroll-indicator.md)       | primitive | ready      | —                                                               |
 | [Stepper](design/widgets/stepper.md)                           | widget    | ready      | after 1.0 (owner decision, 2026-12-05)                          |
